@@ -38,7 +38,11 @@ def load_ps(path):
         require(struct.unpack_from("<4I", raw, 16) == (ENTRY, 0, PS, len(raw)-2048), "header")
         require(struct.unpack_from("<I", raw, 48)[0] == 0x801FFFF0, "stack")
         ov = {p: z.read(p) for p in z.namelist() if p.endswith(".OVR")}
-    return raw[2048:], ov
+    payload = raw[2048:]
+    markers = [i for i in range(0, len(payload)-7, 4)
+               if payload[i:i+2] == b"Ps" and payload[i+6:i+8] == b"\x40\x00"]
+    require(len(markers) == 11, "unexpected PsyQ marker count")
+    return payload, ov
 
 
 def profile(root, exe, overlays):
@@ -171,6 +175,19 @@ def verify_loaders(rom, exe, overlays):
         f"{s}\t{i:02X}\t{p:08X}\t{n:08X}\n" for s,i,p,n in sites))
 
 
+def benchmark(pairs):
+    expected = rows("config/wiki_pairs.tsv")
+    found = dict((n, p) for n, p, _, _ in pairs)
+    counts = Counter()
+    for row in expected:
+        pc = found.get(int(row["n64"], 16))
+        category = "absent" if pc is None else "agrees" if pc == int(row["ps1"], 16) else "conflict"
+        counts[category] += 1
+        row.update(result=category, candidate=hex(pc) if pc else None)
+    (OUT/"wiki_pairs.json").write_text(json.dumps(expected, indent=2)+"\n")
+    print("Wiki reference pairs", len(expected), dict(counts))
+
+
 def analyze(rom, archive, root, analyzer=None):
     OUT.mkdir(exist_ok=True)
     exe, overlays = load_ps(archive)
@@ -206,9 +223,10 @@ def analyze(rom, archive, root, analyzer=None):
         if detected is not None and r.name == "global":
             p = {pc: seq for pc, seq in p.items() if pc in detected}
         pairs = list(rank(n, p))
+        if r.name == "global":
+            benchmark(pairs)
         print(r.name, len(n), len(p), len(pairs))
         report.extend(f"{r.name}\t{a:08X}\t{b:08X}\t{s:.4f}\t{m:.4f}" for a,b,s,m in pairs)
-    OUT.mkdir(exist_ok=True)
     (OUT/"candidates.tsv").write_text("\n".join(report)+"\n")
 
 

@@ -11,6 +11,7 @@ ANALYZER_ARG = $(if $(ANALYZER),--analyzer "$(ANALYZER)")
 .PHONY: verify setup asm mixed matrix test sdk ports behavior analyzer clean
 
 verify: asm mixed
+	$(PYTHON) tools/progress.py
 	cmp "$(ROM)" build/asm.z64
 	cmp "$(ROM)" build/mixed.z64
 	sha256sum build/asm.z64 build/mixed.z64
