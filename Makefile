@@ -92,3 +92,13 @@ tune-texture:
 .PHONY: tune-manager
 tune-manager:
 	$(PYTHON) tools/tune.py "$(ROM)" "$(PERMUTER)" experiments/manager.json pickup_manager
+
+.PHONY: benchmark divergence record-pairs
+benchmark: batch
+	$(PYTHON) tools/benchmark.py "$(ROM)" "$(M2C)" -j 4
+
+divergence: mixed
+	$(PYTHON) tools/divergence.py "$(ROM)"
+
+record-pairs:
+	$(PYTHON) tools/record_pairs.py "$(ROM)" "$(PS1)"

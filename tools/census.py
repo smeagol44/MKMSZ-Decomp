@@ -6,6 +6,8 @@ import struct
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import rabbitizer as rz
+
 from layout import BASE, DELTA, OUT, layout, read_rom, require, rows
 from native import records
 from pickups import audit
@@ -233,6 +235,57 @@ def clone_entry(code, site):
         return ((hi & 65535) << 16) + signed(lo)
 
 
+def clone_setup(code, site, joins):
+    """Recover scheduled a1 constants in one linear predecessor, including the slot.
+
+    Restrict new evidence to instructions with no alternate direct entry and
+    a simple chain of GPR definitions. The type argument can remain dynamic.
+    """
+    if code.get(site) != 0x0C00A0C3 or site in joins or site + 4 in joins:
+        return None
+    values = {}
+    start = site + 4
+    for pc in range(site - 4, site - 52, -4):
+        if pc not in code:
+            break
+        edge = transfer(pc, code[pc])
+        if edge:
+            # Don't carry a definition out of a call or annulled slot.
+            if edge[2] != "none":
+                start = pc + 8
+            break
+        start = pc
+        if pc in joins:
+            break
+    if start < site and transfer(start - 4, code.get(start - 4, 0)):
+        start += 4
+    for pc in [*range(start, site, 4), site + 4]:
+        if pc not in code or transfer(pc, code[pc]):
+            return None
+        w = code[pc]
+        op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+        if op == 15:
+            values[rt] = (w & 65535) << 16
+        elif op in (9, 13) and (rs == 0 or rs in values):
+            base = values[rs] if rs else 0
+            values[rt] = ((base + signed(w)) & 0xFFFFFFFF if op == 9 else base | (w & 65535))
+        elif op == 0 and w & 63 in (33, 37) and rt == 0 and rs in values:
+            values[(w >> 11) & 31] = values[rs]
+        else:
+            ins = rz.Instruction(w)
+            if not ins.isValid():
+                return None
+            if ins.modifiesRd():
+                values.pop((w >> 11) & 31, None)
+            if ins.modifiesRt():
+                values.pop(rt, None)
+            if ins.modifiesRs():
+                values.pop(rs, None)
+        values.pop(0, None)
+    if 5 in values:
+        return values[5], hex(values[4]) if 4 in values else "dynamic"
+
+
 def census(rom, ghidra=None):
     OUT.mkdir(exist_ok=True)
     items = audit(rom)
@@ -301,6 +354,8 @@ def census(rom, ghidra=None):
         sources[item["owner"], item["callback"]].add("record")
     for scope, code in text.items():
         vectors = set()
+        joins = {edge[1] for pc, w in code.items() if (edge := transfer(pc, w))}
+        joins.update(pc for owner, pc in sources if owner == scope)
 
         def seed(pc, why):
             owner = "global" if pc < BASE else scope
@@ -311,8 +366,9 @@ def census(rom, ghidra=None):
             flow = transfer(pc, w)
             if flow and flow[0] in ("call", "bal"):
                 seed(flow[1], flow[0])
-                entry = clone_entry(code, pc)
-                if entry is not None:
+                setup = clone_setup(code, pc, joins)
+                if setup is not None:
+                    entry, kind = setup
                     owner = "global" if entry < BASE else scope
                     if entry in text[owner]:
                         seed(entry, "clone_entry")
@@ -320,7 +376,7 @@ def census(rom, ghidra=None):
                             "process_entries",
                             scope,
                             fmt(pc),
-                            hex(code[pc + 4] & 65535),
+                            kind,
                             owner,
                             fmt(entry),
                         )

@@ -68,7 +68,7 @@ static __inline__ int near_axis(int x, int y)
 void pickup_manager(void)
 {
     Batch storage;
-    Batch *batch = &storage;
+    Batch *batch;
     int pending = 0, chosen, i, count, full_sound;
     Pickup *records, *r;
     int position;
@@ -84,6 +84,9 @@ void pickup_manager(void)
     count = g_current_controller->arg0;
     records = g_current_controller->records;
     animation_rate_init(4);
+    /* Let the initialization and scan share a base after the rate setup.
+     * Later selection and cleanup directly index the same stack storage. */
+    batch = &storage;
     for (i = 0; i < count; i++) {
         r = &records[i];
         if (r->collected) continue;
@@ -155,11 +158,11 @@ void pickup_manager(void)
 
         for (;;) {
             for (i = 0; i < count; i++)
-                if (!records[i].collected) tick(batch, i, records + i, 0);
+                if (!records[i].collected) tick(&storage, i, records + i, 0);
             p = player_actor;
             if (!(p->render & 0x10)) {
-                if (actor_right_fixed(p) > batch->actors[chosen - 1]->x) break;
-            } else if (actor_left_fixed(p) < batch->actors[chosen - 1]->x) break;
+                if (actor_right_fixed(p) > storage.actors[chosen - 1]->x) break;
+            } else if (actor_left_fixed(p) < storage.actors[chosen - 1]->x) break;
             controller_wait(2);
             if (chosen && g_player_controller->action != INTERACT) break;
         }
@@ -168,13 +171,13 @@ void pickup_manager(void)
         r = &records[i];
         used = inventory_item_count();
         if ((r->kind != SCRIPT && used < 10) || r->kind == 2 || r->kind == 3) {
-            actor_list_remove(batch->actors[i], &active_actors);
-            texture_release(batch->textures[i]);
-            palette_release(batch->palettes[i]);
+            actor_list_remove(storage.actors[i], &active_actors);
+            texture_release(storage.textures[i]);
+            palette_release(storage.palettes[i]);
         }
         if (used >= 10 && r->kind != 3 && r->kind != SCRIPT && r->kind != 2)
             func_8007EF30(full_sound);
-        restore(batch, i);
+        restore(&storage, i);
         pickup_state = 0;
         pending = 0;
         if (used < 10 || r->kind == 3 || r->kind == SCRIPT || r->kind == 2)
@@ -184,7 +187,7 @@ void pickup_manager(void)
             r->collected = 1;
         while (g_player_controller->action == INTERACT) {
             for (i = 0; i < count; i++)
-                if (!records[i].collected) tick(batch, i, records + i, 0);
+                if (!records[i].collected) tick(&storage, i, records + i, 0);
             controller_wait(2);
         }
     }

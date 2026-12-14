@@ -14,7 +14,8 @@ typedef struct {
 
 typedef struct Actor {
     struct Actor *next;
-    byte pad4[12];
+    struct Controller *field4;
+    byte pad8[8];
     u32 step, field14, phase;
     byte pad1C[16];
     int x, y, z;
@@ -46,7 +47,9 @@ typedef struct Actor {
     u16 fieldEC;
     byte padEE[12];
     u16 fieldFA;
-    byte padFC[12];
+    byte padFC[6];
+    short texture102;
+    byte pad104[4];
     Bounds local;
 } Actor;
 
@@ -61,7 +64,11 @@ typedef struct Controller {
     u16 *input;
     byte pad63C[4];
     struct Controller *field640;
-    byte pad644[0x60];
+    struct Controller *field644;
+    Actor *field648, *field64C;
+    byte pad650[0x48];
+    int field698, field69C;
+    byte pad6A0[4];
     u16 field6A4, field6A6;
     u16 timer, action;
     byte pad6AC[4];
@@ -69,7 +76,8 @@ typedef struct Controller {
     int floor_y, field6B8;
     u16 field6BC;
     u16 field6BE;
-    byte pad6C0[4];
+    byte pad6C0[2];
+    short field6C2;
     u16 field6C4;
     byte pad6C6[10];
     short field6D0;
@@ -79,7 +87,8 @@ typedef struct Controller {
     u16 request, field6DE;
     Actor *actor;
     byte *stream;
-    byte pad6E8[8];
+    byte pad6E8[4];
+    int field6EC;
     Process saved_entry;
     int arg0;
     struct Pickup *records;
