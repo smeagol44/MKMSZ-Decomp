@@ -8,6 +8,7 @@ from benchmark import recover, split
 from census import clone_setup
 from divergence import analyze, compare
 from record_pairs import locate, jal, same_body
+from sdk import unambiguous
 
 
 def code(*words):
@@ -87,11 +88,41 @@ class MatchingTests(unittest.TestCase):
         self.assertFalse(same_body(a, a))
         self.assertFalse(same_body(a, b[:-1] + (1,)))
 
+    def test_colliding_sdk_names(self):
+        def hit(name, *addresses):
+            return dict(name=name, size=32, addresses=list(addresses))
+
+        x = hit("first", "80004000")
+        self.assertEqual(unambiguous([x]), {("80004000", 32, "first")})
+        self.assertEqual(unambiguous([x, hit("second", "80004000")]), set())
+        self.assertEqual(unambiguous([x, hit("second", "80004000", "80005000")]), set())
+
+    def test_branch_target_starts_own_block(self):
+        body = code(0x10800003, 0, 0x24420001, 0x24420001, 0x03E00008, 0)
+        blocks = analyze(body, 0)["blocks"]
+        self.assertEqual(
+            [(r["exit"], r["end"]) for r in blocks],
+            [("branch", "00000008"), ("fall", "00000010"), ("return", "00000018")],
+        )
+
+    def test_spill_candidates(self):
+        body = code(0x27BDFFE0, 0xAFA80014, 0x8FA90014, 0x03E00008, 0x27BD0020)
+        self.assertEqual(analyze(body, 0)["possible_spills"], [20])
+
     def test_deque_host_reference(self):
         with tempfile.TemporaryDirectory() as tmp:
             exe = Path(tmp) / "deque"
             subprocess.run(
-                ["cc", "-O2", "-Wall", "-Werror", "-Isrc", "tests/deque_host.c", "-o", exe],
+                [
+                    "cc",
+                    "-O2",
+                    "-Wall",
+                    "-Werror",
+                    "-Isrc",
+                    "tests/deque_host.c",
+                    "-o",
+                    exe,
+                ],
                 check=True,
             )
             subprocess.run([exe], check=True)

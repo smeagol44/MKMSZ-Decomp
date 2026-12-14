@@ -239,6 +239,7 @@ def review(items):
     """Keep results for historical extents separate from work still open."""
     todo = {(r["scope"], r["entry"], r["bytes"]): r for r in rows(OUT / "queue.tsv")}
     work = []
+    sdk = {r["start"]: r["name"] for r in rows("config/sdk.tsv")}
     for scope, pc, size, fold, base, attempts, score, profile in items:
         r = todo.get((scope, pc, size))
         if r is None or score is None:
@@ -262,10 +263,13 @@ def review(items):
                     profile,
                     r["calls"],
                     r["adjacent_units"] or "-",
+                    sdk.get(pc, "-") if scope == "global" else "-",
                 ],
             )
         )
-    output = ["scope\tentry\tbytes\tword_edits\tprofile\tcalls\tadjacent_units"]
+    output = [
+        "scope\tentry\tbytes\tword_edits\tprofile\tcalls\tadjacent_units\tsdk_probe"
+    ]
     output.extend("\t".join(map(str, data)) for _, data in sorted(work))
     (OUT / "bench" / "review.tsv").write_text("\n".join(output) + "\n")
     print(sum(data[3] == 0 for _, data in work), "exact drafts still in queue")

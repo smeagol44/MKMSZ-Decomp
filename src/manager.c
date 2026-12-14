@@ -9,6 +9,7 @@ typedef struct {
     byte *streams[LIMIT];
     short palettes[LIMIT];
 } Batch;
+typedef char check_batch[sizeof(Batch) == 0x180 ? 1 : -1];
 
 extern byte *pickup_resources;
 extern short pickup_full_sounds[], g_stage_selector;

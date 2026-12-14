@@ -84,6 +84,15 @@ def probe(rom, root, version, unit):
     return result
 
 
+def unambiguous(data):
+    """A masked hit must be unique in both directions within this probe set."""
+    single = [r for r in data if len(r["addresses"]) == 1]
+    # Count even a competing probe with multiple possible addresses.
+    counts = Counter(a for r in data for a in r["addresses"])
+    return {(r["addresses"][0], r["size"], r["name"]) for r in single
+            if counts[r["addresses"][0]] == 1}
+
+
 def scan(rom, root):
     (OUT/"sdk").mkdir(parents=True, exist_ok=True)
     report = []
@@ -92,14 +101,11 @@ def scan(rom, root):
             results = list(pool.map(lambda unit: probe(rom, root, v, unit), PROBES))
         data = [x for group in results for x in group]
         report.extend(data)
-        print(v, len(data), [x["name"] for x in data if len(x["addresses"]) == 1])
+        print(v, len(data), "probes,", len(unambiguous(data)), "unique in both directions")
     catalog = {(r["start"],int(r["size"]),r["name"]) for r in rows("config/sdk.tsv")}
     # Masking relocation addends can collapse different functions at the
     # same address (for example current vs next framebuffer). Reject both.
-    unique = [r for r in report if r["version"] == "I" and len(r["addresses"]) == 1]
-    counts = Counter(r["addresses"][0] for r in unique)
-    observed = {(r["addresses"][0],r["size"],r["name"]) for r in report
-                if r["version"]=="I" and len(r["addresses"])==1 and counts[r["addresses"][0]] == 1}
+    observed = unambiguous([r for r in report if r["version"] == "I"])
     require(catalog==observed, "SDK census mismatch")
     (OUT/"sdk.json").write_text(json.dumps(report, indent=2)+"\n")
 

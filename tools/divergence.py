@@ -67,7 +67,8 @@ def analyze(body, start):
         pos = pc
         while pos in code and pos not in edges and (pos == pc or pos not in leaders):
             pos += 4
-        kind, dst, delay, cont = edges.get(pos, ("fall", None, "none", True))
+        edge = edges.get(pos) if pos == pc or pos not in leaders else None
+        kind, dst, delay, cont = edge or ("fall", None, "none", True)
         stop = pos if kind == "fall" else min(end, pos + (4 if delay == "none" else 8))
         blocks[pc] = (pos, stop, kind, dst, delay, cont)
 
@@ -112,7 +113,20 @@ def analyze(body, start):
                 words=[code[a] for a in range(pc, stop, 4)],
             )
         )
-    return dict(frame=frame_size(body), stack=dict(slots), blocks=result)
+    # These are hypotheses. A field of a local array can also be
+    # accessed through an immediate SP displacement.
+    spills = []
+    for offset, refs in slots.items():
+        saved = {r for _, op, r in refs if op in ("sw", "sd")}
+        loaded = {r for _, op, r in refs if op in ("lw", "ld")}
+        if saved and loaded and (saved != loaded or len(refs) > 2):
+            spills.append(offset)
+    return dict(
+        frame=frame_size(body),
+        stack=dict(slots),
+        possible_spills=sorted(spills),
+        blocks=result,
+    )
 
 
 def shape(w):
@@ -206,7 +220,37 @@ def report(rom):
     (OUT / "divergence.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
+def compare_trial(rom, name, path):
+    """Compare a local variant even after the official source matches."""
+    import native
+
+    manifest = native.records()
+    row = next((r for r in manifest if r["name"] == name), None)
+    require(row and row["compiler"] == "gcc", "expected a manifested GCC function")
+    start = int(row["start"], 16)
+    region = next(r for r in layout()[0] if r.name == row["scope"])
+    off = region.start + start - region.vma
+    dest = OUT / "diagnostics"
+    dest.mkdir(exist_ok=True, parents=True)
+    original = native.OUT
+    try:
+        native.OUT = dest
+        obj = dict(native.compile_unit("trial", "-O2", Path(path)))[name]
+        trial = native.link(name, obj, start, native.symbols_for(row, manifest), "-O2")
+    finally:
+        native.OUT = original
+    data = compare(rom[off : off + int(row["end"], 16) - start], trial, start)
+    (dest / (name + ".json")).write_text(json.dumps(data, indent=2) + "\n")
+    print(name, data["word_edits"], "word edits", data["changes"][:5])
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("rom")
-    report(read_rom(p.parse_args().rom))
+    p.add_argument("--trial", nargs=2, metavar=("NAME", "SOURCE"))
+    args = p.parse_args()
+    rom = read_rom(args.rom)
+    if args.trial:
+        compare_trial(rom, *args.trial)
+    else:
+        report(rom)
