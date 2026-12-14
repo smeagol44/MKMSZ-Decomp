@@ -59,13 +59,31 @@ def expand(text):
     )
 
 
+PROFILES = ("gcc2", "ido2", "gcc3", "ptr_gcc2", "ptr_ido2", "sym_gcc2", "sym_ido2")
+
+
+def symbolize(text):
+    """Test a linker symbol in place of an absolute RAM pointer. Avoid integer masks."""
+    pattern = r"(\(\s*(?:void|[su](?:8|16|32|64)|f32|f64)\s*\*+\s*\)\s*)0x(80[0-3][\da-fA-F]{5})\b"
+    targets = set()
+
+    def sub(match):
+        targets.add(match[2])
+        return match[1] + "addr_" + match[2]
+
+    body = re.sub(pattern, sub, text)
+    header = "".join(f"extern char addr_{x}[];\n" for x in sorted(targets))
+    links = "".join(f"addr_{x} = 0x{x};\n" for x in sorted(targets))
+    return header + body, links
+
+
 def attempt(job):
     folder, name, goal, rc = job
     if rc:
-        return ["m2c_error", "-", "-", "-", "-", "-"]
+        return ["m2c_error"] + ["-"] * len(PROFILES)
     code = expand((folder / "draft.c").read_text())
     if code is None:
-        return ["unsupported", "-", "-", "-", "-", "-"]
+        return ["unsupported"] + ["-"] * len(PROFILES)
     native.OUT = folder
     path = folder / "trial.c"
     path.write_text(code)
@@ -81,27 +99,29 @@ def attempt(job):
         native.run = quiet
         # m2c sometimes expresses a pointer load through a single void pointer.
         fixed = code.replace("*(void *)", "*(void **)")
-        for index, (compiler, opt) in enumerate(
-            [
-                ("gcc", "-O2"),
-                ("ido", "-O2"),
-                ("gcc", "-O3"),
-                ("gcc", "-O2"),
-                ("ido", "-O2"),
-            ]
-        ):
-            if index >= 3:
+        named, links = symbolize(fixed)
+        for profile in PROFILES:
+            compiler = "ido" if "ido" in profile else "gcc"
+            opt = "-O" + profile[-1]
+            variant, extra = code, ""
+            if profile.startswith("ptr"):
                 if code == fixed:
                     results.append("-")
                     continue
-                path.write_text(fixed)
+                variant = fixed
+            elif profile.startswith("sym"):
+                if not links:
+                    results.append("-")
+                    continue
+                variant, extra = named, links
+            path.write_text(variant)
             try:
                 if compiler == "ido":
                     # IDO has its own preprocessor.
                     body = path
                 else:
                     body = dict(native.compile_unit("trial", opt, path))[name]
-                data = native.link(name, body, address, symbols, opt)
+                data = native.link(name, body, address, symbols + extra, opt)
                 results.append(str(distance(goal, data)))
             except (KeyError, ValueError, subprocess.SubprocessError) as error:
                 print(error, file=errors)
@@ -155,7 +175,7 @@ def main():
             start = int(row["entry"], 16) - r.vma + r.start
             jobs.append((folder, name, rom[start : start + int(row["bytes"])], rc))
         scores = pool.map(attempt, jobs, chunksize=3)
-    lines = ["scope\tentry\tbytes\tstatus\tgcc2\tido2\tgcc3\tptr_gcc2\tptr_ido2"]
+    lines = ["scope\tentry\tbytes\tstatus\t" + "\t".join(PROFILES)]
     for row, score in zip(manifest, scores):
         lines.append("\t".join([row["scope"], row["entry"], row["bytes"], *score]))
     (ROOT / "scores.tsv").write_text("\n".join(lines) + "\n")
@@ -169,7 +189,7 @@ def main():
             size,
             len(subset),
             Counter(s[0] for s in subset),
-            [sum(s[i] == "0" for s in subset) for i in range(1, 6)],
+            [sum(s[i] == "0" for s in subset) for i in range(1, len(PROFILES) + 1)],
         )
 
 

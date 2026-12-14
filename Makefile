@@ -77,6 +77,14 @@ WIKI ?= ../MKMSZ-Randomizer.wiki
 wiki:
 	$(PYTHON) tools/pickups.py "$(ROM)" "$(WIKI)"
 
-.PHONY: batch
-batch:
+.PHONY: batch triage
+batch: census
 	$(PYTHON) tools/batch.py "$(ROM)" "$(M2C)" -j 4
+	$(PYTHON) tools/triage.py
+
+triage: census
+	$(PYTHON) tools/triage.py
+
+.PHONY: tune-texture
+tune-texture:
+	$(PYTHON) tools/tune.py "$(ROM)" "$(PERMUTER)" experiments/texture.c texture_acquire

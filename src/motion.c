@@ -5,7 +5,7 @@ extern void player_set_horizontal_velocity(Actor *, u32);
 extern void func_80030378(int), func_80031070(u16);
 extern signed char func_80064FA4(void);
 extern void func_80064B00(int, int, signed char, u16);
-extern void gameplay_sfx_wrapper(int, int, signed char);
+extern void gameplay_sfx_wrapper(int, int, int);
 extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern void controller_wait(int);
 
@@ -53,4 +53,20 @@ void func_8005480C(u16 delay, u16 repeats)
         g_current_controller->stream = (byte *)g_current_controller->args[7];
         func_80031070(delay);
     } while (--repeats);
+}
+
+typedef struct {
+    byte pad[8];
+    u16 position[4], velocity[4], acceleration[4], ticks;
+} MotionView;
+
+void func_8003A300(MotionView *v)
+{
+    v->velocity[0] += v->acceleration[0];
+    v->velocity[1] += v->acceleration[1];
+    v->velocity[2] += v->acceleration[2];
+    v->ticks++;
+    v->position[0] += v->velocity[0];
+    v->position[1] += v->velocity[1];
+    v->position[2] += v->velocity[2];
 }

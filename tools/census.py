@@ -203,6 +203,27 @@ def detached_returns(code, owners):
     return found
 
 
+def slot_copy(code, pc, owners):
+    """Find skipped copies of a load already executed in a branch delay slot."""
+    if owners.get(pc) or code[pc] >> 26 != 35:
+        return
+    before = transfer(pc - 8, code.get(pc - 8, 0))
+    if not before or before[0] not in ("jump", "branch") or before[3]:
+        return
+    for site in range(pc - 12, pc - 36, -4):
+        if code.get(site + 4) != code[pc]:
+            continue
+        branch = transfer(site, code.get(site, 0))
+        if (
+            branch
+            and branch[:2] == ("branch", pc + 4)
+            and owners.get(site, set())
+            & owners.get(pc - 8, set())
+            & owners.get(pc + 4, set())
+        ):
+            return site
+
+
 def clone_entry(code, site):
     """Recognize contiguous a1 setup with a side-effect-free a0 delay slot."""
     if code.get(site) != 0x0C00A0C3 or code.get(site + 4, 0) >> 16 != 0x2404:
@@ -225,6 +246,7 @@ def census(rom, ghidra=None):
         "flow": ["scope\tentry\tsite\tkind\ttarget\tdelay"],
         "ownership": ["scope\tstart\tend\tclass\towners"],
         "process_entries": ["scope\tsite\ttype\towner\tentry"],
+        "slot_copies": ["scope\tcopy\tbranch\tslot"],
         "post_return": [
             "scope\tentry\tbytes\tshared_bytes\tcalls\treturns\topen_edges"
         ],
@@ -415,6 +437,12 @@ def census(rom, ghidra=None):
                     edge_counts[kind] += 1
                 groups[group, pc] = body, edges
         detached = detached_returns(code, owners)
+        copies = set()
+        for pc in code:
+            site = slot_copy(code, pc, owners)
+            if site is not None:
+                copies.add(pc)
+                emit("slot_copies", scope, fmt(pc), fmt(site), fmt(site + 4))
         for pc in sorted(stops):
             (group,) = [g for g in stats if (g, pc) in groups]
             body, edges = groups[group, pc]
@@ -464,6 +492,8 @@ def census(rom, ghidra=None):
         for pc, w in code.items():
             if pc < 0x80000450 and pc >= 0x8000043C:
                 kind = "startup_alignment"
+            elif pc in copies:
+                kind = "slot_copy_candidate"
             elif pc in duplicates:
                 require(not owners[pc], "reachable duplicate")
                 kind = "detached_duplicate"
@@ -551,6 +581,7 @@ def census(rom, ghidra=None):
         for k in (
             "detached_return",
             "detached_duplicate",
+            "slot_copy_candidate",
             "startup_alignment",
             "unresolved",
             "zero_candidate",

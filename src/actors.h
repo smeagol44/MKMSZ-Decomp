@@ -61,7 +61,10 @@ typedef struct Controller {
     u16 timer, action;
     byte pad6AC[8];
     int floor_y, field6B8;
-    byte pad6BC[0x1C];
+    u16 field6BC;
+    byte pad6BE[6];
+    u16 field6C4;
+    byte pad6C6[0x12];
     u16 type;
     short wait_ticks;
     u16 request, field6DE;

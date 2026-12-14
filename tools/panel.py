@@ -35,12 +35,16 @@ def panel(rom):
         pc = int(r["start"], 16)
         off = regions["global"].start + pc - regions["global"].vma
         original = rom[off : off + int(r["end"], 16) - pc]
+        group = [other for other in rows if other["unit"] == unit]
         results = {}
         for compiler, source in [
             ("gcc", dict(native.compile_unit(unit, "-O2"))[name]),
             ("ido", Path("src") / (unit + ".c")),
         ]:
-            code = native.link(name, source, pc, native.symbols_for(r, rows), "-O2")
+            if compiler == "ido" and len(group) > 1:
+                code = native.ido_unit(group, rows, "-O2")[name]
+            else:
+                code = native.link(name, source, pc, native.symbols_for(r, rows), "-O2")
             results[compiler] = distance(original, code)
         print(name, "word edits", results, flush=True)
     for profile, extra in profiles.items():

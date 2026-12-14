@@ -13,6 +13,8 @@ from unicorn.mips_const import (
     UC_MIPS_REG_A0,
     UC_MIPS_REG_V0,
 )
+import native
+from checkpoint import inspect
 from layout import read_rom, OUT, BASE, digest, layout, require, rows
 from ports import load_ps, OVR
 from behavior import Machine, RETURN
@@ -28,7 +30,25 @@ def call(m, pc, *args):
     return cpu.reg_read(UC_MIPS_REG_V0)
 
 
-def scheduler(rom):
+def trial_pool():
+    """Relocate oversized C trials to free fixture RAM, away from live code."""
+    native.OUT = OUT / "lifecycle"
+    native.OUT.mkdir(exist_ok=True)
+    records = native.records()
+    functions = dict(native.compile_unit("controller", "-O2"))
+    trials = []
+    for i, name in enumerate(("controller_pool_init", "controller_clone_alloc")):
+        row = next(r for r in records if r["name"] == name)
+        pc = 0x80190000 + i * 0x1000
+        data = native.link(
+            name, functions[name], pc, native.symbols_for(row, records), "-O2"
+        )
+        require(len(data) <= 0x1000, name)
+        trials.append((pc, data))
+    return trials
+
+
+def scheduler(rom, trials=None):
     # Child uses controller_wait(2), resumes once, then unlinks itself via 80028564.
     # Only this test caller is synthetic. No hooks stand in for the scheduler.
     child = 0x80180000
@@ -41,6 +61,12 @@ def scheduler(rom):
     ]:
         m = Machine(rom[0x1000:0xB4FC0], False)
         cpu = m.cpu
+
+        init, clone = 0x80028280, 0x8002830C
+        if trials:
+            for addr, data in trials:
+                cpu.mem_write(addr & 0x3FFFFF, data)
+            init, clone = (pc for pc, _ in trials)
 
         def half(a, x):
             cpu.mem_write(a, struct.pack(">H", x))
@@ -55,11 +81,16 @@ def scheduler(rom):
         original = [0x801C0000] + [0x801B0000 + i * 16 for i in range(10)]
         for reg, val in zip(regs, original):
             cpu.reg_write(reg, val)
-        call(m, 0x80028280)
+        call(m, init)
         require(word(0x111DC8) == pool and word(0x10B580) == 0, "pool ends")
         for i in range(64):
             require(word(0xEED80 + i * 0x720) == pool + (i + 1) * 0x720, "pool link")
-        require(call(m, 0x8002830C, kind, child) == pool, "clone")
+        require(call(m, clone, kind, child) == pool, "clone")
+        require(
+            word(0x111DC8) == pool + 0x720 and word(0x2C1A84) & 65535 == 1,
+            "clone ownership",
+        )
+        require(word(0xEED80 + 0x6D8) == kind << 16 | 1, "type and wait")
         half(0x2ECE2C, mode)
         half(0x2ECD44, extra)
         call(m, 0x80028610)
@@ -68,17 +99,22 @@ def scheduler(rom):
             word(0xEED88) == (0x800287B8 if expected else child), "saved continuation"
         )
         require(word(0x111EAC) == pool, "child retained")
+        require(word(0xEED80 + 0x6D8) & 65535 == (2 if expected else 1), "wait state")
         require([cpu.reg_read(reg) for reg in regs] == original, "scheduler registers")
         if expected:
             call(m, 0x80028610)
             require(word(0x111EAC) == pool, "premature exit")
             call(m, 0x80028610)
+            require(word(0x2C1A84) & 65535 == 0, "live count")
             require(
                 word(0x111EAC) == 0 and word(0x111DC8) == pool,
                 "exit did not recycle child",
             )
             require([cpu.reg_read(reg) for reg in regs] == original, "resume registers")
-    print("4 native scheduler scenarios passed")
+    print(
+        "4 scheduler scenarios passed",
+        "with trial C init/clone" if trials else "with original code",
+    )
 
 
 # Additional store locations and sizes for each platform, apart from the records.
@@ -148,6 +184,13 @@ def stages(rom, archive):
             p = Machine(exe, True)
             p.cpu.mem_write(OVR & 0x3FFFFF, raw)
             reset(n, r, False, seed)
+            if seed == 0:
+                # Exercise the external capture reader on a synthetic image.
+                ram = bytearray(n.cpu.mem_read(0, 4 << 20))
+                snap = inspect(ram, reg.name[8:])
+                require(
+                    all(v["collected"] == 0 for v in snap["records"]), "reset snapshot"
+                )
             if r["ps_entry"] != "-":
                 reset(p, r, True, seed)
     print("32 N64 and 28 PS1 scoped reset checks passed")
@@ -160,6 +203,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     rom = read_rom(args.rom)
     scheduler(rom)
-    scheduler(read_rom(OUT / "mixed.z64"))
+    scheduler(read_rom(OUT / "mixed.z64"), trial_pool())
     if args.ps1:
         stages(rom, args.ps1)

@@ -1,17 +1,46 @@
 import unittest
 
-from batch import bucket, expand
-from census import clone_entry, walk
+from batch import bucket, expand, symbolize
+from checkpoint import chain, normalize
+from census import clone_entry, slot_copy, walk
 from contexts import build_contexts
 from layout import rows, BASE
-from native import records
+from native import records, ido_unit
+from triage import best
+from batch import PROFILES
 
 
 class EngineTests(unittest.TestCase):
+    def test_checkpoints(self):
+        raw = bytes(range(4)) * (1 << 20)
+        self.assertEqual(normalize(raw, "word-reversed")[:4], bytes(reversed(range(4))))
+        a = 0x800EED80
+        self.assertEqual(chain({a: a + 0x720, a + 0x720: 0}.get, a), [a, a + 0x720])
+        for bad in (a, a + 0x720 * 65, a + 4):
+            with self.assertRaises(ValueError):
+                chain({a: bad}.get, a)
+
     def test_context_ranges(self):
         parts = build_contexts()
         self.assertEqual(len(parts), 4)
         self.assertEqual(sum(n for n, path in parts.values()), 344)
+
+    def test_delay_slot_copy(self):
+        code = {
+            0: 0x14400004,
+            4: 0x8FA40020,
+            8: 0x10000006,
+            12: 0,
+            16: 0x8FA40020,
+            20: 0,
+        }
+        owners = {i: {0} for i in code if i != 16}
+        self.assertEqual(slot_copy(code, 16, owners), 0)
+        code[8] = 0x14400006
+        self.assertIsNone(slot_copy(code, 16, owners))
+        code[8] = 0x10000006
+        owners[16] = {16}
+        self.assertIsNone(slot_copy(code, 16, owners))
 
     def test_process_entry(self):
         code = {0: 0x3C05802F, 4: 0x24A5FDA8, 8: 0x0C00A0C3, 12: 0x24040015}
@@ -39,6 +68,26 @@ class EngineTests(unittest.TestCase):
         for r in reset:
             self.assertIn((r["scope"], r["entry"]), exact)
             self.assertGreaterEqual(int(r["base"], 16), BASE)
+
+    def test_symbolize(self):
+        code = "x = *(s32 *)0x802E0000 + *(s32 *)0x802E0000 + 0x80001000;"
+        body, links = symbolize(code)
+        self.assertIn(" + 0x80001000;", body)
+        self.assertEqual(links, "addr_802E0000 = 0x802E0000;\n")
+        self.assertEqual(body.count("addr_802E0000"), 3)
+        mmio = "return *(u32 *)0xA4500004;"
+        self.assertEqual(symbolize(mmio), (mmio, ""))
+
+    def test_triage_ties(self):
+        row = dict.fromkeys(PROFILES, "-")
+        self.assertEqual(best(row), (None, []))
+        row.update(gcc2="0", gcc3="0", ido2="3")
+        self.assertEqual(best(row), (0, ["gcc2", "gcc3"]))
+
+    def test_ido_rejects_gap(self):
+        unit = [r for r in records() if r["unit"] == "audio_state"]
+        with self.assertRaises(ValueError):
+            ido_unit([unit[0], unit[-1]], unit, "-O2")
 
     def test_batch(self):
         queue = rows("config/queue_task2.tsv")

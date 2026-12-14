@@ -33,7 +33,7 @@ def c_report(rom, opt="-O2", strict=True):
         region = regions[r["scope"]]
         a, e = (int(r[k], 16) - region.vma + region.start for k in ("start", "end"))
         original = rom[a:e]
-        same = original == code
+        same = original == code and r.get("linked_start", r["start"]) == r["start"]
         first = next((i for i in range(0, max(len(code), len(original)), 4)
                       if original[i:i+4] != code[i:i+4]), None)
         report.append(dict(r, expected=e-a, emitted=len(code), exact=same,

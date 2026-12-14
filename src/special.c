@@ -26,15 +26,17 @@ int player_floor_test(void)
 
 void shinnok_amulet(void)
 {
-    int i = 0, taken;
+    int i = 0;
     short take = 0;
+    short taken;
     Actor *actor = g_current_controller->actor;
     int limit = amulet_window[difficulty];
     Controller *c;
     do {
         Actor *player = g_player_controller->actor;
-        int dx = (int)((u32)player->x - actor->x);
-        if (dx < 0) dx = (int)((u32)actor->x - player->x);
+        int ax = actor->x, px = player->x;
+        int dx = (int)((u32)px - ax);
+        if (dx < 0) dx = (int)((u32)ax - px);
         if ((((*g_player_controller->input & 2) != 0) & (dx < 0x6E00)) &&
             player_floor_test() == 0x4000)
             take = 1;

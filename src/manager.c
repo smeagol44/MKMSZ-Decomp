@@ -1,7 +1,6 @@
 #include "actors.h"
 #include "pickup.h"
 
-
 enum { LIMIT = 24, HIDDEN = 0x8000, SCRIPT = 4, INTERACT = 0x30C };
 typedef struct {
     Actor *actors[LIMIT];

@@ -221,3 +221,14 @@ void func_8001C250(short a, short b, short slot)
     textures[slot].storage = 1;
     textures[slot].busy = 0;
 }
+
+void func_8001BC4C(byte *data)
+{
+    short slot = *(short *)(data + 8);
+    func_8001D6EC(1, data + 12, slot, textures[slot].draw_w, textures[slot].draw_h);
+}
+
+void func_80024108(int slot, u32 mode)
+{
+    textures[slot].flags = (textures[slot].flags & 0xFF9F) | (mode << 5);
+}
