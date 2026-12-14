@@ -152,7 +152,7 @@ class DataTests(unittest.TestCase):
         self.assertEqual(sum(int(r["size"]) for r in sdk), 14256)
         self.assertEqual(len(catalog()), len({r["start"] for r in catalog()}))
         self.assertEqual(
-            CONSTRAINED, {"text_width", "shinnok_amulet", "controller_clone_alloc"}
+            CONSTRAINED, {"text_width", "shinnok_amulet", "controller_clone_alloc", "func_80062448"}
         )
         counts = Counter(cpu=32, binary=SIZE - 44)
         r = dict(

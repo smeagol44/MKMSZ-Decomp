@@ -289,3 +289,141 @@ void func_80057D64(void)
     g_current_controller->arg0 = 0x39999;
     func_800534BC();
 }
+
+#include "restart.h"
+extern void func_8004E2D4(void), func_8004E3F0(void), func_80051B10(void);
+extern void func_80064D08(int, int, int, signed char);
+extern int texture_acquire(short, short);
+extern void func_80008B48(void);
+extern void func_80062448(void);
+
+void func_800518AC(void)
+{
+    if (g_current_controller->actor->field78 == 8 ||
+        (g_current_controller != g_player_controller && !g_current_controller->field654)) {
+        RESUME_WITH_TARGET(func_8004E2D4);
+    }
+    if (g_current_controller->action == 0x30F) {
+        RESUME_WITH_TARGET(func_8004E3F0);
+    }
+    if (g_current_controller->field63C->field78 == 15)
+        func_80064D08(0x185, 3, 0, func_80064FA4());
+    else
+        func_80064D08(3, 2, 0, func_80064FA4());
+    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    func_80053028(0, (int)func_800533C8, 2, 0);
+    RESUME_WITH_TARGET(func_80051B10);
+}
+
+void func_80051B10(void)
+{
+    if (g_current_controller->actor->field78 == 11) {
+        int texture = texture_acquire(64, 64);
+        if (texture > 0) {
+            g_current_controller->arg0 = g_current_controller->actor->x;
+            g_current_controller->records = (struct Pickup *)g_current_controller->actor->y;
+            g_current_controller->args[0] = g_current_controller->actor->z;
+            g_current_controller->args[1] = 16;
+            g_current_controller->args[2] = 3;
+            g_current_controller->args[3] = 1;
+            g_current_controller->args[4] = texture;
+            controller_clone_alloc(0x100, func_80062448);
+            g_current_controller->args[1] = 0;
+            controller_clone_alloc(0x100, func_80062448);
+        }
+    }
+    func_80030E98(5, 31);
+    func_800546E8();
+    if ((u16)func_80055FBC() == 0x4000) {
+        g_current_controller->field6A4 = 0;
+        if (g_current_controller->actor->field78 == 11) {
+            func_80031070(3);
+            func_800328FC(g_current_controller->actor);
+        }
+        func_80008B48();
+        controller_wait(1);
+        func_80008B48();
+        controller_wait(1);
+        func_80008B48();
+        controller_wait(1);
+    } else {
+        func_80031070(4);
+    }
+    func_80054038();
+    func_80054218(34);
+}
+
+extern void func_80064B98(int, int, int, int, int);
+
+void func_8004E2D4(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_800572C4(actor);
+    func_80057478(g_current_controller->actor);
+    func_80064B98(19, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
+    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    func_80053028(0, 0, 2, 0);
+    g_current_controller->action = 0x50B;
+    func_80032734(g_current_controller, actor, 0x39999);
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x32666, -0x5A3D7, 0x5A3D, 4, 30);
+    func_800541D4();
+}
+
+void func_8004E3F0(void)
+{
+    Controller *c = g_current_controller;
+    Actor *actor = c->actor;
+    if (actor->fieldE8) {
+        actor->fieldE8 = 0;
+        c->actor->y += 0x800;
+        c->actor->field3C += 0x800;
+    }
+    func_80064B98(19, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
+    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    {
+        Controller *current = g_current_controller;
+        int x = actor->x;
+        current->args[6] = actor->render & 0x10 ? x - 1 : x + 1;
+    }
+    func_80053028(2, 0, 0, 0);
+    actor->flags |= 0x100;
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x59999, -0x5A3D7, 0x5A3D, 4, 30);
+    func_800541D4();
+}
+
+extern byte *field_8010BCF0;
+
+/* The clone copies x, y and z through slots +6F4, +6F8 and +6FC.
+ * The middle word carries a pickup pointer in other processes. */
+void func_80062448(void)
+{
+    /* Materialize the offset before the base load, as required by this schedule. */
+    register u32 offset __asm__("$4") = 0x8738;
+    int palette = palette_acquire(field_8010BCF0 + offset, 256, 0);
+    actor_from_selector((u32 *)field_8010BCF0 + g_current_controller->args[2], 0,
+                        field_8010BCF0, 1);
+    g_current_controller->actor->texture_copy = g_current_controller->args[4];
+    g_current_controller->actor->x = g_current_controller->arg0;
+    g_current_controller->actor->y = (int)g_current_controller->records;
+    g_current_controller->actor->z = g_current_controller->args[0];
+    g_current_controller->floor_y = 0;
+    g_current_controller->actor->fieldDC = 0;
+    g_current_controller->actor->field14 = 0;
+    g_current_controller->actor->phase = 0;
+    g_current_controller->actor->render = g_current_controller->args[1] | 0x1040;
+    g_current_controller->actor->flags = 2;
+    g_current_controller->actor->fieldD8 = 0;
+    g_current_controller->actor->palette = palette - 128;
+    g_current_controller->actor->step = 0x7851;
+    g_current_controller->actor->flags |= 0x2000;
+    actor_list_insert(g_current_controller->actor, &active_actors);
+    func_8002FE54(0, (short)g_current_controller->args[2]);
+    func_80031070(g_current_controller->args[3]);
+    texture_release(g_current_controller->args[4]);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    func_80028564();
+}

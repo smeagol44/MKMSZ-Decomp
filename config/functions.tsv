@@ -693,3 +693,8 @@ start	end	unit	name	status	compiler	scope
 800722B8	80072304	status_callbacks	func_800722B8	match	gcc	global
 80072304	80072350	status_callbacks	func_80072304	match	gcc	global
 80072350	8007239C	status_callbacks	func_80072350	match	gcc	global
+800518AC	80051B10	combat_transitions	func_800518AC	match	gcc	global
+80051B10	80051C90	combat_transitions	func_80051B10	match	gcc	global
+8004E2D4	8004E3F0	combat_transitions	func_8004E2D4	match	gcc	global
+8004E3F0	8004E530	combat_transitions	func_8004E3F0	match	gcc	global
+80062448	800625BC	combat_transitions	func_80062448	match	gcc	global

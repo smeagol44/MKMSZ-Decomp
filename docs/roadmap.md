@@ -25,3 +25,7 @@ Trace writers to the action slots and audio hook, then extend the other indirect
 3. Run `make matrix`. Check emitted length, first differing word offset, ELF relocations and control flow. Inspect build/c/NAME.elf immediately after the chosen optimization build. The matrix ends at O3. Run `make mixed` to return to O2.
 4. After exact comparison change the status to match. Confirm the linked hash against the original slice, then add the SHA-256 and scope/name to config/matches.sha256. Run `make census` and inspect changes to build/census.json against config/census.json. Update the snapshot only after explaining the differences. Run `make test verify`, `python tools/units.py` and `python tools/progress.py --census` and update the measurements. Reserve `make audit` and `make traces` for authorized emulation. CI compares compiled hashes with these reviewed records. Only a local build with the original ROM can establish full identity.
 5. Commit code, tooling and evidence only. Review the staged file list before opening the PR. Keep generated assets and private metadata external.
+
+## Midway follow-up
+
+Preserve the [697 matches](midway.md). Start with the seven constant restarts in global 80008EC4. Recover the conditional saved-entry writes before factoring each restart. Compare linked words and frame size. Expand recognition of register-held targets only with predecessor and delay-slot checks. Keep the historical Task 6 reports frozen.

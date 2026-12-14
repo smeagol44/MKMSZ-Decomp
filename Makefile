@@ -50,6 +50,7 @@ M2C ?= ../m2c
 census:
 	$(PYTHON) tools/census.py "$(ROM)" $(GHIDRA_ARG)
 	$(PYTHON) tools/queue_c.py
+	$(PYTHON) tools/restarts.py "$(ROM)"
 
 audit: verify census
 	$(PYTHON) tools/units.py

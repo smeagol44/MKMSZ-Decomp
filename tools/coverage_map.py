@@ -21,7 +21,7 @@ GROUPS = {
 }
 
 
-CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width"}
+CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_80062448"}
 
 
 def production(counts, matched, manifest, mode):

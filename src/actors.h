@@ -50,7 +50,7 @@ typedef struct Actor {
     int fieldD8;
     struct Pickup *fieldDC;
     u32 fieldE0, fieldE4;
-    byte padE8[4];
+    u32 fieldE8;
     u16 fieldEC;
     byte padEE[10];
     short fieldF8;

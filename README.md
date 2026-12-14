@@ -2,7 +2,7 @@
 
 An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for Nintendo 64, USA Rev. 0. The baseline is the original game. Supply your own clean, big-endian ROM.
 
-**692 of 694 maintained C functions match, covering 71,128 of 811,908 mapped CPU bytes (8.7606%).** The assembly and mixed builds each reproduce the original 16 MiB ROM. The optional external SDK build also matches and covers 85,348 mapped bytes from C after accounting for overlap. [Task 6](docs/task6.md) separates likely game code, audio, other library candidates and SDK evidence. The total number of game functions remains unknown.
+**697 of 699 maintained C functions match, covering 73,100 of 811,908 mapped CPU bytes (9.0035%).** The assembly and mixed builds each reproduce the original 16 MiB ROM. The optional external SDK build also matches and covers 87,320 mapped bytes from C after accounting for overlap. [Midway follow-up](docs/midway.md) adds five matches. [Task 6](docs/task6.md) separates likely game code, audio, other library candidates and SDK evidence. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|

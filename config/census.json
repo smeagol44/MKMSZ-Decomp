@@ -1,17 +1,17 @@
 {
   "global": {
     "entries": {
-      "confirmed": 744,
-      "direct_or_documented": 798,
-      "address": 399,
+      "confirmed": 749,
+      "direct_or_documented": 797,
+      "address": 395,
       "after_return": 292
     },
     "bytes": {
-      "confirmed_root_flow": 87580,
+      "confirmed_root_flow": 89552,
       "startup_alignment": 20,
-      "weak_flow": 173540,
+      "weak_flow": 171940,
       "detached_return": 1788,
-      "direct_root_flow": 357648,
+      "direct_root_flow": 357276,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -32,10 +32,10 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 87960,
-    "direct": 445608,
-    "linked_roots": 1162,
-    "linked_bytes": 252752
+    "strong": 89932,
+    "direct": 447208,
+    "linked_roots": 1167,
+    "linked_bytes": 254724
   },
   "overlay_water": {
     "entries": {
@@ -240,17 +240,17 @@
   },
   "total": {
     "entries": {
-      "confirmed": 779,
-      "direct_or_documented": 941,
-      "address": 452,
+      "confirmed": 784,
+      "direct_or_documented": 940,
+      "address": 448,
       "after_return": 323
     },
     "bytes": {
-      "confirmed_root_flow": 92832,
+      "confirmed_root_flow": 94804,
       "startup_alignment": 20,
-      "weak_flow": 223140,
+      "weak_flow": 221540,
       "detached_return": 4748,
-      "direct_root_flow": 489552,
+      "direct_root_flow": 489180,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -271,12 +271,12 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 93212,
-    "direct": 582764,
-    "linked_roots": 1203,
-    "linked_bytes": 260076,
-    "reviewed_functions": 775,
-    "reviewed_bytes": 91292,
+    "strong": 95184,
+    "direct": 584364,
+    "linked_roots": 1208,
+    "linked_bytes": 262048,
+    "reviewed_functions": 780,
+    "reviewed_bytes": 93264,
     "matching_outside_flow": 28,
     "flow_bytes": 805904
   }
