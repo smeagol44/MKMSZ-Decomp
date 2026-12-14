@@ -53,11 +53,57 @@ def annotate(asm, pc, tables):
     return "\n".join(lines + [".section .rodata"] + data) + "\n"
 
 
+def split_joined_call(code):
+    """Try restoring a call in both arms of a merged argument setup.
+
+    Match only the m2c shape with two literal arguments, a zero and a shared
+    signed byte result. No intervening effects or later uses of the locals.
+    """
+    literal = r"(?:0x[0-9A-Fa-f]+|[0-9]+)"
+    pattern = re.compile(
+        r"^(?P<indent> +)(?P<value>var_\w+) = (?P<get>func_[0-9A-F]{8}\(\));\n"
+        rf"(?P=indent)(?P<x>var_\w+) = (?P<a>{literal});\n"
+        rf"(?P=indent)(?P<y>var_\w+) = (?P<b>{literal});\n"
+        r"(?P<outer> *)\} else \{\n"
+        r"(?P=indent)(?P=value) = (?P=get);\n"
+        rf"(?P=indent)(?P=x) = (?P<c>{literal});\n"
+        rf"(?P=indent)(?P=y) = (?P<d>{literal});\n"
+        r"(?P=outer)\}\n"
+        r"(?P=outer)(?P<call>func_[0-9A-F]{8})\((?P=x), (?P=y), 0, (?P=value)\);$",
+        re.M,
+    )
+    for m in pattern.finditer(code):
+        names = [m[k] for k in ("x", "y", "value")]
+        if len(set(names)) != 3 or any(
+            len(re.findall(rf"\b{name}\b", code)) != 4 for name in names
+        ):
+            continue
+        if not re.search(rf"^ +s8 {m['value']};$", code, re.M):
+            continue
+        if not re.search(rf"^s8 {re.escape(m['get'])};", code, re.M):
+            continue
+        if not all(re.search(rf"^ +s32 {n};$", code, re.M) for n in names[:2]):
+            continue
+
+        def arm(x, y):
+            return f"{m['indent']}{m['call']}({m[x]}, {m[y]}, 0, {m['get']});"
+
+        replacement = arm("a", "b") + "\n" + m["outer"] + "} else {\n"
+        replacement += arm("c", "d") + "\n" + m["outer"] + "}"
+        yield code[: m.start()] + replacement + code[m.end() :]
+
+
 def refinements(code, diagnostic):
     # Near matches only. A range test on the original wide value can coexist
     # with low-half equality checks. Widen the temporary, not the field load.
     if diagnostic["word_edits"] > 24:
         return
+    if (
+        len(diagnostic["changes"]) == 1
+        and diagnostic["changes"][0].get("opcode_edits") == 0
+    ):
+        for variant in split_joined_call(code):
+            yield "split_joined_call", variant
     for var in re.findall(r"^    u16 (\w+);$", code, re.M):
         if var + " & 0xFFFF" in code and var + " - 0x" in code:
             yield "range", code.replace("    u16 " + var + ";", "    u32 " + var + ";")

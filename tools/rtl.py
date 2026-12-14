@@ -46,6 +46,7 @@ def measure(rom):
                 "controller_clone_alloc",
                 "texture_release",
                 "text_width",
+                "func_80062448",
             )
         ):
             continue
@@ -55,7 +56,7 @@ def measure(rom):
         trials = [(None, source)]
         if name == "shinnok_amulet":
             trials = [(i, unpin(source, i)) for i in range(16)]
-        if name in ("controller_clone_alloc", "text_width"):
+        if name in ("controller_clone_alloc", "text_width", "func_80062448"):
             plain = re.sub(r'register ([^;\n]+?) __asm__\("\$\d+"\)', r"\1", source)
             require(plain != source, "review register binding")
             trials.append(("plain", plain))

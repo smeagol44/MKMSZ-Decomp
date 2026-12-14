@@ -29,3 +29,26 @@ Checked revisions are pinned below. Paths in command examples can refer to stand
 | [ultralib](https://github.com/decompals/ultralib/tree/e24c836796df4bf520ff8b11a5c9d2cea3a66cbd), [n64sym](https://github.com/shygoo/n64sym/tree/ccf4600f3389f1a84bde23339225cf372fdf7712) | Local masked probes and independent signature scan. Run the latter with `make -C ../n64sym` then `../n64sym/bin/n64sym "$ROM" -s -o build/sdk-candidates.txt`. Treat aliases and short signatures as leads. |
 
 No original Midway source, MAP file or authenticated game-function symbol table was established. The PlayStation compilation is useful for scope, candidate discovery and differential execution. Original N64 bytes remain decisive.
+
+## Supplementary Midway evidence
+
+Read-only review on 2026-12-14. Commit links pin the inspected trees. License labels describe project files only. We copied no vendor code or assets and ran no external port. [Binary checks and results](midway.md).
+
+| Source | Inspection and limits |
+|---|---|
+| [cultofblue/MKTrilogyN64Recomp](https://github.com/cultofblue/MKTrilogyN64Recomp/tree/f589dfc2227a118e0706c4bd9fbaca487d68b7b7) | ROM_MAP.md, mkt.us.toml, aspMain.us.toml and find_hidden_funcs.py. Verified the context addresses and audio text below. A return and unlabelled successor alone cannot establish a new entry. |
+| [kingzmanh/mortal-kombat-trilogy-n64-pc-native](https://github.com/kingzmanh/mortal-kombat-trilogy-n64-pc-native/tree/c0e489348ec54937fe8edc06c984f2a14dd6d6f0) | NOTES.md, tools/mktsyms.py and recomp/mkt.syms.toml. Counted 3,913 rows in 25 sections, with overlapping exception extents. Treat these as proposals. GPLv3 license file. |
+| [MaryNCRT/Ultimate-Mortal-Kombat-3-iOS-Decompiled](https://github.com/MaryNCRT/Ultimate-Mortal-Kombat-3-iOS-Decompiled/tree/0a0af40e37bf05d446187d6b86333ca0544ccee7) | GPL-2.0-or-later. Read progress.py, stabs.py, difftest/harness.c, mk3logic.h, other.c, mkreact.c and mkzap.c. See the verification limits below. |
+| [RetailGameSourceCode/UltimateMortalKombat3](https://github.com/RetailGameSourceCode/UltimateMortalKombat3/tree/ad34af12e479e0643e47336024cca687f76f8314) | README calls the PS1 tree incomplete. MKOS and MKOBJ supply vocabulary and list operations. No source import. |
+| [ArchivesML/UMK3-3DO-src](https://github.com/ArchivesML/UMK3-3DO-src/tree/d34a2e96e4bdf4624190ef2d813dff2afb2a42c2) | MKOS.C/H, MKOBJ.C/H and MKANI.C/H share Git blob IDs with the RetailGameSourceCode copies. The platform label does not prove a separate port. |
+| [K4thos/UMK3_3DO](https://github.com/K4thos/UMK3_3DO/tree/9d6713b858500ad13e79cb71862eeb2a8267cbd6) | README describes partial 3DO/PSX material. MKOS.C matches ArchivesML after CR removal. Count it once. |
+| [PocketLucho/MORTALKOMBAT-RECOMP](https://github.com/PocketLucho/MORTALKOMBAT-RECOMP/tree/bb4fb2a74d09a4edda07ff51c2133b2a183f0d9a) | BSD-3-Clause. tools/recomp/mkrecomp.cpp exposes MK3 and UMK3 entry-point inputs. No arcade binaries tested. |
+| [macielrecomp/triunit-recomp](https://github.com/macielrecomp/triunit-recomp/tree/985f27ba90cf341e4b9157975441e79c3b6a018a) | BSD-3-Clause. tools/acceptance/manifest.py hashes generated files and route receipts. Use separate reproducibility and behavior checks. |
+| [DabDavis/UMK3-Arcade-Decomp](https://github.com/DabDavis/UMK3-Arcade-Decomp/tree/9a94e846416f004530271f1941d0ae7e6afb666b) | MIT. tools/flow.py and symbols.txt use TMS34010 bit addresses and distinguish unverified watch labels. No byte offset transfer. |
+| [DabDavis/umk3-rust](https://github.com/DabDavis/umk3-rust/tree/0569092fe37ce69a551c5ea191d2afe61a763914) | MIT. port/src/funcs/process.rs links create and kill operations to the same arcade bit-address model. Related implementation evidence only. |
+| [fonic/wcdatool](https://github.com/fonic/wcdatool/tree/69c770f477652bf43c7b1237f9a9f2b72712b289) | README and tree include an MK3 example. No MKT executable in the inspected Executables tree. Watcom fixups cannot establish the N64 ABI. |
+| [gmejia11/UMK3-Vita](https://github.com/gmejia11/UMK3-Vita/tree/b91a317d4c8047b5dee743d7f56854d678c0392f) | README credits MaryNCRT. The logic header has the same Git blob ID. GPL-2.0-or-later, derivative evidence. |
+
+The [preserved forum post](https://thecodelair.com/assemblergames/threads/70038/) lists N64 Trilogy, Windows and PlayStation archives and a bundle hash. The post is secondary testimony. The contents, revision, rights and hash remain unauthenticated. No bundle was imported. [Ryiron’s review](https://ryiron.wordpress.com/2020/05/26/ultimate-mortal-kombat-source-code-review/) points back to RetailGameSourceCode.
+
+MaryNCRT reports 109 + 291 + 2,172 = 2,572 functions. The tree contains 24 logic C files, including port additions. The counter requires an external function map. The claimed STABS counts and binary equivalence remain unverified without the matching Mach-O. PROGRESS.md describes runtime checks for the 291 front-end functions. VERIFICATION.md acknowledges skipped scenarios and four manually adjudicated differences. The iOS reconstruction sets a handler at +4 and resets a frame index at +A4 in a 268-byte thread. Its switch-based reactions do not establish N64 stack offsets or original names.
