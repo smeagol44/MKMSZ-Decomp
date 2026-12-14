@@ -10,6 +10,7 @@ import rabbitizer as rz
 
 from layout import OUT, SHA, audit_audio, audit_code, digest, layout, read_rom, require
 from contexts import build_contexts
+from rsp_data import graphics
 from native import CROSS, compile_all, records, run
 
 rz.config.regNames_namedRegisters = False
@@ -147,6 +148,7 @@ def build(rom, mode, metadata, ultra=None):
             require(int(row["end"],16) <= 0x8007CA64 or int(row["start"],16) >= 0x8007CBBC,
                     "C overlaps maintained assembly")
     assemble(regions, rom, {**matched, **maintained, **sdk}, metadata)
+    gfx = graphics(regions) if mode != "asm" else {}
     output = bytearray()
     counts = Counter()
     listing = ["start\tend\trole\tname\tsha256"]
@@ -166,6 +168,13 @@ def build(rom, mode, metadata, ultra=None):
                 block, size_data = relocate(r, block, next(t for t in regions if t.name == "global"))
                 counts["binary"] -= size_data
                 counts["relocated_data"] += size_data
+            if r.name in gfx:
+                offset, generated = gfx[r.name]
+                n = len(generated)
+                require(offset + n <= len(block), "RSP data outside region")
+                block = block[:offset] + generated + block[offset+n:]
+                counts["binary"] -= n
+                counts["relocated_data"] += n
         compare(block, rom[r.start:r.end], r.start)
         counts[r.role] += size
         output.extend(block)

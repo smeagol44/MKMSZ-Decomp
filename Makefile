@@ -151,3 +151,7 @@ large: census
 
 actor-pair:
 	$(PYTHON) tools/actor_pair.py "$(ROM)" "$(PS1)"
+
+.PHONY: large-live
+large-live: scale-live
+	$(PYTHON) tools/large.py "$(ROM)" "$(M2C)" --live -j "$(JOBS)"

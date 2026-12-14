@@ -12,6 +12,7 @@ from large import annotate, refinements
 from layout import digest, layout, rows, SIZE
 from native import records
 from packages import decode
+from rsp_data import graphics
 from review import balanced, boundary
 from selector_data import relocate, BASE, TARGETS
 
@@ -118,6 +119,19 @@ class DataTests(unittest.TestCase):
         for bad in [pack(1, 258, 257), pack(1, 65), pack(0, 65, 257), pack(2, 65, 257)]:
             with self.assertRaises(ValueError):
                 decode(bad)
+
+    def test_graphics_regions(self):
+        regions = layout()[0]
+        task, loads = graphics(regions).values()
+        self.assertEqual(
+            (task[0], len(task[1]), loads[0], len(loads[1])), (8, 32, 0, 40)
+        )
+        self.assertEqual(
+            struct.unpack_from(">IHH", loads[1], 32), (0x1358, 0x6F, 0x18C0)
+        )
+        self.assertEqual(
+            sum(size + 1 for _, size, _ in struct.iter_unpack(">IHH", loads[1])), 0x13C8
+        )
 
     def test_selector_slots(self):
         regions = {r.name: r for r in layout()[0]}

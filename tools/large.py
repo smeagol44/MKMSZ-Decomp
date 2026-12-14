@@ -85,11 +85,11 @@ def refinements(code, diagnostic):
 
 
 def attempt(job):
-    r, goal, folder, tables = job
+    r, goal, folder, tables, root = job
     a = r["entry"]
     pc = int(a, 16)
     name = "func_" + a
-    dest = OUT / "large_trials" / folder.name
+    dest = root / folder.name
     dest.mkdir(parents=True, exist_ok=True)
     native.OUT = dest
     asm = (folder / "input.s").read_text()
@@ -211,6 +211,9 @@ def main():
     p.add_argument("rom")
     p.add_argument("m2c", type=Path)
     p.add_argument("--baseline", type=Path, default=OUT / "scale")
+    p.add_argument(
+        "--live", action="store_true", help="use the latest local live sweep"
+    )
     p.add_argument("-j", type=int, default=4)
     args = p.parse_args()
     sys.path.insert(0, str(args.m2c.resolve()))
@@ -224,34 +227,37 @@ def main():
             ">" + r["count"] + "I", rom, reg.start + base - reg.vma
         )
         tables.setdefault(r["scope"], []).append((int(r["site"], 16), base, targets))
-    require(
-        (args.baseline / "live-all.tsv").read_bytes()
-        == Path("experiments/task6_baseline.tsv").read_bytes(),
-        "use frozen Task 5 sweep",
-    )
+    plan = args.baseline / "live-all.tsv"
+    if not args.live:
+        require(
+            plan.read_bytes() == Path("experiments/task6_baseline.tsv").read_bytes(),
+            "use frozen Task 5 sweep",
+        )
+    root = OUT / ("large_live_trials" if args.live else "large_trials")
     jobs = [
         (
             r,
             slice_at(rom, regs, r),
             args.baseline / (r["scope"] + "_" + r["entry"]),
             tables.get(r["scope"], []),
+            root,
         )
-        for r in rows("experiments/task6_baseline.tsv")
+        for r in rows(plan)
         if int(r["bytes"]) > 512
     ]
     with Pool(args.j) as pool:
         result = pool.map(attempt, jobs, chunksize=1)
     write(
-        OUT / "large.tsv",
+        OUT / ("large_live.tsv" if args.live else "large.tsv"),
         "scope entry bytes split before after method trials frame trial_frame annotated switch_draft",
         result,
     )
     print(
         len(result),
         "large",
-        sum(r[4] != None for r in result),
+        sum(r[4] is not None for r in result),
         "originally linked",
-        sum(r[5] != None for r in result),
+        sum(r[5] is not None for r in result),
         "linked",
         sum(r[5] == 0 for r in result),
         "exact",
