@@ -1,0 +1,237 @@
+"""Disjoint byte accounting and leads for the remaining static investigation."""
+
+import argparse
+import struct
+from collections import Counter, defaultdict
+from layout import SIZE, OUT, read_rom, layout, rows, require
+from frontier import write
+from native import records
+
+GROUPS = {
+    "motion_combat": "motion combat combat_transitions history",
+    "decisions": "decisions",
+    "animation_actions": "animation actions action_sequences control_actions sequence_actions streams",
+    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions",
+    "graphics_resources": "resources effect_actions files descriptor",
+    "math": "engine_math",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup",
+    "pickup_inventory": "manager pickups special awards inventory rewards",
+    "utilities": "arena deque utility platform",
+    "library_candidates": "memory byte_fill",
+}
+
+
+def group(r, sdk):
+    if r["scope"] != "global":
+        return r["scope"]
+    if r["start"] in sdk:
+        return "sdk"
+    if r["unit"].startswith("audio_"):
+        return "audio"
+    return next(
+        (name for name, units in GROUPS.items() if r["unit"] in units.split()), "other"
+    )
+
+
+def subsystem(manifest, sdk):
+    totals = defaultdict(Counter)
+    for r in manifest:
+        c = totals[group(r, sdk)]
+        size = int(r["end"], 16) - int(r["start"], 16)
+        c["attempted"] += 1
+        c["bytes"] += size
+        if r["status"] == "match":
+            c["matched"] += 1
+            c["exact"] += size
+    for label, c in sorted(totals.items()):
+        yield (label, c["matched"], c["attempted"], c["exact"], c["bytes"])
+
+
+def external(data, region):
+    """Aligned raw words only. Require an ra spill/reload in a balanced frame."""
+    start, end = region.start, region.end
+    ret = start
+    while (ret := data.find(b"\x03\xe0\x00\x08", ret, end)) != -1:
+        site = ret
+        ret += 1
+        if site % 4 or site + 8 > end:
+            continue
+        read = lambda pos: struct.unpack_from(">I", data, pos)[0]
+        begin = None
+        for exit_site in (site + 4, site - 4, site - 8):
+            if exit_site < start:
+                continue
+            delta = read(exit_site)
+            frame = delta & 65535
+            if delta >> 16 != 0x27BD or not (0 < frame < 32768 and frame % 8 == 0):
+                continue
+            for i in range(site - 4, max(site - 40, start - 4), -4):
+                load = read(i)
+                if load >> 16 != 0x8FBF or load & 65535 >= frame:
+                    continue
+                for p in range(i - 4, max(start - 4, site - 16384), -4):
+                    if read(p) == 0x27BE0000 - frame and any(
+                        read(k) == load + 0x20000000
+                        for k in range(p + 4, min(p + 100, i), 4)
+                    ):
+                        begin = f"{p:08X}"
+                        break
+                if begin:
+                    break
+            if begin:
+                break
+        yield region.name, f"{site:08X}", begin
+
+
+def ledger(regions, ownership, manifest, sdk, context):
+    labels = Counter()
+    claimed = {}
+    for r in regions:
+        if r.role in ("cpu", "asm"):
+            continue
+        if r.name == "ipl3":
+            key = "ipl3"
+        elif r.name.startswith("rsp_") and "data" not in r.name:
+            key = "rsp_windows"
+        elif r.role in ("unknown", "fill"):
+            key = r.role
+        elif r.name.startswith("file_") and r.role == "binary":
+            key = "package_payload_unresolved"
+        else:
+            key = "data_windows"
+        labels[key] += r.end - r.start
+
+    def claim(scope, pc, size, label):
+        for addr in range(pc, pc + size, 4):
+            require((scope, addr) not in claimed, "overlapping classifications")
+            claimed[scope, addr] = label
+
+    for r in sdk:
+        label = {"I": "sdk_verified", "I+clear": "sdk_variant"}.get(
+            r.get("profile"), "sdk_masked_only"
+        )
+        claim("global", int(r["start"], 16), int(r["size"]), label)
+    for r in context:
+        claim("global", int(r["start"], 16), int(r["size"]), "context_asm")
+    for r in manifest:
+        if r["status"] != "match" or group(r, {s["start"] for s in sdk}) == "sdk":
+            continue
+        start = int(r["start"], 16)
+        label = "game_c"
+        if r["scope"] == "global" and start >= 0x8007CBD0:
+            label = (
+                "audio_c" if r["unit"].startswith("audio_") else "library_candidate_c"
+            )
+        claim(r["scope"], start, int(r["end"], 16) - start, label)
+    for row in ownership:
+        for pc in range(int(row["start"], 16), int(row["end"], 16), 4):
+            label = claimed.pop((row["scope"], pc), None)
+            if label is None:
+                if row["scope"] == "global" and pc < 0x8000043C:
+                    label = "startup_asm"
+                else:
+                    label = "unassigned_" + row["class"]
+            labels[label] += 4
+    require(not claimed and sum(labels.values()) == SIZE, "unreconciled ownership")
+    return sorted(labels.items())
+
+
+def main(rom):
+    regions = layout()[0]
+    by_name = {r.name: r for r in regions}
+    catalog = {r["start"]: r for r in rows("config/sdk.tsv")}
+    for r in rows("config/sdk_verified.tsv"):
+        existing = catalog.get(r["start"], r)
+        require(
+            all(existing[k] == r[k] for k in ("size", "name")), "SDK extent mismatch"
+        )
+        catalog[r["start"]] = r
+    sdk = list(catalog.values())
+    ownership = rows(OUT / "ownership.tsv")
+    manifest = records()
+    write(
+        OUT / "ledger.tsv",
+        "classification bytes",
+        ledger(regions, ownership, manifest, sdk, rows("config/context.tsv")),
+    )
+    write(
+        OUT / "subsystems.tsv",
+        "group exact attempted exact_bytes attempted_bytes",
+        subsystem(manifest, {r["start"] for r in sdk}),
+    )
+    raw = [x for r in regions if r.role not in ("cpu", "asm") for x in external(rom, r)]
+    write(OUT / "outside.tsv", "region return_rom frame_lead_rom", raw)
+    print(
+        len(raw),
+        "aligned returns outside CPU windows,",
+        sum(bool(x[2]) for x in raw),
+        "frame leads",
+    )
+
+    def word(scope, pc):
+        r = by_name[scope]
+        i = pc - r.vma + r.start
+        require(r.start <= i <= r.end - 4, scope)
+        return struct.unpack_from(">I", rom, i)[0]
+
+    edges = rows(OUT / "flow.tsv")
+    indirect = []
+    callbacks = {(r["owner"], r["callback"]) for r in rows(OUT / "pickups.tsv")}
+    for e in edges:
+        if e["kind"] != "jalr":
+            continue
+        scope = e["scope"]
+        pc = int(e["site"], 16)
+        reg = (word(scope, pc) >> 21) & 31
+        prev = word(scope, pc - 4)
+        # Adjacency only, including possible alternative incoming paths.
+        offset = (
+            (prev & 32767) - (prev & 32768)
+            if prev >> 26 == 35 and (prev >> 16) & 31 == reg
+            else None
+        )
+        targets = len(callbacks) if (scope, pc) == ("global", 0x800393CC) else None
+        indirect.append((scope, e["entry"], e["site"], reg, offset, targets))
+    write(
+        OUT / "indirect.tsv",
+        "scope entry site register preceding_lw_offset stock_targets",
+        indirect,
+    )
+    print(
+        len(indirect),
+        "jalr,",
+        sum(r[4] is not None for r in indirect),
+        "adjacent loads",
+    )
+    roots = {(r["owner"], r["entry"]) for r in rows(OUT / "process_entries.tsv")}
+    scope = "overlay_fortress"
+    for pc in (0x802EF304, 0x802EFDA8):
+        require((scope, f"{pc:08X}") in roots, "clone entry")
+        require(
+            word(scope, pc) >> 16 == 0x3C03
+            and word(scope, pc + 4) >> 16 in (0x8C63, 0x8463),
+            "Fortress entry load",
+        )
+        require(word(scope, pc + 8) >> 16 == 0x27BD, "Fortress interior frame setup")
+    transfers = Counter(
+        e["kind"] for e in edges if e["scope"] == "global" and e["target"] == "80096594"
+    )
+    require(
+        transfers == Counter(call=2, jump=3, tail_candidate=1), "review shared dispatch"
+    )
+    require(
+        any(
+            r["scope"] == "global"
+            and r["class"] == "shared"
+            and r["start"] == "80096594"
+            and r["end"] == "80096710"
+            for r in ownership
+        ),
+        "shared extent",
+    )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("rom")
+    main(read_rom(p.parse_args().rom))

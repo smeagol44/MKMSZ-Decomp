@@ -102,3 +102,21 @@ divergence: mixed
 
 record-pairs:
 	$(PYTHON) tools/record_pairs.py "$(ROM)" "$(PS1)"
+
+JOBS ?= 4
+.PHONY: scale scale-live rtl coverage sdk-exact
+scale:
+	$(PYTHON) tools/scale.py "$(ROM)" "$(M2C)" -j "$(JOBS)"
+
+scale-live: census
+	$(PYTHON) tools/frontier.py "$(ROM)"
+	$(PYTHON) tools/scale.py "$(ROM)" "$(M2C)" --live -j "$(JOBS)"
+
+rtl:
+	$(PYTHON) tools/rtl.py "$(ROM)"
+
+coverage: census
+	$(PYTHON) tools/coverage_map.py "$(ROM)"
+
+sdk-exact: sdk
+	$(PYTHON) tools/sdk_exact.py "$(ROM)"

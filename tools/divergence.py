@@ -235,7 +235,7 @@ def compare_trial(rom, name, path):
     original = native.OUT
     try:
         native.OUT = dest
-        obj = dict(native.compile_unit("trial", "-O2", Path(path)))[name]
+        obj = dict(native.compile_unit(row["unit"], "-O2", Path(path)))[name]
         trial = native.link(name, obj, start, native.symbols_for(row, manifest), "-O2")
     finally:
         native.OUT = original

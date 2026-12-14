@@ -1,22 +1,20 @@
 # Next assignments
 
-## 1. Close the Amulet and resource dependencies
+## 1. Recover allocator control flow
 
-Read [Task 4](task4.md) and use the [runtime protocol](runtime.md). Preserve the 305 exact C hashes, particularly the 496-byte manager frame. Start at 800490CC. The separate resume pointer fixes the end of the function. Trace the reload of the player controller across the branch-likely at 80049134 and the two saved flags at 80049184. Compare with the original using the new block reports. Check the -fno-expensive-optimizations texture acquisition result at 8001C3CC. Solve its remaining index-register choice and test the whole resource unit before changing compiler settings.
+Read [Task 5](task5.md). Preserve the 397 reviewed hashes. Compare the three edits in experiments/clone.c against the compiler's first jump pass. Resolve the missing null path without editing generated code. Investigate the strided deque initializer and stack allocation of actor_list_insert. For the Amulet, use the existing mask study to seek a portable version with identical bytes.
 
-Then tackle the descending induction variable at 80028280 and free-list ordering at 8002830C, followed by the strided list initializer at 80002488. Keep mask, child argument and null behavior. Submit the next coherent groups of the 78 exact drafts in build/bench/review.tsv after source review and independent comparison. One has a library signature. Reserve a new validation cohort before extending the compiler search.
+## 2. Work from the live queue
 
-## 2. Review entry candidates and unresolved transfers
+Run `make scale-live`. Review calls and field use in the 8003FD30 process family and confirm the 8002ECC0 and 8005BE14 boundaries independently. Address the large-function failures in m2c type recovery, data placement and control flow before expanding the permutation budget. Both Task 4 and Task 5 cohorts are now historical. Reserve untouched families from newly established extents for future independent testing.
 
-Investigate the two Fortress interior labels, 380 shared bytes, 365 post-return proposals and three possible slot copies. Extend setup recovery past basic blocks only when all incoming values agree. Separate the known stock table destinations of 800393CC from other indirect calls. Identify whether PS1 Bridge refreshes its records by overlay reload.
+## 3. Improve the census and linking
 
-## 3. Expand the reproducible build
-
-Recover object boundaries, data relocations and jump tables. Extend contiguous linking while preserving per-function hashes. Use a second independent signature before identifying ambiguous SDK symbols. Investigate the resource package formats and RSP text tails separately from CPU progress.
+Keep the two Fortress interior labels separate from their clone entry addresses. Investigate the 380-byte dispatch tail and the non-record indirect calls, 365 post-return proposals, alignment and possible copied delay slots. Extend context across predecessors only on agreement. Extend PFS ownership beyond the signature catalog with a separate review. Preserve unique translation-unit and overlay identities. Resolve object boundaries, jump tables and data relocations.
 
 ## 4. Extend validation
 
-Use owner-authorized runtime observations to resolve persistence and scheduler behavior. Exercise nonmatching C and native dependencies with synchronized inputs. Retain the host deque reference and add boundary cases for other reconstructed data structures.
+Use the [manual protocol](runtime.md) for scheduler and persistence questions. PS1 Bridge record refresh remains open. Use owner-authorized runtime observations only. Keep the host deque reference and add boundary cases for other data structures.
 
 ## Workflow for one function
 

@@ -16,7 +16,7 @@ void controller_pool_init(void)
     controller_count = 0;
     controller_sentinel.next = 0;
     free_controllers = controller_pool;
-    for (i = 63; i >= 0; i--)
+    for (i = 0; i < 64; i++)
         controller_pool[i].next = &controller_pool[i + 1];
     controller_pool[64].next = 0;
     g_current_controller = &controller_sentinel;

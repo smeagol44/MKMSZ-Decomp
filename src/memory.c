@@ -5,6 +5,16 @@ typedef struct {
     u32 start, cursor, length, fieldC;
 } Arena;
 
+typedef struct PairLink {
+    struct PairLink *next, *prev;
+} PairLink;
+
+void func_80088D7C(PairLink *node)
+{
+    if (node->next) node->next->prev = node->prev;
+    if (node->prev) node->prev->next = node->next;
+}
+
 void func_80088DB0(Arena *arena, u32 address, u32 length)
 {
     int pad = 16 - (address & 15);
@@ -23,6 +33,18 @@ typedef struct {
     Link *head;
 } ListView;
 extern ListView *field_800A8210;
+
+Link *func_800892BC(void)
+{
+    ListView *list = field_800A8210;
+    Link *head = list->head, *result = 0;
+    if (head) {
+        result = head;
+        list->head = result->next;
+        result->next = 0;
+    }
+    return result;
+}
 
 void func_800892E8(Link *entry)
 {
