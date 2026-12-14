@@ -31,7 +31,8 @@ def verify_units():
     rows = native.records()
     folder = OUT / "units"
     folder.mkdir(parents=True, exist_ok=True)
-    hashes = dict(reversed(line.split()) for line in open("config/matches.sha256"))
+    with open("config/matches.sha256") as f:
+        hashes = dict(reversed(line.split()) for line in f)
     lines = ["scope\tstart\tend\tunit\tfunctions"]
     for group in clusters(rows):
         first = group[0]

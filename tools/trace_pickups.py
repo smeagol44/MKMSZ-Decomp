@@ -85,7 +85,9 @@ def run(
     disabled=False,
     cancel=False,
     held=0,
-    selector=0
+    selector=0,
+    batch=None,
+    stacked=False,
 ):
     machine = Machine(image if ps else image[0x1000:0xB4FC0], ps)
     cpu, fmt = machine.cpu, machine.fmt
@@ -122,7 +124,9 @@ def run(
     set_half(0x800D8074 if ps else 0x802C18F8, selector)
     put(GP + 0xA0C if ps else 0x80111FC8, 0xFFFFA000)
     put(GP + 0xA14 if ps else 0x802C1004, 0x6000)
-    put(CTRL + 0x6F4 - delta, 1)
+    group = batch or [item]
+    pool = [ACTOR] + [0x80136000 + 0x118 * i for i in range(len(group) - 1)]
+    put(CTRL + 0x6F4 - delta, len(group))
     put(CTRL + 0x6F8 - delta, RECORD)
     put(PLAYER + 0x6E0 - delta, HERO)
     put(PLAYER + 0x638 - delta, INPUT)
@@ -134,24 +138,31 @@ def run(
     set_half(action, 0x303)
     if not ps:
         put(0x802D0E34, ACTOR)
+        for a, b in zip(pool, pool[1:]):
+            put(a, b)
         put(0x80111DC8, CHILD)
     machine.write(machine.live, [7] * slots + [EMPTY] * (10 - slots))
-    fields = list(item["words"])
     # Translate the same test vector into both ABIs. The PS1 callback is a spy.
-    if ps:
-        fields[6] = AWARD
-    if reveal:
-        fields[5] &= ~0x8000
-    fields[11] = int(disabled)
-    machine.write(RECORD & 0x3FFFFF, fields)
-    put(HERO + 0x2C, (fields[0] - dx) & EMPTY)
-    put(HERO + 0x30, (fields[1] - dy) & EMPTY)
-    put(BANK + 4 * fields[9], item["descriptor"] - item["bank"])
+    for i, row in enumerate(group):
+        fields = list(row["words"])
+        if ps:
+            fields[6] = AWARD
+        if reveal:
+            fields[5] &= ~0x8000
+        if stacked:
+            fields[:2] = item["words"][:2]
+        fields[11] = int(disabled)
+        machine.write((RECORD & 0x3FFFFF) + i * 48, fields)
+        put(BANK + 4 * fields[9], row["descriptor"] - row["bank"])
+    put(HERO + 0x2C, (item["words"][0] - dx) & EMPTY)
+    put(HERO + 0x30, (item["words"][1] - dy) & EMPTY)
+    allocated = iter(pool)
     events = []
     waits = 0
     done = False
     hook = {p if ps else n: (name, argc) for name, n, p, argc in HOOKS if (p if ps else n)}
-    hook[fields[6]] = ("award", 2)
+    for row in group:
+        hook[AWARD if ps else row["callback"]] = ("award", 2)
 
     # Enter the actual N64 player process via the installed function pointer.
     # Resume the suspended manager after the player's first animation yield.
@@ -171,7 +182,7 @@ def run(
         if name in ("award", "clone", "case_22") and not ps:
             return  # run the stock or matching N64 callback and inventory code
         if name == "construct":
-            put(CTRL + 0x3E0, ACTOR)
+            put(CTRL + 0x3E0, next(allocated))
         if name == "texture":
             result = EMPTY if fail else 0x205
         if name == "palette":
@@ -187,7 +198,7 @@ def run(
             require(args == (2,), args)
             waits += 1
             # PS1 yields once per actor during construction.
-            initial = int(ps and not disabled)
+            initial = len(group) if ps and not disabled else 0
             if waits == initial + 1 and get(state, "H") == 0x30C:
                 if cancel:
                     set_half(state, 0)
@@ -248,7 +259,30 @@ def run(
             get(CHILD + 0x6F4),
             get(CHILD + 0x6E0),
         )
+    if batch:
+        collected = tuple(get(RECORD + i * 48 + 44) for i in range(len(group)))
+        common += (collected,)
+        if not ps:
+            # Walk the live linked list separately from the C vs original comparison.
+            active, head = [], get(0x80111C98)
+            while head:
+                require(head in pool and head not in active, ("corrupt actor chain", head))
+                active.append(head)
+                head = get(head)
+            live = [addr for addr, gone in zip(pool, collected) if not gone]
+            require(set(active) == set(live), "active list does not reflect collected records")
+            freed = [addr for addr in pool if addr not in live]
+            require(freed == ([get(0x802D0E34)] if get(0x802D0E34) else []), "free list")
+            extra += (tuple(bytes(cpu.mem_read(a & 0x3FFFFF, 0x118)) for a in pool),)
     return events, common, extra
+
+
+def effects(trace):
+    return [
+        e if e[0] != "full" else ("full",)
+        for e in trace[0]
+        if e[0] in ("texture", "palette", "gate", "award", "full", "free_texture", "free_palette")
+    ]
 
 
 def check(rom, exe):
@@ -273,14 +307,6 @@ def check(rom, exe):
         rebuilt = run(rom, r, n, compiled=compiled, **opts)
         other = run(exe, r, n, ps=True, **opts)
         require(native == rebuilt, ("C divergence", r, n, opts, native[:2], rebuilt[:2]))
-
-        def effects(trace):
-            return [
-                e if e[0] != "full" else ("full",)
-                for e in trace[0]
-                if e[0]
-                in ("texture", "palette", "gate", "award", "full", "free_texture", "free_palette")
-            ]
 
         require(
             native[1] == other[1] and effects(native) == effects(other),
@@ -308,6 +334,28 @@ def check(rom, exe):
             require(native[1][8] == BANK + r["descriptor"] - r["bank"], r)
             require(native[2][5:7] == ((0, ACTOR) if collected else (ACTOR, 0)), r)
     print(len(cases), "three-way manager traces passed,", len(items), "stock inputs")
+    count = 0
+    for scope in sorted({r["scope"] for r in items}):
+        maximum = [r for r in items if r["scope"] == scope]
+        normal = [r for r in maximum if r["category"] != "conditional"]
+        for group in [normal] + ([maximum] if maximum != normal else []):
+            for target, stacked in [(r, False) for r in group] + [(group[0], True)]:
+                for n in (9, 10):
+                    opts = dict(batch=group, stacked=stacked)
+                    native = run(rom, target, n, **opts)
+                    rebuilt = run(rom, target, n, compiled=compiled, **opts)
+                    other = run(exe, target, n, ps=True, **opts)
+                    key = scope, len(group), target["index"], stacked, n
+                    require(native == rebuilt, ("batch C", key))
+                    require(
+                        native[1] == other[1] and effects(native) == effects(other),
+                        ("batch port", key, native[1], other[1]),
+                    )
+                    require(sum(native[1][-1]) <= 1, ("multiple awards", key))
+                    if stacked and n == 9:
+                        require(native[1][-1][0] == 1, ("first record priority", key))
+                    count += 1
+    print(count, "three-way stage batch traces passed")
 
 
 if __name__ == "__main__":

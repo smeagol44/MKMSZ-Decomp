@@ -19,6 +19,8 @@ start	end	unit	name	status	compiler	scope
 80028128	800281A0	actors	actor_prepare	nonmatch	gcc	global
 800281A0	80028280	actors	actor_from_selector	match	gcc	global
 8002830C	80028408	controller	controller_clone_alloc	nonmatch	gcc	global
+80028488	80028510	controller	controller_remove_masked	match	gcc	global
+80028510	80028564	controller	controller_find_masked	match	gcc	global
 80028564	80028610	controller	func_80028564	match	gcc	global
 80028794	800287C8	controller	controller_wait	match	gcc	global
 8002B1EC	8002B1F8	animation	player_set_horizontal_velocity	match	gcc	global

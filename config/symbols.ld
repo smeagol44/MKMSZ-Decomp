@@ -98,7 +98,6 @@ field_80111E18 = 0x80111E18;
 field_800EEC1C = 0x800EEC1C;
 saved_entry_count = 0x802E7DF4;
 saved_entries = 0x801AE480;
-func_80028488 = 0x80028488;
 func_80034658 = 0x80034658;
 func_800546E8 = 0x800546E8;
 func_8005480C = 0x8005480C;

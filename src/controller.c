@@ -88,6 +88,40 @@ int func_80035260(Actor *a)
 extern Controller controller_sentinel;
 extern void func_8007CA9C(byte *);
 
+void controller_remove_masked(u16 type, u16 mask)
+{
+    Controller *current = &controller_sentinel;
+    Controller *prev;
+    type &= mask;
+    while (current->next) {
+        prev = current;
+        current = current->next;
+        if (type == (current->type & mask) && current != g_current_controller) {
+            u16 count = controller_count;
+            Controller *next = current->next;
+            Controller *free = free_controllers;
+            free_controllers = current;
+            count--;
+            prev->next = next;
+            current->next = free;
+            current = prev;
+            controller_count = count;
+        }
+    }
+}
+
+Controller *controller_find_masked(u16 type, u16 mask)
+{
+    Controller *current = &controller_sentinel;
+    type &= mask;
+    while (current->next) {
+        current = current->next;
+        if (type == (current->type & mask) && current != g_current_controller)
+            return current;
+    }
+    return 0;
+}
+
 void func_80028564(void)
 {
     Controller *target = g_current_controller;

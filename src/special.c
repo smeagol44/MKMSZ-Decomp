@@ -12,7 +12,7 @@ extern u16 amulet_window[], pickup_state, field_8009FBE8, amulet_flag;
 extern int view_scale, field_80111E18, field_800EEC1C;
 extern u32 saved_entry_count;
 extern Process saved_entries[];
-extern void func_80028488(int, int), pickup_action(void);
+extern void controller_remove_masked(u16, u16), pickup_action(void);
 extern void func_80034658(void), func_800546E8(void), func_8005480C(int, int);
 extern void func_8004903C(void), func_8007CB84(Process *, Process);
 
@@ -42,7 +42,7 @@ void shinnok_amulet(void)
     } while ((i < limit) & !take);
 
     if (take == 1) {
-        func_80028488(0x51, 0xFFFF);
+        controller_remove_masked(0x51, 0xFFFF);
         view_scale = 0x200;
         pickup_state = 0x30C;
         field_8009FBE8 = 0;
