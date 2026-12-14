@@ -1,0 +1,32 @@
+"""Render a measured snapshot only after a successful local mixed build."""
+import json
+
+from layout import OUT, SIZE, digest, layout, read_rom, require
+from native import records
+
+
+def report(rom):
+    regions = {r.name: r for r in layout()[0]}
+    functions = json.loads((OUT/"functions-O2.json").read_text())
+    require(len(functions) == len(records()), "run make mixed first")
+    compiled = 0
+    for config, row in zip(records(), functions):
+        require(all(row[k] == v for k,v in config.items()), "stale function report")
+        if row["status"] == "match":
+            r = regions[row["scope"]]
+            start = r.start + int(row["start"], 16) - r.vma
+            size = int(row["end"], 16) - int(row["start"], 16)
+            require(row["exact"] and row["emitted"] == size and
+                    digest(rom[start:start+size]) == row["sha256"], row)
+            compiled += size
+    totals = json.loads((OUT/"mixed.json").read_text())
+    require(sum(totals.values()) == SIZE and totals["matching_c"] == compiled, "mixed totals")
+    cpu = sum(r.end-r.start for r in regions.values() if r.role in ("asm", "cpu"))
+    require(totals["cpu"]+totals["asm"]+compiled == cpu, "unclassified code")
+    print(f"Matching C: {compiled:,} / {cpu:,} mapped CPU bytes ({compiled / cpu:.4%})")
+    print(f"Of {len(functions)} attempted functions, {sum(r['exact'] for r in functions)} match")
+    print("All-game function denominator: unknown")
+
+
+if __name__ == "__main__":
+    report(read_rom(OUT/"mixed.z64"))

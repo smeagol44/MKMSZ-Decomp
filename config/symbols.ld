@@ -1,0 +1,23 @@
+/* Analysis labels, no claim to original symbol names. */
+file_table = 0x800A4410;
+func_8007C5D0 = 0x8007C5D0;
+func_80001530 = 0x80001530;
+g_live_inventory = 0x800A600C;
+g_default_inventory_template = 0x800A5FE4;
+arena_floor = 0x800EECD0;
+arena_cursor = 0x80111ECC;
+arena_start = 0x801AF420;
+arena_end = 0x80290990;
+g_current_controller = 0x802ECE20;
+actor_render_descriptor_bind = 0x8001BDA0;
+animation_advance = 0x800304C0;
+func_800317C8 = 0x800317C8;
+gameplay_sfx_wrapper = 0x80064C18;
+lives = 0x8010BCFC;
+g_player_controller = 0x802C1AC0;
+wess_tick_service = 0x80083D38;
+controller_clone_alloc = 0x8002830C;
+pickup_presentation_spawn = 0x80062D60;
+func_80065200 = 0x80065200;
+stage_key_crystal_award = 0x80038770;
+g_stage_selector = 0x802C18F8;

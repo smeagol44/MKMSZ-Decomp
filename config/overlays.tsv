@@ -1,0 +1,9 @@
+id	scope	text_end
+9B	overlay_bridge	0BFF30
+9C	overlay_earth	0E1274
+9D	overlay_fire	0E5E18
+9E	overlay_fortress	0C4828
+9F	overlay_prison	0CA02C
+A0	overlay_temple	0CEF30
+A1	overlay_water	0BAAB4
+A2	overlay_wind	0D7F60

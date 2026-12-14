@@ -1,0 +1,185 @@
+"""Assemble CPU code, relocate C, and reconstruct a clean USA Rev. 0 ROM."""
+import argparse
+import json
+import re
+import struct
+from collections import Counter
+from pathlib import Path
+
+import rabbitizer as rz
+
+from layout import OUT, SHA, audit_audio, audit_code, digest, layout, read_rom, require
+from native import CROSS, compile_all, records, run
+
+rz.config.regNames_namedRegisters = False
+rz.config.pseudos_enablePseudos = False
+
+
+def compare(actual, expected, start):
+    if actual != expected:
+        delta = next((i for i, (x, y) in enumerate(zip(actual, expected)) if x != y),
+                     min(len(actual), len(expected)))
+        raise ValueError(f"first difference at ROM {start+delta:08X}, "
+                         f"got {actual[delta:delta+8].hex()} expected {expected[delta:delta+8].hex()} "
+                         f"(lengths {len(actual)}/{len(expected)})")
+
+
+def c_report(rom, opt="-O2", strict=True):
+    matched, report = {}, []
+    failed = []
+    regions = {r.name: r for r in layout()[0]}
+    for r, code in compile_all(opt):
+        region = regions[r["scope"]]
+        a, e = (int(r[k], 16) - region.vma + region.start for k in ("start", "end"))
+        original = rom[a:e]
+        same = original == code
+        first = next((i for i in range(0, max(len(code), len(original)), 4)
+                      if original[i:i+4] != code[i:i+4]), None)
+        report.append(dict(r, expected=e-a, emitted=len(code), exact=same,
+                           first_difference=first, sha256=digest(code)))
+        if same != (r["status"] == "match"):
+            failed.append(r["name"])
+        if same and r["status"] == "match":
+            dest = OUT / "c" / (r["name"] + ".bin")
+            dest.write_bytes(code)
+            matched[r["scope"], int(r["start"], 16)] = (len(code), dest)
+    (OUT / f"functions{opt}.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(opt, sum(x["exact"] for x in report), "/", len(report), "C functions exact")
+    require(not strict or not failed, f"update C status after review: {failed}")
+    return matched
+
+
+def generate(r, data, matched, names):
+    words = [w for w, in struct.iter_unpack(">I", data)]
+    base, end = r.vma, r.vma + len(data)
+    targets = {}
+    compiled = {pc for a, (size, _) in matched.items() for pc in range(a, a+size, 4)}
+    labels = {}
+    for i, w in enumerate(words):
+        pc = base + 4 * i
+        if pc in compiled:
+            continue
+        ins = rz.Instruction(w, pc)
+        require(ins.isValid(), f"unrecognized instruction in {r.name} {pc:X}")
+        if ins.isBranch():
+            to = pc + 4 + 4 * ((w & 65535) - ((w & 32768) << 1))
+        elif w >> 26 in (2, 3):
+            to = 0x80000000 | ((w & 0x3FFFFFF) << 2)
+        else:
+            continue
+        if base <= to < end:
+            labels[to] = f"L_{r.name}_{to:08X}"
+            targets[pc] = labels[to]
+        else:
+            require(not ins.isBranch(), f"out-of-range branch {pc:X} -> {to:X}")
+            targets[pc] = f"0x{to:X}"
+    lines = [".set gp=64", ".set noreorder", ".set noat", ".set nomacro", f'.section .{r.name},"ax"']
+    skip = base
+    for i, word in enumerate(words):
+        pc = base + i * 4
+        if pc < skip:
+            require(pc not in labels, f"external jump into matched C at {pc:X}")
+            continue
+        if pc in names:
+            name = names[pc]
+            require(re.fullmatch(r"[a-zA-Z_][a-zA-Z_0-9]*", name), (pc, name))
+            lines.append(f"{r.name}_{name}:")
+        if pc in labels:
+            lines.append(labels[pc] + ":")
+        if pc in matched:
+            size, source = matched[pc]
+            skip = pc + size
+            lines.append(f'    .incbin "{source}"')
+            continue
+        ins = rz.Instruction(word, pc)
+        op = ins.disassemble(targets[pc]) if pc in targets else ins.disassemble()
+        require(".word" not in op, f"raw instruction at {pc:X}")
+        lines.append(f"    {op:<42} # {pc:08X}")
+    path = OUT / (r.name + ".s")
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def assemble(regions, rom, matched, metadata):
+    objects = []
+    script = ["ENTRY(entry)", "bss_start = 0x800B43C0;", "bss_size = 0x802ECE30 - bss_start;",
+              "resident_entry = 0x80000450;", "initial_sp = 0x802E83C0;", "SECTIONS {"]
+    tracked = records()
+    for r in regions:
+        if r.role not in ("cpu", "asm"):
+            continue
+        names = metadata.get(r.name, {})
+        names.update({int(x["start"], 16): x["name"] for x in tracked if x["scope"] == r.name})
+        replacements = {pc: data for (scope, pc), data in matched.items() if scope == r.name}
+        src = (Path("asm/startup.s") if r.role == "asm" else
+               generate(r, rom[r.start:r.end], replacements, names))
+        obj = OUT / (r.name + ".o")
+        run(CROSS+"as", "-EB", "-32", "-mips3", "-G0", "--fatal-warnings", "-o", obj, src)
+        objects.append(obj)
+        script += [f"  .{r.name} 0x{r.vma:X} : AT(0x{r.start:X}) {{ *(.{r.name}) }}",
+                   f'  ASSERT(SIZEOF(.{r.name}) == 0x{r.end-r.start:X}, "{r.name} length")']
+    script += ["  /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .gnu.attributes) }", "}"]
+    ld = OUT / "cpu.ld"
+    ld.write_text("\n".join(script) + "\n")
+    # Overlay VMAs intentionally coincide. ROM load addresses are separately partitioned.
+    run(CROSS+"ld", "-m", "elf32btsmip", "--no-check-sections", "-T", ld,
+        "-Map", OUT / "cpu.map", "-o", OUT / "cpu.elf", *objects)
+    for r in regions:
+        if r.role in ("cpu", "asm"):
+            run(CROSS+"objcopy", "-O", "binary", "-j", "."+r.name, OUT/"cpu.elf", OUT/(r.name+".bin"))
+
+
+def build(rom, mode, metadata):
+    regions, table = layout()
+    audit_audio(rom)
+    audit_code(rom, regions)
+    matched = c_report(rom) if mode == "mixed" else {}
+    assemble(regions, rom, matched, metadata)
+    output = bytearray()
+    counts = Counter()
+    listing = ["start\tend\trole\tname\tsha256"]
+    for r in regions:
+        size = r.end - r.start
+        if r.role in ("cpu", "asm"):
+            block = (OUT / (r.name+".bin")).read_bytes()
+        elif r.role == "table":
+            block = table
+        elif r.role == "fill":
+            block = b"\xff" * size
+        else:
+            require(r.role in ("binary", "unknown"), r.name)
+            block = rom[r.start:r.end]
+        compare(block, rom[r.start:r.end], r.start)
+        counts[r.role] += size
+        output.extend(block)
+        listing.append(f"{r.start:08X}\t{r.end:08X}\t{r.role}\t{r.name}\t{digest(block)}")
+    compare(output, rom, 0)
+    require(digest(output) == SHA, "SHA mismatch")
+    counts["matching_c"] = sum(n for n, _ in matched.values())
+    counts["cpu"] -= counts["matching_c"]
+    require(sum(counts.values()) == len(output), counts)
+    (OUT/"regions.tsv").write_text("\n".join(listing)+"\n")
+    (OUT/f"{mode}.json").write_text(json.dumps(counts, indent=2)+"\n")
+    (OUT/f"{mode}.z64").write_bytes(output)
+    print(mode, dict(counts), digest(output))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=["asm", "mixed", "matrix"])
+    parser.add_argument("rom")
+    parser.add_argument("--ghidra", type=Path)
+    args = parser.parse_args()
+    rom = read_rom(args.rom)
+    require(not Path(args.rom).resolve().is_relative_to(OUT.resolve()),
+            "keep the original outside build/")
+    OUT.mkdir(exist_ok=True)
+    names = {}
+    if args.ghidra:
+        from metadata import ingest
+        names = ingest(rom, args.ghidra)
+    if args.mode == "matrix":
+        for opt in ("-O1", "-O2", "-O3"):
+            c_report(rom, opt, strict=False)
+    else:
+        build(rom, args.mode, names)

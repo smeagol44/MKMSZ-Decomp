@@ -1,0 +1,125 @@
+"""Compile with the period toolchain, then relocate at the stock virtual address."""
+import csv
+import os
+import re
+import struct
+import subprocess
+from io import BytesIO
+from pathlib import Path
+
+from elftools.elf.elffile import ELFFile
+from layout import layout
+
+OUT = Path("build/c")
+CROSS = os.getenv("CROSS", "mips-linux-gnu-")
+GCC = Path(os.getenv("MK_GCC", ".toolchain")).resolve()
+FLAGS = ["-G", "0", "-mgp32", "-mfp32", "-mips3"]
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def records():
+    with open("config/functions.tsv") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    regions = {r.name: r for r in layout()[0] if r.role == "cpu"}
+    prev = {k: r.vma for k, r in regions.items()}
+    for r in sorted(rows, key=lambda r: r["start"]):
+        start, end = (int(r[k], 16) for k in ("start", "end"))
+        scope = r["scope"]
+        region = regions[scope]
+        if not (prev[scope] <= start < end <= region.vma+region.end-region.start and start % 4 == end % 4 == 0
+                and r["compiler"] in ("gcc", "ido") and r["status"] in ("match", "nonmatch")):
+            raise ValueError(r)
+        prev[scope] = end
+    if len(set(r["name"] for r in rows)) != len(rows):
+        raise ValueError("duplicate C function")
+    return rows
+
+
+def fix_info(obj):
+    # gas 2.6 counts section locals but omits FILE and other local symbols.
+    data = bytearray(obj.read_bytes())
+    elf = ELFFile(BytesIO(data))
+    sym = elf.get_section_by_name(".symtab")
+    local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
+    if local != sorted(local, reverse=True):
+        raise ValueError("unordered locals")
+    index = elf.get_section_index(".symtab")
+    pos = elf["e_shoff"] + index * elf["e_shentsize"] + 28
+    struct.pack_into(">I", data, pos, sum(local))
+    fixed = ELFFile(BytesIO(data))
+    for section in elf.iter_sections():
+        if section["sh_type"] != "SHT_NULL" and section.data() != fixed.get_section_by_name(section.name).data():
+            raise ValueError("ELF section contents changed")
+    obj.write_bytes(data)
+
+
+def compile_unit(unit, opt):
+    src = Path("src") / (unit + ".c")
+    pp = OUT / (unit + ".i")
+    asm = OUT / (unit + ".s")
+    run("cpp", "-P", "-undef", "-nostdinc", src, "-o", pp)
+    args = [GCC / "cc1", "-quiet", *FLAGS, opt, pp, "-o", asm]
+    try:
+        run(*args)
+    except OSError as e:
+        if e.errno != 8:  # ENOEXEC on kernels without i386 support
+            raise
+        run("qemu-i386", *args)
+    # This cc1 predates -ffunction-sections. Isolate complete emitted functions,
+    # including compiler local labels. No instructions are edited.
+    text = asm.read_text()
+    if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
+        raise ValueError(f"{unit} requires a data placement rule")
+    for body, name in re.findall(
+            r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S):
+        yield name, body
+
+
+def link(name, body, addr, symbols, opt):
+    asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
+    if isinstance(body, Path):
+        cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
+        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
+    else:
+        asm.write_text(".text\n" + body)
+        run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
+        fix_info(obj)
+    ld.write_text("INCLUDE config/symbols.ld\n" + symbols +
+                  f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }} }}\n")
+    run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
+    binary = ELFFile(BytesIO(elf.read_bytes()))
+    symbol, = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
+    section = binary.get_section_by_name(".text")
+    if symbol["st_value"] != addr or section["sh_addr"] != addr:
+        raise ValueError(f"{name}: misaligned")
+    size = symbol["st_size"]
+    if not size or size > section.data_size or any(section.data()[size:]):
+        raise ValueError(f"{name}: unexpected .text outside symbol")
+    return section.data()[:size]
+
+
+def compile_all(opt="-O2"):
+    OUT.mkdir(parents=True, exist_ok=True)
+    rows = records()
+    functions = {}
+    for unit in sorted({r["unit"] for r in rows}):
+        group = [r for r in rows if r["unit"] == unit]
+        if {r["compiler"] for r in group} == {"ido"}:
+            entry, = group
+            functions[entry["name"]] = Path("src") / (unit + ".c")
+            continue
+        bodies = dict(compile_unit(unit, opt))
+        if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
+            raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")
+        functions.update(bodies)
+    for r in rows:
+        name = r["name"]
+        symbols = "".join(f"{x['name']} = 0x{x['start']};\n" for x in rows
+                          if x != r and x["scope"] in ("global", r["scope"]))
+        local = Path("config") / (r["scope"]+".ld")
+        if local.exists():
+            symbols += f"INCLUDE {local}\n"
+        yield r, link(name, functions[name], int(r["start"], 16), symbols, opt)
