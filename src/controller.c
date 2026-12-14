@@ -4,7 +4,24 @@ extern u16 controller_count;
 extern int field_802E7204;
 extern byte scheduler_context[];
 extern void func_8007CAF8(byte *, void *);
+extern Controller controller_sentinel;
 extern int animation_advance(byte *);
+
+extern Controller controller_pool[];
+extern void context_save(byte *);
+
+void controller_pool_init(void)
+{
+    int i;
+    controller_count = 0;
+    controller_sentinel.next = 0;
+    free_controllers = controller_pool;
+    for (i = 63; i >= 0; i--)
+        controller_pool[i].next = &controller_pool[i + 1];
+    controller_pool[64].next = 0;
+    g_current_controller = &controller_sentinel;
+    context_save(scheduler_context);
+}
 
 /* The scheduler copies the current argument words, including the Fire index.
  * It does not duplicate the entire parent controller. */
@@ -20,7 +37,7 @@ Controller *controller_clone_alloc(int type, Process entry)
     child->field628 = 0;
     child->field630 = 0;
     child->type = type;
-    child->field6DA = 1;
+    child->wait_ticks = 1;
     child->saved = child->sp = (byte *)child + 0x628;
     child->entry = entry;
     child->request = 0;
@@ -43,49 +60,27 @@ Controller *controller_clone_alloc(int type, Process entry)
     return child;
 }
 
-void controller_wait(int ticks)
+void controller_remove(Controller *target)
 {
-    Controller *c = g_current_controller;
-    c->field6DA = ticks;
-    func_8007CAF8(scheduler_context, &c->entry);
-}
-
-void func_80031070(u16 ticks)
-{
-    Actor *actor = g_current_controller->actor;
-    int result;
-    if ((ticks & 1) && ticks > 1) ticks--;
-    for (;;) {
-        result = animation_advance((byte *)actor);
-        if ((result & 3) == 2) return;
-        if ((result & 0xC000) == 0x4000) controller_wait((u16)ticks);
+    Controller *prev, *c;
+    if (!target || target == g_current_controller) return;
+    prev = &controller_sentinel;
+    while (prev->next) {
+        c = prev->next;
+        if (target == c) {
+            u16 count = controller_count;
+            Controller *next = c->next;
+            Controller *free = free_controllers;
+            free_controllers = c;
+            controller_count = count - 1;
+            prev->next = next;
+            c->next = free;
+            return;
+        }
+        prev = c;
     }
 }
 
-typedef struct { int x, y, z, pad; } Vec;
-extern int view_scale, view_divisor;
-extern byte view_matrix[];
-extern Vec view_offset;
-extern void func_80024754(byte *, Vec *, Vec *);
-
-int func_80035260(Actor *a)
-{
-    int xlimit = view_scale * 160 / view_divisor;
-    int ylimit = view_scale * 120 / view_divisor;
-    Vec input, out;
-    input.x = a->x >> 8;
-    input.y = a->y >> 8;
-    input.z = a->z >> 8;
-    input.y += view_offset.y;
-    input.z += view_offset.z;
-    input.x += view_offset.x;
-    func_80024754(view_matrix, &input, &out);
-    if ((out.x < 0 ? -out.x : out.x) > xlimit + 112) return 1;
-    if ((out.y < 0 ? -out.y : out.y) > ylimit + 112) return 1;
-    return 0;
-}
-
-extern Controller controller_sentinel;
 extern void func_8007CA9C(byte *);
 
 void controller_remove_masked(u16 type, u16 mask)
@@ -143,4 +138,134 @@ void func_80028564(void)
         }
     }
     for (;;) {}
+}
+
+extern short scheduler_mode;
+extern u16 scheduler_extra;
+extern void func_80028834(void);
+extern u32 saved_entry_count;
+extern Process saved_entries[];
+
+/* A resumed process can unlink itself. Always reload the cursor after a switch. */
+void controller_dispatch(void)
+{
+    short i;
+
+    g_current_controller = &controller_sentinel;
+    func_80028834();
+    if (scheduler_mode < 3) {
+        while (g_current_controller->next) {
+            g_current_controller = g_current_controller->next;
+            g_current_controller->wait_ticks -= (short)(scheduler_extra + 1);
+            if ((short)g_current_controller->wait_ticks <= 0) {
+                g_current_controller->wait_ticks = 0;
+                saved_entry_count = 0;
+                for (i = 0; i < 16; i++)
+                    saved_entries[i] = 0;
+                func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);
+            }
+        }
+    } else {
+        while (g_current_controller->next) {
+            g_current_controller = g_current_controller->next;
+            if ((g_current_controller->type & 0xFF00) == 0x400 &&
+                --g_current_controller->wait_ticks == 0)
+                func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);
+        }
+    }
+    scheduler_extra = 0;
+    g_current_controller = 0;
+}
+
+void controller_wait(int ticks)
+{
+    Controller *c = g_current_controller;
+    c->wait_ticks = ticks;
+    func_8007CAF8(scheduler_context, &c->entry);
+}
+
+/* Start the predecessor scan after the sentinel, as in the ROM. */
+void controller_swap(Controller *a, Controller *b)
+{
+    Controller *c = &controller_sentinel;
+    Controller *before_a = 0, *before_b = 0, *next;
+    while (c->next) {
+        c = c->next;
+        if (c->next == a) before_a = c;
+        if (c->next == b) before_b = c;
+    }
+    if ((before_a != 0) & (before_b != 0)) {
+        before_a->next = b;
+        before_b->next = a;
+        next = a->next;
+        a->next = b->next;
+        b->next = next;
+    }
+}
+
+extern u16 counter_80111EA2;
+void func_80028834(void)
+{
+    counter_80111EA2 += scheduler_extra;
+    if (counter_80111EA2 >= 56) counter_80111EA2 = 0;
+}
+
+extern Controller *controller_head;
+extern Controller *saved_head, *saved_next;
+void controller_isolate(void)
+{
+    Controller *c = g_current_controller;
+    Controller *head = controller_head;
+    Controller *next = c->next;
+    saved_head = head;
+    controller_sentinel.next = g_current_controller;
+    saved_next = next;
+    g_current_controller->next = 0;
+}
+
+void controller_rejoin(void)
+{
+    controller_sentinel.next = saved_head;
+    saved_head = 0;
+    g_current_controller->next = saved_next;
+}
+
+void actor_set_2000(void)   { g_current_controller->actor->flags |= 0x2000; }
+void actor_clear_2000(void) { g_current_controller->actor->flags &= ~0x2000; }
+void actor_set_20(void)     { g_current_controller->actor->flags |= 0x20; }
+void actor_clear_20(void)   { g_current_controller->actor->flags &= ~0x20; }
+
+void func_80031070(u16 ticks)
+{
+    Actor *actor = g_current_controller->actor;
+    int result;
+    if ((ticks & 1) && ticks > 1) ticks--;
+    for (;;) {
+        result = animation_advance((byte *)actor);
+        if ((result & 3) == 2) return;
+        if ((result & 0xC000) == 0x4000) controller_wait((u16)ticks);
+    }
+}
+
+typedef struct { int x, y, z, pad; } Vec;
+extern int view_scale, view_divisor;
+extern byte view_matrix[];
+extern Vec view_offset;
+extern void func_80024754(byte *, Vec *, Vec *);
+
+int func_80035260(Actor *a)
+{
+    int xlimit = view_scale * 160 / view_divisor;
+    int ylimit = view_scale * 120 / view_divisor;
+    Vec input, out;
+    input.x = a->x >> 8;
+    input.y = a->y >> 8;
+    input.z = a->z >> 8;
+    input.y += view_offset.y;
+    input.z += view_offset.z;
+    input.x += view_offset.x;
+    func_80024754(view_matrix, &input, &out);
+    if ((out.x < 0 ? -out.x : out.x) > xlimit + 112) return 1;
+    if ((out.y < 0 ? -out.y : out.y) > ylimit + 112) return 1;
+    return 0;
 }

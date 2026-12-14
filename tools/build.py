@@ -9,6 +9,7 @@ from pathlib import Path
 import rabbitizer as rz
 
 from layout import OUT, SHA, audit_audio, audit_code, digest, layout, read_rom, require
+from contexts import build_contexts
 from native import CROSS, compile_all, records, run
 
 rz.config.regNames_namedRegisters = False
@@ -134,7 +135,12 @@ def build(rom, mode, metadata):
     audit_audio(rom)
     audit_code(rom, regions)
     matched = c_report(rom) if mode == "mixed" else {}
-    assemble(regions, rom, matched, metadata)
+    maintained = build_contexts()
+    for row in records():
+        if row["scope"] == "global":
+            require(int(row["end"],16) <= 0x8007CA64 or int(row["start"],16) >= 0x8007CBBC,
+                    "C overlaps maintained assembly")
+    assemble(regions, rom, {**matched, **maintained}, metadata)
     output = bytearray()
     counts = Counter()
     listing = ["start\tend\trole\tname\tsha256"]
@@ -156,7 +162,9 @@ def build(rom, mode, metadata):
     compare(output, rom, 0)
     require(digest(output) == SHA, "SHA mismatch")
     counts["matching_c"] = sum(n for n, _ in matched.values())
-    counts["cpu"] -= counts["matching_c"]
+    context_size = sum(n for n, _ in maintained.values())
+    counts["asm"] += context_size
+    counts["cpu"] -= counts["matching_c"] + context_size
     require(sum(counts.values()) == len(output), counts)
     (OUT/"regions.tsv").write_text("\n".join(listing)+"\n")
     (OUT/f"{mode}.json").write_text(json.dumps(counts, indent=2)+"\n")

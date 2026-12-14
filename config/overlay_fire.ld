@@ -1,3 +1,4 @@
 fire_802F18FC = 0x802F18FC;
 fire_802F1920 = 0x802F1920;
 fire_802F1904 = 0x802F1904;
+fire_records = 0x802F1348;

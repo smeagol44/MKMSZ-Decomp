@@ -31,7 +31,9 @@ def trace(rom, temple, compiled, full, mode):
             elf = ELFFile(f)
             (sym,) = elf.get_section_by_name(".symtab").get_symbol_by_name(name)
             require(sym["st_value"] == pc, name)
-            cpu.mem_write(pc & 0x3FFFFF, elf.get_section_by_name(".text").data()[: sym["st_size"]])
+            cpu.mem_write(
+                pc & 0x3FFFFF, elf.get_section_by_name(".text").data()[: sym["st_size"]]
+            )
 
     def put(addr, value, t="I"):
         cpu.mem_write(addr & 0x3FFFFF, struct.pack(">" + t, value))
@@ -75,8 +77,10 @@ def trace(rom, temple, compiled, full, mode):
 
     def stub(uc, addr, size, _):
         nonlocal waits
-        events.append((addr, *(uc.reg_read(UC_MIPS_REG_A0 + i) for i in range(hooks[addr]))))
-        if addr == 0x80075448:
+        events.append(
+            (addr, *(uc.reg_read(UC_MIPS_REG_A0 + i) for i in range(hooks[addr])))
+        )
+        if addr in (0x80075448, 0x80028488, 0x8001BDA0):
             return
         if addr == 0x80028794:
             waits += 1
@@ -130,7 +134,8 @@ def check(rom):
         for mode in modes:
             for full in (False, True):
                 require(
-                    trace(rom, temple, False, full, mode) == trace(rom, temple, True, full, mode),
+                    trace(rom, temple, False, full, mode)
+                    == trace(rom, temple, True, full, mode),
                     (temple, full, mode),
                 )
                 count += 1

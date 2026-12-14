@@ -6,9 +6,9 @@ typedef unsigned int u32;
 typedef void (*Process)(void);
 
 typedef struct {
-    byte pad[4];
-    short width, height;
-    byte pad8[4];
+    byte *pixels;
+    union { struct { short width, height; } pair; u32 packed; } size;
+    u16 flip, fieldA;
     short dx, dy;
 } Bounds;
 
@@ -23,11 +23,13 @@ typedef struct Actor {
     byte pad5E[6];
     u32 flags;
     u16 texture;
-    byte pad6A[8];
+    u16 field6A, field6C, width, height;
     u16 tag;
-    byte pad74[8];
+    u32 *descriptor;
+    u16 field78, field7A;
     Bounds *bounds;
-    byte pad80[8];
+    u16 field80, field82;
+    u32 dimensions;
     u32 scale;
     u16 render;
     byte pad8E[2];
@@ -40,7 +42,9 @@ typedef struct Actor {
     int fieldD8;
     byte padDC[16];
     u16 fieldEC;
-    byte padEE[0x1A];
+    byte padEE[12];
+    u16 fieldFA;
+    byte padFC[12];
     Bounds local;
 } Actor;
 
@@ -59,7 +63,8 @@ typedef struct Controller {
     int floor_y, field6B8;
     byte pad6BC[0x1C];
     u16 type;
-    u16 field6DA, request, field6DE;
+    short wait_ticks;
+    u16 request, field6DE;
     Actor *actor;
     byte *stream;
     byte pad6E8[8];

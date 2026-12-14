@@ -1,1 +1,3 @@
 wind_802F60A0 = 0x802F60A0;
+wind_records = 0x802F60F4;
+wind_802F69BC = 0x802F69BC;

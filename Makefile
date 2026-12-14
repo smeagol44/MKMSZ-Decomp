@@ -57,6 +57,7 @@ audit: verify census
 traces: audit behavior
 	$(PYTHON) tools/trace_pickups.py "$(ROM)" "$(PS1)"
 	$(PYTHON) tools/port_checks.py "$(ROM)" "$(PS1)"
+	$(PYTHON) tools/lifecycle.py "$(ROM)" "$(PS1)"
 
 refine: census
 	$(PYTHON) tools/ports.py "$(ROM)" "$(PS1)" "$(MYTH)" --analyzer "$(or $(ANALYZER),build/psx-analyze)"
@@ -75,3 +76,7 @@ WIKI ?= ../MKMSZ-Randomizer.wiki
 .PHONY: wiki
 wiki:
 	$(PYTHON) tools/pickups.py "$(ROM)" "$(WIKI)"
+
+.PHONY: batch
+batch:
+	$(PYTHON) tools/batch.py "$(ROM)" "$(M2C)" -j 4

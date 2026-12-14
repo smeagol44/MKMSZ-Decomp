@@ -204,3 +204,20 @@ void func_8001D6EC(int kind, byte *source, int slot, int count, int arg)
     upload_queue[upload_index].count = count;
     upload_queue[upload_index].field10 = arg;
 }
+
+extern void func_8001BF70(int, short, short, short);
+extern void func_8001C110(int, short, short, short);
+
+void func_8001C0AC(short a, short b, short slot)
+{
+    func_8001BF70(0, a, b, slot);
+    textures[slot].storage = 2;
+    textures[slot].busy = 0;
+}
+
+void func_8001C250(short a, short b, short slot)
+{
+    func_8001C110(0, a, b, slot);
+    textures[slot].storage = 1;
+    textures[slot].busy = 0;
+}
