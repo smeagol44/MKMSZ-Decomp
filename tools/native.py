@@ -14,6 +14,7 @@ OUT = Path("build/c")
 CROSS = os.getenv("CROSS", "mips-linux-gnu-")
 GCC = Path(os.getenv("MK_GCC", ".toolchain")).resolve()
 FLAGS = ["-G", "0", "-mgp32", "-mfp32", "-mips3"]
+UNIT_FLAGS = {"special": ["-fno-cse-skip-blocks"]}
 
 
 def run(*args):
@@ -61,7 +62,7 @@ def compile_unit(unit, opt, src=None, flags=FLAGS):
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
-    args = [GCC / "cc1", "-quiet", *flags, opt, pp, "-o", asm]
+    args = [GCC / "cc1", "-quiet", *flags, *UNIT_FLAGS.get(unit, ()), opt, pp, "-o", asm]
     try:
         run(*args)
     except OSError as e:

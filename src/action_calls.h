@@ -13,6 +13,7 @@ extern int animation_advance(byte *);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
+extern void func_80064B00(int, int, signed char, u16);
 extern int func_80016008(int);
 extern u32 func_80034B14(Controller *);
 extern short difficulty, field_800BF308;

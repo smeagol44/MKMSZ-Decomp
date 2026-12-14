@@ -62,6 +62,8 @@ start	end	unit	name	status	compiler	scope
 80008530	80008590	decisions	func_80008530	match	gcc	global
 80008590	800085F0	decisions	func_80008590	match	gcc	global
 80008A30	80008A8C	decisions	func_80008A30	match	gcc	global
+800098BC	800099B0	decisions	func_800098BC	match	gcc	global
+800099B0	80009A8C	decisions	func_800099B0	match	gcc	global
 80009A8C	80009B44	decisions	func_80009A8C	match	gcc	global
 80009BB4	80009C50	decisions	func_80009BB4	match	gcc	global
 8000A558	8000A8BC	decisions	func_8000A558	match	gcc	global
@@ -110,7 +112,7 @@ start	end	unit	name	status	compiler	scope
 80024B4C	80024BA8	actors	actor_remove_tagged	match	gcc	global
 80028128	800281A0	actors	actor_prepare	match	gcc	global
 800281A0	80028280	actors	actor_from_selector	match	gcc	global
-80028280	8002830C	controller	controller_pool_init	nonmatch	gcc	global
+80028280	8002830C	controller	controller_pool_init	match	gcc	global
 8002830C	80028408	controller	controller_clone_alloc	nonmatch	gcc	global
 80028408	80028488	controller	controller_remove	match	gcc	global
 80028488	80028510	controller	controller_remove_masked	match	gcc	global
@@ -224,6 +226,7 @@ start	end	unit	name	status	compiler	scope
 8003FFC4	800400E4	actor_lifecycle	func_8003FFC4	match	gcc	global
 800400E4	80040164	sequence_actions	func_800400E4	match	gcc	global
 80040164	80040224	effect_actions	func_80040164	match	gcc	global
+800405CC	8004078C	combat_transitions	func_800405CC	match	gcc	global
 80041328	800413DC	effect_actions	func_80041328	match	gcc	global
 80041ABC	80041B70	effect_actions	func_80041ABC	match	gcc	global
 80042590	80042630	effect_actions	func_80042590	match	gcc	global
@@ -246,7 +249,7 @@ start	end	unit	name	status	compiler	scope
 8004796C	80047AD0	effect_actions	func_8004796C	match	gcc	global
 8004851C	80048604	effect_actions	func_8004851C	match	gcc	global
 80048CF0	80048D90	sequence_actions	func_80048CF0	match	gcc	global
-800490CC	800492DC	special	shinnok_amulet	nonmatch	gcc	global
+800490CC	800492DC	special	shinnok_amulet	match	gcc	global
 80049540	80049668	action_sequences	func_80049540	match	gcc	global
 800498A8	80049940	action_sequences	func_800498A8	match	gcc	global
 80049940	80049AA8	action_sequences	func_80049940	match	gcc	global
@@ -284,6 +287,7 @@ start	end	unit	name	status	compiler	scope
 80055E54	80055E9C	combat_transitions	func_80055E54	match	gcc	global
 80055F08	80055F7C	combat_transitions	func_80055F08	match	gcc	global
 80057AD0	80057B04	sequence_actions	func_80057AD0	match	gcc	global
+80057D64	80057DFC	combat_transitions	func_80057D64	match	gcc	global
 80059BEC	80059C80	combat_transitions	func_80059BEC	match	gcc	global
 8005A750	8005A7B4	controller_actions	func_8005A750	match	gcc	global
 8005AAE4	8005AB38	controller_actions	func_8005AAE4	match	gcc	global

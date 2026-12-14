@@ -28,13 +28,15 @@ void shinnok_amulet(void)
 {
     int i = 0;
     short take = 0;
-    short taken;
+    /* GCC 2.7.2 allocation constraints only. See tools/rtl.py for the ablation. */
+    register short taken __asm__("$17");
     Actor *actor = g_current_controller->actor;
     int limit = amulet_window[difficulty];
     Controller *c;
     do {
-        Actor *player = g_player_controller->actor;
-        int ax = actor->x, px = player->x;
+        register Actor *player __asm__("$6") = g_player_controller->actor;
+        register int ax __asm__("$4") = actor->x;
+        register int px __asm__("$5") = player->x;
         int dx = (int)((u32)px - ax);
         if (dx < 0) dx = (int)((u32)ax - px);
         if ((((*g_player_controller->input & 2) != 0) & (dx < 0x6E00)) &&
@@ -42,8 +44,7 @@ void shinnok_amulet(void)
             take = 1;
         i++;
         controller_wait(1);
-        taken = take;
-    } while ((i < limit) & !taken);
+    } while ((i < limit) & !(taken = take));
 
     if (taken == 1) {
         controller_remove_masked(0x51, 0xFFFF);

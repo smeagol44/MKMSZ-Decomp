@@ -63,7 +63,7 @@ typedef struct Controller {
     byte pad18[0x610];
     long long field628, field630;
     u16 *input;
-    byte pad63C[4];
+    struct { byte pad[0x30]; short field30; } *field63C;
     struct Controller *field640;
     struct Controller *field644;
     Actor *field648, *field64C;
@@ -71,7 +71,8 @@ typedef struct Controller {
     u16 field654;
     byte pad656[0x2A];
     u32 field680;
-    byte pad684[0x10];
+    struct Controller *field684;
+    byte pad688[0xC];
     u32 field694;
     int field698, field69C;
     byte pad6A0[4];

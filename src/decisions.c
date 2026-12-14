@@ -269,6 +269,45 @@ int func_80008A30(void)
     saved->actor = actor;
     return result;
 }
+extern int func_80009D64(void);
+extern void func_80004800(short *, int);
+
+void func_800098BC(void)
+{
+    if (difficulty + g_current_controller->field6D0 < 3) {
+        g_current_controller->args[6] = g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    func_800080A4();
+    if (!func_80009D64()) {
+        g_current_controller->args[6] = g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    RESUME(func_80008394);
+}
+
+void func_800099B0(void)
+{
+    short value = 0x30;
+    int x = g_current_controller->actor->x >> 8;
+    int other = g_player_controller->actor->x >> 8;
+    int dx = x - other;
+    if (dx >= 0) {
+        if (dx >= 201) goto distant;
+    } else if (other - x >= 201) {
+distant:
+        func_800058D0();
+    }
+    func_80004800(&value, 57);
+    if (player_floor_test() == 0x4000) func_800045A8();
+    if ((int)((u32)g_current_controller->field640->floor_y -
+              g_current_controller->field63C->field30) < 15)
+        func_80006B54();
+    func_800069B0();
+}
+
 void func_80009A8C(void)
 {
     if (g_current_controller->field6BC & 8) RESUME(func_80008394);

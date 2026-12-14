@@ -229,3 +229,63 @@ void func_80063B74(Controller *c)
     actor_list_remove(c->actor, &active_actors);
     controller_remove(c);
 }
+
+extern void func_8003FD30(void), func_80040520(void), func_80064D78(int);
+extern void func_8002B74C(void), func_800303D8(void);
+
+void func_800405CC(void)
+{
+    short ticks = 30;
+    Controller *child;
+    int pass, step;
+    field_802C194C = g_player_controller;
+    pass = 0;
+    func_8005BC8C(g_current_controller->actor);
+    g_current_controller->args[7] = (u32)func_8005BF44(1, 10);
+    func_8002E1FC(g_player_controller, &ticks);
+    func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x144, 0, func_80064FA4());
+    func_8002FE54(1, 0);
+    func_80031070(3);
+    controller_wait(3);
+    func_8002B74C();
+    func_80031108(7);
+    g_current_controller->args[7] = (u32)func_8005BF44(0, 32) + 28;
+    gameplay_sfx_wrapper(0x15E, 0, func_80064FA4());
+    child = controller_clone_alloc(0x100, func_8003FD30);
+    child->field680 = 20;
+    child->field684 = g_player_controller;
+    do {
+        func_8002FE54(1, 0);
+        step = 0;
+        func_800303D8();
+        func_800303D8();
+        do {
+            step++;
+            func_800318E4();
+            controller_wait(7);
+        } while (step < 5);
+        pass++;
+    } while (pass < 3);
+    func_8005BB30((int)func_80040520);
+    controller_wait(30);
+    func_80064D78(0x144);
+    func_80031070(8);
+    controller_wait(30);
+}
+
+extern void func_80057AD0(void), func_80053C0C(int, int, int);
+
+void func_80057D64(void)
+{
+    Controller *child;
+    func_80053028(1, 0, 0, 0);
+    func_80057AD0();
+    child = controller_clone_alloc(0x100, func_8003FD30);
+    child->field680 = 5;
+    child->field684 = g_player_controller;
+    func_80032734(g_current_controller, g_current_controller->actor, 0x64CCC);
+    func_80053C0C(12, 3, 2);
+    g_current_controller->arg0 = 0x39999;
+    func_800534BC();
+}
