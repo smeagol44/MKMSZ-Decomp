@@ -8,17 +8,46 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "motion combat combat_transitions history",
-    "decisions": "decisions",
-    "animation_actions": "animation actions action_sequences control_actions sequence_actions streams",
-    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions",
-    "graphics_resources": "resources effect_actions files descriptor",
+    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status",
+    "decisions": "decisions decision_calls decision_checks",
+    "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
+    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls",
+    "graphics_resources": "resources text effect_actions files descriptor actor_effects clone_effect",
     "math": "engine_math",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform",
+    "utilities": "arena deque utility platform dictionary stubs",
     "library_candidates": "memory byte_fill",
 }
+
+
+CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width"}
+
+
+def production(counts, matched, manifest, mode):
+    """Disjoint by actual producer. Unmatched C still ships as generated assembly."""
+    result = Counter()
+    for r in manifest:
+        key = r["scope"], int(r["start"], 16)
+        if key in matched:
+            kind = "constrained_c" if r["name"] in CONSTRAINED else "ordinary_c"
+            if key == ("global", 0x8008ECA0):
+                kind = "local_sdk_c"
+            result[kind] += matched[key][0]
+        elif mode != "asm" and r["status"] == "nonmatch":
+            result["nonmatching_c_asm_fallback"] += int(r["end"], 16) - key[1]
+    fallback = result["nonmatching_c_asm_fallback"]
+    result.update(
+        maintained_asm=counts["asm"],
+        generated_asm=counts["cpu"] - fallback,
+        external_sdk=counts["external_sdk"],
+        reconstructed_data=counts["table"] + counts["relocated_data"],
+        binary_passthrough=counts["binary"],
+        unknown_passthrough=counts["unknown"],
+        fill=counts["fill"],
+    )
+    require(sum(result.values()) == SIZE and min(result.values()) >= 0, "source ledger")
+    return sorted(result.items())
 
 
 def group(r, sdk):
@@ -139,14 +168,9 @@ def ledger(regions, ownership, manifest, sdk, context):
 def main(rom):
     regions = layout()[0]
     by_name = {r.name: r for r in regions}
-    catalog = {r["start"]: r for r in rows("config/sdk.tsv")}
-    for r in rows("config/sdk_verified.tsv"):
-        existing = catalog.get(r["start"], r)
-        require(
-            all(existing[k] == r[k] for k in ("size", "name")), "SDK extent mismatch"
-        )
-        catalog[r["start"]] = r
-    sdk = list(catalog.values())
+    from external_sdk import catalog
+
+    sdk = catalog()
     ownership = rows(OUT / "ownership.tsv")
     manifest = records()
     write(
@@ -191,6 +215,33 @@ def main(rom):
             else None
         )
         targets = len(callbacks) if (scope, pc) == ("global", 0x800393CC) else None
+        if (scope, pc) == ("global", 0x80032FF8):
+            from selector_data import BASE, TARGETS
+
+            require(
+                word(scope, pc - 12) == 0x3C01800A
+                and word(scope, pc - 4) == 0x8C22FB08,
+                "selector pointer load",
+            )
+            for slot in range(25):
+                require(
+                    struct.unpack_from(
+                        ">I",
+                        rom,
+                        BASE + slot * 4 - by_name[scope].vma + by_name[scope].start,
+                    )[0]
+                    == TARGETS.get(slot, 0),
+                    "initial selector",
+                )
+            targets = len(set(TARGETS.values()))
+        if (scope, pc) == ("global", 0x80083B90):
+            # One installer passes a known callback. The global remains writable.
+            require(
+                [word(scope, x) for x in range(0x80001320, 0x80001330, 4)]
+                == [0x3C048000, 0x248412CC, 0x0C020EDC, 0],
+                "audio callback installer",
+            )
+            targets = 1
         indirect.append((scope, e["entry"], e["site"], reg, offset, targets))
     write(
         OUT / "indirect.tsv",

@@ -1,0 +1,32 @@
+/* Separate call targets even when the complete body is just a return.
+ * No argument consumption is implied by a bare return. */
+int func_800086B4(void) { return 0x4000; }
+int func_80008AF8(void) { return 0x4000; }
+void func_8000B85C(void) {}
+void func_8000B898(void) {}
+void func_80017F70(void) {}
+void func_80017F78(void) {}
+int func_8001CA60(void) { return 0; }
+void func_800439D8(void) {}
+void func_800439E0(void) {}
+void func_80043A10(void) {}
+void func_80054994(void) {}
+void func_80064930(void) {}
+void func_80064AA4(void) {}
+void func_80064ABC(void) {}
+void func_80064AC4(void) {}
+void func_80064AD4(void) {}
+void func_80064AF4(void) {}
+void func_8007077C(int value) {}
+void func_80070784(void) {}
+void func_800707C4(void) {}
+void func_800707CC(void) {}
+void func_800707DC(void) {}
+void func_800707EC(void) {}
+void func_800707FC(void) {}
+void func_800762BC(void) {}
+void water_802EDC04(void) {}
+void water_802F2428(void) {}
+void bridge_802ED880(void) {}
+void wind_802EE9F4(void) {}
+void fire_802EE6C4(void) {}

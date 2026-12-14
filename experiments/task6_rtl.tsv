@@ -1,0 +1,9 @@
+identity	original_changed_blocks	stage	edits	frame	rtl_zero_ext	combine_zero_ext	global_pseudos	allocations	blocks	schedule_sum
+global_80056D50	80056FDC,80056FF4	before	2	24	12	9	6	99	29	204
+global_80056D50	80056FDC,80056FF4	after	0	24	10	9	6	99	29	203
+overlay_temple_802EE1BC	802EE2F0,802EE3BC,802EE404,802EE618	before	13	48	4	2	4	80	9	270
+overlay_temple_802EE1BC	802EE2F0,802EE3BC,802EE404,802EE618	after	11	48	2	0	4	80	9	270
+global_8002F264	8002F2F4	before	11	48	7	7	9	76	18	211
+global_8002F264	8002F2F4	after	0	48	7	7	9	76	18	211
+global_8002F00C	8002F0BC	before	12	48	4	5	1	40	5	137
+global_8002F00C	8002F0BC	after	0	48	4	5	1	40	5	137

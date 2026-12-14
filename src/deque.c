@@ -76,24 +76,29 @@ Link *deque_pop_back(Deque *list)
     return result;
 }
 
-void deque_init(Deque *list, Link *node, int stride, unsigned count)
+void deque_init(Deque *list, void *node, int stride, unsigned count)
 {
+    Link *cursor;
+    unsigned left;
     int mask = func_8008E920();
     func_8008EB50(1);
     if (!count) {
         list->first = 0;
         list->last = 0;
     } else {
-        list->first = node;
-        node->prev = 0;
-        while (--count) {
-            Link *prev = node;
-            node = (Link *)((unsigned char *)node + stride);
-            node->prev = prev;
-            prev->next = node;
+        cursor = (Link *)node;
+        list->first = cursor;
+        cursor->prev = 0;
+        left = count - 1;
+        while (left) {
+            Link *prev = cursor;
+            cursor = (Link *)((unsigned char *)cursor + stride);
+            cursor->prev = prev;
+            left--;
+            prev->next = cursor;
         }
-        node->next = 0;
-        list->last = node;
+        cursor->next = 0;
+        list->last = cursor;
     }
     func_8008EB50(mask);
 }

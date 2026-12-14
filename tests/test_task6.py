@@ -1,0 +1,158 @@
+"""ROM-free checks for the frozen backlog, boundary, source and data ledgers."""
+
+from collections import Counter
+from pathlib import Path
+import struct
+import unittest
+
+from coverage_map import CONSTRAINED, production
+from external_sdk import catalog
+from frontier import identity
+from large import annotate, refinements
+from layout import digest, layout, rows, SIZE
+from native import records
+from packages import decode
+from review import balanced, boundary
+from selector_data import relocate, BASE, TARGETS
+
+
+class ReviewTests(unittest.TestCase):
+    def test_frozen_backlog(self):
+        checks = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
+        self.assertEqual(
+            digest(b"".join(checks[:397])),
+            "c1f8648177cf40f62acc522487765a4c31ec0b24d20c9ea736244528bf8c20f8",
+        )
+        path = Path("experiments/task6_baseline.tsv")
+        self.assertEqual(
+            digest(path.read_bytes()),
+            "07a6151ac80b2192d2460114d767e93ed4ae88439e54522ee44302107c65e33f",
+        )
+        baseline = {identity(r): r for r in rows(path) if r["best"] == "0"}
+        review = rows("experiments/task6_review.tsv")
+        self.assertEqual(len(review), 629)
+        self.assertEqual(set(map(identity, review)), set(baseline))
+        self.assertEqual(sum(int(r["bytes"]) for r in review), 51188)
+        matches = {
+            (r["scope"], r["start"]): r for r in records() if r["status"] == "match"
+        }
+        promoted = [r for r in review if r["unit"] != "-"]
+        self.assertEqual(
+            Counter(r["tier"] for r in promoted),
+            Counter(bounded=88, address=151, after_return=41),
+        )
+        for r in review:
+            original = baseline[identity(r)]
+            self.assertEqual(
+                (r["bytes"], r["tier"]), (original["bytes"], original["tier"])
+            )
+        for r in promoted:
+            body = matches[identity(r)]
+            self.assertEqual(body["unit"], r["unit"])
+            self.assertEqual(
+                int(body["end"], 16) - int(body["start"], 16), int(r["bytes"])
+            )
+            self.assertIn(
+                r["evidence"], {"bounded", "pointer-return", "flanked-return", "frame"}
+            )
+
+    def test_boundary(self):
+        w = [0x27BDFFE8, 0xAFBF0010, 0x0C000000, 0, 0x8FBF0010, 0x03E00008, 0x27BD0018]
+        self.assertTrue(balanced(w))
+        self.assertFalse(balanced(w[:-1] + [0x27BD0020]))
+        self.assertFalse(balanced(w[:4] + [0x8FBF0014] + w[5:]))
+        r = dict(scope="global", entry="80001000", tier="address")
+        self.assertEqual(
+            boundary(
+                r,
+                w,
+                {("global", 0x80001004): [("global", 0x80003000)]},
+                {},
+                (set(), set()),
+            ),
+            "interior-transfer",
+        )
+        self.assertEqual(boundary(r, w[-2:], {}, {}, (set(), set())), "weak")
+
+    def test_large(self):
+        report = rows("experiments/task6_large.tsv")
+        expected = {
+            identity(r)
+            for r in rows("experiments/task6_baseline.tsv")
+            if int(r["bytes"]) > 512
+        }
+        self.assertEqual(len(report), 407)
+        self.assertEqual(set(map(identity, report)), expected)
+        self.assertEqual(sum(r["after"] == "0" for r in report), 3)
+        self.assertEqual(sum(r["split"] == "fresh" for r in report), 98)
+        source = "    u16 x;\n    y = (x & 0xFFFF) + (x - 0x12);"
+        self.assertIn(
+            "u32 x;",
+            dict(refinements(source, {"word_edits": 2, "changes": []}))["range"],
+        )
+        self.assertFalse(list(refinements(source, {"word_edits": 25})))
+
+    def test_switch_targets(self):
+        asm = "glabel test\n    lui $at, 0x800B\n    lw $v1, -0x4000($at)\n    jr $v1\n    nop\n"
+        pc = 0x80002000
+        table = pc + 8, 0x800AC000, [pc, pc, pc + 4]
+        text = annotate(asm, pc, [table])
+        self.assertEqual(text.count(".word .L80002000"), 2)
+        self.assertEqual(text.count(".L80002000:"), 1)
+        self.assertEqual(annotate(asm, pc, [(pc + 8, 0x800AC000, [pc - 4])]), asm)
+
+
+class DataTests(unittest.TestCase):
+    def test_dictionary(self):
+        def pack(size, *codes):
+            bits = "".join(f"{n:09b}" for n in codes)
+            bits += "0" * (-len(bits) % 8)
+            return struct.pack(">I", size) + int(bits, 2).to_bytes(
+                len(bits) // 8, "big"
+            )
+
+        data, _, clears, width, special = decode(
+            pack(5, 256, 65, 258, 256, 66, 67, 257)
+        )
+        self.assertEqual((data, clears, width, special), (b"AAABC", 2, 9, 1))
+        for bad in [pack(1, 258, 257), pack(1, 65), pack(0, 65, 257), pack(2, 65, 257)]:
+            with self.assertRaises(ValueError):
+                decode(bad)
+
+    def test_selector_slots(self):
+        regions = {r.name: r for r in layout()[0]}
+        region = regions["resident_data_1"]
+        data = b"\xff" * (region.end - region.start)
+        rebuilt, n = relocate(region, data, regions["global"])
+        i = BASE - region.vma
+        self.assertEqual(n, 100)
+        self.assertEqual(rebuilt[:i] + rebuilt[i + n :], data[:i] + data[i + n :])
+        ptrs = struct.unpack_from(">25I", rebuilt, i)
+        self.assertEqual({i: v for i, v in enumerate(ptrs) if v}, TARGETS)
+
+    def test_sdk_and_producers(self):
+        sdk = rows("config/sdk_external.tsv")
+        self.assertEqual(
+            Counter(r["profile"] for r in sdk), Counter({"I": 58, "I+clear": 3})
+        )
+        self.assertEqual(sum(int(r["size"]) for r in sdk), 14256)
+        self.assertEqual(len(catalog()), len({r["start"] for r in catalog()}))
+        self.assertEqual(
+            CONSTRAINED, {"text_width", "shinnok_amulet", "controller_clone_alloc"}
+        )
+        counts = Counter(cpu=32, binary=SIZE - 44)
+        r = dict(
+            scope="global",
+            start="80002000",
+            end="8000200C",
+            name="text_width",
+            status="match",
+        )
+        m = dict(r, start="8000200C", end="80002010", status="nonmatch")
+        ledger = dict(
+            production(counts, {("global", 0x80002000): (12, None)}, [r, m], "mixed")
+        )
+        self.assertEqual(ledger["nonmatching_c_asm_fallback"], 4)
+        self.assertEqual(ledger["generated_asm"], 28)
+        self.assertEqual(ledger["constrained_c"], 12)
+        self.assertEqual(sum(ledger.values()), SIZE)

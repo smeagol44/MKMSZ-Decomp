@@ -10,6 +10,7 @@ import rabbitizer as rz
 
 from layout import BASE, DELTA, OUT, layout, read_rom, require, rows
 from native import records
+from external_sdk import catalog as sdk_catalog
 from pickups import audit
 
 JR_RA = 0x03E00008
@@ -343,7 +344,7 @@ def census(rom, ghidra=None):
         sources[key].add("context_asm")
         reviewed[key] = key[1] + int(row["size"])
         names[key] = row["name"]
-    for row in rows("config/sdk.tsv"):
+    for row in sdk_catalog():
         key = "global", int(row["start"], 16)
         require(key not in reviewed or reviewed[key] == key[1] + int(row["size"]), ("SDK extent conflict",key))
         sources[key].add("sdk_signature")

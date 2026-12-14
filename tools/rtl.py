@@ -41,17 +41,34 @@ def measure(rom):
         if r["compiler"] != "gcc" or (
             length <= 512
             and name
-            not in ("controller_pool_init", "controller_clone_alloc", "texture_release")
+            not in (
+                "controller_pool_init",
+                "controller_clone_alloc",
+                "texture_release",
+                "text_width",
+            )
         ):
             continue
         goal = slice_at(rom, regions, dict(r, entry=r["start"], bytes=length))
         unit = r["unit"]
         source = Path("src", unit + ".c").read_text()
-        for mask in (range(16) if name == "shinnok_amulet" else [None]):
+        trials = [(None, source)]
+        if name == "shinnok_amulet":
+            trials = [(i, unpin(source, i)) for i in range(16)]
+        if name in ("controller_clone_alloc", "text_width"):
+            plain = re.sub(r'register ([^;\n]+?) __asm__\("\$\d+"\)', r"\1", source)
+            require(plain != source, "review register binding")
+            trials.append(("plain", plain))
+            if name == "controller_clone_alloc":
+                scalar = source.replace("field_802E7204[]", "field_802E7204").replace(
+                    "*field_802E7204", "field_802E7204"
+                )
+                trials.append(("scalar", scalar))
+        for mask, trial in trials:
             native.OUT = root / (name if mask is None else f"{name}-{mask}")
             native.OUT.mkdir(parents=True, exist_ok=True)
             src = native.OUT / "trial.c"
-            src.write_text(source if mask is None else unpin(source, mask))
+            src.write_text(trial)
             asm = dict(native.compile_unit(unit, "-O2", src, native.FLAGS + ["-da"]))[
                 name
             ]

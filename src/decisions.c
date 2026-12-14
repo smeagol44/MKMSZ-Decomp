@@ -269,6 +269,14 @@ int func_80008A30(void)
     saved->actor = actor;
     return result;
 }
+extern void func_8000AE4C(void);
+extern u32 field_8009A7B4, field_8009A7D8, field_8009A7E0, field_8009A808;
+
+void func_80009584(void)
+{
+    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7B4);
+}
+
 extern int func_80009D64(void);
 extern void func_80004800(short *, int);
 
@@ -303,7 +311,7 @@ distant:
     func_80004800(&value, 57);
     if (player_floor_test() == 0x4000) func_800045A8();
     if ((int)((u32)g_current_controller->field640->floor_y -
-              g_current_controller->field63C->field30) < 15)
+              ((short)(g_current_controller->field63C->y >> 16))) < 15)
         func_80006B54();
     func_800069B0();
 }
@@ -328,6 +336,16 @@ void func_80009BB4(void)
         if ((value == 0x604) | (value == 0)) return;
     } while (value < 0x100);
 }
+void func_8000A41C(void)
+{
+    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7D8);
+}
+
+void func_8000A520(void)
+{
+    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7E0);
+}
+
 extern int func_80008818(void);
 extern void func_80005F1C(int, Process), func_800089A8(void);
 void func_8000A558(void)
@@ -371,6 +389,12 @@ void func_8000A558(void)
     }
     g_current_controller->args[6] = g_current_controller->field698;
     g_current_controller->args[7] = g_current_controller->field694;
+}
+
+void func_8000AC44(void)
+{
+    func_8000AE4C();
+    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A808);
 }
 
 void func_8000B0E4(int value)
