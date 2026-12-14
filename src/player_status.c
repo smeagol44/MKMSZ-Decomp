@@ -1,0 +1,131 @@
+#include "action_calls.h"
+#include "restart.h"
+
+extern void func_80034578(void), func_80034658(void), pickup_action(void);
+extern void func_80044598(void), func_800536F8(void), func_8006D694(void);
+extern byte field_8009F988[];
+extern int field_800EEC1C, field_800C25BC;
+extern short field_802ECCC8, field_800C11B4, field_800C1F68, field_801AE47C;
+extern u16 field_800A5FA0;
+extern Controller *field_800C11DC;
+
+void func_80040C84(void)
+{
+    do {
+        controller_wait(1);
+    } while (g_player_controller->action != 0x303 || g_player_controller->field6B2);
+    field_800EEC1C = 1;
+    g_player_controller->request = 0;
+    func_80034658();
+    func_80034578();
+    install_action(g_player_controller, pickup_action);
+    func_80028564();
+}
+
+void func_800447BC(void)
+{
+    g_player_controller->request = 0;
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    do {
+        controller_wait(1);
+    } while (g_player_controller->action != 0x303);
+    g_player_controller->request = 0;
+    field_800EEC1C = 1;
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    func_8002E078((int)func_80044598, g_player_controller);
+    field_800C25BC = 1;
+    func_80028564();
+}
+
+void func_80053520(void)
+{
+    Actor *actor = g_current_controller->actor;
+    u16 flags;
+    if (actor->field78 == 4) {
+        field_802ECCC8 = 0;
+        field_800C11B4 = 0;
+    }
+    g_current_controller->field6CC++;
+    actor->step = 0;
+    if (g_current_controller->field6BE & 8) field_800C1F68 = 1;
+    g_current_controller->field6BE |= 4;
+    flags = g_player_controller->field6BC;
+    if (flags & 0x1000) {
+        Actor *player = g_player_controller->actor;
+        g_player_controller->field6BC = flags & ~0x1000;
+        player->render &= ~0x4000;
+        g_player_controller->actor->flags &= ~0x2000;
+        g_player_controller->actor->fieldFC = 128;
+        g_player_controller->actor->fieldFE = 128;
+        field_800A5FA0 &= ~1;
+        g_player_controller->actor->field100 = 128;
+    }
+    func_80034578();
+    actor->flags = (actor->flags & ~0x1A4) | 0x18;
+    g_current_controller->field6C2 = 0;
+    g_current_controller->field6C8 = 0;
+    actor_clear_motion(actor);
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    field_800BF308 = 1;
+    func_800536F8();
+}
+
+void func_8006C27C(int amount)
+{
+    int delta = (int)((u32)amount * (6 - difficulty)) >> 2;
+    u16 remaining;
+    if (delta <= 0) delta = 1;
+    remaining = field_800C11DC->field654 - delta;
+    field_800C11DC->field654 = remaining;
+    if ((short)remaining <= 0) {
+        field_800C11DC->field654 = 0;
+        if (g_current_controller != field_800C11DC) {
+            install_action(field_800C11DC, func_8006D694);
+            return;
+        }
+        RESUME_WITH_TARGET(func_8006D694);
+    }
+}
+
+void func_80072540(void)
+{
+    controller_wait(180);
+    field_801AE47C = 0;
+    field_800A5FA0 &= ~8;
+    func_80028564();
+}
+
+void func_80072644(void)
+{
+    Actor *player, *other, *last;
+    controller_wait(1200);
+    player = g_player_controller->actor;
+    g_player_controller->field6BC &= ~0x1000;
+    player->render &= ~0x4000;
+    other = g_player_controller->actor;
+    other->flags &= ~0x2000;
+    g_player_controller->actor->fieldFC = 128;
+    g_player_controller->actor->fieldFE = 128;
+    last = g_player_controller->actor;
+    field_800A5FA0 &= ~1;
+    last->field100 = 128;
+    func_80028564();
+}
+
+void func_80072714(void)
+{
+    do {
+        controller_wait(1);
+    } while (g_player_controller->field654);
+    g_player_controller->field6BC &= ~0x2000;
+    field_800A5FA0 &= ~2;
+    func_80028564();
+}
+
+void func_800727B4(void)
+{
+    controller_wait(1800);
+    field_800A5FA0 &= ~4;
+    g_player_controller->field6BC &= ~0x4000;
+    func_80028564();
+}

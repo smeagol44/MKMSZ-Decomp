@@ -10,6 +10,7 @@ import rabbitizer as rz
 
 from layout import OUT, SHA, audit_audio, audit_code, digest, layout, read_rom, require
 from contexts import build_contexts
+from rsp_data import graphics
 from native import CROSS, compile_all, records, run
 
 rz.config.regNames_namedRegisters = False
@@ -130,17 +131,24 @@ def assemble(regions, rom, matched, metadata):
             run(CROSS+"objcopy", "-O", "binary", "-j", "."+r.name, OUT/"cpu.elf", OUT/(r.name+".bin"))
 
 
-def build(rom, mode, metadata):
+def build(rom, mode, metadata, ultra=None):
     regions, table = layout()
     audit_audio(rom)
     audit_code(rom, regions)
-    matched = c_report(rom) if mode == "mixed" else {}
+    matched = c_report(rom) if mode != "asm" else {}
+    sdk = {}
+    if mode == "external":
+        from external_sdk import compile_sdk
+        sdk = compile_sdk(rom, ultra, matched)
+        for key in sdk:
+            matched.pop(key, None)
     maintained = build_contexts()
     for row in records():
         if row["scope"] == "global":
             require(int(row["end"],16) <= 0x8007CA64 or int(row["start"],16) >= 0x8007CBBC,
                     "C overlaps maintained assembly")
-    assemble(regions, rom, {**matched, **maintained}, metadata)
+    assemble(regions, rom, {**matched, **maintained, **sdk}, metadata)
+    gfx = graphics(regions) if mode != "asm" else {}
     output = bytearray()
     counts = Counter()
     listing = ["start\tend\trole\tname\tsha256"]
@@ -155,6 +163,18 @@ def build(rom, mode, metadata):
         else:
             require(r.role in ("binary", "unknown"), r.name)
             block = rom[r.start:r.end]
+            if r.name == "resident_data_1" and mode != "asm":
+                from selector_data import relocate
+                block, size_data = relocate(r, block, next(t for t in regions if t.name == "global"))
+                counts["binary"] -= size_data
+                counts["relocated_data"] += size_data
+            if r.name in gfx:
+                offset, generated = gfx[r.name]
+                n = len(generated)
+                require(offset + n <= len(block), "RSP data outside region")
+                block = block[:offset] + generated + block[offset+n:]
+                counts["binary"] -= n
+                counts["relocated_data"] += n
         compare(block, rom[r.start:r.end], r.start)
         counts[r.role] += size
         output.extend(block)
@@ -162,10 +182,16 @@ def build(rom, mode, metadata):
     compare(output, rom, 0)
     require(digest(output) == SHA, "SHA mismatch")
     counts["matching_c"] = sum(n for n, _ in matched.values())
+    if sdk:
+        counts["external_sdk"] = sum(n for n, _ in sdk.values())
     context_size = sum(n for n, _ in maintained.values())
     counts["asm"] += context_size
-    counts["cpu"] -= counts["matching_c"] + context_size
+    counts["cpu"] -= counts["matching_c"] + context_size + counts["external_sdk"]
     require(sum(counts.values()) == len(output), counts)
+    from coverage_map import production
+    from frontier import write
+    write(OUT/f"{mode}_production.tsv", "source bytes",
+          production(counts, matched, records(), mode))
     (OUT/"regions.tsv").write_text("\n".join(listing)+"\n")
     (OUT/f"{mode}.json").write_text(json.dumps(counts, indent=2)+"\n")
     (OUT/f"{mode}.z64").write_bytes(output)
@@ -174,9 +200,10 @@ def build(rom, mode, metadata):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["asm", "mixed", "matrix"])
+    parser.add_argument("mode", choices=["asm", "mixed", "matrix", "external"])
     parser.add_argument("rom")
     parser.add_argument("--ghidra", type=Path)
+    parser.add_argument("--ultra", type=Path, default=Path("../ultralib"))
     args = parser.parse_args()
     rom = read_rom(args.rom)
     require(not Path(args.rom).resolve().is_relative_to(OUT.resolve()),
@@ -190,4 +217,4 @@ if __name__ == "__main__":
         for opt in ("-O1", "-O2", "-O3"):
             c_report(rom, opt, strict=False)
     else:
-        build(rom, args.mode, names)
+        build(rom, args.mode, names, args.ultra)

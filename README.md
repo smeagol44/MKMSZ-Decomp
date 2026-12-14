@@ -2,20 +2,23 @@
 
 An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for Nintendo 64, USA Rev. 0. The baseline is the original game. Supply your own clean, big-endian ROM.
 
-Both the assembly build and the mixed C/assembly build reproduce the 16 MiB input exactly. **397 of 403 attempted C functions match, covering 46,896 of 811,908 mapped CPU bytes (5.7760%).** The [Task 5 audit](docs/task5.md) measures 46,868 matching bytes in 805,904 bytes of provisional static flow (5.8156%). All 25 pickup entries match, including one GCC register-constrained implementation. The total number of game functions remains unknown.
+**692 of 694 maintained C functions match, covering 71,128 of 811,908 mapped CPU bytes (8.7606%).** The assembly and mixed builds each reproduce the original 16 MiB ROM. The optional external SDK build also matches and covers 85,348 mapped bytes from C after accounting for overlap. [Task 6](docs/task6.md) separates likely game code, audio, other library candidates and SDK evidence. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matched, relocated C | 46,896 |
+| Matching C without fixed registers, excluding the SDK queue | 70,008 |
+| Matching C with fixed registers | 1,084 |
+| Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
-| MIPS assembly generated locally and reassembled | 764,588 |
-| File table rebuilt from the manifest | 2,064 |
+| Nonmatching C retained as generated assembly | 264 |
+| Other locally generated MIPS assembly | 740,092 |
+| Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
-| Binary passthrough, including boot, RSP, data and packages | 14,876,596 |
+| Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
 | Unclassified post-RSP gap passed through | 24 |
 | **Total** | **16,777,216** |
 
-The six nonmatching C bodies describe 1,360 original bytes included in the generated assembly row. Most code is still generated from the input on each build. The table counts bytes by production method. Many package contents and data structures still need identification. Neither image is distributed.
+All 25 pickup entries match. Two engine routines still use assembly fallback. The full ROM and external library sources stay local.
 
 ## Build
 
@@ -52,16 +55,24 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 | `make rtl` | Capture GCC pass dumps and check all 16 Amulet binding combinations |
 | `make coverage` | Reconcile byte ownership, subsystem totals, indirect calls and outside-window leads |
 | `make sdk-exact ULTRA=../ultralib` | Check unmasked SDK code and the PFS source experiment |
+| `make verify-sdk ULTRA=../ultralib` | Build a third ROM with 61 externally compiled and verified functions |
+| `make review` | Review the original 629 exact drafts against the current source manifest and stock ROM |
+| `make review-drafts BASELINE=../task5/build/scale` | Also verify local draft files and screen inferred signatures |
+| `make large BASELINE=../task5/build/scale` | Replay the frozen large-function trials and paired GCC phase reports |
+| `make large-live` | Regenerate the live queue, search it and try additional large-function repairs |
+| `make packages` | Decode flag-1 streams in memory and check their declared lengths |
+| `make actor-pair PS1=/path/to/ps1.zip` | Compare the documented actor allocation pair statically |
 | `make divergence` | Recompile and align differing basic blocks, stack references and live registers |
 | `make record-pairs` | Align stock pickup records and audit the Bridge launches using the PS1 ZIP |
 | `make triage` | Refresh the review list from an existing compiler sweep |
 | `make tune-manager PERMUTER=../decomp-permuter` | Compare pickup manager variants, frame sizes and word distances |
 | `make clean` | Remove generated local output |
 
-The two builds share intermediate names. The latest invocation owns the generated assembly, CPU ELF, map and section binaries. Inspect `build/code.tsv`, `build/regions.tsv`, `build/functions-O2.json` and `build/mixed.json` for the measurements.
+The builds share intermediate names. The latest invocation owns the generated assembly, CPU ELF, map and section binaries. Inspect `build/code.tsv`, `build/regions.tsv`, `build/functions-O2.json` and `build/mixed.json` for the measurements.
 
 ## Contribute
 
+- [Task 6 results, source review and reproduction](docs/task6.md)
 - [Task 5 results, pipeline, SDK evidence and remaining work](docs/task5.md)
 - [Task 4 results, pickup manager and held-out benchmark](docs/task4.md)
 - [Task 3 results and compiler experiments](docs/task3.md)

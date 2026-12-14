@@ -88,7 +88,8 @@ class ManifestTests(unittest.TestCase):
         for k in ("entries", "bytes", "edges"):
             self.assertEqual(sum((Counter(v[k]) for v in snapshot.values()), Counter()), total[k])
         exact = [r for r in records() if r["status"] == "match"]
-        sdk = rows("config/sdk.tsv") + rows("config/context.tsv")
+        from external_sdk import catalog
+        sdk = catalog() + rows("config/context.tsv")
         extents = {(r["scope"],r["start"]):int(r["end"],16)-int(r["start"],16) for r in exact}
         for r in sdk:
             key = ("global",r["start"])

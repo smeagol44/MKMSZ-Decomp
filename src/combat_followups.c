@@ -1,0 +1,223 @@
+#include "action_calls.h"
+extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void);
+extern void func_8002B874(void), func_80031108(int), func_8005BB30(int);
+extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
+extern void func_8002E1FC(Controller *, short *), func_8003FD30(void);
+extern void func_80064D08(int, int, int, signed char), func_8003044C(void);
+extern void player_set_horizontal_velocity(byte *, u32);
+extern short field_802E83E0;
+void func_8005B6BC(void), func_8005B754(void), func_8005B828(void);
+void func_8005B8FC(void), func_8005B9D0(void);
+
+void func_8005B208(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    player_actor->flags |= 0x80;
+    func_8005BC54(3);
+    controller_wait(3);
+    func_800318E4();
+    controller_wait(8);
+    func_8002B874();
+    func_80031108(6);
+    player_actor->flags &= ~0x80;
+    func_8005BB30((int)func_8005B8FC);
+    controller_wait(0xC);
+    animation_advance((byte *)actor);
+    controller_wait(5);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B2CC(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    func_8005BC54(3);
+    func_8002B874();
+    controller_wait(3);
+    func_80031108(6);
+    func_8005BB30((int)func_8005B8FC);
+    controller_wait(0x1E);
+    func_80031070(3);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B350(void)
+{
+    Actor *actor = g_current_controller->actor;
+    Controller *child;
+    func_8005BC8C(actor);
+    func_80064D08(0x14B, 2, 0, func_80064FA4());
+    func_8005BC54(3U);
+    controller_wait(3);
+    child = controller_clone_alloc(0x100, func_8003FD30);
+    child->field680 = 8;
+    child->field684 = g_player_controller;
+    func_800318E4();
+    controller_wait(8);
+    func_8002B874();
+    func_80031108(4);
+    func_8005BB30((int)func_8005B828);
+    controller_wait(0x1E);
+    func_80031070(3U);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B424(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    player_actor->flags |= 0x80;
+    func_8005BC54(3);
+    controller_wait(3);
+    func_800318E4();
+    controller_wait(8);
+    func_8002B874();
+    func_80031108(7);
+    player_actor->flags &= ~0x80;
+    func_8005BB30((int)func_8005B8FC);
+    animation_advance((byte *)actor);
+    controller_wait(5);
+    func_800328FC(actor);
+}
+
+void func_8005B4D8(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    player_actor->flags |= 0x80;
+    func_8005BC54(3);
+    controller_wait(4);
+    func_800318E4();
+    func_8002B874();
+    func_80031108(4);
+    player_actor->flags &= ~0x80;
+    func_8005BB30((int)func_8005B6BC);
+    func_80031070(4);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B584(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    func_8005BC54(3);
+    func_8002B874();
+    controller_wait(3);
+    func_80031108(4);
+    controller_wait(0x14);
+    func_80031108(4);
+    func_8005BB30((int)func_8005B9D0);
+    controller_wait(0x1E);
+    func_80031070(3);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B618(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005BC8C(actor);
+    player_actor->flags |= 0x80;
+    func_8005BC54(2);
+    func_8002B874();
+    func_80031108(6);
+    player_actor->flags &= ~0x80;
+    func_8005BB30((int)func_8005B8FC);
+    controller_wait(0x1E);
+    func_80031070(3);
+    actor_flip_facing((byte *)actor);
+    func_800328FC(actor);
+}
+
+void func_8005B6BC(void)
+{
+    short ticks = 30;
+    Actor *actor = g_current_controller->actor;
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x9E666, -0xE199, 0x9666, 0xFFF, -1);
+    func_8002E1FC(g_current_controller, &ticks);
+    actor_flip_facing((byte *)actor);
+    field_802E83E0 = 0;
+    g_current_controller->action = 0x304;
+    func_800541D4();
+}
+
+void func_8005B754(void)
+{
+    short ticks = 15;
+    Actor *actor = g_current_controller->actor;
+    gameplay_sfx_wrapper(16, 0, func_80064FA4());
+    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    func_800556A4();
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
+    func_8002E1FC(g_current_controller, &ticks);
+    actor_flip_facing((byte *)actor);
+    field_802E83E0 = 0;
+    func_800541D4();
+}
+
+void func_8005B828(void)
+{
+    short ticks = 40;
+    Actor *actor = g_current_controller->actor;
+    gameplay_sfx_wrapper(16, 0, func_80064FA4());
+    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    func_800556A4();
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
+    func_8002E1FC(g_current_controller, &ticks);
+    actor_flip_facing((byte *)actor);
+    field_802E83E0 = 0;
+    func_800541D4();
+}
+
+void func_8005B8FC(void)
+{
+    short ticks = 30;
+    Actor *actor = g_current_controller->actor;
+    gameplay_sfx_wrapper(16, 0, func_80064FA4());
+    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    func_800556A4();
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
+    func_8002E1FC(g_current_controller, &ticks);
+    actor_flip_facing((byte *)actor);
+    field_802E83E0 = 0;
+    func_800541D4();
+}
+
+void func_8005B9D0(void)
+{
+    short ticks = 40;
+    Actor *actor = g_current_controller->actor;
+    gameplay_sfx_wrapper(16, 0, func_80064FA4());
+    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    func_800556A4();
+    g_current_controller->args[4] = 0;
+    func_800321D0(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
+    func_8002E1FC(g_current_controller, &ticks);
+    actor_flip_facing((byte *)actor);
+    field_802E83E0 = 0;
+    func_800541D4();
+}
+
+void func_8005BAA4(void)
+{
+    func_8002FE54(0, 30);
+    func_8003044C();
+    animation_advance((byte *)g_current_controller->actor);
+}
+
+void func_8005BAE4(Actor *source)
+{
+    Controller *c = g_current_controller;
+    ((Actor *)c->args[6])->field14 = source->field14;
+    ((Actor *)c->args[6])->phase = source->phase;
+    player_set_horizontal_velocity((byte *)c->args[6], source->field14);
+}

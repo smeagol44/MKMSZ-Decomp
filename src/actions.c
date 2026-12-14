@@ -116,7 +116,7 @@ void func_8000C628(void)
     func_8000B830();
 }
 
-void func_80014840(void) { func_80028564(); }
+void func_80014840(int index, void *base) { func_80028564(); }
 
 int func_8002B1F8(void)
 {

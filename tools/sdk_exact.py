@@ -69,8 +69,9 @@ def pfs_object():
     return obj
 
 
-def check(rom, version, variant=None):
-    inventory = json.loads((OUT / "sdk.json").read_text())
+def check(rom, version, variant=None, *, inventory=None, accepted=None):
+    if inventory is None:
+        inventory = json.loads((OUT / "sdk.json").read_text())
     units = [r for r in inventory if r["version"] == version]
     eligible = unambiguous(units)
     if variant:
@@ -189,6 +190,9 @@ def check(rom, version, variant=None):
             w = struct.unpack_from(">I", code, i)[0]
             struct.pack_into(">I", trial, i, relocate(w, k, base, addend))
         status = "unresolved" if missing else "exact" if goal == trial else "different"
+        if status == "exact" and accepted is not None:
+            require(pc not in accepted, "duplicate SDK start")
+            accepted[pc] = (name, unit, bytes(trial))
         results.append(
             (
                 version,

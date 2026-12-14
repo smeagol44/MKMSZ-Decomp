@@ -1,20 +1,22 @@
 # Next assignments
 
-## 1. Recover allocator control flow
+Read [Task 6](task6.md) and preserve the first 692 hashes and all three builds.
 
-Read [Task 5](task5.md). Preserve the 397 reviewed hashes. Compare the three edits in experiments/clone.c against the compiler's first jump pass. Resolve the missing null path without editing generated code. Investigate the strided deque initializer and stack allocation of actor_list_insert. For the Amulet, use the existing mask study to seek a portable version with identical bytes.
+## 1. Finish the two nonmatches and reduce compiler constraints
 
-## 2. Work from the live queue
+Find evidence for the 32-byte frame and duplicate signed and unsigned layer loads in actor_list_insert. Compare IDO lifetime and temporary allocation for the WESS fraction update. Use the paired GCC dumps for the Amulet, text width and controller clone before changing a type or register binding. Keep the assembly fallback until every instruction agrees.
 
-Run `make scale-live`. Review calls and field use in the 8003FD30 process family and confirm the 8002ECC0 and 8005BE14 boundaries independently. Address the large-function failures in m2c type recovery, data placement and control flow before expanding the permutation budget. Both Task 4 and Task 5 cohorts are now historical. Reserve untouched families from newly established extents for future independent testing.
+## 2. Review the remaining source
 
-## 3. Improve the census and linking
+Start with the [frozen review](../experiments/task6_review.tsv) and rerun `make large-live`. The live backlog includes two new post-return matches at global 8004D0F0 and Temple 802EDF2C. Establish their incoming paths and field types. Revisit the bare returns at 80017F68 and 8008FB70 only with new evidence about callers or library ownership. Investigate independent entry points for the remaining short stubs.
 
-Keep the two Fortress interior labels separate from their clone entry addresses. Investigate the 380-byte dispatch tail and the non-record indirect calls, 365 post-return proposals, alignment and possible copied delay slots. Extend context across predecessors only on agreement. Extend PFS ownership beyond the signature catalog with a separate review. Preserve unique translation-unit and overlay identities. Resolve object boundaries, jump tables and data relocations.
+## 3. Improve large-function recovery
 
-## 4. Extend validation
+Work on stack location recovery and switch parsing in the 144 unlinked frozen cases. Track alias-dependent reloads around controller calls and test word-vs-byte conditions before trying store reordering. Treat the Task 5 fresh split as historical. Reserve new whole families from independently established entries for a future blind benchmark.
 
-Use the [manual protocol](runtime.md) for scheduler and persistence questions. PS1 Bridge record refresh remains open. Use owner-authorized runtime observations only. Keep the host deque reference and add boundary cases for other data structures.
+## 4. Improve ownership and data
+
+Trace writers to the action slots and audio hook, then extend the other indirect call sites. Investigate unresolved SDK relocations across object boundaries and explain the post-RSP gap. Verify package contents against independent readers. Respect overlapping bank VMAs, the Fortress interior labels and the shared 380-byte tail. Follow the [manual protocol](runtime.md) for any authorized runtime work.
 
 ## Workflow for one function
 

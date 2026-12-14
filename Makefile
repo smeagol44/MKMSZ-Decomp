@@ -41,6 +41,9 @@ clean:
 	rm -rf build
 
 PERMUTER ?= ../decomp-permuter
+ifeq ($(origin M2C),default)
+M2C = ../m2c
+endif
 M2C ?= ../m2c
 .PHONY: census audit traces refine panel tune drafts
 
@@ -120,3 +123,35 @@ coverage: census
 
 sdk-exact: sdk
 	$(PYTHON) tools/sdk_exact.py "$(ROM)"
+
+.PHONY: verify-sdk
+verify-sdk:
+	$(PYTHON) tools/build.py external "$(ROM)" --ultra "$(ULTRA)" $(GHIDRA_ARG)
+	cmp "$(ROM)" build/external.z64
+	sha256sum build/external.z64
+
+# Keep the frozen live sweep outside build/scale when updating the live queue.
+BASELINE ?= ../task5/build/scale
+.PHONY: review review-drafts packages large actor-pair
+review:
+	@mkdir -p build
+	$(PYTHON) tools/review.py "$(ROM)"
+
+review-drafts:
+	@mkdir -p build
+	$(PYTHON) tools/review.py "$(ROM)" --baseline "$(BASELINE)"
+
+packages:
+	@mkdir -p build
+	$(PYTHON) tools/packages.py "$(ROM)"
+
+large: census
+	$(PYTHON) tools/large.py "$(ROM)" "$(M2C)" --baseline "$(BASELINE)" -j "$(JOBS)"
+	$(PYTHON) tools/large_rtl.py "$(ROM)" "$(BASELINE)"
+
+actor-pair:
+	$(PYTHON) tools/actor_pair.py "$(ROM)" "$(PS1)"
+
+.PHONY: large-live
+large-live: scale-live
+	$(PYTHON) tools/large.py "$(ROM)" "$(M2C)" --live -j "$(JOBS)"
