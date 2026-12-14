@@ -1,5 +1,7 @@
 # Reconstruction and evidence
 
+This page records the first milestone. See [Task 2](task2.md) for the updated counts, experiments and open questions.
+
 ## Binary identity
 
 The clean ROM is 0x1000000 bytes, magic 80371240, internal title MK_MYTHOLOGIES, game ID NMYE, revision byte 0, header pair C34304AC 2D79C021, entry 80000400. SHA-1 is `ef3df4e1496260d44c44ab7dd145751141f11c60`. The SHA-256 in the README matches the independently maintained MKMSZ-Ghidra configuration. The build authenticates the entire file before disassembly. It does not repair checksums or normalize byte order.

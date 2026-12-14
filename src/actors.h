@@ -1,0 +1,81 @@
+/* Partial views of the N64 fields accessed here. Array sizes are hexadecimal
+ * offsets from the preceding field end. The pool clears and copies 0x118 bytes. */
+typedef unsigned char byte;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef void (*Process)(void);
+
+typedef struct {
+    byte pad[4];
+    short width, height;
+    byte pad8[4];
+    short dx, dy;
+} Bounds;
+
+typedef struct Actor {
+    struct Actor *next;
+    byte pad4[12];
+    u32 step, field14, phase;
+    byte pad1C[16];
+    int x, y, z;
+    byte pad38[0x24];
+    short layer;
+    byte pad5E[6];
+    u32 flags;
+    u16 texture;
+    byte pad6A[8];
+    u16 tag;
+    byte pad74[8];
+    Bounds *bounds;
+    byte pad80[8];
+    u32 scale;
+    u16 render;
+    byte pad8E[2];
+    u16 field90;
+    byte pad92[6];
+    byte *base;
+    u16 texture_copy, palette;
+    signed char channels[3][4];
+    byte padAC[0x2C];
+    int fieldD8;
+    byte padDC[16];
+    u16 fieldEC;
+    byte padEE[0x1A];
+    Bounds local;
+} Actor;
+
+typedef struct Controller {
+    struct Controller *next;
+    byte pad4[4];
+    Process entry;
+    byte *sp, *saved;
+    int field14;
+    byte pad18[0x610];
+    long long field628, field630;
+    u16 *input;
+    byte pad63C[0x6C];
+    u16 timer, action;
+    byte pad6AC[8];
+    int floor_y, field6B8;
+    byte pad6BC[0x1C];
+    u16 type;
+    u16 field6DA, request, field6DE;
+    Actor *actor;
+    byte *stream;
+    byte pad6E8[8];
+    Process saved_entry;
+    int arg0;
+    struct Pickup *records;
+    u32 args[8];
+} Controller;
+
+typedef char check_actor[sizeof(Actor) == 0x118 ? 1 : -1];
+typedef char check_controller[sizeof(Controller) == 0x720 ? 1 : -1];
+extern Controller *g_current_controller, *g_player_controller;
+extern Actor *player_actor, *active_actors;
+extern void actor_list_insert(Actor *, Actor **);
+extern void actor_list_remove(Actor *, Actor **);
+extern Actor *actor_from_selector(u32 *, int, byte *, int);
+extern void install_action(Controller *, Process);
+extern int actor_left_fixed(Actor *);
+extern int actor_right_fixed(Actor *);

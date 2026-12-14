@@ -8,7 +8,7 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
-from layout import DELTA, OUT, read_rom
+from layout import DELTA, OUT, read_rom, require, rows
 from native import FLAGS, GCC, run
 
 PROBES = ("io/aigetlen io/aisetfreq io/aisetnextbuf io/contreaddata os/createmesgqueue io/pimgr "
@@ -81,6 +81,10 @@ def scan(rom, root):
         data = [x for group in results for x in group]
         report.extend(data)
         print(v, len(data), [x["name"] for x in data if len(x["addresses"]) == 1])
+    catalog = {(r["start"],int(r["size"]),r["name"]) for r in rows("config/sdk.tsv")}
+    observed = {(r["addresses"][0],r["size"],r["name"]) for r in report
+                if r["version"]=="I" and len(r["addresses"])==1}
+    require(catalog==observed, "SDK census mismatch")
     (OUT/"sdk.json").write_text(json.dumps(report, indent=2)+"\n")
 
 

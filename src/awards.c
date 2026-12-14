@@ -5,7 +5,8 @@ typedef unsigned char byte;
 extern int inventory_insert(int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void pickup_presentation_spawn(void);
-extern void controller_clone_alloc(int, void (*)(void));
+struct Controller;
+extern struct Controller *controller_clone_alloc(int, void (*)(void));
 extern void stage_key_crystal_award(int, int);
 extern int func_80065200(int);
 extern unsigned short g_stage_selector;
@@ -89,4 +90,23 @@ void wind_mixed_icon_award(int mode, int index)
         break;
     }
     stage_key_crystal_award(mode, index);
+}
+
+/* These trailing type-8 records are enabled only on the extended-count path. */
+void temple_type8_award(int kind, int index)
+{
+    gameplay_sfx_wrapper(0x3B, 0, 0x40);
+    inventory_insert(index + 36);
+}
+
+void wind_type8_award(int kind, int index)
+{
+    gameplay_sfx_wrapper(0x3B, 0, 0x40);
+    inventory_insert(index + 39);
+}
+
+void earth_type8_award(int kind, int index)
+{
+    gameplay_sfx_wrapper(0x3B, 0, 0x40);
+    inventory_insert(index + 44);
 }

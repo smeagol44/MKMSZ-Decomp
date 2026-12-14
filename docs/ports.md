@@ -1,5 +1,7 @@
 # Cross-platform evidence
 
+This page records the first milestone. See [Task 2](task2.md) for the updated counts, experiments and open questions.
+
 ## Inputs and procedure
 
 Use the unpacked-files ZIP with SYSTEM.CNF, SLUS_004.76 and OVERLAYS at its root. The tested ZIP SHA-256 is `932790e05011acd0560ac490fa6a6930d17e6781d09e2965beb672a6bab576b2`. Archive compression can change, so the script gates on content. The EXE SHA-256 is `45a937ac7785af328ae90cba37924b7b7c423ef01c28c116f193e1c1c0d0f1cd`. The EXE is 821,248 bytes with an 0x800-byte header, load address 80010000, payload size C8000, entry 80090E70 and initial sp 801FFFF0. Eleven aligned Ps records have version word 4000, consistent with MythologyKombat's PsyQ 4.0 lead. The original track, LBA adjacency and disc checksums cannot be verified from this ZIP.
