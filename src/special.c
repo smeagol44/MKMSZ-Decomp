@@ -65,11 +65,14 @@ void shinnok_amulet(void)
         c = g_current_controller;
         if ((u32)(c->type - 2) < 2)
             saved_entries[saved_entry_count++] = c->saved_entry;
-        c = g_current_controller;
-        c->saved_entry = func_8004903C;
-        c->saved = c->sp = (byte *)c + 0x620;
-        c->entry = func_8004903C;
-        func_8007CB84(&c->entry, func_8004903C);
+        /* Reload after writing the saved-entry array. */
+        {
+            Controller *resume = g_current_controller;
+            resume->saved_entry = func_8004903C;
+            resume->saved = resume->sp = (byte *)resume + 0x620;
+            resume->entry = func_8004903C;
+            func_8007CB84(&resume->entry, func_8004903C);
+        }
     }
 }
 

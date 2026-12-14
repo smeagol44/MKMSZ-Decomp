@@ -40,13 +40,21 @@ def template_source(template):
     return text
 
 
-def search(rom, repo, template, names, limit):
+def search(rom, repo, template, names, limit, seed_only=None):
     sys.path.insert(0, str(repo.resolve()))
     from src.perm.parse import perm_parse
     from src.perm.perm import EvalState
 
     tree = perm_parse(template_source(template))
     require(not tree.is_random() and tree.perm_count <= limit, "use bounded PERM_GENERAL variants")
+    if seed_only is not None:
+        require(0 <= seed_only < tree.perm_count, "invalid seed")
+        folder = OUT / "tuning"
+        folder.mkdir(parents=True, exist_ok=True)
+        dest = folder / f"{template.stem}.{seed_only}.c"
+        dest.write_text(tree.evaluate(seed_only, EvalState()))
+        print(dest)
+        return
     rows = native.records()
     wanted = [r for r in rows if r["name"] in names]
     require(len(wanted) == len(names) and all(r["compiler"] == "gcc" for r in wanted), names)
@@ -82,5 +90,6 @@ if __name__ == "__main__":
     parser.add_argument("template", type=Path)
     parser.add_argument("names", nargs="+")
     parser.add_argument("--limit", type=int, default=256)
+    parser.add_argument("--export-seed", type=int, help="write a single local variant without compiling")
     args = parser.parse_args()
-    search(read_rom(args.rom), args.permuter, args.template, args.names, args.limit)
+    search(read_rom(args.rom), args.permuter, args.template, args.names, args.limit, args.export_seed)

@@ -1,0 +1,50 @@
+#include "actors.h"
+
+extern short *field_802E73E0[];
+extern short field_8010BD00, field_800BF35C, field_80111EA0, field_802909C8, field_800EEB80;
+extern u32 field_802C1844, field_802E72C0, field_802C1BA8, field_800C11AC;
+extern Actor *actor_802E83DC;
+extern u32 field_802C16C4, field_800C1334, field_802C0DA0;
+extern Actor *field_802C1900;
+extern Controller *field_800C11CC;
+
+void func_800240F0(int slot) { *field_802E73E0[slot] = 0; }
+
+u32 func_80024508(short index, u32 base)
+{
+    return base + index * 8 - 0x3FFC;
+}
+
+void func_800246D4(void)
+{
+    field_8010BD00 = 0;
+    field_800BF35C = 0;
+    field_80111EA0 = 0;
+    field_802909C8 = 0;
+    field_800EEB80 = 0;
+}
+
+void func_80024704(void)
+{
+    field_802C1844 = 0;
+    field_802E72C0 = 0;
+    field_802C1BA8 = 0;
+    field_800C11AC = 0;
+    actor_802E83DC = 0;
+    player_actor = 0;
+    field_802C16C4 = 0;
+    field_800C1334 = 0;
+    field_802C0DA0 = 0;
+}
+
+void func_8006A548(void)
+{
+    Actor *a = field_802C1900;
+    Actor *p = player_actor;
+    Controller *c;
+    a->fieldAE ^= 0x800;
+    a->render ^= 0x10;
+    c = field_800C11CC;
+    p->fieldEC ^= 0xFFFD;
+    c->arg0 = 0u - c->arg0;
+}

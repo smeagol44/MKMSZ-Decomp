@@ -91,7 +91,10 @@ def link(name, body, addr, symbols, opt, group=None):
                   f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }} }}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))
-    symbol, = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
+    symbols = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
+    if not symbols or len(symbols) != 1:
+        raise ValueError(f"{name}: missing or ambiguous linked symbol")
+    symbol = symbols[0]
     section = binary.get_section_by_name(".text")
     if (not group and symbol["st_value"] != addr) or section["sh_addr"] != addr:
         raise ValueError(f"{name}: misaligned")

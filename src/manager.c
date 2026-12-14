@@ -9,6 +9,7 @@ typedef struct {
     byte *streams[LIMIT];
     short palettes[LIMIT];
 } Batch;
+typedef char check_batch[sizeof(Batch) == 0x180 ? 1 : -1];
 
 extern byte *pickup_resources;
 extern short pickup_full_sounds[], g_stage_selector;
@@ -47,31 +48,17 @@ static __inline__ void tick(Batch *batch, int i, Pickup *r, int scanning)
         g_current_controller->actor->step = -g_current_controller->actor->step;
 }
 
-static __inline__ int in_reach(Actor *a, Actor *p)
-{
-    int dy = (int)((u32)a->y - p->y);
-    int dx, behind;
-    if (!(pickup_y_min < dy && dy < pickup_y_max)) return 0;
-    dx = (int)((u32)a->x - p->x);
-    if (dx < 0) dx = (int)((u32)p->x - a->x);
-    behind = (p->render & 0x10) ? p->x < a->x : a->x < p->x;
-    return (!behind & (dx <= 0x7E00)) || dx <= 0x2C00;
-}
-
-static __inline__ int near_axis(int x, int y)
-{
-    x >>= 8;
-    y >>= 8;
-    return (x >= y ? x - y : y - x) < 128;
-}
+/* Compare each axis after truncation to whole world units. The two
+ * direction tests compile separately. Arguments must be free of side effects. */
+#define NEAR_AXIS(a, b) ((a) - (b) >= 0 ? (a) - (b) < 128 : (b) - (a) < 128)
+#define NEAR_PLAYER(axis) NEAR_AXIS(g_current_controller->actor->axis >> 8, \
+                                    g_player_controller->actor->axis >> 8)
 
 void pickup_manager(void)
 {
     Batch storage;
-    Batch *batch = &storage;
     int pending = 0, chosen, i, count, full_sound;
-    Pickup *records, *r;
-    int position;
+    Pickup *records;
     Actor *p;
     u32 *entry;
     short used;
@@ -84,29 +71,31 @@ void pickup_manager(void)
     count = g_current_controller->arg0;
     records = g_current_controller->records;
     animation_rate_init(4);
+    /* Separate the setup and scan lifetimes of the same 384-byte batch.
+     * The stock code spills these bases at sp+19C and sp+1A4. */
     for (i = 0; i < count; i++) {
-        r = &records[i];
-        if (r->collected) continue;
-        batch->textures[i] = texture_acquire((short)r->width, (short)r->height);
+        Batch *batch = &storage;
+        if (records[i].collected) continue;
+        batch->textures[i] = texture_acquire((short)records[i].width, (short)records[i].height);
         if (batch->textures[i] < 0) {
             func_80003138(texture_error);
             return;
         }
-        batch->palettes[i] = palette_acquire(r->presentation + 4, 256, 0);
-        entry = (u32 *)pickup_resources + r->selector;
+        batch->palettes[i] = palette_acquire(records[i].presentation + 4, 256, 0);
+        entry = (u32 *)pickup_resources + records[i].selector;
         actor_from_selector(entry, 0, pickup_resources, 1);
         g_current_controller->actor->texture_copy = batch->textures[i];
         g_current_controller->actor->texture = batch->textures[i];
-        g_current_controller->actor->x = r->x;
-        g_current_controller->actor->y = r->y;
-        g_current_controller->actor->z = r->z;
-        g_current_controller->actor->layer = r->layer;
+        g_current_controller->actor->x = records[i].x;
+        g_current_controller->actor->y = records[i].y;
+        g_current_controller->actor->z = records[i].z;
+        g_current_controller->actor->layer = records[i].layer;
         g_current_controller->actor->fieldD8 = 0x6C;
         g_current_controller->actor->render = 0x40;
-        if (r->kind != 3 && (stage_id != 9 || r->kind != 0))
+        if (records[i].kind != 3 && (stage_id != 9 || records[i].kind != 0))
             g_current_controller->actor->render |= 0x1000;
-        g_current_controller->actor->flags = (r->parameter & HIDDEN) ? 0x2022 : 0x2002;
-        if (r->kind != 3) g_current_controller->actor->flags &= ~0x2000;
+        g_current_controller->actor->flags = (records[i].parameter & HIDDEN) ? 0x2022 : 0x2002;
+        if (records[i].kind != 3) g_current_controller->actor->flags &= ~0x2000;
         g_current_controller->actor->palette = batch->palettes[i] - 0x80;
         entry = (u32 *)*entry;
         g_current_controller->stream = pickup_resources + (u32)entry;
@@ -116,36 +105,45 @@ void pickup_manager(void)
         g_current_controller->actor->phase = 0;
         g_current_controller->actor->step = 0x1400;
         batch->timers[i] = g_current_controller->timer;
-        if (r->kind == SCRIPT) animation_advance((byte *)g_current_controller->actor);
+        if (records[i].kind == SCRIPT) animation_advance((byte *)g_current_controller->actor);
     }
 
     field_8009FBE4 = 0;
+    /* Zero means idle. Both pending and chosen are one-based. */
     for (;;) {
+        Batch *batch = &storage;
         chosen = 0;
         for (i = 0; i < count; i++) {
-            r = &records[i];
-            if (r->collected) continue;
-            if ((batch->actors[i]->flags & 0x20) && !(r->parameter & HIDDEN)) {
+            if (records[i].collected) continue;
+            if ((batch->actors[i]->flags & 0x20) && !(records[i].parameter & HIDDEN)) {
                 batch->actors[i]->flags &= ~0x20;
-                batch->actors[i]->x = r->x;
-                batch->actors[i]->y = r->y;
+                batch->actors[i]->x = records[i].x;
+                batch->actors[i]->y = records[i].y;
             }
-            tick(batch, i, r, 1);
+            tick(batch, i, records + i, 1);
             if ((!(batch->actors[i]->flags & 0x20) & !pending) && g_player_controller->action == 0x303 &&
-                (*g_player_controller->input & 2) &&
-                in_reach(g_current_controller->actor, player_actor)) {
-                pending = i + 1;
-                pickup_state = INTERACT;
-                g_player_controller->request = 0x16;
-                install_action(g_player_controller, pickup_action);
+                (*g_player_controller->input & 2)) {
+                Actor *a = g_current_controller->actor;
+                Actor *hero = player_actor;
+                int dy = (int)((u32)a->y - hero->y);
+                int dx, behind;
+                if (pickup_y_min < dy && dy < pickup_y_max) {
+                    dx = (int)((u32)a->x - hero->x);
+                    if (dx < 0) dx = (int)((u32)hero->x - a->x);
+                    behind = (hero->render & 0x10) ? hero->x < a->x : a->x < hero->x;
+                    if (((behind ^ 1) && (dx <= 0x7E00)) || dx <= 0x2C00) {
+                        pending = i + 1;
+                        pickup_state = INTERACT;
+                        g_player_controller->request = 0x16;
+                        install_action(g_player_controller, pickup_action);
+                    }
+                }
             }
-            position = i + 1;
-            if (pending == position && pickup_state != INTERACT) pending = 0;
-            if (near_axis(g_current_controller->actor->x, g_player_controller->actor->x) &&
-                near_axis(g_current_controller->actor->y, g_player_controller->actor->y) &&
-                pending == position && g_player_controller->action == INTERACT) {
+            if (pending == (i + 1) && pickup_state != INTERACT) pending = 0;
+            if (NEAR_PLAYER(x) && NEAR_PLAYER(y) &&
+                pending == (i + 1) && g_player_controller->action == INTERACT) {
                 pending = 0;
-                chosen = position;
+                chosen = (i + 1);
             }
         }
         if (!chosen) {
@@ -158,30 +156,35 @@ void pickup_manager(void)
                 if (!records[i].collected) tick(batch, i, records + i, 0);
             p = player_actor;
             if (!(p->render & 0x10)) {
-                if (actor_right_fixed(p) > batch->actors[chosen - 1]->x) break;
-            } else if (actor_left_fixed(p) < batch->actors[chosen - 1]->x) break;
+                if (actor_right_fixed(p) > storage.actors[chosen - 1]->x) break;
+            } else if (actor_left_fixed(p) < storage.actors[chosen - 1]->x) break;
             controller_wait(2);
             if (chosen && g_player_controller->action != INTERACT) break;
         }
 
-        i = chosen - 1;
-        r = &records[i];
+        /* Keep the one-based selection across release. Kinds 2 and 3
+         * bypass capacity. Scripts retain their actor and resources. */
         used = inventory_item_count();
-        if ((r->kind != SCRIPT && used < 10) || r->kind == 2 || r->kind == 3) {
-            actor_list_remove(batch->actors[i], &active_actors);
-            texture_release(batch->textures[i]);
-            palette_release(batch->palettes[i]);
+        if ((records[chosen - 1].kind != 3 &&
+             records[chosen - 1].kind != SCRIPT && used < 10) ||
+            records[chosen - 1].kind == 2 || records[chosen - 1].kind == 3) {
+            actor_list_remove(storage.actors[chosen - 1], &active_actors);
+            texture_release(storage.textures[chosen - 1]);
+            palette_release(storage.palettes[chosen - 1]);
         }
-        if (used >= 10 && r->kind != 3 && r->kind != SCRIPT && r->kind != 2)
+        if (used >= 10 && records[chosen - 1].kind != 3 &&
+            records[chosen - 1].kind != SCRIPT && records[chosen - 1].kind != 2)
             func_8007EF30(full_sound);
-        restore(batch, i);
+        i = chosen - 1;
+        restore(&storage, i);
         pickup_state = 0;
         pending = 0;
-        if (used < 10 || r->kind == 3 || r->kind == SCRIPT || r->kind == 2)
-            r->award(r->kind, r->parameter & ~HIDDEN);
+        if ((records[i].kind != SCRIPT && used < 10) ||
+            records[i].kind == 3 || records[i].kind == SCRIPT || records[i].kind == 2)
+            records[i].award(records[i].kind, records[i].parameter & ~HIDDEN);
         /* Reload kind after the indirect call. Type 4 may be reused. */
-        if ((r->kind != SCRIPT && used < 10) || r->kind == 2 || r->kind == 3)
-            r->collected = 1;
+        if ((records[i].kind != SCRIPT && used < 10) || records[i].kind == 2 || records[i].kind == 3)
+            records[i].collected = 1;
         while (g_player_controller->action == INTERACT) {
             for (i = 0; i < count; i++)
                 if (!records[i].collected) tick(batch, i, records + i, 0);

@@ -1,0 +1,83 @@
+#include "actors.h"
+extern short field_802E7DE8, difficulty, field_800A3148[];
+extern u32 field_800A405C[], field_8009FBF0, field_802C1968;
+extern void controller_wait(int), func_8000B830(void), func_80004390(void);
+extern void func_80004800(short *, int), func_8004AA4C(int);
+extern void func_80032F7C(void), func_80007914(u32), func_80032D28(void);
+extern int func_80008740(void);
+extern void func_800063A8(int), func_8000BC54(Controller *, u16);
+extern void func_8007077C(int), func_80024520(void);
+
+void func_80004E4C(void)
+{
+    short value;
+    if (field_802E7DE8) {
+        controller_wait(1);
+        func_8000B830();
+    }
+    value = 0x1900;
+    func_80004800(&value, 90);
+    func_80004390();
+}
+
+void func_8000549C(void)
+{
+    Controller *c = g_current_controller;
+    short value = field_800A3148[c->actor->field78];
+    c->arg0 = value;
+    if (value < 0) func_80004E4C();
+    else func_8004AA4C(value & 0xffff);
+}
+
+void func_80006A84(void)
+{
+    u32 value = field_800A405C[g_current_controller->actor->field78];
+    func_80032F7C();
+    func_8000B830();
+    if ((u16)func_80008740() == 0x4000) func_8000B830();
+    func_80007914(value);
+}
+
+void func_80008408(void)
+{
+    func_80032D28();
+    g_current_controller->field6A4 = 0;
+}
+
+void func_8000AE4C(void)
+{
+    Controller *c = g_current_controller;
+    if (difficulty + c->field6D0 >= 2 && c->action == 0x309) {
+        int x = c->actor->x >> 8;
+        int player = g_player_controller->actor->x >> 8;
+        int dx = x - player;
+        if (dx >= 0) {
+            if (dx < 64) goto near;
+        } else if (player - x < 64) {
+near:
+            func_800063A8(player);
+            return;
+        }
+        func_80006A84();
+    }
+}
+
+void func_8000BBEC(void)
+{
+    Controller *c = g_current_controller;
+    u16 flags = c->field6BC;
+    if ((flags & 2) && c->actor->field78 == 10) {
+        c->field6BC = flags & ~2;
+        func_8000BC54(c, flags);
+        return;
+    }
+    g_current_controller->field6BC &= ~2;
+}
+
+void func_8000D080(void)
+{
+    func_8007077C(0);
+    func_80024520();
+    field_8009FBF0 = 0;
+    field_802C1968 = 0;
+}

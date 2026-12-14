@@ -24,6 +24,9 @@ def panel(rom):
         "no_schedule": ["-fno-schedule-insns"],
         "no_schedule2": ["-fno-schedule-insns2"],
         "no_strength": ["-fno-strength-reduce"],
+        "no_expensive": ["-fno-expensive-optimizations"],
+        "no_skip": ["-fno-cse-skip-blocks"],
+        "no_rerun": ["-fno-rerun-cse-after-loop"],
     }
     # Compare both toolchains on single-function IDO sources without editing C.
     native.OUT = OUT / "panel" / "compiler"

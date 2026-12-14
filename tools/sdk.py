@@ -2,6 +2,7 @@
 import argparse
 import json
 import struct
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from io import BytesIO
 from pathlib import Path
@@ -13,7 +14,18 @@ from native import FLAGS, GCC, run
 
 PROBES = ("io/aigetlen io/aisetfreq io/aisetnextbuf io/contreaddata os/createmesgqueue io/pimgr "
           "io/visetmode io/sptask os/initialize os/createthread os/startthread "
-          "os/sendmesg os/recvmesg os/setthreadpri os/virtualtophysical").split()
+          "os/sendmesg os/recvmesg os/setthreadpri os/virtualtophysical "
+          "io/contquery io/controller io/contpfs io/contramread "
+          "io/contramwrite io/siacs os/getthreadpri os/gettime "
+          "os/destroythread os/settimer os/yieldthread os/seteventmesg "
+          "os/jammesg os/timerintr io/vi io/vimgr "
+          "io/viswapbuf io/viswapcontext io/viblack io/visetevent "
+          "io/visetspecial io/vigetcurrframebuf io/vigetnextframebuf io/sptaskyield "
+          "io/sptaskyielded io/spgetstat io/spsetstat io/spsetpc "
+          "io/piacs io/pigetcmdq io/pidma io/pirawdma "
+          "io/epirawdma io/pfsallocatefile io/pfschecker io/pfsdeletefile "
+          "io/pfsfilestate io/pfsfreeblocks io/pfsisplug io/pfsrepairid "
+          "io/pfssearchfile").split()
 
 
 def locate(rom, code, masks):
@@ -72,6 +84,15 @@ def probe(rom, root, version, unit):
     return result
 
 
+def unambiguous(data):
+    """A masked hit must be unique in both directions within this probe set."""
+    single = [r for r in data if len(r["addresses"]) == 1]
+    # Count even a competing probe with multiple possible addresses.
+    counts = Counter(a for r in data for a in r["addresses"])
+    return {(r["addresses"][0], r["size"], r["name"]) for r in single
+            if counts[r["addresses"][0]] == 1}
+
+
 def scan(rom, root):
     (OUT/"sdk").mkdir(parents=True, exist_ok=True)
     report = []
@@ -80,10 +101,11 @@ def scan(rom, root):
             results = list(pool.map(lambda unit: probe(rom, root, v, unit), PROBES))
         data = [x for group in results for x in group]
         report.extend(data)
-        print(v, len(data), [x["name"] for x in data if len(x["addresses"]) == 1])
+        print(v, len(data), "probes,", len(unambiguous(data)), "unique in both directions")
     catalog = {(r["start"],int(r["size"]),r["name"]) for r in rows("config/sdk.tsv")}
-    observed = {(r["addresses"][0],r["size"],r["name"]) for r in report
-                if r["version"]=="I" and len(r["addresses"])==1}
+    # Masking relocation addends can collapse different functions at the
+    # same address (for example current vs next framebuffer). Reject both.
+    observed = unambiguous([r for r in report if r["version"] == "I"])
     require(catalog==observed, "SDK census mismatch")
     (OUT/"sdk.json").write_text(json.dumps(report, indent=2)+"\n")
 

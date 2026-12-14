@@ -1,0 +1,111 @@
+#include "actors.h"
+
+extern void gameplay_sfx_wrapper(int, int, int);
+extern signed char func_80064FA4(void);
+extern int func_80015F80(int), func_80016008(int), func_8007EFA0(int);
+extern void func_80064D08(int, int, int, signed char);
+extern byte *func_8002FE54(u16, short);
+extern void func_80031070(u16), func_80030378(int), func_800303D8(void);
+extern int animation_advance(byte *);
+extern void func_800471C0(u32, u32, int), func_80048A5C(u32, u32);
+extern void func_8007F19C(void), func_8007F548(void);
+
+void func_80028D10(void)
+{
+    int id = func_80015F80(3) + 44;
+    gameplay_sfx_wrapper(id, 0, func_80064FA4());
+}
+
+void func_80028D54(void)
+{
+    int id = (-(func_80016008(500) != 0x8000) & 0x21) | 0x20;
+    gameplay_sfx_wrapper(id, 0, func_80064FA4());
+}
+
+void func_8003E2B4(void)
+{
+    gameplay_sfx_wrapper(0xF7, 0, func_80064FA4());
+    func_8002FE54(1, 0);
+    func_80031070(2);
+}
+
+int func_800400E4(void)
+{
+    /* All five calls execute even if an earlier one returned 3. */
+    int found = func_8007EFA0(0x164) == 3;
+    if (func_8007EFA0(0x165) == 3) found = 1;
+    if (func_8007EFA0(0x166) == 3) found = 1;
+    if (func_8007EFA0(0x167) == 3) found = 1;
+    if (func_8007EFA0(0x168) == 3) found = 1;
+    return found;
+}
+
+void func_80047480(u32 a, u32 b)
+{
+    Actor *actor = g_current_controller->actor;
+    int i;
+    func_80064D08(0x1DA, 2, 0, func_80064FA4());
+    func_8002FE54(1, 0);
+    for (i = 0; i < 5; i++) {
+        animation_advance((byte *)actor);
+        func_800471C0(a, b, 4);
+    }
+    func_80030378(65);
+    for (i = 0; i < 4; i++) {
+        animation_advance((byte *)actor);
+        func_800471C0(a, b, 4);
+    }
+    func_80030378(65);
+    func_800303D8();
+    for (i = 0; i < 4; i++) {
+        animation_advance((byte *)actor);
+        func_800471C0(a, b, 4);
+    }
+    func_80030378(65);
+    func_800303D8();
+    func_800303D8();
+    for (i = 0; i < 3; i++) {
+        animation_advance((byte *)actor);
+        func_800471C0(a, b, 4);
+    }
+    func_8002FE54(0, 0);
+}
+
+void func_80048CF0(u32 a, u32 b)
+{
+    Actor *actor = g_current_controller->actor;
+    int i;
+    func_80064D08(0x1D7, 3, 0, func_80064FA4());
+    for (i = 0; i < 30; i++) {
+        func_80048A5C(a, b);
+        animation_advance((byte *)actor);
+        func_800471C0(a, b, 3);
+    }
+}
+
+void func_80057AD0(void)
+{
+    gameplay_sfx_wrapper(0x49, 0, func_80064FA4());
+}
+
+void func_800649D8(void) { func_8007F19C(); }
+void func_800649F8(void) { func_8007F548(); }
+
+typedef struct {
+    u16 sequence;
+    byte field2;
+    signed char field3;
+    byte pad[6];
+} SoundRow;
+
+extern SoundRow field_800A1730[];
+
+void func_80064E90(int slot)
+{
+    func_8007EFA0(field_800A1730[slot].sequence);
+}
+
+int func_80065388(int slot)
+{
+    return field_800A1730[slot].field3;
+}
