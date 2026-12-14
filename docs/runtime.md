@@ -1,20 +1,21 @@
-# Full-system validation protocol
+# Manual lifecycle protocol
 
-**Pending emulator work.** The automated traces use synthetic RAM. Neither a scene transition nor sustained game execution has been verified with them. This procedure tests the unmodified game and the exact mixed rebuild. Both use original code at every nonmatching site. Matching their behavior cannot establish correctness of experimental C.
+**Awaiting owner authorization.** Use one clean image. The exact mixed image has identical bytes, including the original code at every nonmatching address. Replaying one against the other adds no independent evidence of C semantics. Synthetic execution also cannot establish stage transitions.
 
-## Capture protocol
+## Minimum capture
 
-1. Run `make traces`. Record both SHA-256 values, git revision, emulator and core versions, CPU mode, video and audio plugins, memory size, region and initial save hash. Use the same settings for each replay. Disable cheats, patches, randomizer features, rewind and run-ahead. Start both recordings from power-on with independent copies of the same save. Record the input movie, difficulty, stage route, VI count and checkpoint labels locally.
-2. Use a debugger with read-only breakpoints and a raw RDRAM export. For an ordinary capture stop at the same occurrence of the first instruction of `controller_dispatch` (80028610), before list mutation. Count hits from stage entry. For exceptions, record PC, active stage, occurrence, caller RA, VI count and current controller. Capture 4 or 8 MiB of physical RDRAM starting at address zero. Keep movies, saves, raw dumps and emulator states outside git. A savestate container cannot be used directly.
-3. Use the stock and mixed images with the same movie. Run the comparison at each checkpoint. The tool checks resident code and the requested stage's reset function against reviewed SHA-256 values. It refuses misidentified overlays, invalid pool links, cycles and live/free overlap. Use `resident` when the overlay is absent or changing. A stage reset address alone cannot identify a stage. For a dump with bytes reversed inside each 32-bit word, add `--order word-reversed`.
+1. Run `make verify census` offline. Record revision, image hash, save state at power-on, emulator/core settings, memory size, difficulty and input route. Disable cheats, rewind and run-ahead. Keep saves, movies, debugger dumps and states outside git.
+2. In Earth, with inventory space, record one ordinary item before pickup, after award, on death, after retry, at unload and on reentry after visiting another stage. Repeat at capacity. Use the same dispatch boundary (80028610 before list mutation) and log stage, PC, caller, VI and hit number. Watch writes to the collected word, including DMA. Record inventory separately.
+3. Export raw physical RDRAM (4 or 8 MiB). Use `resident` during transitions. The inspector checks scoped reset identity, link validity, cycles and live/free overlap. Add `--order word-reversed` for byte-reversed words.
 
 ```sh
-python3 tools/checkpoint.py earth /tmp/original-earth-before.ram /tmp/mixed-earth-before.ram
-python3 tools/checkpoint.py earth /tmp/original-earth-after.ram /tmp/mixed-earth-after.ram
-python3 tools/checkpoint.py resident /tmp/original-exit.ram /tmp/mixed-exit.ram
+python3 tools/checkpoint.py earth /tmp/before.ram > /tmp/before.json
+python3 tools/checkpoint.py earth /tmp/reentry.ram > /tmp/reentry.json
+diff -u /tmp/before.json /tmp/reentry.json
+python3 tools/checkpoint.py resident /tmp/unload.ram
 ```
 
-4. The first capture produces JSON. A subsequent difference in any selected field exits nonzero with the changed fields. Compare the before and after JSON separately to measure persistence. Verify visible sprites, collection sound, inventory display, input and frame progression in the replay. A matching snapshot covers only sampled state. Stop on the first unexplained difference. Recheck synchronization and reproduce with a fresh power-on before attributing it to engine behavior.
+A change between checkpoints is an observation. Determine which instruction or DMA caused it. Multiple captures in a single invocation test equality at a synchronized point, useful for reproducing an anomaly. For nonmatching C, compare a separately linked trial under an authorized fixture against stock with the same entry state. Include side effects and callback order. Never insert an oversized trial into the stock layout.
 
 ## Required routes
 
