@@ -33,7 +33,7 @@ extern int func_80003138(byte *);
 extern int texture_acquire(short, short), palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
-extern void animation_advance(byte *);
+extern int animation_advance(byte *);
 extern void pickup_action(void), controller_wait(int), func_8007EF30(int);
 extern int func_80035260(Actor *), inventory_item_count(void);
 

@@ -44,25 +44,33 @@ typedef struct Actor {
     Bounds local;
 } Actor;
 
-typedef struct {
-    byte pad[8];
+typedef struct Controller {
+    struct Controller *next;
+    byte pad4[4];
     Process entry;
     byte *sp, *saved;
-    byte pad14[0x624];
+    int field14;
+    byte pad18[0x610];
+    long long field628, field630;
     u16 *input;
     byte pad63C[0x6C];
     u16 timer, action;
-    byte pad6AC[0x2E];
+    byte pad6AC[8];
+    int floor_y, field6B8;
+    byte pad6BC[0x1C];
+    u16 type;
     u16 field6DA, request, field6DE;
     Actor *actor;
     byte *stream;
-    byte pad6E8[12];
+    byte pad6E8[8];
+    Process saved_entry;
     int arg0;
     struct Pickup *records;
+    u32 args[8];
 } Controller;
 
 typedef char check_actor[sizeof(Actor) == 0x118 ? 1 : -1];
-typedef char check_controller[sizeof(Controller) == 0x6FC ? 1 : -1];
+typedef char check_controller[sizeof(Controller) == 0x720 ? 1 : -1];
 extern Controller *g_current_controller, *g_player_controller;
 extern Actor *player_actor, *active_actors;
 extern void actor_list_insert(Actor *, Actor **);

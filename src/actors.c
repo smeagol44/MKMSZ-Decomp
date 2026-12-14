@@ -2,7 +2,7 @@
 extern Actor *free_actors, *actor_802E83DC;
 extern void *func_80070710(void *, int, int);
 extern void actor_render_descriptor_bind(byte *, void *);
-extern void func_8002FE54(int);
+extern byte *func_8002FE54(u16, short);
 extern void func_800315FC(Actor *, u16);
 
 Actor *actor_alloc(void)
@@ -142,15 +142,15 @@ int actor_right_fixed(Actor *a)
     return a->x - a->bounds->dx * 512 + a->bounds->width * 512;
 }
 
-void actor_setup_0(u16 id, int mode)
+void actor_setup_0(u16 id, short mode)
 {
-    if ((short)mode > -1) func_8002FE54(0);
+    if (mode >= 0) func_8002FE54(0, mode);
     func_800315FC(g_current_controller->actor, id);
 }
 
-void actor_setup_1(u16 id, int mode)
+void actor_setup_1(u16 id, short mode)
 {
-    if ((short)mode > -1) func_8002FE54(1);
+    if (mode >= 0) func_8002FE54(1, mode);
     func_800315FC(g_current_controller->actor, id);
 }
 
@@ -167,4 +167,12 @@ void *func_80070710(void *dest, int value, int count)
     byte *p = dest;
     while (count-- > 0) *p++ = value;
     return dest;
+}
+
+byte *func_8002FE54(u16 bank, short index)
+{
+    Actor *a = g_current_controller->actor;
+    byte *table = a->base;
+    if (bank) table += 0x104;
+    return g_current_controller->stream = a->base + ((u32 *)table)[index];
 }

@@ -7,3 +7,10 @@ void enemy_state_reset(void)
     enemy_reset_words[2] = 0;
     enemy_reset_words[3] = 0;
 }
+
+extern int func_80017F68(unsigned char *);
+
+int func_80003138(unsigned char *message)
+{
+    return func_80017F68(message);
+}

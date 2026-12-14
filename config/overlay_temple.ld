@@ -1,0 +1,2 @@
+temple_802F1AB4 = 0x802F1AB4;
+temple_802EE9B8 = 0x802EE9B8;

@@ -1,0 +1,118 @@
+#include "actors.h"
+extern int inventory_insert(int);
+extern int palette_new(byte *, short, short), texture_acquire(short, short);
+extern void palette_free(short), texture_release(int), controller_wait(int);
+extern int animation_advance(byte *);
+extern byte *pickup_resources;
+extern int *scene_trigger;
+extern int field_802C0FF0, temple_802F1AB4;
+extern void temple_802EE9B8(void);
+extern short difficulty;
+extern u16 amulet_window[], pickup_state, field_8009FBE8, amulet_flag;
+extern int view_scale, field_80111E18, field_800EEC1C;
+extern u32 saved_entry_count;
+extern Process saved_entries[];
+extern void func_80028488(int, int), pickup_action(void);
+extern void func_80034658(void), func_800546E8(void), func_8005480C(int, int);
+extern void func_8004903C(void), func_8007CB84(Process *, Process);
+
+int player_floor_test(void)
+{
+    Controller *c = g_player_controller;
+    if (!c) return 0x4000;
+    if (c->actor->y < c->floor_y) return 0x8000;
+    return 0x4000;
+}
+
+void shinnok_amulet(void)
+{
+    int i = 0, take = 0;
+    Actor *actor = g_current_controller->actor;
+    int limit = amulet_window[difficulty];
+    Controller *c;
+    do {
+        Actor *player = g_player_controller->actor;
+        int dx = (int)((u32)player->x - actor->x);
+        if (dx < 0) dx = (int)(0u - dx);
+        if ((((*g_player_controller->input >> 1) & 1) & (dx < 0x6E00)) &&
+            player_floor_test() == 0x4000)
+            take = 1;
+        i++;
+        controller_wait(1);
+    } while ((i < limit) & !take);
+
+    if (take == 1) {
+        func_80028488(0x51, 0xFFFF);
+        view_scale = 0x200;
+        pickup_state = 0x30C;
+        field_8009FBE8 = 0;
+        field_80111E18 = 0;
+        g_player_controller->request = 0x16;
+        install_action(g_player_controller, pickup_action);
+        amulet_flag = 1;
+        inventory_insert(0x23);
+        g_current_controller->field6B8 = 0;
+        g_current_controller->actor->flags |= 0x100;
+        func_80034658();
+        func_800546E8();
+        func_8005480C(3, 1);
+        controller_wait(4);
+        field_800EEC1C = take;
+        c = g_current_controller;
+        if ((u32)(c->type - 2) < 2)
+            saved_entries[saved_entry_count++] = c->saved_entry;
+        c = g_current_controller;
+        c->saved_entry = func_8004903C;
+        c->saved = c->sp = (byte *)c + 0x620;
+        c->entry = func_8004903C;
+        func_8007CB84(&c->entry, func_8004903C);
+    }
+}
+
+/* Separate stage process. The update loop survives removal of the map actor. */
+void temple_map(void)
+{
+    int id, palette, i;
+    u32 *entry;
+    Actor *a;
+    if (scene_trigger[6] & 0x80) {
+        palette = palette_new(pickup_resources + 0xD2F0, 256, 0);
+        id = texture_acquire(32, 36);
+        if (id < 0) return;
+        entry = (u32 *)pickup_resources;
+        actor_from_selector(entry, 0, pickup_resources, 1);
+        a = g_current_controller->actor;
+        a->texture_copy = id;
+        a->x = -0x1F20C0;
+        a->y = 0x704E0;
+        a->layer = field_802C0FF0 + 1;
+        a->fieldD8 = 0x6C;
+        a->render = 0x40;
+        a->flags = 2;
+        a->palette = palette - 0x80;
+        g_current_controller->stream = pickup_resources + *entry;
+        actor_list_insert(a, &active_actors);
+        a->phase = 0;
+        temple_802F1AB4 = 0;
+        a->step = 0x1400;
+        while ((animation_advance((byte *)g_current_controller->actor) & 3) != 2 &&
+               (scene_trigger[6] & 0x80) && scene_trigger[5]) {
+            for (i = 0; i < 2; i++) {
+                a = g_current_controller->actor;
+                a->phase += a->step;
+                if (a->phase == 0xC800 || a->phase == -0xC800u)
+                    a->step = -a->step;
+                temple_802EE9B8();
+                controller_wait(2);
+            }
+        }
+        inventory_insert(13);
+        actor_list_remove(g_current_controller->actor, &active_actors);
+        texture_release(id);
+        palette_free(palette);
+    }
+    for (;;) {
+        temple_802EE9B8();
+        controller_wait(2);
+    }
+}

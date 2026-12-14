@@ -1,4 +1,4 @@
-extern void wess_tick_service(void);
+extern int wess_tick_service(void);
 
 /* Incoming a0 is spilled even though the callback does not read it. */
 int audio_wess_player_callback(void *context)

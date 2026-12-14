@@ -4,7 +4,7 @@ typedef unsigned int u32;
 typedef unsigned char byte;
 extern byte *g_current_controller;
 extern void actor_render_descriptor_bind(byte *, void *);
-extern void animation_advance(byte *);
+extern int animation_advance(byte *);
 extern void func_800317C8(byte *);
 
 void player_set_horizontal_velocity(byte *actor, u32 velocity)

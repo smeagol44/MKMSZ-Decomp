@@ -21,3 +21,12 @@ int raw_file_load(int id, void *dst)
     }
     return 1;
 }
+
+extern void func_8007C8C0(void);
+extern void func_8007C620(u32, u32, void *);
+
+void func_8007C5D0(u32 start, u32 size, void *dst)
+{
+    func_8007C8C0();
+    func_8007C620(start, size, dst);
+}

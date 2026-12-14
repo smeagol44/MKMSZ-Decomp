@@ -186,3 +186,21 @@ int text_width(signed char *text, int spacing)
     }
     return total;
 }
+
+typedef struct {
+    byte *source;
+    int kind, slot, count, field10;
+} Upload;
+
+extern Upload upload_queue[];
+extern int upload_index;
+
+void func_8001D6EC(int kind, byte *source, int slot, int count, int arg)
+{
+    ++upload_index;
+    upload_queue[upload_index].kind = kind;
+    upload_queue[upload_index].source = source;
+    upload_queue[upload_index].slot = slot;
+    upload_queue[upload_index].count = count;
+    upload_queue[upload_index].field10 = arg;
+}

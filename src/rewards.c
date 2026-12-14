@@ -1,10 +1,10 @@
 #include "actors.h"
 
 extern int inventory_insert(int);
-extern void controller_clone_alloc(int, Process);
+extern Controller *controller_clone_alloc(int, Process);
 extern void pickup_presentation_spawn(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern void func_80031070(int), controller_wait(int), func_80028564(void);
+extern void func_80031070(u16), controller_wait(int), func_80028564(void);
 extern void fire_802EED24(void), fire_802EEDD8(void), fire_802EEEB8(void);
 extern u32 script_bits;
 extern int stage_id;
