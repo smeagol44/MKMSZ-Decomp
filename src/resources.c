@@ -24,7 +24,7 @@ void palette_free(short);
 int texture_acquire(short width, short height)
 {
     Texture *t;
-    int i;
+    int i, size;
     u32 addr;
     for (i = 0x200; i < 0x300; i++) {
         t = &textures[i];
@@ -39,7 +39,9 @@ int texture_acquire(short width, short height)
     }
     if (i == 0x300) return -1;
     width = (width + 31) & ~31;
-    addr = (texture_top - width * height) & ~7u;
+    size = width * height;
+    addr = texture_top - size;
+    addr &= ~7u;
     if (addr < resource_floor) return -1;
     texture_ptr[i] = addr;
     texture_top = addr;
@@ -86,21 +88,21 @@ void palette_cache_reset(void)
 int palette_acquire(byte *source, short count, short mode)
 {
     int i, id;
-    short *used = palette_sizes;
     Handle *h;
-    for (i = 0; i < 0x240; i++, used++) {
-        if (*used && cache[i].source == source) {
-            cache[i].refs++;
-            return cache[i].handle;
-        }
+    for (i = 0; i < 0x240; i++) {
+        if (palette_sizes[i] && cache[i].source == source) goto found;
     }
     id = palette_new(source, count, mode);
-    if (id >= 0) {
-        h = &handles[id];
-        cache[h->index].source = source;
-        cache[h->index].refs++;
-        cache[h->index].handle = id;
-    }
+    if (id < 0) goto failed;
+    h = &handles[id];
+    cache[h->index].source = source;
+    cache[h->index].refs++;
+    cache[h->index].handle = id;
+    return id;
+found:
+    cache[i].refs++;
+    return cache[i].handle;
+failed:
     return id;
 }
 

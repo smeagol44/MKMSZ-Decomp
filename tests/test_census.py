@@ -89,11 +89,14 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(sum((Counter(v[k]) for v in snapshot.values()), Counter()), total[k])
         exact = [r for r in records() if r["status"] == "match"]
         sdk = rows("config/sdk.tsv") + rows("config/context.tsv")
-        self.assertEqual(total["reviewed_functions"], len(exact) + len(sdk))
+        extents = {(r["scope"],r["start"]):int(r["end"],16)-int(r["start"],16) for r in exact}
+        for r in sdk:
+            key = ("global",r["start"])
+            self.assertEqual(extents.setdefault(key,int(r["size"])), int(r["size"]))
+        self.assertEqual(total["reviewed_functions"], len(extents))
         self.assertEqual(
             total["reviewed_bytes"],
-            sum(int(r["end"], 16) - int(r["start"], 16) for r in exact)
-            + sum(int(r["size"]) for r in sdk),
+            sum(extents.values()),
         )
 
     def test_stage_banks(self):

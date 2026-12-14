@@ -1,1 +1,4 @@
 bridge_records = 0x802F1EA8;
+bridge_802F2138 = 0x802F2138;
+bridge_802F2214 = 0x802F2214;
+func_802F1664 = 0x802F1664;

@@ -69,3 +69,25 @@ int func_800924F0(u32 *dst, int mode, u32 value)
     if (mode == 1) *dst = value;
     return 0;
 }
+
+typedef struct PairLink {
+    struct PairLink *next, *prev;
+} PairLink;
+
+void func_80088D7C(PairLink *node)
+{
+    if (node->next) node->next->prev = node->prev;
+    if (node->prev) node->prev->next = node->next;
+}
+
+Link *func_800892BC(void)
+{
+    ListView *list = field_800A8210;
+    Link *head = list->head, *result = 0;
+    if (head) {
+        result = head;
+        list->head = result->next;
+        result->next = 0;
+    }
+    return result;
+}

@@ -1,0 +1,95 @@
+#include "action_calls.h"
+extern byte field_8009F988[], field_8009F9E8[];
+extern int field_800EEC1C, field_802C0FF0, field_8009F748[];
+extern short field_802C1A04, field_800C11F8, field_802ECE18, field_800BF2EE;
+extern u16 field_8009FA7C[], field_802C184E, field_802ECCC4, field_802909C0, field_802C1BF8;
+extern Actor *actor_802E83DC;
+extern void func_8002FF50(void), func_8002E944(void), func_8002FE20(Actor *),
+    func_80030484(short);
+extern int func_80052788(Controller *, int, int);
+extern void func_80064B00(int, int, int, int), func_800320A4(void);
+extern void func_800615FC(void), func_80016080(void);
+void func_80028958(void)
+{
+    Actor *a = g_current_controller->actor;
+    Actor *left,*right;
+    a->x = (u32)a->x - 0x19000;
+    left = g_current_controller->actor;
+    if (left->field78 == 11) {
+        if (left->x < 0x5d00) left->x += 0x32000;
+        right = g_current_controller->actor;
+        if (right->x > 0x333cb) right->x -= 0x32000;
+    }
+}
+void func_80028DEC(void)
+{
+    actor_clear_motion(g_current_controller->actor);
+    func_8002FF50();
+    if (field_800EEC1C) {
+        func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+        field_800BF308 = 1;
+    }
+    do {
+        controller_wait(1);
+        animation_rate_advance();
+    } while (!field_802C1A04 || field_800EEC1C);
+    func_8002B05C(g_current_controller->actor, (int)field_8009F9E8);
+    field_800BF308 = 0;
+}
+void func_8002E884(Controller *c)
+{
+    if ((c->field6BC & 0x100) && func_80016008(field_8009FA7C[difficulty]) != 0x4000 &&
+        c->action != 0x610 && func_80052788(c, 200, 1) != 0x8000) {
+        field_802C194C = g_player_controller;
+        func_8002E078((int)func_8002E944, c);
+        controller_wait(8);
+        func_800328FC(g_current_controller->actor);
+    }
+}
+void func_8002FC24(void)
+{
+    if (field_802C184E != field_802ECCC4 && (field_802909C0 != 6 || (field_802C1BF8 ^ 1) == 0))
+        field_802C184E = field_802ECCC4;
+    actor_802E83DC->texture_copy = 0x21;
+    actor_802E83DC->tag = 2;
+    actor_802E83DC->layer = field_802C0FF0;
+    actor_802E83DC->fieldD8 = field_8009F748[actor_802E83DC->field78];
+    func_8002FE20(actor_802E83DC);
+    g_current_controller->actor = actor_802E83DC;
+    func_80030484(0);
+}
+void func_80031FB4(u32 entry)
+{
+    gameplay_sfx_wrapper(0x13, 0, func_80064FA4());
+    func_80064B00(8, 0, func_80064FA4(), g_current_controller->actor->field78);
+    g_current_controller->action = 0x30a;
+    func_8002FE54(0, 0x16);
+    g_current_controller->stream += 4;
+    animation_advance((byte *)g_current_controller->actor);
+    g_current_controller->args[4] = entry;
+    func_800321D0(g_current_controller->actor, 0, -0xb47ae, 0x7851, 4, -1);
+    func_800320A4();
+    func_800328FC(g_current_controller->actor);
+}
+void func_80035F38(void)
+{
+    field_800C11F8 = 1;
+    field_802ECE18 = 0x1a;
+    if (g_current_controller->arg0) {
+        controller_clone_alloc(0x101, func_800615FC);
+        while (controller_find_masked(0x101, 0xffff))
+            controller_wait(2);
+    }
+    field_800BF2EE = 0;
+    func_80016080();
+}
+void func_8003BA64(void)
+{
+    int sound;
+    g_current_controller->action = 0x304;
+    sound = (-(func_80016008(500) != 0x8000) & 0x37) | 0x36;
+    gameplay_sfx_wrapper(sound, 0, func_80064FA4());
+    func_8002FE54(0, 0x1a);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(3);
+}

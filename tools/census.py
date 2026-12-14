@@ -345,6 +345,7 @@ def census(rom, ghidra=None):
         names[key] = row["name"]
     for row in rows("config/sdk.tsv"):
         key = "global", int(row["start"], 16)
+        require(key not in reviewed or reviewed[key] == key[1] + int(row["size"]), ("SDK extent conflict",key))
         sources[key].add("sdk_signature")
         reviewed[key] = key[1] + int(row["size"])
         names[key] = row["name"]
