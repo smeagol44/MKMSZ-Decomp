@@ -1,0 +1,16 @@
+start	size	name
+8008A3C0	16	osAiGetLength
+8008A3D0	296	osAiSetFrequency
+8008B2D0	156	osContGetReadData
+8008ECA0	36	osCreateMesgQueue
+8008D710	400	osCreatePiManager
+8008AC20	76	osViSetMode
+8008A5A0	524	osSpTaskLoad
+8008A7AC	44	osSpTaskStartGo
+8008EE50	528	osInitialize
+8008ECD0	208	osCreateThread
+8008F660	280	osStartThread
+8008F320	304	osSendMesg
+8008F1A0	292	osRecvMesg
+8008F4F0	200	osSetThreadPri
+8008FAC0	84	osVirtualToPhysical

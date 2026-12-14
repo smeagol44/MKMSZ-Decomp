@@ -39,3 +39,39 @@ behavior:
 
 clean:
 	rm -rf build
+
+PERMUTER ?= ../decomp-permuter
+M2C ?= ../m2c
+.PHONY: census audit traces refine panel tune drafts
+
+census:
+	$(PYTHON) tools/census.py "$(ROM)" $(GHIDRA_ARG)
+	$(PYTHON) tools/queue_c.py
+
+audit: verify census
+	$(PYTHON) tools/units.py
+	$(PYTHON) tools/compare_c.py "$(ROM)"
+	$(PYTHON) tools/trace_special.py "$(ROM)"
+	$(PYTHON) tools/progress.py --census
+
+traces: audit behavior
+	$(PYTHON) tools/trace_pickups.py "$(ROM)" "$(PS1)"
+	$(PYTHON) tools/port_checks.py "$(ROM)" "$(PS1)"
+
+refine: census
+	$(PYTHON) tools/ports.py "$(ROM)" "$(PS1)" "$(MYTH)" --analyzer "$(or $(ANALYZER),build/psx-analyze)"
+	$(PYTHON) tools/refine.py "$(ROM)" "$(PS1)"
+
+panel:
+	$(PYTHON) tools/panel.py "$(ROM)"
+
+tune:
+	$(PYTHON) tools/tune.py "$(ROM)" "$(PERMUTER)" experiments/resources.c palette_new palette_acquire
+
+drafts: census
+	$(PYTHON) tools/queue_c.py --rom "$(ROM)" --m2c "$(M2C)"
+
+WIKI ?= ../MKMSZ-Randomizer.wiki
+.PHONY: wiki
+wiki:
+	$(PYTHON) tools/pickups.py "$(ROM)" "$(WIKI)"

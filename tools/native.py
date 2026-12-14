@@ -56,12 +56,12 @@ def fix_info(obj):
     obj.write_bytes(data)
 
 
-def compile_unit(unit, opt):
-    src = Path("src") / (unit + ".c")
+def compile_unit(unit, opt, src=None, flags=FLAGS):
+    src = src or Path("src") / (unit + ".c")
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
-    run("cpp", "-P", "-undef", "-nostdinc", src, "-o", pp)
-    args = [GCC / "cc1", "-quiet", *FLAGS, opt, pp, "-o", asm]
+    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
+    args = [GCC / "cc1", "-quiet", *flags, opt, pp, "-o", asm]
     try:
         run(*args)
     except OSError as e:
@@ -117,9 +117,13 @@ def compile_all(opt="-O2"):
         functions.update(bodies)
     for r in rows:
         name = r["name"]
-        symbols = "".join(f"{x['name']} = 0x{x['start']};\n" for x in rows
-                          if x != r and x["scope"] in ("global", r["scope"]))
-        local = Path("config") / (r["scope"]+".ld")
-        if local.exists():
-            symbols += f"INCLUDE {local}\n"
-        yield r, link(name, functions[name], int(r["start"], 16), symbols, opt)
+        yield r, link(name, functions[name], int(r["start"], 16), symbols_for(r, rows), opt)
+
+
+def symbols_for(r, rows):
+    symbols = "".join(f"{x['name']} = 0x{x['start']};\n" for x in rows
+                      if x != r and x["scope"] in ("global", r["scope"]))
+    local = Path("config") / (r["scope"]+".ld")
+    if local.exists():
+        symbols += f"INCLUDE {local}\n"
+    return symbols

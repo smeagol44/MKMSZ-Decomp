@@ -1,0 +1,9 @@
+scope	stage	first	count	resource	slots
+overlay_temple	0	CEF6C	4	513710	17
+overlay_wind	1	D8424	6	698680	12
+overlay_water	2	BAB14	9	611780	29
+overlay_earth	3	E1284	20	305A30	21
+overlay_prison	4	CA030	10	41C680	12
+overlay_fire	5	E6098	16	388260	27
+overlay_bridge	8	BFFD8	10	296140	25
+overlay_fortress	9	C4834	9	3B9700	7
