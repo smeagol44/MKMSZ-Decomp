@@ -75,6 +75,19 @@ def options(code, asm):
                 decl[0], "extern volatile " + decl[1] + " " + name + ";"
             )
 
+            # GCC distinguishes a qualified access from a volatile declaration.
+            # Limit the substitution to a single read in an if condition.
+            pattern = r"^( +if \(\s*)" + name + r"(?= & )"
+            access = re.sub(
+                pattern,
+                r"\1*(volatile " + decl[1] + " *)&" + name,
+                code,
+                count=1,
+                flags=re.M,
+            )
+            if access != code:
+                yield "qualified_read", access
+
     # Try a second evaluation of a short-lived pointer after intervening calls.
     for var, source in re.findall(r"^    (\w+) = (D_[A-F0-9]{8});$", code, re.M):
         tail = code.split("    " + var + " = " + source + ";", 1)[1]
@@ -172,7 +185,7 @@ def search(job):
         def seeds():
             if not rc:
                 yield "raw", raw, "", ""
-            for v in variants(folder, asm):
+            for v in variants(folder, asm, "src/actors.h"):
                 if v[0] != "repair" or not rc:
                     yield v
 
@@ -262,6 +275,8 @@ def main():
         Path("tools", x + ".py")
         for x in (
             "scale",
+            "frontier",
+            "layout",
             "draft",
             "batch",
             "benchmark",

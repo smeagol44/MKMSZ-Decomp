@@ -1,0 +1,2173 @@
+scope	entry	bytes	tier	split	raw	best	profile	attempts	dependencies
+global	8005B000	520	address	exploratory		0	typed_gcc2	6	15
+global	8003D908	372	address	exploratory		0	reloc_gcc2	4	14
+global	8005AE80	384	address	exploratory		0	reloc_gcc2	4	13
+global	8005B350	212	address	exploratory	6	0	typed_gcc2	7	13
+global	8004796C	356	bounded	prior		0	reloc_gcc2	4	11
+global	80054B20	292	address	exploratory		0	reloc_gcc2	4	10
+global	80057DFC	224	address	exploratory		0	typed_gcc2	6	10
+global	800581E4	368	address	exploratory		0	reloc_gcc2	4	10
+global	80058F9C	212	address	exploratory		0	reloc_gcc2	5	10
+global	8005B208	196	address	exploratory		0	reloc_gcc2	4	10
+global	8005B4D8	172	address	exploratory		0	reloc_gcc2	4	10
+overlay_wind	802F5A98	408	after_return	exploratory		0	typed_gcc2	5	10
+global	80025230	320	address	exploratory		0	reloc_gcc2	4	9
+global	80040164	192	bounded	prior	5	0	reloc_gcc2	5	9
+global	8004851C	232	bounded	prior		0	reloc_gcc2	4	9
+global	8004E2D4	284	address	exploratory		0	reloc_gcc2	4	9
+global	8004FF60	240	address	exploratory		0	reloc_gcc2	4	9
+global	80050590	272	address	exploratory		0	reloc_gcc2	4	9
+global	80058354	364	address	exploratory		0	reloc_gcc2	4	9
+global	80058C60	296	address	exploratory		0	reloc_gcc2	4	9
+global	8005B2CC	132	address	exploratory	3	0	reloc_gcc2	5	9
+global	8005B424	180	address	exploratory		0	reloc_gcc2	4	9
+global	8005B584	148	address	exploratory	3	0	reloc_gcc2	5	9
+global	8005B618	164	address	exploratory		0	reloc_gcc2	4	9
+overlay_wind	802F4194	408	address	exploratory		0	reloc_gcc2	4	9
+overlay_wind	802F432C	352	address	exploratory		0	reloc_gcc2	4	9
+global	800045A8	412	bounded	prior		0	typed_gcc2	5	8
+global	80007F0C	232	bounded	prior		0	typed_gcc2	5	8
+global	800144E8	180	bounded	fresh		0	reloc_gcc2	4	8
+global	80031FB4	240	bounded	prior		0	reloc_gcc2	4	8
+global	80041ABC	180	bounded	prior		0	reloc_gcc2	4	8
+global	80042690	280	bounded	prior		0	reloc_byte_gcc2	6	8
+global	80053DA8	228	bounded	prior		0	typed_gcc2	6	8
+global	80054E94	340	address	exploratory		0	typed_gcc2	6	8
+global	800551A4	344	address	exploratory		0	typed_gcc2	6	8
+global	80057B04	272	address	exploratory		0	reloc_gcc2	4	8
+global	80057C14	272	address	exploratory		0	reloc_gcc2	4	8
+global	80058D88	296	address	exploratory		0	reloc_gcc2	4	8
+global	80005104	584	address	exploratory		0	typed_gcc2	5	7
+global	80007C70	152	bounded	prior		0	reloc_gcc2	4	7
+global	8000A964	240	address	exploratory		0	typed_gcc2	5	7
+global	80033408	236	address	exploratory		0	reloc_gcc2	4	7
+global	80041B70	308	bounded	fresh		0	reloc_gcc2	4	7
+global	80042590	160	bounded	prior	3	0	reloc_gcc2	5	7
+global	80047318	252	bounded	dev		0	reloc_gcc2	4	7
+global	8004817C	172	bounded	fresh		0	reloc_gcc2	4	7
+global	80050198	240	address	exploratory		0	reloc_gcc2	4	7
+global	800516B4	216	address	exploratory		0	reloc_gcc2	4	7
+global	80054158	124	bounded	prior	4	0	typed_gcc2	7	7
+global	80055364	264	address	exploratory		0	reloc_gcc2	4	7
+global	800555B4	240	address	exploratory		0	reloc_gcc2	4	7
+global	80057EDC	268	address	exploratory		0	reloc_gcc2	4	7
+global	80057FF0	324	address	exploratory		0	reloc_gcc2	4	7
+global	80058930	268	address	exploratory		0	reloc_gcc2	4	7
+global	80059208	208	address	exploratory		0	reloc_gcc2	4	7
+global	8005B754	212	address	exploratory		0	reloc_gcc2	4	7
+global	8005B828	212	address	exploratory		0	reloc_gcc2	4	7
+global	8005B8FC	212	address	exploratory		0	reloc_gcc2	4	7
+global	8005B9D0	212	address	exploratory		0	reloc_gcc2	4	7
+overlay_prison	802ED658	352	address	exploratory		0	typed_gcc2	5	7
+global	80007FF4	136	bounded	prior		0	reloc_gcc2	4	6
+global	80008320	116	address	exploratory		0	reloc_gcc2	4	6
+global	8000A558	868	address	exploratory		0	typed_gcc2	5	6
+global	80033010	176	address	exploratory		0	reloc_gcc2	4	6
+global	8003BA64	140	bounded	prior		0	reloc_gcc2	4	6
+global	8003F180	168	address	exploratory		0	reloc_gcc2	4	6
+global	80040FEC	168	bounded	dev		0	typed_gcc2	6	6
+global	80042630	96	after_return	exploratory	3	0	reloc_gcc2	5	6
+global	8004C9F0	128	bounded	prior	3	0	reloc_gcc2	5	6
+global	800506A0	304	address	exploratory		0	typed_gcc2	6	6
+global	80051DA0	156	address	exploratory		0	reloc_gcc2	4	6
+global	80052D78	200	bounded	prior		0	reloc_gcc2	4	6
+global	80054C44	296	address	exploratory		0	typed_gcc2	6	6
+global	80054D6C	296	address	exploratory		0	typed_gcc2	6	6
+global	80054FE8	148	address	exploratory		0	reloc_gcc2	4	6
+global	8005507C	296	address	exploratory		0	typed_gcc2	6	6
+global	80055B18	192	bounded	prior		0	reloc_gcc2	4	6
+global	80058EB0	236	address	exploratory		0	reloc_gcc2	4	6
+global	8005EDF4	160	bounded	fresh		0	reloc_gcc2	4	6
+overlay_bridge	802ED554	152	bounded	dev	6	0	reloc_gcc2	5	6
+overlay_bridge	802F1270	332	bounded	prior		0	reloc_signed_gcc2	6	6
+overlay_earth	802F05F4	296	address	exploratory		0	typed_gcc2	6	6
+overlay_fortress	802F112C	200	bounded	dev		0	typed_gcc2	5	6
+global	80006464	324	address	exploratory		0	typed_gcc2	5	5
+global	800082B4	108	address	prior		0	reloc_gcc2	4	5
+global	80008394	116	address	exploratory	10	0	reloc_gcc2	4	5
+global	80008CB0	452	address	exploratory		0	typed_gcc2	6	5
+global	80009A8C	184	bounded	prior		0	typed_gcc2	5	5
+global	8000A1DC	192	address	exploratory		0	repair_gcc2	3	5
+global	8000B594	116	bounded	prior		0	reloc_gcc2	5	5
+global	8000BF78	144	address	exploratory		0	reloc_gcc2	4	5
+global	8000E06C	116	address	exploratory	0	0	raw_gcc2	1	5
+global	80028DEC	192	bounded	prior		0	reloc_gcc2	4	5
+global	8002E884	192	bounded	prior	7	0	reloc_gcc2	5	5
+global	800330C0	180	address	exploratory		0	reloc_gcc2	4	5
+global	80033174	164	address	exploratory		0	reloc_gcc2	4	5
+global	800332F8	140	address	exploratory		0	reloc_gcc2	4	5
+global	80033384	132	address	exploratory		0	reloc_gcc2	4	5
+global	8003D86C	112	after_return	exploratory	0	0	raw_gcc2	1	5
+global	80040520	172	address	exploratory		0	reloc_gcc2	4	5
+global	80040C84	132	bounded	dev		0	reloc_gcc2	5	5
+global	80045104	172	address	exploratory		0	reloc_gcc2	4	5
+global	80045E88	116	bounded	prior		0	reloc_gcc2	4	5
+global	8004B584	408	bounded	prior		0	reloc_gcc2	4	5
+global	80051218	104	after_return	exploratory		0	reloc_gcc2	4	5
+global	800513AC	164	address	exploratory		0	reloc_gcc2	4	5
+global	80051450	160	address	exploratory		0	reloc_gcc2	4	5
+global	800532F8	148	address	exploratory		0	reloc_gcc2	4	5
+global	800537B4	116	address	exploratory		0	reloc_gcc2	4	5
+global	80058BA8	184	address	exploratory		0	reloc_gcc2	4	5
+global	80059BEC	148	bounded	prior		0	reloc_gcc2	4	5
+overlay_fortress	802F0D40	152	address	exploratory		0	reloc_gcc2	4	5
+overlay_wind	802F37B4	164	bounded	prior		0	typed_gcc2	7	5
+global	80000590	124	address	exploratory	16	0	reloc_gcc2	3	4
+global	800014B8	112	bounded	prior	2	0	reloc_gcc2	5	4
+global	800018C0	116	bounded	prior	15	0	reloc_gcc2	4	4
+global	80002540	72	bounded	prior	1	0	reloc_gcc2	5	4
+global	80004190	248	address	exploratory		0	typed_gcc2	6	4
+global	80004288	264	address	exploratory		0	typed_gcc2	5	4
+global	80004E9C	220	address	exploratory		0	guided_gcc2 -fno-cse-skip-blocks	9	4
+global	80004F78	104	bounded	prior		0	reloc_gcc2	4	4
+global	800063A8	188	bounded	prior		0	typed_gcc2	5	4
+global	800065A8	172	address	exploratory		0	typed_gcc2	5	4
+global	80008248	108	bounded	prior		0	reloc_gcc2	4	4
+global	80008530	96	bounded	prior		0	reloc_gcc2	4	4
+global	80008590	96	bounded	prior		0	reloc_gcc2	4	4
+global	80009644	316	address	exploratory		0	typed_gcc2	6	4
+global	80009780	316	address	exploratory		0	typed_gcc2	6	4
+global	80009B44	64	after_return	exploratory	2	0	reloc_gcc2	3	4
+global	8000A29C	108	address	exploratory	4	0	reloc_gcc2	5	4
+global	8000AEF8	176	address	exploratory		0	reloc_gcc2	5	4
+global	8000B208	324	bounded	prior		0	typed_gcc2	5	4
+global	8000C058	100	address	exploratory	0	0	raw_gcc2	1	4
+global	8000C354	140	address	exploratory		0	reloc_gcc2	4	4
+global	8000CDC0	228	address	exploratory		0	typed_gcc2	6	4
+global	8000CF94	84	address	exploratory	0	0	raw_gcc2	1	4
+global	8000D024	84	address	exploratory	0	0	raw_gcc2	1	4
+global	8000D8DC	100	bounded	dev		0	typed_gcc2	7	4
+global	800334F4	88	bounded	fresh		0	reloc_gcc2	4	4
+global	80035F38	136	bounded	prior	11	0	typed_gcc2	6	4
+global	8003B074	220	address	exploratory	0	0	raw_gcc2	1	4
+global	8003F228	380	bounded	dev		0	typed_gcc2	5	4
+global	80042BCC	172	bounded	dev		0	reloc_gcc2	4	4
+global	800447BC	184	bounded	dev		0	typed_gcc2	5	4
+global	80044F8C	188	bounded	fresh		0	reloc_gcc2	4	4
+global	800456C8	172	bounded	dev		0	reloc_gcc2	4	4
+global	80049F90	100	bounded	prior	3	0	reloc_gcc2	5	4
+global	80051028	176	address	exploratory		0	reloc_gcc2	4	4
+global	80051548	116	address	exploratory	0	0	raw_gcc2	1	4
+global	800515BC	128	address	exploratory		0	reloc_gcc2	4	4
+global	8005163C	120	bounded	prior		0	reloc_gcc2	4	4
+global	80052C74	128	after_return	exploratory		0	reloc_gcc2	4	4
+global	800534BC	100	bounded	prior		0	reloc_gcc2	4	4
+global	80053520	340	bounded	prior		0	typed_gcc2	5	4
+global	80053758	92	address	exploratory	3	0	reloc_gcc2	5	4
+global	800538F0	88	address	exploratory	0	0	raw_gcc2	1	4
+global	80054774	152	after_return	exploratory		0	reloc_gcc2	4	4
+global	80055730	92	after_return	exploratory		0	reloc_gcc2	4	4
+global	80055C60	92	address	exploratory	3	0	reloc_gcc2	5	4
+global	80055CBC	92	address	exploratory	3	0	reloc_gcc2	5	4
+global	80055D18	96	address	exploratory	4	0	reloc_gcc2	5	4
+global	80055D78	96	address	exploratory	4	0	reloc_gcc2	5	4
+global	80055DD8	92	address	exploratory	3	0	reloc_gcc2	5	4
+global	80055FE0	60	after_return	exploratory	0	0	raw_gcc2	1	4
+global	80058134	176	address	exploratory		0	reloc_gcc2	4	4
+global	80058884	112	address	exploratory		0	reloc_gcc2	4	4
+global	8005B6BC	152	address	exploratory		0	reloc_gcc2	4	4
+global	8007C44C	192	bounded	prior	22	0	reloc_gcc2	3	4
+global	8007C50C	192	bounded	prior	22	0	reloc_gcc2	3	4
+global	80004784	124	after_return	exploratory	10	0	typed_gcc2	5	3
+global	80004D44	176	address	exploratory		0	reloc_gcc2	4	3
+global	8000538C	132	after_return	exploratory		0	reloc_gcc2	4	3
+global	80005524	168	bounded	prior		0	typed_gcc2	5	3
+global	8000583C	148	address	exploratory		0	reloc_gcc2	4	3
+global	800058D0	100	bounded	prior	4	0	reloc_gcc2	5	3
+global	80005D74	128	bounded	prior		0	reloc_gcc2	4	3
+global	8000667C	72	address	exploratory	0	0	raw_gcc2	1	3
+global	80006AFC	88	address	exploratory	0	0	raw_gcc2	1	3
+global	80007A1C	48	after_return	exploratory	0	0	raw_gcc2	1	3
+global	80007EAC	48	address	prior	0	0	raw_gcc2	1	3
+global	80007EDC	48	address	exploratory	0	0	raw_gcc2	1	3
+global	800095BC	56	address	exploratory	2	0	reloc_gcc2	3	3
+global	80009BB4	156	bounded	prior		0	reloc_gcc2	4	3
+global	80009FBC	160	address	exploratory		0	typed_gcc2	6	3
+global	8000A308	172	after_return	exploratory		0	typed_gcc2	6	3
+global	8000A454	204	address	exploratory		0	typed_gcc2	6	3
+global	8000A8F8	108	address	exploratory		0	reloc_gcc2	5	3
+global	8000AC44	64	address	exploratory	3	0	reloc_gcc2	5	3
+global	8000B0E4	196	bounded	prior		0	reloc_gcc2	5	3
+global	8000C1F4	48	address	prior	0	0	raw_gcc2	1	3
+global	8000C408	72	address	exploratory	0	0	raw_gcc2	1	3
+global	8000C5B8	72	address	exploratory	0	0	raw_gcc2	1	3
+global	8000C658	48	after_return	prior	0	0	raw_gcc2	1	3
+global	8000C958	60	address	exploratory	0	0	raw_gcc2	1	3
+global	8000CCFC	64	address	exploratory	0	0	raw_gcc2	1	3
+global	8000CFE8	60	address	exploratory	0	0	raw_gcc2	1	3
+global	80014B00	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014B58	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014BB0	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014C08	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014C60	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014CB8	88	address	exploratory	5	0	reloc_gcc2	5	3
+global	80014D50	88	address	exploratory	4	0	reloc_gcc2	5	3
+global	80014E88	88	address	exploratory	4	0	reloc_gcc2	5	3
+global	80016768	112	bounded	fresh		0	reloc_gcc2	5	3
+global	8003C8AC	160	after_return	exploratory		0	typed_gcc2	6	3
+global	8003C94C	56	address	exploratory	2	0	reloc_gcc2	3	3
+global	8003C984	48	address	prior	0	0	raw_gcc2	1	3
+global	8003C9B4	68	address	exploratory	3	0	reloc_gcc2	5	3
+global	8003CFAC	72	address	exploratory	0	0	raw_gcc2	1	3
+global	8003FF70	84	bounded	fresh	5	0	reloc_gcc2	3	3
+global	80049BE8	76	address	exploratory	3	0	reloc_gcc2	5	3
+global	8004A22C	216	address	exploratory		0	reloc_gcc2	4	3
+global	8004CEA4	132	after_return	exploratory		0	reloc_gcc2	4	3
+global	8005338C	60	address	exploratory	0	0	raw_gcc2	1	3
+global	800533C8	72	bounded	prior		0	reloc_gcc2	4	3
+global	80053948	64	address	exploratory	0	0	raw_gcc2	1	3
+global	80053988	68	address	exploratory	1	0	reloc_gcc2	3	3
+global	80053A08	68	address	exploratory	1	0	reloc_gcc2	3	3
+global	80053D28	128	bounded	prior		0	reloc_gcc2	4	3
+global	800554F4	192	address	exploratory		0	typed_gcc2	6	3
+global	8005578C	84	after_return	exploratory		0	reloc_gcc2	4	3
+global	8005AB38	104	after_return	exploratory		0	reloc_gcc2	4	3
+global	8005AC2C	116	after_return	exploratory		0	reloc_gcc2	4	3
+global	8005BAA4	64	after_return	exploratory	0	0	raw_gcc2	1	3
+global	80063A5C	280	after_return	exploratory	5	0	reloc_gcc2	5	3
+global	80063FC4	76	bounded	dev	6	0	typed_gcc2	7	3
+global	8007DFD4	124	bounded	dev		0	repair_ido2	3	3
+overlay_earth	802F1FDC	92	address	exploratory	0	0	raw_gcc2	1	3
+overlay_temple	802EEED0	88	after_return	exploratory		0	reloc_gcc2	4	3
+global	800039AC	144	address	exploratory		0	typed_gcc2	5	2
+global	80003A3C	144	address	exploratory		0	typed_gcc2	5	2
+global	80004744	64	bounded	prior	7	0	reloc_gcc2	3	2
+global	80004E20	44	address	prior	0	0	raw_gcc2	1	2
+global	8000567C	156	address	exploratory		0	typed_gcc2	6	2
+global	80005718	40	address	prior	0	0	raw_gcc2	1	2
+global	80005768	88	bounded	prior		0	reloc_gcc2	4	2
+global	800057E8	84	bounded	prior		0	reloc_gcc2	4	2
+global	80005A6C	40	address	prior	0	0	raw_gcc2	1	2
+global	80005A94	40	address	prior	0	0	raw_gcc2	1	2
+global	80006110	104	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80006178	104	address	exploratory	0	0	raw_gcc2	1	2
+global	80006654	40	address	prior	0	0	raw_gcc2	1	2
+global	80006934	124	address	exploratory	0	0	raw_gcc2	1	2
+global	800069B0	116	bounded	prior		0	reloc_gcc2	4	2
+global	80006B7C	40	address	prior	0	0	raw_gcc2	1	2
+global	80006D9C	40	address	prior	0	0	raw_gcc2	1	2
+global	80006DF4	52	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80006E28	48	address	prior	0	0	raw_gcc2	1	2
+global	80006E58	48	address	prior	0	0	raw_gcc2	1	2
+global	80006E88	52	address	exploratory	0	0	raw_gcc2	1	2
+global	80006EBC	52	address	exploratory	0	0	raw_gcc2	1	2
+global	80006EF0	52	address	exploratory	0	0	raw_gcc2	1	2
+global	80006F24	52	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80006F58	52	address	exploratory	0	0	raw_gcc2	1	2
+global	80006F8C	40	address	prior	0	0	raw_gcc2	1	2
+global	80007970	172	bounded	prior		0	typed_gcc2	5	2
+global	800080A4	168	bounded	prior		0	typed_gcc2	5	2
+global	80008E9C	40	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80009490	152	address	exploratory		0	typed_gcc2	6	2
+global	80009584	56	address	exploratory	3	0	reloc_gcc2	5	2
+global	800095F4	40	address	prior	0	0	raw_gcc2	1	2
+global	8000961C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000A41C	56	address	exploratory	3	0	reloc_gcc2	5	2
+global	8000A520	56	address	exploratory	3	0	reloc_gcc2	5	2
+global	8000AA54	160	address	exploratory		0	reloc_gcc2	5	2
+global	8000AAF4	84	address	exploratory	0	0	raw_gcc2	1	2
+global	8000B56C	40	address	exploratory	0	0	raw_gcc2	1	2
+global	8000B7E8	72	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8000BE08	40	address	prior	0	0	raw_gcc2	1	2
+global	8000BE7C	92	address	exploratory		0	reloc_gcc2	4	2
+global	8000BED8	56	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8000BF10	40	address	prior	0	0	raw_gcc2	1	2
+global	8000BF38	64	address	exploratory	0	0	raw_gcc2	1	2
+global	8000C008	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C030	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C0BC	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C104	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C12C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C154	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C17C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C1A4	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C1CC	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C224	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C24C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C274	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C29C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C2C4	144	address	exploratory		0	typed_gcc2	5	2
+global	8000C3E0	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C450	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C478	144	address	exploratory		0	typed_gcc2	5	2
+global	8000C508	144	address	exploratory		0	typed_gcc2	5	2
+global	8000C600	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C688	40	address	prior	0	0	raw_gcc2	1	2
+global	8000C6B0	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CD90	48	after_return	exploratory	3	0	reloc_gcc2	3	2
+global	8000CEA4	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CECC	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CEF4	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CF1C	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CF44	40	address	prior	0	0	raw_gcc2	1	2
+global	8000CF6C	40	address	prior	0	0	raw_gcc2	1	2
+global	8001459C	60	bounded	fresh	2	0	reloc_gcc2	5	2
+global	80014860	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014898	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	800148D0	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014908	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014940	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014978	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	800149B0	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	800149E8	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014A20	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014A58	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014A90	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80014AC8	56	address	exploratory	3	0	reloc_gcc2	3	2
+global	80015088	140	address	exploratory	4	0	reloc_gcc2	5	2
+global	80015114	80	address	exploratory	4	0	reloc_gcc2	5	2
+global	80015164	80	address	exploratory	4	0	reloc_gcc2	5	2
+global	800151B4	80	address	exploratory	4	0	reloc_gcc2	5	2
+global	80015204	80	address	exploratory	4	0	reloc_gcc2	5	2
+global	80015274	120	address	exploratory		0	reloc_gcc2	4	2
+global	800152EC	80	address	exploratory	5	0	reloc_gcc2	5	2
+global	8001533C	124	address	exploratory		0	reloc_gcc2	4	2
+global	800153B8	80	address	exploratory	5	0	reloc_gcc2	5	2
+global	80015428	84	address	exploratory		0	reloc_gcc2	4	2
+global	800154B4	80	address	exploratory	5	0	reloc_gcc2	5	2
+global	80015530	100	address	exploratory		0	reloc_gcc2	4	2
+global	80028DA8	68	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80028EAC	144	bounded	dev		0	typed_gcc2	5	2
+global	8002E944	52	address	exploratory	0	0	raw_gcc2	1	2
+global	8002FBD4	80	address	exploratory		0	reloc_gcc2	4	2
+global	8002FC24	184	bounded	prior		0	typed_gcc2	5	2
+global	80031008	104	after_return	exploratory		0	reloc_gcc2	4	2
+global	80031A88	120	after_return	exploratory		0	repair_gcc2	3	2
+global	80031EF0	128	bounded	prior	11	0	guided_gcc2 -fno-expensive-optimizations	9	2
+global	8003417C	48	after_return	exploratory	1	0	typed_gcc2	3	2
+global	8003B004	112	address	exploratory		0	reloc_gcc2	5	2
+global	8003C870	60	address	exploratory	3	0	reloc_gcc2	5	2
+global	8003CF24	52	address	exploratory	0	0	raw_gcc2	1	2
+global	8003CF58	52	address	exploratory	0	0	raw_gcc2	1	2
+global	8003D814	44	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8003D840	44	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8003D8DC	44	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80042B90	60	bounded	dev	0	0	raw_gcc2	1	2
+global	80044AF8	60	bounded	fresh	0	0	raw_gcc2	1	2
+global	800472DC	60	bounded	dev	0	0	raw_gcc2	1	2
+global	80047414	108	bounded	prior	1	0	reloc_gcc2	3	2
+global	8004889C	448	bounded	fresh		0	typed_gcc2	6	2
+global	8004A0AC	52	address	exploratory	0	0	raw_gcc2	1	2
+global	8004AB0C	60	bounded	dev	0	0	raw_gcc2	1	2
+global	8004AB48	60	bounded	dev	0	0	raw_gcc2	1	2
+global	8004CDB4	68	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8004D134	88	bounded	prior	2	0	typed_gcc2	3	2
+global	8004D370	56	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8004E0E8	68	after_return	exploratory	0	0	raw_gcc2	1	2
+global	8004E290	68	after_return	exploratory	0	0	raw_gcc2	1	2
+global	800514F0	88	after_return	exploratory		0	reloc_gcc2	4	2
+global	80052700	136	bounded	prior		0	reloc_gcc2	4	2
+global	800536B0	72	bounded	prior		0	reloc_gcc2	4	2
+global	80053828	48	address	exploratory	2	0	reloc_gcc2	3	2
+global	80053858	40	address	prior	0	0	raw_gcc2	1	2
+global	800539CC	60	address	exploratory	1	0	reloc_gcc2	3	2
+global	80053CCC	92	bounded	prior		0	reloc_gcc2	4	2
+global	800552FC	104	address	exploratory	0	0	raw_gcc2	1	2
+global	80055E9C	56	address	exploratory	0	0	raw_gcc2	1	2
+global	80055ED4	52	after_return	exploratory	0	0	raw_gcc2	1	2
+global	80055F08	116	bounded	prior		0	reloc_gcc2	4	2
+global	8005ED88	76	bounded	fresh	0	0	raw_gcc2	1	2
+global	80063B74	64	bounded	prior	2	0	reloc_gcc2	3	2
+global	80069408	44	address	exploratory	0	0	raw_gcc2	1	2
+global	8006C27C	244	bounded	prior		0	typed_gcc2	5	2
+global	8006CD24	52	address	exploratory	0	0	raw_gcc2	1	2
+global	80072540	68	bounded	dev		0	reloc_gcc2	5	2
+global	80072644	140	bounded	dev		0	reloc_gcc2	5	2
+global	80072714	92	bounded	dev		0	typed_gcc2	7	2
+global	800727B4	76	bounded	dev		0	typed_gcc2	5	2
+global	8007F1E4	52	address	exploratory	0	0	raw_ido2	1	2
+global	8007F218	64	address	exploratory	4	0	ido_ido2	3	2
+global	8007F5B4	48	address	exploratory	0	0	raw_ido2	1	2
+global	8007FAAC	48	address	exploratory	0	0	raw_ido2	1	2
+global	8007FCF8	48	address	exploratory	0	0	raw_ido2	1	2
+global	80080098	64	address	exploratory	4	0	ido_ido2	3	2
+global	8008035C	48	address	exploratory	0	0	raw_ido2	1	2
+global	800805AC	64	address	exploratory	4	0	ido_ido2	3	2
+global	8008087C	48	address	exploratory	0	0	raw_ido2	1	2
+global	80081190	52	address	exploratory	0	0	raw_ido2	1	2
+global	800811C4	64	address	exploratory	4	0	ido_ido2	3	2
+global	80081860	88	after_return	exploratory	5	0	repair_ido2	3	2
+global	80082FE8	96	address	exploratory	6	0	ido_ido2	3	2
+global	80083528	96	address	exploratory	8	0	ido_ido2	5	2
+overlay_bridge	802F0174	200	bounded	prior		0	typed_gcc2	5	2
+overlay_earth	802ECE30	108	address	exploratory	0	0	raw_gcc2	1	2
+overlay_earth	802EF2C4	128	bounded	fresh		0	repair_gcc2	3	2
+overlay_fortress	802ECE30	116	address	exploratory	0	0	raw_gcc2	1	2
+overlay_temple	802EE178	68	bounded	dev	0	0	raw_gcc2	1	2
+overlay_wind	802F4128	108	bounded	prior		0	typed_gcc2	6	2
+global	800012CC	32	address	prior	0	0	raw_gcc2	1	1
+global	80003ACC	136	address	exploratory		0	typed_gcc2	6	1
+global	8000534C	64	address	exploratory	0	0	raw_gcc2	1	1
+global	800055F4	136	after_return	exploratory		0	typed_gcc2	5	1
+global	8000604C	40	after_return	prior	2	0	reloc_gcc2	3	1
+global	80006074	40	after_return	prior	2	0	reloc_gcc2	3	1
+global	800061E0	224	bounded	prior	31	0	reloc_gcc2	4	1
+global	800066C4	272	bounded	prior		0	typed_gcc2	5	1
+global	800068A4	144	bounded	prior		0	typed_gcc2	6	1
+global	80006A24	96	address	exploratory	0	0	raw_gcc2	1	1
+global	8000807C	40	after_return	exploratory	1	0	reloc_gcc2	3	1
+global	8000814C	40	bounded	prior	1	0	reloc_gcc2	3	1
+global	80008668	40	after_return	prior	2	0	reloc_gcc2	3	1
+global	800086C4	32	after_return	exploratory	0	0	raw_gcc2	1	1
+global	80008A30	92	bounded	prior		0	typed_gcc2	6	1
+global	80008E7C	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8000B0A4	32	address	prior	0	0	raw_gcc2	1	1
+global	8000B0C4	32	address	prior	0	0	raw_gcc2	1	1
+global	8000B1A8	32	address	prior	0	0	raw_gcc2	1	1
+global	8000B1C8	32	address	prior	0	0	raw_gcc2	1	1
+global	8000B1E8	32	address	prior	0	0	raw_gcc2	1	1
+global	8000B608	40	bounded	prior	3	0	reloc_gcc2	3	1
+global	8000C0E4	32	address	prior	0	0	raw_gcc2	1	1
+global	8000C598	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8000CD3C	84	address	exploratory	0	0	raw_gcc2	1	1
+global	8001481C	36	after_return	exploratory	0	0	raw_gcc2	1	1
+global	80014D10	32	after_return	prior	0	0	raw_gcc2	1	1
+global	80014D30	32	address	prior	0	0	raw_gcc2	1	1
+global	80015254	32	address	prior	0	0	raw_gcc2	1	1
+global	80015408	32	address	prior	0	0	raw_gcc2	1	1
+global	8001547C	56	address	exploratory		0	reloc_gcc2	5	1
+global	800158DC	116	bounded	prior		0	typed_gcc2	5	1
+global	80025E48	140	address	exploratory		0	typed_gcc2	6	1
+global	80027FB8	72	after_return	exploratory	6	0	reloc_gcc2	3	1
+global	800289FC	40	address	prior	2	0	reloc_gcc2	3	1
+global	800302E8	48	after_return	exploratory	0	0	raw_gcc2	1	1
+global	80030F68	72	after_return	exploratory		0	reloc_gcc2	4	1
+global	8003115C	104	after_return	exploratory		0	reloc_gcc2	4	1
+global	80031A58	48	after_return	exploratory	0	0	raw_gcc2	1	1
+global	80034AE8	44	after_return	prior	0	0	raw_gcc2	1	1
+global	80037C80	32	bounded	prior	0	0	raw_gcc2	1	1
+global	80037CA0	48	bounded	dev	0	0	raw_gcc2	1	1
+global	8003C7F8	40	after_return	prior	2	0	reloc_gcc2	3	1
+global	8003C820	40	after_return	prior	2	0	reloc_gcc2	3	1
+global	8003C848	40	address	prior	2	0	reloc_gcc2	3	1
+global	8003CD84	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CDA4	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CDC4	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CDE4	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CE04	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CE24	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CE44	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CE64	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CE84	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CEA4	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CEC4	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8003CEE4	64	after_return	exploratory		0	typed_gcc2	6	1
+global	8003CF8C	32	address	prior	0	0	raw_gcc2	1	1
+global	8003D350	32	address	prior	0	0	raw_gcc2	1	1
+global	80041328	180	bounded	prior		0	reloc_gcc2	4	1
+global	80049C34	80	address	exploratory	0	0	raw_gcc2	1	1
+global	80049C84	44	address	exploratory	0	0	raw_gcc2	1	1
+global	80049CB0	44	address	exploratory	0	0	raw_gcc2	1	1
+global	80049CDC	32	after_return	prior	0	0	raw_gcc2	1	1
+global	8004B524	52	bounded	prior	2	0	typed_gcc2	7	1
+global	8004B558	44	after_return	prior	0	0	raw_gcc2	1	1
+global	8004C9C8	40	after_return	prior	0	0	raw_gcc2	1	1
+global	8004CB94	48	after_return	exploratory	0	0	raw_gcc2	1	1
+global	8004CD7C	56	after_return	exploratory	4	0	typed_gcc2	7	1
+global	8004CE40	44	after_return	prior	0	0	raw_gcc2	1	1
+global	8004DA9C	40	address	exploratory	0	0	raw_gcc2	1	1
+global	8004DAC4	40	address	exploratory	0	0	raw_gcc2	1	1
+global	8004DAEC	40	address	exploratory	0	0	raw_gcc2	1	1
+global	8004DB14	40	address	exploratory	0	0	raw_gcc2	1	1
+global	8004E8E4	32	address	prior	0	0	raw_gcc2	1	1
+global	80052D30	36	address	exploratory	0	0	raw_gcc2	1	1
+global	80052D54	36	address	exploratory	0	0	raw_gcc2	1	1
+global	80052E40	40	address	exploratory	0	0	raw_gcc2	1	1
+global	80052E68	32	address	prior	0	0	raw_gcc2	1	1
+global	80052E88	32	address	prior	0	0	raw_gcc2	1	1
+global	80052FD8	80	bounded	prior	0	0	raw_gcc2	1	1
+global	800532B4	68	after_return	exploratory		0	reloc_gcc2	4	1
+global	80054680	104	after_return	exploratory	0	0	raw_gcc2	1	1
+global	8005546C	136	after_return	exploratory		0	typed_gcc2	6	1
+global	800557E0	32	address	prior	0	0	raw_gcc2	1	1
+global	80055BD8	136	address	exploratory		0	typed_gcc2	6	1
+global	80055E34	32	address	prior	0	0	raw_gcc2	1	1
+global	80055E54	72	bounded	prior		0	reloc_gcc2	4	1
+global	80059670	32	address	prior	0	0	raw_gcc2	1	1
+global	8005BAE4	76	after_return	exploratory	0	0	raw_gcc2	1	1
+global	8005BB84	84	bounded	prior		0	reloc_gcc2	4	1
+global	8005BF44	108	bounded	prior		0	typed_gcc2	6	1
+global	8005EDD4	32	bounded	prior	0	0	raw_gcc2	1	1
+global	80064950	32	after_return	prior	0	0	raw_gcc2	1	1
+global	80064A38	32	after_return	prior	0	0	raw_gcc2	1	1
+global	80064A58	36	after_return	exploratory	0	0	raw_gcc2	1	1
+global	80064A7C	32	after_return	prior	0	0	raw_gcc2	1	1
+global	800720F0	76	address	exploratory		0	reloc_gcc2	5	1
+global	8007213C	76	address	exploratory		0	reloc_gcc2	5	1
+global	80072188	76	address	exploratory		0	reloc_gcc2	5	1
+global	800721D4	76	address	exploratory		0	reloc_gcc2	5	1
+global	80072220	76	address	exploratory		0	reloc_gcc2	5	1
+global	8007226C	76	address	exploratory		0	reloc_gcc2	5	1
+global	800722B8	76	address	exploratory		0	reloc_gcc2	5	1
+global	80072304	76	address	exploratory		0	reloc_gcc2	5	1
+global	80072350	76	address	exploratory		0	reloc_gcc2	5	1
+global	800724DC	100	address	exploratory		0	typed_gcc2	5	1
+global	8007F56C	36	after_return	exploratory	0	0	raw_ido2	1	1
+global	8007F590	36	address	prior	0	0	raw_ido2	1	1
+global	8007FA00	56	after_return	exploratory	4	0	repair_ido2	3	1
+global	8007FA38	56	after_return	exploratory	4	0	repair_ido2	3	1
+global	80082068	40	after_return	exploratory	0	0	raw_ido2	1	1
+global	80083600	80	after_return	prior		0	repair_ido2	3	1
+global	80084804	36	after_return	exploratory	0	0	raw_ido2	1	1
+global	80088784	36	after_return	exploratory	5	0	repair_ido2	3	1
+global	800085F0	20	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80008604	20	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80008618	56	after_return	exploratory		0	reloc_gcc2	5	0
+global	800086B4	8	bounded	dev	0	0	raw_gcc2	1	0
+global	800086BC	8	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80008738	8	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80008AF8	8	bounded	dev	0	0	raw_gcc2	1	0
+global	80008E74	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8000B85C	8	bounded	prior	0	0	raw_gcc2	1	0
+global	8000B898	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800158D4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80017E70	16	after_return	prior	0	0	raw_gcc2	1	0
+global	80017F54	20	after_return	prior	0	0	raw_gcc2	1	0
+global	80017F68	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80017F70	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80017F78	8	bounded	prior	0	0	raw_gcc2	1	0
+global	8001CA60	8	bounded	dev	0	0	raw_gcc2	1	0
+global	80026B70	88	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80028958	136	bounded	prior		0	reloc_gcc2	5	0
+global	800289E0	28	address	prior	0	0	raw_gcc2	1	0
+global	80028BF4	36	address	exploratory	0	0	raw_gcc2	1	0
+global	8002E0FC	8	after_return	exploratory	0	0	raw_gcc2	1	0
+global	8002E2B8	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8002EF34	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8002FE4C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80030298	20	after_return	exploratory	0	0	raw_gcc2	1	0
+global	800302AC	20	after_return	exploratory	0	0	raw_gcc2	1	0
+global	800302C0	20	after_return	prior	0	0	raw_gcc2	1	0
+global	800302D4	20	after_return	prior	0	0	raw_gcc2	1	0
+global	80034714	44	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80034E40	24	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80034E58	24	after_return	exploratory	0	0	raw_gcc2	1	0
+global	8003A2E4	12	after_return	exploratory	0	0	raw_gcc2	1	0
+global	8003A2F0	16	address	exploratory	0	0	raw_gcc2	1	0
+global	8003A4B8	136	address	exploratory	0	0	raw_gcc2	1	0
+global	8003A540	176	address	exploratory	0	0	raw_gcc2	1	0
+global	8003C1C0	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8003C1C8	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8003C7E0	8	address	prior	0	0	raw_gcc2	1	0
+global	8003C7E8	8	address	prior	0	0	raw_gcc2	1	0
+global	8003C7F0	8	address	prior	0	0	raw_gcc2	1	0
+global	8003DA7C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8003E0D4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800439D0	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800439D8	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800439E0	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800439E8	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800439F0	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800439F8	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80043A00	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80043A08	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80043A10	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80043A18	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80049CFC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80049D04	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80049D0C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8004AA20	8	address	prior	0	0	raw_gcc2	1	0
+global	8004CF28	20	after_return	exploratory	0	0	raw_gcc2	1	0
+global	8004D1B4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8004DA84	16	address	exploratory	0	0	raw_gcc2	1	0
+global	8004DA94	8	address	exploratory	0	0	raw_gcc2	1	0
+global	8004DB3C	52	address	exploratory	0	0	raw_gcc2	1	0
+global	8004DB70	32	address	exploratory	0	0	raw_gcc2	1	0
+global	80052CF4	60	after_return	exploratory	0	0	raw_gcc2	1	0
+global	80054994	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80057D24	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D2C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D34	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D3C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D44	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D4C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D54	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057D5C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80057FE8	8	address	prior	0	0	raw_gcc2	1	0
+global	8005A3DC	484	after_return	exploratory	10	0	guided_gcc2 -fno-cse-skip-blocks	5	0
+global	8005D9EC	112	after_return	exploratory	0	0	raw_gcc2	1	0
+global	8005DEF4	84	address	exploratory		0	repair_gcc2	3	0
+global	80061FA8	8	after_return	exploratory	0	0	raw_gcc2	1	0
+global	800625BC	32	address	exploratory	0	0	raw_gcc2	1	0
+global	80062B7C	484	after_return	exploratory	10	0	guided_gcc2 -fno-cse-skip-blocks	5	0
+global	80064930	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80064938	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064940	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064948	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064A9C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AA4	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80064AAC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AB4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064ABC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80064AC4	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80064ACC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AD4	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80064ADC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AE4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AEC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80064AF4	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80070734	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8007073C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80070744	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8007074C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80070754	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8007075C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80070764	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8007076C	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80070774	8	after_return	prior	0	0	raw_gcc2	1	0
+global	8007077C	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80070784	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800707A4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800707AC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800707C4	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800707CC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800707D4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800707DC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800707E4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800707EC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	800707F4	8	after_return	prior	0	0	raw_gcc2	1	0
+global	800707FC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	80071F50	8	address	exploratory	0	0	raw_gcc2	1	0
+global	80071F58	8	address	exploratory	0	0	raw_gcc2	1	0
+global	80071F60	52	address	exploratory	0	0	raw_gcc2	1	0
+global	80071F94	24	address	exploratory	0	0	raw_gcc2	1	0
+global	80071FAC	32	address	exploratory	0	0	raw_gcc2	1	0
+global	80071FCC	28	address	exploratory		0	reloc_gcc2	5	0
+global	800726D0	68	address	exploratory		0	typed_gcc2	5	0
+global	80072770	68	address	exploratory		0	typed_gcc2	5	0
+global	800762BC	8	bounded	prior	0	0	raw_gcc2	1	0
+global	8007DCE0	56	bounded	fresh	7	0	reloc_ido2	5	0
+global	8007DD40	20	after_return	exploratory	4	0	repair_ido2	3	0
+global	8007DE20	36	after_return	exploratory	1	0	repair_ido2	3	0
+global	8007DF64	16	after_return	prior	2	0	raw_gcc2	2	0
+global	8007DF74	16	after_return	prior	2	0	raw_gcc2	2	0
+global	8007FF04	16	after_return	exploratory	2	0	raw_gcc2	2	0
+global	80083650	16	after_return	prior	2	0	raw_gcc2	2	0
+global	80083660	16	after_return	prior	2	0	raw_gcc2	2	0
+global	80083670	36	after_return	exploratory	8	0	repair_ido2	3	0
+global	80083B70	12	bounded	prior	2	0	repair_ido2	3	0
+global	80083B7C	44	bounded	dev	7	0	reloc_ido2	3	0
+global	80083BA8	12	after_return	prior	2	0	repair_ido2	3	0
+global	80083BFC	8	bounded	prior	0	0	raw_ido2	1	0
+global	80083C04	8	bounded	prior	0	0	raw_ido2	1	0
+global	80083C0C	12	bounded	fresh	0	0	raw_ido2	1	0
+global	80083C18	8	bounded	dev	0	0	raw_ido2	1	0
+global	80083C20	12	bounded	prior	2	0	repair_ido2	3	0
+global	80083CBC	8	bounded	dev	0	0	raw_ido2	1	0
+global	80083DE0	12	after_return	exploratory	0	0	raw_ido2	1	0
+global	80083E90	12	after_return	exploratory	0	0	raw_ido2	1	0
+global	80083E9C	8	bounded	dev	0	0	raw_ido2	1	0
+global	80083EA4	12	after_return	exploratory	0	0	raw_ido2	1	0
+global	80083EB0	16	after_return	exploratory	2	0	reloc_ido2	3	0
+global	80083EC0	24	after_return	exploratory	0	0	raw_ido2	1	0
+global	80083ED8	8	after_return	exploratory	0	0	raw_ido2	1	0
+global	800849DC	8	address	exploratory	0	0	raw_ido2	1	0
+global	800849E4	8	address	exploratory	0	0	raw_ido2	1	0
+global	800849EC	8	address	exploratory	0	0	raw_ido2	1	0
+global	800849F4	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084B78	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084BA8	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084BD4	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084BDC	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084BE4	28	address	exploratory	2	0	repair_ido2	3	0
+global	80084C00	28	address	exploratory	2	0	repair_ido2	3	0
+global	80084C1C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084C24	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084C2C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084C34	8	address	exploratory	0	0	raw_ido2	1	0
+global	80084C3C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80085C84	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086068	12	bounded	prior	2	0	repair_ido2	3	0
+global	800860A4	12	bounded	prior	2	0	repair_ido2	3	0
+global	800862C4	12	bounded	prior	2	0	repair_ido2	3	0
+global	8008694C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086A8C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086A94	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086CFC	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086FA8	8	address	exploratory	0	0	raw_ido2	1	0
+global	80086FB0	8	address	exploratory	0	0	raw_ido2	1	0
+global	8008760C	8	address	exploratory	0	0	raw_ido2	1	0
+global	80087FA0	56	bounded	fresh	7	0	reloc_ido2	5	0
+global	80087FD8	20	after_return	exploratory	4	0	repair_ido2	3	0
+global	80088D7C	48	bounded	prior	12	0	raw_gcc2	2	0
+global	800892BC	44	bounded	prior	11	0	raw_gcc2	2	0
+global	800894D0	8	bounded	dev	0	0	raw_ido2	1	0
+global	8008ECA0	36	bounded	prior	2	0	reloc_ido2	3	0
+global	8008FB70	8	bounded	prior	0	0	raw_ido2	1	0
+global	800919D0	36	after_return	exploratory	8	0	raw_gcc2	2	0
+overlay_bridge	802ED880	8	bounded	prior	0	0	raw_gcc2	1	0
+overlay_earth	802EFFDC	20	address	exploratory	0	0	raw_gcc2	1	0
+overlay_earth	802EFFF0	20	address	exploratory	0	0	raw_gcc2	1	0
+overlay_earth	802F0004	20	address	exploratory	0	0	raw_gcc2	1	0
+overlay_fire	802EE6C4	8	bounded	prior	0	0	raw_gcc2	1	0
+overlay_fortress	802EFD98	16	after_return	exploratory	0	0	raw_gcc2	1	0
+overlay_prison	802F1D34	36	after_return	exploratory	0	0	raw_gcc2	1	0
+overlay_temple	802ECEEC	16	after_return	exploratory	0	0	raw_gcc2	1	0
+overlay_water	802EDC04	8	bounded	prior	0	0	raw_gcc2	1	0
+overlay_water	802F2428	8	bounded	prior	0	0	raw_gcc2	1	0
+overlay_water	802F2430	24	after_return	prior	0	0	raw_gcc2	1	0
+overlay_wind	802EE9F4	8	bounded	prior	0	0	raw_gcc2	1	0
+overlay_wind	802F2CAC	8	after_return	prior	0	0	raw_gcc2	1	0
+global	80079510	920	bounded	dev		2	typed_gcc2	11	14
+global	800518AC	612	address	exploratory		2	typed_gcc2	10	7
+global	80056D50	840	bounded	dev		3	reload_gcc2	11	5
+global	80051C90	272	address	exploratory		1	reloc_gcc2	10	9
+global	80050CAC	272	address	exploratory		1	reloc_gcc2	10	8
+global	80050DBC	272	address	exploratory		1	reloc_gcc2	10	8
+global	80051F5C	264	address	exploratory		1	reloc_gcc2	10	9
+global	800099B0	220	address	exploratory		1	typed_gcc2	11	6
+global	8006CBAC	376	address	exploratory		2	typed_gcc2	10	9
+global	800592D8	180	address	exploratory		1	reloc_gcc2	10	6
+global	80050ECC	348	address	exploratory		2	reloc_gcc2	10	8
+global	8006AE4C	344	address	exploratory		2	typed_gcc2	10	7
+global	80005DF4	296	bounded	prior		2	reloc_gcc2	14	7
+global	80001C00	144	bounded	prior	1	1	raw_gcc2	5	2
+global	80054880	276	after_return	exploratory		2	reloc_gcc2	10	14
+global	80016B10	524	bounded	dev		4	reloc_gcc2	10	1
+global	80037848	252	bounded	prior	2	2	raw_gcc2	6	1
+overlay_bridge	802F1768	376	address	exploratory		3	typed_gcc2	11	9
+global	8006CA38	372	address	exploratory		3	typed_gcc2	11	9
+global	80062448	372	bounded	fresh		3	reloc_gcc2	10	8
+overlay_earth	802F1BF4	740	address	exploratory		6	typed_gcc2	11	12
+global	8004B1D0	852	address	exploratory		7	typed_gcc2	11	18
+global	80072464	120	address	exploratory		1	reloc_gcc2	11	0
+global	80051E3C	116	after_return	exploratory		1	reloc_gcc2	10	5
+global	80032B48	228	bounded	prior		2	reloc_gcc2	10	9
+global	8003E2FC	332	address	exploratory		3	reloc_gcc2	11	9
+global	8000E000	108	bounded	prior	5	1	reloc_gcc2	9	4
+global	80049FF4	184	address	exploratory		2	typed_gcc2	11	2
+overlay_temple	802EE1BC	1172	address	exploratory		13	typed_gcc2	10	17
+global	800405CC	448	bounded	prior		5	typed_gcc2	11	16
+global	80049434	268	bounded	prior		3	reloc_gcc2	11	9
+global	80070ECC	260	bounded	prior	3	3	raw_gcc2	9	0
+global	80053E8C	428	bounded	prior	14	5	reloc_gcc2	11	10
+global	80006BA4	504	address	exploratory		6	reloc_gcc2	11	11
+global	80089428	168	bounded	prior	41	2	reloc_gcc2	7	1
+global	800145D8	580	bounded	dev	10	7	reloc_gcc2	10	6
+global	8005BEA0	164	bounded	prior		2	reloc_gcc2	12	3
+overlay_prison	802EFA80	724	bounded	dev		9	typed_gcc2	10	4
+global	800341AC	400	bounded	fresh		5	reloc_gcc2	11	9
+global	80028C18	80	address	exploratory	1	1	raw_gcc2	10	1
+global	8002F264	872	bounded	fresh		11	reload_gcc2	11	12
+global	800625DC	468	bounded	fresh		6	typed_gcc2	12	11
+global	800429BC	468	bounded	prior		6	reloc_byte_gcc2	15	8
+overlay_earth	802EDB14	156	address	exploratory	2	2	raw_gcc2	12	2
+global	8000B34C	544	address	exploratory		7	typed_gcc2	11	3
+global	80004390	536	bounded	dev		7	typed_gcc2	11	9
+global	80052EA8	304	address	exploratory		4	reloc_gcc2	11	7
+global	8000AC84	456	address	exploratory		6	typed_gcc2	11	2
+global	8008421C	76	after_return	exploratory	1	1	raw_ido2	4	1
+global	800893DC	76	bounded	prior	28	1	raw_gcc2	7	0
+global	8006AFA4	372	address	exploratory		5	typed_gcc2	11	8
+global	80089B20	148	bounded	prior	30	2	raw_gcc2	8	3
+overlay_temple	802F0918	440	bounded	prior		6	reloc_gcc2	11	2
+global	800328FC	508	bounded	prior		7	typed_gcc2	11	8
+global	80089394	72	bounded	prior	26	1	raw_gcc2	7	0
+global	8005BE14	140	after_return	exploratory		2	typed_gcc2	10	4
+global	80069DBC	416	bounded	prior		6	typed_gcc2	11	8
+global	80009C50	276	bounded	prior		4	typed_gcc2	10	2
+global	8006E6D4	344	bounded	prior		5	typed_signed_gcc2	15	6
+global	80069730	752	address	exploratory		11	typed_gcc2	10	11
+global	80031B00	272	bounded	prior		4	typed_gcc2	11	1
+global	80082B38	68	bounded	dev	3	1	reloc_ido2	6	0
+global	80069F5C	332	bounded	prior		5	typed_signed_gcc2	15	6
+global	8006A0A8	332	bounded	prior		5	typed_signed_gcc2	15	6
+global	8006E2E0	332	bounded	prior		5	typed_signed_gcc2	15	6
+global	8006E42C	332	bounded	prior		5	typed_signed_gcc2	15	6
+global	8003278C	132	bounded	prior		2	reloc_gcc2	10	4
+global	80050050	328	address	exploratory		5	guided_gcc2 -fno-cse-skip-blocks	9	10
+global	8008B180	128	bounded	prior		2	ido_gcc2	8	5
+global	800311C4	64	after_return	exploratory	1	1	raw_gcc2	11	1
+global	800888F0	128	bounded	prior	17	2	repair_ido2	11	1
+global	8000B7A8	64	bounded	prior		1	reloc_gcc2	10	0
+global	8006CD58	684	bounded	dev		11	typed_signed_gcc2	13	10
+global	800466C0	372	address	exploratory		6	typed_gcc2	11	9
+global	80050390	308	address	exploratory		5	reloc_gcc2	10	11
+global	80058660	244	address	exploratory		4	reloc_gcc2	10	7
+global	8003DA84	240	bounded	prior		4	reloc_gcc2	11	6
+global	80000B6C	240	bounded	prior		4	reloc_gcc2	10	3
+global	800565B4	120	address	exploratory	2	2	raw_gcc2	7	2
+global	8007C8C0	120	bounded	prior	2	2	raw_gcc2	12	1
+overlay_prison	802ED7B8	472	bounded	dev		8	typed_gcc2	11	12
+global	8006A1F4	352	bounded	prior		6	typed_gcc2	11	6
+global	8004CA70	292	address	exploratory		5	typed_gcc2	10	6
+global	8006E578	348	bounded	prior		6	typed_signed_gcc2	15	6
+global	8003044C	56	bounded	prior		1	typed_gcc2	12	0
+global	8003C748	56	bounded	prior	1	1	raw_gcc2	5	0
+global	800695AC	388	bounded	fresh		7	typed_gcc2	11	4
+global	80001618	216	bounded	prior	13	4	guided_gcc2 -fno-cse-skip-blocks	8	5
+global	80082F7C	108	after_return	prior	2	2	raw_ido2	6	4
+global	80069434	376	bounded	fresh		7	typed_gcc2	11	4
+global	80014308	480	bounded	prior		9	reloc_gcc2	10	18
+global	80042C78	320	address	exploratory		6	typed_gcc2	11	8
+global	80052064	532	address	exploratory		10	reloc_gcc2	10	15
+global	80052278	532	address	exploratory		10	reloc_gcc2	10	15
+global	80032D28	372	bounded	prior		7	reloc_gcc2	10	3
+global	800566AC	212	bounded	fresh		4	typed_gcc2	11	3
+global	8003DB74	740	bounded	dev		14	guided_gcc2 -fno-expensive-optimizations	12	13
+global	80050288	264	address	exploratory		5	reloc_gcc2	10	10
+global	80009DAC	528	bounded	dev		10	typed_gcc2	10	2
+global	8006B118	420	address	exploratory		8	typed_gcc2	11	10
+overlay_earth	802F1F00	204	address	exploratory		4	typed_gcc2	11	3
+global	8002F00C	600	after_return	exploratory		12	typed_gcc2	10	16
+global	80026C28	100	bounded	prior	2	2	raw_gcc2	5	0
+global	80035FC0	292	bounded	prior		6	typed_gcc2	11	11
+global	8006F588	484	address	exploratory		10	typed_gcc2	10	12
+global	80030318	96	after_return	exploratory	2	2	raw_gcc2	10	1
+global	80030378	96	bounded	prior	2	2	raw_gcc2	10	1
+global	800831A0	48	after_return	exploratory	5	1	typed_ido2	8	1
+global	80030178	144	bounded	prior		3	reloc_gcc2	9	0
+global	80030208	144	bounded	prior		3	reloc_gcc2	9	0
+global	80041918	420	bounded	prior		9	typed_gcc2	10	11
+overlay_wind	802F360C	140	bounded	prior	3	3	raw_gcc2	12	3
+global	8003C780	92	bounded	prior	4	2	typed_gcc2	7	2
+global	80066EB0	228	bounded	prior		5	repair_gcc2	12	1
+global	8002ECF4	364	bounded	prior		8	typed_gcc2	11	7
+global	8003B150	496	address	exploratory		11	typed_gcc2	10	9
+global	80017C84	312	after_return	exploratory	18	7	guided_gcc2 -fno-expensive-optimizations	8	0
+global	80062FF0	132	bounded	dev		3	reloc_gcc2	14	3
+global	8008ABC0	88	bounded	prior	20	2	ido_gcc2	8	2
+global	80082F50	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80083174	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80083228	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	800832AC	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	800832D8	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80083304	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80083388	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	8008340C	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80083490	44	after_return	exploratory	6	1	typed_ido2	8	1
+global	80091C74	132	bounded	prior	29	3	raw_gcc2	6	0
+overlay_bridge	802F1664	260	bounded	prior		6	reloc_gcc2	12	1
+overlay_fortress	802ED478	216	bounded	prior		5	reloc_gcc2	9	1
+overlay_water	802F2348	172	address	exploratory		4	typed_gcc2	11	5
+overlay_wind	802EDA98	472	address	exploratory		11	typed_gcc2	11	10
+global	8004EF08	300	address	exploratory		7	reloc_gcc2	10	8
+global	800067D4	128	address	exploratory	5	3	typed_gcc2	12	2
+global	80007DAC	256	address	exploratory		6	typed_gcc2	11	2
+global	80028A24	464	bounded	dev		11	guided_gcc2 -fno-cse-skip-blocks	10	10
+global	8004EDB8	336	address	exploratory		8	reloc_gcc2	10	10
+overlay_wind	802F22D8	504	address	exploratory		12	typed_gcc2	10	8
+global	8008DFF0	84	bounded	prior	16	2	ido_gcc2	8	2
+global	80093300	84	bounded	prior	16	2	ido_gcc2	8	2
+global	8002EF3C	208	bounded	prior		5	reloc_gcc2	10	3
+global	8007DEE8	124	bounded	prior		3	repair_ido2	10	4
+global	8005178C	288	after_return	exploratory		7	guided_gcc2 -fno-cse-skip-blocks	10	5
+global	800594A8	452	address	exploratory		11	typed_gcc2	10	12
+overlay_earth	802ECFE4	120	bounded	fresh		3	repair_gcc2	11	2
+global	800894E0	80	bounded	prior	20	2	raw_gcc2	5	1
+global	8001CA38	40	bounded	prior	3	1	reloc_gcc2	9	0
+global	800303D8	40	bounded	prior	1	1	raw_gcc2	10	0
+global	80057098	556	bounded	dev		14	typed_gcc2	10	7
+global	800475D4	236	bounded	dev		6	typed_gcc2	11	4
+overlay_earth	802F517C	308	address	exploratory		8	typed_gcc2	11	1
+global	80057D64	152	address	exploratory		4	typed_gcc2	11	6
+global	8008A800	76	bounded	prior	15	2	guided_gcc2 -fno-expensive-optimizations	5	1
+overlay_prison	802F03A4	944	bounded	fresh		25	typed_byte_gcc2	12	2
+global	8004E530	376	address	exploratory		10	reloc_gcc2	10	12
+global	80045048	188	bounded	prior		5	reloc_gcc2	11	6
+global	80033218	224	address	exploratory		6	reloc_gcc2	10	7
+global	80035D34	516	bounded	dev		14	reloc_gcc2	8	17
+global	80059750	364	address	exploratory		10	typed_gcc2	10	11
+global	80049668	576	bounded	dev		16	reloc_gcc2	10	11
+overlay_temple	802EDF2C	144	after_return	exploratory		4	typed_gcc2	11	3
+global	8008F2D0	72	bounded	prior		2	ido_gcc2	8	2
+global	800615D8	36	bounded	prior	2	1	repair_gcc2	8	0
+global	80003B54	788	address	exploratory		22	typed_gcc2	10	15
+overlay_fortress	802F0C24	284	address	exploratory		8	typed_gcc2	11	1
+overlay_prison	802F20D0	284	address	exploratory		8	typed_gcc2	11	1
+overlay_temple	802F1630	284	bounded	prior		8	typed_gcc2	11	1
+global	80033CC8	384	bounded	prior		11	reloc_gcc2	10	11
+global	80051B10	384	address	exploratory		11	typed_gcc2	10	11
+global	80033E48	384	bounded	prior		11	reloc_gcc2	10	10
+global	8000D260	520	bounded	dev		15	reloc_gcc2	9	18
+global	80045A0C	516	bounded	fresh		15	typed_gcc2	11	12
+global	8008ADE0	68	bounded	prior	12	2	raw_gcc2	9	2
+global	80026CFC	68	bounded	prior	2	2	raw_gcc2	5	0
+global	80093C98	68	bounded	prior	16	2	raw_gcc2	4	0
+global	800010B8	268	bounded	prior		8	repair_gcc2	12	3
+global	8003FE88	232	bounded	fresh		7	reloc_gcc2	11	7
+global	80015EA4	132	bounded	prior		4	reloc_gcc2	8	0
+global	8006A798	560	address	exploratory		17	typed_gcc2	10	3
+global	8002B74C	296	bounded	prior		9	reloc_gcc2	10	1
+global	8000D6B0	556	address	exploratory		17	reloc_gcc2	11	19
+global	800317C8	196	bounded	prior		6	typed_gcc2	11	1
+overlay_prison	802F02C0	228	after_return	exploratory		7	typed_gcc2	11	3
+global	8006A594	516	address	exploratory		16	typed_gcc2	10	10
+global	80040D08	740	address	exploratory		23	typed_gcc2	10	17
+global	80068BB4	352	bounded	prior		11	typed_gcc2	10	4
+global	80089354	64	bounded	prior	14	2	raw_gcc2	5	2
+global	8008F4B0	64	bounded	prior		2	ido_gcc2	8	2
+global	80064A18	32	after_return	prior	1	1	raw_gcc2	4	1
+global	80081B78	32	after_return	prior	1	1	raw_ido2	4	1
+global	80081C24	32	after_return	prior	1	1	raw_ido2	4	1
+overlay_bridge	802F13BC	380	bounded	prior		12	typed_signed_gcc2	12	8
+global	8002E1FC	188	bounded	prior	6	6	raw_gcc2	11	0
+global	8005248C	344	address	exploratory		11	reloc_gcc2	10	8
+global	80005934	312	address	exploratory		10	typed_gcc2	10	2
+global	80089530	156	bounded	dev	45	5	raw_gcc2	5	2
+global	8000FF28	2516	address	exploratory		81	reload_gcc2	10	38
+global	800584C0	124	address	exploratory	4	4	raw_gcc2	11	6
+global	8005BBD8	124	address	exploratory		4	repair_gcc2	11	2
+global	800108FC	1908	address	exploratory		63	typed_gcc2	9	36
+global	80079C88	636	bounded	fresh	61	21	reloc_gcc2	9	8
+global	8002B874	212	bounded	prior		7	reloc_gcc2	11	1
+global	80063C3C	120	bounded	fresh	4	4	raw_gcc2	12	3
+global	80083E54	60	bounded	prior	2	2	raw_ido2	5	0
+global	80016D1C	776	bounded	fresh		26	reloc_gcc2	8	6
+global	8006D204	388	bounded	fresh		13	repair_gcc2	9	3
+overlay_temple	802EDDAC	384	address	exploratory		13	typed_gcc2	10	8
+global	8004F034	588	address	exploratory		20	guided_gcc2 -fno-expensive-optimizations	10	19
+global	80004FE0	292	bounded	prior		10	typed_gcc2	10	3
+global	8002B574	204	address	exploratory		7	reloc_gcc2	11	3
+global	80036824	320	address	exploratory		11	typed_gcc2	10	8
+global	8007DDAC	116	bounded	prior	11	4	repair_ido2	9	1
+global	800711F0	116	bounded	prior	5	4	repair_gcc2	9	0
+global	80071B20	1068	bounded	dev		37	typed_gcc2	10	8
+global	80041CA4	432	bounded	fresh		15	reloc_gcc2	10	12
+global	800492DC	344	bounded	prior		12	reloc_gcc2	10	11
+overlay_bridge	802F00C8	172	bounded	dev		6	repair_gcc2	10	4
+global	8005938C	284	address	exploratory		10	reloc_gcc2	10	8
+global	80014DA8	112	address	exploratory	6	4	repair_gcc2	11	3
+global	80014E18	112	address	exploratory	6	4	repair_gcc2	11	3
+global	80014EE0	112	address	exploratory	6	4	repair_gcc2	11	3
+global	80014F50	112	address	exploratory	6	4	repair_gcc2	11	3
+global	8000AB48	252	after_return	prior		9	typed_gcc2	10	2
+global	8000AFA8	252	bounded	prior		9	typed_gcc2	10	2
+global	8002B6F4	56	bounded	prior	2	2	raw_gcc2	4	1
+global	80058754	304	address	exploratory		11	reloc_gcc2	10	8
+global	80041094	524	address	exploratory		19	typed_gcc2	10	10
+global	80051280	300	address	exploratory		11	reloc_gcc2	9	9
+global	800510D8	320	address	exploratory		12	typed_gcc2	10	10
+global	8002EE60	212	after_return	exploratory		8	typed_gcc2	11	5
+global	80047BC8	344	bounded	prior		13	reloc_gcc2	10	9
+global	80024520	132	bounded	prior	5	5	raw_gcc2	16	2
+global	80046318	712	bounded	dev		27	typed_byte_gcc2	12	15
+global	80056A8C	708	bounded	fresh		27	typed_gcc2	10	13
+global	8005BC8C	392	bounded	prior		15	typed_gcc2	11	10
+global	8003CFF4	860	bounded	fresh		33	typed_gcc2	11	14
+overlay_bridge	802F0ACC	572	address	exploratory		22	reloc_gcc2	10	13
+overlay_wind	802F5290	676	bounded	dev		26	typed_gcc2	9	7
+global	8008E8D8	52	address	exploratory	11	2	typed_gcc2	8	1
+global	80092E50	52	bounded	prior	26	2	raw_gcc2	4	0
+global	8003C070	332	bounded	fresh		13	reloc_gcc2	14	3
+global	80090174	176	bounded	fresh		7	raw_gcc2	7	2
+global	800859B8	100	address	exploratory	4	4	raw_ido2	4	2
+overlay_bridge	802F18E0	544	address	exploratory		22	typed_signed_gcc2	12	10
+global	8006B2BC	416	address	exploratory		17	typed_gcc2	10	5
+overlay_water	802ED0F8	1712	after_return	exploratory		70	typed_gcc2	12	11
+global	800098BC	244	address	exploratory		10	typed_gcc2	10	3
+global	8004EB70	584	address	exploratory		24	reloc_gcc2	10	14
+global	8001C528	292	bounded	prior		12	typed_byte_gcc2	12	1
+overlay_earth	802ED05C	776	bounded	dev		32	guided_gcc2 -fno-cse-skip-blocks	10	14
+global	8004AA4C	192	bounded	prior		8	typed_gcc2	15	2
+global	80059690	192	bounded	prior		8	typed_gcc2	15	2
+global	80088D2C	48	bounded	prior		2	reloc_gcc2	9	1
+global	8004E904	620	bounded	dev		26	reloc_gcc2	10	14
+global	80044598	548	address	exploratory		23	reloc_gcc2	10	14
+global	80008EC4	1372	bounded	fresh		58	typed_gcc2	10	3
+global	8006F76C	260	bounded	fresh		11	repair_gcc2	10	2
+global	80003158	212	bounded	prior	9	9	raw_gcc2	5	1
+global	80052898	988	address	exploratory		42	reload_gcc2	13	17
+global	8003354C	820	bounded	fresh		35	typed_gcc2	10	15
+global	800361E4	1200	address	exploratory		52	typed_gcc2	10	19
+overlay_fortress	802F0DD8	852	bounded	dev		37	typed_gcc2	11	20
+global	8005ABD0	92	bounded	prior	4	4	raw_gcc2	12	3
+global	8006C954	228	bounded	prior		10	repair_gcc2	10	1
+overlay_prison	802EDBAC	1180	after_return	exploratory		52	reload_gcc2	11	3
+global	8004D0F0	68	after_return	exploratory	3	3	raw_gcc2	4	1
+global	80001794	248	bounded	prior	21	11	reloc_gcc2	8	5
+global	8007D860	336	bounded	prior		15	reloc_ido2	8	4
+global	8008789C	200	bounded	prior		9	reloc_ido2	8	2
+global	8007D9B0	44	after_return	exploratory	2	2	raw_ido2	5	2
+global	8008A7AC	44	bounded	prior	4	2	raw_gcc2	5	2
+overlay_bridge	802F079C	240	address	exploratory		11	reloc_gcc2	10	2
+overlay_wind	802F4BF8	564	after_return	exploratory		26	typed_gcc2	9	8
+global	8002BA04	216	bounded	prior		10	reloc_gcc2	9	4
+global	80000E24	280	bounded	dev		13	reloc_gcc2	10	4
+global	80065428	452	bounded	prior		21	reloc_gcc2	9	5
+global	800627B0	344	bounded	prior		16	reloc_gcc2	10	2
+global	8007D3FC	172	bounded	prior		8	reloc_ido2	8	1
+global	8004611C	256	bounded	fresh		12	reloc_gcc2	10	6
+overlay_prison	802EF918	340	address	exploratory		16	typed_gcc2	10	6
+global	80017024	232	bounded	dev		11	reloc_gcc2	9	3
+global	8004621C	252	bounded	dev		12	reloc_gcc2	10	7
+global	8003D370	84	address	exploratory	4	4	raw_gcc2	7	4
+global	8004D9A8	84	bounded	prior	4	4	raw_gcc2	7	2
+global	8000A08C	168	address	exploratory		8	reloc_gcc2	10	1
+global	8007D9E0	84	bounded	prior	20	4	reloc_ido2	8	1
+global	8000209C	396	bounded	dev		19	reloc_gcc2	9	5
+global	8006A354	500	bounded	prior		24	reloc_gcc2	10	7
+global	800655EC	124	bounded	dev	6	6	raw_gcc2	11	4
+overlay_bridge	802F1D70	144	bounded	dev	7	7	raw_gcc2	11	1
+global	8001205C	3496	address	exploratory		170	ido_gcc2	10	39
+global	800900BC	184	bounded	prior	30	9	raw_gcc2	7	2
+global	80048228	756	bounded	dev		37	typed_byte_gcc2	11	14
+global	800465E0	224	bounded	fresh		11	reloc_gcc2	10	4
+global	80024BA8	972	bounded	dev		48	repair_gcc2	9	7
+overlay_wind	802F5534	504	bounded	prior		25	reloc_byte_gcc2	11	9
+overlay_temple	802EF890	300	bounded	dev	22	15	reloc_gcc2	8	9
+global	80048B4C	420	bounded	prior		21	reloc_gcc2	9	7
+global	80044874	220	address	exploratory		11	typed_gcc2	10	6
+overlay_bridge	802F0D08	240	bounded	fresh		12	typed_gcc2	10	6
+global	80040970	220	bounded	dev		11	reloc_gcc2	10	4
+global	8005EE94	200	bounded	dev		10	reloc_gcc2	10	3
+global	8000B71C	140	bounded	prior		7	reloc_gcc2	11	2
+global	8008E0B0	40	after_return	prior	8	2	reloc_gcc2	7	1
+global	800933C0	40	bounded	prior	8	2	reloc_gcc2	7	1
+global	8006D694	1412	address	exploratory		71	typed_gcc2	10	18
+global	8008AC70	356	bounded	prior		18	ido_gcc2	9	2
+global	8005854C	276	address	exploratory		14	reloc_gcc2	10	6
+global	80088500	196	bounded	prior		10	repair_ido2	9	5
+global	8006E15C	388	bounded	prior		20	typed_gcc2	10	6
+global	80072584	192	address	exploratory		10	reloc_gcc2	9	0
+global	8000F004	1996	address	exploratory		104	reloc_gcc2	9	36
+global	800443B0	460	address	exploratory		24	typed_gcc2	10	11
+global	8006BCD0	364	bounded	dev		19	typed_gcc2	10	2
+global	80030400	76	bounded	prior	5	4	guided_gcc2 -fno-expensive-optimizations	6	1
+global	80046F74	492	bounded	prior		26	typed_gcc2	12	6
+global	800360F0	244	bounded	dev		13	typed_gcc2	10	4
+global	8006B824	1196	address	exploratory		64	typed_gcc2	10	22
+global	80044CB4	728	bounded	dev		39	reloc_gcc2	12	15
+global	800343E8	112	bounded	prior		6	repair_gcc2	12	0
+global	800849A4	56	address	exploratory	13	3	repair_ido2	9	0
+overlay_temple	802EE650	872	after_return	exploratory		47	typed_gcc2	10	4
+global	80056780	760	address	exploratory		41	typed_gcc2	10	13
+global	80005ABC	148	bounded	prior		8	reloc_gcc2	9	1
+global	80005B50	148	bounded	prior		8	reloc_gcc2	9	1
+global	8004A6E8	92	after_return	exploratory	5	5	raw_gcc2	8	1
+global	8004E6A8	128	address	exploratory	7	7	raw_gcc2	11	4
+global	8004D764	580	bounded	dev		32	reloc_byte_gcc2	11	0
+global	8003E170	324	bounded	fresh		18	reloc_byte_gcc2	11	10
+global	8008FB20	72	bounded	prior	14	4	reloc_gcc2	9	3
+global	80054038	288	bounded	prior		16	typed_gcc2	10	1
+global	8007F19C	36	bounded	prior	2	2	raw_ido2	4	1
+global	8007F1C0	36	after_return	exploratory	2	2	raw_ido2	4	1
+global	80081148	36	bounded	prior	2	2	raw_ido2	4	1
+global	8008116C	36	after_return	exploratory	2	2	raw_ido2	4	1
+global	800847E0	36	after_return	exploratory	2	2	raw_ido2	4	1
+overlay_earth	802EDCB8	664	bounded	fresh		37	typed_gcc2	10	12
+global	800877D8	196	bounded	prior		11	reloc_ido2	8	2
+global	80059FF0	424	address	exploratory		24	typed_byte_gcc2	11	10
+global	80083048	212	bounded	dev	14	12	repair_ido2	9	4
+global	80015F80	88	bounded	prior	5	5	raw_gcc2	7	1
+global	8004FA74	752	after_return	exploratory		43	reloc_gcc2	10	14
+overlay_bridge	802F088C	576	bounded	dev		33	typed_gcc2	11	9
+global	80040224	348	bounded	dev		20	reloc_byte_gcc2	12	10
+global	8003E5F8	2952	address	exploratory		170	typed_gcc2	10	17
+global	8004DFF0	104	bounded	prior		6	typed_gcc2	10	2
+global	80034C2C	52	after_return	exploratory	3	3	raw_gcc2	6	0
+global	8007ACCC	52	bounded	prior	4	3	repair_gcc2	9	0
+global	80046834	380	address	exploratory		22	typed_byte_gcc2	11	10
+global	80040BC8	188	bounded	dev		11	typed_gcc2	10	3
+global	8005AA28	188	bounded	prior		11	typed_gcc2	10	1
+global	80043EB0	1280	bounded	dev		75	typed_gcc2	10	15
+global	8004E12C	356	address	exploratory		21	reloc_gcc2	10	10
+global	8000BB00	236	bounded	prior		14	typed_gcc2	11	3
+global	80028C68	84	bounded	prior	5	5	raw_gcc2	5	3
+global	80028CBC	84	bounded	prior	5	5	raw_gcc2	5	3
+global	80057884	84	bounded	prior	5	5	raw_gcc2	5	3
+global	800578D8	84	after_return	prior	5	5	raw_gcc2	5	3
+global	8005792C	84	bounded	prior	5	5	raw_gcc2	5	3
+global	80057980	84	bounded	prior	5	5	raw_gcc2	5	3
+global	800579D4	84	bounded	prior	5	5	raw_gcc2	5	3
+global	80057A28	84	after_return	prior	5	5	raw_gcc2	5	3
+global	80057A7C	84	bounded	prior	5	5	raw_gcc2	5	3
+global	8000BC54	436	bounded	prior		26	reloc_gcc2	10	14
+global	80062294	436	bounded	fresh		26	reloc_gcc2	9	8
+global	800899C0	184	bounded	dev	45	11	raw_gcc2	5	2
+global	8008F4F0	200	bounded	prior		12	ido_gcc2	8	5
+global	80044BEC	200	bounded	dev		12	reloc_gcc2	10	4
+overlay_fortress	802ECEA4	216	bounded	fresh		13	typed_gcc2	10	3
+global	800432E0	564	bounded	dev		34	reloc_gcc2	10	12
+global	8000F7D0	1880	address	exploratory		114	guided_gcc2 -fno-schedule-insns	9	35
+global	8004F280	488	address	exploratory		30	reloc_gcc2	8	12
+global	80068D14	176	address	exploratory		11	reloc_gcc2	10	7
+global	8000C6D8	640	address	exploratory		40	typed_gcc2	10	3
+global	80053C0C	192	bounded	prior		12	reloc_gcc2	9	3
+global	80083C3C	64	bounded	prior	11	4	reloc_ido2	8	1
+global	8008B200	32	bounded	prior	6	2	raw_gcc2	5	1
+overlay_prison	802ED4C8	96	after_return	exploratory		6	repair_gcc2	12	1
+global	80027E60	48	after_return	prior	3	3	raw_gcc2	5	0
+global	80027E90	48	bounded	prior	3	3	raw_gcc2	5	0
+global	8005ABA0	48	after_return	exploratory	3	3	raw_gcc2	9	0
+global	80063E70	32	bounded	prior	2	2	raw_gcc2	9	0
+global	80088D5C	32	bounded	prior	7	2	raw_gcc2	5	0
+global	800918F0	224	after_return	exploratory	44	14	raw_gcc2	6	0
+global	8006F870	380	bounded	prior		24	typed_gcc2	6	6
+overlay_wind	802F38E8	568	bounded	dev		36	reloc_byte_gcc2	8	13
+global	8008DA70	204	after_return	exploratory		13	ido_gcc2	6	4
+global	800504C4	204	bounded	prior		13	reloc_gcc2	6	2
+global	8004078C	484	bounded	prior		31	reloc_byte_gcc2	8	14
+global	80043B18	700	bounded	fresh		45	typed_gcc2	6	7
+global	8004B82C	544	address	exploratory		35	typed_gcc2	6	8
+overlay_prison	802F0D84	900	bounded	dev		58	typed_gcc2	6	11
+global	80047AD0	248	bounded	dev		16	typed_gcc2	6	4
+global	8003FA08	508	bounded	prior		33	reloc_byte_gcc2	8	10
+global	8003F3A4	600	address	exploratory		39	typed_gcc2	6	10
+overlay_fortress	802F11F4	276	bounded	fresh	34	18	typed_gcc2	6	5
+global	80044B34	184	bounded	prior		12	typed_gcc2	6	1
+overlay_fortress	802EEDD0	260	after_return	exploratory	31	17	reloc_gcc2	6	3
+global	8003F820	488	bounded	prior		32	reloc_byte_gcc2	8	10
+overlay_prison	802ED57C	76	bounded	prior		5	repair_gcc2	9	0
+global	8004F7F8	636	address	exploratory		42	typed_gcc2	6	13
+global	8004BB64	452	address	exploratory		30	typed_gcc2	6	3
+overlay_wind	802F4578	1596	bounded	dev		106	typed_gcc2	6	21
+global	80046C94	736	bounded	fresh		49	typed_byte_gcc2	8	13
+overlay_earth	802EECAC	60	address	exploratory	4	4	raw_gcc2	11	4
+global	80080D8C	60	address	exploratory	6	4	ido_ido2	6	2
+global	80000B20	60	address	exploratory	9	4	reloc_gcc2	7	1
+global	80056420	404	bounded	dev		27	typed_gcc2	6	10
+global	8003F5FC	548	address	exploratory		37	typed_gcc2	6	11
+global	80059C80	236	bounded	prior	16	16	raw_gcc2	6	3
+global	800490CC	528	bounded	prior		36	typed_gcc2	6	9
+global	8008B220	176	bounded	prior		12	ido_gcc2	5	5
+overlay_bridge	802F059C	512	address	exploratory		35	typed_gcc2	6	11
+global	8005ACA0	480	after_return	exploratory		33	typed_byte_gcc2	8	1
+global	80033BB4	276	bounded	prior		19	typed_gcc2	6	2
+global	800451B0	536	address	exploratory		37	typed_byte_gcc2	8	13
+global	80089D20	304	bounded	prior	78	21	raw_gcc2	2	1
+overlay_bridge	802ECE78	1720	after_return	exploratory		119	typed_gcc2	8	12
+overlay_earth	802F36C0	1108	bounded	fresh		77	typed_gcc2	6	11
+global	8004D4C0	676	bounded	fresh		47	reloc_gcc2	6	12
+global	80034A20	200	bounded	prior		14	reloc_gcc2	6	2
+global	80043514	456	bounded	prior		32	typed_gcc2	6	12
+global	8007CC04	156	bounded	prior	24	11	reloc_ido2	6	3
+overlay_earth	802EFBE4	964	after_return	exploratory		68	typed_gcc2	6	3
+overlay_earth	802F3B14	352	address	exploratory		25	typed_gcc2	6	3
+global	8000B8A0	448	bounded	prior		32	reloc_gcc2	6	5
+global	80088028	112	bounded	prior	17	8	repair_ido2	9	2
+global	80090224	140	bounded	prior	23	10	raw_gcc2	4	2
+overlay_prison	802EE25C	56	after_return	exploratory		4	reloc_gcc2	10	2
+global	8001C058	84	bounded	prior	6	6	raw_gcc2	4	1
+global	8001C1FC	84	bounded	prior	6	6	raw_gcc2	4	1
+global	80088098	84	bounded	prior		6	reloc_ido2	8	1
+global	8008A7E0	28	bounded	prior	4	2	raw_gcc2	5	1
+global	8008E588	28	after_return	prior	4	2	raw_gcc2	5	1
+global	8008E5A4	28	bounded	prior	4	2	raw_gcc2	5	1
+global	8008E5F8	28	after_return	prior	4	2	raw_gcc2	5	1
+global	8008E614	28	after_return	prior	4	2	raw_gcc2	5	1
+overlay_earth	802F49D4	208	bounded	prior	19	15	repair_gcc2	6	0
+overlay_wind	802F2A68	580	bounded	fresh		42	reloc_gcc2	6	1
+overlay_fortress	802ED39C	220	bounded	fresh		16	repair_gcc2	6	2
+global	80061FB0	96	bounded	prior	8	7	typed_gcc2	12	1
+global	80081760	96	bounded	prior	19	7	repair_ido2	9	0
+global	8006E82C	520	bounded	dev		38	reloc_byte_gcc2	8	7
+global	8006363C	232	bounded	dev		17	repair_gcc2	6	2
+global	8004A514	368	address	exploratory		27	repair_gcc2	6	1
+global	80052788	136	bounded	prior		10	reloc_gcc2	7	2
+global	80052810	136	bounded	prior		10	reloc_gcc2	7	2
+global	800412A0	136	address	exploratory		10	reloc_gcc2	6	1
+global	800846D4	68	bounded	prior		5	reloc_ido2	7	1
+overlay_prison	802ED990	540	address	exploratory		40	reloc_gcc2	6	13
+global	8002E00C	108	after_return	exploratory	8	8	raw_gcc2	11	2
+global	8004D05C	148	bounded	prior		11	typed_gcc2	6	1
+overlay_earth	802F4478	1372	address	exploratory		102	typed_gcc2	6	16
+global	80076088	564	bounded	fresh	67	42	reloc_gcc2	6	4
+global	80048A5C	240	bounded	prior	18	18	raw_gcc2	6	4
+global	800316AC	120	bounded	prior	9	9	raw_gcc2	6	2
+global	8005A7B4	504	address	exploratory		38	typed_byte_gcc2	8	12
+global	8003C9F8	252	bounded	prior		19	reloc_gcc2	6	5
+overlay_earth	802EDC34	132	bounded	dev	10	10	raw_gcc2	6	1
+global	8005601C	1028	bounded	dev		78	typed_gcc2	6	14
+global	800902B0	92	bounded	prior	24	7	raw_gcc2	7	1
+global	8009030C	92	bounded	prior	24	7	raw_gcc2	7	1
+global	8004903C	144	address	exploratory	11	11	raw_gcc2	6	7
+global	8006A9C8	692	bounded	dev		53	typed_gcc2	6	12
+global	80042FD4	456	bounded	prior		35	reloc_byte_gcc2	8	13
+global	8000A134	168	bounded	prior		13	reloc_gcc2	6	1
+overlay_bridge	802F02F8	580	bounded	dev		45	reloc_gcc2	6	7
+global	80083CC4	116	bounded	prior	9	9	raw_ido2	2	2
+global	8003CAF4	256	bounded	prior		20	reloc_gcc2	6	5
+global	8005662C	128	address	exploratory	10	10	raw_gcc2	2	1
+overlay_earth	802ECF64	128	address	exploratory	10	10	raw_gcc2	2	1
+global	80028280	140	bounded	prior	14	11	reloc_gcc2	8	1
+global	800860B0	216	bounded	prior		17	reloc_ido2	5	1
+global	800742B8	240	bounded	prior	19	19	raw_gcc2	4	2
+global	80064D78	88	bounded	prior	7	7	raw_gcc2	7	3
+global	8002F8C4	552	after_return	exploratory		44	reloc_gcc2	6	8
+global	8003FC04	300	bounded	fresh		24	typed_gcc2	6	8
+global	80014FC0	200	address	exploratory	19	16	reloc_gcc2	6	2
+global	8005DA5C	436	after_return	exploratory	35	35	raw_gcc2	2	0
+global	8005DC10	436	after_return	exploratory	35	35	raw_gcc2	2	0
+global	800889E8	172	after_return	exploratory	22	14	repair_ido2	5	3
+global	80044964	404	bounded	prior		33	typed_gcc2	6	3
+overlay_fortress	802EE990	1088	bounded	dev		89	typed_gcc2	6	9
+global	80031D00	220	bounded	prior		18	repair_gcc2	6	1
+global	800476C0	684	bounded	dev		56	typed_byte_gcc2	8	17
+overlay_wind	802F2920	256	bounded	dev		21	repair_gcc2	6	4
+global	80049E60	304	bounded	prior		25	reloc_gcc2	7	5
+global	8007BB08	316	bounded	prior	41	26	reloc_gcc2	5	4
+overlay_temple	802EF6DC	436	bounded	prior		36	typed_gcc2	6	6
+global	80053028	652	bounded	fresh		54	typed_gcc2	6	6
+global	80042DB8	540	address	exploratory		45	typed_byte_gcc2	8	13
+overlay_bridge	802F1538	300	bounded	prior		25	reloc_gcc2	6	6
+overlay_earth	802EDBB0	132	bounded	fresh	11	11	raw_gcc2	5	6
+global	80016008	120	bounded	prior	10	10	raw_gcc2	3	1
+global	80071FE8	132	address	exploratory	12	11	typed_gcc2	6	1
+global	8007206C	132	address	exploratory	12	11	typed_gcc2	6	1
+global	8004AA28	36	bounded	prior	3	3	raw_gcc2	8	0
+global	8007078C	24	after_return	exploratory	4	2	raw_ido2	5	0
+global	8008EDA0	24	bounded	prior	7	2	raw_gcc2	9	0
+global	80092EB0	24	bounded	prior	5	2	raw_gcc2	5	0
+global	80096950	24	bounded	prior	5	2	raw_gcc2	5	0
+global	80004800	476	bounded	prior		40	reloc_byte_gcc2	8	11
+overlay_earth	802EF0AC	476	after_return	exploratory		40	reloc_gcc2	6	7
+global	8006C0D0	428	address	exploratory		36	repair_gcc2	7	8
+global	80090B90	428	bounded	prior	109	36	ido_gcc2	5	1
+global	800321D0	944	bounded	dev		80	typed_gcc2	6	7
+global	8004D3A8	280	bounded	prior		24	reloc_gcc2	6	7
+global	80065668	1488	bounded	dev		128	typed_gcc2	8	12
+global	800049DC	452	bounded	prior		39	reloc_byte_gcc2	8	10
+global	8002F5CC	728	after_return	exploratory		63	reloc_gcc2	6	13
+global	80073588	1892	bounded	dev		164	typed_gcc2	10	16
+global	8006B45C	968	address	exploratory		84	typed_gcc2	6	12
+overlay_earth	802F4010	656	address	exploratory		57	typed_gcc2	6	7
+global	8003FDD0	184	bounded	fresh		16	reloc_gcc2	6	3
+overlay_prison	802EEF04	2528	bounded	fresh		220	typed_gcc2	7	18
+overlay_fortress	802EFDA8	3024	bounded	fresh		264	typed_gcc2	6	23
+global	8005A5C0	400	address	exploratory		35	reloc_byte_gcc2	8	11
+global	80053A98	320	bounded	prior		28	typed_gcc2	6	4
+global	800469B0	740	bounded	dev		65	typed_byte_gcc2	8	12
+global	80005BE4	204	address	exploratory	18	18	raw_gcc2	6	8
+overlay_wind	802F4E2C	1124	bounded	dev		100	reloc_gcc2	6	10
+global	8001710C	112	address	exploratory	10	10	raw_gcc2	6	3
+global	80009420	112	after_return	exploratory	10	10	raw_gcc2	2	1
+global	80035050	56	after_return	exploratory	5	5	raw_gcc2	6	0
+global	8002FCDC	324	bounded	prior	39	29	typed_gcc2	6	4
+global	80067C34	156	bounded	prior	14	14	raw_gcc2	6	2
+global	8007239C	100	address	exploratory		9	repair_gcc2	6	0
+global	80072400	100	address	exploratory		9	repair_gcc2	6	0
+global	800701D8	688	address	exploratory		62	typed_gcc2	6	10
+global	80089930	144	bounded	fresh	36	13	raw_gcc2	2	1
+global	8001C8D0	188	bounded	prior	18	17	repair_gcc2	5	1
+global	8004FD64	508	address	exploratory		46	reloc_gcc2	6	9
+global	8002FF50	276	bounded	prior		25	reloc_gcc2	6	2
+global	80030064	276	after_return	exploratory		25	reloc_gcc2	6	2
+global	80063CC4	220	after_return	exploratory		20	typed_gcc2	6	4
+global	80064EC8	220	bounded	prior	20	20	raw_gcc2	3	4
+global	800588F4	44	address	exploratory	4	4	raw_gcc2	7	2
+global	8007C128	88	bounded	prior	8	8	raw_gcc2	6	0
+global	800525E4	284	address	exploratory		26	reloc_gcc2	6	7
+global	80045C10	632	bounded	dev		58	typed_byte_gcc2	8	16
+global	80005CB0	196	bounded	fresh	18	18	raw_gcc2	6	7
+overlay_earth	802ED364	1088	bounded	fresh		100	typed_gcc2	6	17
+overlay_temple	802ECEFC	1632	bounded	dev		150	typed_gcc2	6	11
+global	80081F38	304	after_return	exploratory	30	28	repair_ido2	6	6
+global	80000C5C	456	bounded	prior		42	reloc_gcc2	6	4
+global	80053A4C	76	bounded	prior	7	7	raw_gcc2	5	3
+global	8004A304	304	address	exploratory		28	reloc_gcc2	6	2
+global	8008AC20	76	bounded	prior	13	7	raw_gcc2	9	2
+global	8003AD68	184	after_return	exploratory	17	17	raw_gcc2	6	2
+global	80063748	788	bounded	dev		73	typed_gcc2	6	2
+global	80065200	280	bounded	prior	32	26	repair_gcc2	6	1
+global	8006EA34	344	bounded	prior		32	typed_byte_gcc2	8	6
+global	8001D474	172	bounded	prior	24	16	reloc_gcc2	5	1
+overlay_earth	802F42A0	472	address	exploratory		44	typed_gcc2	6	6
+global	8003BE94	160	bounded	fresh	15	15	raw_gcc2	6	4
+global	80064DD0	192	bounded	prior	18	18	raw_gcc2	6	4
+global	8003FD30	160	bounded	dev		15	reloc_gcc2	6	3
+global	80083C7C	64	bounded	prior	10	6	repair_ido2	8	1
+global	800850CC	64	address	exploratory	10	6	repair_ido2	8	0
+global	8004E728	444	address	exploratory		42	reloc_gcc2	6	8
+global	80005FB8	148	bounded	dev	17	14	reloc_gcc2	6	4
+overlay_fire	802EF930	528	bounded	fresh		50	repair_gcc2	8	3
+global	8006D388	780	bounded	fresh		74	reloc_gcc2	6	7
+global	8008F814	316	bounded	prior		30	ido_gcc2	5	5
+global	8008D710	400	bounded	prior	92	38	ido_gcc2	5	9
+global	8008E0E0	168	bounded	prior	31	16	raw_gcc2	5	3
+global	80083E00	84	bounded	prior	8	8	raw_ido2	5	1
+global	8008F7C0	84	bounded	prior	16	8	raw_gcc2	9	0
+global	8008A890	408	bounded	prior	90	39	ido_gcc2	5	10
+global	8004D280	240	bounded	prior		23	reloc_byte_gcc2	8	6
+global	800427A8	532	bounded	dev		51	typed_byte_gcc2	8	12
+global	8004F6A0	344	bounded	fresh		33	reloc_gcc2	6	5
+global	80005F1C	156	bounded	dev	18	15	reloc_gcc2	6	4
+overlay_wind	802EDC70	104	bounded	fresh		10	reloc_gcc2	6	2
+global	80001D08	52	bounded	prior	5	5	raw_gcc2	5	1
+overlay_earth	802F2F94	1836	address	exploratory		177	typed_gcc2	6	19
+global	8004CC50	300	bounded	dev		29	reloc_gcc2	6	9
+global	80088B10	124	bounded	prior	16	12	repair_ido2	5	1
+overlay_prison	802F1AD0	412	bounded	dev		40	typed_gcc2	6	3
+overlay_wind	802F3858	144	bounded	prior	14	14	raw_gcc2	6	3
+global	8005A198	580	bounded	dev	66	57	reloc_gcc2	7	5
+global	80086A9C	152	address	exploratory		15	reloc_ido2	5	2
+global	80048604	612	address	exploratory		61	reloc_byte_gcc2	8	11
+overlay_wind	802EDF30	912	bounded	dev		91	reloc_gcc2	6	4
+global	80064C18	240	bounded	prior	24	24	raw_gcc2	6	4
+global	80088864	140	bounded	prior	26	14	repair_ido2	6	2
+overlay_bridge	802F0DF8	140	after_return	exploratory		14	typed_gcc2	6	2
+global	80049E10	80	after_return	exploratory	8	8	raw_gcc2	12	1
+global	8004CBC4	80	bounded	prior	8	8	raw_gcc2	10	1
+global	80070B30	120	bounded	prior	12	12	raw_gcc2	2	1
+global	8002EAFC	60	bounded	prior	16	6	reloc_byte_gcc2	14	0
+global	80083DEC	20	bounded	prior	4	2	repair_ido2	8	0
+global	80092C88	140	bounded	prior	34	14	raw_gcc2	3	0
+global	80059070	408	address	exploratory		41	typed_gcc2	6	10
+global	800004AC	208	address	exploratory	28	21	reloc_gcc2	5	6
+global	8008B430	464	bounded	prior		47	ido_gcc2	6	9
+global	800650EC	276	bounded	prior	30	28	repair_gcc2	6	1
+global	80064B98	128	bounded	prior	13	13	raw_gcc2	2	2
+global	80071264	128	bounded	prior	13	13	raw_gcc2	2	0
+global	8008E044	108	after_return	prior		11	ido_gcc2	5	3
+global	80093354	108	bounded	prior		11	ido_gcc2	5	3
+overlay_temple	802EDA3C	880	bounded	fresh		90	reloc_gcc2	8	16
+overlay_bridge	802EEAE0	1636	bounded	dev		168	reloc_gcc2	8	5
+global	80090368	68	bounded	prior	14	7	raw_gcc2	7	1
+global	8004D9FC	136	bounded	prior	14	14	raw_gcc2	6	0
+overlay_fortress	802ECF7C	1056	bounded	fresh		109	typed_gcc2	7	16
+global	80093240	184	bounded	prior	41	19	ido_gcc2	4	5
+global	8003ABF8	184	bounded	dev	19	19	raw_gcc2	6	2
+global	8003ACB0	184	after_return	exploratory	19	19	raw_gcc2	6	2
+global	800054F4	48	bounded	prior	5	5	raw_gcc2	11	0
+overlay_temple	802ECE5C	144	after_return	exploratory		15	typed_gcc2	6	0
+global	80034888	220	bounded	prior		23	reloc_gcc2	6	2
+global	80082798	344	after_return	exploratory		36	reloc_byte_ido2	8	6
+global	8001C98C	172	bounded	prior	20	18	repair_gcc2	5	1
+global	800897B0	124	bounded	dev	33	13	raw_gcc2	2	1
+global	80027EC0	124	after_return	exploratory	13	13	raw_gcc2	2	0
+global	80027F3C	124	after_return	exploratory	13	13	raw_gcc2	2	0
+global	80089FA0	152	bounded	prior		16	raw_gcc2	2	0
+global	8005F368	484	bounded	prior		51	typed_gcc2	6	7
+overlay_fortress	802EEF50	948	after_return	exploratory		100	reloc_gcc2	6	3
+global	800572C4	436	bounded	prior		46	reloc_gcc2	6	2
+global	800471C0	284	bounded	prior	30	30	raw_gcc2	6	1
+overlay_wind	802F3698	284	bounded	prior	30	30	raw_gcc2	6	1
+global	80083D38	132	bounded	prior	27	14	reloc_ido2	5	2
+global	8004D1BC	188	bounded	prior		20	repair_gcc2	6	3
+global	80089830	244	bounded	dev	57	26	raw_gcc2	2	2
+global	8007B690	1144	bounded	dev	159	122	reloc_gcc2	6	6
+global	80078A18	552	bounded	dev	67	59	reloc_gcc2	8	7
+global	80081B98	140	bounded	prior	15	15	raw_ido2	5	7
+global	80049D14	252	bounded	prior		27	typed_gcc2	6	3
+global	80094300	196	bounded	prior		21	raw_gcc2	2	2
+overlay_wind	802EFB68	820	bounded	dev		88	reloc_gcc2	6	12
+global	8001D7F0	680	bounded	dev		73	reloc_gcc2	6	2
+global	80031394	232	bounded	prior	25	25	raw_gcc2	3	1
+global	80096880	204	bounded	prior		22	ido_gcc2	5	4
+global	80041E54	1852	bounded	fresh		200	reloc_gcc2	6	12
+global	80088970	120	after_return	exploratory	20	13	repair_ido2	5	1
+global	80045EFC	544	address	exploratory		59	reloc_gcc2	6	10
+global	800876C4	276	bounded	prior		30	reloc_ido2	5	3
+global	800896F8	184	bounded	prior		20	raw_gcc2	2	2
+global	80034498	92	bounded	prior	10	10	raw_gcc2	2	0
+global	800710F0	256	bounded	prior		28	reloc_gcc2	5	0
+overlay_temple	802EDFBC	228	bounded	dev		25	reloc_gcc2	6	5
+global	8006AC7C	464	bounded	prior		51	typed_gcc2	6	2
+global	8006352C	272	after_return	exploratory	33	30	reloc_gcc2	6	3
+global	80008920	136	address	exploratory	15	15	raw_gcc2	6	1
+global	800089A8	136	address	exploratory	15	15	raw_gcc2	6	1
+global	80081A60	280	bounded	prior	31	31	raw_ido2	6	6
+overlay_bridge	802ECE30	72	bounded	dev	8	8	raw_gcc2	8	3
+global	8003C2A0	72	bounded	prior	11	8	reloc_gcc2	10	1
+global	80089A80	144	bounded	dev	37	16	raw_gcc2	2	1
+overlay_bridge	802F0E84	1004	bounded	fresh		112	reloc_gcc2	6	10
+global	80019114	276	bounded	prior	50	31	reloc_byte_gcc2	6	5
+global	8003DEF4	480	bounded	prior		54	typed_gcc2	6	2
+global	8005A9AC	80	address	exploratory	9	9	raw_gcc2	6	1
+global	8008A0E0	80	bounded	prior	19	9	raw_gcc2	2	0
+global	8006EEEC	736	bounded	fresh		83	reloc_gcc2	6	8
+global	80031CA8	88	bounded	prior	10	10	raw_gcc2	3	2
+global	80032734	88	bounded	prior	10	10	raw_gcc2	3	2
+global	80008818	132	bounded	prior		15	repair_gcc2	6	1
+global	80088D00	44	bounded	prior		5	ido_gcc2	8	1
+global	8004B71C	272	bounded	prior	33	31	reloc_gcc2	5	0
+overlay_wind	802EDCEC	236	bounded	dev	27	27	raw_gcc2	6	2
+overlay_prison	802F1D58	236	address	exploratory		27	reloc_gcc2	6	1
+overlay_wind	802ED7A0	760	bounded	fresh		87	typed_gcc2	6	8
+global	80007A4C	96	bounded	prior	11	11	raw_gcc2	3	2
+global	80007AAC	96	bounded	prior	11	11	raw_gcc2	3	2
+global	80026BC8	96	after_return	exploratory	11	11	raw_gcc2	2	0
+global	80069A20	924	bounded	dev		106	typed_gcc2	6	10
+global	80062010	644	bounded	dev		74	typed_gcc2	6	10
+global	80074D90	556	bounded	dev		64	reloc_gcc2	5	3
+global	80001ED8	52	bounded	prior	6	6	raw_gcc2	5	1
+global	8002ECC0	52	after_return	exploratory	6	6	raw_gcc2	11	0
+global	8005EAD4	692	bounded	dev		80	typed_gcc2	8	10
+global	80001228	164	bounded	prior	24	19	reloc_gcc2	5	0
+global	80064D08	112	bounded	prior	13	13	raw_gcc2	2	2
+overlay_wind	802ECE30	1976	address	exploratory		230	typed_gcc2	8	13
+global	80074FBC	308	bounded	prior		36	reloc_gcc2	5	0
+global	80088E40	716	bounded	dev		84	raw_gcc2	2	15
+overlay_wind	802F24D0	1056	bounded	dev		124	repair_gcc2	6	4
+global	800926F4	536	bounded	fresh		63	raw_gcc2	3	3
+global	8004F468	568	address	exploratory		67	typed_gcc2	6	10
+global	800087A4	76	bounded	prior	9	9	raw_gcc2	6	1
+global	80079A00	648	bounded	dev	95	77	reloc_gcc2	6	4
+global	80031108	84	bounded	prior	10	10	raw_gcc2	3	2
+global	80032FBC	84	bounded	dev	10	10	raw_gcc2	2	0
+global	80009528	92	address	exploratory	11	11	raw_gcc2	6	1
+overlay_wind	802F3CBC	560	bounded	dev		67	reloc_gcc2	8	9
+global	80060D14	340	address	exploratory		41	typed_gcc2	6	5
+overlay_wind	802F40B4	116	bounded	prior		14	repair_gcc2	6	0
+global	80088C3C	124	after_return	exploratory	20	15	repair_ido2	5	1
+global	80073E74	528	bounded	dev		64	ido_gcc2	6	1
+global	80064FA4	328	bounded	prior	40	40	raw_gcc2	7	1
+global	80082638	352	after_return	exploratory		43	reloc_byte_ido2	8	6
+global	80004BA0	376	bounded	prior		46	reloc_byte_gcc2	8	8
+global	800887A8	188	bounded	prior	35	23	repair_ido2	6	1
+global	800167D8	824	bounded	dev		101	reloc_gcc2	6	3
+global	8005F6D0	1168	bounded	dev		144	typed_gcc2	6	16
+overlay_bridge	802EFCCC	984	bounded	fresh		122	typed_gcc2	7	5
+global	80059D6C	644	bounded	dev		80	typed_gcc2	7	10
+global	80047D20	240	address	exploratory		30	reloc_gcc2	8	9
+overlay_earth	802ED7A4	880	bounded	dev		110	reloc_gcc2	6	4
+overlay_prison	802F0D54	32	address	exploratory	4	4	raw_gcc2	7	2
+overlay_temple	802EE0A0	216	bounded	prior		27	reloc_gcc2	6	1
+global	80002DA8	32	bounded	prior	4	4	raw_gcc2	9	0
+global	800087F0	40	after_return	exploratory	5	5	raw_gcc2	11	0
+global	80008B00	72	bounded	prior	17	9	typed_gcc2	6	0
+global	80009D64	72	bounded	prior	9	9	raw_gcc2	6	0
+global	8002B08C	72	bounded	prior		9	reloc_gcc2	5	0
+global	80034BD0	48	after_return	exploratory	6	6	raw_gcc2	6	0
+global	80089B10	8	bounded	fresh	2	1	raw_gcc2	4	0
+global	8008A3C0	16	bounded	prior	3	2	raw_gcc2	5	0
+global	80092ED0	16	bounded	prior	3	2	raw_gcc2	5	0
+global	80096584	16	bounded	prior	4	2	raw_gcc2	4	0
+global	80080ADC	612	bounded	dev	77	77	raw_ido2	4	2
+overlay_prison	802EE048	492	bounded	dev		62	reloc_gcc2	6	2
+global	80032580	436	bounded	fresh		55	typed_gcc2	6	6
+global	8007B410	640	bounded	dev	97	81	reloc_gcc2	6	6
+global	8003B340	1776	bounded	dev		225	typed_gcc2	7	14
+global	8003196C	236	bounded	prior		30	repair_gcc2	6	0
+global	80017E80	212	after_return	prior		27	reloc_byte_gcc2	6	0
+global	8001EAE4	212	bounded	prior		27	reloc_byte_gcc2	6	0
+global	8009151C	212	bounded	dev	47	27	raw_gcc2	4	0
+global	8005FEBC	580	bounded	dev		74	typed_gcc2	7	10
+overlay_wind	802F0700	492	bounded	dev		63	reloc_gcc2	7	7
+global	800009AC	156	bounded	prior		20	reloc_gcc2	6	1
+global	8001D754	156	bounded	prior	20	20	raw_gcc2	5	0
+global	8008F660	280	bounded	prior	64	36	ido_gcc2	5	6
+global	800664C0	272	bounded	prior		35	reloc_gcc2	6	1
+global	8001D3F0	132	bounded	prior	17	17	raw_gcc2	2	1
+global	8000609C	116	bounded	fresh	15	15	raw_gcc2	3	1
+global	80088A94	116	after_return	exploratory	22	15	repair_ido2	5	1
+global	80024754	292	bounded	prior	38	38	raw_gcc2	2	0
+global	800804F4	184	bounded	prior	27	24	typed_ido2	6	5
+global	8008F450	92	bounded	prior		12	ido_gcc2	5	2
+overlay_water	802F2818	268	bounded	prior	35	35	raw_gcc2	2	1
+overlay_earth	802EF3F0	1984	bounded	dev		260	reloc_gcc2	8	21
+global	80094E00	380	bounded	prior		50	ido_gcc2	6	6
+global	8002EBE0	152	after_return	exploratory		20	reloc_gcc2	6	3
+overlay_earth	802EF344	152	bounded	dev		20	repair_gcc2	6	1
+global	8007AF38	628	bounded	dev	99	83	reloc_gcc2	6	5
+global	8001780C	1144	after_return	exploratory	152	152	raw_gcc2	5	0
+global	80092F20	248	bounded	prior	54	33	ido_gcc2	4	3
+overlay_earth	802EF288	60	bounded	prior	8	8	raw_gcc2	12	0
+global	8004A4A4	112	address	exploratory	15	15	raw_gcc2	6	3
+global	8004A434	112	address	exploratory	15	15	raw_gcc2	6	2
+global	8003C1D0	208	bounded	prior	40	28	reloc_gcc2	6	3
+global	8007D82C	52	address	exploratory	11	7	reloc_ido2	8	0
+global	8008F5C0	148	bounded	prior		20	raw_gcc2	5	2
+overlay_temple	802EF9BC	724	bounded	dev		98	typed_gcc2	6	5
+global	80034D80	192	after_return	exploratory	26	26	raw_gcc2	5	0
+global	8001C110	236	bounded	prior		32	reloc_byte_gcc2	8	2
+global	8002B948	140	bounded	prior	19	19	raw_gcc2	5	3
+global	8002B194	44	bounded	prior	6	6	raw_gcc2	11	0
+global	80034C00	44	bounded	prior	6	6	raw_gcc2	6	0
+global	80034C60	44	after_return	prior	6	6	raw_gcc2	6	0
+global	80082A88	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	80082AE0	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	8008311C	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	800831D0	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	80083254	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	80083330	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	800833B4	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	80083438	88	after_return	exploratory	12	12	raw_ido2	2	0
+global	80097CE0	132	bounded	prior	21	18	raw_gcc2	4	0
+global	8008A038	168	after_return	exploratory		23	raw_gcc2	4	0
+global	800012EC	460	bounded	prior	68	63	reloc_gcc2	7	12
+global	80087964	372	bounded	prior		51	repair_ido2	5	1
+global	80063388	384	after_return	exploratory		53	reloc_gcc2	6	4
+global	80093020	260	bounded	prior		36	ido_gcc2	6	2
+overlay_prison	802EED58	404	bounded	dev		56	reloc_gcc2	6	3
+global	80061678	108	bounded	dev	15	15	raw_gcc2	6	3
+global	80008690	36	after_return	exploratory	5	5	raw_gcc2	11	0
+global	8002B0D4	36	after_return	exploratory	5	5	raw_gcc2	11	0
+global	80084BB0	36	address	exploratory	7	5	repair_ido2	6	0
+global	80086CD8	36	address	exploratory	7	5	repair_ido2	6	0
+overlay_fortress	802EFD2C	108	after_return	exploratory		15	repair_gcc2	6	0
+global	800828F0	208	bounded	prior	29	29	raw_ido2	6	4
+overlay_water	802F24E8	480	bounded	dev		67	reloc_gcc2	6	5
+global	8001F4B8	752	address	exploratory		105	reloc_gcc2	5	0
+global	8004A888	408	bounded	prior	67	57	typed_gcc2	6	1
+global	8008DB40	236	after_return	exploratory		33	ido_gcc2	6	3
+global	8004A684	100	address	exploratory		14	reloc_gcc2	6	1
+global	800862E0	100	bounded	prior	19	14	repair_ido2	5	0
+global	8003BF4C	292	bounded	prior		41	reloc_gcc2	6	0
+global	8008B120	92	bounded	prior		13	ido_gcc2	5	2
+global	800915F0	768	bounded	fresh		109	ido_gcc2	4	3
+overlay_fortress	802ED550	428	address	exploratory		61	typed_gcc2	6	3
+global	8007DA60	456	bounded	prior	70	65	repair_ido2	5	0
+global	800807D4	168	bounded	prior	27	24	typed_ido2	6	5
+global	8008A850	56	bounded	prior	11	8	raw_gcc2	9	2
+global	80008A8C	56	after_return	exploratory	8	8	raw_gcc2	11	1
+global	8003A370	328	address	exploratory	49	47	typed_gcc2	3	2
+overlay_water	802F205C	708	bounded	dev		102	reloc_gcc2	6	6
+global	80025498	1124	bounded	fresh		162	typed_gcc2	6	2
+overlay_water	802F1ED8	388	bounded	dev		56	reloc_gcc2	7	4
+global	80008430	256	bounded	prior		37	repair_gcc2	6	3
+global	80017F80	3388	bounded	dev		491	reloc_gcc2	7	24
+global	8007F458	240	bounded	prior	48	35	typed_ido2	6	5
+global	80064970	48	after_return	exploratory	8	7	typed_gcc2	9	1
+overlay_fire	802EE34C	840	bounded	dev		123	reloc_gcc2	8	5
+global	8001BF70	232	bounded	prior		34	reloc_byte_gcc2	8	2
+overlay_wind	802F448C	204	address	exploratory		30	reloc_byte_gcc2	8	3
+global	80031F70	68	bounded	prior	13	10	raw_ido2	3	1
+global	80031DDC	224	bounded	prior		33	repair_gcc2	6	1
+overlay_earth	802F535C	380	after_return	exploratory		56	reloc_gcc2	7	4
+global	8003CCF8	88	bounded	prior	13	13	raw_gcc2	5	1
+global	8005DDF8	216	after_return	exploratory		32	reloc_gcc2	6	5
+global	8004A744	108	bounded	prior	16	16	raw_gcc2	3	1
+overlay_wind	802F3B94	296	bounded	prior		44	reloc_gcc2	6	6
+global	8008AA28	376	bounded	prior		56	ido_gcc2	5	6
+global	80092140	944	address	exploratory		141	ido_gcc2	5	5
+global	80078C40	2256	bounded	fresh		337	reloc_byte_gcc2	8	22
+global	800019F0	380	bounded	prior		57	reloc_gcc2	5	2
+global	80008740	60	bounded	prior	9	9	raw_gcc2	6	1
+global	8000A8BC	60	bounded	prior	9	9	raw_gcc2	6	1
+global	8000877C	40	after_return	exploratory	6	6	raw_gcc2	11	0
+global	8002B16C	40	bounded	prior	6	6	raw_gcc2	11	0
+global	8004A1DC	40	address	prior	6	6	raw_gcc2	11	0
+global	8004A204	40	address	exploratory	6	6	raw_gcc2	11	0
+global	8004D18C	40	after_return	prior	6	6	raw_gcc2	11	0
+global	80092E20	40	bounded	prior	8	6	raw_gcc2	7	0
+global	80092E90	20	bounded	prior	5	3	raw_gcc2	5	0
+global	80061700	2116	bounded	fresh		319	reloc_byte_gcc2	10	14
+global	80001530	232	bounded	prior	41	35	reloc_gcc2	6	1
+global	8008A500	152	bounded	prior		23	ido_gcc2	5	2
+global	80065CE0	132	bounded	prior		20	reloc_gcc2	5	1
+global	80090D3C	376	bounded	dev		57	raw_gcc2	2	0
+global	80065318	112	bounded	prior	17	17	raw_gcc2	5	0
+overlay_bridge	802ED5EC	612	bounded	dev		93	reloc_gcc2	8	5
+global	800741EC	204	bounded	prior		31	reloc_gcc2	6	1
+global	8008FB80	164	bounded	prior		25	raw_gcc2	3	0
+global	80083BB4	72	bounded	dev	13	11	reloc_ido2	4	0
+overlay_prison	802F1A40	144	bounded	prior	22	22	raw_gcc2	6	0
+global	80070BC8	124	bounded	prior	19	19	raw_gcc2	5	3
+global	8007550C	2940	bounded	fresh		451	ido_gcc2	7	15
+global	80000F4C	364	bounded	prior		56	reloc_gcc2	6	3
+global	8000A3B4	52	address	exploratory	8	8	raw_gcc2	11	0
+global	8003CD50	52	bounded	prior	11	8	repair_gcc2	11	0
+global	8008FAC0	84	bounded	prior	25	13	raw_gcc2	2	1
+global	8007FFD0	200	bounded	prior		31	raw_gcc2	6	5
+overlay_bridge	802F1B00	624	after_return	exploratory		97	typed_gcc2	7	6
+global	8000060C	712	bounded	dev	131	111	reloc_gcc2	5	9
+global	80047160	96	bounded	prior	15	15	raw_gcc2	6	1
+global	80092D20	256	address	exploratory		40	ido_gcc2	4	1
+global	8002B690	32	bounded	prior	5	5	raw_gcc2	11	0
+global	80053410	172	bounded	prior		27	repair_gcc2	6	2
+global	8008EE50	528	bounded	prior		83	ido_gcc2	6	11
+global	80001D3C	412	after_return	exploratory		65	reloc_gcc2	5	3
+global	8001BC98	228	address	exploratory		36	repair_gcc2	6	2
+global	80027D50	272	bounded	prior	43	43	raw_gcc2	5	0
+global	80015504	44	address	exploratory	7	7	raw_gcc2	6	1
+global	80015594	44	address	exploratory	7	7	raw_gcc2	6	1
+overlay_prison	802F1C6C	200	bounded	fresh		32	typed_gcc2	6	3
+global	800241B4	100	bounded	fresh	16	16	raw_gcc2	6	2
+global	80063E90	268	bounded	dev	48	43	typed_gcc2	6	4
+global	800649A0	56	after_return	exploratory	10	9	typed_gcc2	5	1
+overlay_temple	802EF5E4	248	bounded	prior		40	reloc_gcc2	6	1
+global	8001B928	752	bounded	dev		122	reloc_gcc2	7	4
+global	80037A24	604	bounded	fresh		98	reloc_gcc2	6	3
+global	80091E90	492	address	exploratory		80	raw_gcc2	3	1
+global	800366B4	368	bounded	prior		60	reloc_gcc2	8	3
+global	8007C370	220	bounded	prior	36	36	raw_gcc2	5	0
+global	8001F7A8	2532	address	exploratory		416	reloc_gcc2	6	0
+global	80064B00	152	bounded	prior		25	reloc_gcc2	5	1
+global	8009769C	152	bounded	prior	38	25	raw_gcc2	2	0
+global	80087614	176	bounded	prior	31	29	repair_ido2	3	1
+global	8002E300	284	bounded	prior	47	47	raw_gcc2	6	2
+global	8002E41C	284	bounded	prior	47	47	raw_gcc2	6	2
+global	800750F0	560	bounded	fresh		93	reloc_gcc2	7	4
+global	80081928	312	after_return	exploratory		52	reloc_byte_ido2	8	4
+global	8008EDC0	132	bounded	prior	30	22	raw_gcc2	5	3
+global	80024138	96	bounded	dev	16	16	raw_gcc2	6	2
+global	8004A7B0	216	after_return	exploratory	36	36	raw_gcc2	3	2
+global	8004C920	84	after_return	exploratory		14	reloc_gcc2	6	2
+global	8004C974	84	after_return	exploratory		14	reloc_gcc2	6	2
+global	800615FC	96	bounded	dev	16	16	raw_gcc2	6	2
+global	80009B84	48	address	exploratory	8	8	raw_gcc2	5	1
+global	8000A05C	48	after_return	exploratory	8	8	raw_gcc2	5	1
+global	80034550	24	after_return	exploratory	4	4	raw_gcc2	7	1
+global	8004E0C0	24	address	exploratory	4	4	raw_gcc2	7	1
+global	8005AA00	24	address	exploratory	4	4	raw_gcc2	7	1
+overlay_earth	802F1ED8	24	address	exploratory	4	4	raw_gcc2	7	1
+overlay_fortress	802EE968	24	address	exploratory	4	4	raw_gcc2	7	1
+overlay_prison	802EE2A4	108	after_return	exploratory		18	repair_gcc2	6	1
+global	80015898	60	bounded	prior	10	10	raw_gcc2	5	0
+global	8004DB90	48	bounded	prior	8	8	raw_gcc2	11	0
+global	80055FBC	36	bounded	prior	6	6	raw_gcc2	11	0
+global	8006F528	96	bounded	prior		16	repair_gcc2	6	0
+global	80086688	708	address	exploratory		118	reloc_ido2	5	0
+global	80092EF0	48	bounded	prior	10	8	raw_gcc2	5	0
+global	80093130	12	bounded	dev	3	2	raw_gcc2	9	0
+overlay_bridge	802F053C	96	bounded	prior		16	repair_gcc2	6	0
+global	80062908	628	bounded	dev		105	repair_gcc2	8	3
+global	8002E978	388	bounded	prior		65	typed_byte_gcc2	8	6
+overlay_wind	802EDDF8	280	bounded	dev		47	reloc_gcc2	6	3
+global	8004CF80	220	after_return	exploratory		37	reloc_gcc2	6	2
+global	800802A4	184	bounded	prior		31	raw_gcc2	6	5
+global	80024F74	700	bounded	fresh		118	reloc_gcc2	5	0
+global	800318E4	136	bounded	prior		23	reloc_gcc2	6	1
+global	8002B234	124	after_return	exploratory	21	21	raw_gcc2	6	1
+global	80064788	400	bounded	dev		68	reloc_gcc2	6	1
+global	8004E058	100	bounded	prior		17	repair_gcc2	6	0
+global	800829C0	100	after_return	exploratory	17	17	raw_ido2	2	0
+global	80082A24	100	after_return	exploratory	17	17	raw_ido2	2	0
+global	80081E24	276	after_return	exploratory		47	reloc_byte_ido2	8	4
+overlay_wind	802EE4D4	1272	bounded	dev		217	reloc_gcc2	6	5
+global	80024878	648	after_return	exploratory	111	111	raw_gcc2	2	0
+global	800175D0	572	after_return	exploratory		98	reloc_gcc2	5	0
+global	80066F94	796	bounded	dev		137	reloc_gcc2	7	9
+global	80086344	836	bounded	dev		144	reloc_ido2	5	3
+global	800665D0	1204	bounded	dev		208	reloc_gcc2	6	0
+global	8000A3E8	52	bounded	prior	9	9	raw_gcc2	2	1
+global	80031EBC	52	after_return	exploratory	9	9	raw_gcc2	2	1
+global	80008AC4	52	bounded	dev	9	9	raw_gcc2	2	0
+global	800228B8	928	bounded	dev		161	reloc_gcc2	7	10
+overlay_prison	802ED5C8	144	bounded	dev		25	reloc_gcc2	6	4
+overlay_water	802EF784	1524	bounded	dev		265	reloc_gcc2	7	20
+global	8001C2B4	368	bounded	prior		64	reloc_gcc2	6	0
+global	80031208	396	bounded	prior	86	69	reloc_gcc2	6	4
+global	800719F0	304	bounded	prior		53	repair_gcc2	6	2
+global	800943C4	728	bounded	prior		127	raw_gcc2	2	3
+global	8003CCA8	80	bounded	prior	14	14	raw_gcc2	5	1
+global	80000A48	40	bounded	prior	8	7	repair_ido2	9	0
+global	800383E8	160	bounded	prior	28	28	raw_gcc2	5	0
+global	8007DD18	40	bounded	prior	24	7	raw_gcc2	6	0
+global	80082DE8	348	bounded	prior	61	61	raw_ido2	2	0
+global	8008A3D0	296	bounded	prior		52	ido_gcc2	5	0
+global	8007E90C	716	bounded	fresh	126	126	raw_ido2	2	2
+global	8003AEE8	284	address	exploratory		50	reloc_gcc2	6	0
+global	8007F08C	272	bounded	prior		48	raw_gcc2	6	5
+global	80081038	272	bounded	prior		48	raw_gcc2	6	5
+overlay_fire	802F0F58	368	bounded	fresh		65	typed_gcc2	7	2
+global	8008F950	96	bounded	prior	20	17	raw_gcc2	5	4
+global	8008B770	96	bounded	prior		17	repair_ido2	5	2
+global	8007E050	716	bounded	fresh		127	repair_ido2	5	4
+global	8002019C	304	bounded	prior	54	54	raw_gcc2	2	0
+global	8008ECD0	208	bounded	prior		37	ido_gcc2	5	2
+global	800016F0	140	address	exploratory		25	reloc_gcc2	5	3
+global	8001C424	196	bounded	prior		35	reloc_byte_gcc2	6	0
+global	80093C60	56	bounded	prior	32	10	raw_gcc2	2	0
+global	80074084	304	bounded	prior		55	ido_gcc2	6	0
+global	80017180	1104	after_return	exploratory		200	reloc_byte_gcc2	6	0
+global	80090EC0	220	address	exploratory		40	raw_gcc2	2	0
+global	80093FBC	356	bounded	prior	88	65	raw_gcc2	4	3
+global	8001A8E0	520	bounded	dev	96	95	reloc_gcc2	6	4
+global	80017DBC	180	after_return	exploratory	33	33	raw_gcc2	5	0
+global	80034C8C	244	bounded	prior	46	45	reloc_gcc2	5	0
+global	8006085C	480	bounded	dev		89	reloc_gcc2	7	7
+global	80063DC0	172	bounded	prior	32	32	raw_gcc2	5	0
+global	80094C94	360	bounded	prior		67	raw_gcc2	2	1
+overlay_wind	802F3EEC	456	bounded	prior		85	repair_gcc2	6	8
+global	800903B0	1092	address	exploratory		204	raw_gcc2	2	1
+global	80077A28	400	bounded	prior	75	75	raw_gcc2	7	2
+global	80001890	48	bounded	prior	9	9	raw_gcc2	2	1
+global	8000BA60	160	bounded	prior	30	30	raw_gcc2	6	0
+global	8002B72C	32	bounded	prior	6	6	raw_gcc2	5	0
+global	80055F7C	64	bounded	prior		12	reloc_gcc2	6	0
+global	800845A0	48	bounded	prior		9	raw_gcc2	2	0
+global	80092EE0	16	bounded	prior	3	3	raw_ido2	5	0
+global	80038048	164	bounded	prior		31	repair_gcc2	6	0
+global	8001ED00	1976	address	exploratory		374	reloc_gcc2	6	0
+global	800380EC	316	bounded	dev		60	repair_gcc2	7	2
+global	80034B6C	100	bounded	prior	19	19	raw_gcc2	2	0
+global	80084860	84	bounded	prior	24	16	raw_gcc2	5	0
+global	8002B6B0	68	bounded	prior	13	13	raw_gcc2	2	2
+overlay_wind	802F4BB4	68	bounded	prior	13	13	raw_gcc2	6	0
+global	80074698	360	bounded	prior	69	69	raw_gcc2	7	2
+global	8003433C	172	after_return	exploratory	34	33	reloc_gcc2	6	0
+global	80003428	276	bounded	prior	53	53	raw_gcc2	2	0
+global	80001B6C	52	bounded	prior	10	10	raw_gcc2	2	1
+global	80053BD8	52	bounded	prior	10	10	raw_gcc2	2	1
+global	8001EBB8	104	bounded	prior		20	reloc_byte_gcc2	6	0
+global	80034B38	52	bounded	prior	10	10	raw_gcc2	2	0
+global	8008F780	52	bounded	prior		10	raw_gcc2	2	0
+global	8001AAE8	524	bounded	dev	102	101	reloc_gcc2	7	5
+global	80038488	280	bounded	prior	54	54	raw_gcc2	5	0
+global	800382DC	268	bounded	prior	52	52	raw_gcc2	5	0
+global	800743A8	376	bounded	prior	73	73	raw_gcc2	7	2
+global	80085B10	92	address	exploratory		18	raw_gcc2	2	1
+global	80081C44	240	after_return	exploratory	47	47	raw_ido2	6	5
+global	80081D34	240	after_return	exploratory	47	47	raw_ido2	6	5
+global	80067754	1184	bounded	dev	232	232	raw_gcc2	6	0
+global	800672B0	1188	bounded	dev	233	233	raw_gcc2	6	0
+global	80001934	56	bounded	prior	11	11	raw_gcc2	2	1
+global	80079F04	56	bounded	prior	11	11	raw_gcc2	5	0
+global	8008E550	56	after_return	exploratory	12	11	raw_gcc2	2	0
+global	8008E7B0	56	after_return	exploratory	11	11	raw_ido2	2	0
+global	8008E670	152	after_return	exploratory	36	30	raw_gcc2	2	2
+global	8001A3B0	604	bounded	dev	122	120	repair_gcc2	8	1
+overlay_temple	802EEF28	312	after_return	exploratory		62	typed_gcc2	6	2
+overlay_wind	802EE2F0	436	bounded	dev		87	repair_gcc2	7	5
+global	8003823C	160	bounded	prior	32	32	raw_gcc2	5	0
+global	80084B80	40	address	exploratory	9	8	repair_ido2	6	0
+overlay_water	802F26EC	264	bounded	dev		53	typed_gcc2	6	5
+global	800753E0	104	bounded	prior	21	21	raw_gcc2	5	0
+global	80089300	84	bounded	prior		17	raw_gcc2	2	2
+global	80071394	84	bounded	prior	17	17	raw_gcc2	5	0
+global	80077BB8	400	bounded	prior	81	81	raw_gcc2	7	2
+overlay_fire	802EE210	280	bounded	dev		57	typed_gcc2	6	4
+global	80061F6C	44	after_return	exploratory	10	9	raw_ido2	3	1
+global	80074520	376	bounded	prior	77	77	raw_gcc2	7	2
+global	800008E4	200	bounded	prior		41	reloc_gcc2	5	0
+global	8001B57C	940	bounded	dev		193	typed_gcc2	7	2
+global	80075370	112	bounded	prior	23	23	raw_gcc2	5	0
+global	80084C44	292	address	exploratory		60	ido_gcc2	5	0
+global	8005F54C	388	after_return	exploratory	80	80	raw_gcc2	3	3
+global	80091D20	320	address	exploratory		66	raw_gcc2	2	0
+global	80062E08	488	bounded	fresh	101	101	raw_gcc2	7	4
+global	80086B34	420	bounded	prior		87	ido_gcc2	5	2
+global	8000339C	140	bounded	prior	29	29	raw_gcc2	2	0
+global	80080F4C	236	bounded	prior		49	raw_gcc2	6	3
+global	80089E50	332	after_return	exploratory	78	69	raw_gcc2	4	2
+global	80008650	24	bounded	prior	5	5	raw_gcc2	10	0
+global	80086074	48	bounded	prior	11	10	raw_gcc2	5	0
+global	800933F0	72	bounded	prior	18	15	raw_gcc2	2	0
+global	80093438	100	bounded	prior	24	21	raw_gcc2	2	0
+global	80086D04	676	address	exploratory		142	ido_gcc2	5	2
+global	800385A0	204	bounded	dev		43	reloc_gcc2	6	3
+global	80086FB8	548	address	exploratory		116	ido_gcc2	5	1
+global	800874B8	340	address	exploratory		72	ido_gcc2	5	1
+global	8007EFA0	236	bounded	prior		50	raw_gcc2	5	3
+global	8007FF80	80	bounded	prior	17	17	raw_ido2	2	0
+global	80025370	296	bounded	prior	63	63	raw_gcc2	5	0
+global	80072800	140	bounded	dev	30	30	raw_gcc2	6	2
+global	80020384	140	bounded	prior	31	30	raw_ido2	4	1
+global	800344F4	28	bounded	prior	6	6	raw_gcc2	5	0
+global	8008E5C0	56	after_return	exploratory	12	12	raw_ido2	2	0
+global	80073CEC	244	bounded	prior	53	53	raw_gcc2	4	2
+global	80087380	312	address	exploratory		68	ido_gcc2	5	1
+global	800849FC	380	bounded	prior		83	reloc_ido2	5	0
+global	80060E68	952	bounded	dev		208	typed_gcc2	7	8
+global	8007FD28	476	bounded	dev		104	raw_gcc2	7	3
+global	8007FADC	480	bounded	dev		105	ido_gcc2	10	3
+global	80070BA8	32	bounded	prior	7	7	raw_gcc2	5	0
+global	80084924	128	after_return	exploratory	28	28	raw_ido2	4	0
+global	8008E7F0	64	bounded	prior	18	14	raw_gcc2	2	0
+global	80095270	32	bounded	prior	8	7	raw_gcc2	9	0
+global	80085728	656	address	exploratory		144	ido_gcc2	6	0
+global	80087AD8	572	bounded	dev		126	repair_ido2	5	2
+global	80084628	172	bounded	prior		38	ido_gcc2	5	1
+global	80087D14	384	address	exploratory		85	reloc_ido2	5	1
+global	80085B6C	280	address	exploratory		62	raw_gcc2	2	1
+global	80061220	952	bounded	dev		211	reloc_gcc2	7	8
+global	80082090	320	after_return	exploratory		71	ido_gcc2	8	5
+global	8005DDC4	36	after_return	exploratory	8	8	raw_gcc2	6	2
+global	8009653C	72	bounded	prior	16	16	raw_ido2	2	0
+global	80073DE0	148	bounded	prior	33	33	raw_gcc2	4	1
+global	800805EC	488	bounded	fresh		109	ido_gcc2	10	6
+global	8008F9B0	264	bounded	prior		59	ido_gcc2	5	2
+global	80087E94	264	address	exploratory		59	ido_gcc2	5	1
+global	8007F5E4	492	bounded	dev		110	ido_gcc2	10	5
+global	800871DC	420	address	exploratory		94	ido_gcc2	5	1
+global	8007EBD8	116	bounded	prior		26	raw_gcc2	2	1
+global	80034E70	272	bounded	prior	61	61	raw_gcc2	4	1
+global	8007F258	512	bounded	fresh		115	ido_gcc2	10	5
+global	80081204	512	bounded	dev		115	ido_gcc2	10	5
+overlay_earth	802ECE9C	200	address	exploratory	45	45	raw_gcc2	3	2
+overlay_temple	802F174C	200	address	exploratory	45	45	raw_gcc2	3	2
+global	8007FF30	80	bounded	prior	18	18	raw_ido2	2	0
+global	80084F34	204	address	exploratory		46	reloc_ido2	5	0
+global	80085000	204	address	exploratory		46	reloc_ido2	5	0
+global	80028084	164	after_return	exploratory	37	37	raw_gcc2	2	0
+global	800086E4	84	bounded	prior	19	19	raw_gcc2	6	0
+global	8007F8D0	304	after_return	exploratory		69	ido_gcc2	6	3
+global	80024650	132	bounded	prior	30	30	raw_gcc2	2	0
+global	8008038C	360	bounded	prior		82	raw_gcc2	5	4
+global	800814C8	236	after_return	exploratory		54	raw_gcc2	6	3
+global	8008166C	236	after_return	exploratory		54	raw_gcc2	6	3
+global	80080DC8	388	bounded	prior		89	raw_gcc2	6	4
+global	800808AC	396	bounded	prior		91	raw_gcc2	7	5
+global	800800D8	460	bounded	fresh		106	ido_gcc2	8	4
+global	80086188	316	bounded	prior		73	raw_gcc2	5	0
+global	800848B4	112	after_return	exploratory		26	raw_gcc2	4	0
+global	80081410	184	after_return	exploratory		43	raw_gcc2	5	3
+global	800815B4	184	after_return	exploratory		43	raw_gcc2	6	3
+global	8007F7D0	256	after_return	exploratory		60	ido_gcc2	6	3
+global	80034458	64	bounded	prior	16	15	raw_ido2	6	0
+global	80088DF0	72	bounded	prior	17	17	raw_ido2	2	0
+global	80086954	312	address	exploratory		75	ido_gcc2	5	2
+overlay_water	802F1214	224	bounded	dev		54	repair_gcc2	8	1
+global	8001B1CC	880	bounded	dev		213	reloc_byte_gcc2	8	0
+global	8002830C	252	bounded	prior		61	repair_gcc2	6	0
+global	80061F44	24	after_return	exploratory	6	6	raw_gcc2	6	1
+global	80065C38	120	bounded	fresh	30	30	raw_gcc2	6	1
+global	8000353C	440	bounded	prior	111	111	raw_gcc2	3	2
+global	800653B0	96	bounded	fresh		25	repair_gcc2	6	1
+global	8008E708	168	after_return	exploratory		50	raw_gcc2	2	1
+global	8002BADC	9520	bounded	dev			-	10	27
+global	80028F3C	8480	address	exploratory			-	0	72
+global	8005BFB0	6664	bounded	dev			-	10	8
+global	80012E04	5328	bounded	fresh			-	10	35
+overlay_fortress	802ED6FC	4664	after_return	exploratory			-	7	26
+overlay_earth	802F2038	3880	bounded	dev			-	10	20
+overlay_wind	802F0E7C	3776	bounded	fresh			-	10	9
+global	80036964	3760	bounded	fresh			-	7	10
+global	80039564	3456	bounded	fresh			-	7	13
+overlay_wind	802EE9FC	3448	bounded	dev			-	0	7
+overlay_earth	802EDF50	3368	bounded	dev			-	7	21
+overlay_water	802EFD78	3340	bounded	dev			-	7	22
+global	800728B0	3288	bounded	dev			-	6	11
+global	80025ED4	3228	bounded	dev			-	7	5
+overlay_temple	802EFCC4	3104	address	exploratory			-	7	18
+overlay_water	802EEB34	3100	bounded	dev			-	6	13
+global	8004BD28	3064	address	exploratory			-	0	21
+overlay_temple	802F0AD0	2912	bounded	fresh			-	7	2
+global	80067DF0	2604	bounded	dev			-	8	13
+overlay_water	802EDC0C	2584	bounded	fresh			-	0	4
+overlay_prison	802EE320	2564	bounded	dev			-	10	11
+global	80019228	2556	bounded	dev			-	8	0
+global	800304C0	2520	bounded	fresh			-	0	15
+global	8001DC00	2424	bounded	dev			-	10	4
+overlay_prison	802F111C	2288	address	exploratory			-	10	13
+global	80011780	2268	address	exploratory			-	6	36
+overlay_earth	802F1368	2188	bounded	dev			-	8	13
+overlay_wind	802EFEC8	2104	address	exploratory			-	0	6
+overlay_wind	802F2DA8	2096	after_return	exploratory			-	7	22
+global	80002588	2080	bounded	fresh			-	7	7
+global	8000E800	2052	address	exploratory			-	6	37
+overlay_earth	802F0B7C	2028	bounded	dev			-	6	17
+global	80035578	1980	bounded	dev			-	0	14
+overlay_fortress	802EF564	1944	bounded	dev			-	8	6
+global	80019C24	1932	bounded	fresh			-	10	10
+overlay_water	802F0A84	1888	bounded	dev			-	6	5
+global	80064010	1860	bounded	dev			-	7	7
+global	8001CA88	1844	bounded	fresh			-	7	3
+overlay_fire	802EFB68	1828	bounded	dev			-	7	8
+global	8000E0E0	1824	address	exploratory			-	6	37
+global	80011070	1808	address	exploratory			-	6	31
+overlay_water	802F1314	1768	bounded	dev			-	7	16
+global	8000D940	1728	bounded	fresh			-	0	17
+global	800766BC	1720	bounded	dev			-	7	5
+overlay_earth	802F4AA4	1700	address	exploratory			-	8	13
+overlay_prison	802ECE30	1688	bounded	fresh			-	6	11
+global	80023A98	1624	bounded	dev			-	0	33
+global	8004AB84	1612	address	exploratory			-	7	16
+overlay_bridge	802EF1AC	1584	bounded	dev			-	7	11
+global	80076D74	1576	bounded	dev			-	7	9
+overlay_fire	802ECE30	1560	address	exploratory			-	8	10
+global	8007A430	1556	bounded	fresh			-	0	9
+global	80020410	1540	bounded	dev			-	10	11
+overlay_fire	802F02A8	1540	bounded	dev			-	7	7
+global	80020A14	1536	bounded	dev			-	10	11
+global	80026D40	1516	bounded	dev			-	6	4
+overlay_fire	802ED448	1512	bounded	dev			-	10	10
+global	8006C370	1508	bounded	dev			-	6	7
+global	8006F9EC	1500	bounded	dev			-	6	20
+overlay_prison	802F0754	1484	bounded	dev			-	7	12
+overlay_fire	802F08CC	1468	bounded	dev			-	10	8
+global	80097734	1448	bounded	dev			-	6	1
+overlay_fire	802EEF98	1416	bounded	dev			-	8	12
+global	80095380	1408	bounded	fresh			-	8	2
+overlay_prison	802EFD54	1388	bounded	dev			-	6	10
+global	8001E578	1388	bounded	dev			-	9	3
+overlay_wind	802F08EC	1372	bounded	dev			-	10	10
+global	80065E00	1372	bounded	fresh			-	4	0
+global	8007816C	1364	bounded	dev			-	7	11
+global	800258FC	1356	bounded	dev			-	7	4
+global	8002732C	1356	bounded	dev			-	5	4
+overlay_bridge	802ED888	1348	bounded	dev			-	0	3
+global	800413DC	1340	bounded	dev			-	8	19
+overlay_bridge	802EE0DC	1336	bounded	dev			-	10	8
+overlay_temple	802EF084	1324	bounded	dev			-	7	7
+global	80022C58	1320	bounded	dev			-	7	12
+global	8007CEE0	1308	bounded	dev			-	0	5
+global	80091004	1304	address	exploratory			-	0	5
+global	80021014	1292	bounded	fresh			-	10	10
+global	800219A8	1292	bounded	fresh			-	10	10
+global	80021EB4	1292	bounded	fresh			-	10	10
+overlay_fire	802EDCE0	1292	bounded	dev			-	6	5
+global	80096970	1292	after_return	exploratory			-	5	3
+global	800223C0	1272	bounded	dev			-	10	10
+global	80079F3C	1268	bounded	fresh			-	7	6
+global	8007BC44	1252	bounded	dev			-	10	14
+global	800507D0	1244	address	exploratory			-	8	18
+global	80023180	1244	bounded	dev			-	7	10
+global	80083694	1240	after_return	exploratory			-	7	7
+global	80027878	1240	bounded	dev			-	6	4
+global	8001ACF4	1240	bounded	dev			-	8	0
+global	80095900	1232	bounded	dev			-	0	3
+global	80071500	1216	bounded	fresh			-	0	3
+overlay_temple	802ED55C	1212	bounded	fresh			-	6	12
+overlay_bridge	802EF810	1212	bounded	dev			-	6	2
+global	8007739C	1204	bounded	fresh			-	10	7
+global	8008FC24	1176	bounded	fresh			-	0	2
+overlay_bridge	802EE638	1164	bounded	dev			-	10	7
+global	80021520	1160	bounded	dev			-	7	12
+global	8006DCD4	1160	bounded	fresh			-	6	9
+overlay_water	802F1A30	1140	bounded	dev			-	7	10
+global	80018CBC	1112	bounded	dev			-	7	9
+global	800946F0	1100	bounded	prior			-	4	8
+global	80097250	1100	bounded	dev			-	6	3
+global	8003D3D4	1088	bounded	fresh			-	8	14
+global	80015950	1088	address	exploratory			-	6	3
+global	8002365C	1084	bounded	fresh			-	7	10
+global	80054218	1080	bounded	fresh			-	8	17
+global	80016300	1076	address	exploratory			-	6	12
+overlay_earth	802F071C	1068	bounded	dev			-	7	9
+global	80066A84	1068	bounded	dev			-	6	6
+overlay_water	802ED7A8	1068	bounded	dev			-	8	5
+global	8008C260	1048	bounded	dev			-	4	5
+global	800880EC	1044	bounded	fresh			-	7	7
+global	8008D2F0	1044	bounded	dev			-	0	3
+global	8005EF5C	1036	bounded	fresh			-	0	10
+global	80057478	1036	bounded	dev			-	7	3
+global	80077D48	1020	bounded	fresh			-	0	4
+global	800762C4	1016	bounded	dev			-	0	16
+overlay_wind	802EF774	1012	bounded	fresh			-	0	0
+overlay_fire	802EF538	988	bounded	fresh			-	10	8
+global	8004DBF0	980	bounded	dev			-	6	6
+global	80060100	972	bounded	fresh			-	7	13
+overlay_earth	802EECF8	948	bounded	dev			-	6	10
+overlay_fire	802EE970	948	bounded	dev			-	0	0
+global	800749E8	936	bounded	fresh			-	7	2
+global	80068DC4	928	bounded	fresh			-	6	18
+global	800907F4	924	address	exploratory			-	2	0
+global	8006881C	920	bounded	dev			-	6	11
+global	80085C8C	920	bounded	dev			-	6	1
+global	8008DC30	916	address	exploratory			-	0	7
+global	800604CC	912	bounded	fresh			-	10	13
+global	8008B7D0	912	bounded	prior			-	4	6
+global	80037CD0	888	bounded	fresh			-	0	1
+global	80002DC8	880	bounded	dev			-	6	6
+global	8003BAF0	880	bounded	fresh			-	7	2
+global	80047E10	876	bounded	dev			-	8	14
+overlay_wind	802F572C	876	address	exploratory			-	0	10
+global	8000C994	872	address	exploratory			-	8	7
+global	8006EB8C	864	bounded	fresh			-	6	9
+global	8006F1CC	860	bounded	dev			-	6	15
+global	8005FB60	860	bounded	dev			-	8	11
+overlay_earth	802F029C	856	bounded	dev			-	6	9
+global	800786C0	856	bounded	fresh			-	0	2
+global	8002E538	844	bounded	dev			-	7	5
+global	8005E1FC	820	bounded	fresh			-	6	15
+global	800598BC	816	bounded	dev			-	8	15
+global	80003E68	808	bounded	dev			-	6	3
+global	8008E190	796	bounded	fresh			-	2	0
+global	80055800	792	bounded	dev			-	6	8
+overlay_bridge	802EDDCC	784	bounded	fresh			-	0	0
+global	800453C8	768	bounded	dev			-	8	13
+overlay_water	802EE624	764	bounded	dev			-	0	0
+overlay_earth	802F3C74	760	address	exploratory			-	6	6
+global	8008AE30	748	bounded	prior			-	5	1
+overlay_wind	802F1D70	744	bounded	dev			-	6	3
+global	8007EC4C	740	bounded	dev			-	5	5
+global	8005E7F4	736	bounded	dev			-	6	12
+global	80063080	736	after_return	exploratory			-	6	5
+global	80093CDC	736	bounded	prior			-	4	4
+global	80060A3C	728	bounded	fresh			-	6	8
+global	800155C0	728	bounded	fresh			-	6	4
+global	80024234	724	bounded	dev			-	6	10
+global	8001A60C	724	bounded	dev			-	7	2
+global	8003A694	716	bounded	dev			-	7	1
+overlay_water	802ECE30	712	address	exploratory			-	6	9
+global	8005E530	708	bounded	fresh			-	6	12
+global	8005DF48	692	bounded	fresh			-	6	11
+global	80003700	684	address	exploratory			-	6	9
+global	80069164	676	bounded	dev			-	6	9
+overlay_fire	802EE6CC	676	bounded	fresh			-	0	7
+global	80033914	672	bounded	dev			-	0	10
+global	8007C620	672	bounded	fresh			-	7	5
+overlay_temple	802EE9B8	668	bounded	fresh			-	7	4
+global	80045774	664	address	exploratory			-	8	18
+global	80048D90	648	address	exploratory			-	0	15
+global	8006BE3C	648	after_return	exploratory			-	6	5
+global	8007AA44	648	bounded	fresh			-	0	4
+overlay_fortress	802F0978	644	bounded	fresh			-	8	1
+global	80016080	640	bounded	fresh			-	0	6
+global	800919F4	640	bounded	dev			-	6	0
+global	80082B7C	620	bounded	dev			-	2	3
+global	8003A990	616	bounded	dev			-	7	4
+overlay_prison	802F1E44	612	bounded	fresh			-	8	1
+overlay_earth	802F0018	604	bounded	fresh			-	8	1
+global	80097000	592	bounded	dev			-	6	4
+overlay_wind	802F208C	588	after_return	exploratory			-	8	10
+global	80070488	588	bounded	dev			-	8	3
+overlay_fire	802EDA64	584	address	exploratory			-	7	4
+global	8008C680	572	bounded	prior			-	4	4
+global	800934A0	564	bounded	prior			-	0	7
+overlay_fortress	802EF304	564	bounded	fresh			-	6	5
+global	8001D1BC	564	bounded	fresh			-	6	2
+global	800821D0	564	bounded	fresh			-	6	1
+global	80082404	564	bounded	dev			-	6	1
+global	8008BDC0	556	bounded	prior			-	4	7
+global	80093880	544	bounded	prior			-	0	7
+global	8000D468	532	bounded	dev			-	6	4
+global	8006FFC8	528	bounded	dev			-	0	0
+global	8008A5A0	524	bounded	prior			-	5	7
+global	8006D004	512	bounded	dev			-	6	3
+global	8007CCEC	500	bounded	prior			-	7	8
+global	8007C180	496	bounded	prior			-	5	3
+global	80092504	496	address	exploratory			-	0	1
+overlay_water	802EE920	488	bounded	fresh			-	6	3
+global	80074800	488	bounded	prior			-	7	2
+global	8002B394	480	bounded	prior			-	6	11
+global	80094120	480	bounded	prior			-	4	4
+global	80035088	472	bounded	prior			-	6	1
+global	8007D658	468	after_return	exploratory			-	6	5
+global	8001D520	460	bounded	prior			-	6	2
+global	8008BB60	460	bounded	prior			-	4	1
+global	8008D8A0	460	bounded	prior			-	4	1
+global	800885C4	448	bounded	prior			-	6	6
+global	800072CC	440	bounded	prior			-	6	9
+overlay_wind	802ED5E8	440	bounded	dev			-	8	6
+global	80093AA0	440	bounded	prior			-	0	1
+global	800852A8	440	address	exploratory			-	5	0
+global	80033FC8	436	bounded	prior			-	6	7
+global	8008CD10	436	bounded	prior			-	4	5
+global	8008CB60	432	bounded	prior			-	4	9
+global	8007D4A8	432	bounded	prior			-	8	6
+global	8003E448	432	bounded	prior			-	6	5
+global	8008910C	432	bounded	dev			-	6	3
+global	800936D4	424	bounded	prior			-	0	1
+global	80040380	416	bounded	prior			-	7	12
+global	8003C42C	416	bounded	prior			-	0	4
+global	80083EE0	416	after_return	exploratory			-	5	1
+global	8008A220	416	bounded	prior			-	0	0
+global	8008510C	412	address	exploratory			-	5	2
+global	80084080	412	after_return	exploratory			-	5	1
+global	80084268	412	after_return	exploratory			-	5	1
+global	80084404	412	after_return	exploratory			-	5	1
+global	8008BFEC	408	bounded	prior			-	2	1
+global	80007610	400	bounded	prior			-	6	9
+global	8008CFD0	400	bounded	prior			-	0	4
+global	8008D160	400	bounded	prior			-	0	4
+global	8008C8C0	400	bounded	prior			-	4	2
+global	80085460	400	address	exploratory			-	5	0
+global	80007140	396	bounded	prior			-	6	8
+global	80007484	396	bounded	prior			-	6	8
+global	80006FB4	396	bounded	prior			-	8	7
+global	80040A4C	380	address	exploratory			-	6	11
+global	8000D0B8	372	bounded	dev			-	6	6
+global	8000322C	368	bounded	prior			-	0	3
+global	80035260	368	bounded	prior			-	6	1
+global	8009290C	368	bounded	prior			-	2	1
+global	80092A7C	368	bounded	prior			-	2	1
+global	80058A3C	364	address	exploratory			-	6	10
+global	80008B48	360	bounded	dev			-	6	1
+global	8001DA98	360	bounded	prior			-	0	0
+global	800798A8	344	bounded	prior			-	0	17
+global	800353D0	344	bounded	prior			-	6	1
+global	80094B3C	344	bounded	prior			-	2	1
+global	80089BD0	336	bounded	prior			-	0	0
+global	8003C2E8	324	bounded	prior			-	0	5
+global	80070C44	324	bounded	prior			-	5	3
+global	80070D88	324	bounded	prior			-	5	3
+global	8004E3F0	320	address	exploratory			-	6	6
+global	80007B0C	316	address	exploratory			-	6	7
+global	800855F0	312	address	exploratory			-	5	0
+global	8008F060	308	bounded	prior			-	5	5
+global	80097D64	308	bounded	prior			-	4	1
+global	8008F320	304	bounded	prior			-	5	5
+global	800320A4	300	bounded	prior			-	6	9
+global	800895D0	296	bounded	dev			-	2	2
+global	8008F1A0	292	bounded	prior			-	5	5
+global	80054A08	280	address	exploratory			-	0	9
+global	8004BA4C	280	bounded	fresh			-	6	3
+global	8008CA50	272	bounded	prior			-	2	2
+global	8003C5CC	268	bounded	prior			-	0	4
+global	80070828	268	bounded	prior			-	2	1
+global	80070A28	264	bounded	prior			-	2	0
+global	80077850	264	bounded	prior			-	0	0
+global	800077A0	252	bounded	prior			-	6	9
+global	8004A0E0	252	bounded	dev			-	0	3
+global	80097ED8	252	bounded	prior			-	0	0
+global	8002E104	248	bounded	prior			-	8	2
+global	8008CED0	244	bounded	prior			-	5	4
+global	80070934	244	bounded	prior			-	2	1
+global	8008A130	240	bounded	prior			-	2	0
+global	8000B630	236	bounded	dev			-	6	3
+global	80084E48	236	address	exploratory			-	5	0
+global	8001EC20	224	bounded	dev			-	6	1
+global	80037944	224	bounded	prior			-	2	1
+global	80084D68	224	address	exploratory			-	5	0
+global	80067D18	216	bounded	prior			-	6	3
+global	80008174	212	bounded	prior			-	6	2
+global	8008C184	208	bounded	prior			-	2	3
+global	80034F80	208	bounded	prior			-	4	1
+global	800951A0	208	bounded	prior			-	5	1
+global	80096E7C	208	bounded	prior			-	5	1
+global	80077958	208	bounded	prior			-	0	0
+global	80097FD4	200	bounded	prior			-	0	0
+global	80084718	196	bounded	dev			-	6	2
+global	80094F7C	196	bounded	prior			-	0	0
+global	800062E8	192	bounded	prior			-	6	4
+global	8009207C	192	bounded	fresh			-	0	0
+global	8006DC18	188	bounded	prior			-	6	5
+overlay_bridge	802F023C	188	bounded	prior			-	6	5
+global	80096344	188	bounded	fresh			-	0	2
+global	8008B6B4	188	bounded	prior			-	0	0
+global	800202CC	184	bounded	prior			-	3	1
+global	80070FD0	184	bounded	prior			-	6	1
+global	8008B36C	184	bounded	prior			-	0	0
+global	80096730	184	bounded	prior			-	0	0
+global	8003CBF4	180	after_return	exploratory			-	0	2
+global	80096F4C	180	bounded	prior			-	5	2
+global	8008B600	180	bounded	prior			-	0	0
+global	80095040	180	bounded	prior			-	0	0
+global	8008E980	176	bounded	prior			-	0	0
+global	80002488	172	bounded	prior			-	2	2
+global	80007D08	164	address	exploratory			-	6	6
+overlay_earth	802F3F6C	164	after_return	exploratory			-	0	3
+global	800817C0	160	bounded	prior			-	5	0
+global	8008E4B0	160	bounded	prior			-	0	0
+global	8008EB50	160	bounded	prior			-	0	0
+global	80000A70	156	address	exploratory			-	0	6
+global	80092BEC	156	bounded	prior			-	2	1
+global	80095290	156	bounded	prior			-	5	1
+global	8008B2D0	156	bounded	prior			-	0	0
+global	8007AD84	148	bounded	prior			-	0	6
+global	8008BD2C	148	bounded	prior			-	2	2
+global	80095100	148	bounded	prior			-	5	1
+global	80093140	144	bounded	prior			-	4	2
+global	8002FE90	136	bounded	prior			-	2	0
+global	80085A1C	136	address	exploratory			-	3	0
+global	8000889C	132	bounded	prior			-	6	1
+global	80028000	132	bounded	prior			-	0	0
+global	80075488	132	bounded	prior			-	2	0
+global	8000789C	120	bounded	prior			-	6	1
+global	8002B0F8	116	bounded	prior			-	6	1
+global	8008EA30	116	bounded	prior			-	0	0
+global	8008EBF0	116	bounded	prior			-	0	0
+global	8003C6D8	112	bounded	prior			-	0	1
+global	800931D0	108	bounded	prior			-	4	2
+global	8005499C	108	bounded	prior			-	3	1
+global	80085AA4	108	address	exploratory			-	2	0
+global	80026C90	104	bounded	prior			-	2	0
+global	80071498	100	bounded	prior			-	3	1
+global	80015D90	100	bounded	prior			-	5	0
+global	8007C938	96	bounded	prior			-	5	0
+global	8008E920	96	bounded	prior			-	0	0
+global	80007914	92	bounded	dev			-	6	2
+global	8008E880	88	bounded	prior			-	4	1
+global	80096820	88	bounded	prior			-	0	0
+global	8007C998	84	bounded	prior			-	6	1
+global	80015DF4	80	bounded	prior			-	2	0
+global	8003AE20	80	bounded	prior			-	5	0
+global	8009469C	76	bounded	prior			-	2	1
+global	80067CD0	72	bounded	prior			-	6	0
+global	80095330	72	bounded	prior			-	4	0
+global	8004CF3C	68	bounded	prior			-	2	1
+global	80098230	64	bounded	prior			-	0	2
+global	8008E630	64	bounded	prior			-	2	0
+global	8003AE70	60	bounded	prior			-	5	0
+global	8003AEAC	60	bounded	prior			-	5	0
+global	80084828	56	after_return	exploratory			-	2	1
+global	8004CE6C	56	bounded	prior			-	6	0
+global	80097EA4	52	after_return	exploratory			-	2	0
+global	80090F9C	48	bounded	prior			-	2	0
+global	80091E60	48	bounded	prior			-	2	0
+global	8008EC70	40	bounded	prior			-	0	0
+global	80088CC0	32	bounded	prior			-	0	0
+global	80088CE0	32	bounded	prior			-	0	0
+global	8008EAB0	32	bounded	prior			-	0	0
+global	8008EAD0	28	bounded	prior			-	0	0
+global	8007CBBC	16	after_return	exploratory			-	2	0
+global	80096800	16	bounded	prior			-	0	0
+global	80096810	16	bounded	prior			-	0	0
+global	8008E910	12	bounded	dev			-	0	0
+global	80096720	12	bounded	dev			-	0	0
+global	800967F0	12	bounded	dev			-	0	0
+global	80089BC0	8	bounded	dev			-	2	0

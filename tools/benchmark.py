@@ -89,7 +89,7 @@ def recover(asm):
     return "\n".join(lines) + "\n", labels
 
 
-def context(asm, labels):
+def context(asm, labels, header="experiments/task4_actors.h"):
     deps = set(re.findall(r"\bjal\s+func_([0-9A-F]{8})", asm))
     types = [decl for key, decl in SIGNATURES.items() if key in deps]
     types.extend(
@@ -98,14 +98,14 @@ def context(asm, labels):
     if not types:
         return ""
     return (
-        Path("src/actors.h").read_text().split("typedef char check_actor")[0]
+        Path(header).read_text().split("typedef char check_actor")[0]
         + "\n"
         + "\n".join(types)
         + "\n"
     )
 
 
-def variants(folder, asm):
+def variants(folder, asm, header="experiments/task4_actors.h"):
     from m2c.main import decompile_for_browser
 
     raw = (folder / "draft.c").read_text()
@@ -114,7 +114,7 @@ def variants(folder, asm):
     yield "repair", text, links, ""
     symbolic, labels = recover(asm)
     links = "".join(f"{sym} = 0x{k};\n" for k, sym in labels.items())
-    ctx = context(symbolic, labels)
+    ctx = context(symbolic, labels, header)
     for mode, types, flags in [
         ("reloc", "", []),
         ("typed", ctx, []),
