@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tune import frame_size, template_source
 
 from batch import bucket, expand, symbolize
 from checkpoint import chain, normalize
@@ -88,6 +90,13 @@ class EngineTests(unittest.TestCase):
         unit = [r for r in records() if r["unit"] == "audio_state"]
         with self.assertRaises(ValueError):
             ido_unit([unit[0], unit[-1]], unit, "-O2")
+
+    def test_manager_search(self):
+        self.assertEqual(frame_size(bytes.fromhex("0000000027bdfe10")), 496)
+        self.assertIsNone(frame_size(bytes.fromhex("27bd01f0")))
+        self.assertEqual(
+            template_source(Path("experiments/manager.json")).count("PERM_GENERAL("), 7
+        )
 
     def test_batch(self):
         queue = rows("config/queue_task2.tsv")

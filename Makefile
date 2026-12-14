@@ -88,3 +88,7 @@ triage: census
 .PHONY: tune-texture
 tune-texture:
 	$(PYTHON) tools/tune.py "$(ROM)" "$(PERMUTER)" experiments/texture.c texture_acquire
+
+.PHONY: tune-manager
+tune-manager:
+	$(PYTHON) tools/tune.py "$(ROM)" "$(PERMUTER)" experiments/manager.json pickup_manager

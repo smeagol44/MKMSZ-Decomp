@@ -62,7 +62,7 @@ static __inline__ int near_axis(int x, int y)
 {
     x >>= 8;
     y >>= 8;
-    return (x - y >= 0 ? x - y : y - x) < 128;
+    return (x >= y ? x - y : y - x) < 128;
 }
 
 void pickup_manager(void)
