@@ -6,8 +6,8 @@
       "int used;"
     ],
     [
-      "int position;",
-      "u32 position;"
+      "behind ^ 1",
+      "!behind"
     ],
     [
       "batch->textures[i] < 0",
@@ -22,12 +22,12 @@
       "batch->timers[i] = g_current_controller->timer;"
     ],
     [
-      "return (x >= y ? x - y : y - x) < 128;",
-      "return (x - y >= 0 ? x - y : y - x) < 128;"
+      "if (!records[i].collected) tick(batch, i, records + i, 0);\n            p =",
+      "if (!records[i].collected) tick(&storage, i, records + i, 0);\n            p ="
     ],
     [
-      "r = &records[i];\n        used",
-      "r = records + chosen - 1;\n        used"
+      "if (!records[i].collected) tick(batch, i, records + i, 0);\n            controller_wait",
+      "if (!records[i].collected) tick(&storage, i, records + i, 0);\n            controller_wait"
     ]
   ]
 }

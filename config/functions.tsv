@@ -174,7 +174,7 @@ start	end	unit	name	status	compiler	scope
 80038A1C	80038A58	pickups	pickup_extra_life	match	gcc	global
 80038A58	80038A90	pickups	pickup_mana	match	gcc	global
 80038A90	80038ACC	rewards	pickup_strength	match	gcc	global
-80038ACC	80039564	manager	pickup_manager	nonmatch	gcc	global
+80038ACC	80039564	manager	pickup_manager	match	gcc	global
 8003A300	8003A370	motion	func_8003A300	match	gcc	global
 8003A5F0	8003A694	combat	func_8003A5F0	match	gcc	global
 8003DE58	8003DEF4	actor_lifecycle	func_8003DE58	match	gcc	global
