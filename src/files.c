@@ -30,3 +30,12 @@ void func_8007C5D0(u32 start, u32 size, void *dst)
     func_8007C8C0();
     func_8007C620(start, size, dst);
 }
+
+void file_read_chunk(u32 *cursor, u32 *left, void *dst)
+{
+    u32 size = *left;
+    if (size > 0x5000) size = 0x5000;
+    func_80001530(*cursor, dst, size, 2);
+    *cursor += size;
+    *left -= size;
+}

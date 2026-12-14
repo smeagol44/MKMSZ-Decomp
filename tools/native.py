@@ -78,7 +78,7 @@ def compile_unit(unit, opt, src=None, flags=FLAGS):
         yield name, body
 
 
-def link(name, body, addr, symbols, opt):
+def link(name, body, addr, symbols, opt, group=None):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
@@ -93,12 +93,42 @@ def link(name, body, addr, symbols, opt):
     binary = ELFFile(BytesIO(elf.read_bytes()))
     symbol, = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
     section = binary.get_section_by_name(".text")
-    if symbol["st_value"] != addr or section["sh_addr"] != addr:
+    if (not group and symbol["st_value"] != addr) or section["sh_addr"] != addr:
         raise ValueError(f"{name}: misaligned")
+    if group:
+        # IDO emits a single object. Never trim interior gaps or patch addresses.
+        parts = {}
+        pos = addr
+        symbols = binary.get_section_by_name(".symtab")
+        for r in group:
+            sym, = symbols.get_symbol_by_name(r["name"])
+            r["linked_start"] = f'{sym["st_value"]:08X}'
+        # Alternate matrix profiles can reorder functions. Record any drift.
+        for r in sorted(group, key=lambda row: row["linked_start"]):
+            sym, = symbols.get_symbol_by_name(r["name"])
+            end = pos + sym["st_size"]
+            if (sym["st_value"] != pos or end <= pos or end > addr + section.data_size
+                    or opt == "-O2" and pos != int(r["start"], 16)):
+                raise ValueError(f"unexpected IDO unit boundary at {r['name']}")
+            parts[r["name"]] = section.data()[pos-addr:end-addr]
+            pos = end
+        if any(section.data()[pos-addr:]):
+            raise ValueError("unexpected IDO unit tail")
+        return parts
     size = symbol["st_size"]
     if not size or size > section.data_size or any(section.data()[size:]):
         raise ValueError(f"{name}: unexpected .text outside symbol")
     return section.data()[:size]
+
+
+def ido_unit(group, rows, opt):
+    first = group[0]
+    if (any(r["scope"] != first["scope"] or r["status"] != "match" for r in group)
+            or any(a["end"] != b["start"] for a,b in zip(group,group[1:]))):
+        raise ValueError("joint IDO linking requires contiguous matching functions in one scope")
+    symbols = symbols_for(first, [r for r in rows if r not in group])
+    return link(first["name"], Path("src") / (first["unit"] + ".c"),
+                int(first["start"], 16), symbols, opt, group)
 
 
 def compile_all(opt="-O2"):
@@ -108,6 +138,9 @@ def compile_all(opt="-O2"):
     for unit in sorted({r["unit"] for r in rows}):
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
+            if len(group) > 1:
+                functions.update(ido_unit(group, rows, opt))
+                continue
             entry, = group
             functions[entry["name"]] = Path("src") / (unit + ".c")
             continue
@@ -117,7 +150,9 @@ def compile_all(opt="-O2"):
         functions.update(bodies)
     for r in rows:
         name = r["name"]
-        yield r, link(name, functions[name], int(r["start"], 16), symbols_for(r, rows), opt)
+        body = functions[name]
+        yield r, body if isinstance(body, bytes) else link(
+            name, body, int(r["start"], 16), symbols_for(r, rows), opt)
 
 
 def symbols_for(r, rows):

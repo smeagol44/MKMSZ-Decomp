@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Actor *free_actors, *actor_802E83DC;
 extern void *func_80070710(void *, int, int);
-extern void actor_render_descriptor_bind(byte *, void *);
+extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern byte *func_8002FE54(u16, short);
 extern void func_800315FC(Actor *, u16);
 
@@ -74,14 +74,16 @@ Actor *actor_prepare(byte *descriptor, int arg, int flag)
 {
     Actor *a = actor_alloc();
     g_current_controller->actor = a;
-    if (!a) return 0;
-    a->layer = 2;
-    a->channels[0][0] = a->channels[1][0] = a->channels[2][0] = -128;
-    a->channels[0][1] = a->channels[1][1] = a->channels[2][1] = -128;
-    a->channels[0][2] = a->channels[1][2] = a->channels[2][2] = -128;
-    a->channels[0][3] = a->channels[1][3] = a->channels[2][3] = -128;
-    a->fieldEC = 0;
-    return a;
+    if (a) {
+        a->layer = 2;
+        a->channels[0][0] = a->channels[1][0] = a->channels[2][0] = -128;
+        a->channels[0][1] = a->channels[1][1] = a->channels[2][1] = -128;
+        a->channels[0][2] = a->channels[1][2] = a->channels[2][2] = -128;
+        a->channels[0][3] = a->channels[1][3] = a->channels[2][3] = -128;
+        a->fieldEC = 0;
+        return a;
+    }
+    return 0;
 }
 
 Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags)
@@ -97,7 +99,7 @@ Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags)
         else player_actor = a;
     } else a->render &= ~0x40;
     a->bounds = &a->local;
-    actor_render_descriptor_bind((byte *)a, entry);
+    actor_render_descriptor_bind(a, entry);
     return a;
 }
 
@@ -114,12 +116,12 @@ int actor_top_fixed(Actor *a)
 
 int actor_bottom_pixels(Actor *a)
 {
-    return (a->y >> 8) - a->bounds->dy + a->bounds->height;
+    return (a->y >> 8) - a->bounds->dy + a->bounds->size.pair.height;
 }
 
 int actor_bottom_fixed(Actor *a)
 {
-    return a->y - a->bounds->dy * 512 + a->bounds->height * 512;
+    return a->y - a->bounds->dy * 512 + a->bounds->size.pair.height * 512;
 }
 
 int actor_left_pixels(Actor *a)
@@ -134,12 +136,12 @@ int actor_left_fixed(Actor *a)
 
 int actor_right_pixels(Actor *a)
 {
-    return (a->x >> 8) - a->bounds->dx + a->bounds->width;
+    return (a->x >> 8) - a->bounds->dx + a->bounds->size.pair.width;
 }
 
 int actor_right_fixed(Actor *a)
 {
-    return a->x - a->bounds->dx * 512 + a->bounds->width * 512;
+    return a->x - a->bounds->dx * 512 + a->bounds->size.pair.width * 512;
 }
 
 void actor_setup_0(u16 id, short mode)
@@ -156,7 +158,7 @@ void actor_setup_1(u16 id, short mode)
 
 void install_action(Controller *p, Process entry)
 {
-    p->field6DA = 1;
+    p->wait_ticks = 1;
     p->saved = p->sp = (byte *)p + 0x620;
     p->entry = entry;
     p->field6DE = 0;

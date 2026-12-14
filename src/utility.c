@@ -14,3 +14,7 @@ int func_80003138(unsigned char *message)
 {
     return func_80017F68(message);
 }
+
+/* Empty in this revision. The context switch still calls both sites. */
+void func_800008D4(void) {}
+void func_800008DC(void) {}

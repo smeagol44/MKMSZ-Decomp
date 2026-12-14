@@ -88,7 +88,7 @@ class ManifestTests(unittest.TestCase):
         for k in ("entries", "bytes", "edges"):
             self.assertEqual(sum((Counter(v[k]) for v in snapshot.values()), Counter()), total[k])
         exact = [r for r in records() if r["status"] == "match"]
-        sdk = rows("config/sdk.tsv")
+        sdk = rows("config/sdk.tsv") + rows("config/context.tsv")
         self.assertEqual(total["reviewed_functions"], len(exact) + len(sdk))
         self.assertEqual(
             total["reviewed_bytes"],

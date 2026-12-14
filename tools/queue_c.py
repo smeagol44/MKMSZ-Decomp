@@ -14,6 +14,7 @@ def queue():
     counts = Counter()
     callers = defaultdict(set)
     functions = {(r["scope"], r["start"]): r["unit"] for r in records()}
+    maintained = {("global", r["start"]) for r in rows("config/context.tsv")}
     for edge in rows(OUT / "flow.tsv"):
         if edge["kind"] not in ("call", "bal"):
             continue
@@ -29,6 +30,7 @@ def queue():
         size = int(r["bytes"])
         if (
             key in functions
+            or key in maintained
             or not counts[key]
             or int(r["shared_bytes"])
             or int(r["open_edges"])

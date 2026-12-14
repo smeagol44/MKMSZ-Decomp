@@ -88,6 +88,7 @@ def run(
     selector=0,
     batch=None,
     stacked=False,
+    resources=False,
 ):
     machine = Machine(image if ps else image[0x1000:0xB4FC0], ps)
     cpu, fmt = machine.cpu, machine.fmt
@@ -96,7 +97,9 @@ def run(
         cpu.mem_write(addr & 0x3FFFFF, struct.pack(fmt + t, value))
 
     def get(addr, t="I"):
-        return struct.unpack(fmt + t, cpu.mem_read(addr & 0x3FFFFF, struct.calcsize(fmt + t)))[0]
+        return struct.unpack(
+            fmt + t, cpu.mem_read(addr & 0x3FFFFF, struct.calcsize(fmt + t))
+        )[0]
 
     def set_half(addr, value):
         put(addr, value, "H")
@@ -137,6 +140,12 @@ def run(
     set_half(INPUT, 2)
     set_half(action, 0x303)
     if not ps:
+        put(HERO + 0x98, BANK)
+        if resources:
+            put(0x800BF2FC, 0x80400000)
+            put(0x801AE478, 0x80300000)
+            for slot in range(0x140, 0x240):
+                set_half(0x80290602 + slot * 8, 0xFFFF)
         put(0x802D0E34, ACTOR)
         for a, b in zip(pool, pool[1:]):
             put(a, b)
@@ -153,14 +162,21 @@ def run(
             fields[:2] = item["words"][:2]
         fields[11] = int(disabled)
         machine.write((RECORD & 0x3FFFFF) + i * 48, fields)
-        put(BANK + 4 * fields[9], row["descriptor"] - row["bank"])
+        relative = row["descriptor"] - row["bank"]
+        put(BANK + 4 * fields[9], relative)
+        if not ps:
+            # The bind path dereferences the frame header, including its dimensions.
+            require(relative + 12 <= GP - BANK, ("bank fixture", relative))
+            copy(BANK + relative, image[row["descriptor"] : row["descriptor"] + 12])
     put(HERO + 0x2C, (item["words"][0] - dx) & EMPTY)
     put(HERO + 0x30, (item["words"][1] - dy) & EMPTY)
     allocated = iter(pool)
     events = []
     waits = 0
     done = False
-    hook = {p if ps else n: (name, argc) for name, n, p, argc in HOOKS if (p if ps else n)}
+    hook = {
+        p if ps else n: (name, argc) for name, n, p, argc in HOOKS if (p if ps else n)
+    }
     for row in group:
         hook[AWARD if ps else row["callback"]] = ("award", 2)
 
@@ -171,15 +187,21 @@ def run(
     if not ps:
         for addr in (0x8002B05C, 0x8002B74C, 0x8002B1C0, 0x8002FE54):
             hook[addr] = ("player_setup", 0)
+        if resources:
+            hook[0x8001D7F0] = ("upload", 1)
         hook[0x80029D0C] = ("case_22", 0)
 
     def intercept(uc, pc, size, _):
         nonlocal waits, done, context
         name, argc = hook[pc]
+        if name == "award" and not ps and compiled is None:
+            require(uc.reg_read(UC_MIPS_REG_RA) == 0x800393D4, "pickup callback site")
         args = tuple(uc.reg_read(UC_MIPS_REG_A0 + i) for i in range(argc))
         events.append((name, *args))
         result = 0
-        if name in ("award", "clone", "case_22") and not ps:
+        if resources and name in ("palette", "texture", "free_texture", "free_palette"):
+            return
+        if name in ("award", "clone", "case_22", "bind", "player_setup") and not ps:
             return  # run the stock or matching N64 callback and inventory code
         if name == "construct":
             put(CTRL + 0x3E0, next(allocated))
@@ -189,7 +211,9 @@ def run(
             result = 0x89
         if name == "wait":
             if context is not None:
-                require(args == (6,) and get(action, "H") == 0x30C, ("player wait", args))
+                require(
+                    args == (6,) and get(action, "H") == 0x30C, ("player wait", args)
+                )
                 uc.context_restore(context)
                 context = None
                 put(0x802ECE20, CTRL)
@@ -226,7 +250,10 @@ def run(
     for pc in hook:
         cpu.hook_add(UC_HOOK_CODE, intercept, begin=pc, end=pc)
     cpu.emu_start(0x8005499C if ps else 0x80038ACC, RETURN, count=100000)
-    require(done or fail and cpu.reg_read(UC_MIPS_REG_PC) == RETURN, ("trace timeout", events[-6:]))
+    require(
+        done or fail and cpu.reg_read(UC_MIPS_REG_PC) == RETURN,
+        ("trace timeout", events[-6:]),
+    )
     common = (
         get(RECORD + 44),
         get(ACTOR + 0x2C),
@@ -259,6 +286,17 @@ def run(
             get(CHILD + 0x6F4),
             get(CHILD + 0x6E0),
         )
+    if resources:
+        extra += tuple(
+            bytes(cpu.mem_read(addr, size))
+            for addr, size in (
+                (0x2EA3F0, 0x1000),
+                (0x290600, 0x1200),
+                (0xB75D0, 0x1680),
+                (0xBF2FC, 4),
+                (0x1AE478, 4),
+            )
+        )
     if batch:
         collected = tuple(get(RECORD + i * 48 + 44) for i in range(len(group)))
         common += (collected,)
@@ -266,13 +304,20 @@ def run(
             # Walk the live linked list separately from the C vs original comparison.
             active, head = [], get(0x80111C98)
             while head:
-                require(head in pool and head not in active, ("corrupt actor chain", head))
+                require(
+                    head in pool and head not in active, ("corrupt actor chain", head)
+                )
                 active.append(head)
                 head = get(head)
             live = [addr for addr, gone in zip(pool, collected) if not gone]
-            require(set(active) == set(live), "active list does not reflect collected records")
+            require(
+                set(active) == set(live),
+                "active list does not reflect collected records",
+            )
             freed = [addr for addr in pool if addr not in live]
-            require(freed == ([get(0x802D0E34)] if get(0x802D0E34) else []), "free list")
+            require(
+                freed == ([get(0x802D0E34)] if get(0x802D0E34) else []), "free list"
+            )
             extra += (tuple(bytes(cpu.mem_read(a & 0x3FFFFF, 0x118)) for a in pool),)
     return events, common, extra
 
@@ -281,7 +326,16 @@ def effects(trace):
     return [
         e if e[0] != "full" else ("full",)
         for e in trace[0]
-        if e[0] in ("texture", "palette", "gate", "award", "full", "free_texture", "free_palette")
+        if e[0]
+        in (
+            "texture",
+            "palette",
+            "gate",
+            "award",
+            "full",
+            "free_texture",
+            "free_palette",
+        )
     ]
 
 
@@ -306,7 +360,9 @@ def check(rom, exe):
         native = run(rom, r, n, **opts)
         rebuilt = run(rom, r, n, compiled=compiled, **opts)
         other = run(exe, r, n, ps=True, **opts)
-        require(native == rebuilt, ("C divergence", r, n, opts, native[:2], rebuilt[:2]))
+        require(
+            native == rebuilt, ("C divergence", r, n, opts, native[:2], rebuilt[:2])
+        )
 
         require(
             native[1] == other[1] and effects(native) == effects(other),
@@ -328,7 +384,9 @@ def check(rom, exe):
             require("case_22" in calls, r)
             if award and kind == 4:
                 want = (0x802EED24, 0x802EEDD8, 0x802EEEB8)[r["parameter"]]
-                require(native[2][-3:] == (want, r["parameter"], ACTOR), ("Fire child", r))
+                require(
+                    native[2][-3:] == (want, r["parameter"], ACTOR), ("Fire child", r)
+                )
             if award:
                 require(("award", kind, r["parameter"] & ~0x8000) in native[0], r)
             require(native[1][8] == BANK + r["descriptor"] - r["bank"], r)
@@ -356,6 +414,23 @@ def check(rom, exe):
                         require(native[1][-1][0] == 1, ("first record priority", key))
                     count += 1
     print(count, "three-way stage batch traces passed")
+    for r in items:
+        for n in (9, 10):
+            native = run(rom, r, n, resources=True)
+            require(
+                native == run(rom, r, n, compiled=compiled, resources=True),
+                ("resource divergence", r, n),
+            )
+            used = (n < 10 and r["kind"] != 4) or r["kind"] in (2, 3)
+            require(
+                native[1][0] == used
+                and native[2][-5][14:16] == bytes([0, int(not used)]),
+                ("texture lifetime", r, n),
+            )
+    print(
+        2 * len(items),
+        "N64 manager comparisons with native texture and palette calls passed",
+    )
 
 
 if __name__ == "__main__":

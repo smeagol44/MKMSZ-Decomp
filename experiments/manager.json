@@ -1,0 +1,33 @@
+{
+  "source": "src/manager.c",
+  "choices": [
+    [
+      "short used;",
+      "int used;"
+    ],
+    [
+      "int position;",
+      "u32 position;"
+    ],
+    [
+      "batch->textures[i] < 0",
+      "(u16)batch->textures[i] >= 0x8000"
+    ],
+    [
+      "entry = (u32 *)*entry;\n        g_current_controller->stream = pickup_resources + (u32)entry;",
+      "g_current_controller->stream = pickup_resources + *entry;"
+    ],
+    [
+      "batch->timers[i] = c->timer;",
+      "batch->timers[i] = g_current_controller->timer;"
+    ],
+    [
+      "return (x >= y ? x - y : y - x) < 128;",
+      "return (x - y >= 0 ? x - y : y - x) < 128;"
+    ],
+    [
+      "r = &records[i];\n        used",
+      "r = records + chosen - 1;\n        used"
+    ]
+  ]
+}

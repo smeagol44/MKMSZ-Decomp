@@ -1,2 +1,4 @@
 temple_802F1AB4 = 0x802F1AB4;
 temple_802EE9B8 = 0x802EE9B8;
+temple_records = 0x802F188C;
+temple_802F1A82 = 0x802F1A82;

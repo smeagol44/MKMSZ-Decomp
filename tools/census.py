@@ -27,7 +27,12 @@ def transfer(pc, w):
         return ("call" if op == 3 else "jump", dest, "always", op == 3)
     if op == 0 and w & 63 in (8, 9):
         call = w & 63 == 9 and (w >> 11 & 31) != 0
-        return ("return" if w == JR_RA else "jalr" if call else "jr", None, "always", call)
+        return (
+            "return" if w == JR_RA else "jalr" if call else "jr",
+            None,
+            "always",
+            call,
+        )
     if w == 0x42000018 or op == 0 and w & 63 in (12, 13):
         return ("eret" if w == 0x42000018 else "trap", None, "none", False)
     regimm = op == 1 and rt in (0, 1, 2, 3, 16, 17, 18, 19)
@@ -67,7 +72,15 @@ def walk(code, start, stops, tables):
                 continue
             body.add(pc + 4)
         fixed = {0x80000434: 0x80000450, 0x80095DD8: 0x80095DE0}
-        if kind == "jr" and pc in fixed:
+        # The exception helper saves its return address before the two nested calls.
+        if (
+            start == 0x80096344
+            and pc == 0x800963F8
+            and code[start] == 0x03E09021
+            and code[pc] == 0x02400008
+        ):
+            edges.append((pc, "saved_return", None, delay))
+        elif kind == "jr" and pc in fixed:
             edges.append((pc, "trampoline", fixed[pc], delay))
         elif kind == "jr" and pc in tables:
             for dest in sorted(set(tables[pc])):
@@ -100,7 +113,10 @@ def switch(code, pc, data):
         base, count = special[pc]
         require(((hi & 65535) << 16) + signed(load) == base, "table base")
         entries = [data[base + 4 * i] for i in range(count)]
-        require(all(x in code for x in entries) and data[base + 4 * count] not in code, "extent")
+        require(
+            all(x in code for x in entries) and data[base + 4 * count] not in code,
+            "extent",
+        )
         return base, entries
     if hi >> 26 == 15:
         if branch >> 26 not in (4, 20):
@@ -148,7 +164,9 @@ def switch(code, pc, data):
 
 
 def unpack(rom, a, e, base):
-    return {base + 4 * i: w for i, (w,) in enumerate(struct.iter_unpack(">I", rom[a:e]))}
+    return {
+        base + 4 * i: w for i, (w,) in enumerate(struct.iter_unpack(">I", rom[a:e]))
+    }
 
 
 def runs(values):
@@ -176,11 +194,43 @@ def detached_returns(code, owners):
             continue
         last = min(adjust, pc) - 4
         pos = last
-        while pos in code and not owners.get(pos) and code[pos] >> 21 == 0x47D:  # lw rt, n(sp)
+        while (
+            pos in code and not owners.get(pos) and code[pos] >> 21 == 0x47D
+        ):  # lw rt, n(sp)
             pos -= 4
         if pos < last and not owners.get(adjust):
             found.update(range(pos + 4, pc + 8, 4))
     return found
+
+
+def slot_copy(code, pc, owners):
+    """Find skipped copies of a load already executed in a branch delay slot."""
+    if owners.get(pc) or code[pc] >> 26 != 35:
+        return
+    before = transfer(pc - 8, code.get(pc - 8, 0))
+    if not before or before[0] not in ("jump", "branch") or before[3]:
+        return
+    for site in range(pc - 12, pc - 36, -4):
+        if code.get(site + 4) != code[pc]:
+            continue
+        branch = transfer(site, code.get(site, 0))
+        if (
+            branch
+            and branch[:2] == ("branch", pc + 4)
+            and owners.get(site, set())
+            & owners.get(pc - 8, set())
+            & owners.get(pc + 4, set())
+        ):
+            return site
+
+
+def clone_entry(code, site):
+    """Recognize contiguous a1 setup with a side-effect-free a0 delay slot."""
+    if code.get(site) != 0x0C00A0C3 or code.get(site + 4, 0) >> 16 != 0x2404:
+        return None
+    hi, lo = code.get(site - 8, 0), code.get(site - 4, 0)
+    if hi >> 16 == 0x3C05 and lo >> 16 == 0x24A5:
+        return ((hi & 65535) << 16) + signed(lo)
 
 
 def census(rom, ghidra=None):
@@ -190,9 +240,16 @@ def census(rom, ghidra=None):
     text, data, tables, sources = {}, {}, defaultdict(dict), defaultdict(set)
     names, reviewed = {}, {}
     output = {
-        "entries": ["scope\tentry\tclass\tname\tevidence\tbytes\tshared_bytes\tranges\topen_edges"],
+        "entries": [
+            "scope\tentry\tclass\tname\tevidence\tbytes\tshared_bytes\tranges\topen_edges"
+        ],
         "flow": ["scope\tentry\tsite\tkind\ttarget\tdelay"],
         "ownership": ["scope\tstart\tend\tclass\towners"],
+        "process_entries": ["scope\tsite\ttype\towner\tentry"],
+        "slot_copies": ["scope\tcopy\tbranch\tslot"],
+        "post_return": [
+            "scope\tentry\tbytes\tshared_bytes\tcalls\treturns\topen_edges"
+        ],
         "switches": ["scope\tsite\ttable\tcount\tunique"],
     }
 
@@ -213,7 +270,9 @@ def census(rom, ghidra=None):
     for i, pc in enumerate((0x802EED24, 0x802EEDD8, 0x802EEEB8)):
         hi, lo = struct.unpack_from(">II", rom, 0x80038720 + 16 * i - DELTA)
         require(
-            hi == 0x3C05802F and lo >> 16 == 0x24A5 and ((hi & 65535) << 16) + signed(lo) == pc,
+            hi == 0x3C05802F
+            and lo >> 16 == 0x24A5
+            and ((hi & 65535) << 16) + signed(lo) == pc,
             "Fire callback materialization",
         )
         sources["overlay_fire", pc].add("fire_dispatch")
@@ -226,6 +285,11 @@ def census(rom, ghidra=None):
         sources[key].add(row["status"])
         if row["status"] == "match":
             reviewed[key] = int(row["end"], 16)
+    for row in rows("config/context.tsv"):
+        key = "global", int(row["start"], 16)
+        sources[key].add("context_asm")
+        reviewed[key] = key[1] + int(row["size"])
+        names[key] = row["name"]
     for row in rows("config/sdk.tsv"):
         key = "global", int(row["start"], 16)
         sources[key].add("sdk_signature")
@@ -247,19 +311,40 @@ def census(rom, ghidra=None):
             flow = transfer(pc, w)
             if flow and flow[0] in ("call", "bal"):
                 seed(flow[1], flow[0])
+                entry = clone_entry(code, pc)
+                if entry is not None:
+                    owner = "global" if entry < BASE else scope
+                    if entry in text[owner]:
+                        seed(entry, "clone_entry")
+                        emit(
+                            "process_entries",
+                            scope,
+                            fmt(pc),
+                            hex(code[pc + 4] & 65535),
+                            owner,
+                            fmt(entry),
+                        )
             if flow and flow[0] == "jr":
                 hit = switch(code, pc, data[scope])
                 if hit:
                     base, targets = hit
                     vectors.update(range(base, base + len(targets) * 4, 4))
                     tables[scope][pc] = targets
-                    emit("switches", scope, fmt(pc), fmt(base), len(targets), len(set(targets)))
+                    emit(
+                        "switches",
+                        scope,
+                        fmt(pc),
+                        fmt(base),
+                        len(targets),
+                        len(set(targets)),
+                    )
             if w >> 26 == 15:
                 reg = w >> 16 & 31
                 low = code.get(pc + 4, 0)
                 if low >> 26 in (9, 13) and low >> 21 & 31 == reg:
                     seed(
-                        ((w & 65535) << 16) + (signed(low) if low >> 26 == 9 else low & 65535),
+                        ((w & 65535) << 16)
+                        + (signed(low) if low >> 26 == 9 else low & 65535),
                         "address",
                     )
         for ptr, dest in data[scope].items():
@@ -276,9 +361,9 @@ def census(rom, ghidra=None):
             if s != scope:
                 continue
             require(pc in code, (s, pc))
-            if why & {"match", "system", "record", "sdk_signature"}:
+            if why & {"match", "system", "record", "sdk_signature", "context_asm"}:
                 groups["confirmed"].add(pc)
-            elif why & {"call", "bal", "wiki", "nonmatch"}:
+            elif why & {"call", "bal", "wiki", "nonmatch", "clone_entry"}:
                 groups["direct_or_documented"].add(pc)
             else:
                 groups["address"].add(pc)
@@ -304,8 +389,26 @@ def census(rom, ghidra=None):
                     dest += 4
                 if dest in code:
                     groups["after_return"].add(dest)
+        # IDO emits a redundant li after a return. The taken branch
+        # initializes t9 in its delay slot and jumps over this copy.
+        duplicates = set()
+        if scope == "global" and reviewed.get((scope, 0x800845D0)) == 0x80084628:
+            require(
+                code[0x800845F8] == code[0x80084618] == 0x24190001
+                and code[0x80084610] == JR_RA
+                and transfer(0x800845F4, code[0x800845F4])[1] == 0x8008461C,
+                "IDO duplicate",
+            )
+            duplicates.add(0x80084618)
+            groups["after_return"] -= duplicates
         stops, stats, edge_counts = set(), Counter(), Counter()
-        for group in ("confirmed", "direct_or_documented", "address", "after_return", "frame"):
+        for group in (
+            "confirmed",
+            "direct_or_documented",
+            "address",
+            "after_return",
+            "frame",
+        ):
             starts = groups[group] - stops
             if group not in ("confirmed", "direct_or_documented"):
                 starts = {pc for pc in starts if pc not in owners and code[pc]}
@@ -334,17 +437,45 @@ def census(rom, ghidra=None):
                     edge_counts[kind] += 1
                 groups[group, pc] = body, edges
         detached = detached_returns(code, owners)
+        copies = set()
+        for pc in code:
+            site = slot_copy(code, pc, owners)
+            if site is not None:
+                copies.add(pc)
+                emit("slot_copies", scope, fmt(pc), fmt(site), fmt(site + 4))
         for pc in sorted(stops):
             (group,) = [g for g in stats if (g, pc) in groups]
             body, edges = groups[group, pc]
             key = scope, pc
             if key in reviewed:
                 extent = set(range(pc, reviewed[key], 4))
-                require(body <= extent and extent - body <= detached, ("reviewed extent", key))
+                require(
+                    body <= extent and extent - body <= detached | duplicates,
+                    ("reviewed extent", key),
+                )
             unresolved = sum(
-                k in ("boundary", "jr", "jalr", "tail_candidate", "cross_branch", "missing_slot")
+                k
+                in (
+                    "boundary",
+                    "jr",
+                    "jalr",
+                    "tail_candidate",
+                    "cross_branch",
+                    "missing_slot",
+                )
                 for _, k, _, _ in edges
             )
+            if group == "after_return":
+                emit(
+                    "post_return",
+                    scope,
+                    fmt(pc),
+                    len(body) * 4,
+                    4 * sum(len(owners[a]) > 1 for a in body),
+                    sum(k in ("call", "jalr", "bal") for _, k, _, _ in edges),
+                    sum(k in ("return", "saved_return") for _, k, _, _ in edges),
+                    unresolved,
+                )
             emit(
                 "entries",
                 scope,
@@ -361,6 +492,11 @@ def census(rom, ghidra=None):
         for pc, w in code.items():
             if pc < 0x80000450 and pc >= 0x8000043C:
                 kind = "startup_alignment"
+            elif pc in copies:
+                kind = "slot_copy_candidate"
+            elif pc in duplicates:
+                require(not owners[pc], "reachable duplicate")
+                kind = "detached_duplicate"
             elif pc in detached:
                 kind = "detached_return"
             elif len(owners[pc]) > 1:
@@ -379,7 +515,14 @@ def census(rom, ghidra=None):
         for pc in range(start + 4, max(code) + 8, 4):
             if classes.get(pc) != classes[start]:
                 kind, entries = classes[start]
-                emit("ownership", scope, fmt(start), fmt(pc), kind, ",".join(map(fmt, entries)))
+                emit(
+                    "ownership",
+                    scope,
+                    fmt(start),
+                    fmt(pc),
+                    kind,
+                    ",".join(map(fmt, entries)),
+                )
                 start = pc
         result[scope] = dict(
             entries=stats,
@@ -422,7 +565,10 @@ def census(rom, ghidra=None):
             for k in ("strong", "direct", "linked_roots", "linked_bytes")
         }
     )
-    require(sum(totals["bytes"].values()) == sum(len(v) * 4 for v in text.values()), "partition")
+    require(
+        sum(totals["bytes"].values()) == sum(len(v) * 4 for v in text.values()),
+        "partition",
+    )
     totals["reviewed_functions"] = len(reviewed)
     totals["reviewed_bytes"] = sum(end - key[1] for key, end in reviewed.items())
     totals["matching_outside_flow"] = sum(
@@ -432,7 +578,14 @@ def census(rom, ghidra=None):
     )
     totals["flow_bytes"] = sum(len(v) * 4 for v in text.values()) - sum(
         totals["bytes"][k]
-        for k in ("detached_return", "startup_alignment", "unresolved", "zero_candidate")
+        for k in (
+            "detached_return",
+            "detached_duplicate",
+            "slot_copy_candidate",
+            "startup_alignment",
+            "unresolved",
+            "zero_candidate",
+        )
     )
     result["total"] = totals
     (OUT / "census.json").write_text(json.dumps(result, indent=2) + "\n")
