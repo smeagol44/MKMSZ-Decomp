@@ -1,8 +1,10 @@
 /* Partial views of texture slots, palette handles and their independent cache. */
 typedef unsigned int u32;
 typedef unsigned char byte;
+typedef struct { short storage, busy; } TextureSlot;
 typedef struct {
-    short flags, field2, width, height, draw_w, draw_h, storage, busy;
+    short flags, field2, width, height, draw_w, draw_h;
+    TextureSlot slot;
 } Texture;
 typedef struct { short index, active, size, field6; } Handle;
 typedef struct { byte *source; short refs, handle; } Palette;
@@ -27,15 +29,15 @@ extern void func_8001C110(int, short, short, short);
 void func_8001C0AC(short a, short b, short slot)
 {
     func_8001BF70(0, a, b, slot);
-    textures[slot].storage = 2;
-    textures[slot].busy = 0;
+    textures[slot].slot.storage = 2;
+    textures[slot].slot.busy = 0;
 }
 
 void func_8001C250(short a, short b, short slot)
 {
     func_8001C110(0, a, b, slot);
-    textures[slot].storage = 1;
-    textures[slot].busy = 0;
+    textures[slot].slot.storage = 1;
+    textures[slot].slot.busy = 0;
 }
 
 int texture_acquire(short width, short height)
@@ -45,14 +47,14 @@ int texture_acquire(short width, short height)
     u32 addr;
     for (i = 0x200; i < 0x300; i++) {
         t = &textures[i];
-        if (!t->busy && t->storage > 0 && t->width >= width && t->height >= height) {
-            t->busy = 1;
+        if (!t->slot.busy && t->slot.storage > 0 && t->width >= width && t->height >= height) {
+            t->slot.busy = 1;
             return i;
         }
     }
     for (i = 0x200; i < 0x300; i++) {
         t = &textures[i];
-        if (!t->busy && !t->storage) break;
+        if (!t->slot.busy && !t->slot.storage) break;
     }
     if (i == 0x300) return -1;
     width = (width + 31) & ~31;
@@ -64,7 +66,7 @@ int texture_acquire(short width, short height)
     texture_top = addr;
     t->draw_w = width;
     t->draw_h = height;
-    t->busy = 1;
+    t->slot.busy = 1;
     t->width = width;
     t->height = height;
     t->flags = (texture_mode << 5) | 0x80;
@@ -75,17 +77,25 @@ void texture_release(int id)
 {
     Texture *t = &textures[id];
     extern byte texture_limit[];
-    u32 next = (u32)texture_limit, addr;
+    u32 next = (u32)texture_limit;
+    u32 addr;
     int i;
-    if (t->busy) {
-        t->busy = 0;
-        if (t->storage > 0) return;
+    u32 base;
+    TextureSlot *slot;
+    if (t->slot.busy) {
+        t->slot.busy = 0;
+        if (t->slot.storage > 0) return;
         addr = texture_ptr[id];
         if (addr != texture_top) return;
-        for (i = 0x200; i < 0x300; i++) {
-            t = textures + i;
-            if (i != id && t->busy && !t->storage &&
-                addr < texture_ptr[i] && texture_ptr[i] < next)
+
+        /* Only releasing the top allocation requires finding its successor. */
+        i = 0x200;
+        t = &textures[0x200];
+        base = addr;
+        for (; i < 0x300; i++, t++) {
+            slot = &t->slot;
+            if (i != id && slot->busy && !slot->storage &&
+                base < texture_ptr[i] && texture_ptr[i] < next)
                 next = texture_ptr[i];
         }
         texture_top = next;

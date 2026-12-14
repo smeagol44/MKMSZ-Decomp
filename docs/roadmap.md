@@ -2,7 +2,7 @@
 
 ## 1. Recover allocator control flow
 
-Read [Task 5](task5.md). Preserve the 396 reviewed hashes. Compare the three edits in experiments/clone.c against the compiler's first jump pass. Resolve the missing null path without editing generated code. Check the storage subobject traversal and candidate pointer lifetime in texture_release. Investigate the strided deque initializer and stack allocation of actor_list_insert. For the Amulet, use the existing mask study to seek a portable version with identical bytes.
+Read [Task 5](task5.md). Preserve the 397 reviewed hashes. Compare the three edits in experiments/clone.c against the compiler's first jump pass. Resolve the missing null path without editing generated code. Investigate the strided deque initializer and stack allocation of actor_list_insert. For the Amulet, use the existing mask study to seek a portable version with identical bytes.
 
 ## 2. Work from the live queue
 

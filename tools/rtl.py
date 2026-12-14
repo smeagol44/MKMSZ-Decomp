@@ -40,7 +40,8 @@ def measure(rom):
         length = int(r["end"], 16) - int(r["start"], 16)
         if r["compiler"] != "gcc" or (
             length <= 512
-            and name not in ("controller_pool_init", "controller_clone_alloc")
+            and name
+            not in ("controller_pool_init", "controller_clone_alloc", "texture_release")
         ):
             continue
         goal = slice_at(rom, regions, dict(r, entry=r["start"], bytes=length))

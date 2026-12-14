@@ -168,6 +168,7 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(unpin(source, 15), source)
         self.assertNotIn("__asm__", unpin(source, 0))
         self.assertEqual(unpin(source, 3).count("__asm__"), 2)
+        self.assertNotIn("__asm__", Path("src/resources.c").read_text())
 
     def test_disjoint_units(self):
         groups = list(

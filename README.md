@@ -2,20 +2,20 @@
 
 An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for Nintendo 64, USA Rev. 0. The baseline is the original game. Supply your own clean, big-endian ROM.
 
-Both the assembly build and the mixed C/assembly build reproduce the 16 MiB input exactly. **396 of 403 attempted C functions match, covering 46,700 of 811,908 mapped CPU bytes (5.7519%).** The [Task 5 audit](docs/task5.md) measures 46,672 matching bytes in 805,904 bytes of provisional static flow (5.7913%). All 25 pickup entries match, including one GCC register-constrained implementation. The total number of game functions remains unknown.
+Both the assembly build and the mixed C/assembly build reproduce the 16 MiB input exactly. **397 of 403 attempted C functions match, covering 46,896 of 811,908 mapped CPU bytes (5.7760%).** The [Task 5 audit](docs/task5.md) measures 46,868 matching bytes in 805,904 bytes of provisional static flow (5.8156%). All 25 pickup entries match, including one GCC register-constrained implementation. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matched, relocated C | 46,700 |
+| Matched, relocated C | 46,896 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
-| MIPS assembly generated locally and reassembled | 764,784 |
+| MIPS assembly generated locally and reassembled | 764,588 |
 | File table rebuilt from the manifest | 2,064 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,596 |
 | Unclassified post-RSP gap passed through | 24 |
 | **Total** | **16,777,216** |
 
-The seven nonmatching C bodies describe 1,556 original bytes included in the generated assembly row. Most code is still generated from the input on each build. The table counts bytes by production method. Many package contents and data structures still need identification. Neither image is distributed.
+The six nonmatching C bodies describe 1,360 original bytes included in the generated assembly row. Most code is still generated from the input on each build. The table counts bytes by production method. Many package contents and data structures still need identification. Neither image is distributed.
 
 ## Build
 

@@ -90,7 +90,7 @@ start	end	unit	name	status	compiler	scope
 8001C0AC	8001C110	resources	func_8001C0AC	match	gcc	global
 8001C250	8001C2B4	resources	func_8001C250	match	gcc	global
 8001C2B4	8001C424	resources	texture_acquire	match	gcc	global
-8001C424	8001C4E8	resources	texture_release	nonmatch	gcc	global
+8001C424	8001C4E8	resources	texture_release	match	gcc	global
 8001C4E8	8001C528	resources	palette_cache_reset	match	gcc	global
 8001C528	8001C64C	resources	palette_acquire	match	gcc	global
 8001C64C	8001C6D0	resources	palette_release	match	gcc	global

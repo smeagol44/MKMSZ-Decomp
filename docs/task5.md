@@ -2,17 +2,17 @@
 
 ## What entered the build
 
-Against [merged Task 4](https://github.com/smeagol44/MKMSZ-Decomp/commit/25de2e59cffc69e6a1bc1ed6d121e4f5ea26479d), **91 additional functions and 17,200 bytes** match. The first 305 scope/name/hash records are unchanged. The [manifest](../config/functions.tsv) now contains 396 matches and seven nonmatches. One match uses explicit GCC register bindings. The other 395 account for 46,172 bytes.
+Against [merged Task 4](https://github.com/smeagol44/MKMSZ-Decomp/commit/25de2e59cffc69e6a1bc1ed6d121e4f5ea26479d), **92 additional functions and 17,396 bytes** match. The first 305 scope/name/hash records are unchanged. The [manifest](../config/functions.tsv) now contains 397 matches and six nonmatches. One match uses explicit GCC register bindings. The other 396 account for 46,368 bytes.
 
 | Reviewed additions | Functions | Bytes |
 |---|---:|---:|
 | [Task 4 backlog](../experiments/task4_review.tsv) | 78 | 11,664 |
-| Texture and palette acquisition | 2 | 660 |
+| Texture acquisition, release and palette acquisition | 3 | 856 |
 | Controller pool initialization and Shinnok's Amulet | 2 | 668 |
 | Child process at 80047318, three large address-derived routines and timed panels at 80079510 | 5 | 3,144 |
 | Further decision and combat routines after context changes | 4 | 1,064 |
 
-The O1/O2/O3 matrix produced 119/396/353 exact functions out of 403. O2 is the maintained build. The 50 contiguous GCC groups also passed joint assembly, symbol extent and digest checks. The 16 MiB assembly-first and mixed builds both passed cmp with the original USA Rev. 0 input and SHA-256 `9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6`. See [production totals](../README.md). The 46,700 matching bytes cover **5.7519% of 811,908 mapped CPU bytes**. Static flow reaches 46,672 of them in 805,904 bytes, including weak roots. Neither denominator establishes the number of original functions.
+The O1/O2/O3 matrix produced 119/397/354 exact functions out of 403. O2 is the maintained build. The 49 contiguous GCC groups also passed joint assembly, symbol extent and digest checks. The 16 MiB assembly-first and mixed builds both passed cmp with the original USA Rev. 0 input and SHA-256 `9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6`. See [production totals](../README.md). The 46,896 matching bytes cover **5.7760% of 811,908 mapped CPU bytes**. Static flow reaches 46,868 of them in 805,904 bytes, including weak roots. Neither denominator establishes the number of original functions.
 
 ## Reproduce locally
 
@@ -43,7 +43,7 @@ The decision pair at 800098BC and 800099B0 has adjacent extents and pointers at 
 
 The 584-byte restart path at 80005104, 868-byte decision at 8000A558 and 520-byte action at 8005B000 came from the exploratory tier. Inspect the restart target in 80004FE0 and data pointers at ROM 9B3E0 and A2164 respectively. Their entry sequences, complete control flow and relocated extents were reviewed separately. The 920-byte 80079510 process was two word edits away. A qualified halfword access at 800797D4 preserves address materialization before the input test. This code-generation choice does not establish that the original global had a volatile declaration. The search can now try that change on a recognized address/load pair.
 
-Texture acquisition keeps product, subtraction and alignment as separate expressions. Palette acquisition keeps failure and found exits distinct. Both use normal GCC O2. Writing the controller free list as a forward loop lets GCC reverse the induction and remove the extra counter. The last slot is explicitly terminated.
+Texture acquisition keeps product, subtraction and alignment as separate expressions. Palette acquisition keeps failure and found exits distinct. Both use normal GCC O2. Texture release walks the storage/busy subobject at +C. Initializing the index and cursor before copying the freed address into the loop bound puts the index assignment in the delay slot. This matched with both address registers constrained, then also with neither constrained. The maintained version uses ordinary C. Nine contiguous functions from 8001C250 through 8001C8D0 exclusive now form one jointly verified group, merging two previous groups. Writing the controller free list as a forward loop lets GCC reverse the induction and remove the extra counter. The last slot is explicitly terminated.
 
 **The pickup entry panel is complete at 25/25 and 6,404/6,404 bytes.** It includes the 19 distinct scoped record callbacks (1,900 bytes), the manager, three Fire processes, Temple map and Amulet. This scope excludes general engine dependencies. The Amulet evaluates both loop conditions after waiting, saves the take flag through the test and reloads the resume controller after the saved-entry write. The special unit uses `-fno-cse-skip-blocks` throughout, including both previously matched functions. GCC local register declarations bind taken, player, ax and px to registers 17, 6, 4 and 5. No generated instructions are edited. This is a constrained reconstruction, with no claim that the original compiler flags or declarations are known.
 
@@ -77,6 +77,15 @@ The 709 drafts span 64,884 bytes. Only 169/1,200 bounded extents matched. Weak l
 
 The historical replay retained SHA-256 `ba4d69272c4ad19e3b4256cff6cdee20905878b9535f6575f93ecda3ac569e7c` for the 879-entry baseline and `1ee1ba31ab4c89234dd3c06939bfc4678c4f2cf8dd60be126dd71a2749ebcca8` for Task 4 all.tsv. Its outstanding exact review queue is now empty. The first Task 5 score log has digest `9501d57aba047499e7fa7793c1083db5f3836d5185ded36d4f3d4165df6b4c5e`.
 
+### Current replay and cache costs
+
+With six workers, a clean sweep before the final release signature took 546.89 seconds (about 2,005 combined user and system CPU seconds under concurrent workloads). It made 11,326 compiler trials. The shared +684 field and the qualified-read experiment helped recover 80057D64 and 80079510. After adding the verified texture_release signature, the driver reused 2,091 results and ran 628 trials on the other 81 candidates in 29.27 seconds. It gained and lost no exact hits in that step. A second run reused all 2,172 results in 2.18 seconds. The final summary records 11,327 trials across cached and refreshed entries.
+
+The frozen plan with current context gives 1,800 linked, **716 exact and 67,060 draft bytes**. By increasing size bucket the exact counts are 386, 152, 127, 47, 4 and 0. The fresh rows still have the same 16 hits. Removing maintained extents with the live plan leaves 1,708 linked out of 2,080 and 629 exact drafts spanning 51,188 bytes. Of those, **90 are bounded**, 346 are address-derived and 193 follow a return. The other 1,451 candidates divide into 1,079 linked divergences and 372 without linked output. These are review and reconstruction workloads, with zero automatic admissions. The live search reused all results in 2.15 seconds after census generation.
+
+* build/scale/all.tsv SHA-256 `80df2406b8c628b9e2249442e6742c283016a417c31a33e1e4b50d6818217b6f`
+* build/scale/live-all.tsv SHA-256 `07a6151ac80b2192d2460114d767e93ed4ae88439e54522ee44302107c65e33f`
+
 ## Maintained source coverage
 
 These are [disjoint working groups](../tools/coverage_map.py) by source unit, with stage ownership first. Their denominators count attempted implementations. Authorship and precise subsystem boundaries remain open. In particular, decision routines include enemy-facing tests and action selection, without identifying every enemy. Actor/process includes eight fixed-point and pixel bounds helpers at 8003147C–80031564. The distance and floor comparisons in 800099B0 add coverage of physics consumers. A complete collision solver is still outside the reviewed set.
@@ -87,7 +96,7 @@ These are [disjoint working groups](../tools/coverage_map.py) by source unit, wi
 | Animation and actions | 82 / 82 | 7,076 / 7,076 |
 | Audio | 29 / 30 | 1,620 / 1,752 |
 | Decisions | 33 / 33 | 6,316 / 6,316 |
-| Graphics and resources | 32 / 34 | 5,588 / 6,088 |
+| Graphics and resources | 33 / 34 | 5,784 / 6,088 |
 | Library candidates | 9 / 9 | 344 / 344 |
 | Math | 10 / 10 | 740 / 740 |
 | Movement and combat | 40 / 40 | 4,888 / 4,888 |
@@ -116,15 +125,15 @@ The I conflict is the local call at osPfsIsPlug +94 hex. The compiler placed the
 
 ## Census and remaining effort
 
-There are **471 confirmed roots and 2,024 provisional candidates**, down from 2,114 provisional. The new SDK C entry already had a signature. The 467 reviewed extents cover 65,784 bytes plus four separate system roots in the root count. The unchanged signature census keeps the additional two PFS helper associations in the separate SDK ledger pending source review. Of the provisional entries 1,055 have direct/documentary evidence, 604 are address-derived and 365 follow a return. The current plan can try 2,081 extents, including 1,115 bounded. Review the shared, fragmented, system and open cases separately.
+There are **472 confirmed roots and 2,023 provisional candidates**, down from 2,114 provisional. The new SDK C entry already had a signature. The 468 reviewed extents cover 65,980 bytes plus four separate system roots in the root count. The unchanged signature census keeps the additional two PFS helper associations in the separate SDK ledger pending source review. Of the provisional entries 1,054 have direct/documentary evidence, 604 are address-derived and 365 follow a return. The current plan can try 2,080 extents, including 1,114 bounded. Review the shared, fragmented, system and open cases separately.
 
 * Both Fortress clone sites pass type 15 hex. 802EF29C targets 802EFDA8 and 802EF2AC targets 802EF304. The two Ghidra labels at +8 identify the frame setup inside each process. The preceding pair materializes a load into v1. Keep both full entries and the external labels for reference. No external metadata changed.
 * Two calls, three exception-handler jumps and one tail candidate enter 80096594. The 380 bytes through 80096710 exclusive terminate in eret. Keep one shared interval, without assigning exclusive ownership to one caller. The three slot-copy candidates and detached regions remain unresolved.
 * Of 140 jalr sites, 800393CC has 19 distinct stock record targets. This does not bound possible runtime state. 32 sites have an adjacent load to the jump register. The displacement is a lead only. See build/indirect.tsv.
 * Scanning all aligned raw returns outside the mapped CPU windows gives six in IPL3 and eleven in RSP windows. All five balanced-frame leads are in IPL3. This search misses compressed code, tail-only entries and other return conventions. No stage text end was moved.
 
-The disjoint build/ledger.tsv assigns 44,700 bytes to likely game C, 1,620 to audio C, 344 to other library candidates, 12,660 to verified SDK, 756 to the SDK variant, 5,736 to remaining masked signatures, 60 to startup assembly and 344 to context assembly. It counts the 36-byte maintained queue routine under SDK only. The balance of mapped bytes retains its flow or padding classification. Outside the CPU windows it accounts separately for 4,032 IPL3 bytes, 8,888 RSP window bytes, 4,193,424 data-window bytes, 10,672,316 unresolved package bytes, 1,086,624 fill bytes and the 24-byte post-RSP gap. Data labels express the current map and can contain unidentified material.
+The disjoint build/ledger.tsv assigns 44,896 bytes to likely game C, 1,620 to audio C, 344 to other library candidates, 12,660 to verified SDK, 756 to the SDK variant, 5,736 to remaining masked signatures, 60 to startup assembly and 344 to context assembly. It counts the 36-byte maintained queue routine under SDK only. The balance of mapped bytes retains its flow or padding classification. Outside the CPU windows it accounts separately for 4,032 IPL3 bytes, 8,888 RSP window bytes, 4,193,424 data-window bytes, 10,672,316 unresolved package bytes, 1,086,624 fill bytes and the 24-byte post-RSP gap. Data labels express the current map and can contain unidentified material.
 
-Seven maintained nonmatches occupy 1,556 original bytes. The remaining word edit distances are 21 for deque_init, 18 for texture_release, 30 for actor_list_insert, 63 for controller_clone_alloc, 63 for func_80035260, 22 for text_width and four for wess_tick_service. The [clone experiment](../experiments/clone.c) reduces 63 to three by constraining pointer allocation and changing load and update order. GCC still takes a different null branch and drops a jump and its delay slot. Keep the maintained implementation and assembly fallback while the aliasing and failure path are unresolved. Large routines need manual type and control-flow recovery before the compiler can score many of them. Review time cannot be projected reliably from compile time.
+Six maintained nonmatches occupy 1,360 original bytes. The remaining word edit distances are 21 for deque_init, 30 for actor_list_insert, 63 for controller_clone_alloc, 63 for func_80035260, 22 for text_width and four for wess_tick_service. The [clone experiment](../experiments/clone.c) reduces 63 to three by constraining pointer allocation and changing load and update order. GCC still takes a different null branch and drops a jump and its delay slot. Keep the maintained implementation and assembly fallback while the aliasing and failure path are unresolved. Large routines need manual type and control-flow recovery before the compiler can score many of them. Review time cannot be projected reliably from compile time.
 
 No game emulator or gameplay automation was used. The [manual validation protocol](runtime.md) still applies to scheduler timing, pickup persistence and the PS1 Bridge refresh question.
