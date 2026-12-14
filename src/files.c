@@ -1,0 +1,23 @@
+/* The stock table has 12-byte rows. Flag 1 selects the decoder. */
+typedef unsigned int u32;
+typedef struct {
+    u32 start;
+    u32 end;
+    u32 flag;
+} FileEntry;
+
+extern FileEntry file_table[];
+extern void func_8007C5D0(u32, u32, void *);
+extern void func_80001530(u32, void *, u32, int);
+
+int raw_file_load(int id, void *dst)
+{
+    if (file_table[id].flag == 1) {
+        func_8007C5D0(file_table[id].start,
+                      file_table[id].end - file_table[id].start, dst);
+    } else {
+        func_80001530(file_table[id].start, dst,
+                      file_table[id].end - file_table[id].start, 2);
+    }
+    return 1;
+}
