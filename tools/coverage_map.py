@@ -107,7 +107,10 @@ def ledger(regions, ownership, manifest, sdk, context):
             claimed[scope, addr] = label
 
     for r in sdk:
-        claim("global", int(r["start"], 16), int(r["size"]), "sdk_signatures")
+        label = {"I": "sdk_verified", "I+clear": "sdk_variant"}.get(
+            r.get("profile"), "sdk_masked_only"
+        )
+        claim("global", int(r["start"], 16), int(r["size"]), label)
     for r in context:
         claim("global", int(r["start"], 16), int(r["size"]), "context_asm")
     for r in manifest:
@@ -136,7 +139,14 @@ def ledger(regions, ownership, manifest, sdk, context):
 def main(rom):
     regions = layout()[0]
     by_name = {r.name: r for r in regions}
-    sdk = rows("config/sdk.tsv")
+    catalog = {r["start"]: r for r in rows("config/sdk.tsv")}
+    for r in rows("config/sdk_verified.tsv"):
+        existing = catalog.get(r["start"], r)
+        require(
+            all(existing[k] == r[k] for k in ("size", "name")), "SDK extent mismatch"
+        )
+        catalog[r["start"]] = r
+    sdk = list(catalog.values())
     ownership = rows(OUT / "ownership.tsv")
     manifest = records()
     write(

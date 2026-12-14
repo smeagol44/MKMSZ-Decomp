@@ -11,7 +11,7 @@ from layout import Region, digest, rows
 from native import records
 from rtl import unpin
 from scale import dependencies, options, search, signatures
-from sdk_exact import independent, pair, relocate
+from sdk_exact import clear_variant, independent, pair, relocate
 
 
 class FrontierTests(unittest.TestCase):
@@ -123,6 +123,24 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(
                 int(body["end"], 16) - int(body["start"], 16), int(r["bytes"])
             )
+
+    def test_sdk_evidence(self):
+        entries = rows("config/sdk_verified.tsv")
+        self.assertEqual(len(entries), 49)
+        self.assertEqual(sum(int(r["size"]) for r in entries), 13416)
+        variant = [r for r in entries if r["profile"] == "I+clear"]
+        self.assertEqual(
+            [r["start"] for r in variant], ["80094E00", "80094F7C", "80095040"]
+        )
+        for a, b in zip(variant, variant[1:]):
+            self.assertEqual(int(a["start"], 16) + int(a["size"]), int(b["start"], 16))
+        with self.assertRaises(ValueError):
+            clear_variant("unsupported source revision")
+        queue = next(r for r in entries if r["start"] == "8008ECA0")
+        self.assertIn(
+            queue["sha256"] + " global/func_8008ECA0",
+            Path("config/matches.sha256").read_text(),
+        )
 
     def test_sdk_fixups(self):
         self.assertIsNone(independent({("self", 123)}, "self"))
