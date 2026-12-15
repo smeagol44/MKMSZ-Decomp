@@ -9,6 +9,36 @@ extern int func_80035088(Actor *, int);
 extern int func_8004CF3C(Actor *, int);
 extern u16 field_802ECD88;
 
+extern short field_80111F98;
+extern int field_80111DB8, field_802E7E08, field_802C0FA4;
+extern int field_800A1600, field_800A1604;
+extern byte *field_80291C10;
+extern byte field_802C1B88[];
+extern int func_8002BA04(int, int);
+extern void func_80030E98(u16, short);
+extern void func_80031208(byte *, short, short);
+extern void func_8004AB0C(void), func_80060A3C(void);
+extern void func_8004B524(void);
+extern void func_8004B584(int, int, int, int);
+extern void func_8004B82C(void), func_8004BB64(void);
+extern void func_8004CBC4(Process);
+extern void func_8004D1BC(int, int, int, Actor *);
+extern void func_80064EC8(int, int, signed char, void *);
+extern void func_8007F19C(int);
+extern int func_80080F4C(int);
+
+typedef struct {
+    byte pad[0x6C];
+    int field6C;
+} ActionView6C;
+extern ActionView6C *field_800AF340[];
+
+/* Controller words 0x680-0x68B as written here (actors.h types 0x684 as a pointer). */
+typedef struct {
+    byte pad[0x680];
+    int field680, field684, field688;
+} ControllerWords680;
+
 #define TICK(test)                                                          \
     if (!(tick & 7))                                                        \
         func_80064D08(0x182, 3, 0, func_80064FA4());                        \
@@ -152,4 +182,158 @@ done:
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     func_80028564();
+}
+
+/* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
+ * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
+ * others reset to 0) sets offsets, spawns func_80060A3C and func_8004AB0C
+ * clones at the computed position, sets up the field648 actor, and runs a
+ * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
+ * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
+ * func_8004CBC4 process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
+void func_8004AB84(void)
+{
+    Actor *self = g_current_controller->actor;
+    Actor *saved_actor;
+    u32 saved_arg;
+    byte *saved_stream;
+    Controller *c;
+    short dx, dy;
+    u16 state;
+    int y;
+
+    if (controller_find_masked(0x700, 0xFFFF) != 0)
+        func_800328FC(g_current_controller->actor);
+    if (g_current_controller->action == 0x1A)
+        func_800328FC(g_current_controller->actor);
+    if (field_80111F98 == 2) {
+        if (g_current_controller->field656 < 0x60)
+            func_800328FC(g_current_controller->actor);
+        g_current_controller->field656 -= 0x60;
+    } else {
+        if (g_current_controller->field656 < 0x20)
+            func_800328FC(g_current_controller->actor);
+        g_current_controller->field656 -= 0x20;
+    }
+    if (field_80111F98 == 2)
+        func_8004D1BC(1, 0x22, 0, self);
+    else
+        func_8004D1BC(1, 0x1A, 0, self);
+    field_800BF308 = 1;
+    switch (field_80111F98) {
+    case 1:
+        func_80030E98(3, 0x2C);
+        field_80111DB8 = 0x5DC0;
+        field_802E7E08 = 0x1388;
+        break;
+    case 2:
+        func_80030E98(3, 0x2D);
+        field_80111DB8 = 0x6590;
+        field_802E7E08 = 0x84D0;
+        break;
+    case 0:
+        func_80030E98(3, 0x24);
+        field_80111DB8 = 0x7000;
+        field_802E7E08 = 0x55F0;
+        break;
+    default:
+        field_80111F98 = 0;
+        func_80030E98(3, 0x24);
+        field_80111DB8 = 0x7000;
+        field_802E7E08 = 0x55F0;
+        break;
+    }
+    if (func_80080F4C(7) == 3)
+        func_8007F19C(7);
+    func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
+    saved_arg = g_current_controller->args[6];
+    saved_stream = g_current_controller->stream;
+    g_current_controller->stream = (byte *)0xF88;
+    g_current_controller->args[6] = (u32)field_80291C10;
+    g_current_controller->args[7] = 6;
+    field_800A1604 = 0;
+    field_800A1600 = 2;
+    if (self->render & 0x10)
+        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - field_80111DB8;
+    else
+        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x + field_80111DB8;
+    y = g_current_controller->actor->y + field_802E7E08;
+    ((ControllerWords680 *)g_current_controller)->field684 = y;
+    field_802E7E08 = y;
+    field_802C0FA4 = g_current_controller->actor->z;
+    ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
+    controller_clone_alloc(0x100, func_80060A3C);
+    g_current_controller->stream = saved_stream;
+    c = controller_clone_alloc(0x100, func_8004AB0C);
+    c->arg0 = field_80111DB8;
+    c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    c->args[0] = field_802C0FA4;
+    g_current_controller->args[6] = saved_arg;
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    switch (field_80111F98) {
+    case 0:
+        dx = 0xD8;
+        g_current_controller->field648->field4C = 0;
+        g_current_controller->field648->field50 = 0;
+        g_current_controller->field648->field54 = 0;
+        dy = 0x54;
+        break;
+    case 1:
+        g_current_controller->field648->field4C = -0x200;
+        g_current_controller->field648->field50 = -0x6C;
+        g_current_controller->field648->field54 = 0;
+        dx = 0xB8;
+        dy = 0x16;
+        if (g_current_controller->actor->render & 0x10) {
+            g_current_controller->field648->field4C = 0x200;
+            g_current_controller->field648->field50 = 0x6C;
+        }
+        break;
+    case 2:
+        g_current_controller->field648->field4C = 0x200;
+        g_current_controller->field648->field50 = -0x6C;
+        g_current_controller->field648->field54 = 0;
+        dx = -0x7C;
+        dy = 0;
+        if (g_current_controller->actor->render & 0x10) {
+            g_current_controller->field648->field4C = -0x200;
+            g_current_controller->field648->field50 = 0x6C;
+        }
+        break;
+    }
+    func_80031208((byte *)g_current_controller->field648, dx, dy);
+    if (field_80111F98 == 0) {
+        func_8004B584(7, 0x12, -0x48, 0x2D);
+    } else {
+        saved_actor = g_current_controller->actor;
+        g_current_controller->actor = (Actor *)g_current_controller->args[6];
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor = saved_actor;
+    }
+    if (field_80111F98 == 1) {
+        g_current_controller->actor->tag = 0x700;
+        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field6C, 0);
+        if (state == 0x8000)
+            func_8004CBC4(func_8004BB64);
+        else
+            func_8004CBC4(func_8004B82C);
+        g_current_controller->actor->tag = 0;
+    } else {
+        func_8004CBC4(func_8004B82C);
+    }
+    animation_advance((byte *)g_current_controller->actor);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(3);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(4);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(5);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(5);
+    func_8004B524();
 }
