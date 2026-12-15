@@ -45,3 +45,13 @@ Read [Task 7](task7.md) and keep all 887 digests. Next steps:
 * Fix the last scheduling slot in 8007C620 and 8006A594.
 * Group the segment_* units into subsystems.
 * Extend SDK and ownership coverage.
+
+## After Task 8B
+
+Read [Task 8B](task8b/README.md) and keep all 1,053 digests. Run at most two concurrent workers. Next steps:
+
+* Finish wind 802F2DA8 (18 edits, source in experiments/task8b) and fortress 802ED6FC (110 edits).
+* Take the largest untouched roots next: 8002BADC, 80028F3C, 80012E04, 8005BFB0, 80036964 and 8001205C, then the fire, bridge and water overlays.
+* Add rodata placement for jump tables. That unlocks the 23 large roots that use one.
+* Give the segment_*_wN, stage_start_w1 and *_b units subsystem names once the evidence supports them.
+* 8006A594 and actor_list_insert stay open (see W7). Revisit them only with new evidence.
