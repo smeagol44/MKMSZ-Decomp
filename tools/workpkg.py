@@ -168,8 +168,8 @@ def assigned(scope, entry, size, explicit, frozen_exact, live_exact, nonmatch_ra
     pc = int(entry, 16)
     if any(s == scope and a < pc + size and pc < b for s, a, b in nonmatch_ranges):
         return "Opus", "maintained nonmatch"
-    if size > LARGE:
-        return "Opus", f"large function over {LARGE} bytes"
+    if size >= LARGE:
+        return "Opus", f"large function of {LARGE} bytes or more"
     if key in frozen_exact:
         return "Astra", "existing exact draft (frozen sweeps)"
     if key in live_exact:
