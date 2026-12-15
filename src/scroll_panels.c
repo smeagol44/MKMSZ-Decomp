@@ -292,6 +292,52 @@ void func_80021520(Book *book, Entry *entries, int index)
 HSCROLL_PANEL(func_800219A8, 3)
 HSCROLL_PANEL(func_80021EB4, 4)
 
+/* Layout 5: like layouts 2-4 but the two images start scrolled to the end
+ * and scroll back to the start. */
+void func_800223C0(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    Layout info;
+    /* count is set before the uploads and the wait length is a variable:
+     * both shift register priorities to the ROM's s7/fp choice. */
+    int tex1, prev, limit, scroll, tex2, count, i, j, z, top, bottom, wait;
+    Prim *p;
+    int x0, y0, x1, y1;
+    prev = -1;
+    info = field_800AD23C[5];
+    count = 0xEF;
+    limit = info.w[16];
+    tex1 = texture_acquire(info.w[16], info.w[17]);
+    textures[tex1].draw_w = info.w[16];
+    func_8001D6EC(1, func_8000322C(entries[index].base + book->pages[index].image), tex1,
+                  info.w[16], info.w[17]);
+    func_8001D7F0(1);
+    limit += info.w[6];
+    field_800EEB8C = field_80112014;
+    tex2 = texture_acquire(info.w[6], info.w[7]);
+    textures[tex2].draw_w = info.w[6];
+    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    wait = 2;
+    func_8001D7F0(1);
+    field_800EEB8C = field_80112014;
+    scroll = (limit - 0xB7) * info.w[19];
+    for (; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        top = scroll / info.w[19];
+        bottom = info.w[2] - top;
+        func_80020384(tex1, entries[index].palette - 0x80, -top + 0x44, 0x19, 5, -1, 0x0C084000);
+        func_80020384(tex2, entries[index].palette - 0x80, bottom + 0x44, 0x19, 5, -1, 0x0C084000);
+        DRAW_MASKS();
+        scroll -= 0 < scroll;
+        controller_wait(wait);
+    }
+    texture_release(tex1);
+    texture_release(tex2);
+    controller_wait(3);
+}
+
 /* Fixed three-image variant: entry offsets 3ACE8, 3C430 and 3CE40, the third
  * with its own palette. The scroll starts at 0x170 except for index 1 and
  * counts up to 0x170 for 600 frames. x2, x3 and y3 are kept as variables:
