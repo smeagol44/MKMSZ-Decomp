@@ -1,0 +1,16 @@
+scope	entry	bytes	family	role	best	score	neighbour
+global	80005DF4	296	global:decisions	primary	2	0.027	decisions
+global	80009C50	276	global:decisions	primary	4	0.058	decisions
+global	80004FE0	292	global:decisions	primary	10	0.137	decisions
+global	8000B71C	140	global:decisions	spare	7	0.2	decisions
+global	80037848	252	global:actor_transitions	primary	2	0.0317	actor_transitions
+global	8003C748	56	global:actor_transitions	primary	1	0.0714	actor_transitions
+global	80035FC0	292	global:actor_transitions	primary	6	0.0822	actor_transitions
+global	8003C780	92	global:actor_transitions	spare	2	0.087	actor_transitions
+global	80049434	268	global:special	primary	3	0.0448	special
+global	80070ECC	260	global:engine_math	primary	3	0.0462	engine_math
+global	80015EA4	132	global:engine_math	primary	4	0.1212	engine_math
+global	800711F0	116	global:engine_math	primary	4	0.1379	engine_math
+global	80015F80	88	global:engine_math	spare	5	0.2273	engine_math
+global	8005BEA0	164	global:actor_pair	primary	2	0.0488	actor_pair
+global	8002EF3C	208	global:actor_pair	primary	5	0.0962	actor_pair

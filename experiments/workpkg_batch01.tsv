@@ -1,0 +1,16 @@
+scope	entry	bytes	family	role	neighbors	task6_best
+global	80001618	216	F1_resident_io	primary	queue_setup	4
+global	80001C00	144	F1_resident_io	primary	controller_io	1
+global	80030178	144	F2_combat_streams	primary	combat/streams	3
+global	80030208	144	F2_combat_streams	primary	combat/streams	3
+global	8003278C	132	F3_actor_lifecycle	primary	actor_transitions/actor_lifecycle	2
+global	80032B48	228	F3_actor_lifecycle	primary	actor_lifecycle/history	2
+global	80026C28	100	F4_actor_pool	primary	actors	2
+global	80026CFC	68	F4_actor_pool	primary	actors	2
+global	8000B7A8	64	F5_decisions	primary	decisions/decision_checks	1
+global	8000E000	108	F5_decisions	primary	process_panels	1
+global	80030378	96	F2_combat_streams	spare	combat/streams	2
+global	80000B6C	240	F1_resident_io	spare	utility/platform	4
+global	80037848	252	F3_actor_lifecycle	spare	actor_transitions/process_launch	2
+global	8003DA84	240	F3_actor_lifecycle	spare	process_calls/actor_lifecycle	4
+overlay_wind	802F360C	140	F5_decisions	spare	wind	3

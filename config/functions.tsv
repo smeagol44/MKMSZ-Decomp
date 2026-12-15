@@ -992,3 +992,14 @@ start	end	unit	name	status	compiler	scope
 80071F58	80071F60	segment_8007	func_80071F58	match	gcc	global
 802F4194	802F432C	wind_segment_b	overlay_wind_func_802F4194	match	gcc	overlay_wind
 802F432C	802F448C	wind_segment_b	overlay_wind_func_802F432C	match	gcc	overlay_wind
+80001618	800016F0	segment_wp_80001618	func_80001618	match	gcc	global
+80001C00	80001C90	segment_wp_80001c00	func_80001C00	match	gcc	global
+80030178	80030208	segment_wp_80030178	func_80030178	match	gcc	global
+80030208	80030298	segment_wp_80030208	func_80030208	match	gcc	global
+8003278C	80032810	segment_wp_8003278c	func_8003278C	match	gcc	global
+80032B48	80032C2C	segment_wp_80032b48	func_80032B48	match	gcc	global
+80026C28	80026C8C	segment_wp_80026c28	func_80026C28	match	gcc	global
+80026CFC	80026D40	segment_wp_80026cfc	func_80026CFC	match	gcc	global
+8000B7A8	8000B7E8	segment_wp_8000b7a8	func_8000B7A8	match	gcc	global
+8000E000	8000E06C	segment_wp_8000e000	func_8000E000	match	gcc	global
+80037848	80037944	segment_wp_80037848	func_80037848	match	gcc	global

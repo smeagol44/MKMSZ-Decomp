@@ -1,0 +1,9 @@
+scope	entry	owner	reason
+global	80024650	Opus	maintained nonmatch actor_list_insert
+global	80083D38	Opus	maintained nonmatch wess_tick_service
+global	8006A594	Opus	maintained nonmatch
+global	8007C620	Opus	maintained nonmatch
+global	8004D0F0	Astra	roadmap recovery item
+overlay_temple	802EDF2C	Astra	roadmap recovery item
+global	80017F68	Astra	roadmap stub
+global	8008FB70	Astra	roadmap stub
