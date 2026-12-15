@@ -163,3 +163,19 @@ replay8a:
 
 unlinked: census
 	$(PYTHON) tools/unlinked.py "$(ROM)" "$(M2C)" -j "$(JOBS)"
+
+# Matching work packages. Packages hold target assembly: keep them outside git.
+WP_PLAN ?= experiments/workpkg_batch01.tsv
+WP_BATCH ?= batch01
+WP_OUT ?= ../mkmsz-packages
+.PHONY: workpkg workpkg-selftest workpkg-receipt
+# Needs build/scale/live-all.tsv from `make scale-live` so existing exact drafts are screened out.
+workpkg: census
+	$(PYTHON) tools/workpkg.py export "$(ROM)" "$(WP_PLAN)" --batch "$(WP_BATCH)" --out "$(WP_OUT)" --keep-going
+
+workpkg-selftest:
+	$(PYTHON) tools/workpkg.py selftest
+
+# Fresh full-ROM build of the checked-out integration commit: make workpkg-receipt WP_COMMIT=<sha> WP_EXPECT="global_8000E000 ..."
+workpkg-receipt:
+	$(PYTHON) tools/workpkg.py receipt "$(ROM)" --commit "$(WP_COMMIT)" --expect $(WP_EXPECT) --out "$(WP_OUT)/receipt-$(WP_COMMIT).json"
