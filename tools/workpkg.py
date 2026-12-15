@@ -1000,7 +1000,8 @@ def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=Non
     require(not clash, f"{key}: extended range {pc:08X}-{end:08X} overlaps "
             + ", ".join(f"{why} ({a:08X}-{b:08X})" for a, b, why in clash[:3]))
     following = min((a for a, _, _ in others if a >= pc + n), default=None)
-    require(following is None or following >= end, f"{key}: next function at {following:08X} starts before {end:08X}")
+    require(following is None or following >= end,
+            f"{key}: next function at {following or 0:08X} starts before {end:08X}")
     if not quiet:
         print("\n".join(word_diff(goal + tail, trial, pc)))
         after = f"next function at {following:08X}" if following is not None else "no later function"
