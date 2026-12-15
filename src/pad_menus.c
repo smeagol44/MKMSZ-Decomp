@@ -55,7 +55,8 @@ typedef struct {
     int f0;
     int f4;
     int f8;
-    byte padC[0x2C];
+    int fC;
+    int f10[10];
     int f38[8];
     int f58;
     int f5C;
@@ -63,7 +64,9 @@ typedef struct {
     int f64;
     int f68;
     int f6C;
-    byte pad70[0xC];
+    int f70;
+    int f74;
+    int f78;
 } SaveRecord;
 
 typedef struct {
@@ -125,6 +128,11 @@ extern Offsets9 field_800AEC80;
 extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18[];
 extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
 extern void func_8007BC44(void);
+extern int g_live_inventory[10];
+extern short field_8009A8CC, field_800C11B2, field_802C1A04;
+extern int field_800A1620, field_800EEC1C, field_8009FBF0;
+extern u32 stage_awards;
+extern byte field_80291C0C;
 extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
 extern byte field_800AE948[];
 extern byte field_800AF124[], field_800AF140[], field_800AF158[];
@@ -676,6 +684,52 @@ void func_8007816C(Controller *self)
         prev = PAD;
         controller_wait(1);
     }
+}
+
+/* Restores run state from save record `slot` of field_800B9BE0: stage_id
+   (+0x4), field_800A5FAA (+0x8), lives (+0x74), field_8011200C (+0xC),
+   g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
+   shorts (+0x58..+0x6C; +0x64 is also passed to func_8007FF14) and
+   field_801AE45C (+0x78); then clears run fields and starts func_80016080.
+   Called by func_8007816C. */
+void func_80078A18(int slot)
+{
+    int i;
+    int value;
+
+    stage_id = field_800B9BE0.records[slot].f4;
+    field_800A5FAA = field_800B9BE0.records[slot].f8;
+    lives = field_800B9BE0.records[slot].f74;
+    field_8011200C = field_800B9BE0.records[slot].fC;
+    for (i = 0; i < 10; i++) {
+        g_live_inventory[i] = field_800B9BE0.records[slot].f10[i];
+    }
+    for (i = 0; i < 8; i++) {
+        field_801114C8[i] = field_800B9BE0.records[slot].f38[i];
+    }
+    field_800A5FA8 = difficulty = field_800B9BE0.records[slot].f58;
+    field_800A5FA4 = field_800B9BE0.records[slot].f5C;
+    field_800A5FA6 = field_800B9BE0.records[slot].f60;
+    field_800A5FAE = value = field_800B9BE0.records[slot].f64;
+    func_8007FF14(value);
+    field_8009A8CC = field_800B9BE0.records[slot].f68;
+    field_800A5FAC = field_800B9BE0.records[slot].f6C;
+    field_801AE45C = field_800B9BE0.records[slot].f78;
+    controller_remove_masked(0, 0);
+    func_8007F548();
+    func_80064AF4();
+    func_80064AC4();
+    field_802E72C8 = 0;
+    field_800C11B2 = 0;
+    field_800A1620 = 0;
+    field_800EEC1C = 0;
+    field_802C1A04 = 0;
+    field_8009FBF0 = 0;
+    g_stage_selector = 0;
+    stage_awards = 0;
+    field_80291C0C = 1;
+    controller_clone_alloc(0x15, func_80016080);
+    func_80028564();
 }
 
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
