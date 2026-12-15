@@ -1,0 +1,49 @@
+#include "action_calls.h"
+extern void func_80030E98(u16, short), func_80053028(int, int, int, int);
+extern void func_800579D4(void), func_800541D4(void);
+extern void func_8005EDD4(void);
+extern int func_8002B690(Actor *);
+extern void player_set_horizontal_velocity(byte *, u32);
+
+void func_8004FD64(void)
+{
+    Actor *actor = g_current_controller->actor;
+    if (!g_current_controller->field654)
+        func_800328FC(actor);
+    func_80053028(2, 0, 0, 0);
+    func_800579D4();
+    if (func_8002B690(g_current_controller->actor) == 0x8000) {
+        if ((int)g_current_controller->args[6] > 0) {
+            actor->render |= 0x10;
+            player_set_horizontal_velocity((byte *)actor, 0x32666);
+        } else {
+            actor->render &= ~0x10;
+            player_set_horizontal_velocity((byte *)actor, -0x32666);
+        }
+        g_current_controller->stream = (byte *)g_current_controller->args[6];
+        g_current_controller->args[6] = actor->x + (actor->render & 0x10 ? -0x1E00 : 0x1E00);
+        g_current_controller->arg0 = actor->z;
+        g_current_controller->records = 0;
+        g_current_controller->args[0] = 0;
+        controller_clone_alloc(0x15, func_8005EDD4);
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 13, -0x5A3D7, 0x7851, 5, 30);
+        func_800541D4();
+    } else {
+        if ((int)g_current_controller->args[6] > 0) {
+            actor->render |= 0x10;
+            player_set_horizontal_velocity((byte *)actor, 0x1CCCC);
+        } else {
+            actor->render &= ~0x10;
+            player_set_horizontal_velocity((byte *)actor, -0x1CCCC);
+        }
+        g_current_controller->stream = (byte *)g_current_controller->args[6];
+        g_current_controller->args[6] = actor->x + (actor->render & 0x10 ? -0x1E00 : 0x1E00);
+        g_current_controller->arg0 = actor->z;
+        g_current_controller->records = 0;
+        g_current_controller->args[0] = 0;
+        controller_clone_alloc(0x15, func_8005EDD4);
+        func_80030E98(4, 32);
+    }
+    func_800328FC(actor);
+}
