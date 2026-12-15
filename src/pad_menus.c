@@ -441,6 +441,9 @@ extern byte field_800A6D32;
 extern int field_800C11E0;
 extern byte field_800AEA60[], field_800AED1C[], field_800AED24[], field_800AED40[];
 extern byte field_800AED58[], field_800AED6C[], field_800AED84[], field_800B2760[];
+extern byte field_800B22DC[], field_800AEC94[], field_800AECA8[];
+extern int func_800786C0(short *, short *, short *, short *);
+extern void func_80078A18(int);
 extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
 extern int func_8007AD84(int, Controller *);
 extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
@@ -613,6 +616,120 @@ void func_80078C40(void)
         c->arg0 = sel;
         c->records = (struct Pickup *)6;
         c->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Save-slot list. Returns through func_8007AD84 when func_8003C2A0 or
+   func_8003C5CC report a status; shows a three-frame message, then
+   func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
+   nonzero). The list is laid out by func_800786C0(w, x, y, ids), which
+   returns the entry count; the extra last row leaves. Button 2 on an entry
+   shows a message until field_800A0318 is set or button 2 is pressed, then
+   calls func_80078A18(ids[sel]). Hypothesis: a load-game screen. */
+void func_8007816C(Controller *self)
+{
+    short w[16];
+    short x[16];
+    short y[16];
+    short ids[16];
+    int sel;
+    int prev;
+    int count; /* read before its first assignment on the first frame, as in the ROM */
+    int status;
+    int remaining;
+    int width;
+
+    sel = 0;
+    prev = -1;
+    self->records = (struct Pickup *)-1;
+    status = func_8003C2A0();
+    if (status == 0) {
+        status = func_8003C5CC();
+    }
+    if (status != 0) {
+        func_8007AD84(status, self);
+        return;
+    }
+    for (;;) {
+        remaining = 2;
+        do {
+            func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+            func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+            func_8001CA88(field_800AEC94, 160, 75, 0, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AECA8, 160, 90, 0, field_800B15B0, 0x3DF, 1);
+            controller_wait(1);
+            remaining--;
+        } while (remaining != -1);
+        status = func_8003C2E8(&field_800B9BE0);
+        if (status == 0) {
+            break;
+        }
+        if (func_8007AD84(status, self) == 0) {
+            return;
+        }
+    }
+    for (;;) {
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel++;
+        }
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel--;
+        }
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == count) {
+                return;
+            }
+            prev = PAD;
+            func_8003C5CC();
+            while (field_800A0318 == 0) {
+                if (PRESSED(2)) {
+                    break;
+                }
+                func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                prev = PAD;
+                controller_wait(2);
+            }
+            func_8003C5CC();
+            func_80078A18(ids[sel]);
+        }
+        func_80073CEC(field_800B22DC, 0x3C0, 0, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C1, 120, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C2, 220, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C3, 0, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C4, 120, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C5, 220, 120, 0);
+        func_8001CA88(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        count = func_800786C0(w, x, y, ids);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
+        if (sel > count) {
+            sel = 0;
+        }
+        if (sel < 0) {
+            sel = count;
+        }
+        if (sel == count) {
+            func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
+        } else {
+            func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
+        }
         prev = PAD;
         controller_wait(1);
     }
