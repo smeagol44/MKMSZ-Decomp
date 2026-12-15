@@ -1,0 +1,49 @@
+#include "action_calls.h"
+extern byte *pickup_resources, *field_802C1BFC;
+extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern void func_80081148(int);
+extern void texture_release(int id);
+extern void palette_release(short id);
+extern void controller_remove(Controller *target);
+extern void func_80028564(void);
+extern void animation_rate_init(u16 period);
+extern void animation_rate_advance(void);
+#define STREAM_INT (*(int *)&g_current_controller->stream)
+
+void func_802ED7B8(void)
+{
+    byte *saved = pickup_resources;
+    short i;
+    int limit;
+    Actor *a;
+    int unused[6];
+
+    pickup_resources = field_802C1BFC;
+    g_current_controller->actor = 0;
+    func_8005EF5C(1, field_802C1BFC + 0x1CD38, -0x28D00, -0x3358, 0, 0);
+    pickup_resources = saved;
+    controller_remove(g_current_controller->actor->field4);
+    i = 0;
+    limit = STREAM_INT;
+    animation_rate_init(1);
+    a = g_current_controller->actor;
+    ((short *)&a->scale)[1] = 0x1C0;
+    ((short *)&a->scale)[0] = 0x1C0;
+    gameplay_sfx_wrapper(0x1EA, 0x12, 0);
+    do {
+        animation_rate_advance();
+        controller_wait(2);
+    } while (++i < 60);
+    func_80081148(0x12);
+    gameplay_sfx_wrapper(0x22F, 0, 0);
+    STREAM_INT -= 8;
+    while (limit < STREAM_INT) {
+        animation_advance((byte *)g_current_controller->actor);
+        STREAM_INT -= 8;
+        controller_wait(2);
+    }
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release((short)g_current_controller->actor->texture_copy);
+    palette_release(g_current_controller->actor->palette + 0x80);
+    func_80028564();
+}
