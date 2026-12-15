@@ -18,3 +18,5 @@ __pycache__/
 SLUS*
 /.venv
 /.toolchain
+/mkmsz-wp-*
+*.tar.gz
