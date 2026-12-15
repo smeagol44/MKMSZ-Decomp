@@ -238,14 +238,15 @@ class WorkPackageTest(unittest.TestCase):
     TAIL_SOURCE = ("void wp_tail_callee(int);\n\n"
                    "void wp_tail_fixture(int a)\n{\n    for (;;) {\n        wp_tail_callee(a);\n    }\n}\n")
 
-    def tail_fixture(self, label, extent_words=None, rom_patch=None, census_next=None, repo_rows=()):
+    def tail_fixture(self, label, extent_words=None, rom_patch=None, census_next=None, repo_rows=(),
+                     text=None, rom_words=None):
         """A synthetic package whose extent ends at the loop's final jump, a blank ROM image that holds
         the compiled words (and, unless patched, the same epilogue after the extent) and a fake census."""
         pc = 0x80001000
         folder = self.root / ("tail-" + label)
         source = folder / "tail.c"
         source.parent.mkdir(parents=True)
-        source.write_text(self.TAIL_SOURCE)
+        source.write_text(text or self.TAIL_SOURCE)
         callee = dict(address="80001400", name="wp_tail_callee", declaration=None, declaration_source=None,
                       verified=False)
         info = dict(key="global_80001000", scope="global", start="80001000", label="wp_tail_fixture",
@@ -262,6 +263,8 @@ class WorkPackageTest(unittest.TestCase):
         image[off:off + len(code)] = code
         if rom_patch is not None:
             image[off + rom_patch:off + rom_patch + 4] = bytes(4)
+        for at, word in (rom_words or {}).items():  # ROM offsets relative to the fixture's start
+            image[off + at:off + at + 4] = word.to_bytes(4, "big")
         goal = code[:n]
         info.update(end=f"{pc + n:08X}", bytes=n, sha256=workpkg.digest(goal), rom_start=f"{off:06X}",
                     region_vma=f"{region.vma:08X}", family="tail", role="primary")
@@ -300,6 +303,8 @@ class WorkPackageTest(unittest.TestCase):
         self.assertEqual((plain["exact"], plain["score"]), (False, k))
         rec = self.accept(f)
         self.assertEqual((rec["accepted"], rec["tail"], rec["end"]), (True, k, f"{0x80001000 + len(f['code']):08X}"))
+        self.assertTrue(0x80001000 <= int(rec["loop_target"], 16) < 0x80001000 + f["n"])
+        self.assertEqual(rec["attributed"], [])
         folder = f["state"] / f["key"]
         self.assertEqual((folder / "match.c").read_text(), self.TAIL_SOURCE)
         self.assertFalse((folder / "match.json").exists())
@@ -331,6 +336,34 @@ class WorkPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from the ROM"):
             self.accept(f)
         self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
+    def test_accept_tail_rejects_fall_through(self):
+        # A plain call: cutting the extent after the jal leaves an epilogue that the call returns into.
+        text = "void wp_tail_callee(int);\n\nvoid wp_tail_fixture(int a)\n{\n    wp_tail_callee(a);\n}\n"
+        f = self.tail_fixture("fall", text=text, extent_words=4)
+        with self.assertRaisesRegex(ValueError, "does not end with an unconditional jump back"):
+            self.accept(f)
+        self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
+    def test_accept_tail_rejects_alternate_entry(self):
+        ok = self.tail_fixture("entry-probe")
+        tail_start = 0x80001000 + ok["n"]
+        far = len(ok["code"]) + 0x40  # some other code in the same region
+        cases = {
+            "jump": 0x08000000 | ((tail_start & 0x0FFFFFFF) >> 2),            # j into the tail
+            "slot": 0x0C000000 | (((0x80001000 + len(ok["code"]) - 4) & 0x0FFFFFFF) >> 2),  # jal to the jr ra slot
+            "pointer": tail_start + 4,                                          # a jump-table word
+        }
+        for label, word in cases.items():
+            f = self.tail_fixture("entry-" + label, rom_words={far: word})
+            with self.assertRaisesRegex(ValueError, "is referenced"):
+                self.accept(f)
+            self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+        # A branch elsewhere in the region whose target is the tail counts too.
+        b = 0x10000000 | (((tail_start - (0x80001000 + far + 4)) >> 2) & 0xFFFF)  # b tail_start
+        f = self.tail_fixture("entry-branch", rom_words={far: b})
+        with self.assertRaisesRegex(ValueError, "is referenced"):
+            self.accept(f)
 
     def test_accept_tail_rejects_non_epilogue(self):
         f = self.tail_fixture("jump")

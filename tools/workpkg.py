@@ -833,6 +833,90 @@ def epilogue_word(word):
     return op in (0x23, 0x37) and rs == 29 and rt in SAVED   # lw/ld saved register, N(sp)
 
 
+BRANCH_OPS = {0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17}     # beq bne blez bgtz and the likely forms
+REGIMM_BRANCHES = {0x00, 0x01, 0x02, 0x03, 0x10, 0x11, 0x12, 0x13}  # bltz bgez (likely, al)
+
+
+def transfer_target(word, at):
+    """Target of a direct j/jal or branch at address AT, else None (jr/jalr have no static target)."""
+    op = word >> 26
+    if op in (0x02, 0x03):
+        return ((at + 4) & 0xF0000000) | ((word & 0x03FFFFFF) << 2)
+    off = ((word & 0xFFFF) ^ 0x8000) - 0x8000
+    if op in BRANCH_OPS or (op == 0x01 and (word >> 16) & 31 in REGIMM_BRANCHES) \
+            or (op == 0x11 and (word >> 21) & 31 == 0x08):                      # bc1f/bc1t
+        return (at + 4 + (off << 2)) & 0xFFFFFFFF
+    return None
+
+
+def loop_jump_target(word, at):
+    """Target of an unconditional j or `b` (beq $0,$0) at AT, else None."""
+    if word >> 26 == 0x02 or (word >> 16) == 0x1000:
+        return transfer_target(word, at)
+    return None
+
+
+def visible_regions(scope):
+    """Regions whose code or data can name an address in SCOPE: the scope itself, resident code and
+    data, and, for an overlay, the data file that the layout places right after it. A global tail is
+    reachable from every overlay as well."""
+    regions = layout()[0]
+    names = {"global", "startup", scope} | {r.name for r in regions if r.name.startswith("resident_data")
+                                             or r.name == "file_table"}
+    for i, r in enumerate(regions):
+        if r.name == scope and i + 1 < len(regions) and regions[i + 1].name.endswith("_data"):
+            names.add(regions[i + 1].name)
+        if scope == "global" and (r.role == "cpu" or r.name.endswith("_data")):
+            names.add(r.name)
+    return [r for r in regions if r.name in names]
+
+
+def tail_references(rom, scope, lo, hi, skip=(), elsewhere=None):
+    """Every static reference in ROM to an address in [LO, HI) that SCOPE's code could follow: direct
+    jumps and calls, branches inside SCOPE, %hi/%lo address pairs and absolute words (jump tables,
+    function pointers). SKIP holds ROM offsets to ignore (the tail itself). Fails closed: data that
+    merely looks like a reference also counts.
+
+    Overlays share one VMA, so resident code can name an address that belongs to another overlay.
+    ELSEWHERE maps such addresses (function entries in other overlay scopes) to their owner; a
+    reference from outside SCOPE to exactly one of them is returned as attributed, not as a reference.
+    Returns (references, attributed)."""
+    found, attributed = [], []
+    elsewhere = elsewhere or {}
+
+    def note(where, kind, value, external):
+        if external and value in elsewhere:
+            attributed.append(f"{where}: {kind} {value:08X} = {elsewhere[value]}")
+        else:
+            found.append(f"{where}: {kind} {value:08X}")
+    for r in visible_regions(scope):
+        code = r.role in ("cpu", "asm")
+        lui = {}
+        for off in range(r.start, r.end - 3, 4):
+            if off in skip:
+                continue
+            word = int.from_bytes(rom[off:off + 4], "big")
+            at = r.vma + off - r.start
+            where = f"{r.name} {at:08X} (ROM {off:06X})"
+            external = r.name != scope
+            if lo <= word < hi:
+                note(where, "word", word, external)
+            if not code:
+                continue
+            op, rs, rt = word >> 26, (word >> 21) & 31, (word >> 16) & 31
+            target = transfer_target(word, at)
+            if target is not None and lo <= target < hi and (op in (0x02, 0x03) or r.name == scope):
+                note(where, "transfer to", target, external)
+            if op == 0x0F:
+                lui[rt] = (at, (word & 0xFFFF) << 16)
+            elif op in (0x09, 0x0D) and rs in lui and at - lui[rs][0] <= 64:
+                imm = word & 0xFFFF
+                value = (lui[rs][1] + (((imm ^ 0x8000) - 0x8000) if op == 0x09 else imm)) & 0xFFFFFFFF
+                if lo <= value < hi:
+                    note(where, f"address built from {lui[rs][0]:08X} is", value, external)
+    return found, attributed
+
+
 def occupied(repo, census, scope, entry):
     """(start, end, label) of every other known function in SCOPE: maintained C, SDK ranges,
     census entries and frontier rows. ENTRY's own census and frontier rows are left out."""
@@ -905,6 +989,25 @@ def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=Non
         bad = next(i for i in range(0, len(extra), 4) if extra[i:i + 4] != tail[i:i + 4])
         raise ValueError(f"{key}: tail word at {pc + n + bad:08X} differs from the ROM")
     require(distance(goal + tail, trial) == 0, f"{key}: extended target does not score 0")
+    # The tail must be unreachable: the extent's last transfer is an unconditional jump back into
+    # the extent (its delay slot is the extent's last word), and nothing else names a tail address.
+    last = struct.unpack(">I", goal[n - 8:n - 4])[0] if n >= 8 else 0
+    back = loop_jump_target(last, pc + n - 8)
+    require(back is not None and pc <= back < pc + n,
+            f"{key}: the extent does not end with an unconditional jump back into itself "
+            f"({rz.Instruction(last, pc + n - 8).disassemble()}), so the code after it may run")
+    elsewhere = {}
+    if scope != "global":
+        for r in rows(Path(census) / "entries.tsv"):
+            if r["scope"] not in (scope, "global"):
+                elsewhere.setdefault(int(r["entry"], 16), f"{r['scope']} census entry {r['entry']}")
+        for r in rows(Path(repo) / "config/functions.tsv"):
+            if r["scope"] not in (scope, "global"):
+                elsewhere.setdefault(int(r["start"], 16), f"{r['scope']} {r['name']}")
+    refs, attributed = tail_references(rom, scope, pc + n, end, skip=set(range(off + n, off + n + 4 * k, 4)),
+                                       elsewhere=elsewhere)
+    require(not refs, f"{key}: the tail {pc + n:08X}-{end:08X} is referenced: " + "; ".join(refs[:4])
+            + (f" and {len(refs) - 4} more" if len(refs) > 4 else ""))
     own = next((r for r in rows(Path(census) / "entries.tsv")
                 if r["scope"] == scope and r["entry"] == info["start"]), None)
     require(own is not None and own["ranges"] == f"{pc:08X}-{pc + n:08X}",
@@ -925,7 +1028,7 @@ def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=Non
                   tail=k, extended_score=0, seconds=round(time.monotonic() - started, 2), error=None,
                   note=note or f"accept-tail: extent exact, {k} dead epilogue words equal the ROM",
                   package_sha256=info["sha256"], match_sha256=digest(trial), end=f"{end:08X}",
-                  extent_end=info["end"])
+                  extent_end=info["end"], loop_target=f"{back:08X}", attributed=attributed)
     folder = Path(state) / key
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "attempts.jsonl").open("a") as f:
