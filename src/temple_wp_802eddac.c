@@ -1,0 +1,28 @@
+#include "action_calls.h"
+#include "restart.h"
+extern byte field_8009F988[];
+extern void func_8002B574(void);
+extern void func_80039564(void);
+extern void func_802EDA3C(void);
+extern void func_8003BA64(void);
+extern void pickup_action(void);
+extern int D_802F19DC[];
+
+void func_802EDDAC(void)
+{
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    g_current_controller->action = 0x308;
+    g_current_controller->args[4] = (u32)func_8002B574;
+    g_current_controller->args[7] = 5;
+    D_802F19DC[12] = 0x20;
+    g_current_controller->arg0 = (u32)D_802F19DC;
+    controller_clone_alloc(0x15, func_80039564);
+    gameplay_sfx_wrapper(0x34, 0, func_80064FA4());
+    func_800321D0(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
+    func_8003BA64();
+    player_actor->flags &= 0xFFFF7FFF;
+    controller_clone_alloc(0x15, func_802EDA3C);
+    actor_clear_motion(player_actor);
+    g_current_controller->request = 0;
+    RESUME_WITH_TARGET(pickup_action);
+}

@@ -1,0 +1,40 @@
+#include "action_calls.h"
+extern void func_80034578(void), func_80034658(void), func_80032D28(void);
+extern void func_8005BB84(short);
+extern byte *func_8005BF44(int, short);
+extern short field_802ECCC8;
+extern short field_800C11B4;
+extern short field_802E83E0;
+extern short field_800A15B8[];
+void func_8005BC8C(Actor *a)
+{
+    Controller *saved, *c;
+    func_80032880(a);
+    field_802ECCC8 = 0;
+    field_800C11B4 = 0;
+    func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
+    field_802E83E0 = 0x300;
+    if (field_802C194C != g_player_controller)
+        g_current_controller->args[7] = (u32)func_8005BF44(0, 0x26);
+    else
+        g_current_controller->args[7] = (u32)func_8005BF44(1, field_800A15B8[a->field78]);
+    g_current_controller->args[6] = (u32)field_802C194C->actor;
+    func_8002FE54(0, 0x23);
+    func_80034578();
+    saved = g_current_controller;
+    c = field_802C194C;
+    saved->field640 = c;
+    saved->field63C = c->actor;
+    c->actor->flags |= 0x100;
+    g_current_controller = c;
+    func_80031EF0(c->actor);
+    func_80034658();
+    func_80032D28();
+    g_current_controller->actor->flags &= ~0x20;
+    func_80034578();
+    g_current_controller->field640 = saved;
+    g_current_controller->field63C = saved->actor;
+    g_current_controller = saved;
+    field_800BF308 = 1;
+    func_8005BB84(0x504);
+}
