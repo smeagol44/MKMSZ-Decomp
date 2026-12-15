@@ -7,11 +7,10 @@
    reports the cursor to its controller (fields 0x6F4-0x6FC). What the screens
    are (options, code entry) is a hypothesis from their behaviour. */
 
-extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC;
+extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
 extern unsigned int lives;
 extern short field_801AE45C;
 extern signed char field_800A5FAF;
-extern u16 field_800A5FAE;
 extern volatile u16 field_800BF2EE[];
 #define PAD field_800BF2EE[0]
 extern byte field_800B15B0[], field_800B1D80[], field_800B20B4[], field_800B22B8[], field_800B273C[];
@@ -31,6 +30,15 @@ extern void func_8008E880(char *, char *, int);
 extern void func_80077850(short *);
 extern void func_80077958(short *, int);
 extern void func_80077A28(int, int, int, int);
+
+extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
+extern void func_8007F548(void);
+extern int stage_id;
+extern u16 g_stage_selector;
+extern int field_800A0318, field_8011200C, field_802E72C8;
+extern void stock_default_inventory_loader(void);
+extern void func_8000D260(void);
+extern int func_8003C5CC(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define PRESSED(bit) ((PAD & (bit)) && !(prev & (bit)))
@@ -398,6 +406,213 @@ void func_8007739C(Controller *self)
             }
             editing = 1;
         }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    byte padC[0x2C];
+    int f38[8];
+    int f58;
+    int f5C;
+    int f60;
+    int f64;
+    int f68;
+    int f6C;
+    byte pad70[0xC];
+} SaveRecord;
+
+typedef struct {
+    int f0;
+    int used[14];
+    byte pad3C[0x20];
+    SaveRecord records[14];
+} SaveBuffer;
+
+extern SaveBuffer field_800B9BE0;
+extern short field_801114C8[8];
+extern short field_802C0F94, field_8009AFF6;
+extern char field_800A632C[5];
+extern byte field_800A6D32;
+extern int field_800C11E0;
+extern byte field_800AEA60[], field_800AED1C[], field_800AED24[], field_800AED40[];
+extern byte field_800AED58[], field_800AED6C[], field_800AED84[], field_800B2760[];
+extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
+extern int func_8007AD84(int, Controller *);
+extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
+extern void func_800762C4(Controller *);
+extern void func_80077D48(void);
+extern void controller_remove_masked(u16, u16);
+
+/* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
+   polls func_8003C5CC / func_8007AD84, then (func_8003C2A0 and
+   func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
+   unused record with the largest first word: field_800A5FA8/difficulty,
+   field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
+   field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
+   entry 0 resets the run state, shows one or two message pages and starts
+   func_8000D260 via controller_clone_alloc + func_80028564; entry 1 opens
+   func_800762C4. After 900 idle frames it alternates stage_id 8 / 1 through
+   field_800A6D32 and starts func_80016080 (an attract-mode hypothesis). */
+void func_80078C40(void)
+{
+    Controller *c;
+    int sel;
+    int prev;
+    int timer;
+    unsigned int status;
+    int i;
+    int best;
+    int max;
+
+    sel = 0;
+    g_current_controller->records = (struct Pickup *)-1;
+    c = controller_clone_alloc(0x100, func_80077D48);
+    if (field_802C0F94 == 1) {
+        do {
+            status = func_8003C5CC();
+        } while (status >= 2 && func_8007AD84(status, c) == 0);
+        if (func_8003C2A0() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
+            best = -1;
+            max = -1;
+            for (i = 0; i < 14; i++) {
+                if (field_800B9BE0.used[i] == 0 && max < field_800B9BE0.records[i].f0) {
+                    max = field_800B9BE0.records[i].f0;
+                    best = i;
+                }
+            }
+            if (best != -1) {
+                field_800A5FA8 = difficulty = field_800B9BE0.records[best].f58;
+                field_800A5FAA = field_800B9BE0.records[best].f8;
+                field_800A5FAC = field_800B9BE0.records[best].f6C;
+                field_800A5FA4 = field_800B9BE0.records[best].f5C;
+                field_800A5FA6 = field_800B9BE0.records[best].f60;
+                field_800A5FAE = field_800B9BE0.records[best].f64;
+                for (i = 0; i < 8; i++) {
+                    field_801114C8[i] = field_800B9BE0.records[best].f38[i];
+                }
+            }
+        }
+    }
+    field_802C0F94 = 0;
+    field_8011200C = 0;
+    field_800A632C[0] = ' ';
+    field_800A632C[1] = ' ';
+    field_800A632C[2] = ' ';
+    field_800A632C[3] = ' ';
+    field_800A632C[4] = '0';
+    difficulty = field_800A5FA8;
+    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    timer = 900;
+    prev = -1;
+    func_8007FA70(field_800A5FA4 * 127 / 100);
+    func_8007FF14(field_800A5FAF);
+    func_800762BC();
+    for (;;) {
+        if (PRESSED(0x4000)) {
+            if (sel < 1) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+            }
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+            }
+        }
+        if (PAD != 0) {
+            timer = 900;
+        }
+        func_80073CEC(field_800B2760, 0x3C6, 0, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C7, 120, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C8, 220, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C9, 0, 120, 0);
+        func_80073CEC(field_800B2760, 0x3CA, 120, 120, 0);
+        func_80073CEC(field_800B2760, 0x3CB, 220, 120, 0);
+        func_8001CA88(field_800AED1C, 160, 160, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AEA60, 160, 180, 1, field_800B22B8, 0x320, 1);
+        if (PRESSED(2) || PRESSED(0x800)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            switch (sel) {
+            case 0:
+                controller_remove(c);
+                stock_default_inventory_loader();
+                field_8011200C = 0;
+                field_802E72C8 = 0;
+                g_stage_selector = 0;
+                stage_id = 0;
+                prev = PAD;
+                func_8003C5CC();
+                if (func_8003C1D0() != 0) {
+                    for (;;) {
+                        if (PRESSED(2) || PRESSED(0x800)) {
+                            break;
+                        }
+                        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                        func_8001CA88(field_800AED24, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED40, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED58, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED6C, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED84, 160, 135, 1, field_800B15B0, 0x3DF, 1);
+                        prev = PAD;
+                        controller_wait(2);
+                    }
+                }
+                prev = PAD;
+                func_8003C5CC();
+                while (field_800A0318 == 0) {
+                    if (PRESSED(2) || PRESSED(0x800)) {
+                        func_8003C5CC();
+                        break;
+                    }
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                    prev = PAD;
+                    controller_wait(2);
+                }
+                controller_clone_alloc(0x15, func_8000D260);
+                func_80028564();
+            case 1:
+                func_800762C4(c);
+                break;
+            default:
+                return;
+            }
+        }
+        if (timer-- < 0) {
+            func_8007F548();
+            func_80064AF4();
+            func_80064AC4();
+            controller_remove_masked(0, 0);
+            controller_remove(c);
+            if (field_800A6D32++ & 1) {
+                stage_id = 8;
+                field_800C11E0 = 8;
+            } else {
+                stage_id = 1;
+                field_800C11E0 = 1;
+            }
+            field_8009AFF6 = -1;
+            controller_clone_alloc(0x15, func_80016080);
+            func_80028564();
+        }
+        c->arg0 = sel;
+        c->records = (struct Pickup *)6;
+        c->args[0] = 1;
         prev = PAD;
         controller_wait(1);
     }
