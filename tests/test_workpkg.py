@@ -180,6 +180,40 @@ class WorkPackageTest(unittest.TestCase):
             path.write_text(json.dumps(dict(good, **change)))
             with self.assertRaises(ValueError):
                 workpkg.check_receipt(path, state)
+        # The SDK build is optional, but when present it must also equal the ROM.
+        path.write_text(json.dumps(dict(good, outputs={"asm.z64": SHA, "mixed.z64": SHA, "external.z64": SHA})))
+        workpkg.check_receipt(path, state)
+        path.write_text(json.dumps(dict(good, outputs={"asm.z64": SHA, "mixed.z64": SHA, "external.z64": "0" * 64})))
+        with self.assertRaisesRegex(ValueError, "external.z64"):
+            workpkg.check_receipt(path, state)
+
+    def test_receipt_requires_both_builds(self):
+        state = self.root / "receipt-state"
+        state.mkdir()
+        rec = dict(commit="a" * 40, tree="b" * 40, keys=["global_80028408"])
+        (state / "integrations.jsonl").write_text(json.dumps(rec) + "\n")
+        good = dict(kind="mkmsz-workpkg-receipt", commit=rec["commit"], tree=rec["tree"], clean=True,
+                    rom_sha256=SHA, outputs={"asm.z64": SHA, "mixed.z64": SHA}, expected=rec["keys"],
+                    exact_functions=1, exact_bytes=4)
+        path = self.root / "receipt.json"
+        path.write_text(json.dumps(good))
+        workpkg.check_receipt(path, state)
+        bad = {
+            "empty file": {},
+            "empty outputs": dict(good, outputs={}),
+            "no outputs": {k: v for k, v in good.items() if k != "outputs"},
+            "asm only": dict(good, outputs={"asm.z64": SHA}),
+            "mixed only": dict(good, outputs={"mixed.z64": SHA}),
+            "sdk only": dict(good, outputs={"external.z64": SHA}),
+            "unknown build": dict(good, outputs={"asm.z64": SHA, "mixed.z64": SHA, "other.z64": SHA}),
+            "outputs list": dict(good, outputs=[SHA, SHA]),
+        }
+        for name, data in bad.items():
+            path.write_text(json.dumps(data))
+            with self.subTest(name), self.assertRaises(ValueError):
+                workpkg.check_receipt(path, state)
+        accepted = [json.loads(l) for l in (state / "receipts.jsonl").read_text().splitlines()]
+        self.assertEqual(len(accepted), 1)
 
     def test_receipt_refuses_wrong_commit_dirty_tree_and_stale_build(self):
         old_read, old_cwd = workpkg.read_rom, os.getcwd()

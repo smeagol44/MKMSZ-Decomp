@@ -53,7 +53,9 @@ LARGE = 512                   # larger functions are assigned elsewhere (Task 6/
 EXCLUSIONS = Path("experiments/workpkg_exclusions.tsv")
 ROM_SNAPSHOT_TESTS = ("test_census.ManifestTests.test_scope_partition",)
 CENSUS_ONLY = {"config/census.json"}  # the one file a local census-refresh commit may change
-STALE_CLAIM = 6 * 3600        # seconds without an attempt before another owner may take over
+STALE_CLAIM = 6 * 3600
+REQUIRED_OUTPUTS = ("asm.z64", "mixed.z64")  # every receipt: both `make verify` builds
+OPTIONAL_OUTPUTS = ("external.z64",)          # `make verify-sdk` build, when receipt ran with --ultra        # seconds without an attempt before another owner may take over
 
 
 def now():
@@ -980,21 +982,27 @@ def add_function(tree, info, meta, source):
 
 # ---------------------------------------------------------------- receipts
 
-def receipt(rom_path, expect_commit, expect_keys=(), make=("make",)):
-    """Fresh `make verify` on a clean checkout at the expected commit, as JSON."""
+def receipt(rom_path, expect_commit, expect_keys=(), make=("make",), ultra=None):
+    """Fresh `make verify` (and `make verify-sdk` with ultra) on a clean checkout at the expected commit, as JSON."""
     read_rom(rom_path)
     head = git("rev-parse", "HEAD")
     require(head and head.startswith(expect_commit) and len(expect_commit) >= 7,
             f"checkout is at {head}, receipt requested for {expect_commit}")
     require(clean_tree(), "tracked files differ from the commit: commit or stash them first")
-    for name in ("asm.z64", "mixed.z64", "functions-O2.json"):
+    for name in (*REQUIRED_OUTPUTS, *OPTIONAL_OUTPUTS, "functions-O2.json"):
         (OUT / name).unlink(missing_ok=True)
     started = time.time()
     run = subprocess.run([*make, "verify", f"ROM={rom_path}", f"PYTHON={sys.executable}"],
                          capture_output=True, text=True)
     require(run.returncode == 0, f"make verify failed:\n{run.stdout[-1500:]}\n{run.stderr[-1500:]}")
+    builds = list(REQUIRED_OUTPUTS)
+    if ultra:
+        sdk = subprocess.run([*make, "verify-sdk", f"ROM={rom_path}", f"ULTRA={ultra}", f"PYTHON={sys.executable}"],
+                             capture_output=True, text=True)
+        require(sdk.returncode == 0, f"make verify-sdk failed:\n{sdk.stdout[-1500:]}\n{sdk.stderr[-1500:]}")
+        builds.append("external.z64")
     outputs = {}
-    for name in ("asm.z64", "mixed.z64"):
+    for name in builds:
         p = OUT / name
         require(p.is_file() and p.stat().st_mtime >= started, f"{p} was not rebuilt by this run")
         outputs[name] = digest(p.read_bytes())
@@ -1030,7 +1038,15 @@ def receipt(rom_path, expect_commit, expect_keys=(), make=("make",)):
 
 def check_receipt(receipt_path, state, commit=None):
     data = json.loads(Path(receipt_path).read_text())
-    require(data.get("kind") == "mkmsz-workpkg-receipt", "not a work-package receipt")
+    require(isinstance(data, dict) and data.get("kind") == "mkmsz-workpkg-receipt", "not a work-package receipt")
+    for field in ("commit", "tree", "outputs", "expected", "exact_functions", "exact_bytes"):
+        require(field in data, f"receipt has no {field}")
+    outputs = data["outputs"]
+    require(isinstance(outputs, dict), "receipt outputs must map build names to hashes")
+    missing = [n for n in REQUIRED_OUTPUTS if n not in outputs]
+    require(not missing, f"receipt lacks fresh build hashes for {missing}: both asm.z64 and mixed.z64 are required")
+    unknown = sorted(set(outputs) - set(REQUIRED_OUTPUTS) - set(OPTIONAL_OUTPUTS))
+    require(not unknown, f"receipt has unknown outputs {unknown}")
     log = Path(state) / "integrations.jsonl"
     records = [json.loads(l) for l in log.read_text().splitlines()] if log.is_file() else []
     if commit:
@@ -1045,8 +1061,9 @@ def check_receipt(receipt_path, state, commit=None):
         require(set(data.get("changed_from_parent", [])) <= CENSUS_ONLY and data.get("census_checked"),
                 f"the commit on top of {rec['commit'][:12]} changes more than the census snapshot: "
                 f"{data.get('changed_from_parent')}")
-    require(data["clean"] and data["rom_sha256"] == SHA and all(v == SHA for v in data["outputs"].values()),
-            "receipt does not show both fresh builds equal to the clean ROM")
+    require(data.get("clean") is True and data.get("rom_sha256") == SHA, "receipt is not for a clean tree and the clean ROM")
+    wrong = sorted(n for n, v in outputs.items() if v != SHA)
+    require(not wrong, f"receipt builds differ from the clean ROM: {wrong}")
     keys = {k for k in rec["keys"]}
     require(keys <= set(data["expected"]), f"receipt does not cover integrated functions: {sorted(keys - set(data['expected']))}")
     with (Path(state) / "receipts.jsonl").open("a") as fh:
@@ -1181,6 +1198,7 @@ def main():
     r.add_argument("--commit", required=True, help="the integrated commit you checked out")
     r.add_argument("--expect", nargs="*", default=[], help="package keys that must be exact")
     r.add_argument("--out", type=Path)
+    r.add_argument("--ultra", type=Path, help="ultralib checkout: also run make verify-sdk and record external.z64")
     cr = sub.add_parser("check-receipt")
     cr.add_argument("receipt", type=Path)
     cr.add_argument("state", type=Path)
@@ -1229,7 +1247,7 @@ def main():
     elif args.cmd == "integrate":
         integrate(args.package, args.state, args.repo, args.base, args.branch, args.out, fetch=not args.no_fetch)
     elif args.cmd == "receipt":
-        data = receipt(args.rom, args.commit, args.expect)
+        data = receipt(args.rom, args.commit, args.expect, ultra=args.ultra)
         text = json.dumps(data, indent=1, sort_keys=True) + "\n"
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
