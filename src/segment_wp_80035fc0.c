@@ -1,0 +1,40 @@
+#include "actors.h"
+extern short field_802ECE18, field_800BF2EE, scheduler_mode;
+extern unsigned short g_stage_selector;
+extern int stage_id, field_802E72C8, field_800C11E0;
+extern byte field_8009FBC8[];
+extern void func_800615FC(void), func_80016080(void);
+void func_80001F0C(void);
+void func_8000D080(void);
+void func_80064AC4(void);
+void func_80064AF4(void);
+void stock_inventory_sanitizer(void);
+void func_8007F548(void);
+void func_80035FC0(void)
+{
+    field_802ECE18 = 0x1a;
+    controller_remove_masked(0x12, 0xffff);
+    controller_remove_masked(0, 0);
+    scheduler_mode = 0;
+    func_80001F0C();
+    g_player_controller = 0;
+    player_actor = 0;
+    if (g_current_controller->arg0) {
+        controller_wait(0x1e);
+        controller_clone_alloc(0x101, func_800615FC);
+        while (controller_find_masked(0x101, 0xffff))
+            controller_wait(2);
+    }
+    func_8000D080();
+    controller_wait(4);
+    stock_inventory_sanitizer();
+    stage_id = -field_8009FBC8[stage_id];
+    field_800BF2EE = 0;
+    field_802E72C8 = 0;
+    g_stage_selector = 0;
+    field_800C11E0 = stage_id;
+    func_8007F548();
+    func_80064AF4();
+    func_80064AC4();
+    func_80016080();
+}
