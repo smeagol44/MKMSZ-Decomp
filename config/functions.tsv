@@ -1029,3 +1029,4 @@ start	end	unit	name	status	compiler	scope
 802F0E7C	802F1D70	wind_b	func_802F0E7C	match	gcc	overlay_wind
 802EFCC4	802F0918	temple_b	func_802EFCC4	match	gcc	overlay_temple
 8005601C	80056420	segment_8005_w3	func_8005601C	match	gcc	global
+80041E54	80042590	segment_8004_w3	func_80041E54	match	gcc	global
