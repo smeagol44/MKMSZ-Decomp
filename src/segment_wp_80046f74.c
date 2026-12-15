@@ -1,0 +1,33 @@
+#include "action_calls.h"
+extern int texture_acquire(short width, short height);
+extern int palette_acquire(byte *source, short count, short mode);
+extern byte **field_800A0324[];
+void func_80046F74(int kind, int index, int fieldD8, int width, int height, int *texture, int pal_offset)
+{
+    int pal;
+    Controller *c;
+    g_current_controller->args[1] = g_current_controller->actor->render & 0x10;
+    pal = palette_acquire(*field_800A0324[kind] + pal_offset + 4, 0x100, 0);
+    actor_from_selector((u32 *)(*field_800A0324[kind] + (index * 4 + 0x104)), 0, *field_800A0324[kind], 1);
+    if (!g_current_controller->actor) func_80028564();
+    actor_list_insert(g_current_controller->actor, &active_actors);
+    g_current_controller->actor->texture_copy = 0x23;
+    if ((width != 0) & (height != 0)) {
+        *texture = texture_acquire(width, height);
+        if (*texture < 0) {
+            actor_list_remove(g_current_controller->actor, &active_actors);
+            func_80028564();
+        }
+        g_current_controller->actor->texture_copy = *texture;
+    }
+    c = g_current_controller;
+    c->actor->palette = pal - 0x80;
+    c->actor->x = c->arg0;
+    c->actor->y = (int)c->records;
+    c->actor->z = c->args[0] - 1;
+    c->actor->fieldD8 = fieldD8;
+    c->actor->fieldDC = 0;
+    c->actor->render = c->args[1] | 0x40;
+    c->actor->flags = 0x2002;
+    c->actor->field78 = kind;
+}

@@ -1,0 +1,15 @@
+#include "action_calls.h"
+extern void func_80030E98(u16 ticks, short index);
+extern void func_80053028(int, int, int, int);
+extern void func_800572C4(Actor *), func_80057980(void);
+
+void func_80068D14(void)
+{
+    func_800572C4(g_current_controller->actor);
+    g_player_controller->args[6] = player_actor->x + ((player_actor->render & 0x10) ? -1 : 1);
+    func_80053028(2, 0, 0, 0);
+    gameplay_sfx_wrapper(0x11, 0, func_80064FA4());
+    func_80057980();
+    func_80030E98(4, 0x1C);
+    func_800328FC(g_current_controller->actor);
+}

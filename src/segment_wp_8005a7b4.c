@@ -1,0 +1,48 @@
+#include "action_calls.h"
+typedef struct {
+    byte pad[0x50];
+    int field50;
+} ActionView50;
+extern ActionView50 *field_800AF340[];
+extern volatile u16 field_800BF2EE;
+extern short field_802E83E0;
+extern void func_8004BA4C(void), func_8005A198(void);
+extern void func_8002EB38(void), func_80034658(void), func_80034740(void);
+extern int func_8002BA04(int, int);
+
+void func_8005A7B4(void)
+{
+    int i;
+    volatile u16 *flag;
+    g_current_controller->action = 30;
+    func_80032880(g_current_controller->actor);
+    g_player_controller->field656 -= 0x80;
+    gameplay_sfx_wrapper(0x4C, 0, func_80064FA4());
+    g_current_controller->arg0 = g_current_controller->actor->x;
+    g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
+    g_current_controller->args[0] = g_current_controller->actor->z;
+    controller_clone_alloc(0x100, func_8004BA4C);
+    g_current_controller->arg0 = 0x1B;
+    controller_clone_alloc(0x123, func_8005A198);
+    func_8002EB38();
+    field_802E83E0 = 30;
+    g_current_controller->action = 30;
+    func_80034740();
+    for (i = 0; (flag = &field_800BF2EE, *flag & 0x10) && i < 30; i++) {
+        animation_rate_advance();
+        if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field50, 0) == 0x8000) {
+            g_current_controller->arg0 = g_current_controller->actor->x;
+            g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
+            g_current_controller->args[0] = g_current_controller->actor->z;
+            controller_clone_alloc(0x100, func_8004BA4C);
+        }
+        controller_wait(1);
+    }
+    if (i != 30) {
+        Controller *c = controller_find_masked(0x123, 0xFFFF);
+        if (c)
+            c->arg0 = 0;
+    }
+    func_80034658();
+    func_800328FC(g_current_controller->actor);
+}

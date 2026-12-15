@@ -1,0 +1,15 @@
+#include "action_calls.h"
+extern void func_80053028(int, int, int, int);
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern void func_80030E98(u16 ticks, short index);
+void func_8004E6A8(void)
+{
+    Actor *a = g_current_controller->actor;
+    func_80053028(2, 0, 0, 0);
+    if (a->render & 0x10)
+        player_set_horizontal_velocity((byte *)a, 0x4F333);
+    else
+        player_set_horizontal_velocity((byte *)a, -0x4F333);
+    func_80030E98(6, 32);
+    func_800328FC(a);
+}
