@@ -108,6 +108,21 @@ typedef struct {
     byte *e[16];
 } NameTable16;
 
+extern int palette_acquire(byte *, short, short);
+extern void presentation_setup(int, int, int), func_8001D520(int, int);
+extern byte field_800B26E8[];
+
+typedef struct { short xy[6][2]; } Spots6;
+typedef struct { short xy[4][2]; } Spots4;
+typedef struct { short xy[7][2]; } Spots7;
+typedef struct { short xy[2][2]; } Spots2;
+typedef struct { short dx[9]; } Offsets9;
+extern Spots6 field_800AEC0C;
+extern Spots4 field_800AEC24, field_800AEC34;
+extern Spots2 field_800AEC44, field_800AEC68, field_800AEC70, field_800AEC78;
+extern Spots7 field_800AEC4C;
+extern Offsets9 field_800AEC80;
+
 /* Rising edge against a pad word sampled once per frame. */
 #define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
 
@@ -468,6 +483,48 @@ void func_8007739C(Controller *self)
         }
         prev = PAD;
         controller_wait(1);
+    }
+}
+
+/* Process created by func_80078C40 (a highlight marker for the menus). The
+   tables of (x, y) pairs are local copies of field_800AEC0C..field_800AEC78,
+   selected by the current controller's field 0x6F8 (records; -1 hides it)
+   and indexed by its field 0x6F4 (the menu cursor). Each frame it draws
+   sprite 0x3CC + frame / 2 (an 18-frame cycle) at x - offset[frame / 2],
+   and a mirrored one at 320 - (x + offset) when field 0x6FC is 1. */
+void func_80077D48(void)
+{
+    Spots6 s0 = field_800AEC0C;
+    Spots4 s1 = field_800AEC24;
+    Spots4 s2 = field_800AEC34;
+    Spots2 s3 = field_800AEC44;
+    Spots7 s4 = field_800AEC4C;
+    Spots2 s5 = field_800AEC68;
+    Spots2 s6 = field_800AEC70;
+    Spots2 s7 = field_800AEC78;
+    short (*screens[8])[2] = { s0.xy, s2.xy, s1.xy, s4.xy, s5.xy, s6.xy, s3.xy, s7.xy };
+    Offsets9 off = field_800AEC80;
+    int pal;
+    int frame;
+    int step;
+    short (*spots)[2];
+
+    pal = palette_acquire(field_800B26E8, 0x100, 0);
+    for (;;) {
+        for (frame = 0; frame < 18; frame++) {
+            if (g_current_controller->records != (struct Pickup *)-1) {
+                spots = screens[(int)g_current_controller->records];
+                                presentation_setup(spots[g_current_controller->arg0][0] - off.dx[frame / 2],
+                                   spots[g_current_controller->arg0][1] - 2, 1);
+                func_8001D520(frame / 2 + 0x3CC, pal);
+                if (g_current_controller->args[0] == 1) {
+                    presentation_setup(320 - (spots[g_current_controller->arg0][0] + off.dx[frame / 2]),
+                                       spots[g_current_controller->arg0][1] - 2, 1);
+                    func_8001D520(frame / 2 + 0x3CC, pal);
+                }
+            }
+            controller_wait(1);
+        }
     }
 }
 
