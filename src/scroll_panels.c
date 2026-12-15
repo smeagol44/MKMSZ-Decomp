@@ -34,7 +34,7 @@ extern int field_800BF304;
 extern byte *field_80112014, *field_800EEB8C;
 extern int texture_acquire(short, short);
 extern int palette_acquire(byte *, short, short);
-extern void texture_release(int);
+extern void texture_release(int), palette_release(short);
 extern byte *func_8000322C(int);
 extern void func_8001D6EC(int, byte *, int, int, int), func_8001D7F0(int);
 extern void func_8001CA88(int, int, int, int, int, int, int);
@@ -184,3 +184,40 @@ void func_80020410(Book *book, Entry *entries, int index)
 HSCROLL_PANEL(func_80021014, 2)
 HSCROLL_PANEL(func_800219A8, 3)
 HSCROLL_PANEL(func_80021EB4, 4)
+
+/* Fixed-size variant: two images at fixed entry offsets, the second with
+ * its own palette, scrolled down by 0x50 lines for 600 frames. */
+void func_80021520(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    int tex1, palette, prev;
+    int tex2, scroll, count, i, j, z, x2;
+    Prim *p;
+    int x0, y0, x1, y1;
+    prev = -1;
+    x2 = 0x43; /* kept as a variable: the ROM rebuilds 0x87 as 0x43 + 0x44 */
+    tex1 = texture_acquire(0x6C, 0xB6);
+    textures[tex1].draw_w = 0x6C;
+    func_8001D6EC(1, func_8000322C(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
+    func_8001D7F0(1);
+    scroll = 0x50;
+    field_800EEB8C = field_80112014;
+    palette = palette_acquire((byte *)(entries[index].base + 0x64F38), 0x100, 0);
+    tex2 = texture_acquire(0x74, 0xC8);
+    textures[tex2].draw_w = 0x74;
+    func_8001D6EC(1, func_8000322C(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
+    func_8001D7F0(1);
+    for (count = 0x257; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        func_80020384(tex1, entries[index].palette - 0x80, 0x44, -(scroll / 2) + 0x19, 5, -1, 0x0C084000);
+        func_80020384(tex2, palette - 0x80, x2 + 0x44, -scroll + 0x19, 2, -1, 0x0C084000);
+        DRAW_MASKS();
+        scroll -= scroll > 0;
+        controller_wait(2);
+    }
+    texture_release(tex1);
+    texture_release(tex2);
+    palette_release(palette);
+}

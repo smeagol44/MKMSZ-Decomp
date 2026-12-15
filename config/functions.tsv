@@ -894,3 +894,4 @@ start	end	unit	name	status	compiler	scope
 800219A8	80021EB4	scroll_panels	func_800219A8	match	gcc	global
 80021EB4	800223C0	scroll_panels	func_80021EB4	match	gcc	global
 80020410	80020A14	scroll_panels	func_80020410	match	gcc	global
+80021520	800219A8	scroll_panels	func_80021520	match	gcc	global
