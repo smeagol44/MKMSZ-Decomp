@@ -234,6 +234,124 @@ class WorkPackageTest(unittest.TestCase):
             os.chdir(old_cwd)
             workpkg.read_rom = old_read
 
+    # 6. accept-tail: an exact extent plus the dead epilogue that the ROM holds after it.
+    TAIL_SOURCE = ("void wp_tail_callee(int);\n\n"
+                   "void wp_tail_fixture(int a)\n{\n    for (;;) {\n        wp_tail_callee(a);\n    }\n}\n")
+
+    def tail_fixture(self, label, extent_words=None, rom_patch=None, census_next=None, repo_rows=()):
+        """A synthetic package whose extent ends at the loop's final jump, a blank ROM image that holds
+        the compiled words (and, unless patched, the same epilogue after the extent) and a fake census."""
+        pc = 0x80001000
+        folder = self.root / ("tail-" + label)
+        source = folder / "tail.c"
+        source.parent.mkdir(parents=True)
+        source.write_text(self.TAIL_SOURCE)
+        callee = dict(address="80001400", name="wp_tail_callee", declaration=None, declaration_source=None,
+                      verified=False)
+        info = dict(key="global_80001000", scope="global", start="80001000", label="wp_tail_fixture",
+                    callees=[callee], data=[], compiler=dict(name="gcc2"))
+        code, error = workpkg.build_trial(info, source, "wp_tail_fixture", "gcc2")
+        self.assertIsNone(error)
+        words = [w for w, in workpkg.struct.iter_unpack(">I", code)]
+        if extent_words is None:  # the extent ends with the final jump and its delay slot
+            extent_words = max(i for i, w in enumerate(words) if w >> 26 == 2) + 2
+        n = 4 * extent_words
+        region = {r.name: r for r in workpkg.layout()[0] if r.role == "cpu"}["global"]
+        off = region.start + pc - region.vma
+        image = bytearray(workpkg.SIZE)
+        image[off:off + len(code)] = code
+        if rom_patch is not None:
+            image[off + rom_patch:off + rom_patch + 4] = bytes(4)
+        goal = code[:n]
+        info.update(end=f"{pc + n:08X}", bytes=n, sha256=workpkg.digest(goal), rom_start=f"{off:06X}",
+                    region_vma=f"{region.vma:08X}", family="tail", role="primary")
+        package = folder / "package"
+        base = package / "functions" / info["key"]
+        base.mkdir(parents=True)
+        (base / "info.json").write_text(json.dumps(info))
+        (base / "target.hex").write_text("".join(f"{w:08X}\n" for w in words[:extent_words]))
+        (package / "manifest.json").write_text(json.dumps(dict(batch="tail", functions=[
+            dict(key=info["key"], scope="global", start=info["start"], bytes=n, sha256=info["sha256"],
+                 family="tail", role="primary")])))
+        census = folder / "census"
+        census.mkdir()
+        nxt = census_next if census_next is not None else pc + len(code)
+        (census / "entries.tsv").write_text(
+            "scope\tentry\tclass\tname\tevidence\tbytes\tshared_bytes\tranges\topen_edges\n"
+            f"global\t80001000\taddress\t\taddress\t{n}\t0\t80001000-{pc + n:08X}\t0\n"
+            f"global\t{nxt:08X}\tconfirmed\t\tcall\t16\t0\t{nxt:08X}-{nxt + 16:08X}\t0\n")
+        repo = folder / "repo"
+        (repo / "config").mkdir(parents=True)
+        (repo / "config/functions.tsv").write_text("start\tend\tunit\tname\tstatus\tcompiler\tscope\n"
+                                                   + "".join("\t".join(r) + "\n" for r in repo_rows))
+        return dict(package=package, state=folder / "state", key=info["key"], source=source, rom=bytes(image),
+                    repo=repo, census=census, code=code, n=n, info=info)
+
+    def accept(self, f):
+        return workpkg.accept_tail(f["package"], f["state"], f["key"], f["source"], f["rom"], repo=f["repo"],
+                                   census=f["census"], name="wp_tail_fixture", owner="w", quiet=True)
+
+    def test_accept_tail(self):
+        f = self.tail_fixture("ok")
+        k = (len(f["code"]) - f["n"]) // 4
+        self.assertGreaterEqual(k, 4)
+        # `try` scores the trailing epilogue as edits and never matches.
+        plain = workpkg.attempt(f["package"], f["key"], f["source"], name="wp_tail_fixture", quiet=True)
+        self.assertEqual((plain["exact"], plain["score"]), (False, k))
+        rec = self.accept(f)
+        self.assertEqual((rec["accepted"], rec["tail"], rec["end"]), (True, k, f"{0x80001000 + len(f['code']):08X}"))
+        folder = f["state"] / f["key"]
+        self.assertEqual((folder / "match.c").read_text(), self.TAIL_SOURCE)
+        self.assertFalse((folder / "match.json").exists())
+        meta = workpkg.match_meta(folder)
+        self.assertEqual((meta["end"], meta["bytes"], meta["extent_bytes"], meta["tail"]),
+                         (rec["end"], len(f["code"]), f["n"], k))
+        self.assertEqual(meta["match_sha256"], workpkg.digest(f["code"]))
+        log = [json.loads(l) for l in (folder / "attempts.jsonl").read_text().splitlines()]
+        self.assertEqual((log[-1]["accepted"], log[-1]["tail"]), (True, k))
+        self.assertIn("\tmatched\t", (f["state"] / "progress.tsv").read_text())
+        # integrate writes the extended end and the extended unit's hash.
+        tree = self.root / "tail-ok" / "tree"
+        (tree / "src").mkdir(parents=True)
+        (tree / "config").mkdir()
+        (tree / "config/functions.tsv").write_text("start\tend\tunit\tname\tstatus\tcompiler\tscope\n")
+        (tree / "config/matches.sha256").write_text("")
+        (tree / "config/symbols.ld").write_text("")
+        self.assertIsNone(workpkg.compatible(tree, [], meta, dict(sha256=f["info"]["sha256"])))
+        workpkg.add_function(tree, f["info"], meta, (folder / "match.c").read_text())
+        row = workpkg.rows(tree / "config/functions.tsv")[0]
+        self.assertEqual((row["start"], row["end"], row["unit"]), ("80001000", rec["end"], "segment_wp_80001000"))
+        self.assertEqual((tree / "config/matches.sha256").read_text(),
+                         f"{workpkg.digest(f['code'])} global/wp_tail_fixture\n")
+        self.assertIn("wp_tail_callee = 0x80001400;", (tree / "config/symbols.ld").read_text())
+
+    def test_accept_tail_rejects_tail_unlike_rom(self):
+        f = self.tail_fixture("rom", rom_patch=None)
+        f = self.tail_fixture("rom-diff", rom_patch=f["n"])  # the ROM's first tail word is a nop
+        with self.assertRaisesRegex(ValueError, "differs from the ROM"):
+            self.accept(f)
+        self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
+    def test_accept_tail_rejects_non_epilogue(self):
+        f = self.tail_fixture("jump")
+        # An extent cut before the loop's jump leaves `j` in the tail, though the ROM holds it too.
+        f = self.tail_fixture("non-epilogue", extent_words=f["n"] // 4 - 2)
+        with self.assertRaisesRegex(ValueError, "not an epilogue instruction"):
+            self.accept(f)
+        self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
+    def test_accept_tail_rejects_overlap(self):
+        f = self.tail_fixture("probe")
+        nxt = 0x80001000 + f["n"] + 4
+        f = self.tail_fixture("next", census_next=nxt)
+        with self.assertRaisesRegex(ValueError, f"overlaps census entry {nxt:08X}"):
+            self.accept(f)
+        row = (f"{nxt:08X}", f"{nxt + 8:08X}", "u", "other", "match", "gcc", "global")
+        f = self.tail_fixture("maintained", repo_rows=[row])
+        with self.assertRaisesRegex(ValueError, "overlaps config/functions.tsv other"):
+            self.accept(f)
+        self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
     def test_assignments_and_selection(self):
         explicit = workpkg.exclusions()
         self.assertEqual(explicit["overlay_temple", "802EDF2C"]["owner"], "Astra")

@@ -1,6 +1,7 @@
 """Matching work packages: export on a ROM host, match and integrate elsewhere.
 
 ROM host      export     bounded target assembly, words, hashes, context, compiler profiles
+              accept-tail  exact extent plus the dead epilogue the ROM holds after a final infinite loop
               receipt    fresh `make verify` bound to a clean, named commit
 Anywhere      verify     archive safety, checksums, regenerated assembly text and re-assembled words
               select     rank unmatched, unassigned candidates into families (no ROM)
@@ -12,8 +13,9 @@ Anywhere      verify     archive safety, checksums, regenerated assembly text an
               selftest   ROM-free round trip of all of the above
 
 Packages, target assembly and generated drafts stay outside git. Campaign state is plain
-files: STATE/<key>/{owner.json,attempts.jsonl,best.c,best.json,match.c}, STATE/progress.tsv,
-STATE/integrations.jsonl.
+files: STATE/<key>/{owner.json,attempts.jsonl,best.c,best.json,match.c,match.json}, STATE/progress.tsv,
+STATE/integrations.jsonl. An accepted dead-epilogue tail writes tail.json instead of match.json, so a
+tool without tail support never integrates the shorter package extent for a longer unit.
 """
 import argparse
 import csv
@@ -755,6 +757,18 @@ def default_unit(scope, start):
     return f"{prefix}_wp_{start.lower()}"
 
 
+def build_trial(info, source, name, profile):
+    """Compile and link SOURCE at the stock address in a scratch directory: (bytes, None) or (None, error)."""
+    old_out = native.OUT
+    with tempfile.TemporaryDirectory() as work:
+        try:
+            return compile_candidate(info, source, name, profile, work), None
+        except (ValueError, subprocess.CalledProcessError, KeyError) as e:
+            return None, str(e)
+        finally:
+            native.OUT = old_out
+
+
 def attempt(package, key, source, name=None, profile=None, state=None, owner=None, unit=None,
             quiet=False, note=""):
     info, goal = target_of(package, key)
@@ -768,15 +782,7 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
     name = name or info["label"]
     profile = profile or info["compiler"]["name"]
     start = time.monotonic()
-    old_out = native.OUT
-    with tempfile.TemporaryDirectory() as work:
-        try:
-            trial = compile_candidate(info, source, name, profile, work)
-            error = None
-        except (ValueError, subprocess.CalledProcessError, KeyError) as e:
-            trial, error = None, str(e)
-        finally:
-            native.OUT = old_out
+    trial, error = build_trial(info, source, name, profile)
     score = None if trial is None else distance(goal, trial)
     exact = trial == goal
     if not quiet:
@@ -810,6 +816,137 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
     return record
 
 
+# ---------------------------------------------------------------- accept-tail (ROM host)
+
+MAX_TAIL = 16              # words of dead epilogue accepted after an infinite-loop extent
+SAVED = {16, 17, 18, 19, 20, 21, 22, 23, 30, 31}  # s0-s7, s8/fp, ra
+
+
+def epilogue_word(word):
+    """True for the words GCC emits in a dead epilogue: lw/ld of ra or an s-register from sp,
+    addiu sp,sp,+N, jr ra and nop."""
+    op, rs, rt, imm = word >> 26, (word >> 21) & 31, (word >> 16) & 31, word & 0xFFFF
+    if word in (0, 0x03E00008):                      # nop, jr ra
+        return True
+    if op == 0x09 and rs == rt == 29:                # addiu sp, sp, imm (frame release)
+        return 0 < imm < 0x8000
+    return op in (0x23, 0x37) and rs == 29 and rt in SAVED   # lw/ld saved register, N(sp)
+
+
+def occupied(repo, census, scope, entry):
+    """(start, end, label) of every other known function in SCOPE: maintained C, SDK ranges,
+    census entries and frontier rows. ENTRY's own census and frontier rows are left out."""
+    repo = Path(repo)
+    found = [(int(r["start"], 16), int(r["end"], 16), f"config/functions.tsv {r['name']}")
+             for r in rows(repo / "config/functions.tsv") if r["scope"] == scope]
+    if scope == "global":
+        for path in sorted((repo / "config").glob("sdk*.tsv")):
+            for r in rows(path):
+                a = int(r["start"], 16)
+                found.append((a, a + int(r["size"]), f"{path.relative_to(repo)} {r['name']}"))
+    for r in rows(Path(census) / "entries.tsv"):
+        if r["scope"] != scope or r["entry"] == entry:
+            continue
+        for part in r["ranges"].split(","):
+            a, b = (int(x, 16) for x in part.split("-"))
+            found.append((a, b, f"census entry {r['entry']}"))
+    frontier = repo / "config/frontier_task5.tsv"
+    if frontier.is_file():
+        for r in rows(frontier):
+            if r["scope"] == scope and r["entry"] != entry:
+                a = int(r["entry"], 16)
+                found.append((a, a + int(r["bytes"]), f"frontier entry {r['entry']}"))
+    return found
+
+
+def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=None, profile=None, unit=None,
+                owner=None, note="", quiet=False):
+    """Accept SOURCE whose code equals the package extent word for word and then emits K <= MAX_TAIL
+    dead epilogue words (after a final infinite loop) that the ROM holds right after the extent.
+
+    ROM host only: the tail words come from ROM, mapped like export does. Writes STATE/KEY/match.c and
+    a tail.json whose end covers the tail, so integrate maintains the epilogue bytes too. It is not
+    match.json, which an older integrate would apply with the package extent's hash."""
+    info, goal = target_of(package, key)
+    scope, pc, n = info["scope"], int(info["start"], 16), len(goal)
+    region = {r.name: r for r in layout()[0] if r.role == "cpu"}.get(scope)
+    require(region is not None, f"{key}: unknown scope {scope}")
+    off = region.start + pc - region.vma
+    require(f"{off:06X}" == info["rom_start"] and f"{region.vma:08X}" == info["region_vma"],
+            f"{key}: ROM offset or region VMA disagrees with the package")
+    require(rom[off:off + n] == goal, f"{key}: ROM bytes at {off:06X} differ from the package target")
+    name = name or info["label"]
+    profile = profile or info["compiler"]["name"]
+    require(profile in ("gcc2", "ido2"), f"{key}: {profile} is not a maintained O2 profile")
+    started = time.monotonic()
+    trial, error = build_trial(info, source, name, profile)
+    require(trial is not None, f"{key} {profile}: compile/link failed: {error}")
+    score = distance(goal, trial)
+    head = trial[:n]
+    if head != goal:
+        bad = next((i for i in range(0, n, 4) if head[i:i + 4] != goal[i:i + 4]), n)
+        raise ValueError(f"{key}: in-extent word at {pc + bad:08X} differs "
+                         f"({distance(goal, head)} word edits inside the extent, {score} overall)")
+    extra = trial[n:]
+    k = len(extra) // 4
+    require(len(extra) % 4 == 0, f"{key}: emitted {len(trial)} bytes, not whole words")
+    require(k >= 1, f"{key}: no words after the extent; this is an ordinary match, use try")
+    require(k <= MAX_TAIL, f"{key}: {k} words after the extent, at most {MAX_TAIL} accepted")
+    end = pc + n + 4 * k
+    require(off + n + 4 * k <= region.end, f"{key}: tail runs past the end of {scope}")
+    words = [w for w, in struct.iter_unpack(">I", extra)]
+    for i, w in enumerate(words):
+        require(epilogue_word(w), f"{key}: tail word {i} at {pc + n + 4 * i:08X} "
+                f"({rz.Instruction(w, pc + n + 4 * i).disassemble()}) is not an epilogue instruction")
+    jumps = [i for i, w in enumerate(words) if w == 0x03E00008]
+    require(jumps == [k - 2], f"{key}: the tail must end with one jr ra and its delay slot")
+    tail = rom[off + n:off + n + 4 * k]
+    if extra != tail:
+        bad = next(i for i in range(0, len(extra), 4) if extra[i:i + 4] != tail[i:i + 4])
+        raise ValueError(f"{key}: tail word at {pc + n + bad:08X} differs from the ROM")
+    require(distance(goal + tail, trial) == 0, f"{key}: extended target does not score 0")
+    own = next((r for r in rows(Path(census) / "entries.tsv")
+                if r["scope"] == scope and r["entry"] == info["start"]), None)
+    require(own is not None and own["ranges"] == f"{pc:08X}-{pc + n:08X}",
+            f"{key}: census extent is {own and own['ranges']}, package says {pc:08X}-{pc + n:08X}")
+    others = occupied(repo, census, scope, info["start"])
+    clash = [(a, b, why) for a, b, why in others if a < end and pc < b]
+    require(not clash, f"{key}: extended range {pc:08X}-{end:08X} overlaps "
+            + ", ".join(f"{why} ({a:08X}-{b:08X})" for a, b, why in clash[:3]))
+    following = min((a for a, _, _ in others if a >= pc + n), default=None)
+    require(following is None or following >= end, f"{key}: next function at {following:08X} starts before {end:08X}")
+    if not quiet:
+        print("\n".join(word_diff(goal + tail, trial, pc)))
+        after = f"next function at {following:08X}" if following is not None else "no later function"
+        print(f"{key} {profile}: extent exact, {k} tail words equal ROM {off + n:06X}-{off + n + 4 * k:06X}; {after}")
+    current = owner_of(state, key)
+    record = dict(time=now(), key=key, name=name, profile=profile, owner=owner or (current and current["owner"]),
+                  source_sha256=digest(Path(source).read_bytes()), score=score, exact=False, accepted=True,
+                  tail=k, extended_score=0, seconds=round(time.monotonic() - started, 2), error=None,
+                  note=note or f"accept-tail: extent exact, {k} dead epilogue words equal the ROM",
+                  package_sha256=info["sha256"], match_sha256=digest(trial), end=f"{end:08X}",
+                  extent_end=info["end"])
+    folder = Path(state) / key
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "attempts.jsonl").open("a") as f:
+        f.write(json.dumps(record, sort_keys=True) + "\n")
+    (folder / "match.c").write_bytes(Path(source).read_bytes())
+    meta = dict(record, unit=unit or default_unit(scope, info["start"]), scope=scope, start=info["start"],
+                end=f"{end:08X}", compiler="ido" if profile.startswith("ido") else "gcc", bytes=len(trial),
+                extent_bytes=n, tail_rom=f"{off + n:06X}-{off + n + 4 * k:06X}")
+    (folder / "tail.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
+    write_progress(state, package)
+    return record
+
+
+def match_meta(folder):
+    """An exact match's metadata: match.json, else an accepted tail's tail.json, else None."""
+    for name in ("match.json", "tail.json"):
+        if (Path(folder) / name).is_file():
+            return json.loads((Path(folder) / name).read_text())
+    return None
+
+
 # ---------------------------------------------------------------- progress (no ROM)
 
 def progress_rows(state, package=None):
@@ -834,7 +971,7 @@ def progress_rows(state, package=None):
             if (folder / "attempts.jsonl").is_file() else []
         scores = [t["score"] for t in tries if t["score"] is not None]
         owner = owner_of(state, key)
-        match = json.loads((folder / "match.json").read_text()) if (folder / "match.json").is_file() else None
+        match = match_meta(folder)
         rec = integrated.get(key)
         status = ("integrated" if rec else "matched" if match else "working" if owner and tries
                   else "claimed" if owner else "open")
@@ -888,9 +1025,9 @@ def integrate(package, state, repo, base="origin/main", branch=None, out=None, r
         functions = rows(tree / "config/functions.tsv")
         for f in manifest["functions"]:
             folder = state / f["key"]
-            if not (folder / "match.json").is_file():
+            meta = match_meta(folder)
+            if meta is None:
                 continue
-            meta = json.loads((folder / "match.json").read_text())
             source = (folder / "match.c").read_text()
             reason = compatible(tree, functions, meta, f)
             if reason:
@@ -970,7 +1107,8 @@ def add_function(tree, info, meta, source):
         fh.write("\t".join([meta["start"], meta["end"], meta["unit"], meta["name"], "match",
                             meta["compiler"], scope]) + "\n")
     with (tree / "config/matches.sha256").open("a") as fh:
-        fh.write(f"{meta['package_sha256']} {scope}/{meta['name']}\n")
+        # An accepted tail extends the unit past the package extent, so its bytes hash differently.
+        fh.write(f"{meta.get('match_sha256', meta['package_sha256'])} {scope}/{meta['name']}\n")
     known = defined_symbols(tree, scope)
     labels = extra_labels(info, meta["name"], source, known)
     if labels:
@@ -1182,6 +1320,20 @@ def main():
     t.add_argument("--owner")
     t.add_argument("--unit", help="source unit name used at integration (default segment_wp_<address>)")
     t.add_argument("--note", default="")
+    a = sub.add_parser("accept-tail", help="ROM host: accept dead epilogue words after an infinite-loop extent")
+    a.add_argument("package", type=Path)
+    a.add_argument("state", type=Path)
+    a.add_argument("key")
+    a.add_argument("source", type=Path)
+    a.add_argument("--rom", required=True)
+    a.add_argument("--repo", type=Path, default=Path("."),
+                   help="checkout whose config/ lists maintained, SDK and frontier ranges (compile like try, from .)")
+    a.add_argument("--census", type=Path, default=OUT, help="directory with the live census entries.tsv")
+    a.add_argument("--name")
+    a.add_argument("--profile")
+    a.add_argument("--owner")
+    a.add_argument("--unit", help="source unit name used at integration (default segment_wp_<address>)")
+    a.add_argument("--note", default="")
     st = sub.add_parser("status")
     st.add_argument("state", type=Path)
     st.add_argument("--package", type=Path)
@@ -1242,6 +1394,13 @@ def main():
         rec = attempt(args.package, args.key, args.source, args.name, args.profile, args.state, args.owner,
                       args.unit, note=args.note)
         sys.exit(0 if rec["exact"] else 1)
+    elif args.cmd == "accept-tail":
+        require((args.census / "entries.tsv").is_file(),
+                f"run `make census ROM=...` first: {args.census / 'entries.tsv'} is missing")
+        rom = read_rom(args.rom)
+        rec = accept_tail(args.package, args.state, args.key, args.source, rom, args.repo, args.census,
+                          args.name, args.profile, args.unit, args.owner, args.note)
+        print(json.dumps(rec, sort_keys=True))
     elif args.cmd == "status":
         print(write_progress(args.state, args.package), end="")
     elif args.cmd == "integrate":
