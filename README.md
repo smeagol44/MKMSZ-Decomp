@@ -2,16 +2,18 @@
 
 An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for Nintendo 64, USA Rev. 0. The baseline is the original game. Supply your own clean, big-endian ROM.
 
+[![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
+
 **856 of 860 maintained C functions match, covering 116,664 of 811,908 mapped CPU bytes (14.37%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 7](docs/task7.md) adds 159 exact functions, including nine larger than 1 KiB, and a draft-rewriting tool. The production table below is from Task 6. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 70,008 |
-| Matching C with fixed registers | 1,084 |
+| Matching C without fixed registers, excluding the SDK queue | 71,608 |
+| Matching C with fixed registers | 1,456 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 264 |
-| Other locally generated MIPS assembly | 740,092 |
+| Other locally generated MIPS assembly | 738,120 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
@@ -71,6 +73,8 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 The builds share intermediate names. The latest invocation owns the generated assembly, CPU ELF, map and section binaries. Inspect `build/code.tsv`, `build/regions.tsv`, `build/functions-O2.json` and `build/mixed.json` for the measurements.
 
 ## Contribute
+
+After verified matching progress, regenerate the dashboard with `python3 tools/progress_dashboard.py`. To record a milestone, add `--record "Task N" --pr N` (use the actual PR number). Commit the generated SVG and milestone history with the implementation. `--check` checks for stale artwork without a ROM. The chart uses mapped CPU bytes, not an estimate of all game code or completion time; external SDK source is excluded to keep milestones comparable.
 
 - [Task 7 results, draft rewriting and large functions](docs/task7.md)
 - [Task 6 results, source review and reproduction](docs/task6.md)
