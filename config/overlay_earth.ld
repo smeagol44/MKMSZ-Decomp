@@ -1,3 +1,5 @@
 earth_802F5520 = 0x802F5520;
 earth_802F5E22 = 0x802F5E22;
 earth_records = 0x802F5524;
+earth_802F5DD4 = 0x802F5DD4;
+earth_802F5DA8 = 0x802F5DA8;

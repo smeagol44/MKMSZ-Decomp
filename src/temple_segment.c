@@ -1,0 +1,28 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+extern void func_802EDDAC();
+extern short field_802F1A80;
+extern byte field_8009F988[];
+
+void func_802EDF2C(void)
+{
+    field_802F1A80 = -0x9E;
+    player_actor->field3C = -0x5000;
+    player_actor->y = -0x5000;
+    player_actor->x = -0x1FFB00;
+    player_actor->flags = (player_actor->flags & ~0x20) | 0x8000;
+    g_player_controller->field6B2 = 1;
+    controller_wait(0x3C);
+    g_player_controller->saved_entry = func_802EDDAC;
+    install_action(g_player_controller, func_802EDDAC);
+    func_80028564();
+}
+
+void func_802EEED0(void)
+{
+    g_current_controller->field69C = -0x21524111;
+    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    actor_clear_motion(g_current_controller->actor);
+    controller_wait(0x2710);
+}

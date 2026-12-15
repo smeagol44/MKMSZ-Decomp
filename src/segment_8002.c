@@ -1,0 +1,49 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+extern byte field_8009F988[];
+extern void func_800320A4(void);
+extern void func_80034658(void);
+extern void func_800572C4(Actor *);
+extern void func_80057478(Actor *);
+extern int field_8009FA00;
+extern u32 field_800C1334;
+extern u32 field_802C0DA0;
+extern u32 field_802C16C4;
+extern void func_80028000(u32 *);
+extern void func_80028A24();
+
+void func_80025230(void)
+{
+    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    func_8002B05C(g_current_controller->actor, (int) &field_8009FA00);
+    g_current_controller->action = 0x30A;
+    g_current_controller->args[4] = 0;
+    func_80034658();
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    if (g_current_controller->field6BC & 0x10)
+{
+        func_800321D0(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, 0);
+    } else {
+        func_8002FE54(0U, 0x16);
+        g_current_controller->stream += 4;
+        animation_advance((byte *) g_current_controller->actor);
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
+        func_800320A4();
+    }
+    func_800328FC(g_current_controller->actor);
+}
+
+void func_80027FB8(void)
+{
+    func_80028000(&field_802C0DA0);
+    func_80028000(&field_800C1334);
+    func_80028000(&field_802C16C4);
+}
+
+void func_800289FC(void)
+{
+    controller_clone_alloc(0x100, func_80028A24);
+}

@@ -1,0 +1,30 @@
+#include "action_calls.h"
+#include "restart.h"
+extern Controller *field_801AE548;
+extern void func_80030E98(u16, short), func_80053028(int, int, int, int), func_800546E8(void);
+extern void func_8005480C(u16, u16), func_80056D50(void), func_800572C4(Actor *),
+    func_80057478(Actor *);
+extern int field_8011200C, field_8009F7C0[];
+
+void func_80057098(void)
+{
+    int reward;
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    func_80053028(0, (int)func_800533C8, 1, 0);
+    if (g_current_controller->actor->field78 == 11) {
+        if (g_current_controller == field_801AE548) field_801AE548 = 0;
+        reward = field_8009F7C0[g_current_controller->actor->field78];
+        g_current_controller->action = 0x502;
+        field_8011200C += reward * 12 >> 8;
+        RESUME_WITH_TARGET(func_80056D50);
+    }
+    func_80030E98(5, 30);
+    if (g_current_controller == field_801AE548) field_801AE548 = 0;
+    reward = field_8009F7C0[g_current_controller->actor->field78];
+    g_current_controller->action = 0x502;
+    field_8011200C += reward * 12 >> 8;
+    func_800546E8();
+    func_8005480C(3, 1);
+    RESUME_WITH_TARGET(func_80056D50);
+}

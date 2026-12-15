@@ -4,3 +4,5 @@ temple_records = 0x802F188C;
 temple_802F1A82 = 0x802F1A82;
 temple_802EDFBC = 0x802EDFBC;
 temple_802F0AD0 = 0x802F0AD0;
+field_802F1A80 = 0x802F1A80;
+func_802EDDAC = 0x802EDDAC;

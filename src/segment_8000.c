@@ -1,0 +1,407 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+extern int func_80002540(void);
+extern void func_8008ECA0(int *, int *, int);
+extern void func_8008ECD0(int *, int, int *, int, int *, int);
+extern void func_8008F660(int *);
+extern int field_800C1140;
+extern int field_80111EB0;
+extern int field_802C0DA8;
+extern int field_802C1B68;
+extern void func_800016F0(void);
+extern int func_80017F68(unsigned char *);
+extern void func_80004DF4(void);
+extern int func_80008740(void);
+extern void func_80005FB8(int, int (*)());
+extern void func_80005F1C(int, Process);
+extern void func_80009B84();
+extern void func_80033E48(void);
+extern void func_80033CC8(void);
+extern void func_80033914(int);
+extern void func_80006A84(void);
+extern void func_80007F0C(void);
+extern void func_80006B7C(void);
+extern void func_80008174(int, Process);
+extern void func_80007A4C(int);
+extern void func_80032810(void);
+extern void func_80007AAC(int);
+extern int func_800343E8(void);
+extern int func_80008AC4(int (*)());
+extern void func_8004AA4C(int);
+extern void func_80005430(void);
+extern void func_800080A4(void);
+extern int func_8000A3E8();
+extern void func_80007914(u32);
+extern int field_8009A7CC;
+extern int func_8000889C(void);
+extern void func_8000B630(u16, u32 *);
+extern u32 field_8009A7E8;
+extern u32 field_8009A7F0;
+extern void func_8000AFA8(Controller *);
+extern u32 field_8009A824;
+extern u32 field_802C0CE8;
+extern void func_8003E2B4(void);
+extern u32 field_8009A640;
+extern void func_8003FA08(Actor *);
+extern int func_8002B690(Actor *);
+extern void func_802F5A98(void);
+extern void func_802F4BF8(void);
+extern void func_800469B0(int);
+extern void func_8000CD3C(void);
+extern void arena_hard_reset(void);
+extern int field_8009A9D0;
+extern short field_800C11F8;
+extern void func_80014308(void);
+extern void func_80035578(void);
+extern void func_8007F548(void);
+extern unsigned int lives;
+extern void func_8000E000(int);
+extern short field_801AE45C;
+
+void func_80000590(void)
+{
+    func_8008ECA0(&field_802C1B68, &field_80111EB0, 1);
+    func_8008ECD0(&field_802C0DA8, 3, &func_800016F0, 0, &field_800C1140, 0x32);
+    func_8008F660(&field_802C0DA8);
+    func_80002540();
+}
+
+void func_800012CC(byte *arg0)
+{
+    func_80017F68(arg0);
+}
+
+void func_80004D44(void)
+{
+    int temp_a0;
+    int temp_v0;
+    int temp_v1;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    temp_v0 = temp_a0 - temp_v1;
+    if (temp_v0 >= 0)
+{
+        if (temp_v0 < 0x78) {
+            goto block_4;
+        }
+        goto block_6;
+    }
+    if ((temp_v1 - temp_a0) < 0x78) {
+block_4:
+        if (!(g_current_controller->actor->render & 0x100)) {
+            func_80004DF4();
+            return;
+        }
+        goto block_6;
+    }
+block_6:
+    func_80005FB8(0x60, func_80008740);
+    func_8000B830();
+}
+
+void func_80006074(void)
+{
+    func_80005F1C(0x50, func_80009B84);
+}
+
+void func_80006110(void)
+{
+    int temp_a0;
+    int temp_v1;
+    int var_v0;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    var_v0 = temp_a0 - temp_v1;
+    if (var_v0 < 0)
+{
+        var_v0 = temp_v1 - temp_a0;
+    }
+    if (var_v0 < 0x74) {
+        func_80033E48();
+        func_8000B830();
+    }
+}
+
+void func_80006178(void)
+{
+    int temp_a0;
+    int temp_v1;
+    int var_v0;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    var_v0 = temp_a0 - temp_v1;
+    if (var_v0 < 0)
+{
+        var_v0 = temp_v1 - temp_a0;
+    }
+    if (var_v0 < 0xA1) {
+        func_80033CC8();
+        func_8000B830();
+    }
+}
+
+void func_80006934(void)
+{
+    int temp_a0;
+    int temp_v0;
+    int temp_v1;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    temp_v0 = temp_a0 - temp_v1;
+    if (temp_v0 >= 0)
+{
+        if (temp_v0 < 0x12C) {
+            goto block_4;
+        }
+    } else if ((temp_v1 - temp_a0) < 0x12C) {
+block_4:
+        func_80033CC8();
+        func_8000B830();
+    }
+}
+
+void func_80006A24(void)
+{
+    int temp_a0;
+    int temp_v1;
+    int var_v0;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    var_v0 = temp_a0 - temp_v1;
+    if (var_v0 < 0)
+{
+        var_v0 = temp_v1 - temp_a0;
+    }
+    if (var_v0 < 0x173) {
+        func_80033914(1);
+    }
+}
+
+void func_80006AFC(void)
+{
+    u16 temp_v1;
+
+    temp_v1 = g_current_controller->field6BC;
+    if (!(temp_v1 & 0x40))
+{
+        func_80006A84();
+    } else if (!(temp_v1 & 8)) {
+        func_80008248();
+    }
+    func_80007F0C();
+}
+
+void func_8000807C(void)
+{
+    func_80008174(0, func_80006B7C);
+}
+
+void func_800082B4(void)
+{
+    if (g_current_controller->field6BC & 0x80)
+{
+        func_80007A4C(0x80);
+        func_8000B830();
+    }
+    func_80031EF0(g_current_controller->actor);
+    func_80032810();
+    func_80007AAC(0x100);
+    func_8000B830();
+}
+
+void func_80008320(void)
+{
+    actor_clear_motion(g_current_controller->actor);
+    func_80031EF0(g_current_controller->actor);
+    func_8002FE54(0U, 6);
+    g_current_controller->action = 0x701;
+    func_80031070(3U);
+    func_80007A4C(0x80);
+    func_8000B830();
+}
+
+int func_80008668(void)
+{
+    return func_80008AC4(func_800343E8) & 0xFFFF;
+}
+
+void func_80008E9C(int arg0)
+{
+    func_8004AA4C(arg0 & 0xFFFF);
+    func_8000B830();
+}
+
+void func_8000A1DC(void)
+{
+    int temp_a0;
+    int temp_v0;
+    int temp_v1;
+
+    if ((func_8000A3E8() & 0xFFFF) == 0x8000)
+{
+        g_current_controller->args[6] = (u32) g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    func_8000814C();
+    func_800080A4();
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    temp_v0 = temp_a0 - temp_v1;
+    if (temp_v0 >= 0) {
+        if (temp_v0 < 0x82) {
+
+        } else {
+            goto block_6;
+        }
+    } else if ((temp_v1 - temp_a0) >= 0x82) {
+block_6:
+        func_80005430();
+    }
+    func_8000B830();
+}
+
+void func_8000A29C(void)
+{
+    if ((func_8000A3E8() & 0xFFFF) == 0x8000)
+{
+        g_current_controller->args[6] = (u32) g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    func_8000814C();
+    func_800080A4();
+    func_80007914((u32) &field_8009A7CC);
+}
+
+void func_8000A8F8(void)
+{
+    if ((func_8000889C() & 0xFFFF) == 0x4000)
+{
+        g_current_controller->args[6] = (u32) g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7E8);
+}
+
+void func_8000AA54(void)
+{
+    int temp_a0;
+    int temp_v0;
+    int temp_v1;
+
+    temp_a0 = (int) g_current_controller->actor->x >> 8;
+    temp_v1 = (int) g_player_controller->actor->x >> 8;
+    temp_v0 = temp_a0 - temp_v1;
+    if (temp_v0 >= 0)
+{
+        if (temp_v0 < 0x57) {
+            goto block_4;
+        }
+    } else if ((temp_v1 - temp_a0) < 0x57) {
+block_4:
+        func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7F0);
+    }
+    g_current_controller->args[6] = (u32) g_current_controller->field698;
+    g_current_controller->args[7] = g_current_controller->field694;
+}
+
+void func_8000AAF4(void)
+{
+    if ((func_8000889C() & 0xFFFF) == 0x4000)
+{
+        g_current_controller->args[6] = (u32) g_current_controller->field698;
+        g_current_controller->args[7] = g_current_controller->field694;
+        return;
+    }
+    func_80008248();
+}
+
+void func_8000AEF8(void)
+{
+    u16 temp_v0;
+
+    if ((difficulty + g_current_controller->field6D0) >= 3)
+{
+        temp_v0 = g_current_controller->action;
+        if (((temp_v0 == 0x507) | (temp_v0 == 0x309)) != 0) {
+            func_8000AFA8(g_current_controller);
+        }
+    }
+    if ((func_8000889C() & 0xFFFF) == 0x8000) {
+        func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A824);
+    }
+    g_current_controller->args[6] = (u32) g_current_controller->field698;
+    g_current_controller->args[7] = g_current_controller->field694;
+}
+
+void func_8000BED8(void)
+{
+    field_8009A640 = field_802C0CE8;
+    func_8003E2B4();
+    func_8000B830();
+}
+
+void func_8000BF38(void)
+{
+    Actor *temp_a0;
+
+    temp_a0 = g_current_controller->actor;
+    temp_a0->flags &= ~0x20;
+    func_8003FA08(temp_a0);
+    func_8000B830();
+}
+
+void func_8000C408(void)
+{
+    if (func_8002B690(g_current_controller->actor) == 0x4000)
+{
+        func_802F5A98();
+    }
+    func_8000B830();
+}
+
+void func_8000C450(void)
+{
+    func_802F4BF8();
+    func_8000B830();
+}
+
+void func_8000CD3C(void)
+{
+    int temp_a0;
+
+    temp_a0 = g_current_controller->actor->y;
+    if ((g_player_controller->actor->y + 0x8200) >= temp_a0)
+{
+        func_800469B0(temp_a0);
+    }
+}
+
+void func_8000CD90(void)
+{
+    func_80031FB4((u32) &func_8000CD3C);
+    func_8000B830();
+}
+
+void func_8000E06C(void)
+{
+    field_800C11F8 = 0;
+    func_8007F548();
+    arena_hard_reset();
+    func_80014308();
+    func_8000E000(0xD);
+    func_80014308();
+    field_8009A9D0 = 1;
+    func_8000E000(2);
+    field_801AE45C = 0;
+    lives = 0;
+    func_80035578();
+}

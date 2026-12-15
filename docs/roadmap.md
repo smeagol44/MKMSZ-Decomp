@@ -29,3 +29,13 @@ Trace writers to the action slots and audio hook, then extend the other indirect
 ## Midway follow-up
 
 Preserve the [697 matches](midway.md). Start with the seven constant restarts in global 80008EC4. Recover the conditional saved-entry writes before factoring each restart. Compare linked words and frame size. Expand recognition of register-held targets only with predecessor and delay-slot checks. Keep the historical Task 6 reports frozen.
+
+## After Task 7
+
+Read [Task 7](task7.md) and keep all 856 digests. Next steps:
+
+* Retry the 72 drafts that did not rewrite with promote.py, then the 59 IDO drafts.
+* Confirm boundaries for the 86 weak or open-review rewrites.
+* Finish the 8007C620 decoder and check package round-trips.
+* Fix 8006A594 and 8006CD58 with the permuter.
+* Group the segment_* units into subsystems.
