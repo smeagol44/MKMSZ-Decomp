@@ -25,11 +25,12 @@ LOCAL = re.compile(r"^    ((?:s8|u8|s16|u16|s32|u32|M2C_UNK|void) \**)(sp[0-9A-F
 ACCESS = re.compile(r"^ +([ls])([bhw])(u?) +\$\w+, (0x[\dA-F]+|0)\(\$sp\)$", re.M)
 
 
-def stack_view(code, asm):
+def stack_view(code, asm, *, issues=None):
     """Back overlapping scalar names by one aligned frame, with original offsets.
 
     Only direct, naturally aligned stack operands count. Reject unknown widths
-    and conflicting reads. No recovery of missing register values.
+    and conflicting reads. No recovery of missing register values. Optionally
+    record all rejected slots in offset order before discarding the whole view.
     """
     frames = re.findall(r"^ +addiu +\$sp, \$sp, -(0x[0-9A-F]+)$", asm, re.M)
     if len(frames) != 1:
@@ -39,31 +40,47 @@ def stack_view(code, asm):
         return code, 0
     widths = defaultdict(set)
     loads = defaultdict(set)
+    accesses = defaultdict(set)
     for op, width, unsigned, raw in ACCESS.findall(asm):
         offset = int(raw, 0)
         bits = {"b": 8, "h": 16, "w": 32}[width]
         widths[offset].add(bits)
+        accesses[offset].add(op + width + unsigned)
         if op == "l":
             loads[offset].add(("u" if unsigned else "s") + str(bits))
     declared = {name: t.strip() for t, name in LOCAL.findall(code)}
-    names = {m[0] for m in SLOT.finditer(code)}
-    missing = names - declared.keys()
+    slots = {(int(m[1], 16), m[0]) for m in SLOT.finditer(code)}
+    missing = {name for _, name in slots if name not in declared}
     if "\n{\n" not in code or not missing or re.search(r"^    [\w *]+\bsp[0-9A-F]+\[", code, re.M):
         return code, 0
     views = {}
-    for name in names:
-        off = int(SLOT.fullmatch(name)[1], 16)
-        if len(widths[off]) != 1 or len(loads[off]) > 1:
-            return code, 0
-        bits, = widths[off]
-        if off % (bits // 8) or off + bits // 8 > size:
-            return code, 0
-        kind = declared.get(name)
-        if not kind or kind == "M2C_UNK":
-            kind = next(iter(loads[off]), "u" + str(bits))
-        if kind == "void" or (32 if "*" in kind else int(kind[1:])) != bits:
-            return code, 0
-        views[name] = f"(*({kind} *)((u8 *)frame + 0x{off:X}))"
+    for off, name in sorted(slots):
+        if not widths[off]:
+            reason = "missing-width"
+        elif len(widths[off]) > 1:
+            reason = "mixed-widths"
+        elif len(loads[off]) > 1:
+            reason = "mixed-signedness"
+        else:
+            bits, = widths[off]
+            kind = declared.get(name)
+            if not kind or kind == "M2C_UNK":
+                kind = next(iter(loads[off]), "u" + str(bits))
+            if off % (bits // 8):
+                reason = "misaligned"
+            elif off + bits // 8 > size:
+                reason = "out-of-frame"
+            elif kind == "void" or (32 if "*" in kind else int(kind[1:])) != bits:
+                reason = "declaration-width"
+            else:
+                views[name] = f"(*({kind} *)((u8 *)frame + 0x{off:X}))"
+                continue
+        if issues is not None:
+            issues.append((name, f"0x{off:X}", reason, declared.get(name, "-"),
+                           ",".join(map(str, sorted(widths[off]))) or "-",
+                           ",".join(sorted(accesses[off])) or "-"))
+    if len(views) != len(slots):
+        return code, 0
     code = SLOT.sub(lambda m: views[m[0]], LOCAL.sub("", code))
     return code.replace("\n{\n", f"\n{{\n    u64 frame[{size // 8}];\n", 1), len(missing)
 
@@ -155,7 +172,9 @@ def attempt(job):
     # Address subtraction in the o32 Stream view is in bytes. Both operands
     # must be words before the explicit right shift.
     text = re.sub(r"(M2C_FIELD\(\w+, s32 \*, 0x67C\) - )(?=M2C_FIELD|temp_)", r"\1(s32) ", text)
-    text, count = stack_view(indexed_words(text, asm), asm)
+    issues = []
+    text, count = stack_view(indexed_words(text, asm), asm, issues=issues)
+    write(dest / "stack.tsv", "slot offset reason declared widths_bits accesses", issues)
     (dest / "draft.c").write_text(text)
     parsed = int(bool(tables) and "switch (" in text and "unable to parse" not in text)
     prefix = [scope, a, len(goal), count, int(bool(tables)), parsed, int(repaired)]
