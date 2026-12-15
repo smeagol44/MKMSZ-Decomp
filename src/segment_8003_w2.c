@@ -1,0 +1,145 @@
+/* Global 8003xxxx processes reconstructed by Task 8B W2. Field roles are
+ * observations; callee names are analysis labels. */
+#include "action_calls.h"
+extern void controller_remove_masked(u16, u16);
+extern byte field_802C1870[];
+extern signed char field_802C187B;
+extern int func_80015F80(int);
+extern void func_80040C84(void), func_8003C070(void), func_8003E448(void);
+extern void func_80062448(void), func_800625DC(void);
+extern void func_80064D08(int, int, int, signed char);
+extern void func_80080A88(int, int, int), func_80081148(int);
+extern int texture_acquire(short, short);
+
+#define SFX(id) gameplay_sfx_wrapper(id, 0, func_80064FA4())
+
+/* Spawns a func_80062448 child at the actor offset (dx, dy) with a w x h
+ * texture; args[4] is saved around the spawn. */
+#define SPAWN_TEXTURED(w, h, dx, dy)                                                        \
+    tex = texture_acquire(w, h);                                                            \
+    if (tex > 0) {                                                                          \
+        saved = g_current_controller->args[4];                                              \
+        g_current_controller->arg0 = g_current_controller->actor->x + (dx);                 \
+        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
+        g_current_controller->args[0] = g_current_controller->actor->z;                     \
+        g_current_controller->args[1] = 0;                                                  \
+        g_current_controller->args[2] = 5;                                                  \
+        g_current_controller->args[3] = 1;                                                  \
+        g_current_controller->args[4] = tex;                                                \
+        controller_clone_alloc(0x100, func_80062448);                                       \
+        g_current_controller->args[4] = saved;                                              \
+        func_80064D08(0xF8, 2, 0, func_80064FA4());                                         \
+    }
+
+/* Animation frames played forward, calling func_8003E448 every other frame. */
+#define FORWARD(n, ticks)                                                                   \
+    for (i = 0; i < n; i++) {                                                               \
+        animation_advance((byte *)g_current_controller->actor);                             \
+        controller_wait(ticks);                                                             \
+        if (i & 1) func_8003E448();                                                         \
+    }
+
+/* Same, stepping the stream back two words around each frame. */
+#define BACKWARD(n, ticks)                                                                  \
+    for (i = 0; i < n; i++) {                                                               \
+        g_current_controller->stream -= 4;                                                  \
+        animation_advance((byte *)g_current_controller->actor);                             \
+        g_current_controller->stream -= 4;                                                  \
+        controller_wait(ticks);                                                             \
+        if (i & 1) func_8003E448();                                                         \
+    }
+
+/* Forward frames with a textured spawn on frame 3. */
+#define FORWARD_SPAWN(n, w, h, dx, dy)                                                      \
+    i = 0;                                                                                  \
+    do {                                                                                    \
+        animation_advance((byte *)g_current_controller->actor);                             \
+        controller_wait(6);                                                                 \
+        if (i & 1) func_8003E448();                                                         \
+        if (i == 3) {                                                                       \
+            SPAWN_TEXTURED(w, h, dx, dy);                                                   \
+        }                                                                                   \
+        i++;                                                                                \
+    } while (i < n)
+
+#define SPAWN_DEBRIS(dy)                                                                    \
+    for (i = 0; i < 0xF;) {                                                                 \
+        g_current_controller->arg0 = g_current_controller->actor->x;                        \
+        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
+        i++;                                                                                \
+        g_current_controller->args[0] = g_current_controller->actor->z;                     \
+        g_current_controller->args[1] = (func_80015F80(0x2000) - 0x1000) << 8;              \
+        g_current_controller->args[2] = (func_80015F80(0x1000) - 0x800) << 8;               \
+        controller_clone_alloc(0x100, func_800625DC);                                       \
+    }
+
+void func_8003E5F8(void)
+{
+    Actor *actor;
+    u32 saved;
+    int i, tex, frame, dx, dy;
+    controller_clone_alloc(0x15, func_80040C84);
+    func_80081148(1);
+    controller_remove_masked(0x51, 0xFFFF);
+    g_current_controller->arg0 = 0x3E8;
+    g_current_controller->args[0] = 0xFFFE0000;
+    g_current_controller->args[1] = 0x20000;
+    g_current_controller->records = (struct Pickup *)g_current_controller->actor;
+    controller_clone_alloc(0x15, func_8003C070);
+    *(int *)field_802C1870 = 0x100;
+    field_802C187B = 1;
+    func_80080A88(0x229, 1, (int)field_802C1870);
+    frame = 0;
+    if (g_current_controller->actor->flags & 0x20) {
+        g_current_controller->actor->flags &= ~0x20;
+        func_80031EF0(g_current_controller->actor);
+        actor = g_current_controller->actor;
+        dx = 0xFA00;
+        if (actor->render & 0x10)
+            actor->x = g_player_controller->actor->x + dx;
+        else
+            actor->x = g_player_controller->actor->x - dx;
+        func_8002FE54(1, 0xD);
+        SFX(0xF7);
+        func_80031070(2);
+    }
+    SFX(0x100);
+    func_8002FE54(0, 0x32);
+    FORWARD(6, 8);
+    SFX(0x100);
+    BACKWARD(5, 8);
+    FORWARD(6, 8);
+    SFX(0x101);
+    BACKWARD(5, 8);
+    FORWARD_SPAWN(6, 0x60, 0x60, 0xF00, -0x6000);
+    SFX(0x101);
+    BACKWARD(4, 6);
+    FORWARD_SPAWN(4, 0x60, 0x60, -0x800, -0x9000);
+    SFX(0x100);
+    BACKWARD(3, 6);
+    FORWARD_SPAWN(3, 0x44, 0x40, -0x1400, -0x7000);
+    SFX(0x101);
+    BACKWARD(2, 6);
+    FORWARD_SPAWN(2, 0x44, 0x40, 0x300, -0xA000);
+    SFX(0x100);
+    BACKWARD(1, 6);
+    SFX(0x100);
+    while (*(int *)g_current_controller->stream != 0) {
+        if (frame == 0) {
+            SFX(0xFD);
+            SFX(0x101);
+            SFX(0xF1);
+            for (i = 0, dy = 0x3000; i < 3; i++, dy += 0x3000) {
+                SPAWN_TEXTURED(0x44, 0x40, (func_80015F80(0x1E) - 0xF) << 8, -dy);
+            }
+            SPAWN_DEBRIS(-0x3C00);
+            SPAWN_DEBRIS(-0xBE00);
+        }
+        frame++;
+        animation_advance((byte *)g_current_controller->actor);
+        controller_wait(4);
+    }
+    controller_wait(0xA);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    func_80028564();
+}

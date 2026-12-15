@@ -4,23 +4,23 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,011 of 1,015 maintained C functions match, covering 136,200 of 811,908 mapped CPU bytes (16.78%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages add 22 exact functions and 3,792 bytes. The total number of game functions remains unknown.
+**1,053 of 1,055 maintained C functions match, covering 200,940 of 811,908 mapped CPU bytes (24.75%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages add exact small and medium functions. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 134,708 |
+| Matching C without fixed registers, excluding the SDK queue | 199,448 |
 | Matching C with fixed registers | 1,456 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
-| Nonmatching C retained as generated assembly | 1,452 |
-| Other locally generated MIPS assembly | 673,832 |
+| Nonmatching C retained as generated assembly | 648 |
+| Other locally generated MIPS assembly | 609,896 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
 | Unclassified post-RSP gap passed through | 24 |
 | **Total** | **16,777,216** |
 
-All 25 pickup entries match. Four maintained routines still use assembly fallback. The full ROM and external library sources stay local.
+All 25 pickup entries match. Two maintained routines still use assembly fallback. The full ROM and external library sources stay local.
 
 ## Build
 
@@ -78,6 +78,7 @@ The builds share intermediate names. The latest invocation owns the generated as
 
 After verified matching progress, regenerate the dashboard with `python3 tools/progress_dashboard.py`. To record a milestone, add `--record "Task N" --pr N` (use the actual PR number). Commit the generated SVG and milestone history with the implementation. `--check` checks for stale artwork without a ROM. The chart uses mapped CPU bytes, not an estimate of all game code or completion time; external SDK source is excluded to keep milestones comparable.
 
+- [Task 8B large-function and gameplay recovery](docs/task8b/README.md)
 - [Task 8A recovery, independent evidence and reproduction](docs/task8a.md)
 - [Task 7 results, draft rewriting and large functions](docs/task7.md)
 - [Task 6 results, source review and reproduction](docs/task6.md)
