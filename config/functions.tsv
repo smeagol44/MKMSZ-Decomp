@@ -890,3 +890,7 @@ start	end	unit	name	status	compiler	scope
 800554F4	800555B4	segment_8005_b	func_800554F4	match	gcc	global
 80055BD8	80055C60	segment_8005_b	func_80055BD8	match	gcc	global
 802F5A98	802F5C30	wind_segment	func_802F5A98	match	gcc	overlay_wind
+80021014	80021520	scroll_panels	func_80021014	match	gcc	global
+800219A8	80021EB4	scroll_panels	func_800219A8	match	gcc	global
+80021EB4	800223C0	scroll_panels	func_80021EB4	match	gcc	global
+80020410	80020A14	scroll_panels	func_80020410	match	gcc	global
