@@ -27,17 +27,28 @@ extern void func_80064EC8(int, int, signed char, void *);
 extern void func_8007F19C(int);
 extern int func_80080F4C(int);
 
-typedef struct {
-    byte pad[0x6C];
-    int field6C;
-} ActionView6C;
-extern ActionView6C *field_800AF340[];
+/* Per-character word tables (indexed by actor field78). */
+extern int *field_800AF340[];
 
 /* Controller words 0x680-0x68B as written here (actors.h types 0x684 as a pointer). */
 typedef struct {
     byte pad[0x680];
     int field680, field684, field688;
 } ControllerWords680;
+
+extern void func_80041328(void);
+extern void player_set_horizontal_velocity(byte *, int);
+
+/* field104 = |actor x - (owner actor x + off)| >> 9; d keeps the distance. */
+#define TRACK(owner, off, d)                                                \
+    {                                                                       \
+        int t = (owner)->actor->x + (off);                                  \
+        Actor *a = g_current_controller->actor;                             \
+        d = a->x - t;                                                       \
+        if (d < 0)                                                          \
+            d = t - a->x;                                                   \
+        a->field104 = d >> 9;                                               \
+    }
 
 #define TICK(test)                                                          \
     if (!(tick & 7))                                                        \
@@ -49,6 +60,101 @@ typedef struct {
             goto bounce;                                                    \
         goto fall;                                                          \
     }
+
+/* Observed: spawns an effect actor (func_80047160), sets horizontal velocity
+ * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
+ * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
+ * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
+ * is 0x610) of field_800AF340[field78] is tested with func_8002BA04 until it
+ * leaves 0x4000; 0x8000 snaps next to the player and either calls
+ * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
+ * Ends with field680 = 1 and resource release. */
+void func_800413DC(void)
+{
+    int texture;
+    Actor *self = g_current_controller->actor;
+    Controller *owner = g_current_controller->field684;
+    Actor *mover;
+    int hit, sel, off, vel, d;
+
+    func_80047160(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
+    hit = 0x4000;
+    func_8002B874();
+    g_current_controller->actor->flags |= 0x40;
+    mover = g_current_controller->actor;
+    if (mover->render & 0x10) {
+        off = -0x1400;
+        vel = -0xA0000;
+    } else {
+        off = 0x1400;
+        vel = 0xA0000;
+    }
+    sel = 0x16;
+    player_set_horizontal_velocity((byte *)mover, vel);
+    g_current_controller->actor->x += off;
+    g_current_controller->actor->y += 0x3000;
+    gameplay_sfx_wrapper(0x13E, 0, func_80064FA4());
+    func_8002FE54(1, 3);
+    animation_rate_init(3);
+    do {
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        animation_rate_advance();
+        controller_wait(1);
+        if (d > 0x1F400 || owner->action == 0x610)
+            sel = 0x17;
+        if (hit == 0x4000)
+            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][sel], 0);
+        if (hit == 0x8000)
+            goto landed;
+    } while (!func_80035088(g_current_controller->actor, 0x2BC));
+    goto done;
+landed:
+    actor_clear_motion(g_current_controller->actor);
+    if ((field_802ECD88 == 1) | (sel == 0x17)) {
+        if (g_current_controller->actor->render & 0x10)
+            g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
+        else
+            g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        func_80041328();
+    } else {
+        if (g_current_controller->actor->render & 0x10)
+            g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
+        else
+            g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        g_current_controller->action = 0x11A;
+        func_80030378(0x44);
+        animation_advance((byte *)g_current_controller->actor);
+        func_80064D08(0x140, 2, 0, func_80064FA4());
+        func_80041328();
+        g_current_controller->field680 = 2;
+        do {
+            TRACK(owner, off, d);
+            if (g_current_controller->actor->field104 < 0)
+                g_current_controller->actor->field104 = 0;
+            if (g_current_controller->actor->field104 >= 0xFE)
+                g_current_controller->actor->field104 = 0xFD;
+            controller_wait(1);
+        } while (g_current_controller->action == 0x11A && owner->action == 0x1D
+                 && !(owner->field6BE & 4) && owner->field654 != 0);
+        if (owner->action == 0x610 || (owner->field6BE & 4) || owner->field654 == 0)
+            g_player_controller->field6B2 = 1;
+        g_current_controller->action = 0;
+    }
+done:
+    g_current_controller->field680 = 1;
+    texture_release(texture);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    controller_wait(0x32);
+    func_80028564();
+}
 
 /* Observed: spawns an effect actor (func_80047160, texture slot returned via
  * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
@@ -313,7 +419,7 @@ void func_8004AB84(void)
     }
     if (field_80111F98 == 1) {
         g_current_controller->actor->tag = 0x700;
-        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field6C, 0);
+        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
         if (state == 0x8000)
             func_8004CBC4(func_8004BB64);
         else
