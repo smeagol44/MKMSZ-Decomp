@@ -1,0 +1,1050 @@
+#include "action_calls.h"
+
+/* Task 8B W4: pad-driven menu screens in the resident segment around
+   80075000-80077400. Each screen loops on controller_wait, reads the pad word
+   field_800BF2EE (rising edges against the previous frame), draws a backdrop
+   of four func_80073CEC tiles and text lines through func_8001CA88, and
+   reports the cursor to its controller (fields 0x6F4-0x6FC). What the screens
+   are (options, code entry) is a hypothesis from their behaviour. */
+
+extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
+extern unsigned int lives;
+extern short field_801AE45C;
+extern signed char field_800A5FAF;
+extern volatile u16 field_800BF2EE[];
+#define PAD field_800BF2EE[0]
+extern byte field_800B15B0[], field_800B1D80[], field_800B20B4[], field_800B22B8[], field_800B273C[];
+extern byte field_800B2724[], field_800AEAA8[], field_800AEB10[], field_800AEB1C[], field_800AEB24[];
+extern char field_800AEB30[];
+extern byte *field_800AEAFC[5];
+extern byte field_800B24E0[], field_800AEBD8[];
+extern byte *field_800AEBB4[9];
+extern byte field_800AE9B8[], field_800AEA84[], field_800AEB34[], field_800AEB44[];
+extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
+extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void func_80073CEC(byte *, int, int, int, int);
+extern void func_800762BC(void);
+extern void func_8007FA70(signed char), func_8007FCBC(signed char), func_8007FF14(signed char);
+extern void func_80077BB8(int, int, int, int);
+extern void func_8008E880(char *, char *, int);
+extern void func_80077850(short *);
+extern void func_80077958(short *, int);
+extern void func_80077A28(int, int, int, int);
+
+extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
+extern void func_8007F548(void);
+extern int stage_id;
+extern u16 g_stage_selector;
+extern int field_800A0318, field_8011200C, field_802E72C8;
+extern void stock_default_inventory_loader(void);
+extern void func_8000D260(void);
+extern int func_8003C5CC(void);
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
+#define PRESSED(bit) ((PAD & (bit)) && !(prev & (bit)))
+
+/* Cursor over four entries (0-3, Up/Down 0x4000/0x1000 edges). Button 2
+   on entries 0-2 enters edit mode; edit mode changes field_800A5FA4 or
+   field_800A5FA6 (0..99) while 0x2000/0x8000 is held, or toggles
+   field_800A5FAE on their edges for entry 2. Button 2 on entry 3 or button 1
+   leaves. Each frame forwards field_800A5FA6/field_800A5FA4 scaled by 127/100
+   and field_800A5FAF to the audio setters 8007FCBC/8007FA70/8007FF14. */
+void func_80076D74(Controller *self)
+{
+    int sel;
+    int prev;
+    int editing;
+    byte *text;
+
+    sel = 0;
+    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+    editing = 0;
+    prev = -1;
+    while ((PAD & 0x800) != 1) {
+        func_8007FCBC(field_800A5FA6 * 127 / 100);
+        func_8007FA70(field_800A5FA4 * 127 / 100);
+        func_8007FF14(field_800A5FAF);
+        func_800762BC();
+        if (PRESSED(0x4000)) {
+            if (sel < 3) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+            }
+            editing = 0;
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+            }
+            editing = 0;
+        }
+        if (editing == 1) {
+            if (PAD & 0x2000) {
+                if (sel == 0) {
+                    if (field_800A5FA4 < 99) {
+                        field_800A5FA4++;
+                    }
+                } else if (sel == 1) {
+                    if (field_800A5FA6 < 99) {
+                        field_800A5FA6++;
+                    }
+                } else if (sel == 2) {
+                    if (!(prev & 0x2000)) {
+                        gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                        field_800A5FAE ^= 1;
+                    }
+                }
+            }
+            if (PAD & 0x8000) {
+                if (sel == 0) {
+                    if (field_800A5FA4 > 0) {
+                        field_800A5FA4--;
+                    }
+                } else if (sel == 1) {
+                    if (field_800A5FA6 > 0) {
+                        field_800A5FA6--;
+                    }
+                } else if (sel == 2) {
+                    if (!(prev & 0x8000)) {
+                        gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                        field_800A5FAE ^= 1;
+                    }
+                }
+            }
+        }
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            switch (sel) {
+            case 0:
+            case 1:
+            case 2:
+                editing = 1;
+                break;
+            default:
+                return;
+            }
+        }
+        func_80073CEC(field_800B1D80, 0x34, 110, 70, 0);
+        func_80073CEC(field_800B1D80, 0x34, 110, 125, 0);
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AEA84, 160, 20, 1, field_800B22B8, 0x320, 1);
+        if (sel == 0 && editing) {
+            func_8001CA88(field_800AEB34, 160, 50, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB34, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        }
+        if (sel == 1 && editing) {
+            func_8001CA88(field_800AEB44, 160, 95, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB44, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        }
+        if (sel == 2 && editing) {
+            func_8001CA88(field_800AEB54, 160, 150, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB54, 160, 150, 1, field_800B15B0, 0x3DF, 1);
+        }
+        text = field_800AEB68;
+        if ((short)field_800A5FAE == 1) {
+            text = field_800AEB60;
+        }
+        func_8001CA88(text, 160, 170, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        func_80077BB8(111, 71, field_800A5FA4, 4);
+        func_80077BB8(111, 126, field_800A5FA6, 4);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)1;
+        self->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    byte *e[5];
+} NameTable;
+
+/* Same layout as func_80076D74 for three numeric entries: entry 0 steps
+   field_800A5FA8 (0..4; at 2 or more it clamps field_800A5FAA to 6 and
+   field_800A5FAC to 4), entry 1 field_800A5FAA (up to 12, or 6 when
+   field_800A5FA8 >= 2, down to 3), entry 2 field_800A5FAC (up to 8 or 4,
+   down to 1), on 0x2000/0x8000 edges. Each frame copies field_800A5FAA - 1
+   to lives and field_800A5FAC to field_801AE45C. Entry 0 is drawn from a
+   local copy of the five-pointer table field_800AEAFC, the others through
+   func_8008E880(buf, field_800AEB30, value) (a formatting call, by its use). */
+void func_800766BC(Controller *self)
+{
+    char buf[8];
+    NameTable names;
+    int sel;
+    int prev;
+    int editing;
+    byte *name;
+
+    sel = 0;
+    editing = 0;
+    names = *(NameTable *)field_800AEAFC;
+    prev = -1;
+    while ((PAD & 0x800) != 1) {
+        lives = field_800A5FAA - 1;
+        field_801AE45C = field_800A5FAC;
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        if (PRESSED(0x4000)) {
+            if (sel < 3) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+            }
+            editing = 0;
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+            }
+            editing = 0;
+        }
+        if (editing == 1) {
+            if (PRESSED(0x2000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                switch (sel) {
+                case 0:
+                    if (field_800A5FA8 < 4) {
+                        field_800A5FA8++;
+                    }
+                    if (field_800A5FA8 >= 2) {
+                        field_800A5FAA = MIN(field_800A5FAA, 6);
+                        field_800A5FAC = MIN(field_800A5FAC, 4);
+                    }
+                    break;
+                case 1:
+                    if ((field_800A5FA8 < 2 && field_800A5FAA < 12) ||
+                        (field_800A5FA8 >= 2 && field_800A5FAA < 6)) {
+                        field_800A5FAA++;
+                    }
+                    break;
+                case 2:
+                    if ((field_800A5FA8 < 2 && field_800A5FAC < 8) ||
+                        (field_800A5FA8 >= 2 && field_800A5FAC < 4)) {
+                        field_800A5FAC++;
+                    }
+                    break;
+                }
+            }
+            if (PRESSED(0x8000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                switch (sel) {
+                case 0:
+                    if (field_800A5FA8 > 0) {
+                        field_800A5FA8--;
+                    }
+                    break;
+                case 1:
+                    if (field_800A5FAA > 3) {
+                        field_800A5FAA--;
+                    }
+                    break;
+                case 2:
+                    if (field_800A5FAC > 1) {
+                        field_800A5FAC--;
+                    }
+                    break;
+                }
+            }
+        }
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            switch (sel) {
+            case 0:
+            case 1:
+            case 2:
+                editing = 1;
+                break;
+            default:
+                return;
+            }
+        }
+        func_8001CA88(field_800AEAA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        if (sel == 0 && editing) {
+            func_8001CA88(field_800AEB10, 160, 70, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB10, 160, 70, 1, field_800B15B0, 0x3DF, 1);
+        }
+        if (sel == 1 && editing) {
+            func_8001CA88(field_800AEB1C, 160, 110, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB1C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
+        }
+        if (sel == 2 && editing) {
+            func_8001CA88(field_800AEB24, 160, 150, 1, field_800B273C, 0x3DF, 1);
+        } else {
+            func_8001CA88(field_800AEB24, 160, 150, 1, field_800B15B0, 0x3DF, 1);
+        }
+        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        name = names.e[field_800A5FA8];
+        func_8001CA88(name, 160, 85, 1, field_800B2724, 10, 1);
+        func_8008E880(buf, field_800AEB30, field_800A5FAA);
+        func_8001CA88((byte *)buf, 160, 125, 1, field_800B2724, 10, 1);
+        func_8008E880(buf, field_800AEB30, field_800A5FAC);
+        func_8001CA88((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)2;
+        self->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    byte *e[9];
+} NameTable9;
+
+/* Nine rows: eight key slots (cursor 0-7) and an exit row (8). Each frame
+   func_80077850 fills keys[8]; each slot's name comes from a local copy of
+   the nine-pointer table field_800AEBB4 indexed by its key, and the drawn
+   widths are kept for the edit frame (func_80077A28). In edit mode
+   0x8000/0x2000 edges step the selected key (wrapping 0..7) and
+   func_80077958(keys, sel) is called. Button 1 or 0x800 leaves; button 2
+   enters edit mode, or leaves on the exit row. Writes -1 to controller field
+   0x6F8 once. Likely a button-assignment screen (hypothesis). */
+void func_8007739C(Controller *self)
+{
+    short keys[8];
+    short widths[8];
+    NameTable9 names;
+    int sel;
+    int editing;
+    int prev;
+    int width;
+    int i;
+    int y;
+
+    sel = 0;
+    editing = 0;
+    names = *(NameTable9 *)field_800AEBB4;
+    self->records = (struct Pickup *)-1;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B24E0, 0x3BA, 0, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BB, 120, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BC, 220, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BD, 0, 120, 0);
+        func_80073CEC(field_800B24E0, 0x3BE, 120, 120, 0);
+        func_80073CEC(field_800B24E0, 0x3BF, 220, 120, 0);
+        func_8001CA88(field_800AEBD8, 160, 18, 1, field_800B22B8, 0x320, 1);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        func_80077850(keys);
+        for (i = 0, y = 37; i < 8; i++) {
+            widths[i] = func_8001CA88(names.e[keys[i]], 48, y, 1, field_800B15B0, 0x3DF, 0);
+            y += 22;
+        }
+        if (sel < 4) {
+            func_80077A28(15, sel * 22 + 31, 22, 21);
+        } else if (sel < 8) {
+            func_80077A28(13, sel * 22 + 31, 24, 21);
+        } else {
+            func_80077A28(160 - (width + 5) / 2, 208, width + 4, 13);
+        }
+        if (editing) {
+            func_80077A28(46, sel * 22 + 36, widths[sel] + 4, 12);
+        }
+        if (PRESSED(1) || PRESSED(0x800)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(0x4000)) {
+            if (sel < 8) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+                editing = 0;
+            }
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+                editing = 0;
+            }
+        }
+        if (editing) {
+            if (PRESSED(0x8000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                keys[sel]--;
+            }
+            if (PRESSED(0x2000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                keys[sel]++;
+            }
+            if (keys[sel] < 0) {
+                keys[sel] = 7;
+            }
+            if (keys[sel] >= 8) {
+                keys[sel] = 0;
+            }
+            func_80077958(keys, sel);
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 8) {
+                return;
+            }
+            editing = 1;
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    int f0;
+    int f4;
+    int f8;
+    byte padC[0x2C];
+    int f38[8];
+    int f58;
+    int f5C;
+    int f60;
+    int f64;
+    int f68;
+    int f6C;
+    byte pad70[0xC];
+} SaveRecord;
+
+typedef struct {
+    int f0;
+    int used[14];
+    byte pad3C[0x20];
+    SaveRecord records[14];
+} SaveBuffer;
+
+extern SaveBuffer field_800B9BE0;
+extern short field_801114C8[8];
+extern short field_802C0F94, field_8009AFF6;
+extern char field_800A632C[5];
+extern byte field_800A6D32;
+extern int field_800C11E0;
+extern byte field_800AEA60[], field_800AED1C[], field_800AED24[], field_800AED40[];
+extern byte field_800AED58[], field_800AED6C[], field_800AED84[], field_800B2760[];
+extern byte field_800B22DC[], field_800AEC94[], field_800AECA8[];
+extern byte field_800AEF64[], field_800AEF7C[], field_800AEF88[], field_800AEFA0[];
+extern byte field_800AEFB0[], field_800AEEF8[], field_800AEEFC[];
+extern byte field_800AF16C[], field_800AF180[], field_800AF19C[], field_800AF1B8[], field_800AF1D0[];
+extern byte field_800AF1E4[], field_800AF1F4[], field_800AF210[], field_800AF220[], field_800AF230[];
+extern byte field_800AF238[], field_800AF24C[];
+extern int func_8003C6D8(void);
+extern byte field_800AF2D8[], field_800AF2E4[], field_800AF2EC[];
+extern byte *field_800AF298[16];
+extern byte field_801AE688[], field_800A6D34[];
+extern void func_80001B6C(byte *, byte *);
+extern void func_80001C00(byte *, byte *, byte **, int *);
+extern int func_8007C128(int, int, byte **);
+extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
+extern int func_800786C0(short *, short *, short *, short *);
+extern void func_80078A18(int);
+extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
+extern int func_8007AD84(int, Controller *);
+extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
+extern void func_800762C4(Controller *);
+extern void func_80077D48(void);
+extern void controller_remove_masked(u16, u16);
+
+/* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
+   polls func_8003C5CC / func_8007AD84, then (func_8003C2A0 and
+   func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
+   unused record with the largest first word: field_800A5FA8/difficulty,
+   field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
+   field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
+   entry 0 resets the run state, shows one or two message pages and starts
+   func_8000D260 via controller_clone_alloc + func_80028564; entry 1 opens
+   func_800762C4. After 900 idle frames it alternates stage_id 8 / 1 through
+   field_800A6D32 and starts func_80016080 (an attract-mode hypothesis). */
+void func_80078C40(void)
+{
+    Controller *c;
+    int sel;
+    int prev;
+    int timer;
+    unsigned int status;
+    int i;
+    int best;
+    int max;
+
+    sel = 0;
+    g_current_controller->records = (struct Pickup *)-1;
+    c = controller_clone_alloc(0x100, func_80077D48);
+    if (field_802C0F94 == 1) {
+        do {
+            status = func_8003C5CC();
+        } while (status >= 2 && func_8007AD84(status, c) == 0);
+        if (func_8003C2A0() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
+            best = -1;
+            max = -1;
+            for (i = 0; i < 14; i++) {
+                if (field_800B9BE0.used[i] == 0 && max < field_800B9BE0.records[i].f0) {
+                    max = field_800B9BE0.records[i].f0;
+                    best = i;
+                }
+            }
+            if (best != -1) {
+                field_800A5FA8 = difficulty = field_800B9BE0.records[best].f58;
+                field_800A5FAA = field_800B9BE0.records[best].f8;
+                field_800A5FAC = field_800B9BE0.records[best].f6C;
+                field_800A5FA4 = field_800B9BE0.records[best].f5C;
+                field_800A5FA6 = field_800B9BE0.records[best].f60;
+                field_800A5FAE = field_800B9BE0.records[best].f64;
+                for (i = 0; i < 8; i++) {
+                    field_801114C8[i] = field_800B9BE0.records[best].f38[i];
+                }
+            }
+        }
+    }
+    field_802C0F94 = 0;
+    field_8011200C = 0;
+    field_800A632C[0] = ' ';
+    field_800A632C[1] = ' ';
+    field_800A632C[2] = ' ';
+    field_800A632C[3] = ' ';
+    field_800A632C[4] = '0';
+    difficulty = field_800A5FA8;
+    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    timer = 900;
+    prev = -1;
+    func_8007FA70(field_800A5FA4 * 127 / 100);
+    func_8007FF14(field_800A5FAF);
+    func_800762BC();
+    for (;;) {
+        if (PRESSED(0x4000)) {
+            if (sel < 1) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+            }
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+            }
+        }
+        if (PAD != 0) {
+            timer = 900;
+        }
+        func_80073CEC(field_800B2760, 0x3C6, 0, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C7, 120, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C8, 220, 0, 0);
+        func_80073CEC(field_800B2760, 0x3C9, 0, 120, 0);
+        func_80073CEC(field_800B2760, 0x3CA, 120, 120, 0);
+        func_80073CEC(field_800B2760, 0x3CB, 220, 120, 0);
+        func_8001CA88(field_800AED1C, 160, 160, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AEA60, 160, 180, 1, field_800B22B8, 0x320, 1);
+        if (PRESSED(2) || PRESSED(0x800)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            switch (sel) {
+            case 0:
+                controller_remove(c);
+                stock_default_inventory_loader();
+                field_8011200C = 0;
+                field_802E72C8 = 0;
+                g_stage_selector = 0;
+                stage_id = 0;
+                prev = PAD;
+                func_8003C5CC();
+                if (func_8003C1D0() != 0) {
+                    for (;;) {
+                        if (PRESSED(2) || PRESSED(0x800)) {
+                            break;
+                        }
+                        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                        func_8001CA88(field_800AED24, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED40, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED58, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED6C, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                        func_8001CA88(field_800AED84, 160, 135, 1, field_800B15B0, 0x3DF, 1);
+                        prev = PAD;
+                        controller_wait(2);
+                    }
+                }
+                prev = PAD;
+                func_8003C5CC();
+                while (field_800A0318 == 0) {
+                    if (PRESSED(2) || PRESSED(0x800)) {
+                        func_8003C5CC();
+                        break;
+                    }
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                    func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                    prev = PAD;
+                    controller_wait(2);
+                }
+                controller_clone_alloc(0x15, func_8000D260);
+                func_80028564();
+            case 1:
+                func_800762C4(c);
+                break;
+            default:
+                return;
+            }
+        }
+        if (timer-- < 0) {
+            func_8007F548();
+            func_80064AF4();
+            func_80064AC4();
+            controller_remove_masked(0, 0);
+            controller_remove(c);
+            if (field_800A6D32++ & 1) {
+                stage_id = 8;
+                field_800C11E0 = 8;
+            } else {
+                stage_id = 1;
+                field_800C11E0 = 1;
+            }
+            field_8009AFF6 = -1;
+            controller_clone_alloc(0x15, func_80016080);
+            func_80028564();
+        }
+        c->arg0 = sel;
+        c->records = (struct Pickup *)6;
+        c->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Save-slot list. Returns through func_8007AD84 when func_8003C2A0 or
+   func_8003C5CC report a status; shows a three-frame message, then
+   func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
+   nonzero). The list is laid out by func_800786C0(w, x, y, ids), which
+   returns the entry count; the extra last row leaves. Button 2 on an entry
+   shows a message until field_800A0318 is set or button 2 is pressed, then
+   calls func_80078A18(ids[sel]). Hypothesis: a load-game screen. */
+void func_8007816C(Controller *self)
+{
+    short w[16];
+    short x[16];
+    short y[16];
+    short ids[16];
+    int sel;
+    int prev;
+    int count; /* read before its first assignment on the first frame, as in the ROM */
+    int status;
+    int remaining;
+    int width;
+
+    sel = 0;
+    prev = -1;
+    self->records = (struct Pickup *)-1;
+    status = func_8003C2A0();
+    if (status == 0) {
+        status = func_8003C5CC();
+    }
+    if (status != 0) {
+        func_8007AD84(status, self);
+        return;
+    }
+    for (;;) {
+        remaining = 2;
+        do {
+            func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+            func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+            func_8001CA88(field_800AEC94, 160, 75, 0, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AECA8, 160, 90, 0, field_800B15B0, 0x3DF, 1);
+            controller_wait(1);
+            remaining--;
+        } while (remaining != -1);
+        status = func_8003C2E8(&field_800B9BE0);
+        if (status == 0) {
+            break;
+        }
+        if (func_8007AD84(status, self) == 0) {
+            return;
+        }
+    }
+    for (;;) {
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel++;
+        }
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel--;
+        }
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == count) {
+                return;
+            }
+            prev = PAD;
+            func_8003C5CC();
+            while (field_800A0318 == 0) {
+                if (PRESSED(2)) {
+                    break;
+                }
+                func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                prev = PAD;
+                controller_wait(2);
+            }
+            func_8003C5CC();
+            func_80078A18(ids[sel]);
+        }
+        func_80073CEC(field_800B22DC, 0x3C0, 0, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C1, 120, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C2, 220, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C3, 0, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C4, 120, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C5, 220, 120, 0);
+        func_8001CA88(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        count = func_800786C0(w, x, y, ids);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
+        if (sel > count) {
+            sel = 0;
+        }
+        if (sel < 0) {
+            sel = count;
+        }
+        if (sel == count) {
+            func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
+        } else {
+            func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Same list as func_8007816C after a 150-frame message. Button 2 on an
+   entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
+   confirming choice 1 sets field_800B9BE0.used[ids[sel]] = 1. The exit row
+   returns 2 when any entry was changed, else 3. Hypothesis: a delete-save
+   screen. */
+int func_80079F3C(Controller *self)
+{
+    short w[16];
+    short x[16];
+    short y[16];
+    short ids[16];
+    int sel;
+    int prev;
+    int count; /* read before its first assignment, as in the ROM */
+    int remaining;
+    int width;
+    int confirm;
+    int choice;
+    int changed;
+    int yes;
+
+    sel = 0;
+    confirm = 0;
+    choice = 0;
+    changed = 0;
+    for (remaining = 149; remaining != -1; remaining--) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AEF64, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEF7C, 160, 90, -1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEF88, 160, 105, -1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEFA0, 160, 120, -1, field_800B15B0, 0x3DF, 1);
+        controller_wait(1);
+    }
+    prev = -1;
+    self->records = (struct Pickup *)-1;
+    for (;;) {
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            if (confirm != 0) {
+                choice ^= 1;
+            } else {
+                sel++;
+            }
+        }
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            if (confirm != 0) {
+                choice ^= 1;
+            } else {
+                sel--;
+            }
+        }
+        if (sel > count) {
+            sel = 0;
+        }
+        if (sel < 0) {
+            sel = count;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == count) {
+                return changed ? 2 : 3;
+            }
+            if (confirm == 0) {
+                confirm = 1;
+                choice = 0;
+            } else {
+                confirm = 0;
+                if (choice == 1) {
+                    changed = 1;
+                    field_800B9BE0.used[ids[sel]] = choice;
+                }
+            }
+        }
+        func_80073CEC(field_800B22DC, 0x3C0, 0, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C1, 120, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C2, 220, 0, 0);
+        func_80073CEC(field_800B22DC, 0x3C3, 0, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C4, 120, 120, 0);
+        func_80073CEC(field_800B22DC, 0x3C5, 220, 120, 0);
+        func_8001CA88(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        count = func_800786C0(w, x, y, ids);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
+        if (sel == count) {
+            func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
+        } else {
+            func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
+        }
+        if (confirm) {
+            func_8001CA88(field_800AEFB0, 160, 80, -1, field_800B15B0, 0x3DF, 1);
+            yes = func_8001CA88(field_800AEEF8, 160, 95, -1, field_800B15B0, 0x3DF, 1);
+            width = func_8001CA88(field_800AEEFC, 160, 110, -1, field_800B15B0, 0x3DF, 1);
+            if (choice == 0) {
+                func_80077A28(160 - (yes + 4) / 2, 93, yes + 4, 13);
+            } else {
+                func_80077A28(160 - (width + 4) / 2, 108, width + 4, 13);
+            }
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Two-choice prompt (0x1000/0x4000 edges toggle sel) over a ten-line text
+   page; writes sel and 7 to controller fields 0x6F4/0x6F8. Button 2 on
+   choice 0 returns 0 unless func_8003C5CC() == 2; on choice 1 it returns 0
+   when func_8003C6D8() == 1, or when it is 0 and func_8003C5CC() != 2.
+   Otherwise a 150-frame message is shown and the prompt continues. */
+int func_8007B690(Controller *self)
+{
+    int sel;
+    int prev;
+    int n;
+    int status;
+
+    sel = 0;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF16C, 160, 55, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF180, 160, 70, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF19C, 160, 85, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1B8, 160, 100, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1D0, 160, 115, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1E4, 160, 130, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1F4, 160, 145, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF210, 160, 160, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)7;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 0) {
+                if (func_8003C5CC() != 2) {
+                    return 0;
+                }
+                for (n = 149; n != -1; n--) {
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AF238, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    controller_wait(1);
+                }
+            } else {
+                status = func_8003C6D8();
+                if (status == 1) {
+                    return 0;
+                }
+                if (status == 0 && func_8003C5CC() != 2) {
+                    return 0;
+                }
+                for (n = 149; n != -1; n--) {
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AF24C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    controller_wait(1);
+                }
+            }
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    byte *e[16];
+} NameTable16;
+
+/* Rising edge against a pad word sampled once per frame. */
+#define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
+
+/* Returns at once when func_8003C2A0() is nonzero, or when func_8003C5CC()
+   reports 1 (also after func_8007AD84 for statuses >= 2 returning 0).
+   Otherwise lists entries through func_80001C00(field_801AE688,
+   field_800A6D34, names, &count) / func_8007C128 (cursor step) /
+   func_8007C180 (layout and draw); row 16 leaves. Button 2 on an entry asks
+   for confirmation; choice 1 calls func_80001B6C(field_801AE688,
+   &field_800A6D34[sel * 32]) and rebuilds the list. Hypothesis: deleting
+   entries of a 32-byte-record list (likely Controller Pak notes). */
+void func_8007BC44(void)
+{
+    NameTable16 names;
+    short w[16];
+    short x[16];
+    short y[16];
+    int count;
+    Controller *c;
+    unsigned int status;
+    int confirm;
+    int choice;
+    int prev;
+    int pad;
+    int sel;
+    int dir;
+    int width;
+    int yes;
+
+    confirm = 0;
+    choice = 0;
+    names = *(NameTable16 *)field_800AF298;
+    count = 0;
+    if (func_8003C2A0() != 0) {
+        return;
+    }
+    prev = -1;
+    g_current_controller->records = (struct Pickup *)-1;
+    c = controller_clone_alloc(0x100, func_80077D48);
+    status = func_8003C5CC();
+    if ((status < 2 || func_8007AD84(status, c) == 0) && status == 1) {
+        return;
+    }
+    controller_remove(c);
+    func_80001C00(field_801AE688, field_800A6D34, names.e, &count);
+    sel = func_8007C128(-1, 1, names.e);
+    for (;;) {
+        pad = PAD;
+        dir = 0;
+        if (EDGE(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            confirm = 0;
+            dir = 1;
+        }
+        if (EDGE(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            confirm = 0;
+            dir = -1;
+        }
+        if (confirm) {
+            if (EDGE(0x8000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                choice ^= 1;
+            }
+            if (EDGE(0x2000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                choice ^= 1;
+            }
+        }
+        sel = func_8007C128(sel, dir, names.e);
+        if (EDGE(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 16) {
+                return;
+            }
+            if (!confirm) {
+                confirm = 1;
+                choice = 0;
+            } else {
+                confirm = 0;
+                if (choice == 1) {
+                    func_80001B6C(field_801AE688, &field_800A6D34[sel * 32]);
+                    func_80001C00(field_801AE688, field_800A6D34, names.e, &count);
+                    sel = func_8007C128(sel - 1, 1, names.e);
+                }
+            }
+        }
+        prev = pad;
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF2D8, 25, 20, 1, field_800B2724, 10, 0);
+        func_8001CA88(field_800AF2E4, 250, 20, 1, field_800B2724, 10, 0);
+        func_8007C180(field_800A6D34, names.e, count, w, x, y);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B2724, 10, 1);
+        if (sel == 16) {
+            func_80077A28(160 - (width + 4) / 2, 209, width + 4, 11);
+        } else {
+            func_80077A28(x[sel] - 2, y[sel] - 1, w[sel] + 3, 11);
+        }
+        if (confirm) {
+            func_8001CA88(field_800AF2EC, 25, 200, 1, field_800B2724, 10, 0);
+            yes = func_8001CA88(field_800AEEF8, 35, 210, 1, field_800B2724, 10, 1);
+            width = func_8001CA88(field_800AEEFC, 75, 210, 1, field_800B2724, 10, 1) + 4;
+            if (choice == 0) {
+                func_80077A28(35 - (yes + 4) / 2, 209, yes + 4, 11);
+            } else {
+                func_80077A28(75 - width / 2, 209, width, 11);
+            }
+        }
+        controller_wait(1);
+    }
+}

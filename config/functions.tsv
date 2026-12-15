@@ -1018,3 +1018,11 @@ start	end	unit	name	status	compiler	scope
 80020A14	80021014	scroll_panels	func_80020A14	match	gcc	global
 8003E5F8	8003F180	segment_8003_w2	func_8003E5F8	match	gcc	global
 800223C0	800228B8	scroll_panels	func_800223C0	match	gcc	global
+80076D74	8007739C	pad_menus	func_80076D74	match	gcc	global
+800766BC	80076D74	pad_menus	func_800766BC	match	gcc	global
+8007739C	80077850	pad_menus	func_8007739C	match	gcc	global
+80078C40	80079510	pad_menus	func_80078C40	match	gcc	global
+8007816C	800786C0	pad_menus	func_8007816C	match	gcc	global
+80079F3C	8007A430	pad_menus	func_80079F3C	match	gcc	global
+8007B690	8007BB08	pad_menus	func_8007B690	match	gcc	global
+8007BC44	8007C128	pad_menus	func_8007BC44	match	gcc	global
