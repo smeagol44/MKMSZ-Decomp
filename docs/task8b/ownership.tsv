@@ -214,7 +214,6 @@ W4	global	80078A18	552	direct_or_documented
 W4	global	8006FFC8	528	direct_or_documented	
 W4	global	80073E74	528	direct_or_documented	
 W4	global	8006E82C	520	direct_or_documented	
-W4	global	8006A594	516	direct_or_documented	
 W4	global	8006D004	512	direct_or_documented	
 W5	overlay_earth	802F2038	3880	direct_or_documented	
 W5	overlay_wind	802F0E7C	3776	direct_or_documented	
