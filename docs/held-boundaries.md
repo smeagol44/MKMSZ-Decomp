@@ -1,15 +1,46 @@
 # Three global boundaries on hold
 
-At `238d6bb6d3c8eac31b831e065db728dc9f1d7324`, the [Task 8A review](../experiments/task8a_review.tsv)
-records three exact typed rewrites with weak evidence, no recorded pointer or
-callback store, and no admission. The [Task 5 frontier](../config/frontier_task5.tsv)
-gives the adjacent proposals below. All addresses are global and ends are exclusive.
+## Mark’s stock-ROM diagnostic
 
-| Proposed interval | Entry evidence | End evidence |
-|---|---|---|
-| 80026B70–80026BC8 (88 B) | The 3,228-byte proposal at 80025ED4 reaches 80026B70 by arithmetic. Its closure needs checking. | 80026BC8 is another `after_return` proposal. Neither side has a maintained neighbour. |
-| 8003A2E4–8003A2F0 (12 B) | The 3,456-byte proposal at 80039564 reaches 8003A2E4. [Task 8B ownership](https://github.com/smeagol44/MKMSZ-Decomp/blob/41c1f1b3030dd82f8c455bc40cbb64f653ab9d00/docs/task8b/ownership.tsv) flags open edges there. Check closure before using the predecessor. | 8003A2F0 is a [maintained start](../config/functions.tsv) with separate `pointer-return` evidence (20 offsets in Task 8A). This supports the right boundary only. |
-| 8005D9EC–8005DA5C (112 B) | The 6,664-byte proposal at 8005BFB0 ends at 8005D9B8. The 52-byte gap rules out using that proposal as an adjacent predecessor. The gap's contents are unknown here. | 8005DA5C is itself `after_return`. It supplies no independent start. |
+Mark verified the clean USA Rev 0 z64 against the [required SHA-256](../tools/layout.py)
+and regenerated the census on main `31fb7aaa19c182d05dc62e76c32a6042cd7fca97`.
+He ran the exact PR #18 tool and test patch from
+`9933735628c1d4ef67a56f2a77e3e9cdd68e93ca` against that census.
+The diagnostic exited successfully and returned exactly three rows, all held.
+
+All intervals are global with exclusive ends. One of the three had a closed
+predecessor, one had a successor anchor, and none had both.
+
+| Global interval | Closed predecessor | Successor anchor | `hold_reason` |
+|---|---|---|---|
+| 80026B70–80026BC8 (88 B) | Yes | No | `no-successor-anchor` |
+| 8003A2E4–8003A2F0 (12 B) | No | Yes | `no-entry-lead` |
+| 8005D9EC–8005DA5C (112 B) | No | No | `no-entry-lead,no-successor-anchor` |
+
+The tool found no external transfer into the interior of any of the three
+intervals. Such a transfer would veto a candidate under [review](../tools/review.py).
+Its absence proves neither boundary. The run changed no code, digests or
+configuration and promoted no functions. It did not compare relocated
+candidate bytes or verify full-ROM builds. Recheck these results if the
+code or census inputs change.
+
+## Context for the holds
+
+The [Task 8A review](../experiments/task8a_review.tsv) records three exact
+typed rewrites with weak evidence, no recorded pointer or callback store,
+and no admission. The [Task 5 frontier](../config/frontier_task5.tsv)
+provides the adjacent proposals.
+
+* **80026B70** has a closed predecessor in Mark’s census. The following
+  80026BC8 proposal uses the same `after_return` heuristic.
+* **8003A2E4** has a [maintained successor](../config/functions.tsv) at
+  8003A2F0 with separate `pointer-return` evidence (20 offsets in Task 8A).
+  This supports only the right boundary. The 3,456-byte proposal at 80039564
+  reaches 8003A2E4 arithmetically, but the diagnostic found no closed
+  predecessor.
+* **8005D9EC** lies 52 bytes beyond the end of the 6,664-byte proposal at
+  8005BFB0. That proposal cannot supply an adjacent predecessor. The following
+  8005DA5C proposal is itself `after_return`.
 
 [Discovery](../tools/census.py) skips a return's delay slot and any following
 zero words. It proposes the next nonzero word only if stronger roots have
@@ -29,10 +60,6 @@ caller exists. The pinned [MythologyKombat project](https://github.com/PAumedes/
 targets PS1. The [Trilogy split finder](https://github.com/cultofblue/MKTrilogyN64Recomp/blob/f589dfc2227a118e0706c4bd9fbaca487d68b7b7/tools/find_hidden_funcs.py)
 also proposes starts after returns, in another game. Neither supplies
 bank-specific N64 extents here.
-
-No new stock scan or relocated comparison was performed. None of the
-reviewed rows establishes an incoming interior transfer. Such a transfer
-would veto a candidate under [review](../tools/review.py).
 
 ## Local checks
 
