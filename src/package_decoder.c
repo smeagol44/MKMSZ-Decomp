@@ -36,11 +36,15 @@ extern void func_8007C938(byte *, int, int *, int *);
         bits <<= n;                                                           \
     }
 
-int func_8007C620(u32 start, u32 size, byte *out)
+int func_8007C620(u32 start, u32 size, byte *dest)
 {
     int next = 0x102, width = 9;
     int words = 1;
     int avail = 32;
+    /* The ROM keeps the incoming pointer in its own register. Copying the
+     * parameter into a local reproduces the schedule of `words = 1`; with
+     * the parameter written directly GCC moves that constant one slot. */
+    byte *out = dest;
     u32 *buffer, *in;
     u32 bits, word;
     int n, code, old, length, last;
