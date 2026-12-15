@@ -55,7 +55,8 @@ typedef struct {
     int f0;
     int f4;
     int f8;
-    byte padC[0x2C];
+    int fC;
+    int f10[10];
     int f38[8];
     int f58;
     int f5C;
@@ -63,7 +64,9 @@ typedef struct {
     int f64;
     int f68;
     int f6C;
-    byte pad70[0xC];
+    int f70;
+    int f74;
+    int f78;
 } SaveRecord;
 
 typedef struct {
@@ -108,8 +111,64 @@ typedef struct {
     byte *e[16];
 } NameTable16;
 
+extern int palette_acquire(byte *, short, short);
+extern void presentation_setup(int, int, int), func_8001D520(int, int);
+extern byte field_800B26E8[];
+
+typedef struct { short xy[6][2]; } Spots6;
+typedef struct { short xy[4][2]; } Spots4;
+typedef struct { short xy[7][2]; } Spots7;
+typedef struct { short xy[2][2]; } Spots2;
+typedef struct { short dx[9]; } Offsets9;
+extern Spots6 field_800AEC0C;
+extern Spots4 field_800AEC24, field_800AEC34;
+extern Spots2 field_800AEC44, field_800AEC68, field_800AEC70, field_800AEC78;
+extern Spots7 field_800AEC4C;
+extern Offsets9 field_800AEC80;
+extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18[];
+extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
+extern void func_8007BC44(void);
+extern int g_live_inventory[10];
+extern short field_8009A8CC, field_800C11B2, field_802C1A04;
+extern int field_800A1620, field_800EEC1C, field_8009FBF0;
+extern u32 stage_awards;
+extern byte field_80291C0C;
+extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
+extern byte field_800AE948[];
+extern byte field_800AF124[], field_800AF140[], field_800AF158[];
+int func_8007B690(Controller *);
+
 /* Rising edge against a pad word sampled once per frame. */
 #define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
+
+/* Message page (title field_800AE948, five lines) shown until 0x800 is the
+   pad state (never exactly 1, as in func_80076D74) or button 1 is pressed.
+   Called by func_8007550C when an entered code needs difficulty 2 or more. */
+void func_80076088(void)
+{
+    int prev;
+
+    prev = 0;
+    while ((PAD & 0x800) != 1) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AEA08, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA1C, 160, 65, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA2C, 160, 80, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA38, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA4C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
 
 /* Same layout as func_80076D74 for three numeric entries: entry 0 steps
    field_800A5FA8 (0..4; at 2 or more it clamps field_800A5FAA to 6 and
@@ -471,6 +530,48 @@ void func_8007739C(Controller *self)
     }
 }
 
+/* Process created by func_80078C40 (a highlight marker for the menus). The
+   tables of (x, y) pairs are local copies of field_800AEC0C..field_800AEC78,
+   selected by the current controller's field 0x6F8 (records; -1 hides it)
+   and indexed by its field 0x6F4 (the menu cursor). Each frame it draws
+   sprite 0x3CC + frame / 2 (an 18-frame cycle) at x - offset[frame / 2],
+   and a mirrored one at 320 - (x + offset) when field 0x6FC is 1. */
+void func_80077D48(void)
+{
+    Spots6 s0 = field_800AEC0C;
+    Spots4 s1 = field_800AEC24;
+    Spots4 s2 = field_800AEC34;
+    Spots2 s3 = field_800AEC44;
+    Spots7 s4 = field_800AEC4C;
+    Spots2 s5 = field_800AEC68;
+    Spots2 s6 = field_800AEC70;
+    Spots2 s7 = field_800AEC78;
+    short (*screens[8])[2] = { s0.xy, s2.xy, s1.xy, s4.xy, s5.xy, s6.xy, s3.xy, s7.xy };
+    Offsets9 off = field_800AEC80;
+    int pal;
+    int frame;
+    int step;
+    short (*spots)[2];
+
+    pal = palette_acquire(field_800B26E8, 0x100, 0);
+    for (;;) {
+        for (frame = 0; frame < 18; frame++) {
+            if (g_current_controller->records != (struct Pickup *)-1) {
+                spots = screens[(int)g_current_controller->records];
+                                presentation_setup(spots[g_current_controller->arg0][0] - off.dx[frame / 2],
+                                   spots[g_current_controller->arg0][1] - 2, 1);
+                func_8001D520(frame / 2 + 0x3CC, pal);
+                if (g_current_controller->args[0] == 1) {
+                    presentation_setup(320 - (spots[g_current_controller->arg0][0] + off.dx[frame / 2]),
+                                       spots[g_current_controller->arg0][1] - 2, 1);
+                    func_8001D520(frame / 2 + 0x3CC, pal);
+                }
+            }
+            controller_wait(1);
+        }
+    }
+}
+
 /* Save-slot list. Returns through func_8007AD84 when func_8003C2A0 or
    func_8003C5CC report a status; shows a three-frame message, then
    func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
@@ -583,6 +684,52 @@ void func_8007816C(Controller *self)
         prev = PAD;
         controller_wait(1);
     }
+}
+
+/* Restores run state from save record `slot` of field_800B9BE0: stage_id
+   (+0x4), field_800A5FAA (+0x8), lives (+0x74), field_8011200C (+0xC),
+   g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
+   shorts (+0x58..+0x6C; +0x64 is also passed to func_8007FF14) and
+   field_801AE45C (+0x78); then clears run fields and starts func_80016080.
+   Called by func_8007816C. */
+void func_80078A18(int slot)
+{
+    int i;
+    int value;
+
+    stage_id = field_800B9BE0.records[slot].f4;
+    field_800A5FAA = field_800B9BE0.records[slot].f8;
+    lives = field_800B9BE0.records[slot].f74;
+    field_8011200C = field_800B9BE0.records[slot].fC;
+    for (i = 0; i < 10; i++) {
+        g_live_inventory[i] = field_800B9BE0.records[slot].f10[i];
+    }
+    for (i = 0; i < 8; i++) {
+        field_801114C8[i] = field_800B9BE0.records[slot].f38[i];
+    }
+    field_800A5FA8 = difficulty = field_800B9BE0.records[slot].f58;
+    field_800A5FA4 = field_800B9BE0.records[slot].f5C;
+    field_800A5FA6 = field_800B9BE0.records[slot].f60;
+    field_800A5FAE = value = field_800B9BE0.records[slot].f64;
+    func_8007FF14(value);
+    field_8009A8CC = field_800B9BE0.records[slot].f68;
+    field_800A5FAC = field_800B9BE0.records[slot].f6C;
+    field_801AE45C = field_800B9BE0.records[slot].f78;
+    controller_remove_masked(0, 0);
+    func_8007F548();
+    func_80064AF4();
+    func_80064AC4();
+    field_802E72C8 = 0;
+    field_800C11B2 = 0;
+    field_800A1620 = 0;
+    field_800EEC1C = 0;
+    field_802C1A04 = 0;
+    field_8009FBF0 = 0;
+    g_stage_selector = 0;
+    stage_awards = 0;
+    field_80291C0C = 1;
+    controller_clone_alloc(0x15, func_80016080);
+    func_80028564();
 }
 
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
@@ -755,6 +902,49 @@ void func_80078C40(void)
     }
 }
 
+/* Two-choice prompt (0x1000/0x4000 edges toggle sel, starting at 1) over a
+   seven-line text page; writes sel / 4 / 0 to controller fields
+   0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. Hypothesis: a
+   yes/no confirmation box. */
+int func_80079A00(Controller *self)
+{
+    int sel;
+    int prev;
+
+    sel = 1;
+    prev = -1;
+    for (;;) {
+        self->arg0 = sel;
+        self->records = (struct Pickup *)4;
+        self->args[0] = 0;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return sel;
+        }
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AEED8, 160, 60, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEEE8, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEEF8, 160, 100, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AEEFC, 160, 120, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AEF00, 160, 180, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEF18, 160, 195, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9F8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
 /* Same list as func_8007816C after a 150-frame message. Button 2 on an
    entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
    confirming choice 1 sets field_800B9BE0.used[ids[sel]] = 1. The exit row
@@ -855,6 +1045,97 @@ int func_80079F3C(Controller *self)
             } else {
                 func_80077A28(160 - (width + 4) / 2, 108, width + 4, 13);
             }
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Same two-choice prompt starting at 0 with marker table 5 over a six-line
+   page. Button 2 with sel 1 writes -1 to field 0x6F8 and runs func_8007BC44
+   (the Controller Pak note list); always returns 0. */
+int func_8007AF38(Controller *self)
+{
+    int sel;
+    int prev;
+
+    sel = 0;
+    prev = -1;
+    for (;;) {
+        self->arg0 = sel;
+        self->records = (struct Pickup *)5;
+        self->args[0] = 0;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel != 0) {
+                self->records = (struct Pickup *)-1;
+                func_8007BC44();
+            }
+            return 0;
+        }
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF088, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF0A0, 160, 90, -1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEED8, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF0B8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Two-choice prompt (as func_8007AF38, marker table 5, no 0x6FC write) over
+   a six-line page. Button 2 returns 0 for choice 0; for choice 1 it returns
+   1 unless func_8003C5CC() == 2, in which case it returns func_8007B690(self). */
+int func_8007B410(Controller *self)
+{
+    int sel;
+    int prev;
+
+    sel = 0;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF088, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF124, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF140, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF158, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)5;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 0) {
+                return 0;
+            }
+            if (func_8003C5CC() != 2) {
+                return 1;
+            }
+            return func_8007B690(self);
         }
         prev = PAD;
         controller_wait(1);

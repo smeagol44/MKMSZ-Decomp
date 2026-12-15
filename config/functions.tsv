@@ -1033,3 +1033,11 @@ start	end	unit	name	status	compiler	scope
 80041E54	80042590	segment_8004_w3	func_80041E54	match	gcc	global
 8004AB84	8004B1D0	segment_8004_w3	func_8004AB84	match	gcc	global
 800413DC	80041918	segment_8004_w3	func_800413DC	match	gcc	global
+80077D48	8007816C	pad_menus	func_80077D48	match	gcc	global
+80079A00	80079C88	pad_menus	func_80079A00	match	gcc	global
+8007AF38	8007B1AC	pad_menus	func_8007AF38	match	gcc	global
+8007B410	8007B690	pad_menus	func_8007B410	match	gcc	global
+80076088	800762BC	pad_menus	func_80076088	match	gcc	global
+80078A18	80078C40	pad_menus	func_80078A18	match	gcc	global
+80073E74	80074084	segment_8007_w4	func_80073E74	match	gcc	global
+800750F0	80075320	segment_8007_w4	func_800750F0	match	gcc	global

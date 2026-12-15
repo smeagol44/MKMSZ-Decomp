@@ -22,6 +22,34 @@ extern byte field_800AE928[], field_800AE92C[], field_800AE938[];
 extern byte *field_800A60F0[];
 extern int field_800A61AC[];
 extern short field_800BF30A, field_800EEC22;
+typedef struct { unsigned short width; byte pad[14]; } Glyph;
+extern unsigned short width_space, width_comma, width_dash, width_dot, width_apostrophe, width_question;
+extern Glyph glyphs[];
+typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
+typedef struct {
+    void *next;
+    int field4;
+    Vertex v[4];
+    short field48, field4A, field4C, field4E;
+    int field50;
+} Prim;
+extern Prim *func_8002018C(void);
+extern void func_8001EAE4(int);
+extern int func_80074FBC(int);
+extern int field_800C1248, field_802C1BA4, field_800BF304;
+extern int field_800A5FB0[];
+extern byte field_800B1B28[];
+
+#define VERTEX(n, vx, vy)          \
+    p->v[n].x = vx;                \
+    p->v[n].y = vy;                \
+    p->v[n].z = z;                 \
+    p->v[n].s = 0;                 \
+    p->v[n].t = 0;                 \
+    p->v[n].r = color[n][0];       \
+    p->v[n].g = color[n][1];       \
+    p->v[n].b = color[n][2];       \
+    p->v[n].a = 0xC0
 
 /* Draws a fixed layout of tiles through func_80073CEC/func_80073DE0 with
    func_80073E74 text-like calls. Shows min(lives, 9) through func_8001D474;
@@ -175,4 +203,112 @@ void func_800728B0(int arg0, int arg1, int arg2)
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0x40, 0);
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0x80, 0);
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0xC0, 0);
+}
+
+/* Draws a NUL-terminated string with func_80073CEC(sheet, glyph, x, y, 0),
+   advancing x by the glyph width's high byte (signed) plus spacing. Space
+   advances by width_space >> 8 only; ',' '-' '.' are drawn 6/3/6 lower;
+   '\'' and '?' have their own glyphs; '0' is glyph 0x3F5, '1'..'9' are
+   c + 0x3BB and other characters c + 0x391 (widths from glyphs[]). The
+   same character map as text_width (src/text.c) except for the digits. */
+void func_80073E74(byte *text, int x, int y, int spacing, byte *sheet)
+{
+    int space = width_space >> 8;
+    int c;
+    int i;
+
+    while ((c = *(signed char *)text++)) {
+        if (c == ' ') {
+            x += space;
+        } else if (c == ',') {
+            y += 6;
+            func_80073CEC(sheet, 0x3F6, x, y, 0);
+            y -= 6;
+            x += (signed char)(width_comma >> 8) + spacing;
+        } else if (c == '-') {
+            /* The do/while (0) (a macro body, perhaps) is required: GCC 2.7.2
+               weights references inside it as loop references, which gives
+               sheet s4 and text s5 as in the ROM. */
+            do {
+                y += 3;
+                func_80073CEC(sheet, 0x401, x, y, 0);
+            } while (0);
+            y -= 3;
+            x += (signed char)(width_dash >> 8) + spacing;
+        } else if (c == '.') {
+            y += 6;
+            func_80073CEC(sheet, 0x3F7, x, y, 0);
+            y -= 6;
+            x += (signed char)(width_dot >> 8) + spacing;
+        } else if (c == 39) {
+            func_80073CEC(sheet, 0x403, x, y, 0);
+            x += (signed char)(width_apostrophe >> 8) + spacing;
+        } else if (c == '?') {
+            func_80073CEC(sheet, 0x3F8, x, y, 0);
+            x += (signed char)(width_question >> 8) + spacing;
+        } else if (c == '0') {
+            func_80073CEC(sheet, 0x3F5, x, y, 0);
+            x += (signed char)(glyphs[0x3F5].width >> 8) + spacing;
+        } else {
+            if (c >= '0' && c <= '9') {
+                i = c + 0x3BB;
+            } else {
+                i = c + 0x391;
+            }
+            func_80073CEC(sheet, i, x, y, 0);
+            x += (signed char)(glyphs[i].width >> 8) + spacing;
+        }
+    }
+}
+
+/* Sets field_800C1248 = min(func_80074FBC(arg0), 9). When field_802C1BA4 is
+   nonzero, queues a four-vertex primitive (func_8002018C / func_8001EAE4(0),
+   as in scroll_panels.c) from (x - 160, y - 120) to (x - 160 + w, y - 114),
+   w = min(field_802C1BA4 - field_800EEC22, 190), black on the first two
+   vertices and (0x5A, 0xAA, 0x82) on the others, alpha 0xC0: a bar
+   (hypothesis). Then draws field_800C1248 sprites field_800A5FB0[i] from
+   field_800B1B28 at x = 32 * i - (field_800EEC22 - 120), y = 196. */
+void func_800750F0(int arg0, int x, int y)
+{
+    byte color[4][4];
+    Prim *p;
+    int z;
+    int w;
+    int x0, y0, x1, y1;
+    int i;
+    int offset;
+
+    field_800C1248 = func_80074FBC(arg0);
+    if (field_800C1248 >= 10) {
+        field_800C1248 = 9;
+    }
+    if (field_802C1BA4 != 0) {
+        z = field_800BF304;
+        p = func_8002018C();
+        p->field48 = 1;
+        p->field4E = 2;
+        p->field4 = 0;
+        p->field50 = 0x404240;
+        color[2][0] = color[3][0] = 0x5A;
+        color[2][1] = color[3][1] = 0xAA;
+        color[0][0] = color[0][1] = color[0][2] = color[1][0] = color[1][1] = color[1][2] = 0;
+        color[2][2] = color[3][2] = 0x82;
+        x0 = x - 0xA0;
+        y0 = y - 0x78;
+        w = field_802C1BA4 - field_800EEC22;
+        if (w >= 0xBF) {
+            w = 0xBE;
+        }
+        x1 = x0 + w;
+        y1 = y - 0x72;
+        VERTEX(0, x0, y0);
+        VERTEX(1, x1, y0);
+        VERTEX(2, x1, y1);
+        VERTEX(3, x0, y1);
+        func_8001EAE4(0);
+    }
+    for (i = 0; i < field_800C1248; i++) {
+        offset = field_800EEC22 - 0x78;
+        func_80073CEC(field_800B1B28, field_800A5FB0[i], (i << 5) - offset, 0xC4, 0);
+    }
 }
