@@ -11,7 +11,6 @@ from unittest.mock import patch
 from elftools.elf.elffile import ELFFile
 
 import native
-import workpkg
 from layout import SIZE, layout
 
 SOURCE = """float probe(float x, float *p)
@@ -78,6 +77,10 @@ class DebugProfileTest(unittest.TestCase):
             self.assertEqual(code, bytes.fromhex("3c018001 c4202344") + DEBUG[4:])
 
     def test_package_through_maintained_build(self):
+        # workpkg and build set different process-wide Rabbitizer defaults.
+        # Keep test discovery from importing workpkg ahead of build.
+        import workpkg
+
         region = next(r for r in layout()[0] if r.name == "global")
         offset = region.start + PC - region.vma
         image = bytearray(SIZE)
