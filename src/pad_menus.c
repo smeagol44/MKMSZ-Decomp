@@ -444,6 +444,10 @@ extern byte field_800AED58[], field_800AED6C[], field_800AED84[], field_800B2760
 extern byte field_800B22DC[], field_800AEC94[], field_800AECA8[];
 extern byte field_800AEF64[], field_800AEF7C[], field_800AEF88[], field_800AEFA0[];
 extern byte field_800AEFB0[], field_800AEEF8[], field_800AEEFC[];
+extern byte field_800AF16C[], field_800AF180[], field_800AF19C[], field_800AF1B8[], field_800AF1D0[];
+extern byte field_800AF1E4[], field_800AF1F4[], field_800AF210[], field_800AF220[], field_800AF230[];
+extern byte field_800AF238[], field_800AF24C[];
+extern int func_8003C6D8(void);
 extern int func_800786C0(short *, short *, short *, short *);
 extern void func_80078A18(int);
 extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
@@ -836,6 +840,82 @@ int func_80079F3C(Controller *self)
                 func_80077A28(160 - (yes + 4) / 2, 93, yes + 4, 13);
             } else {
                 func_80077A28(160 - (width + 4) / 2, 108, width + 4, 13);
+            }
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Two-choice prompt (0x1000/0x4000 edges toggle sel) over a ten-line text
+   page; writes sel and 7 to controller fields 0x6F4/0x6F8. Button 2 on
+   choice 0 returns 0 unless func_8003C5CC() == 2; on choice 1 it returns 0
+   when func_8003C6D8() == 1, or when it is 0 and func_8003C5CC() != 2.
+   Otherwise a 150-frame message is shown and the prompt continues. */
+int func_8007B690(Controller *self)
+{
+    int sel;
+    int prev;
+    int n;
+    int status;
+
+    sel = 0;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF16C, 160, 55, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF180, 160, 70, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF19C, 160, 85, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1B8, 160, 100, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1D0, 160, 115, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1E4, 160, 130, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF1F4, 160, 145, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF210, 160, 160, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)7;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 0) {
+                if (func_8003C5CC() != 2) {
+                    return 0;
+                }
+                for (n = 149; n != -1; n--) {
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AF238, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    controller_wait(1);
+                }
+            } else {
+                status = func_8003C6D8();
+                if (status == 1) {
+                    return 0;
+                }
+                if (status == 0 && func_8003C5CC() != 2) {
+                    return 0;
+                }
+                for (n = 149; n != -1; n--) {
+                    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+                    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+                    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+                    func_8001CA88(field_800AF24C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    controller_wait(1);
+                }
             }
         }
         prev = PAD;
