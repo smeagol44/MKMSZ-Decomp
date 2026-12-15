@@ -125,6 +125,8 @@ extern Offsets9 field_800AEC80;
 extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18[];
 extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
 extern void func_8007BC44(void);
+extern byte field_800AF124[], field_800AF140[], field_800AF158[];
+int func_8007B690(Controller *);
 
 /* Rising edge against a pad word sampled once per frame. */
 #define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
@@ -1004,6 +1006,52 @@ int func_8007AF38(Controller *self)
         func_8001CA88(field_800AF0B8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
         func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
         func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+/* Two-choice prompt (as func_8007AF38, marker table 5, no 0x6FC write) over
+   a six-line page. Button 2 returns 0 for choice 0; for choice 1 it returns
+   1 unless func_8003C5CC() == 2, in which case it returns func_8007B690(self). */
+int func_8007B410(Controller *self)
+{
+    int sel;
+    int prev;
+
+    sel = 0;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AF088, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF124, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF140, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AF158, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
+        func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        self->arg0 = sel;
+        self->records = (struct Pickup *)5;
+        if (PRESSED(0x1000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(0x4000)) {
+            gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+            sel ^= 1;
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 0) {
+                return 0;
+            }
+            if (func_8003C5CC() != 2) {
+                return 1;
+            }
+            return func_8007B690(self);
+        }
         prev = PAD;
         controller_wait(1);
     }
