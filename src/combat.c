@@ -73,8 +73,7 @@ int func_80034964(Controller *c, short *variant)
     return 0x4000;
 }
 
-typedef struct { byte pad[0x18]; short xyz[3]; } TripleView;
-typedef struct { byte pad[0x20]; short values[4], mode[3]; } TripleSpec;
+#include "triples.h"
 
 void func_8003A5F0(TripleView *out, TripleSpec *spec)
 {

@@ -22,6 +22,8 @@ from multiprocessing import Pool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import extent
+import rewrite
 import native  # noqa: E402
 from benchmark import recover  # noqa: E402
 from layout import BASE, OUT, digest, layout, read_rom, rows  # noqa: E402
@@ -29,7 +31,8 @@ from layout import BASE, OUT, digest, layout, read_rom, rows  # noqa: E402
 ROOT = OUT / "promote"
 CODE_SIZE = {r.name: r.end - r.start for r in layout()[0] if r.role == "cpu"}
 HEADERS = ("actors.h", "action_calls.h")
-ACCEPTED = ("frame", "bounded", "pointer-return", "flanked-return", "called-return")
+ACCEPTED = ("frame", "bounded", "pointer-return", "flanked-return", "called-return",
+            "referenced-return", "closed-gap", "stored-entry")
 BASIC = {"byte", "u16", "u32", "Process", "Actor", "Controller", "Bounds", "Pickup",
          "char", "short", "int", "long", "unsigned", "signed", "void", "struct"}
 
@@ -166,11 +169,11 @@ def clean(code, name, vocab, base):
     return decls, body
 
 
-def m2c_run(m2c, asm, ctx, folder, flags=()):
+def m2c_run(m2c, asm, ctx, folder, flags=(), compiler="gcc"):
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "input.s").write_text(asm)
     (folder / "ctx.c").write_text(ctx)
-    r = subprocess.run([sys.executable, str(Path(m2c) / "m2c.py"), "-t", "mips-gcc-c",
+    r = subprocess.run([sys.executable, str(Path(m2c) / "m2c.py"), "-t", f"mips-{compiler}-c",
                         "--context", str(folder / "ctx.c"), "--globals", "used", *flags,
                         str(folder / "input.s")], capture_output=True, text=True, timeout=120)
     return r.returncode, r.stdout + ("\n/*" + r.stderr[-400:] + "*/" if r.returncode else "")
@@ -253,19 +256,24 @@ def compose(decls, body, includes=("action_calls.h",), extra=""):
 
 def check(job):
     """Compile one candidate in isolation and return its linked bytes."""
-    name, start, scope, code, links, folder = job
+    name, start, scope, code, links, folder, compiler, flags = job
     native.OUT = folder
     native.run = lambda *a: subprocess.run(a, check=True, capture_output=True, timeout=60)
+    (folder / "error.txt").unlink(missing_ok=True)
     path = folder / "trial.c"
+    # IDO resolves quoted headers relative to the source, unlike compile_unit.
+    if compiler == "ido":
+        code = re.sub(r'^#include "(\w+\.h)"', lambda m: '#include "' + str(
+            (Path("src") / m[1]).resolve()) + '"', code, flags=re.M)
     path.write_text(code)
     try:
-        body = dict(native.compile_unit("trial", "-O2", path, native.FLAGS))[name]
+        body = path if compiler == "ido" else dict(native.compile_unit("trial", "-O2", path, native.FLAGS + flags))[name]
         rows_ = native.records()
         row = dict(name=name, start=f"{start:08X}", scope=scope)
         symbols = native.symbols_for(row, rows_) + links
         return native.link(name, body, start, symbols, "-O2")
     except Exception as e:  # compile or link failure
-        (folder / "error.txt").write_text(str(e))
+        (folder / "error.txt").write_text(str(e) + (getattr(e, "stderr", None) or b"").decode(errors="replace"))
         return None
 
 
@@ -274,7 +282,7 @@ def candidates(only=None):
     for r in rows(OUT / "scale" / "live-all.tsv"):
         if r["best"] != "0":
             continue
-        if not r["profile"].endswith("gcc2"):
+        if not r["profile"].split()[0].endswith(("gcc2", "ido2")) or r["profile"].split()[1:] not in ([], ["-fno-cse-skip-blocks"]):
             continue
         if only and r["entry"] not in only:
             continue
@@ -286,6 +294,8 @@ def attempt(job):
     r, m2c, vocab, base, goal = job
     scope, entry = r["scope"], r["entry"]
     start = int(entry, 16)
+    extra = r["profile"].split()[1:]
+    compiler = "ido" if r["profile"].endswith("ido2") else "gcc"
     name = "func_" + entry
     folder = (ROOT / f"{scope}_{entry}").resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -294,36 +304,60 @@ def attempt(job):
     names.pop(start, None)
     symbolic, new_data = rename(asm, scope, names)
     used = set(re.findall(r"\b[A-Za-z_]\w*\b", symbolic))
+    vocab = {**vocab, **rewrite.VIEWS}
     ctx = context_text(vocab, base, used)
     results = []
-    for mode, flags in (("ctx", ()), ("ctx_noun", ("--no-unk-inference",))):
-        rc, code = m2c_run(m2c, symbolic, ctx, folder / mode, flags)
+    for mode, flags in (("typed", ("--valid-syntax", "--no-unk-inference")), ("ctx", ())):
+        rc, code = m2c_run(m2c, symbolic, ctx, folder / mode, flags, compiler)
         if rc:
             results.append((mode, "m2c", None))
             continue
         code = normalize(code)
         decls, body = clean(code, name, vocab, base)
-        body = restarts(body)
+        decls, body = rewrite.repair(decls, body, names)
+        body = rewrite.fields(restarts(body))
+        decls, body = rewrite.call_views(body, decls, asm)
+        body = rewrite.preserved_argument(body, decls, asm)
+        if compiler == "ido":
+            body = re.sub(r"M2C_UNK (arg[0-3])\b", r"int \1", body)
+        if "field_800AF340[" in body:
+            decls = [d for d in decls if "field_800AF340" not in d]
+        if "sequence_state->" in body:
+            decls = [d for d in decls if "func_8007EC4C" not in d]
+        (folder / mode / "review.c").write_text(compose(decls, body))
         decls = unknown_prototypes(decls, body)
-        if decls is None or re.search(r"\bM2C_|\?|\bunk[0-9A-F]+\b|\bunksp|\bsp[0-9A-F]+\b|saved_reg|//|/\*", body):
+        if decls is None or re.search(r"\bM2C_|\?|\bunk-?[0-9A-F]+\b|\bunksp|\bsp[0-9A-F]+\b|saved_reg|//|/\*", body):
             results.append((mode, "unclean", None))
             continue
         body = readable(body)
         includes = ("action_calls.h", "restart.h") if "RESUME" in body else ("action_calls.h",)
+        if "field_800AF340[" in body:
+            includes += ("action_view.h",)
+        if "sequence_state->" in body:
+            includes += ("sequence.h",)
         source = compose(decls, body, includes)
         known = set(names.values())
         for lbl, a in re.findall(r"\b((?:func|field)_([0-9A-F]{8}))\b", source):
             if lbl not in known and lbl != name:
                 new_data[int(a, 16)] = lbl
         links = "".join(f"{lbl} = 0x{a:08X};\n" for a, lbl in new_data.items())
-        got = check((name, start, scope, source, links, folder / mode))
+        if "call_800328FC_live_a0" in body:
+            new_data[0x800328FC] = "call_800328FC_live_a0"
+            links += "call_800328FC_live_a0 = 0x800328FC;\n"
+        got = check((name, start, scope, source, links, folder / mode, compiler, extra))
+        if got is not None and got != goal:
+            for tag, variant in rewrite.variants(body, asm):
+                trial = compose(decls, variant, includes)
+                if check((name, start, scope, trial, links, folder / mode, compiler, extra)) == goal:
+                    mode, body, source, got = mode + "_" + tag, variant, trial, goal
+                    break
         status = "exact" if got == goal else ("diff" if got else "build")
         results.append((mode, status, source if status == "exact" else None))
         if status == "exact":
-            return dict(scope=scope, entry=entry, bytes=len(goal), mode=mode, status="exact",
-                        restart="RESUME" in body,
+            return dict(scope=scope, entry=entry, compiler=compiler, flags=extra, bytes=len(goal), mode=mode, status="exact",
+                        restart="RESUME" in body, includes=includes,
                         source=source, decls=list(dict.fromkeys(decls)), body=body, data={f"{a:08X}": l for a, l in new_data.items()})
-    return dict(scope=scope, entry=entry, bytes=len(goal), mode="-",
+    return dict(scope=scope, entry=entry, compiler=compiler, flags=extra, bytes=len(goal), mode="-",
                 status=",".join(f"{m}:{s}" for m, s, _ in results), source=None, data={})
 
 
@@ -337,6 +371,11 @@ def evidence(rom, results):
     regions = layout()[0]
     regs = {r.name: r for r in regions}
     incoming, pointers = sources(rom, regions)
+    stored = extent.stored_callbacks(rom, regs)
+    slots = extent.table_slots(regs)
+    pointers = {key: [p for p in sites if p not in slots] for key, sites in pointers.items()}
+    pointers = {key: sites for key, sites in pointers.items() if sites}
+    independent, closed = extent.anchors()
     tiers = {(r["scope"], r["entry"]): r["tier"] for r in rows(OUT / "scale" / "live-all.tsv")}
     starts = {(r["scope"], int(r["start"], 16)) for r in native.records()}
     ends = {(r["scope"], int(r["end"], 16)) for r in native.records()}
@@ -354,12 +393,24 @@ def evidence(rom, results):
             words = [w for w, in struct.iter_unpack(">I", rom[off:off + x["bytes"]])]
             row = dict(scope=x["scope"], entry=x["entry"], tier=tiers[key])
             proof = boundary(row, words, incoming, pointers, (ends, starts))
+            ident = (x["scope"], pc)
+            x["pointer_offsets"] = [f"{v:X}" for v in pointers.get(ident, [])]
+            if proof == "weak":
+                previous = struct.unpack_from(">I", rom, off - 8)[0] if off >= reg.start + 8 else None
+                proof = extent.leaf(ident, words, pointers, independent | starts, closed | ends, previous)
+            x["stores"] = [f"{s}/{a:08X}" for s, a in sorted(stored.get(ident, ()))]
+            if (proof == "weak" and len(x["stores"]) >= 2
+                    and (x["scope"], pc + x["bytes"]) in starts
+                    and words.count(0x03E00008) == 1):
+                proof = "stored-entry"
             if proof == "weak" and any(s != x["scope"] or not pc <= site < pc + x["bytes"]
                                        for s, site in incoming.get((x["scope"], pc), ())):
                 # A direct transfer from outside marks the entry; a sole
                 # terminal return and an established successor mark the end.
                 if words.count(0x03E00008) == 1 and (x["scope"], pc + x["bytes"]) in starts:
                     proof = "called-return"
+            if ident == ("global", 0x8008FB70):
+                proof = "sdk-review"  # Task 6 hold, no known signature
             if proofs.get(key) != proof:
                 proofs[key] = proof
                 if proof in ACCEPTED:
@@ -391,17 +442,33 @@ def write(results):
         sc == x["scope"] and a < int(x["entry"], 16) + x["bytes"] and int(x["entry"], 16) < e
         for sc, a, e in taken)]
     units = defaultdict(list)
+    previous = None
     for x in accepted:
-        base_unit = unit_name(x["scope"], x["entry"])
+        if x["compiler"] == "ido":
+            if previous != (x["scope"], int(x["entry"], 16)):
+                base_unit = "audio_" + x["entry"]
+            previous = (x["scope"], int(x["entry"], 16) + x["bytes"])
+        else:
+            base_unit = unit_name(x["scope"], x["entry"])
+            if x["flags"]:
+                base_unit += "_no_skip"
+        if x["scope"] != "global":
+            # Two banks can start with distinct functions at the same VMA.
+            label = "func_" + x["entry"]
+            x["body"] = re.sub(r"\b" + label + r"\b", x["scope"] + "_" + label, x["body"])
         for n in range(20):
             unit = base_unit + ("" if n == 0 else "_" + "bcdefghijklmnopqrstu"[n - 1])
             if (Path("src") / (unit + ".c")).exists():
+                continue
+            if x["flags"] != native.UNIT_FLAGS.get(unit, []):
                 continue
             have = {declared(d): d for y in units[unit] for d in y["decls"]}
             mine = {declared(d): d for d in x["decls"]}
             if all(have.get(k, v) == v for k, v in mine.items()):
                 units[unit].append(x)
                 break
+        else:
+            raise ValueError(f"No compatible unit for {x['scope']} {x['entry']} {x['flags']}")
     added = []
     symbols = {}
     for unit, items in sorted(units.items()):
@@ -411,15 +478,14 @@ def write(results):
         decls = list(dict.fromkeys(d for x in items for d in x["decls"]))
         text = ("/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.\n"
                 " * Prototypes for unnamed callees record observed argument use only. */\n"
-                '#include "action_calls.h"\n'
-                + ('#include "restart.h"\n' if any(x.get("restart") for x in items) else "")
+                + "".join(f'#include "{h}"\n' for h in dict.fromkeys(h for x in items for h in x["includes"]))
                 + "".join(d + "\n" for d in decls) + "\n"
                 + "\n".join(x["body"] for x in items))
         path.write_text(text)
         for x in items:
             start = int(x["entry"], 16)
             added.append(dict(start=x["entry"], end=f"{start + x['bytes']:08X}", unit=unit,
-                              name="func_" + x["entry"], status="match", compiler="gcc",
+                              name=("" if x["scope"] == "global" else x["scope"] + "_") + "func_" + x["entry"], status="match", compiler=x["compiler"],
                               scope=x["scope"]))
             for a, lbl in x["data"].items():
                 symbols.setdefault((x["scope"] if int(a, 16) >= BASE else "global", lbl), a)

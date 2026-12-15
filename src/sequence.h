@@ -7,4 +7,4 @@ typedef struct {
     SequenceTable *table;
 } SequenceState;
 extern SequenceState *sequence_state;
-extern void func_8007EC4C(unsigned char *, int, int, int, int);
+extern int func_8007EC4C(unsigned char *, int, int, int, int);

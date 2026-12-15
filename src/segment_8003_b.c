@@ -1,0 +1,156 @@
+#include "action_calls.h"
+#include "triples.h"
+/* Both argument registers are zero-extended at this site. */
+extern void func_80030F10(u16, u16);
+extern void func_80031B00(int, int, u16);
+extern int func_800317C8(Actor *);
+extern int func_8002E978(int, int, int, int, int, int);
+extern void func_800338E8(u16 action, u16 ticks);
+extern void func_80064B98(int, int, int, int, int);
+extern u16 field_8009FB8C[];
+extern u16 g_stage_selector;
+extern void pickup_presentation_spawn(void);
+extern int stage_id;
+/* Stage 4 call into the Prison bank at its local VMA. */
+extern void func_802F02C0(void);
+extern void controller_remove_masked(u16, u16);
+extern int field_8009A8E4;
+extern byte *field_800C2568;
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern int *scene_trigger;
+extern void func_80035D34(int);
+extern int field_80111E20;
+extern void func_80049D14(int, int);
+
+void func_80030F68(int arg0, int arg1)
+{
+    Controller *controller;
+
+    controller = g_current_controller;
+    g_current_controller = controller->field640;
+    func_80030F10(arg0 & 0xFFFF, arg1 & 0xFFFF);
+    g_current_controller = controller;
+}
+
+void func_80031A58(Actor *actor)
+{
+    u16 render = actor->render ^ 0x10;
+    actor->render = render;
+    func_80031B00(0, (int)actor->bounds, render);
+}
+
+void func_80031A88(int arg0)
+{
+    Actor *actor;
+
+    actor = g_current_controller->actor;
+retry:
+    if ((func_800317C8(actor) & 0xFFFF) != 0x8000) {
+        controller_wait(arg0 & 0xFFFF);
+        goto retry;
+    }
+    g_current_controller->stream += 4;
+    controller_wait(arg0 & 0xFFFF);
+}
+
+void func_80033408(void)
+{
+    Actor *actor;
+
+    actor = g_current_controller->actor;
+    func_80032880(actor);
+    gameplay_sfx_wrapper(0x12, 0, (int) func_80064FA4());
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    g_current_controller->field6C2 = 0xD;
+    if ((func_8002E978(2, (int) field_8009FB8C[actor->field78], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
+        controller_wait(0xA);
+    }
+    func_800338E8(0U, 4U);
+}
+
+int func_8003A2F0(TripleView *out, TripleSpec *spec)
+{
+    return spec->field34 < (short)out->field20;
+}
+
+void func_8003A4B8(TripleView *out)
+{
+    u16 old = out->field20++;
+    if (old & 1) out->field22++;
+    out->delta[0] += out->xyz[0];
+    out->delta[1] += out->xyz[1];
+    out->delta[2] += out->xyz[2];
+    out->position[0] += out->delta[0];
+    out->position[1] += out->delta[1];
+    out->position[2] += out->delta[2];
+}
+
+void func_8003A540(TripleView *out, TripleSpec *spec)
+{
+    out->delta[0] += out->xyz[0];
+    out->delta[1] += out->xyz[1];
+    out->delta[2] += out->xyz[2];
+    out->field20++;
+    out->position[0] += out->delta[0];
+    out->position[1] += out->delta[1];
+    out->position[2] += out->delta[2];
+    if ((spec->field40 >> 1) < (short)out->position[1]) {
+        out->delta[1] = -((u16)spec->values[1] * 8);
+        out->position[1] = spec->field40 >> 1;
+    }
+}
+
+void func_8003B004(void)
+{
+    switch (stage_id) {
+    case 4:
+        func_802F02C0();
+        return;
+    case 3:
+        if ((short) g_stage_selector == 6) {
+            g_stage_selector = 7;
+            controller_clone_alloc(0x15, pickup_presentation_spawn);
+        }
+        return;
+    }
+}
+
+void func_8003B074(int arg0)
+{
+    int temp_v1, origin;
+    byte *player;
+
+    if (stage_id == 4) {
+        origin = field_8009A8E4;
+        player = (byte *)player_actor;
+        temp_v1 = (*(int *)(field_800C2568 + scene_trigger[arg0 * 15 + 7] * 0xB8 + 4) << 8) - origin;
+        field_80111E20 = temp_v1;
+        if ((temp_v1 < ((*(int *)(player + 0x30) - origin) - 0x6E00)) && (g_player_controller->action != 0x30F)) {
+            player_set_horizontal_velocity((byte *) player, 0U);
+            controller_remove_masked(0x56U, 0xFFFFU);
+            controller_wait(0x1E);
+            func_80035D34(0x14);
+        }
+    }
+}
+
+void func_8003C7E0(void) {}
+
+void func_8003C7E8(void) {}
+
+void func_8003C7F0(void) {}
+
+void func_8003C8AC(int arg0)
+{
+    Controller *controller;
+
+    controller = controller_find_masked((-(g_current_controller->actor->tag == 2) & 0x205) | 0x204, 0xFFFFU);
+    if (controller == 0) {
+        func_80049D14(0, arg0);
+    }
+    if (controller->field680 == g_current_controller->actor->tag) {
+        func_80028564();
+        return;
+    }
+    func_80049D14(0, arg0);
+}
