@@ -13,6 +13,17 @@ extern void pickup_action(void);
 extern void func_80056A8C(void);
 extern int field_800A141C;
 
+extern int field_802C0FF0;
+extern signed char func_80065200(int);
+extern int palette_acquire(byte *, short, short);
+extern void palette_release(short);
+extern byte *pickup_resources;
+extern int stage_id;
+extern int texture_acquire(short, short);
+extern void texture_release(int);
+extern byte *field_801AE714;
+extern Actor *field_802C18F4;
+
 /* Observed: process body; arg0 selects an animation (passed as a short to
  * func_8002FE54) and 0x22 disables the input checks in the second loop. */
 void func_80054218(int arg0)
@@ -77,6 +88,103 @@ void func_80054218(int arg0)
         }
         controller_wait(1);
     }
+}
+
+/* Observed: acquires a palette/texture pair (pickup_resources on stage 0,
+ * field_801AE714 otherwise), spawns the actor kept in field_802C18F4, waits for
+ * its flag 0x20 and animation, then moves it until y reaches a stage-dependent
+ * limit (speed adjusted by +-0x4E20 near the end), plays sound 0x36, waits until
+ * field_802C18F4 is cleared and releases everything.  The palette offset is
+ * assigned to a local inside the argument (keeps the constant in its own pseudo
+ * before the base load); stream offsets go through a local as well. */
+void func_8005601C(void)
+{
+    int pal, palette, texture, limit, offset, phase;
+    u32 speed;
+    int render;
+    byte *base;
+
+    field_802C18F4 = 0;
+    if (stage_id == 0) {
+        palette = palette_acquire(pickup_resources + (pal = 0x8E18), 0x100, 0);
+        if (palette < 0)
+            func_80028564();
+        texture = texture_acquire(0x41, 0x44);
+        if (texture < 0) {
+            palette_release(palette);
+            func_80028564();
+        }
+        base = pickup_resources;
+        field_802C18F4 = actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
+        offset = *(int *)(base + 0x20);
+        g_current_controller->stream = pickup_resources + offset;
+    } else {
+        palette = palette_acquire(field_801AE714 + (pal = 0x372FC), 0x100, 0);
+        if (palette < 0)
+            func_80028564();
+        texture = texture_acquire(0x3C, 0x44);
+        if (texture < 0) {
+            palette_release(palette);
+            func_80028564();
+        }
+        base = field_801AE714;
+        field_802C18F4 = actor_from_selector((u32 *)(base + 0x124), 0, base, 1);
+        offset = *(int *)(base + 0x124);
+        g_current_controller->stream = field_801AE714 + offset;
+    }
+    field_802C18F4->palette = palette - 0x80;
+    field_802C18F4->texture_copy = texture;
+    field_802C18F4->x = 0;
+    field_802C18F4->y = 0;
+    field_802C18F4->layer = field_802C0FF0 + 1;
+    field_802C18F4->fieldD8 = 0x6C;
+    render = player_actor->render & 0x10;
+    field_802C18F4->flags = 0x22;
+    field_802C18F4->render = render | 0x1040;
+    actor_list_insert(field_802C18F4, &active_actors);
+    animation_advance((byte *)field_802C18F4);
+    while (!(field_802C18F4->flags & 0x20))
+        controller_wait(2);
+    animation_rate_init(2);
+    while (field_802C18F4->step == 0) {
+        animation_rate_advance();
+        controller_wait(2);
+    }
+    if (stage_id == 0) {
+        offset = *(int *)(pickup_resources + 0x24);
+        g_current_controller->stream = pickup_resources + offset;
+        limit = 0x86470;
+    } else {
+        offset = *(int *)(field_801AE714 + 0x128);
+        g_current_controller->stream = field_801AE714 + offset;
+        limit = -0xEDE90;
+    }
+    animation_rate_init(4);
+    field_802C18F4->field14 = 0;
+    if (field_802C18F4->y < limit) do {
+        if (limit - 0x9C40 < field_802C18F4->y) {
+            field_802C18F4->layer = 0;
+            speed = field_802C18F4->field14;
+            field_802C18F4->field14 = (field_802C18F4->render & 0x10) ? speed + 0x4E20 : speed - 0x4E20;
+        }
+        phase = field_802C18F4->phase + field_802C18F4->step;
+        field_802C18F4->phase = phase;
+        if (limit < field_802C18F4->y + ((phase >> 7) + (phase >> 8)))
+            field_802C18F4->y = limit;
+        animation_rate_advance();
+        controller_wait(2);
+    } while (field_802C18F4->y < limit);
+    gameplay_sfx_wrapper(0x36, 0, func_80065200(field_802C18F4->x));
+    field_802C18F4->field14 = 0;
+    field_802C18F4->phase = 0;
+    field_802C18F4->step = 0;
+    if (field_802C18F4) do {
+        controller_wait(2);
+    } while (field_802C18F4);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release((short)g_current_controller->actor->texture_copy);
+    palette_release(g_current_controller->actor->palette + 0x80);
+    func_80028564();
 }
 
 /* View of the Controller words at 0x680-0x693 (actors.h keeps 0x688-0x693 as padding). */
