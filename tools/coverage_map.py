@@ -14,7 +14,7 @@ GROUPS = {
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start",
     "graphics_resources": "resources text effect_actions files descriptor actor_effects clone_effect",
     "math": "engine_math",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels scroll_panels",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder",
     "library_candidates": "memory byte_fill",

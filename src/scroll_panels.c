@@ -182,8 +182,6 @@ void func_80020410(Book *book, Entry *entries, int index)
     }
 
 HSCROLL_PANEL(func_80021014, 2)
-HSCROLL_PANEL(func_800219A8, 3)
-HSCROLL_PANEL(func_80021EB4, 4)
 
 /* Fixed-size variant: two images at fixed entry offsets, the second with
  * its own palette, scrolled down by 0x50 lines for 600 frames. */
@@ -221,3 +219,7 @@ void func_80021520(Book *book, Entry *entries, int index)
     texture_release(tex2);
     palette_release(palette);
 }
+
+
+HSCROLL_PANEL(func_800219A8, 3)
+HSCROLL_PANEL(func_80021EB4, 4)
