@@ -2,7 +2,8 @@
 
 Call reaching_writes(goal, pc, block_pc, "s0") with the big-endian bytes
 and entry used by unlinked.attempt. No ROM, draft or ledger access here.
-Only the supplied entry and ordinary returning o32 calls are modeled.
+Assume a single entry, jr ra returns and ordinary returning o32 calls.
+Reject an open edge or unsupported instruction anywhere reachable.
 """
 
 import rabbitizer as rz
@@ -14,7 +15,7 @@ from divergence import GPRS, VOLATILE, analyze, effects
 # Only unconditional, full GPR writes or instructions with no GPR write.
 # In particular, Rabbitizer also reports destinations for movz and lwl.
 PLAIN = set("""
-    nop move li negu not
+    nop move negu not
     addu subu addiu and or xor nor andi ori xori lui slt sltu slti sltiu
     sll srl sra sllv srlv srav mult multu div divu mfhi mflo
     lb lbu lh lhu lw lwu ld sb sh sw sd
@@ -63,15 +64,18 @@ def _successors(block, reg, sources, start, end):
         yield stop, sources if block["delay"] == "taken" else after
 
 
-def reaching_writes(body, start, block_pc, register):
+def reaching_writes(body: bytes, start: int, block_pc: int, register: str):
     """Report possible last writes just BEFORE a reachable block's first word.
 
     'entry-only' means no local write, 'mixed' includes both the entry and
     local writes, 'all-written' means every modeled path has a local write.
-    Even a single site says nothing about the value, its inputs or C type.
-    Both conditional edges are considered without testing feasibility.
+    Writes are absolute instruction addresses. Even one site says nothing
+    about the value, its inputs or C type. Edges follow the census without
+    testing path feasibility. A separately targeted slot starts its own
+    block only on direct entry.
     """
-    if not body or len(body) % 4 or start % 4 or not 0 <= start < start + len(body) <= 2**32:
+    end = start + len(body)
+    if not body or len(body) % 4 or start % 4 or not 0 <= start < end <= 2**32:
         return dict(status="unknown", reason="invalid body or address")
     if register not in GPRS[2:26]:
         return dict(status="unknown", reason="expected a v, a, t or s register")
@@ -86,7 +90,7 @@ def reaching_writes(body, start, block_pc, register):
         if pc not in blocks:
             return dict(status="unknown", reason=f"out-of-body edge to {pc:08X}")
         try:
-            for dest, sources in _successors(blocks[pc], reg, incoming[pc], start, start + len(body)):
+            for dest, sources in _successors(blocks[pc], reg, incoming[pc], start, end):
                 seen = incoming.setdefault(dest, set())
                 if not sources <= seen:
                     seen.update(sources)
@@ -100,5 +104,7 @@ def reaching_writes(body, start, block_pc, register):
     if "clobbered" in sources:
         return dict(status="unknown", reason="caller-clobbered register")
     writes = sorted(sources - {"entry"})
-    status = "all-written" if "entry" not in sources else "mixed" if writes else "entry-only"
+    status = "all-written"
+    if "entry" in sources:
+        status = "mixed" if writes else "entry-only"
     return dict(status=status, writes=writes)

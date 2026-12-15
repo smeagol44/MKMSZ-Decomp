@@ -22,8 +22,7 @@ def query(words, offset, register="s0", start=0):
 
 class ReachingWritesTests(unittest.TestCase):
     def test_two_arms_write_different_values(self):
-        # The arms agree on having written, not on the value. The query
-        # precedes the write in the return slot.
+        # Both arms write. The query precedes the write in the return slot.
         words = [BRANCH, 0, JUMP, S0, S0 + 1, 0, JR_RA, S0]
         self.assertEqual(query(words, 24), dict(status="all-written", writes=[12, 16]))
 
@@ -39,6 +38,13 @@ class ReachingWritesTests(unittest.TestCase):
         words[0] = LIKELY
         self.assertEqual(query(words, 16), dict(status="mixed", writes=[4]))
 
+    def test_direct_entry_to_a_jump_slot(self):
+        # One path enters +16 directly. The other writes at +8 before
+        # executing +16 as its slot. Both reach +24 with the same writer.
+        words = [BRANCH, 0, S0, JUMP, S0 + 1, 0, JR_RA, 0]
+        self.assertEqual(query(words, 16), dict(status="entry-only", writes=[]))
+        self.assertEqual(query(words, 24), dict(status="all-written", writes=[16]))
+
     def test_indirect_path_blocks_a_result(self):
         words = [BRANCH, S0, 0x01000008, 0, JR_RA, 0]  # jr t0
         self.assertEqual(query(words, 16)["status"], "unknown")
@@ -49,3 +55,41 @@ class ReachingWritesTests(unittest.TestCase):
         self.assertEqual(query(words, 16, "t0")["status"], "unknown")
         words[3] = S0
         self.assertEqual(query(words, 16), dict(status="mixed", writes=[12]))
+
+    def test_write_after_call_replaces_uncertainty(self):
+        words = [CALL, T0, BRANCH, T0, 0, 0, JR_RA, 0]
+        self.assertEqual(query(words, 24, "t0"), dict(status="all-written", writes=[12]))
+
+    def test_back_edge_adds_a_source(self):
+        base = 0x80000000
+        words = [BRANCH, 0, 0x08000000, S0, JR_RA, 0]
+        self.assertEqual(query(words, 16, start=base), dict(status="mixed", writes=[base + 12]))
+
+    def test_return_does_not_fall_through(self):
+        words = [BRANCH, 0, JR_RA, S0, JR_RA, 0]
+        self.assertEqual(query(words, 16), dict(status="entry-only", writes=[]))
+        # A detached indirect jump is neither reachable nor a reason to
+        # invalidate the closed path.
+        words = [JR_RA, 0, 0x01000008, 0]
+        self.assertEqual(query(words, 0)["status"], "entry-only")
+        self.assertEqual(query(words, 8)["status"], "unknown")
+
+    def test_unsupported_paths_cannot_prove_a_write(self):
+        for words in (
+            [BRANCH, S0, 0x0085800A, 0, JR_RA, 0],  # conditional movz
+            [BRANCH, S0, 0x88100000, 0, JR_RA, 0],  # partial lwl
+            [BRANCH, S0, 0x0320F809, 0, JR_RA, 0],  # jalr
+            [BRANCH, S0, 0x0C000004, 0, JR_RA, 0],  # in-body jal
+            [BRANCH, S0, JUMP, 0, JR_RA, 0],  # jump beyond body
+            [BRANCH, S0, 0, 0, S0, JR_RA],  # missing return slot
+            [BRANCH, S0, 0, 0, JR_RA, JUMP],  # transfer in slot
+            [BRANCH, S0, 0, 0, S0],  # open fallthrough
+        ):
+            with self.subTest(words=words):
+                self.assertEqual(query(words, 16)["status"], "unknown")
+
+    def test_invalid_input_or_query(self):
+        for body in (b"", b"abc"):
+            self.assertEqual(reaching_writes(body, 0, 0, "s0")["status"], "unknown")
+        self.assertEqual(query([JR_RA, 0], 0, "zero")["status"], "unknown")
+        self.assertEqual(query([S0, JR_RA, 0], 4)["status"], "unknown")
