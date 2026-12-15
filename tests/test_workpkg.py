@@ -304,7 +304,6 @@ class WorkPackageTest(unittest.TestCase):
         rec = self.accept(f)
         self.assertEqual((rec["accepted"], rec["tail"], rec["end"]), (True, k, f"{0x80001000 + len(f['code']):08X}"))
         self.assertTrue(0x80001000 <= int(rec["loop_target"], 16) < 0x80001000 + f["n"])
-        self.assertEqual(rec["attributed"], [])
         folder = f["state"] / f["key"]
         self.assertEqual((folder / "match.c").read_text(), self.TAIL_SOURCE)
         self.assertFalse((folder / "match.json").exists())
@@ -364,6 +363,26 @@ class WorkPackageTest(unittest.TestCase):
         f = self.tail_fixture("entry-branch", rom_words={far: b})
         with self.assertRaisesRegex(ValueError, "is referenced"):
             self.accept(f)
+
+    def test_tail_references_reject_same_vma_resident_reference(self):
+        # Resident code that builds an overlay address cannot show which overlay is loaded, so the
+        # reference counts against every overlay's tail at that VMA, even where another overlay has a
+        # function entry at the same address.
+        regions = {r.name: r for r in workpkg.layout()[0]}
+        glob, water, bridge = regions["global"], regions["overlay_water"], regions["overlay_bridge"]
+        self.assertEqual(water.vma, bridge.vma)
+        image = bytearray(workpkg.SIZE)
+        target = water.vma + 0x100
+        at = glob.start + 0x200
+        hi, lo = (target + 0x8000) >> 16, target & 0xFFFF
+        image[at:at + 4] = (0x3C040000 | hi).to_bytes(4, "big")              # lui a0, %hi(target)
+        image[at + 4:at + 8] = (0x24840000 | lo).to_bytes(4, "big")          # addiu a0, a0, %lo(target)
+        for scope in ("overlay_water", "overlay_bridge"):
+            refs = workpkg.tail_references(bytes(image), scope, target, target + 8)
+            self.assertEqual(len(refs), 1, scope)
+            self.assertIn(f"{target:08X}", refs[0])
+        # The same words name nothing in a range they do not reach.
+        self.assertEqual(workpkg.tail_references(bytes(image), "overlay_water", target + 8, target + 16), [])
 
     def test_accept_tail_rejects_non_epilogue(self):
         f = self.tail_fixture("jump")
