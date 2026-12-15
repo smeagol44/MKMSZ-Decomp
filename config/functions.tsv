@@ -1027,3 +1027,4 @@ start	end	unit	name	status	compiler	scope
 8007B690	8007BB08	pad_menus	func_8007B690	match	gcc	global
 8007BC44	8007C128	pad_menus	func_8007BC44	match	gcc	global
 802F0E7C	802F1D70	wind_b	func_802F0E7C	match	gcc	overlay_wind
+802EFCC4	802F0918	temple_b	func_802EFCC4	match	gcc	overlay_temple
