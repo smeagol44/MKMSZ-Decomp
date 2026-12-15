@@ -1,11 +1,5 @@
 #include "action_calls.h"
-typedef struct {
-    byte pad[0x54];
-    int field54;
-    byte pad58[8];
-    int field60;
-} ActionView;
-extern ActionView *field_800AF340[];
+#include "action_view.h"
 extern byte field_8009F988[];
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
 extern int func_800400E4(void), func_8002BA04(int, int);

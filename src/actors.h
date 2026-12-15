@@ -74,13 +74,15 @@ typedef struct Controller {
     struct Controller *field640;
     struct Controller *field644;
     Actor *field648, *field64C;
-    byte pad650[4];
+    void *field650;
     u16 field654;
     u16 field656, field658;
     byte pad65A[0x26];
     u32 field680;
     struct Controller *field684;
-    byte pad688[0xC];
+    byte pad688[4];
+    struct Controller *field68C;
+    byte pad690[4];
     u32 field694;
     int field698, field69C;
     struct Pickup *field6A0;
