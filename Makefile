@@ -156,3 +156,10 @@ actor-pair:
 .PHONY: large-live
 large-live: scale-live
 	$(PYTHON) tools/large.py "$(ROM)" "$(M2C)" --live -j "$(JOBS)"
+
+.PHONY: replay8a unlinked
+replay8a:
+	$(PYTHON) tools/replay8a.py "$(ROM)" "$(M2C)" -j "$(JOBS)"
+
+unlinked: census
+	$(PYTHON) tools/unlinked.py "$(ROM)" "$(M2C)" -j "$(JOBS)"
