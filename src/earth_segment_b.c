@@ -1,0 +1,35 @@
+#include "action_calls.h"
+#include "triples.h"
+#include "restart.h"
+extern int func_80015FD8(int limit);
+extern void pickup_action(void);
+extern void func_80057980(void);
+
+void overlay_earth_func_802ECE30(TripleView *out, TripleSpec *spec)
+{
+    out->delta[0] = func_80015FD8((int) spec->limits[0]);
+    out->delta[1] = func_80015FD8((int) spec->limits[1]);
+    out->delta[2] = func_80015FD8((int) spec->limits[2]);
+    func_8003A5F0(out, spec);
+}
+
+void overlay_earth_func_802F05F4(void)
+{
+    Actor *actor;
+
+    func_80057980();
+    actor = g_current_controller->field650;
+    actor->flags |= 0x20;
+    func_8002FE54(0U, 0x30);
+    animation_advance((byte *) player_actor);
+    controller_wait(4);
+    animation_advance((byte *) player_actor);
+    controller_wait(4);
+    animation_advance((byte *) player_actor);
+    controller_wait(4);
+    func_8002FE54(0U, 0x28);
+    g_current_controller->stream += 0x10;
+    animation_rate_init(2U);
+    g_current_controller->request = 1;
+    RESUME_WITH_TARGET(pickup_action);
+}

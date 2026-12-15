@@ -14,7 +14,12 @@ OUT = Path("build/c")
 CROSS = os.getenv("CROSS", "mips-linux-gnu-")
 GCC = Path(os.getenv("MK_GCC", ".toolchain")).resolve()
 FLAGS = ["-G", "0", "-mgp32", "-mfp32", "-mips3"]
-UNIT_FLAGS = {"facing": ["-fno-expensive-optimizations"], "special": ["-fno-cse-skip-blocks"]}
+UNIT_FLAGS = {
+    "facing": ["-fno-expensive-optimizations"],
+    "special": ["-fno-cse-skip-blocks"],
+    "segment_8000_no_skip": ["-fno-cse-skip-blocks"],
+    "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
+}
 
 
 def run(*args):

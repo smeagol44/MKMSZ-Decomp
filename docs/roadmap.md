@@ -1,6 +1,12 @@
 # Next assignments
 
-Read [Task 6](task6.md) and preserve the first 692 hashes and all three builds.
+Start with [Task 8A](task8a.md). Preserve all 989 digests and all three builds. The earlier assignments below remain as historical context.
+
+* Review the [85 held rewrites](../experiments/task8a_review.tsv) with new independent evidence. Focus on 80026B70, 8003A2E4 and 8005D9EC, then the unreferenced IDO leaves. Keep the SDK hold at 8008FB70 until its call contract is understood.
+* Extend the [144-case diagnostics](../experiments/task8a_unlinked.tsv) with register liveness across merges, ambiguous stack widths and placement of read-only jump tables. Keep these trials separate from maintained coverage.
+* Coordinate large gameplay and maintained nonmatches with Task 8B. Review its updated manifests and regenerate the dashboard when combining branches.
+
+## Historical assignments through Task 7
 
 ## 1. Finish the two nonmatches and reduce compiler constraints
 
