@@ -1,0 +1,142 @@
+#include "action_calls.h"
+extern void func_80025230(void), func_80030E98(u16, short), func_80053028(int, int, int, int);
+extern void func_800572C4(Actor *), func_80057478(Actor *), func_80057884(void),
+    func_800579D4(void);
+extern void func_8005ED88(void), func_800546E8(void), func_800604CC(void);
+extern void player_set_horizontal_velocity(byte *, u32);
+extern int stage_id;
+extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
+extern byte field_8009F988[];
+
+void func_8004E904(void)
+{
+    Actor *actor = g_current_controller->actor;
+    u32 flags = actor->flags;
+    func_80053028(2, 0, 0, 0);
+    g_current_controller->actor->flags |= flags & 0x100;
+    g_current_controller->stream = (byte *)(actor->render & 0x10 ? 0x4000 : 0x8000);
+    g_current_controller->args[6] = actor->x;
+    g_current_controller->args[7] = actor->y;
+    g_current_controller->arg0 = g_current_controller->actor->z;
+    controller_clone_alloc(0x15, func_8005ED88);
+    if (stage_id != 3)
+        gameplay_sfx_wrapper(0x14, 0, func_80064FA4());
+    else
+        gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
+    if (g_current_controller != g_player_controller)
+        func_80057884();
+    else
+        func_800579D4();
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    if (g_current_controller->field6B2) {
+        if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x39999);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x39999);
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
+        func_80054158();
+        return;
+    }
+    if ((int)g_current_controller->actor->fieldE8 < 0) {
+        player_set_horizontal_velocity((byte *)actor, 0);
+        g_current_controller->actor->y += 0x800;
+        g_current_controller->actor->field3C += 0x800;
+        g_current_controller->actor->fieldE8 = 0;
+        func_8002E078((int)func_80025230, g_player_controller);
+        return;
+    }
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x4F333);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x4F333);
+    func_80030E98(6, 32);
+    func_800328FC(actor);
+}
+
+void func_8004EB70(void)
+{
+    Actor *actor = g_current_controller->actor;
+    u32 flags = actor->flags;
+    func_80053028(2, 0, 0, 0);
+    g_current_controller->actor->flags |= flags & 0x100;
+    g_current_controller->stream = (byte *)(actor->render & 0x10 ? 0x4000 : 0x8000);
+    g_current_controller->args[6] = actor->x;
+    g_current_controller->args[7] = actor->y;
+    g_current_controller->arg0 = g_current_controller->actor->z;
+    controller_clone_alloc(0x15, func_8005ED88);
+    gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
+    if (g_current_controller != g_player_controller)
+        func_80057884();
+    else
+        func_800579D4();
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    if (g_current_controller->field6B2) {
+        if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x39999);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x39999);
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
+        func_80054158();
+        return;
+    }
+    if ((int)g_current_controller->actor->fieldE8 < 0) {
+        player_set_horizontal_velocity((byte *)actor, 0);
+        g_current_controller->actor->y += 0x800;
+        g_current_controller->actor->field3C += 0x800;
+        g_current_controller->actor->fieldE8 = 0;
+        func_8002E078((int)func_80025230, g_player_controller);
+        return;
+    }
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x2B333);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x2B333);
+    func_80030E98(6, 32);
+    func_800328FC(actor);
+}
+
+void func_8004F034(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int quarter;
+    func_80053028(2, 0, 0, 0);
+    gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
+    func_800579D4();
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x39999);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x39999);
+    quarter = actor_bottom_fixed(player_actor) - actor_top_fixed(player_actor);
+    g_current_controller->args[3] = 8;
+    g_current_controller->args[2] = player_actor->z;
+    g_current_controller->arg0 = actor_left_fixed(player_actor);
+    g_current_controller->records = (struct Pickup *)actor_right_fixed(player_actor);
+    quarter >>= 2;
+    g_current_controller->args[0] = actor_top_fixed(player_actor) + quarter;
+    g_current_controller->args[1] = actor_bottom_fixed(player_actor) - quarter;
+    controller_clone_alloc(0x15, func_800604CC);
+    func_8002FE54(0, 0x1E);
+    g_current_controller->stream += 12;
+    animation_rate_init(1);
+    if (g_current_controller->field6B2) {
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 13, 0x875C2, 0x8EE1, 13, -1);
+    } else {
+        func_80031070(2);
+    }
+    player_set_horizontal_velocity((byte *)actor, 0);
+    if (!g_player_controller->field654) {
+        func_800546E8();
+        func_80030378(30);
+        func_80031070(1);
+        g_player_controller->action = 0x502;
+        func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+        field_800BF308 = 1;
+        for (;;) controller_wait(2);
+    }
+    func_80054158();
+}

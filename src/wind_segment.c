@@ -1,0 +1,41 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+#include "restart.h"
+extern byte field_8009F988[];
+extern void func_8002B74C(void);
+extern void func_80034658(void);
+extern void func_80064D08(int, int, int, signed char);
+extern void func_8007CB84(Process *, ...);
+extern u32 saved_entry_count;
+extern void func_802F572C();
+extern int field_802F60AC;
+
+void func_802F5A98(void)
+{
+    Actor *temp_s0;
+
+    temp_s0 = g_current_controller->actor;
+    actor_clear_motion(temp_s0);
+    func_80034658();
+    temp_s0->flags |= 4;
+    func_8002B74C();
+    g_current_controller->field6BE |= 0x10;
+    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    g_current_controller->action = 0x117;
+    field_802F60AC = 1;
+    g_current_controller->floor_y = temp_s0->y;
+    func_80064D08(0x95, 3, 0, func_80064FA4());
+    func_8002FE54(1U, 3);
+    func_80031070(3U);
+    temp_s0->step = 0x6000;
+    temp_s0->phase = 0xFFF30000 - ((temp_s0->y + 0xB9700) * 4);
+    do {
+        controller_wait(1);
+    } while ((u32) temp_s0->y > 0xFFF39700U);
+    temp_s0->y = -0xC6900;
+    actor_clear_motion(temp_s0);
+    g_current_controller->action = 0;
+    g_current_controller->field6B2 = 1;
+    RESUME_WITH_TARGET(func_802F572C);
+}

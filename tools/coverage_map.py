@@ -8,17 +8,19 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status",
-    "decisions": "decisions decision_calls decision_checks",
+    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws",
+    "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
-    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls",
+    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start",
     "graphics_resources": "resources text effect_actions files descriptor actor_effects clone_effect",
     "math": "engine_math",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform dictionary stubs",
+    "utilities": "arena deque utility platform dictionary stubs package_decoder",
     "library_candidates": "memory byte_fill",
 }
+# Task 7 rewrites keep address-range units until a subsystem is established.
+SEGMENT_GROUP = "unclassified_segments"
 
 
 CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_80062448"}
@@ -57,6 +59,8 @@ def group(r, sdk):
         return "sdk"
     if r["unit"].startswith("audio_"):
         return "audio"
+    if r["unit"].startswith("segment_"):
+        return SEGMENT_GROUP
     return next(
         (name for name, units in GROUPS.items() if r["unit"] in units.split()), "other"
     )
@@ -242,6 +246,19 @@ def main(rom):
                 "audio callback installer",
             )
             targets = 1
+        if (scope, pc) in (("global", 0x80008F84), ("global", 0x800093F4)):
+            # 80008EC4 calls field_8009A73C[actor->field78] when nonzero.
+            # The table length is not established; count words up to the
+            # first value that is not zero or a resident code address.
+            base = 0x8009A73C - by_name[scope].vma + by_name[scope].start
+            slots = []
+            while True:
+                value = struct.unpack_from(">I", rom, base + 4 * len(slots))[0]
+                if value and not 0x80000450 <= value < 0x80098270:
+                    break
+                slots.append(value)
+            require(len(slots) == 36, "character process table extent")
+            targets = len(set(slots) - {0})
         indirect.append((scope, e["entry"], e["site"], reg, offset, targets))
     write(
         OUT / "indirect.tsv",

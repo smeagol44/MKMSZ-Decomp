@@ -1,1 +1,5 @@
 prison_records = 0x802F21F0;
+prison_802F271E = 0x802F271E;
+prison_802F271C = 0x802F271C;
+prison_802F2710 = 0x802F2710;
+prison_802F26A8 = 0x802F26A8;

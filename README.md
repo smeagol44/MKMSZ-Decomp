@@ -4,7 +4,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**697 of 699 maintained C functions match, covering 73,100 of 811,908 mapped CPU bytes (9.0035%).** The assembly and mixed builds each reproduce the original 16 MiB ROM. The optional external SDK build also matches and covers 87,320 mapped bytes from C after accounting for overlap. [Midway follow-up](docs/midway.md) adds five matches. [Task 6](docs/task6.md) separates likely game code, audio, other library candidates and SDK evidence. The total number of game functions remains unknown.
+**887 of 891 maintained C functions match, covering 124,300 of 811,908 mapped CPU bytes (15.31%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 7](docs/task7.md) adds 190 exact functions, including nine larger than 1 KiB, and a draft-rewriting tool. The production table below is from Task 6. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
@@ -76,6 +76,7 @@ The builds share intermediate names. The latest invocation owns the generated as
 
 After verified matching progress, regenerate the dashboard with `python3 tools/progress_dashboard.py`. To record a milestone, add `--record "Task N" --pr N` (use the actual PR number). Commit the generated SVG and milestone history with the implementation. `--check` checks for stale artwork without a ROM. The chart uses mapped CPU bytes, not an estimate of all game code or completion time; external SDK source is excluded to keep milestones comparable.
 
+- [Task 7 results, draft rewriting and large functions](docs/task7.md)
 - [Task 6 results, source review and reproduction](docs/task6.md)
 - [Task 5 results, pipeline, SDK evidence and remaining work](docs/task5.md)
 - [Task 4 results, pickup manager and held-out benchmark](docs/task4.md)

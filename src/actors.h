@@ -38,7 +38,7 @@ typedef struct Actor {
     u32 dimensions;
     u32 scale;
     u16 render;
-    byte pad8E[2];
+    u16 field8E;
     u16 field90;
     byte pad92[6];
     byte *base;

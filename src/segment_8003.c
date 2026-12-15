@@ -1,0 +1,147 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+extern void func_80031208(byte *, short, short);
+extern int func_8002E978(int, int, int, int, int, int);
+extern void func_800338E8(u16 action, u16 ticks);
+extern void func_80064B98(int, int, int, int, int);
+extern void func_80028C68(void);
+extern void func_80028CBC(void);
+extern void func_80033880(u16 a, u16 b, u16 c, u16 d);
+extern int actor_top_pixels(Actor *a);
+extern void func_80059690(int);
+extern void func_800303D8(void);
+extern void func_80030FB0(u16 words, short index);
+extern void func_80032EFC(void);
+extern void func_8003DE58(void);
+
+void func_800302E8(void)
+{
+    func_80031208((byte *) g_current_controller->args[6], -0x1A, -0x25);
+}
+
+void func_80031008(short arg0)
+{
+    Controller *controller;
+
+    controller = g_current_controller;
+    g_current_controller = controller->field640;
+    if (arg0 >= 0) {
+        func_8002FE54(0U, arg0);
+    }
+    animation_advance((byte *) g_current_controller->actor);
+    g_current_controller = controller;
+}
+
+void func_8003115C(int arg0)
+{
+    Actor *temp_s0;
+    byte *temp_s1;
+    byte *temp_v1;
+
+    temp_s0 = g_current_controller->actor;
+    temp_s1 = g_current_controller->stream;
+    g_current_controller->stream = (byte *) g_current_controller->args[7];
+    g_current_controller->actor = g_current_controller->field63C;
+    func_80031070(arg0 & 0xFFFF);
+    temp_v1 = g_current_controller->stream;
+    g_current_controller->actor = temp_s0;
+    g_current_controller->stream = temp_s1;
+    g_current_controller->args[7] = (u32) temp_v1;
+}
+
+void func_80033010(void)
+{
+    Actor *temp_s0;
+
+    temp_s0 = g_current_controller->actor;
+    func_80028C68();
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_80032880(temp_s0);
+    g_current_controller->field6C2 = 5;
+    func_8002E978(2, 3, 0x108, 8, 1, 5);
+    func_800338E8(0U, 3U);
+}
+
+void func_800330C0(void)
+{
+    Actor *temp_s0;
+
+    temp_s0 = g_current_controller->actor;
+    func_80028CBC();
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_80032880(temp_s0);
+    g_current_controller->field6C2 = 6;
+    g_current_controller->arg0 = func_8002E978(2, 3, 0x106, 9, 5, 6) & 0xFFFF;
+}
+
+void func_80033174(void)
+{
+    Actor *temp_s0;
+
+    temp_s0 = g_current_controller->actor;
+    func_80028CBC();
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_80032880(temp_s0);
+    g_current_controller->field6C2 = 7;
+    func_8002E978(2, 2, 0x107, 0xA, 2, 7);
+}
+
+void func_800332F8(void)
+{
+    func_80032880(g_current_controller->actor);
+    func_80028CBC();
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    g_current_controller->field6C2 = 1;
+    func_80033880(1U, 0x104U, 0x12U, 1U);
+}
+
+void func_80033384(void)
+{
+    func_80032880(g_current_controller->actor);
+    g_current_controller->field6C2 = 0;
+    func_80028CBC();
+    func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_80033880(1U, 0x103U, 0x11U, 0U);
+}
+
+void func_80034AE8(void)
+{
+    actor_top_pixels(g_current_controller->actor);
+}
+
+void func_8003CFAC(void)
+{
+    field_800BF308 = 1;
+    gameplay_sfx_wrapper(0x1F, 0, (int) func_80064FA4());
+    func_80059690(0x10);
+}
+
+void func_8003D86C(void)
+{
+    func_8002FE54(1U, 3);
+    func_800321D0(g_current_controller->actor, 0x50000, -0xB47AE, 0x7851, 4, -1);
+    func_80031070(2U);
+    func_80030FB0(3U, 3);
+    func_800303D8();
+}
+
+void func_8003F180(void)
+{
+    Actor *temp_v1;
+    int var_v0;
+
+    func_80031EF0(g_current_controller->actor);
+    temp_v1 = g_current_controller->actor;
+    if (temp_v1->render & 0x10)
+{
+        var_v0 = g_player_controller->actor->x + 0x64;
+    } else {
+        var_v0 = g_player_controller->actor->x - 0x64;
+    }
+    temp_v1->x = var_v0;
+    func_8003DE58();
+    gameplay_sfx_wrapper(0xF7, 0, (int) func_80064FA4());
+    func_80032EFC();
+    func_8000B830();
+}
