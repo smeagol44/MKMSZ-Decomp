@@ -1010,3 +1010,4 @@ start	end	unit	name	status	compiler	scope
 8000B7A8	8000B7E8	segment_wp_8000b7a8	func_8000B7A8	match	gcc	global
 8000E000	8000E06C	segment_wp_8000e000	func_8000E000	match	gcc	global
 80037848	80037944	segment_wp_80037848	func_80037848	match	gcc	global
+80011780	8001205C	stage_start_w1	func_80011780	match	gcc	global
