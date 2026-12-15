@@ -1,0 +1,167 @@
+"""Hand-reconstruction workbench for one bounded function.
+
+Diagnostic only. It never edits config/ or src/.
+
+    draft SCOPE START END [--dir D]   m2c draft with the project vocabulary,
+                                      restart folding and known symbol labels
+    check SCOPE START END FILE [--diff] [--dir D]
+                                      compile FILE (GCC O2, project flags),
+                                      link at START and diff against the ROM
+
+Labels for addresses without a project symbol are written to D/links.ld in
+the analysis form func_XXXXXXXX / field_XXXXXXXX. They are linkage labels
+only, never claims about original names. `check` includes D/links.ld (if
+present) and an optional --ld file so a trial can link before the labels
+are added to config/symbols.ld or the overlay script.
+"""
+import argparse
+import difflib
+import os
+import re
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import native  # noqa: E402
+from draft import export  # noqa: E402
+from layout import layout, read_rom, rows  # noqa: E402
+
+ROM_ENV = os.getenv("ROM", "baserom.z64")
+
+
+def region(scope):
+    reg, = [r for r in layout()[0] if r.role == "cpu" and r.name == scope]
+    return reg
+
+
+def goal(rom, scope, start, end):
+    reg = region(scope)
+    return rom[reg.start + start - reg.vma: reg.start + end - reg.vma]
+
+
+def tables(rom, scope):
+    path = Path("build/switches.tsv")
+    if not path.exists():
+        return []
+    reg = region(scope)
+    out = []
+    for r in rows(path):
+        if r["scope"] != scope:
+            continue
+        base = int(r["table"], 16)
+        targets = struct.unpack_from(">" + r["count"] + "I", rom, reg.start + base - reg.vma)
+        out.append((int(r["site"], 16), base, targets))
+    return out
+
+
+def draft(args, rom):
+    import promote
+    from large import annotate
+    start, end = args.start, args.end
+    name = f"func_{start:08X}"
+    folder = Path(args.dir or f"build/workbench/{args.scope}_{start:08X}").resolve()
+    folder.mkdir(parents=True, exist_ok=True)
+    asm = export(rom, args.scope, start, end - start, name)
+    asm = annotate(asm, start, tables(rom, args.scope))
+    names = promote.symbol_map(args.scope)
+    names.pop(start, None)
+    symbolic, new_data = promote.rename(asm, args.scope, names)
+    vocab, base = promote.vocabulary()
+    used = set(re.findall(r"\b[A-Za-z_]\w*\b", symbolic))
+    ctx = promote.context_text(vocab, base, used)
+    best = None
+    for mode, flags in (("ctx", ()), ("ctx_noun", ("--no-unk-inference",))):
+        rc, code = promote.m2c_run(args.m2c, symbolic, ctx, folder / mode, flags)
+        if rc:
+            print(f"{mode}: m2c failed")
+            continue
+        code = promote.normalize(code)
+        decls, body = promote.clean(code, name, vocab, base)
+        body = promote.readable(promote.restarts(body))
+        typed = promote.unknown_prototypes(decls, body)
+        includes = ("action_calls.h", "restart.h") if "RESUME" in body else ("action_calls.h",)
+        source = promote.compose(typed if typed is not None else decls, body, includes)
+        (folder / f"{mode}.c").write_text(source)
+        best = best or source
+    for lbl, a in re.findall(r"\b((?:func|field)_([0-9A-F]{8}))\b", best or ""):
+        if int(a, 16) not in names and int(a, 16) != start:
+            new_data[int(a, 16)] = lbl
+    (folder / "links.ld").write_text("".join(f"{l} = 0x{a:08X};\n" for a, l in sorted(new_data.items())))
+    (folder / "input.s").write_text(symbolic)
+    print(folder / "ctx.c")
+
+
+def disasm(data, vram):
+    from trial import disasm as d
+    return d(data, vram)
+
+
+def check(args, rom):
+    start, end = args.start, args.end
+    name = args.name or f"func_{start:08X}"
+    folder = Path(args.dir or f"build/workbench/{args.scope}_{start:08X}").resolve()
+    work = folder / "check"
+    work.mkdir(parents=True, exist_ok=True)
+    native.OUT = work
+    want = goal(rom, args.scope, start, end)
+    try:
+        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS))
+    except subprocess.CalledProcessError as e:
+        raise SystemExit(f"compile failed: {e}")
+    if name not in bodies:
+        raise SystemExit(f"{name} not emitted; have {sorted(bodies)}")
+    row = dict(name=name, start=f"{start:08X}", scope=args.scope)
+    others = [r for r in native.records() if r["name"] != name]
+    links = native.symbols_for(row, others)
+    for extra in [folder / "links.ld"] + ([Path(args.ld)] if args.ld else []):
+        if extra.exists():
+            known = set(re.findall(r"^\s*(\w+)\s*=", links + Path("config/symbols.ld").read_text(), re.M))
+            for line in extra.read_text().splitlines():
+                m = re.match(r"\s*(\w+)\s*=", line)
+                if m and m[1] not in known:
+                    links += line + "\n"
+    got = native.link(name, bodies[name], start, links, "-O2")
+    x, y = disasm(want, start), disasm(got, start)
+    ops = difflib.SequenceMatcher(None, x, y, autojunk=False)
+    edits = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in ops.get_opcodes() if t != "equal")
+    words = sum(1 for i in range(max(len(want), len(got)) // 4) if want[4*i:4*i+4] != got[4*i:4*i+4])
+    print(f"{name}: {'EXACT' if want == got else 'diff'} len {len(got)}/{len(want)} words {words} edits {edits}")
+    if args.diff and want != got:
+        for line in difflib.unified_diff(x, y, "rom", "c", lineterm="", n=args.context):
+            print("   ", line)
+    return 0 if want == got else 1
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--rom", default=ROM_ENV)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("draft")
+    a.add_argument("scope")
+    a.add_argument("start", type=lambda v: int(v, 16))
+    a.add_argument("end", type=lambda v: int(v, 16))
+    a.add_argument("--m2c", type=Path, default=Path("../m2c"))
+    a.add_argument("--dir")
+    c = sub.add_parser("check")
+    c.add_argument("scope")
+    c.add_argument("start", type=lambda v: int(v, 16))
+    c.add_argument("end", type=lambda v: int(v, 16))
+    c.add_argument("file")
+    c.add_argument("--name")
+    c.add_argument("--ld")
+    c.add_argument("--dir")
+    c.add_argument("--diff", action="store_true")
+    c.add_argument("--context", type=int, default=2)
+    args = p.parse_args()
+    rom = read_rom(args.rom)
+    if args.cmd == "draft":
+        sys.path.insert(0, str(args.m2c.resolve()))
+        draft(args, rom)
+    else:
+        sys.exit(check(args, rom))
+
+
+if __name__ == "__main__":
+    main()

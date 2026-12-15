@@ -1,0 +1,334 @@
+worker	scope	entry	bytes	class	note
+W1	global	80012E04	5328	direct_or_documented	
+W1	global	8001205C	3496	address	
+W1	global	80017F80	3388	direct_or_documented	
+W1	global	80019228	2556	direct_or_documented	
+W1	global	8001F7A8	2532	address	
+W1	global	8001DC00	2424	direct_or_documented	
+W1	global	80011780	2268	address	
+W1	global	80002588	2080	direct_or_documented	
+W1	global	8001ED00	1976	address	
+W1	global	80019C24	1932	direct_or_documented	
+W1	global	8001CA88	1844	direct_or_documented	
+W1	global	80011070	1808	address	
+W1	global	8000D940	1728	direct_or_documented	jump table
+W1	global	8001E578	1388	direct_or_documented	
+W1	global	8001ACF4	1240	direct_or_documented	
+W1	global	8001780C	1144	after_return	
+W1	global	80018CBC	1112	direct_or_documented	
+W1	global	80017180	1104	after_return	
+W1	global	80015950	1088	address	
+W1	global	80016300	1076	address	
+W1	global	8001B57C	940	direct_or_documented	
+W1	global	80002DC8	880	direct_or_documented	
+W1	global	8001B1CC	880	direct_or_documented	
+W1	global	8000C994	872	address	
+W1	global	800167D8	824	direct_or_documented	
+W1	global	80003E68	808	direct_or_documented	
+W1	global	80003B54	788	address	
+W1	global	80016D1C	776	direct_or_documented	
+W1	global	8001B928	752	direct_or_documented	
+W1	global	8001F4B8	752	address	
+W1	global	800155C0	728	direct_or_documented	open edges
+W1	global	8001A60C	724	direct_or_documented	
+W1	global	8000060C	712	direct_or_documented	
+W1	global	80003700	684	address	
+W1	global	8001D7F0	680	direct_or_documented	
+W1	global	8000C6D8	640	address	
+W1	global	80016080	640	direct_or_documented	jump table
+W1	global	8001A3B0	604	direct_or_documented	
+W1	global	800145D8	580	direct_or_documented	
+W1	global	800175D0	572	after_return	
+W1	global	8001D1BC	564	direct_or_documented	
+W1	global	8000D6B0	556	address	
+W1	global	8000B34C	544	address	
+W1	global	80004390	536	direct_or_documented	
+W1	global	8000D468	532	direct_or_documented	
+W1	global	80009DAC	528	direct_or_documented	
+W1	global	80016B10	524	direct_or_documented	
+W1	global	8001AAE8	524	direct_or_documented	
+W1	global	8000D260	520	direct_or_documented	
+W1	global	8001A8E0	520	direct_or_documented	
+W2	global	8002BADC	9520	direct_or_documented	
+W2	global	80028F3C	8480	address	jump table
+W2	global	80036964	3760	direct_or_documented	
+W2	global	80039564	3456	direct_or_documented	open edges
+W2	global	80025ED4	3228	direct_or_documented	
+W2	global	8003E5F8	2952	address	
+W2	global	800304C0	2520	direct_or_documented	open edges
+W2	global	80035578	1980	direct_or_documented	
+W2	global	8003B340	1776	direct_or_documented	
+W2	global	80023A98	1624	direct_or_documented	jump table
+W2	global	80020410	1540	direct_or_documented	
+W2	global	80020A14	1536	direct_or_documented	
+W2	global	80026D40	1516	direct_or_documented	
+W2	global	800258FC	1356	direct_or_documented	
+W2	global	8002732C	1356	direct_or_documented	
+W2	global	80022C58	1320	direct_or_documented	
+W2	global	80021014	1292	direct_or_documented	
+W2	global	800219A8	1292	direct_or_documented	
+W2	global	80021EB4	1292	direct_or_documented	
+W2	global	800223C0	1272	direct_or_documented	
+W2	global	80023180	1244	direct_or_documented	
+W2	global	80027878	1240	direct_or_documented	
+W2	global	800361E4	1200	address	
+W2	global	80021520	1160	direct_or_documented	
+W2	global	80025498	1124	direct_or_documented	
+W2	global	8003D3D4	1088	direct_or_documented	
+W2	global	8002365C	1084	direct_or_documented	
+W2	global	80024BA8	972	direct_or_documented	
+W2	global	800321D0	944	direct_or_documented	open edges
+W2	global	800228B8	928	direct_or_documented	
+W2	global	80037CD0	888	direct_or_documented	jump table
+W2	global	8003BAF0	880	direct_or_documented	
+W2	global	8003CFF4	860	direct_or_documented	
+W2	global	8002E538	844	direct_or_documented	
+W2	global	8003354C	820	direct_or_documented	
+W2	global	8003DB74	740	direct_or_documented	
+W2	global	8002F5CC	728	after_return	
+W2	global	80024234	724	direct_or_documented	
+W2	global	8003A694	716	direct_or_documented	
+W2	global	80024F74	700	direct_or_documented	
+W2	global	80033914	672	direct_or_documented	
+W2	global	80024878	648	after_return	
+W2	global	8003A990	616	direct_or_documented	
+W2	global	80037A24	604	direct_or_documented	
+W2	global	8003F3A4	600	address	
+W2	global	8002F8C4	552	after_return	
+W2	global	8003F5FC	548	address	
+W2	global	80035D34	516	direct_or_documented	
+W3	global	8005BFB0	6664	direct_or_documented	
+W3	global	8004BD28	3064	address	
+W3	global	80041E54	1852	direct_or_documented	
+W3	global	8004AB84	1612	address	
+W3	global	800413DC	1340	direct_or_documented	
+W3	global	80043EB0	1280	direct_or_documented	
+W3	global	800507D0	1244	address	
+W3	global	8005F6D0	1168	direct_or_documented	
+W3	global	80054218	1080	direct_or_documented	
+W3	global	80057478	1036	direct_or_documented	
+W3	global	8005EF5C	1036	direct_or_documented	jump table
+W3	global	8005601C	1028	direct_or_documented	
+W3	global	80052898	988	address	
+W3	global	8004DBF0	980	direct_or_documented	
+W3	global	80047E10	876	direct_or_documented	
+W3	global	8005FB60	860	direct_or_documented	
+W3	global	8005E1FC	820	direct_or_documented	
+W3	global	80055800	792	direct_or_documented	
+W3	global	800453C8	768	direct_or_documented	
+W3	global	80056780	760	address	
+W3	global	80048228	756	direct_or_documented	
+W3	global	8004FA74	752	after_return	
+W3	global	80040D08	740	address	
+W3	global	800469B0	740	direct_or_documented	
+W3	global	80046C94	736	direct_or_documented	
+W3	global	80044CB4	728	direct_or_documented	
+W3	global	80046318	712	direct_or_documented	
+W3	global	80056A8C	708	direct_or_documented	
+W3	global	80043B18	700	direct_or_documented	
+W3	global	8005EAD4	692	direct_or_documented	
+W3	global	800476C0	684	direct_or_documented	
+W3	global	8004D4C0	676	direct_or_documented	open edges
+W3	global	80045774	664	address	
+W3	global	80053028	652	direct_or_documented	open edges
+W3	global	80048D90	648	address	jump table
+W3	global	80059D6C	644	direct_or_documented	
+W3	global	8004F7F8	636	address	
+W3	global	80045C10	632	direct_or_documented	
+W3	global	80048604	612	address	
+W3	global	8004D764	580	direct_or_documented	open edges
+W3	global	8005A198	580	direct_or_documented	
+W3	global	8005FEBC	580	direct_or_documented	
+W3	global	80049668	576	direct_or_documented	
+W3	global	8004F468	568	address	
+W3	global	800432E0	564	direct_or_documented	
+W3	global	80044598	548	address	
+W3	global	80045EFC	544	address	
+W3	global	8004B82C	544	address	
+W3	global	80042DB8	540	address	
+W3	global	800451B0	536	address	
+W3	global	800427A8	532	direct_or_documented	
+W3	global	80041094	524	address	
+W3	global	80045A0C	516	direct_or_documented	
+W4	global	800728B0	3288	direct_or_documented	
+W4	global	8007550C	2940	direct_or_documented	
+W4	global	80067DF0	2604	direct_or_documented	
+W4	global	80078C40	2256	direct_or_documented	
+W4	global	80061700	2116	direct_or_documented	
+W4	global	80073588	1892	direct_or_documented	open edges
+W4	global	80064010	1860	direct_or_documented	
+W4	global	800766BC	1720	direct_or_documented	
+W4	global	80076D74	1576	direct_or_documented	
+W4	global	8007A430	1556	direct_or_documented	jump table
+W4	global	8006C370	1508	direct_or_documented	
+W4	global	8006F9EC	1500	direct_or_documented	
+W4	global	80065668	1488	direct_or_documented	
+W4	global	80065E00	1372	direct_or_documented	
+W4	global	8007816C	1364	direct_or_documented	
+W4	global	80079F3C	1268	direct_or_documented	
+W4	global	8007BC44	1252	direct_or_documented	
+W4	global	80071500	1216	direct_or_documented	jump table
+W4	global	800665D0	1204	direct_or_documented	
+W4	global	8007739C	1204	direct_or_documented	
+W4	global	8006B824	1196	address	
+W4	global	800672B0	1188	direct_or_documented	
+W4	global	80067754	1184	direct_or_documented	
+W4	global	8006DCD4	1160	direct_or_documented	
+W4	global	8007B690	1144	direct_or_documented	
+W4	global	80066A84	1068	direct_or_documented	
+W4	global	80077D48	1020	direct_or_documented	
+W4	global	800762C4	1016	direct_or_documented	jump table
+W4	global	80060100	972	direct_or_documented	
+W4	global	8006B45C	968	address	
+W4	global	80060E68	952	direct_or_documented	
+W4	global	80061220	952	direct_or_documented	
+W4	global	800749E8	936	direct_or_documented	
+W4	global	80068DC4	928	direct_or_documented	
+W4	global	80069A20	924	direct_or_documented	
+W4	global	8006881C	920	direct_or_documented	
+W4	global	800604CC	912	direct_or_documented	
+W4	global	8006EB8C	864	direct_or_documented	
+W4	global	8006F1CC	860	direct_or_documented	
+W4	global	800786C0	856	direct_or_documented	jump table
+W4	global	80066F94	796	direct_or_documented	
+W4	global	80063748	788	direct_or_documented	
+W4	global	8006D388	780	direct_or_documented	
+W4	global	80063080	736	after_return	
+W4	global	8006EEEC	736	direct_or_documented	
+W4	global	80060A3C	728	direct_or_documented	
+W4	global	8006A9C8	692	direct_or_documented	
+W4	global	800701D8	688	address	
+W4	global	80069164	676	direct_or_documented	
+W4	global	8006BE3C	648	after_return	
+W4	global	80079A00	648	direct_or_documented	
+W4	global	8007AA44	648	direct_or_documented	jump table
+W4	global	80062010	644	direct_or_documented	
+W4	global	8007B410	640	direct_or_documented	
+W4	global	80062908	628	direct_or_documented	
+W4	global	8007AF38	628	direct_or_documented	
+W4	global	80070488	588	direct_or_documented	
+W4	global	80076088	564	direct_or_documented	
+W4	global	800750F0	560	direct_or_documented	
+W4	global	80074D90	556	direct_or_documented	
+W4	global	80078A18	552	direct_or_documented	
+W4	global	8006FFC8	528	direct_or_documented	
+W4	global	80073E74	528	direct_or_documented	
+W4	global	8006E82C	520	direct_or_documented	
+W4	global	8006A594	516	direct_or_documented	
+W4	global	8006D004	512	direct_or_documented	
+W5	overlay_earth	802F2038	3880	direct_or_documented	
+W5	overlay_wind	802F0E7C	3776	direct_or_documented	
+W5	overlay_wind	802EE9FC	3448	direct_or_documented	jump table
+W5	overlay_earth	802EDF50	3368	direct_or_documented	
+W5	overlay_water	802EFD78	3340	direct_or_documented	
+W6	overlay_temple	802EFCC4	3104	address	
+W5	overlay_water	802EEB34	3100	direct_or_documented	
+W6	overlay_temple	802F0AD0	2912	direct_or_documented	
+W5	overlay_water	802EDC0C	2584	direct_or_documented	jump table
+W5	overlay_earth	802F1368	2188	direct_or_documented	
+W5	overlay_wind	802EFEC8	2104	address	jump table
+W5	overlay_wind	802F2DA8	2096	after_return	
+W5	overlay_earth	802F0B7C	2028	direct_or_documented	
+W5	overlay_earth	802EF3F0	1984	direct_or_documented	
+W5	overlay_wind	802ECE30	1976	address	
+W5	overlay_water	802F0A84	1888	direct_or_documented	
+W5	overlay_earth	802F2F94	1836	address	
+W5	overlay_water	802F1314	1768	direct_or_documented	
+W5	overlay_water	802ED0F8	1712	after_return	
+W5	overlay_earth	802F4AA4	1700	address	
+W6	overlay_temple	802ECEFC	1632	direct_or_documented	
+W5	overlay_wind	802F4578	1596	direct_or_documented	
+W5	overlay_water	802EF784	1524	direct_or_documented	
+W5	overlay_wind	802F08EC	1372	direct_or_documented	
+W5	overlay_earth	802F4478	1372	address	
+W6	overlay_temple	802EF084	1324	direct_or_documented	
+W5	overlay_wind	802EE4D4	1272	direct_or_documented	
+W6	overlay_temple	802ED55C	1212	direct_or_documented	
+W5	overlay_water	802F1A30	1140	direct_or_documented	
+W5	overlay_wind	802F4E2C	1124	direct_or_documented	
+W5	overlay_earth	802F36C0	1108	direct_or_documented	
+W5	overlay_earth	802ED364	1088	direct_or_documented	
+W5	overlay_water	802ED7A8	1068	direct_or_documented	
+W5	overlay_earth	802F071C	1068	direct_or_documented	
+W5	overlay_wind	802F24D0	1056	direct_or_documented	
+W5	overlay_wind	802EF774	1012	direct_or_documented	jump table
+W5	overlay_earth	802EFBE4	964	after_return	
+W5	overlay_earth	802EECF8	948	direct_or_documented	
+W5	overlay_wind	802EDF30	912	direct_or_documented	
+W6	overlay_temple	802EDA3C	880	direct_or_documented	
+W5	overlay_earth	802ED7A4	880	direct_or_documented	
+W5	overlay_wind	802F572C	876	address	jump table
+W6	overlay_temple	802EE650	872	after_return	
+W5	overlay_earth	802F029C	856	direct_or_documented	
+W5	overlay_wind	802EFB68	820	direct_or_documented	
+W5	overlay_earth	802ED05C	776	direct_or_documented	
+W5	overlay_water	802EE624	764	direct_or_documented	jump table
+W5	overlay_wind	802ED7A0	760	direct_or_documented	
+W5	overlay_earth	802F3C74	760	address	
+W5	overlay_wind	802F1D70	744	direct_or_documented	
+W5	overlay_earth	802F1BF4	740	address	
+W6	overlay_temple	802EF9BC	724	direct_or_documented	
+W5	overlay_water	802ECE30	712	address	
+W5	overlay_water	802F205C	708	direct_or_documented	
+W5	overlay_wind	802F5290	676	direct_or_documented	
+W6	overlay_temple	802EE9B8	668	direct_or_documented	
+W5	overlay_earth	802EDCB8	664	direct_or_documented	
+W5	overlay_earth	802F4010	656	address	
+W5	overlay_wind	802F208C	588	after_return	
+W5	overlay_wind	802F2A68	580	direct_or_documented	
+W5	overlay_wind	802F38E8	568	direct_or_documented	
+W5	overlay_wind	802F4BF8	564	after_return	
+W5	overlay_wind	802F3CBC	560	direct_or_documented	
+W6	overlay_fortress	802ED6FC	4664	after_return	
+W6	overlay_fortress	802EFDA8	3024	direct_or_documented	
+W6	overlay_prison	802EE320	2564	direct_or_documented	
+W6	overlay_prison	802EEF04	2528	direct_or_documented	
+W6	overlay_prison	802F111C	2288	address	
+W6	overlay_fortress	802EF564	1944	direct_or_documented	
+W6	overlay_fire	802EFB68	1828	direct_or_documented	
+W6	overlay_bridge	802ECE78	1720	after_return	
+W6	overlay_prison	802ECE30	1688	direct_or_documented	
+W6	overlay_bridge	802EEAE0	1636	direct_or_documented	
+W6	overlay_bridge	802EF1AC	1584	direct_or_documented	
+W6	overlay_fire	802ECE30	1560	address	
+W6	overlay_fire	802F02A8	1540	direct_or_documented	
+W6	overlay_fire	802ED448	1512	direct_or_documented	
+W6	overlay_prison	802F0754	1484	direct_or_documented	
+W6	overlay_fire	802F08CC	1468	direct_or_documented	
+W6	overlay_fire	802EEF98	1416	direct_or_documented	
+W6	overlay_prison	802EFD54	1388	direct_or_documented	
+W6	overlay_bridge	802ED888	1348	direct_or_documented	jump table
+W6	overlay_bridge	802EE0DC	1336	direct_or_documented	
+W6	overlay_fire	802EDCE0	1292	direct_or_documented	
+W6	overlay_bridge	802EF810	1212	direct_or_documented	
+W6	overlay_prison	802EDBAC	1180	after_return	
+W6	overlay_bridge	802EE638	1164	direct_or_documented	
+W6	overlay_fortress	802EE990	1088	direct_or_documented	
+W6	overlay_fortress	802ECF7C	1056	direct_or_documented	
+W6	overlay_bridge	802F0E84	1004	direct_or_documented	
+W6	overlay_fire	802EF538	988	direct_or_documented	
+W6	overlay_bridge	802EFCCC	984	direct_or_documented	
+W6	overlay_fortress	802EEF50	948	after_return	
+W6	overlay_fire	802EE970	948	direct_or_documented	jump table
+W6	overlay_prison	802F03A4	944	direct_or_documented	
+W6	overlay_prison	802F0D84	900	direct_or_documented	
+W6	overlay_fortress	802F0DD8	852	direct_or_documented	
+W6	overlay_fire	802EE34C	840	direct_or_documented	
+W6	overlay_bridge	802EDDCC	784	direct_or_documented	jump table
+W6	overlay_prison	802EFA80	724	direct_or_documented	
+W6	overlay_fire	802EE6CC	676	direct_or_documented	jump table
+W6	overlay_bridge	802F1B00	624	after_return	
+W6	overlay_bridge	802ED5EC	612	direct_or_documented	
+W6	overlay_fire	802EDA64	584	address	
+W6	overlay_bridge	802F02F8	580	direct_or_documented	
+W6	overlay_bridge	802F088C	576	direct_or_documented	
+W6	overlay_bridge	802F0ACC	572	address	
+W6	overlay_fortress	802EF304	564	direct_or_documented	
+W6	overlay_bridge	802F18E0	544	address	
+W6	overlay_prison	802ED990	540	address	
+W6	overlay_fire	802EF930	528	direct_or_documented	
+W6	overlay_bridge	802F059C	512	address	
+W7	global	8007C620	672	nonmatch	package decoder, 2 edits
+W7	global	8006A594	516	nonmatch	2 edits, sibling 8006F588
+W7	global	80024650	132	nonmatch	actor_list_insert
+W7	global	80083D38	132	nonmatch	wess_tick_service (IDO)
