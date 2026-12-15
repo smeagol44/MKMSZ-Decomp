@@ -1,0 +1,18 @@
+#include "actors.h"
+extern void func_8002B05C(Actor *a, int value);
+extern void actor_clear_motion(Actor *a);
+extern byte field_8009F988[];
+extern short field_802E83E0;
+void func_8005BEA0(u16 mode, Process entry)
+{
+    Controller *c;
+    if (mode == 1) field_802E83E0 = 0x40;
+    actor_clear_motion(g_current_controller->field63C);
+    func_8002B05C(g_current_controller->field63C, (int)field_8009F988);
+    c = g_current_controller;
+    g_current_controller = c->field640;
+    g_current_controller->action = 0;
+    g_current_controller->field6BE |= 4;
+    g_current_controller = c;
+    install_action(c->field640, entry);
+}
