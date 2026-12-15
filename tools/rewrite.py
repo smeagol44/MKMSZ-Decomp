@@ -93,6 +93,13 @@ def fields(body):
 
 def variants(body, asm):
     """Try alternate signed comparison and narrow call views only on relevant instructions."""
+    if ("scene_trigger[arg0 * 15 + 7]" in body and body.count(" - field_8009A8E4") == 2
+            and "player_actor->y" in body):
+        saved = body.replace("int temp_v1;", "int temp_v1, origin;\n    byte *player;")
+        saved = saved.replace("player_actor", "player").replace(" - field_8009A8E4", " - origin")
+        saved = saved.replace("player->y", "*(int *)(player + 0x30)")
+        yield "snapshot", saved.replace("        temp_v1 =",
+            "        origin = field_8009A8E4;\n        player = (byte *)player_actor;\n        temp_v1 =")
     if "slti " in asm:
         signed = re.sub(r"\((field_\w+ - field_\w+)\) ([<>])", r"(int) (\1) \2", body)
         if signed != body:
@@ -105,3 +112,32 @@ def variants(body, asm):
         narrow = re.sub(r"\b(arg\d+) & 0xFFFF", r"(u16) \1", body)
         if narrow != body:
             yield "narrow", narrow
+
+
+def call_views(body, decls, asm):
+    """Use observed register widths, even if a maintained callee ignores high bits."""
+    if "func_80030F10(arg0 & 0xFFFF, arg1 & 0xFFFF)" in body and asm.count("andi") >= 2:
+        decls = ["extern void func_80030F10(u16, u16);" if "func_80030F10(" in d else d for d in decls]
+    if ("func_80054650(0x30000);" in body and
+            re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+func_80054650\s+addu\s+\$a2, \$zero, \$zero", asm)):
+        body = body.replace("func_80054650(0x30000);", "func_80054650(0x30000, 0x30000, 0);")
+        decls = ["extern void func_80054650(int, int, int);" if "func_80054650(" in d else d for d in decls]
+    if "sequence_state->table->entries" in body and re.search(r"move\s+\$v0, \$zero", asm):
+        body = re.sub(r"^void (func_\w+\()", r"int \1", body)
+        body = body.replace("return;", "return 0;").replace("    func_8007EC4C(", "    return func_8007EC4C(")
+    opaque = re.fullmatch(r"M2C_UNK \*(\w+)\(int arg0\)\n\{\n    return &(field_\w+);\n\}\n", body)
+    if opaque:
+        body = body.replace("M2C_UNK *", "void *").replace("return &", "return ")
+        decls = [f"extern byte {opaque[2]}[];" if d == f"extern ? {opaque[2]};" else d for d in decls]
+    return decls, body
+
+
+def preserved_argument(body, decls, asm):
+    # Stock actor_clear_motion and its only callee at 8002B1EC leave a0
+    # untouched. No generic assumption about caller-saved registers is valid.
+    old = "func_800328FC(M2C_ERROR(/* Read from unset register $a0 */));"
+    if (old in body and "actor_clear_motion(g_current_controller->actor);\n    " + old in body
+            and re.search(r"jal\s+func_8002B1C0\s+sh\s+\$zero, 0x6AA\(\$v0\)\s+jal\s+func_800328FC\s+nop", asm)):
+        decls.append("extern void call_800328FC_live_a0(void);")
+        return body.replace(old, "call_800328FC_live_a0();")
+    return body

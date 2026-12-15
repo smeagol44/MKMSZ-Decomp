@@ -256,7 +256,7 @@ def compose(decls, body, includes=("action_calls.h",), extra=""):
 
 def check(job):
     """Compile one candidate in isolation and return its linked bytes."""
-    name, start, scope, code, links, folder, compiler = job
+    name, start, scope, code, links, folder, compiler, flags = job
     native.OUT = folder
     native.run = lambda *a: subprocess.run(a, check=True, capture_output=True, timeout=60)
     (folder / "error.txt").unlink(missing_ok=True)
@@ -267,7 +267,7 @@ def check(job):
             (Path("src") / m[1]).resolve()) + '"', code, flags=re.M)
     path.write_text(code)
     try:
-        body = path if compiler == "ido" else dict(native.compile_unit("trial", "-O2", path, native.FLAGS))[name]
+        body = path if compiler == "ido" else dict(native.compile_unit("trial", "-O2", path, native.FLAGS + flags))[name]
         rows_ = native.records()
         row = dict(name=name, start=f"{start:08X}", scope=scope)
         symbols = native.symbols_for(row, rows_) + links
@@ -282,7 +282,7 @@ def candidates(only=None):
     for r in rows(OUT / "scale" / "live-all.tsv"):
         if r["best"] != "0":
             continue
-        if not r["profile"].endswith(("gcc2", "ido2")):
+        if not r["profile"].split()[0].endswith(("gcc2", "ido2")) or r["profile"].split()[1:] not in ([], ["-fno-cse-skip-blocks"]):
             continue
         if only and r["entry"] not in only:
             continue
@@ -294,6 +294,7 @@ def attempt(job):
     r, m2c, vocab, base, goal = job
     scope, entry = r["scope"], r["entry"]
     start = int(entry, 16)
+    extra = r["profile"].split()[1:]
     compiler = "ido" if r["profile"].endswith("ido2") else "gcc"
     name = "func_" + entry
     folder = (ROOT / f"{scope}_{entry}").resolve()
@@ -315,6 +316,8 @@ def attempt(job):
         decls, body = clean(code, name, vocab, base)
         decls, body = rewrite.repair(decls, body, names)
         body = rewrite.fields(restarts(body))
+        decls, body = rewrite.call_views(body, decls, asm)
+        body = rewrite.preserved_argument(body, decls, asm)
         if compiler == "ido":
             body = re.sub(r"M2C_UNK (arg[0-3])\b", r"int \1", body)
         if "field_800AF340[" in body:
@@ -338,20 +341,23 @@ def attempt(job):
             if lbl not in known and lbl != name:
                 new_data[int(a, 16)] = lbl
         links = "".join(f"{lbl} = 0x{a:08X};\n" for a, lbl in new_data.items())
-        got = check((name, start, scope, source, links, folder / mode, compiler))
+        if "call_800328FC_live_a0" in body:
+            new_data[0x800328FC] = "call_800328FC_live_a0"
+            links += "call_800328FC_live_a0 = 0x800328FC;\n"
+        got = check((name, start, scope, source, links, folder / mode, compiler, extra))
         if got is not None and got != goal:
             for tag, variant in rewrite.variants(body, asm):
                 trial = compose(decls, variant, includes)
-                if check((name, start, scope, trial, links, folder / mode, compiler)) == goal:
+                if check((name, start, scope, trial, links, folder / mode, compiler, extra)) == goal:
                     mode, body, source, got = mode + "_" + tag, variant, trial, goal
                     break
         status = "exact" if got == goal else ("diff" if got else "build")
         results.append((mode, status, source if status == "exact" else None))
         if status == "exact":
-            return dict(scope=scope, entry=entry, compiler=compiler, bytes=len(goal), mode=mode, status="exact",
+            return dict(scope=scope, entry=entry, compiler=compiler, flags=extra, bytes=len(goal), mode=mode, status="exact",
                         restart="RESUME" in body, includes=includes,
                         source=source, decls=list(dict.fromkeys(decls)), body=body, data={f"{a:08X}": l for a, l in new_data.items()})
-    return dict(scope=scope, entry=entry, compiler=compiler, bytes=len(goal), mode="-",
+    return dict(scope=scope, entry=entry, compiler=compiler, flags=extra, bytes=len(goal), mode="-",
                 status=",".join(f"{m}:{s}" for m, s, _ in results), source=None, data={})
 
 
@@ -444,6 +450,8 @@ def write(results):
             previous = (x["scope"], int(x["entry"], 16) + x["bytes"])
         else:
             base_unit = unit_name(x["scope"], x["entry"])
+            if x["flags"]:
+                base_unit += "_no_skip"
         if x["scope"] != "global":
             # Two banks can start with distinct functions at the same VMA.
             label = "func_" + x["entry"]
@@ -452,11 +460,15 @@ def write(results):
             unit = base_unit + ("" if n == 0 else "_" + "bcdefghijklmnopqrstu"[n - 1])
             if (Path("src") / (unit + ".c")).exists():
                 continue
+            if x["flags"] != native.UNIT_FLAGS.get(unit, []):
+                continue
             have = {declared(d): d for y in units[unit] for d in y["decls"]}
             mine = {declared(d): d for d in x["decls"]}
             if all(have.get(k, v) == v for k, v in mine.items()):
                 units[unit].append(x)
                 break
+        else:
+            raise ValueError(f"No compatible unit for {x['scope']} {x['entry']} {x['flags']}")
     added = []
     symbols = {}
     for unit, items in sorted(units.items()):
