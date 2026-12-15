@@ -78,11 +78,11 @@ Every claimed target that is still unmatched is released. [ownership.tsv](owners
 | global 8005BFB0 | 6,664 | 352 edits after one round. Not resumed. |
 | 8006A594, actor_list_insert | 516, 132 | See Nonmatches. |
 
-Untouched large targets include 8002BADC (9,520 B), 80028F3C (8,480 B, address-only root), 80012E04 (5,328 B), 80036964, 8001205C, 80039564 and most fire, bridge and water overlay roots. The 23 roots with jump tables need rodata placement support first.
+Untouched large targets include 8002BADC (9,520 B), 80028F3C (8,480 B, address-only root), 80012E04 (5,328 B), 80036964, 8001205C, 80039564 and most fire, bridge and water overlay roots. The 23 roots with jump tables are candidates once rodata placement is supported.
 
 ## Method and cost
 
-Workers W1–W6 each took an address range or a set of overlays. W7 took the nonmatches. Each worked in its own git worktree and build directory and committed only exact matches. Each round was merged here by union of the manifests, with the census snapshot regenerated and the full build, external SDK build, unit grouping and tests rerun. Four rounds of six or seven parallel workers each used up the 5-hour usage window in about 12 to 15 minutes. Later rounds should use at most two concurrent workers.
+Workers W1–W6 each took an address range or a set of overlays. W7 took the nonmatches. Each worked in its own git worktree and build directory and committed only exact matches. Each round was merged here by union of the manifests, with the census snapshot regenerated and the full build, external SDK build, unit grouping and tests rerun. Four rounds of six or seven parallel workers each used up the 5-hour usage window in about 12 to 15 minutes. Follow-up rounds of this task should use at most two concurrent workers.
 
 ## Reproduction
 
