@@ -859,7 +859,7 @@ start	end	unit	name	status	compiler	scope
 802F0018	802F029C	stage_triggers	func_802F0018	match	gcc	overlay_earth
 802F1E44	802F20D0	stage_triggers	func_802F1E44	match	gcc	overlay_prison
 802F0978	802F0C24	stage_triggers	func_802F0978	match	gcc	overlay_fortress
-8007C620	8007C8C0	package_decoder	func_8007C620	nonmatch	gcc	global
+8007C620	8007C8C0	package_decoder	func_8007C620	match	gcc	global
 802ED658	802ED7B8	prison_segment	func_802ED658	match	gcc	overlay_prison
 800039AC	80003A3C	segment_8000_c	func_800039AC	match	gcc	global
 80003A3C	80003ACC	segment_8000_c	func_80003A3C	match	gcc	global

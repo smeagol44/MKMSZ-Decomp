@@ -36,11 +36,14 @@ extern void func_8007C938(byte *, int, int *, int *);
         bits <<= n;                                                           \
     }
 
-int func_8007C620(u32 start, u32 size, byte *out)
+int func_8007C620(u32 start, u32 size, byte *dest)
 {
     int next = 0x102, width = 9;
     int words = 1;
     int avail = 32;
+    /* With this local copy `words = 1` lands in the stock schedule slot.
+     * Advancing the parameter itself moves it one slot later (Task 7). */
+    byte *out = dest;
     u32 *buffer, *in;
     u32 bits, word;
     int n, code, old, length, last;
