@@ -4,11 +4,12 @@ import os
 import re
 import struct
 import subprocess
+from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
-from layout import layout
+from layout import layout, rows as read_rows
 
 OUT = Path("build/c")
 CROSS = os.getenv("CROSS", "mips-linux-gnu-")
@@ -20,6 +21,18 @@ UNIT_FLAGS = {
     "segment_8000_no_skip": ["-fno-cse-skip-blocks"],
     "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
 }
+DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
+for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
+    unit = entry["unit"]
+    if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
+        raise ValueError(f"invalid or conflicting GCC debug unit: {unit}")
+    UNIT_FLAGS[unit] = ["-g"]
+
+
+@dataclass(frozen=True)
+class DebugAssembly:
+    """Whole cc1 output, including line labels and their section references."""
+    text: str
 
 
 def run(*args):
@@ -41,14 +54,29 @@ def records():
         prev[scope] = end
     if len(set(r["name"] for r in rows)) != len(rows):
         raise ValueError("duplicate C function")
+    for unit, flags in UNIT_FLAGS.items():
+        if "-g" in flags and [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
+            raise ValueError(f"{unit}: debug profile requires one GCC function")
     return rows
 
 
-def fix_info(obj):
+def fix_info(obj, debug=False):
     # gas 2.6 counts section locals but omits FILE and other local symbols.
     data = bytearray(obj.read_bytes())
     elf = ELFFile(BytesIO(data))
     sym = elf.get_section_by_name(".symtab")
+    if debug:
+        # cc1 emits empty data markers even for pure code. Only accept the
+        # pinned toolchain's metadata, debug records and text relocations.
+        allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
+                   ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
+                   ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
+        for section in elf.iter_sections():
+            name = section.name.removeprefix(".rel") if section["sh_type"] == "SHT_REL" else section.name
+            if section["sh_size"] and name not in allowed:
+                raise ValueError(f"{obj}: {section.name} requires a data placement rule")
+        if any(s["st_shndx"] == "SHN_COMMON" for s in sym.iter_symbols()):
+            raise ValueError(f"{obj}: common symbol requires a data placement rule")
     local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
     if local != sorted(local, reverse=True):
         raise ValueError("unordered locals")
@@ -62,12 +90,13 @@ def fix_info(obj):
     obj.write_bytes(data)
 
 
-def compile_unit(unit, opt, src=None, flags=FLAGS):
+def compile_unit(unit, opt, src=None, flags=FLAGS, *, unit_flags=None):
     src = src or Path("src") / (unit + ".c")
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
-    args = [GCC / "cc1", "-quiet", *flags, *UNIT_FLAGS.get(unit, ()), opt, pp, "-o", asm]
+    options = [*flags, *(UNIT_FLAGS.get(unit, ()) if unit_flags is None else unit_flags)]
+    args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
     except OSError as e:
@@ -77,6 +106,12 @@ def compile_unit(unit, opt, src=None, flags=FLAGS):
     # This cc1 predates -ffunction-sections. Isolate complete emitted functions,
     # including compiler local labels. No instructions are edited.
     text = asm.read_text()
+    if "-g" in options:
+        names = re.findall(r"^\s*\.ent\s+(\w+)", text, re.M)
+        if len(names) != 1:
+            raise ValueError(f"{unit}: debug profile requires one GCC function")
+        yield names[0], DebugAssembly(text)
+        return
     if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
         raise ValueError(f"{unit} requires a data placement rule")
     for body, name in re.findall(
@@ -86,15 +121,17 @@ def compile_unit(unit, opt, src=None, flags=FLAGS):
 
 def link(name, body, addr, symbols, opt, group=None):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
+    debug = isinstance(body, DebugAssembly)
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
     else:
-        asm.write_text(".text\n" + body)
+        asm.write_text(body.text if debug else ".text\n" + body)
         run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
-        fix_info(obj)
+        fix_info(obj, debug)
+    discard = "/DISCARD/ : { *(.debug* .line) } " if debug else ""
     ld.write_text("INCLUDE config/symbols.ld\n" + symbols +
-                  f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }} }}\n")
+                  f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }} {discard}}}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))
     symbols = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
