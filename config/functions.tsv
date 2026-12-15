@@ -1017,3 +1017,4 @@ start	end	unit	name	status	compiler	scope
 802F0AD0	802F1630	temple_b	temple_802F0AD0	match	gcc	overlay_temple
 80076D74	8007739C	pad_menus	func_80076D74	match	gcc	global
 800766BC	80076D74	pad_menus	func_800766BC	match	gcc	global
+8007739C	80077850	pad_menus	func_8007739C	match	gcc	global

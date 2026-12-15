@@ -18,14 +18,19 @@ extern byte field_800B15B0[], field_800B1D80[], field_800B20B4[], field_800B22B8
 extern byte field_800B2724[], field_800AEAA8[], field_800AEB10[], field_800AEB1C[], field_800AEB24[];
 extern char field_800AEB30[];
 extern byte *field_800AEAFC[5];
+extern byte field_800B24E0[], field_800AEBD8[];
+extern byte *field_800AEBB4[9];
 extern byte field_800AE9B8[], field_800AEA84[], field_800AEB34[], field_800AEB44[];
 extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
-extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
 extern void func_80073CEC(byte *, int, int, int, int);
 extern void func_800762BC(void);
 extern void func_8007FA70(signed char), func_8007FCBC(signed char), func_8007FF14(signed char);
 extern void func_80077BB8(int, int, int, int);
 extern void func_8008E880(char *, char *, int);
+extern void func_80077850(short *);
+extern void func_80077958(short *, int);
+extern void func_80077A28(int, int, int, int);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define PRESSED(bit) ((PAD & (bit)) && !(prev & (bit)))
@@ -293,6 +298,106 @@ void func_800766BC(Controller *self)
         self->arg0 = sel;
         self->records = (struct Pickup *)2;
         self->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+}
+
+typedef struct {
+    byte *e[9];
+} NameTable9;
+
+/* Nine rows: eight key slots (cursor 0-7) and an exit row (8). Each frame
+   func_80077850 fills keys[8]; each slot's name comes from a local copy of
+   the nine-pointer table field_800AEBB4 indexed by its key, and the drawn
+   widths are kept for the edit frame (func_80077A28). In edit mode
+   0x8000/0x2000 edges step the selected key (wrapping 0..7) and
+   func_80077958(keys, sel) is called. Button 1 or 0x800 leaves; button 2
+   enters edit mode, or leaves on the exit row. Writes -1 to controller field
+   0x6F8 once. Likely a button-assignment screen (hypothesis). */
+void func_8007739C(Controller *self)
+{
+    short keys[8];
+    short widths[8];
+    NameTable9 names;
+    int sel;
+    int editing;
+    int prev;
+    int width;
+    int i;
+    int y;
+
+    sel = 0;
+    editing = 0;
+    names = *(NameTable9 *)field_800AEBB4;
+    self->records = (struct Pickup *)-1;
+    prev = -1;
+    for (;;) {
+        func_80073CEC(field_800B24E0, 0x3BA, 0, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BB, 120, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BC, 220, 0, 0);
+        func_80073CEC(field_800B24E0, 0x3BD, 0, 120, 0);
+        func_80073CEC(field_800B24E0, 0x3BE, 120, 120, 0);
+        func_80073CEC(field_800B24E0, 0x3BF, 220, 120, 0);
+        func_8001CA88(field_800AEBD8, 160, 18, 1, field_800B22B8, 0x320, 1);
+        width = func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        func_80077850(keys);
+        for (i = 0, y = 37; i < 8; i++) {
+            widths[i] = func_8001CA88(names.e[keys[i]], 48, y, 1, field_800B15B0, 0x3DF, 0);
+            y += 22;
+        }
+        if (sel < 4) {
+            func_80077A28(15, sel * 22 + 31, 22, 21);
+        } else if (sel < 8) {
+            func_80077A28(13, sel * 22 + 31, 24, 21);
+        } else {
+            func_80077A28(160 - (width + 5) / 2, 208, width + 4, 13);
+        }
+        if (editing) {
+            func_80077A28(46, sel * 22 + 36, widths[sel] + 4, 12);
+        }
+        if (PRESSED(1) || PRESSED(0x800)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        if (PRESSED(0x4000)) {
+            if (sel < 8) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel++;
+                editing = 0;
+            }
+        }
+        if (PRESSED(0x1000)) {
+            if (sel > 0) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                sel--;
+                editing = 0;
+            }
+        }
+        if (editing) {
+            if (PRESSED(0x8000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                keys[sel]--;
+            }
+            if (PRESSED(0x2000)) {
+                gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
+                keys[sel]++;
+            }
+            if (keys[sel] < 0) {
+                keys[sel] = 7;
+            }
+            if (keys[sel] >= 8) {
+                keys[sel] = 0;
+            }
+            func_80077958(keys, sel);
+        }
+        if (PRESSED(2)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            if (sel == 8) {
+                return;
+            }
+            editing = 1;
+        }
         prev = PAD;
         controller_wait(1);
     }
