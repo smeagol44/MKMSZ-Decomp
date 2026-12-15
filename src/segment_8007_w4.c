@@ -22,6 +22,9 @@ extern byte field_800AE928[], field_800AE92C[], field_800AE938[];
 extern byte *field_800A60F0[];
 extern int field_800A61AC[];
 extern short field_800BF30A, field_800EEC22;
+typedef struct { unsigned short width; byte pad[14]; } Glyph;
+extern unsigned short width_space, width_comma, width_dash, width_dot, width_apostrophe, width_question;
+extern Glyph glyphs[];
 
 /* Draws a fixed layout of tiles through func_80073CEC/func_80073DE0 with
    func_80073E74 text-like calls. Shows min(lives, 9) through func_8001D474;
@@ -175,4 +178,60 @@ void func_800728B0(int arg0, int arg1, int arg2)
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0x40, 0);
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0x80, 0);
     func_80073CEC(field_800B1D80, 0x3C1, 0x100, 0xC0, 0);
+}
+
+/* Draws a NUL-terminated string with func_80073CEC(sheet, glyph, x, y, 0),
+   advancing x by the glyph width's high byte (signed) plus spacing. Space
+   advances by width_space >> 8 only; ',' '-' '.' are drawn 6/3/6 lower;
+   '\'' and '?' have their own glyphs; '0' is glyph 0x3F5, '1'..'9' are
+   c + 0x3BB and other characters c + 0x391 (widths from glyphs[]). The
+   same character map as text_width (src/text.c) except for the digits. */
+void func_80073E74(byte *text, int x, int y, int spacing, byte *sheet)
+{
+    int space = width_space >> 8;
+    int c;
+    int i;
+
+    while ((c = *(signed char *)text++)) {
+        if (c == ' ') {
+            x += space;
+        } else if (c == ',') {
+            y += 6;
+            func_80073CEC(sheet, 0x3F6, x, y, 0);
+            y -= 6;
+            x += (signed char)(width_comma >> 8) + spacing;
+        } else if (c == '-') {
+            /* The do/while (0) (a macro body, perhaps) is required: GCC 2.7.2
+               weights references inside it as loop references, which gives
+               sheet s4 and text s5 as in the ROM. */
+            do {
+                y += 3;
+                func_80073CEC(sheet, 0x401, x, y, 0);
+            } while (0);
+            y -= 3;
+            x += (signed char)(width_dash >> 8) + spacing;
+        } else if (c == '.') {
+            y += 6;
+            func_80073CEC(sheet, 0x3F7, x, y, 0);
+            y -= 6;
+            x += (signed char)(width_dot >> 8) + spacing;
+        } else if (c == 39) {
+            func_80073CEC(sheet, 0x403, x, y, 0);
+            x += (signed char)(width_apostrophe >> 8) + spacing;
+        } else if (c == '?') {
+            func_80073CEC(sheet, 0x3F8, x, y, 0);
+            x += (signed char)(width_question >> 8) + spacing;
+        } else if (c == '0') {
+            func_80073CEC(sheet, 0x3F5, x, y, 0);
+            x += (signed char)(glyphs[0x3F5].width >> 8) + spacing;
+        } else {
+            if (c >= '0' && c <= '9') {
+                i = c + 0x3BB;
+            } else {
+                i = c + 0x391;
+            }
+            func_80073CEC(sheet, i, x, y, 0);
+            x += (signed char)(glyphs[i].width >> 8) + spacing;
+        }
+    }
 }
