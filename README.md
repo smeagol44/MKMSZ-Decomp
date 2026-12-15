@@ -4,16 +4,16 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,053 of 1,055 maintained C functions match, covering 200,940 of 811,908 mapped CPU bytes (24.75%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages add exact small and medium functions. The total number of game functions remains unknown.
+**1,072 of 1,074 maintained C functions match, covering 207,364 of 811,908 mapped CPU bytes (25.54%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages add exact small and medium functions. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 199,448 |
+| Matching C without fixed registers, excluding the SDK queue | 205,872 |
 | Matching C with fixed registers | 1,456 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 648 |
-| Other locally generated MIPS assembly | 609,896 |
+| Other locally generated MIPS assembly | 603,472 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
