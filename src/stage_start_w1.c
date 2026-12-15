@@ -1,0 +1,387 @@
+#include "action_calls.h"
+/* Task 8B W1. Stage setup processes next to stage_start.c: they reset the
+ * arena, load resources with raw_file_load and create the stage's first
+ * actors and processes. Struct views are local observations. */
+extern void func_8001B928(void), func_8001C98C(void), func_80064930(void);
+extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
+extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern int raw_file_load(int, void *);
+extern void func_80002DC8(byte *), func_80002DA8(byte *);
+extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
+extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
+extern Actor *actor_alloc(void);
+extern void func_80063E70(int), func_80063E90(void), func_80000A48(int);
+extern void palette_upload(byte *, short, short, short);
+extern void func_8005BFB0(void), func_8004DBF0(void), func_80072800(void), func_80061678(void);
+extern void func_8007FCBC(signed char), func_8007FA70(signed char);
+extern void func_800707EC(void *), func_800707FC(void *, int);
+extern void func_80064788(void), func_80065668(void);
+extern void func_80070BA8(int *, int *), func_80070D88(int *, int *);
+extern void func_800710F0(int *), func_80071088(int *);
+extern short g_stage_selector, field_800C11F8;
+extern short field_800A5FA4, field_800A5FA6;
+extern u16 field_800EED78, field_800A5FA8, field_802ECE18;
+extern byte field_802C1870[];
+extern int field_800EEC1C, field_8009A90C, stage_id, field_8009A9C8;
+extern int field_8009A618, field_8009A61C, field_8009A9D0, view_scale, view_divisor;
+extern int field_8009A630, field_8009A918, field_8009A91C, field_800BF298[];
+extern byte *field_80291C10, *field_80111EA8, *field_802E82B4, *field_802E6E40;
+extern Bounds *field_80111FF8;
+extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808[];
+extern Actor *field_802C0DA0;
+extern Controller *field_801AE548;
+typedef struct {
+    int value;
+    byte pad[8];
+} StageWord;
+extern StageWord field_800A0284[];
+extern int field_80111E44[3];
+extern int field_80111E1C, field_80111E20, field_8009A900, field_8009A914;
+extern int field_802E6E44;
+extern u32 texture_mode, field_800C11D8;
+extern byte *field_800EEB8C, *field_80112014;
+extern byte field_802E7240[], field_802C1798[], field_800C2570[];
+extern int view_matrix, field_8009A5F4, field_8009A604;
+extern short field_800EEC20, field_802C1A04, field_802E6E4C, field_802C100A;
+extern int field_802E82AC;
+typedef struct {
+    int size;
+    byte pad[0x44];
+} Record48;
+typedef struct {
+    byte pad[0x71C];
+    int field71C;
+} ControllerTail;
+extern void func_80016D1C(void), func_8000E000(int), func_800798A8(void), func_8000D940(void);
+extern void func_8001C8D0(void), func_800649F8(void), func_80017F78(int, int, int);
+extern void func_8008EA30(void *, int), func_8008E980(void *, int);
+extern void *func_80070710(void *, int, int);
+extern u32 arena_next_payload_peek(void);
+extern void func_80017024(void), func_8001710C(void), overlay_target_802ECE78(void);
+extern void overlay_target_802ECE30(void);
+/* 802F2200..802F2230 is cleared after loading overlay 0x9B (bridge labels
+ * live in it). A second label at 802F2230: with one symbol GCC reuses the
+ * end address; the ROM rematerializes it, as in stage_start.c. */
+extern byte field_802F2200[], field_802F2230[], overlay_end_802F2230[];
+extern byte bridge_802F2224, field_80291C0C;
+extern short field_8009AFF6, field_800C255A;
+extern int field_802E72C8, field_8009A8E4, field_8009A8DC;
+extern u32 field_802E822C;
+extern byte *field_802909AC, *field_800C271C, *field_800C25C4;
+extern byte field_8009A8AC[], field_802C1A00[], field_802E82A0[], field_801AE680[], field_802C1144[];
+extern Bounds *field_802ECD70, *field_801AE460;
+extern Actor *field_802C1900, *field_802C19C8;
+extern int field_80111DF0[4];
+typedef struct {
+    byte pad[0x88];
+    u16 scale_x, scale_y;
+} ActorScale;
+/* Observed: stage setup that sets stage_id 7, resets the arena, loads
+ * resource files 0x40, 0x5D, 0x3F, 0x87, 0x3D, 0x3E, 0x41 and 0x3B, builds
+ * the model table with func_80002588, creates the root and one scenery
+ * actor and starts the usual processes. The store order of the first block
+ * is the one that reproduces the ROM schedule (see docs/task8b/W1.md). */
+void func_80011070(void)
+{
+    volatile int probe; /* stack slot written with constants below; purpose unknown */
+    byte info[0x28];
+    byte *first, *second, *table;
+    int i;
+    field_800EEC1C = 1;
+    field_8009A90C = 1;
+    field_800C11F8 = 0;
+    field_8009A9D0 = 0;
+    g_stage_selector = 1;
+    stage_id = 7;
+    field_8009A914 = 2;
+    view_scale = 0x200;
+    field_80111E1C = 0x80010000;
+    field_80111E20 = 0x7FFF0000;
+    field_80111E44[1] = 0xFFFF0000;
+    view_divisor = 0x100;
+    field_8009A900 = 0x10000;
+    view_scale = 0x258;
+    stage_id = 7;
+    field_8009A914 = 2;
+    field_8009A9C8 = 3;
+    func_8001B928();
+    func_8001B928();
+    field_802E6E44 = 0;
+    texture_mode = 0;
+    arena_hard_reset();
+    arena_cursor_reset();
+    arena_cursor_reset();
+    func_8001C98C();
+    table = (byte *)arena_bump_alloc(func_80065CE0(0x40));
+    raw_file_load(0x40, table);
+    func_80002DC8(table);
+    arena_rewind((u32)table);
+    table = (byte *)arena_bump_alloc(func_80065CE0(0x5D));
+    raw_file_load(0x5D, table);
+    func_80002DC8(table);
+    arena_cursor_reset();
+    {
+        byte *text = (byte *)arena_bump_alloc(func_80065CE0(0x3F));
+        raw_file_load(0x3F, text);
+        func_80002DA8(text);
+    }
+    func_80064930();
+    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    func_8007FA70(field_800A5FA4 * 127 / 100);
+    *(int *)field_802C1870 = 0x100;
+    field_802C1870[11] = 1;
+    field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+    raw_file_load(0x87, field_80291C10);
+    first = (byte *)arena_bump_alloc(func_80065CE0(0x3D));
+    raw_file_load(0x3D, first);
+    field_802E82B4 = (byte *)arena_bump_alloc(func_80065CE0(0x3E));
+    raw_file_load(0x3E, field_802E82B4);
+    second = (byte *)arena_bump_alloc(func_80065CE0(0x41));
+    raw_file_load(0x41, second);
+    field_80111EA8 = (byte *)arena_bump_alloc(func_80065CE0(0x3B));
+    raw_file_load(0x3B, field_80111EA8);
+    func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    probe = sizeof(Controller);
+    probe = sizeof(Actor);
+    probe = 0xFA98;
+    field_800C11D8 = 0;
+    field_800EEB8C = field_80112014;
+    func_800707EC(info);
+    field_800BF298[4] = 0x1000;
+    field_800BF298[5] = 0x4800;
+    field_800BF298[6] = 0x400;
+    field_800BF298[2] = 0x80000;
+    field_800BF298[3] = 0x80000;
+    field_800BF298[5] = 0x8800;
+    field_800BF298[0] = field_800A0284[stage_id].value;
+    field_800BF298[1] = 0;
+    field_8009A918 = field_800A0284[stage_id].value;
+    func_800707EC(field_802E7240);
+    func_800707EC(field_802C1798);
+    func_800707EC(field_800C2570);
+    func_800707FC(field_802E7240, 0);
+    func_800707FC(field_802C1798, 0);
+    func_800707FC(field_800C2570, 0);
+    field_800EEC20 = 0;
+    func_80070BA8(&view_matrix, &field_8009A5F4);
+    func_80070D88(&field_8009A604, &view_matrix);
+    func_800710F0(&view_matrix);
+    func_80071088(&view_matrix);
+    field_802C1A04 = 1;
+    for (i = 0; i < 32; i++) {
+        g_current_controller->args[5] = (i / 2) << 5;
+        g_current_controller->args[6] = (i / 3) << 5;
+        g_current_controller->args[7] = (i / 4 + 2) * 2;
+        ((ControllerTail *)g_current_controller)->field71C = (i % 3 + 2) * 2;
+    }
+    active_actors = field_802C0DA0 = actor_alloc();
+    field_802E82AC = 0;
+    for (i = 0; i < field_8009A630 && i < 256; i++)
+        if (((Record48 *)field_80111FF8)[i].size) field_802E82AC += ((Record48 *)field_80111FF8)[i].size;
+    field_802C0DA0 = actor_alloc();
+    actor_list_insert(field_802C0DA0, &active_actors);
+    g_player_controller = 0;
+    player_actor = 0;
+    field_802C0DA0->render = 0x80;
+    field_802C0DA0->field8E = 1;
+    field_802C0DA0->base = field_802E6E40;
+    field_802C0DA0->bounds = field_80111FF8;
+    func_8002EC78();
+    func_80063E70(0);
+    controller_clone_alloc(0x15, func_80063E90);
+    controller_clone_alloc(0x15, func_80064788);
+    func_80065668();
+    field_800EED78 = 4;
+    field_802E6E4C = 0x40;
+    field_802C100A = 1;
+    field_802ECE18 = 2;
+    palette_upload(field_800B182C, 0x100, 0x8A, 0);
+    palette_upload(field_800B1808, 0x100, 0x8B, 0);
+    func_80000A48(0);
+    field_801AE548 = 0;
+    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x15, func_80072800);
+    field_8009A91C = 0;
+    difficulty = field_800A5FA8;
+    controller_clone_alloc(0x101, func_80061678);
+    field_8009A9D0 = 1;
+    func_80028564();
+}
+
+void func_80011780(void)
+{
+    int unused[2]; /* keeps the ROM 0x68-byte frame; purpose unknown */
+    byte info[0x28];
+    byte *first, *second, *table;
+    int size, saved;
+    Actor **list;
+    func_80016D1C();
+    if (field_8009AFF6) field_802ECE18 = 0x19;
+    if (g_stage_selector == 0 && !field_8009AFF6) {
+        field_800C11F8 = 0;
+        if (!field_80291C0C) {
+            func_8000E000(0xA);
+            func_800798A8();
+        }
+        field_80291C0C = 0;
+    }
+    if (!field_802E72C8)
+        g_current_controller->arg0 = 8;
+    else
+        g_current_controller->arg0 = -1;
+    func_80017F78(0xFF, 0xFF, 0);
+    controller_clone_alloc(0x15, func_8000D940);
+    controller_wait(0x40);
+    stage_id = 8;
+    view_scale = 0x258;
+    field_8009A9C8 = 0x1E;
+    func_8001B928();
+    func_8001B928();
+    func_8001C8D0();
+    if (!field_802E72C8) {
+        arena_hard_reset();
+        arena_cursor_reset();
+        bridge_802F2224 = 0;
+        raw_file_load(0x9B, (byte *)overlay_target_802ECE30);
+        size = overlay_end_802F2230 - (byte *)overlay_target_802ECE30;
+        func_8008EA30((byte *)overlay_target_802ECE30, size);
+        func_8008E980((byte *)overlay_target_802ECE30, size);
+        size = field_802F2230 - field_802F2200;
+        func_80070710(field_802F2200, 0, size);
+        arena_cursor_reset();
+        func_8001C98C();
+        table = (byte *)arena_bump_alloc(func_80065CE0(0x2B));
+        raw_file_load(0x2B, table);
+        func_80002DC8(table);
+        arena_rewind((u32)table);
+        table = (byte *)arena_bump_alloc(func_80065CE0(0x5D));
+        raw_file_load(0x5D, table);
+        func_80002DC8(table);
+        arena_cursor_reset();
+        {
+            byte *text = (byte *)arena_bump_alloc(func_80065CE0(0x2A));
+            raw_file_load(0x2A, text);
+            func_80002DA8(text);
+        }
+        field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+        raw_file_load(0x87, field_80291C10);
+        func_80064930();
+        field_802E822C = arena_next_payload_peek();
+    } else {
+        arena_rewind(field_802E822C);
+    }
+    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    func_8007FA70(field_800A5FA4 * 127 / 100);
+    func_800649F8();
+    first = (byte *)arena_bump_alloc(func_80065CE0(0x28));
+    raw_file_load(0x28, first);
+    field_802E82B4 = (byte *)arena_bump_alloc(func_80065CE0(0x29));
+    raw_file_load(0x29, field_802E82B4);
+    second = (byte *)arena_bump_alloc(func_80065CE0(0x2C));
+    raw_file_load(0x2C, second);
+    field_80111EA8 = (byte *)arena_bump_alloc(func_80065CE0(0x26));
+    raw_file_load(0x26, field_80111EA8);
+    if (field_8009AFF6) {
+        field_802909AC = (byte *)arena_bump_alloc(func_80065CE0(0x9A));
+        raw_file_load(0x9A, field_802909AC);
+    }
+    func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    field_800C11D8 = 0;
+    field_800EEB8C = field_80112014;
+    func_800707EC(info);
+    field_800BF298[4] = 0x1000;
+    field_800BF298[5] = 0x4800;
+    field_800BF298[6] = 0x400;
+    field_800BF298[2] = 0x80000;
+    field_800BF298[3] = 0x80000;
+    field_800BF298[5] = 0x8800;
+    field_800BF298[0] = field_800A0284[stage_id].value;
+    field_800BF298[1] = 0;
+    field_8009A918 = field_800A0284[stage_id].value;
+    list = &active_actors;
+    *list = field_802C0DA0 = actor_alloc();
+    field_802C0DA0 = actor_alloc();
+    actor_list_insert(field_802C0DA0, list);
+    field_802C0DA0->render = 0x80;
+    field_802C0DA0->field8E = 1;
+    field_802C0DA0->base = field_802E6E40;
+    field_802C0DA0->bounds = field_80111FF8;
+    palette_upload(field_800B1808, 0x100, 0x8B, 0);
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    g_player_controller = 0;
+    player_actor = 0;
+    func_8002EC78();
+    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[2] = player_actor->z - (view_scale << 8);
+    func_80063E70(0);
+    controller_clone_alloc(0x15, func_80063E90);
+    controller_clone_alloc(0x15, func_80064788);
+    saved = field_8009A630;
+    first = (byte *)arena_bump_alloc(func_80065CE0(0x59));
+    raw_file_load(0x59, first);
+    field_800C271C = (byte *)arena_bump_alloc(func_80065CE0(0x5A));
+    raw_file_load(0x5A, field_800C271C);
+    func_80002588(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
+    field_802C0DA0 = actor_alloc();
+    actor_list_insert(field_802C0DA0, list);
+    field_802C0DA0->render = 0x80;
+    field_802C0DA0->flags = 0x60;
+    field_802C0DA0->field8E = 1;
+    field_802C0DA0->base = field_802E6E40;
+    field_802C0DA0->bounds = field_802ECD70;
+    field_8009A8DC = 0;
+    ((ActorScale *)field_802C0DA0)->scale_x = 0x70;
+    ((ActorScale *)field_802C0DA0)->scale_y = 0x70;
+    field_802C0DA0->x = 0x154A79;
+    field_802C0DA0->y = -0x500;
+    field_802C0DA0->z = 0;
+    field_802C0DA0->fieldAE = 0x400;
+    field_802C1900 = field_802C0DA0;
+    field_8009A630 = saved;
+    if (!(bridge_802F2224 & 8)) {
+        first = (byte *)arena_bump_alloc(func_80065CE0(0x2E));
+        raw_file_load(0x2E, first);
+        field_800C25C4 = (byte *)arena_bump_alloc(func_80065CE0(0x2F));
+        raw_file_load(0x2F, field_800C25C4);
+        func_80002588(first, 0, &field_801AE460, field_801AE680, field_802C1144);
+        field_802C0DA0 = actor_alloc();
+        actor_list_insert(field_802C0DA0, list);
+        field_8009A630 = saved;
+        field_802C0DA0->render = 0x80;
+        field_802C0DA0->flags = 0x60;
+        field_802C0DA0->field8E = 1;
+        field_802C0DA0->base = field_802E6E40;
+        field_802C0DA0->bounds = field_801AE460;
+        ((ActorScale *)field_802C0DA0)->scale_x = 0x80;
+        ((ActorScale *)field_802C0DA0)->scale_y = 0x80;
+        field_802C0DA0->x = 0xFFFC76EA;
+        field_802C0DA0->y = 0x97E00;
+        field_802C0DA0->z = 0;
+        field_802C0DA0->fieldAE = 0;
+        field_802C19C8 = field_802C0DA0;
+    }
+    overlay_target_802ECE78();
+    field_801AE548 = 0;
+    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x15, func_80072800);
+    field_800C255A = 0;
+    difficulty = field_800A5FA8;
+    controller_clone_alloc(0x101, func_80061678);
+    field_8009A9D0 = 1;
+    if (field_802ECE18 != 0x19)
+        controller_clone_alloc(0x75, func_80017024);
+    else
+        controller_clone_alloc(0x75, func_8001710C);
+    func_80028564();
+}
