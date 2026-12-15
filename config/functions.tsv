@@ -361,7 +361,7 @@ start	end	unit	name	status	compiler	scope
 800834BC	80083528	audio_message_4	func_800834BC	match	ido	global
 80083588	800835F4	audio_lookup	func_80083588	match	ido	global
 80083C2C	80083C3C	audio_enable	func_80083C2C	match	ido	global
-80083D38	80083DBC	audio_clock	wess_tick_service	nonmatch	ido	global
+80083D38	80083DBC	audio_clock	wess_tick_service	match	ido	global
 80083DBC	80083DD4	audio_stop	func_80083DBC	match	ido	global
 80083DD4	80083DE0	audio_stop	func_80083DD4	match	ido	global
 800845D0	80084628	audio_queue	func_800845D0	match	ido	global
