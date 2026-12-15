@@ -125,11 +125,42 @@ extern Offsets9 field_800AEC80;
 extern byte field_800AEED8[], field_800AEEE8[], field_800AEF00[], field_800AEF18[];
 extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
 extern void func_8007BC44(void);
+extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
+extern byte field_800AE948[];
 extern byte field_800AF124[], field_800AF140[], field_800AF158[];
 int func_8007B690(Controller *);
 
 /* Rising edge against a pad word sampled once per frame. */
 #define EDGE(bit) ((pad & (bit)) && !(prev & (bit)))
+
+/* Message page (title field_800AE948, five lines) shown until 0x800 is the
+   pad state (never exactly 1, as in func_80076D74) or button 1 is pressed.
+   Called by func_8007550C when an entered code needs difficulty 2 or more. */
+void func_80076088(void)
+{
+    int prev;
+
+    prev = 0;
+    while ((PAD & 0x800) != 1) {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AEA08, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA1C, 160, 65, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA2C, 160, 80, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA38, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA4C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        if (PRESSED(1)) {
+            gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
+            return;
+        }
+        prev = PAD;
+        controller_wait(1);
+    }
+}
 
 /* Same layout as func_80076D74 for three numeric entries: entry 0 steps
    field_800A5FA8 (0..4; at 2 or more it clamps field_800A5FAA to 6 and
