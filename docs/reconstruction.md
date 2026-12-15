@@ -58,6 +58,21 @@ The original build appears mixed. In the sampled main region at ROM 1000–7D000
 
 The panel is deliberately selected and tuned. It does not identify a unique historical compiler version. GCC uses the decompals MIPS cc1 with -G 0 -mgp32 -mfp32 -mips3 and the paired GNU as 2.6 with -g. That assembler flag disables branch swapping. Without it, repeated epilogues moved the stack adjustment into the return delay slot. Modern as also encoded several move aliases as or where the original uses addu. The compatibility pass fixes the old ELF symbol table's first-global index and verifies all section contents are unchanged.
 
+For a single-function GCC unit, compare the default trial with
+`python3 tools/workpkg.py try PACKAGE KEY SOURCE --profile 'gcc2 -g'`.
+This adds `-g` to **cc1**. The assembler flags stay the same. The synthetic
+fixture in `tests/test_debug_profile.py` gains a `nop` between a load and
+`mul.s`. Statement boundaries can affect padding, so preserve the tested source
+layout. The fixture establishes no address rule or game match.
+
+Use the usual `--state` and `--owner` to record an exact trial. Integration
+keeps `gcc` in `config/functions.tsv` and adds just the unit name (without
+`.c`) to `config/gcc_debug_units.tsv`. Use a base containing this file.
+The maintained build assembles the whole unit with line labels intact,
+rejects data definitions and discards the debug and line sections at link
+time. Only the relocated function's bytes enter the mixed build. Confirm
+the package match and run full-ROM verification on the ROM host.
+
 IDO in MIPS I mode reproduces the byte-fill routine at 8007CBD0 and the WESS callback at 8007DA34. Separate IDO 5.3 and 7.1 probes both reproduced the callback instruction ordering in MIPS I. In MIPS II the generated constant setup moved before the return. The observed ABI uses a0–a3, a caller argument area, 32-bit pointers, v0 results and explicit delay slots, consistent with o32. No recovered compiler banner or original link map establishes the exact host linker. The reconstruction uses GNU ld with distinct load addresses and intentionally overlapping VMAs. It verifies file offsets independently and never disables ROM range checks.
 
 Each compiled function is linked at its own address. Its ELF symbol size excludes assembler alignment. Matching requires equal size and every byte equal after relocation, including calls and delays. The mixed assembly embeds those already-linked compiled bodies. Nonmatching C stays in source with status `nonmatch` and uses generated assembly in the build. Changed status fails verification until reviewed. All 36 current attempts match, including five stage callbacks. Signature declarations model used registers and observed field accesses. They do not imply original C types, complete behavior outside observed inputs or symbol provenance.

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
+from elftools.elf.constants import SH_FLAGS
 from elftools.elf.elffile import ELFFile
 from layout import layout, rows as read_rows
 
@@ -60,23 +61,28 @@ def records():
     return rows
 
 
+def check_debug_object(elf):
+    # cc1 emits empty data markers even for pure code. Only accept the
+    # pinned toolchain's metadata, debug records and text relocations.
+    allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
+               ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
+               ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
+    for section in elf.iter_sections():
+        name = section.name.removeprefix(".rel") if section["sh_type"] == "SHT_REL" else section.name
+        allocated = section["sh_flags"] & SH_FLAGS.SHF_ALLOC
+        if section["sh_size"] and (name not in allowed or allocated and name not in {".text", ".reginfo"}):
+            raise ValueError(f"{section.name} requires a data placement rule")
+    if any(s["st_shndx"] == "SHN_COMMON" for s in elf.get_section_by_name(".symtab").iter_symbols()):
+        raise ValueError("common symbol requires a data placement rule")
+
+
 def fix_info(obj, debug=False):
     # gas 2.6 counts section locals but omits FILE and other local symbols.
     data = bytearray(obj.read_bytes())
     elf = ELFFile(BytesIO(data))
     sym = elf.get_section_by_name(".symtab")
     if debug:
-        # cc1 emits empty data markers even for pure code. Only accept the
-        # pinned toolchain's metadata, debug records and text relocations.
-        allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
-                   ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
-                   ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
-        for section in elf.iter_sections():
-            name = section.name.removeprefix(".rel") if section["sh_type"] == "SHT_REL" else section.name
-            if section["sh_size"] and name not in allowed:
-                raise ValueError(f"{obj}: {section.name} requires a data placement rule")
-        if any(s["st_shndx"] == "SHN_COMMON" for s in sym.iter_symbols()):
-            raise ValueError(f"{obj}: common symbol requires a data placement rule")
+        check_debug_object(elf)
     local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
     if local != sorted(local, reverse=True):
         raise ValueError("unordered locals")
@@ -95,7 +101,9 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, unit_flags=None):
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
-    options = [*flags, *(UNIT_FLAGS.get(unit, ()) if unit_flags is None else unit_flags)]
+    if unit_flags is None:
+        unit_flags = UNIT_FLAGS.get(unit, ())
+    options = [*flags, *unit_flags]
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
@@ -139,6 +147,9 @@ def link(name, body, addr, symbols, opt, group=None):
         raise ValueError(f"{name}: missing or ambiguous linked symbol")
     symbol = symbols[0]
     section = binary.get_section_by_name(".text")
+    if debug and (symbol["st_info"]["bind"] != "STB_GLOBAL"
+                  or symbol["st_shndx"] != binary.get_section_index(".text")):
+        raise ValueError(f"{name}: expected global text symbol")
     if (not group and symbol["st_value"] != addr) or section["sh_addr"] != addr:
         raise ValueError(f"{name}: misaligned")
     if group:
