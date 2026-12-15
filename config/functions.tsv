@@ -1022,3 +1022,4 @@ start	end	unit	name	status	compiler	scope
 8007816C	800786C0	pad_menus	func_8007816C	match	gcc	global
 80079F3C	8007A430	pad_menus	func_80079F3C	match	gcc	global
 8007B690	8007BB08	pad_menus	func_8007B690	match	gcc	global
+8007BC44	8007C128	pad_menus	func_8007BC44	match	gcc	global
