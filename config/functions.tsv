@@ -890,3 +890,5 @@ start	end	unit	name	status	compiler	scope
 800554F4	800555B4	segment_8005_b	func_800554F4	match	gcc	global
 80055BD8	80055C60	segment_8005_b	func_80055BD8	match	gcc	global
 802F5A98	802F5C30	wind_segment	func_802F5A98	match	gcc	overlay_wind
+80054218	80054650	segment_8005_w3	func_80054218	match	gcc	global
+80057478	80057884	segment_8005_w3	func_80057478	match	gcc	global
