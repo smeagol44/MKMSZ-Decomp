@@ -4,7 +4,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**856 of 860 maintained C functions match, covering 116,664 of 811,908 mapped CPU bytes (14.37%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 7](docs/task7.md) adds 159 exact functions, including nine larger than 1 KiB, and a draft-rewriting tool. The production table below is from Task 6. The total number of game functions remains unknown.
+**887 of 891 maintained C functions match, covering 124,300 of 811,908 mapped CPU bytes (15.31%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 7](docs/task7.md) adds 190 exact functions, including nine larger than 1 KiB, and a draft-rewriting tool. The production table below is from Task 6. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|

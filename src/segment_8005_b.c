@@ -1,0 +1,135 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+#include "restart.h"
+extern void func_800504C4(void);
+extern void func_800507D0(void);
+extern void func_800572C4(Actor *);
+extern void func_80057478(Actor *);
+extern void func_80064B98(int, int, int, int, int);
+extern void func_8007CB84(Process *, ...);
+extern u32 saved_entry_count;
+extern void func_80053028(int, int, int, int);
+extern void func_800532F8(void);
+extern void func_80054FE8(void);
+extern void func_800556A4(void);
+extern void func_80064D08(int, int, int, signed char);
+extern void func_800552FC(void);
+extern void func_80052E88(void);
+extern void func_800555B4(void);
+extern void func_80055C60(void);
+
+void func_800506A0(void)
+{
+    Actor *temp_v1;
+
+    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 0x800;
+    RESUME_WITH_TARGET(func_800507D0);
+}
+
+void func_80054C44(void)
+{
+    Actor *temp_v1;
+
+    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800556A4();
+    func_80053028(0, (int) func_800532F8, 2, 0);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 4;
+    RESUME_WITH_TARGET(func_80054FE8);
+}
+
+void func_80054D6C(void)
+{
+    Actor *temp_v1;
+
+    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800556A4();
+    func_80053028(0, (int) func_800532F8, 2, 0);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 4;
+    RESUME_WITH_TARGET(func_80054FE8);
+}
+
+void func_80054E94(void)
+{
+    Actor *temp_v1;
+
+    if (g_current_controller->field63C->field78 == 0x1B) {
+        func_80064D08(0x185, 3, 0, func_80064FA4());
+    } else {
+        gameplay_sfx_wrapper(0x14, 0, (int) func_80064FA4());
+    }
+    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800556A4();
+    func_80053028(0, (int) func_800532F8, 2, 0);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 4;
+    RESUME_WITH_TARGET(func_80054FE8);
+}
+
+void func_8005507C(void)
+{
+    Actor *temp_v1;
+
+    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800556A4();
+    func_80053028(0, (int) func_800532F8, 2, 0);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 4;
+    RESUME_WITH_TARGET(func_800552FC);
+}
+
+void func_800551A4(void)
+{
+    Actor *temp_v1;
+
+    if (g_current_controller->field63C->field78 == 0x1B) {
+        func_80064D08(0x185, 3, 0, func_80064FA4());
+    } else {
+        gameplay_sfx_wrapper(0x14, 0, (int) func_80064FA4());
+    }
+    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800504C4();
+    func_800556A4();
+    func_80053028(0, (int) func_800532F8, 2, (int) func_80052E88);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 4;
+    RESUME_WITH_TARGET(func_800552FC);
+}
+
+void func_8005546C(void)
+{
+
+    RESUME(func_800555B4);
+}
+
+void func_800554F4(void)
+{
+    Actor *temp_v1;
+
+    func_800572C4(g_current_controller->actor);
+    func_80057478(g_current_controller->actor);
+    temp_v1 = g_current_controller->actor;
+    temp_v1->flags |= 0x800;
+    RESUME_WITH_TARGET(func_800555B4);
+}
+
+void func_80055BD8(void)
+{
+
+    RESUME(func_80055C60);
+}

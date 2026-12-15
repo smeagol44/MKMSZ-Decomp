@@ -1,0 +1,29 @@
+/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
+ * Prototypes for unnamed callees record observed argument use only. */
+#include "action_calls.h"
+#include "restart.h"
+extern byte field_8009F988[];
+extern void func_8002B574(void);
+extern void func_8003BA64(void);
+extern void func_8007CB84(Process *, ...);
+extern void pickup_action(void);
+extern u32 saved_entry_count;
+
+void func_802ED658(void)
+{
+
+    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    player_actor->flags &= ~0x20;
+    g_current_controller->action = 0x308;
+    g_current_controller->args[4] = (u32) func_8002B574;
+    g_current_controller->args[7] = 5;
+    func_8002FE54(0U, 0x1A);
+    g_current_controller->stream += 4;
+    animation_advance((byte *) g_current_controller->actor);
+    func_800321D0(player_actor, 0x4B333, -0xB47AE, 0x7851, 2, -1);
+    func_8003BA64();
+    player_actor->flags &= 0xFFFF7FFF;
+    actor_clear_motion(player_actor);
+    g_current_controller->request = 0;
+    RESUME_WITH_TARGET(pickup_action);
+}

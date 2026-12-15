@@ -32,10 +32,10 @@ Preserve the [697 matches](midway.md). Start with the seven constant restarts in
 
 ## After Task 7
 
-Read [Task 7](task7.md) and keep all 856 digests. Next steps:
+Read [Task 7](task7.md) and keep all 887 digests. Next steps:
 
-* Retry the 72 drafts that did not rewrite with promote.py, then the 59 IDO drafts.
+* Retry the 43 drafts that did not rewrite with promote.py, then the 59 IDO drafts.
 * Confirm boundaries for the 86 weak or open-review rewrites.
-* Finish the 8007C620 decoder and check package round-trips.
-* Fix 8006A594 and 8006CD58 with the permuter.
+* Fix the last scheduling slot in 8007C620 and 8006A594.
 * Group the segment_* units into subsystems.
+* Extend SDK and ownership coverage.

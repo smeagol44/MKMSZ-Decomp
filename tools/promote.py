@@ -184,7 +184,34 @@ def normalize(code):
     """Spell m2c's fixed-width names with the maintained typedefs."""
     code = re.sub(r"\b(s32|u8|s16|s8|f32|f64|s64|u64)\b", lambda m: TYPES[m[1]], code)
     code = re.sub(r"\n/\* Warning: [^\n]*\*/", "", code)
-    return code.replace("(void) {", "(void)\n{").replace(") {\n", ")\n{\n", 1)
+    return re.sub(r"^(\w[^\n;]*\))\s*\{$", r"\1\n{", code, flags=re.M)
+
+
+RESTART = re.compile(
+    r"^(?P<i> +)if \(\(u32\) \(g_current_controller->type - 2\) < 2U\) \{\n"
+    r"(?P=i)    (?P<t>\w+) = saved_entry_count \* 4;\n"
+    r"(?P=i)    saved_entry_count \+= 1;\n"
+    r"(?P=i)    \((?P=t) \+ 0x801B0000\)->unk-1B80 = \(void \(\*\)\(\)\) g_current_controller->saved_entry;\n"
+    r"(?P=i)\}\n"
+    r"(?P=i)(?P<s>\w+) = &g_current_controller->pad18\[0x608\];\n"
+    r"(?P=i)g_current_controller->saved_entry = (?P<f>\w+);\n"
+    r"(?P=i)g_current_controller->sp = (?P=s);\n"
+    r"(?P=i)g_current_controller->saved = (?P=s);\n"
+    r"(?P=i)g_current_controller->entry = (?P=f);\n"
+    r"(?P=i)func_8007CB84\(&g_current_controller->entry(?P<a>, (?P=f))?\);\n", re.M)
+
+
+def restarts(body):
+    """Fold m2c's expansion of the shared restart sequence into restart.h macros."""
+    def sub(m):
+        macro = "RESUME_WITH_TARGET" if m["a"] else "RESUME"
+        return f"{m['i']}{macro}({m['f']});\n"
+    new = RESTART.sub(sub, body)
+    if new != body:
+        for var in set(re.findall(r"^    \w[\w ]*?\*?(\w+);$", new, re.M)):
+            if len(re.findall(r"\b" + var + r"\b", new)) == 1:
+                new = re.sub(r"^    [^\n]*\b" + var + r";\n", "", new, flags=re.M)
+    return new
 
 
 def readable(body):
@@ -276,12 +303,14 @@ def attempt(job):
             continue
         code = normalize(code)
         decls, body = clean(code, name, vocab, base)
+        body = restarts(body)
         decls = unknown_prototypes(decls, body)
         if decls is None or re.search(r"\bM2C_|\?|\bunk[0-9A-F]+\b|\bunksp|\bsp[0-9A-F]+\b|saved_reg|//|/\*", body):
             results.append((mode, "unclean", None))
             continue
         body = readable(body)
-        source = compose(decls, body)
+        includes = ("action_calls.h", "restart.h") if "RESUME" in body else ("action_calls.h",)
+        source = compose(decls, body, includes)
         known = set(names.values())
         for lbl, a in re.findall(r"\b((?:func|field)_([0-9A-F]{8}))\b", source):
             if lbl not in known and lbl != name:
@@ -292,6 +321,7 @@ def attempt(job):
         results.append((mode, status, source if status == "exact" else None))
         if status == "exact":
             return dict(scope=scope, entry=entry, bytes=len(goal), mode=mode, status="exact",
+                        restart="RESUME" in body,
                         source=source, decls=list(dict.fromkeys(decls)), body=body, data={f"{a:08X}": l for a, l in new_data.items()})
     return dict(scope=scope, entry=entry, bytes=len(goal), mode="-",
                 status=",".join(f"{m}:{s}" for m, s, _ in results), source=None, data={})
@@ -363,8 +393,10 @@ def write(results):
     units = defaultdict(list)
     for x in accepted:
         base_unit = unit_name(x["scope"], x["entry"])
-        for n in range(10):
-            unit = base_unit + ("" if n == 0 else "_" + "bcdefghijk"[n - 1])
+        for n in range(20):
+            unit = base_unit + ("" if n == 0 else "_" + "bcdefghijklmnopqrstu"[n - 1])
+            if (Path("src") / (unit + ".c")).exists():
+                continue
             have = {declared(d): d for y in units[unit] for d in y["decls"]}
             mine = {declared(d): d for d in x["decls"]}
             if all(have.get(k, v) == v for k, v in mine.items()):
@@ -379,7 +411,9 @@ def write(results):
         decls = list(dict.fromkeys(d for x in items for d in x["decls"]))
         text = ("/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.\n"
                 " * Prototypes for unnamed callees record observed argument use only. */\n"
-                '#include "action_calls.h"\n' + "".join(d + "\n" for d in decls) + "\n"
+                '#include "action_calls.h"\n'
+                + ('#include "restart.h"\n' if any(x.get("restart") for x in items) else "")
+                + "".join(d + "\n" for d in decls) + "\n"
                 + "\n".join(x["body"] for x in items))
         path.write_text(text)
         for x in items:

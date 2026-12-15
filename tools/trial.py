@@ -40,7 +40,12 @@ def trial(rom, unit, opt="-O2", show=None, src=None, quiet=False):
     group = [r for r in rows if r["unit"] == unit]
     if not group:
         raise SystemExit(f"no manifest rows for unit {unit}")
-    bodies = dict(compile_unit(unit, opt, Path(src) if src else None, FLAGS))
+    if {r["compiler"] for r in group} == {"ido"}:
+        # IDO units are compiled by the link step; one function per trial.
+        source = Path(src) if src else Path("src") / (unit + ".c")
+        bodies = {r["name"]: source.resolve() for r in group}
+    else:
+        bodies = dict(compile_unit(unit, opt, Path(src) if src else None, FLAGS))
     regions = {r.name: r for r in layout()[0]}
     results = {}
     for r in group:

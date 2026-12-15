@@ -6,7 +6,7 @@ extern Actor *field_802C1900;
 extern int func_800343E8(void), func_800672B0(void);
 extern signed char func_80065200(int);
 extern void func_80067CD0(int, int), func_8006C27C(int);
-extern void func_8006E15C(short, int), func_8006F528(void), func_8006F588(void);
+extern void func_8006E15C(short), func_8006F528(void), func_8006F588(void);
 extern int field_800BF358, field_802C1928, field_802C1AB8;
 /* Only these words of the two scene records are touched here. */
 typedef struct {
@@ -31,7 +31,7 @@ void func_8006CD58(void)
     }
     if (state == -2) field_800C11BE = 0;
     if (field_800C11BE) {
-        func_8006E15C(state, -1);
+        func_8006E15C(state);
     } else {
         byte *stream;
         int frame;

@@ -16,7 +16,7 @@ GROUPS = {
     "math": "engine_math",
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform dictionary stubs",
+    "utilities": "arena deque utility platform dictionary stubs package_decoder",
     "library_candidates": "memory byte_fill",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
@@ -246,6 +246,19 @@ def main(rom):
                 "audio callback installer",
             )
             targets = 1
+        if (scope, pc) in (("global", 0x80008F84), ("global", 0x800093F4)):
+            # 80008EC4 calls field_8009A73C[actor->field78] when nonzero.
+            # The table length is not established; count words up to the
+            # first value that is not zero or a resident code address.
+            base = 0x8009A73C - by_name[scope].vma + by_name[scope].start
+            slots = []
+            while True:
+                value = struct.unpack_from(">I", rom, base + 4 * len(slots))[0]
+                if value and not 0x80000450 <= value < 0x80098270:
+                    break
+                slots.append(value)
+            require(len(slots) == 36, "character process table extent")
+            targets = len(set(slots) - {0})
         indirect.append((scope, e["entry"], e["site"], reg, offset, targets))
     write(
         OUT / "indirect.tsv",
