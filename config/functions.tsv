@@ -1011,3 +1011,4 @@ start	end	unit	name	status	compiler	scope
 8000E000	8000E06C	segment_wp_8000e000	func_8000E000	match	gcc	global
 80037848	80037944	segment_wp_80037848	func_80037848	match	gcc	global
 80011780	8001205C	stage_start_w1	func_80011780	match	gcc	global
+80022C58	80023180	scroll_panels	func_80022C58	match	gcc	global
