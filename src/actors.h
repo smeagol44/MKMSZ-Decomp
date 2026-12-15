@@ -57,7 +57,8 @@ typedef struct Actor {
     u16 fieldFA;
     short fieldFC, fieldFE, field100;
     short texture102;
-    byte pad104[4];
+    short field104;
+    byte pad106[2];
     Bounds local;
 } Actor;
 
