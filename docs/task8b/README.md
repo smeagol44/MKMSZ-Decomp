@@ -67,13 +67,17 @@ The four explicit register bindings stay. No new evidence supported an alternati
 * **Scheduler ties.** Two independent constant loads ready together are ordered by INSN_LUID. When siblings differ only in that order, one plain source reproduces only one of them (8006A594).
 * **IDO 5.3 globals.** A `volatile` neighbouring global in a read-modify-write can move a value from t9 to v0 without changing any load or store (wess_tick_service).
 
+## Single-worker rounds
+
+[Round 1](single-worker.md) (PR #33) added `tools/order_search.py` and no match. [Round 2](single-worker-round2.md) added five wind functions (6,940 bytes) in the unit [wind_c](../../src/wind_c.c): 802ECE30, 802EE4D4, 802F08EC, 802F24D0 and 802F4E2C.
+
 ## Unfinished work
 
 Every claimed target that is still unmatched is released. [ownership.tsv](ownership.tsv) keeps the original claim list for reference. Work in progress:
 
 | Target | Bytes | State |
 |---|---:|---|
-| wind 802F2DA8 | 2,148 | 6 edits after the single-worker run ([single-worker.md](single-worker.md)), down from 18. Source in [experiments/task8b](../../experiments/task8b/overlay_wind_802F2DA8.c), labels in the matching `.ld` file. |
+| wind 802F2DA8 | 2,148 | 6 edits after the single-worker run ([single-worker.md](single-worker.md)), down from 18. Round 2 found no improvement ([single-worker-round2.md](single-worker-round2.md)). Source in [experiments/task8b](../../experiments/task8b/overlay_wind_802F2DA8.c), labels in the matching `.ld` file. |
 | fortress 802ED6FC | 4,716 | 110 edits, mostly saved-register swaps. Parked, source not kept. |
 | global 8005BFB0 | 6,664 | 352 edits after one round. Not resumed. |
 | 8006A594, actor_list_insert | 516, 132 | See Nonmatches. |

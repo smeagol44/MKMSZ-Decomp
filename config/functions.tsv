@@ -1569,3 +1569,8 @@ start	end	unit	name	status	compiler	scope
 802EE920	802EEB34	water_wp_802ee920	func_802EE920	match	gcc	overlay_water
 80074800	800749E8	segment_wp_80074800	func_80074800	match	gcc	global
 8007C180	8007C370	segment_wp_8007c180	func_8007C180	match	gcc	global
+802F24D0	802F2920	wind_c	func_802F24D0	match	gcc	overlay_wind
+802F08EC	802F0E7C	wind_c	func_802F08EC	match	gcc	overlay_wind
+802EE4D4	802EE9F4	wind_c	func_802EE4D4	match	gcc	overlay_wind
+802ECE30	802ED5E8	wind_c	overlay_wind_func_802ECE30	match	gcc	overlay_wind
+802F4E2C	802F5290	wind_c	func_802F4E2C	match	gcc	overlay_wind
