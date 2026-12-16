@@ -1,0 +1,36 @@
+#include "action_calls.h"
+extern void func_8002B574(void);
+extern void func_8003BA64(void);
+extern void func_80035FC0(void);
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern byte *field_80291C10;
+
+void func_802EF918(void)
+{
+    int off;
+
+    g_current_controller->action = 0x308;
+    g_current_controller->args[4] = (u32)func_8002B574;
+    g_current_controller->args[7] = 5;
+    func_800321D0(player_actor, 0x3C28F, -0xD28F5, 0x7851, 2, 0x1A);
+    func_8003BA64();
+    player_actor->field4C = -0x100;
+    player_actor->flags &= ~0x10;
+    g_player_controller->action = 0x30E;
+    off = *(int *)(field_80291C10 + 0xAC);
+    g_player_controller->field6A6 = 2;
+    g_player_controller->timer = 1;
+    g_player_controller->stream = field_80291C10 + off;
+    player_set_horizontal_velocity((byte *)player_actor, 0x90000);
+    player_actor->phase = -0x3D090;
+    while (player_actor->x < 0xA4D800) {
+        animation_rate_advance();
+        controller_wait(2);
+    }
+    g_current_controller->arg0 = 1;
+    controller_clone_alloc(0x15, func_80035FC0);
+    for (;;) {
+        animation_rate_advance();
+        controller_wait(2);
+    }
+}
