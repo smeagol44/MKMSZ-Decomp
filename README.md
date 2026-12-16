@@ -4,16 +4,16 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,489 of 1,491 maintained C functions match, covering 301,044 of 811,908 mapped CPU bytes (37.08%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 17) add 426 exact small and medium functions and 98,000 bytes. Pending batch 18 adds 32 more and 5,896 bytes; not merged. The total number of game functions remains unknown.
+**1,516 of 1,518 maintained C functions match, covering 306,104 of 811,908 mapped CPU bytes (37.70%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 18) add 458 exact small and medium functions and 103,896 bytes. Pending batch 19 adds 27 more and 5,060 bytes; not merged. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 298,620 |
+| Matching C without fixed registers, excluding the SDK queue | 303,680 |
 | Matching C with fixed registers | 2,388 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 648 |
-| Other locally generated MIPS assembly | 509,792 |
+| Other locally generated MIPS assembly | 504,732 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
