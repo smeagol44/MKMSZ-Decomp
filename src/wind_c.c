@@ -50,7 +50,9 @@ typedef struct {
     int fieldC;
     byte pad10[8];
     short field18;
-    byte pad1A[0x66];
+    byte pad1A[0x2A];
+    int field44, field48, field4C, field50, field54;
+    byte pad58[0x28];
 } Record80;
 /* 0x3C-byte records addressed through field_802E729C (as in earth_b.c). */
 typedef struct {
@@ -509,4 +511,90 @@ void func_802F24D0(void)
             }
         }
     }
+}
+
+extern void func_802F3698(int *, int, int), func_802F38E8(int *, int), func_802F448C(void);
+extern int func_8004CF3C(Actor *, int);
+
+/* Fills one 0x80 record from the actor: x with an offset, y + 0xC8, z, then
+ * the flag word. */
+#define PLACE(rec, dx)                          \
+    rec.field4C = (a->x >> 8) + off + (dx);     \
+    rec.field50 = (a->y >> 8) + 0xC8;           \
+    rec.field54 = a->z >> 8;                    \
+    rec.field44 = 7
+
+void func_802F4E2C(int *arg0, int arg1)
+{
+    Controller *self;
+    Actor *a;
+    int i, off;
+    int result;
+
+    result = 0x4000;
+    a = g_current_controller->actor;
+    self = g_current_controller;
+    func_8002FE54(1, 0xF);
+    for (i = 0; i < 4; i++) {
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 3);
+    }
+    off = 0x172;
+    if (a->render & 0x10)
+        off = -0x172;
+    PLACE(field_802F6324, -0x1E);
+    PLACE(field_802F63A4, -0x1E);
+    PLACE(field_802F6424, -0x1E);
+    PLACE(field_802F64A4, 0x1E);
+    PLACE(field_802F6524, 0x1E);
+    PLACE(field_802F65A4, 0x1E);
+    for (i = 0; i < 0x14; i++) {
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        if (i >= 5)
+            result = func_8004CF3C(g_current_controller->actor, 0x10) & 0xFFFF;
+        if (result == 0x8000)
+            break;
+    }
+    if (result == 0x8000) {
+        g_player_controller->field640 = g_current_controller;
+        g_player_controller->field6B2 = 1;
+        func_8002E078((int)func_802F448C, g_player_controller);
+        g_current_controller = g_player_controller;
+        func_8002FE54(1, 0x2A);
+        animation_advance((byte *)g_current_controller->actor);
+        animation_rate_init(4);
+        g_current_controller = self;
+        controller_wait(1);
+        g_player_controller->actor->phase = 0xFFFD0000;
+        do {
+            animation_advance((byte *)a);
+            for (i = 0; i < 2; i++) {
+                g_current_controller = g_player_controller;
+                animation_rate_advance();
+                g_current_controller = self;
+                func_802F3698(arg0, arg1, 1);
+                g_player_controller->actor->phase += 0xC00;
+            }
+        } while (arg1 < g_player_controller->actor->y);
+        g_player_controller->actor->phase = 0;
+        func_802F38E8(arg0, arg1);
+    } else {
+        func_80030378(0x50);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+    }
+    field_802F6324.field44 = 0;
+    field_802F63A4.field44 = 0;
+    field_802F6424.field44 = 0;
+    field_802F64A4.field44 = 0;
+    field_802F6524.field44 = 0;
+    field_802F65A4.field44 = 0;
+    func_8002FE54(1, 0);
 }
