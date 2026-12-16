@@ -726,6 +726,8 @@ def link_script(info, name, source_text=""):
 def compile_candidate(info, source, name, profile, work):
     native.OUT = Path(work)
     native.OUT.mkdir(parents=True, exist_ok=True)
+    from switch_data import for_row, verify as verify_tables
+    vectors = for_row(info)
     opt = "-O" + profile[3]
     pc = int(info["start"], 16)
     text = Path(source).read_text()
@@ -733,10 +735,13 @@ def compile_candidate(info, source, name, profile, work):
         obj = Path(source)
     else:
         flags = native.FLAGS + profile.split()[1:]
-        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags))
+        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags, tables=vectors))
         require(name in bodies, f"{name} not emitted; found {sorted(bodies)}")
         obj = bodies[name]
-    return native.link(name, obj, pc, link_script(info, name, text), opt)
+    code = native.link(name, obj, pc, link_script(info, name, text), opt, tables=vectors)
+    if vectors and digest(code) == info["sha256"]:
+        verify_tables(native.OUT / name, pc, code, vectors)
+    return code
 
 
 def word_diff(goal, trial, pc):
