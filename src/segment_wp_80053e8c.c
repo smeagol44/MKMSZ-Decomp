@@ -1,0 +1,33 @@
+#include "action_calls.h"
+extern int palette_acquire(byte *, short, short);
+extern void func_80081148(int), func_80080A88(int, int, int);
+extern int field_800B1538[];
+extern byte field_802C1870[];
+typedef struct {
+    u16 count;
+    byte pad2[6];
+} CounterView;
+extern CounterView field_801AE724[];
+void func_80053E8C(void)
+{
+    Actor *a = g_current_controller->actor;
+    u16 t = a->field78;
+    if (t == 9 || t == 10 || (t == 20 || t == 13) || (t == 19 || t == 17) || t == 14) {
+        controller_wait(60);
+        a->palette = palette_acquire(a->base + field_800B1538[a->field78] + 4, 256, 0) - 128;
+        func_8002FE54(0, 50);
+        if (a->field78 == 17) {
+            func_80081148(1);
+            func_80080A88(0x235, 1, (int)field_802C1870);
+        }
+        gameplay_sfx_wrapper(71, 0, func_80064FA4());
+        func_80031070(6);
+        field_801AE724[a->fieldF8].count--;
+        actor_list_remove(a, &active_actors);
+        func_80028564();
+    }
+    gameplay_sfx_wrapper(71, 0, func_80064FA4());
+    field_801AE724[a->fieldF8].count--;
+    actor_list_remove(a, &active_actors);
+    func_80028564();
+}

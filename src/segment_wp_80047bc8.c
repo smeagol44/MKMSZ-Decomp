@@ -1,0 +1,41 @@
+#include "actors.h"
+extern void texture_release(int);
+extern Controller *controller_clone_alloc(int, Process);
+extern void func_80028564(void);
+extern void actor_clear_motion(Actor *);
+extern byte *func_8002FE54(u16, short);
+extern void func_80031070(u16);
+extern void gameplay_sfx_wrapper(int, int, int);
+extern signed char func_80064FA4(void);
+extern void func_800472DC(void);
+extern u16 field_802ECD88;
+extern int field_80111DB8;
+extern int field_802E7E08;
+extern int D_802C0FA4;
+
+void func_80047BC8(void)
+{
+    Actor *a = g_current_controller->actor;
+    Controller *c;
+    if (field_802ECD88 == 1)
+        gameplay_sfx_wrapper(0x1ca, 0, func_80064FA4());
+    else
+        gameplay_sfx_wrapper(0x1cb, 0, func_80064FA4());
+    actor_clear_motion(a);
+    func_8002FE54(1, 6);
+    if (a->render & 0x10)
+        a->x = g_player_controller->actor->x + 0x1e00;
+    else
+        a->x = g_player_controller->actor->x - 0x1e00;
+    field_80111DB8 = a->x;
+    field_802E7E08 = a->y - 0x10000;
+    D_802C0FA4 = a->z;
+    c = controller_clone_alloc(0x100, func_800472DC);
+    c->arg0 = field_80111DB8;
+    c->records = (struct Pickup *)field_802E7E08;
+    c->args[0] = D_802C0FA4;
+    func_80031070(2);
+    texture_release(a->texture102);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    func_80028564();
+}
