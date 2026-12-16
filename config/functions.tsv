@@ -1321,7 +1321,6 @@ start	end	unit	name	status	compiler	scope
 802F1F00	802F1FDC	earth_wp_802f1f00	func_802F1F00	match	gcc	overlay_earth
 802EECAC	802EECF8	earth_wp_802eecac	func_802EECAC	match	gcc	overlay_earth
 802ECF64	802ECFE4	earth_wp_802ecf64	func_802ECF64	match	gcc	overlay_earth
-802F1ED8	802F1F00	earth_wp_802f1ed8	func_802F1ED8	match	gcc	overlay_earth
 802ECE9C	802ECF64	earth_wp_802ece9c	func_802ECE9C	match	gcc	overlay_earth
 8003B150	8003B340	segment_wp_8003b150	func_8003B150	match	gcc	global
 802F2348	802F2404	water_wp_802f2348	func_802F2348	match	gcc	overlay_water
