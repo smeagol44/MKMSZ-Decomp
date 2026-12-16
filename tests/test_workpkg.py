@@ -355,14 +355,42 @@ class WorkPackageTest(unittest.TestCase):
         }
         for label, word in cases.items():
             f = self.tail_fixture("entry-" + label, rom_words={far: word})
-            with self.assertRaisesRegex(ValueError, "is referenced"):
+            with self.assertRaisesRegex(ValueError, "are referenced"):
                 self.accept(f)
             self.assertFalse((f["state"] / f["key"] / "match.c").exists())
         # A branch elsewhere in the region whose target is the tail counts too.
         b = 0x10000000 | (((tail_start - (0x80001000 + far + 4)) >> 2) & 0xFFFF)  # b tail_start
         f = self.tail_fixture("entry-branch", rom_words={far: b})
-        with self.assertRaisesRegex(ValueError, "is referenced"):
+        with self.assertRaisesRegex(ValueError, "are referenced"):
             self.accept(f)
+
+    def test_accept_tail_rejects_entry_at_delay_word(self):
+        # Entering at the closing jump's delay slot runs that word and falls through into the tail, so
+        # a static reference to the delay word blocks the tail like one to the tail itself.
+        ok = self.tail_fixture("delay-probe")
+        delay = 0x80001000 + ok["n"] - 4
+        far = len(ok["code"]) + 0x40
+        cases = {
+            "jump": 0x08000000 | ((delay & 0x0FFFFFFF) >> 2),                       # j delay word
+            "branch": 0x10000000 | (((delay - (0x80001000 + far + 4)) >> 2) & 0xFFFF),  # b delay word
+            "pointer": delay,                                                     # a jump-table word
+        }
+        for label, word in cases.items():
+            f = self.tail_fixture("delay-" + label, rom_words={far: word})
+            with self.assertRaisesRegex(ValueError, f"delay word and tail {delay:08X}-.* are referenced"):
+                self.accept(f)
+            self.assertFalse((f["state"] / f["key"] / "match.c").exists())
+
+    def test_closing_jump_must_precede_its_delay_slot(self):
+        pc, nop = 0x80001000, 0
+        j = lambda target: 0x08000000 | ((target & 0x0FFFFFFF) >> 2)
+        body = lambda target: b"".join(w.to_bytes(4, "big") for w in (nop, nop, j(target), nop))
+        self.assertEqual(workpkg.closing_jump_target(body(pc), pc), pc)
+        self.assertEqual(workpkg.closing_jump_target(body(pc + 4), pc), pc + 4)
+        self.assertEqual(workpkg.closing_jump_target(body(pc + 8), pc), pc + 8)  # the jump itself
+        for target in (pc + 12, pc + 16, pc - 4):  # its own delay slot, past the extent, before it
+            with self.assertRaisesRegex(ValueError, "before its delay slot"):
+                workpkg.closing_jump_target(body(target), pc)
 
     def test_tail_references_reject_same_vma_resident_reference(self):
         # Resident code that builds an overlay address cannot show which overlay is loaded, so the

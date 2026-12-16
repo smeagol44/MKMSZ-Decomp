@@ -856,6 +856,20 @@ def loop_jump_target(word, at):
     return None
 
 
+def closing_jump_target(goal, pc, key=""):
+    """Target of the extent's closing jump: the word before the extent's last word must be an
+    unconditional jump whose target lies inside the extent and strictly before that jump's own delay
+    slot (the extent's last word). A jump to its delay slot would run the slot and then fall through
+    into the appended tail."""
+    n = len(goal)
+    last = struct.unpack(">I", goal[n - 8:n - 4])[0] if n >= 8 else 0
+    back = loop_jump_target(last, pc + n - 8)
+    require(back is not None and pc <= back < pc + n - 4,
+            f"{key}: the extent does not end with an unconditional jump back into itself before its "
+            f"delay slot ({rz.Instruction(last, pc + n - 8).disassemble()}), so the code after it may run")
+    return back
+
+
 def visible_regions(scope):
     """Regions whose code or data can name an address in SCOPE: the scope itself, resident code and
     data, and, for an overlay, the data file that the layout places right after it. A global tail is
@@ -982,14 +996,12 @@ def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=Non
         raise ValueError(f"{key}: tail word at {pc + n + bad:08X} differs from the ROM")
     require(distance(goal + tail, trial) == 0, f"{key}: extended target does not score 0")
     # The tail must be unreachable: the extent's last transfer is an unconditional jump back into
-    # the extent (its delay slot is the extent's last word), and nothing else names a tail address.
-    last = struct.unpack(">I", goal[n - 8:n - 4])[0] if n >= 8 else 0
-    back = loop_jump_target(last, pc + n - 8)
-    require(back is not None and pc <= back < pc + n,
-            f"{key}: the extent does not end with an unconditional jump back into itself "
-            f"({rz.Instruction(last, pc + n - 8).disassemble()}), so the code after it may run")
-    refs = tail_references(rom, scope, pc + n, end, skip=set(range(off + n, off + n + 4 * k, 4)))
-    require(not refs, f"{key}: the tail {pc + n:08X}-{end:08X} is referenced: " + "; ".join(refs[:4])
+    # the extent, before its own delay slot (the extent's last word), and nothing else names the delay
+    # word or a tail address, since entering at the delay word also falls through into the tail.
+    back = closing_jump_target(goal, pc, key)
+    refs = tail_references(rom, scope, pc + n - 4, end, skip=set(range(off + n, off + n + 4 * k, 4)))
+    require(not refs, f"{key}: the delay word and tail {pc + n - 4:08X}-{end:08X} are referenced: "
+            + "; ".join(refs[:4])
             + (f" and {len(refs) - 4} more" if len(refs) > 4 else ""))
     own = next((r for r in rows(Path(census) / "entries.tsv")
                 if r["scope"] == scope and r["entry"] == info["start"]), None)
