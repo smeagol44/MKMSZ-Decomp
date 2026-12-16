@@ -1,0 +1,31 @@
+#include "action_calls.h"
+extern short D_802ECD80;
+extern void actor_render_descriptor_bind(Actor *a, u32 *entry);
+extern Controller *func_80031D00(void);
+
+void func_800320A4(void)
+{
+    u32 *p;
+    Controller *c;
+    u32 off;
+
+    g_current_controller->action = 0x304;
+    if (D_802ECD80)
+        gameplay_sfx_wrapper(0xE9, 0, func_80064FA4());
+    else
+        gameplay_sfx_wrapper((-(func_80016008(500) != 0x8000) & 0x37) | 0x36, 0, func_80064FA4());
+    func_8002FE54(0, 0x16);
+    g_current_controller->args[6] = (u32)g_current_controller->stream;
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(3);
+    g_current_controller->stream = (byte *)g_current_controller->args[6];
+    func_8002FE54(0, 0x16);
+    p = (u32 *)g_current_controller->stream;
+    g_current_controller->stream = (byte *)(p + 1);
+    off = *p;
+    actor_render_descriptor_bind(g_current_controller->actor, (u32 *)(g_current_controller->actor->base + off));
+    controller_wait(3);
+    c = func_80031D00();
+    if (c && (c->field6BC & 0x200))
+        func_80031EF0(g_current_controller->actor);
+}
