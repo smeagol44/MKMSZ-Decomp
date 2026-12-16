@@ -50,7 +50,7 @@ Read [Task 7](task7.md) and keep all 887 digests. Next steps:
 
 This is a proposal for continuing Task 8B. It does not change project-wide scheduling or assignments. Read [Task 8B](task8b/README.md) and keep all 1,053 digests. Follow-up rounds of this task would use at most two concurrent workers. Proposed next steps:
 
-* Finish wind 802F2DA8 (6 edits, source in experiments/task8b; see docs/task8b/single-worker.md and single-worker-round2.md) and fortress 802ED6FC (110 edits).
+* Finish fortress 802ED6FC (110 edits). Wind 802F2DA8 is now [exact](task10-wind.md).
 * The remaining wind roots of 1 to 4 KiB (802EE9FC, 802EFEC8) and the 1,012-byte handler 802EF774 use jump tables. They wait for rodata placement.
 * Take the largest untouched roots next: 8002BADC, 80028F3C, 80012E04, 8005BFB0, 80036964 and 8001205C, then the fire, bridge and water overlays.
 * Add rodata placement for jump tables. The 23 large roots that use one become candidates. Rodata placement alone does not guarantee they match.
