@@ -34,6 +34,24 @@ typedef struct {
 typedef struct {
     int field0, field4, field8, fieldC, field10, field14, field18, field1C;
 } TriggerWindow;
+/* 0xB8-byte records (layout as in segment_wp_800366b4.c). */
+typedef struct {
+    byte pad0[0x10];
+    u16 w;
+    short h;
+    int f14;
+    int f18[8];
+    byte pad38[0xB8 - 0x38];
+} Rec;
+/* 0x80-byte records whose addresses are passed to func_80039564; +0xC takes
+ * a palette id. */
+typedef struct {
+    byte pad0[0xC];
+    int fieldC;
+    byte pad10[8];
+    short field18;
+    byte pad1A[0x66];
+} Record80;
 /* 0x3C-byte records addressed through field_802E729C (as in earth_b.c). */
 typedef struct {
     int field0, field4;
@@ -73,7 +91,187 @@ extern int func_80034B6C(Actor *, Box *);
 extern void func_80064EC8(int, int, int, byte *);
 extern void func_800507D0(void), func_80052898(void);
 
+extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
+extern int field_8009FC0C, field_8009FC10, view_divisor, field_802E72C8;
+extern signed char D_800EED7A, D_802C11B0, D_802ECE28, field_802F688A, wind_802F60A0;
+extern int field_802F6210, field_802F62E8;
+extern u32 field_802E7DF0;
+extern byte *pickup_resources;
+extern int *field_802C1790;
+extern byte D_800C2458[], D_801AE580[];
+extern RegionPair field_802F5F4C[];
+extern int D_80291C04;
+extern byte *field_80291C10;
+extern Rec D_80111530[];
+extern Rec *field_80111FF0;
+extern byte field_800B19D8[];
+extern Record80 field_802F62A4, field_802F6324, field_802F63A4, field_802F6424, field_802F64A4, field_802F6524, field_802F65A4;
+extern int D_8009FBEC;
+extern byte field_802C1870[];
+extern signed char field_802C187B;
+extern short field_802F664C[];
+extern short D_800A5F50;
+extern int wind_records[];
+extern u32 func_80065CE0(int);
+extern int raw_file_load(int, void *);
+extern void func_802F2A68(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
+extern int func_8000322C(byte *p);
+extern void func_8001BF70(int source, short width, short height, short slot);
+extern void palette_upload(byte *, short, short, short);
+extern short palette_acquire(byte *, short, short);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_80036964(void), func_80039564(void), pickup_manager(void);
+extern void func_802F0E7C(void), func_802F1D70(void), func_802EE2F0(void), func_802EFB68(void);
+extern void func_802EDDF8(void), func_802EDF30(void), func_802ED7A0(void);
+extern void func_80064010(void), func_80064788(void), func_8003BAF0(void), func_800385A0(void);
+extern void func_802EE4D4(void), func_802F24D0(void);
+
 #define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
+#define REGION(i) field_80111FF8[i]
+
+void overlay_wind_func_802ECE30(void)
+{
+    int i, j;
+    short palette;
+
+    /* Statement order of this opening block was found by tools/order_search.py;
+     * each global keeps the ROM's final value and no call intervenes. */
+    D_800EED7A = 0;
+    D_802C11B0 = 0;
+    D_802ECE28 = 0;
+    field_802F688A = 0;
+    D_800C11FC = 0x80010000;
+    field_802909EC = 0x7F000000;
+    D_801AE43C = 0x7FFF0000;
+    field_8009FBF4 = 0xC8;
+    field_8009FC00 = 0xC8;
+    D_800BF2E0 = 0x80010000;
+    field_8009FC00 = view_divisor;
+    field_8009FBF8 = 0;
+    field_8009FBFC = 0;
+    field_8009FC08 = 0;
+    field_8009FC04 = 0x200;
+    field_8009FC10 = 0x200;
+    field_8009FC0C = 0;
+    field_8009FC10 = 0x190;
+    if (field_802E72C8 != 0) {
+        func_802F2A68();
+    } else {
+        wind_reset_pickups();
+        g_stage_selector = 1;
+    }
+    field_802E72C8++;
+    if (wind_802F60A0 && g_stage_selector < 6) {
+        wind_802F60A0 = 0;
+        func_8007ACCC(0xF);
+        field_802F6210 = 0;
+    }
+    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x81));
+    raw_file_load(0x81, pickup_resources);
+    if (*field_802C1790 > 0)
+        func_80037CD0(0);
+    for (i = 0; i < 0x100; i++) {
+        D_800C2458[i] = 1;
+        D_801AE580[i] = 1;
+    }
+    if (g_stage_selector >= 3 && g_stage_selector < 9) {
+        REGION(field_802F5F4C[0].index).y += 0x4E20;
+        REGION(field_802F5F4C[1].index).y += 0x4E20;
+        REGION(field_802F5F4C[2].index).y += 0x4E20;
+        REGION(field_802F5F4C[3].index).y += 0x4E20;
+        field_8009FC10 = 0x28A;
+        field_800C2568[14].field4 -= 0x9858;
+        scene_trigger[22].active = 0;
+        field_802C0FA8[0x4B8 / 4] = 0;
+    }
+    if (g_stage_selector < 9) {
+        if (D_80291C04 > 0) {
+            byte *base = field_80291C10;
+            int *p = (int *)(base + *(int *)(base + 0xF88));
+            int v = func_8000322C(base + *p++);
+            byte *q;
+
+            func_8001BF70(v, (((u16 *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+            q = field_80291C10 + p[2];
+            /* The volatile read keeps the ROM's full-word load into i; a plain
+             * read is narrowed to lh. */
+            i = *(volatile int *)q;
+            palette_upload(q + 4, i, 0x8F, 0);
+        }
+        for (i = 0; i < D_80291C04; i++) {
+            for (j = 0; j < 8; j++)
+                D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
+            D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].w = field_80111FF0[i].w;
+            D_80111530[i].h = field_80111FF0[i].h;
+            if (field_80111FF0[i].h)
+                D_80111530[i].h = 1;
+            g_current_controller->args[6] = i;
+            g_current_controller->args[7] = (u32)&D_80111530[i];
+            controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        }
+        controller_clone_alloc(0x16, func_802F0E7C);
+        controller_clone_alloc(0x4C, func_802F1D70);
+        controller_clone_alloc(0x15, func_802F24D0);
+        if (difficulty <= 0)
+            g_current_controller->arg0 = 9;
+        else
+            g_current_controller->arg0 = 6;
+        g_current_controller->records = (struct Pickup *)wind_records;
+        controller_clone_alloc(0x15, pickup_manager);
+        controller_clone_alloc(0x15, func_802EDDF8);
+        controller_clone_alloc(0x15, func_802EDF30);
+        controller_clone_alloc(0x15, func_802EE2F0);
+        controller_clone_alloc(0x15, func_802EFB68);
+        palette = palette_acquire(field_800B19D8, 0x100, 0);
+        field_802F6324.fieldC = palette;
+        field_802F63A4.fieldC = palette;
+        field_802F6424.fieldC = palette;
+        field_802F64A4.fieldC = palette;
+        field_802F6524.fieldC = palette;
+        field_802F65A4.fieldC = palette;
+        field_802F62A4.fieldC = palette;
+        field_802F62A4.field18 = 0x12C;
+        D_8009FBEC = 2;
+        g_current_controller->arg0 = (int)&field_802F6324;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F63A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F6424;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F64A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F6524;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F65A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F62A4;
+        controller_clone_alloc(0x49, func_80039564);
+        field_802F62E8 = 0;
+        field_802E7DF0 = arena_bump_alloc(func_80065CE0(0x8B));
+        raw_file_load(0x8B, (void *)field_802E7DF0);
+        if (g_stage_selector >= 2) {
+            *(int *)field_802C1870 = 0x100;
+            field_802C187B = 1;
+            func_80080A88(0x216, 1, (int)field_802C1870);
+        }
+    } else {
+        controller_clone_alloc(0x15, func_802ED7A0);
+    }
+    controller_clone_alloc(0x15, func_802EE4D4);
+    controller_clone_alloc(0x15, func_80064010);
+    controller_clone_alloc(0x15, func_80064788);
+    controller_clone_alloc(0x4D, func_8003BAF0);
+    controller_clone_alloc(0x15, func_800385A0);
+    if (g_stage_selector == 9) {
+        field_8009F71C = 4;
+        /* Reusing i and j here gives the ROM register choice in both loops. */
+        i = 0;
+        while ((j = field_802F664C[i++]) >= 0)
+            REGION(j).field38 |= 0x100;
+    }
+    D_800A5F50 = 2;
+}
 
 /* Copies x, y, z of a field_80111FF8 record into the first three words of a
  * field_800C2568 record. */
@@ -161,8 +359,6 @@ void func_802EE4D4(void)
             trigger_window.field0 = 0;
     }
 }
-
-#define REGION(i) field_80111FF8[i]
 
 void func_802F08EC(void)
 {

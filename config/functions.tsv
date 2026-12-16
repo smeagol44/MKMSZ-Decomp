@@ -1572,3 +1572,4 @@ start	end	unit	name	status	compiler	scope
 802F24D0	802F2920	wind_c	func_802F24D0	match	gcc	overlay_wind
 802F08EC	802F0E7C	wind_c	func_802F08EC	match	gcc	overlay_wind
 802EE4D4	802EE9F4	wind_c	func_802EE4D4	match	gcc	overlay_wind
+802ECE30	802ED5E8	wind_c	overlay_wind_func_802ECE30	match	gcc	overlay_wind
