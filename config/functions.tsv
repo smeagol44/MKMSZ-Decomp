@@ -1427,3 +1427,4 @@ start	end	unit	name	status	compiler	scope
 80064B98	80064C18	segment_wp_80064b98	func_80064B98	match	gcc	global
 800054F4	80005524	segment_wp_800054f4	func_800054F4	match	gcc	global
 802F3698	802F37B4	wind_wp_802f3698	func_802F3698	match	gcc	overlay_wind
+80053A98	80053BD8	segment_wp_80053a98	func_80053A98	match	gcc	global
