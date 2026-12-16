@@ -4,16 +4,16 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,457 of 1,459 maintained C functions match, covering 295,148 of 811,908 mapped CPU bytes (36.35%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 15) add 369 exact small and medium functions and 86,868 bytes. Pending Task 8C batch 16 adds 26 exact functions and 5,356 bytes, and pending batch 17 adds 31 more and 5,776 bytes on top of it; neither is merged. The total number of game functions remains unknown.
+**1,489 of 1,491 maintained C functions match, covering 301,044 of 811,908 mapped CPU bytes (37.08%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 15) add 369 exact small and medium functions and 86,868 bytes. Task 8C batch 16 adds 26 exact functions and 5,356 bytes. Pending batch 17 adds 31 more and 5,776 bytes, and pending batch 18 adds 32 more and 5,896 bytes on top of it; neither is merged. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 292,724 |
+| Matching C without fixed registers, excluding the SDK queue | 298,620 |
 | Matching C with fixed registers | 2,388 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 648 |
-| Other locally generated MIPS assembly | 515,688 |
+| Other locally generated MIPS assembly | 509,792 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
