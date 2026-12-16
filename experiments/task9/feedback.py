@@ -12,11 +12,64 @@ ROOT = Path("experiments/task9")
 OUT = Path("build/task9-feedback.jsonl")
 ADDR = 0x8006D204
 
+
 def variants(source):
+    def replace(s, old, new):
+        assert s.count(old) == 1, old
+        return s.replace(old, new)
     yield "base", source
-    yield "signed-scale", source.replace(
+    yield "signed-scale", replace(source,
         "((int)((unsigned)((int)((unsigned)(n) * 112u) >> 8) << 8))",
         "(((n) * 112 >> 8) * 256)")
+    # The stock first short is addressed via a reused pointer register.
+    def angle(s):
+        s = replace(s, "    int dx, bias, x;", "    int dx, bias, x;\n    short *angle = &D_802F1E40;")
+        return replace(replace(s, "D_802F1E40 = -190;", "*angle = -190;"),
+                               "D_802F1E40 = 190;", "*angle = 190;")
+    def render(s):
+        return replace(s, "if (actor->render & 0x10) {\n        bias",
+                       "if (((volatile Actor *)actor)->render & 0x10) {\n        bias")
+    def cond(s):
+        return replace(s, """    x = actor->x;
+    if (actor->render & 0x10)
+        x += dx;
+    else
+        x -= dx;""", """    x = (actor->render & 0x10) ? dx + actor->x : actor->x - dx;""")
+    def ctrl(s):
+        s = replace(s, "    int dx, bias, x;", "    int dx, bias, x, y;")
+        return replace(s, """    view = field_802ECD70;
+    c = g_current_controller;
+    actor = field_802C1900;
+    /* Controller scratch slot 0x6F8 has a pointer view elsewhere. */
+    c->records = (struct Pickup *)(SCALE_WHOLE(view->field2B8) + actor->y);""",
+        """    view = field_802ECD70;
+    y = SCALE_WHOLE(view->field2B8);
+    c = g_current_controller;
+    actor = field_802C1900;
+    c->records = (struct Pickup *)(y + actor->y);""")
+    def tail(s):
+        s = replace(s, "    int dx, bias, x;", "    int dx, bias, x, y;")
+        return replace(s, """    view = field_802ECD70;
+    actor = field_802C1900;
+    D_802F1E7C = 0;
+    bridge_802F1E64 = 7;
+    D_802F1E78 = (SCALE_WHOLE(view->field2B8) + actor->y - 0x1200) >> 8;""",
+        """    D_802F1E74 = (x + bias) >> 8;
+    view = field_802ECD70;
+    actor = field_802C1900;
+    y = SCALE_WHOLE(view->field2B8) + actor->y;
+    D_802F1E7C = 0;
+    bridge_802F1E64 = 7;
+    D_802F1E78 = (y - 0x1200) >> 8;""".replace("    D_802F1E74 = (x + bias) >> 8;\n", ""))
+    yield "angle-local", angle(source)
+    yield "render-volatile", render(source)
+    yield "conditional-expression", cond(source)
+    yield "early-scale", ctrl(source)
+    yield "tail-local", tail(source)
+    yield "angle-render", render(angle(source))
+    yield "angle-conditional", cond(angle(source))
+    yield "conditional-tail", tail(cond(source))
+    yield "angle-conditional-tail", tail(cond(angle(source)))
 
 def main():
     rows = native.records()
