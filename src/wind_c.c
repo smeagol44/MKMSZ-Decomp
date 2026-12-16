@@ -51,7 +51,9 @@ extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
 extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
 extern short field_802F6870;
 extern void func_80035D34(int);
-extern void wind_802EE9F4(void), func_802EE9FC(void), func_802EF774(void);
+/* func_802EE9FC and func_802EF774 read the trigger from a0; the empty
+ * wind_802EE9F4 shows no argument use. */
+extern void wind_802EE9F4(void), func_802EE9FC(Trigger *), func_802EF774(Trigger *);
 extern u32 stage_awards;
 extern u16 field_8009F71C;
 extern short field_802F5FEC[];
@@ -145,10 +147,10 @@ void func_802EE4D4(void)
                         case 0x4000:
                             break;
                         case 0x8000:
-                            func_802EE9FC();
+                            func_802EE9FC(&scene_trigger[i]);
                             break;
                         case 0xC000:
-                            func_802EF774();
+                            func_802EF774(&scene_trigger[i]);
                             break;
                         }
                     }
