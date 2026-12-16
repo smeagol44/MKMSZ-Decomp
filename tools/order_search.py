@@ -14,6 +14,11 @@ the compiled code is the original's).
 
 The window is the lines from the first line that starts with --first up to,
 not including, the first later line that starts with --last.
+
+The unmodified file is scored first. If that baseline can't be scored (no
+result line, for example because the ROM, toolchain or a linker input is
+missing), the search stops at once and prints the checker's output. Later
+candidates that fail to compile or link are skipped.
 """
 import argparse
 import random
@@ -21,6 +26,16 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+RESULT = re.compile(r"^\S+: (EXACT|diff) .*?edits (\d+)", re.M)
+
+
+def parse(out):
+    """Edits from one workbench check result line (0 if exact), else None."""
+    m = RESULT.search(out)
+    if not m:
+        return None
+    return 0 if m[1] == "EXACT" else int(m[2])
 
 
 def main():
@@ -35,6 +50,7 @@ def main():
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--steps", type=int, default=1000)
     p.add_argument("--out", type=Path, default=Path("build/order_search"))
+    p.add_argument("--workbench", default="tools/workbench.py", help=argparse.SUPPRESS)
     a = p.parse_args()
 
     lines = a.file.read_text().splitlines(keepends=True)
@@ -44,29 +60,30 @@ def main():
     work = a.out / f"seed{a.seed}"
     work.mkdir(parents=True, exist_ok=True)
 
-    def score(cand):
+    def check(cand):
         path = work / "candidate.c"
         path.write_text("".join(pre + cand + post))
-        cmd = [sys.executable, "tools/workbench.py", "check", a.scope, a.start, a.end,
+        cmd = [sys.executable, a.workbench, "check", a.scope, a.start, a.end,
                str(path), "--dir", str(work / "check")]
         if a.ld:
             cmd += ["--ld", a.ld]
-        out = subprocess.run(cmd, capture_output=True, text=True).stdout
-        if "EXACT" in out:
-            return 0
-        m = re.search(r"edits (\d+)", out)
-        return int(m[1]) if m else 10**9
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        return parse(r.stdout), r
 
-    rng = random.Random(a.seed)
-    best = score(window)
+    best, r = check(window)
+    if best is None:
+        sys.stderr.write(r.stdout + r.stderr)
+        sys.stderr.write(f"order_search: baseline could not be scored (exit {r.returncode})\n")
+        return 2
     print(f"start {best}", flush=True)
+    rng = random.Random(a.seed)
     for step in range(a.steps):
         if best == 0:
             break
         cand = window[:]
         cand.insert(rng.randrange(len(cand)), cand.pop(rng.randrange(len(cand))))
-        s = score(cand)
-        if s <= best:
+        s, _ = check(cand)
+        if s is not None and s <= best:
             if s < best:
                 print(f"step {step}: {s}", flush=True)
             best, window = s, cand
