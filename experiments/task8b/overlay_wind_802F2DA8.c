@@ -1,17 +1,28 @@
 /* NEAR MISS (not registered): overlay_wind func_802F2DA8, 802F2DA8-802F360C
  * (the range includes the detached epilogue after the final for (;;)).
- * Remaining: 18 edits, all instruction scheduling inside the straight-line
- * block that fills the seven 0x80-byte records at 802F62B0..802F65B0
- * (original keeps the g_current_controller load in a2 and hoists it above the
- * last record stores; here it is loaded later into v1). Statement order
- * permutations of the record stores and constant assignments, int-pointer
- * stores and a 12-minute permuter run did not fix it.
- * Needs these linkage labels (not in config):
- *   overlay_wind.ld: field_802F62B0 field_802F6330 field_802F63B0
- *     field_802F6430 field_802F64B0 field_802F6530 field_802F65B0
- *     func_802ED5E8 func_802F3698 field_802F60A2 field_802F664C field_802F69DC
- *   symbols.ld: func_80035FC0 func_800650EC field_8009F71C field_800EED7A
- *     field_802C11B0 field_802C187B
+ * Single-worker run (2026-12-16): 6 edits, down from 18. Check with
+ *   python3 tools/workbench.py check overlay_wind 802F2DA8 802F360C \
+ *       experiments/task8b/overlay_wind_802F2DA8.c \
+ *       --ld experiments/task8b/overlay_wind_802F2DA8.ld --diff
+ * The .ld file holds the analysis labels this file needs that config/ does
+ * not define yet. They make no claim about original names.
+ *
+ * What changed (all found by tools/order_search.py, then read back):
+ *  - `ticks = 0x78` sits after controller_clone_alloc(0x103, ...). The pseudo
+ *    lives across later calls, so sched1 may hoist its set above this call;
+ *    this order puts g_current_controller in a2 and the li/la sequence before
+ *    the jal into ROM order.
+ *  - dx0/dx1 move into the record fill; this fixes the 65B0 record and the
+ *    a0/a1/s6 placement.
+ * Remaining 6 edits: the ROM stores 62B0.field38 (sw 62E8) before the a->y
+ * load for 6330, and 6330.field38 (sw 6368) right after the a->z load for 6330.
+ * Writing the statements in that memory order (which the ROM requires,
+ * because these struct stores and a->y/a->z loads are dependent in sched1)
+ * gives 20+ edits: sched1 then ranks sw 62F4 (priority 3, after the load)
+ * above sw 62E8 (priority 1), so the 7 is stored too early. The original must
+ * give that store a higher priority or 62F4 a lower one; not found. The
+ * statement order below is therefore NOT the original memory order for these
+ * two stores and must not be promoted as is.
  */
 #include "action_calls.h"
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
@@ -110,8 +121,8 @@ void func_802F2DA8(void)
     field_802F6330.field44 = (a->y >> 8) + 0xC8;
     field_802F62B0.field38 = 7;
     field_802F6330.field48 = a->z >> 8;
-    field_802F6330.field38 = 7;
     field_802F63B0.field44 = (a->y >> 8) + 0xC8;
+    dx0 = 0xE;
     field_802F63B0.field48 = a->z >> 8;
     field_802F63B0.field38 = 7;
     field_802F6430.field44 = (a->y >> 8) + 0xC8;
@@ -124,15 +135,15 @@ void func_802F2DA8(void)
     field_802F6530.field48 = a->z >> 8;
     field_802F6530.field38 = 7;
     field_802F65B0.field44 = (a->y >> 8) + 0xC8;
-    field_802F65B0.field38 = 7;
     field_802F65B0.field48 = a->z >> 8;
-    dx0 = 0xE;
     dx1 = -0xE;
-    ticks = 0x78;
+    field_802F65B0.field38 = 7;
     g_current_controller->args[6] = 0x2000;
+    field_802F6330.field38 = 7;
     g_current_controller->args[7] = 1;
     controller_clone_alloc(0x103, (Process)func_80037CA0);
     g_current_controller->actor = a;
+    ticks = 0x78;
     func_80001F8C(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
     do {
         if (!(counter++ & 0xF)) {
