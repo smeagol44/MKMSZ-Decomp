@@ -1,0 +1,45 @@
+#include "actors.h"
+extern Controller *controller_clone_alloc(int type, Process entry);
+extern void controller_wait(int ticks);
+extern void func_8002B05C(Actor *a, int value);
+extern void func_800382DC(int, int);
+extern void gameplay_sfx_wrapper(int, int, int);
+extern signed char func_800650EC(int);
+extern void pickup_action(void);
+extern void D_80062D60(void);
+extern void D_802EECAC(void);
+extern byte field_8009F988[];
+extern byte field_8009F9E8[];
+extern short field_800BF308;
+extern byte *field_80111FF8;
+extern unsigned short g_stage_selector;
+extern byte *D_802E729C;
+
+void func_802EF0AC(void)
+{
+    int i;
+    int flag;
+
+    g_stage_selector = 5;
+    controller_clone_alloc(0x15, D_80062D60);
+    while (player_actor->x > 0x1B2778 ||
+           ((g_player_controller->action != 0x303) & (g_player_controller->action != 0x305) &&
+            (g_player_controller->action != 0x307) & (g_player_controller->action != 0x30E)))
+        controller_wait(2);
+    func_8002B05C(player_actor, (int)field_8009F988);
+    field_800BF308 = 1;
+    flag = 1;
+    install_action(g_player_controller, D_802EECAC);
+    gameplay_sfx_wrapper(0xCA, 0, func_800650EC(*(int *)(field_80111FF8 + 0x122FC)));
+    for (i = 1; i < *(short *)(field_80111FF8 + 0x100BA) - 1; i++) {
+        func_800382DC(0x40A, 0x390);
+        controller_wait(4);
+    }
+    if (flag) {
+        func_8002B05C(player_actor, (int)field_8009F9E8);
+        field_800BF308 = 0;
+        g_player_controller->request = 1;
+        install_action(g_player_controller, pickup_action);
+    }
+    *(int *)(D_802E729C + 0x784) = 0xDE1;
+}

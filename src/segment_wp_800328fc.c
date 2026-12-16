@@ -1,0 +1,39 @@
+#include "actors.h"
+#include "restart.h"
+void actor_clear_motion(Actor *a);
+void func_80032AF8(Controller *c);
+void func_80053D28(void);
+void func_80057098(void);
+extern int func_8002B690(Actor *);
+extern void func_80032D28(void);
+extern void func_80056A8C(void);
+extern void pickup_action(void);
+extern void func_80003B54(void);
+extern u16 field_800BF308;
+extern int field_800EEC1C;
+
+void func_800328FC(Actor *actor)
+{
+    if ((func_8002B690(actor) & 0xFFFF) == 0x8000) {
+        func_80053D28();
+    }
+    actor_clear_motion(actor);
+    func_80032D28();
+    field_800BF308 = 0;
+    if (g_current_controller == g_player_controller && field_800EEC1C) {
+        g_current_controller->request = 0;
+        RESUME(pickup_action);
+    }
+    if (g_current_controller->field6BE & 1) {
+        func_80032AF8(g_current_controller);
+        g_current_controller->request = 1;
+        RESUME(pickup_action);
+    } else {
+        func_80056A8C();
+        if (g_current_controller->field654 == 0) {
+            func_80057098();
+        } else {
+            RESUME(func_80003B54);
+        }
+    }
+}

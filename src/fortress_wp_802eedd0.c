@@ -1,0 +1,40 @@
+#include "actors.h"
+extern Controller *controller_clone_alloc(int type, Process entry);
+extern void func_80037CD0(int);
+extern void func_8007ACCC(int);
+extern void func_802ECEA4(void);
+extern void func_802F11F4(void);
+extern void func_802EE990(void);
+extern void func_802F0978(void);
+extern short g_stage_selector;
+extern short field_8009A8A0;
+extern u16 amulet_flag;
+extern int field_8009FBF0;
+extern Controller *field_801AE548;
+extern int *D_802C1790;
+extern byte D_8009A8E0;
+extern byte field_800C2458[];
+extern byte field_801AE580[];
+
+void func_802EEDD0(void)
+{
+    int i;
+    field_8009FBF0 = 1;
+    if (*D_802C1790 > 0)
+        func_80037CD0(0);
+    for (i = 0; i < 256; i++)
+        field_800C2458[i] = 1;
+    for (i = 0; i < 256; i++)
+        field_801AE580[i] = 1;
+    field_801AE548 = 0;
+    amulet_flag = 0;
+    D_8009A8E0 = 0;
+    controller_clone_alloc(0x15, func_802ECEA4);
+    if (field_8009A8A0)
+        controller_clone_alloc(0x15, func_802F11F4);
+    if (g_stage_selector == 9) {
+        func_8007ACCC(0x23);
+        controller_clone_alloc(0x15, func_802EE990);
+    }
+    controller_clone_alloc(0x15, func_802F0978);
+}

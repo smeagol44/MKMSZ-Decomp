@@ -1,0 +1,65 @@
+#include "actors.h"
+
+extern Controller *controller_clone_alloc(int type, Process entry);
+extern int raw_file_load(int id, void *dst);
+extern u32 arena_bump_alloc(u32 size);
+extern u32 func_80065CE0(int);
+extern void func_80037CD0(int);
+extern void func_800380EC(void);
+extern void func_802EE34C(void);
+extern void func_800653B0(void);
+extern void func_802EDCE0(void);
+extern void func_800655EC(void);
+extern void func_8003BE94(void);
+extern int field_80111E48;
+extern int view_divisor;
+extern int stage_id;
+extern int field_8009A914;
+extern int view_scale;
+extern int field_802909EC;
+extern byte *pickup_resources;
+extern byte *field_800C25B4;
+extern int *field_802C1790;
+extern byte field_800C2458[];
+extern byte field_801AE580[];
+extern int field_8009A630;
+typedef struct { byte pad[0x3A]; short field3A; byte pad3C[0xC]; } Region;
+extern Region *field_80111FF8;
+extern int field_800C2564;
+extern byte field_800A43EC[];
+
+void func_80065428(void)
+{
+    int i;
+    byte *p;
+    int one;
+    field_80111E48 = 0xFFFF0000;
+    view_divisor = 0x100;
+    stage_id = 5;
+    field_8009A914 = 2;
+    view_scale = 600;
+    field_802909EC = 0x7FF00000;
+    pickup_resources = 0;
+    field_800C25B4 = (byte *)arena_bump_alloc(func_80065CE0(0x21));
+    raw_file_load(0x21, field_800C25B4);
+    if (*field_802C1790 > 0) func_80037CD0(0);
+    one = 1;
+    p = field_800C2458;
+    for (i = 255; i >= 0; i--) p[i] = one;
+    one = 1;
+    p = field_801AE580;
+    for (i = 255; i >= 0; i--) p[i] = one;
+    for (i = 0; i < field_8009A630; i++) {
+        if (field_80111FF8[i].field3A > 0) {
+            g_current_controller->args[6] = i;
+            controller_clone_alloc(0x15, func_800380EC);
+        }
+    }
+    controller_clone_alloc(0x1E, func_802EE34C);
+    controller_clone_alloc(0x50, func_800653B0);
+    field_800C2564 = 1;
+    g_current_controller->arg0 = (int)field_800A43EC;
+    controller_clone_alloc(0x15, func_802EDCE0);
+    controller_clone_alloc(0x15, func_800655EC);
+    controller_clone_alloc(0x50, func_8003BE94);
+}

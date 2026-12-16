@@ -1,0 +1,51 @@
+#include "action_calls.h"
+extern void func_8003F228(void), func_8003F3A4(void), func_8003F5FC(void);
+extern int func_8002BA04(int, int);
+extern void func_80044B34(int, int);
+extern byte *field_800AF340[];
+
+void func_8003F820(void)
+{
+    Actor *a = g_current_controller->actor;
+    Controller *saved;
+    Actor *partner;
+    int i;
+    func_80032880(a);
+    func_8002FE54(1, 10);
+    animation_advance((byte *)a);
+    controller_wait(6);
+    animation_advance((byte *)a);
+    controller_wait(6);
+    animation_advance((byte *)a);
+    saved = controller_clone_alloc(0x800, func_8003F228);
+    saved->field684 = 0;
+    saved->field680 = (u32)g_current_controller;
+    controller_wait(2);
+    saved = g_current_controller;
+    partner = saved->field648;
+    g_current_controller = partner->field4;
+    func_8002FE54(1, 5);
+    g_current_controller = saved;
+    for (i = 0; i < 3; i++) {
+        func_80044B34(0x6E00, 0);
+        controller_wait(2);
+    }
+    func_80044B34(0x6E00, 0);
+    controller_wait(2);
+    if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x38), 0) & 0xFFFF) != 0x8000) {
+        func_80044B34(0x6E00, 0);
+        controller_wait(2);
+        if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x38), 0) & 0xFFFF) != 0x8000) {
+            g_current_controller->field648 = 0;
+            install_action(partner->field4, func_8003F5FC);
+            controller_wait(60);
+            goto end;
+        }
+    }
+    g_current_controller->field648 = 0;
+    install_action(partner->field4, func_8003F3A4);
+    controller_wait(30);
+end:
+    func_80030378(0x4B);
+    func_80031070(6);
+}

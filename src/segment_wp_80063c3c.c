@@ -1,0 +1,24 @@
+#include "actors.h"
+Controller *controller_find_masked(u16 type, u16 mask);
+void controller_wait(int ticks);
+extern void func_80063748(Controller *c);
+extern Controller *g_player_controller;
+
+void func_80063C3C(void)
+{
+    Controller *c;
+    for (;;) {
+        controller_wait(1);
+        if (g_player_controller == 0)
+            continue;
+        c = controller_find_masked(2, 0xFFFF);
+        if (c)
+            func_80063748(c);
+        c = controller_find_masked(3, 0xFFFF);
+        if (c)
+            func_80063748(c);
+        c = controller_find_masked(4, 0xFFFF);
+        if (c)
+            func_80063748(c);
+    }
+}
