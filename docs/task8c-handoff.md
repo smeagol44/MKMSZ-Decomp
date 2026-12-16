@@ -1,6 +1,6 @@
 # Task 8C handoff: what is left after the final round
 
-Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026, when its promotional credit allowance ran out. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds four held functions whose entries the final round traced, for 1,608 if merged. No pool of unattempted functions under 512 bytes remains. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
+Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026 with a final round that stopped when further worker rounds stopped finding matches or evidence, within the promotional credit allowance. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds four held functions whose entries the final round traced, for 1,608 if merged. No pool of unattempted functions under 512 bytes remains. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
 
 All addresses are hexadecimal VMAs. Overlay addresses are in the shared stage window at 802ECE30. "Exact" means a source in the campaign state compiles byte for byte. No ROM data, assembly or extracted assets are reproduced here.
 
