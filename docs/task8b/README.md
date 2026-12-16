@@ -73,7 +73,7 @@ Every claimed target that is still unmatched is released. [ownership.tsv](owners
 
 | Target | Bytes | State |
 |---|---:|---|
-| wind 802F2DA8 | 2,148 | 18 edits, all scheduling in one record-fill block. Source in [experiments/task8b](../../experiments/task8b/overlay_wind_802F2DA8.c) with the labels it needs. |
+| wind 802F2DA8 | 2,148 | 6 edits after the single-worker run ([single-worker.md](single-worker.md)), down from 18. Source in [experiments/task8b](../../experiments/task8b/overlay_wind_802F2DA8.c), labels in the matching `.ld` file. |
 | fortress 802ED6FC | 4,716 | 110 edits, mostly saved-register swaps. Parked, source not kept. |
 | global 8005BFB0 | 6,664 | 352 edits after one round. Not resumed. |
 | 8006A594, actor_list_insert | 516, 132 | See Nonmatches. |
