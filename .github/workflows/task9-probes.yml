@@ -1,0 +1,28 @@
+name: Task 9 candidate-only feedback
+on:
+  push:
+    branches: [pilot/task9-gpt62-period-probes]
+    paths: ['experiments/task9/**', '.github/workflows/task9-probes.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y binutils-mips-linux-gnu qemu-user
+      - run: pip install -r requirements.txt
+      - run: make setup
+      - run: PYTHONPATH=tools python experiments/task9/feedback.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-only-${{ github.sha }}
+          path: build/task9-feedback.jsonl
+          retention-days: 3
+          if-no-files-found: error
