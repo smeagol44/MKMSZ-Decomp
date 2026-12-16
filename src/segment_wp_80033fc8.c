@@ -1,0 +1,44 @@
+#include "actors.h"
+extern void controller_wait(int ticks);
+extern void actor_clear_motion(Actor *a);
+extern u16 func_8002BA04(int a, u16 b);
+extern byte *func_8002FE54(u16 bank, short index);
+extern void animation_rate_init(u16 period);
+extern void animation_rate_advance(void);
+extern void func_800341AC(Actor *actor);
+extern int *field_800AF340[];
+
+u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
+{
+    Actor *a = g_current_controller->actor;
+    a->step = step;
+    g_current_controller->field684 = (Controller *)g_current_controller->args[2];
+    if (rate & 1)
+        rate--;
+    animation_rate_init(rate);
+    func_8002FE54(0, anim);
+    if (a->y < g_current_controller->floor_y) {
+    loop:
+            controller_wait(1);
+            animation_rate_advance();
+            if (*(u32 *)g_current_controller->stream == 0) {
+                if (a->y >= g_current_controller->floor_y)
+                    goto done;
+                if (func_8002BA04(field_800AF340[a->field78][idx], 0) == 0x8000)
+                    return 0x8000;
+            }
+            if (--count == 0) {
+                g_current_controller->field68C = 0;
+                g_current_controller->stream += 4;
+                func_800341AC(a);
+                return 0x4000;
+            }
+        if ((int)a->phase < 0 || a->y < g_current_controller->floor_y)
+            goto loop;
+    }
+done:
+    g_current_controller->field6B2 = 0;
+    actor_clear_motion(a);
+    a->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : a->y;
+    return 0x4000;
+}
