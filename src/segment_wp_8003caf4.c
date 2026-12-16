@@ -1,0 +1,37 @@
+#include "actors.h"
+
+extern int func_8002B6F4(Controller *c);
+extern void func_80032AF8(Controller *c);
+extern u16 func_8003CCA8(Actor *a, int x, int y);
+extern void func_80049D14(int a, void *b);
+extern int func_80074FBC(int v);
+extern void D_8005A5C0(void);
+extern short field_800BF308;
+extern int field_8011200C;
+extern int field_802C0CE8;
+extern int field_802E7230;
+
+void func_8003CAF4(void)
+{
+    u16 action;
+
+    if (func_8002B6F4(g_current_controller) == 0x4000)
+        return;
+    if (func_80074FBC(field_8011200C) < 7)
+        return;
+    if (func_8003CCA8(g_current_controller->actor, 0x98, 0x98) == 0x4000)
+        return;
+    action = g_player_controller->action;
+    if (action == 0x215) return;
+    if (action == 0x1E) return;
+    if (action == 0x1F) return;
+    if (action == 0x30F) return;
+    if (field_800BF308 == 1)
+        return;
+    if (field_802C0CE8 - field_802E7230 < 0x40)
+        return;
+    if (g_player_controller->field656 < 0x60)
+        return;
+    func_80032AF8(g_current_controller);
+    func_80049D14(0, D_8005A5C0);
+}
