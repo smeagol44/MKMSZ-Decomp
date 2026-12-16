@@ -1,0 +1,19 @@
+#include "actors.h"
+
+extern Controller *controller_find_masked(u16 type, u16 mask);
+extern void controller_wait(int ticks);
+extern void func_80028564(void);
+extern int field_8009A9C8;
+extern int field_800EEC1C;
+extern short field_802C1A04;
+
+void func_8001710C(void) {
+    controller_wait(8);
+    while (controller_find_masked(0x101, 0xFFFF))
+        controller_wait(2);
+    while (field_8009A9C8 > 0)
+        controller_wait(2);
+    field_800EEC1C = 0;
+    field_802C1A04 = 1;
+    func_80028564();
+}

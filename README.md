@@ -4,16 +4,16 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,568 of 1,570 maintained C functions match, covering 319,072 of 811,908 mapped CPU bytes (39.30%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 21) add 519 exact small and medium functions and 114,412 bytes. Pending batch 22 adds 18 more and 7,512 bytes; not merged. The total number of game functions remains unknown.
+**1,588 of 1,590 maintained C functions match, covering 327,008 of 811,908 mapped CPU bytes (40.28%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 22) add 537 exact small and medium functions and 121,924 bytes. Pending batch 23 adds 15 more and 996 bytes; not merged. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 316,648 |
+| Matching C without fixed registers, excluding the SDK queue | 324,584 |
 | Matching C with fixed registers | 2,388 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 648 |
-| Other locally generated MIPS assembly | 491,764 |
+| Other locally generated MIPS assembly | 483,828 |
 | Reconstructed file table, action pointers and graphics task data | 2,236 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,876,424 |
