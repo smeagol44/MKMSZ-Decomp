@@ -1,6 +1,6 @@
 # Task 8C handoff: what is left after the final round
 
-Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026 with a final round that stopped when further worker rounds stopped finding matches or evidence, within the promotional credit allowance. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds four held functions whose entries the final round traced, for 1,608 if merged. No unattempted eligible pool was found in this campaign. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
+Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026 with a final round that stopped when further worker rounds stopped finding matches or evidence, within the promotional credit allowance. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds three held functions whose entries the final round traced, for 1,607 if merged. No unattempted eligible pool was found in this campaign. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
 
 All addresses are hexadecimal VMAs. Overlay addresses are in the shared stage window at 802ECE30. "Exact" means a source in the campaign state compiles byte for byte. No ROM data, assembly or extracted assets are reproduced here.
 
@@ -22,16 +22,14 @@ Known entry-taking routines: `controller_clone_alloc` (8002830C, a1), `install_a
 |---|---|---|
 | 8005662C | 128 | +0x78 of resident record 800A1458, particle process jalr 80039AD4. The record is set up by 80056780, which is itself installed by `install_action` at 80033648 |
 | temple 802F174C | 200 | +0x7C of record 802F19DC, passed at 802EDE04..18, jalr 80039A50 |
-| prison 802F1D58 | 236 | slot 7 of zone table 802F26A8, jalr 802F2010 |
 | 8003A370 | 328 | +0x78 of wind records 802F6324 and 802F64A4 (802ED3CC, 802ED420), jalr 80039AD4 |
 
-Caveat: the zone-table slot is reachable in code, but no runtime zone record was decoded to show flag bit 11 set.
 
 ## Leads for Astra (automation, pipeline and boundary evidence)
 
 These are leads, not assignments.
 
-### Exact sources still held (38 from batches 23 to 25, plus 3 older)
+### Exact sources still held (39 from batches 23 to 25, plus 3 older)
 
 **No code reference (33).** A ROM-wide sweep found no `jal` or `j`, no pointer word, and no `lui`/`addiu` pair within 64 instructions for any of these. A loose search of the MKT Rev 2 ROM found no ported copy either. A negative scan leaves these entries unproven. It does not show that they are dead code, and other boundary evidence (a verified loader, a documented entry, cross-build corroboration) could still admit them. The 33 are the 32 keys held as `after_return` only plus 80026BC8, which follows held 80026B70.
 
@@ -39,10 +37,11 @@ These are leads, not assignments.
 * Others: 8002B0D4, 800087F0, 8000877C, 8004D18C, 80034C60, 80034BD0, 80064970, 80008A8C, 80049E10, 80026BC8 (follows held 80026B70), 80027EC0, 80027F3C, 8002B234, 8002EBE0, 80028084, earth 802F3F6C, 8003ACB0, 80034D80, 8004A7B0, 8004CF80, 8005F54C, 80001D3C, 8005DA5C, 8005DC10, 8005ACA0.
 * 800649A0 and 80009420 also have one pointer-shaped word each, but only inside asset files 40 and 8E. These are treated as coincidences.
 
-**Leads with a gap (5, plus the 3 older holds).**
+**Leads with a gap (6, plus the 3 older holds).**
 
 | Function | Bytes | Lead | Missing |
 |---|---|---|---|
+| prison 802F1D58 | 236 | entry proven: slot 7 of the prison zone table 802F26A8, jalr 802F2010 (Mark verified) | resident process 8006D204 writes halfwords to 802F1E40 and 802F1E42, inside this function in the prison bank. It is cloned at 8006F10C in 8006EEEC when s0 == 9. In the bridge bank those addresses are data (halfwords 0 and −120), in fortress, fire and temple they are past the loaded file, and in prison, water, wind and earth they are code. Cite the loader or gating that rules out prison. Also no zone record was decoded to show flag bit 11 set |
 | 8003AEE8 | 284 | entry proven: slot 4 of all three zone tables (fortress 802F174C, prison 802F26A8, earth 802F5DA8), jalr 802F0B64 / 802F2010 / 802F01DC | the exact source declares field_801114EC, field_802ECE1A and field_80111E24 `volatile`, while src/stage_triggers.c declares them plain. Needs a non-volatile form or one agreed canonical declaration |
 | temple 802EEF28 | 348 | a1 of `controller_clone_alloc` at 8000E6B0..B8, inside level-0 entry func_8000E0E0, which loads the temple overlay at 8000E200 | the temple load is skipped when flag 802E72C8 is set (written at 8000E3D8, 8000EA84, 80010274, 80012574). Show it is cleared on level change. Also a dead-epilogue tail |
 | earth 802F535C | 380 | a1 of `controller_clone_alloc` at 8004E1A4..B4 in func_8004E12C, a move handler in tables 800A1190 (index 0x18) and 800A1290 (index 0x1B) | show those move ids occur only in the earth level |
