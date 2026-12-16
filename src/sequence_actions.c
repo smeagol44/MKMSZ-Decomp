@@ -100,9 +100,12 @@ typedef struct {
 
 extern SoundRow field_800A1730[];
 
-void func_80064E90(int slot)
+/* All six direct callers compare the forwarded result with 3.
+ * Call sites: global 80035E08 / 8006D20C, water 802EEE2C,
+ * bridge 802F0FB0, fire 802EF4B4 / 802EF4F4. */
+int func_80064E90(int slot)
 {
-    func_8007EFA0(field_800A1730[slot].sequence);
+    return func_8007EFA0(field_800A1730[slot].sequence);
 }
 
 int func_80065388(int slot)
