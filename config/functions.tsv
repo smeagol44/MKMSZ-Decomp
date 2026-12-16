@@ -1604,3 +1604,4 @@ start	end	unit	name	status	compiler	scope
 8001D520	8001D6EC	segment_wp_8001d520	func_8001D520	match	gcc	global
 8002E104	8002E1FC	segment_wp_8002e104	func_8002E104	match	gcc	global
 8000339C	80003428	segment_wp_8000339c	func_8000339C	match	gcc	global
+80062E08	80062FF0	segment_wp_80062e08	func_80062E08	match	gcc	global
