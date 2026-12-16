@@ -1,0 +1,18 @@
+#include "action_calls.h"
+
+void func_80044B34(int dx, int dy)
+{
+    Controller *saved;
+    Actor *partner;
+    animation_advance((byte *)g_current_controller->actor);
+    saved = g_current_controller;
+    partner = saved->field648;
+    g_current_controller = partner->field4;
+    animation_advance((byte *)partner);
+    if (partner->render & 0x10)
+        partner->x = saved->actor->x - dx;
+    else
+        partner->x = saved->actor->x + dx;
+    partner->y = saved->actor->y + dy;
+    g_current_controller = saved;
+}

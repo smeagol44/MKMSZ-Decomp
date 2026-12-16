@@ -1,0 +1,32 @@
+#include "actors.h"
+void controller_wait(int ticks);
+extern int func_8002B690(Actor *);
+extern void func_800321D0(Actor *, int, int, int, int, int);
+extern void func_80032734(Controller *, Actor *, int);
+extern void func_800328FC(Actor *);
+void func_80052FD8(void);
+void func_800541D4(void);
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+void func_80052EA8(void)
+{
+    Actor *a = g_current_controller->actor;
+    if (func_8002B690(a) == 0x8000) {
+        g_current_controller->args[4] = 0;
+        func_800321D0(a, 0x32666, -0x5A3D7, 0x7851, 5, 30);
+        func_800541D4();
+    } else {
+        func_80032734(g_current_controller, a, 0x73333);
+        g_current_controller->args[7] = 10;
+        do {
+            controller_wait(1);
+            func_80052FD8();
+        } while (--g_current_controller->args[7]);
+    }
+    do {
+        controller_wait(1);
+        func_80052FD8();
+        func_80032734(g_current_controller, a, ABS((int)a->field14 >> 1));
+    } while (ABS((int)a->field14 >> 1) > 0x1000);
+    func_80052FD8();
+    func_800328FC(a);
+}

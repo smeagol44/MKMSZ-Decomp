@@ -1,0 +1,26 @@
+#include "action_calls.h"
+extern void func_80064B98(int, int, int, int, int);
+extern void func_80053028(int, int, int, int);
+extern void func_800556A4(void);
+extern int func_80031DDC(Controller *);
+extern Controller *g_player_controller;
+void func_80001F8C(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
+
+void func_80050ECC(void)
+{
+    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    func_800556A4();
+    if (g_current_controller == g_player_controller) {
+        func_80001F8C(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
+    }
+    func_80053028(0, 0, 4, 0);
+    g_current_controller->stream = func_80031DDC(g_current_controller);
+    g_current_controller->args[6] = (u32) g_current_controller->actor->x;
+    g_current_controller->args[7] = (u32) g_current_controller->actor->y;
+    g_current_controller->arg0 = g_current_controller->actor->z;
+    g_current_controller->args[4] = 0;
+    func_800321D0(g_current_controller->actor, 0, -0xF0A3D, 0x8EE1, 3, 0x31);
+    func_800556A4();
+    func_80054158();
+}

@@ -1,0 +1,20 @@
+#include "actors.h"
+extern int field_802C0FF0;
+extern void func_80031394(Actor *, Actor *);
+Actor *func_8004D05C(Actor *a, int arg1, int arg2, Controller *owner)
+{
+    Controller *g = g_current_controller;
+    Actor *prev = g->actor;
+    Actor *old;
+    g->args[6] = (u32)prev;
+    g->actor->field4 = owner;
+    g->actor = a;
+    old = prev;
+    old->field78 = a->field78;
+    g->field648 = old;
+    old->layer = field_802C0FF0 + 1;
+    if (a->tag == 1) old->tag = 0x700; else old->tag = 0x800;
+    func_80031394(a, old);
+    g_current_controller->args[6] = (u32)old;
+    return old;
+}

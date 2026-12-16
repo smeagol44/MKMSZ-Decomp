@@ -1,0 +1,39 @@
+#include "action_calls.h"
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern int func_8002BA04(int, int);
+extern void func_80030FB0(u16 words, short index);
+extern void func_8005A750(Actor *actor);
+extern byte *field_800AF340[];
+extern u16 field_802ECD88;
+void func_80059FF0(void)
+{
+    Actor *a = g_current_controller->actor;
+    g_current_controller->action = 0x210;
+    func_80032880(a);
+    if (g_current_controller->actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)g_current_controller->actor, -0xACCCC);
+    else
+        player_set_horizontal_velocity((byte *)g_current_controller->actor, 0xACCCC);
+    func_8002FE54(1, 2);
+    animation_rate_init(2);
+    g_current_controller->args[6] = 28;
+    do {
+        controller_wait(1);
+        animation_rate_advance();
+        if (g_current_controller->args[6] < 21 &&
+            (func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x40), 0) & 0xFFFF) == 0x8000) {
+            if (field_802ECD88) break;
+            func_80030FB0(2, 2);
+            player_set_horizontal_velocity((byte *)a, (int)a->field14 >> 1);
+            controller_wait(3);
+            actor_clear_motion(a);
+            controller_wait(16);
+            func_8005A750(a);
+        }
+    } while (--g_current_controller->args[6] && a->field14);
+    actor_clear_motion(a);
+    a->flags = (a->flags & ~8) | 4;
+    g_current_controller->action = 0x613;
+    controller_wait(22);
+    func_8005A750(a);
+}

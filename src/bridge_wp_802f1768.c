@@ -1,0 +1,34 @@
+#include "action_calls.h"
+#include "restart.h"
+typedef struct {
+    byte pad[0x44];
+    int field44;
+} BridgeView;
+extern BridgeView *field_801AE460;
+extern Actor *D_802C19C8;
+extern byte D_802F220C;
+extern int bridge_802F2214;
+extern Controller *bridge_802F2228;
+extern int func_800343E8(void), func_80065200(int);
+extern void func_802F053C(void), bridge_802F0174(int), func_802F059C(void);
+extern void func_80067CD0(int, int), func_80067C34(void);
+
+void func_802F1768(void)
+{
+    int a, b;
+    bridge_802F2228->action = 0x503;
+    if ((u16)func_800343E8() == 0x4000)
+        func_802F053C();
+    bridge_802F0174(1);
+    a = func_80016008(500) == 0x8000 ? 3 : 4;
+    b = 0x21E;
+    gameplay_sfx_wrapper(a, 0, (signed char)func_80065200(D_802C19C8->x));
+    if (func_80016008(500) == 0x8000)
+        b = 0x21D;
+    gameplay_sfx_wrapper(b, 0, (signed char)func_80065200(D_802C19C8->x));
+    func_80067CD0(bridge_802F2214, 4);
+    field_801AE460->field44 = 0;
+    func_80067C34();
+    D_802F220C = 1;
+    RESUME(func_802F059C);
+}

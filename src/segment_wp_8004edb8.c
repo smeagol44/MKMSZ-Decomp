@@ -1,0 +1,33 @@
+#include "action_calls.h"
+extern void func_80030E98(u16, short), func_80053028(int, int, int, int);
+extern void func_800579D4(void);
+extern void func_8005ED88(void), func_800695AC(void);
+extern void player_set_horizontal_velocity(byte *, u32);
+extern int field_8009A8D8;
+
+void func_8004EDB8(void)
+{
+    Actor *actor = g_current_controller->actor;
+    func_80053028(2, 0, 0, 0);
+    gameplay_sfx_wrapper(0x14, 0, func_80064FA4());
+    func_800579D4();
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, 0x39999);
+    else
+        player_set_horizontal_velocity((byte *)actor, -0x39999);
+    g_current_controller->stream = (byte *)g_current_controller->actor->field14;
+    g_current_controller->args[6] = actor->x;
+    g_current_controller->args[7] = actor->y;
+    g_current_controller->arg0 = g_current_controller->actor->z;
+    controller_clone_alloc(0x15, func_8005ED88);
+    if (g_current_controller->field6B2) {
+        g_current_controller->args[4] = 0;
+        func_800321D0(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
+        if (field_8009A8D8)
+            controller_clone_alloc(0x15, func_800695AC);
+        func_80054158();
+        return;
+    }
+    func_80030E98(6, 32);
+    func_800328FC(actor);
+}

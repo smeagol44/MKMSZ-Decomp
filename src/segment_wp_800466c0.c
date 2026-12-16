@@ -1,0 +1,32 @@
+#include "action_calls.h"
+extern void func_80064D08(int, int, int, signed char);
+extern void texture_release(int);
+extern void func_80044AF8(void);
+extern int field_80111DB8;
+extern int field_802E7E08;
+extern int D_802C0FA4;
+void func_800466C0(void)
+{
+    Actor *a;
+    Controller *c;
+    actor_clear_motion(g_current_controller->actor);
+    a = g_current_controller->actor;
+    if (a->render & 0x10)
+        a->x = g_player_controller->actor->x + 0x1E00;
+    else
+        a->x = g_player_controller->actor->x - 0x1E00;
+    g_current_controller->actor->y += 0x1E00;
+    func_80064D08(0x1C4, 4, 0, func_80064FA4());
+    field_80111DB8 = g_current_controller->actor->x;
+    field_802E7E08 = g_current_controller->actor->y - 0xE000;
+    D_802C0FA4 = g_current_controller->actor->z;
+    c = controller_clone_alloc(0x100, func_80044AF8);
+    c->arg0 = field_80111DB8;
+    c->records = (struct Pickup *)field_802E7E08;
+    c->args[0] = D_802C0FA4;
+    func_8002FE54(1, 13);
+    func_80031070(2);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release(g_current_controller->actor->texture102);
+    func_80028564();
+}
