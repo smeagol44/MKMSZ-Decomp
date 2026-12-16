@@ -1,0 +1,65 @@
+#include "actors.h"
+extern Controller *controller_clone_alloc(int, Process);
+extern void func_8004CDF8(Actor *actor);
+extern void func_80064C18(int, int, int);
+extern short field_80111F98;
+extern int field_80111DB8, field_802E7E08, field_802C0FA4;
+extern int field_800A1600;
+extern int field_800A1604;
+extern byte *field_80291C10;
+extern byte field_802C1B88[];
+extern void func_80060A3C(void);
+extern void func_8004AB48(void);
+
+typedef struct {
+    byte pad[0x680];
+    int field680, field684, field688;
+} ControllerWords680;
+
+void func_8004BB64(void)
+{
+    Actor *self;
+    byte *saved_stream;
+    Controller *c;
+    int y, x, z;
+    Actor *a;
+
+    g_current_controller->field69C = 0x100;
+    self = g_current_controller->actor;
+    func_80064C18(1, 0, field_802C1B88[5]);
+    g_current_controller->action = 0x500;
+    a = g_current_controller->actor;
+    a->phase = 0;
+    a->field14 = 0;
+    y = self->y;
+    if (field_80111F98 == 1)
+        y = g_current_controller->actor->y - 0x1E00;
+    else if (field_80111F98 == 2)
+        y += 0xC800;
+    x = g_player_controller->field63C->x;
+    self->y = y;
+    self->x = x;
+    saved_stream = g_current_controller->stream;
+    g_current_controller->stream = (byte *)0xF88;
+    g_current_controller->args[6] = (u32)field_80291C10;
+    g_current_controller->args[7] = 7;
+    field_800A1604 = 1;
+    field_800A1600 = 4;
+    if (g_current_controller->actor->render & 0x10)
+        field_80111DB8 = self->x + 0x3200;
+    else
+        field_80111DB8 = self->x - 0x3200;
+    z = g_current_controller->actor->z;
+    field_802E7E08 = y;
+    ((ControllerWords680 *)g_current_controller)->field684 = y;
+    ((ControllerWords680 *)g_current_controller)->field680 = field_80111DB8;
+    ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
+    field_802C0FA4 = z;
+    controller_clone_alloc(0x100, func_80060A3C);
+    g_current_controller->stream = saved_stream;
+    c = controller_clone_alloc(0x100, func_8004AB48);
+    c->arg0 = field_80111DB8;
+    c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    c->args[0] = field_802C0FA4;
+    func_8004CDF8(self);
+}
