@@ -50,11 +50,7 @@ def main():
         edited, n = re.subn(r"\bvoid func_80064E90\(int slot\)\s*\{\s*func_8007EFA0\(field_800A1730\[slot\]\.sequence\);\s*\}",
                              "int func_80064E90(int slot)\n{\n    return func_8007EFA0(field_800A1730[slot].sequence);\n}", original)
         assert n == 1
-        edited, n = re.subn(r"\bvoid (func_8007EFA0\s*\()", r"int \1", edited)
-        # Declaration may be in a combined extern; inspect and fail rather than silently skip.
-        if not n:
-            edited, n = re.subn(r"\bextern void ([^;]*?),\s*(func_8007EFA0\([^;]*?\))\s*;", r"extern void \1;\nextern int \2;", edited)
-        assert n == 1, "callee declaration not replaced"
+        assert re.search(r"\bextern int [^;]*\bfunc_8007EFA0\(int\)", edited), "callee prototype changed"
         group = [r for r in rows if r["unit"] == unit]
         baseline = {}
         changed = []
