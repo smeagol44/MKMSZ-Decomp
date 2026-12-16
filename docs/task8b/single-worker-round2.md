@@ -23,7 +23,7 @@ Both builds (assembly and mixed) still produce the original ROM, SHA-256 9c18254
 
 | Measure | Value |
 |---|---|
-| Wall time | 10:45 to 11:40 UTC, about 55 minutes, including `make verify` after each match and one full `make test` (about 4.5 minutes). |
+| Wall time | 10:45 to 11:40 UTC by the container clock, about 55 minutes, including `make verify` after each match and one full `make test` (about 4.5 minutes). |
 | Quota used | Not readable from the session. The user tracks it externally. |
 | Concurrent workers | 1. decomp-permuter (4 local processes) and `order_search.py` ran as local scripts, with no agents. |
 
