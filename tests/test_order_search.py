@@ -1,4 +1,4 @@
-"""order_search: unscorable baselines stop; only EXACT is a match. Fake checker.
+"""order_search: unscorable baselines stop; only EXACT is a match (fake checker)."""
 
 import subprocess
 import sys
