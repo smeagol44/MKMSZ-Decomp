@@ -31,3 +31,7 @@ field_802F5C30 = 0x802F5C30;
 func_802F3698 = 0x802F3698;
 func_802F38E8 = 0x802F38E8;
 func_802F3CBC = 0x802F3CBC;
+/* Task 8B round 2 (analysis labels, not original names) */
+field_802F5FEC = 0x802F5FEC;
+field_802F6088 = 0x802F6088;
+field_802F6090 = 0x802F6090;
