@@ -1,12 +1,12 @@
 # Task 8C handoff: what is left after the final round
 
-Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026 with a final round that stopped when further worker rounds stopped finding matches or evidence, within the promotional credit allowance. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds four held functions whose entries the final round traced, for 1,608 if merged. No pool of unattempted functions under 512 bytes remains. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
+Task 8C (small and medium functions under 512 bytes) ended on 16 December 2026 with a final round that stopped when further worker rounds stopped finding matches or evidence, within the promotional credit allowance. Main at `ee6a0dc` has 1,604 exact functions and 332,176 bytes (40.91% of 811,908 mapped CPU bytes). PR #38 adds four held functions whose entries the final round traced, for 1,608 if merged. No unattempted eligible pool was found in this campaign. Everything below needs either new entry evidence, a compiler or policy decision, or a function of 512 bytes or more.
 
 All addresses are hexadecimal VMAs. Overlay addresses are in the shared stage window at 802ECE30. "Exact" means a source in the campaign state compiles byte for byte. No ROM data, assembly or extracted assets are reproduced here.
 
 ## Evidence standard used
 
-A function enters main only with an incoming transfer to its exact entry: a direct `jal`, or a traced data flow that ends in a `jalr` or in a known entry-taking routine. For overlay addresses, the active overlay must also be shown. An `after_return` position, a code start right after `jr ra`, is a hint only. Mark held 42 such functions in PRs #34 and #36.
+This campaign admitted a function only with an incoming transfer to its exact entry: a direct `jal`, or a traced data flow that ends in a `jalr` or in a known entry-taking routine. For overlay addresses, the active overlay also had to be shown. That was the test used for these batches, not the only route into main: independent, scoped boundary evidence can also come from a verified loader, a documented entry, or credible cross-build corroboration. An `after_return` position, a code start right after `jr ra`, is a hint only. Mark held 42 such functions in PRs #34 and #36.
 
 Known entry-taking routines: `controller_clone_alloc` (8002830C, a1), `install_action` (80032CD4, a1), `func_80049D14` (a1), `func_80005FB8` and `func_80005F1C` (they call their argument), the RESTART sequence (+0x8 and +0x6F0, then `func_8007CB84`), `func_8004A0E0` (calls rec+8 of 0x2C records), osCreateThread (8008ECD0), and the jalr table at 800A1170.
 
@@ -27,11 +27,13 @@ Known entry-taking routines: `controller_clone_alloc` (8002830C, a1), `install_a
 
 Caveat: the zone-table slot is reachable in code, but no runtime zone record was decoded to show flag bit 11 set.
 
-## Remaining candidates for Astra (automation, pipeline and boundary policy)
+## Leads for Astra (automation, pipeline and boundary evidence)
+
+These are leads, not assignments.
 
 ### Exact sources still held (38 from batches 23 to 25, plus 3 older)
 
-**No code reference (33).** A ROM-wide sweep found no `jal` or `j`, no pointer word, and no `lui`/`addiu` pair within 64 instructions for any of these. A loose search of the MKT Rev 2 ROM found no ported copy either. They are probably dead code. Only a boundary policy decision could admit them.
+**No code reference (33).** A ROM-wide sweep found no `jal` or `j`, no pointer word, and no `lui`/`addiu` pair within 64 instructions for any of these. A loose search of the MKT Rev 2 ROM found no ported copy either. A negative scan leaves these entries unproven. It does not show that they are dead code, and other boundary evidence (a verified loader, a documented entry, cross-build corroboration) could still admit them. The 33 are the 32 keys held as `after_return` only plus 80026BC8, which follows held 80026B70.
 
 * Tail after an infinite loop (the boundary is ambiguous; the code could be the dead tail of the previous function): 80034550, 80061F44, 8005DDC4, 80061F6C, 8005DDF8, 80063388.
 * Others: 8002B0D4, 800087F0, 8000877C, 8004D18C, 80034C60, 80034BD0, 80064970, 80008A8C, 80049E10, 80026BC8 (follows held 80026B70), 80027EC0, 80027F3C, 8002B234, 8002EBE0, 80028084, earth 802F3F6C, 8003ACB0, 80034D80, 8004A7B0, 8004CF80, 8005F54C, 80001D3C, 8005DA5C, 8005DC10, 8005ACA0.
@@ -64,6 +66,8 @@ Caveat: the zone-table slot is reachable in code, but no runtime zone record was
 
 ## Leads for Opus (512 bytes or more)
 
+These are leads, not assignments.
+
 * **80039564** (3,456 B), the particle process. It is the consumer for the parameter-block mechanism and is a `controller_clone_alloc` a1 root. Decompiling it would document the 0x80-byte record (callbacks +0x74 test, +0x78 response, +0x7C).
 * **80056780** (760 B). It builds record 800A1458 and clones 80039564 (800568EC..80056918). Its entry is installed with `install_action` at 80033648..54.
 * **80056A8C** (708 B). Direct callers 80032A50 and 80054354. It chooses between temple 802ECE5C and fortress 802EFD2C by the level index.
@@ -71,7 +75,7 @@ Caveat: the zone-table slot is reachable in code, but no runtime zone record was
 
 ## Approaches that did not work
 
-* A wider `lui`/`addiu` window (64 instructions) and a ROM-wide pointer scan added no evidence for the 29 unreferenced functions.
+* A wider `lui`/`addiu` window (64 instructions) and a ROM-wide pointer scan added no evidence for the 33 functions without a code reference.
 * MKT Rev 2 comparison, with immediates and call targets masked and up to 20% of words different, found no copy of any held function. The shared Midway code is limited to the context routines in docs/midway.md.
 * 800009AC without `volatile`: statement reordering, array or struct views, pointer-store barriers and `do {} while (0)` all keep a single load. Two extra symbols aliasing the same address reach 10 edits but are an aliasing hack and were not used.
 * 8004E728 and 802EFD2C: about 25 more attempts on register allocation and load order this round, none better than the logged best.
