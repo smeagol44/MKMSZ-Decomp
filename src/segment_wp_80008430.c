@@ -1,0 +1,21 @@
+#include "actors.h"
+extern void actor_clear_motion(Actor *a);
+extern void func_8002FF50(void);
+extern void func_800304C0(Actor *a);
+void func_80008430(void)
+{
+    actor_clear_motion(g_current_controller->actor);
+    g_current_controller->args[3] = (u32)g_current_controller->stream;
+    func_8002FF50();
+    func_800304C0(g_current_controller->actor);
+    g_current_controller->stream -= 4;
+    while (*(u32 *)g_current_controller->stream == 8)
+        g_current_controller->stream += 20;
+    g_current_controller->args[2] = (u32)g_current_controller->stream + 4;
+    while (*(u32 *)(g_current_controller->args[2] - 4) != 1)
+        g_current_controller->args[2] += 4;
+    g_current_controller->args[2] -= 8;
+    if (g_current_controller->args[3] >= (u32)g_current_controller->stream
+        && g_current_controller->args[3] <= g_current_controller->args[2])
+        g_current_controller->stream = (byte *)g_current_controller->args[3];
+}
