@@ -31,11 +31,16 @@ RESULT = re.compile(r"^\S+: (EXACT|diff) .*?edits (\d+)", re.M)
 
 
 def parse(out):
-    """Edits from one workbench check result line (0 if exact), else None."""
+    """(edits, not_exact) from one workbench check result line, else None.
+
+    Only an explicit EXACT counts as a match: a `diff` line can report
+    edits 0 when differing bytes disassemble to the same text (two jal
+    targets both print as `jal <target>`), so it sorts after EXACT.
+    """
     m = RESULT.search(out)
     if not m:
         return None
-    return 0 if m[1] == "EXACT" else int(m[2])
+    return int(m[2]), int(m[1] != "EXACT")
 
 
 def main():
@@ -75,22 +80,23 @@ def main():
         sys.stderr.write(r.stdout + r.stderr)
         sys.stderr.write(f"order_search: baseline could not be scored (exit {r.returncode})\n")
         return 2
-    print(f"start {best}", flush=True)
+    print(f"start {best[0]} edits{'' if best[1] else ' EXACT'}", flush=True)
     rng = random.Random(a.seed)
     for step in range(a.steps):
-        if best == 0:
+        if best == (0, 0):
             break
         cand = window[:]
         cand.insert(rng.randrange(len(cand)), cand.pop(rng.randrange(len(cand))))
         s, _ = check(cand)
         if s is not None and s <= best:
             if s < best:
-                print(f"step {step}: {s}", flush=True)
+                print(f"step {step}: {s[0]} edits{'' if s[1] else ' EXACT'}", flush=True)
             best, window = s, cand
-    result = work / f"best_{best}.c"
+    exact = best == (0, 0)
+    result = work / ("exact.c" if exact else f"best_{best[0]}.c")
     result.write_text("".join(pre + window + post))
-    print(f"best {best}: {result}")
-    return 0 if best == 0 else 1
+    print(f"{'EXACT' if exact else f'best {best[0]} edits'}: {result}")
+    return 0 if exact else 1
 
 
 if __name__ == "__main__":
