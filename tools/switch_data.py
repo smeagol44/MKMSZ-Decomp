@@ -27,18 +27,23 @@ class Table:
         return 4 * self.count
 
     def location(self):
-        """Map a VMA only inside the resident data or this bank's own data tail."""
-        regions = layout()[0]
-        code, = (r for r in regions if r.name == self.scope and r.role == 'cpu')
-        offset = code.start + self.base - code.vma
-        region, = (r for r in regions if r.start <= offset < r.end)
-        require(code.vma <= self.site < code.vma + code.end - code.start
-                and self.site % 4 == self.base % 4 == 0 and 1 < self.count <= 512
-                and region.role == "binary" and offset + self.size <= region.end
-                and (region.name == "resident_data_3" if self.scope == "global"
-                     else region.start == code.end and region.name.endswith("_data")),
-                f"invalid switch location: {self.scope} {self.site:X}")
-        return region.name, offset - region.start
+        require(1 < self.count <= 512, "invalid switch count")
+        return data_location(self.scope, self.site, self.base, self.size)
+
+
+def data_location(scope, site, base, size):
+    """Map a VMA only inside the resident data or this bank's own data tail."""
+    regions = layout()[0]
+    code, = (r for r in regions if r.name == scope and r.role == 'cpu')
+    offset = code.start + base - code.vma
+    region, = (r for r in regions if r.start <= offset < r.end)
+    require(code.vma <= site < code.vma + code.end - code.start
+            and site % 4 == base % 4 == 0
+            and region.role == "binary" and offset + size <= region.end
+            and (region.name == "resident_data_3" if scope == "global"
+                 else region.start == code.end and region.name.endswith("_data")),
+            f"invalid GCC data location: {scope} {site:X}")
+    return region.name, offset - region.start
 
 
 @lru_cache(maxsize=1)

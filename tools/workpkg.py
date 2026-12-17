@@ -730,7 +730,7 @@ def link_script(info, name, source_text=""):
 def compile_candidate(info, source, name, profile, work):
     native.OUT = Path(work)
     native.OUT.mkdir(parents=True, exist_ok=True)
-    from switch_data import for_row, verify as verify_tables
+    from gcc_data import for_row, verify as verify_tables
     # Unbounded probes (e.g. sizing a detached epilogue) are text-only.
     vectors = for_row(info) if "end" in info else ()
     opt = "-O" + profile[3]

@@ -108,7 +108,7 @@ def check(args, rom):
     work = folder / "check"
     work.mkdir(parents=True, exist_ok=True)
     native.OUT = work
-    from switch_data import for_row, verify
+    from gcc_data import for_row, verify
     want = goal(rom, args.scope, start, end)
     vectors = for_row(dict(scope=args.scope, start=f"{start:X}", end=f"{end:X}"))
     try:
