@@ -1632,3 +1632,4 @@ start	end	unit	name	status	compiler	scope
 802ED888	802EDDCC	bridge_event	func_802ED888	match	gcc	overlay_bridge
 800786C0	80078A18	save_list	func_800786C0	match	gcc	global
 802EDC0C	802EE624	water_event	func_802EDC0C	match	gcc	overlay_water
+8005EF5C	8005F368	actor_selector	func_8005EF5C	match	gcc	global
