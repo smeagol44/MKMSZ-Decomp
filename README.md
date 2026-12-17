@@ -16,7 +16,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 | Other locally generated MIPS assembly | 464,860 |
 | Reconstructed file table, action pointers, graphics task data and switch vectors | 2,976 |
 | Generated trailing FF fill | 1,086,624 |
-| Binary passthrough, including boot, RSP, data and packages | 14,875,692 |
+| Binary passthrough, including boot, RSP, data and packages | 14,875,684 |
 | Unclassified post-RSP gap passed through | 24 |
 | **Total** | **16,777,216** |
 
