@@ -1627,3 +1627,6 @@ start	end	unit	name	status	compiler	scope
 8001D754	8001D7F0	segment_wp_8001d754	func_8001D754	match	gcc	global
 8003C2E8	8003C42C	save_read	func_8003C2E8	match	gcc	global
 8003C42C	8003C5CC	save_write	func_8003C42C	match	gcc	global
+80016080	80016300	stage_dispatch	func_80016080	match	gcc	global
+800762C4	800766BC	options_panel	func_800762C4	match	gcc	global
+802ED888	802EDDCC	bridge_event	func_802ED888	match	gcc	overlay_bridge

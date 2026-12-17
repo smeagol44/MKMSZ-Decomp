@@ -5,7 +5,7 @@ int func_80008AF8(void) { return 0x4000; }
 void func_8000B85C(void) {}
 void func_8000B898(void) {}
 void func_80017F70(void) {}
-void func_80017F78(void) {}
+void func_80017F78(int a, int b, int c) {}
 int func_8001CA60(void) { return 0; }
 void func_800439D8(void) {}
 void func_800439E0(void) {}

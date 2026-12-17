@@ -1,3 +1,4 @@
+#include "stage_storage.h"
 /* The 4096 dictionary slots point into the output or the literal buffer
  * immediately following the slots. No strings are copied on insertion. */
 typedef unsigned char byte;
@@ -7,7 +8,7 @@ typedef struct {
     byte *data;
 } Phrase;
 
-extern Phrase *field_801114E8, *field_80112014;
+extern Phrase *field_801114E8;
 extern byte *func_8008E854(byte *, const byte *, u32);
 void func_8007C938(byte *, int, int *, int *);
 
@@ -15,7 +16,7 @@ void func_8007C8C0(void)
 {
     int next, width, i;
     byte *literal;
-    Phrase *table = field_80112014;
+    Phrase *table = (Phrase *)field_80112014;
     i = 0;
     width = 9;
     next = 0;
