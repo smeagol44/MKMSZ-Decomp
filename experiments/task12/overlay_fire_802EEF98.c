@@ -1,6 +1,5 @@
 #include "action_calls.h"
 #include "stage_sound.h"
-#include "trigger_switch.h"
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
