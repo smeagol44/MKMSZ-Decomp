@@ -1,15 +1,15 @@
 {
   "global": {
     "entries": {
-      "confirmed": 1556,
+      "confirmed": 1557,
       "direct_or_documented": 387,
-      "address": 88,
+      "address": 87,
       "after_return": 202
     },
     "bytes": {
-      "confirmed_root_flow": 300660,
+      "confirmed_root_flow": 300816,
       "startup_alignment": 20,
-      "weak_flow": 87232,
+      "weak_flow": 87076,
       "detached_return": 1788,
       "direct_root_flow": 230876,
       "zero_candidate": 1220,
@@ -23,19 +23,19 @@
       "call": 11192,
       "return": 2186,
       "jump": 1823,
+      "case": 246,
       "jalr": 137,
       "trap": 114,
-      "case": 246,
       "eret": 2,
       "saved_return": 1,
       "tail_candidate": 3,
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 301040,
-    "direct": 531916,
-    "linked_roots": 1852,
-    "linked_bytes": 462864
+    "strong": 301196,
+    "direct": 532072,
+    "linked_roots": 1854,
+    "linked_bytes": 463476
   },
   "overlay_water": {
     "entries": {
@@ -239,15 +239,15 @@
   },
   "total": {
     "entries": {
-      "confirmed": 1705,
+      "confirmed": 1706,
       "direct_or_documented": 464,
-      "address": 107,
+      "address": 106,
       "after_return": 219
     },
     "bytes": {
-      "confirmed_root_flow": 360680,
+      "confirmed_root_flow": 360836,
       "startup_alignment": 20,
-      "weak_flow": 120116,
+      "weak_flow": 119960,
       "detached_return": 4748,
       "direct_root_flow": 324728,
       "zero_candidate": 1220,
@@ -261,22 +261,22 @@
       "call": 14143,
       "return": 2372,
       "jump": 2450,
+      "case": 395,
       "jalr": 140,
       "trap": 128,
-      "case": 395,
       "eret": 2,
       "saved_return": 1,
       "tail_candidate": 3,
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 361060,
-    "direct": 685788,
-    "linked_roots": 2010,
-    "linked_bytes": 531404,
-    "reviewed_functions": 1701,
-    "reviewed_bytes": 360832,
-    "matching_outside_flow": 1720,
+    "strong": 361216,
+    "direct": 685944,
+    "linked_roots": 2012,
+    "linked_bytes": 532016,
+    "reviewed_functions": 1702,
+    "reviewed_bytes": 361008,
+    "matching_outside_flow": 1740,
     "flow_bytes": 805904
   }
 }
