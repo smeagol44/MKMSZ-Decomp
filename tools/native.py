@@ -202,7 +202,7 @@ def ido_unit(group, rows, opt):
 
 def compile_all(opt="-O2", *, vectors=None, only=None):
     """Keep full symbol visibility even when a diagnostic selects a few functions."""
-    from switch_data import for_row, verify
+    from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
     functions = {}
@@ -219,7 +219,7 @@ def compile_all(opt="-O2", *, vectors=None, only=None):
             continue
         tables = tuple(t for r in group for t in planned[r["name"]])
         if tables and len(group) != 1:
-            raise ValueError(f"{unit} needs an isolated switch unit")
+            raise ValueError(f"{unit} needs an isolated GCC data unit")
         bodies = dict(compile_unit(unit, opt, tables=tables))
         if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
             raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")

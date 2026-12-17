@@ -89,3 +89,20 @@ Each compiled function is linked at its own address. Its ELF symbol size exclude
 Run `make sdk ROM=/path/to/MKMSZ.z64 ULTRA=/path/to/ultralib`. The pinned ultralib checkout is read only. The script compiles 15 units for each H/I/J/K/L configuration, retaining instruction bits and masking only ELF-declared HI16, LO16 and target-26 operands. It searches for each sufficiently anchored signature across resident code. See `build/sdk.json`.
 
 H and I each returned 15 unique hits in 18 function records. J returned 13 in 19, K and L each 13 in 20. H/I discriminate via osInitialize at 8008EE50 (528 bytes, 37 relocations) and osAiSetFrequency at 8008A3D0 (296 bytes, seven relocations). osCreateThread at 8008ECD0 is shared. The H/I panel missed osAiSetNextBuffer, osContStartReadData and __osPackReadData. These are source-configuration probes with controlled flags, including NDEBUG and FINALROM. Upstream full archive flags vary. H especially is exploratory. A specific SDK revision remains unresolved. A separate n64sym scan corroborated several thread addresses and emitted conflicting address aliases, so no automatic bulk renaming was applied. SDK signature hits contribute zero matched C bytes.
+
+### GCC conversion doubles
+
+For one isolated GCC unit, `config/gcc_doubles.tsv` records the scope,
+`ldc1` site, data VMA and SHA-256 of the referenced double. Use ordinary
+`gcc2` in a package trial or `workbench.py check`. The assembler can
+introduce this data from `li.d` even when cc1 emits no section directive.
+The verifier requires a local HI16/LO16 pair with zero addend, the linked
+load at the catalogued address, the expected eight bytes and zero padding.
+Only the eight verified bytes replace data in mixed and external SDK builds.
+Additional literals, switch vectors in the same unit and other pool layouts
+need separate evidence.
+
+At 80071498 the load at 800714B4 references 2^32 at 800AD790 for unsigned
+conversion. The fallback at 80089BC0 takes the square root of the float
+argument and returns a float. The linker alias `sqrtf` lets GCC recognize
+the built-in. This is a build label, with no claim of original naming.
