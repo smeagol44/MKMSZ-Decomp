@@ -83,6 +83,9 @@ def render(history, snapshot):
         # Keep milestone labels legible when the series grows.
         if len(series) > 9 and i not in (0, len(series)-1) and i % math.ceil(len(series)/8):
             continue
+        # A thinned-in label too close to the final one would overlap it.
+        if 0 < i < len(series)-1 and points[-1][0] - x < w // 8:
+            continue
         out.extend([
             f'<circle cx="{x}" cy="{y}" r="4" fill="#64d8ff"/>',
             f'<text x="{x}" y="{y-9}" text-anchor="middle" font-size="11">{s/t*100:.2f}%</text>',

@@ -45,9 +45,6 @@
 <circle cx="637" cy="194" r="4" fill="#64d8ff"/>
 <text x="637" y="185" text-anchor="middle" font-size="11">42.02%</text>
 <text x="637" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8D batch 28</text>
-<circle cx="732" cy="192" r="4" fill="#64d8ff"/>
-<text x="732" y="183" text-anchor="middle" font-size="11">42.93%</text>
-<text x="732" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 11 Water events</text>
 <circle cx="752" cy="191" r="4" fill="#64d8ff"/>
 <text x="752" y="182" text-anchor="middle" font-size="11">43.04%</text>
 <text x="752" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 11 debug switch</text>
