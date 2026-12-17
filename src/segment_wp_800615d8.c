@@ -1,5 +1,5 @@
 #include "actors.h"
-extern short field_800C1F80[];
+extern u16 field_800C1F80[];
 void func_800615D8(short v)
 {
     int i;

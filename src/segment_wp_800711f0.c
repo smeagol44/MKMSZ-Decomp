@@ -1,9 +1,4 @@
-typedef struct {
-    short m[3][3];
-    int x, y, z;
-} Transform;
-
-extern Transform field_802C1768;
+#include "transform.h"
 
 void func_800711F0(Transform *out)
 {
