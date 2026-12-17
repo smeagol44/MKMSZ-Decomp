@@ -1621,3 +1621,4 @@ start	end	unit	name	status	compiler	scope
 80000A70	80000B20	segment_wp_80000a70	func_80000A70	match	gcc	global
 8004E728	8004E8E4	segment_wp_8004e728	func_8004E728	match	gcc	global
 80070ECC	80070FD0	segment_wp_80070ecc	func_80070ECC	match	gcc	global
+80027E90	80027EC0	segment_wp_80027e90	func_80027E90	match	gcc	global
