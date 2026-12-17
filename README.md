@@ -4,7 +4,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,619 of 1,621 maintained C functions match, covering 341,140 of 811,908 mapped CPU bytes (42.02%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 27) add 571 exact small and medium functions and 128,744 bytes. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Pending batch 28 (stacked on the switch PR) adds 4 more and 984 bytes; not merged. The total number of game functions remains unknown.
+**1,619 of 1,621 maintained C functions match, covering 341,140 of 811,908 mapped CPU bytes (42.02%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C work packages (batches 1 to 28) add 575 exact small and medium functions and 129,728 bytes. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
