@@ -1,7 +1,8 @@
 #include "transform.h"
 extern int field_80111DBC;
-void func_800710F0(unsigned short in[3][3])
+void func_800710F0(void *arg)
 {
+    unsigned short (*in)[3] = arg;
     int i, j, bit;
     float f;
     bit = 0;

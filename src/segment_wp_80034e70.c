@@ -1,6 +1,6 @@
 #include "actors.h"
-extern void func_80070828(int *n, int arg);
-void func_80034E70(int *a, int *b, int *c, int arg)
+extern void func_80070828(int *v, short *out);
+void func_80034E70(int *a, int *b, int *c, short *out)
 {
     int v[3];
     int u[3];
@@ -15,5 +15,5 @@ void func_80034E70(int *a, int *b, int *c, int arg)
     n[0] = v[1] * u[2] - v[2] * u[1];
     n[1] = v[2] * u[0] - v[0] * u[2];
     n[2] = v[0] * u[1] - v[1] * u[0];
-    func_80070828(n, arg);
+    func_80070828(n, out);
 }

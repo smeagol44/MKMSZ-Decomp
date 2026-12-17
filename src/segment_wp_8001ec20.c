@@ -9,7 +9,7 @@ typedef struct Node {
 extern Node field_802D0E40[];
 extern u16 field_800C1F80[];
 extern void (*field_8009F708[])(Node *);
-extern void func_8001D754(Node *);
+extern void func_8001D754(void *);
 
 void func_8001EC20(void)
 {
