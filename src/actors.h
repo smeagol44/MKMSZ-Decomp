@@ -103,7 +103,7 @@ typedef struct Controller {
     u16 field6CA, field6CC;
     byte pad6CE[2];
     short field6D0;
-    byte pad6D2[2];
+    short field6D2;
     short field6D4;
     byte pad6D6[2];
     u16 type;
