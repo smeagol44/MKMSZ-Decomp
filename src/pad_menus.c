@@ -1,3 +1,4 @@
+#include "save_buffer.h"
 #include "action_calls.h"
 
 /* Task 8B W4: pad-driven menu screens in the resident segment around
@@ -51,32 +52,6 @@ typedef struct {
     byte *e[9];
 } NameTable9;
 
-typedef struct {
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-    int f10[10];
-    int f38[8];
-    int f58;
-    int f5C;
-    int f60;
-    int f64;
-    int f68;
-    int f6C;
-    int f70;
-    int f74;
-    int f78;
-} SaveRecord;
-
-typedef struct {
-    int f0;
-    int used[14];
-    byte pad3C[0x20];
-    SaveRecord records[14];
-} SaveBuffer;
-
-extern SaveBuffer field_800B9BE0;
 extern short field_801114C8[8];
 extern short field_802C0F94, field_8009AFF6;
 extern char field_800A632C[5];
@@ -100,7 +75,7 @@ extern int func_8007C128(int, int, byte **);
 extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
 extern int func_800786C0(short *, short *, short *, short *);
 extern void func_80078A18(int);
-extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
+extern int func_8003C1D0(void), func_8003C2A0(void);
 extern int func_8007AD84(int, Controller *);
 extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
 extern void func_800762C4(Controller *);
@@ -697,24 +672,24 @@ void func_80078A18(int slot)
     int i;
     int value;
 
-    stage_id = field_800B9BE0.records[slot].f4;
-    field_800A5FAA = field_800B9BE0.records[slot].f8;
-    lives = field_800B9BE0.records[slot].f74;
-    field_8011200C = field_800B9BE0.records[slot].fC;
+    stage_id = field_800B9BE0.fields.records[slot].f4;
+    field_800A5FAA = field_800B9BE0.fields.records[slot].f8;
+    lives = field_800B9BE0.fields.records[slot].f74;
+    field_8011200C = field_800B9BE0.fields.records[slot].fC;
     for (i = 0; i < 10; i++) {
-        g_live_inventory[i] = field_800B9BE0.records[slot].f10[i];
+        g_live_inventory[i] = field_800B9BE0.fields.records[slot].f10[i];
     }
     for (i = 0; i < 8; i++) {
-        field_801114C8[i] = field_800B9BE0.records[slot].f38[i];
+        field_801114C8[i] = field_800B9BE0.fields.records[slot].f38[i];
     }
-    field_800A5FA8 = difficulty = field_800B9BE0.records[slot].f58;
-    field_800A5FA4 = field_800B9BE0.records[slot].f5C;
-    field_800A5FA6 = field_800B9BE0.records[slot].f60;
-    field_800A5FAE = value = field_800B9BE0.records[slot].f64;
+    field_800A5FA8 = difficulty = field_800B9BE0.fields.records[slot].f58;
+    field_800A5FA4 = field_800B9BE0.fields.records[slot].f5C;
+    field_800A5FA6 = field_800B9BE0.fields.records[slot].f60;
+    field_800A5FAE = value = field_800B9BE0.fields.records[slot].f64;
     func_8007FF14(value);
-    field_8009A8CC = field_800B9BE0.records[slot].f68;
-    field_800A5FAC = field_800B9BE0.records[slot].f6C;
-    field_801AE45C = field_800B9BE0.records[slot].f78;
+    field_8009A8CC = field_800B9BE0.fields.records[slot].f68;
+    field_800A5FAC = field_800B9BE0.fields.records[slot].f6C;
+    field_801AE45C = field_800B9BE0.fields.records[slot].f78;
     controller_remove_masked(0, 0);
     func_8007F548();
     func_80064AF4();
@@ -764,20 +739,20 @@ void func_80078C40(void)
             best = -1;
             max = -1;
             for (i = 0; i < 14; i++) {
-                if (field_800B9BE0.used[i] == 0 && max < field_800B9BE0.records[i].f0) {
-                    max = field_800B9BE0.records[i].f0;
+                if (field_800B9BE0.fields.used[i] == 0 && max < field_800B9BE0.fields.records[i].f0) {
+                    max = field_800B9BE0.fields.records[i].f0;
                     best = i;
                 }
             }
             if (best != -1) {
-                field_800A5FA8 = difficulty = field_800B9BE0.records[best].f58;
-                field_800A5FAA = field_800B9BE0.records[best].f8;
-                field_800A5FAC = field_800B9BE0.records[best].f6C;
-                field_800A5FA4 = field_800B9BE0.records[best].f5C;
-                field_800A5FA6 = field_800B9BE0.records[best].f60;
-                field_800A5FAE = field_800B9BE0.records[best].f64;
+                field_800A5FA8 = difficulty = field_800B9BE0.fields.records[best].f58;
+                field_800A5FAA = field_800B9BE0.fields.records[best].f8;
+                field_800A5FAC = field_800B9BE0.fields.records[best].f6C;
+                field_800A5FA4 = field_800B9BE0.fields.records[best].f5C;
+                field_800A5FA6 = field_800B9BE0.fields.records[best].f60;
+                field_800A5FAE = field_800B9BE0.fields.records[best].f64;
                 for (i = 0; i < 8; i++) {
-                    field_801114C8[i] = field_800B9BE0.records[best].f38[i];
+                    field_801114C8[i] = field_800B9BE0.fields.records[best].f38[i];
                 }
             }
         }
@@ -947,7 +922,7 @@ int func_80079A00(Controller *self)
 
 /* Same list as func_8007816C after a 150-frame message. Button 2 on an
    entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
-   confirming choice 1 sets field_800B9BE0.used[ids[sel]] = 1. The exit row
+   confirming choice 1 sets field_800B9BE0.fields.used[ids[sel]] = 1. The exit row
    returns 2 when any entry was changed, else 3. Hypothesis: a delete-save
    screen. */
 int func_80079F3C(Controller *self)
@@ -1018,7 +993,7 @@ int func_80079F3C(Controller *self)
                 confirm = 0;
                 if (choice == 1) {
                     changed = 1;
-                    field_800B9BE0.used[ids[sel]] = choice;
+                    field_800B9BE0.fields.used[ids[sel]] = choice;
                 }
             }
         }
