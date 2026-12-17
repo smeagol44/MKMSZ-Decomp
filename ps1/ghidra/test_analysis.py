@@ -56,6 +56,25 @@ class Unit(unittest.TestCase):
             with self.assertRaises(ValueError): a.checked(raw[:-1]+b"\xff",e)
             with self.assertRaises(ValueError): a.header(raw[:-1])
             with self.assertRaises(ValueError): a.source_files(inp/e["file"],m,a.records(m))
+    def test_wiki_landmarks(self):
+        m=json.loads(a.DEFAULT.read_text())
+        result=a.wiki_metadata(m,0x80010000)
+        self.assertEqual(result["landmarks"][0]["kind"],"data_anchor")
+        self.assertEqual(result["landmarks"][0]["file_offset"],0x800)
+        row=a.wiki_metadata(m,0x80012F2C)["landmarks"][0]
+        self.assertEqual(row["query_offset"],4)
+        self.assertEqual(row["size"],207*4)
+        self.assertEqual(a.wiki_metadata(m,0x80013264)["landmarks"][0]["va"],"0x80013264")
+        row=a.wiki_metadata(m,0x800D8150)["landmarks"][0]
+        self.assertIsNone(row["file_offset"])
+        self.assertEqual(row["storage"],"runtime_ram")
+        row=a.wiki_metadata(m,0x800D7DC4)["landmarks"][0]
+        self.assertEqual(row["storage"],"file_backed_startup_cleared")
+        self.assertEqual(a.wiki_metadata(m,0x80049530)["landmarks"][0]["evidence"],"wiki_candidate")
+        self.assertEqual(a.wiki_metadata(m,0x80130FF8)["landmarks"],[])
+        self.assertEqual(len(a.wiki_metadata(m)["landmarks"]),63)
+        with self.assertRaises(ValueError): a.wiki_metadata(m,-1)
+        with self.assertRaises(ValueError): a.wiki_metadata({**m,"revision":"SYNTHETIC"})
     def test_track_read_and_reject(self):
         # Tiny Mode 2 Form 1 synthetic sectors; no ECC claim or need for a disc.
         raw=bytes((n%251 for n in range(2049)))

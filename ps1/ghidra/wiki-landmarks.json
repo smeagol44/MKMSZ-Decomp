@@ -1,0 +1,681 @@
+{
+  "schema_version": 1,
+  "target": {
+    "platform": "PS1",
+    "revision": "SLUS-00476 USA",
+    "exe_sha256": "45a937ac7785af328ae90cba37924b7b7c423ef01c28c116f193e1c1c0d0f1cd"
+  },
+  "source_revision": "09c96fd6dbd3e73ce7c227c7ab6708040158d4a9",
+  "sources": {
+    "ps1": {
+      "path": "wiki/PS1-Research.md",
+      "url": "https://github.com/smeagol44/MKMSZ-Randomizer/blob/09c96fd6dbd3e73ce7c227c7ab6708040158d4a9/wiki/PS1-Research.md",
+      "git_blob_sha": "ccbfa10263daf0be202c65377f52c2b4d10bea7a"
+    },
+    "comparison": {
+      "path": "wiki/N64-PS1-Comparison.md",
+      "url": "https://github.com/smeagol44/MKMSZ-Randomizer/blob/09c96fd6dbd3e73ce7c227c7ab6708040158d4a9/wiki/N64-PS1-Comparison.md",
+      "git_blob_sha": "2c3f86a5051d88e2e07721d94a485b4fd9f91371"
+    }
+  },
+  "note": "Reporting existing Wiki evidence, not independently revalidating the bytes, function boundaries, signatures, or runtime behavior. Never automatically seed, rename or type Ghidra from these records. A size identifies a Wiki-reported data extent; unsized records match only their start.",
+  "landmarks": [
+    {
+      "group": "resources",
+      "va": "0x80012F28",
+      "kind": "data_range",
+      "description": "207-entry resource location table",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ],
+      "size": 828
+    },
+    {
+      "group": "resources",
+      "va": "0x80013264",
+      "kind": "data_range",
+      "description": "207-entry resource size table",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ],
+      "size": 828
+    },
+    {
+      "group": "selector",
+      "va": "0x8002A688",
+      "kind": "code_hint",
+      "description": "Stage selector",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x8000D0B8"
+    },
+    {
+      "group": "selector",
+      "va": "0x800136F4",
+      "kind": "data_anchor",
+      "description": "Stage selection string",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "selector",
+      "va": "0x800AC40C",
+      "kind": "data_range",
+      "description": "11 stage label pointers",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ],
+      "size": 44
+    },
+    {
+      "group": "selector",
+      "va": "0x800D8150",
+      "kind": "global",
+      "description": "Selected stage index",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x800C11E0"
+    },
+    {
+      "group": "selector",
+      "va": "0x80031E98",
+      "kind": "code_hint",
+      "description": "Selector confirm handler",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "selector",
+      "va": "0x8002A9E0",
+      "kind": "call_site",
+      "description": "Normal title START call; not an entry hint",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x8005499C",
+      "kind": "code_hint",
+      "description": "Pickup-manager lead; 0x30-byte record grammar, 84 ordinary locations",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x80038ACC"
+    },
+    {
+      "group": "pickups",
+      "va": "0x800D82F4",
+      "kind": "global",
+      "description": "Stage-local resource-table root",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x800547CC",
+      "kind": "code_hint",
+      "description": "Potion callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x800547FC",
+      "kind": "code_hint",
+      "description": "Shield callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x8005482C",
+      "kind": "code_hint",
+      "description": "Eye callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x8005485C",
+      "kind": "code_hint",
+      "description": "Formula callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x8005488C",
+      "kind": "code_hint",
+      "description": "Herbs callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x800548BC",
+      "kind": "code_hint",
+      "description": "Health urn callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x800548EC",
+      "kind": "code_hint",
+      "description": "Extra-life family callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x80054960",
+      "kind": "code_hint",
+      "description": "Strength urn callback",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x800545A4",
+      "kind": "code_location",
+      "description": "Approximate key/special path; not a verified entry",
+      "evidence": "wiki_candidate",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "pickups",
+      "va": "0x80054654",
+      "kind": "code_location",
+      "description": "Approximate key/special path; not a verified entry",
+      "evidence": "wiki_candidate",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "inventory",
+      "va": "0x800ACE28",
+      "kind": "data_range",
+      "description": "Mutable ten-word inventory",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "size": 40,
+      "n64_va": "0x800A600C"
+    },
+    {
+      "group": "inventory",
+      "va": "0x8004C0B0",
+      "kind": "code_hint",
+      "description": "Inventory insertion",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x80075448"
+    },
+    {
+      "group": "enemy",
+      "va": "0x8003955C",
+      "kind": "code_hint",
+      "description": "Enemy stream/actor chain element 1",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80039A3C",
+      "kind": "code_hint",
+      "description": "Enemy stream/actor chain element 2",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80039B50",
+      "kind": "code_hint",
+      "description": "Enemy stream/actor chain element 3",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80041BF0",
+      "kind": "code_hint",
+      "description": "Enemy stream/actor chain element 4",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800D7E80",
+      "kind": "global",
+      "description": "Current enemy stream pointer",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80013940",
+      "kind": "data_anchor",
+      "description": "Enemy opcode table",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010000",
+      "kind": "data_anchor",
+      "description": "Temple enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010178",
+      "kind": "data_anchor",
+      "description": "Earth enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x8001025C",
+      "kind": "data_anchor",
+      "description": "Water enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800103A4",
+      "kind": "data_anchor",
+      "description": "Wind enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010684",
+      "kind": "data_anchor",
+      "description": "Fortress ordinary enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800108F8",
+      "kind": "data_anchor",
+      "description": "Prison enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010B6C",
+      "kind": "data_anchor",
+      "description": "Fire ordinary enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010D30",
+      "kind": "data_anchor",
+      "description": "Fire special enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010D58",
+      "kind": "data_anchor",
+      "description": "Bridge enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x80010F64",
+      "kind": "data_anchor",
+      "description": "Fortress special enemy stream start in resident payload; extent not established here",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800D7F98",
+      "kind": "global",
+      "description": "Type 1 resource slot; PS1 file 0x92",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800D8200",
+      "kind": "global",
+      "description": "Type 9 resource slot; PS1 file 0x28",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "enemy",
+      "va": "0x800D81EC",
+      "kind": "global",
+      "description": "Type 0xA resource slot; PS1 file 0x20",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "test_characters",
+      "va": "0x800AC43C",
+      "kind": "data_range",
+      "description": "25 test-character records, 0x1C bytes per record",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ],
+      "size": 700
+    },
+    {
+      "group": "test_characters",
+      "va": "0x800AC6F8",
+      "kind": "data_anchor",
+      "description": "Test-character name area",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "test_characters",
+      "va": "0x800D7E48",
+      "kind": "global",
+      "description": "Test-character selection",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "test_characters",
+      "va": "0x8009034C",
+      "kind": "data_anchor",
+      "description": "Generic fighter resource/palette table; type 0x12 and 0x11 differ",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "ai",
+      "va": "0x80010FC8",
+      "kind": "data_anchor",
+      "description": "Per-type AI/control table; Wiki reports endian-equivalent/confirmed data lineage, not code equivalence",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x800AF340"
+    },
+    {
+      "group": "ai",
+      "va": "0x800114E8",
+      "kind": "data_anchor",
+      "description": "Type-0x12 list; Wiki reports endian-equivalent/confirmed data lineage, not code equivalence",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x800AF860"
+    },
+    {
+      "group": "ai",
+      "va": "0x80011554",
+      "kind": "data_anchor",
+      "description": "First type-0x12 condition record; Wiki reports endian-equivalent/confirmed data lineage, not code equivalence",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x800AF8CC"
+    },
+    {
+      "group": "ai",
+      "va": "0x80012B08",
+      "kind": "data_anchor",
+      "description": "Shared descriptor sentinel; Wiki reports endian-equivalent/confirmed data lineage, not code equivalence",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x800B0E80"
+    },
+    {
+      "group": "ai",
+      "va": "0x80075B84",
+      "kind": "code_hint",
+      "description": "AI condition evaluator chain element 1",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "ai",
+      "va": "0x80075C6C",
+      "kind": "code_hint",
+      "description": "AI condition evaluator chain element 2",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "ai",
+      "va": "0x8003D6BC",
+      "kind": "code_hint",
+      "description": "AI condition evaluator chain element 3",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "ai",
+      "va": "0x8003D7AC",
+      "kind": "code_hint",
+      "description": "AI condition evaluator chain element 4",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x80090B94",
+      "kind": "code_hint",
+      "description": "Memory-card checksum routine",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x80090BCC",
+      "kind": "code_hint",
+      "description": "Memory-card initialization",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x800D76A8",
+      "kind": "global",
+      "description": "Stage save-related field",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x800D7DC4",
+      "kind": "global",
+      "description": "XP save-related field",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x800D7D48",
+      "kind": "global",
+      "description": "Lives save-related field",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "save",
+      "va": "0x800E8184",
+      "kind": "global",
+      "description": "Continues save-related field",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "text",
+      "va": "0x8004ACD4",
+      "kind": "code_hint",
+      "description": "Text rendering",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x80073E74"
+    },
+    {
+      "group": "text",
+      "va": "0x8004A920",
+      "kind": "code_hint",
+      "description": "Glyph rendering",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1"
+      ]
+    },
+    {
+      "group": "text",
+      "va": "0x8004AEEC",
+      "kind": "code_hint",
+      "description": "Text width",
+      "evidence": "wiki_static",
+      "sources": [
+        "ps1",
+        "comparison"
+      ],
+      "n64_va": "0x80074084"
+    },
+    {
+      "group": "text",
+      "va": "0x80049530",
+      "kind": "code_location",
+      "description": "Partially mapped UI function; not a certified persistent HUD hook",
+      "evidence": "wiki_candidate",
+      "sources": [
+        "ps1"
+      ]
+    }
+  ]
+}

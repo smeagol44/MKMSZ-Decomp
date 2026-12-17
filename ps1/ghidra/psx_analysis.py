@@ -382,6 +382,37 @@ def external_metadata(args, manifest):
             "external_seed":any(line.strip().lower()==hex(va) for line in seeds),
             "note":"External annotations only; not original symbols or independently verified signatures."}
 
+def wiki_metadata(manifest, va=None):
+    """Read pinned Wiki landmarks without opening or modifying Ghidra."""
+    evidence = json.loads((HERE / "wiki-landmarks.json").read_text())
+    expected = {"platform":manifest["platform"], "revision":manifest["revision"],
+                "exe_sha256":manifest["exe"]["sha256"]}
+    if evidence["target"] != expected:
+        raise ValueError("Wiki target identity mismatch")
+    exe = manifest["exe"]
+    base, end = number(exe["base"]), number(exe["base"]) + exe["payload"]
+    bss_start, bss_end = number(exe["bss_start"]), number(exe["bss_end"])
+    if va is not None and not 0 <= va <= 0xffffffff:
+        raise ValueError("Wiki query requires a 32-bit PS1 virtual address")
+    matches = []
+    for row in evidence["landmarks"]:
+        start = number(row["va"])
+        # An unsized anchor is a single address, not an inferred extent.
+        size = row.get("size", 1)
+        if va is not None and not start <= va < start + size:
+            continue
+        file_backed = base <= start and start + size <= end
+        in_bss = bss_start <= start < bss_end
+        storage = ("file_backed_startup_cleared" if in_bss else "resident_payload") if file_backed else (
+            "runtime_ram" if end <= start < bss_end else "unscoped")
+        matches.append({**row, "image":"resident" if file_backed else None,
+                        "file_offset":start-base+0x800 if file_backed else None,
+                        "storage":storage, "query_offset":va-start if va is not None else None})
+    return {"target":expected, "source_revision":evidence["source_revision"],
+            "sources":evidence["sources"], "note":evidence["note"],
+            "address":f"0x{va:08X}" if va is not None else None,
+            "landmarks":matches}
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--manifest",type=Path,default=DEFAULT)
@@ -398,11 +429,13 @@ def main():
         if label=="graph":
             q.add_argument("address",type=number); q.add_argument("--depth",type=int,default=2); q.add_argument("--max-nodes",type=int,default=64)
     q=sub.add_parser("external"); q.add_argument("myth",type=Path); q.add_argument("address",type=number)
+    q=sub.add_parser("wiki",help="Read canonical Wiki landmarks (no Ghidra project needed)"); q.add_argument("address",type=number,nargs="?")
     args=p.parse_args()
     manifest=json.loads(args.manifest.read_text())
     if args.cmd=="prepare": prepare(args,manifest)
     elif args.cmd=="analyze": analyze(args,manifest)
     elif args.cmd=="external": print(json.dumps(external_metadata(args,manifest),indent=2))
+    elif args.cmd=="wiki": print(json.dumps(wiki_metadata(manifest,args.address),indent=2))
     else:
         with open_program(args.work.resolve(),args.scope,manifest) as program:
             if args.cmd=="query":
