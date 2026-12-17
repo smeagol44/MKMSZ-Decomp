@@ -46,3 +46,19 @@ python3 tools/workbench.py check global 80047E10 8004817C $d/global_80047E10.c -
 python3 tools/workbench.py check overlay_bridge 802EF1AC 802EF810 $d/overlay_bridge_802EF1AC.c --dir build/task12-clean/802EF1AC --ld $d/overlay_bridge_802EF1AC.ld
 python3 tools/workbench.py check overlay_fire 802EEF98 802EF538 $d/overlay_fire_802EEF98.c --dir build/task12-clean/802EEF98 --ld $d/overlay_fire_802EEF98.ld
 ```
+
+## Structural follow-up
+
+Mark checked the next three rows for conflicts. All three N64 ranges were closed, contiguous and unshared. Each has independent direct calls and no external transfer to an interior instruction in the flow census.
+
+| N64 entry | Call sites | Scoped PS1 lead | Bytes | Assisted edits |
+|---|---|---|---:|---|
+| Temple 802EE9B8 | 802EEE38, 802EEE94 | temple 80132BD4 | 668 | 0 |
+| Wind 802F2A68 | 802ECF14 | wind 80137258 | 580 | 65 → 0 |
+| Global 80003E68 | 80003E4C, 80007FDC | resident 80016714 | 808 | 19 → 12 → 0 |
+
+Before inspecting PS1 output, all three unmodified N64 workbench drafts failed compilation. After comparison and manual N64 reconstruction all three first typed drafts compiled, one immediately exact. This measures the combined workflow. A manual N64-only control would be needed to separate the PS1 contribution.
+
+* Temple's duplicate switch labels resolve into sequential state tests. PS1 also shows the fallthrough from -1 to 1. N64 uses two persistent addresses 0x18 apart. Each 20-byte transfer fits before the next object. These are external overlay records with no new stack storage or assumption of zero initialization.
+* Wind shares the seven parallel updates. N64 confirms the 0x48 stride, signed halfword load every four bytes and seven 0xB8 records. All seven tables have a sentinel at pair four in stock. Using the pair layout from wind_c.c fixed the loop schedule. Both clone results are discarded.
+* Global shares the four calls to the 80005D74 counterpart and distance thresholds. The N64 signed halfword loads at +0x6D2 replace two padding bytes in the controller view. PS1 uses +0x3D2. The restart paths use the existing N64 macro. Keeping the horizontal difference inline fixed register allocation.
