@@ -7,26 +7,21 @@ int func_8007B2CC(void);
 int func_8007B410(Controller *self);
 int func_8007B690(Controller *self);
 
-void func_8007AD84(int kind, Controller *self)
+int func_8007AD84(int kind, Controller *self)
 {
     switch (kind) {
     case 1:
-        func_8007AE18();
-        break;
+        return func_8007AE18();
     case 2:
-        func_8007B690(self);
-        break;
+        return func_8007B690(self);
     case 3:
-        func_8007AF38(self);
-        break;
+        return func_8007AF38(self);
     case 4:
-        func_8007B1AC();
-        break;
+        return func_8007B1AC();
     case 5:
-        func_8007B410(self);
-        break;
+        return func_8007B410(self);
     case 6:
-        func_8007B2CC();
-        break;
+        return func_8007B2CC();
     }
+    /* Out of range: v0 still holds the zero from the range check. */
 }
