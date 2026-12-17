@@ -1,0 +1,110 @@
+#include "action_calls.h"
+extern short field_800A5FA4;
+extern short field_800A5FA6;
+extern short field_800A5FA8;
+extern signed char field_800A5FAF;
+extern byte field_800AE948[];
+extern byte field_800AE9B8[];
+extern byte field_800AEA60[];
+extern byte field_800AEA84[];
+extern byte field_800AEAA8[];
+extern byte field_800B15B0[];
+extern byte field_800B20B4[];
+extern byte field_800B22B8[];
+extern volatile u16 field_800BF2EE[];
+extern byte field_802C1870[];
+extern signed char field_802C187B;
+extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
+extern void func_800762BC(void);
+extern void func_800766BC(Controller *self);
+extern void func_80076D74(Controller *self);
+extern void func_8007739C(Controller *self);
+extern void func_8007816C(Controller *self);
+extern void func_8007F548(void);
+extern void func_8007FA70(signed char value);
+extern void func_8007FCBC(signed char value);
+extern void func_8007FF14(signed char value);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_80081148(int);
+extern void func_8007550C(Controller *);
+extern byte field_800AEA68[];
+extern byte field_800AEA98[];
+
+void func_800762C4(Controller *self)
+{
+    int prev;
+    int choice;
+
+    func_8007FCBC((signed char) ((field_800A5FA6 * 0x7F) / 100));
+    choice = 0;
+    prev = -1;
+    func_8007FA70((signed char) ((field_800A5FA4 * 0x7F) / 100));
+    func_8007FF14(field_800A5FAF);
+    func_80081148(1);
+    *(int *)field_802C1870 = 0x100;
+    field_802C187B = 1;
+    func_80080A88(0x22D, 1, (int)field_802C1870);
+    func_800762BC();
+    for (;;) {
+        if ((field_800BF2EE[0] & 0x4000) && !(prev & 0x4000)) {
+            if (choice < 5) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                choice += 1;
+            }
+        }
+        if ((field_800BF2EE[0] & 0x1000) && !(prev & 0x1000)) {
+            if (choice > 0) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                choice -= 1;
+            }
+        }
+        if ((field_800BF2EE[0] & 2) && !(prev & 2)) {
+            func_80064C18(0x1FD, 0, 0x3F);
+            switch (choice) {
+            case 0:
+                func_8007739C(self);
+                prev = -1;
+                break;
+            case 1:
+                func_80076D74(self);
+                prev = -1;
+                break;
+            case 2:
+                func_8007816C(self);
+                prev = -1;
+                break;
+            case 3:
+                func_8007550C(self);
+                prev = -1;
+                break;
+            case 4:
+                func_800766BC(self);
+                difficulty = field_800A5FA8;
+                prev = -1;
+                break;
+            default:
+                func_8007F548();
+                return;
+            }
+        }
+        if ((field_800BF2EE[0] & 1) && !(prev & 1)) return;
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 0xA0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 0x78, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 0xA0, 0x78, 0);
+        func_8001CA88(field_800AEA60, 0xA0, 0x14, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AEA68, 0xA0, 0x32, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA84, 0xA0, 0x46, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEA98, 0xA0, 0x5A, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE948, 0xA0, 0x6E, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AEAA8, 0xA0, 0x82, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9B8, 0xA0, 0xD2, 1, field_800B15B0, 0x3DF, 1);
+        self->arg0 = choice;
+        self->records = 0;
+        self->args[0] = 1;
+        prev = field_800BF2EE[0];
+        controller_wait(1);
+    }
+}

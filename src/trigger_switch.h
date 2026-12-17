@@ -5,7 +5,7 @@ typedef struct {
     int x, y, field8, width, height, active, flags;
     int field1C, field20;
     int field24, field28, field2C;
-    byte pad30[4];
+    int field30;
     int field34, field38;
 } Trigger;
 
