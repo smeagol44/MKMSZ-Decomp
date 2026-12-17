@@ -13,3 +13,36 @@ Edits are workbench sequence differences after initial manual typing and reconst
 * 80004390 shares the difficulty fork with N64 800045A8. PS1 shows the two restart choices after the table lookup. N64 uses its own restart macro and stack offset 0x620.
 * 8003CFF4 shares the two indexed accesses at +44 and +48 hex and the conditional waits of 25 and 45. Splitting the waits and ordering the flag update before the controller change resolved the remaining differences. The platforms have different call counts.
 * 80055800 shares the nested four-element update with short counters. PS1 has a threshold check absent on N64. The N64 callees 80034740, 80055B18 and shinnok_amulet take no arguments. Removing the spurious argument and testing the actor field directly restored the final schedule.
+
+## Stage callbacks
+
+| N64 scope and entry | N64 root | PS1 image and entry | Reachable bytes | Detached bytes | Initial edits |
+|---|---|---|---:|---:|---:|
+| Earth 802ED7A4 | call 802EE584 | earth 80131A04 | 880 | 0 | 79 |
+| Fire 802EEF98 | clone 802ED38C | fire 80133500 | 1,416 | 24 | 130 |
+| Bridge 802EF1AC | clone 802ED3B8 | bridge 80133500 | 1,584 | 52 | 41 |
+
+Fire's first comparison used the reachable range only. Bridge's used the extended range. In the pre-promotion census, the Fire and Bridge intervals were contiguous and closed. The ownership map classified 802EF520–802EF538 and 802EF7DC–802EF810 in their respective banks as detached returns. Both start after unconditional jumps back into their loops. The work package epilogue, reference and overlap checks found only restore/return sequences, no independent delay-slot or tail references, and the next entries exactly at the extended ends.
+
+* Earth uses the same signed direction tests and three horizontal margins as PS1. Calling the bound getters before reading the actor coordinates and grouping the absolute distance and vertical tests restored the N64 schedule.
+* Fire's PS1 counterpart supports seven iterations, a 0x3C stride and the sound update. The N64 build needs repeated stack reads and separate branches for the two reactions. Stock immediately uses the clone result, as in prison_b.c. Pool exhaustion has not been tested.
+* Bridge's PS1 output helped distinguish the two parallel indices, the 0x48 and 0x3C strides and the one-based active index. The N64 process reads controller fields rather than five formal parameters. The two sound paths issue separate calls in C to preserve scheduling.
+* N64 80080D40 reads a 20-byte message. The local union includes the entire message, although only some bytes have observed writes. Neither cross-platform similarity nor a successful match proves initialization of the remaining bytes.
+
+## Promotion limits and replay
+
+Only Earth enters the maintained build from the table above. Its draft went from 79 edits to 17, 11 and zero. With the first three resident matches this adds 3,068 maintained bytes. All eight trials cover the 7,672 reachable bytes plus the 76 detached bytes. The following 4,680 bytes remain excluded from coverage.
+
+* Fire and Bridge have unresolved message initialization, including a path around setup in Fire. Fire also uses an unchecked clone. No guard or additional writes were introduced.
+* 80047E10 (876 bytes, PS1 800706A0) went from 58 edits to 33, 12, 7 and zero. The three phases and selector are comparable. N64 writes offsets 0x684 and 0x688 where PS1 uses 0x384 and 0x388. The trial uses partial word views and assumes a successful clone.
+* 80044CB4 (728 bytes, PS1 8006D1B4) went from 45 edits to 13, 6 and zero. Both versions branch at 501 and change palettes. N64 scheduling required moving the counter initialization, using conditional expressions and binding the palette base to register 2 in the trial. The clone result is dereferenced immediately.
+
+Run from the repository root with the standard toolchain and local stock ROM.
+
+```sh
+d=experiments/task12
+python3 tools/workbench.py check global 80044CB4 80044F8C $d/global_80044CB4.c --dir build/task12-clean/80044CB4
+python3 tools/workbench.py check global 80047E10 8004817C $d/global_80047E10.c --dir build/task12-clean/80047E10
+python3 tools/workbench.py check overlay_bridge 802EF1AC 802EF810 $d/overlay_bridge_802EF1AC.c --dir build/task12-clean/802EF1AC --ld $d/overlay_bridge_802EF1AC.ld
+python3 tools/workbench.py check overlay_fire 802EEF98 802EF538 $d/overlay_fire_802EEF98.c --dir build/task12-clean/802EEF98 --ld $d/overlay_fire_802EEF98.ld
+```
