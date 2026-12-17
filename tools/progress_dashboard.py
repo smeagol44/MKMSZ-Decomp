@@ -41,6 +41,10 @@ def metrics(row):
     return tuple(int(row[k]) for k in FIELDS[1:4])
 
 
+def label_width(text):
+    return math.ceil(len(text) * 6.5)
+
+
 def render(history, snapshot):
     n, size, total = snapshot
     if not 0 <= size <= total or total <= 0:
@@ -79,17 +83,21 @@ def render(history, snapshot):
     line = " ".join(f"{x},{y}" for x, y in points)
     out.append(f'<polygon points="{x0},{y0} {line} {points[-1][0]},{y0}" fill="#64d8ff" opacity="0.10"/>')
     out.append(f'<polyline points="{line}" fill="none" stroke="#64d8ff" stroke-width="3" stroke-linejoin="round"/>')
+    right = 768
+    final_left = right - label_width(series[-1][0])
     for i, ((label, _, s, t), (x, y)) in enumerate(zip(series, points)):
         # Keep milestone labels legible when the series grows.
         if len(series) > 9 and i not in (0, len(series)-1) and i % math.ceil(len(series)/8):
             continue
-        # A thinned-in label too close to the final one would overlap it.
-        if 0 < i < len(series)-1 and points[-1][0] - x < w // 8:
+        # The final label ends at the right margin; drop any thinned-in label
+        # that would reach it. Widths are a conservative 11 px sans estimate.
+        if 0 < i < len(series)-1 and x + label_width(label)/2 + 8 > final_left:
             continue
+        anchor, lx = ("end", right) if i == len(series)-1 else ("middle", x)
         out.extend([
             f'<circle cx="{x}" cy="{y}" r="4" fill="#64d8ff"/>',
             f'<text x="{x}" y="{y-9}" text-anchor="middle" font-size="11">{s/t*100:.2f}%</text>',
-            f'<text x="{x}" y="{y0+19}" text-anchor="middle" font-size="11" fill="#9fb3c8">{escape(label)}</text>',
+            f'<text x="{lx}" y="{y0+19}" text-anchor="{anchor}" font-size="11" fill="#9fb3c8">{escape(label)}</text>',
         ])
     out.extend([
         '<text x="32" y="365" font-size="12" fill="#9fb3c8">Reviewed matching C only • provisional mapped CPU denominator • external SDK excluded</text>',
