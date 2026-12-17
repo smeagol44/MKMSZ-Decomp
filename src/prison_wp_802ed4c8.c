@@ -1,0 +1,14 @@
+#include "action_calls.h"
+extern int D_802F2698;
+extern int D_802F269C;
+
+void func_802ED4C8(void)
+{
+    player_actor->x = player_actor->field38 = D_802F2698;
+    player_actor->y = player_actor->field3C = D_802F269C;
+    for (;;) {
+        D_802F2698 = player_actor->x;
+        D_802F269C = player_actor->y;
+        controller_wait(2);
+    }
+}

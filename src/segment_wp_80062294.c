@@ -1,0 +1,42 @@
+#include "actors.h"
+extern int palette_acquire(byte *, short, short);
+extern void texture_release(int);
+extern void func_80024650(Actor *, Actor **);
+extern Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags);
+extern void func_80028564(void);
+extern byte *func_8002FE54(u16, short);
+extern void func_80031070(u16);
+extern byte *field_8010BCF0;
+#define G g_current_controller
+void func_80062294(void)
+{
+    int palette;
+    {
+        register int k __asm__("$4") = 0x8738;
+        palette = palette_acquire(field_8010BCF0 + k, 0x100, 0);
+    }
+    G->arg0 = G->actor->x;
+    G->records = (struct Pickup *)G->actor->y;
+    G->args[0] = G->actor->z;
+    actor_from_selector((u32 *)(field_8010BCF0 + G->args[2] * 4), 0, field_8010BCF0, 1);
+    G->actor->texture_copy = G->args[4];
+    G->actor->x = g_player_controller->actor->x;
+    G->actor->y = (int)G->records + 0x6E00;
+    G->actor->z = g_player_controller->actor->z - 0x100;
+    G->floor_y = 0;
+    G->actor->fieldDC = 0;
+    G->actor->field14 = 0;
+    G->actor->phase = 0;
+    G->actor->render = G->args[1] | 0x1040;
+    G->actor->flags = 2;
+    G->actor->fieldD8 = 0x32;
+    G->actor->palette = palette - 0x80;
+    G->actor->step = 0x7851;
+    G->actor->flags |= 0x2000;
+    func_80024650(G->actor, &active_actors);
+    func_8002FE54(0, G->args[2]);
+    func_80031070(G->args[3]);
+    texture_release(G->args[4]);
+    actor_list_remove(G->actor, &active_actors);
+    func_80028564();
+}

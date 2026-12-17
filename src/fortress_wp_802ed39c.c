@@ -1,0 +1,31 @@
+#include "actors.h"
+extern Actor *field_802C1900;
+extern void controller_wait(int ticks);
+extern void func_80028564(void);
+
+void func_802ED39C(void)
+{
+    int d;
+    while (!field_802C1900->z) {
+        int limit = 0xC800;
+        d = player_actor->x - field_802C1900->x;
+        if (d >= 0) {
+            if (d < limit) {
+                player_actor->field38 = player_actor->x;
+                player_actor->field14 = 0;
+                player_actor->x += 0xA00;
+                goto next;
+            }
+        }
+        if (d <= 0) {
+            if (d > -0xC800) {
+                player_actor->field38 = player_actor->x;
+                player_actor->field14 = 0;
+                player_actor->x -= 0xA00;
+            }
+        }
+    next:
+        controller_wait(2);
+    }
+    func_80028564();
+}

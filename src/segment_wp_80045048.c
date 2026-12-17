@@ -1,0 +1,22 @@
+#include "action_calls.h"
+extern void texture_release(int);
+extern void func_80064D78(int);
+
+void func_80045048(void)
+{
+    int i;
+    Actor *a = g_current_controller->actor;
+    if (a->render & 0x10)
+        a->field14 = 0x50000;
+    else
+        a->field14 = -0x50000;
+    a->phase = -0x50000;
+    for (i = 0; i < 20; i++) {
+        animation_advance((byte *)a);
+        controller_wait(2);
+    }
+    func_80064D78(0x1CD);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release(g_current_controller->actor->texture102);
+    func_80028564();
+}

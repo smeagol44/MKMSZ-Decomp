@@ -1,0 +1,32 @@
+#include "actors.h"
+extern void func_80024650(Actor *, Actor **);
+extern Controller *controller_clone_alloc(int type, Process entry);
+extern void func_8002FC24(void);
+extern void func_8003BF4C(Actor *);
+extern void *func_80070710(void *dest, int value, int count);
+extern void func_80028EAC(void);
+extern u16 field_800BF2EC[];
+extern Actor *actor_802E83DC;
+extern Controller *field_802ECD90;
+
+void func_8002EE60(void)
+{
+    Controller *clone;
+    int y;
+    u16 saved = g_current_controller->type;
+    g_current_controller->type = 2;
+    func_8002FC24();
+    g_current_controller->type = saved;
+    clone = controller_clone_alloc(2, func_80028EAC);
+    y = *(short *)&actor_802E83DC->y;
+    field_802ECD90 = clone;
+    clone->actor = actor_802E83DC;
+    clone->floor_y = y;
+    func_80070710(&clone->input, 0, 0xA0);
+    field_802ECD90->field654 = 0xA6;
+    field_802ECD90->floor_y = 0;
+    field_802ECD90->input = field_800BF2EC;
+    func_80024650(actor_802E83DC, &active_actors);
+    func_8003BF4C(actor_802E83DC);
+    actor_802E83DC->field78 = 0xFFFF;
+}

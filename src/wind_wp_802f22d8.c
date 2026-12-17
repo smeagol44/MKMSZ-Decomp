@@ -1,0 +1,44 @@
+#include "action_calls.h"
+extern byte field_8009F988[];
+extern int field_800C11A0;
+extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
+extern void func_80035578(void);
+extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
+
+void func_802F22D8(void)
+{
+    int sum, half;
+    Controller *c;
+    int top, bottom;
+
+    g_current_controller->action = 0x502;
+    g_current_controller->field654 = 0;
+    g_current_controller->field69C = 0xDEADBEEF;
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_clear_motion(g_current_controller->actor);
+    gameplay_sfx_wrapper(0x7B, 0, 0x40);
+    player_actor->flags = (player_actor->flags & ~0x10) | 0x20;
+    top = actor_top_fixed(player_actor);
+    bottom = actor_bottom_fixed(player_actor);
+    half = (top + bottom) >> 1;
+    c = g_current_controller;
+    field_800C11A0 = g_player_controller->floor_y;
+    c->arg0 = 0xFFFB0000;
+    c->args[7] = half + ((top + bottom) >> 2);
+    c->args[6] = player_actor->x - 0x1400;
+    controller_clone_alloc(0x15, func_8005DF48);
+    g_current_controller->args[6] = player_actor->x + 0x1400;
+    controller_clone_alloc(0x15, func_8005DF48);
+    g_current_controller->args[7] -= half;
+    g_current_controller->args[6] = player_actor->x - 0x1400;
+    controller_clone_alloc(0x15, func_8005E7F4);
+    g_current_controller->args[6] = player_actor->x + 0x1400;
+    controller_clone_alloc(0x15, func_8005E7F4);
+    g_current_controller->args[6] = player_actor->x;
+    g_current_controller->args[7] = actor_top_fixed(player_actor);
+    controller_clone_alloc(0x15, func_8005E530);
+    gameplay_sfx_wrapper(0x1A, 0, 0x40);
+    controller_wait(0x78);
+    func_80035578();
+    controller_wait(10000);
+}

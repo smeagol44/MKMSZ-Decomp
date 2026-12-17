@@ -1,0 +1,23 @@
+#include "actors.h"
+extern void func_8002FE54(int, int);
+extern void func_800304C0(Actor *a);
+extern void func_80028794(int);
+extern void func_80008B48(void);
+void func_800062E8(void)
+{
+    g_current_controller->saved_entry = func_800062E8;
+    g_current_controller->action = 0x301;
+    func_8002FE54(0, 4);
+    g_current_controller->args[6] = (u32)g_current_controller->stream;
+    g_current_controller->stream += 8;
+    func_800304C0(g_current_controller->actor);
+    func_80028794(2);
+    func_80008B48();
+    g_current_controller->stream = (byte *)g_current_controller->args[6] + 4;
+    func_800304C0(g_current_controller->actor);
+    func_80028794(2);
+    func_80008B48();
+    g_current_controller->stream = (byte *)g_current_controller->args[6];
+    func_800304C0(g_current_controller->actor);
+    func_80028794(2);
+}

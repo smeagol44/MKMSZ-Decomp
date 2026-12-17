@@ -76,6 +76,35 @@ class DebugProfileTest(unittest.TestCase):
             code = native.link("probe", body, PC, "debug_profile_scale = 0x80012344;\n", "-O2")
             self.assertEqual(code, bytes.fromhex("3c018001 c4202344") + DEBUG[4:])
 
+    def test_debug_rejects_switch_placement(self):
+        import workpkg
+        from switch_data import Table
+
+        table = Table("global", PC + 4, 0x8011F004, 2, "0" * 64)
+        info = dict(scope="global", start=f"{PC:08X}", end=f"{PC + len(DEBUG):08X}",
+                    unit="debug_probe", compiler="gcc", name="probe", key=f"global_{PC:08X}")
+        gcc, _ = workpkg.compiler_for("global", PC, tables=(table,))
+        self.assertEqual(gcc["name"], "gcc2")
+        self.assertNotIn("gcc2 -g", gcc["alternates"])
+        with patch("switch_data.catalog", return_value=(table,)):
+            code, error = workpkg.build_trial(info, self.src, "probe", "gcc2 -g")
+            self.assertIsNone(code)
+            self.assertIn("switch tables", error)
+            with patch.object(native, "records", return_value=[info]), patch.dict(native.UNIT_FLAGS, debug_probe=["-g"]):
+                with self.assertRaisesRegex(ValueError, "switch tables"):
+                    list(native.compile_all())
+        with self.assertRaisesRegex(ValueError, "switch tables"):
+            native.link("probe", native.DebugAssembly(""), PC, "", "-O2", tables=(table,))
+
+        # A previously exact debug match can encounter a newly catalogued site.
+        (self.root / "config").mkdir()
+        (self.root / native.DEBUG_UNITS).write_text("unit\n")
+        (self.root / "config/switches.tsv").write_text(f"scope\tsite\nglobal\t{table.site:08X}\n")
+        meta = dict(info, profile="gcc2 -g", package_sha256="target")
+        target = dict(sha256="target")
+        self.assertIn("switch tables", workpkg.compatible(self.root, [], meta, target))
+        self.assertIsNone(workpkg.compatible(self.root, [], dict(meta, profile="gcc2"), target))
+
     def test_package_through_maintained_build(self):
         # workpkg and build set different process-wide Rabbitizer defaults.
         # Keep test discovery from importing workpkg ahead of build.

@@ -23,6 +23,7 @@ UNIT_FLAGS = {
     "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
+DEBUG_SWITCH_ERROR = "GCC -g with switch tables is unsupported"
 for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
     unit = entry["unit"]
     if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
@@ -96,14 +97,16 @@ def fix_info(obj, debug=False):
     obj.write_bytes(data)
 
 
-def compile_unit(unit, opt, src=None, flags=FLAGS, *, unit_flags=None):
+def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None):
     src = src or Path("src") / (unit + ".c")
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
-    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     if unit_flags is None:
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
+    if tables and "-g" in options:
+        raise ValueError(DEBUG_SWITCH_ERROR)
+    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
@@ -121,15 +124,21 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, unit_flags=None):
         yield names[0], DebugAssembly(text)
         return
     if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
+        if tables:
+            from switch_data import single_body
+            yield single_body(text)
+            return
         raise ValueError(f"{unit} requires a data placement rule")
     for body, name in re.findall(
             r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S):
         yield name, body
 
 
-def link(name, body, addr, symbols, opt, group=None):
+def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
+    if debug and tables:
+        raise ValueError(DEBUG_SWITCH_ERROR)
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
@@ -137,9 +146,12 @@ def link(name, body, addr, symbols, opt, group=None):
         asm.write_text(body.text if debug else ".text\n" + body)
         run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
         fix_info(obj, debug)
-    discard = "/DISCARD/ : { *(.debug* .line) } " if debug else ""
+    placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
+    if tables:
+        from switch_data import section
+        placement = section(tables)
     ld.write_text("INCLUDE config/symbols.ld\n" + symbols +
-                  f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }} {discard}}}\n")
+                  f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }}{placement} }}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))
     symbols = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
@@ -188,11 +200,15 @@ def ido_unit(group, rows, opt):
                 int(first["start"], 16), symbols, opt, group)
 
 
-def compile_all(opt="-O2"):
+def compile_all(opt="-O2", *, vectors=None, only=None):
+    """Keep full symbol visibility even when a diagnostic selects a few functions."""
+    from switch_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
     functions = {}
-    for unit in sorted({r["unit"] for r in rows}):
+    planned = {r["name"]: for_row(r) for r in rows if r["compiler"] == "gcc"}
+    units = {r["unit"] for r in rows if only is None or r["name"] in only}
+    for unit in sorted(units):
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
             if len(group) > 1:
@@ -201,15 +217,27 @@ def compile_all(opt="-O2"):
             entry, = group
             functions[entry["name"]] = Path("src") / (unit + ".c")
             continue
-        bodies = dict(compile_unit(unit, opt))
+        tables = tuple(t for r in group for t in planned[r["name"]])
+        if tables and len(group) != 1:
+            raise ValueError(f"{unit} needs an isolated switch unit")
+        bodies = dict(compile_unit(unit, opt, tables=tables))
         if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
             raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")
         functions.update(bodies)
     for r in rows:
         name = r["name"]
+        if only is not None and name not in only:
+            continue
         body = functions[name]
-        yield r, body if isinstance(body, bytes) else link(
-            name, body, int(r["start"], 16), symbols_for(r, rows), opt)
+        tables = planned.get(name, ())
+        addr = int(r["start"], 16)
+        code = body if isinstance(body, bytes) else link(
+            name, body, addr, symbols_for(r, rows), opt, tables=tables)
+        if tables and opt == "-O2" and r["status"] == "match":
+            checked = verify(OUT / name, addr, code, tables)
+            if vectors is not None:
+                vectors.extend(checked)
+        yield r, code
 
 
 def symbols_for(r, rows):

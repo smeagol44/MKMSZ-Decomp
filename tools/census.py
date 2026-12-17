@@ -102,6 +102,14 @@ def walk(code, start, stops, tables):
     return body, edges
 
 
+HOISTED_TABLES = {
+    0x80000AB4: 0x80000A78,
+    0x8007994C: 0x8007992C,
+    0x80048F14: 0x80048E18,
+    0x8004A17C: 0x8004A114,
+}
+
+
 def switch(code, pc, data):
     """Recognize GCC bounded indexed jumps. Require a complete in-scope vector."""
     block = [code.get(pc - i * 4, 0) for i in range(1, 9)]
@@ -135,15 +143,9 @@ def switch(code, pc, data):
             return
     else:
         # Hoisted bases require individual checks of the live register.
-        pairs = {
-            0x80000AB4: 0x80000A78,
-            0x8007994C: 0x8007992C,
-            0x80048F14: 0x80048E18,
-            0x8004A17C: 0x8004A114,
-        }
-        if pc not in pairs:
+        if pc not in HOISTED_TABLES:
             return
-        at = pairs[pc]
+        at = HOISTED_TABLES[pc]
         upper, lower = code[at], code[at + 4]
         if upper >> 26 != 15 or lower >> 26 != 9 or upper >> 16 & 31 != add >> 16 & 31:
             return

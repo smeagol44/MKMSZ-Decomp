@@ -1,0 +1,48 @@
+#include "actors.h"
+
+extern void controller_wait(int), func_80031070(u16);
+extern byte *func_8002FE54(u16, short);
+extern int animation_advance(byte *);
+extern void func_80030378(int);
+extern signed char func_80064FA4(void);
+extern void gameplay_sfx_wrapper(int, int, int);
+extern void func_80064B98(int, int, int, int, int);
+extern int func_8004CF3C(Actor *, int);
+extern void actor_clear_motion(Actor *);
+extern void func_80032880(Actor *);
+extern void func_80031CA8(Controller *, Actor *, int);
+
+void func_80043514(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int pass, i, result = 0x4000;
+    func_80032880(actor);
+    pass = 0;
+    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    func_8002FE54(1, 0);
+    actor->phase = 0xFFFA0000;
+    actor->step = 0x6000;
+    g_current_controller->field6B2 = 1;
+    func_80031CA8(g_current_controller, actor, 0x26000);
+    do {
+        if (pass < 7) animation_advance((byte *)actor);
+        i = 0;
+        do {
+            controller_wait(1);
+            if (pass == 5 && result == 0x4000) {
+                gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
+                result = func_8004CF3C(g_current_controller->actor, 0xE) & 0xFFFF;
+            }
+            if (pass == 6 && result == 0x4000)
+                result = func_8004CF3C(g_current_controller->actor, 0xF) & 0xFFFF;
+            i++;
+        } while (i < 2);
+        pass++;
+    } while (actor->y < g_current_controller->floor_y);
+    actor->y = g_current_controller->floor_y;
+    g_current_controller->field6B2 = 0;
+    actor_clear_motion(actor);
+    controller_wait(40);
+    func_80030378(0x41);
+    func_80031070(4);
+}

@@ -1,0 +1,445 @@
+/* Task 8B W3: hand reconstructions in global code 0x80040000-0x8004FFFF.
+ * Names are analysis labels; field views come from actors.h. */
+#include "action_calls.h"
+extern void func_8002B874(void);
+extern void func_80047160(u16, int, int, int, int, int *, int);
+extern void func_80064D08(int, int, int, signed char);
+extern void texture_release(int);
+extern int func_80035088(Actor *, int);
+extern int func_8004CF3C(Actor *, int);
+extern u16 field_802ECD88;
+
+extern short field_80111F98;
+extern int field_80111DB8, field_802E7E08, field_802C0FA4;
+extern int field_800A1600, field_800A1604;
+extern byte *field_80291C10;
+extern byte field_802C1B88[];
+extern int func_8002BA04(int, int);
+extern void func_80030E98(u16, short);
+extern void func_80031208(byte *, short, short);
+extern void func_8004AB0C(void), func_80060A3C(void);
+extern void func_8004B524(void);
+extern void func_8004B584(int, int, int, int);
+extern void func_8004B82C(void), func_8004BB64(void);
+extern void func_8004CBC4(Process);
+extern void func_8004D1BC(int, int, int, Actor *);
+extern void func_80064EC8(int, int, signed char, void *);
+extern void func_8007F19C(int);
+extern int func_80080F4C(int);
+
+/* Per-character word tables (indexed by actor field78). */
+extern int *field_800AF340[];
+
+/* Controller words 0x680-0x68B as written here (actors.h types 0x684 as a pointer). */
+typedef struct {
+    byte pad[0x680];
+    int field680, field684, field688;
+} ControllerWords680;
+
+extern void func_80041328(void);
+extern void player_set_horizontal_velocity(byte *, int);
+
+/* field104 = |actor x - (owner actor x + off)| >> 9; d keeps the distance. */
+#define TRACK(owner, off, d)                                                \
+    {                                                                       \
+        int t = (owner)->actor->x + (off);                                  \
+        Actor *a = g_current_controller->actor;                             \
+        d = a->x - t;                                                       \
+        if (d < 0)                                                          \
+            d = t - a->x;                                                   \
+        a->field104 = d >> 9;                                               \
+    }
+
+#define TICK(test)                                                          \
+    if (!(tick & 7))                                                        \
+        func_80064D08(0x182, 3, 0, func_80064FA4());                        \
+    if (hit == 0x4000)                                                      \
+        hit = func_8004CF3C(g_current_controller->actor, test) & 0xFFFF;    \
+    if (hit == 0x8000) {                                                    \
+        if (field_802ECD88 == 1)                                            \
+            goto bounce;                                                    \
+        goto fall;                                                          \
+    }
+
+/* Observed: spawns an effect actor (func_80047160), sets horizontal velocity
+ * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
+ * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
+ * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
+ * is 0x610) of field_800AF340[field78] is tested with func_8002BA04 until it
+ * leaves 0x4000; 0x8000 snaps next to the player and either calls
+ * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
+ * Ends with field680 = 1 and resource release. */
+void func_800413DC(void)
+{
+    int texture;
+    Actor *self = g_current_controller->actor;
+    Controller *owner = g_current_controller->field684;
+    Actor *mover;
+    int hit, sel, off, vel, d;
+
+    func_80047160(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
+    hit = 0x4000;
+    func_8002B874();
+    g_current_controller->actor->flags |= 0x40;
+    mover = g_current_controller->actor;
+    if (mover->render & 0x10) {
+        off = -0x1400;
+        vel = -0xA0000;
+    } else {
+        off = 0x1400;
+        vel = 0xA0000;
+    }
+    sel = 0x16;
+    player_set_horizontal_velocity((byte *)mover, vel);
+    g_current_controller->actor->x += off;
+    g_current_controller->actor->y += 0x3000;
+    gameplay_sfx_wrapper(0x13E, 0, func_80064FA4());
+    func_8002FE54(1, 3);
+    animation_rate_init(3);
+    do {
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        animation_rate_advance();
+        controller_wait(1);
+        if (d > 0x1F400 || owner->action == 0x610)
+            sel = 0x17;
+        if (hit == 0x4000)
+            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][sel], 0);
+        if (hit == 0x8000)
+            goto landed;
+    } while (!func_80035088(g_current_controller->actor, 0x2BC));
+    goto done;
+landed:
+    actor_clear_motion(g_current_controller->actor);
+    if ((field_802ECD88 == 1) | (sel == 0x17)) {
+        if (g_current_controller->actor->render & 0x10)
+            g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
+        else
+            g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        func_80041328();
+    } else {
+        if (g_current_controller->actor->render & 0x10)
+            g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
+        else
+            g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
+        TRACK(owner, off, d);
+        if (g_current_controller->actor->field104 >= 0xFE)
+            g_current_controller->actor->field104 = 0xFD;
+        g_current_controller->action = 0x11A;
+        func_80030378(0x44);
+        animation_advance((byte *)g_current_controller->actor);
+        func_80064D08(0x140, 2, 0, func_80064FA4());
+        func_80041328();
+        g_current_controller->field680 = 2;
+        do {
+            TRACK(owner, off, d);
+            if (g_current_controller->actor->field104 < 0)
+                g_current_controller->actor->field104 = 0;
+            if (g_current_controller->actor->field104 >= 0xFE)
+                g_current_controller->actor->field104 = 0xFD;
+            controller_wait(1);
+        } while (g_current_controller->action == 0x11A && owner->action == 0x1D
+                 && !(owner->field6BE & 4) && owner->field654 != 0);
+        if (owner->action == 0x610 || (owner->field6BE & 4) || owner->field654 == 0)
+            g_player_controller->field6B2 = 1;
+        g_current_controller->action = 0;
+    }
+done:
+    g_current_controller->field680 = 1;
+    texture_release(texture);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    controller_wait(0x32);
+    func_80028564();
+}
+
+/* Observed: spawns an effect actor (func_80047160, texture slot returned via
+ * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
+ * until func_80035088(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
+ * Every 8th frame plays cue 0x182; func_8004CF3C is polled until it reports
+ * something other than 0x4000, and 0x8000 ends the flight: field_802ECD88 == 1
+ * gives a 40-frame bounce, otherwise cue 0x185 and a 40-frame fall.  The 0x8000
+ * test sits in every loop (GCC cross-jumps them; the constant 1 is reloaded per
+ * loop in the ROM). */
+void func_80041E54(void)
+{
+    int texture;
+    int i, tick, hit, dx, dphase;
+
+    func_80047160(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
+    func_8002B874();
+    tick = 0;
+    hit = 0x4000;
+    if (g_current_controller->args[1] == 0x10) {
+        g_current_controller->actor->x -= 0x5C00;
+        dx = 0x7000;
+        g_current_controller->actor->field14 = -0xA0000;
+    } else {
+        g_current_controller->actor->x += 0x5C00;
+        dx = -0x7000;
+        g_current_controller->actor->field14 = 0xA0000;
+    }
+    func_8002FE54(1, 1);
+    i = 0;
+    do {
+        tick++;
+        TICK(0x11);
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        controller_wait(1);
+    } while (i < 7);
+    dphase = 0x2000;
+    i = 0;
+    g_current_controller->actor->phase = -0x30000;
+    do {
+        tick++;
+        TICK(0x11);
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->phase += dphase;
+        controller_wait(1);
+    } while (i < 0x14);
+    if (g_current_controller->args[1] == 0x10) {
+        dx = -0x4000;
+        g_current_controller->actor->field14 = 0xA0000;
+    } else {
+        dx = 0x4000;
+        g_current_controller->actor->field14 = -0xA0000;
+    }
+    dphase = -0x4000;
+    i = 0;
+    g_current_controller->actor->phase = 0x40000;
+    do {
+        tick++;
+        TICK(0x12);
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->phase += dphase;
+        controller_wait(1);
+    } while (i < 0x14);
+    dphase = 0x2000;
+    i = 0;
+    g_current_controller->actor->phase = -0x30000;
+    do {
+        tick++;
+        TICK(0x12);
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->phase += dphase;
+        controller_wait(1);
+    } while (i < 0x14);
+    if (g_current_controller->args[1] == 0x10) {
+        dx = 0x4000;
+        g_current_controller->actor->field14 = -0xA0000;
+    } else {
+        dx = -0x4000;
+        g_current_controller->actor->field14 = 0xA0000;
+    }
+    g_current_controller->actor->phase = 0x48000;
+    dphase = -0x4000;
+    i = 0;
+    do {
+        tick++;
+        TICK(0x11);
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->phase += dphase;
+        controller_wait(1);
+    } while (i < 0x14);
+    dx = -dx;
+    do {
+        tick++;
+        TICK(0x11);
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->field14 += dx;
+        controller_wait(1);
+    } while (!func_80035088(g_current_controller->actor, 0xA0));
+    goto done;
+bounce:
+    func_8002FE54(1, 1);
+    g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
+    g_current_controller->actor->field14 = -g_current_controller->actor->field14;
+    i = 0;
+    g_current_controller->actor->phase = -0x40000;
+    do {
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor->phase += 0xA000;
+        controller_wait(1);
+    } while (i < 0x28);
+    goto done;
+fall:
+    i = 0;
+    func_80064D08(0x185, 3, 0, func_80064FA4());
+    do {
+        i++;
+        animation_advance((byte *)g_current_controller->actor);
+        controller_wait(1);
+    } while (i < 0x28);
+done:
+    texture_release(texture);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    func_80028564();
+}
+
+/* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
+ * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
+ * others reset to 0) sets offsets, spawns func_80060A3C and func_8004AB0C
+ * clones at the computed position, sets up the field648 actor, and runs a
+ * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
+ * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
+ * func_8004CBC4 process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
+void func_8004AB84(void)
+{
+    Actor *self = g_current_controller->actor;
+    Actor *saved_actor;
+    u32 saved_arg;
+    byte *saved_stream;
+    Controller *c;
+    short dx, dy;
+    u16 state;
+    int y;
+
+    if (controller_find_masked(0x700, 0xFFFF) != 0)
+        func_800328FC(g_current_controller->actor);
+    if (g_current_controller->action == 0x1A)
+        func_800328FC(g_current_controller->actor);
+    if (field_80111F98 == 2) {
+        if (g_current_controller->field656 < 0x60)
+            func_800328FC(g_current_controller->actor);
+        g_current_controller->field656 -= 0x60;
+    } else {
+        if (g_current_controller->field656 < 0x20)
+            func_800328FC(g_current_controller->actor);
+        g_current_controller->field656 -= 0x20;
+    }
+    if (field_80111F98 == 2)
+        func_8004D1BC(1, 0x22, 0, self);
+    else
+        func_8004D1BC(1, 0x1A, 0, self);
+    field_800BF308 = 1;
+    switch (field_80111F98) {
+    case 1:
+        func_80030E98(3, 0x2C);
+        field_80111DB8 = 0x5DC0;
+        field_802E7E08 = 0x1388;
+        break;
+    case 2:
+        func_80030E98(3, 0x2D);
+        field_80111DB8 = 0x6590;
+        field_802E7E08 = 0x84D0;
+        break;
+    case 0:
+        func_80030E98(3, 0x24);
+        field_80111DB8 = 0x7000;
+        field_802E7E08 = 0x55F0;
+        break;
+    default:
+        field_80111F98 = 0;
+        func_80030E98(3, 0x24);
+        field_80111DB8 = 0x7000;
+        field_802E7E08 = 0x55F0;
+        break;
+    }
+    if (func_80080F4C(7) == 3)
+        func_8007F19C(7);
+    func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
+    saved_arg = g_current_controller->args[6];
+    saved_stream = g_current_controller->stream;
+    g_current_controller->stream = (byte *)0xF88;
+    g_current_controller->args[6] = (u32)field_80291C10;
+    g_current_controller->args[7] = 6;
+    field_800A1604 = 0;
+    field_800A1600 = 2;
+    if (self->render & 0x10)
+        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - field_80111DB8;
+    else
+        field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x + field_80111DB8;
+    y = g_current_controller->actor->y + field_802E7E08;
+    ((ControllerWords680 *)g_current_controller)->field684 = y;
+    field_802E7E08 = y;
+    field_802C0FA4 = g_current_controller->actor->z;
+    ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
+    controller_clone_alloc(0x100, func_80060A3C);
+    g_current_controller->stream = saved_stream;
+    c = controller_clone_alloc(0x100, func_8004AB0C);
+    c->arg0 = field_80111DB8;
+    c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    c->args[0] = field_802C0FA4;
+    g_current_controller->args[6] = saved_arg;
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    switch (field_80111F98) {
+    case 0:
+        dx = 0xD8;
+        g_current_controller->field648->field4C = 0;
+        g_current_controller->field648->field50 = 0;
+        g_current_controller->field648->field54 = 0;
+        dy = 0x54;
+        break;
+    case 1:
+        g_current_controller->field648->field4C = -0x200;
+        g_current_controller->field648->field50 = -0x6C;
+        g_current_controller->field648->field54 = 0;
+        dx = 0xB8;
+        dy = 0x16;
+        if (g_current_controller->actor->render & 0x10) {
+            g_current_controller->field648->field4C = 0x200;
+            g_current_controller->field648->field50 = 0x6C;
+        }
+        break;
+    case 2:
+        g_current_controller->field648->field4C = 0x200;
+        g_current_controller->field648->field50 = -0x6C;
+        g_current_controller->field648->field54 = 0;
+        dx = -0x7C;
+        dy = 0;
+        if (g_current_controller->actor->render & 0x10) {
+            g_current_controller->field648->field4C = -0x200;
+            g_current_controller->field648->field50 = 0x6C;
+        }
+        break;
+    }
+    func_80031208((byte *)g_current_controller->field648, dx, dy);
+    if (field_80111F98 == 0) {
+        func_8004B584(7, 0x12, -0x48, 0x2D);
+    } else {
+        saved_actor = g_current_controller->actor;
+        g_current_controller->actor = (Actor *)g_current_controller->args[6];
+        animation_advance((byte *)g_current_controller->actor);
+        g_current_controller->actor = saved_actor;
+    }
+    if (field_80111F98 == 1) {
+        g_current_controller->actor->tag = 0x700;
+        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
+        if (state == 0x8000)
+            func_8004CBC4(func_8004BB64);
+        else
+            func_8004CBC4(func_8004B82C);
+        g_current_controller->actor->tag = 0;
+    } else {
+        func_8004CBC4(func_8004B82C);
+    }
+    animation_advance((byte *)g_current_controller->actor);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(2);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(3);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(4);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(5);
+    animation_advance((byte *)g_current_controller->actor);
+    controller_wait(5);
+    func_8004B524();
+}

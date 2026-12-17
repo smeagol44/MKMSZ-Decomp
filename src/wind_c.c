@@ -1,0 +1,801 @@
+/* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
+#include "action_calls.h"
+/* 0x48-byte records addressed through field_80111FF8 (layout as in
+ * prison_wp_802ee048.c). +3C points to rows of eight words; words 5..7 of a
+ * row line up with x, y and z. The short at byte +0xB8BA of the same block is
+ * read as a loop bound. */
+typedef struct {
+    byte pad0[0xC];
+    int fieldC, field10, field14;
+    int field18, field1C, field20, field24, field28;
+    int x, y, z;
+    u16 field38;
+    byte pad3A[2];
+    int *rows;
+    int field40, field44;
+} Region;
+/* Five words at g_current_controller->args[6]; func_80034B6C takes it. */
+typedef struct {
+    int x, field4, field8, fieldC, field10;
+} Box;
+typedef struct {
+    short index, arg;
+} RegionPair;
+/* 0xB8-byte records addressed through field_800C2568 (as in earth_b.c). */
+typedef struct {
+    int field0, field4, field8;
+    byte padC[0xAC];
+} RecordB8;
+/* Scene trigger records and the trigger window (as in stage_triggers.c). */
+typedef struct {
+    int x, y, field8, width, height, active, flags;
+    byte pad1C[0x20];
+} Trigger;
+typedef struct {
+    int field0, field4, field8, fieldC, field10, field14, field18, field1C;
+} TriggerWindow;
+/* 0xB8-byte records (layout as in segment_wp_800366b4.c). */
+typedef struct {
+    byte pad0[0x10];
+    u16 w;
+    short h;
+    int f14;
+    int f18[8];
+    byte pad38[0xB8 - 0x38];
+} Rec;
+/* 0x80-byte records whose addresses are passed to func_80039564; +0xC takes
+ * a palette id. */
+typedef struct {
+    byte pad0[0xC];
+    int fieldC;
+    byte pad10[8];
+    short field18;
+    byte pad1A[0x2A];
+    int field44, field48, field4C, field50, field54;
+    byte pad58[0x28];
+} Record80;
+/* 0x3C-byte records addressed through field_802E729C (as in earth_b.c). */
+typedef struct {
+    int field0, field4;
+    byte pad8[0x34];
+} Record3C;
+extern Region *field_80111FF8;
+extern Record3C *field_802E729C;
+extern Trigger *scene_trigger;
+extern int scene_trigger_count;
+extern TriggerWindow trigger_window;
+extern RecordB8 *field_800C2568;
+extern u16 field_800C2406;
+extern int field_802F6860, field_802909EC;
+extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
+extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
+extern short field_802F6870;
+extern void func_80035D34(int);
+/* func_802EE9FC and func_802EF774 read the trigger from a0; the empty
+ * wind_802EE9F4 shows no argument use. */
+extern void wind_802EE9F4(void), func_802EE9FC(Trigger *), func_802EF774(Trigger *);
+extern u32 stage_awards;
+extern u16 field_8009F71C;
+extern short field_802F5FEC[];
+extern RegionPair field_802F6088[], field_802F6090[];
+extern void func_800382DC(int, int);
+extern void func_80064C18(int, int, int);
+extern short field_802F5C58[], field_802F5C60[];
+extern byte field_802F69A8[];
+extern byte field_800A132A;
+extern short g_stage_selector;
+extern int *field_802C0FA8;
+extern u32 arena_bump_alloc(u32);
+extern void arena_rewind(u32);
+extern int func_80015F80(int);
+extern int func_8002E1FC(Controller *, u16 *);
+extern int func_80034B6C(Actor *, Box *);
+extern void func_80064EC8(int, int, int, byte *);
+extern void func_800507D0(void), func_80052898(void);
+
+extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
+extern int field_8009FC0C, field_8009FC10, view_divisor, field_802E72C8;
+extern signed char D_800EED7A, D_802C11B0, D_802ECE28, field_802F688A, wind_802F60A0;
+extern int field_802F6210, field_802F62E8;
+extern u32 field_802E7DF0;
+extern byte *pickup_resources;
+extern int *field_802C1790;
+extern byte D_800C2458[], D_801AE580[];
+extern RegionPair field_802F5F4C[];
+extern int D_80291C04;
+extern byte *field_80291C10;
+extern Rec D_80111530[];
+extern Rec *field_80111FF0;
+extern byte field_800B19D8[];
+extern Record80 field_802F62A4, field_802F6324, field_802F63A4, field_802F6424, field_802F64A4, field_802F6524, field_802F65A4;
+extern int D_8009FBEC;
+extern byte field_802C1870[];
+extern signed char field_802C187B;
+extern short field_802F664C[];
+extern short D_800A5F50;
+extern int wind_records[];
+extern u32 func_80065CE0(int);
+extern int raw_file_load(int, void *);
+extern void func_802F2A68(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
+extern int func_8000322C(byte *p);
+extern void func_8001BF70(int source, short width, short height, short slot);
+extern void palette_upload(byte *, short, short, short);
+extern short palette_acquire(byte *, short, short);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_80036964(void), func_80039564(void), pickup_manager(void);
+extern void func_802F0E7C(void), func_802F1D70(void), func_802EE2F0(void), func_802EFB68(void);
+extern void func_802EDDF8(void), func_802EDF30(void), func_802ED7A0(void);
+extern void func_80064010(void), func_80064788(void), func_8003BAF0(void), func_800385A0(void);
+extern void func_802EE4D4(void), func_802F24D0(void);
+
+#define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
+#define REGION(i) field_80111FF8[i]
+
+void overlay_wind_func_802ECE30(void)
+{
+    int i, j;
+    short palette;
+
+    /* Statement order of this opening block was found by tools/order_search.py;
+     * each global keeps the ROM's final value and no call intervenes. */
+    D_800EED7A = 0;
+    D_802C11B0 = 0;
+    D_802ECE28 = 0;
+    field_802F688A = 0;
+    D_800C11FC = 0x80010000;
+    field_802909EC = 0x7F000000;
+    D_801AE43C = 0x7FFF0000;
+    field_8009FBF4 = 0xC8;
+    field_8009FC00 = 0xC8;
+    D_800BF2E0 = 0x80010000;
+    field_8009FC00 = view_divisor;
+    field_8009FBF8 = 0;
+    field_8009FBFC = 0;
+    field_8009FC08 = 0;
+    field_8009FC04 = 0x200;
+    field_8009FC10 = 0x200;
+    field_8009FC0C = 0;
+    field_8009FC10 = 0x190;
+    if (field_802E72C8 != 0) {
+        func_802F2A68();
+    } else {
+        wind_reset_pickups();
+        g_stage_selector = 1;
+    }
+    field_802E72C8++;
+    if (wind_802F60A0 && g_stage_selector < 6) {
+        wind_802F60A0 = 0;
+        func_8007ACCC(0xF);
+        field_802F6210 = 0;
+    }
+    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x81));
+    raw_file_load(0x81, pickup_resources);
+    if (*field_802C1790 > 0)
+        func_80037CD0(0);
+    for (i = 0; i < 0x100; i++) {
+        D_800C2458[i] = 1;
+        D_801AE580[i] = 1;
+    }
+    if (g_stage_selector >= 3 && g_stage_selector < 9) {
+        REGION(field_802F5F4C[0].index).y += 0x4E20;
+        REGION(field_802F5F4C[1].index).y += 0x4E20;
+        REGION(field_802F5F4C[2].index).y += 0x4E20;
+        REGION(field_802F5F4C[3].index).y += 0x4E20;
+        field_8009FC10 = 0x28A;
+        field_800C2568[14].field4 -= 0x9858;
+        scene_trigger[22].active = 0;
+        field_802C0FA8[0x4B8 / 4] = 0;
+    }
+    if (g_stage_selector < 9) {
+        if (D_80291C04 > 0) {
+            byte *base = field_80291C10;
+            int *p = (int *)(base + *(int *)(base + 0xF88));
+            int v = func_8000322C(base + *p++);
+            byte *q;
+
+            func_8001BF70(v, (((u16 *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+            q = field_80291C10 + p[2];
+            /* The volatile read keeps the ROM's full-word load into i; a plain
+             * read is narrowed to lh. */
+            i = *(volatile int *)q;
+            palette_upload(q + 4, i, 0x8F, 0);
+        }
+        for (i = 0; i < D_80291C04; i++) {
+            for (j = 0; j < 8; j++)
+                D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
+            D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].w = field_80111FF0[i].w;
+            D_80111530[i].h = field_80111FF0[i].h;
+            if (field_80111FF0[i].h)
+                D_80111530[i].h = 1;
+            g_current_controller->args[6] = i;
+            g_current_controller->args[7] = (u32)&D_80111530[i];
+            controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        }
+        controller_clone_alloc(0x16, func_802F0E7C);
+        controller_clone_alloc(0x4C, func_802F1D70);
+        controller_clone_alloc(0x15, func_802F24D0);
+        if (difficulty <= 0)
+            g_current_controller->arg0 = 9;
+        else
+            g_current_controller->arg0 = 6;
+        g_current_controller->records = (struct Pickup *)wind_records;
+        controller_clone_alloc(0x15, pickup_manager);
+        controller_clone_alloc(0x15, func_802EDDF8);
+        controller_clone_alloc(0x15, func_802EDF30);
+        controller_clone_alloc(0x15, func_802EE2F0);
+        controller_clone_alloc(0x15, func_802EFB68);
+        palette = palette_acquire(field_800B19D8, 0x100, 0);
+        field_802F6324.fieldC = palette;
+        field_802F63A4.fieldC = palette;
+        field_802F6424.fieldC = palette;
+        field_802F64A4.fieldC = palette;
+        field_802F6524.fieldC = palette;
+        field_802F65A4.fieldC = palette;
+        field_802F62A4.fieldC = palette;
+        field_802F62A4.field18 = 0x12C;
+        D_8009FBEC = 2;
+        g_current_controller->arg0 = (int)&field_802F6324;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F63A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F6424;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F64A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F6524;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F65A4;
+        controller_clone_alloc(0x49, func_80039564);
+        g_current_controller->arg0 = (int)&field_802F62A4;
+        controller_clone_alloc(0x49, func_80039564);
+        field_802F62E8 = 0;
+        field_802E7DF0 = arena_bump_alloc(func_80065CE0(0x8B));
+        raw_file_load(0x8B, (void *)field_802E7DF0);
+        if (g_stage_selector >= 2) {
+            *(int *)field_802C1870 = 0x100;
+            field_802C187B = 1;
+            func_80080A88(0x216, 1, (int)field_802C1870);
+        }
+    } else {
+        controller_clone_alloc(0x15, func_802ED7A0);
+    }
+    controller_clone_alloc(0x15, func_802EE4D4);
+    controller_clone_alloc(0x15, func_80064010);
+    controller_clone_alloc(0x15, func_80064788);
+    controller_clone_alloc(0x4D, func_8003BAF0);
+    controller_clone_alloc(0x15, func_800385A0);
+    if (g_stage_selector == 9) {
+        field_8009F71C = 4;
+        /* Reusing i and j here gives the ROM register choice in both loops. */
+        i = 0;
+        while ((j = field_802F664C[i++]) >= 0)
+            REGION(j).field38 |= 0x100;
+    }
+    D_800A5F50 = 2;
+}
+
+/* Copies x, y, z of a field_80111FF8 record into the first three words of a
+ * field_800C2568 record. */
+#define COPY_POS(dst, src)                                   \
+    field_800C2568[dst].field0 = field_80111FF8[src].x;      \
+    field_800C2568[dst].field4 = field_80111FF8[src].y;      \
+    field_800C2568[dst].field8 = field_80111FF8[src].z
+
+void func_802EE4D4(void)
+{
+    int i;
+    int old10, old1C;
+
+    field_802F6860 = 0;
+    for (;;) {
+        controller_wait(2);
+        if (player_actor != 0
+            && ((player_actor->y > field_802909EC + 0x40000 && field_802F6860 == 0)
+                || (player_actor->y > -0x7AF00 && field_802F6860 != 0)))
+            func_80035D34(0x11);
+        trigger_window.field8 = D_800BF2E0;
+        trigger_window.fieldC = D_801AE43C;
+        trigger_window.field14 = D_800C11FC;
+        trigger_window.field18 = field_802909EC;
+        COPY_POS(29, 523);
+        COPY_POS(30, 530);
+        COPY_POS(31, 537);
+        COPY_POS(32, 544);
+        COPY_POS(57, 768);
+        COPY_POS(58, 775);
+        COPY_POS(59, 782);
+        COPY_POS(60, 789);
+        COPY_POS(61, 796);
+        COPY_POS(70, 906);
+        old10 = trigger_window.field10;
+        old1C = trigger_window.field1C;
+        field_800C2406 = 0;
+        field_8009FBF8 = 0;
+        field_8009FC08 = 0;
+        D_800A1684 = 0;
+        field_8009FBF0 = 0;
+        field_802F60A4 = 0;
+        field_802F60A8 = 0;
+        field_802F6870 = 0;
+        trigger_window.field10 = 0;
+        trigger_window.field1C = 0;
+        g_player_controller->field6D4 = 0;
+        for (i = 0; i < scene_trigger_count; i++) {
+            if (scene_trigger[i].active && scene_trigger[i].flags && g_player_controller != 0) {
+                int x = g_player_controller->actor->x >> 8;
+                int y = g_player_controller->actor->y >> 8;
+                int lim, dz;
+
+                if (scene_trigger[i].height < scene_trigger[i].width)
+                    lim = scene_trigger[i].height >> 1;
+                else
+                    lim = scene_trigger[i].width >> 1;
+                dz = g_player_controller->actor->z >> 8;
+                if (((dz - scene_trigger[i].field8) < 0 ? scene_trigger[i].field8 - dz : dz - scene_trigger[i].field8) > lim)
+                    continue;
+                if (scene_trigger[i].y >= y && y >= scene_trigger[i].y - scene_trigger[i].height) {
+                    int w;
+                    /* lim is reused for the trigger x; a separate local changes the registers. */
+                    lim = scene_trigger[i].x;
+                    w = scene_trigger[i].width >> 1;
+                    if (x >= lim - w && lim + w >= x) {
+                        switch ((u32)scene_trigger[i].flags & 0xC000) {
+                        case 0:
+                            wind_802EE9F4();
+                            break;
+                        case 0x4000:
+                            break;
+                        case 0x8000:
+                            func_802EE9FC(&scene_trigger[i]);
+                            break;
+                        case 0xC000:
+                            func_802EF774(&scene_trigger[i]);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if ((old10 == 1 && trigger_window.field10 != 1) || (old1C == 1 && trigger_window.field1C != 1))
+            trigger_window.field0 = 0;
+    }
+}
+
+void func_802F08EC(void)
+{
+    u16 damage;
+    int *ticks, *choice, *dx, *dy, *dz;
+    Box *box;
+    int *p, *tp;
+    Region *r;
+    int limit;
+    int i, n, k, t, count;
+
+    damage = 0x20;
+    ticks = (int *)arena_bump_alloc(0x124);
+    choice = (int *)arena_bump_alloc(0x124);
+    count = 0;
+    dx = (int *)arena_bump_alloc(0x124);
+    dy = (int *)arena_bump_alloc(0x124);
+    dz = (int *)arena_bump_alloc(0x124);
+    box = (Box *)g_current_controller->args[6];
+    limit = box->x + 0x316;
+    for (i = 0; i < 0x49; i++) {
+        REGION(field_802F5C60[i]).fieldC = REGION(field_802F5C60[i]).x;
+        REGION(field_802F5C60[i]).field10 = REGION(field_802F5C60[i]).y;
+        REGION(field_802F5C60[i]).field14 = REGION(field_802F5C60[i]).z;
+    }
+    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    func_80064C18(0x6A, 0, 0x40);
+    n = 0;
+    box->x -= 0xAC;
+    for (;;) {
+        for (i = 0; i < n; i++) {
+            tp = &ticks[i];
+            t = *tp;
+            t += 2;
+            k = choice[i];
+            if (t >= 0x1F) {
+                t = 0x1E;
+                *tp = t;
+                REGION(field_802F5C60[i]).y += 0x20;
+            } else {
+                *tp = t;
+                p = REGION(field_802F5C58[k]).rows + t * 8;
+                r = &REGION(field_802F5C60[i]);
+                r->field18 = *p++;
+                r->field1C = *p++;
+                r->field20 = *p++;
+                r->field24 = *p++;
+                r->field28 = *p++;
+                r->x = *p++;
+                r->y = *p++;
+                r->z = *p;
+                REGION(field_802F5C60[i]).x -= dx[i];
+                REGION(field_802F5C60[i]).y -= dy[i];
+                REGION(field_802F5C60[i]).z -= dz[i];
+            }
+        }
+        if (g_stage_selector < 5)
+            controller_wait(2);
+        ticks[n] = 1;
+        i = func_80015F80(0x10);
+        i = i & 3;
+        if (i >= 3)
+            i = 2;
+        choice[n] = i;
+        dx[n] = REGION(field_802F5C58[i]).rows[13] - REGION(field_802F5C60[n]).x;
+        dy[n] = REGION(field_802F5C58[i]).rows[14] - REGION(field_802F5C60[n]).y;
+        dz[n] = REGION(field_802F5C58[i]).rows[15] - REGION(field_802F5C60[n]).z;
+        n++;
+        if (n == 0x1E && g_stage_selector < 5)
+            func_80064C18(0x6A, 0, 0x40);
+        if (n >= 0x4A)
+            n = 0x49;
+        if (count++ > 0x100) {
+            arena_rewind((u32)ticks);
+            func_80028564();
+        }
+        field_802C0FA8[0x74C / 4] += 0x3C0;
+        box->fieldC = 0x40;
+        box->field10 = 0x40;
+        box->x += 0xE;
+        if (g_stage_selector < 5 && func_80034B6C(player_actor, box) && box->x < limit) {
+            func_8002E1FC(g_player_controller, &damage);
+            field_800A132A = 1;
+            g_player_controller->saved_entry = func_80052898;
+            func_8002E078((int)func_800507D0, g_player_controller);
+        }
+    }
+}
+
+void func_802F24D0(void)
+{
+    int i, j;
+    int first, second;
+
+    first = 0;
+    second = 0;
+    for (i = 0; field_802F5FEC[i] != -1; i++)
+        field_80111FF8[field_802F5FEC[i]].field38 |= 0x100;
+    ((int *)scene_trigger)[0x8C0 / 4] = 0;
+    field_8009F71C = 0;
+    for (i = 0; field_802F6088[i].index != -1; i++) {
+        field_80111FF8[field_802F6088[i].index].field44 = 1;
+        field_80111FF8[field_802F6088[i].index].fieldC = field_80111FF8[field_802F6088[i].index].x;
+        field_80111FF8[field_802F6088[i].index].field10 = field_80111FF8[field_802F6088[i].index].y;
+        field_80111FF8[field_802F6088[i].index].field14 = field_80111FF8[field_802F6088[i].index].z;
+    }
+    for (i = 0; field_802F6090[i].index != -1; i++) {
+        field_80111FF8[field_802F6090[i].index].field44 = 1;
+        field_80111FF8[field_802F6090[i].index].fieldC = field_80111FF8[field_802F6090[i].index].x;
+        field_80111FF8[field_802F6090[i].index].field10 = field_80111FF8[field_802F6090[i].index].y;
+        field_80111FF8[field_802F6090[i].index].field14 = field_80111FF8[field_802F6090[i].index].z;
+    }
+    for (;;) {
+        controller_wait(6);
+        if (first & second)
+            func_80028564();
+        if ((stage_awards >> 1) & 1 & (first == 0)) {
+            func_80064C18(0x7A, 0, 0x40);
+            first = 1;
+            for (i = 1; i < REGION_COUNT - 1; i++) {
+                if (i < 0x15)
+                    field_802E729C[19].field0 += 0xA;
+                if (i == 0x15) {
+                    field_802E729C[19].field0 -= 0xC8;
+                    field_802E729C[19].field4 -= 0x11F;
+                }
+                for (j = 0; field_802F6088[j].index != -1; j++)
+                    func_800382DC(field_802F6088[j].index, field_802F6088[j].arg);
+                controller_wait(4);
+            }
+        }
+        if ((stage_awards >> 2) & 1 & (second == 0)) {
+            func_80064C18(0x7A, 0, 0x40);
+            second = 1;
+            for (i = 1; i < REGION_COUNT - 1; i++) {
+                if (i < 0x15)
+                    field_802E729C[20].field0 += 0xA;
+                if (i == 0x15) {
+                    field_802E729C[20].field0 -= 0xC8;
+                    field_802E729C[20].field4 -= 0x11F;
+                }
+                for (j = 0; field_802F6090[j].index != -1; j++)
+                    func_800382DC(field_802F6090[j].index, field_802F6090[j].arg);
+                controller_wait(4);
+            }
+        }
+    }
+}
+
+extern void func_802F3698(int *, int, int), func_802F38E8(int *, int), func_802F448C(void);
+extern int func_8004CF3C(Actor *, int);
+
+extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
+extern void controller_remove_masked(u16, u16);
+extern byte field_8009F988[];
+extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void func_8002B74C(void), func_80037CA0(void), func_8005DF48(void);
+extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_80081148(int), func_80035FC0(void), func_802ED5E8(void);
+extern signed char func_800650EC(int);
+extern int field_800C11A0, field_802F60AC, field_802F69DC;
+extern short field_802F60A2;
+
+void func_802F2DA8(void)
+{
+    int local20;
+    int saved_y;
+    u16 condition_met;
+    Actor *a;
+    int fixed;
+    int half;
+    int x0, x1;
+    int dx1, dx0;
+    int ticks;
+    short flag;
+    /* At 802F3120 the first test consumes incoming s7. No earlier
+     * assignment in this function. Capture s7 without emitting code. */
+    register unsigned counter __asm__("$23");
+    __asm__("" : "=r"(counter));
+
+    a = g_current_controller->actor;
+    field_802F60A2 = 0;
+    condition_met = 0;
+    local20 = -0x4000;
+    a->flags |= 4;
+    func_8002B74C();
+    flag = 0;
+    g_current_controller->field6BE |= 0x10;
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    g_current_controller->action = 0x117;
+    g_current_controller->floor_y = a->y;
+    func_8002FE54(1, 3);
+    func_80031070(3);
+    a->step = 0x6000;
+    a->phase = 0xFFEC0000u - ((a->y + 0xB9700u) * 4);
+    do {
+        controller_wait(1);
+    } while ((u32)a->y > 0xFFF23900u);
+    actor_clear_motion(a);
+    g_current_controller->field6B2 = 1;
+    a->x = 0x9B4200;
+    controller_wait(0x3C);
+    func_8002FE54(1, 4);
+    a->phase = 0x20000;
+    do {
+        animation_advance((byte *)a);
+        controller_wait(3);
+    } while ((u32)a->y < 0xFFF39700u);
+    actor_clear_motion(a);
+    saved_y = a->y;
+    func_8002FE54(1, 0x10);
+    x0 = x1 = a->x >> 8;
+    /* Keep the y and z stores in both arms. GCC merges the tails but
+     * schedules the flag separately from the coordinate calculation. */
+    if (a->x < player_actor->x) {
+        field_802F62A4.field18 = -0x1F4;
+        field_802F62A4.field4C = (a->x >> 8) + 0x960;
+        field_802F62A4.field50 = (a->y >> 8) + 0x32;
+        field_802F62A4.field54 = 0;
+    } else {
+        field_802F62A4.field18 = 0x1F4;
+        field_802F62A4.field4C = (a->x >> 8) - 0x960;
+        field_802F62A4.field50 = (a->y >> 8) + 0x32;
+        field_802F62A4.field54 = 0;
+    }
+    field_802F62A4.field44 = 7;
+    field_802F6324.field50 = (a->y >> 8) + 0xC8;
+    field_802F6324.field54 = a->z >> 8;
+    field_802F6324.field44 = 7;
+    field_802F63A4.field50 = (a->y >> 8) + 0xC8;
+    dx1 = 0xE;
+    field_802F63A4.field54 = a->z >> 8;
+    field_802F63A4.field44 = 7;
+    field_802F6424.field50 = (a->y >> 8) + 0xC8;
+    field_802F6424.field54 = a->z >> 8;
+    field_802F6424.field44 = 7;
+    field_802F64A4.field50 = (a->y >> 8) + 0xC8;
+    field_802F64A4.field54 = a->z >> 8;
+    field_802F64A4.field44 = 7;
+    field_802F6524.field50 = (a->y >> 8) + 0xC8;
+    field_802F6524.field54 = a->z >> 8;
+    field_802F6524.field44 = 7;
+    field_802F65A4.field50 = (a->y >> 8) + 0xC8;
+    field_802F65A4.field54 = a->z >> 8;
+    dx0 = -0xE;
+    field_802F65A4.field44 = 7;
+    g_current_controller->args[6] = 0x2000;
+    g_current_controller->args[7] = 1;
+    controller_clone_alloc(0x103, func_80037CA0);
+    g_current_controller->actor = a;
+    ticks = 0x78;
+    func_80001F8C(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
+    do {
+        if (!(counter++ & 0xF)) {
+            int n = func_80015F80(2);
+            gameplay_sfx_wrapper(n + 0x6F, 0, func_800650EC(REGION(field_802F664C[0]).x));
+        }
+        field_8009F71C += 4;
+        if ((short)field_8009F71C > 0x80) {
+            if (!flag) {
+                field_802F60A2 = 0;
+                flag = 1;
+            }
+            D_800EED7A = 1;
+            field_8009F71C = 0x80;
+        }
+        x1 += dx1;
+        x0 += dx0;
+        if ((a->x >> 8) + 0x96 < x1)
+            dx1 = -dx1;
+        if (x1 < (a->x >> 8) - 0x96)
+            dx1 = -dx1;
+        if ((a->x >> 8) + 0x96 < x0)
+            dx0 = -dx0;
+        if (x0 < (a->x >> 8) - 0x96)
+            dx0 = -dx0;
+        field_802F6324.field4C = x1;
+        field_802F63A4.field4C = x1;
+        field_802F6424.field4C = x1;
+        field_802F64A4.field4C = x0;
+        field_802F6524.field4C = x0;
+        field_802F65A4.field4C = x0;
+        animation_advance((byte *)a);
+        func_802F3698(&local20, saved_y, 2);
+        if (field_802F60A2 && player_actor->y < (int)0xFFEF4AE0) {
+            condition_met = 1;
+            break;
+        }
+    } while ((saved_y && ticks-- > 0) || field_802F60A2);
+    func_80001F8C(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
+    field_802F60AC = 0;
+    D_800EED7A = 0;
+    field_802F6324.field44 = 0;
+    field_802F63A4.field44 = 0;
+    field_802F6424.field44 = 0;
+    field_802F64A4.field44 = 0;
+    field_802F6524.field44 = 0;
+    field_802F65A4.field44 = 0;
+    field_802F62A4.field44 = 0;
+    if ((D_802C11B0 != 0) | ((condition_met ^ 1) != 0)) {
+        func_80081148(1);
+        controller_wait(2);
+        *(int *)field_802C1870 = 0x100;
+        field_802C187B = 1;
+        func_80080A88(0x219, 1, (int)field_802C1870);
+        controller_remove_masked(0x103, 0xFFFF);
+        g_current_controller->arg0 = 0x12C;
+        g_current_controller->records = (struct Pickup *)a->x;
+        g_current_controller->args[0] = a->y;
+        g_current_controller->args[1] = 0;
+        controller_clone_alloc(0x15, func_802ED5E8);
+        controller_wait(0x1E);
+        gameplay_sfx_wrapper(0x9F, 0, 0x40);
+        controller_wait(0x12C);
+        gameplay_sfx_wrapper(0xA1, 0, 0x40);
+        g_current_controller->args[2] = a->z;
+        g_current_controller->args[3] = 0xF;
+        g_current_controller->arg0 = actor_left_fixed(a);
+        g_current_controller->records = (struct Pickup *)actor_right_fixed(a);
+        g_current_controller->args[0] = actor_top_fixed(a);
+        g_current_controller->args[1] = actor_bottom_fixed(a);
+        controller_clone_alloc(0x15, func_800604CC)->actor = a;
+        fixed = actor_top_fixed(a) + actor_bottom_fixed(a);
+        half = fixed >> 1;
+        g_current_controller->arg0 = 0;
+        g_current_controller->args[7] = half + (fixed >> 2);
+        field_800C11A0 = field_802F69DC;
+        g_current_controller->args[6] = a->x - 0x1400;
+        controller_clone_alloc(0x15, func_8005DF48);
+        g_current_controller->args[6] = a->x + 0x1400;
+        controller_clone_alloc(0x15, func_8005DF48);
+        g_current_controller->args[7] -= half;
+        g_current_controller->args[6] = a->x - 0x1400;
+        controller_clone_alloc(0x15, func_8005E7F4);
+        g_current_controller->args[6] = a->x + 0x1400;
+        controller_clone_alloc(0x15, func_8005E7F4);
+        g_current_controller->args[6] = a->x;
+        g_current_controller->args[7] = actor_top_fixed(a);
+        controller_clone_alloc(0x15, func_8005E530);
+        actor_list_remove(a, &active_actors);
+        controller_wait(0xB4);
+        controller_wait(0x12C);
+        g_current_controller->arg0 = 1;
+        controller_clone_alloc(0x15, func_80035FC0);
+        func_80028564();
+    }
+    for (;;) {
+        animation_advance((byte *)a);
+        func_802F3698(&local20, saved_y + 0x6400, 2);
+        controller_wait(2);
+    }
+}
+
+/* Fills one 0x80 record from the actor: x with an offset, y + 0xC8, z, then
+ * the flag word. */
+#define PLACE(rec, dx)                          \
+    rec.field4C = (a->x >> 8) + off + (dx);     \
+    rec.field50 = (a->y >> 8) + 0xC8;           \
+    rec.field54 = a->z >> 8;                    \
+    rec.field44 = 7
+
+void func_802F4E2C(int *arg0, int arg1)
+{
+    Controller *self;
+    Actor *a;
+    int i, off;
+    int result;
+
+    result = 0x4000;
+    a = g_current_controller->actor;
+    self = g_current_controller;
+    func_8002FE54(1, 0xF);
+    for (i = 0; i < 4; i++) {
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 3);
+    }
+    off = 0x172;
+    if (a->render & 0x10)
+        off = -0x172;
+    PLACE(field_802F6324, -0x1E);
+    PLACE(field_802F63A4, -0x1E);
+    PLACE(field_802F6424, -0x1E);
+    PLACE(field_802F64A4, 0x1E);
+    PLACE(field_802F6524, 0x1E);
+    PLACE(field_802F65A4, 0x1E);
+    for (i = 0; i < 0x14; i++) {
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        if (i >= 5)
+            result = func_8004CF3C(g_current_controller->actor, 0x10) & 0xFFFF;
+        if (result == 0x8000)
+            break;
+    }
+    if (result == 0x8000) {
+        g_player_controller->field640 = g_current_controller;
+        g_player_controller->field6B2 = 1;
+        func_8002E078((int)func_802F448C, g_player_controller);
+        g_current_controller = g_player_controller;
+        func_8002FE54(1, 0x2A);
+        animation_advance((byte *)g_current_controller->actor);
+        animation_rate_init(4);
+        g_current_controller = self;
+        controller_wait(1);
+        g_player_controller->actor->phase = 0xFFFD0000;
+        do {
+            animation_advance((byte *)a);
+            for (i = 0; i < 2; i++) {
+                g_current_controller = g_player_controller;
+                animation_rate_advance();
+                g_current_controller = self;
+                func_802F3698(arg0, arg1, 1);
+                g_player_controller->actor->phase += 0xC00;
+            }
+        } while (arg1 < g_player_controller->actor->y);
+        g_player_controller->actor->phase = 0;
+        func_802F38E8(arg0, arg1);
+    } else {
+        func_80030378(0x50);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+        animation_advance((byte *)a);
+        func_802F3698(arg0, arg1, 2);
+    }
+    field_802F6324.field44 = 0;
+    field_802F63A4.field44 = 0;
+    field_802F6424.field44 = 0;
+    field_802F64A4.field44 = 0;
+    field_802F6524.field44 = 0;
+    field_802F65A4.field44 = 0;
+    func_8002FE54(1, 0);
+}

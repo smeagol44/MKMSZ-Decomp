@@ -11,10 +11,10 @@ GROUPS = {
     "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws",
     "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
-    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start",
+    "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1",
     "graphics_resources": "resources text effect_actions files descriptor actor_effects clone_effect",
     "math": "engine_math",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels scroll_panels pad_menus menu_dispatch stage_panel",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder",
     "library_candidates": "memory byte_fill",
@@ -23,7 +23,14 @@ GROUPS = {
 SEGMENT_GROUP = "unclassified_segments"
 
 
+# Preserve the Task 6 cohort for historical reproduction.
 CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_80062448"}
+
+
+FIXED_REGISTERS = CONSTRAINED | {
+    "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
+    "func_80063E70", "func_802ECE5C", "func_802F2DA8",
+}
 
 
 def production(counts, matched, manifest, mode):
@@ -32,7 +39,7 @@ def production(counts, matched, manifest, mode):
     for r in manifest:
         key = r["scope"], int(r["start"], 16)
         if key in matched:
-            kind = "constrained_c" if r["name"] in CONSTRAINED else "ordinary_c"
+            kind = "constrained_c" if r["name"] in FIXED_REGISTERS else "ordinary_c"
             if key == ("global", 0x8008ECA0):
                 kind = "local_sdk_c"
             result[kind] += matched[key][0]

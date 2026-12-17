@@ -1,0 +1,42 @@
+#include "action_calls.h"
+extern int func_80031DDC(Controller *);
+extern void func_8005FB60(void);
+extern void controller_remove_masked(u16 type, u16 mask);
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+
+void func_800443B0(void)
+{
+    int i, flag;
+    func_80064B00(12, 0, func_80064FA4(), g_current_controller->actor->field78);
+    flag = 0;
+    g_current_controller->stream = (byte *)func_80031DDC(g_current_controller);
+    g_current_controller->args[6] = g_current_controller->actor->x;
+    g_current_controller->args[7] = g_current_controller->actor->y;
+    g_current_controller->arg0 = g_current_controller->actor->z;
+    controller_clone_alloc(0x15, func_8005FB60);
+    g_current_controller->field6B2 = 1;
+    g_current_controller->action = 0x504;
+    g_current_controller->field6BE |= 4;
+    g_current_controller->actor->flags &= ~0x10;
+    if (g_current_controller->actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)g_current_controller->actor, 0x14000);
+    else
+        player_set_horizontal_velocity((byte *)g_current_controller->actor, -0x14000);
+    g_current_controller->actor->phase = -0x100000;
+    func_8002FE54(0, 30);
+    animation_rate_init(4);
+    for (i = 0; i < 100; i++) {
+        animation_rate_advance();
+        controller_wait(1);
+        g_current_controller->actor->phase += 0xC000;
+        if (((int)g_current_controller->actor->phase > 0) & !flag) {
+            g_current_controller->actor->z += 0x3C00;
+            g_current_controller->actor->layer += 13;
+            flag = 1;
+        }
+    }
+    actor_clear_motion(g_current_controller->actor);
+    controller_remove_masked(0x70, 0xFFFF);
+    g_current_controller->type = 0x15;
+    for (;;) controller_wait(1);
+}

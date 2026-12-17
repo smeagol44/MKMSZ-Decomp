@@ -1,0 +1,57 @@
+#include "action_calls.h"
+typedef struct {
+    byte pad0[0x2C];
+    int x, y;
+    byte pad34[0x14];
+} Region;
+extern Region *field_80111FF8;
+extern int *scene_trigger;
+extern int field_80111E0C, D_8009A8F8, D_800C25CC;
+typedef struct { byte pad0[0x6D0]; int field6D0; } Stage729C;
+extern Stage729C *field_802E729C;
+extern short field_802F5C30[];
+extern byte field_802F69A8[];
+extern void func_80037C80(void);
+extern void func_80080A88(int, int, int);
+extern void func_80064EC8(int, int, signed char, void *);
+extern void func_8003823C(int);
+
+void func_802F0700(void)
+{
+    int unused[36];
+    byte buf[0x18];
+    int *p;
+    int saved, i, j, step;
+
+    scene_trigger[0xF14 / 4] = 0;
+    *(int *)&g_current_controller->actor = 2;
+    g_current_controller->args[6] = 6;
+    controller_clone_alloc(0x15, func_80037C80);
+    D_8009A8F8 = 0x30000;
+    D_800C25CC = 0x1C2;
+    *(int *)buf = 0x100;
+    buf[11] = 1;
+    func_80080A88(0x216, 1, (int)buf);
+    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    gameplay_sfx_wrapper(0x6A, 0, 0x40);
+    controller_wait(0x3C);
+    field_802E729C->field6D0 += 0x200;
+    scene_trigger[0xE9C / 4] = 0;
+    p = &field_80111E0C;
+    saved = *p;
+    *p = 0x100;
+    for (i = 0; i < 30; i++) {
+        for (j = 0; field_802F5C30[j] != -1; j++)
+            func_8003823C(field_802F5C30[j]);
+        controller_wait(2);
+    }
+    step = 0x10;
+    for (i = 0; i < 45; i++) {
+        for (j = 0; field_802F5C30[j] != -1; j++)
+            field_80111FF8[field_802F5C30[j]].y += step;
+        step += 4;
+        controller_wait(2);
+    }
+    field_80111E0C = saved;
+    func_80028564();
+}

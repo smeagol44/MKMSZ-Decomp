@@ -65,6 +65,13 @@ fixture in `tests/test_debug_profile.py` gains a `nop` between a load and
 `mul.s`. Statement boundaries can affect padding, so preserve the tested source
 layout. The fixture establishes no address rule or game match.
 
+Combining `gcc2 -g` with [switch-table placement](task10-switches.md)
+is unsupported. Export omits this alternate for functions with catalogued
+switch sites. Trials, integration and the maintained build reject the
+combination. Use ordinary `gcc2` for those units so their ordered switch
+targets and relocations are checked. The debug profile covers exact
+`try` matches only. The separate `accept-tail` path still uses `gcc2` or `ido2`.
+
 Use the usual `--state` and `--owner` to record an exact trial. Integration
 keeps `gcc` in `config/functions.tsv` and adds just the unit name (without
 `.c`) to `config/gcc_debug_units.tsv`. Use a base containing this file.

@@ -1,0 +1,20 @@
+#include "actors.h"
+extern void controller_wait(int ticks);
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern byte *func_8002FE54(u16 bank, short index);
+extern int animation_advance(byte *);
+extern void gameplay_sfx_wrapper(int, int, int);
+extern signed char func_80064FA4(void);
+extern void func_802ED6FC(void);
+
+void func_8004903C(void)
+{
+    Actor *actor = g_current_controller->actor;
+    gameplay_sfx_wrapper(0x1D6, 0, func_80064FA4());
+    func_8002FE54(1, 8);
+    while ((animation_advance((byte *)actor) & 3) != 2) {
+        player_set_horizontal_velocity((byte *)actor, 0);
+        controller_wait(13);
+    }
+    func_802ED6FC();
+}

@@ -1,0 +1,12 @@
+extern void controller_wait(int ticks);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_80028564(void);
+typedef unsigned char byte;
+void func_802ECE30(void) {
+    byte buf[0x18];
+    controller_wait(0x78);
+    *(int *)buf = 0x100;
+    buf[11] = 1;
+    func_80080A88(0x23A, 1, (int)buf);
+    func_80028564();
+}

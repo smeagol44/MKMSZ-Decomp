@@ -1,5 +1,11 @@
 # Next assignments
 
+## After Task 10
+
+Preserve 1,615 digests and all three builds. See [switch recovery](task10-switches.md) and [Wind scheduling](task10-wind.md). Start with Bridge 802ED888 and Water 802EDC0C, then verify the multi-vector cases. Keep the unbounded 80028FA4 dispatch separate.
+
+## Historical assignments through Task 8
+
 Start with [Task 8A](task8a.md). Preserve all 989 digests and all three builds. The earlier assignments below remain as historical context.
 
 * Review the [85 held rewrites](../experiments/task8a_review.tsv) with new independent evidence. Focus on 80026B70, 8003A2E4 and 8005D9EC, then the unreferenced IDO leaves. Keep the SDK hold at 8008FB70 until its call contract is understood.
@@ -45,3 +51,14 @@ Read [Task 7](task7.md) and keep all 887 digests. Next steps:
 * Fix the last scheduling slot in 8007C620 and 8006A594.
 * Group the segment_* units into subsystems.
 * Extend SDK and ownership coverage.
+
+## Proposed Task 8B follow-up
+
+This is a proposal for continuing Task 8B. It does not change project-wide scheduling or assignments. Read [Task 8B](task8b/README.md) and keep all 1,053 digests. Follow-up rounds of this task would use at most two concurrent workers. Proposed next steps:
+
+* Finish fortress 802ED6FC (110 edits). Wind 802F2DA8 is now [exact](task10-wind.md).
+* The remaining wind roots of 1 to 4 KiB (802EE9FC, 802EFEC8) and the 1,012-byte handler 802EF774 use jump tables. They wait for rodata placement.
+* Take the largest untouched roots next: 8002BADC, 80028F3C, 80012E04, 8005BFB0, 80036964 and 8001205C, then the fire, bridge and water overlays.
+* Add rodata placement for jump tables. The 23 large roots that use one become candidates. Rodata placement alone does not guarantee they match.
+* Give the segment_*_wN, stage_start_w1 and *_b units subsystem names once the evidence supports them.
+* 8006A594 and actor_list_insert stay open (see W7). Revisit them only with new evidence.

@@ -1,4 +1,7 @@
-extern unsigned int wess_ticks, wess_elapsed, wess_fraction;
+extern unsigned int wess_ticks, wess_fraction;
+/* volatile: IDO then keeps the fraction sum in v0 as in the ROM; the
+ * qualifier is inferred from codegen, not from a recovered declaration. */
+extern volatile unsigned int wess_elapsed;
 extern int wess_active;
 extern void func_80084718(void), func_80085C8C(void);
 

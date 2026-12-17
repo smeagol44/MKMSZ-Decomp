@@ -1,17 +1,17 @@
 {
   "global": {
     "entries": {
-      "confirmed": 1033,
-      "direct_or_documented": 776,
-      "address": 197,
-      "after_return": 227
+      "confirmed": 1557,
+      "direct_or_documented": 388,
+      "address": 86,
+      "after_return": 202
     },
     "bytes": {
-      "confirmed_root_flow": 145844,
+      "confirmed_root_flow": 301112,
       "startup_alignment": 20,
-      "weak_flow": 124628,
+      "weak_flow": 86632,
       "detached_return": 1788,
-      "direct_root_flow": 348296,
+      "direct_root_flow": 231024,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -23,82 +23,82 @@
       "call": 11192,
       "return": 2186,
       "jump": 1823,
+      "case": 246,
       "jalr": 137,
       "trap": 114,
-      "case": 246,
       "eret": 2,
       "saved_return": 1,
       "tail_candidate": 3,
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 146224,
-    "direct": 494520,
-    "linked_roots": 1552,
-    "linked_bytes": 359316
+    "strong": 301492,
+    "direct": 532516,
+    "linked_roots": 1855,
+    "linked_bytes": 463920
   },
   "overlay_water": {
     "entries": {
-      "confirmed": 5,
-      "direct_or_documented": 16,
-      "address": 2,
+      "confirmed": 10,
+      "direct_or_documented": 12,
+      "address": 1,
       "after_return": 1
     },
     "bytes": {
-      "weak_flow": 2596,
-      "direct_root_flow": 19996,
+      "weak_flow": 2424,
+      "direct_root_flow": 18252,
       "detached_return": 456,
-      "confirmed_root_flow": 236
+      "confirmed_root_flow": 2152
     },
     "edges": {
       "return": 13,
       "branch": 304,
-      "call": 307,
-      "jump": 94,
       "case": 36,
+      "jump": 94,
+      "call": 307,
       "trap": 4
     },
-    "strong": 236,
-    "direct": 20232,
-    "linked_roots": 5,
-    "linked_bytes": 236
+    "strong": 2152,
+    "direct": 20404,
+    "linked_roots": 10,
+    "linked_bytes": 2152
   },
   "overlay_bridge": {
     "entries": {
-      "confirmed": 6,
-      "direct_or_documented": 21,
-      "address": 5,
-      "after_return": 3
+      "confirmed": 19,
+      "direct_or_documented": 11,
+      "address": 3,
+      "after_return": 2
     },
     "bytes": {
-      "direct_root_flow": 14672,
-      "weak_flow": 4728,
-      "confirmed_root_flow": 780,
+      "confirmed_root_flow": 4172,
+      "weak_flow": 3972,
+      "direct_root_flow": 12036,
       "detached_return": 252
     },
     "edges": {
-      "branch": 255,
-      "return": 29,
       "call": 275,
-      "jump": 77,
-      "case": 29
+      "return": 29,
+      "branch": 255,
+      "case": 29,
+      "jump": 77
     },
-    "strong": 780,
-    "direct": 15452,
-    "linked_roots": 7,
-    "linked_bytes": 1040
+    "strong": 4172,
+    "direct": 16208,
+    "linked_roots": 21,
+    "linked_bytes": 5756
   },
   "overlay_fortress": {
     "entries": {
-      "confirmed": 5,
-      "direct_or_documented": 10,
-      "address": 3,
-      "after_return": 5
+      "confirmed": 12,
+      "direct_or_documented": 6,
+      "address": 1,
+      "after_return": 4
     },
     "bytes": {
-      "confirmed_root_flow": 1236,
-      "direct_root_flow": 9456,
-      "weak_flow": 6732,
+      "confirmed_root_flow": 2732,
+      "direct_root_flow": 8528,
+      "weak_flow": 6164,
       "detached_return": 232
     },
     "edges": {
@@ -108,98 +108,97 @@
       "jump": 50,
       "jalr": 1
     },
-    "strong": 1236,
-    "direct": 10692,
-    "linked_roots": 5,
-    "linked_bytes": 1236
+    "strong": 2732,
+    "direct": 11260,
+    "linked_roots": 12,
+    "linked_bytes": 2732
   },
   "overlay_prison": {
     "entries": {
-      "confirmed": 4,
-      "direct_or_documented": 16,
-      "address": 6,
-      "after_return": 5
+      "confirmed": 20,
+      "direct_or_documented": 7,
+      "address": 3,
+      "after_return": 1
     },
     "bytes": {
-      "direct_root_flow": 14564,
-      "weak_flow": 5388,
+      "direct_root_flow": 9692,
+      "confirmed_root_flow": 7084,
       "detached_return": 416,
-      "confirmed_root_flow": 1068
+      "weak_flow": 4244
     },
     "edges": {
-      "branch": 309,
-      "return": 18,
       "call": 332,
       "jump": 55,
+      "branch": 309,
+      "return": 18,
       "jalr": 1
     },
-    "strong": 1068,
-    "direct": 15632,
-    "linked_roots": 4,
-    "linked_bytes": 1068
+    "strong": 7084,
+    "direct": 16776,
+    "linked_roots": 20,
+    "linked_bytes": 7084
   },
   "overlay_temple": {
     "entries": {
-      "confirmed": 7,
-      "direct_or_documented": 14,
-      "address": 3,
-      "after_return": 4
+      "confirmed": 18,
+      "direct_or_documented": 7,
+      "after_return": 3
     },
     "bytes": {
-      "confirmed_root_flow": 2212,
-      "weak_flow": 5032,
-      "direct_root_flow": 11504,
+      "confirmed_root_flow": 10672,
+      "weak_flow": 1200,
+      "direct_root_flow": 6876,
       "detached_return": 228
     },
     "edges": {
       "branch": 240,
       "return": 23,
-      "call": 286,
-      "jump": 49
+      "jump": 49,
+      "call": 286
     },
-    "strong": 2212,
-    "direct": 13716,
-    "linked_roots": 8,
-    "linked_bytes": 2880
+    "strong": 10672,
+    "direct": 17548,
+    "linked_roots": 20,
+    "linked_bytes": 11776
   },
   "overlay_wind": {
     "entries": {
-      "confirmed": 10,
-      "direct_or_documented": 31,
-      "address": 6,
-      "after_return": 4
+      "confirmed": 35,
+      "direct_or_documented": 11,
+      "address": 2,
+      "after_return": 3
     },
     "bytes": {
-      "weak_flow": 9392,
-      "direct_root_flow": 24528,
+      "confirmed_root_flow": 22180,
+      "direct_root_flow": 9452,
       "detached_return": 580,
-      "confirmed_root_flow": 1852
+      "weak_flow": 4140
     },
     "edges": {
-      "return": 37,
       "branch": 502,
       "call": 627,
       "jump": 149,
+      "return": 37,
       "case": 61,
       "trap": 8
     },
-    "strong": 1852,
-    "direct": 26380,
-    "linked_roots": 14,
-    "linked_bytes": 2996
+    "strong": 22180,
+    "direct": 31632,
+    "linked_roots": 40,
+    "linked_bytes": 28012
   },
   "overlay_earth": {
     "entries": {
-      "confirmed": 11,
-      "direct_or_documented": 19,
-      "address": 15,
-      "after_return": 4
+      "confirmed": 27,
+      "direct_or_documented": 12,
+      "address": 7,
+      "after_return": 3
     },
     "bytes": {
-      "confirmed_root_flow": 1572,
-      "weak_flow": 10952,
-      "direct_root_flow": 21640,
-      "detached_return": 368
+      "confirmed_root_flow": 8612,
+      "direct_root_flow": 16956,
+      "detached_return": 368,
+      "weak_flow": 8596
     },
     "edges": {
       "call": 591,
@@ -208,49 +207,49 @@
       "jump": 93,
       "jalr": 1
     },
-    "strong": 1572,
-    "direct": 23212,
-    "linked_roots": 11,
-    "linked_bytes": 1572
+    "strong": 8612,
+    "direct": 25568,
+    "linked_roots": 27,
+    "linked_bytes": 8612
   },
   "overlay_fire": {
     "entries": {
-      "confirmed": 6,
-      "direct_or_documented": 13,
+      "confirmed": 8,
+      "direct_or_documented": 11,
       "address": 2
     },
     "bytes": {
       "weak_flow": 2144,
-      "direct_root_flow": 13684,
+      "direct_root_flow": 12060,
       "detached_return": 428,
-      "confirmed_root_flow": 792
+      "confirmed_root_flow": 2416
     },
     "edges": {
       "return": 10,
-      "call": 222,
       "branch": 236,
+      "case": 23,
       "jump": 60,
-      "trap": 2,
-      "case": 23
+      "call": 222,
+      "trap": 2
     },
-    "strong": 792,
+    "strong": 2416,
     "direct": 14476,
-    "linked_roots": 6,
-    "linked_bytes": 792
+    "linked_roots": 8,
+    "linked_bytes": 2416
   },
   "total": {
     "entries": {
-      "confirmed": 1087,
-      "direct_or_documented": 916,
-      "address": 239,
-      "after_return": 253
+      "confirmed": 1706,
+      "direct_or_documented": 465,
+      "address": 105,
+      "after_return": 219
     },
     "bytes": {
-      "confirmed_root_flow": 155592,
+      "confirmed_root_flow": 361132,
       "startup_alignment": 20,
-      "weak_flow": 171592,
+      "weak_flow": 119516,
       "detached_return": 4748,
-      "direct_root_flow": 478340,
+      "direct_root_flow": 324876,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -262,22 +261,22 @@
       "call": 14143,
       "return": 2372,
       "jump": 2450,
+      "case": 395,
       "jalr": 140,
       "trap": 128,
-      "case": 395,
       "eret": 2,
       "saved_return": 1,
       "tail_candidate": 3,
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 155972,
-    "direct": 634312,
-    "linked_roots": 1612,
-    "linked_bytes": 371136,
-    "reviewed_functions": 1083,
-    "reviewed_bytes": 154172,
-    "matching_outside_flow": 148,
+    "strong": 361512,
+    "direct": 686388,
+    "linked_roots": 2013,
+    "linked_bytes": 532460,
+    "reviewed_functions": 1702,
+    "reviewed_bytes": 361304,
+    "matching_outside_flow": 1740,
     "flow_bytes": 805904
   }
 }

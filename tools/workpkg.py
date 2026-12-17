@@ -1,6 +1,7 @@
 """Matching work packages: export on a ROM host, match and integrate elsewhere.
 
 ROM host      export     bounded target assembly, words, hashes, context, compiler profiles
+              accept-tail  exact extent plus the dead epilogue the ROM holds after a final infinite loop
               receipt    fresh `make verify` bound to a clean, named commit
 Anywhere      verify     archive safety, checksums, regenerated assembly text and re-assembled words
               select     rank unmatched, unassigned candidates into families (no ROM)
@@ -12,8 +13,9 @@ Anywhere      verify     archive safety, checksums, regenerated assembly text an
               selftest   ROM-free round trip of all of the above
 
 Packages, target assembly and generated drafts stay outside git. Campaign state is plain
-files: STATE/<key>/{owner.json,attempts.jsonl,best.c,best.json,match.c}, STATE/progress.tsv,
-STATE/integrations.jsonl.
+files: STATE/<key>/{owner.json,attempts.jsonl,best.c,best.json,match.c,match.json}, STATE/progress.tsv,
+STATE/integrations.jsonl. An accepted dead-epilogue tail writes tail.json instead of match.json, so a
+tool without tail support never integrates the shorter package extent for a longer unit.
 """
 import argparse
 import csv
@@ -105,12 +107,14 @@ def declarations():
     return found
 
 
-def compiler_for(scope, pc):
+def compiler_for(scope, pc, *, tables=()):
     ido = scope == "global" and LIBRARY[0] <= pc < LIBRARY[1]
     gcc = dict(name="gcc2", tool="GCC 2.7.2 cc1 + binutils 2.6 as",
                flags=[*native.FLAGS, "-O2"], unit_flags=native.UNIT_FLAGS,
                alternates=["gcc3", "gcc2 -fno-schedule-insns", "gcc2 -fno-expensive-optimizations",
-                           "gcc2 -fno-cse-skip-blocks", "gcc2 -fno-schedule-insns2", GCC_DEBUG])
+                           "gcc2 -fno-cse-skip-blocks", "gcc2 -fno-schedule-insns2"])
+    if not tables:
+        gcc["alternates"].append(GCC_DEBUG)
     irix = dict(name="ido2", tool="IDO 5.3 recomp cc",
                 flags=["-c", "-G", "0", "-non_shared", "-mips1", "-O2", "-nostdinc"], alternates=[])
     return (irix, gcc) if ido else (gcc, irix)
@@ -170,8 +174,8 @@ def assigned(scope, entry, size, explicit, frozen_exact, live_exact, nonmatch_ra
     pc = int(entry, 16)
     if any(s == scope and a < pc + size and pc < b for s, a, b in nonmatch_ranges):
         return "Opus", "maintained nonmatch"
-    if size > LARGE:
-        return "Opus", f"large function over {LARGE} bytes"
+    if size >= LARGE:
+        return "Opus", f"large function of {LARGE} bytes or more"
     if key in frozen_exact:
         return "Astra", "existing exact draft (frozen sweeps)"
     if key in live_exact:
@@ -385,18 +389,19 @@ def package_one(rom, p, ctx, files):
                         if f["kind"] == "call" and f["target"] == entry and f["scope"] in (scope, "global")})
         callers = [dict(scope=s, owner=o, site=x, owner_name=lookup(ctx.names, s, o)) for s, o, x in found]
         launches = [dict(r) for r in ctx.live["processes"] if r.get("entry") == entry]
-    primary, secondary = compiler_for(scope, pc)
+    from switch_data import for_row
     old = ctx.prior.get((scope, entry), {})
     key = f"{scope}_{entry}"
     info = dict(
         key=key, scope=scope, start=entry, end=f"{pc + size:08X}", bytes=size, label=label,
         rom_start=f"{off:06X}", rom_end=f"{off + size:06X}", region_vma=f"{region.vma:08X}",
         family=p["family"], role=p["role"], sha256=digest(body), shape=shape(body), frame=frame_size(body),
-        compiler=primary, fallback_compiler=secondary, callees=callees, data=data,
+        callees=callees, data=data,
         callers=callers, process_launches=launches, census=evidence,
         automation=dict(source="experiments/task6_baseline.tsv", raw=old.get("raw"),
                         best=old.get("best"), profile=old.get("profile")) if old else None,
         context="context.h")
+    info["compiler"], info["fallback_compiler"] = compiler_for(scope, pc, tables=for_row(info))
     base = f"functions/{key}/"
     files[base + "target.s"] = asm.encode()
     files[base + "target.sym.s"] = sym_asm.encode()
@@ -726,6 +731,9 @@ def link_script(info, name, source_text=""):
 def compile_candidate(info, source, name, profile, work):
     native.OUT = Path(work)
     native.OUT.mkdir(parents=True, exist_ok=True)
+    from switch_data import for_row, verify as verify_tables
+    # Unbounded probes (e.g. sizing a detached epilogue) are text-only.
+    vectors = for_row(info) if "end" in info else ()
     opt = "-O" + profile[3]
     pc = int(info["start"], 16)
     text = Path(source).read_text()
@@ -734,10 +742,14 @@ def compile_candidate(info, source, name, profile, work):
     else:
         flags = native.FLAGS + profile.split()[1:]
         # A temporary basename must never select a maintained unit's flags.
-        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags, unit_flags=()))
+        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags,
+                                          tables=vectors, unit_flags=()))
         require(name in bodies, f"{name} not emitted; found {sorted(bodies)}")
         obj = bodies[name]
-    return native.link(name, obj, pc, link_script(info, name, text), opt)
+    code = native.link(name, obj, pc, link_script(info, name, text), opt, tables=vectors)
+    if vectors and digest(code) == info["sha256"]:
+        verify_tables(native.OUT / name, pc, code, vectors)
+    return code
 
 
 def word_diff(goal, trial, pc):
@@ -758,6 +770,18 @@ def default_unit(scope, start):
     return f"{prefix}_wp_{start.lower()}"
 
 
+def build_trial(info, source, name, profile):
+    """Compile and link SOURCE at the stock address in a scratch directory: (bytes, None) or (None, error)."""
+    old_out = native.OUT
+    with tempfile.TemporaryDirectory() as work:
+        try:
+            return compile_candidate(info, source, name, profile, work), None
+        except (ValueError, subprocess.CalledProcessError, KeyError) as e:
+            return None, str(e)
+        finally:
+            native.OUT = old_out
+
+
 def attempt(package, key, source, name=None, profile=None, state=None, owner=None, unit=None,
             quiet=False, note=""):
     info, goal = target_of(package, key)
@@ -771,15 +795,7 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
     name = name or info["label"]
     profile = profile or info["compiler"]["name"]
     start = time.monotonic()
-    old_out = native.OUT
-    with tempfile.TemporaryDirectory() as work:
-        try:
-            trial = compile_candidate(info, source, name, profile, work)
-            error = None
-        except (ValueError, subprocess.CalledProcessError, KeyError) as e:
-            trial, error = None, str(e)
-        finally:
-            native.OUT = old_out
+    trial, error = build_trial(info, source, name, profile)
     score = None if trial is None else distance(goal, trial)
     exact = trial == goal
     if not quiet:
@@ -813,6 +829,236 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
     return record
 
 
+# ---------------------------------------------------------------- accept-tail (ROM host)
+
+MAX_TAIL = 16              # words of dead epilogue accepted after an infinite-loop extent
+SAVED = {16, 17, 18, 19, 20, 21, 22, 23, 30, 31}  # s0-s7, s8/fp, ra
+
+
+def epilogue_word(word):
+    """True for the words GCC emits in a dead epilogue: lw/ld of ra or an s-register from sp,
+    addiu sp,sp,+N, jr ra and nop."""
+    op, rs, rt, imm = word >> 26, (word >> 21) & 31, (word >> 16) & 31, word & 0xFFFF
+    if word in (0, 0x03E00008):                      # nop, jr ra
+        return True
+    if op == 0x09 and rs == rt == 29:                # addiu sp, sp, imm (frame release)
+        return 0 < imm < 0x8000
+    return op in (0x23, 0x37) and rs == 29 and rt in SAVED   # lw/ld saved register, N(sp)
+
+
+BRANCH_OPS = {0x04, 0x05, 0x06, 0x07, 0x14, 0x15, 0x16, 0x17}     # beq bne blez bgtz and the likely forms
+REGIMM_BRANCHES = {0x00, 0x01, 0x02, 0x03, 0x10, 0x11, 0x12, 0x13}  # bltz bgez (likely, al)
+
+
+def transfer_target(word, at):
+    """Target of a direct j/jal or branch at address AT, else None (jr/jalr have no static target)."""
+    op = word >> 26
+    if op in (0x02, 0x03):
+        return ((at + 4) & 0xF0000000) | ((word & 0x03FFFFFF) << 2)
+    off = ((word & 0xFFFF) ^ 0x8000) - 0x8000
+    if op in BRANCH_OPS or (op == 0x01 and (word >> 16) & 31 in REGIMM_BRANCHES) \
+            or (op == 0x11 and (word >> 21) & 31 == 0x08):                      # bc1f/bc1t
+        return (at + 4 + (off << 2)) & 0xFFFFFFFF
+    return None
+
+
+def loop_jump_target(word, at):
+    """Target of an unconditional j or `b` (beq $0,$0) at AT, else None."""
+    if word >> 26 == 0x02 or (word >> 16) == 0x1000:
+        return transfer_target(word, at)
+    return None
+
+
+def closing_jump_target(goal, pc, key=""):
+    """Target of the extent's closing jump: the word before the extent's last word must be an
+    unconditional jump whose target lies inside the extent and strictly before that jump's own delay
+    slot (the extent's last word). A jump to its delay slot would run the slot and then fall through
+    into the appended tail."""
+    n = len(goal)
+    last = struct.unpack(">I", goal[n - 8:n - 4])[0] if n >= 8 else 0
+    back = loop_jump_target(last, pc + n - 8)
+    require(back is not None and pc <= back < pc + n - 4,
+            f"{key}: the extent does not end with an unconditional jump back into itself before its "
+            f"delay slot ({rz.Instruction(last, pc + n - 8).disassemble()}), so the code after it may run")
+    return back
+
+
+def visible_regions(scope):
+    """Regions whose code or data can name an address in SCOPE: the scope itself, resident code and
+    data, and, for an overlay, the data file that the layout places right after it. A global tail is
+    reachable from every overlay as well."""
+    regions = layout()[0]
+    names = {"global", "startup", scope} | {r.name for r in regions if r.name.startswith("resident_data")
+                                             or r.name == "file_table"}
+    for i, r in enumerate(regions):
+        if r.name == scope and i + 1 < len(regions) and regions[i + 1].name.endswith("_data"):
+            names.add(regions[i + 1].name)
+        if scope == "global" and (r.role == "cpu" or r.name.endswith("_data")):
+            names.add(r.name)
+    return [r for r in regions if r.name in names]
+
+
+def tail_references(rom, scope, lo, hi, skip=()):
+    """Every static reference in ROM to an address in [LO, HI) that SCOPE's code could follow: direct
+    jumps and calls, branches inside SCOPE, %hi/%lo address pairs and absolute words (jump tables,
+    function pointers). SKIP holds ROM offsets to ignore (the tail itself). Fails closed: data that
+    merely looks like a reference also counts. Overlays share one VMA, so a resident reference to an
+    overlay address is ambiguous: the code cannot show which bank is loaded when it runs. It counts
+    as a reference too, even when another overlay has a function at that address."""
+    found = []
+
+    def note(where, kind, value):
+        found.append(f"{where}: {kind} {value:08X}")
+    for r in visible_regions(scope):
+        code = r.role in ("cpu", "asm")
+        lui = {}
+        for off in range(r.start, r.end - 3, 4):
+            if off in skip:
+                continue
+            word = int.from_bytes(rom[off:off + 4], "big")
+            at = r.vma + off - r.start
+            where = f"{r.name} {at:08X} (ROM {off:06X})"
+            if lo <= word < hi:
+                note(where, "word", word)
+            if not code:
+                continue
+            op, rs, rt = word >> 26, (word >> 21) & 31, (word >> 16) & 31
+            target = transfer_target(word, at)
+            if target is not None and lo <= target < hi and (op in (0x02, 0x03) or r.name == scope):
+                note(where, "transfer to", target)
+            if op == 0x0F:
+                lui[rt] = (at, (word & 0xFFFF) << 16)
+            elif op in (0x09, 0x0D) and rs in lui and at - lui[rs][0] <= 64:
+                imm = word & 0xFFFF
+                value = (lui[rs][1] + (((imm ^ 0x8000) - 0x8000) if op == 0x09 else imm)) & 0xFFFFFFFF
+                if lo <= value < hi:
+                    note(where, f"address built from {lui[rs][0]:08X} is", value)
+    return found
+
+
+def occupied(repo, census, scope, entry):
+    """(start, end, label) of every other known function in SCOPE: maintained C, SDK ranges,
+    census entries and frontier rows. ENTRY's own census and frontier rows are left out."""
+    repo = Path(repo)
+    found = [(int(r["start"], 16), int(r["end"], 16), f"config/functions.tsv {r['name']}")
+             for r in rows(repo / "config/functions.tsv") if r["scope"] == scope]
+    if scope == "global":
+        for path in sorted((repo / "config").glob("sdk*.tsv")):
+            for r in rows(path):
+                a = int(r["start"], 16)
+                found.append((a, a + int(r["size"]), f"{path.relative_to(repo)} {r['name']}"))
+    for r in rows(Path(census) / "entries.tsv"):
+        if r["scope"] != scope or r["entry"] == entry:
+            continue
+        for part in r["ranges"].split(","):
+            a, b = (int(x, 16) for x in part.split("-"))
+            found.append((a, b, f"census entry {r['entry']}"))
+    frontier = repo / "config/frontier_task5.tsv"
+    if frontier.is_file():
+        for r in rows(frontier):
+            if r["scope"] == scope and r["entry"] != entry:
+                a = int(r["entry"], 16)
+                found.append((a, a + int(r["bytes"]), f"frontier entry {r['entry']}"))
+    return found
+
+
+def accept_tail(package, state, key, source, rom, repo=".", census=OUT, name=None, profile=None, unit=None,
+                owner=None, note="", quiet=False):
+    """Accept SOURCE whose code equals the package extent word for word and then emits K <= MAX_TAIL
+    dead epilogue words (after a final infinite loop) that the ROM holds right after the extent.
+
+    ROM host only: the tail words come from ROM, mapped like export does. Writes STATE/KEY/match.c and
+    a tail.json whose end covers the tail, so integrate maintains the epilogue bytes too. It is not
+    match.json, which an older integrate would apply with the package extent's hash."""
+    info, goal = target_of(package, key)
+    scope, pc, n = info["scope"], int(info["start"], 16), len(goal)
+    region = {r.name: r for r in layout()[0] if r.role == "cpu"}.get(scope)
+    require(region is not None, f"{key}: unknown scope {scope}")
+    off = region.start + pc - region.vma
+    require(f"{off:06X}" == info["rom_start"] and f"{region.vma:08X}" == info["region_vma"],
+            f"{key}: ROM offset or region VMA disagrees with the package")
+    require(rom[off:off + n] == goal, f"{key}: ROM bytes at {off:06X} differ from the package target")
+    name = name or info["label"]
+    profile = profile or info["compiler"]["name"]
+    require(profile in ("gcc2", "ido2"), f"{key}: {profile} is not a maintained O2 profile")
+    started = time.monotonic()
+    trial, error = build_trial(info, source, name, profile)
+    require(trial is not None, f"{key} {profile}: compile/link failed: {error}")
+    score = distance(goal, trial)
+    head = trial[:n]
+    if head != goal:
+        bad = next((i for i in range(0, n, 4) if head[i:i + 4] != goal[i:i + 4]), n)
+        raise ValueError(f"{key}: in-extent word at {pc + bad:08X} differs "
+                         f"({distance(goal, head)} word edits inside the extent, {score} overall)")
+    extra = trial[n:]
+    k = len(extra) // 4
+    require(len(extra) % 4 == 0, f"{key}: emitted {len(trial)} bytes, not whole words")
+    require(k >= 1, f"{key}: no words after the extent; this is an ordinary match, use try")
+    require(k <= MAX_TAIL, f"{key}: {k} words after the extent, at most {MAX_TAIL} accepted")
+    end = pc + n + 4 * k
+    require(off + n + 4 * k <= region.end, f"{key}: tail runs past the end of {scope}")
+    words = [w for w, in struct.iter_unpack(">I", extra)]
+    for i, w in enumerate(words):
+        require(epilogue_word(w), f"{key}: tail word {i} at {pc + n + 4 * i:08X} "
+                f"({rz.Instruction(w, pc + n + 4 * i).disassemble()}) is not an epilogue instruction")
+    jumps = [i for i, w in enumerate(words) if w == 0x03E00008]
+    require(jumps == [k - 2], f"{key}: the tail must end with one jr ra and its delay slot")
+    tail = rom[off + n:off + n + 4 * k]
+    if extra != tail:
+        bad = next(i for i in range(0, len(extra), 4) if extra[i:i + 4] != tail[i:i + 4])
+        raise ValueError(f"{key}: tail word at {pc + n + bad:08X} differs from the ROM")
+    require(distance(goal + tail, trial) == 0, f"{key}: extended target does not score 0")
+    # The tail must be unreachable: the extent's last transfer is an unconditional jump back into
+    # the extent, before its own delay slot (the extent's last word), and nothing else names the delay
+    # word or a tail address, since entering at the delay word also falls through into the tail.
+    back = closing_jump_target(goal, pc, key)
+    refs = tail_references(rom, scope, pc + n - 4, end, skip=set(range(off + n, off + n + 4 * k, 4)))
+    require(not refs, f"{key}: the delay word and tail {pc + n - 4:08X}-{end:08X} are referenced: "
+            + "; ".join(refs[:4])
+            + (f" and {len(refs) - 4} more" if len(refs) > 4 else ""))
+    own = next((r for r in rows(Path(census) / "entries.tsv")
+                if r["scope"] == scope and r["entry"] == info["start"]), None)
+    require(own is not None and own["ranges"] == f"{pc:08X}-{pc + n:08X}",
+            f"{key}: census extent is {own and own['ranges']}, package says {pc:08X}-{pc + n:08X}")
+    others = occupied(repo, census, scope, info["start"])
+    clash = [(a, b, why) for a, b, why in others if a < end and pc < b]
+    require(not clash, f"{key}: extended range {pc:08X}-{end:08X} overlaps "
+            + ", ".join(f"{why} ({a:08X}-{b:08X})" for a, b, why in clash[:3]))
+    following = min((a for a, _, _ in others if a >= pc + n), default=None)
+    require(following is None or following >= end,
+            f"{key}: next function at {following or 0:08X} starts before {end:08X}")
+    if not quiet:
+        print("\n".join(word_diff(goal + tail, trial, pc)))
+        after = f"next function at {following:08X}" if following is not None else "no later function"
+        print(f"{key} {profile}: extent exact, {k} tail words equal ROM {off + n:06X}-{off + n + 4 * k:06X}; {after}")
+    current = owner_of(state, key)
+    record = dict(time=now(), key=key, name=name, profile=profile, owner=owner or (current and current["owner"]),
+                  source_sha256=digest(Path(source).read_bytes()), score=score, exact=False, accepted=True,
+                  tail=k, extended_score=0, seconds=round(time.monotonic() - started, 2), error=None,
+                  note=note or f"accept-tail: extent exact, {k} dead epilogue words equal the ROM",
+                  package_sha256=info["sha256"], match_sha256=digest(trial), end=f"{end:08X}",
+                  extent_end=info["end"], loop_target=f"{back:08X}")
+    folder = Path(state) / key
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "attempts.jsonl").open("a") as f:
+        f.write(json.dumps(record, sort_keys=True) + "\n")
+    (folder / "match.c").write_bytes(Path(source).read_bytes())
+    meta = dict(record, unit=unit or default_unit(scope, info["start"]), scope=scope, start=info["start"],
+                end=f"{end:08X}", compiler="ido" if profile.startswith("ido") else "gcc", bytes=len(trial),
+                extent_bytes=n, tail_rom=f"{off + n:06X}-{off + n + 4 * k:06X}")
+    (folder / "tail.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
+    write_progress(state, package)
+    return record
+
+
+def match_meta(folder):
+    """An exact match's metadata: match.json, else an accepted tail's tail.json, else None."""
+    for name in ("match.json", "tail.json"):
+        if (Path(folder) / name).is_file():
+            return json.loads((Path(folder) / name).read_text())
+    return None
+
+
 # ---------------------------------------------------------------- progress (no ROM)
 
 def progress_rows(state, package=None):
@@ -837,7 +1083,7 @@ def progress_rows(state, package=None):
             if (folder / "attempts.jsonl").is_file() else []
         scores = [t["score"] for t in tries if t["score"] is not None]
         owner = owner_of(state, key)
-        match = json.loads((folder / "match.json").read_text()) if (folder / "match.json").is_file() else None
+        match = match_meta(folder)
         rec = integrated.get(key)
         status = ("integrated" if rec else "matched" if match else "working" if owner and tries
                   else "claimed" if owner else "open")
@@ -891,9 +1137,9 @@ def integrate(package, state, repo, base="origin/main", branch=None, out=None, r
         functions = rows(tree / "config/functions.tsv")
         for f in manifest["functions"]:
             folder = state / f["key"]
-            if not (folder / "match.json").is_file():
+            meta = match_meta(folder)
+            if meta is None:
                 continue
-            meta = json.loads((folder / "match.json").read_text())
             source = (folder / "match.c").read_text()
             reason = compatible(tree, functions, meta, f)
             if reason:
@@ -952,6 +1198,7 @@ def integrate(package, state, repo, base="origin/main", branch=None, out=None, r
 
 
 def compatible(tree, functions, meta, f):
+    pc, end = int(meta["start"], 16), int(meta["end"], 16)
     if meta.get("profile") not in MAINTAINED or MAINTAINED[meta["profile"]] != meta["compiler"]:
         return "unsupported or inconsistent compiler profile"
     if meta["profile"] == GCC_DEBUG:
@@ -959,7 +1206,11 @@ def compatible(tree, functions, meta, f):
             return "integration base lacks GCC debug profile support"
         if not re.fullmatch(r"\w+", meta["unit"]):
             return "invalid GCC debug unit"
-    pc, end = int(meta["start"], 16), int(meta["end"], 16)
+        # The integration base can have a newer switch catalog than the trial.
+        switches = tree / "config/switches.tsv"
+        if switches.is_file() and any(r["scope"] == meta["scope"] and pc <= int(r["site"], 16) < end
+                                      for r in rows(switches)):
+            return native.DEBUG_SWITCH_ERROR
     for r in functions:
         if r["scope"] == meta["scope"] and int(r["start"], 16) < end and pc < int(r["end"], 16):
             return f"range now maintained as {r['name']} ({r['status']})"
@@ -983,7 +1234,8 @@ def add_function(tree, info, meta, source):
         fh.write("\t".join([meta["start"], meta["end"], meta["unit"], meta["name"], "match",
                             meta["compiler"], scope]) + "\n")
     with (tree / "config/matches.sha256").open("a") as fh:
-        fh.write(f"{meta['package_sha256']} {scope}/{meta['name']}\n")
+        # An accepted tail extends the unit past the package extent, so its bytes hash differently.
+        fh.write(f"{meta.get('match_sha256', meta['package_sha256'])} {scope}/{meta['name']}\n")
     known = defined_symbols(tree, scope)
     labels = extra_labels(info, meta["name"], source, known)
     if labels:
@@ -1091,7 +1343,7 @@ def check_receipt(receipt_path, state, commit=None):
 # ---------------------------------------------------------------- selftest (no ROM)
 
 def blank_image(picks):
-    built = {r["name"]: (r, data) for r, data in native.compile_all() if r["name"] in picks}
+    built = {r["name"]: (r, data) for r, data in native.compile_all(only=picks)}
     expected = dict(reversed(l.split()) for l in Path("config/matches.sha256").read_text().splitlines())
     regions = {r.name: r for r in layout()[0] if r.role == "cpu"}
     image = bytearray(SIZE)
@@ -1195,6 +1447,20 @@ def main():
     t.add_argument("--owner")
     t.add_argument("--unit", help="source unit name used at integration (default segment_wp_<address>)")
     t.add_argument("--note", default="")
+    a = sub.add_parser("accept-tail", help="ROM host: accept dead epilogue words after an infinite-loop extent")
+    a.add_argument("package", type=Path)
+    a.add_argument("state", type=Path)
+    a.add_argument("key")
+    a.add_argument("source", type=Path)
+    a.add_argument("--rom", required=True)
+    a.add_argument("--repo", type=Path, default=Path("."),
+                   help="checkout whose config/ lists maintained, SDK and frontier ranges (compile like try, from .)")
+    a.add_argument("--census", type=Path, default=OUT, help="directory with the live census entries.tsv")
+    a.add_argument("--name")
+    a.add_argument("--profile")
+    a.add_argument("--owner")
+    a.add_argument("--unit", help="source unit name used at integration (default segment_wp_<address>)")
+    a.add_argument("--note", default="")
     st = sub.add_parser("status")
     st.add_argument("state", type=Path)
     st.add_argument("--package", type=Path)
@@ -1255,6 +1521,13 @@ def main():
         rec = attempt(args.package, args.key, args.source, args.name, args.profile, args.state, args.owner,
                       args.unit, note=args.note)
         sys.exit(0 if rec["exact"] else 1)
+    elif args.cmd == "accept-tail":
+        require((args.census / "entries.tsv").is_file(),
+                f"run `make census ROM=...` first: {args.census / 'entries.tsv'} is missing")
+        rom = read_rom(args.rom)
+        rec = accept_tail(args.package, args.state, args.key, args.source, rom, args.repo, args.census,
+                          args.name, args.profile, args.unit, args.owner, args.note)
+        print(json.dumps(rec, sort_keys=True))
     elif args.cmd == "status":
         print(write_progress(args.state, args.package), end="")
     elif args.cmd == "integrate":

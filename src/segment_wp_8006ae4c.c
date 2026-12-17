@@ -1,0 +1,31 @@
+#include "action_calls.h"
+#include "restart.h"
+extern Controller *field_800C11CC;
+extern short field_802C184C;
+extern int field_802E829C;
+extern Actor *field_802C1900;
+extern signed char func_80065200(int);
+extern void func_80067CD0(int, int), func_80067C34(void), func_8006AC7C(int);
+typedef struct {
+    byte pad[0x44];
+    int field44;
+} Record44;
+extern Record44 *field_8010BCA0;
+extern void func_8006A594(void);
+
+void func_8006AE4C(void)
+{
+    int sfx, sfx2;
+    field_802C184C = 0;
+    func_8006AC7C(2);
+    field_800C11CC->action = 0x503;
+    if (func_80016008(500) == 0x8000) sfx = 3; else sfx = 4;
+    sfx2 = 0xB0;
+    gameplay_sfx_wrapper(sfx, 0, func_80065200(field_802C1900->x));
+    if (func_80016008(500) == 0x8000) sfx2 = 0xAF;
+    gameplay_sfx_wrapper(sfx2, 6, func_80065200(field_802C1900->x));
+    func_80067CD0(field_802E829C, 15);
+    field_8010BCA0->field44 = 0;
+    func_80067C34();
+    RESUME_WITH_TARGET(func_8006A594);
+}
