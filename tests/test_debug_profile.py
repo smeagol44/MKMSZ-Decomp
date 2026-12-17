@@ -77,24 +77,44 @@ class DebugProfileTest(unittest.TestCase):
             self.assertEqual(code, bytes.fromhex("3c018001 c4202344") + DEBUG[4:])
 
     def test_debug_switch_at_resident_call_target(self):
-        # Synthetic function at a real absolute call label. This tests placement,
-        # not the reconstruction of the function at that address.
+        # Synthetic scheduling fixture. Use the real call label and table VMA
+        # with independent synthetic destinations. No game source is needed.
+        from dataclasses import replace
+        from struct import pack
+        from layout import digest
         from switch_data import for_row, verify
         tables = for_row(dict(scope="global", start="8000322C", end="8000339C"))
         name, pc = "func_8000322C", 0x8000322C
-        self.src.write_text("""unsigned func_8000322C(unsigned n, unsigned x) {
+        self.src.write_text("""float func_8000322C(float x, float *p, unsigned n)
+{
+    float y;
     switch (n) {
-    case 0: return x * 3;
-    case 1: case 3: return x + 9;
-    case 2: return x >> 1;
-    case 4: return x - 5;
-    case 5: return x ^ 1;
+    case 0:
+        y = *p;
+        y *= x;
+        return y + x;
+    case 1: case 3: return x * x;
+    case 2: return x + x;
+    case 4: return -x;
+    case 5: return x / x;
     default: return 0;
     }
 }
 """)
-        body = dict(native.compile_unit("trial", "-O2", self.src, tables=tables, unit_flags=("-g",)))[name]
-        code = native.link(name, body, pc, "", "-O2", tables=tables)
+        # One extra nop in case 0 moves every later destination, including
+        # the shared cases. Check both layouts independently.
+        for flags, length, offsets in (
+            ((), 96, (32, 48, 56, 48, 64, 72)),
+            (("-g",), 100, (32, 52, 60, 52, 68, 76)),
+        ):
+            with self.subTest(flags=flags):
+                body = dict(native.compile_unit("trial", "-O2", self.src, tables=tables, unit_flags=flags))[name]
+                code = native.link(name, body, pc, "", "-O2", tables=tables)
+                self.assertEqual(len(code), length)
+                self.assertEqual(code[36:40] == bytes(4), "-g" in flags)
+                data = pack(">6I", *(pc + off for off in offsets))
+                spec = replace(tables[0], site=pc + 24, sha256=digest(data))
+                self.assertEqual(verify(self.root / name, pc, code, (spec,)), [(spec, data)])
         with (self.root / (name + ".elf")).open("rb") as f:
             elf = ELFFile(f)
             self.assertEqual(elf.get_section_by_name(".rodata")["sh_addr"], 0x800A9FB8)
