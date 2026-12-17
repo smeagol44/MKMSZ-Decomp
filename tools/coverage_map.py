@@ -23,7 +23,14 @@ GROUPS = {
 SEGMENT_GROUP = "unclassified_segments"
 
 
+# Preserve the Task 6 cohort for historical reproduction.
 CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_80062448"}
+
+
+FIXED_REGISTERS = CONSTRAINED | {
+    "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
+    "func_80063E70", "func_802ECE5C", "func_802F2DA8",
+}
 
 
 def production(counts, matched, manifest, mode):
@@ -32,7 +39,7 @@ def production(counts, matched, manifest, mode):
     for r in manifest:
         key = r["scope"], int(r["start"], 16)
         if key in matched:
-            kind = "constrained_c" if r["name"] in CONSTRAINED else "ordinary_c"
+            kind = "constrained_c" if r["name"] in FIXED_REGISTERS else "ordinary_c"
             if key == ("global", 0x8008ECA0):
                 kind = "local_sdk_c"
             result[kind] += matched[key][0]

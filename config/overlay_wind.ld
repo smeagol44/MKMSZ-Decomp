@@ -58,3 +58,7 @@ field_802F65A4 = 0x802F65A4;
 field_802F62E8 = 0x802F62E8;
 field_802F664C = 0x802F664C;
 field_802F688A = 0x802F688A;
+
+/* Wind record process */
+field_802F60A2 = 0x802F60A2;
+field_802F69DC = 0x802F69DC;

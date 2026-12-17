@@ -516,6 +516,207 @@ void func_802F24D0(void)
 extern void func_802F3698(int *, int, int), func_802F38E8(int *, int), func_802F448C(void);
 extern int func_8004CF3C(Actor *, int);
 
+extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
+extern void controller_remove_masked(u16, u16);
+extern byte field_8009F988[];
+extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void func_8002B74C(void), func_80037CA0(void), func_8005DF48(void);
+extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_80081148(int), func_80035FC0(void), func_802ED5E8(void);
+extern signed char func_800650EC(int);
+extern int field_800C11A0, field_802F60AC, field_802F69DC;
+extern short field_802F60A2;
+
+void func_802F2DA8(void)
+{
+    int local20;
+    int saved_y;
+    u16 condition_met;
+    Actor *a;
+    int fixed;
+    int half;
+    int x0, x1;
+    int dx1, dx0;
+    int ticks;
+    short flag;
+    /* At 802F3120 the first test consumes incoming s7. No earlier
+     * assignment in this function. Capture s7 without emitting code. */
+    register unsigned counter __asm__("$23");
+    __asm__("" : "=r"(counter));
+
+    a = g_current_controller->actor;
+    field_802F60A2 = 0;
+    condition_met = 0;
+    local20 = -0x4000;
+    a->flags |= 4;
+    func_8002B74C();
+    flag = 0;
+    g_current_controller->field6BE |= 0x10;
+    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    g_current_controller->action = 0x117;
+    g_current_controller->floor_y = a->y;
+    func_8002FE54(1, 3);
+    func_80031070(3);
+    a->step = 0x6000;
+    a->phase = 0xFFEC0000u - ((a->y + 0xB9700u) * 4);
+    do {
+        controller_wait(1);
+    } while ((u32)a->y > 0xFFF23900u);
+    actor_clear_motion(a);
+    g_current_controller->field6B2 = 1;
+    a->x = 0x9B4200;
+    controller_wait(0x3C);
+    func_8002FE54(1, 4);
+    a->phase = 0x20000;
+    do {
+        animation_advance((byte *)a);
+        controller_wait(3);
+    } while ((u32)a->y < 0xFFF39700u);
+    actor_clear_motion(a);
+    saved_y = a->y;
+    func_8002FE54(1, 0x10);
+    x0 = x1 = a->x >> 8;
+    /* Keep the y and z stores in both arms. GCC merges the tails but
+     * schedules the flag separately from the coordinate calculation. */
+    if (a->x < player_actor->x) {
+        field_802F62A4.field18 = -0x1F4;
+        field_802F62A4.field4C = (a->x >> 8) + 0x960;
+        field_802F62A4.field50 = (a->y >> 8) + 0x32;
+        field_802F62A4.field54 = 0;
+    } else {
+        field_802F62A4.field18 = 0x1F4;
+        field_802F62A4.field4C = (a->x >> 8) - 0x960;
+        field_802F62A4.field50 = (a->y >> 8) + 0x32;
+        field_802F62A4.field54 = 0;
+    }
+    field_802F62A4.field44 = 7;
+    field_802F6324.field50 = (a->y >> 8) + 0xC8;
+    field_802F6324.field54 = a->z >> 8;
+    field_802F6324.field44 = 7;
+    field_802F63A4.field50 = (a->y >> 8) + 0xC8;
+    dx1 = 0xE;
+    field_802F63A4.field54 = a->z >> 8;
+    field_802F63A4.field44 = 7;
+    field_802F6424.field50 = (a->y >> 8) + 0xC8;
+    field_802F6424.field54 = a->z >> 8;
+    field_802F6424.field44 = 7;
+    field_802F64A4.field50 = (a->y >> 8) + 0xC8;
+    field_802F64A4.field54 = a->z >> 8;
+    field_802F64A4.field44 = 7;
+    field_802F6524.field50 = (a->y >> 8) + 0xC8;
+    field_802F6524.field54 = a->z >> 8;
+    field_802F6524.field44 = 7;
+    field_802F65A4.field50 = (a->y >> 8) + 0xC8;
+    field_802F65A4.field54 = a->z >> 8;
+    dx0 = -0xE;
+    field_802F65A4.field44 = 7;
+    g_current_controller->args[6] = 0x2000;
+    g_current_controller->args[7] = 1;
+    controller_clone_alloc(0x103, func_80037CA0);
+    g_current_controller->actor = a;
+    ticks = 0x78;
+    func_80001F8C(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
+    do {
+        if (!(counter++ & 0xF)) {
+            int n = func_80015F80(2);
+            gameplay_sfx_wrapper(n + 0x6F, 0, func_800650EC(REGION(field_802F664C[0]).x));
+        }
+        field_8009F71C += 4;
+        if ((short)field_8009F71C > 0x80) {
+            if (!flag) {
+                field_802F60A2 = 0;
+                flag = 1;
+            }
+            D_800EED7A = 1;
+            field_8009F71C = 0x80;
+        }
+        x1 += dx1;
+        x0 += dx0;
+        if ((a->x >> 8) + 0x96 < x1)
+            dx1 = -dx1;
+        if (x1 < (a->x >> 8) - 0x96)
+            dx1 = -dx1;
+        if ((a->x >> 8) + 0x96 < x0)
+            dx0 = -dx0;
+        if (x0 < (a->x >> 8) - 0x96)
+            dx0 = -dx0;
+        field_802F6324.field4C = x1;
+        field_802F63A4.field4C = x1;
+        field_802F6424.field4C = x1;
+        field_802F64A4.field4C = x0;
+        field_802F6524.field4C = x0;
+        field_802F65A4.field4C = x0;
+        animation_advance((byte *)a);
+        func_802F3698(&local20, saved_y, 2);
+        if (field_802F60A2 && player_actor->y < (int)0xFFEF4AE0) {
+            condition_met = 1;
+            break;
+        }
+    } while ((saved_y && ticks-- > 0) || field_802F60A2);
+    func_80001F8C(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
+    field_802F60AC = 0;
+    D_800EED7A = 0;
+    field_802F6324.field44 = 0;
+    field_802F63A4.field44 = 0;
+    field_802F6424.field44 = 0;
+    field_802F64A4.field44 = 0;
+    field_802F6524.field44 = 0;
+    field_802F65A4.field44 = 0;
+    field_802F62A4.field44 = 0;
+    if ((D_802C11B0 != 0) | ((condition_met ^ 1) != 0)) {
+        func_80081148(1);
+        controller_wait(2);
+        *(int *)field_802C1870 = 0x100;
+        field_802C187B = 1;
+        func_80080A88(0x219, 1, (int)field_802C1870);
+        controller_remove_masked(0x103, 0xFFFF);
+        g_current_controller->arg0 = 0x12C;
+        g_current_controller->records = (struct Pickup *)a->x;
+        g_current_controller->args[0] = a->y;
+        g_current_controller->args[1] = 0;
+        controller_clone_alloc(0x15, func_802ED5E8);
+        controller_wait(0x1E);
+        gameplay_sfx_wrapper(0x9F, 0, 0x40);
+        controller_wait(0x12C);
+        gameplay_sfx_wrapper(0xA1, 0, 0x40);
+        g_current_controller->args[2] = a->z;
+        g_current_controller->args[3] = 0xF;
+        g_current_controller->arg0 = actor_left_fixed(a);
+        g_current_controller->records = (struct Pickup *)actor_right_fixed(a);
+        g_current_controller->args[0] = actor_top_fixed(a);
+        g_current_controller->args[1] = actor_bottom_fixed(a);
+        controller_clone_alloc(0x15, func_800604CC)->actor = a;
+        fixed = actor_top_fixed(a) + actor_bottom_fixed(a);
+        half = fixed >> 1;
+        g_current_controller->arg0 = 0;
+        g_current_controller->args[7] = half + (fixed >> 2);
+        field_800C11A0 = field_802F69DC;
+        g_current_controller->args[6] = a->x - 0x1400;
+        controller_clone_alloc(0x15, func_8005DF48);
+        g_current_controller->args[6] = a->x + 0x1400;
+        controller_clone_alloc(0x15, func_8005DF48);
+        g_current_controller->args[7] -= half;
+        g_current_controller->args[6] = a->x - 0x1400;
+        controller_clone_alloc(0x15, func_8005E7F4);
+        g_current_controller->args[6] = a->x + 0x1400;
+        controller_clone_alloc(0x15, func_8005E7F4);
+        g_current_controller->args[6] = a->x;
+        g_current_controller->args[7] = actor_top_fixed(a);
+        controller_clone_alloc(0x15, func_8005E530);
+        actor_list_remove(a, &active_actors);
+        controller_wait(0xB4);
+        controller_wait(0x12C);
+        g_current_controller->arg0 = 1;
+        controller_clone_alloc(0x15, func_80035FC0);
+        func_80028564();
+    }
+    for (;;) {
+        animation_advance((byte *)a);
+        func_802F3698(&local20, saved_y + 0x6400, 2);
+        controller_wait(2);
+    }
+}
+
 /* Fills one 0x80 record from the actor: x with an offset, y + 0xC8, z, then
  * the flag word. */
 #define PLACE(rec, dx)                          \
