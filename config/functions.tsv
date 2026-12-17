@@ -1022,7 +1022,6 @@ start	end	unit	name	status	compiler	scope
 800766BC	80076D74	pad_menus	func_800766BC	match	gcc	global
 8007739C	80077850	pad_menus	func_8007739C	match	gcc	global
 80078C40	80079510	pad_menus	func_80078C40	match	gcc	global
-8007816C	800786C0	pad_menus	func_8007816C	match	gcc	global
 80079F3C	8007A430	pad_menus	func_80079F3C	match	gcc	global
 8007B690	8007BB08	pad_menus	func_8007B690	match	gcc	global
 8007BC44	8007C128	pad_menus	func_8007BC44	match	gcc	global
@@ -1630,6 +1629,5 @@ start	end	unit	name	status	compiler	scope
 80016080	80016300	stage_dispatch	func_80016080	match	gcc	global
 800762C4	800766BC	options_panel	func_800762C4	match	gcc	global
 802ED888	802EDDCC	bridge_event	func_802ED888	match	gcc	overlay_bridge
-800786C0	80078A18	save_list	func_800786C0	match	gcc	global
 802EDC0C	802EE624	water_event	func_802EDC0C	match	gcc	overlay_water
 8005EF5C	8005F368	actor_selector	func_8005EF5C	match	gcc	global

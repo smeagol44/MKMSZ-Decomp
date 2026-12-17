@@ -14,7 +14,7 @@ GROUPS = {
     "actor_process": "actors actor_selector actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch",
     "graphics_resources": "resources text effect_actions files descriptor actor_effects clone_effect",
     "math": "engine_math",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write save_list scroll_panels pad_menus menu_dispatch stage_panel options_panel",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder",
     "library_candidates": "memory byte_fill",
@@ -29,7 +29,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 FIXED_REGISTERS = CONSTRAINED | {
     "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
-    "func_80063E70", "func_802ECE5C", "func_802F2DA8", "func_800786C0",
+    "func_80063E70", "func_802ECE5C", "func_802F2DA8",
 }
 
 
