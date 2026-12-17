@@ -7,11 +7,11 @@
       "after_return": 202
     },
     "bytes": {
-      "confirmed_root_flow": 305536,
+      "confirmed_root_flow": 304600,
       "startup_alignment": 20,
       "weak_flow": 86632,
       "detached_return": 1788,
-      "direct_root_flow": 226600,
+      "direct_root_flow": 227536,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -32,7 +32,7 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 305916,
+    "strong": 304980,
     "direct": 532516,
     "linked_roots": 1856,
     "linked_bytes": 464448
@@ -245,11 +245,11 @@
       "after_return": 219
     },
     "bytes": {
-      "confirmed_root_flow": 369488,
+      "confirmed_root_flow": 368552,
       "startup_alignment": 20,
       "weak_flow": 119516,
       "detached_return": 4748,
-      "direct_root_flow": 316520,
+      "direct_root_flow": 317456,
       "zero_candidate": 1220,
       "slot_copy_candidate": 12,
       "detached_duplicate": 4,
@@ -270,12 +270,12 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 369868,
+    "strong": 368932,
     "direct": 686388,
     "linked_roots": 2016,
     "linked_bytes": 536920,
     "reviewed_functions": 1714,
-    "reviewed_bytes": 369660,
+    "reviewed_bytes": 368724,
     "matching_outside_flow": 1740,
     "flow_bytes": 805904
   }
