@@ -1,5 +1,11 @@
 # Next assignments
 
+## After Task 10
+
+Preserve 1,615 digests and all three builds. See [switch recovery](task10-switches.md) and [Wind scheduling](task10-wind.md). Start with Bridge 802ED888 and Water 802EDC0C, then verify the multi-vector cases. Keep the unbounded 80028FA4 dispatch separate.
+
+## Historical assignments through Task 8
+
 Start with [Task 8A](task8a.md). Preserve all 989 digests and all three builds. The earlier assignments below remain as historical context.
 
 * Review the [85 held rewrites](../experiments/task8a_review.tsv) with new independent evidence. Focus on 80026B70, 8003A2E4 and 8005D9EC, then the unreferenced IDO leaves. Keep the SDK hold at 8008FB70 until its call contract is understood.

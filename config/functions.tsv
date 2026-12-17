@@ -1615,3 +1615,4 @@ start	end	unit	name	status	compiler	scope
 802EE970	802EED24	fire_trigger	func_802EE970	match	gcc	overlay_fire
 802EDDCC	802EE0DC	bridge_trigger	func_802EDDCC	match	gcc	overlay_bridge
 802EE624	802EE920	water_trigger	func_802EE624	match	gcc	overlay_water
+802EF774	802EFB68	wind_trigger	func_802EF774	match	gcc	overlay_wind

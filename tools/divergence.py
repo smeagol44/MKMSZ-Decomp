@@ -35,7 +35,9 @@ def before(w, live):
     return uses | (live - defs)
 
 
-def analyze(body, start):
+def analyze(body, start, *, cases=None):
+    # Supply only independently decoded, scoped jump-table destinations.
+    cases = cases or {}
     code = {start + 4 * i: w for i, (w,) in enumerate(struct.iter_unpack(">I", body))}
     end = start + len(body)
     leaders = {start}
@@ -62,6 +64,10 @@ def analyze(body, start):
             leaders.add(pc + (4 if delay == "none" else 8))
             if kind in ("branch", "jump"):
                 leaders.add(dst)
+    for site, targets in cases.items():
+        require(site in edges and edges[site][0] == "jr" and site + 4 in code
+                and targets and all(t in code for t in targets), "invalid case edge")
+        leaders.update(targets)
     blocks = {}
     for pc in sorted(leaders & code.keys()):
         pos = pc
@@ -82,6 +88,8 @@ def analyze(body, start):
             pos, stop, kind, dst, delay, cont = blocks[pc]
             fall = live.get(stop, set()) if cont else set()
             out = live.get(dst, set()) if kind in ("branch", "jump") else set()
+            if pos in cases and kind == "jr":
+                out = set().union(*(live[t] for t in cases[pos]))
             if kind in ("call", "jalr", "bal"):
                 out = (fall - VOLATILE) | {4, 5, 6, 7, 29}
                 if kind != "bal":

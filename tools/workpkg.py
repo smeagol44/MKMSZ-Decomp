@@ -727,7 +727,8 @@ def compile_candidate(info, source, name, profile, work):
     native.OUT = Path(work)
     native.OUT.mkdir(parents=True, exist_ok=True)
     from switch_data import for_row, verify as verify_tables
-    vectors = for_row(info)
+    # Unbounded probes (e.g. sizing a detached epilogue) are text-only.
+    vectors = for_row(info) if "end" in info else ()
     opt = "-O" + profile[3]
     pc = int(info["start"], 16)
     text = Path(source).read_text()
@@ -1320,7 +1321,7 @@ def check_receipt(receipt_path, state, commit=None):
 # ---------------------------------------------------------------- selftest (no ROM)
 
 def blank_image(picks):
-    built = {r["name"]: (r, data) for r, data in native.compile_all() if r["name"] in picks}
+    built = {r["name"]: (r, data) for r, data in native.compile_all(only=picks)}
     expected = dict(reversed(l.split()) for l in Path("config/matches.sha256").read_text().splitlines())
     regions = {r.name: r for r in layout()[0] if r.role == "cpu"}
     image = bytearray(SIZE)

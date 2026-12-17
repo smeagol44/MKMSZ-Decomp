@@ -148,13 +148,15 @@ def ido_unit(group, rows, opt):
                 int(first["start"], 16), symbols, opt, group)
 
 
-def compile_all(opt="-O2", *, vectors=None):
+def compile_all(opt="-O2", *, vectors=None, only=None):
+    """Keep full symbol visibility even when a diagnostic selects a few functions."""
     from switch_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
     functions = {}
     planned = {r["name"]: for_row(r) for r in rows if r["compiler"] == "gcc"}
-    for unit in sorted({r["unit"] for r in rows}):
+    units = {r["unit"] for r in rows if only is None or r["name"] in only}
+    for unit in sorted(units):
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
             if len(group) > 1:
@@ -172,6 +174,8 @@ def compile_all(opt="-O2", *, vectors=None):
         functions.update(bodies)
     for r in rows:
         name = r["name"]
+        if only is not None and name not in only:
+            continue
         body = functions[name]
         tables = planned.get(name, ())
         addr = int(r["start"], 16)
