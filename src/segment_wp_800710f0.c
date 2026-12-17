@@ -1,6 +1,4 @@
-typedef struct { short m[3][3]; int x, y, z; } Transform;
-extern Transform field_802C1768;
-extern float field_801114F8[3][3];
+#include "transform.h"
 extern int field_80111DBC;
 void func_800710F0(unsigned short in[3][3])
 {
