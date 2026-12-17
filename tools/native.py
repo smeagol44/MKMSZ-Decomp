@@ -23,7 +23,7 @@ UNIT_FLAGS = {
     "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
-DEBUG_SWITCH_ERROR = "GCC -g with switch tables is unsupported"
+DEBUG_SWITCHES = True
 for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
     unit = entry["unit"]
     if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
@@ -62,28 +62,34 @@ def records():
     return rows
 
 
-def check_debug_object(elf):
+def check_debug_object(elf, tables=()):
     # cc1 emits empty data markers even for pure code. Only accept the
-    # pinned toolchain's metadata, debug records and text relocations.
+    # pinned metadata, debug records and explicitly placed switch vectors.
     allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
                ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
                ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
+    loadable = {".text", ".reginfo"}
+    if tables:
+        allowed.add(".rodata")
+        loadable.add(".rodata")
+        from switch_data import check_vector_object
+        check_vector_object(elf)
     for section in elf.iter_sections():
         name = section.name.removeprefix(".rel") if section["sh_type"] == "SHT_REL" else section.name
         allocated = section["sh_flags"] & SH_FLAGS.SHF_ALLOC
-        if section["sh_size"] and (name not in allowed or allocated and name not in {".text", ".reginfo"}):
+        if section["sh_size"] and (name not in allowed or allocated and name not in loadable):
             raise ValueError(f"{section.name} requires a data placement rule")
     if any(s["st_shndx"] == "SHN_COMMON" for s in elf.get_section_by_name(".symtab").iter_symbols()):
         raise ValueError("common symbol requires a data placement rule")
 
 
-def fix_info(obj, debug=False):
+def fix_info(obj, debug=False, *, tables=()):
     # gas 2.6 counts section locals but omits FILE and other local symbols.
     data = bytearray(obj.read_bytes())
     elf = ELFFile(BytesIO(data))
     sym = elf.get_section_by_name(".symtab")
     if debug:
-        check_debug_object(elf)
+        check_debug_object(elf, tables)
     local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
     if local != sorted(local, reverse=True):
         raise ValueError("unordered locals")
@@ -104,8 +110,6 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
     if unit_flags is None:
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
-    if tables and "-g" in options:
-        raise ValueError(DEBUG_SWITCH_ERROR)
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
@@ -137,20 +141,26 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
 def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
-    if debug and tables:
-        raise ValueError(DEBUG_SWITCH_ERROR)
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
     else:
         asm.write_text(body.text if debug else ".text\n" + body)
         run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
-        fix_info(obj, debug)
+        fix_info(obj, debug, tables=tables)
     placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
     if tables:
         from switch_data import section
-        placement = section(tables)
-    ld.write_text("INCLUDE config/symbols.ld\n" + symbols +
+        placement += section(tables)
+    resident = "INCLUDE config/symbols.ld\n"
+    if debug:
+        # An old absolute call target must not overwrite the function's ELF
+        # section index. Only defer the exact same name at the requested VMA.
+        script = Path("config/symbols.ld").read_text()
+        own = rf"(?m)^[ \t]*{re.escape(name)}[ \t]*=[ \t]*0x{addr:08X};[ \t]*$"
+        if re.search(own, script):
+            resident = re.sub(own, "", script) + "\n"
+    ld.write_text(resident + symbols +
                   f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }}{placement} }}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))

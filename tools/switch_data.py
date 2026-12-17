@@ -78,6 +78,26 @@ def single_body(text):
     return names[0], text
 
 
+def check_vector_object(obj):
+    """Reject unrelated data before scoring a combined debug/switch trial.
+
+    A nonmatching trial may have different destinations or a different slot
+    count. Full verification against the catalog is still required for matches.
+    """
+    ro = obj.get_section_by_name(".rodata")
+    require(ro is not None and ro["sh_flags"] == 2 and ro["sh_type"] == "SHT_PROGBITS",
+            "expected read-only switch data")
+    offsets = []
+    for offset, kind, symbol in _relocations(obj, ".rodata"):
+        require(kind == MIPS["R_MIPS_32"] and symbol["st_shndx"] == obj.get_section_index(".text"),
+                "switch slot must relocate to local text")
+        offsets.append(offset)
+    size = 4 * len(offsets)
+    require(size and sorted(offsets) == list(range(0, size, 4))
+            and ro.data_size in (size, (size + 7) & ~7) and not any(ro.data()[size:]),
+            "unexpected data in debug switch object")
+
+
 def verify(stem, addr, code, tables):
     """Require stock sites and ordered slots, with local relocations at both ends."""
     obj = ELFFile(BytesIO(stem.with_suffix(".o").read_bytes()))

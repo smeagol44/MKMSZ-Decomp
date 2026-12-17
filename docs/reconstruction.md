@@ -65,18 +65,19 @@ fixture in `tests/test_debug_profile.py` gains a `nop` between a load and
 `mul.s`. Statement boundaries can affect padding, so preserve the tested source
 layout. The fixture establishes no address rule or game match.
 
-Combining `gcc2 -g` with [switch-table placement](task10-switches.md)
-is unsupported. Export omits this alternate for functions with catalogued
-switch sites. Trials, integration and the maintained build reject the
-combination. Use ordinary `gcc2` for those units so their ordered switch
-targets and relocations are checked. The debug profile covers exact
-`try` matches only. The separate `accept-tail` path still uses `gcc2` or `ido2`.
+For a [catalogued switch](task10-switches.md), use the same profile or
+append `--debug` to `workbench.py check`. Keep the function in its own unit.
+The linker places the compiler's read-only vectors while discarding debug
+records. Exact trials and maintained matches must pass the ordinary dispatch,
+relocation and ordered target checks. Integration checks that the base supports
+the combination and still has the same table records as the trial.
+The separate `accept-tail` path still uses `gcc2` or `ido2`.
 
 Use the usual `--state` and `--owner` to record an exact trial. Integration
 keeps `gcc` in `config/functions.tsv` and adds just the unit name (without
 `.c`) to `config/gcc_debug_units.tsv`. Use a base containing this file.
 The maintained build assembles the whole unit with line labels intact,
-rejects data definitions and discards the debug and line sections at link
+rejects unrelated data definitions and discards the debug and line sections at link
 time. Only the relocated function's bytes enter the mixed build. Confirm
 the package match and run full-ROM verification on the ROM host.
 

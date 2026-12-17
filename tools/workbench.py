@@ -112,7 +112,8 @@ def check(args, rom):
     want = goal(rom, args.scope, start, end)
     vectors = for_row(dict(scope=args.scope, start=f"{start:X}", end=f"{end:X}"))
     try:
-        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors))
+        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors,
+                                          unit_flags=("-g",) if args.debug else ()))
     except subprocess.CalledProcessError as e:
         raise SystemExit(f"compile failed: {e}")
     if name not in bodies:
@@ -159,6 +160,7 @@ def main():
     c.add_argument("--name")
     c.add_argument("--ld")
     c.add_argument("--dir")
+    c.add_argument("--debug", action="store_true", help="pass -g to cc1")
     c.add_argument("--diff", action="store_true")
     c.add_argument("--context", type=int, default=2)
     args = p.parse_args()
