@@ -1616,3 +1616,6 @@ start	end	unit	name	status	compiler	scope
 802EDDCC	802EE0DC	bridge_trigger	func_802EDDCC	match	gcc	overlay_bridge
 802EE624	802EE920	water_trigger	func_802EE624	match	gcc	overlay_water
 802EF774	802EFB68	wind_trigger	func_802EF774	match	gcc	overlay_wind
+8003C6D8	8003C748	segment_wp_8003c6d8	func_8003C6D8	match	gcc	global
+8007AD84	8007AE18	segment_wp_8007ad84	func_8007AD84	match	gcc	global
+8004A0E0	8004A1DC	segment_wp_8004a0e0	func_8004A0E0	match	gcc	global
