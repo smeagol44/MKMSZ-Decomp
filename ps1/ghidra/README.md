@@ -45,12 +45,18 @@ Sources:
   map/identity records from the overlay manifest are reproduced; no third-party
   implementation or signature files are vendored. Keep the external checkout
   separate and read-only.
-- Canonical Wiki pages [PS1 Research](https://github.com/smeagol44/MKMSZ-Randomizer/wiki/PS1-Research)
-  and [N64 PS1 Comparison](https://github.com/smeagol44/MKMSZ-Randomizer/wiki/N64-PS1-Comparison)
-  remain the semantic evidence owner. Direct access to the private Wiki was
-  unavailable in this environment (connector rejects Wiki URLs and unauthenticated
-  HTTP returns 404). The existing pinned evidence ledger, PR #57 panel and
-  MKMSZ-Ghidra README were available and reviewed; no new Wiki claims are made.
+- Canonical Wiki: [PS1 Research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/09c96fd6dbd3e73ce7c227c7ab6708040158d4a9/wiki/PS1-Research.md)
+  and [N64 PS1 Comparison](https://github.com/smeagol44/MKMSZ-Randomizer/blob/09c96fd6dbd3e73ce7c227c7ab6708040158d4a9/wiki/N64-PS1-Comparison.md)
+  remain the semantic evidence owners. **The Markdown copies are accessible
+  using normal GitHub repository file retrieval** from
+  `smeagol44/MKMSZ-Randomizer`, paths `wiki/PS1-Research.md` and
+  `wiki/N64-PS1-Comparison.md`. Both were retrieved and reviewed at
+  repository commit `09c96fd6dbd3e73ce7c227c7ab6708040158d4a9`.
+  The original Task 2 attempt only tried Wiki-specific URLs, which were
+  rejected by the connector; that was a retrieval-route limitation, not
+  lack of access to the research. Subsequent agents should use the repository
+  paths first. See [Wiki analysis landmarks](wiki-analysis-notes.md) and
+  [the machine-readable evidence](wiki-landmarks.json).
 
 ## Setup (Linux)
 
@@ -218,6 +224,28 @@ copying their contents into this repository or auto-applying guessed names.
 The external repository's seed list is a JAL scan, not a complete Ghidra
 export; its symbol records include guesses. Use the pinned revision above.
 
+### Canonical Wiki context (read-only)
+
+```sh
+# No Ghidra installation, project or prepared media needed for these lookups:
+python "$CLI" --work "$WORK" wiki 0x80010000
+python "$CLI" --work "$WORK" wiki 0x800114E8
+python "$CLI" --work "$WORK" wiki 0x800D8150
+# Omit the address to list all 63 reviewed landmarks.
+python "$CLI" --work "$WORK" wiki
+```
+
+The command reads the pinned [Wiki landmark file](wiki-landmarks.json),
+checks the selected analysis manifest's target identity and reports source
+paths/revision, evidence class, kind and file offset when applicable. It does
+not read/authenticate game bytes or query/write a Ghidra database. In particular,
+runtime-only data has no file offset and startup-cleared file-backed RAM does
+not prove runtime values. A Wiki code hint is not a verified function start,
+body, name, or signature for Ghidra; data anchors and call sites must not
+be seeded as functions. Unsized landmarks are point addresses, not inferred
+extents. See [the follow-up notes](wiki-analysis-notes.md) for interpretation
+and priority investigation leads.
+
 ## Tests
 
 ```sh
@@ -232,7 +260,11 @@ constructs tiny original MIPS I functions (CC0 test fixture), does actual
 headless imports, checks decompilation and direct call xrefs, and imports two
 different stage images at the same address. It verifies that the table is
 non-executable, identity/file offset is correct and the two disassemblies
-differ. No proprietary fixture is needed.
+differ. No proprietary fixture is needed. The Wiki follow-up adds a third pure
+unit test for target isolation, data-span lookups, data versus code classification,
+file-backed versus runtime-only storage and candidate provenance. The original
+Task 2 validation record below is historical; Ghidra was not rerun for the
+read-only Wiki metadata addition.
 
 ## Validation record (2026-12-17)
 
