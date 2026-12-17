@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import native
+import workpkg
 from census import JR_RA
 from divergence import analyze
 from layout import digest
@@ -44,6 +45,55 @@ class PlacementTests(unittest.TestCase):
         src.write_text(SOURCE + "\nint extra = 1;\n")
         with self.assertRaises(ValueError):
             dict(native.compile_unit("trial", "-O2", src, tables=(t,)))
+
+    def test_package_rejects_identical_text_with_reordered_slots(self):
+        name = "func_800798A8"
+        row, = [r for r in native.records() if r["name"] == name]
+        hashes = dict(reversed(line.split()) for line in Path("config/matches.sha256").read_text().splitlines())
+        info = dict(row, key="global_800798A8", sha256=hashes["global/" + name], callees=[], data=[])
+        source = Path("src/menu_dispatch.c")
+        code, error = workpkg.build_trial(info, source, name, "gcc2")
+        self.assertIsNone(error)
+        self.assertEqual(digest(code), info["sha256"])
+        out = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        wrong = out / "reversed.c"
+        wrong.write_text(source.read_text().replace("case 0:", "case 42:")
+                         .replace("case 1:", "case 0:").replace("case 42:", "case 1:"))
+        code, error = workpkg.build_trial(info, wrong, name, "gcc2")
+        self.assertIsNone(code)
+        self.assertIn("ordered switch targets differ", error)
+
+    def test_two_vectors_across_low_word_wrap(self):
+        out = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(native, "OUT", out))
+        src = out / "two.c"
+        src.write_text("""unsigned multi(unsigned a, unsigned b, unsigned x){
+    switch (a) {
+    case 0: x += 9; break;
+    case 1: x -= 8; break;
+    case 2: x ^= 5; break;
+    case 3: x += 17; break;
+    case 4: x >>= 1; break;
+    case 5: x <<= 1; break;
+    }
+    switch (b) {
+    case 0: return x + 7;
+    case 1: return x >> 2;
+    case 2: return 3 * x;
+    case 3: return -x;
+    case 4: return x - 19;
+    case 5: return x + 13;
+    default: return 0;
+    }
+}
+""")
+        offsets = ((32, 40, 48, 56, 64, 72), (108, 116, 124, 136, 144, 152))
+        vectors = [struct.pack(">6I", *(PC + k for k in group)) for group in offsets]
+        tables = (Table("global", PC + 0x18, 0x8011FFF0, 6, digest(vectors[0])),
+                  Table("global", PC + 0x64, 0x80120008, 6, digest(vectors[1])))
+        body = dict(native.compile_unit("trial", "-O2", src, tables=tables))["multi"]
+        code = native.link("multi", body, PC, "", "-O2", tables=tables)
+        self.assertEqual(verify(out / "multi", PC, code, tables), list(zip(tables, vectors)))
 
     def test_case_edges_apply_slot_before_join(self):
         # jr t0, write s0 in slot. One arm rewrites s0, both consume s1.
