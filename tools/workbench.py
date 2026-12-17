@@ -64,7 +64,10 @@ def draft(args, rom):
     folder = Path(args.dir or f"build/workbench/{args.scope}_{start:08X}").resolve()
     folder.mkdir(parents=True, exist_ok=True)
     asm = export(rom, args.scope, start, end - start, name)
-    asm = annotate(asm, start, tables(rom, args.scope))
+    from unlinked import saved_table
+    vectors = tables(rom, args.scope)
+    annotated = annotate(asm, start, vectors)
+    asm = saved_table(asm, start, vectors) if annotated == asm else annotated
     names = promote.symbol_map(args.scope)
     names.pop(start, None)
     symbolic, new_data = promote.rename(asm, args.scope, names)
@@ -105,9 +108,11 @@ def check(args, rom):
     work = folder / "check"
     work.mkdir(parents=True, exist_ok=True)
     native.OUT = work
+    from switch_data import for_row, verify
     want = goal(rom, args.scope, start, end)
+    vectors = for_row(dict(scope=args.scope, start=f"{start:X}", end=f"{end:X}"))
     try:
-        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS))
+        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors))
     except subprocess.CalledProcessError as e:
         raise SystemExit(f"compile failed: {e}")
     if name not in bodies:
@@ -122,7 +127,9 @@ def check(args, rom):
                 m = re.match(r"\s*(\w+)\s*=", line)
                 if m and m[1] not in known:
                     links += line + "\n"
-    got = native.link(name, bodies[name], start, links, "-O2")
+    got = native.link(name, bodies[name], start, links, "-O2", tables=vectors)
+    if vectors and want == got:
+        verify(work / name, start, got, vectors)
     x, y = disasm(want, start), disasm(got, start)
     ops = difflib.SequenceMatcher(None, x, y, autojunk=False)
     edits = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in ops.get_opcodes() if t != "equal")

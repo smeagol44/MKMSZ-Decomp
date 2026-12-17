@@ -26,11 +26,11 @@ def compare(actual, expected, start):
                          f"(lengths {len(actual)}/{len(expected)})")
 
 
-def c_report(rom, opt="-O2", strict=True):
+def c_report(rom, opt="-O2", strict=True, vectors=None):
     matched, report = {}, []
     failed = []
     regions = {r.name: r for r in layout()[0]}
-    for r, code in compile_all(opt):
+    for r, code in compile_all(opt, vectors=vectors):
         region = regions[r["scope"]]
         a, e = (int(r[k], 16) - region.vma + region.start for k in ("start", "end"))
         original = rom[a:e]
@@ -135,7 +135,12 @@ def build(rom, mode, metadata, ultra=None):
     regions, table = layout()
     audit_audio(rom)
     audit_code(rom, regions)
-    matched = c_report(rom) if mode != "asm" else {}
+    vectors = []
+    matched = c_report(rom, vectors=vectors) if mode != "asm" else {}
+    replacements = {}
+    for table_spec, data in vectors:
+        name, offset = table_spec.location()
+        replacements.setdefault(name, []).append((offset, data))
     sdk = {}
     if mode == "external":
         from external_sdk import compile_sdk
@@ -168,6 +173,10 @@ def build(rom, mode, metadata, ultra=None):
                 block, size_data = relocate(r, block, next(t for t in regions if t.name == "global"))
                 counts["binary"] -= size_data
                 counts["relocated_data"] += size_data
+            for offset, data in replacements.get(r.name, ()):
+                block = block[:offset] + data + block[offset + len(data):]
+                counts["binary"] -= len(data)
+                counts["relocated_data"] += len(data)
             if r.name in gfx:
                 offset, generated = gfx[r.name]
                 n = len(generated)

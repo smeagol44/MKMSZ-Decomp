@@ -29,11 +29,12 @@ def _step(word, pc, reg, sources):
     return {pc} if reg in effects(word)[1] else sources
 
 
-def _successors(block, reg, sources, start, end):
+def _successors(block, reg, sources, start, end, cases):
     pc, stop = int(block["pc"], 16), int(block["end"], 16)
     kind, words = block["exit"], block["words"]
     if kind != "fall":
-        if kind not in ("branch", "jump", "call", "return"):
+        if kind not in ("branch", "jump", "call", "return") and not (
+                kind == "jr" and stop - 8 in cases):
             raise ValueError(f"unsupported {kind} in block {pc:08X}")
         # analyze clips a missing slot at the end of the supplied bytes.
         if len(words) < 2 or not transfer(stop - 8, words[-2]):
@@ -51,6 +52,10 @@ def _successors(block, reg, sources, start, end):
     after = _step(slot, stop - 4, reg, sources)
     if kind == "return":
         return
+    if kind == "jr":
+        for dest in set(cases[stop - 8]):
+            yield dest, after
+        return
     target = int(block["target"], 16)
     if kind == "call":
         if start <= target < end:
@@ -64,7 +69,7 @@ def _successors(block, reg, sources, start, end):
         yield stop, sources if block["delay"] == "taken" else after
 
 
-def reaching_writes(body: bytes, start: int, block_pc: int, register: str):
+def reaching_writes(body: bytes, start: int, block_pc: int, register: str, *, cases=None):
     """Report possible last writes just BEFORE a reachable block's first word.
 
     'entry-only' means no local write, 'mixed' includes both the entry and
@@ -80,7 +85,11 @@ def reaching_writes(body: bytes, start: int, block_pc: int, register: str):
     if register not in GPRS[2:26]:
         return dict(status="unknown", reason="expected a v, a, t or s register")
     reg = GPRS.index(register)
-    blocks = {int(b["pc"], 16): b for b in analyze(body, start)["blocks"]}
+    cases = cases or {}
+    try:
+        blocks = {int(b["pc"], 16): b for b in analyze(body, start, cases=cases)["blocks"]}
+    except ValueError as error:
+        return dict(status="unknown", reason=str(error))
     incoming = {start: {"entry"}}
     todo = [start]
     # Sets only grow. Revisit a join when a new source arrives, including
@@ -90,7 +99,7 @@ def reaching_writes(body: bytes, start: int, block_pc: int, register: str):
         if pc not in blocks:
             return dict(status="unknown", reason=f"out-of-body edge to {pc:08X}")
         try:
-            for dest, sources in _successors(blocks[pc], reg, incoming[pc], start, end):
+            for dest, sources in _successors(blocks[pc], reg, incoming[pc], start, end, cases):
                 seen = incoming.setdefault(dest, set())
                 if not sources <= seen:
                     seen.update(sources)

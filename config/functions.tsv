@@ -1609,3 +1609,10 @@ start	end	unit	name	status	compiler	scope
 8005662C	800566AC	segment_wp_8005662c	func_8005662C	match	gcc	global
 802F174C	802F1814	temple_wp_802f174c	func_802F174C	match	gcc	overlay_temple
 8003A370	8003A4B8	segment_wp_8003a370	func_8003A370	match	gcc	global
+800798A8	80079A00	menu_dispatch	func_800798A8	match	gcc	global
+8007AA44	8007ACCC	stage_panel	func_8007AA44	match	gcc	global
+802EE6CC	802EE970	fire_event	func_802EE6CC	match	gcc	overlay_fire
+802EE970	802EED24	fire_trigger	func_802EE970	match	gcc	overlay_fire
+802EDDCC	802EE0DC	bridge_trigger	func_802EDDCC	match	gcc	overlay_bridge
+802EE624	802EE920	water_trigger	func_802EE624	match	gcc	overlay_water
+802EF774	802EFB68	wind_trigger	func_802EF774	match	gcc	overlay_wind
