@@ -76,34 +76,56 @@ class DebugProfileTest(unittest.TestCase):
             code = native.link("probe", body, PC, "debug_profile_scale = 0x80012344;\n", "-O2")
             self.assertEqual(code, bytes.fromhex("3c018001 c4202344") + DEBUG[4:])
 
-    def test_debug_rejects_switch_placement(self):
+    def test_debug_switch_at_resident_call_target(self):
+        # Synthetic function at a real absolute call label. This tests placement,
+        # not the reconstruction of the function at that address.
+        from switch_data import for_row, verify
+        tables = for_row(dict(scope="global", start="8000322C", end="8000339C"))
+        name, pc = "func_8000322C", 0x8000322C
+        self.src.write_text("""unsigned func_8000322C(unsigned n, unsigned x) {
+    switch (n) {
+    case 0: return x * 3;
+    case 1: case 3: return x + 9;
+    case 2: return x >> 1;
+    case 4: return x - 5;
+    case 5: return x ^ 1;
+    default: return 0;
+    }
+}
+""")
+        body = dict(native.compile_unit("trial", "-O2", self.src, tables=tables, unit_flags=("-g",)))[name]
+        code = native.link(name, body, pc, "", "-O2", tables=tables)
+        with (self.root / (name + ".elf")).open("rb") as f:
+            elf = ELFFile(f)
+            self.assertEqual(elf.get_section_by_name(".rodata")["sh_addr"], 0x800A9FB8)
+            self.assertFalse(any(s.name.startswith(".debug") or s.name == ".line" for s in elf.iter_sections()))
+        with self.assertRaises(ValueError):
+            verify(self.root / name, pc, code, tables)
+        self.src.write_text("const int extra = 7;\n" + self.src.read_text())
+        body = dict(native.compile_unit("trial", "-O2", self.src, tables=tables, unit_flags=("-g",)))[name]
+        with self.assertRaisesRegex(ValueError, "unexpected data"):
+            native.link(name, body, pc, "", "-O2", tables=tables)
+
+    def test_debug_switch_integration_guard(self):
         import workpkg
-        from switch_data import Table
-
-        table = Table("global", PC + 4, 0x8011F004, 2, "0" * 64)
-        info = dict(scope="global", start=f"{PC:08X}", end=f"{PC + len(DEBUG):08X}",
-                    unit="debug_probe", compiler="gcc", name="probe", key=f"global_{PC:08X}")
-        gcc, _ = workpkg.compiler_for("global", PC, tables=(table,))
-        self.assertEqual(gcc["name"], "gcc2")
-        self.assertNotIn("gcc2 -g", gcc["alternates"])
-        with patch("switch_data.catalog", return_value=(table,)):
-            code, error = workpkg.build_trial(info, self.src, "probe", "gcc2 -g")
-            self.assertIsNone(code)
-            self.assertIn("switch tables", error)
-            with patch.object(native, "records", return_value=[info]), patch.dict(native.UNIT_FLAGS, debug_probe=["-g"]):
-                with self.assertRaisesRegex(ValueError, "switch tables"):
-                    list(native.compile_all())
-        with self.assertRaisesRegex(ValueError, "switch tables"):
-            native.link("probe", native.DebugAssembly(""), PC, "", "-O2", tables=(table,))
-
-        # A previously exact debug match can encounter a newly catalogued site.
+        from switch_data import for_row
+        meta = dict(scope="global", start="8000322C", end="8000339C", compiler="gcc",
+                    unit="debug_probe", name="probe", profile="gcc2 -g", package_sha256="target")
+        gcc, _ = workpkg.compiler_for("global", int(meta["start"], 16), tables=for_row(meta))
+        self.assertIn("gcc2 -g", gcc["alternates"])
+        target = dict(sha256="target")
         (self.root / "config").mkdir()
         (self.root / native.DEBUG_UNITS).write_text("unit\n")
-        (self.root / "config/switches.tsv").write_text(f"scope\tsite\nglobal\t{table.site:08X}\n")
-        meta = dict(info, profile="gcc2 -g", package_sha256="target")
-        target = dict(sha256="target")
+        catalog = self.root / "config/switches.tsv"
+        catalog.write_bytes(Path("config/switches.tsv").read_bytes())
         self.assertIn("switch tables", workpkg.compatible(self.root, [], meta, target))
-        self.assertIsNone(workpkg.compatible(self.root, [], dict(meta, profile="gcc2"), target))
+        meta["debug_tables"] = workpkg.debug_tables(Path("."), meta)
+        self.assertIn("lacks", workpkg.compatible(self.root, [], meta, target))
+        (self.root / "tools").mkdir()
+        (self.root / "tools/native.py").write_bytes(Path("tools/native.py").read_bytes())
+        self.assertIsNone(workpkg.compatible(self.root, [], meta, target))
+        catalog.write_text(catalog.read_text().replace("800A9FB8", "800A9FBC"))
+        self.assertIn("switch tables", workpkg.compatible(self.root, [], meta, target))
 
     def test_package_through_maintained_build(self):
         # workpkg and build set different process-wide Rabbitizer defaults.

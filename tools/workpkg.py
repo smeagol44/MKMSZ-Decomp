@@ -113,8 +113,7 @@ def compiler_for(scope, pc, *, tables=()):
                flags=[*native.FLAGS, "-O2"], unit_flags=native.UNIT_FLAGS,
                alternates=["gcc3", "gcc2 -fno-schedule-insns", "gcc2 -fno-expensive-optimizations",
                            "gcc2 -fno-cse-skip-blocks", "gcc2 -fno-schedule-insns2"])
-    if not tables:
-        gcc["alternates"].append(GCC_DEBUG)
+    gcc["alternates"].append(GCC_DEBUG)
     irix = dict(name="ido2", tool="IDO 5.3 recomp cc",
                 flags=["-c", "-G", "0", "-non_shared", "-mips1", "-O2", "-nostdinc"], alternates=[])
     return (irix, gcc) if ido else (gcc, irix)
@@ -824,6 +823,8 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
             meta = dict(record, unit=unit or default_unit(info["scope"], info["start"]), scope=info["scope"],
                         start=info["start"], end=info["end"], compiler=MAINTAINED[profile],
                         bytes=info["bytes"])
+            if profile == GCC_DEBUG:
+                meta["debug_tables"] = debug_tables(Path("."), info)
             (folder / "match.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
         write_progress(state, package)
     return record
@@ -1197,6 +1198,13 @@ def integrate(package, state, repo, base="origin/main", branch=None, out=None, r
         shutil.rmtree(work, ignore_errors=True)
 
 
+def debug_tables(tree, info):
+    path = tree / "config/switches.tsv"
+    start, end = int(info["start"], 16), int(info["end"], 16)
+    return [r for r in rows(path) if r["scope"] == info["scope"]
+            and start <= int(r["site"], 16) < end] if path.is_file() else []
+
+
 def compatible(tree, functions, meta, f):
     pc, end = int(meta["start"], 16), int(meta["end"], 16)
     if meta.get("profile") not in MAINTAINED or MAINTAINED[meta["profile"]] != meta["compiler"]:
@@ -1206,11 +1214,13 @@ def compatible(tree, functions, meta, f):
             return "integration base lacks GCC debug profile support"
         if not re.fullmatch(r"\w+", meta["unit"]):
             return "invalid GCC debug unit"
-        # The integration base can have a newer switch catalog than the trial.
-        switches = tree / "config/switches.tsv"
-        if switches.is_file() and any(r["scope"] == meta["scope"] and pc <= int(r["site"], 16) < end
-                                      for r in rows(switches)):
-            return native.DEBUG_SWITCH_ERROR
+        expected = meta.get("debug_tables", [])
+        if expected != debug_tables(tree, meta):
+            return "debug switch tables differ from the verified trial"
+        if expected and not (tree / "tools/native.py").is_file():
+            return "integration base lacks debug switch support"
+        if expected and "DEBUG_SWITCHES = True" not in (tree / "tools/native.py").read_text():
+            return "integration base lacks debug switch support"
     for r in functions:
         if r["scope"] == meta["scope"] and int(r["start"], 16) < end and pc < int(r["end"], 16):
             return f"range now maintained as {r['name']} ({r['status']})"

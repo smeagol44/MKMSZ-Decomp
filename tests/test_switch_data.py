@@ -52,16 +52,18 @@ class PlacementTests(unittest.TestCase):
         hashes = dict(reversed(line.split()) for line in Path("config/matches.sha256").read_text().splitlines())
         info = dict(row, key="global_800798A8", sha256=hashes["global/" + name], callees=[], data=[])
         source = Path("src/menu_dispatch.c")
-        code, error = workpkg.build_trial(info, source, name, "gcc2")
-        self.assertIsNone(error)
-        self.assertEqual(digest(code), info["sha256"])
         out = Path(self.enterContext(tempfile.TemporaryDirectory()))
         wrong = out / "reversed.c"
         wrong.write_text(source.read_text().replace("case 0:", "case 42:")
                          .replace("case 1:", "case 0:").replace("case 42:", "case 1:"))
-        code, error = workpkg.build_trial(info, wrong, name, "gcc2")
-        self.assertIsNone(code)
-        self.assertIn("ordered switch targets differ", error)
+        for profile in ("gcc2", "gcc2 -g"):
+            with self.subTest(profile=profile):
+                code, error = workpkg.build_trial(info, source, name, profile)
+                self.assertIsNone(error)
+                self.assertEqual(digest(code), info["sha256"])
+                code, error = workpkg.build_trial(info, wrong, name, profile)
+                self.assertIsNone(code)
+                self.assertIn("ordered switch targets differ", error)
 
     def test_two_vectors_across_low_word_wrap(self):
         out = Path(self.enterContext(tempfile.TemporaryDirectory()))
