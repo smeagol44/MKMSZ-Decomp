@@ -1,8 +1,7 @@
 #include "save_io.h"
 
-int func_8003C2E8(void *buffer)
+int func_8003C2E8(SaveBuffer *data)
 {
-    u32 *data = buffer;
     int step = 0;
     int status;
     int file_no;
@@ -22,7 +21,7 @@ int func_8003C2E8(void *buffer)
             case 3:
             case 4: return 6;
             case 5:
-                func_8003C780(data);
+                func_8003C780(data->words);
                 return 0;
             default: return 1;
             }
@@ -31,13 +30,13 @@ int func_8003C2E8(void *buffer)
             status = func_80001D08(field_801AE688, &file_no, data);
             switch (status) {
             case 0:
-                sum = func_8003C748(data);
-                return sum != data[22] ? 4 : 0;
+                sum = func_8003C748(data->words);
+                return sum != data->fields.checksum ? 4 : 0;
             case 2: return 5;
             case 3:
             case 4: return 6;
             case 5:
-                func_8003C780(data);
+                func_8003C780(data->words);
                 return 0;
             case 6: return 4;
             default: return 1;
