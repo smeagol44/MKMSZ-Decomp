@@ -100,7 +100,7 @@ extern int func_8007C128(int, int, byte **);
 extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
 extern int func_800786C0(short *, short *, short *, short *);
 extern void func_80078A18(int);
-extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(SaveBuffer *);
+extern int func_8003C1D0(void), func_8003C2A0(void), func_8003C2E8(void *);
 extern int func_8007AD84(int, Controller *);
 extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
 extern void func_800762C4(Controller *);

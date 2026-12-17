@@ -3,7 +3,7 @@ extern void func_80073CEC(byte *, int, int, int, int);
 extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
 extern byte field_800B20B4[], field_800B15B0[], field_800AEF2C[], field_800AEF48[];
 extern byte field_800AEC94[], field_800AECA8[], field_800B9BE0[];
-extern int func_8003C2A0(void), func_8003C2E8(byte *), func_8003C5CC(void), func_80079F04(void);
+extern int func_8003C2A0(void), func_8003C2E8(void *), func_8003C5CC(void), func_80079F04(void);
 extern int func_8007AD84(int, Controller *);
 
 int func_80079C88(Controller *c)
