@@ -31,9 +31,9 @@ Fire's first comparison used the reachable range only. Bridge's used the extende
 
 ## Promotion limits and replay
 
-Only Earth enters the maintained build from the table above. Its draft went from 79 edits to 17, 11 and zero. With the first three resident matches this adds 3,068 maintained bytes. All eight trials cover the 7,672 reachable bytes plus the 76 detached bytes. The following 4,680 bytes remain excluded from coverage.
+The first stage revision (#62) promotes Earth alone. The Bridge follow-up below supersedes its sound hold. Its draft went from 79 edits to 17, 11 and zero. With the first three resident matches this adds 3,068 maintained bytes. All eight trials cover the 7,672 reachable bytes plus the 76 detached bytes. At that checkpoint 4,680 bytes were excluded.
 
-* Fire and Bridge have unresolved message initialization, including a path around setup in Fire. Fire also uses an unchecked clone. No guard or additional writes were introduced.
+* Fire and Bridge initially had unresolved message initialization, including a path around setup in Fire. Fire also uses an unchecked clone. No guard or additional writes were introduced.
 * 80047E10 (876 bytes, PS1 800706A0) went from 58 edits to 33, 12, 7 and zero. The three phases and selector are comparable. N64 writes offsets 0x684 and 0x688 where PS1 uses 0x384 and 0x388. The trial uses partial word views and assumes a successful clone.
 * 80044CB4 (728 bytes, PS1 8006D1B4) went from 45 edits to 13, 6 and zero. Both versions branch at 501 and change palettes. N64 scheduling required moving the counter initialization, using conditional expressions and binding the palette base to register 2 in the trial. The clone result is dereferenced immediately.
 
@@ -43,7 +43,6 @@ Run from the repository root with the standard toolchain and local stock ROM.
 d=experiments/task12
 python3 tools/workbench.py check global 80044CB4 80044F8C $d/global_80044CB4.c --dir build/task12-clean/80044CB4
 python3 tools/workbench.py check global 80047E10 8004817C $d/global_80047E10.c --dir build/task12-clean/80047E10
-python3 tools/workbench.py check overlay_bridge 802EF1AC 802EF810 $d/overlay_bridge_802EF1AC.c --dir build/task12-clean/802EF1AC --ld $d/overlay_bridge_802EF1AC.ld
 python3 tools/workbench.py check overlay_fire 802EEF98 802EF538 $d/overlay_fire_802EEF98.c --dir build/task12-clean/802EEF98 --ld $d/overlay_fire_802EEF98.ld
 ```
 
@@ -62,3 +61,13 @@ Before inspecting PS1 output, all three unmodified N64 workbench drafts failed c
 * Temple's duplicate switch labels resolve into sequential state tests. PS1 also shows the fallthrough from -1 to 1. N64 uses two persistent addresses 0x18 apart. Each 20-byte transfer fits before the next object. These are external overlay records with no new stack storage or assumption of zero initialization.
 * Wind shares the seven parallel updates. N64 confirms the 0x48 stride, signed halfword load every four bytes and seven 0xB8 records. All seven tables have a sentinel at pair four in stock. Using the pair layout from wind_c.c fixed the loop schedule. Both clone results are discarded.
 * Global shares the four calls to the 80005D74 counterpart and distance thresholds. The N64 signed halfword loads at +0x6D2 replace two padding bytes in the controller view. PS1 uses +0x3D2. The restart paths use the existing N64 macro. Keeping the horizontal difference inline fixed register allocation.
+
+## Bridge follow-up — which bytes reach the sound engine?
+
+This adds 1,636 bytes, including the verified 52-byte detached return above. The three remaining trials total 3,044 bytes outside coverage. All addresses below refer to N64. These checks are static, with no claim about playback or the values of unused stack bytes.
+
+* In Bridge, setup at 802EF1FC dominates both sends (802EF21C and 802EF554). The buffer occupies stack offsets 0x20–0x33. The state pair at 0x10 and the halfword at 0x38 are outside it. The maintained 80064EC8 writes the word 11 and fields at +4, +5 and +8 (halfword). The first send overwrites both bytes with zero. The loop either zeros both or assigns the distance-dependent byte and the 800650EC result. Neither path replaces the mask or halfword.
+* Setup passes the pointer through 80080A88 and the fifth argument of 8007EC4C to 8007E90C. The latter reads the mask at 8007E9C0. For mask 0x0B its only payload loads are 8007E9E4, 8007EA0C and 8007EA5C. The pointer is read-only on this path.
+* Queue opcode 11 is separate from the coincidentally equal mask. 80080D40 submits four bytes and then 20. On success 80084628 uses the unsigned byte copy at 800845A0. The 80084718 dispatcher indexes 800A8050 by four times the opcode. The stock pointer at 800A807C selects 80080D8C, which reads four and 20 bytes and passes the latter through 80080DC8 to 80080ADC.
+* 80080ADC checks the word at +0. Bits 1, 2 and 8 (mask values) enable the +4 and +5 bytes and the +8 halfword at 80080B2C, 80080B94 and 80080C10/1C. The +6, +10, +12 and +16 reads require masks 4, 16, 32 and 64 respectively. None is set. The source retains the entire 20-byte transfer without filling or interpreting the unused bytes.
+* Fire can skip setup before its first send. Its mask cannot be inferred from Bridge. The allocation holds are unchanged.

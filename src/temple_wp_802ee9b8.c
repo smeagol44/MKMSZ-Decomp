@@ -1,24 +1,14 @@
 #include "action_calls.h"
-
-typedef struct {
-    int kind;
-    byte field4;
-    byte field5;
-    byte pad6[2];
-    short field8;
-} SoundParams;
-/* Persistent overlay storage. The sender copies all 20 bytes. */
-typedef union { SoundParams params; byte message[20]; } TempleSound;
+#include "stage_sound.h"
 
 extern int field_80111E44[3];
 extern int field_80111E48;
-extern void func_80064EC8(int, int, int, SoundParams *);
 extern signed char func_80065200(int x);
-extern void func_80080D40(int, void *);
 extern void func_80081148(int);
 extern short g_stage_selector;
 extern int *scene_trigger;
-extern TempleSound field_802F1A88, field_802F1AA0;
+/* Persistent overlay storage. */
+extern StageSound field_802F1A88, field_802F1AA0;
 extern int temple_802F1AB4;
 
 #define ACTIVE ((scene_trigger[6] & 0x80) && scene_trigger[5])

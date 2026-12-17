@@ -1,4 +1,4 @@
-#include "actors.h"
+#include "stage_sound.h"
 
 extern void func_800008D4(void);
 extern void func_800008DC(void);
@@ -13,14 +13,6 @@ typedef struct {
 } SoundRow;
 
 extern SoundRow field_800A1730[];
-
-typedef struct {
-    int kind;
-    byte field4;
-    byte field5;
-    byte pad6[2];
-    short field8;
-} SoundParams;
 
 void func_80064EC8(int slot, int arg, int value, SoundParams *params)
 {

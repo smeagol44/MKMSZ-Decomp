@@ -1,3 +1,5 @@
+#ifndef MKMSZ_ACTORS_H
+#define MKMSZ_ACTORS_H
 /* Partial views of the N64 fields accessed here. Array sizes are hexadecimal
  * offsets from the preceding field end. The pool clears and copies 0x118 bytes. */
 typedef unsigned char byte;
@@ -129,3 +131,4 @@ extern Actor *actor_from_selector(u32 *, int, byte *, int);
 extern void install_action(Controller *, Process);
 extern int actor_left_fixed(Actor *);
 extern int actor_right_fixed(Actor *);
+#endif
