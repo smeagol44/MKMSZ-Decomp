@@ -1630,3 +1630,4 @@ start	end	unit	name	status	compiler	scope
 80016080	80016300	stage_dispatch	func_80016080	match	gcc	global
 800762C4	800766BC	options_panel	func_800762C4	match	gcc	global
 802ED888	802EDDCC	bridge_event	func_802ED888	match	gcc	overlay_bridge
+80071498	800714FC	segment_wp_80071498	func_80071498	match	gcc	global
