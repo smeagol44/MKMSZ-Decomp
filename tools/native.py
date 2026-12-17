@@ -4,11 +4,13 @@ import os
 import re
 import struct
 import subprocess
+from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
+from elftools.elf.constants import SH_FLAGS
 from elftools.elf.elffile import ELFFile
-from layout import layout
+from layout import layout, rows as read_rows
 
 OUT = Path("build/c")
 CROSS = os.getenv("CROSS", "mips-linux-gnu-")
@@ -20,6 +22,19 @@ UNIT_FLAGS = {
     "segment_8000_no_skip": ["-fno-cse-skip-blocks"],
     "segment_8005_no_skip": ["-fno-cse-skip-blocks"],
 }
+DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
+DEBUG_SWITCH_ERROR = "GCC -g with switch tables is unsupported"
+for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
+    unit = entry["unit"]
+    if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
+        raise ValueError(f"invalid or conflicting GCC debug unit: {unit}")
+    UNIT_FLAGS[unit] = ["-g"]
+
+
+@dataclass(frozen=True)
+class DebugAssembly:
+    """Whole cc1 output, including line labels and their section references."""
+    text: str
 
 
 def run(*args):
@@ -41,14 +56,34 @@ def records():
         prev[scope] = end
     if len(set(r["name"] for r in rows)) != len(rows):
         raise ValueError("duplicate C function")
+    for unit, flags in UNIT_FLAGS.items():
+        if "-g" in flags and [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
+            raise ValueError(f"{unit}: debug profile requires one GCC function")
     return rows
 
 
-def fix_info(obj):
+def check_debug_object(elf):
+    # cc1 emits empty data markers even for pure code. Only accept the
+    # pinned toolchain's metadata, debug records and text relocations.
+    allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
+               ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
+               ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
+    for section in elf.iter_sections():
+        name = section.name.removeprefix(".rel") if section["sh_type"] == "SHT_REL" else section.name
+        allocated = section["sh_flags"] & SH_FLAGS.SHF_ALLOC
+        if section["sh_size"] and (name not in allowed or allocated and name not in {".text", ".reginfo"}):
+            raise ValueError(f"{section.name} requires a data placement rule")
+    if any(s["st_shndx"] == "SHN_COMMON" for s in elf.get_section_by_name(".symtab").iter_symbols()):
+        raise ValueError("common symbol requires a data placement rule")
+
+
+def fix_info(obj, debug=False):
     # gas 2.6 counts section locals but omits FILE and other local symbols.
     data = bytearray(obj.read_bytes())
     elf = ELFFile(BytesIO(data))
     sym = elf.get_section_by_name(".symtab")
+    if debug:
+        check_debug_object(elf)
     local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
     if local != sorted(local, reverse=True):
         raise ValueError("unordered locals")
@@ -62,12 +97,17 @@ def fix_info(obj):
     obj.write_bytes(data)
 
 
-def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=()):
+def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None):
     src = src or Path("src") / (unit + ".c")
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
+    if unit_flags is None:
+        unit_flags = UNIT_FLAGS.get(unit, ())
+    options = [*flags, *unit_flags]
+    if tables and "-g" in options:
+        raise ValueError(DEBUG_SWITCH_ERROR)
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
-    args = [GCC / "cc1", "-quiet", *flags, *UNIT_FLAGS.get(unit, ()), opt, pp, "-o", asm]
+    args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
     except OSError as e:
@@ -77,6 +117,12 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=()):
     # This cc1 predates -ffunction-sections. Isolate complete emitted functions,
     # including compiler local labels. No instructions are edited.
     text = asm.read_text()
+    if "-g" in options:
+        names = re.findall(r"^\s*\.ent\s+(\w+)", text, re.M)
+        if len(names) != 1:
+            raise ValueError(f"{unit}: debug profile requires one GCC function")
+        yield names[0], DebugAssembly(text)
+        return
     if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
         if tables:
             from switch_data import single_body
@@ -90,14 +136,17 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=()):
 
 def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
+    debug = isinstance(body, DebugAssembly)
+    if debug and tables:
+        raise ValueError(DEBUG_SWITCH_ERROR)
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
     else:
-        asm.write_text(".text\n" + body)
+        asm.write_text(body.text if debug else ".text\n" + body)
         run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
-        fix_info(obj)
-    placement = ""
+        fix_info(obj, debug)
+    placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
     if tables:
         from switch_data import section
         placement = section(tables)
@@ -110,6 +159,9 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
         raise ValueError(f"{name}: missing or ambiguous linked symbol")
     symbol = symbols[0]
     section = binary.get_section_by_name(".text")
+    if debug and (symbol["st_info"]["bind"] != "STB_GLOBAL"
+                  or symbol["st_shndx"] != binary.get_section_index(".text")):
+        raise ValueError(f"{name}: expected global text symbol")
     if (not group and symbol["st_value"] != addr) or section["sh_addr"] != addr:
         raise ValueError(f"{name}: misaligned")
     if group:

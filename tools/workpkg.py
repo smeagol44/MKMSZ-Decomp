@@ -50,6 +50,8 @@ from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows
 from tune import distance, frame_size  # noqa: E402
 
 FORMAT = 2
+GCC_DEBUG = "gcc2 -g"
+MAINTAINED = {"gcc2": "gcc", GCC_DEBUG: "gcc", "ido2": "ido"}
 LIBRARY = (0x8007CBD0, BASE)  # scale.py: IDO first inside the resident library area
 LARGE = 512                   # larger functions are assigned elsewhere (Task 6/7 large-function work)
 EXCLUSIONS = Path("experiments/workpkg_exclusions.tsv")
@@ -105,12 +107,14 @@ def declarations():
     return found
 
 
-def compiler_for(scope, pc):
+def compiler_for(scope, pc, *, tables=()):
     ido = scope == "global" and LIBRARY[0] <= pc < LIBRARY[1]
     gcc = dict(name="gcc2", tool="GCC 2.7.2 cc1 + binutils 2.6 as",
                flags=[*native.FLAGS, "-O2"], unit_flags=native.UNIT_FLAGS,
                alternates=["gcc3", "gcc2 -fno-schedule-insns", "gcc2 -fno-expensive-optimizations",
                            "gcc2 -fno-cse-skip-blocks", "gcc2 -fno-schedule-insns2"])
+    if not tables:
+        gcc["alternates"].append(GCC_DEBUG)
     irix = dict(name="ido2", tool="IDO 5.3 recomp cc",
                 flags=["-c", "-G", "0", "-non_shared", "-mips1", "-O2", "-nostdinc"], alternates=[])
     return (irix, gcc) if ido else (gcc, irix)
@@ -385,18 +389,19 @@ def package_one(rom, p, ctx, files):
                         if f["kind"] == "call" and f["target"] == entry and f["scope"] in (scope, "global")})
         callers = [dict(scope=s, owner=o, site=x, owner_name=lookup(ctx.names, s, o)) for s, o, x in found]
         launches = [dict(r) for r in ctx.live["processes"] if r.get("entry") == entry]
-    primary, secondary = compiler_for(scope, pc)
+    from switch_data import for_row
     old = ctx.prior.get((scope, entry), {})
     key = f"{scope}_{entry}"
     info = dict(
         key=key, scope=scope, start=entry, end=f"{pc + size:08X}", bytes=size, label=label,
         rom_start=f"{off:06X}", rom_end=f"{off + size:06X}", region_vma=f"{region.vma:08X}",
         family=p["family"], role=p["role"], sha256=digest(body), shape=shape(body), frame=frame_size(body),
-        compiler=primary, fallback_compiler=secondary, callees=callees, data=data,
+        callees=callees, data=data,
         callers=callers, process_launches=launches, census=evidence,
         automation=dict(source="experiments/task6_baseline.tsv", raw=old.get("raw"),
                         best=old.get("best"), profile=old.get("profile")) if old else None,
         context="context.h")
+    info["compiler"], info["fallback_compiler"] = compiler_for(scope, pc, tables=for_row(info))
     base = f"functions/{key}/"
     files[base + "target.s"] = asm.encode()
     files[base + "target.sym.s"] = sym_asm.encode()
@@ -736,7 +741,9 @@ def compile_candidate(info, source, name, profile, work):
         obj = Path(source)
     else:
         flags = native.FLAGS + profile.split()[1:]
-        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags, tables=vectors))
+        # A temporary basename must never select a maintained unit's flags.
+        bodies = dict(native.compile_unit("wp_" + info["key"], opt, Path(source), flags,
+                                          tables=vectors, unit_flags=()))
         require(name in bodies, f"{name} not emitted; found {sorted(bodies)}")
         obj = bodies[name]
     code = native.link(name, obj, pc, link_script(info, name, text), opt, tables=vectors)
@@ -811,12 +818,12 @@ def attempt(package, key, source, name=None, profile=None, state=None, owner=Non
             (folder / "best.c").write_bytes(Path(source).read_bytes())
             best.write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
         if exact:
+            require(profile in MAINTAINED,
+                    f"{key}: exact only under {profile}; unsupported maintained profile")
             (folder / "match.c").write_bytes(Path(source).read_bytes())
             meta = dict(record, unit=unit or default_unit(info["scope"], info["start"]), scope=info["scope"],
-                        start=info["start"], end=info["end"], compiler="ido" if profile.startswith("ido") else "gcc",
+                        start=info["start"], end=info["end"], compiler=MAINTAINED[profile],
                         bytes=info["bytes"])
-            require(profile in ("gcc2", "ido2"),
-                    f"{key}: exact only under {profile}; the maintained build uses O2 profiles")
             (folder / "match.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
         write_progress(state, package)
     return record
@@ -1192,6 +1199,18 @@ def integrate(package, state, repo, base="origin/main", branch=None, out=None, r
 
 def compatible(tree, functions, meta, f):
     pc, end = int(meta["start"], 16), int(meta["end"], 16)
+    if meta.get("profile") not in MAINTAINED or MAINTAINED[meta["profile"]] != meta["compiler"]:
+        return "unsupported or inconsistent compiler profile"
+    if meta["profile"] == GCC_DEBUG:
+        if not (tree / native.DEBUG_UNITS).is_file():
+            return "integration base lacks GCC debug profile support"
+        if not re.fullmatch(r"\w+", meta["unit"]):
+            return "invalid GCC debug unit"
+        # The integration base can have a newer switch catalog than the trial.
+        switches = tree / "config/switches.tsv"
+        if switches.is_file() and any(r["scope"] == meta["scope"] and pc <= int(r["site"], 16) < end
+                                      for r in rows(switches)):
+            return native.DEBUG_SWITCH_ERROR
     for r in functions:
         if r["scope"] == meta["scope"] and int(r["start"], 16) < end and pc < int(r["end"], 16):
             return f"range now maintained as {r['name']} ({r['status']})"
@@ -1207,6 +1226,9 @@ def compatible(tree, functions, meta, f):
 
 def add_function(tree, info, meta, source):
     scope = meta["scope"]
+    if meta["profile"] == GCC_DEBUG:
+        with (tree / native.DEBUG_UNITS).open("a") as fh:
+            fh.write(meta["unit"] + "\n")
     (tree / "src" / (meta["unit"] + ".c")).write_text(source if source.endswith("\n") else source + "\n")
     with (tree / "config/functions.tsv").open("a") as fh:
         fh.write("\t".join([meta["start"], meta["end"], meta["unit"], meta["name"], "match",
@@ -1420,7 +1442,7 @@ def main():
     t.add_argument("key")
     t.add_argument("source", type=Path)
     t.add_argument("--name")
-    t.add_argument("--profile")
+    t.add_argument("--profile", help="override the package default, e.g. 'gcc2 -g' for one GCC function")
     t.add_argument("--state", type=Path)
     t.add_argument("--owner")
     t.add_argument("--unit", help="source unit name used at integration (default segment_wp_<address>)")
