@@ -19,4 +19,14 @@ All five targets used GCC 2.7.2 -O2 and the existing placement catalog. Only 800
 * 80037CD0 groups records by slot. Compare 80002DA8 for the count and start pointer and 8001BC98 for the controller word and header accesses. Keep the two different low-bit tests in the producer. Giving each stage table its own symbol and cloning in each case restored the switch body. With -g the two inlined advances need consistent a1, a2 and v1 assignments. Moving the height multiplication onto a separate line adds two nops overall. Recheck the exact source after formatting.
 * For larger dispatchers, inspect the load widths and aliasing of the indexed records before broad permutation. In particular, a generic draft can mistake a 0x48 record for a much shorter object or a word selector for a byte. Confirm the stride, all argument registers and the delay slots independently.
 
+## Stock arena dependency in 80037CD0
+
+The loop reads the next slot before checking the count. On the last iteration it reads two bytes at the exclusive decoded end plus 8 and discards the value. **A standalone buffer of exactly the decoded size cannot support this read.** The stock streams have no extra record.
+
+* For packages 2A, 33, 38, 3F, 4C, 58, 63 and 72, the decoded length is 4 modulo 8. The allocator in `src/arena.c` rounds up by four bytes and writes an eight-byte backlink there. The final halfword lies inside that backlink.
+* For 78, 7D and 84, the decoded end is already aligned. Stage setup in `src/stage_start.c` immediately allocates and loads package 87 after the backlink. The read lands in its first two bytes.
+* Packages 46 and 6D have zero records and the count guard skips them. The only unguarded call, at 8006FB3C, uses package 58 with three records.
+
+See the [reproducible package walk](https://github.com/smeagol44/MKMSZ-Decomp/pull/54#issuecomment-7809352622). Recheck the backing storage if the allocator or load order changes.
+
 Recheck with `make census`, `python3 tools/switch_scan.py baserom.z64`, `make test verify verify-sdk` and `python3 tools/progress.py --census`.
