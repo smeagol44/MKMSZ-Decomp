@@ -1,8 +1,8 @@
+#include "stage_storage.h"
 #include "actors.h"
 typedef struct { int f0; int pad[2]; int active; int f10; } Slot20;
 extern volatile int D_80291C00;
-extern int field_80112014;
-extern int field_800EEB8C;
+extern byte *field_800EEB8C;
 extern int D_800C2454;
 extern int D_802C18F0;
 extern Slot20 field_802C1B38[];

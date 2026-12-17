@@ -1,15 +1,5 @@
 #include "action_calls.h"
-typedef struct {
-    byte pad[0x3A];
-    short field3A;
-    byte pad3C[0xC];
-} Region;
-typedef struct {
-    byte pad[0x1A4];
-    int field1A4;
-} Stage729C;
-extern Region *field_80111FF8;
-extern Stage729C *D_802E729C;
+#include "bridge_state.h"
 extern void func_8003823C(int);
 
 void func_802F00C8(void)

@@ -1,3 +1,4 @@
+#include "stage_storage.h"
 #include "actors.h"
 extern void func_8007F548(void), func_8001B928(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void);
@@ -15,7 +16,6 @@ extern int D_8009A900;
 extern int D_8009A914;
 extern int D_802E6E44;
 extern int D_8009FBEC;
-extern void *field_80112014;
 extern void *D_800EEB8C;
 extern int D_802E82AC;
 extern byte view_matrix[];

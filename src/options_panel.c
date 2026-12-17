@@ -14,7 +14,7 @@ extern byte field_800B22B8[];
 extern volatile u16 field_800BF2EE[];
 extern byte field_802C1870[];
 extern signed char field_802C187B;
-extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
 extern void func_80064C18(int slot, int arg, int value);
 extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
 extern void func_800762BC(void);

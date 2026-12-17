@@ -1,12 +1,11 @@
 #include "trigger_switch.h"
+#include "bridge_state.h"
 extern Controller *controller_clone_alloc(int, Process);
 extern byte bridge_802F221E;
 extern byte bridge_802F2224;
 extern int field_8009A8DC;
 extern int field_8009FBF0;
 extern u16 field_800C2406;
-typedef struct { byte pad0[0x38]; short field38; byte pad3A[0xE]; } EventRegion;
-extern EventRegion *field_80111FF8;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
 extern void func_80035FC0(void);
@@ -17,7 +16,6 @@ extern u32 stage_awards;
 extern void func_8006FFC8(void);
 extern void func_800701D8(void);
 extern void func_802F088C(void);
-extern struct { byte pad0[0x13C]; int field13C; } *field_802E729C;
 /* Only halfword accesses at these bases are established. Array lengths are unknown. */
 extern short field_802F2208[];
 extern short field_802F220A[];
@@ -100,7 +98,7 @@ void func_802ED888(Trigger *p)
         break;
     case 7:
         if ((field_8009A8DC == 0) && (bridge_802F2224 & 4)) {
-            field_802E729C->field13C -= 0x140;
+            D_802E729C->field13C -= 0x140;
             field_802F2210[0] = 2;
             p->active = 0;
         }
@@ -124,7 +122,7 @@ void func_802ED888(Trigger *p)
         g_current_controller->arg0 = 0x21;
         g_stage_selector = 7;
         bridge_802F221E = 3;
-        field_802E729C->field13C += 0x140;
+        D_802E729C->field13C += 0x140;
         field_802C1900->x = 0x40CB36;
         field_802C1900->y = 0x3B900;
         controller_clone_alloc(0x15, func_800701D8);

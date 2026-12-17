@@ -1,3 +1,4 @@
+#include "stage_storage.h"
 #include "action_calls.h"
 extern int D_8009FBEC;
 extern int D_800BF2E0;
@@ -12,11 +13,6 @@ extern int field_8009F718;
 extern int field_8009FBF0;
 extern short field_800C11B2;
 extern int field_800EEC1C;
-extern int field_80111E10;
-extern int field_80111E14;
-extern int field_80111E1C;
-extern int field_80111E20;
-extern byte *field_80112014;
 extern Controller *field_802909E0;
 extern int field_802909EC;
 extern byte field_802C0C80;
