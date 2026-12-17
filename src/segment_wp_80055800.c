@@ -1,0 +1,65 @@
+#include "action_calls.h"
+extern void func_8002B874(void);
+extern void func_80034740(void);
+extern void func_80053520(void);
+extern void func_80064D78(int slot);
+extern void func_80055B18(void);
+extern void shinnok_amulet(void);
+
+void func_80055800(void)
+{
+    Actor *actor;
+    Controller *controller;
+    short i, j;
+    int previous;
+
+    actor = g_current_controller->actor;
+    if (actor->field78 == 0x1B) {
+        func_80064D78(0x1C9);
+    }
+    g_current_controller->field6C4 = 0x1A;
+    func_80053520();
+    g_current_controller->field6CC -= 1;
+    func_80034740();
+    controller = g_current_controller;
+    if ((controller->action == 0x610) && (controller->actor->field78 != 0x1D)) {
+        previous = controller->field6B8;
+        controller->field6B8 = previous + 1;
+        if (previous >= 9) {
+            controller->field6B8 = 8;
+        }
+        g_current_controller->actor->channels[2][0] += 16;
+        g_current_controller->actor->channels[0][0] += 16;
+        g_current_controller->actor->channels[1][0] += 16;
+        g_current_controller->actor->channels[2][1] += 16;
+        g_current_controller->actor->channels[0][1] += 16;
+        g_current_controller->actor->channels[1][1] += 16;
+        g_current_controller->actor->channels[2][2] += 16;
+        g_current_controller->actor->channels[0][2] += 16;
+        g_current_controller->actor->channels[1][2] += 16;
+        g_current_controller->actor->channels[2][3] += 16;
+        g_current_controller->actor->channels[0][3] += 16;
+        g_current_controller->actor->channels[1][3] += 16;
+        for (i = 0; i < g_current_controller->field6B8 * 16; i++) {
+            controller_wait(48);
+            for (j = 0; j < 4; j++) {
+                g_current_controller->actor->channels[2][j]--;
+                g_current_controller->actor->channels[0][j]--;
+                g_current_controller->actor->channels[1][j]--;
+            }
+        }
+        func_80055B18();
+    }
+    actor_clear_motion(actor);
+    actor->flags |= 4;
+    func_8002B874();
+    g_current_controller->action = 0x610;
+    g_current_controller->field6B8 = 0;
+    actor->flags &= ~8;
+    if (actor->field78 == 0x1D) {
+        shinnok_amulet();
+    } else {
+        controller_wait(0x100);
+    }
+    func_80055B18();
+}
