@@ -2,16 +2,30 @@
 
 Tested on N64 base 69bf2a5. All new work lives here. The supplied PS1 boot file assembles exactly and reinserting it into a regenerated Mode 2 track gives zero differing sectors. The process requires private source media. No extracted bytes, generated assembly, compiler binaries or game images belong in Git.
 
-## Reproduce
+## Rebuild the EXE from the unpacked ZIP
 
-Run at the repository root on Linux with Python 3.12 and g++ (C++17). Set BIN and CUE to the extracted single-track pair, PS1 to the project's unpacked-files ZIP, ROM to clean N64 USA Rev 0, MYTH and SIG to the following local checkouts.
+Run from a clean repository root on Linux with Python 3.12. Set PS1 to the unpacked-files ZIP containing SLUS_004.76 at its root. This mode needs no BIN, CUE, N64 ROM, external checkouts or pre-generated assembly.
+
+```sh
+set -eu
+export PS1="/absolute/path/to/MKMSZ_PS1(Uhpacked_ISO).zip"
+python -m pip install -r requirements-research.txt ziglang==0.13.0
+python ps1/baseline.py --exe-only "$PS1"
+```
+
+The command verifies the input digest and header, generates build/ps1/boot.s, assembles it and compares all 821,248 bytes with the ZIP member before writing build/ps1/boot.rebuilt. Expect `EXE verified` and the SHA-256 below. Both modes regenerate boot.s, so save local assembly edits separately.
+
+## Optional full-track and research checks
+
+The full-track check re-encodes sectors from the original BIN with the rebuilt EXE substituted. It retains the original filesystem and all other user data. It does not build a filesystem from extracted files.
+
+Use the same Python environment and PS1 variable. For the track check install g++ (C++17), set BIN and CUE to the original single-track pair and MYTH to the first checkout below. For the remaining research checks set ROM to clean N64 USA Rev 0 and SIG to the second checkout.
 
 * [PAumedes/MythologyKombat](https://github.com/PAumedes/MythologyKombat/tree/a7bda2c663ef870153a14c389b6d0b03aa59ae26) at a7bda2c663ef870153a14c389b6d0b03aa59ae26
 * [lab313ru/psx_psyq_signatures](https://github.com/lab313ru/psx_psyq_signatures/tree/e9e46e7e133ef275a79bfce650924f98edb086bc) at e9e46e7e133ef275a79bfce650924f98edb086bc
 
 ```sh
 set -eu
-python -m pip install -r requirements-research.txt ziglang==0.13.0
 python ps1/baseline.py "$BIN" "$PS1" "$MYTH" --cue "$CUE"
 python ps1/sdk.py build/ps1/boot.rebuilt "$SIG"
 python ps1/panel.py "$ROM" "$PS1" "$MYTH"
@@ -23,7 +37,7 @@ python ps1/task11.py "$ROM" "$PS1"
 
 For the compiler experiment use the SHA-pinned cc1 and as from [bootstrap](../tools/bootstrap.sh). Run `python ps1/compiler.py` with those tools installed. On hosts without native i386 execution add `--runner /path/to/qemu-i386-static`. Override tool paths with `--cc1` and `--assembler`. This experiment does not require IDO.
 
-## Media and reconstruction
+## Media identity and sector re-encoding
 
 The CUE describes one MODE2/2352 track at index 01, 00:00:00. The BIN is 538,586,832 bytes, 228,991 sectors. Size, MD5, SHA-1 and CRC32 match MythologyKombat game.toml. [TASVideos](https://tasvideos.org/1427G) independently lists the same USA SHA-1. This establishes the dump identity within these references. Subchannel data and physical mastering are outside the BIN.
 

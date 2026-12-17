@@ -84,7 +84,10 @@ def verify(track, archive, myth):
     for name, pair in sorted(index.items()):
         if name.endswith(".OVR"):
             print(name, *pair)
-    raw = read(*index["SLUS_004.76"])
+    return read(*index["SLUS_004.76"])
+
+
+def rebuild(raw):
     require(hashlib.sha256(raw).hexdigest() == PS_SHA, "boot hash")
     require(
         struct.unpack_from("<10I", raw, 16)
@@ -92,17 +95,34 @@ def verify(track, archive, myth):
         "header",
     )
     require(not any(raw[0xC8340:]), "BSS overlap")
-    return raw
+    source = OUT / "boot.s"
+    generate(raw, source)
+    rebuilt = assemble(source)
+    require(raw == rebuilt, "assembly mismatch")
+    exe = OUT / "boot.rebuilt"
+    exe.write_bytes(rebuilt)
+    print("EXE verified", PS_SHA)
+    return exe
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("bin", type=Path)
+    parser.add_argument("--exe-only", action="store_true", help="use only the unpacked ZIP")
+    parser.add_argument("bin", type=Path, nargs="?")
     parser.add_argument("unpacked", type=Path)
-    parser.add_argument("myth", type=Path)
+    parser.add_argument("myth", type=Path, nargs="?")
     parser.add_argument("--cue", type=Path)
     parser.add_argument("--save-track", action="store_true")
     args = parser.parse_args()
+    if args.exe_only:
+        if args.bin or args.myth or args.cue or args.save_track:
+            parser.error("--exe-only takes only the unpacked ZIP")
+        OUT.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(args.unpacked) as archive:
+            rebuild(archive.read("SLUS_004.76"))
+        return
+    if not args.bin or not args.myth:
+        parser.error("full-track mode requires BIN, unpacked ZIP and MythologyKombat checkout")
     if args.cue:
         cue = [s.strip() for s in args.cue.read_text().splitlines() if s.strip()]
         name = tomllib.loads((args.myth / "game.toml").read_text())["prepare_disc"]["bin_name"]
@@ -110,13 +130,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with args.bin.open("rb") as track:
         raw = verify(track, args.unpacked, args.myth)
-        source = OUT / "boot.s"
-        generate(raw, source)
-        rebuilt = assemble(source)
-        require(raw == rebuilt, "assembly mismatch")
-        exe = OUT / "boot.rebuilt"
-        exe.write_bytes(rebuilt)
-        print("EXE verified", PS_SHA)
+        exe = rebuild(raw)
         encoder = OUT / "sectors"
         subprocess.run(
             ["g++", "-std=c++17", "-O3", "-Wall", "-Wextra", "ps1/sectors.cpp", "-o", encoder],
