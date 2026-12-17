@@ -1,0 +1,130 @@
+{
+  "platform": "PS1",
+  "revision": "SLUS-00476 USA",
+  "exe": {
+    "file": "SLUS_004.76",
+    "size": 821248,
+    "sha256": "45a937ac7785af328ae90cba37924b7b7c423ef01c28c116f193e1c1c0d0f1cd",
+    "lba": 23,
+    "base": "0x80010000",
+    "entry": "0x80090E70",
+    "payload": 819200,
+    "gp_runtime": "0x800D75AC",
+    "bss_start": "0x800D7B40",
+    "bss_end": "0x80130FF8",
+    "stack": "0x801FFFF0"
+  },
+  "track": {
+    "size": 538586832,
+    "sha256": "71d0e9785d7326e14b3b3745c739a355c79ddb8b64922b520571b59e465b7054"
+  },
+  "overlays": [
+    {
+      "scope": "bridge",
+      "file": "OVERLAYS/BRIDGE.OVR",
+      "size": 23164,
+      "sha256": "c23488d03a45d87956f8fcc3b918b3d862be5b6d568969a74ce3e55a204fe2b3",
+      "lba": 210251,
+      "base": "0x80130FF8",
+      "table_bytes": 128,
+      "entries": [
+        "0x801310C0"
+      ]
+    },
+    {
+      "scope": "earth",
+      "file": "OVERLAYS/EARTH.OVR",
+      "size": 37516,
+      "sha256": "c612daa9585cc471be8bbbfb4b25e8cfc33c641636ce7c2677448b38480a7c21",
+      "lba": 210263,
+      "base": "0x80130FF8",
+      "table_bytes": 0,
+      "entries": [
+        "0x80133EF0",
+        "0x801342C4"
+      ]
+    },
+    {
+      "scope": "fire",
+      "file": "OVERLAYS/FIRE.OVR",
+      "size": 20800,
+      "sha256": "97542431c98528e4c36398dbca926c0d52a4dc4057f9c8767ced8f37f9ecf1ee",
+      "lba": 210282,
+      "base": "0x80130FF8",
+      "table_bytes": 108,
+      "entries": [
+        "0x80131064"
+      ]
+    },
+    {
+      "scope": "fortress",
+      "file": "OVERLAYS/FORTRESS.OVR",
+      "size": 19874,
+      "sha256": "358c301b724ac342e4c8e580b82e25a3878ac9ecf50f86f8a1eff8db7aebc121",
+      "lba": 210293,
+      "base": "0x80130FF8",
+      "table_bytes": 0,
+      "entries": [
+        "0x80133274",
+        "0x80133380",
+        "0x801333FC"
+      ]
+    },
+    {
+      "scope": "prison",
+      "file": "OVERLAYS/PRISON.OVR",
+      "size": 23256,
+      "sha256": "2270420ecfa226ec9ad0f1aee3c412970039e5975d04f078827f629d24b04d41",
+      "lba": 210303,
+      "base": "0x80130FF8",
+      "table_bytes": 0,
+      "entries": [
+        "0x801316A4",
+        "0x80131DC0"
+      ]
+    },
+    {
+      "scope": "temple",
+      "file": "OVERLAYS/TEMPLE.OVR",
+      "size": 19100,
+      "sha256": "291c16ccc2afa65e504a7603e4624f2d9bf5e71720ab5782cb9d1d6898e3a6eb",
+      "lba": 210315,
+      "base": "0x80130FF8",
+      "table_bytes": 0,
+      "entries": [
+        "0x80130FF8",
+        "0x80132854"
+      ]
+    },
+    {
+      "scope": "water",
+      "file": "OVERLAYS/WATER.OVR",
+      "size": 28052,
+      "sha256": "7b076e6a7649f81510c76f92a84f445fb47dddd1ae832eaa18f5f373d8628e76",
+      "lba": 210325,
+      "base": "0x80130FF8",
+      "table_bytes": 332,
+      "entries": [
+        "0x80131144",
+        "0x801313D8"
+      ]
+    },
+    {
+      "scope": "wind",
+      "file": "OVERLAYS/WIND.OVR",
+      "size": 46888,
+      "sha256": "530cd442a219cd441651c402f43df63f1e1a7591869844df44b239ea8dec9d7c",
+      "lba": 210339,
+      "base": "0x80130FF8",
+      "table_bytes": 408,
+      "entries": [
+        "0x80131190"
+      ]
+    }
+  ],
+  "references": {
+    "task1": "9d84ef4f9034b89ccb51c46a9635ae3c2cb96b35",
+    "mythologyKombat": "a7bda2c663ef870153a14c389b6d0b03aa59ae26",
+    "panel_sha256": "a5e8108cd9d7bbcf97c74ff11ab5f7927b258e7160d46601eff0baa29db7678d"
+  }
+}
