@@ -1,8 +1,9 @@
-typedef struct { int field0; int top; int field8; int fieldC; int height; } Span;
-int func_80034C00(int y, Span *s)
+#include "trigger_switch.h"
+
+int func_80034C00(int y, Trigger *s)
 {
     y >>= 8;
-    if (s->top >= y)
-        return y >= s->top - s->height;
+    if (s->y >= y)
+        return y >= s->y - s->height;
     return 0;
 }

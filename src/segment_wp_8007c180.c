@@ -5,7 +5,7 @@ extern char field_800AEB30[];
 extern char field_800AF2F4[];
 extern char field_800AF2F8[];
 extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
-extern void func_8008E880(char *, char *, int);
+extern int func_8008E880(char *, char *, ...);
 extern void func_8007C370(NameRec *rec, byte *out);
 
 void func_8007C180(NameRec *recs, int *used, int value, short *widths, short *xs, short *ys)

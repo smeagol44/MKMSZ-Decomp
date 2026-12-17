@@ -27,7 +27,7 @@ extern void func_80073CEC(byte *, int, int, int, int);
 extern void func_800762BC(void);
 extern void func_8007FA70(signed char), func_8007FCBC(signed char), func_8007FF14(signed char);
 extern void func_80077BB8(int, int, int, int);
-extern void func_8008E880(char *, char *, int);
+extern int func_8008E880(char *, char *, ...);
 extern void func_80077850(short *);
 extern void func_80077958(short *, int);
 extern void func_80077A28(int, int, int, int);
