@@ -1,5 +1,7 @@
 #include "action_calls.h"
 #include "stage_sound.h"
+#include "trigger_switch.h"
+#include "event_region.h"
 extern int field_8009A8DC;
 extern byte field_802C0C80;
 extern int func_8002E1FC(Controller *, u16 *);

@@ -1640,3 +1640,4 @@ start	end	unit	name	status	compiler	scope
 80003E68	80004190	segment_wp_80003e68	func_80003E68	match	gcc	global
 802F2A68	802F2CAC	wind_wp_802f2a68	func_802F2A68	match	gcc	overlay_wind
 802EE9B8	802EEC54	temple_wp_802ee9b8	func_802EE9B8	match	gcc	overlay_temple
+802EF1AC	802EF810	bridge_wp_802ef1ac	func_802EF1AC	match	gcc	overlay_bridge
