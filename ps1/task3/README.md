@@ -41,8 +41,8 @@ include SDK/context entries. **No match count or matched bytes have changed.**
 | Secondary inferred links from verified N64 C extents | 147 |
 | Existing 100 panel rows with exact PS1 entry | 40 |
 | Existing panel rows independently recovered by whole-body ranking | 26 |
-| New proposed expansion rows (no old N64 identity repeated) | 93 |
-| Unresolved, non-held N64 candidates >512 bytes | 46 |
+| New proposed expansion rows (no old scoped endpoint repeated) | 93 |
+| Unresolved, non-held N64 candidates >512 bytes | 45 |
 
 The panel audit covers all 100 rows: resident 35/68 exact; stages 5/32 exact.
 All 15 oracles have entries after explicitly applying Task 2's
@@ -64,13 +64,13 @@ cross-platform semantic equivalence.
 |---|---:|---:|
 | Anchor-supported (independent Task 1/Wiki call relationships) | 3 | 3,880 |
 | Context-supported (two or more inferred matched-C callee links) | 5 | 3,792 |
-| Structural (needs call/semantic confirmation) | 20 | 20,760 |
+| Structural (needs call/semantic confirmation) | 19 | 20,052 |
 | Exploratory (lower signal or disagreement) | 18 | 25,832 |
-| Total | 46 | 54,264 |
+| Total | 45 | 53,556 |
 
 Recommended first review: eight call-supported opportunities, 7,672 bounded
-N64 bytes. None are guaranteed recoverable/matching bytes. The 28 stronger
-rows represent 28,432 bytes of *opportunity*, not progress. The exploratory
+N64 bytes. None are guaranteed recoverable/matching bytes. The 27 stronger
+rows represent 27,724 bytes of *opportunity*, not progress. The exploratory
 rows are retained separately at the bottom of the backlog for future evidence.
 
 | N64 scope / entry | PS1 scope / entry | N64 bytes | Shape | Supporting evidence |
@@ -229,21 +229,33 @@ Only the reviewed address/metric tables belong in Git.
   reciprocal result. No previous panel row is altered.
 - `expansion.tsv`: proposed 93 new pairs with good evidence, including
   matched-C calibration links and new supported unresolved leads;
-  minimum N64 extent 128 bytes. `matched_c_context` marks membership
+  minimum N64 extent 128 bytes. Neither endpoint may already occur in
+  the original panel (using platform-specific scoped identities, including
+  when a proposed counterpart differs); disagreements stay in the panel
+  audit. Numeric VAs may be reused by different overlay scopes.
+  `matched_c_context` marks membership
   in the inferred secondary pool. `large-backlog.tsv`: unresolved
   non-held >512-byte rows in evidence/shape order; no overlapping
-  opportunity byte claims. `validation.tsv`: local decompiler result
+  opportunity byte claims. `held-backlog.tsv` retains the >512-byte
+  unresolved reserved leads with `held=True` for their owners, outside
+  opportunity totals. `validation.tsv`: local decompiler result
   metadata only. Full exploratory `whole-pairs.tsv` is generated under
   ignored work, not committed.
 - At baseline the only visible open PR was #22 (held WESS/IDO review).
   The script keeps that interval and known Astra/Opus/Duet addresses
-  excluded (`HOLD`); the two Task 11 diagnostics are explicitly held.
+  excluded (`HOLD`, `HOLD_RANGES`); the two Task 11 diagnostics are explicitly held.
+  Following [Mark's PR #60 review](https://github.com/smeagol44/MKMSZ-Decomp/pull/60#issuecomment-7818222554),
+  Opus's global interval `80056A8C–80056D50` (708 bytes) is reserved per
+  [PR #35](https://github.com/smeagol44/MKMSZ-Decomp/pull/35#issuecomment-7799707749).
+  The structural lead to PS1 resident `800617AC` remains in the held
+  ledger with its original evidence; it is not an open assignment.
+  An overlapping candidate extent is also held even if its entry changes.
   This is not a claim that private/unpublished assignments are visible.
   Mark should recheck work ownership and latest manifest **before
   allocating** these leads; none were assigned or implemented here.
 - No emulator proof or exact compiler trial was performed, and the
   three stock N64 builds were not rerun: the patch is isolated to new
-  PS1 analysis files/documentation. Five synthetic tests and the
+  PS1 analysis files/documentation. Seven synthetic tests and the
   digest-gated full local analysis passed. No N64 match, compiler,
   linker, or build file was touched. No proprietary media, generated
   disassembly or reconstructed C is included.

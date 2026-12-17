@@ -1,0 +1,4 @@
+scope	n64	ps1_scope	ps1	n_bytes	p_bytes	status	held	shape	margin	literal	field	flow	branch_order	n_calls	p_calls	anchor_calls	agree	context_calls	context_agree	myth_hint	anchor_links	context_links	tier	matched_c_context	prior_panel
+global	80056A8C	resident	800617AC	708	716	unresolved	True	0.9264	0.4617	0.6567	0.1739	0.9630	0.9231	39	39	0	0	0	0	True			structural	False	False
+global	8005EF5C	resident	8007C7A8	1036	932	unresolved	True	0.8120	0.3453	0.9213	0.3692	0.9831	0.8929	14	12	0	0	2	2	True		global:800245A4>resident:80033F84,global:800281A0>resident:800380A0	exploratory	False	False
+global	800786C0	resident	8004F8D8	856	852	unresolved	True	0.9709	0.6032	0.5000	0.7500	1.0000	1.0000	3	3	0	0	0	0	True			structural	False	True

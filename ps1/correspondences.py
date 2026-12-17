@@ -28,8 +28,12 @@ HOLD = {
 } | {("overlay_water", 0x802F24E8)}
 
 
-def held(scope, pc):
-    return (scope, pc) in HOLD or (scope == "global" and 0x80083600 <= pc < 0x80084000)
+# Mark's PR #35 reservation for Opus is an interval, not just an entry.
+HOLD_RANGES = {"global": [(0x80056A8C, 0x80056D50), (0x80083600, 0x80084000)]}
+
+
+def held(scope, pc, size=1):
+    return (scope, pc) in HOLD or overlaps(pc, pc + size, HOLD_RANGES.get(scope, ()))
 
 
 def scope_ps(n):
@@ -192,7 +196,7 @@ def pairs(n64, ps1, anchors):
             n, p = nset[a], pset[b]
             c, m, f, mapped, agree = pair_features(n, p, anchors, scope)
             out.append(dict(scope=scope, n64=hexva(a), ps1_scope=scope_ps(scope), ps1=hexva(b),
-                            n_bytes=n.size, p_bytes=p.size, status=n.status, held=held(scope, a),
+                            n_bytes=n.size, p_bytes=p.size, status=n.status, held=held(scope, a, n.size),
                             shape=score, margin=margin, literal=c, field=m, flow=f,
                             branch_order=Levenshtein.normalized_similarity(n.branches, p.branches) if n.branches or p.branches else None,
                             n_calls=len(n.calls), p_calls=len(p.calls), anchor_calls=mapped, agree=agree))
@@ -261,6 +265,18 @@ def validate(work, manifest, selected, ps1):
             finally:
                 dec.dispose()
     return results
+
+
+def expansion_rows(scored, panel):
+    """Exclude either previously occupied scoped endpoint, even if its partner changed."""
+    prior_n64 = {(r["scope"], int(r["n64"], 16)) for r in panel}
+    prior_ps1 = {(scope_ps(r["scope"]), int(r["ps1"], 16)) for r in panel}
+    return [r for r in scored
+            if (r["scope"], int(r["n64"], 16)) not in prior_n64
+            and (r["ps1_scope"], int(r["ps1"], 16)) not in prior_ps1
+            and not r["held"] and r["n_bytes"] >= 128
+            and (r["tier"] in ("anchor_supported", "context_supported") or r["matched_c_context"])
+            and r["status"] in ("match", "unresolved")]
 
 
 def main():
@@ -337,10 +353,10 @@ def main():
     tsv(work/"panel-audit.tsv", panel_report)
     tsv(work/"whole-pairs.tsv", scored)
     tsv(work/"large-backlog.tsv", backlog)
-    expansion = [r for r in scored if not r["prior_panel"] and not r["held"] and r["n_bytes"] >= 128
-                 and (r["tier"] in ("anchor_supported", "context_supported")
-                      or (r["scope"], int(r["n64"], 16)) in context)
-                 and r["status"] in ("match", "unresolved")]
+    reserved = sorted((r for r in scored if r["status"] == "unresolved" and r["held"] and r["n_bytes"] > 512),
+                      key=lambda r: (r["scope"], r["n64"]))
+    tsv(work/"held-backlog.tsv", reserved)
+    expansion = expansion_rows(scored, panel)
     tsv(work/"expansion.tsv", expansion)
     print("new expansion rows", len(expansion), flush=True)
     if args.validate:

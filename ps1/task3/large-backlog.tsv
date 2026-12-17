@@ -17,7 +17,6 @@ global	800258FC	resident	80035634	1356	1420	unresolved	False	0.9388	0.6360	0.894
 global	80046C94	resident	8006F42C	736	800	unresolved	False	0.9375	0.0625	0.7333	0.2917	1.0000	1.0000	29	29	0	0	1	1	True		global:80044B34>resident:8006D004	structural	False	False
 global	8005EAD4	resident	8007C2D8	692	724	unresolved	False	0.9321	0.1644	0.8095	0.3186	1.0000	1.0000	14	13	0	0	1	1	True		global:800281A0>resident:800380A0	structural	False	False
 global	80065668	resident	80085AF8	1488	1576	unresolved	False	0.9288	0.5664	0.6829	0.2515	1.0000	1.0000	32	32	0	0	1	1	True		global:80037CD0>resident:80053B20	structural	False	False
-global	80056A8C	resident	800617AC	708	716	unresolved	False	0.9264	0.4617	0.6567	0.1739	0.9630	0.9231	39	39	0	0	0	0	True			structural	False	False
 global	80024BA8	resident	80034850	972	1044	unresolved	False	0.9244	0.5780	1.0000	0.2178	1.0000	1.0000	8	8	0	0	0	0	True			structural	False	False
 global	800145D8	resident	800313CC	580	624	unresolved	False	0.9205	0.4503	0.8889	0.0000	1.0000		7	9	0	0	0	0	True			structural	False	True
 global	8003354C	resident	80045D2C	820	872	unresolved	False	0.9141	0.4495	0.7692	0.1875	0.9655	0.9286	27	28	0	0	0	0	True			structural	False	False

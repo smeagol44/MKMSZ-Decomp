@@ -28,6 +28,27 @@ class CorrespondenceTests(unittest.TestCase):
         self.assertTrue(c.overlaps(4, 12, [(8, 16)]))
         self.assertFalse(c.overlaps(4, 8, [(8, 16)]))
 
+    def test_opus_reservation_overlaps_only_global_interval(self):
+        self.assertTrue(c.held("global", 0x80056A8C, 708))
+        self.assertTrue(c.held("global", 0x80056A88, 8))
+        self.assertFalse(c.held("global", 0x80056A88, 4))
+        self.assertFalse(c.held("global", 0x80056D50, 4))
+        self.assertFalse(c.held("overlay_fire", 0x80056A8C, 708))
+
+    def test_expansion_excludes_either_old_scoped_endpoint(self):
+        panel = [dict(scope="overlay_bridge", n64="802ECE30", ps1="80131000")]
+        def row(scope, n64, ps1):
+            return dict(scope=scope, n64=n64, ps1_scope=c.scope_ps(scope), ps1=ps1,
+                        held=False, n_bytes=700, tier="anchor_supported",
+                        matched_c_context=False, status="unresolved")
+        same = row("overlay_bridge", "802ECE30", "80131000")
+        changed_ps1 = row("overlay_bridge", "802ECE30", "80131400")
+        changed_n64 = row("overlay_bridge", "802ED000", "80131000")
+        other_overlay = row("overlay_fire", "802ECE30", "80131000")
+        new = row("overlay_bridge", "802ED000", "80131400")
+        self.assertEqual(c.expansion_rows([same, changed_ps1, changed_n64, other_overlay, new], panel),
+                         [other_overlay, new])
+
     def test_anchor_contradiction_and_context_gate(self):
         r = dict(shape=.94, margin=.19, literal=.9, field=.35, flow=.96,
                  agree=1, anchor_calls=2, context_calls=2, context_agree=2)
