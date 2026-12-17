@@ -1623,3 +1623,4 @@ start	end	unit	name	status	compiler	scope
 80070ECC	80070FD0	segment_wp_80070ecc	func_80070ECC	match	gcc	global
 80027E90	80027EC0	segment_wp_80027e90	func_80027E90	match	gcc	global
 80034E70	80034F80	segment_wp_80034e70	func_80034E70	match	gcc	global
+800710F0	800711F0	segment_wp_800710f0	func_800710F0	match	gcc	global
