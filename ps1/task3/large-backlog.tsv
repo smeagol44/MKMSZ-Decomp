@@ -1,0 +1,46 @@
+scope	n64	ps1_scope	ps1	n_bytes	p_bytes	status	held	shape	margin	literal	field	flow	branch_order	n_calls	p_calls	anchor_calls	agree	context_calls	context_agree	myth_hint	anchor_links	context_links	tier	matched_c_context	prior_panel
+overlay_fire	802EEF98	fire	80133500	1416	1580	unresolved	False	0.9667	0.3382	0.8235	0.4098	0.9787	0.9583	18	18	2	2	0	0	False	global:80031494>resident:80043694,global:800314CC>resident:800436D0		anchor_supported	False	True
+overlay_earth	802ED7A4	earth	80131A04	880	956	unresolved	False	0.9110	0.5641	0.7907	0.2188	0.9714	0.9143	8	8	6	6	0	0	False	global:800314CC>resident:800436D0,global:80031508>resident:80043710,global:80031540>resident:8004374C		anchor_supported	False	False
+overlay_bridge	802EF1AC	bridge	80133500	1584	1608	unresolved	False	0.8638	0.4648	0.7368	0.5231	0.9870	0.9744	13	13	2	2	0	0	False	global:80031508>resident:80043710,global:80031540>resident:8004374C		anchor_supported	False	False
+global	80004390	resident	80016CA4	536	588	unresolved	False	1.0000	0.2456	0.8235	0.1562	1.0000	1.0000	9	9	0	0	3	3	True		global:80005D74>resident:80018768,global:8000789C>resident:8001A398,global:8000BE30>resident:8001F1BC	context_supported	False	False
+global	80055800	resident	8006032C	792	1004	unresolved	False	0.9684	0.5316	0.9811	0.4253	0.9524	0.9000	10	10	0	0	4	4	True		global:8002B874>resident:8003D508,global:80034740>resident:800471C8,global:80053520>resident:8005DE24,global:80055B18>resident:80060718	context_supported	False	False
+global	80047E10	resident	800706A0	876	912	unresolved	False	0.9227	0.4202	0.7568	0.2941	0.9333	0.8667	33	33	0	0	2	2	True		global:800303D8>resident:800423F8,global:80044B34>resident:8006D004	context_supported	False	False
+global	80044CB4	resident	8006D1B4	728	764	unresolved	False	0.8757	0.4201	0.8571	0.3778	1.0000	1.0000	21	21	0	0	2	2	True		global:800303D8>resident:800423F8,global:80044B34>resident:8006D004	context_supported	False	False
+global	8003CFF4	resident	80064D34	860	888	unresolved	False	0.8689	0.3981	0.8788	0.1930	1.0000	1.0000	38	37	0	0	2	2	True		global:8003044C>resident:800424B0,global:80031394>resident:80043584	context_supported	False	False
+overlay_temple	802EE9B8	temple	80132BD4	668	720	unresolved	False	0.9873	0.6497	0.8772	0.3939	1.0000	1.0000	10	10	0	0	0	0	False			structural	False	False
+overlay_wind	802F2A68	wind	80137258	580	648	unresolved	False	0.9792	0.6166	0.8889	0.6531	1.0000	1.0000	2	2	0	0	0	0	False			structural	False	False
+global	80003E68	resident	80016714	808	860	unresolved	False	0.9780	0.4396	0.6667	0.2286	1.0000	1.0000	9	9	0	0	1	1	True		global:80005D74>resident:80018768	structural	False	False
+overlay_earth	802EDCB8	earth	80131F78	664	716	unresolved	False	0.9423	0.5890	0.7222	0.2632	0.9412	0.8750	17	17	0	0	0	0	False			structural	False	False
+global	80043B18	resident	8006BF1C	700	764	unresolved	False	0.9412	0.4174	0.8000	0.3387	0.9412	0.8750	13	13	0	0	0	0	True			structural	False	False
+global	800453C8	resident	8006D95C	768	816	unresolved	False	0.9402	0.3533	0.6897	0.3191	1.0000	1.0000	29	29	0	0	1	1	True		global:80044B34>resident:8006D004	structural	False	False
+global	800258FC	resident	80035634	1356	1420	unresolved	False	0.9388	0.6360	0.8947	0.5926	0.9412	0.8857	8	8	0	0	0	0	True			structural	False	True
+global	80046C94	resident	8006F42C	736	800	unresolved	False	0.9375	0.0625	0.7333	0.2917	1.0000	1.0000	29	29	0	0	1	1	True		global:80044B34>resident:8006D004	structural	False	False
+global	8005EAD4	resident	8007C2D8	692	724	unresolved	False	0.9321	0.1644	0.8095	0.3186	1.0000	1.0000	14	13	0	0	1	1	True		global:800281A0>resident:800380A0	structural	False	False
+global	80065668	resident	80085AF8	1488	1576	unresolved	False	0.9288	0.5664	0.6829	0.2515	1.0000	1.0000	32	32	0	0	1	1	True		global:80037CD0>resident:80053B20	structural	False	False
+global	80024BA8	resident	80034850	972	1044	unresolved	False	0.9244	0.5780	1.0000	0.2178	1.0000	1.0000	8	8	0	0	0	0	True			structural	False	False
+global	800145D8	resident	800313CC	580	624	unresolved	False	0.9205	0.4503	0.8889	0.0000	1.0000		7	9	0	0	0	0	True			structural	False	True
+global	8003354C	resident	80045D2C	820	872	unresolved	False	0.9141	0.4495	0.7692	0.1875	0.9655	0.9286	27	28	0	0	0	0	True			structural	False	False
+global	80026D40	resident	80036AF4	1516	1620	unresolved	False	0.9027	0.3865	1.0000	0.9643	0.9787	0.9565	11	11	0	0	1	1	True		global:80026C28>resident:800369EC	structural	False	True
+global	800665D0	resident	800866F8	1204	1172	unresolved	False	0.9007	0.6221	0.9565	0.4727	1.0000	1.0000	0	0	0	0	0	0	True			structural	False	False
+global	80045A0C	resident	8006E034	516	536	unresolved	False	0.8960	0.3136	0.8148	0.2500	1.0000	1.0000	18	18	0	0	1	1	True		global:80044B34>resident:8006D004	structural	False	False
+global	80035578	resident	80048084	1980	1984	unresolved	False	0.8901	0.4432	0.7378	0.0204	0.9882	0.9762	66	64	0	0	1	1	True		global:800615D8>resident:8007F068	structural	False	True
+global	80025ED4	resident	80035C4C	3228	3304	unresolved	False	0.8786	0.5528	0.9870	0.7873	0.9700	0.9412	11	11	0	0	0	0	True			structural	False	False
+global	80016D1C	resident	80033A94	776	708	unresolved	False	0.8549	0.3492	0.7586	0.0000	1.0000		10	10	0	0	0	0	True			structural	False	False
+global	800469B0	resident	8006F10C	740	800	unresolved	False	0.9261	0.0511	0.6364	0.2917	1.0000	1.0000	28	28	0	0	1	1	True		global:80044B34>resident:8006D004	exploratory	False	False
+overlay_fire	802EFB68	fire	801342EC	1828	1828	unresolved	False	0.8692	0.2446	0.8829	0.2883	1.0000	1.0000	29	27	2	0	0	0	False			exploratory	False	False
+global	80025498	resident	800351B4	1124	1152	unresolved	False	0.8470	0.5553	1.0000	0.5733	0.9808	0.9231	5	3	3	1	0	0	True	global:80031494>resident:80043694		exploratory	False	False
+global	8002732C	resident	80037148	1356	1368	unresolved	False	0.8469	0.3307	1.0000	1.0000	1.0000	1.0000	11	11	0	0	1	1	True		global:80026C28>resident:800369EC	exploratory	False	False
+global	80033914	resident	80046128	672	668	unresolved	False	0.8462	0.3935	0.9474	0.3171	0.9375	0.8750	15	15	0	0	1	1	True		global:80033FC8>resident:80046950	exploratory	False	False
+global	80027878	resident	800376A0	1240	1260	unresolved	False	0.8451	0.4295	1.0000	0.9565	0.9286	0.8571	10	10	0	0	1	1	True		global:80026C28>resident:800369EC	exploratory	False	False
+overlay_bridge	802F0E84	bridge	80135424	1004	1000	unresolved	False	0.8402	0.5246	0.8889	0.4921	0.9524	0.9000	10	10	0	0	0	0	False			exploratory	False	False
+global	8002BADC	resident	8003D7AC	9520	9600	unresolved	False	0.8380	0.5651	0.6409	0.2719	0.9664	0.9262	108	106	8	8	2	2	True	global:8003147C>resident:8004367C,global:800314AC>resident:800436B0,global:800314F0>resident:800436F8,global:80031520>resident:8004372C	global:80034964>resident:8004748C,global:80034F80>resident:80047AB4	exploratory	False	False
+overlay_bridge	802F02F8	bridge	8013476C	580	592	unresolved	False	0.8372	0.4824	0.5455	0.3636	0.9730	0.9444	8	8	0	0	1	1	False		global:800343E8>resident:80046E18	exploratory	False	False
+global	80046318	resident	8006E9E0	712	728	unresolved	False	0.8313	0.3614	0.6667	0.3214	1.0000	1.0000	21	21	1	1	1	1	True	global:80031724>resident:80043958	global:800303D8>resident:800423F8	exploratory	False	False
+global	8006EB8C	resident	8008E9A0	864	856	unresolved	False	0.8246	0.2464	0.7317	0.3117	0.9565	0.9130	11	11	0	0	0	0	True			exploratory	False	False
+global	8006F1CC	resident	8008EFC4	860	856	unresolved	False	0.8156	0.3631	0.6415	0.2462	0.9474	0.8974	18	18	0	0	1	1	True		global:800343E8>resident:80046E18	exploratory	False	False
+global	8006C370	resident	8008C3D8	1508	1480	unresolved	False	0.8127	0.4323	0.7679	0.2449	0.9580	0.9180	33	33	0	0	0	0	True			exploratory	False	False
+global	8002E538	resident	80040270	844	904	unresolved	False	0.8119	0.4703	0.8000	0.2826	0.9863	0.9706	6	6	0	0	2	2	True		global:8002E884>resident:800405F8,global:80034498>resident:80046EDC	exploratory	False	False
+global	80066F94	resident	80087058	796	804	unresolved	False	0.7990	0.4358	0.5000	0.3478	0.9091	0.8182	10	10	8	8	0	0	True	global:8003147C>resident:8004367C,global:80031494>resident:80043694,global:800314AC>resident:800436B0,global:800314CC>resident:800436D0,global:800314F0>resident:800436F8,global:80031508>resident:80043710,global:80031520>resident:8004372C,global:80031540>resident:8004374C		exploratory	False	False
+global	80069A20	resident	80089694	924	896	unresolved	False	0.7937	0.4170	0.8060	0.3826	0.8980	0.8400	10	10	0	0	0	0	True			exploratory	False	False
+global	80016B10	resident	800338E0	524	436	unresolved	False	0.7923	0.2866	0.7500	0.0000	1.0000		1	1	0	0	0	0	True			exploratory	False	False
+global	8006EEEC	resident	8008ECF8	736	716	unresolved	False	0.7877	0.2095	0.7917	0.3279	0.9412	0.8824	9	9	0	0	0	0	True			exploratory	False	False

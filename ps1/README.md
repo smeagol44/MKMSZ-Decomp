@@ -105,3 +105,7 @@ The [actor experiment](actor_probe.c) adapts the arithmetic in src/actors.c to t
 Leave root src, asm, config, tools and Makefile as the N64 target. Grow ps1/ with its own config per serial and hash, resident and per-stage source trees, local build entry and separate tests. Put all derived media under ignored build/ps1. Record identity as platform, revision, image and virtual address plus file offset. Stage tables and trailing data need independent extents.
 
 After review, share only evidence schemas, pure comparison utilities and validated behavioral fixtures. Keep startup, scheduling, ABI, endianness, packed data views, SDK calls and disc or cartridge I/O target-specific. Require separate executable, overlay and track comparisons. Establish per-image executable intervals and exclusions before reporting PS1 C coverage. First follow-up should recover full control-flow boundaries and indirect roots for the panel, then validate the four GCC leaves in a linked mixed build.
+
+## Task 3 — whole-function correspondence acceleration
+
+See the [ranked evidence, expanded panel and reproducible validation](task3/README.md). This follow-up is comparative research only; existing panel rows and N64 implementation status remain unchanged.
