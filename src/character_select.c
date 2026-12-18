@@ -1,0 +1,161 @@
+#include "action_calls.h"
+#include "matrix_ops.h"
+extern Actor *actor_alloc(void);
+extern u32 arena_bump_alloc(u32 size);
+extern void arena_cursor_reset(void);
+extern int field_8009A5F4[3];
+extern short field_8009A604[3];
+extern int field_8009A618;
+extern int field_8009A61C;
+extern byte field_8009A8AC[];
+extern int field_8009A900;
+extern int field_8009A90C;
+extern int field_8009A914;
+extern int field_8009A91C;
+extern int field_8009A9C8;
+extern int field_8009A9D0;
+extern short field_800C11F8;
+extern byte *field_800EEB8C;
+extern unsigned char *field_80112014;
+extern byte *field_80291C10;
+extern Actor *field_802C0DA0;
+extern short field_802C1A04;
+extern int field_802E6E44;
+extern int field_802E82AC;
+extern void func_80002DC8(byte *);
+extern void func_8000D080(void);
+extern void func_8001B928(void);
+extern void func_8001C98C(void);
+extern void func_800649F8(void);
+extern int func_80065CE0(int i);
+extern void func_800707CC(int x, int y, int size);
+extern void func_800707EC(void *info);
+extern void func_80071088(void *);
+extern void func_800710F0(void *arg);
+extern void palette_upload(byte *source, int countWord, short id, short mode);
+extern int raw_file_load(int id, void *dst);
+extern int stage_id;
+extern u32 texture_mode;
+extern int view_divisor;
+extern byte field_800B15D8[];
+extern Transform view_matrix;
+
+extern int D_800C1F64;
+extern volatile u16 field_800BF2EE;
+extern void func_8001D1BC(int);
+extern void func_8001D520(int index, int layer);
+extern void presentation_setup(int x, int y, int arg);
+extern byte *field_8009AEC8[], *field_8009AF30, field_800AA158[];
+extern byte field_802E7DC9;
+
+void func_8000D468(void)
+{
+    int selection, frame, i, x, y;
+    u32 tick, changed;
+    byte *label, **next;
+    u32 previous;
+    register u32 incoming __asm__("$23");
+
+    tick = frame = selection = 0;
+    /* First comparison consumes the incoming s7. The memory clobber
+     * preserves the order of the prologue saves. */
+    __asm__("" : "=r"(incoming) : : "memory");
+    previous = incoming;
+    for (;;) {
+        /* The samples may differ. Only the second carries to the next pass. */
+        changed = field_800BF2EE ^ previous;
+        previous = field_800BF2EE & 0xFFFF;
+        if ((previous & 0x4000) && (changed & 0x4000)) selection++;
+        if ((previous & 0x1000) && (changed & 0x1000)) selection--;
+        if ((previous & 8) && (changed & 8)) {
+            if (--difficulty < 0) difficulty = 9;
+            label = field_8009AF30;
+            label[5] = field_802E7DC9 + '0';
+        }
+        if ((previous & 4) && (changed & 4)) {
+            if (++difficulty > 9) difficulty = 0;
+            label = field_8009AF30;
+            label[5] = field_802E7DC9 + '0';
+        }
+        if (selection < 0) selection = 24;
+        if (selection > 24) selection = 0;
+        D_800C1F64 = selection;
+        presentation_setup(80, 20, 1);
+        func_8001D1BC((int)field_800AA158);
+        next = field_8009AEC8;
+        y = 40;
+        x = 24;
+        i = 0;
+        while (*next) {
+            label = *next++;
+            presentation_setup(x, y, 1);
+            func_8001D1BC((int)label);
+            if (i == selection) {
+                presentation_setup(x - 22, y - 3, 1);
+                func_8001D520(frame + 0x352, 0x1C2);
+            }
+            i++;
+            y += 12;
+            if (i == 15) {
+                y = 40;
+                x = 168;
+            }
+        }
+        if (++tick & 1) {
+            if (++frame >= 9) frame = 0;
+        }
+        controller_wait(2);
+    }
+}
+
+void func_8000D6B0(void)
+{
+    byte unused[8], info[0x28];
+    byte *table;
+    register u32 offset __asm__("$4");
+
+    field_800C11F8 = 0;
+    field_8009A90C = 1;
+    view_divisor = 0x100;
+    field_8009A900 = 0x10000;
+    stage_id = -1;
+    field_8009A914 = 2;
+    field_8009A9D0 = 0;
+    field_8009A9C8 = 0x1E;
+    func_8001B928();
+    func_8001B928();
+    field_802E6E44 = 0;
+    texture_mode = 0;
+    arena_cursor_reset();
+    func_8001C98C();
+    table = (byte *)arena_bump_alloc(func_80065CE0(0x5F));
+    raw_file_load(0x5F, table);
+    func_80002DC8(table);
+    arena_cursor_reset();
+    field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+    raw_file_load(0x87, field_80291C10);
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    /* Preserve the stock 32-bit address sum, including wraparound. */
+    offset = (u32)field_800B15D8;
+    palette_upload((byte *)((u32)field_80291C10 + offset), 0x100, 0x1C2, 0);
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    field_800EEB8C = field_80112014;
+    func_800707EC(info);
+    func_80070BA8(&view_matrix, field_8009A5F4);
+    func_80070D88(field_8009A604, &view_matrix);
+    func_800710F0(&view_matrix);
+    func_80071088(&view_matrix);
+    field_802C1A04 = 1;
+    active_actors = field_802C0DA0 = actor_alloc();
+    field_802E82AC = 0;
+    g_player_controller = 0;
+    player_actor = 0;
+    controller_clone_alloc(0x15, func_8000D468);
+    func_800649F8();
+    field_8009A91C = 0;
+    field_8009A9D0 = 1;
+    func_80028564();
+}

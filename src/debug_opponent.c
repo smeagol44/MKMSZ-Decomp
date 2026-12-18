@@ -1,0 +1,169 @@
+#include "action_calls.h"
+#include "resource_calls.h"
+
+typedef struct {
+    u32 *dest;
+    int file;
+    u32 *extra;
+    int extra_file;
+    int actor, id, size_file;
+} TestEntry;
+
+typedef struct {
+    byte pad0[0x10];
+    u16 w;
+    short h;
+    int f14;
+    int f18[8];
+    byte pad38[0xB8 - 0x38];
+} Rec;
+
+typedef struct { byte pad[0x3A]; short field3A; byte pad3C[0xC]; } Region;
+
+extern TestEntry field_8009AC0C[];
+extern int D_800C1F64;
+extern int D_80291C04;
+extern int D_802ECD7C;
+extern u32 arena_bump_alloc(u32 size);
+extern int field_8009A630;
+extern int field_8009FBF0;
+extern byte field_800A43EC[];
+extern int field_800C2564;
+extern int field_800EEC1C;
+extern Region *field_80111FF8;
+extern byte *field_80291C10;
+extern int *field_802C1790;
+extern byte field_802C1870[];
+extern short field_802C1A04;
+extern int func_8000322C(byte *p);
+extern void func_80036964(void);
+extern void func_80037CD0(int);
+extern void func_800380EC(void);
+extern void func_800649F8(void);
+extern void func_80064AA4(int, int);
+extern void func_80064AD4(int, u32);
+extern void func_80065C38(void);
+extern void func_80071B20(void);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_802EDCE0(void);
+extern void func_802EE34C(void);
+extern byte *pickup_resources;
+extern int raw_file_load(int id, void *dst);
+extern Rec D_80111530[], *field_80111FF0;
+extern byte field_800C2458[], field_801AE580[];
+extern int field_800EEB74;
+
+#define TEST field_8009AC0C[D_800C1F64]
+#define ENTRY_AT(offset) ((TestEntry *)((byte *)field_8009AC0C + (offset)))
+#define RESET_FLAGS() \
+    if (*field_802C1790 > 0) func_80037CD0(0); \
+    one = 1; flags = field_800C2458; \
+    for (i = 255; i >= 0; i--) flags[i] = one; \
+    one = 1; flags = field_801AE580; \
+    for (i = 255; i >= 0; i--) flags[i] = one
+
+void func_80065668(void)
+{
+    int i, j;
+    byte *flags;
+    int one;
+    u32 *slot;
+    register u32 payload __asm__("$2");
+    int unused[6];
+
+    if (D_800C1F64 >= 0) {
+        field_8009FBF0 = 0;
+        RESET_FLAGS();
+        if (TEST.id) {
+            u32 first, second, value;
+            register int idx __asm__("$4");
+            register u32 offset __asm__("$3");
+
+            first = func_80065CE0(0xAC);
+            second = func_80065CE0(TEST.size_file);
+            value = arena_bump_alloc(first + second + func_80065CE0(0xBE));
+            /* Both stubs only return. The arena word survives in v0
+             * throughout this sequence, including the repeated ID
+             * lookups. This depends on the actual stub bodies. */
+            payload = value;
+            func_80064AD4(0, value);
+            value += payload;
+            idx = D_800C1F64;
+            offset = idx * sizeof(TestEntry);
+            func_80064AD4(ENTRY_AT(offset)->id, value);
+            func_80064AD4(0x10, value + payload);
+            func_80064AA4(0, 0x1010);
+            value = payload + 0x1010;
+            idx = D_800C1F64;
+            offset = idx * sizeof(TestEntry);
+            func_80064AA4(ENTRY_AT(offset)->id, value);
+            func_80064AA4(0x10, value + payload);
+        }
+
+        slot = TEST.dest;
+        payload = arena_bump_alloc(func_80065CE0(TEST.file));
+        *slot = payload;
+        raw_file_load(TEST.file, (void *)payload);
+        if (TEST.extra) {
+            slot = TEST.extra;
+            payload = arena_bump_alloc(func_80065CE0(TEST.extra_file));
+            *slot = payload;
+            raw_file_load(TEST.extra_file, (void *)payload);
+        }
+        D_802ECD7C = -0x12C00;
+        g_current_controller->arg0 = 0;
+        g_current_controller->records = 0;
+        g_current_controller->args[0] = TEST.actor;
+        g_current_controller->actor = (Actor *)0x21;
+        g_current_controller->args[1] = 0;
+        g_current_controller->stream = 0;
+        g_current_controller->args[6] = -0x4215;
+        g_current_controller->args[7] = -0x12C00;
+        controller_clone_alloc(0x71, func_80071B20);
+        field_8009FBF0 = 1;
+        field_800EEC1C = 0;
+    } else {
+        field_800EEB74 = 0;
+        field_802C1A04 = 0;
+        pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x3C));
+        raw_file_load(0x3C, pickup_resources);
+        RESET_FLAGS();
+        for (i = 0; i < field_8009A630; i++) {
+            if (field_80111FF8[i].field3A > 0) {
+                g_current_controller->args[6] = i;
+                controller_clone_alloc(0x15, func_800380EC);
+            }
+        }
+        if (D_80291C04 > 0) {
+            byte *base = field_80291C10;
+            int *p = (int *)(base + *(int *)(base + 0xF88));
+            int v = func_8000322C(base + *p++);
+            int *q;
+            func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+            q = (int *)(field_80291C10 + p[2]);
+            i = *q++;
+            palette_upload((byte *)q, i, 0x8F, 0);
+        }
+        for (i = 0; i < D_80291C04; i++) {
+            for (j = 0; j < 8; j++)
+                D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
+            D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].w = field_80111FF0[i].w;
+            D_80111530[i].h = field_80111FF0[i].h;
+            if (field_80111FF0[i].h)
+                D_80111530[i].h = 1;
+            g_current_controller->args[6] = i;
+            g_current_controller->args[7] = (u32)&D_80111530[i];
+            controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        }
+        controller_clone_alloc(0x15, func_802EE34C);
+        controller_clone_alloc(0x15, func_80065C38);
+    }
+    func_800649F8();
+    *(int *)field_802C1870 = 0x100;
+    field_802C1870[11] = 1;
+    func_80080A88(0x22E, 1, (int)field_802C1870);
+    field_800C2564 = 1;
+    g_current_controller->arg0 = (int)field_800A43EC;
+    controller_clone_alloc(0x15, func_802EDCE0);
+}

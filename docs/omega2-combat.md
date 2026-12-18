@@ -234,3 +234,68 @@ for dir in build/check-shinnok-1 build/check-shinnok-2; do
     python3 tools/workbench.py check global 80048D90 8004903C src/shinnok_actions.c --dir "$dir"
 done
 ```
+
+## Stage 7 opponent setup
+
+Global 80065668–80065C38 adds 1,488 bytes in debug_opponent.
+The caller at 80011680 is in [80011070](../src/stage_start_w1.c).
+[Stage flow](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
+identifies the two paths. In particular, 8000D120 sets the selector
+to -1. The negative path clears 802C1A04, loads file 3C and sets up
+the regions and the 0xB8-stride array also used by
+[800366B4](../src/segment_wp_800366b4.c). Here the width is a signed
+halfword rounded up to four and the palette count a full word.
+Both paths play 22E. All clone results are ignored.
+
+The test-character path uses a 0x1C stride from 8009AC0C. The 25
+rows before 8009AEC8 all have aligned, nonzero primary destinations.
+The secondary destination is tested before loading. Preserve the
+selector reloads after calls. No additional bounds test or claim of
+reachability of every row.
+
+### Two groups of three stub calls
+
+Count this as constrained C. The three calls of 80064AD4 are its only
+direct references. They establish two argument words. The first is zero,
+the word at record +0x14 or 0x10. The second is computed from the
+32-bit result P of arena_bump_alloc at 80065754. The subsequent group
+uses the same IDs and [80064AA4](omega-fortress-encounters.md).
+The table below includes the delay-slot instructions in each call's
+argument calculation. Arithmetic is modulo 2³².
+
+| Call | Entry | Second word |
+|---|---|---|
+| 80065764 | 80064AD4 | P |
+| 80065790 | 80064AD4 | P + P |
+| 8006579C | 80064AD4 | P + P + P |
+| 800657A8 | 80064AA4 | 0x1010 |
+| 800657D4 | 80064AA4 | 0x1010 + P |
+| 800657E0 | 80064AA4 | 0x1010 + P + P |
+
+The v0 register is **caller-saved**. Its persistence here depends on
+the actual code. Each direct target consists solely of a return to ra
+and a no-op delay slot. The reference sweep found no alternate entry
+or transfer into the delay slots. From 8006575C through 800657E4 the
+caller writes only a0, a1, v1, s0 and the link register. There are no
+other paths through this sequence. The first instruction copies v0 to
+s0. The later uses at 8006578C, 800657A0, 800657D0 and 800657E4
+therefore all read P, independent of any uninitialized register or
+stub return. The C binds P to v0, the selector to a0 and its byte
+offset to v1. Removing the latter two bindings lets GCC reuse v0 for
+the multiplication. The existing stubs stay void and receive zero new
+credit. Retest both units if those bodies change.
+
+```sh
+python3 tools/trial.py "$ROM" debug_opponent
+python3 tools/trial.py "$ROM" stubs
+PYTHONPATH=tools python3 - <<'PY'
+from layout import read_rom
+from workpkg import tail_references
+import os, struct
+rom = read_rom(os.environ["ROM"])
+for entry in (0x80064AA4, 0x80064AD4, 0x80065668):
+    print(tail_references(rom, "global", entry, entry + 8))
+for pos in range(0x9AC0C, 0x9AEC8, 28):
+    print([hex(x) for x in struct.unpack_from(">7I", rom, pos + 0xC00)])
+PY
+```

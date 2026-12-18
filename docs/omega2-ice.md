@@ -289,3 +289,44 @@ The compiler loop dump reports 57 and 115 instructions at those passes.
 ```sh
 python3 tools/workbench.py check overlay_bridge 802ED5EC 802ED880 src/bridge_scan.c
 ```
+
+## Bridge ranged attack
+
+[802F0E84–802F1270](../src/bridge_ranged.c) adds 1,004 bytes.
+[802F1538](../src/bridge_wp_802f1538.c) selects this routine at
+802F1614 for distance greater than 190 and byte 802F220C clear.
+The following [attack](../src/bridge_actions.c) starts at 802F1270.
+The outside-reference scan finds three apparent interior addresses.
+8003467C ORs bit 12 into the halfword loaded at 80034670.
+80065C4C and 80065C58 are two writable pointers in
+[80065C38](../src/segment_wp_80065c38.c). That process is cloned
+by the [Stage 7 TEST LAB path](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
+through 80065668 and 80065BAC. Neither is a Bridge code entry.
+
+* The record at 802F1E28 is the class 16 hex argument from setup.
+  Its +3C word is the same 802F1E64 cleared on
+  [action end](../src/bridge_action_end.c). The X correction uses
+  the process actor after projecting part two using 802C19C8. Frame
+  12 sets this word to 4, initializes the neighboring fields and
+  starts sound 21C hex unless the queried state already equals 3.
+* Starting at frame 14 and tick 21, [802F1664](../src/bridge_wp_802f1664.c)
+  checks the record at 802F2150. Its first stock word is 2.
+  Only a return of 8000 hex with player +654 nonzero advances the
+  counter. The first and alternate qualifying contacts recompute X.
+  The signed division by 512 retains the bias before shifting.
+  [802F0D08](../src/bridge_wp_802f0d08.c) uses the resulting
+  802F2204 minus 6C00 hex. The clone result is unused.
+* Damage resets to 3 for actions 700 and 701 hex or 5 otherwise.
+  The low half of the [damage result](../src/segment_wp_8002e1fc.c)
+  gates the action change. After the last wait, the signed difficulty
+  index selects a signed halfword at 802F2168 for controller +6FC.
+  The five stock values are 70, 70, 40, 15 and 4.
+* Passing the X address into an inline helper let GCC keep Y and
+  the remaining record accesses on the second base. Dropping each
+  of the three initialized register bindings independently changes
+  the emitted code. The two v0 locals in the helper have separate
+  scopes. The contact delta is initialized before each use.
+
+```sh
+python3 tools/workbench.py check overlay_bridge 802F0E84 802F1270 src/bridge_ranged.c
+```

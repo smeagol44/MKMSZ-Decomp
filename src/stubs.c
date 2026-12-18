@@ -16,7 +16,8 @@ void func_80064930(void) {}
 void func_80064AA4(int id, int value) {}
 void func_80064ABC(int id) {}
 void func_80064AC4(void) {}
-void func_80064AD4(void) {}
+/* All three calls in 80065668 supply an ID and an address word. */
+void func_80064AD4(int id, unsigned int value) {}
 void func_80064AF4(void) {}
 void func_8007077C(int value) {}
 void func_80070784(void) {}
