@@ -179,3 +179,51 @@ workpkg-selftest:
 # Fresh full-ROM build of the checked-out integration commit: make workpkg-receipt WP_COMMIT=<sha> WP_EXPECT="global_8000E000 ..."
 workpkg-receipt:
 	$(PYTHON) tools/workpkg.py receipt "$(ROM)" --commit "$(WP_COMMIT)" --expect $(WP_EXPECT) --out "$(WP_OUT)/receipt-$(WP_COMMIT).json"
+
+# Explicit entry points. Keep verify as the first (default) goal.
+.PHONY: n64 n64-check ps1 ps1-exe ps1-track ps1-test ps1-prepare ps1-analyze ps1-panel pc
+PS1_PYTHON ?= $(PYTHON)
+PS1_WORK ?= build/ps1/ghidra
+PS1_SCOPE ?= resident
+PS1_ANALYSIS = "$(PS1_PYTHON)" ps1/ghidra/psx_analysis.py --work "$(PS1_WORK)"
+
+n64: verify
+
+# The external build overwrites functions-O2.json. Compare it to a
+# snapshot taken between builds, then check the pinned digests and images.
+n64-check: census verify
+	cmp config/census.json build/census.json
+	$(PYTHON) tools/progress_dashboard.py --check
+	cp build/functions-O2.json build/n64-mixed-report.json
+	$(MAKE) verify-sdk
+	cmp build/n64-mixed-report.json build/functions-O2.json
+	$(PYTHON) tools/verify_growth.py "$(or $(PREVIOUS),build/n64-mixed-report.json)"
+
+ps1: ps1-exe
+
+ps1-exe:
+	"$(PS1_PYTHON)" ps1/baseline.py --exe-only "$(PS1)"
+
+ps1-track:
+	"$(PS1_PYTHON)" ps1/baseline.py "$(BIN)" "$(PS1)" "$(MYTH)" --cue "$(CUE)"
+
+ps1-test:
+	"$(PS1_PYTHON)" ps1/ghidra/test_analysis.py
+	"$(PS1_PYTHON)" -m unittest discover -s ps1 -p test_correspondences.py -v
+
+ps1-prepare:
+	$(PS1_ANALYSIS) prepare "$(PS1)"
+
+ps1-analyze:
+	$(PS1_ANALYSIS) analyze "$(PS1_SCOPE)"
+
+# Replay the Task 1 selection against its historical ranking input.
+ps1-panel:
+	mkdir -p build/ps1
+	git show 69bf2a5dc2f90e4c1aebdfc5b31e59da5d3836fc:config/functions.tsv > build/ps1/task1-functions.tsv
+	"$(PS1_PYTHON)" ps1/panel.py "$(ROM)" "$(PS1)" "$(MYTH)" --task1-manifest build/ps1/task1-functions.tsv
+	cmp ps1/panel.tsv build/ps1/panel-task1.tsv
+
+pc:
+	@echo "PC is reserved for architecture work. No native game target exists." >&2
+	@exit 2
