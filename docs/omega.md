@@ -14,6 +14,7 @@ An open PR contributes nothing to merged main until accepted.
 | [Resident #69](https://github.com/smeagol44/MKMSZ-Decomp/pull/69) | 11 | 7,808 | 1,651 | 364,016 | 0.9617 | 73,384 |
 | [Stages #70](https://github.com/smeagol44/MKMSZ-Decomp/pull/70) | 16 | 14,144 | 1,667 | 378,160 | 2.7038 | 59,240 |
 | [Engine #71](https://github.com/smeagol44/MKMSZ-Decomp/pull/71) | 15 | 9,552 | 1,682 | 387,712 | 3.8802 | 49,688 |
+| [Events #72](https://github.com/smeagol44/MKMSZ-Decomp/pull/72) | 17 | 23,092 | 1,699 | 410,804 | 6.7244 | 26,596 |
 
 ## Verification
 
@@ -147,6 +148,31 @@ starting census. Both match at the usual -O2 without register bindings.
 All 135 tests passed and the three builds retained the 1,669 earlier
 report rows. The campaign's remaining allocation questions are tracked
 in [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68).
+
+## Stage events · #72
+
+| Bank | Functions | Bytes | Evidence |
+|---|---:|---:|---|
+| Bridge | 6 | 4,472 | [Approach, frame loop, action chain and recoil](omega-passages.md) |
+| Earth | 1 | 2,188 | [Motion](omega-earth-motion.md) |
+| Fire | 2 | 1,456 | [Process](omega-fire.md) and [triggers](omega-fire-triggers.md) |
+| Fortress | 3 | 5,964 | [Initialization](omega-fortress-init.md), [lifts](omega-fortress-lifts.md), [encounters](omega-fortress-encounters.md) |
+| Prison | 1 | 1,688 | [Passage](omega-passages.md) |
+| Water and resident child | 2 | 1,772 | [Splash](omega-water.md), [cross-bank writes](omega-water-banks.md) |
+| Wind | 2 | 5,552 | [Dispatch](omega-wind-event.md) and [platform process](omega-wind-platform.md) |
+
+The 69-slot Wind dispatch and ten-slot child table were verified in
+order. Neither contributes text bytes. The signed displacement at
+80002D28 gives 802E8228 as the trigger count address. The Wind evidence
+records why the 802F8228 spelling in external notes is incorrect.
+Fortress uses one 0x18-byte encounter record view in two units. The
+actual entry is 802EFDA8. The alternative label eight bytes later
+misses the progression read. The paired empty callees 80064AA4 and
+80064ABC accept two and one arguments across eleven direct sites.
+
+All 1,684 previous report rows were identical in the integrated build.
+All 135 tests and the three stock comparisons passed. The unresolved
+nullable process paths remain in assembly.
 
 ## Open work
 

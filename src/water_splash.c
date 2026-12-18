@@ -1,0 +1,128 @@
+#include "action_calls.h"
+#include "trigger_switch.h"
+
+extern int actor_bottom_fixed(Actor *);
+extern int actor_top_fixed(Actor *);
+extern int field_802F2E8C;
+extern int func_80015F80(unsigned int n);
+extern int func_80015FD8(int limit);
+extern int func_80034B6C(Actor *, int *);
+extern int func_80034C00(int, Trigger *);
+extern void func_80064C18(int slot, int arg, int value);
+extern Trigger *scene_trigger;
+extern int scene_trigger_count;
+extern void func_8005FEBC(void);
+
+/* Clones inherit these words. Slots 0 and 1 arrive as actor and controller
+ * pointers, then double as fixed-point x and y for the child process. */
+typedef struct {
+    byte pad[0x6F4];
+    int word[10];
+} ControllerArgs;
+
+#define ARG(i) (((ControllerArgs *)g_current_controller)->word[i])
+
+#define SPLASH(x, y, count, index) (                 \
+    ARG(0) = (x),                                    \
+    ARG(1) = (y),                                    \
+    ARG(2) = 0,                                      \
+    ARG(3) = (count),                                \
+    ARG(4) = 0x20,                                   \
+    ARG(6) = (index),                                \
+    controller_clone_alloc(0x15, func_8005FEBC)      \
+)
+
+/* Retain the last vertical position and remaining parameters. */
+#define REPEAT_SPLASH(x, count) (                    \
+    ARG(0) = (x),                                    \
+    ARG(3) = (count),                                \
+    ARG(6) = 0x15,                                   \
+    controller_clone_alloc(0x15, func_8005FEBC)      \
+)
+
+void func_802F1A30(void)
+{
+    Actor *actor = (Actor *)ARG(0);
+    Controller *controller = (Controller *)ARG(1);
+    int surface, i, ticks, x, dx, dy;
+
+    for (;;) {
+        surface = field_802F2E8C;
+        /* Recheck the live slot even after its reuse by SPLASH. */
+        if (!ARG(0)) {
+            controller = controller_find_masked(2, 0xFFFF);
+            if (!controller) {
+                controller_wait(4);
+                continue;
+            }
+            actor = controller->actor;
+            actor->render &= ~0x800;
+            for (i = 0; i < scene_trigger_count; i++) {
+                if ((scene_trigger[i].flags & 0xFFF0) == 0x8050
+                        && func_80034B6C(actor, (int *)&scene_trigger[i])
+                        && scene_trigger[i].active
+                        && func_80034C00((u32)actor_bottom_fixed(actor) - 0x12600, &scene_trigger[i])) {
+                    surface = (u32)scene_trigger[i].y - scene_trigger[i].height;
+                    actor->render |= 0x800;
+                    actor->fieldEC = 10;
+                    break;
+                }
+            }
+        }
+
+        ticks = -1;
+        if (actor->render & 0x800) {
+            actor->phase = (int)actor->phase >> 2;
+            while (actor->render & 0x800) {
+                if (ticks >= 11 && actor->field14) {
+                    ticks = 0;
+                    if ((int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
+                        x = actor->x;
+                        x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                        if (actor->render & 0x10)
+                            x = (u32)x - 0x1200;
+                        else
+                            x = (u32)x + 0x1200;
+                        if (controller->action == 0x30E) {
+                            SPLASH(x, ((u32)surface << 8), 8, 0x14);
+                            func_80064C18(0xDD, 0, 0x3F);
+                            ARG(0) = (u32)x + 0x2000;
+                            ARG(1) = (((u32)surface - 20) << 8);
+                            ARG(3) = 6;
+                            ARG(6) = 0x15;
+                            controller_clone_alloc(0x15, func_8005FEBC);
+                            func_80064C18(0xDE, 0, 0x3F);
+                            REPEAT_SPLASH((u32)x - 0x2000, 6);
+                        } else {
+                            SPLASH(x, ((u32)surface << 8), 9, 0x15);
+                            func_80064C18(0xDF, 0, 0x3F);
+                            controller_wait(2);
+                            ARG(0) = (u32)x + 0x1800;
+                            ARG(1) = (((u32)surface - 10) << 8);
+                            ARG(3) = 9;
+                            ARG(6) = 0x15;
+                            controller_clone_alloc(0x15, func_8005FEBC);
+                            controller_wait(2);
+                            REPEAT_SPLASH((u32)x - 0x1800, 9);
+                        }
+                    }
+                } else if (ticks == -1
+                        && (int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
+                    x = actor->x;
+                    x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                    func_80064C18(0xDD, 0, 0x3F);
+                    dx = dy = 0;
+                    for (i = 0; i < 4; i++) {
+                        SPLASH((u32)x + dx, (((u32)surface << 8) + dy), 6, 0x14);
+                        /* Both draws still occur after the fourth clone. */
+                        dy = -(((u32)func_80015F80(30) + 16) << 8);
+                        dx = (u32)func_80015FD8(70) << 8;
+                    }
+                }
+                controller_wait(2);
+                ticks = (u32)ticks + 1;
+            }
+        }
+        controller_wait(2);
+    }
+}
