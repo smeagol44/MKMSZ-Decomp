@@ -24,6 +24,9 @@ All 25 pickup entries match. Two maintained routines still use assembly fallback
 
 ## Build
 
+[Selectable targets and required inputs](docs/targets.md) cover the N64
+matching build and PS1 research. Plain `make` still runs N64 verification.
+
 Use Linux x86-64 with Python 3.11 or newer. Tested with Python 3.12. Debian/Ubuntu setup follows.
 
 ```sh

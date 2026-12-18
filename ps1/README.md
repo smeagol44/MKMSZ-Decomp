@@ -28,8 +28,7 @@ Use the same Python environment and PS1 variable. For the track check install g+
 set -eu
 python ps1/baseline.py "$BIN" "$PS1" "$MYTH" --cue "$CUE"
 python ps1/sdk.py build/ps1/boot.rebuilt "$SIG"
-python ps1/panel.py "$ROM" "$PS1" "$MYTH"
-cmp ps1/panel.tsv build/ps1/panel.tsv
+make ps1-panel ROM="$ROM" PS1="$PS1" MYTH="$MYTH"
 python tools/behavior.py "$ROM" "$PS1"
 python tools/port_checks.py "$ROM" "$PS1"
 python ps1/task11.py "$ROM" "$PS1"
@@ -83,6 +82,16 @@ Eleven aligned Ps markers contain version bytes 40 00. Our independent [signatur
 The [actor experiment](actor_probe.c) adapts the arithmetic in src/actors.c to the field accesses exercised by port_checks. GCC 2.7.2 cc1 -mips1 -mel -O2 and GNU as 2.6 -EL -mips1 reproduced four complete PS1 leaves at 8004367C, 80043694, 800436F8 and 80043710 (104 of 248 probe bytes). The bottom and right variants differ in scheduling. O3 and O2 with debug info also matched four. O1 and disabling both scheduling passes matched none. The four pairs share two closely related shapes. This supports GCC compatibility and does not uniquely identify the shipped compiler or flags. Next compare competing period compilers on larger non-leaf routines. No probes are promoted into the build.
 
 ## Cross-platform panel
+
+Use `make ps1-panel` for the historical comparison. Fetch the history
+through 69bf2a5 first if the checkout is shallow. The target reads
+the original N64 manifest from Git, validates its digest, reruns selection
+and the probes, and compares `build/ps1/panel-task1.tsv` to the pinned panel.
+The N64 manifest affects both candidate eligibility and the unintegrated
+bonus. With the #98 manifest the live command
+`python ps1/panel.py "$ROM" "$PS1" "$MYTH"` retained all 15 oracle pairs
+but replaced 15 other pairs. It writes a fresh **research** sample to
+`build/ps1/panel.tsv`. Never replace the seed panel with that file.
 
 [panel.tsv](panel.tsv) fixes 100 scoped pairs, with 68 resident and four per stage. The 15 oracle rows reuse inventory, animation, actor and text tests. The remaining 85 are **candidate correspondences**. The search without the optional analyzer yielded 860 resident and 132 stage candidates. Of 17 Wiki anchors, 11 agreed and six were absent. The earlier analyzer-enabled run has a different denominator.
 

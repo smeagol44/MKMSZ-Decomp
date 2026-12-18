@@ -1,6 +1,8 @@
 """Select a stratified panel before running independent synthetic probes."""
 
+import argparse
 import csv
+import hashlib
 import struct
 import sys
 from pathlib import Path
@@ -114,10 +116,23 @@ def effects(seq):
     ]
 
 
-def panel(rom, archive):
+TASK1_SHA256 = "eb46b7aa8884254994fa51842ac5cbb0fa28a1461f39e04f68db5078ab5cef4f"
+
+
+def known_entries(historical=None):
+    """Entry membership affects eligibility and the 0.06 ranking bonus."""
+    if historical is not None:
+        require(hashlib.sha256(historical.read_bytes()).hexdigest() == TASK1_SHA256,
+                "wrong Task 1 ranking manifest")
+    return {(r["scope"], int(r["start"], 16))
+            for r in rows(historical or "config/functions.tsv")}
+
+
+def panel(rom, archive, known=None):
     exe, overlays = load_ps(archive)
     pool = rows("build/ps1/candidates.tsv")
-    known = {(r["scope"], int(r["start"], 16)) for r in rows("config/functions.tsv")}
+    if known is None:
+        known = known_entries()
     frontier = {(r["scope"], int(r["entry"], 16)) for r in rows("config/frontier_task5.tsv")}
     resident_map = {
         int(row["n64"], 16): int(row["ps1"], 16) for row in pool if row["scope"] == "global"
@@ -222,13 +237,22 @@ def panel(rom, archive):
 
 
 if __name__ == "__main__":
-    rom = read_rom(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom")
+    parser.add_argument("archive")
+    parser.add_argument("myth", type=Path)
+    parser.add_argument("--task1-manifest", type=Path,
+                        help="replay the pinned 69bf2a5 ranking instead of live selection")
+    args = parser.parse_args()
+    known = known_entries(args.task1_manifest)
+    rom = read_rom(args.rom)
     ports.OUT = n64_layout.OUT = Path("build/ps1")
     ports.OUT.mkdir(parents=True, exist_ok=True)
-    analyze(rom, sys.argv[2], Path(sys.argv[3]))
-    result = list(panel(rom, sys.argv[2]))
+    analyze(rom, args.archive, args.myth)
+    result = list(panel(rom, args.archive, known))
     require(len(result) == 100 and sum(r[6] == "oracle" for r in result) == 15, "panel")
-    with open("build/ps1/panel.tsv", "w") as f:
+    output = "panel-task1.tsv" if args.task1_manifest else "panel.tsv"
+    with (ports.OUT / output).open("w") as f:
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(
             "scope n64 ps1 n_words p_words shape rank margin effects n_jal p_jal mapped agree paired events nonempty v0".split()
