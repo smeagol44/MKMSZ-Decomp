@@ -1,0 +1,112 @@
+#include "action_calls.h"
+#include "restart.h"
+
+extern int *field_800AF340[];
+extern u16 field_802ECD88;
+extern u16 func_8002BA04(int, u16);
+extern void func_8003044C(void), func_8004A0AC(void);
+extern int func_8004DB90(void), func_80035088(Actor *, int);
+extern void func_80031CA8(Controller *, byte *, int);
+extern void func_80064D08(int, u32, int, int), func_80064C18(int, int, int);
+extern void texture_release(int), func_80042C78(void);
+
+#define ACTOR (g_current_controller->actor)
+#define ARG(i) (g_current_controller->args[i])
+
+void func_80041094(void)
+{
+    Actor *actor = ACTOR;
+
+    if (func_8002BA04(field_800AF340[actor->field78][0x18], 0) != 0x4000) {
+        func_8003044C();
+        animation_advance((byte *)actor);
+        if (field_802ECD88) {
+            if ((int)actor->field14 < 0)
+                actor->x = g_player_controller->actor->x + 0x3C00u;
+            else
+                actor->x = g_player_controller->actor->x - 0x3C00u;
+            actor->y = g_player_controller->actor->y;
+            func_80031EF0(actor);
+            ARG(4) = 0;
+            func_800321D0(actor, 0xE666, -0x7851E, 0x5A3D, 2, 26);
+            RESUME_WITH_TARGET(func_8004A0AC);
+        }
+        actor_clear_motion(actor);
+        if (func_8004DB90() == 0x4000) {
+            ARG(6) = 6;
+            ARG(7) = 0x7851;
+        } else {
+            ARG(6) = 4;
+            ARG(7) = 0xB47A;
+        }
+        controller_wait((u16)ARG(6));
+        ARG(4) = 0;
+        func_800321D0(actor, 0, 0xF0A3, ARG(7), 30, -1);
+        func_800328FC(actor);
+    }
+}
+
+void func_800427A8(void)
+{
+    Actor *actor = ACTOR;
+    int result = 0x4000;
+    int frame = 0;
+    int i;
+
+    func_80032880(actor);
+    func_80064B00(8, 0, func_80064FA4(), ACTOR->field78);
+    func_8002FE54(1, 4);
+    actor->phase = -0x78000;
+    actor->step = 0x6000;
+    g_current_controller->field6B2 = 1;
+    func_80031CA8(g_current_controller, (byte *)actor, 0x18000);
+    do {
+        if (frame < 10)
+            animation_advance((byte *)actor);
+        for (i = 0; i < 2; i++) {
+            controller_wait(1);
+            if (frame == 7)
+                func_80064D08(0x17F, 3, 0, func_80064FA4());
+            if ((frame == 8) & (result == 0x4000))
+                result = func_8002BA04(field_800AF340[ACTOR->field78][0x12], 0);
+            if ((frame == 9) & (result == 0x4000))
+                result = func_8002BA04(field_800AF340[ACTOR->field78][0x10], 0);
+        }
+        frame++;
+    } while (actor->y < g_current_controller->floor_y);
+    actor->y = g_current_controller->floor_y;
+    g_current_controller->field6B2 = 0;
+    actor_clear_motion(actor);
+    controller_wait(40);
+    func_80030378(0x45);
+    func_80031070(4);
+}
+
+void func_80042DB8(void)
+{
+    int result = 0x4000;
+    if (ARG(1) == 0x10) {
+        ACTOR->x -= 0xC800u;
+        ACTOR->field14 = -0xA0000;
+    } else {
+        ACTOR->x += 0xC800u;
+        ACTOR->field14 = 0xA0000;
+    }
+    ACTOR->y += 0x3700u;
+    func_8002FE54(1, 1);
+    animation_rate_init(3);
+    do {
+        animation_rate_advance();
+        controller_wait(1);
+        if (result == 0x4000)
+            result = func_8002BA04(field_800AF340[ACTOR->field78][0x11], 0);
+    } while (result != 0x8000 && !func_80035088(ACTOR, 160));
+    actor_clear_motion(ACTOR);
+    if (result == 0x8000) {
+        func_80064C18(0x1AF, 0, func_80064FA4());
+        RESUME_WITH_TARGET(func_80042C78);
+    }
+    texture_release(ACTOR->texture102);
+    actor_list_remove(ACTOR, &active_actors);
+    func_80028564();
+}

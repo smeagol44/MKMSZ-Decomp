@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "wind_facing.h"
 extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern int func_80015F80(int);
@@ -8,7 +9,6 @@ extern void func_80064D08(int, int, int, signed char);
 extern void func_802F40B4(int, int), func_802F4128(int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int func_8004CF3C(Actor *, int);
-extern void func_802F360C(Actor *);
 extern void func_802F4194(void), func_802F432C(void), func_802F448C(void);
 
 /* Wind overlay functions (Task 8B W5). Names are analysis labels. */

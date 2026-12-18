@@ -27,7 +27,6 @@ D_8009A8F8 = 0x8009A8F8;
 D_800C25CC = 0x800C25CC;
 field_802F5C30 = 0x802F5C30;
 func_802F3698 = 0x802F3698;
-func_802F3CBC = 0x802F3CBC;
 /* Task 8B round 2 (analysis labels, not original names) */
 field_802F5FEC = 0x802F5FEC;
 field_802F6088 = 0x802F6088;
@@ -68,3 +67,4 @@ func_802EDC70 = 0x802EDC70;
 field_802F5F24 = 0x802F5F24;
 field_802F5F38 = 0x802F5F38;
 field_802F6990 = 0x802F6990;
+field_802F6638 = 0x802F6638;

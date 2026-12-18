@@ -1,11 +1,11 @@
 #include "action_calls.h"
+#include "wind_facing.h"
 
 extern int *field_800AF340[];
 extern void func_80028C68(void);
 extern u16 func_8002BA04(int a, u16 b);
 extern void func_800303D8(void);
 extern void func_80064D08(int base, unsigned int n, int arg, int value);
-extern void func_802F360C(void);
 extern void func_802F3698(int *vel, int target, int count);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 

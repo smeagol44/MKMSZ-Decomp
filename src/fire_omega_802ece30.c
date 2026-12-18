@@ -2,6 +2,7 @@
 #include "action_calls.h"
 #include "trigger_switch.h"
 #include "pickup.h"
+#include "fire_particle.h"
 
 typedef struct {
     byte pad0[0x10];
@@ -11,11 +12,6 @@ typedef struct {
     int f18[8];
     byte pad38[0xB8 - 0x38];
 } Rec;
-typedef struct {
-    byte pad0[0xC];
-    int palette;
-    byte pad10[0x70];
-} Particle;
 
 extern int func_8000322C(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
@@ -40,7 +36,6 @@ extern byte *pickup_resources, *field_80291C10, *field_801AE578, *field_800C2560
 extern byte field_800C2458[], field_801AE580[];
 extern byte field_802F1738[], field_802F1768[], field_802F1780[], field_802F1790[], field_802F17A0[];
 extern Rec D_80111530[], *field_80111FF0;
-extern Particle field_802F1148, field_802F11C8, field_802F1248;
 extern Pickup fire_records[];
 
 #define START(id, n, state, data, step, type, slot) \

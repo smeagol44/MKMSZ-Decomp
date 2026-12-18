@@ -1,0 +1,95 @@
+#include "action_calls.h"
+#include "pickup.h"
+#include "trigger_switch.h"
+#include "event_region.h"
+
+#include "actor_slots.h"
+
+extern int *field_802C1790;
+extern int field_8009FC54, field_802F19E8;
+extern short field_800C11B2, field_802C1A8C, field_8009FBE8, g_stage_selector;
+extern byte field_800C2458[], field_801AE580[], *pickup_resources;
+extern Trigger *scene_trigger, *field_802E729C;
+extern struct Pickup temple_records[];
+extern void func_80037CD0(int), func_800366B4(void);
+extern int palette_acquire(byte *, short, short);
+extern void func_802EF890(void), func_802EFCC4(void), func_802EF9BC(void);
+extern void func_802EF084(void), func_802EDFBC(void), func_802ED55C(void);
+extern void temple_map(void), pickup_manager(void);
+
+/* The cloned process reads the actor word as a delay. The stream word
+ * also carries a small integer here, zero for the first column only. */
+#define START_COLUMN(id, stream_word) {                     \
+    g_current_controller->actor = (Actor *)60;              \
+    g_current_controller->stream = (byte *)(stream_word);   \
+    g_current_controller->args[6] = (id);                   \
+    g_current_controller->args[7] = 324;                    \
+    controller_clone_alloc(0x15, func_802EFCC4);            \
+}
+
+void func_802EE650(void)
+{
+    int i;
+    byte *p;
+    int value;
+
+    field_800C11B2 = 0;
+    field_8009FC54 = 0;
+    if (*field_802C1790 > 0)
+        func_80037CD0(0);
+    value = 1;
+    p = field_800C2458;
+    for (i = 255; i >= 0; --i)
+        p[i] = value;
+    field_800C2458[13] = 0;
+    field_800C2458[12] = 0;
+    value = 1;
+    p = field_801AE580;
+    for (i = 255; i >= 0; --i)
+        p[i] = value;
+    for (i = 399; i >= 0; --i)
+        field_801AE720[i].value = -1;
+    if (field_802C1A8C)
+        field_802F19E8 = palette_acquire(pickup_resources + 0xD1A4, 256, 0);
+
+    if (g_stage_selector >= 2) {
+        field_801AE720[1].value = 0;
+        scene_trigger[19].active = 0;
+    }
+    if (g_stage_selector >= 3)
+        for (i = 7; i >= 0; --i)
+            field_801AE720[i].value = 0;
+    if (g_stage_selector == 5) {
+        scene_trigger[0].flags &= ~0x80;
+        field_802E729C[16].y -= 870U;
+        field_80111FF8[296].y -= 870U;
+        field_80111FF8[330].y -= 870U;
+        controller_clone_alloc(0x15, func_802EF890);
+    }
+
+    field_800C2458[16] = 1;
+    field_800C2458[15] = 0;
+    field_800C2458[14] = 0;
+    field_800C2458[7] = 0;
+    field_800C2458[6] = 0;
+    START_COLUMN(0x137, 0);
+    START_COLUMN(0x138, 60);
+    START_COLUMN(0x139, 60);
+    START_COLUMN(0x13A, 60);
+    func_800366B4();
+    controller_clone_alloc(0x15, temple_map);
+    controller_clone_alloc(0x15, func_802EF9BC);
+    controller_clone_alloc(0x15, func_802EF084);
+    if (g_stage_selector == 1)
+        controller_clone_alloc(0x15, func_802EDFBC);
+    else
+        field_8009FBE8 = 0;
+    controller_clone_alloc(0x15, func_802ED55C);
+
+    if (difficulty <= 0)
+        g_current_controller->arg0 = 7;
+    else
+        g_current_controller->arg0 = 4;
+    g_current_controller->records = temple_records;
+    controller_clone_alloc(0x15, pickup_manager);
+}

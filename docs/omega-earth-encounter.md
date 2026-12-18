@@ -87,3 +87,35 @@ shared bytes or external transfers to their interiors in the same census.
 python3 tools/workbench.py check global 80068DC4 80069164 src/earth_attack.c --dir build/omega/80068DC4
 python3 tools/workbench.py check global 80069164 80069408 src/earth_attack.c --dir build/omega/80069164
 ```
+
+## Grab and release
+
+Resident 80069A20–80069DBC adds **924 exact bytes**, bringing this Earth
+sequence to **3,220**. The direct call at 80068B84 lies inside the
+8006881C decision routine on the same Earth route. The interval is
+contiguous and has no shared bytes, open edges or external transfers
+to its interior in the baseline census.
+
+* Stream 9 steps forward with 800672B0. While the player is uncaught,
+  frame 19 switches to the reverse step at 80067754. Frames 15 through
+  18 can catch the player, reset the direction, and install 80069408.
+  At frame 44 the code sets player argument 6 to 1 and dispatches the
+  matched release routine 80069730. The wait and direction-dependent
+  exit checks are retained.
+* The region descriptor at 800A4C50 begins with index 14. The already
+  matched 80066EB0 indexes 0x48-byte records at 8010BCA0 and scales
+  their X and Y offsets by 0xE0. For record 14 those fields are at
+  0x41C and 0x420, the two offsets used here to move the player. The
+  shift back to fixed-point uses unsigned arithmetic so negative offsets
+  retain the target bit pattern.
+* Binding the initialized direction flag to its observed callee-saved
+  register s1 follows the existing `special.c` convention. Without the
+  binding, GCC folds the nonzero conversion at the loop tail, losing
+  one instruction word and changing both branch delay slots. No incoming
+  register value is assumed and the binding emits no inline instructions.
+
+```sh
+python3 tools/workbench.py check global 80069A20 80069DBC src/earth_grab.c --dir build/omega/80069A20
+```
+
+Clean workbench and normal manifest relocation matched at GCC `-O2`.
