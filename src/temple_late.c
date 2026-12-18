@@ -8,6 +8,11 @@ extern short g_stage_selector;
 extern byte field_800C2458[], field_801AE580[];
 extern Trigger *scene_trigger;
 
+void func_802ECEEC(void)
+{
+    field_800C2458[5] = 0;
+}
+
 void func_802EEF28(void)
 {
     int target = 0x78300;

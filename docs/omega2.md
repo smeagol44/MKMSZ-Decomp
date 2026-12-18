@@ -14,6 +14,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#76](https://github.com/smeagol44/MKMSZ-Decomp/pull/76) [Audio](omega2-tracks.md) | 15 | 5,072 | 1,760 | 449,016 | 55.3038% | 116,716 |
 | [#77](https://github.com/smeagol44/MKMSZ-Decomp/pull/77) Six stage banks | 9 | 10,060 | 1,769 | 459,076 | 56.5429% | 106,656 |
 | [#78](https://github.com/smeagol44/MKMSZ-Decomp/pull/78) Resident graphics and actions | 9 | 9,760 | 1,778 | 468,836 | 57.7450% | 96,896 |
+| [#79](https://github.com/smeagol44/MKMSZ-Decomp/pull/79) Contact and stage hazards | 7 | 7,484 | 1,785 | 476,320 | 58.6667% | 89,412 |
 
 ## Checks
 
@@ -73,3 +74,14 @@ The three [draw callbacks](omega2-resident.md) add 5,260 bytes. The
 and the [Earth exit](omega2-earth.md) adds 1,196. The queue node
 and cursor declarations now cover all three kinds and six prior
 functions. Only the callbacks themselves contribute new bytes.
+
+### Collision and contacts · #79
+
+[Fire](omega2-flame.md) adds 3,428 bytes in two processes that
+increment incoming registers. [Temple](omega2-wave.md) adds 1,392.
+[Resident collision and contact](omega2-combat.md) add 2,664.
+The two Fire functions and 8004F468 account for 3,996 constrained
+bytes. The Fire counters retain their unknown initial phase. Both
+are captured with zero-instruction constraints, as in
+[the Wind process](task10-wind.md). The contact launch instead
+binds an initialized local for the last call.
