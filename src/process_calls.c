@@ -22,7 +22,7 @@ extern void func_80055800(void);
 extern void func_80055E54(int threshold);
 extern void func_80057AD0(void);
 extern void func_80059690(int);
-extern void func_800802A4(void);
+extern void func_800802A4(int);
 extern void func_800804F4(int, int);
 extern void func_800807D4(int);
 
@@ -81,7 +81,7 @@ void func_80055FE0(void)
 }
 
 void func_80059670(void) { func_80028564(); }
-void func_80064A38(void) { func_800802A4(); }
+void func_80064A38(int id) { func_800802A4(id); }
 void func_80064A58(void) { func_800804F4(1, 3); }
 void func_80064A7C(void) { func_800807D4(1); }
 void func_80069408(void)
