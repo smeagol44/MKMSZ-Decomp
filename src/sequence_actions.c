@@ -8,7 +8,7 @@ extern byte *func_8002FE54(u16, short);
 extern void func_80031070(u16), func_80030378(int), func_800303D8(void);
 extern int animation_advance(byte *);
 extern void func_800471C0(u32, u32, int), func_80048A5C(u32, u32);
-extern void func_8007F19C(void), func_8007F548(void);
+extern void func_8007F19C(int), func_8007F548(void);
 
 void func_80028D10(void)
 {
@@ -88,7 +88,7 @@ void func_80057AD0(void)
     gameplay_sfx_wrapper(0x49, 0, func_80064FA4());
 }
 
-void func_800649D8(void) { func_8007F19C(); }
+void func_800649D8(int id) { func_8007F19C(id); }
 void func_800649F8(void) { func_8007F548(); }
 
 typedef struct {

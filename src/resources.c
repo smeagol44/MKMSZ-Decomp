@@ -2,16 +2,11 @@
 /* Partial views of texture slots, palette handles and their independent cache. */
 typedef unsigned int u32;
 typedef unsigned char byte;
-typedef struct { short storage, busy; } TextureSlot;
-typedef struct {
-    short flags, field2, width, height, draw_w, draw_h;
-    TextureSlot slot;
-} Texture;
+#include "upload_queue.h"
 typedef struct { short index, active, size, field6; } Handle;
 typedef struct { byte *source; short refs, handle; } Palette;
 
-extern Texture textures[];
-extern u32 texture_ptr[], texture_top, resource_floor, texture_mode;
+extern u32 texture_top, resource_floor, texture_mode;
 extern Handle handles[];
 extern Palette cache[];
 extern short palette_sizes[];
@@ -183,14 +178,6 @@ void palette_free(short id)
     h->active = -1;
     palette_sizes[h->index] = 0;
 }
-
-typedef struct {
-    byte *source;
-    int kind, slot, count, field10;
-} Upload;
-
-extern Upload upload_queue[];
-extern int upload_index;
 
 void func_8001D6EC(int kind, byte *source, int slot, int count, int arg)
 {

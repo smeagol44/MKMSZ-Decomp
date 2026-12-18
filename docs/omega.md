@@ -17,6 +17,7 @@ An open PR contributes nothing to merged main until accepted.
 | [Events #72](https://github.com/smeagol44/MKMSZ-Decomp/pull/72) | 17 | 23,092 | 1,699 | 410,804 | 6.7244 | 26,596 |
 | [Reactions #73](https://github.com/smeagol44/MKMSZ-Decomp/pull/73) | 14 | 11,324 | 1,713 | 422,128 | 8.1191 | 15,272 |
 | [Actions #74](https://github.com/smeagol44/MKMSZ-Decomp/pull/74) | 18 | 18,360 | 1,731 | 440,488 | 10.3805 | 0 |
+| [Sequences #75](https://github.com/smeagol44/MKMSZ-Decomp/pull/75) | 14 | 3,456 | 1,745 | 443,944 | 10.8062 | 0 |
 
 ## Verification
 
@@ -237,6 +238,85 @@ The Wind facing helper has mixed argument setup. The callers retain
 their observed register behavior through a period C declaration. This
 is a target-specific reconstruction.
 
+## Sequence controls, rendering and verification · #75
+
+The [eleven IDO matches](omega-wess.md) add 1,612 bytes. Querying by
+sequence and querying by handle look similar, but return different
+values on the initial failure path. Keep both wrappers' argument
+forwarding, the active-slot count and the original interrupt nesting.
+The SDK interrupt primitives remain external.
+
+Two [rendering routines](omega-render.md) add 1,620 bytes. The producer,
+suppressor and drain share an [upload record](../src/upload_queue.h).
+Suppression skips older writes to the same destination. Single-upload
+mode bypasses it. The gradient recalculates the inner edge between
+primitives. The [vector iteration](omega-vector-root.md) adds 224
+bytes using the existing GCC debug profile and the signed wide
+division helper. All sixteen iterations remain in place.
+
+The checks reproduced all three images, retained all 1,733 earlier
+report rows and passed all 139 tests. Four new negative and positive
+tests cover bank identity, immutable previous reports, non-exact
+entries and digest validation. The earlier checkpoints used the
+135 tests available on those branches.
+
+### Repeat the cumulative check
+
+Save the mixed build's functions-O2.json outside build on b2a03e3.
+After the normal verification commands above, run the following on
+this tree. Use a prior milestone's report and omit the points argument
+for a per-PR breakdown.
+
+```sh
+python3 tools/verify_growth.py ../baseline.json --points 10
+```
+
+[The audit](../tools/verify_growth.py) verifies all three image hashes,
+the frozen denominator, each scoped interval against the mixed image,
+all earlier rows and every digest. It compares integer byte counts
+before rounding percentages. It consumes completed build outputs and
+does not run the compilers or substitute for review.
+
+| Scope | New functions | Added bytes |
+|---|---:|---:|
+| Resident | 62 | 36,304 |
+| Bridge | 7 | 5,684 |
+| Earth | 7 | 8,284 |
+| Fire | 5 | 5,172 |
+| Fortress | 4 | 10,680 |
+| Prison | 3 | 3,812 |
+| Temple | 4 | 4,528 |
+| Water | 4 | 2,756 |
+| Wind | 9 | 10,516 |
+| Total | 105 | 87,736 |
+
+The final verified tree clears the whole-instruction target by 6,544
+bytes. The two existing nonmatches still use assembly. The stack is
+for technical review in ascending PR order. No merge is assumed.
+
+Of the 105 additions, 94 use GCC and 11 use IDO. Four GCC entries
+use the existing debug profile (1,252 bytes). Two separate entries
+use fixed registers (1,444 bytes), so the gain without those two
+is still 86,292 bytes. The original assembly fallbacks are
+actor_list_insert and func_8006A594, totaling 648 bytes. The compiler
+warning set in the mixed build is unchanged from b2a03e3 after
+normalizing line numbers. The external-SDK and mixed function reports
+agree at every milestone.
+
+### Review notes
+
+For each checkpoint the implementation, manifest and digest set were
+compiled in isolated work directories. The earliest two verification
+runs preceded a report-only fix in tools/coverage_map.py. That fix
+assigns human-readable subsystem groups to the new resident units.
+No input to the compiler or linker changed. The test suite passed
+on the corrected classifications. A comparison from a shared scratch
+directory was discarded because parallel compiler jobs reused names.
+
+Recheck the merge base if the stack is rebased. Each PR is based on
+the preceding branch. Verify the effective diff at each step before
+merging, especially if earlier commits are squashed.
+
 ## Open work
 
 Keep 80044CB4, 80047E10 and Fire 802EEF98 outside coverage under the
@@ -246,3 +326,23 @@ first Fire sound message has an unresolved path around initialization.
 Opus retains 80025ED4 and 80056A8C. Check #68 for updates before taking
 new entries. No runtime trace or alteration of the original media is part
 of this campaign.
+
+### Leads retained for the next campaign
+
+The following are **unpromoted**. Recheck them against the incoming
+tree before allocating work. No experimental byte is in the totals.
+
+| Candidate | Evidence still needed |
+|---|---|
+| Fire 802EE210 | Trace a potentially null clone through +0x6F4 to 8003ABF8. The consumer uses the pointer. |
+| Earth 802ED05C and 802ED364 | Prove the current actor exists on the allocation failure path. The existing allocator evidence rules out assuming success. |
+| 80023180 and 8002365C | A texture index of -1 would send a halfword write to 802E83E8. Establish the owner and semantics of that write. |
+| 8005BFB0 and 80035578 | Resolve the first reads of incoming fp and s4 respectively. Do not invent an initial value. |
+| 8000D468 | The first input comparison consumes incoming s7. The current trial also misses the exact double pad sample and scheduling. |
+| 8007DEE8 and 80083CC4 | Establish the entry chain through 8007D9B0 and the division helper signedness respectively. |
+| 8006881C and 8006A594 | The Earth callers still differ after the child matches. Review their separate frame and register choices. |
+
+The recurring allocation questions were raised in #68. No promotion
+exception has been used. The other research repositories remain
+read-only in this campaign. The signed trigger-count correction is
+recorded in [the Wind evidence](omega-wind-event.md) for their owners.

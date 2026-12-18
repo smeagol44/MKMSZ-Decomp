@@ -1,15 +1,7 @@
 typedef unsigned int u32;
 typedef unsigned char byte;
 
-typedef struct {
-    byte *source;
-    int kind, slot, count, field10;
-} Upload;
-
-extern Upload upload_queue[];
-extern int upload_index;
-extern u32 texture_ptr[];
-extern u32 field_802E73E0[];
+#include "upload_queue.h"
 
 void func_8001DA98(void)
 {
