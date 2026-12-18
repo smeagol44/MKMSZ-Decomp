@@ -1,6 +1,4 @@
-typedef unsigned int u32;
-typedef struct { u32 w0, w1; } Gfx;
-typedef struct { Gfx *dl; int f4; int f8; int fC; int f10; } Rec20;
+#include "draw_queue.h"
 typedef struct { u32 addr; u32 f4; } Seg8;
 typedef struct {
     u32 type, flags;
@@ -12,7 +10,6 @@ typedef struct {
     u32 *data_ptr; u32 data_size;
     u32 *yield_data_ptr; u32 yield_data_size;
 } OSTask;
-extern Rec20 field_802C1B38[];
 extern Seg8 field_80111FE0[];
 extern int D_802E7DAC;
 extern char D_80098340[];

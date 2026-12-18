@@ -1,25 +1,16 @@
-typedef unsigned short u16;
-typedef unsigned char byte;
-typedef struct Node {
-    struct Node *next;
-    byte pad4[0x46];
-    u16 field4A;
-    byte pad4C[0xC];
-} Node;
-
-extern Node *field_802C1BB8;
-extern Node field_802D0E40[];
+#include "draw_queue.h"
+extern DrawNode *field_802C1BB8;
 extern int field_802E8234;
 
 void func_8001EAE4(int key)
 {
-    Node *p;
+    DrawNode *p;
     int found = 0;
     if (field_802E8234 < 999) {
         key &= 0x3FF;
         p = &field_802D0E40[key];
         while (p->next) {
-            if (p->next->field4A == ((volatile Node *)field_802C1BB8)->field4A) {
+            if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
                 found = 1;
                 break;
             }
