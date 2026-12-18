@@ -46,9 +46,10 @@ typedef struct Actor {
     byte *base;
     u16 texture_copy, palette;
     signed char channels[3][4];
-    byte padAC[2];
+    short fieldAC;
     u16 fieldAE;
-    byte padB0[0x28];
+    short fieldB0;
+    byte padB2[0x26];
     int fieldD8;
     struct Pickup *fieldDC;
     u32 fieldE0, fieldE4;
@@ -80,7 +81,9 @@ typedef struct Controller {
     void *field650;
     u16 field654;
     u16 field656, field658;
-    byte pad65A[0x26];
+    byte pad65A[0xE];
+    int field668, field66C;
+    byte pad670[0x10];
     u32 field680;
     struct Controller *field684;
     byte pad688[4];
