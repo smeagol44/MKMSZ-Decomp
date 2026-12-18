@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "event_region.h"
 #include "pickup.h"
@@ -21,7 +22,6 @@ extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
-extern int func_80065CE0(int);
 extern void func_80071500(void);
 extern void func_8007F548(void);
 extern void func_80080A88(int, int, int);

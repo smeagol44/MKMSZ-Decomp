@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "stage_storage.h"
 #include "action_calls.h"
 extern int D_8009FBEC;
@@ -31,7 +32,6 @@ extern void func_80011780(void);
 extern void func_80016768(void);
 extern void func_80017F78(int, int, int);
 extern void palette_cache_reset(void);
-extern void palette_upload(byte *source, short count, short id, short mode);
 extern int stage_id;
 extern void func_8000D6B0(void);
 extern void func_8001205C(void);

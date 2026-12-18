@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
 #include "action_calls.h"
 /* 0x48-byte records addressed through field_80111FF8 (layout as in
@@ -114,12 +115,9 @@ extern signed char field_802C187B;
 extern short field_802F664C[];
 extern short D_800A5F50;
 extern int wind_records[];
-extern u32 func_80065CE0(int);
 extern int raw_file_load(int, void *);
 extern void func_802F2A68(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
 extern int func_8000322C(byte *p);
-extern void func_8001BF70(int source, short width, short height, short slot);
-extern void palette_upload(byte *, short, short, short);
 extern short palette_acquire(byte *, short, short);
 extern void func_80080A88(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
@@ -193,12 +191,12 @@ void overlay_wind_func_802ECE30(void)
             int v = func_8000322C(base + *p++);
             byte *q;
 
-            func_8001BF70(v, (((u16 *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+            func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
             q = field_80291C10 + p[2];
             /* The volatile read keeps the ROM's full-word load into i; a plain
              * read is narrowed to lh. */
             i = *(volatile int *)q;
-            palette_upload(q + 4, i, 0x8F, 0);
+            palette_upload(q + 4, (short)i, 0x8F, 0);
         }
         for (i = 0; i < D_80291C04; i++) {
             for (j = 0; j < 8; j++)

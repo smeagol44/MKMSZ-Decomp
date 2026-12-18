@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "stage_storage.h"
 #include "actors.h"
 typedef struct {

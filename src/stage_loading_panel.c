@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "matrix_ops.h"
 #include "action_calls.h"
 extern Actor *actor_alloc(void);
@@ -28,7 +29,6 @@ extern int field_8009A618, field_8009A61C;
 extern void func_800707EC(void *);
 extern void func_80071088(void *);
 extern void func_800710F0(void *arg);
-extern void palette_upload(byte *source, short count, short id, short mode);
 extern void presentation_setup(int x, int y, int arg);
 extern u32 texture_mode;
 extern int view_divisor;

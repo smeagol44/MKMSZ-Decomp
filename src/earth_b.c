@@ -1,8 +1,9 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 
 /* Earth overlay functions (Task 8B W5). Names are analysis labels. */
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
-extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int raw_file_load(int, void *);
 extern byte field_8009F988[];

@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 /* Partial views of texture slots, palette handles and their independent cache. */
 typedef unsigned int u32;
 typedef unsigned char byte;
@@ -23,7 +24,6 @@ extern void func_8001D7F0(int);
 int palette_new(byte *, short, short);
 void palette_free(short);
 
-extern void func_8001BF70(int, short, short, short);
 extern void func_8001C110(int, short, short, short);
 
 void func_8001C0AC(short a, short b, short slot)
@@ -142,8 +142,9 @@ void palette_release(short id)
     }
 }
 
-void palette_upload(byte *source, short count, short id, short mode)
+void palette_upload(byte *source, int countWord, short id, short mode)
 {
+    short count = countWord;
     Handle *h;
     if (count > 256) count = 256;
     if (!palette_mode) count = 256;

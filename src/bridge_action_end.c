@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "pickup.h"
 
@@ -24,7 +25,7 @@ extern void func_80067CD0(byte *, int), func_80067C34(void);
 extern void func_80037CA0(void), pickup_presentation_spawn(void);
 extern void controller_remove_masked(u16, u16);
 extern void func_8000D8DC(void), func_80071500(void);
-extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int raw_file_load(int, void *);
 

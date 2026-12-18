@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 typedef unsigned int u32;
 typedef unsigned char byte;
 typedef struct { short storage, busy; } TextureSlot;
@@ -10,7 +11,7 @@ extern u32 texture_ptr[], resource_floor, texture_mode;
 extern void func_8001D6EC(int, byte *, int, int, int);
 extern void func_8001D7F0(int);
 
-void func_8001BF70(int source, short width, short height, short slot)
+void func_8001BF70(int source, int width, short height, short slot)
 {
     Texture *t = &textures[slot];
     if (!(t->draw_w = width & 0xFF)) t->draw_w = 0x100;

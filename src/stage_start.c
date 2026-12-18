@@ -1,4 +1,6 @@
+#include "resource_calls.h"
 #include "action_calls.h"
+#include "actor_slots.h"
 /* Stage start process. Overlay code is loaded at the shared base, then
  * entered through fixed overlay addresses. */
 extern void overlay_target_802ECE30(void), overlay_target_802EE650(void),
@@ -11,7 +13,7 @@ extern byte overlay_end_802F1AE0[];
 extern void func_80016D1C(void), func_8007F548(void), func_8000E000(int), func_8000D940(void);
 extern void func_8001B928(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
-extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *func_80070710(void *, int, int);
@@ -20,7 +22,6 @@ extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void func_80063E70(int), func_80063E90(void), func_80000A48(int);
-extern void palette_upload(byte *, short, short, short);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void),
     func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
 extern void func_800615D8(int), func_8007FCBC(signed char), func_8007FA70(signed char);
@@ -347,11 +348,6 @@ extern int field_800A1620;
 extern void func_800649F8(void), func_8001710C(void);
 extern byte field_802F6860[], field_802F6A20[], overlay_end_802F6A20[], field_800B30E4[];
 extern byte *field_802C19DC, *field_802909AC;
-typedef struct {
-    short value;
-    byte pad[6];
-} SlotView;
-extern SlotView field_801AE720[];
 typedef struct {
     int value;
     byte pad[8];

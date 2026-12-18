@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "matrix_ops.h"
 /* Task 8B W1. Stage setup processes next to stage_start.c: they reset the
@@ -5,14 +6,13 @@
  * actors and processes. Struct views are local observations. */
 extern void func_8001B928(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
-extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_80002DC8(byte *), func_80002DA8(byte *);
 extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void func_80063E70(int), func_80063E90(void), func_80000A48(int);
-extern void palette_upload(byte *, short, short, short);
 extern void func_8005BFB0(void), func_8004DBF0(void), func_80072800(void), func_80061678(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);

@@ -1,9 +1,10 @@
+#include "resource_calls.h"
 #include "stage_storage.h"
 #include "actors.h"
 #include "matrix_ops.h"
 extern void func_8007F548(void), func_8001B928(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void);
-extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_80002DC8(byte *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_800707EC(void *);

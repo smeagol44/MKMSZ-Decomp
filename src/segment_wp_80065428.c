@@ -1,9 +1,9 @@
+#include "resource_calls.h"
 #include "actors.h"
 
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern int raw_file_load(int id, void *dst);
 extern u32 arena_bump_alloc(u32 size);
-extern u32 func_80065CE0(int);
 extern void func_80037CD0(int);
 extern void func_800380EC(void);
 extern void func_802EE34C(void);

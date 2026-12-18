@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "restart.h"
 extern byte D_802F220C;
@@ -18,7 +19,6 @@ extern int field_802C1928;
 extern Actor *field_802C19C8;
 extern void func_8000D8DC(void);
 extern void func_80063BB4(void);
-extern int func_80065CE0(int i);
 extern void func_802F059C(void);
 extern void func_802F079C(void);
 extern int raw_file_load(int id, void *dst);
