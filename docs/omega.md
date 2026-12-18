@@ -1,0 +1,95 @@
+# Absolute Zero · Omega
+
+[Coordination and review](https://github.com/smeagol44/MKMSZ-Decomp/issues/68) · [Progress history](progress-history.tsv)
+
+Coverage uses disjoint USA Rev. 0 CPU ranges keyed by bank and entry.
+The fixed denominator is 811,908 bytes. Ten percentage points require
+81,190.8 bytes, or **81,192** rounded up to a whole instruction. The
+target is **437,400** bytes. The totals below describe verified trees.
+An open PR contributes nothing to merged main until accepted.
+
+| Tree | New exact functions | Added bytes | All exact | Matching bytes | Gain in points | Bytes left |
+|---|---:|---:|---:|---:|---:|---:|
+| b2a03e3 after #67 | 0 | 0 | 1,640 | 356,208 | 0 | 81,192 |
+| [Resident #69](https://github.com/smeagol44/MKMSZ-Decomp/pull/69) | 11 | 7,808 | 1,651 | 364,016 | 0.9617 | 73,384 |
+
+## Verification
+
+Every listed tree passed the stock comparison for assembly, mixed and
+external SDK. The common SHA-256 is
+`9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6`.
+The initial 1,642 report rows include 1,640 exact functions and two
+assembly fallbacks. The comparisons preserve the entire original report,
+including both nonmatches. External SDK bytes and reconstructed data
+never enter the numerator. No game execution is claimed.
+
+Use the [pinned dependencies](sources.md) and the [build instructions](../README.md#build).
+With the local stock file at baserom.z64 and ultralib at ../ultralib,
+run the following on each revision. Keep a copy of the baseline report
+outside build before changing revisions. Use separate checkouts for
+parallel runs because the compiler and test suite share scratch names.
+
+```sh
+make census
+cmp config/census.json build/census.json
+make test
+make verify
+python3 tools/progress.py --census
+make verify-sdk
+python3 tools/progress_dashboard.py --check
+# Save build/functions-O2.json as ../baseline.json on b2a03e3 first.
+python3 - <<'PY'
+import json
+from pathlib import Path
+base = json.loads(Path('../baseline.json').read_text())
+now = json.loads(Path('build/functions-O2.json').read_text())
+assert len(base) == 1642 and now[:len(base)] == base
+hashes = dict(reversed(line.split()) for line in Path('config/matches.sha256').read_text().splitlines())
+assert hashes == {r['scope'] + '/' + r['name']: r['sha256'] for r in now if r['exact']}
+print(len(hashes), sum(r['emitted'] for r in now if r['exact']))
+PY
+```
+
+## Resident processes · #69
+
+The [combat notes](omega-combat.md) cover six processes (3,596 bytes).
+The [scene notes](omega-far.md) cover two connected reactions (1,380).
+The remaining three entries below came from contiguous, closed,
+unshared ranges in the original census. All use GCC 2.7.2 at -O2.
+
+| Entry | Exclusive end | Bytes | Independent root |
+|---|---|---:|---|
+| 8000D940 | 8000E000 | 1,728 | Class 0x15 clone at 8000E190 and seven other stage starts |
+| 800145D8 | 8001481C | 580 | Direct call at 80012E60 |
+| 80016B10 | 80016D1C | 524 | Direct call at 8000D2A8 in the process launched at 80035EC8 |
+
+* **Loading panel.** Keep the last position and draw calls inside each
+  arm. Factoring them into common assignments lets GCC merge the preceding
+  draw, shortening the function by 108 bytes. The twelve slots at
+  800AA2F0 include two defaults at 6 and 7. All 48 bytes of the relocated
+  table were verified independently. The actor return is stored unchanged
+  without dereference. The two empty callees at 800707CC and 800707EC
+  now accept the arguments emitted here and in stage_start_w1.c. The
+  latter takes an address at sp+0x18 and reads no bytes. The eight bytes
+  before that local have unknown purpose.
+* **Input setup.** Stock performs sixteen interleaved halfword writes
+  per bank. The menu view of 801114C8 covers only the first eight.
+  Keep the high-bit mask unsigned. The short cast before widening the
+  first sample makes GCC sign-extend it across the second call. 8008E910
+  reads CP0 Count on each call. The second seed takes bits 5–20.
+* **Fresh-flow initialization.** The two option reads are unsigned at
+  800A5FAC and signed at 800A5FAA. The latter is reduced by one for
+  lives. Preserve the repeated resets, including two clears of 800EEC1C.
+  A bounded search over the first seven independent stores using
+  tools/order_search.py with seed 1 recovered the saved-register load
+  order. No fixed register or compiler flag was needed.
+
+## Open work
+
+Keep 80044CB4, 80047E10 and Fire 802EEF98 outside coverage under the
+[Task 13 findings](task13.md). The allocator can return zero, and the
+first Fire sound message has an unresolved path around initialization.
+8005EF5C and 800786C0 remain held as documented in [Task 11](task11.md).
+Opus retains 80025ED4 and 80056A8C. Check #68 for updates before taking
+new entries. No runtime trace or alteration of the original media is part
+of this campaign.
