@@ -31,6 +31,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#94](https://github.com/smeagol44/MKMSZ-Decomp/pull/94) Synth timing and voice updates | 17 | 1,760 | 1,925 | 547,564 | 67.4416% | 18,168 |
 | [#95](https://github.com/smeagol44/MKMSZ-Decomp/pull/95) Save flow, decoder and audio frames | 12 | 7,076 | 1,937 | 554,640 | 68.3132% | 11,092 |
 | [#96](https://github.com/smeagol44/MKMSZ-Decomp/pull/96) Pose, glyph and gate updates | 19 | 9,948 | 1,956 | 564,588 | 69.5384% | 1,144 |
+| [#97](https://github.com/smeagol44/MKMSZ-Decomp/pull/97) Scene parsing and audio delay | 6 | 3,648 | 1,962 | 568,236 | 69.9877% | 0 |
 
 ## Checks
 
@@ -242,3 +243,65 @@ and [two-pass glyph mapper](omega2-ice.md) add 2,136 bytes.
 [Prison gates](omega2-prison.md) add 2,340 with a ten-frame package
 bound. [Thirteen filter and command functions](omega2-synth-filters.md)
 add 1,896 local bytes, including 468 with constraints.
+
+### Scene parsing and audio delay · #97
+
+The [scene and geometry parser](omega2-resident.md) contributes
+2,080 constrained bytes. The documented static check covers all
+17 stock scene inputs. [Five delay helpers](omega2-synth-delay.md)
+add 1,568 local bytes. Their call sites are in the optional audio
+path. The boot setup selects mode zero.
+
+## Cumulative result for review
+
+The stack adds **217 exact functions and 124,292 bytes** over #75,
+a gain of **15.3086 percentage points**. The resulting 568,236 bytes
+clear the instruction-aligned target by 2,504. The numerator includes
+only matching implementations in the local mixed build. Both original
+assembly fallbacks remain, totaling 648 bytes.
+
+| Location | New exact functions | New matching bytes |
+|---|---:|---:|
+| Resident | 197 | 103,344 |
+| Bridge | 5 | 5,028 |
+| Earth | 2 | 2,976 |
+| Fire | 3 | 4,992 |
+| Fortress | 1 | 428 |
+| Prison | 2 | 2,576 |
+| Temple | 3 | 1,740 |
+| Water | 2 | 2,100 |
+| Wind | 2 | 1,108 |
+| **Total** | **217** | **124,292** |
+
+### What transferred across functions
+
+The 38 functions larger than 1 KiB contribute 63,488 bytes. The
+largest is the 3,496-byte routine at 8001205C. Following the stage
+callers, scene packages and draw callbacks provided bounds and
+shared record layouts. The motion and combat group alone adds
+31,324 resident bytes.
+
+The compiler split is 123 GCC functions (96,008 bytes) and 94 IDO
+functions (28,284 bytes). Following the two audio drivers and
+checking private storage made the IDO batch possible. The GCC debug
+profile covers six additions (8,756 bytes). The per-unit assembler
+branch scheduling option covers 35 (6,552 bytes). These profile
+counts overlap the subsystem totals. Across the campaign, 33 entries
+use register or scheduling constraints (36,044 bytes). The other
+184 add 88,248 bytes. The 39 locally reconstructed audio library
+candidates account for 6,688 bytes. No external SDK bytes are added.
+
+### Remaining evidence gaps
+
+The [Bridge clone pilot](https://github.com/smeagol44/MKMSZ-Decomp/pull/89)
+is independent of this stack. Its 1,192-byte comparison contributes
+zero bytes here. [The synthetic exhaustion checks](omega2-clone-stores.md)
+establish attempted stores on forced empty pools. Natural reachability
+and a hang on hardware remain unconfirmed. Keep the Task 13 holds
+in force pending review.
+
+Other unpromoted leads include the frame loop at 80012E04, matrix
+scheduling at 8002732C and the incoming s3 on unrecognized modes at
+8001A60C. The synth pull starting at 80090FD0 still needs the
+80091004 ownership split resolved. Recheck the effective base and
+tree after each squash before taking the next PR.

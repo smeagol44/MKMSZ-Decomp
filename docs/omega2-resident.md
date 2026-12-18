@@ -273,3 +273,76 @@ This is constrained C. Bind the ignored argument to a0, the swap
 temporaries to v0 and v1 and the input words to t1 and a2. Empty
 register inputs retain the argument, mask and sample at the observed
 points. The callback and registrar match at GCC 2.7.2 -O2.
+
+## Scene parser
+
+[80002588](../src/scene_parser.c) occupies 2,080 bytes between the
+existing matches 80002540 and 80002DA8. Its sole census interval
+has no shared bytes or open edges. There are 15 direct calls,
+including Temple at 8000E478, Fire at 80010DAC and three Fortress
+calls at 8001264C, 80012810 and 800129B4. These pass the scene,
+optional geometry, object-table destination, vertex-table destination
+and count-table destination. Keep the existing Bounds pointer interface
+of the stage callers. The parser itself walks 0x48-byte objects.
+See the [scene layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md#stage-scene-file-and-camera-cell-tree-2026-12-11).
+
+* The two accepted magic values use 32 and 18 bytes per animation
+  record respectively. Mesh links use a zero-based index and -1 for
+  newly supplied quads. 8000353C replaces their corner positions
+  with indices into the deduplicated vertex arrays. The separately
+  shared 16-byte color records use one-based links, with zero for
+  new records. A chained link calls 80003138 and uses object 16's
+  pointer if it returns. Preserve the +3 bit 1 test before passing
+  the signed face halfword at +14 to 800240F0.
+* The 00112233 geometry stream has counted tables with 60, 184, 184,
+  60 and 24 bytes per record before the final count and pointer.
+  The fourth is the scene trigger table. A non-null stream reaches
+  8001CA60 even on a magic mismatch.
+* Constrained GCC 2.7.2 -O2 match. The volatile loop counter preserves
+  the repeated sp+10 reads. The empty input on the extra records
+  retains their base across the color pass. The empty memory barrier
+  preserves the order in which the geometry pointers are installed.
+  The branch at 800025D8 reaches 80002A90 without assigning s1 on
+  unsupported magic. On the supported path s1 is scene + 0x18 at
+  80002628 and remains so through 80000A48. The empty input after
+  the call and empty output at the join preserve these alternatives.
+  This retains the stock dependency on a valid pointer for any
+  malformed scene reaching the later loops.
+
+The following static check covers the 17 scene package IDs used by
+the stage and auxiliary callers. All have the first magic. Each
+non-empty reused mesh refers to an earlier object and there are no
+chained extra links. No runtime test or claim of support for malformed
+input is implied.
+
+```sh
+PYTHONPATH=tools python3 - "$ROM" <<'PY'
+import struct, sys
+from layout import read_rom
+from packages import decode
+rom = read_rom(sys.argv[1])
+for key in "28 2E 31 36 3D 44 4A 52 56 59 61 68 6B 70 76 7B 82".split():
+    start, end, flag = struct.unpack_from(">3I", rom, 0xA5010 + int(key, 16) * 12)
+    assert flag == 1
+    scene = decode(rom[start:end])[0]
+    magic, objects, faces = struct.unpack_from(">3I", scene)
+    assert magic == 0xAABBCCDD
+    total = frames = extras = 0
+    for i in range(objects):
+        offset = 0x18 + 72*i
+        count, ref = struct.unpack_from(">ii", scene, offset)
+        frames += max(0, struct.unpack_from(">h", scene, offset + 58)[0])
+        link, = struct.unpack_from(">i", scene, offset + 64)
+        if ref == -1:
+            total += count
+        elif count:
+            assert 0 <= ref < i
+        if link:
+            assert 1 <= link <= objects
+            assert struct.unpack_from(">i", scene, 0x18 + 72*(link-1) + 64)[0] == 0
+        else:
+            extras += count
+    assert total == faces
+    assert 0x18 + 72*objects + 32*frames + 36*faces + 16*extras <= len(scene)
+PY
+```
