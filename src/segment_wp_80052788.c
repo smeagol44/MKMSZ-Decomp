@@ -2,7 +2,8 @@
 extern int func_80031DDC(Controller *);
 extern void func_80034C8C(Actor *, int *, int *);
 
-int func_80052788(Controller *c, int limit)
+/* Each caller also supplies a third word, unused by this routine. */
+int func_80052788(Controller *c, int limit, int arg2)
 {
     int value1;
     int value2;

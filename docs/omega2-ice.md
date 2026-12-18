@@ -235,3 +235,24 @@ for start in starts:
     print(hex(start), hex(p), slots)
 PY
 ```
+
+## Save status dispatcher
+
+[8007AD84–8007AE18](../src/save_status.c) adds 148 bytes.
+The six direct callers include [8007816C](../src/pad_menus.c),
+which calls it at 800781C8 and 800782DC. The latter tests the
+return and retries on a nonzero response. The only outside interior
+references are the ordered six-slot vector at 800AF070, verified
+with the bounded dispatch at 8007ADA8. Cases 1, 4 and 6 call the
+[message panels](../src/message_panels.c) without arguments.
+The three other handlers take the caller's controller pointer.
+
+The unsigned test of status minus one also supplies the zero result
+for any value outside 1 through 6. Binding that initialized predicate
+to the return register lets GCC share the range check with the switch.
+Only the failing arm returns the predicate. All valid arms return the
+selected callee's result. There is no dependence on incoming v0.
+
+```sh
+python3 tools/workbench.py check global 8007AD84 8007AE18 src/save_status.c
+```

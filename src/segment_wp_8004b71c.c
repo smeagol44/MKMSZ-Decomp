@@ -5,7 +5,7 @@ extern Room *field_800C2568;
 extern int D_80290998;
 extern signed char field_801AE580[];
 
-short func_8004B71C(int width, int x, int y)
+int func_8004B71C(int width, int x, int y)
 {
     short best = -1;
     short i;

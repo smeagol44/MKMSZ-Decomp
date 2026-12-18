@@ -1844,3 +1844,10 @@ start	end	unit	name	status	compiler	scope
 8001AAE8	8001ACF4	actor_sprite	func_8001AAE8	match	gcc	global
 80067DF0	8006881C	earth_approach	func_80067DF0	match	gcc	global
 8006F9EC	8006FFC8	prison_encounter	func_8006F9EC	match	gcc	global
+80025370	80025498	stage_collision	func_80025370	match	gcc	global
+8002E538	8002E884	path_target	func_8002E538	match	gcc	global
+8003A694	8003A990	geometry_motion	func_8003A694	match	gcc	global
+80033914	80033BB4	reaction_choice	func_80033914	match	gcc	global
+8007AD84	8007AE18	save_status	func_8007AD84	match	gcc	global
+80048D90	8004903C	shinnok_actions	func_80048D90	match	gcc	global
+80035578	80035D34	continue_panel	func_80035578	match	gcc	global
