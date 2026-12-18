@@ -10,6 +10,7 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 | Bank | Entry | End | Bytes | Unit |
 |---|---|---|---:|---|
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
+| Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
 | Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
 | Global | 8006DCD4 | 8006E15C | 1,160 | encounter_walk |
@@ -90,3 +91,21 @@ restarts 8006F588. The local no-argument call alias preserves that
 site. There is no a0 setup after 80016008. The matched 8006E15C
 replaces a0 at 8006E160 before any read. Its separate short-argument
 view for callers that pass a state remains unchanged.
+
+## Resident 8006881C
+
+The [Earth encounter](omega-earth-encounter.md) establishes the direct
+call at 8006A710 and the bank-neutral resident relocation for the Earth
+802EF288 test. Player action 0x502 suppresses this decision. The sign
+test reads pose 14 +2C, encounter facing and both actors' X values.
+Both arms of the subsequent distance calculation read all four again.
+Inlined subtraction with opposite argument order preserved the two
+sets of reads. The pose offset here shifts left by eight directly,
+unlike the scaled anchor used later in 80069A20.
+
+The near test uses 0x4650 and action 0x210 or 0x215. Otherwise action
+0x305 can select stream 1 and write its byte-swapped second word to
+pose +44. Inlining the swap on the loaded word reproduced the store
+in the 80067BF4 call's delay slot. The proximity and counter paths
+clear controller +700 after 80069164. The remaining paths clear it
+before their tests of distance, actions and 80016008.

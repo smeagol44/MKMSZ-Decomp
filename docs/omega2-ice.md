@@ -151,3 +151,87 @@ python3 tools/workbench.py check global 800728B0 80073588 src/segment_8007_w4.c
 python3 tools/workbench.py check global 80073E74 80074084 src/segment_8007_w4.c
 python3 tools/workbench.py check global 800750F0 80075320 src/segment_8007_w4.c
 ```
+
+## Fortress player motion
+
+[802ED550–802ED6FC](../src/fortress_limit.c) adds 428 bytes.
+The class 58 hex clone in the [Fortress boss](omega-fortress-boss.md)
+loads this address at 802ED790 and 802ED794 and calls 8002830C at
+802ED7D8. Two apparent interior references have other explanations.
+The resident call at 8006DB08 is the [stage 4 Prison path](../src/stage_exits.c)
+to 802ED57C. At 8004B3C4 the subtraction of 2A00 hex applies to
+actor X loaded at 8004B3BC. It does not use the earlier high half.
+
+The process waits for action 303 hex, selects stream word two and
+starts signed motion according to render bit 4. Up to 35 waits follow.
+The two sign paths retain separate comparisons to 55730 hex, then two
+independent clamps run before stream word zero and the velocity reset.
+Using the offset local first for the word's address, as in
+[Earth](omega-earth.md), retained the second base load at 802ED698
+and 802ED6B0.
+
+```sh
+python3 tools/workbench.py check overlay_fortress 802ED550 802ED6FC src/fortress_limit.c
+```
+
+## Resident enemy command interpreter
+
+[80071500–800719C0](../src/enemy_commands.c) adds 1,216 bytes.
+The class 70 hex clone at 8000E688 passes 80071500 in a1.
+[Stage starts](../src/stage_start.c), [Bridge](../src/bridge_process.c)
+and [Fortress](../src/fortress_encounters.c) also install this process.
+The [reset helper](../src/utility.c) starts at the exclusive end.
+All internal references found outside the entry come from the ten
+ordered slots at 800AD7A0. The unsigned bound before 8007168C checks
+ten entries. Slot 5 and the out-of-range arm share the epilogue at
+8007198C. The workbench verified all ten local relocations and the
+catalogued vector digest. Those 40 data bytes do not count as code.
+
+* Each scan obtains the stream from 800C11E4 and computes two nested
+  rectangles. Mode 2 bypasses the checks. Mode 1 accepts the entire
+  outer rectangle, including the edges. Other modes exclude the
+  strict interior of the smaller rectangle.
+* Opcode 6 advances the [slot index](../src/actor_slots.h) even
+  when the mask at 802C1140 fails. Opcode 9 skips seven words without
+  advancing the index when the byte at 802F60A0 is set. The only
+  opcode 9 in the ten registered streams occurs in the Wind stream.
+  See the [Wind catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Wind.md).
+  The resident linkage label identifies this address without assigning
+  the byte to resident data. For 1 and the accepted path of 9 the
+  [constructor](../src/character_spawn.c) receives the sentinel one
+  through 800B9BDC. Only 1 sets 800A1690.
+* A slot with first halfword -1 gets its quota from the record,
+  concurrent limit from the first reset word and zero count and delay.
+  Later eligible visits decrement the delay. The comparison at +4
+  is signed. Only success from [800719F0](../src/segment_wp_800719f0.c)
+  spends quota, increments the count and rearms the delay from opcode
+  4. The shift pair passes the type as a signed halfword.
+  Assigning the index increment after the 800A1690 selection kept
+  the first word advance out of the jump delay slot. All ten prior
+  functions using the slot header retained their exact code.
+
+This stock check uses the [stream registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+and [record widths](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md).
+Each stream reaches its word sentinel and the largest reserves 20
+records, within the 400 slots initialized by the stage code.
+
+```sh
+python3 tools/workbench.py check global 80071500 800719C0 src/enemy_commands.c
+PYTHONPATH=tools python3 - <<'PY'
+import struct
+from layout import read_rom
+from workbench import region
+rom, reg = read_rom("baserom.z64"), region("global")
+sizes = {0:7, 1:7, 2:2, 3:2, 4:2, 6:8, 7:2, 8:1, 9:7}
+starts = (0x2D40,0x2EB8,0x2F9C,0x30E4,0x33A8,0x361C,0x3890,0x3A54,0x3A7C,0x3C88)
+for start in starts:
+    p = 0x800B0000 + start
+    slots = 0
+    while (cmd := struct.unpack_from(">I", rom, reg.start + p - reg.vma)[0]) != 0xFFFF:
+        if cmd == 9:
+            assert start == 0x30E4
+        slots += cmd in (0, 1, 6, 9)
+        p += sizes[cmd] * 4
+    print(hex(start), hex(p), slots)
+PY
+```

@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "stage_path.h"
 
 typedef struct {
     int x, y, z, width, height, field14;
@@ -13,19 +14,16 @@ typedef struct {
 } Floor;
 
 typedef struct { byte pad0[0xB8]; } Rope;
-typedef struct { byte pad0[0x270]; } Path;
 extern int D_80290998, D_80291C04, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
 extern Floor *field_800C2568;
-extern Path *field_802C0FA8;
 extern Rope *field_80111FF0;
 extern Block *field_802E729C;
 extern void func_80025230(void);
 int func_80025498(Block *, Actor *, Controller *);
 extern int func_800258FC(Rope *, Actor *, int, Controller *);
 extern int func_80025ED4(Floor *, Actor *, Controller *, int);
-extern int func_80026D40(Path *, Actor *, Controller *, int);
 extern void func_80027D50(void *);
 
 #define FLOOR_FLAGS(i) (*(u32 *)((u32)field_800C2568 + (i) * sizeof(Floor) + 0x94))

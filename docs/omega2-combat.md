@@ -95,3 +95,48 @@ local is assigned on both paths. Binding it to v0 reproduces the eight
 otherwise exchanged v0/v1 words. It is consumed before the next call
 and never depends on an incoming register. Count this entry as
 constrained C. The existing 8004F7F8 in the same unit still matches.
+
+## Attachment path and derivative
+
+| Entry | End | Unit | Bytes | Direct call sites |
+|---|---|---|---:|---|
+| 80026D40 | 8002732C | stage_path | 1,516 | 80024E30 |
+| 80027878 | 80027D50 | stage_path | 1,240 | 80013E70, 80018250 |
+
+The geometry dispatch passes a record, actor, controller and zero-based
+index. Its stride agrees with the multiplication by 0x270 at 80027880.
+The parser writes the count and pointer at 80002D54–80002D68. The
+[Wind platform](../src/wind_platform.c) disables the second record at
+0x4B8, or 0x270 + 0x248. The Wind event in [wind_c.c](../src/wind_c.c)
+moves the third threshold at 0x74C, or 2 × 0x270 + 0x26C. The shape in
+[stage_path.h](../src/stage_path.h) describes observed offsets. No claim
+is made about the number of populated points per level.
+
+[80026C28](../src/segment_wp_80026c28.c) fills the cubic basis.
+[80026C90](../src/segment_wp_80026c90.c) multiplies a row by that
+matrix, shifting each product before adding. Halving each resulting
+weight rounds toward zero. [80026CFC](../src/segment_wp_80026cfc.c)
+then applies the weights to four signed coordinates per axis.
+Together they implement fixed-point Catmull–Rom interpolation.
+The position and derivative outputs occupy alternating words during
+advancement. Attachment needs only the positions. Keep the common
+scratch word at sp+0x60 and the repeated writes to it.
+
+Attachment checks the global cooldown before the existing one-based
+actor index. The two endpoints use parameters zero and 0x2000.
+Preserve the redundant X comparisons, including the strict projected
+position test. At 80027280 the two endpoint differences and first
+absolute value remain even though both choices call 8002732C. The
+record threshold and final Y check both follow the search.
+
+At 80018250 the actor supplies index minus one, position and speed.
+The call passes actor X and Z addresses, a local Y and no tangent.
+80013E70 supplies all nine arguments including the tangent at 80111E74.
+A forward step to another segment discards the overshoot. Leaving at
+the top keeps it. Leaving at the bottom resets both index and fraction
+and sets the cooldown to two. Both exit cases still evaluate the curve
+and write the outputs. A disabled record or position below threshold
+returns before evaluation. The optional three halfwords receive the
+derivative, while the actor gets its X and Z components plus the result
+of 80003158 shifted by a quarter turn. Only a positive return can be
+incremented for flag 0x8000.

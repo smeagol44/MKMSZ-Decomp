@@ -1820,3 +1820,11 @@ start	end	unit	name	status	compiler	scope
 8007D860	8007D9B0	audio_8007D860	func_8007D860	match	ido	global
 8007CCEC	8007CEE0	audio_8007CCEC	func_8007CCEC	match	ido	global
 8006DCD4	8006E15C	encounter_walk	func_8006DCD4	match	gcc	global
+802F1D70	802F208C	wind_sources	wind_802F1D70	match	gcc	overlay_wind
+800321D0	80032580	reaction_motion	func_800321D0	match	gcc	global
+80032580	80032734	reaction_motion	func_80032580	match	gcc	global
+8006881C	80068BB4	earth_decision	func_8006881C	match	gcc	global
+80026D40	8002732C	stage_path	func_80026D40	match	gcc	global
+80027878	80027D50	stage_path	func_80027878	match	gcc	global
+802ED550	802ED6FC	fortress_limit	func_802ED550	match	gcc	overlay_fortress
+80071500	800719C0	enemy_commands	func_80071500	match	gcc	global
