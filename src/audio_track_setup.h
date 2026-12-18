@@ -16,7 +16,8 @@ typedef struct {
 
 typedef struct {
     short count;
-    unsigned char pad2[10];
+    unsigned char encoding, pad3;
+    unsigned length, offset;
     TrackEntry *tracks;
 } SequenceEntry;
 

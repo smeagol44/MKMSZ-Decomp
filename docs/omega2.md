@@ -21,6 +21,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#83](https://github.com/smeagol44/MKMSZ-Decomp/pull/83) Bank loading | 9 | 4,056 | 1,836 | 500,704 | 61.6700% | 65,028 |
 | [#84](https://github.com/smeagol44/MKMSZ-Decomp/pull/84) Sprite rendering and encounters | 7 | 9,264 | 1,843 | 509,968 | 62.8111% | 55,764 |
 | [#85](https://github.com/smeagol44/MKMSZ-Decomp/pull/85) Switches, motion and Continue | 7 | 5,388 | 1,850 | 515,356 | 63.4747% | 50,376 |
+| [#86](https://github.com/smeagol44/MKMSZ-Decomp/pull/86) Synthesis and sequence loading | 10 | 3,820 | 1,860 | 519,176 | 63.9452% | 46,556 |
 
 ## Checks
 
@@ -143,3 +144,11 @@ data. Neither contributes to the gain. [Motion](omega2-motion-inputs.md)
 and the [Continue panel](omega2-continue.md) add 3,416 bytes.
 The two motion inputs, 8002E538, the save predicate and the Continue
 panel use register constraints (4,408 bytes).
+
+### Synthesis and sequence loading · #86
+
+The [boot and SSEQ evidence](omega2-audio-boot.md) accounts for ten
+IDO entries and 3,820 bytes. The bounded initialization check covers
+both refresh modes. The second skipped stack load uses the same
+census checks as the bank loader with a distinct branch and frame
+offset. Unreferenced after-return roots remain excluded.

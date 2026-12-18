@@ -15,7 +15,8 @@ extern void func_8008F450(int, Queue *, void *), func_8008B430(Queue *, void *, 
     func_8008B770(int);
 extern int func_80087FEC(void), func_80088B10(int, int),
     func_80088DF0(int, int, void *, int, int);
-extern void func_80088B8C(int, int, int), arena_cold_init(void), func_8001B55C(void),
+extern int func_80088B8C(int, int, int);
+extern void arena_cold_init(void), func_8001B55C(void),
     func_800615D8(int), func_80012E04(void);
 void func_8008ECA0(Queue *, void **, int);
 

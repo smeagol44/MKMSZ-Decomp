@@ -1,8 +1,6 @@
 #include "audio_dma.h"
 #include "audio_frame.h"
 
-typedef struct { unsigned words[2]; } AudioCommand;
-extern AudioCommand *field_800BA3E0[];
 extern unsigned field_800BA450, field_800BA454, field_800BA45C;
 extern int field_800A8004;
 /* The end of boot code and the start of audio microcode coincide. */
@@ -30,7 +28,7 @@ int func_8007D4A8(AudioFrame *frame)
     }
     frame->length = ((field_800BA454 - (func_8008A3C0() >> 2) + field_800A8004) & 0xFFF0) + 16;
     if (frame->length < field_800BA450) frame->length = field_800BA450;
-    end = func_8008910C(field_800BA3E0[field_800A7F68], &count, output, frame->length);
+    end = func_8008910C(field_800BA3E0.commands[field_800A7F68], &count, output, frame->length);
     if (count > field_800BA45C) func_80083B7C(field_800B3D04, 0, 0);
 
     frame->task.type = 2;
@@ -40,8 +38,8 @@ int func_8007D4A8(AudioFrame *frame)
     frame->task.ucode = field_80098340;
     frame->task.ucodeData = field_800A94D0;
     frame->task.ucodeDataSize = 0x800;
-    frame->task.commands = field_800BA3E0[field_800A7F68];
-    frame->task.commandSize = (end - field_800BA3E0[field_800A7F68]) * sizeof(AudioCommand);
+    frame->task.commands = field_800BA3E0.commands[field_800A7F68];
+    frame->task.commandSize = (end - field_800BA3E0.commands[field_800A7F68]) * sizeof(AudioCommand);
     frame->task.stack = 0;
     frame->task.stackSize = 0;
     frame->task.output = 0;
