@@ -239,3 +239,9 @@ source-audit:
 
 portability:
 	$(PYTHON) tools/portability.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+# Native synthetic fixtures only. Keep the reserved pc goal separate.
+PICKUP_CC ?= gcc
+.PHONY: pickup-predict
+pickup-predict:
+	$(PYTHON) tools/pickup_replay.py --cc "$(PICKUP_CC)"
