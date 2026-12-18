@@ -11,7 +11,8 @@ branch snapshot. Only accepted changes count toward merged main.
 | Snapshot | Added functions | Added bytes | Exact functions | Matching bytes | Coverage | Still needed |
 |---|---:|---:|---:|---:|---:|---:|
 | Main at #75 | 0 | 0 | 1,745 | 443,944 | 54.6791% | 121,788 |
-| [Audio](omega2-tracks.md) | 15 | 5,072 | 1,760 | 449,016 | 55.3038% | 116,716 |
+| [#76](https://github.com/smeagol44/MKMSZ-Decomp/pull/76) [Audio](omega2-tracks.md) | 15 | 5,072 | 1,760 | 449,016 | 55.3038% | 116,716 |
+| [#77](https://github.com/smeagol44/MKMSZ-Decomp/pull/77) Six stage banks | 9 | 10,060 | 1,769 | 459,076 | 56.5429% | 106,656 |
 
 ## Checks
 
@@ -53,3 +54,12 @@ boundary review](https://github.com/smeagol44/MKMSZ-Decomp/pull/22).
 The collision core at 8002BADC calls the controller allocator on two
 paths and writes through the returned pointer. Its 9,520 bytes stay
 outside the count pending the same [allocation proof](task13.md).
+
+### Stage batch · #77
+
+[Bridge](omega2-ice.md) adds 2,740 bytes, [Water and Temple](omega2-wave.md)
+add 2,448 and [Fire and Wind](omega2-flame.md) add 1,876.
+[Earth and the resident reaction](omega2-earth.md) add 2,996. The
+Fire sequence uses the established single-function debug profile.
+The change to 800627B0 accounts for its fifth argument. The moving
+record view is shared with 800366B4. Both retain their earlier code.
