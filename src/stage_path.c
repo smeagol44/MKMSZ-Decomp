@@ -1,0 +1,150 @@
+#include "path_spline.h"
+
+#define X (actor->x >> 8)
+#define P (actor->field38 >> 8)
+#define NEXT ((actor->x + ((int)actor->field14 >> 6)) >> 8)
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+
+int func_80026D40(Path *arg, Actor *actor, Controller *c, int id)
+{
+    /* The derivative slots used by 80027878 are untouched here. */
+    int powers[4], unused1[4], coords[4], weights[4], unused2[4];
+    volatile int scratch;
+    int startX, startY, startZ, endX, endY, endZ;
+    Path *path = arg;
+
+    if (!path->active || (path->flags & 0x4000))
+        return 0;
+    if (field_8009F738 > 0) {
+        field_8009F738--;
+        return 0;
+    }
+    field_8009F738 = 0;
+    if ((int)actor->fieldDC - 1 == id)
+        return 1;
+
+    func_80026C28(field_800B8C80.flat);
+    FILL(powers, 0, 0, 0, 0x2000);
+    func_80026C90(powers, field_800B8C80.matrix, weights);
+    HALVE(weights);
+    POSITION(-1, start);
+
+    func_80026C28(field_800B8C80.flat);
+    FILL(powers, 0x2000, 0x2000, 0x2000, 0x2000);
+    func_80026C90(powers, field_800B8C80.matrix, weights);
+    HALVE(weights);
+    POSITION(path->count - 2, end);
+
+    if ((NEXT > startX && NEXT < endX) ||
+        (X >= startX && X <= endX) ||
+        (P <= startX && X >= startX) ||
+        (P >= endX && X <= endX) ||
+        (P >= startX && X >= startX && X <= endX) ||
+        (P <= endX && X >= startX && X <= endX)) {
+        /* Both choices start the same search. Keep the comparison so
+         * GCC retains the otherwise unused endpoint differences. */
+        if (ABS(X - startX) < ABS(X - endX))
+            func_8002732C(arg, actor, c, id);
+        else
+            func_8002732C(arg, actor, c, id);
+        if ((int)actor->fieldE0 < path->minimum)
+            return 0;
+        if ((actor->y >> 8) > endY + 64)
+            return 0;
+        /* This actor slot holds the one-based index during attachment. */
+        actor->fieldDC = (struct Pickup *)(id + 1);
+        return 1;
+    }
+    return 0;
+}
+
+extern int func_80003158(int, int);
+
+#define AXIS_AND_TANGENT(axis) \
+    POINTS(index - 1, axis); \
+    func_80026CFC(weights, coords, &axis); \
+    func_80026CFC(slopes, coords, &d##axis)
+
+int func_80027878(int id, int pos, int speed, u32 *out,
+                  int *outX, int *outY, int *outZ, Actor *actor, PathTangent *tangent)
+{
+    int powers[4], deriv[4], coords[4], weights[4], slopes[4];
+    volatile int scratch;
+    int x, dx, y, dy, z, dz;
+    int result = 1;
+    int index, t, square;
+    Path *path = &field_802C0FA8[id];
+
+    speed >>= 2;
+    if (!path->active)
+        return 0;
+    if (pos < path->minimum) {
+        actor->fieldDC = 0;
+        return 0;
+    }
+
+    index = ((pos - 0x10000) >> 16) + 1;
+    t = pos & 0xFFFF;
+    t += (int)((u32)(speed >> 4) * path->scale[index]) >> 12;
+    if (t > 0xFFFF) {
+        if (++index >= path->count) {
+            /* Keep the overshoot when leaving at the upper end. */
+            index--;
+            actor->fieldDC = 0;
+            result = 0;
+        } else {
+            t = 0;
+        }
+    } else if (t < 0) {
+        if (--index < 0) {
+            index = 0;
+            t = 0;
+            result = 0;
+            field_8009F738 = 2;
+            actor->fieldDC = 0;
+        } else {
+            t += 0x10000;
+        }
+    }
+
+    t >>= 3;
+    func_80026C28(field_800B8C80.flat);
+    square = (int)((u32)t * t) >> 13;
+    FILL(powers, (int)((u32)square * t) >> 13, square, t, 0x2000);
+    func_80026C90(powers, field_800B8C80.matrix, weights);
+    HALVE(weights);
+
+    deriv[0] = 3u * square;
+    deriv[1] = 2 * t;
+    deriv[2] = 0x2000;
+    deriv[3] = 0;
+    func_80026C90(deriv, field_800B8C80.matrix, slopes);
+    slopes[0] /= 2;
+    slopes[1] /= 2;
+    slopes[2] /= 2;
+    slopes[3] /= 2;
+
+    AXIS_AND_TANGENT(x);
+    AXIS_AND_TANGENT(y);
+    AXIS_AND_TANGENT(z);
+    if (tangent) {
+        tangent->x = dx;
+        tangent->y = dy;
+        tangent->z = dz;
+    }
+    actor->fieldAC = dx;
+    actor->fieldAE = func_80003158(dz, dx) + 0x400;
+    actor->fieldB0 = dz;
+
+    x += path->x;
+    y += path->y;
+    z += path->z;
+    *out = ((u32)index << 16) + ((u32)t << 3);
+    *outX = (u32)x << 8;
+    *outY = (u32)y << 8;
+    *outZ = (u32)z << 8;
+
+    if (path->flags & 0x8000)
+        result += result > 0;
+    return result;
+}

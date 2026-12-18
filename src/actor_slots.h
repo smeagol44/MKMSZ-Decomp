@@ -2,12 +2,13 @@
 #define MKMSZ_ACTOR_SLOTS_H
 #include "actors.h"
 
-/* Stage start clears the first halfword. Reaction code adjusts +4. */
+/* Stage start clears the first halfword. Reaction code adjusts +4.
+ * 80071500 compares the count to +2 as signed and counts +6 down. */
 typedef struct {
     short value;
-    byte pad2[2];
+    short limit;
     u16 count;
-    byte pad6[2];
+    short delay;
 } SlotView;
 
 extern SlotView field_801AE720[];
