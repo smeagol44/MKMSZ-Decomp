@@ -8,6 +8,66 @@ extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
 extern void func_80030E98(u16, short), func_8003B150(void), func_8004F6A0(void);
 
+extern void func_8005ED88(void), func_8005EDD4(void);
+extern int func_80015F80(unsigned int), func_80015FD8(int);
+
+void func_8004F468(void)
+{
+    short mode = g_current_controller->args[7];
+    Actor *actor = g_current_controller->actor;
+    /* Only live between the mode branch and the last launch. */
+    register Controller *controller __asm__("$2");
+    int speed;
+    int vertical;
+    short i;
+    /* No reads or writes between the outgoing arguments and saved s0. */
+    byte unused[0x20];
+
+    func_80053028(2, 0, 0, 0);
+    if (mode == 1) {
+        func_80064C18(0x130, 0, func_80064FA4());
+    } else {
+        func_80064C18(0xB9, 0, func_80064FA4());
+        func_80064C18(0xA8, 0, func_80064FA4());
+    }
+    func_800579D4();
+    if (mode == 0)
+        speed = 0x73333;
+    else
+        speed = 0x56666;
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, speed);
+    else
+        player_set_horizontal_velocity((byte *)actor, -speed);
+    if (!mode) {
+        g_current_controller->stream = (byte *)(actor->render & 0x10 ? 0x4000 : 0x8000);
+        g_current_controller->args[6] = actor->x;
+        g_current_controller->args[7] = actor->y;
+        g_current_controller->arg0 = g_current_controller->actor->z;
+        controller_clone_alloc(0x15, func_8005ED88);
+    } else {
+        for (i = 0; i < 4; i++) {
+            g_current_controller->stream = (byte *)(actor->render & 0x10 ? 0x4000 : 0x8000);
+            g_current_controller->args[6] = actor->x;
+            g_current_controller->args[7] = actor->y;
+            g_current_controller->arg0 = actor->z;
+            g_current_controller->records = (struct Pickup *)((u32)func_80015F80(7) << 16);
+            g_current_controller->args[0] = (u32)func_80015FD8(5) << 16;
+            controller_clone_alloc(0x15, func_8005EDD4);
+        }
+    }
+    if (mode == 1) {
+        vertical = -0xB47AE;
+        controller = g_current_controller;
+    } else {
+        vertical = -0xC3851;
+        controller = g_current_controller;
+    }
+    controller->args[4] = 0;
+    func_800321D0(controller->actor, 13, vertical, 0x8EE1, 4, 30);
+    func_80054158();
+}
+
 void func_8004F7F8(void)
 {
     /* The contact routine passes its current frame via controller +0x718. */

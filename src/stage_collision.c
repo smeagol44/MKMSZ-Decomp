@@ -1,0 +1,219 @@
+#include "action_calls.h"
+
+typedef struct {
+    int x, y, z, width, height, field14;
+    u32 flags;
+    byte pad1C[0x20];
+} Block;
+
+typedef struct {
+    byte pad0[0x94];
+    u32 flags;
+    byte pad98[0x20];
+} Floor;
+
+typedef struct { byte pad0[0xB8]; } Rope;
+typedef struct { byte pad0[0x270]; } Path;
+extern int D_80290998, D_80291C04, D_802C0D58, field_801AE6F0, field_802C1884;
+extern short D_802ECD80;
+extern signed char field_801AE580[], field_800C2458[];
+extern Floor *field_800C2568;
+extern Path *field_802C0FA8;
+extern Rope *field_80111FF0;
+extern Block *field_802E729C;
+extern void func_80025230(void);
+int func_80025498(Block *, Actor *, Controller *);
+extern int func_800258FC(Rope *, Actor *, int, Controller *);
+extern int func_80025ED4(Floor *, Actor *, Controller *, int);
+extern int func_80026D40(Path *, Actor *, Controller *, int);
+extern void func_80027D50(void *);
+
+#define FLOOR_FLAGS(i) (*(u32 *)((u32)field_800C2568 + (i) * sizeof(Floor) + 0x94))
+#define CONTACT(c) (*(short *)(c)->pad6AE)
+#define WORD_AT(p, n) (*(int *)((byte *)(p) + (n)))
+
+void func_80024BA8(Actor *actor, int arg1, int arg2)
+{
+    int i, found = 0;
+    Controller *c;
+
+    /* Both callers pass -0x1000 and 0x1000, unused here. */
+    if (actor == player_actor) {
+        c = g_player_controller;
+    } else {
+        for (i = 0; i < 2; i++) {
+            c = controller_find_masked(i + 2, 0xFFFF);
+            if (c && c->actor == actor)
+                break;
+        }
+        /* The final lookup may return another actor. Only null exits. */
+        if (!c)
+            return;
+    }
+    if (c->action == 0x504)
+        return;
+    if (c->field6EC)
+        c->field6EC--;
+    if (c == g_player_controller && !(actor->flags & 0x4000) && c->field654) {
+        for (i = 0; i < D_80291C04 && !c->field6EC; i++) {
+            found = func_800258FC(&field_80111FF0[i], actor, i, c);
+            if (found)
+                break;
+        }
+        if (!found && c->field6B0) {
+            c->field6B0 = 0;
+            if (!WORD_AT(actor, 0xF4))
+                install_action(c, func_80025230);
+            c->floor_y = 0x7FBC00;
+            return;
+        }
+    }
+    if (!found || c->field6B0) {
+        field_802C1884 = 0x7FFF0000;
+        D_802ECD80 = 0;
+        for (i = 0; i < D_80290998; i++) {
+            if (field_801AE580[i]) {
+                found = func_80025ED4(&field_800C2568[i], actor, c, i);
+                if (found)
+                    break;
+            }
+        }
+        if (found) {
+            /* An earlier rope result can survive the floor loop. Read at
+             * the original byte offset even if the loop reached its end. */
+            if ((FLOOR_FLAGS(i) & 0xF00) == 0x200)
+                D_802ECD80 = 1;
+        } else {
+            if (!c->field6B0) {
+                for (i = 0; i < field_801AE6F0; i++) {
+                    found = func_80026D40(&field_802C0FA8[i], actor, c, i);
+                    if (found)
+                        break;
+                }
+            }
+            /* This word tests both attachment and the airborne counter. */
+            if (!found && !WORD_AT(c, 0x6B0)) {
+                c->floor_y = 0x7FBC00;
+                if (!WORD_AT(actor, 0xF4))
+                    install_action(c, func_80025230);
+            }
+        }
+    }
+    CONTACT(c) = 0;
+    if (!(actor->flags & 0x8000)) {
+        for (i = 0; i < D_802C0D58; i++) {
+            if (field_800C2458[i] && func_80025498(&field_802E729C[i], actor, c))
+                break;
+        }
+    }
+    func_80027D50(actor);
+    if (!c->field6B0) {
+        if (actor->render & 0x800)
+            actor->phase += (int)actor->step >> 1;
+        else
+            actor->phase += actor->step * 2;
+    }
+}
+
+extern int field_802E722C, actor_top_fixed(Actor *);
+extern void func_80034B38(Actor *, int);
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define FIXED(x) ((int)((u32)(x) << 8))
+
+int func_80025498(Block *block, Actor *actor, Controller *c)
+{
+    /* Stock leaves sp+0x10 through sp+0x3F untouched. */
+    byte unused[0x30];
+    int x, prevX;
+    int left, right, front, back, bottom, top, direction, dy;
+
+    field_802E722C = ABS(actor_top_fixed(actor) - actor->y - FIXED(actor->fieldD8 * 2));
+    back = block->z;
+    right = block->x;
+    bottom = block->y;
+    front = back - (block->width >> 1);
+    back = back + (block->width >> 1);
+    left = right - (block->width >> 1);
+    right = right + (block->width >> 1);
+    top = bottom - block->height;
+    if ((actor->x >> 8) < left || (actor->x >> 8) > right)
+        return 0;
+    if ((actor->y >> 8) < top)
+        return 0;
+    if (c->field6B0) {
+        if ((actor->y >> 8) > bottom && (actor->y >> 8) - actor->fieldD8 * 2 > bottom)
+            return 0;
+    } else if ((actor->y >> 8) > bottom && (actor->y >> 8) - (field_802E722C >> 8) > bottom)
+        return 0;
+    if ((actor->z >> 8) < front || (actor->z >> 8) > back)
+        return 0;
+    x = actor->x;
+    prevX = actor->field38;
+    dy = actor->y - actor->field3C;
+    if ((block->flags & 0x8000) &&
+        prevX > FIXED(left) && prevX < FIXED(right) &&
+        actor->field3C > FIXED(top) && actor->field3C < FIXED(bottom)) {
+        if (x < FIXED(block->x))
+            actor->x = x - 0x1000;
+        else
+            actor->x = x + 0x1000;
+        return 1;
+    }
+    if (c->field6B0) {
+        if (dy <= 0 && actor->y - FIXED(actor->fieldD8 * 2) <= FIXED(bottom) &&
+            actor->field38 >= FIXED(left) && actor->field38 <= FIXED(right)) {
+            actor->phase = 0;
+            actor->field3C = actor->y;
+            actor->y = FIXED(bottom + 1) + FIXED(actor->fieldD8 * 2);
+            g_player_controller->field644->field66C = g_player_controller->field644->field668;
+            g_player_controller->field644->field668 += (player_actor->y - player_actor->field3C) >> 8;
+            return 1;
+        }
+    }
+    if ((actor->field3C >= FIXED(bottom) || actor->field3C - field_802E722C >= FIXED(bottom)) &&
+        actor->field38 >= FIXED(left) && actor->field38 <= FIXED(right) &&
+        (block->flags & 0x4000)) {
+        actor->y = actor->field3C = FIXED(bottom + 1) + field_802E722C;
+        if (!(block->flags & 0x2000))
+            actor->phase = 1;
+        return 1;
+    }
+    if (ABS(left - (actor->x >> 8)) > ABS(right - (actor->x >> 8)))
+        direction = -1;
+    else
+        direction = 1;
+    if (direction > 0 && actor->x > FIXED(left)) {
+        if (c->action == 0x504) {
+            actor->x = actor->field38;
+            return 1;
+        }
+        CONTACT(c) = 1;
+        actor->x = actor->field38 = FIXED(left - 1);
+        if (c->field6B0) {
+            if (WORD_AT(c->field644, 0x65C) > 0)
+                WORD_AT(c->field644, 0x65C) = 0;
+            WORD_AT(c->field644, 0x660) = left - 1;
+        }
+        if (c->field6B2)
+            func_80034B38(actor, 0x10000);
+        return 1;
+    }
+    if (direction < 0 && actor->x < FIXED(right)) {
+        if (c->action == 0x504) {
+            actor->x = actor->field38;
+            return 1;
+        }
+        CONTACT(c) = 1;
+        actor->x = actor->field38 = FIXED(right + 1);
+        if (c->field6B0) {
+            if (WORD_AT(c->field644, 0x65C) < 0)
+                WORD_AT(c->field644, 0x65C) = 0;
+            WORD_AT(c->field644, 0x660) = right + 1;
+        }
+        if (c->field6B2)
+            func_80034B38(actor, 0x10000);
+        return 1;
+    }
+    return 0;
+}

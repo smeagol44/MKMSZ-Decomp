@@ -75,3 +75,38 @@ do
 done
 python3 tools/units.py
 ```
+
+## Temple flag and trigger scan
+
+| Bank | Start | End | Incoming site | Bytes |
+|---|---|---|---|---:|
+| Temple | 802ECEEC | 802ECEFC | 80056978 and 80056C3C calls | 16 |
+| Temple | 802EF084 | 802EF5E4 | 802EE900 clone | 1,376 |
+
+The two global calls both take only the stage-zero branch. The tests at
+80056964 and 80056C34 consume the word at 8009A910. [Stage dispatch](../src/stage_dispatch.c)
+selects 8000E0E0 for zero and the setup writes zero to that word before
+the A0 load. The tiny callee clears byte 5 in the array filled by
+[802EE650](../src/temple_setup.c). It returns immediately before the
+maintained entry at 802ECEFC. Neither global caller was changed.
+
+The same setup passes 802EF084 as the process for a class 0x15 clone.
+The back edge at 802EF5A8 goes to 802EF0F0. The workpkg checks found
+no references to its delay slot or the 52-byte detached epilogue at
+802EF5B0, no overlapping entry, only epilogue words and one final return.
+The 0x50 frame release agrees with the prologue.
+
+[This scan](../src/temple_zones.c) tests controller types 2 through 5
+strictly inside zone 22. The player check includes the boundaries.
+The two remembered side flags start clear. Their stack copies are made
+only on an unlocked pass, guarded by the halfword at 8009FBE8. Their
+reads have the same guard. No scheduling occurs between the tests.
+On a locked pass only [controller lookup](../src/controller.c),
+[stream comparison](../src/segment_wp_8002fe90.c) and
+[802F1630](../src/temple_wp_802f1630.c) can be called during that scan.
+The last may call [install_action](../src/actors.c), which sets the
+controller for later execution. None writes the lock. In particular
+there is no need for fabricated initial stack values. The +0x58 store
+is a word in the existing actor padding. Its role is still unknown.
+
+Repeat the trial commands for temple_late, temple_setup and temple_zones.

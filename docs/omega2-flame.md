@@ -13,6 +13,8 @@ reference scan are addressed individually below.
 |---|---|---|---|---|---|---:|
 | Wind | 802EDDF8 | 802ED2F0 | 802EDF10 | 802EDE20 | 802EDF30 | 312 |
 | Fire | 802ED448 | 802ED14C | 802EDA30 | 802ED4CC | 802EDA64 | 1,564 |
+| Fire | 802EFB68 | 802ED3AC | 802F028C | 802EFB94 | 802F02A8 | 1,856 |
+| Fire | 802F02A8 | 802ED3BC | 802F08AC | 802F02DC | 802F08CC | 1,572 |
 
 ## Wind contact
 
@@ -70,4 +72,46 @@ for unit in wind_contact wind_c fire_sequence fire_omega_802ece30 segment_wp_800
 do
     python3 tools/trial.py baserom.z64 "$unit"
 done
+```
+
+## Fire contact pair
+
+The class 0x24 and 0x25 clones share the center trigger from the middle
+column at 802F16E4 and three independent mask bits from 802F18C2.
+The first process checks the player. The second skips a missing type 2
+controller. As with Water 802F26EC, it takes the actor from an existing
+controller, with no intervening clone. The predicate checks overlap
+inclusively and then health. The center waits and reactions differ.
+The two damage halfwords at sp+0x3C and sp+0x3E stay live through the
+entire loop. [8002E1FC](../src/segment_wp_8002e1fc.c) mutates its
+input. The separate volatile coordinate words reproduce the original
+stores and reloads. The word between the two boxes and damage is
+unused. No original variable names or types are inferred.
+
+Both bodies are **register-constrained**. The [scheduler](../src/controller.c)
+switches via the context at controller +8. [Context resume](../asm/context.s)
+loads s0 and s1 at context +0x10 and +0x14. Clone initialization
+does not set those words (controller +0x18 and +0x1C), so their first
+values are unknown. On waits the context switch saves and restores them.
+The empty output constraint from [Task 10](task10-wind.md) captures
+the incoming word. The paired input keeps its updated value live at the
+loop boundary. Neither emits code. The linked prologues preserve the
+incoming word. The type 2 lookup at 80028510–80028564 does not touch s1.
+
+| Entry | Counter | All increments in execution order | Other binding |
+|---|---|---|---|
+| 802EFB68 | s0 | 802EFEE4, 802F0058, 802F01CC | s1 = 0x8000 |
+| 802F02A8 | s1 | 802F05D4, 802F0700, 802F082C | s2 = 4 |
+
+Any of the three increments can be first. All use unsigned wrap and
+test the low three bits after increment. No assumed initial phase.
+The tail scan flagged 8006FFD8 and 8007009C for 802F0288, and 800700A0
+and 800700F0 for 802F08B8. At 8006FFD4, 80070098 and 800700E8 the
+putative high half is overwritten by a load from 802ECD70. The adds
+are offsets 0x288 and 0x8B8 within the loaded block used by the copies.
+None materializes a Fire code address.
+
+```sh
+python3 tools/trial.py baserom.z64 fire_contact
+python3 tools/units.py
 ```
