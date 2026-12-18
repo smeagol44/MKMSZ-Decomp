@@ -92,3 +92,53 @@ See the stock stage IDs in the [stage flow notes](https://github.com/smeagol44/M
 GCC 2.7.2 -O2 matches without register constraints. Rechecked the
 20 functions in these five translation units, including the four
 contiguous groups. Evidence is static, with no game execution.
+
+## Sprite inputs to the draw queue
+
+The following five direct targets have closed single intervals with no
+shared bytes. The return delay slots are included. The last entries
+in each adjacent group meet 8001ACF4, 8001EAE4 and 800202CC, which are
+independently called.
+
+| Entry | Exclusive end | Bytes | Direct call sites |
+|---|---|---:|---|
+| 8001A8E0 | 8001AAE8 | 520 | 80018C14 |
+| 8001AAE8 | 8001ACF4 | 524 | 80018C00 |
+| 8001DC00 | 8001E578 | 2,424 | 80018B04, 8001AACC, 8001ACD4 and Water 802F07D0 |
+| 8001E578 | 8001EAE4 | 1,388 | 800203F8, 80073DB8, 80073E5C and 8001A884 |
+| 8002019C | 800202CC | 304 | 8001DC30, 8001E5A8, 8000281C and 80018E44 |
+
+The [shared 0x50-byte input](../src/sprite.h) combines the existing
+0x20-byte position area with the four color records and render settings.
+The three previously matched rectangle callers use this same view.
+The [two actor paths](../src/actor_sprite.c) build it from the actor's
++0x7C bounds and install a translation through 80024754 and 80071088.
+The first uses black with alpha 0xC0 and the second uses actor channels
+with alpha 0x40. The signed word at actor +0x0C is left unnamed.
+
+* [8001DC00](../src/sprite_bands.c) uses the texture's draw width
+  rounded up to eight and a budget of 1800. Its signed vertical span
+  may go in either direction. The zero-height return precedes the
+  step division. Retain the 5-bit fraction and the additional midpoint
+  split when the last portion would occupy at least 2048. The key
+  calculation uses the last full-width depth, before narrowing to
+  the 16-bit vertex coordinate. 8001EAE4 queues the resulting kind 0
+  node. Keeping the width temporary short and reusing it for the crop
+  offset reproduces the frame and register allocation.
+* 8001E578 emits kind 2 rectangles to 8001EBB8. The signs and
+  starting coordinates remain separate from the ordered texture bounds.
+  The four cases cover the full 0x30 mask. Use the packed width's upper
+  byte except for the 256 special cases and a zero upper byte.
+  [Native HUD research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Native-HUD-and-UI.md)
+  describes the glyph caller. The scope of use beyond these specific
+  callers remains open.
+* [8002019C](../src/color_scale.c) touches only the three RGB bytes per
+  color. The fourth is neither read nor cleared. If doubling overflows
+  a channel, scale all three by a common 16.16 factor using the largest
+  original channel. On that path the maximum is at least 128. The first
+  reads are volatile to preserve the second set of loads. The assignments
+  of the cursor, numerator and quotient to a1, t0 and a2 make this
+  **304 bytes of constrained C**.
+
+All eight affected functions and both contiguous groups match at
+GCC 2.7.2 -O2. These are static checks.
