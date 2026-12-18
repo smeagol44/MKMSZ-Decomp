@@ -27,6 +27,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#90](https://github.com/smeagol44/MKMSZ-Decomp/pull/90) Voice playback and private statics | 13 | 3,984 | 1,880 | 530,720 | 65.3670% | 35,012 |
 | [#91](https://github.com/smeagol44/MKMSZ-Decomp/pull/91) Earth, Bridge and actor bounds | 5 | 4,840 | 1,885 | 535,560 | 65.9631% | 30,172 |
 | [#92](https://github.com/smeagol44/MKMSZ-Decomp/pull/92) Track commands and initialization | 15 | 4,156 | 1,900 | 539,716 | 66.4750% | 26,016 |
+| [#93](https://github.com/smeagol44/MKMSZ-Decomp/pull/93) Selector and stage opponents | 6 | 4,856 | 1,906 | 544,572 | 67.0731% | 21,160 |
 
 ## Checks
 
@@ -199,3 +200,13 @@ The Earth gate and the pose exchange account for 1,476 constrained bytes.
 [the second driver initializer](omega2-voice.md) add 4,156 bytes.
 The storage checks apply to seven additional IDO functions. None
 of the unreferenced range-seek handlers enters the count.
+
+### Selector and stage opponents · #93
+
+The [character selector and loader](omega2-resident.md) add 1,140
+bytes. [Stage 7 setup](omega2-combat.md) adds 1,488 and the
+[Bridge attack](omega2-ice.md) adds 1,004. These four entries use
+register constraints. The [Prison image process](omega2-prison.md)
+resolves the third texture group, adding 428 bytes. The
+[region check](omega2-earth.md) adds 796 using paired coordinate
+locals.

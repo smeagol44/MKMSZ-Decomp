@@ -215,3 +215,36 @@ identify this loop and its local velocity calculation.
   -O2 -g profile preserve the gaps before mult. The full linked
   function and both secondary sprite routines match, including
   their contiguous group. Evidence is static.
+
+## Character selection
+
+[8000D468–8000D8DC](../src/character_select.c) adds two constrained
+functions and 1,140 bytes. The [stage dispatcher](../src/stage_dispatch.c)
+constructs 8000D6B0 at 800162B4–B8 for the class 0x15 clone in case 10
+with a negative 800C1F64. In turn 8000D86C–70 builds 8000D468 for
+the class 0x15 clone at 8000D89C. The stock heading at 800AA158 reads
+“SELECT CHARACTER”. These findings establish the static route only.
+
+* 8000D468 resolves the [Omega hold](omega.md) using the
+  [incoming-register precedent](task10-wind.md). s7 is saved but
+  never assigned before the first XOR at 8000D4B0. Capture the full
+  incoming unsigned word with an empty GCC output constraint and a
+  memory clobber to keep the saves in order. Each pass compares
+  the first volatile pad sample to that previous word and tests
+  the second sample for the current bits. The latter is carried to
+  the next pass. The selection wraps at 25, while the draw loop
+  traverses all 27 non-null entries and starts column two at index
+  15. Preserve both difficulty adjustments and digit rewrites through
+  entry 26. 802E7DC9 is the low byte of the big-endian difficulty
+  halfword.
+* The 532-byte closed loop jumps to 8000D4A0 with a delay nop.
+  The additional 13 compiler words match the stock epilogue through
+  8000D6B0 exclusive. The work-package tail checks find no references
+  to the delay word or tail and no overlap. The tail restores ra, fp,
+  s7–s0 and the 0x38 frame before jr ra and nop.
+* 8000D6B0 has one closed 556-byte extent up to the independently
+  rooted 8000D8DC. It loads files 0x5F and 0x87, updates the view and
+  actor list and clears the player globals. Unlike the neighbouring
+  8000D260, the second palette call uses the wrapping sum of 800B15D8
+  and the word at 80291C10. Keep the former in a0. Both linked routines
+  and their contiguous group match with GCC 2.7.2 -O2.

@@ -1,0 +1,46 @@
+#include "action_calls.h"
+#include "stage_sound.h"
+
+struct Img;
+extern int field_8009A8DC, field_802C1010;
+extern Controller *field_800C11DC;
+extern Actor *field_802C1900;
+extern void func_8001BC4C(byte *);
+extern void func_80038048(struct Img **);
+extern signed char func_80065200(int);
+extern void func_80081148(int);
+
+void func_8006C0D0(void)
+{
+    struct Img *frames[3];
+    StageSound sound;
+    short i;
+
+    func_80038048(frames);
+    if (field_802C1900->field78 == 0x20) {
+        for (;;) {
+            if (field_802C1010) {
+                for (i = 0; i < 3; i++) {
+                    func_8001BC4C((byte *)frames[i]);
+                    controller_wait(2);
+                }
+                field_802C1010 = 0;
+            } else {
+                controller_wait(2);
+            }
+        }
+    }
+    while (field_802C1900->z) controller_wait(2);
+    sound.params.kind = 0;
+    func_80064EC8(0x12F, 0x31, func_80065200(field_802C1900->x), &sound.params);
+    while (field_8009A8DC && *(short *)&field_800C11DC->field654) {
+        for (i = 0; i < 3; i++) {
+            func_8001BC4C((byte *)frames[i]);
+            controller_wait(2);
+        }
+        sound.params.field5 = func_80065200(field_802C1900->x);
+        func_80080D40(0x31, &sound);
+    }
+    func_80081148(0x31);
+    func_80028564();
+}

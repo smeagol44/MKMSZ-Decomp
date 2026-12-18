@@ -1901,3 +1901,9 @@ start	end	unit	name	status	compiler	scope
 800849FC	80084B78	audio_800849FC	func_800849FC	match	ido	global
 80085728	800859B8	audio_80085728	func_80085728	match	ido	global
 80085B6C	80085C84	audio_80085B6C	func_80085B6C	match	ido	global
+80065668	80065C38	debug_opponent	func_80065668	match	gcc	global
+80066F94	800672B0	encounter_region	func_80066F94	match	gcc	global
+8006C0D0	8006C27C	prison_images	func_8006C0D0	match	gcc	global
+802F0E84	802F1270	bridge_ranged	func_802F0E84	match	gcc	overlay_bridge
+8000D468	8000D6B0	character_select	func_8000D468	match	gcc	global
+8000D6B0	8000D8DC	character_select	func_8000D6B0	match	gcc	global

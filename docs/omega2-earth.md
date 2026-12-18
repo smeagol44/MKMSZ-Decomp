@@ -12,6 +12,7 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 | Earth | 802EECF8 | 802EF0AC | 948 | earth_encounter_gate |
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
 | Global | 80066A84 | 80066EB0 | 1,068 | earth_contact |
+| Global | 80066F94 | 800672B0 | 796 | encounter_region |
 | Global | 80067DF0 | 8006881C | 2,604 | earth_approach |
 | Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
@@ -246,3 +247,20 @@ The other timed responses compare against 100 ticks from 800BF280.
 Both words are initialized in 8006F9EC. The [Bridge catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Bridge.md)
 identifies native stage ID 8. Only that ID and a set local reset flag
 clear Bridge 802F1E64 and stop sound 0x211, as in stage_exits.c.
+
+## Resident 80066F94
+
+The direct calls at 80066F70, 8006CA20, Bridge 802F1734 and Fortress
+802ED538 pass a region pointer and computed X and Y. Region element
+0 selects a pose in the callers. The callee consumes elements 1–4
+as offsets and adds element 5 to X for one facing. Both player bounds
+passes apply 8002E2C0 except during actions 0x210 and 0x215. The
+first uses pixel queries and records the offsets from the player.
+The second shifts fixed-point queries and supplies the overlap test.
+
+GCC allocated each local corner to a register pair when the working
+union also had a long long member. The low corner uses s2 and s3.
+The high corner uses s4 and s5. A plain struct spilled both pairs
+to the stack. No long long value is read. This models compiler
+allocation only. The two word triples and two short views in the
+header expose just the observed memory accesses.
