@@ -1,8 +1,9 @@
 # Omega II · Resident actions and stage geometry
 
 Static observations against USA Rev. 0. The census at 98372be has one
-closed, unshared range per entry below. No transfer from outside a range
-enters its interior. Ends are exclusive. Reproduce with `make census` and
+closed, unshared reachable range per entry below. The Shinnok action
+loop also has a verified detached epilogue. No transfer from outside a
+function enters its interior. Ends are exclusive. Reproduce with `make census` and
 `python3 tools/trial.py "$ROM" UNIT` using the unit in each row.
 
 | Entry | End | Unit | Bytes | Direct caller site |
@@ -140,3 +141,96 @@ returns before evaluation. The optional three halfwords receive the
 derivative, while the actor gets its X and Z components plus the result
 of 80003158 shifted by a quarter turn. Only a positive return can be
 incremented for flag 0x8000.
+
+## Target selection and blocking geometry
+
+| Entry | End | Unit | Bytes | Direct call sites |
+|---|---|---|---:|---|
+| 80025370 | 80025498 | stage_collision | 296 | 8002C920, 8002DBA8, 8002E7E8 |
+| 8002E538 | 8002E884 | path_target | 844 | 8000BFA4, 8002A0DC |
+
+All three calls to the block test pass two actor addresses and reject
+on nonzero. Both actors' current Y coordinates must lie within the
+enabled block. The opposite-side test uses their previous X coordinates
+and includes either edge. On success the two edge values go to the
+same stack word. The order depends on which actor was to the left.
+Keeping the center and Y in locals before adjusting the bounds also
+works for 80025498. Check the pair together with `python3 tools/units.py`.
+
+Both selection calls supply an actor and 0x50. Selection tests the
+player with a strict distance limit. The two class lookups skip null
+results and use an inclusive distance limit. The path distance reads
++0xE1 as an unsigned byte of the supplied actor's +0xE0 position. Its
+scale load uses the same 0x270 stride and +0x194 base as 80027878.
+The address at 8002E724 uses -0xDC from the one-based index, exactly
+0x194 - 0x270. Preserve the signed divide and both hardware exception
+checks, plus the two calls of 80034498 with reversed arguments. The
+second successful path writes both the selected controller and its
++0x6C4 halfword.
+
+The full input and masked limit use s0 and s3 respectively. Both are
+initialized locally. Without the bindings GCC assigns s3 to the actor
+and s5 to the limit. Count 8002E538 as constrained C. All four callers
+of 80052788 pass a third word. It is one at 8002E578 and 8002E8E0,
+zero at 80052730 and 80052DDC. The definition now agrees with the
+existing caller declarations. Its 136 bytes still match and receive
+no additional credit.
+
+## Shinnok action loop
+
+Global 80048D90–8004903C adds 684 bytes in shinnok_actions.
+[Enemy research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+identifies actor type 0x1D as Shinnok. With tag other than 0x40,
+80003C20–80003C40 sets controller +0x6F0 and +8 to 80048D90 and
+restarts. The default path executes at least one animation step. The
+distance for the eight named cases is sampled before movement. Keep
+the duplicate 80048CF0 call in case 8. GCC shares the first call and
+keeps the eight-slot dispatch at 800AD6E0. Its independently checked
+32 bytes are outside the code total. 80047E10 still runs in assembly.
+
+The final reachable jump at 80049010 goes to 80048E6C. The detached
+36 bytes at 80049018 restore ra and s4 through s0 at +0x2C through
++0x18, undo this routine's 0x30-byte frame and return with a delay
+slot. The reference sweep found no incoming edge there. Only this
+routine's own switch vector points into the interior from outside its
+code. The next entry 8004903C has separate restart evidence at 800492AC.
+
+The caller uses the full word from 8004B71C, sign-extended by the
+shift pair at 8004B820 and 8004B828. Its definition and the two
+remaining narrow declarations now agree with the other word callers.
+The checked short locals remain narrow. No earlier match changes.
+Use the actual 32-bit load address here because the lookup can
+return -1. That selects a word 0xB4 bytes before the floor table.
+The exact location depends on the active geometry.
+
+* With selector below 8 the Fortress loader uses file 48 at 80012624.
+  Its 54 blocks place the read at block 51's Y word.
+* For the higher selectors the loader uses file 6F at 800127E8.
+  The branch at 8001248C selects Shinnok file 96 for the non-8 case.
+  The two blocks of file 6F put the floor table at package +0x84.
+  A miss would read 0x30 before this package. At 800127AC–800127EC
+  the preceding allocation is uncompressed file 6C of size 0x2F0.
+  With the [eight-byte link](../src/arena.c) the address is file
+  6C +0x2C8. The source keeps the read even in this case. This
+  identifies the address without claiming a miss actually occurs.
+
+Recheck the file counts, tail references and switch relocation with
+the clean input and two different empty workbench directories.
+
+```sh
+PYTHONPATH=tools python3 - <<'PY'
+import os, struct
+from layout import read_rom, rows
+from packages import decode
+from workpkg import tail_references
+rom = read_rom(os.environ['ROM'])
+for row in rows('config/files.tsv'):
+    if row['id'] in ('48', '6F'):
+        data = decode(rom[int(row['start'], 16):int(row['end'], 16)])[0]
+        print(row['id'], struct.unpack_from('>I', data, 4)[0])
+print(tail_references(rom, 'global', 0x80049018, 0x8004903C))
+PY
+for dir in build/check-shinnok-1 build/check-shinnok-2; do
+    python3 tools/workbench.py check global 80048D90 8004903C src/shinnok_actions.c --dir "$dir"
+done
+```

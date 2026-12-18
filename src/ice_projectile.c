@@ -3,7 +3,7 @@
 
 extern short field_80111F98;
 extern byte *field_80291C10;
-extern short func_8004B71C(int width, int x, int y);
+extern int func_8004B71C(int width, int x, int y);
 extern void func_8004BB64(void);
 extern int func_8004CC50(Actor *actor, u16 arg);
 extern void func_8004CDF8(Actor *actor);

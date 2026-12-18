@@ -4,7 +4,7 @@ typedef struct {
     byte pad8[0xB0];
 } Record;
 extern Record *field_800C2568;
-extern short func_8004B71C(int, int, int);
+extern int func_8004B71C(int, int, int);
 extern int D_802909E8, D_802C0FF4, D_800C244C, D_802E8224, D_802909F0;
 extern void func_80060E68(void), func_80061220(void);
 

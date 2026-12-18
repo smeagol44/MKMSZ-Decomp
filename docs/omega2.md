@@ -20,6 +20,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#82](https://github.com/smeagol44/MKMSZ-Decomp/pull/82) Paths and commands | 8 | 7,496 | 1,829 | 497,880 | 61.3222% | 67,852 |
 | [#83](https://github.com/smeagol44/MKMSZ-Decomp/pull/83) Bank loading | 9 | 4,056 | 1,838 | 501,936 | 61.8218% | 63,796 |
 | [#84](https://github.com/smeagol44/MKMSZ-Decomp/pull/84) Sprite rendering and encounters | 7 | 9,264 | 1,845 | 511,200 | 62.9628% | 54,532 |
+| [#85](https://github.com/smeagol44/MKMSZ-Decomp/pull/85) Switches, motion and Continue | 7 | 5,388 | 1,852 | 516,588 | 63.6264% | 49,144 |
 
 ## Checks
 
@@ -131,3 +132,13 @@ add 5,160 bytes. The [Earth and Prison processes](omega2-earth.md)
 add 4,104. The color scaler and both processes use explicit register
 constraints (4,408 bytes). Three previous callers use the shared
 renderer declarations.
+
+### Switches, motion and Continue · #85
+
+[Shinnok and contact](omega2-combat.md) and the
+[save dispatcher](omega2-ice.md) add 1,972 bytes. Their two relocated
+switch vectors move 56 bytes from binary passthrough to reconstructed
+data. Neither contributes to the gain. [Motion](omega2-motion-inputs.md)
+and the [Continue panel](omega2-continue.md) add 3,416 bytes.
+The two motion inputs, 8002E538, the save predicate and the Continue
+panel use register constraints (4,408 bytes).
