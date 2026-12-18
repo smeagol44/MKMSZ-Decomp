@@ -1732,3 +1732,17 @@ start	end	unit	name	status	compiler	scope
 802F4AA4	802F517C	earth_omega_802f4aa4	func_802F4AA4	match	gcc	overlay_earth
 802ED6FC	802EE968	fortress_boss	func_802ED6FC	match	gcc	overlay_fortress
 80037A24	80037C80	shake_process	func_80037A24	match	gcc	global
+8007DD18	8007DD40	audio_8007DD18	func_8007DD18	match	ido	global
+8007DDAC	8007DE20	audio_8007DDAC	func_8007DDAC	match	ido	global
+8007EFA0	8007F08C	audio_8007EFA0	func_8007EFA0	match	ido	global
+8007F08C	8007F19C	audio_8007F08C	func_8007F08C	match	ido	global
+8007F19C	8007F1C0	audio_8007F19C	func_8007F19C	match	ido	global
+80080F4C	80081038	audio_80080F4C	func_80080F4C	match	ido	global
+80081038	80081148	audio_80081038	func_80081038	match	ido	global
+80081148	8008116C	audio_80081148	func_80081148	match	ido	global
+8007F458	8007F548	audio_8007F458	func_8007F458	match	ido	global
+80083C3C	80083C7C	audio_80083C3C	func_80083C3C	match	ido	global
+80083C7C	80083CBC	audio_80083C7C	func_80083C7C	match	ido	global
+8001D7F0	8001DA98	upload_drain	func_8001D7F0	match	gcc	global
+80037944	80037A24	vector_root	func_80037944	match	gcc	global
+8001B57C	8001B928	stage_gradients	func_8001B57C	match	gcc	global
