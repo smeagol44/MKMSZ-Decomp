@@ -15,6 +15,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#77](https://github.com/smeagol44/MKMSZ-Decomp/pull/77) Six stage banks | 9 | 10,060 | 1,769 | 459,076 | 56.5429% | 106,656 |
 | [#78](https://github.com/smeagol44/MKMSZ-Decomp/pull/78) Resident graphics and actions | 9 | 9,760 | 1,778 | 468,836 | 57.7450% | 96,896 |
 | [#79](https://github.com/smeagol44/MKMSZ-Decomp/pull/79) Contact and stage hazards | 7 | 7,484 | 1,785 | 476,320 | 58.6667% | 89,412 |
+| [#80](https://github.com/smeagol44/MKMSZ-Decomp/pull/80) Audio queue and parameters | 20 | 3,960 | 1,805 | 480,280 | 59.1545% | 85,452 |
 
 ## Checks
 
@@ -85,3 +86,11 @@ bytes. The Fire counters retain their unknown initial phase. Both
 are captured with zero-instruction constraints, as in
 [the Wind process](task10-wind.md). The contact launch instead
 binds an initialized local for the last call.
+
+### Audio transport · #80
+
+The [parameter and driver notes](omega2-parameters.md) identify 20
+IDO functions, totaling 3,960 bytes. These include the opcode 11
+receiver and its two consumers. The unsigned division evidence
+resolves the earlier 80083CC4 hold. No queue payload was expanded,
+initialized or assumed safe to construct on the unresolved Fire path.
