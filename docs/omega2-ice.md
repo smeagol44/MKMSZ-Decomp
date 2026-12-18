@@ -389,3 +389,26 @@ On success a rising edge of button 2 returns 5. On failure the
 ```sh
 python3 tools/workbench.py check global 8007A430 8007AA44 src/stage_save.c
 ```
+
+## Resident two-pass text drawing
+
+[Global 8001CA88–8001D1BC](../src/glyph_text.c) covers 1,844 bytes.
+Calls include 8001D508, 800206E0 and 80020CE4. The stock census closes
+at the return delay slot in one interval with no open or shared bytes.
+The transfer and address scan finds no external interior reference.
+The matched message panels also supply text, XY position, spacing,
+palette, base and alignment in this order. The Native HUD and UI wiki
+records the need to preserve the live caller state around 8001CA88.
+This reconstruction uses the original entry and argument layout.
+
+The first pass counts the high byte of each mapped width plus spacing.
+Unmapped bytes consume the base width alone. The second pass repeats
+the mapping and makes base-specific Y adjustments, including the
+distinct apostrophe and comma handling. It fills a kind-2 node through
+8002018C, repeats the first RGB triplet and calls 8001EAE4 with key
+zero. The original advances X independently of queue capacity. The
+return value is the measured width. These are static observations.
+
+```sh
+python3 tools/workbench.py check global 8001CA88 8001D1BC src/glyph_text.c --dir build/check-glyph-text
+```

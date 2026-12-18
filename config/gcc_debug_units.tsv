@@ -13,3 +13,5 @@ fire_sequence
 panel_bar
 actor_update
 fighter_decoder
+view_vector
+encounter_overlap

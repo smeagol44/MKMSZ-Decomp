@@ -5,15 +5,19 @@ and unshared range in the starting census at 98372be. No other static
 flow enters its interior. For each row below, run `make census`, inspect
 `build/entries.tsv`, `build/process_entries.tsv` and `build/flow.tsv`,
 then run `python3 tools/trial.py baserom.z64 UNIT` with the listed unit.
-Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
+Ends are exclusive. All entries use GCC 2.7.2 -O2. Only 800665D0 also
+uses the existing per-unit -g profile.
 
 | Bank | Entry | End | Bytes | Unit |
 |---|---|---|---:|---|
 | Earth | 802EECF8 | 802EF0AC | 948 | earth_encounter_gate |
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
 | Global | 80056780 | 80056A8C | 780 | uppercut_particles |
+| Global | 800665D0 | 80066A84 | 1,204 | encounter_overlap |
 | Global | 80066A84 | 80066EB0 | 1,068 | earth_contact |
 | Global | 80066F94 | 800672B0 | 796 | encounter_region |
+| Global | 800672B0 | 80067754 | 1,188 | encounter_pose |
+| Global | 80067754 | 80067BF4 | 1,184 | encounter_pose |
 | Global | 80067DF0 | 8006881C | 2,604 | earth_approach |
 | Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
@@ -291,3 +295,59 @@ analysis](task8c-handoff.md). The +1E halfword is actor Y in pixels.
 The +44 word starts at 10 and clears after two waits and sound 0x46.
 The +30 word clears after launching 80056420 with the adjusted X,
 raw Y and layer plus two. All three clone results are ignored.
+
+## Resident 800672B0 and 80067754
+
+The [Earth grab](omega-earth-encounter.md) selects stream 9 and
+calls these two entries at 80069A88 and 80069A98. The selector
+80067CD0 reads a little-endian word offset and sets controller +6E4.
+The two steps both read a count and a frame limit as little-endian
+words there. They update +44 of the first pose through actor +7C.
+The forward step wraps to 1 on reaching the limit. The reverse step
+wraps to the limit when the decremented value is nonpositive. Both
+return the stored frame. Those boundary values differ intentionally.
+
+Each 18-byte source record follows the eight-byte header at index
+frame + i × limit. The first 90 bits encode nine 10-bit signed
+magnitudes, most significant bit first. The loop shifts them into
+bits 15–6, handles bit 15 separately, then shifts the unsigned
+result right by two before the halfword store. Six unused bits
+remain in byte 11. The last six bytes supply three little-endian
+signed halfwords stored as full words at pose +2C, +30 and +34.
+The destination advances by 0x48.
+
+This is a constrained reconstruction. The inline helper specializes
+to one direction at each entry. Register bindings preserve the
+stream, two byte swaps and unrolled coefficient loop. The empty
+GCC input constraints retain the completed stream pointer and pose
+base reads, the reverse-only order of the count and limit operations,
+and the final coefficient store before the cursor advances to byte
+12. The constraints introduce no instructions or memory accesses.
+Both directions match separately and in source order as one group.
+
+## Resident 800665D0
+
+The calls at 80066AE0 and 8006C408 establish the first argument
+and the different pose scales described above. The first four
+signed halfwords hold the strike rectangle, consistent with the
+[stock strike record](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md).
+The X and Y scale factors are 90 and 94 percent. The halfword
+outputs use those scaled quantities. The overlap calculation doubles
+the inputs before division. The Y origin argument is doubled in
+that calculation while the height argument is subtracted once.
+Touching edges count as overlap, returning 0x8000.
+
+The pointer at 802C1900 supplies both encounter position and facing.
+The reload alias preserves a second read for the final facing test.
+The short view starting at 802E727A writes the second and fifth
+halfwords of the same box starting at 802E7278. Local a0 and v0
+bindings reproduce the actor reload and the two signed offsets.
+The four corners use the same paired representation as 80066F94.
+
+Using the default profile lost one nop after each load of encounter
+Y and Z in the two multiply sequences. The existing debug profile
+restores both. Reproduce with the unit trial or run the following.
+
+```sh
+python3 tools/workbench.py check global 800665D0 80066A84 src/encounter_overlap.c --debug --dir build/overlap
+```

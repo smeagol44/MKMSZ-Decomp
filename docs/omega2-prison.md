@@ -96,3 +96,47 @@ retains the busy flag even on the default return. The integer at
 +6F8 is read by the existing 802F1AD0 in the same form. Both
 clone results are ignored. The four records establish static entry
 evidence without asserting that the player activated any of them.
+
+## Prison gate process
+
+Prison 802F111C–802F1A40 matches 2,340 bytes from the offset-zero
+entry above. The 2,288 reachable bytes form a single unshared,
+closed range. The jump at 802F1A04 goes back to 802F126C. The
+remaining 52 bytes pass the workpkg epilogue check with the
+corresponding ten restores, 0xC0 frame release and one return.
+No other reference targets the delay word or the detached epilogue.
+
+[The process](../src/prison_gates.c) uses ten image slots at
+sp+10, two halfword contacts at sp+38, a 20-byte StageSound at
+sp+40 and one mutable damage halfword at sp+58. The setup call
+at 80064EC8 initializes the 0B mask and selected fields before
+any update. Moving the three scalar initializers after that call
+in C recovers GCC's original argument and spill scheduling.
+Keep the repeated mute operations, alternate image advances and
+the write through 8002E1FC that can change later damage.
+The non-player case outside phase one adds 1000 to the actor's
+fixed X before shifting the low word left again. The player case
+uses a different expression. Both clone results are ignored.
+
+The two index pairs at 802F26A0 refer to the stage's decoded
+0x48-byte scene records. The direct halfword clear at 802F2714
+aliases the second of the two indexed flags. The [position
+child](../src/prison_position.c) updates Y only. The first panel
+and record 103 have identical X. The window test bounds the first
+distance by 2000 so the first pass assigns the nearest index before
+it is read. The trigger writes at +654 and +690 are records 27
+and 28 of geometry table A. This follows the record layouts in the
+canonical Data Structures and Encodings page.
+
+```python
+scene = decode(rom[0x420F70:0x4378D0])[0]
+assert struct.unpack_from(">II", scene) == (0xAABBCCDD, 375)
+ids = struct.unpack_from(">4h", rom, 0xCA4E0)
+assert ids == (102, 106, 103, 107)
+assert [struct.unpack_from(">iiiHH", scene, 24+i*72+44) for i in ids] == [
+    (13568, 204, 0, 5, 0), (14592, 204, 0, 5, 0),
+    (13568, 204, -192, 4, 0), (14592, 204, -192, 4, 0),
+]
+assert [struct.unpack_from(">i", geometry, 8+i*60)[0]
+        for i in (27, 28)] == [13440, 14720]
+```

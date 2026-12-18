@@ -56,20 +56,14 @@ byte *func_8008E854(byte *dst, const byte *src, u32 count)
     return dst;
 }
 
-typedef struct {
-    u32 field0, field4, field8;
-    short fieldC, fieldE;
-    u32 field10;
-} RecordView;
-
-void func_80091D00(RecordView *record, u32 a, u32 b, u32 c)
+void func_80091D00(SynthFilter *filter, SynthPull pull, SynthParam param, unsigned type)
 {
-    record->field0 = 0;
-    record->field4 = a;
-    record->field8 = b;
-    record->fieldC = 0;
-    record->fieldE = 0;
-    record->field10 = c;
+    filter->input = 0;
+    filter->pull = pull;
+    filter->param = param;
+    filter->fieldC = 0;
+    filter->fieldE = 0;
+    filter->type = type;
 }
 
 int func_800924F0(u32 *dst, int mode, u32 value)

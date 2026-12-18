@@ -13,7 +13,7 @@ typedef struct {
 
 typedef struct {
     int count0, count4, count8, padC;
-    AudioDma (*createDma)(void);
+    AudioDma (*createDma)(void *);
     void *heap;
     int outputRate;
     unsigned char mode;
