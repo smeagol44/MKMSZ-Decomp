@@ -63,3 +63,45 @@ PY
 Two additional Bridge processes 802EE0DC and 802EE638 remain assembly.
 Both consume the result of a clone of 800604CC as a destination for
 the actor word. The available pool evidence does not guarantee success.
+
+## Resident stage processes and text
+
+[The adjacent processes](../src/stage_opponents.c) were also assembled
+and linked together. Their 0x48-stride view uses a signed halfword at
++38 hex and a frame word at +44. Neither consumes a clone return.
+
+* 800701D8–80070488 (688 bytes). The census labels this address-only.
+  The [Bridge event handler](../src/bridge_event.c) materializes this
+  entry in a1 at 802EDA60, 802EDB24 and 802EDCE8. The first two
+  converge at 802EDD18 via jumps at 802EDA98 and 802EDB5C. The third
+  falls through. All three issue the same class 15 hex clone, with
+  +6F4 set to 21, 20 and 21 hex respectively. The child narrows this
+  word into the actor at +78. Preserve the duplicate Z clear, optional
+  arena rewind, both resource loads and explicit restart to 8006F588.
+* 80070488–80070704 (636 bytes). Prison 802F0EC4 passes its own
+  controller at +6F4 in the clone's delay slot. The parent waits at
+  802F0F7C until that word is clear. This child retains the incoming
+  pointer before overwriting its own argument. It clears the parent
+  on the twelfth iteration, independently of the returned animation
+  frame. The loop compares that frame against the little-endian count.
+  The final backedge to 800706BC and its delay slot precede a
+  48-byte unreachable tail from 800706D4. This restores ra and all
+  eight saved registers and reverses the 0x38-byte frame. The tail
+  reference sweep found no incoming references or other owners.
+
+[Panel numbers](../src/panel_numbers.c) at 80074D90–80074FBC add
+556 bytes. The [inventory display](../src/segment_8007_w4.c) calls
+this entry at 80072CB8. The words at 800A6324 and 800A6328 point to
+the two labels. The two buffers begin eight bytes apart with five
+printable positions followed by zeroes in the stock data. Indexing
+the digits in descending order preserves the last byte of zero
+termination. The signed value for the second label comes from the
+same table as [the cap](../src/segment_wp_80074fbc.c). No new bounds
+or sign handling. Compare the [native text evidence](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Native-HUD-and-UI.md).
+
+```sh
+python3 tools/workbench.py check global 800701D8 80070488 src/stage_opponents.c
+python3 tools/workbench.py check global 80070488 80070704 src/stage_opponents.c
+python3 tools/workbench.py check global 80074D90 80074FBC src/panel_numbers.c
+python3 tools/units.py
+```
