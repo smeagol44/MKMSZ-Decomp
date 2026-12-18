@@ -9,7 +9,8 @@ extern void func_80064B98(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern u16 field_802ECD88;
 
-void func_802F5534(void)
+/* Both Wind callers pass this pair. The action ignores it. */
+void func_802F5534(int *unused_velocity, int unused_target)
 {
     Actor *a = g_current_controller->actor;
     int i;

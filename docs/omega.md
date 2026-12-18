@@ -12,6 +12,7 @@ An open PR contributes nothing to merged main until accepted.
 |---|---:|---:|---:|---:|---:|---:|
 | b2a03e3 after #67 | 0 | 0 | 1,640 | 356,208 | 0 | 81,192 |
 | [Resident #69](https://github.com/smeagol44/MKMSZ-Decomp/pull/69) | 11 | 7,808 | 1,651 | 364,016 | 0.9617 | 73,384 |
+| [Stages #70](https://github.com/smeagol44/MKMSZ-Decomp/pull/70) | 16 | 14,144 | 1,667 | 378,160 | 2.7038 | 59,240 |
 
 ## Verification
 
@@ -83,6 +84,34 @@ unshared ranges in the original census. All use GCC 2.7.2 at -O2.
   A bounded search over the first seven independent stores using
   tools/order_search.py with seed 1 recovered the saved-register load
   order. No fixed register or compiler flag was needed.
+
+## Six stage banks · #70
+
+| Scope | Functions | Bytes | Evidence |
+|---|---:|---:|---|
+| Bridge | 1 | 1,212 | 802EF810, described below |
+| Earth | 3 | 2,928 | [Setup, triggered effects and stream changes](omega-earth.md) |
+| Prison and Temple | 4 | 4,600 | [Position loop, gates and trigger motion](omega-stage.md) |
+| Water | 3 | 1,564 | [Music and contact](omega-water.md), [orbit](omega-water-orbit.md) |
+| Wind | 5 | 3,840 | [Attacks](omega-wind.md), [region](omega-wind-regions.md), [setup](omega-wind-encounter.md), [selection](omega-wind-selection.md) |
+
+Bridge 802EF810–802EFCCC is contiguous, closed and unshared. The matched
+Bridge parent 802EF1AC passes the entry at 802EF3F0 with class 0x4F.
+It sets arg0 to slot 0 or 1 and the following two words to the regions
+and IDs arrays. [Task 13](task13.md) establishes that the clone copies all
+three. The child reads signed halfword indices and adjusts the word at
++0x30 of the selected 0x48-byte record. The next read uses the slot again
+to index the enable byte. The two six-step sequences differ in their last
+waits. The final step restores the flag and exits without a wait. Compare
+[the child](../src/bridge_pulse.c) with [its parent](../src/bridge_wp_802ef1ac.c).
+
+Water's two fade sequences retain the negative final volume step. Their
+post-decrements and the existing per-unit debug profile reproduce the
+load and multiply gaps. Wind's six-slot selection table adds 24 bytes of
+verified data outside the coverage count. Its 802F5534 callee accepts
+the two observed arguments and still ignores both. Independent relocation
+checks used clean linker directories. The assembly, mixed and external
+SDK builds all passed with all 1,653 previous report rows preserved.
 
 ## Open work
 
