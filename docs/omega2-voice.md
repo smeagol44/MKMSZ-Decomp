@@ -45,3 +45,42 @@ even when the next eligible priority exceeds the current threshold.
 The time comparisons in 80086954 are unsigned and strict. Keep the
 order of multiplications and shifts on volume and the original signed
 short conversion before the synthesizer call.
+
+## Driver initialization
+
+80086688–8008694C adds 708 bytes. The indirect call at 8007E8D4
+uses slot zero of the same second table. The return delay slot is
+followed immediately by the existing empty shutdown entry. The
+private word at 800BCD1C is the waveform loop index.
+
+Preserve every intermediate pointer store before the eight-byte
+alignment steps. Each wave's +0C is copied to +14 before installing
+the loop pointer at +0C. For kind 1 use a 16-byte record. For
+the other path use a 48-byte record and select the 264-byte
+predictor by waveform index. The two -1 cases use distinct
+resident defaults. Only the second path occurs in this bank.
+
+The stock header's 683 four-byte patches end at ROM 948764,
+with four alignment bytes before the subpatch table. This explains
+the 684-slot physical span in Sounds and Music. Reproduce the
+bounds checks using the clean ROM and tools on PYTHONPATH.
+
+```python
+import struct
+from layout import read_rom
+
+rom = read_rom("baserom.z64")
+assert struct.unpack_from(">7h", rom, 0x947CA4) == (683, 4, 740, 20, 598, 24, 0)
+assert struct.unpack_from(">4h", rom, 0x94F948) == (598, 0, 60, 598)
+for i in range(683):
+    count, _, first = struct.unpack_from(">BBh", rom, 0x947CB8 + 4*i)
+    assert not count or 0 <= first <= 740 - count
+for i in range(740):
+    wave, = struct.unpack_from(">h", rom, 0x948768 + 20*i + 10)
+    assert 0 <= wave < 598
+for i in range(598):
+    p = 0x94C138 + 24*i
+    loop, = struct.unpack_from(">i", rom, p + 16)
+    assert rom[p + 8] == 0 and -1 <= loop < 60
+assert 0x950490 + 598*264 == 0x976D40
+```
