@@ -19,6 +19,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#81](https://github.com/smeagol44/MKMSZ-Decomp/pull/81) Startup and stage actions | 16 | 10,104 | 1,819 | 489,152 | 60.2472% | 76,580 |
 | [#82](https://github.com/smeagol44/MKMSZ-Decomp/pull/82) Paths and commands | 8 | 7,496 | 1,827 | 496,648 | 61.1705% | 69,084 |
 | [#83](https://github.com/smeagol44/MKMSZ-Decomp/pull/83) Bank loading | 9 | 4,056 | 1,836 | 500,704 | 61.6700% | 65,028 |
+| [#84](https://github.com/smeagol44/MKMSZ-Decomp/pull/84) Sprite rendering and encounters | 7 | 9,264 | 1,843 | 509,968 | 62.8111% | 55,764 |
 
 ## Checks
 
@@ -123,3 +124,11 @@ constrained bytes in this checkpoint.
 for nine IDO functions and 4,056 bytes. The original duplicate load
 inside 8007E31C is included in the function extent. The shared sequence
 layouts now cover both the producer and the parameter handlers.
+
+### Sprite rendering and encounters · #84
+
+[Sprite projection, band emission and color scaling](omega2-resident.md)
+add 5,160 bytes. The [Earth and Prison processes](omega2-earth.md)
+add 4,104. The color scaler and both processes use explicit register
+constraints (4,408 bytes). Three previous callers use the shared
+renderer declarations.

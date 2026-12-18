@@ -1,0 +1,129 @@
+#include "action_calls.h"
+#include "earth_anchor.h"
+#include "stage_sound.h"
+#include "restart.h"
+
+extern Pose *field_80111FF8;
+extern Controller *field_800C11CC;
+extern byte *field_802E829C;
+extern short D_800C114E, D_800C25A2;
+extern StageSound D_802C1188;
+extern byte field_802C1193[];
+extern int func_800343E8(void), func_800672B0(void), overlay_target_802EF288(void);
+extern signed char func_80065200(int);
+extern void func_80067CD0(byte *, int);
+extern void func_80037C80(void), func_80067C34(void), func_80068BB4(void);
+extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
+#define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
+#define MIRRORED() (field_802C1900->render & 0x10)
+#define REACT() (ABS(delta) < 0x168F8 && g_player_controller->field6B2 && \
+    (((int)player_actor->field14 > 0 && MIRRORED()) || \
+     ((int)player_actor->field14 < 0 && !MIRRORED())) && \
+    func_80016008((1000 - (short)field_800C11CC->field654 * 10) * 3 / 10) == 0x8000)
+
+void func_80067DF0(void)
+{
+    int distance, delta, step, frame;
+    register int approach __asm__("$2");
+    register int previous __asm__("$16");
+    u32 *stream, word;
+
+    /* 80068174 compares the incoming s0 before the first step. */
+    __asm__("" : "=r"(previous));
+    frame = previous;
+    step = field_800C11CC->arg0;
+    delta = player_actor->x - field_802C1900->x;
+    if (REACT()) {
+        func_80068BB4();
+        return;
+    }
+    approach = ABS(delta) > 0xF0A5;
+    if (approach) {
+        if (g_current_controller->action != 0x305) {
+            func_80067CD0(field_802E829C, 1);
+            field_8010BCA0->frame = 0;
+            func_80067C34();
+        }
+        g_current_controller->action = 0x305;
+        field_8010BCA0->frame = 0;
+        func_80067CD0(field_802E829C, 2);
+        ANCHOR_DISTANCE(distance, start);
+        while (!overlay_target_802EF288() &&
+               (distance > 0x4650 ||
+                ((g_player_controller->action != 0x210) & (g_player_controller->action != 0x215))) &&
+               (int)field_800C11CC->args[1] < D_800C25A2 &&
+               (ABS(player_actor->x - field_802C1900->x) > 0xF0A5 || ((frame != 24) & (frame != 60))) &&
+               (func_800343E8() & 0xFFFF) == 0x8000 &&
+               (field_802C1900->x > 0x1B1259 || !MIRRORED())) {
+            ANCHOR_DISTANCE(distance, step);
+            if (frame == 60)
+                field_800C11CC->args[1]++;
+            frame = func_800672B0();
+            if ((frame == 24) | (frame == 55)) {
+                g_current_controller->actor = (Actor *)1;
+                g_current_controller->args[6] = 1;
+                controller_clone_alloc(0x15, func_80037C80);
+                D_802C1188.params.kind = 0x100;
+                D_802C1188.message[11] = 1;
+                func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+                if (frame == 24)
+                    g_current_controller->args[6] = 6;
+                else
+                    g_current_controller->args[6] = 11;
+                controller_clone_alloc(0x15, func_8006BCD0);
+                g_current_controller->actor = field_802C1900;
+            }
+            if ((u32)(frame - 25) >= 6 && (u32)(frame - 55) >= 6) {
+                if (ABS(((field_802C1900->x + step) >> 8) - field_80111FF8[D_800C114E].x) < 166 &&
+                    field_80111FF8[D_800C114E].y >
+                    ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
+                    if (func_80016008(500) == 0x8000) {
+                        func_80069164();
+                        RESUME(func_8006A594);
+                        return;
+                    }
+                    field_8010BCA0->frame = 0;
+                    g_current_controller->action = 0x303;
+                    func_80067CD0(field_802E829C, 0);
+                    return;
+                }
+                field_802C1900->x += step;
+            }
+            if (REACT()) {
+                func_80068BB4();
+                RESUME(func_8006A594);
+                return;
+            }
+            controller_wait(2);
+        }
+        if (distance < 0x4650 &&
+            ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215)))
+            return;
+        if (frame == 24) {
+            func_80067CD0(field_802E829C, 19);
+            field_8010BCA0->frame = 0;
+            stream = (u32 *)g_current_controller->stream;
+            do {
+                frame = func_800672B0();
+                field_802C1900->x += step;
+                controller_wait(2);
+                word = stream[1];
+            } while (frame < (int)SWAP32(word) - 1);
+            field_8010BCA0->frame = 0;
+            g_current_controller->action = 0x303;
+            func_80067CD0(field_802E829C, 0);
+            g_current_controller->actor = (Actor *)1;
+            g_current_controller->args[6] = 1;
+            controller_clone_alloc(0x15, func_80037C80);
+            D_802C1188.params.kind = 0x100;
+            field_802C1193[0] = 1;
+            func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+            g_current_controller->args[6] = 11;
+            controller_clone_alloc(0x15, func_8006BCD0);
+            g_current_controller->actor = field_802C1900;
+        }
+    }
+}

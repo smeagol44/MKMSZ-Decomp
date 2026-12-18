@@ -1,0 +1,161 @@
+#include "action_calls.h"
+#include "restart.h"
+#include "resource_calls.h"
+
+typedef struct { byte pad[0x44]; int frame; } Pose;
+typedef struct { byte pad[0x88]; short sx, sy; } ActorScale;
+
+extern int D_800BF280;
+extern u32 arena_bump_alloc(u32 size);
+extern void arena_rewind(u32 payload);
+extern void controller_remove_masked(u16, u16);
+extern int field_8009A8DC;
+extern int field_8009F714;
+extern int field_800BF358;
+extern short field_800C11BE;
+extern Controller *field_800C11DC;
+extern short field_800C255A;
+extern byte *field_80111EFC;
+extern Controller *field_801AE548;
+extern int field_802C0CE8;
+extern byte *field_802C0FA0;
+extern Actor *field_802C1900;
+extern int field_802C1928;
+extern short field_802C1AB0;
+extern byte *field_802C1AB8;
+extern byte *field_802E6E50;
+extern short field_802E8298;
+extern Pose *field_802ECD70;
+extern void func_80002DA8(int *p);
+extern void func_8000D8DC(void);
+extern int func_800343E8(void);
+extern void func_80037CD0(int);
+extern void func_80063BB4(void);
+extern void func_80064C18(int slot, int arg, int value);
+extern signed char func_80065200(int x);
+extern int func_800672B0(void);
+extern void func_80067BF4(void);
+extern void func_80067C34(void);
+extern void func_80067CD0(byte *base, int index);
+extern void func_8006F528(void);
+extern void func_8006F588(void);
+extern void func_8006F76C(void);
+extern short g_stage_selector;
+extern void prison_802F1D34(void);
+extern int raw_file_load(int id, void *dst);
+extern u16 field_800A5F54[];
+extern int field_800EEB84;
+extern short field_80111EF8;
+
+static __inline__ int swap_word(u32 u)
+{
+    return (u >> 24) | (((int)u >> 8) & 0xFF00) | ((u << 8) & 0xFF0000) | (u << 24);
+}
+
+void func_8006F9EC(void)
+{
+    short i;
+    int frame;
+    register int previous __asm__("$17");
+
+    prison_802F1D34();
+    /* 8006FCB4 reads s1 before 8006FCDC sets the current frame. */
+    __asm__("" : "=r"(previous));
+    frame = previous;
+    field_8009A8DC = 1;
+    field_802C1AB0 = 0;
+    field_800BF358 = 0x8AD200;
+    field_802C1928 = 0x921600;
+    field_8009F714 = 4;
+    field_800C11DC = g_current_controller;
+    D_800BF280 = field_802C0CE8;
+    field_800EEB84 = field_802C0CE8;
+    if (g_stage_selector != 9) {
+        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_wait(4);
+        controller_remove_masked(0x70, 0xFFFF);
+        func_80063BB4();
+        arena_rewind((u32)field_802C0FA0);
+        field_802C1AB8 = (byte *)arena_bump_alloc(func_80065CE0(0x54));
+        raw_file_load(0x54, field_802C1AB8);
+        field_802E6E50 = (byte *)arena_bump_alloc(func_80065CE0(0x55));
+        raw_file_load(0x55, field_802E6E50);
+        field_80111EFC = (byte *)arena_bump_alloc(func_80065CE0(0x58));
+        raw_file_load(0x58, field_80111EFC);
+        field_800C255A = 0;
+    }
+    func_80002DA8((int *)field_80111EFC);
+    func_80037CD0(2);
+    g_current_controller->actor = field_802C1900;
+    field_802C1900->field78 = 0x1F;
+    field_800C11DC->field654 = field_800A5F54[field_802C1900->field78];
+    field_80111EF8 = 0;
+    field_801AE548 = field_800C11DC;
+    ((ActorScale *)field_802C1900)->sy = 0x70;
+    ((ActorScale *)field_802C1900)->sx = 0x70;
+    field_802C1900->render |= 0x10;
+    player_actor->fieldEC = 0x3C;
+    field_800C11DC->arg0 = -0x805;
+    field_800C11DC->args[1] = -6U;
+    field_800C11DC->args[0] = 0;
+    field_802C1900->x = 0x8E8000;
+    field_802C1900->y = -0x2D00;
+    field_802C1900->z = 0x37226;
+    if (g_stage_selector != 9) {
+        field_802C1900->fieldAE = 0x400;
+        field_802ECD70->frame = 0;
+        func_80067CD0(field_802C1AB8, 4);
+        func_800672B0();
+        func_80067C34();
+        field_802ECD70->frame = 0;
+        func_80067CD0(field_802C1AB8, 0);
+        func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
+        for (i = 0; i < 15; i++) {
+            func_800672B0();
+            controller_wait(4);
+        }
+        field_802ECD70->frame = 0;
+        func_80067CD0(field_802C1AB8, 2);
+        while ((field_802C1900->z > 1) | (frame != 37)) {
+            frame = func_800672B0();
+            if ((frame == 17) | (frame == 33)) {
+                func_80064C18(0x208, 0, func_80065200(field_802C1900->x));
+                func_80064C18(0x22D, 0, func_80065200(field_802C1900->x));
+            }
+            if (frame == 37)
+                field_802ECD70->frame = 5;
+            if ((u32)(frame - 6) < 11 || (u32)(frame - 22) < 11)
+                field_802C1900->z += field_800C11DC->arg0;
+            if (field_802C1900->z <= 0)
+                field_802C1900->z = 1;
+            controller_wait(2);
+        }
+        field_802C1900->z = 1;
+        controller_clone_alloc(0x15, func_8006F76C);
+        func_80067CD0(field_802C1AB8, 2);
+        field_802ECD70->frame = 6;
+        func_80067BF4();
+        func_80067CD0(field_802C1AB8, 1);
+        if ((func_800343E8() & 0xFFFF) == 0x4000) {
+            field_802ECD70->frame = 0;
+            func_80067C34();
+            field_802C1900->fieldAE = 0;
+            func_8006F528();
+        } else {
+            field_802C1900->fieldAE = 0;
+            field_802ECD70->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
+            func_80067BF4();
+        }
+    } else {
+        controller_clone_alloc(0x15, func_8006F76C);
+        field_802C1900->fieldAE = 0;
+    }
+    field_802ECD70->frame = 0;
+    g_current_controller->action = 0x303;
+    func_80067CD0(field_802C1AB8, 0);
+    field_802C1900->z = 0;
+    field_800C11BE = 0;
+    field_802E8298 = 0;
+    g_stage_selector = 9;
+    RESUME_WITH_TARGET(func_8006F588);
+}

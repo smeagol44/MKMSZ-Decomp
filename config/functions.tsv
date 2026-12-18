@@ -1837,3 +1837,10 @@ start	end	unit	name	status	compiler	scope
 8007E90C	8007EBD8	audio_8007E90C	func_8007E90C	match	ido	global
 8007EC4C	8007EF30	audio_8007EC4C	func_8007EC4C	match	ido	global
 8007E31C	8007E90C	audio_8007E31C	func_8007E31C	match	ido	global
+8002019C	800202CC	color_scale	func_8002019C	match	gcc	global
+8001DC00	8001E578	sprite_bands	func_8001DC00	match	gcc	global
+8001E578	8001EAE4	sprite_bands	func_8001E578	match	gcc	global
+8001A8E0	8001AAE8	actor_sprite	func_8001A8E0	match	gcc	global
+8001AAE8	8001ACF4	actor_sprite	func_8001AAE8	match	gcc	global
+80067DF0	8006881C	earth_approach	func_80067DF0	match	gcc	global
+8006F9EC	8006FFC8	prison_encounter	func_8006F9EC	match	gcc	global

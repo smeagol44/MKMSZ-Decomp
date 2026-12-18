@@ -10,10 +10,12 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 | Bank | Entry | End | Bytes | Unit |
 |---|---|---|---:|---|
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
+| Global | 80067DF0 | 8006881C | 2,604 | earth_approach |
 | Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
 | Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
 | Global | 8006DCD4 | 8006E15C | 1,160 | encounter_walk |
+| Global | 8006F9EC | 8006FFC8 | 1,500 | prison_encounter |
 
 ## Earth 802F0B7C
 
@@ -109,3 +111,49 @@ pose +44. Inlining the swap on the loaded word reproduced the store
 in the 80067BF4 call's delay slot. The proximity and counter paths
 clear controller +700 after 80069164. The remaining paths clear it
 before their tests of distance, actions and 80016008.
+
+## Resident 80067DF0
+
+The direct call at 8006A708 immediately precedes 8006881C. The
+caller at 8006A594 does not initialize s0 before that call. The
+tests at 80068174, 800682B0 and 80068684 can observe the incoming
+value before 800682D4 copies the first 800672B0 result to s0. As
+with 8006DCD4 the empty output constraint preserves that input.
+The separate v0 binding holds only the computed distance comparison
+at 80067F44. It has no live range across calls.
+
+The two tests of pose 14 share the exact sign and distance branches
+with 8006881C through earth_anchor.h. Stream 2 uses the original
+signed X delta for the repeated reaction check, even after moving.
+It suppresses movement on frames 25–30 and 55–60. Crossing the
+region check on a movement frame either invokes 80069164 and restarts
+or returns after switching to stream 0. Spelling out both restart
+sites lets GCC share the saved-entry code and hoist the target.
+A single source-level jump to that code did not match.
+
+Frames 24 and 55 pass one tick to 80037C80, then 6 or 11 through
+controller +714 to 8006BCD0. Exiting the loop on frame 24 can
+also trigger stream 19 and an 11-count child. All clone results
+are ignored. Both branches use the same actor-slot restoration
+and sound-message contract as 8006B824 above. Rechecked both
+earth_decision and earth_approach after sharing the header.
+
+## Resident 8006F9EC
+
+The matched Prison process 802ED5C8 clones this type 0x15 entry at
+802ED638. The [Prison catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Prison.md)
+identifies the bank as file 9F. The call at 8006F9F8 reaches the
+matching Prison 802F1D34, which toggles two trigger words and leaves
+s1 unchanged. The empty output constraint captures s1 there for the
+comparison with 37 at 8006FCB4. Its first local assignment is at
+8006FCDC. No initial value is assumed.
+
+Prison startup 8000FF28 calls 8006F870 at 800105B0. That is the
+existing source of the encounter actor and pose pointer. Startup
+also preloads files 54, 55 and 58 hex for selector 9. Other selectors
+rewind and load all three here. Both paths assign actor ID 0x1F
+and the corresponding table entry at 800A5F92. Stream 2 uses the
+same movement windows as 8006DCD4 but changes Z here. Neither the
+reload process nor 8006F76C has its clone result consumed. The
+restart at 8006FFA8 selects 8006F588. The [bank dispatch analysis](omega-water-banks.md)
+explains why the later 0x21 test excludes this ID.

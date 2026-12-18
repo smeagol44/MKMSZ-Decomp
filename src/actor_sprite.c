@@ -1,0 +1,92 @@
+#include "sprite.h"
+#include "matrix_ops.h"
+
+extern Transform view_matrix;
+extern int field_802C0F6C, field_802C0F70, field_802C0F74;
+extern int field_800B7598[3];
+extern void func_800711F0(Transform *);
+extern void func_80024754(byte *, int *, int *), func_80071088(void *);
+extern int actor_bottom_fixed(Actor *);
+
+/* The first three halfwords of each point are written. The fourth is untouched. */
+#define POS(i, x, y) { \
+    sprite.pos[i][0] = (x) * 2; \
+    sprite.pos[i][1] = (y) * 2; \
+    sprite.pos[i][2] = 0; \
+}
+#define SETUP(a) { \
+    sprite.texture = (short)actor->texture_copy; \
+    sprite.palette = (short)actor->palette; \
+    sprite.flags = actor->render; \
+    sprite.field3A = 0; \
+    sprite.field40 = 0; \
+    sprite.combine = 0; \
+    sprite.alpha = a; \
+    sprite.mode = 0x404240; \
+}
+
+/* Both callers read the signed word at actor +0x0C. */
+void func_8001A8E0(Actor *actor)
+{
+    Transform transform;
+    Sprite sprite;
+    Bounds *bounds;
+    int offset;
+    int i;
+
+    if ((actor->flags & 0x2010) == 0x10) {
+        func_800711F0(&transform);
+        field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
+        field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8) + (u32)field_802C0F70;
+        field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
+        func_80024754((byte *)&view_matrix, field_800B7598, &transform.x);
+        func_80071088(&transform);
+        bounds = actor->bounds;
+        offset = (int)-(u32)actor->fieldD8 >> 3;
+        POS(0, -(u16)bounds->dx, offset - (bounds->dy >> 3))
+        POS(1, -(u16)bounds->dx + actor->width, offset - (bounds->dy >> 3))
+        POS(2, -(u16)bounds->dx + actor->width, ((short)offset + (actor->height >> 4) - bounds->dy) >> 3)
+        POS(3, -(u16)bounds->dx, ((short)offset + (actor->height >> 4) - bounds->dy) >> 3)
+        SETUP(0xC0)
+        for (i = 0; i < 4; ++i) {
+            sprite.color[i][0] = 0;
+            sprite.color[i][1] = 0;
+            sprite.color[i][2] = 0;
+        }
+        sprite.key = actor->fieldEC + (u16)actor->layer * 32;
+        func_8001DC00(&sprite);
+    }
+}
+
+void func_8001AAE8(Actor *actor)
+{
+    Transform transform;
+    Sprite sprite;
+    Bounds *bounds;
+    int offset;
+    int i;
+
+    if (actor->flags & 0x10) {
+        func_800711F0(&transform);
+        field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
+        field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8)
+            - ((actor_bottom_fixed(actor) >> 8) - (actor->y >> 8)) + (u32)field_802C0F70;
+        field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
+        func_80024754((byte *)&view_matrix, field_800B7598, &transform.x);
+        func_80071088(&transform);
+        bounds = actor->bounds;
+        offset = actor->height;
+        POS(3, -(u16)bounds->dx, offset - (u16)bounds->dy)
+        POS(2, -(u16)bounds->dx + actor->width, offset - (u16)bounds->dy)
+        POS(1, -(u16)bounds->dx + actor->width, offset + actor->height - (u16)bounds->dy)
+        POS(0, -(u16)bounds->dx, offset + actor->height - (u16)bounds->dy)
+        SETUP(0x40)
+        for (i = 0; i < 4; ++i) {
+            sprite.color[i][0] = actor->channels[0][i];
+            sprite.color[i][1] = actor->channels[1][i];
+            sprite.color[i][2] = actor->channels[2][i];
+        }
+        sprite.key = actor->fieldEC + (u16)actor->layer * 32;
+        func_8001DC00(&sprite);
+    }
+}

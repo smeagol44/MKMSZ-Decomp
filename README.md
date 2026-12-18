@@ -4,16 +4,16 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
-**1,836 of 1,838 maintained C functions match, covering 500,704 of 811,908 mapped CPU bytes (61.67%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega II](docs/omega2.md) continues the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
+**1,843 of 1,845 maintained C functions match, covering 509,968 of 811,908 mapped CPU bytes (62.81%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega II](docs/omega2.md) continues the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 485,776 |
-| Matching C with fixed registers | 14,892 |
+| Matching C without fixed registers, excluding the SDK queue | 490,632 |
+| Matching C with fixed registers | 19,300 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 648 |
-| Other locally generated MIPS assembly | 310,132 |
+| Other locally generated MIPS assembly | 300,868 |
 | Reconstructed file table, action pointers, graphics task data and switch vectors | 3,700 |
 | Generated trailing FF fill | 1,086,624 |
 | Binary passthrough, including boot, RSP, data and packages | 14,874,960 |
