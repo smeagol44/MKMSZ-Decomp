@@ -1,4 +1,4 @@
-#include "actors.h"
+#include "view_vector.h"
 #include "matrix_ops.h"
 
 typedef struct {
@@ -11,7 +11,6 @@ extern void func_80071088(void *);
 extern void func_800710F0(void *);
 extern Transform view_matrix;
 extern void func_80019228(SceneModel *, int, void *);
-extern void func_80024754(byte *, int *, int *);
 extern int field_8009A924;
 extern int field_800B7598[3];
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;

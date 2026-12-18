@@ -25,4 +25,4 @@ extern void func_80088D7C(void *);
 extern void func_80088D5C(void *, void *);
 typedef unsigned (*AudioDma)(unsigned, int, void *);
 extern unsigned func_8007D658(unsigned, int, void *);
-extern AudioDma func_8007D82C(void);
+extern AudioDma func_8007D82C(void *context);

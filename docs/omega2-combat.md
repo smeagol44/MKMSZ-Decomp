@@ -366,3 +366,30 @@ assert all(d in (4, 5, 6, 8) and 1 <= min(bits) <= max(bits) <= 14
            for d, *bits in models.values())
 PY
 ```
+
+## View transform
+
+Global 80024754–80024878 adds 292 bytes in view_vector. Fourteen
+direct sites include 800191E0 in [scene_model](../src/scene_model.c)
+and 800351B0 in [80035088](../src/segment_wp_80035088.c).
+The former passes a three-word array and a destination inside the
+model transform. The latter passes two padded locals and adds the
+matrix translation before calling. The shared declaration accepts
+both layouts. Only the first three words of either vector are used.
+
+The nine signed halfwords form three rows as in
+[matrix_ops](../src/matrix_ops.c). The full input is read before
+writing the first output. Each row's single-precision sum is scaled
+by 1/4096 **before** truncation to a signed word. Separate compound
+assignments under the pinned -g profile reproduce the accumulator
+in f12 and the gaps before the scale multiplies. Both workbench
+and manifest checks passed. All 24 earlier functions in the units
+below retain their original bytes.
+
+```sh
+for unit in scene_model controller segment_wp_80035088 segment_wp_800353d0 \
+            segment_wp_80064fa4 segment_wp_800650ec segment_wp_80065200 view_vector
+do
+    python3 tools/trial.py "$ROM" "$unit"
+done
+```

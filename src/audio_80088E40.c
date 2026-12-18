@@ -3,14 +3,14 @@
 extern void func_80090368(SynthFilter *);
 extern void func_800902B0(SynthAux *, void *, int);
 extern void func_8009030C(void *, void *, int);
-extern void func_80090174(void *, AudioDma (*)(void), void *);
+extern void func_80090174(void *, AudioDma (*)(void *), void *);
 extern int func_80090B90(void *, int, void *);
 extern void func_80090224(void *, void *);
 extern int func_8009207C(void *, int, void *);
 extern void func_800900BC(void *, void *);
 extern int func_8009151C(void *, int, void *);
-extern int func_80090F9C(SynthAux *, int, void *);
-extern int func_80092E20(SynthFilter *, int, void *);
+extern int func_80090F9C(void *, int, void *);
+extern int func_80092E20(void *, int, void *);
 
 #define ALLOC(count, size) ((void *)func_80088DF0(0, 0, heap, (count), (size)))
 

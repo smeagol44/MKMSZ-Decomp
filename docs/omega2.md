@@ -30,6 +30,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#93](https://github.com/smeagol44/MKMSZ-Decomp/pull/93) Selector and stage opponents | 6 | 4,856 | 1,908 | 545,804 | 67.2249% | 19,928 |
 | [#94](https://github.com/smeagol44/MKMSZ-Decomp/pull/94) Synth timing and voice updates | 17 | 1,760 | 1,925 | 547,564 | 67.4416% | 18,168 |
 | [#95](https://github.com/smeagol44/MKMSZ-Decomp/pull/95) Save flow, decoder and audio frames | 12 | 7,076 | 1,937 | 554,640 | 68.3132% | 11,092 |
+| [#96](https://github.com/smeagol44/MKMSZ-Decomp/pull/96) Pose, glyph and gate updates | 19 | 9,948 | 1,956 | 564,588 | 69.5384% | 1,144 |
 
 ## Checks
 
@@ -232,3 +233,12 @@ The [Prison camera callback](omega2-prison.md) adds 236.
 and initialization](omega2-synth-frame.md) add 1,464 local bytes. The
 subsystem report distinguishes these library candidates from the game
 sequencer. No external code is credited.
+
+### Pose, glyph and gate updates · #96
+
+[Strike overlap and both packed pose directions](omega2-earth.md)
+add 3,576 constrained bytes. The [view transform](omega2-combat.md)
+and [two-pass glyph mapper](omega2-ice.md) add 2,136 bytes.
+[Prison gates](omega2-prison.md) add 2,340 with a ten-frame package
+bound. [Thirteen filter and command functions](omega2-synth-filters.md)
+add 1,896 local bytes, including 468 with constraints.
