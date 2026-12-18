@@ -61,3 +61,38 @@ The signed halfword read at controller +654 selects the original
 before setup. The 0B mask and selected bytes are set by 80064EC8
 before any update. The package walk proves the three-frame array
 at sp+10 fits before the sound payload at sp+20.
+
+## Camera callback
+
+Prison 802F1D58–802F1E44 is a closed, unshared 236-byte entry with
+its sole return immediately before the maintained trigger process.
+The latter starts at 802F1E44 and invokes the callback at 802F2010
+using slot 7 of 802F26A8. The trigger indices and bit previously
+missing from [Task 8C](task8c-handoff.md) are present in geometry
+file 4E. The stage-4 setup passes this decoded package to 80002588.
+The check below uses the canonical Data Structures and Encodings
+geometry table order. Index 7 follows from the first set bit at
+position 11 and the dispatcher's initial test of bit 4.
+
+```python
+geometry = decode(rom[0x46C1B0:0x46C930])[0]
+assert geometry[:4] == bytes.fromhex("00112233")
+p = 4
+for stride in (60, 184, 184, 60):
+    n, = struct.unpack_from(">I", geometry, p)
+    base = p + 4
+    p = base + n*stride
+assert (base, n) == (0x1CD8, 24)
+assert [i for i in range(n) if struct.unpack_from(
+    ">II", geometry, base + 60*i + 20) == (1, 0x800)] == [20, 21, 22, 23]
+assert struct.unpack_from(">I", rom, 0xCA504)[0] == 0x802F1D58
+```
+
+The apparent writes to 802F1E40 and 802F1E42 in 8006D204 belong
+to the [Bridge actor route](omega-water-banks.md). Its 0x21 test
+rejects the Prison actor ID 0x1F set above. This resolves the
+bank conflict on the documented path. [The callback](../src/prison_zoom.c)
+retains the busy flag even on the default return. The integer at
++6F8 is read by the existing 802F1AD0 in the same form. Both
+clone results are ignored. The four records establish static entry
+evidence without asserting that the player activated any of them.

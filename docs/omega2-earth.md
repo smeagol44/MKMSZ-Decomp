@@ -11,6 +11,7 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 |---|---|---|---:|---|
 | Earth | 802EECF8 | 802EF0AC | 948 | earth_encounter_gate |
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
+| Global | 80056780 | 80056A8C | 780 | uppercut_particles |
 | Global | 80066A84 | 80066EB0 | 1,068 | earth_contact |
 | Global | 80066F94 | 800672B0 | 796 | encounter_region |
 | Global | 80067DF0 | 8006881C | 2,604 | earth_approach |
@@ -264,3 +265,29 @@ The high corner uses s4 and s5. A plain struct spilled both pairs
 to the stack. No long long value is read. This models compiler
 allocation only. The two word triples and two short views in the
 header expose just the observed memory accesses.
+
+## Resident 80056780
+
+The [uppercut](omega-strike-processes.md) saves and installs this
+address at 80033648–54. The initial 760-byte reachable range ends
+with a jump at 80056A70 back to 80056A68. The 20-byte detached
+return at 80056A78 restores ra at +14 and s0 at +10, releases the
+0x18-byte frame and returns with a nop. The workpkg closing jump,
+epilogue word, tail reference and occupied-range checks found the
+back edge above, five valid return words, no reference into the
+delay slot or tail and no overlap. The next independently called
+entry at 80056A8C remains outside this unit. Both the workbench
+and the trial match all 780 bytes including the detached return.
+
+The pending controller selected at 8004A514 belongs to actor ID
+0x12 or 0x1C. The [ordinary encounter census](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+places these in Temple and Fortress respectively. Stage ID 0 calls
+Temple 802ECEEC, which clears 800C245D. The other route reaches
+Fortress 802EFD98, which clears 800C246F. Neither target reads an
+argument. The resident references keep their neutral relocations.
+
+The 80039564 clone receives 800A1458 as in the [previous callback
+analysis](task8c-handoff.md). The +1E halfword is actor Y in pixels.
+The +44 word starts at 10 and clears after two waits and sound 0x46.
+The +30 word clears after launching 80056420 with the adjusted X,
+raw Y and layer plus two. All three clone results are ignored.

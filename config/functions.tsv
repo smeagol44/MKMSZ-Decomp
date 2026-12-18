@@ -1924,3 +1924,15 @@ start	end	unit	name	status	compiler	scope
 800899C0	80089A78	audio_800899C0	func_800899C0	match	gcc	global
 80089A80	80089B10	audio_80089A80	func_80089A80	match	gcc	global
 80089B10	80089B18	audio_80089B10	func_80089B10	match	gcc	global
+80056780	80056A8C	uppercut_particles	func_80056780	match	gcc	global
+80015950	80015D90	retrace_input	func_80015950	match	gcc	global
+8007A430	8007AA44	stage_save	func_8007A430	match	gcc	global
+80086074	800860A4	audio_80086074	func_80086074	match	ido	global
+80086188	800862C4	audio_80086188	func_80086188	match	ido	global
+800860B0	80086188	audio_800860B0	func_800860B0	match	ido	global
+80065E00	8006635C	fighter_decoder	func_80065E00	match	gcc	global
+80088E40	8008910C	audio_80088E40	func_80088E40	match	gcc	global
+8008910C	800892BC	audio_8008910C	func_8008910C	match	gcc	global
+80089428	800894D0	audio_80089428	func_80089428	match	gcc	global
+80089B20	80089BB4	audio_80089B20	func_80089B20	match	gcc	global
+802F1D58	802F1E44	prison_zoom	func_802F1D58	match	gcc	overlay_prison

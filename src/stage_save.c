@@ -1,0 +1,127 @@
+#include "save_buffer.h"
+#include "action_calls.h"
+
+extern int stage_id, g_live_inventory[10], field_8011200C;
+extern unsigned int lives;
+extern short field_8009A8CC, field_801AE45C, field_801114C8[8];
+extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
+extern volatile u16 field_800BF2EE[];
+extern byte field_800B15B0[], field_800B20B4[], field_800B2724[];
+extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
+extern byte field_800AEFC0[], field_800AEFCC[];
+extern char field_800AECB4[], field_800AECBC[], field_800AECC4[], field_800AECCC[];
+extern char field_800AECD4[], field_800AECDC[], field_800AECE4[], field_800AECEC[];
+extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void func_80073CEC(byte *, int, int, int, int);
+extern int func_80079F04(void), func_8003C5CC(void), func_8007AD84(int, Controller *);
+extern u32 func_8003C748(u32 *);
+extern int func_8008E880(char *, char *, ...);
+
+#define SAVE field_800B9BE0.fields
+/* Seven counters occupy the 0x1C bytes from +0x3C through +0x57. */
+#define STAGE_COUNT(n) field_800B9BE0.words[15 + (n)]
+#define RECORD SAVE.records[slot]
+#define PAD field_800BF2EE[0]
+
+int func_8007A430(Controller *menu)
+{
+    char label[16];
+    int prev, remaining;
+    int slot, stage, i, status;
+    register char *name __asm__("$18");
+
+    slot = func_80079F04();
+    /* This leaf keeps the menu dispatcher's s2 intact. All seven normal
+     * stage cases replace it. Preserve the other paths without a C read
+     * of an uninitialized name or a fabricated fallback string. */
+    __asm__("" : "=r"(name));
+    stage = stage_id;
+    prev = -1;
+    if (stage < 0)
+        stage = -(u32)stage;
+    menu->records = (struct Pickup *)-1;
+    SAVE.used[slot] = 0;
+    RECORD.f0 = field_800B9BE0.words[0]++;
+    switch (stage) {
+    case 1:
+        name = field_800AECB4;
+        RECORD.f70 = STAGE_COUNT(0)++;
+        break;
+    case 3:
+        name = field_800AECBC;
+        RECORD.f70 = STAGE_COUNT(1)++;
+        break;
+    case 4:
+        name = field_800AECC4;
+        RECORD.f70 = STAGE_COUNT(2)++;
+        break;
+    case 2:
+        name = field_800AECCC;
+        RECORD.f70 = STAGE_COUNT(3)++;
+        break;
+    case 5:
+        name = field_800AECD4;
+        RECORD.f70 = STAGE_COUNT(4)++;
+        break;
+    case 8:
+        name = field_800AECDC;
+        RECORD.f70 = STAGE_COUNT(5)++;
+        break;
+    case 9:
+        name = field_800AECE4;
+        RECORD.f70 = STAGE_COUNT(6)++;
+        break;
+    }
+    func_8008E880(label, field_800AECEC, name, RECORD.f70 % 100);
+    RECORD.f4 = stage;
+    RECORD.f8 = field_800A5FAA;
+    RECORD.f74 = lives;
+    RECORD.fC = field_8011200C;
+    for (i = 0; i < 10; i++)
+        RECORD.f10[i] = g_live_inventory[i];
+    for (i = 0; i < 8; i++)
+        RECORD.f38[i] = (u16)field_801114C8[i];
+    RECORD.f58 = field_800A5FA8;
+    RECORD.f5C = field_800A5FA4;
+    RECORD.f60 = field_800A5FA6;
+    RECORD.f64 = field_800A5FAE;
+    RECORD.f68 = field_8009A8CC;
+    RECORD.f6C = field_800A5FAC;
+    RECORD.f78 = field_801AE45C;
+    /* Stock repeats the +0x60 store here, before computing the checksum. */
+    RECORD.f60 = field_800A5FA6;
+    SAVE.checksum = func_8003C748(field_800B9BE0.words);
+    remaining = 2;
+    do {
+        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        func_8001CA88(field_800AEFC0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        controller_wait(1);
+        remaining--;
+    } while (remaining != -1);
+    status = func_8003C42C(&field_800B9BE0);
+    if (status == 0) {
+        for (;;) {
+            if ((PAD & 2) && !(prev & 2)) {
+                func_8003C5CC();
+                return 5;
+            }
+            prev = PAD;
+            func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
+            func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
+            func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+            func_8001CA88(field_800AEFCC, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88((byte *)label, 160, 100, 1, field_800B2724, 10, 1);
+            func_8001CA88(field_800AE9C0, 160, 160, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9D4, 160, 175, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9E4, 160, 190, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9F8, 160, 205, 1, field_800B15B0, 0x3DF, 1);
+            controller_wait(1);
+        }
+    }
+    func_8007AD84(status, menu);
+    return 3;
+}

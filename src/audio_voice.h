@@ -13,7 +13,7 @@ extern VoicePatch *field_800BCA8C;
 extern VoiceSubpatch *field_800BCA90;
 extern VoiceWave *field_800BCA94;
 extern unsigned char field_800A81EC, field_800A81F0;
-extern int field_800A81F8, field_800A81FC, field_800A8030;
+extern int field_800A81F8, field_800A8030;
 
 extern void func_800849FC(SequenceTrack *);
 extern void func_80086344(SequenceVoice *);
