@@ -4,7 +4,7 @@
 extern void func_8000B8A0(void), pickup_action(void), func_8003FE88(void);
 extern void func_80081148(int), func_80080A88(int, int, int), func_80037A24(int);
 extern void func_8005EAD4(void), texture_release(int), palette_release(short);
-extern void actor_flip_facing(byte *), func_80031208(byte *, short, short);
+extern void actor_flip_facing(byte *), func_80031208(byte *, int, int);
 extern Actor *actor_alloc(void);
 extern byte field_802C1870[], *field_801AF418;
 extern int field_800A1610;

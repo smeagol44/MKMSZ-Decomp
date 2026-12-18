@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern void func_800303D8(void), func_80030ED4(u16, short), func_80031208(byte *, short, short);
+extern void func_800303D8(void), func_80030ED4(u16, short), func_80031208(byte *, int, int);
 extern void func_8004CBC4(Process), func_8004D1BC(int, int, int, Actor *);
 extern void func_8007F19C(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
