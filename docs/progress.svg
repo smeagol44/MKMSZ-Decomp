@@ -1,53 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 386" role="img" aria-labelledby="title desc">
 <title id="title">MKMSZ matching C progress</title>
-<desc id="desc">59.0027% of mapped CPU bytes, 1,803 matching functions. Historical milestones, not an estimate of time remaining.</desc>
+<desc id="desc">60.2472% of mapped CPU bytes, 1,819 matching functions. Historical milestones, not an estimate of time remaining.</desc>
 <rect x="1" y="1" width="798" height="384" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui, sans-serif" fill="#e6edf5">
 <text x="32" y="34" font-size="13" letter-spacing="2" fill="#9fb3c8">MKMSZ / MATCHING DECOMPILATION</text>
-<text x="32" y="82" font-size="42" font-weight="700" fill="#64d8ff">59.0027%</text>
-<text x="768" y="58" text-anchor="end" font-size="20" font-weight="600">1,803 functions</text>
-<text x="768" y="82" text-anchor="end" font-size="15" fill="#9fb3c8">479,048 / 811,908 mapped CPU bytes</text>
+<text x="32" y="82" font-size="42" font-weight="700" fill="#64d8ff">60.2472%</text>
+<text x="768" y="58" text-anchor="end" font-size="20" font-weight="600">1,819 functions</text>
+<text x="768" y="82" text-anchor="end" font-size="15" fill="#9fb3c8">489,152 / 811,908 mapped CPU bytes</text>
 <rect x="32" y="100" width="736" height="15" rx="7" fill="#2c3c50"/>
-<rect x="32" y="100" width="434" height="15" rx="7" fill="#64d8ff"/>
+<rect x="32" y="100" width="443" height="15" rx="7" fill="#64d8ff"/>
 <text x="32" y="139" font-size="12" fill="#9fb3c8">0%</text>
 <text x="768" y="139" text-anchor="end" font-size="12" fill="#9fb3c8">100%</text>
 <text x="32" y="173" font-size="16" font-weight="600">Progress by merged milestone</text>
 <path d="M62 320 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
 <text x="52" y="324" text-anchor="end" font-size="11" fill="#9fb3c8">0%</text>
 <path d="M62 287 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="291" text-anchor="end" font-size="11" fill="#9fb3c8">15%</text>
+<text x="52" y="291" text-anchor="end" font-size="11" fill="#9fb3c8">15.5%</text>
 <path d="M62 254 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="258" text-anchor="end" font-size="11" fill="#9fb3c8">30%</text>
+<text x="52" y="258" text-anchor="end" font-size="11" fill="#9fb3c8">31%</text>
 <path d="M62 221 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="225" text-anchor="end" font-size="11" fill="#9fb3c8">45%</text>
+<text x="52" y="225" text-anchor="end" font-size="11" fill="#9fb3c8">46.5%</text>
 <path d="M62 188 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="192" text-anchor="end" font-size="11" fill="#9fb3c8">60%</text>
-<polygon points="62,320 62,320 75,319 88,317 101,313 115,308 128,301 141,301 154,287 168,285 181,284 194,284 207,266 221,264 234,259 247,245 261,244 274,242 287,241 300,239 314,238 327,237 340,236 353,234 367,232 380,232 393,231 407,230 420,230 433,230 446,228 460,228 473,228 486,228 499,227 513,227 526,226 539,226 552,225 566,225 579,224 592,224 606,222 619,218 632,215 645,209 659,206 672,201 685,200 698,199 712,196 725,193 738,191 752,191 752,320" fill="#64d8ff" opacity="0.10"/>
-<polyline points="62,320 75,319 88,317 101,313 115,308 128,301 141,301 154,287 168,285 181,284 194,284 207,266 221,264 234,259 247,245 261,244 274,242 287,241 300,239 314,238 327,237 340,236 353,234 367,232 380,232 393,231 407,230 420,230 433,230 446,228 460,228 473,228 486,228 499,227 513,227 526,226 539,226 552,225 566,225 579,224 592,224 606,222 619,218 632,215 645,209 659,206 672,201 685,200 698,199 712,196 725,193 738,191 752,191" fill="none" stroke="#64d8ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="52" y="192" text-anchor="end" font-size="11" fill="#9fb3c8">62%</text>
+<polygon points="62,320 62,320 75,319 88,317 101,313 114,308 127,302 140,301 153,288 166,286 179,285 192,285 205,268 218,266 231,261 244,248 257,246 270,245 283,243 296,242 309,240 322,240 335,239 348,237 361,235 374,235 387,234 400,233 413,233 426,233 439,231 452,231 465,231 478,231 491,230 504,230 517,229 530,229 543,228 556,228 569,228 582,227 595,225 608,221 621,219 634,213 647,210 660,205 673,204 686,203 699,200 712,198 725,196 738,195 752,192 752,320" fill="#64d8ff" opacity="0.10"/>
+<polyline points="62,320 75,319 88,317 101,313 114,308 127,302 140,301 153,288 166,286 179,285 192,285 205,268 218,266 231,261 244,248 257,246 270,245 283,243 296,242 309,240 322,240 335,239 348,237 361,235 374,235 387,234 400,233 413,233 426,233 439,231 452,231 465,231 478,231 491,230 504,230 517,229 530,229 543,228 556,228 569,228 582,227 595,225 608,221 621,219 634,213 647,210 660,205 673,204 686,203 699,200 712,198 725,196 738,195 752,192" fill="none" stroke="#64d8ff" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="62" cy="320" r="4" fill="#64d8ff"/>
 <text x="62" y="311" text-anchor="middle" font-size="11">0.29%</text>
 <text x="62" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 1</text>
-<circle cx="154" cy="287" r="4" fill="#64d8ff"/>
-<text x="154" y="278" text-anchor="middle" font-size="11">15.31%</text>
-<text x="154" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 7</text>
-<circle cx="247" cy="245" r="4" fill="#64d8ff"/>
-<text x="247" y="236" text-anchor="middle" font-size="11">34.24%</text>
-<text x="247" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batches 8 to 14</text>
-<circle cx="340" cy="236" r="4" fill="#64d8ff"/>
-<text x="340" y="227" text-anchor="middle" font-size="11">38.37%</text>
-<text x="340" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 21</text>
-<circle cx="433" cy="230" r="4" fill="#64d8ff"/>
-<text x="433" y="221" text-anchor="middle" font-size="11">41.26%</text>
-<text x="433" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 10 Wind</text>
-<circle cx="526" cy="226" r="4" fill="#64d8ff"/>
-<text x="526" y="217" text-anchor="middle" font-size="11">42.93%</text>
-<text x="526" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 11 Water events</text>
-<circle cx="619" cy="218" r="4" fill="#64d8ff"/>
-<text x="619" y="209" text-anchor="middle" font-size="11">46.58%</text>
-<text x="619" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Omega 2</text>
-<circle cx="752" cy="191" r="4" fill="#64d8ff"/>
-<text x="752" y="182" text-anchor="middle" font-size="11">59.00%</text>
-<text x="768" y="339" text-anchor="end" font-size="11" fill="#9fb3c8">Omega II 5</text>
+<circle cx="153" cy="288" r="4" fill="#64d8ff"/>
+<text x="153" y="279" text-anchor="middle" font-size="11">15.31%</text>
+<text x="153" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 7</text>
+<circle cx="244" cy="248" r="4" fill="#64d8ff"/>
+<text x="244" y="239" text-anchor="middle" font-size="11">34.24%</text>
+<text x="244" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batches 8 to 14</text>
+<circle cx="335" cy="239" r="4" fill="#64d8ff"/>
+<text x="335" y="230" text-anchor="middle" font-size="11">38.37%</text>
+<text x="335" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 21</text>
+<circle cx="426" cy="233" r="4" fill="#64d8ff"/>
+<text x="426" y="224" text-anchor="middle" font-size="11">41.26%</text>
+<text x="426" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 10 Wind</text>
+<circle cx="517" cy="229" r="4" fill="#64d8ff"/>
+<text x="517" y="220" text-anchor="middle" font-size="11">42.93%</text>
+<text x="517" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 11 Water events</text>
+<circle cx="608" cy="221" r="4" fill="#64d8ff"/>
+<text x="608" y="212" text-anchor="middle" font-size="11">46.58%</text>
+<text x="608" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Omega 2</text>
+<circle cx="752" cy="192" r="4" fill="#64d8ff"/>
+<text x="752" y="183" text-anchor="middle" font-size="11">60.25%</text>
+<text x="768" y="339" text-anchor="end" font-size="11" fill="#9fb3c8">Omega II 6</text>
 <text x="32" y="365" font-size="12" fill="#9fb3c8">Reviewed matching C only • provisional mapped CPU denominator • external SDK excluded</text>
 </g>
 </svg>
