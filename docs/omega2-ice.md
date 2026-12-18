@@ -256,3 +256,36 @@ selected callee's result. There is no dependence on incoming v0.
 ```sh
 python3 tools/workbench.py check global 8007AD84 8007AE18 src/save_status.c
 ```
+
+## Bridge trigger scan
+
+[802ED5EC–802ED880](../src/bridge_scan.c) adds 660 bytes.
+The [setup process](../src/bridge_setup.c) loads a1 at 802ED310 and
+802ED314, then clones this class 15 hex process at 802ED318. The
+census closes at 802ED850 after the jump to 802ED638. The remaining
+48 bytes restore ra and s7 through s0, unwind the 0x40 frame and
+return. The tail reference sweep is empty. The next independent entry
+is the matched two-instruction stub called by the zero case.
+
+The resident call at 800490AC reaches the [Fortress boss](omega-fortress-boss.md).
+Two apparent references to 802ED800 at 8002A8A4 and 80046DA0 each
+subtract 2800 hex from actor X after a load at 8002A8A0 and 80046D98
+respectively. The subtraction at 8004B3C4 is described above.
+
+After each two-tick wait a fall beyond the lower limit plus 10000 hex
+clears 800A5FA0 and calls [80035D34](../src/life_transition.c) with 1.
+Like the [Fire scan](../src/fire_omega_802ee34c.c), this process restores
+the window before traversing the list. Bridge uses inclusive XY bounds
+without a Z check. The upper two bits of the low halfword select
+the stub, a skip, [802ED888](../src/bridge_event.c) or
+[802EDDCC](../src/bridge_trigger.c). Both post-scan comparisons use
+the saved pre-reset flags. The second observes any clear from the first.
+
+With GCC 2.7.2 the inline dispatch keeps the first two switch constants
+outside both loops and leaves C000 hex inside. Separating the first
+change test lets the compiler retain the window +10 hex address too.
+The compiler loop dump reports 57 and 115 instructions at those passes.
+
+```sh
+python3 tools/workbench.py check overlay_bridge 802ED5EC 802ED880 src/bridge_scan.c
+```
