@@ -1828,3 +1828,12 @@ start	end	unit	name	status	compiler	scope
 80027878	80027D50	stage_path	func_80027878	match	gcc	global
 802ED550	802ED6FC	fortress_limit	func_802ED550	match	gcc	overlay_fortress
 80071500	800719C0	enemy_commands	func_80071500	match	gcc	global
+80083DEC	80083E00	audio_80083DEC	func_80083DEC	match	ido	global
+80083E00	80083E54	audio_80083E00	func_80083E00	match	ido	global
+80083E54	80083E90	audio_80083E54	func_80083E54	match	ido	global
+80084860	800848B4	audio_80084860	func_80084860	match	ido	global
+8007E050	8007E31C	audio_8007E050	func_8007E050	match	ido	global
+8007EBD8	8007EC4C	audio_8007EBD8	func_8007EBD8	match	ido	global
+8007E90C	8007EBD8	audio_8007E90C	func_8007E90C	match	ido	global
+8007EC4C	8007EF30	audio_8007EC4C	func_8007EC4C	match	ido	global
+8007E31C	8007E90C	audio_8007E31C	func_8007E31C	match	ido	global

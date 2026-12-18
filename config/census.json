@@ -1,20 +1,20 @@
 {
   "global": {
     "entries": {
-      "confirmed": 1701,
-      "direct_or_documented": 270,
+      "confirmed": 1710,
+      "direct_or_documented": 261,
       "address": 65,
       "after_return": 197
     },
     "bytes": {
-      "confirmed_root_flow": 381472,
+      "confirmed_root_flow": 385524,
       "startup_alignment": 20,
       "weak_flow": 65528,
       "detached_return": 1788,
-      "direct_root_flow": 171768,
+      "direct_root_flow": 167716,
       "zero_candidate": 1220,
-      "slot_copy_candidate": 12,
-      "detached_duplicate": 4,
+      "detached_duplicate": 8,
+      "slot_copy_candidate": 8,
       "shared": 380
     },
     "edges": {
@@ -32,7 +32,7 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 381852,
+    "strong": 385904,
     "direct": 553620,
     "linked_roots": 1909,
     "linked_bytes": 503092
@@ -228,20 +228,20 @@
   },
   "total": {
     "entries": {
-      "confirmed": 1914,
-      "direct_or_documented": 305,
+      "confirmed": 1923,
+      "direct_or_documented": 296,
       "address": 73,
       "after_return": 203
     },
     "bytes": {
-      "confirmed_root_flow": 515312,
+      "confirmed_root_flow": 519364,
       "startup_alignment": 20,
       "weak_flow": 74540,
       "detached_return": 4748,
-      "direct_root_flow": 215672,
+      "direct_root_flow": 211620,
       "zero_candidate": 1220,
-      "slot_copy_candidate": 12,
-      "detached_duplicate": 4,
+      "detached_duplicate": 8,
+      "slot_copy_candidate": 8,
       "shared": 380
     },
     "edges": {
@@ -259,13 +259,13 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 515692,
+    "strong": 519744,
     "direct": 731364,
     "linked_roots": 2124,
     "linked_bytes": 638372,
-    "reviewed_functions": 1910,
-    "reviewed_bytes": 516812,
-    "matching_outside_flow": 3068,
+    "reviewed_functions": 1919,
+    "reviewed_bytes": 520868,
+    "matching_outside_flow": 3072,
     "flow_bytes": 805904
   }
 }
