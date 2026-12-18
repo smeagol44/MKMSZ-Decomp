@@ -9,16 +9,20 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 
 | Bank | Entry | End | Bytes | Unit |
 |---|---|---|---:|---|
+| Earth | 802EECF8 | 802EF0AC | 948 | earth_encounter_gate |
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
+| Global | 80066A84 | 80066EB0 | 1,068 | earth_contact |
 | Global | 80067DF0 | 8006881C | 2,604 | earth_approach |
 | Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
 | Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
+| Global | 8006C370 | 8006C954 | 1,508 | encounter_contact |
 | Global | 8006D204 | 8006D388 | 388 | bridge_encounter_attacks |
 | Global | 8006DCD4 | 8006E15C | 1,160 | encounter_walk |
 | Global | 8006EB8C | 8006EEEC | 864 | bridge_encounter_attacks |
 | Global | 8006EEEC | 8006F1CC | 736 | bridge_encounter_attacks |
 | Global | 8006F9EC | 8006FFC8 | 1,500 | prison_encounter |
+| Global | 8006FFC8 | 800701D8 | 528 | bridge_pose_swap |
 
 ## Earth 802F0B7C
 
@@ -185,3 +189,60 @@ parent. The horizontal shifts are asymmetric at -0xC800 and +0x7800.
 The controller +6F8 word carries the raw scaled Y plus actor Y. No
 clone result is read. The two adjacent attacks also match as a single
 contiguous group through 8006F1CC under tools/units.py.
+
+## Earth 802EECF8
+
+The type 0x15 clones at Earth 802EFF3C and 802F2604 lead here.
+The [encounter setup](omega-earth-encounter.md) documents the
+8006A9C8 child. Both paths reset record 0x40A with the same 0x48
+stride as Earth 802F36C0. Selector 4 skips the movement. Otherwise
+record 0x390 supplies its count to the forward loop and the current
+position in record 32 of the 0x3C table is restored after reversing.
+
+The first 800382DC result is ignored. Only the forward loop writes
+s1 before 802EEF64 tests it for the reverse loop. A count of 2 or
+less skips that write, so the non-selector-4 path captures the
+incoming s1 with the same empty constraint as 8006DCD4. No clone
+result is read. Both paths set the scene word at +2E4 after cloning
+Earth 802EF3F0.
+
+## Resident 80066A84
+
+The call at 8002CAF8 forwards the word at sp+3C unchanged in a0.
+The callee passes it through at 80066AE0. The loads in 800665D0
+read signed halfwords at offsets 0, 2, 4 and 6. The other arguments
+are -10 twice, pose 1 Y scaled by 0xE0 then shifted nine places,
+and 20. A 0x4000 result returns immediately. The caller tests 0x8000
+at 8002CB04 before trying the next encounter at 8002CB20.
+
+The repeated contact cases keep their distinct tests and converge
+on the same sound and reaction code. The explicit reload alias for
+800C11CC preserves the load at 80066D9C–A0 on action 0x201. Action
+0x200 skips that load. Both paths converge at 80066E30 to install
+8006B45C unless encounter action 0x700 diverts them.
+
+## Resident 8006FFC8
+
+[Bridge event](../src/bridge_event.c) cases 4 and 6 call this entry
+at 802EDAD4 and 802EDB88 before setting the next encounter position.
+The three fixed-length copies exchange 0x48-byte pose records 9 and 31
+via the original scratch pointer from 80112014. The first and third
+copies include unaligned paths. The middle one copies between aligned
+records. Two corresponding word tables exchange elements 9 and 31,
+at offsets +24 and +7C. Binding only the two swap temporaries to a1
+and a0 preserves the distinct final load and store pairs.
+
+## Resident 8006C370
+
+The next call from 8002BADC uses the same sp+3C word at 8002CB1C.
+Here 800665D0 receives pose 12 X, pose 6 X and pose 1 Y scaled by
+0x70 then shifted nine places. A nonzero encounter Z or failed test
+returns 0x4000. The +654 test branches directly to the same sound
+as the 0x201 response to action 0x700. Separate cases for 0x200 and
+0x201 keep the original pair of equality comparisons.
+
+The 0x101 counter at 802C1AB0 uses a 20-tick window from 800EEB84.
+The other timed responses compare against 100 ticks from 800BF280.
+Both words are initialized in 8006F9EC. The [Bridge catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Bridge.md)
+identifies native stage ID 8. Only that ID and a set local reset flag
+clear Bridge 802F1E64 and stop sound 0x211, as in stage_exits.c.

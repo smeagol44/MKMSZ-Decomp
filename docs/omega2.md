@@ -25,6 +25,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#87](https://github.com/smeagol44/MKMSZ-Decomp/pull/87) Bridge attacks and Pause | 5 | 3,512 | 1,867 | 523,920 | 64.5295% | 41,812 |
 | [#88](https://github.com/smeagol44/MKMSZ-Decomp/pull/88) Actor motion and Bridge triggers | 2 | 4,048 | 1,869 | 527,968 | 65.0281% | 37,764 |
 | [#90](https://github.com/smeagol44/MKMSZ-Decomp/pull/90) Voice playback and private statics | 13 | 3,984 | 1,882 | 531,952 | 65.5188% | 33,780 |
+| [#91](https://github.com/smeagol44/MKMSZ-Decomp/pull/91) Earth, Bridge and actor bounds | 5 | 4,840 | 1,887 | 536,792 | 66.1149% | 28,940 |
 
 ## Checks
 
@@ -183,3 +184,9 @@ functions. The [private static placement rules](ido-bss.md) check
 the IDO object and its linked memory addresses. NOBITS storage and
 section padding add no ROM bytes. The text and prior-digest checks
 remain unchanged.
+
+### Earth, Bridge and actor bounds · #91
+
+[Encounter activation, contact responses and the Bridge pose exchange](omega2-earth.md)
+add 4,052 bytes. [Actor culling](omega2-actor-culling.md) adds 788 bytes.
+The Earth gate and the pose exchange account for 1,476 constrained bytes.

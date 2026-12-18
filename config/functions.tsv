@@ -1883,3 +1883,8 @@ start	end	unit	name	status	compiler	scope
 800874B8	8008760C	audio_800874B8	func_800874B8	match	ido	global
 80087AD8	80087D14	audio_80087AD8	func_80087AD8	match	ido	global
 80087D14	80087E94	audio_80087D14	func_80087D14	match	ido	global
+802EECF8	802EF0AC	earth_encounter_gate	func_802EECF8	match	gcc	overlay_earth
+80066A84	80066EB0	earth_contact	func_80066A84	match	gcc	global
+8006FFC8	800701D8	bridge_pose_swap	func_8006FFC8	match	gcc	global
+8006C370	8006C954	encounter_contact	func_8006C370	match	gcc	global
+80063748	80063A5C	actor_culling	func_80063748	match	gcc	global
