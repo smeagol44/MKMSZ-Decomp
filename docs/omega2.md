@@ -24,6 +24,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#86](https://github.com/smeagol44/MKMSZ-Decomp/pull/86) Synthesis and sequence loading | 10 | 3,820 | 1,862 | 520,408 | 64.0969% | 45,324 |
 | [#87](https://github.com/smeagol44/MKMSZ-Decomp/pull/87) Bridge attacks and Pause | 5 | 3,512 | 1,867 | 523,920 | 64.5295% | 41,812 |
 | [#88](https://github.com/smeagol44/MKMSZ-Decomp/pull/88) Actor motion and Bridge triggers | 2 | 4,048 | 1,869 | 527,968 | 65.0281% | 37,764 |
+| [#90](https://github.com/smeagol44/MKMSZ-Decomp/pull/90) Voice playback and private statics | 13 | 3,984 | 1,882 | 531,952 | 65.5188% | 33,780 |
 
 ## Checks
 
@@ -174,3 +175,11 @@ the floor helper leaves it unwritten.
 lists and write protection at eight original call sites. It also checks
 the Sektor smoke reserve implementation. None of these held callers is
 included in the gain.
+
+### Voice playback and private statics · #90
+
+The [second audio driver](omega2-voice.md) adds 3,984 bytes in 13
+functions. The [private static placement rules](ido-bss.md) check
+the IDO object and its linked memory addresses. NOBITS storage and
+section padding add no ROM bytes. The text and prior-digest checks
+remain unchanged.

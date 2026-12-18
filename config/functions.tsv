@@ -1870,3 +1870,16 @@ start	end	unit	name	status	compiler	scope
 8006D204	8006D388	bridge_encounter_attacks	func_8006D204	match	gcc	global
 80017F80	80018CBC	actor_update	func_80017F80	match	gcc	global
 802ED5EC	802ED880	bridge_scan	func_802ED5EC	match	gcc	overlay_bridge
+80087964	80087AD8	audio_80087964	func_80087964	match	ido	global
+800876C4	800877D8	audio_800876C4	func_800876C4	match	ido	global
+80086A9C	80086B34	audio_80086A9C	func_80086A9C	match	ido	global
+80087614	800876C4	audio_80087614	func_80087614	match	ido	global
+800877D8	8008789C	audio_800877D8	func_800877D8	match	ido	global
+8008789C	80087964	audio_8008789C	func_8008789C	match	ido	global
+80086954	80086A8C	audio_80086954	func_80086954	match	ido	global
+80086CD8	80086CFC	audio_80086CD8	func_80086CD8	match	ido	global
+80086FB8	800871DC	audio_80086FB8	func_80086FB8	match	ido	global
+800871DC	80087380	audio_800871DC	func_800871DC	match	ido	global
+800874B8	8008760C	audio_800874B8	func_800874B8	match	ido	global
+80087AD8	80087D14	audio_80087AD8	func_80087AD8	match	ido	global
+80087D14	80087E94	audio_80087D14	func_80087D14	match	ido	global
