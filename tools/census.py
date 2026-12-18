@@ -501,16 +501,21 @@ def census(rom, ghidra=None):
         for pc in code:
             site = slot_copy(code, pc, owners)
             if site is not None:
-                # The full bank loader reproduces this load twice. Restrict
-                # ownership to the reviewed site, branch and exclusive body.
-                if (scope == "global" and pc == 0x8007E3E0
-                        and reviewed.get((scope, 0x8007E31C)) == 0x8007E90C):
+                # Review skipped IDO loads only at audited sites. Require
+                # the full extent, stack offset, skip and exclusive owner.
+                cases = {
+                    # copy: (entry, end, branch, load, skip destination)
+                    0x8007E3E0: (0x8007E31C, 0x8007E90C, 0x8007E3C0, 0x8FB90038, 0x8007E900),
+                    0x80088BD8: (0x80088B8C, 0x80088C3C, 0x80088BC8, 0x8FB00028, 0x80088C20),
+                }
+                case = cases.get(pc) if scope == "global" else None
+                if case and reviewed.get((scope, case[0])) == case[1]:
+                    entry, _, branch, load, dest = case
                     require(
-                        site == 0x8007E3C0
-                        and code[pc] == 0x8FB90038
-                        and owners[site] == owners[pc - 8] == owners[pc + 4] == {0x8007E31C}
-                        and transfer(pc - 8, code[pc - 8])[1] == 0x8007E900,
-                        "bank loader delay-slot copy",
+                        site == branch and code[pc] == load
+                        and owners[site] == owners[pc - 8] == owners[pc + 4] == {entry}
+                        and transfer(pc - 8, code[pc - 8])[1] == dest,
+                        ("IDO delay-slot copy", fmt(pc)),
                     )
                     duplicates.add(pc)
                 else:

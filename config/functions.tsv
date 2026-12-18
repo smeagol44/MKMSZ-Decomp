@@ -1853,3 +1853,13 @@ start	end	unit	name	status	compiler	scope
 8007AD84	8007AE18	save_status	func_8007AD84	match	gcc	global
 80048D90	8004903C	shinnok_actions	func_80048D90	match	gcc	global
 80035578	80035D34	continue_panel	func_80035578	match	gcc	global
+8007CEE0	8007D3FC	audio_8007CEE0	func_8007CEE0	match	ido	global
+80088028	80088098	audio_80088028	func_80088028	match	ido	global
+80088098	800880EC	audio_80088098	func_80088098	match	ido	global
+80088500	800885C4	audio_80088500	func_80088500	match	ido	global
+80088864	800888F0	audio_80088864	func_80088864	match	ido	global
+80088B10	80088B8C	audio_80088B10	func_80088B10	match	ido	global
+80088B8C	80088C3C	audio_80088B8C	func_80088B8C	match	ido	global
+800885C4	80088784	audio_800885C4	func_800885C4	match	ido	global
+800887A8	80088864	audio_800887A8	func_800887A8	match	ido	global
+800880EC	80088500	audio_800880EC	func_800880EC	match	ido	global

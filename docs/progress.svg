@@ -1,53 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 386" role="img" aria-labelledby="title desc">
 <title id="title">MKMSZ matching C progress</title>
-<desc id="desc">63.6264% of mapped CPU bytes, 1,852 matching functions. Historical milestones, not an estimate of time remaining.</desc>
+<desc id="desc">64.0969% of mapped CPU bytes, 1,862 matching functions. Historical milestones, not an estimate of time remaining.</desc>
 <rect x="1" y="1" width="798" height="384" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui, sans-serif" fill="#e6edf5">
 <text x="32" y="34" font-size="13" letter-spacing="2" fill="#9fb3c8">MKMSZ / MATCHING DECOMPILATION</text>
-<text x="32" y="82" font-size="42" font-weight="700" fill="#64d8ff">63.6264%</text>
-<text x="768" y="58" text-anchor="end" font-size="20" font-weight="600">1,852 functions</text>
-<text x="768" y="82" text-anchor="end" font-size="15" fill="#9fb3c8">516,588 / 811,908 mapped CPU bytes</text>
+<text x="32" y="82" font-size="42" font-weight="700" fill="#64d8ff">64.0969%</text>
+<text x="768" y="58" text-anchor="end" font-size="20" font-weight="600">1,862 functions</text>
+<text x="768" y="82" text-anchor="end" font-size="15" fill="#9fb3c8">520,408 / 811,908 mapped CPU bytes</text>
 <rect x="32" y="100" width="736" height="15" rx="7" fill="#2c3c50"/>
-<rect x="32" y="100" width="468" height="15" rx="7" fill="#64d8ff"/>
+<rect x="32" y="100" width="471" height="15" rx="7" fill="#64d8ff"/>
 <text x="32" y="139" font-size="12" fill="#9fb3c8">0%</text>
 <text x="768" y="139" text-anchor="end" font-size="12" fill="#9fb3c8">100%</text>
 <text x="32" y="173" font-size="16" font-weight="600">Progress by merged milestone</text>
 <path d="M62 320 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
 <text x="52" y="324" text-anchor="end" font-size="11" fill="#9fb3c8">0%</text>
 <path d="M62 287 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="291" text-anchor="end" font-size="11" fill="#9fb3c8">16%</text>
+<text x="52" y="291" text-anchor="end" font-size="11" fill="#9fb3c8">16.5%</text>
 <path d="M62 254 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="258" text-anchor="end" font-size="11" fill="#9fb3c8">32%</text>
+<text x="52" y="258" text-anchor="end" font-size="11" fill="#9fb3c8">33%</text>
 <path d="M62 221 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="225" text-anchor="end" font-size="11" fill="#9fb3c8">48%</text>
+<text x="52" y="225" text-anchor="end" font-size="11" fill="#9fb3c8">49.5%</text>
 <path d="M62 188 H752" stroke="#2c3c50" stroke-dasharray="3 5"/>
-<text x="52" y="192" text-anchor="end" font-size="11" fill="#9fb3c8">64%</text>
-<polygon points="62,320 62,320 74,319 86,317 98,313 110,309 122,302 134,302 146,289 158,287 170,286 183,286 195,269 207,268 219,262 231,250 243,248 255,247 267,246 279,244 292,243 304,242 316,241 328,239 340,238 352,237 364,236 376,236 388,236 400,235 413,234 425,234 437,234 449,233 461,233 473,233 485,232 497,232 509,231 522,231 534,230 546,230 558,228 570,224 582,222 594,216 606,213 618,209 630,208 643,206 655,204 667,201 679,199 691,198 703,196 715,194 727,193 739,191 752,189 752,320" fill="#64d8ff" opacity="0.10"/>
-<polyline points="62,320 74,319 86,317 98,313 110,309 122,302 134,302 146,289 158,287 170,286 183,286 195,269 207,268 219,262 231,250 243,248 255,247 267,246 279,244 292,243 304,242 316,241 328,239 340,238 352,237 364,236 376,236 388,236 400,235 413,234 425,234 437,234 449,233 461,233 473,233 485,232 497,232 509,231 522,231 534,230 546,230 558,228 570,224 582,222 594,216 606,213 618,209 630,208 643,206 655,204 667,201 679,199 691,198 703,196 715,194 727,193 739,191 752,189" fill="none" stroke="#64d8ff" stroke-width="3" stroke-linejoin="round"/>
+<text x="52" y="192" text-anchor="end" font-size="11" fill="#9fb3c8">66%</text>
+<polygon points="62,320 62,320 73,319 85,317 97,313 109,309 121,303 133,302 145,290 157,288 169,287 180,287 192,271 204,269 216,264 228,252 240,251 252,249 264,248 276,246 288,245 299,245 311,244 323,242 335,240 347,240 359,239 371,239 383,239 395,238 407,237 418,236 430,236 442,236 454,235 466,235 478,235 490,234 502,234 514,234 525,233 537,233 549,231 561,227 573,225 585,219 597,217 609,212 621,211 633,210 644,207 656,205 668,203 680,202 692,200 704,198 716,197 728,195 740,193 752,192 752,320" fill="#64d8ff" opacity="0.10"/>
+<polyline points="62,320 73,319 85,317 97,313 109,309 121,303 133,302 145,290 157,288 169,287 180,287 192,271 204,269 216,264 228,252 240,251 252,249 264,248 276,246 288,245 299,245 311,244 323,242 335,240 347,240 359,239 371,239 383,239 395,238 407,237 418,236 430,236 442,236 454,235 466,235 478,235 490,234 502,234 514,234 525,233 537,233 549,231 561,227 573,225 585,219 597,217 609,212 621,211 633,210 644,207 656,205 668,203 680,202 692,200 704,198 716,197 728,195 740,193 752,192" fill="none" stroke="#64d8ff" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="62" cy="320" r="4" fill="#64d8ff"/>
 <text x="62" y="311" text-anchor="middle" font-size="11">0.29%</text>
 <text x="62" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 1</text>
-<circle cx="158" cy="287" r="4" fill="#64d8ff"/>
-<text x="158" y="278" text-anchor="middle" font-size="11">16.31%</text>
-<text x="158" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8A</text>
-<circle cx="255" cy="247" r="4" fill="#64d8ff"/>
-<text x="255" y="238" text-anchor="middle" font-size="11">35.64%</text>
-<text x="255" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 16</text>
-<circle cx="352" cy="237" r="4" fill="#64d8ff"/>
-<text x="352" y="228" text-anchor="middle" font-size="11">40.28%</text>
-<text x="352" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 23</text>
-<circle cx="449" cy="233" r="4" fill="#64d8ff"/>
-<text x="449" y="224" text-anchor="middle" font-size="11">42.23%</text>
-<text x="449" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 10 save routines</text>
-<circle cx="546" cy="230" r="4" fill="#64d8ff"/>
-<text x="546" y="221" text-anchor="middle" font-size="11">43.87%</text>
-<text x="546" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 12 Bridge</text>
-<circle cx="643" cy="206" r="4" fill="#64d8ff"/>
-<text x="643" y="197" text-anchor="middle" font-size="11">55.30%</text>
-<text x="643" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Omega II 1</text>
-<circle cx="752" cy="189" r="4" fill="#64d8ff"/>
-<text x="752" y="180" text-anchor="middle" font-size="11">63.63%</text>
-<text x="768" y="339" text-anchor="end" font-size="11" fill="#9fb3c8">Omega II 10</text>
+<circle cx="157" cy="288" r="4" fill="#64d8ff"/>
+<text x="157" y="279" text-anchor="middle" font-size="11">16.31%</text>
+<text x="157" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8A</text>
+<circle cx="252" cy="249" r="4" fill="#64d8ff"/>
+<text x="252" y="240" text-anchor="middle" font-size="11">35.64%</text>
+<text x="252" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 16</text>
+<circle cx="347" cy="240" r="4" fill="#64d8ff"/>
+<text x="347" y="231" text-anchor="middle" font-size="11">40.28%</text>
+<text x="347" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 8C batch 23</text>
+<circle cx="442" cy="236" r="4" fill="#64d8ff"/>
+<text x="442" y="227" text-anchor="middle" font-size="11">42.23%</text>
+<text x="442" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 10 save routines</text>
+<circle cx="537" cy="233" r="4" fill="#64d8ff"/>
+<text x="537" y="224" text-anchor="middle" font-size="11">43.87%</text>
+<text x="537" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Task 12 Bridge</text>
+<circle cx="633" cy="210" r="4" fill="#64d8ff"/>
+<text x="633" y="201" text-anchor="middle" font-size="11">55.30%</text>
+<text x="633" y="339" text-anchor="middle" font-size="11" fill="#9fb3c8">Omega II 1</text>
+<circle cx="752" cy="192" r="4" fill="#64d8ff"/>
+<text x="752" y="183" text-anchor="middle" font-size="11">64.10%</text>
+<text x="768" y="339" text-anchor="end" font-size="11" fill="#9fb3c8">Omega II 11</text>
 <text x="32" y="365" font-size="12" fill="#9fb3c8">Reviewed matching C only • provisional mapped CPU denominator • external SDK excluded</text>
 </g>
 </svg>
