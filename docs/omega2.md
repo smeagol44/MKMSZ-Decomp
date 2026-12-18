@@ -1,0 +1,55 @@
+# Absolute Zero · Operation Omega II
+
+[First campaign](omega.md) · [Technical coordination](https://github.com/smeagol44/MKMSZ-Decomp/issues/68) · [Dashboard data](progress-history.tsv)
+
+The last merged tree at intake was 98372be (#75). The target adds
+15 points on the same disjoint 811,908 mapped CPU bytes. That means
+121,786.2 bytes, rounded up to 121,788 at instruction granularity.
+The first qualifying numerator is **565,732**. Each row describes a
+branch snapshot. Only accepted changes count toward merged main.
+
+| Snapshot | Added functions | Added bytes | Exact functions | Matching bytes | Coverage | Still needed |
+|---|---:|---:|---:|---:|---:|---:|
+| Main at #75 | 0 | 0 | 1,745 | 443,944 | 54.6791% | 121,788 |
+| [Audio](omega2-tracks.md) | 15 | 5,072 | 1,760 | 449,016 | 55.3038% | 116,716 |
+
+## Checks
+
+Use the [build setup](../README.md#build) with a local verified USA Rev. 0
+ROM and the pinned ultralib checkout. Run the following in separate,
+clean checkouts of the starting revision and each snapshot. Use a
+different directory for each concurrent job so the compiler, linker
+and tests never share temporary paths.
+
+```sh
+make census
+cmp config/census.json build/census.json
+make test
+make verify
+python3 tools/progress.py --census
+cp build/functions-O2.json ../mixed-report.json
+make verify-sdk
+cmp ../mixed-report.json build/functions-O2.json
+python3 tools/progress_dashboard.py --check
+# On 98372be only, save the comparison baseline outside the checkout.
+cp ../mixed-report.json ../omega2-base.json
+```
+
+On each subsequent revision omit the last copy and run
+`python3 tools/verify_growth.py ../omega2-base.json`. For the target
+check add `--points 15`. Compare against the preceding report as well.
+The original 1,747 rows include both assembly fallbacks. All existing
+rows and digests must be preserved. Each of the three outputs must equal
+the original SHA-256
+`9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6`.
+Only exact C code enters the gain. The ROM checks establish binary
+identity without running the game.
+
+## Ownership and holds
+
+The [previous holds](omega.md#open-work) carry forward. Respect the
+separate Opus work at 80025ED4 and 80056A8C and [the pending WESS
+boundary review](https://github.com/smeagol44/MKMSZ-Decomp/pull/22).
+The collision core at 8002BADC calls the controller allocator on two
+paths and writes through the returned pointer. Its 9,520 bytes stay
+outside the count pending the same [allocation proof](task13.md).
