@@ -235,3 +235,180 @@ for start in starts:
     print(hex(start), hex(p), slots)
 PY
 ```
+
+## Save status dispatcher
+
+[8007AD84–8007AE18](../src/save_status.c) adds 148 bytes.
+The six direct callers include [8007816C](../src/pad_menus.c),
+which calls it at 800781C8 and 800782DC. The latter tests the
+return and retries on a nonzero response. The only outside interior
+references are the ordered six-slot vector at 800AF070, verified
+with the bounded dispatch at 8007ADA8. Cases 1, 4 and 6 call the
+[message panels](../src/message_panels.c) without arguments.
+The three other handlers take the caller's controller pointer.
+
+The unsigned test of status minus one also supplies the zero result
+for any value outside 1 through 6. Binding that initialized predicate
+to the return register lets GCC share the range check with the switch.
+Only the failing arm returns the predicate. All valid arms return the
+selected callee's result. There is no dependence on incoming v0.
+
+```sh
+python3 tools/workbench.py check global 8007AD84 8007AE18 src/save_status.c
+```
+
+## Bridge trigger scan
+
+[802ED5EC–802ED880](../src/bridge_scan.c) adds 660 bytes.
+The [setup process](../src/bridge_setup.c) loads a1 at 802ED310 and
+802ED314, then clones this class 15 hex process at 802ED318. The
+census closes at 802ED850 after the jump to 802ED638. The remaining
+48 bytes restore ra and s7 through s0, unwind the 0x40 frame and
+return. The tail reference sweep is empty. The next independent entry
+is the matched two-instruction stub called by the zero case.
+
+The resident call at 800490AC reaches the [Fortress boss](omega-fortress-boss.md).
+Two apparent references to 802ED800 at 8002A8A4 and 80046DA0 each
+subtract 2800 hex from actor X after a load at 8002A8A0 and 80046D98
+respectively. The subtraction at 8004B3C4 is described above.
+
+After each two-tick wait a fall beyond the lower limit plus 10000 hex
+clears 800A5FA0 and calls [80035D34](../src/life_transition.c) with 1.
+Like the [Fire scan](../src/fire_omega_802ee34c.c), this process restores
+the window before traversing the list. Bridge uses inclusive XY bounds
+without a Z check. The upper two bits of the low halfword select
+the stub, a skip, [802ED888](../src/bridge_event.c) or
+[802EDDCC](../src/bridge_trigger.c). Both post-scan comparisons use
+the saved pre-reset flags. The second observes any clear from the first.
+
+With GCC 2.7.2 the inline dispatch keeps the first two switch constants
+outside both loops and leaves C000 hex inside. Separating the first
+change test lets the compiler retain the window +10 hex address too.
+The compiler loop dump reports 57 and 115 instructions at those passes.
+
+```sh
+python3 tools/workbench.py check overlay_bridge 802ED5EC 802ED880 src/bridge_scan.c
+```
+
+## Bridge ranged attack
+
+[802F0E84–802F1270](../src/bridge_ranged.c) adds 1,004 bytes.
+[802F1538](../src/bridge_wp_802f1538.c) selects this routine at
+802F1614 for distance greater than 190 and byte 802F220C clear.
+The following [attack](../src/bridge_actions.c) starts at 802F1270.
+The outside-reference scan finds three apparent interior addresses.
+8003467C ORs bit 12 into the halfword loaded at 80034670.
+80065C4C and 80065C58 are two writable pointers in
+[80065C38](../src/segment_wp_80065c38.c). That process is cloned
+by the [Stage 7 TEST LAB path](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
+through 80065668 and 80065BAC. Neither is a Bridge code entry.
+
+* The record at 802F1E28 is the class 16 hex argument from setup.
+  Its +3C word is the same 802F1E64 cleared on
+  [action end](../src/bridge_action_end.c). The X correction uses
+  the process actor after projecting part two using 802C19C8. Frame
+  12 sets this word to 4, initializes the neighboring fields and
+  starts sound 21C hex unless the queried state already equals 3.
+* Starting at frame 14 and tick 21, [802F1664](../src/bridge_wp_802f1664.c)
+  checks the record at 802F2150. Its first stock word is 2.
+  Only a return of 8000 hex with player +654 nonzero advances the
+  counter. The first and alternate qualifying contacts recompute X.
+  The signed division by 512 retains the bias before shifting.
+  [802F0D08](../src/bridge_wp_802f0d08.c) uses the resulting
+  802F2204 minus 6C00 hex. The clone result is unused.
+* Damage resets to 3 for actions 700 and 701 hex or 5 otherwise.
+  The low half of the [damage result](../src/segment_wp_8002e1fc.c)
+  gates the action change. After the last wait, the signed difficulty
+  index selects a signed halfword at 802F2168 for controller +6FC.
+  The five stock values are 70, 70, 40, 15 and 4.
+* Passing the X address into an inline helper let GCC keep Y and
+  the remaining record accesses on the second base. Dropping each
+  of the three initialized register bindings independently changes
+  the emitted code. The two v0 locals in the helper have separate
+  scopes. The contact delta is initialized before each use.
+
+```sh
+python3 tools/workbench.py check overlay_bridge 802F0E84 802F1270 src/bridge_ranged.c
+```
+
+## Resident stage save
+
+[8007A430–8007AA44](../src/stage_save.c) adds 1,556 bytes. The only
+external control entry is 80079988 in [state 2](../src/menu_dispatch.c).
+The other references are exactly the nine bounded slots at 800AEFD8.
+The workbench compared each local target and the catalogued digest.
+The 36 data bytes are excluded. The [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+identifies 800798A8 as the automatic stage-save flow.
+
+The caller initially enters state 3, where [80079A00](../src/pad_menus.c)
+already writes the menu controller. Every route to state 2 passes
+through [80079C88](../src/save_panels.c). That function either checks
+for a nonnegative [available slot](../src/segment_wp_80079f04.c) or
+sends control to state 1. State 1 returns 2 only after setting a
+slot's used word to one. The new function obtains the index again,
+then clears that word and records the pre-increment global sequence.
+There is no new failure branch.
+
+The [stage dispatcher](../src/stage_dispatch.c) selects exactly the
+following seven stage entries with calls into this menu. Records use
+the absolute stage ID. Counter order follows the case bodies.
+
+| Stage | Process | Call to 800798A8 | Counter word | Label address |
+|---:|---|---|---|---|
+| 1 | 8000F004 | 8000F068 | 800B9C1C | 800AECB4 |
+| 3 | 8000E800 | 8000E858 | 800B9C20 | 800AECBC |
+| 4 | 8000FF28 | 8000FFA4 | 800B9C24 | 800AECC4 |
+| 2 | 8000F7D0 | 8000F80C | 800B9C28 | 800AECCC |
+| 5 | 800108FC | 80010940 | 800B9C2C | 800AECD4 |
+| 8 | 80011780 | 800117F4 | 800B9C30 | 800AECDC |
+| 9 | 8001205C | 80012090 | 800B9C34 | 800AECE4 |
+
+The switch vector sends 6 and 7 to 8007A5CC, also the out-of-range
+path. Those paths retain incoming s2 as the third formatter argument.
+The caller loads its six-slot vector address 800AEEC0 into s2 at
+8007992C–30. Its dispatch leaves s2 unchanged at 80079988. The first
+callee 80079F04 uses v0, v1 and a0 and preserves s2. Following the
+[Wind precedent](../src/wind_c.c), an empty output constraint captures
+that value after the call. It emits no instructions. Capturing it at
+entry instead moves the s2 save ahead of ra. This preserves the
+unusual default path without claiming that the vector is a valid
+string or that a normal stage uses it. The seven actual labels are
+at most six characters, and their signed modulo-100 suffixes fit
+the 16 bytes before the saved registers. 8008E880 spills a1 through
+a3, passes a pointer to those variable arguments, terminates on a
+nonnegative length and returns the length.
+
+[SaveBuffer](../src/save_buffer.h) supplies both the 0x7C-stride
+records and the word view. The ten inventory entries and eight
+zero-extended halfwords go to the same arrays read by the restore
+screen. The repeated +60 hex store precedes the [checksum](../src/segment_wp_8003c748.c).
+Three one-tick waits precede the [write](../src/save_write.c).
+On success a rising edge of button 2 returns 5. On failure the
+[status dispatcher](../src/save_status.c) runs and the caller gets 3.
+
+```sh
+python3 tools/workbench.py check global 8007A430 8007AA44 src/stage_save.c
+```
+
+## Resident two-pass text drawing
+
+[Global 8001CA88–8001D1BC](../src/glyph_text.c) covers 1,844 bytes.
+Calls include 8001D508, 800206E0 and 80020CE4. The stock census closes
+at the return delay slot in one interval with no open or shared bytes.
+The transfer and address scan finds no external interior reference.
+The matched message panels also supply text, XY position, spacing,
+palette, base and alignment in this order. The Native HUD and UI wiki
+records the need to preserve the live caller state around 8001CA88.
+This reconstruction uses the original entry and argument layout.
+
+The first pass counts the high byte of each mapped width plus spacing.
+Unmapped bytes consume the base width alone. The second pass repeats
+the mapping and makes base-specific Y adjustments, including the
+distinct apostrophe and comma handling. It fills a kind-2 node through
+8002018C, repeats the first RGB triplet and calls 8001EAE4 with key
+zero. The original advances X independently of queue capacity. The
+return value is the measured width. These are static observations.
+
+```sh
+python3 tools/workbench.py check global 8001CA88 8001D1BC src/glyph_text.c --dir build/check-glyph-text
+```

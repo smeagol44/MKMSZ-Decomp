@@ -4,7 +4,7 @@ extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int a, u16 b);
 extern void func_8003044C(void);
-extern void func_80031208(byte *, short, short);
+extern void func_80031208(byte *, int, int);
 extern void func_80031394(Actor *src, Actor *dst);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 

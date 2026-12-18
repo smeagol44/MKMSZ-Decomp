@@ -1,5 +1,7 @@
 typedef struct {
-    unsigned char pad[0x20];
+    unsigned magic, version;
+    unsigned char pad8[8], encoding, pad11[7];
+    unsigned size, field1C;
     unsigned char *entries;
 } SequenceTable;
 /* IDO's big-endian bitfield layout gives active at bit 7 of byte 0.
@@ -13,10 +15,10 @@ typedef struct {
     unsigned pad:3;
     unsigned char status;
     short sequence;
-    unsigned char trackCount, running, pad6[2];
+    unsigned char trackCount, running, field6, field7;
     int handle;
     unsigned char *indices;
-    unsigned char pad10[8];
+    unsigned char *data10, *data14;
 } SequenceSlot;
 
 typedef struct {
@@ -26,26 +28,77 @@ typedef struct {
     unsigned bit4:1;
     unsigned bit3:1;
     unsigned bit2:1;
-    unsigned pad:2;
-    unsigned char pad1[2], kind;
+    unsigned bit1:1;
+    unsigned bit0:1;
+    unsigned char index, slotIndex, kind;
     short field4, field6;
-    unsigned char pad8[5], level, fieldE, mask, driver, pad11[3];
+    unsigned delta;
+    unsigned char fieldC, level, fieldE, mask, driver, field11, pad12[2];
     short factor, rate;
-    unsigned char pad18[4];
+    short field18, field1A;
     int step;
-    unsigned char pad20[8];
+    unsigned field20, field24;
     unsigned position, limit;
-    int field30;
+    unsigned char *field30;
     unsigned char *command;
-    unsigned char pad38[0x18];
+    unsigned *field38;
+    unsigned *data, *cursor, *end;
+    unsigned field48, field4C;
 } SequenceTrack;
 
 typedef struct {
-    unsigned char pad0[4], active, pad5[5], indexCount, padB;
+    int field0;
+    short patchCount, pad6, subpatchCount, padA, waveformCount, padE, count10;
+    unsigned char pad12[6];
+    unsigned char *payload;
+} SequenceBank;
+
+typedef struct {
+    unsigned char count, field1;
+    short first;
+} VoicePatch;
+
+typedef struct {
+    unsigned char priority, level;
+    signed char pan;
+    unsigned char field3, key;
+    signed char fine;
+    unsigned char low, high;
+    signed char field8, field9;
+    short waveform;
+    unsigned short fieldC, fieldE, release;
+    unsigned char field12, field13;
+} VoiceSubpatch;
+
+typedef struct {
+    unsigned address, length;
+    unsigned char kind, field9, padA[2];
+    unsigned fieldC;
+    int field10;
+    unsigned field14;
+} VoiceWave;
+
+typedef struct {
+    unsigned active:1;
+    unsigned releasing:1;
+    unsigned bit5:1;
+    unsigned pad:5;
+    unsigned char driver, index, trackIndex;
+    unsigned char priority, key, velocity, field7;
+    VoiceSubpatch *subpatch;
+    VoiceWave *wave;
+    unsigned time;
+} SequenceVoice;
+
+typedef struct {
+    volatile unsigned *elapsed;
+    unsigned char active, activeTracks, activeVoices, voiceCount, pad8[2], indexCount, wordsPerTrack;
     SequenceTable *table;
-    unsigned char pad10[8];
+    void *field10;
+    SequenceBank *bank;
     SequenceSlot *slots;
     SequenceTrack *tracks;
+    SequenceVoice *voices;
 } SequenceState;
 extern SequenceState *sequence_state;
 extern int func_8007EC4C(unsigned char *, int, int, int, int);
@@ -54,7 +107,7 @@ extern int func_8007DDAC(int id), func_8007DD88(void);
 
 /* Callback offsets relative to the per-driver pointer, not the table base. */
 typedef struct {
-    int field0;
+    void (*initialize)(SequenceState *);
     void (*shutdown)(SequenceState *);
     int pad8[3];
     void (*dispatch)(SequenceTrack *);

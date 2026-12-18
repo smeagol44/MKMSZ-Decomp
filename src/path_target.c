@@ -1,0 +1,89 @@
+#include "action_calls.h"
+#include "stage_path.h"
+
+extern void func_8002E884(Controller *c);
+extern int func_80034498(Actor *a, Actor *b);
+extern int func_80052788(Controller *c, int limit, int arg2);
+extern int func_80025370(Actor *, Actor *);
+extern u16 field_802C0C7C;
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define X(a) ((a)->x >> 8)
+#define Y(a) ((a)->y >> 8)
+#define SEGMENT(a) (((byte *)(a))[0xE1])
+
+int func_8002E538(Actor *actor, int input)
+{
+    /* The full input stays in s0 through the first call. Only the
+     * masked value in s3 survives the controller loop calls. */
+    register int limit __asm__("$16") = input;
+    Controller *c;
+    Actor *other;
+    int i, distance;
+    register int max __asm__("$19");
+
+    if (field_802C0C7C)
+        return 0x4000;
+    if (func_80052788(g_current_controller, 200, 1) == 0x8000)
+        return 0x4000;
+    if (g_current_controller != g_player_controller) {
+        if (g_player_controller->field6D2 != g_current_controller->field6D2)
+            return 0x4000;
+        distance = ABS(X(g_current_controller->actor) - X(g_player_controller->actor));
+        if (distance < (limit & 0xFFFF)) {
+            field_802C194C = g_player_controller;
+            return 0x8000;
+        }
+    }
+
+    i = 0;
+    max = limit & 0xFFFF;
+    for (; i < 2; i++) {
+        c = controller_find_masked(i + 2, 0xFFFF);
+        if (!c)
+            continue;
+        if (g_player_controller->field6D2 != c->field6D2)
+            continue;
+        other = c->actor;
+        if (other->flags & 8)
+            continue;
+        if (other->flags & 0x100)
+            continue;
+        if (c->action == 0x502)
+            continue;
+        if (c->action == 0x304)
+            continue;
+        if (other->y < c->floor_y)
+            continue;
+        distance = ABS(Y(g_current_controller->actor) - Y(other));
+        if (distance > 0x80)
+            continue;
+        if (actor->fieldDC && other->fieldDC) {
+            /* Use the supplied actor's segment scale even when the two
+             * one-based record indices differ. */
+            distance = ABS((int)(g_current_controller->actor->fieldE0 - other->fieldE0));
+            distance = ((int)((u32)distance << 8) /
+                field_802C0FA8[(int)actor->fieldDC - 1].scale[SEGMENT(actor)]) >> 4;
+        } else {
+            distance = ABS(X(g_current_controller->actor) - X(other));
+        }
+        if (distance > max)
+            continue;
+        if ((u16)func_80034498(g_current_controller->actor, other) == 0x4000)
+            continue;
+        if ((u16)func_80034498(other, g_current_controller->actor) == 0x4000)
+            continue;
+        if (func_80025370(other, g_current_controller->actor))
+            return 0x4000;
+        if (g_current_controller == g_player_controller)
+            func_8002E884(c);
+        if (c->field6C4 == 0x504)
+            continue;
+        if ((c->actor->field78 == 0xB) | (c->actor->field78 == 0x1D))
+            continue;
+        field_802C194C = c;
+        c->field6C4 = 0x504;
+        return 0x8000;
+    }
+    return 0x4000;
+}

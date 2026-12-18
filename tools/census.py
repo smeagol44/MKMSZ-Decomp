@@ -501,7 +501,25 @@ def census(rom, ghidra=None):
         for pc in code:
             site = slot_copy(code, pc, owners)
             if site is not None:
-                copies.add(pc)
+                # Review skipped IDO loads only at audited sites. Require
+                # the full extent, stack offset, skip and exclusive owner.
+                cases = {
+                    # copy: (entry, end, branch, load, skip destination)
+                    0x8007E3E0: (0x8007E31C, 0x8007E90C, 0x8007E3C0, 0x8FB90038, 0x8007E900),
+                    0x80088BD8: (0x80088B8C, 0x80088C3C, 0x80088BC8, 0x8FB00028, 0x80088C20),
+                }
+                case = cases.get(pc) if scope == "global" else None
+                if case and reviewed.get((scope, case[0])) == case[1]:
+                    entry, _, branch, load, dest = case
+                    require(
+                        site == branch and code[pc] == load
+                        and owners[site] == owners[pc - 8] == owners[pc + 4] == {entry}
+                        and transfer(pc - 8, code[pc - 8])[1] == dest,
+                        ("IDO delay-slot copy", fmt(pc)),
+                    )
+                    duplicates.add(pc)
+                else:
+                    copies.add(pc)
                 emit("slot_copies", scope, fmt(pc), fmt(site), fmt(site + 4))
         for pc in sorted(stops):
             (group,) = [g for g in stats if (g, pc) in groups]

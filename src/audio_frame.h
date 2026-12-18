@@ -22,3 +22,26 @@ typedef struct {
 extern int field_800A7F68, field_800A7F6C, field_800A7F74;
 extern AudioFrame *field_800A7F70, *field_800BA3E8[];
 extern int func_8007D4A8(AudioFrame *);
+
+typedef struct { unsigned words[2]; } AudioCommand;
+extern struct {
+    AudioCommand *commands[2];
+    AudioFrame *frames[3];
+} field_800BA3E0;
+
+typedef struct {
+    unsigned words[2];
+    struct VoiceUnit *unit;
+    unsigned fieldC, field10;
+    short field14, priority, field18;
+    unsigned short field1A;
+} SynthVoice;
+extern SynthVoice *field_800BA460;
+
+typedef struct {
+    void *next;
+    unsigned field4;
+    int (*callback)(void *);
+    void *context;
+    unsigned sample;
+} AudioPlayer;

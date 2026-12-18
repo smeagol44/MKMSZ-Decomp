@@ -10,6 +10,7 @@ from pathlib import Path
 
 from elftools.elf.constants import SH_FLAGS
 from elftools.elf.elffile import ELFFile
+import ido_bss
 from layout import layout, rows as read_rows
 
 OUT = Path("build/c")
@@ -24,11 +25,33 @@ UNIT_FLAGS = {
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
 DEBUG_SWITCHES = True
+IDO_BSS = ido_bss.parse((Path(__file__).resolve().parents[1] / ido_bss.CONFIG).read_text().splitlines())
 for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
     unit = entry["unit"]
     if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
         raise ValueError(f"invalid or conflicting GCC debug unit: {unit}")
     UNIT_FLAGS[unit] = ["-g"]
+
+
+def swap_units(lines):
+    if not lines or lines[0] != "unit":
+        raise ValueError("invalid GCC swap profile header")
+    units = set()
+    for unit in lines[1:]:
+        if not re.fullmatch(r"\w+", unit) or unit in units or unit in UNIT_FLAGS:
+            raise ValueError(f"invalid or conflicting GCC swap unit: {unit}")
+        units.add(unit)
+    return frozenset(units)
+
+
+SWAP_UNITS = swap_units((Path(__file__).resolve().parents[1] /
+                         "config/gcc_swap_units.tsv").read_text().splitlines())
+
+
+@dataclass(frozen=True)
+class SwapAssembly:
+    """One complete GCC function for the paired assembler with swapping enabled."""
+    text: str
 
 
 @dataclass(frozen=True)
@@ -59,6 +82,9 @@ def records():
     for unit, flags in UNIT_FLAGS.items():
         if "-g" in flags and [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
             raise ValueError(f"{unit}: debug profile requires one GCC function")
+    for unit in SWAP_UNITS:
+        if [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
+            raise ValueError(f"{unit}: swap profile requires one GCC function")
     return rows
 
 
@@ -110,6 +136,9 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
     if unit_flags is None:
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
+    swap = unit in SWAP_UNITS
+    if swap and (tables or "-g" in options):
+        raise ValueError(f"{unit}: swap profile requires non-debug text only")
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
@@ -133,27 +162,46 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
             yield single_body(text)
             return
         raise ValueError(f"{unit} requires a data placement rule")
-    for body, name in re.findall(
-            r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S):
-        yield name, body
+    functions = re.findall(
+            r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S)
+    if swap and (len(functions) != 1 or len(re.findall(r"^\s*\.ent\s+", text, re.M)) != 1):
+        raise ValueError(f"{unit}: swap profile requires one GCC function")
+    for body, name in functions:
+        yield name, SwapAssembly(body) if swap else body
 
 
 def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
+    swap = isinstance(body, SwapAssembly)
+    if swap and (group or tables):
+        raise ValueError(f"{name}: swap profile requires isolated text")
+    block = IDO_BSS.get(name)
+    if block and (not isinstance(body, Path) or group or tables):
+        raise ValueError(f"{name}: BSS requires an isolated IDO unit")
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
     else:
-        asm.write_text(body.text if debug else ".text\n" + body)
-        run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
+        text = body.text if swap else body
+        asm.write_text(body.text if debug else ".text\n" + text)
+        # The paired GNU assembler enables delay-slot swapping unless given -g.
+        as_flags = [] if swap else ["-g"]
+        run(GCC / "as", *as_flags, "-G", "0", "-mips3", "-o", obj, asm)
         fix_info(obj, debug, tables=tables)
     placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
+    if isinstance(body, Path):
+        source = ELFFile(BytesIO(obj.read_bytes()))
+        if block:
+            refs = ido_bss.references(source, block, name)
+            placement += block.section()
+        elif any(s.name == ".bss" and s["sh_size"] for s in source.iter_sections()):
+            raise ValueError(f"{name}: unplaced IDO BSS")
     if tables:
         from switch_data import section
         placement += section(tables)
     resident = "INCLUDE config/symbols.ld\n"
-    if debug:
+    if debug or swap:
         # An old absolute call target must not overwrite the function's ELF
         # section index. Only defer the exact same name at the requested VMA.
         script = Path("config/symbols.ld").read_text()
@@ -164,12 +212,14 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
                   f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }}{placement} }}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))
+    if block:
+        ido_bss.verify(binary, block, refs)
     symbols = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
     if not symbols or len(symbols) != 1:
         raise ValueError(f"{name}: missing or ambiguous linked symbol")
     symbol = symbols[0]
     section = binary.get_section_by_name(".text")
-    if debug and (symbol["st_info"]["bind"] != "STB_GLOBAL"
+    if (debug or swap) and (symbol["st_info"]["bind"] != "STB_GLOBAL"
                   or symbol["st_shndx"] != binary.get_section_index(".text")):
         raise ValueError(f"{name}: expected global text symbol")
     if (not group and symbol["st_value"] != addr) or section["sh_addr"] != addr:
@@ -215,6 +265,7 @@ def compile_all(opt="-O2", *, vectors=None, only=None):
     from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
+    ido_bss.validate_manifest(IDO_BSS, rows)
     functions = {}
     planned = {r["name"]: for_row(r) for r in rows if r["compiler"] == "gcc"}
     units = {r["unit"] for r in rows if only is None or r["name"] in only}

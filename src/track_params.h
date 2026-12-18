@@ -6,7 +6,7 @@ typedef struct {
     unsigned flags;
     unsigned char level, field5;
     short field6, field8;
-    unsigned char selector, padB;
+    unsigned char selector, fieldB;
     unsigned short rate;
     unsigned char padE[2];
     unsigned offset;

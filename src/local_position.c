@@ -1,0 +1,51 @@
+#include "action_calls.h"
+#include "matrix_ops.h"
+
+extern Transform field_800B8CC0;
+extern int *field_802C0FA8;
+extern void func_800710F0(void *), func_80071088(void *);
+
+void func_80031208(byte *base, int dx, int dy)
+{
+    Actor *actor = (Actor *)base;
+    short local[4];
+    int world[4], unused[4];
+
+    if (actor->render & 0x10)
+        dx = 0u - dx;
+    actor->fieldB0 = 0;
+    actor->fieldAC = 0;
+    actor->fieldAE = -actor->fieldAE;
+    func_80070D88((short *)(base + 0xAC), &field_800B8CC0);
+    actor->fieldAE = -actor->fieldAE;
+    field_800B8CC0.x = field_800B8CC0.y = field_800B8CC0.z = 0;
+    func_800710F0(&field_800B8CC0);
+    func_80071088(&field_800B8CC0);
+
+    /* In this branch +0xDC supplies a path number, +0xE1 its segment. */
+    if (actor->fieldDC) {
+        int *table = field_802C0FA8;
+        u32 offset = (u32)actor->fieldDC * 0x270;
+        register u32 step __asm__("$5");
+        int scale;
+        offset += (u32)table;
+        offset += base[0xE1] * 4;
+        scale = *(int *)(offset - 0xDC);
+        step = (u32)dx << 4;
+        /* Keep the low product word before the logical right shift. */
+        step = (long long)(int)step * scale;
+        actor->y += (u32)dy << 8;
+        actor->fieldE0 += step >> 8;
+    } else {
+        local[0] = dx;
+        local[1] = dy;
+        local[2] = 0;
+        func_80070ECC(local, world, unused);
+        world[0] = (u32)world[0] << 8;
+        world[1] = (u32)world[1] << 8;
+        world[2] = (u32)world[2] << 8;
+        actor->x += (u32)world[0];
+        actor->y += (u32)world[1];
+        actor->z += (u32)world[2];
+    }
+}

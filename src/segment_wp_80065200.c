@@ -1,9 +1,7 @@
-#include "actors.h"
+#include "view_vector.h"
 
-typedef struct { int x, y, z, pad; } Vec;
 extern int view_scale, view_divisor;
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
-extern void func_80024754(byte *, Vec *, Vec *);
 
 signed char func_80065200(int x)
 {

@@ -1,4 +1,4 @@
-#include "actors.h"
+#include "view_vector.h"
 extern Controller *free_controllers;
 extern u16 controller_count;
 /* Only word zero is established. Array addressing affects GCC scheduling. */
@@ -252,11 +252,9 @@ void func_80031070(u16 ticks)
     }
 }
 
-typedef struct { int x, y, z, pad; } Vec;
 extern int view_scale, view_divisor;
 /* +0x14 is the start of the observed three-word translation. */
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
-extern void func_80024754(byte *, Vec *, Vec *);
 
 int func_80035260(Actor *a)
 {

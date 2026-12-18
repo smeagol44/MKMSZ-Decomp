@@ -1,0 +1,311 @@
+#include "action_calls.h"
+#include "matrix_ops.h"
+#include "draw_queue.h"
+#include "sprite.h"
+#include "upload_queue.h"
+
+typedef struct { short x, y, z; } PathTangent;
+typedef struct { short index, active, size, field6; } PaletteView;
+extern PaletteView actor_palette_table[];
+extern int field_8009A918, field_8009FBF0, field_80111E48, field_802E8234, field_8009F6C4;
+extern int field_800B7598[3], field_802C191C[3];
+extern short field_800B75C8[3];
+typedef struct { int x, y; byte rest[0xB0]; } RoomPosition;
+extern RoomPosition *field_800C2568;
+extern short field_802909C8, scheduler_mode, g_stage_selector;
+extern int field_802C0F6C, field_802C0F70, field_802C0F74;
+extern int stage_id;
+extern Transform field_802C0C88, field_802C0F58, field_802C17C8, field_802C1908, view_matrix;
+extern int field_8009F6F4[];
+extern byte field_8009F704[];
+extern int func_8000322C(byte *p);
+extern void func_80019114(Actor *);
+extern void func_8001D6EC(int kind, byte *source, int slot, int count, int arg);
+extern void func_8001EC20(void);
+extern void func_80024754(byte *, int *, int *);
+extern short func_8004B71C(int width, int x, int y);
+extern void func_80071088(void *), func_800710F0(void *), func_800711F0(Transform *);
+extern void func_80018CBC(Actor *), func_80019C24(Actor *), func_8001A60C(Actor *);
+extern void func_8001A8E0(Actor *, int), func_8001AAE8(Actor *, int), func_80024F74(Actor *);
+extern int func_80027878(int, int, int, u32 *, int *, int *, int *, Actor *, PathTangent *);
+
+#define WORD(off) (*(u32 *)((byte *)a + (off)))
+#define HALF(off) (*(short *)((byte *)a + (off)))
+#define SET_FLOOR() do { \
+    for (i = 0; i < 4; i++) { \
+        controller = controller_find_masked(i + 2, 0xFFFF); \
+        if (controller) { \
+            if (controller->actor == a) controller->floor_y = floor; \
+            break; \
+        } \
+    } \
+} while (0)
+
+#define TEXTURE textures[(short)a->texture_copy]
+#define LEFT (((a->flags & 0x40) && !(a->render & 0x10)) ? (a->width - (u16)a->field104) - (u32)dx : -(u32)dx)
+#define RIGHT (((a->flags & 0x40) && (a->render & 0x10)) ? w - ((u32)dx + (a->width - (u16)a->field104)) : w - (u32)dx)
+#define POS(i, x, y) do { \
+    *(volatile short *)sprite.pos[i] = (x) * 2; \
+    sprite.pos[i][1] = (y) * 2; \
+    sprite.pos[i][2] = 0; \
+} while (0)
+
+void func_80017F80(void *unused, Actor **link)
+{
+    Sprite sprite;
+    short in[4];
+    int v[4];
+    struct { volatile u16 offset; int clipped; } work;
+    int floor;
+    u32 packed;
+    int scratch;
+    int i, j, result, mode, angle;
+    register int scaled __asm__("$2");
+    register int shift __asm__("$5");
+    int dx;
+    register int dy __asm__("$19");
+    short index;
+    int w, h;
+    u16 flags;
+    u32 screen;
+    Actor *a = (Actor *)link;
+    Controller *controller;
+    Bounds *bounds;
+    Gfx *cmd;
+    int *saved;
+
+    /* The path helper can leave sp+0x98 unchanged. Preserve this word
+     * across the loop, including its original bits on first entry. */
+    __asm__("" : "=m"(floor));
+    func_800711F0(&field_802C0F58);
+    /* The cursor initially points at the list head. Thereafter the
+     * same word is the next field of the current actor. */
+    if (*(Actor **)a) {
+        /* Use the translation of 802C1908 as temporary angle storage. */
+        saved = field_802C191C;
+        do {
+            a = *(Actor **)a;
+            flags = a->flags;
+            in[0] = a->x >> 8;
+            in[1] = a->y >> 8;
+            in[2] = a->z >> 8;
+            screen = (u32)in[0] << 16;
+            screen |= (u16)in[1];
+
+            saved[0] = a->fieldAC;
+            saved[1] = (short)a->fieldAE;
+            saved[2] = a->fieldB0;
+            a->fieldAC = a->fieldB0 = 0;
+            a->fieldAE = -a->fieldAE;
+            func_80070D88(&a->fieldAC, &field_802C1908);
+            a->fieldAE = -a->fieldAE;
+            a->fieldAC = saved[0];
+            a->fieldAE = saved[1];
+            a->fieldB0 = saved[2];
+            saved[0] = saved[1] = saved[2] = 0;
+            func_800710F0(&field_802C1908);
+            func_80071088(&field_802C1908);
+
+            if (!field_802909C8 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
+                if (!a->fieldDC) {
+                    a->field38 = a->x;
+                    a->field3C = a->y;
+                    a->field40 = a->z;
+                    in[0] = (int)a->field14 >> 8;
+                    in[1] = (int)a->phase >> 8;
+                    in[2] = 0;
+                    if (a->render & 0x800) {
+                        in[0] >>= 1;
+                        in[1] >>= 1;
+                        in[2] >>= 1;
+                    }
+                    func_80070ECC(in, v, &work.clipped);
+                    v[0] = (u32)v[0] << 8;
+                    v[1] = (u32)v[1] << 8;
+                    v[2] = (u32)v[2] << 8;
+                    a->x += (u32)((v[0] >> 7) + (v[0] >> 8));
+                    a->y += (u32)((v[1] >> 7) + (v[1] >> 8));
+                    a->z += (u32)((v[2] >> 7) + (v[2] >> 8));
+                    WORD(0x44) += WORD(0x20);
+                    WORD(0x48) += WORD(0x24);
+                    WORD(0x4C) += WORD(0x28);
+                } else {
+                    a->field38 = a->x;
+                    a->field3C = a->y;
+                    a->field40 = a->z;
+                    a->y += (u32)(((int)a->phase >> 8) + ((int)a->phase >> 7));
+                    result = func_80027878((u32)a->fieldDC - 1, a->fieldE0, a->field14,
+                        &a->fieldE0, &a->x, &floor, &a->z, a, 0);
+                    if (result > 0) {
+                        a->fieldE4 = a->fieldE0;
+                        if (a->y > floor || (((a->step == 0) & (result == 1)) && !WORD(0xF0))) {
+                            a->y = floor;
+                            if (a == player_actor) g_player_controller->field6B2 = 0;
+                        }
+                        if ((a == player_actor) & (result == 1)) {
+                            g_player_controller->floor_y = floor;
+                        } else if (result == 1) {
+                            SET_FLOOR();
+                        }
+                    } else if (a == player_actor) {
+                        g_player_controller->floor_y = 0x1000000;
+                    } else {
+                        SET_FLOOR();
+                    }
+                }
+            }
+
+            field_800B7598[0] = (a->field38 >> 8) + (u32)field_802C0F6C;
+            field_800B7598[1] = (a->field3C >> 8) + (u32)field_802C0F70;
+            field_800B7598[2] = (a->field40 >> 8) + (u32)field_802C0F74;
+            func_80024754((byte *)&view_matrix, field_800B7598, saved);
+            /* Keep the initial packed coordinates live across the calls
+             * even though projection later overwrites them. */
+            __asm__("" : : "r"(screen));
+            if (a == player_actor) field_8009A918 = g_player_controller->actor->field38;
+            func_800710F0(&view_matrix);
+            field_800B75C8[0] = field_800B75C8[2] = 0;
+            field_800B75C8[1] = -a->fieldAE;
+            func_80070C44(field_800B75C8, &field_802C17C8);
+            func_80070A28(view_matrix.m, field_802C17C8.m, &field_802C1908);
+            func_800710F0(&field_802C1908);
+            func_80071088(&field_802C1908);
+            in[0] = in[1] = in[2] = 0;
+            func_80070FD0(in, &packed, &scratch, &work.clipped);
+            screen = (packed << 16) | (packed >> 16);
+
+            if (HALF(8) == 2) {
+                func_80018CBC(a);
+            } else if (a->render & 0x80) {
+                if (a->field8E) {
+                    if (!(flags & 0x20)) func_80019C24(a);
+                } else {
+                    func_80019114(a);
+                }
+            } else if (a->render & 0x200) {
+                if (!field_8009FBF0) func_8001A60C(a);
+            } else if (((u16)(screen + 0xF9) < 0x2F9U || (a->flags & 0x1000)) &&
+                    (flags & 2) && !work.clipped && a->width && a->height) {
+                /* Retain this pointer and the original low flags across
+                 * the optional player copy below. */
+                bounds = a->bounds;
+                if (HALF(0xFA) && !(a->render & 0x2000)) {
+                    a->fieldFA = 0;
+                    bounds->pixels = (byte *)func_8000322C(bounds->pixels);
+                    TEXTURE.draw_w = ((u16)bounds->size.pair.width + 3) & 0xFFFC;
+                    TEXTURE.draw_h = bounds->size.pair.height;
+                    func_8001D6EC(1, bounds->pixels, (short)a->texture_copy, TEXTURE.draw_w, TEXTURE.draw_h);
+                    a->texture = a->texture_copy;
+                    a->field80 = actor_palette_table[(short)a->palette].active;
+                    a->field6A = TEXTURE.field2 & 255;
+                    a->field6C = (u16)TEXTURE.field2 >> 8;
+                    a->width = bounds->size.pair.width;
+                    a->height = bounds->size.pair.height;
+                }
+                if (a->render & 0x2000) {
+                    if (!player_actor) continue;
+                    if (!(player_actor->flags & 0x20)) {
+                        Actor *next = a->next;
+                        int x = a->x, y = a->y;
+                        u16 fc = a->fieldFC, fe = a->fieldFE, f100 = a->field100;
+                        *a = *player_actor;
+                        a->next = next;
+                        a->field14 = 0;
+                        a->phase = 0;
+                        a->layer = 0;
+                        a->x = x;
+                        a->y = y;
+                        a->fieldFC = fc;
+                        a->fieldFE = fe;
+                        a->field100 = f100;
+                        a->render |= 0x2000;
+                        a->flags = (a->flags | 0x2000) & ~0x10;
+                    }
+                }
+                if (flags & 0x20) continue;
+                dx = bounds->dx;
+                dx += (u32)a->field50;
+                if (HALF(0x88) != 0x100)
+                    dx = (int)((u32)dx * HALF(0x88)) >> 8;
+                dy = bounds->dy;
+                dy += (u32)a->field54;
+                if (HALF(0x8A) != 0x100) {
+                    scaled = (int)((u32)dy * HALF(0x8A));
+                    dy = scaled >> 8;
+                }
+                shift = a->fieldD8;
+                if (HALF(0x8A) != 0x100) {
+                    scaled = (int)((u32)shift * HALF(0x8A));
+                    shift = scaled >> 8;
+                }
+                h = a->height;
+                if (HALF(0x8A) != 0x100)
+                    h = (int)((u32)h * HALF(0x8A)) >> 8;
+                w = a->width;
+                if (HALF(0x88) != 0x100)
+                    w = (int)((u32)w * HALF(0x88)) >> 8;
+                angle = WORD(0x4C);
+                scaled = -(u32)shift;
+                work.offset = scaled;
+
+                if (angle) {
+                    func_80070BC8(angle >> 16, &field_802C17C8);
+                    func_80070A28(field_802C1908.m, field_802C17C8.m, &field_802C0C88);
+                    func_800710F0(&field_802C0C88);
+                }
+                if (a->render & 0x1000) func_80024F74(a);
+                POS(0, LEFT, work.offset - (u32)dy);
+                POS(1, RIGHT, work.offset - (u32)dy);
+                POS(2, RIGHT, work.offset + h - (u32)dy);
+                POS(3, LEFT, work.offset + h - (u32)dy);
+
+                sprite.texture = a->texture;
+                if (!sprite.texture) sprite.texture = (short)a->texture_copy;
+                sprite.palette = (short)a->palette;
+                sprite.flags = a->render;
+                sprite.field3A = a->flags;
+                sprite.field40 = a->field104;
+                sprite.combine = 0;
+                if (flags & 0x2000) {
+                    mode = (TEXTURE.flags & 0x60) >> 5;
+                    sprite.mode = field_8009F6F4[mode];
+                    sprite.alpha = field_8009F704[mode];
+                    if (WORD(0x8C) & 0x60000000) sprite.alpha = a->fieldFC;
+                } else {
+                    sprite.alpha = 255;
+                    sprite.mode = 0xC087008;
+                }
+                for (j = 0; j < 4; j++) {
+                    sprite.color[j][0] = a->channels[0][j];
+                    sprite.color[j][1] = a->channels[1][j];
+                    sprite.color[j][2] = a->channels[2][j];
+                }
+                sprite.key = a->fieldEC + (u16)a->layer * 32;
+                func_8001DC00(&sprite);
+                if (a == player_actor) {
+                    if (!g_player_controller->field6B0) {
+                        if (stage_id == 9 && g_stage_selector < 8) {
+                            index = func_8004B71C(2, a->x >> 8, a->y >> 8);
+                            if (index != -1 && (int)(field_80111E48 + 0x7148U)
+                                    <= (int)((u32)field_800C2568[index].y << 8))
+                                func_8001AAE8(a, 3);
+                        } else func_8001A8E0(a, 6);
+                    }
+                } else if (stage_id == 9 && g_stage_selector < 8) {
+                    if (a->y >= (int)(field_80111E48 + 0x9200U)) func_8001AAE8(a, 3);
+                } else func_8001A8E0(a, 6);
+            }
+            /* Retain the projected pair through rendering. */
+            __asm__("" : : "r"(screen));
+        } while (*(Actor **)a);
+    }
+
+    func_8001EC20();
+    cmd = D_802C18F0++;
+    cmd->w0 = 0xE9000000;
+    cmd->w1 = 0;
+    cmd = D_802C18F0++;
+    cmd->w0 = 0xB8000000;
+    cmd->w1 = 0;
+    if (field_802E8234 > field_8009F6C4) field_8009F6C4 = field_802E8234;
+}

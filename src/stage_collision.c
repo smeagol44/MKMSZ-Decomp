@@ -113,6 +113,39 @@ void func_80024BA8(Actor *actor, int arg1, int arg2)
     }
 }
 
+int func_80025370(Actor *a, Actor *b)
+{
+    int i, left, right, top, bottom;
+    /* The only writes are consecutive edge values to sp+0. */
+    volatile int edge;
+
+    for (i = 0; i < D_802C0D58; i++) {
+        if (!field_800C2458[i])
+            continue;
+        right = field_802E729C[i].x;
+        top = field_802E729C[i].y;
+        left = right - (field_802E729C[i].width >> 1);
+        right = right + (field_802E729C[i].width >> 1);
+        bottom = top;
+        top = top - field_802E729C[i].height;
+        if ((a->y >> 8) < top || (a->y >> 8) > bottom)
+            continue;
+        if ((b->y >> 8) < top || (b->y >> 8) > bottom)
+            continue;
+        if ((a->field38 >> 8) <= left && (b->field38 >> 8) >= right) {
+            edge = right;
+            edge = left;
+            return 1;
+        }
+        if ((b->field38 >> 8) <= left && (a->field38 >> 8) >= right) {
+            edge = left;
+            edge = right;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 extern int field_802E722C, actor_top_fixed(Actor *);
 extern void func_80034B38(Actor *, int);
 

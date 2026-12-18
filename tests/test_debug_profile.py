@@ -183,7 +183,8 @@ class DebugProfileTest(unittest.TestCase):
         # to stay unclaimed at the synthetic address for this test to work.
         repo = self.root / "repo"
         subprocess.run(["git", "clone", "-q", "--shared", ".", repo], check=True)
-        for path in (repo / "config/functions.tsv", repo / native.DEBUG_UNITS):
+        for path in (repo / "config/functions.tsv", repo / native.DEBUG_UNITS, repo / native.ido_bss.CONFIG,
+                     repo / "config/gcc_swap_units.tsv"):
             path.write_text(path.read_text().splitlines()[0] + "\n")
         (repo / "config/matches.sha256").write_text("")
         subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",

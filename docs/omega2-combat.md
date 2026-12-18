@@ -1,8 +1,9 @@
 # Omega II · Resident actions and stage geometry
 
 Static observations against USA Rev. 0. The census at 98372be has one
-closed, unshared range per entry below. No transfer from outside a range
-enters its interior. Ends are exclusive. Reproduce with `make census` and
+closed, unshared reachable range per entry below. The Shinnok action
+loop also has a verified detached epilogue. No transfer from outside a
+function enters its interior. Ends are exclusive. Reproduce with `make census` and
 `python3 tools/trial.py "$ROM" UNIT` using the unit in each row.
 
 | Entry | End | Unit | Bytes | Direct caller site |
@@ -140,3 +141,255 @@ returns before evaluation. The optional three halfwords receive the
 derivative, while the actor gets its X and Z components plus the result
 of 80003158 shifted by a quarter turn. Only a positive return can be
 incremented for flag 0x8000.
+
+## Target selection and blocking geometry
+
+| Entry | End | Unit | Bytes | Direct call sites |
+|---|---|---|---:|---|
+| 80025370 | 80025498 | stage_collision | 296 | 8002C920, 8002DBA8, 8002E7E8 |
+| 8002E538 | 8002E884 | path_target | 844 | 8000BFA4, 8002A0DC |
+
+All three calls to the block test pass two actor addresses and reject
+on nonzero. Both actors' current Y coordinates must lie within the
+enabled block. The opposite-side test uses their previous X coordinates
+and includes either edge. On success the two edge values go to the
+same stack word. The order depends on which actor was to the left.
+Keeping the center and Y in locals before adjusting the bounds also
+works for 80025498. Check the pair together with `python3 tools/units.py`.
+
+Both selection calls supply an actor and 0x50. Selection tests the
+player with a strict distance limit. The two class lookups skip null
+results and use an inclusive distance limit. The path distance reads
++0xE1 as an unsigned byte of the supplied actor's +0xE0 position. Its
+scale load uses the same 0x270 stride and +0x194 base as 80027878.
+The address at 8002E724 uses -0xDC from the one-based index, exactly
+0x194 - 0x270. Preserve the signed divide and both hardware exception
+checks, plus the two calls of 80034498 with reversed arguments. The
+second successful path writes both the selected controller and its
++0x6C4 halfword.
+
+The full input and masked limit use s0 and s3 respectively. Both are
+initialized locally. Without the bindings GCC assigns s3 to the actor
+and s5 to the limit. Count 8002E538 as constrained C. All four callers
+of 80052788 pass a third word. It is one at 8002E578 and 8002E8E0,
+zero at 80052730 and 80052DDC. The definition now agrees with the
+existing caller declarations. Its 136 bytes still match and receive
+no additional credit.
+
+## Shinnok action loop
+
+Global 80048D90–8004903C adds 684 bytes in shinnok_actions.
+[Enemy research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+identifies actor type 0x1D as Shinnok. With tag other than 0x40,
+80003C20–80003C40 sets controller +0x6F0 and +8 to 80048D90 and
+restarts. The default path executes at least one animation step. The
+distance for the eight named cases is sampled before movement. Keep
+the duplicate 80048CF0 call in case 8. GCC shares the first call and
+keeps the eight-slot dispatch at 800AD6E0. Its independently checked
+32 bytes are outside the code total. 80047E10 still runs in assembly.
+
+The final reachable jump at 80049010 goes to 80048E6C. The detached
+36 bytes at 80049018 restore ra and s4 through s0 at +0x2C through
++0x18, undo this routine's 0x30-byte frame and return with a delay
+slot. The reference sweep found no incoming edge there. Only this
+routine's own switch vector points into the interior from outside its
+code. The next entry 8004903C has separate restart evidence at 800492AC.
+
+The caller uses the full word from 8004B71C, sign-extended by the
+shift pair at 8004B820 and 8004B828. Its definition and the two
+remaining narrow declarations now agree with the other word callers.
+The checked short locals remain narrow. No earlier match changes.
+Use the actual 32-bit load address here because the lookup can
+return -1. That selects a word 0xB4 bytes before the floor table.
+The exact location depends on the active geometry.
+
+* With selector below 8 the Fortress loader uses file 48 at 80012624.
+  Its 54 blocks place the read at block 51's Y word.
+* For the higher selectors the loader uses file 6F at 800127E8.
+  The branch at 8001248C selects Shinnok file 96 for the non-8 case.
+  The two blocks of file 6F put the floor table at package +0x84.
+  A miss would read 0x30 before this package. At 800127AC–800127EC
+  the preceding allocation is uncompressed file 6C of size 0x2F0.
+  With the [eight-byte link](../src/arena.c) the address is file
+  6C +0x2C8. The source keeps the read even in this case. This
+  identifies the address without claiming a miss actually occurs.
+
+Recheck the file counts, tail references and switch relocation with
+the clean input and two different empty workbench directories.
+
+```sh
+PYTHONPATH=tools python3 - <<'PY'
+import os, struct
+from layout import read_rom, rows
+from packages import decode
+from workpkg import tail_references
+rom = read_rom(os.environ['ROM'])
+for row in rows('config/files.tsv'):
+    if row['id'] in ('48', '6F'):
+        data = decode(rom[int(row['start'], 16):int(row['end'], 16)])[0]
+        print(row['id'], struct.unpack_from('>I', data, 4)[0])
+print(tail_references(rom, 'global', 0x80049018, 0x8004903C))
+PY
+for dir in build/check-shinnok-1 build/check-shinnok-2; do
+    python3 tools/workbench.py check global 80048D90 8004903C src/shinnok_actions.c --dir "$dir"
+done
+```
+
+## Stage 7 opponent setup
+
+Global 80065668–80065C38 adds 1,488 bytes in debug_opponent.
+The caller at 80011680 is in [80011070](../src/stage_start_w1.c).
+[Stage flow](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
+identifies the two paths. In particular, 8000D120 sets the selector
+to -1. The negative path clears 802C1A04, loads file 3C and sets up
+the regions and the 0xB8-stride array also used by
+[800366B4](../src/segment_wp_800366b4.c). Here the width is a signed
+halfword rounded up to four and the palette count a full word.
+Both paths play 22E. All clone results are ignored.
+
+The test-character path uses a 0x1C stride from 8009AC0C. The 25
+rows before 8009AEC8 all have aligned, nonzero primary destinations.
+The secondary destination is tested before loading. Preserve the
+selector reloads after calls. No additional bounds test or claim of
+reachability of every row.
+
+### Two groups of three stub calls
+
+Count this as constrained C. The three calls of 80064AD4 are its only
+direct references. They establish two argument words. The first is zero,
+the word at record +0x14 or 0x10. The second is computed from the
+32-bit result P of arena_bump_alloc at 80065754. The subsequent group
+uses the same IDs and [80064AA4](omega-fortress-encounters.md).
+The table below includes the delay-slot instructions in each call's
+argument calculation. Arithmetic is modulo 2³².
+
+| Call | Entry | Second word |
+|---|---|---|
+| 80065764 | 80064AD4 | P |
+| 80065790 | 80064AD4 | P + P |
+| 8006579C | 80064AD4 | P + P + P |
+| 800657A8 | 80064AA4 | 0x1010 |
+| 800657D4 | 80064AA4 | 0x1010 + P |
+| 800657E0 | 80064AA4 | 0x1010 + P + P |
+
+The v0 register is **caller-saved**. Its persistence here depends on
+the actual code. Each direct target consists solely of a return to ra
+and a no-op delay slot. The reference sweep found no alternate entry
+or transfer into the delay slots. From 8006575C through 800657E4 the
+caller writes only a0, a1, v1, s0 and the link register. There are no
+other paths through this sequence. The first instruction copies v0 to
+s0. The later uses at 8006578C, 800657A0, 800657D0 and 800657E4
+therefore all read P, independent of any uninitialized register or
+stub return. The C binds P to v0, the selector to a0 and its byte
+offset to v1. Removing the latter two bindings lets GCC reuse v0 for
+the multiplication. The existing stubs stay void and receive zero new
+credit. Retest both units if those bodies change.
+
+```sh
+python3 tools/trial.py "$ROM" debug_opponent
+python3 tools/trial.py "$ROM" stubs
+PYTHONPATH=tools python3 - <<'PY'
+from layout import read_rom
+from workpkg import tail_references
+import os, struct
+rom = read_rom(os.environ["ROM"])
+for entry in (0x80064AA4, 0x80064AD4, 0x80065668):
+    print(tail_references(rom, "global", entry, entry + 8))
+for pos in range(0x9AC0C, 0x9AEC8, 28):
+    print([hex(x) for x in struct.unpack_from(">7I", rom, pos + 0xC00)])
+PY
+```
+
+## Fighter image decoder
+
+Global 80065E00–8006635C adds 1,372 bytes in fighter_decoder.
+The direct call at 8000332C is in the type-5 arm of 8000322C.
+It passes the image-relative table, the stream at image +0xC, the
+packed dimensions and the current output address from 800EEB8C.
+The caller rounds the reservation to four columns and two rows.
+The decoder divides the supplied dimensions as-is.
+
+The [type-5 layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
+agrees with the 0x68 model stride and the 6-bit selector. Each 4-bit
+code chooses either an ordinary pattern class or one of three run
+classes. A transparent run consumes the base plus the extra bits
+plus one. The two row pointers advance together, even across block
+rows. The ordinary path reads the pattern size from the selected
+model's depth and the table's row count, then always emits two
+big-endian words of four palette indices. Retain the one-unit
+lookahead in both streams and the separate width read at 8006606C.
+
+Count this as constrained C. Keeping the number of block rows and
+then the pattern bit count per row in v0 orders the two multiplies.
+All assignments and uses are local to this leaf. The pinned -g
+profile also preserves the delay before the dictionary multiplication
+at 800660B4. The width, run base, run width and ordinary base pointer
+declaration order matters for the spills at sp+4 and sp+0xC.
+
+The decoder assumes valid stock data. A bounded static scan of
+aligned candidate headers found 117 distinct selected model records,
+all with depth 4, 5, 6 or 8 and extra counts between 1 and 14. This
+includes all four records at file 87 +0x14AC. These widths keep
+the stream shift counts below 32. The scan does not trace calls
+or establish safety on arbitrary input.
+
+```sh
+python3 tools/trial.py "$ROM" fighter_decoder
+python3 tools/workbench.py check global 80065E00 8006635C src/fighter_decoder.c --debug --dir build/decoder-check
+PYTHONPATH=tools python3 - <<'PY'
+import os, re, struct
+from layout import read_rom, rows
+from packages import decode
+rom = read_rom(os.environ["ROM"])
+models = {}
+for row in rows("config/files.tsv"):
+    data = rom[int(row["start"], 16):int(row["end"], 16)]
+    if row["flag"] == "1":
+        data = decode(data)[0]
+    for m in re.finditer(b"\x05\0\0\0", data):
+        i = m.start()
+        if i % 4 or i + 16 > len(data):
+            continue
+        off, h, w, first = struct.unpack_from(">iHHI", data, i + 4)
+        if not (0 < h <= 512 and 0 < w <= 512 and not h % 2 and not w % 4):
+            continue
+        table = i + off
+        if table < 0 or table % 4 or table + 108 > len(data):
+            continue
+        r, n = struct.unpack_from(">HH", data, table)
+        code = first >> 26
+        if r == 2 and code < n <= 64 and table + 4 + n * 104 <= len(data):
+            key = row["id"], table, code
+            models[key] = struct.unpack_from(">17H", data, table + 8 + code * 104)
+assert len(models) == 117 and all(("87", 0x14AC, k) in models for k in range(4))
+assert all(d in (4, 5, 6, 8) and 1 <= min(bits) <= max(bits) <= 14
+           for d, *bits in models.values())
+PY
+```
+
+## View transform
+
+Global 80024754–80024878 adds 292 bytes in view_vector. Fourteen
+direct sites include 800191E0 in [scene_model](../src/scene_model.c)
+and 800351B0 in [80035088](../src/segment_wp_80035088.c).
+The former passes a three-word array and a destination inside the
+model transform. The latter passes two padded locals and adds the
+matrix translation before calling. The shared declaration accepts
+both layouts. Only the first three words of either vector are used.
+
+The nine signed halfwords form three rows as in
+[matrix_ops](../src/matrix_ops.c). The full input is read before
+writing the first output. Each row's single-precision sum is scaled
+by 1/4096 **before** truncation to a signed word. Separate compound
+assignments under the pinned -g profile reproduce the accumulator
+in f12 and the gaps before the scale multiplies. Both workbench
+and manifest checks passed. All 24 earlier functions in the units
+below retain their original bytes.
+
+```sh
+for unit in scene_model controller segment_wp_80035088 segment_wp_800353d0 \
+            segment_wp_80064fa4 segment_wp_800650ec segment_wp_80065200 view_vector
+do
+    python3 tools/trial.py "$ROM" "$unit"
+done
+```
