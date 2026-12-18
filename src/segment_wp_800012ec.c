@@ -1,13 +1,5 @@
 #include "actors.h"
-
-typedef struct {
-    float rate;
-    int outputRate;
-    int frameSize;
-    void *heap;
-    void *samples;
-    int f14, f18, f1C;
-} AudioConfig;
+#include "audio_config.h"
 
 extern int D_80000300;
 extern byte field_802ECCB0[];
@@ -15,9 +7,9 @@ extern byte D_80112020[];
 extern byte D_00947C80[];
 extern byte D_00976D40[];
 extern byte D_009B0650[];
-extern void func_800012CC(void);
+extern void func_800012CC(byte *, int, int);
 extern void func_80088DB0(void *arena, u32 address, u32 length);
-extern void func_80083B70(void (*callback)(void));
+extern void func_80083B70(void (*callback)(byte *, int, int));
 extern void func_8007DC28(int *dest);
 extern void func_8007DA60(int *config);
 extern void func_8007CCEC(AudioConfig *config);

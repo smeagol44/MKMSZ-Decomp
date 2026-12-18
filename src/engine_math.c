@@ -28,7 +28,7 @@ extern float field_802C1A08;
 extern volatile int field_802C177C, field_802C1780, field_802C1784;
 extern float field_8011151C, field_80111520, field_80111524;
 
-int func_800707B4(void) { return field_8009A5A0; }
+int func_800707B4(int unused) { return field_8009A5A0; }
 
 void func_80070804(int value)
 {

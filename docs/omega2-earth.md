@@ -12,6 +12,7 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
 | Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
+| Global | 8006DCD4 | 8006E15C | 1,160 | encounter_walk |
 
 ## Earth 802F0B7C
 
@@ -70,3 +71,22 @@ child 8006D388 receives the table at 800A4C98 and count 13. Neither
 clone result is read. The caller waits 80 ticks, steps stream 21, then
 waits while the sequence query returns 3. The arena rewind precedes the
 file 88 hex reload, consistent with the Earth catalog's MONK1 mapping.
+
+## Resident 8006DCD4
+
+The matched 8006F588 calls at 8006F6DC and leaves s1 untouched.
+Before the first 800672B0 result, 8006DE5C tests s1 on the close
+path and 8006DE78 and 8006DE80 test it for 17 and 33 on the sound
+path. The [Wind precedent](task10-wind.md) captures the incoming
+register via an empty GCC output constraint. This emits no code and
+leaves the initial value unspecified. The local frame variable then
+tracks 800672B0 results. The stock 0x30 stack frame includes an
+untouched 0x10-byte gap before the saves.
+
+Stream 2 loops to frame 5 after frame 37. The step at controller
++6F4 applies on frames 6–16 and 22–32, with directional clamps.
+Either successful 80016008 test calls 8006E15C at 8006E060, then
+restarts 8006F588. The local no-argument call alias preserves that
+site. There is no a0 setup after 80016008. The matched 8006E15C
+replaces a0 at 8006E160 before any read. Its separate short-argument
+view for callers that pass a state remains unchanged.

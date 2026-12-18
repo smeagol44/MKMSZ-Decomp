@@ -1,0 +1,53 @@
+#include "action_calls.h"
+#include "trigger_switch.h"
+
+extern int func_8007133C(int);
+extern int view_divisor, field_8009FC00;
+
+/* The independent transitions run in order every two ticks. Each saves
+ * the current value at both the start and the beginning of the return. */
+#define BLEND(view, start, target, angle, increment) { \
+    angle += increment; \
+    if (angle > 0x400) angle = 0x400; \
+    fraction = func_8007133C(angle) + 0x1000; \
+    fraction >>= 1; \
+    view = ((start * (0x1000 - fraction)) >> 12) + ((target * fraction) >> 12); \
+}
+
+#define UPDATE(view, on, dest, reset, duration, state, start, target, angle, increment) { \
+    if (((on) != 0) & (state == 0)) { \
+        angle = -0x400; \
+        increment = 0x800 / duration; \
+        state = 1; \
+        start = view; \
+        target = dest; \
+    } else if (((on) != 0) & (state > 0)) { \
+        target = dest; \
+        BLEND(view, start, target, angle, increment); \
+    } else if (state > 0) { \
+        state = -1; \
+        angle = -0x400; \
+        increment = 0x800 / duration; \
+        start = view; \
+        target = reset; \
+    } else if (state < 0) { \
+        BLEND(view, start, target, angle, increment); \
+        if (angle >= 0x400) state = 0; \
+    } \
+}
+
+void func_8003BAF0(void)
+{
+    int stateA = 0, stateB = 0;
+    int fraction;
+    int startA, targetA, angleA, stepA;
+    int startB, targetB, angleB, stepB;
+
+    for (;;) {
+        UPDATE(view_divisor, field_8009FBF8, field_8009FBF4, field_8009FC00, field_8009FBFC,
+               stateA, startA, targetA, angleA, stepA);
+        UPDATE(view_scale, field_8009FC08, field_8009FC04, field_8009FC10, field_8009FC0C,
+               stateB, startB, targetB, angleB, stepB);
+        controller_wait(2);
+    }
+}

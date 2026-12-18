@@ -1,0 +1,24 @@
+typedef struct {
+    unsigned type, flags;
+    void *boot;
+    unsigned bootSize;
+    void *ucode;
+    unsigned ucodeSize;
+    void *ucodeData;
+    unsigned ucodeDataSize;
+    void *stack;
+    unsigned stackSize;
+    void *output, *outputSize;
+    void *commands;
+    unsigned commandSize;
+    void *yield;
+    unsigned yieldSize;
+} AudioTask;
+typedef struct {
+    void *samples;
+    short length;
+    AudioTask task;
+} AudioFrame;
+extern int field_800A7F68, field_800A7F6C, field_800A7F74;
+extern AudioFrame *field_800A7F70, *field_800BA3E8[];
+extern int func_8007D4A8(AudioFrame *);
