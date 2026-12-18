@@ -1955,3 +1955,9 @@ start	end	unit	name	status	compiler	scope
 800672B0	80067754	encounter_pose	func_800672B0	match	gcc	global
 80067754	80067BF4	encounter_pose	func_80067754	match	gcc	global
 800665D0	80066A84	encounter_overlap	func_800665D0	match	gcc	global
+8009290C	80092A7C	audio_8009290C	func_8009290C	match	gcc	global
+80092A7C	80092BEC	audio_80092A7C	func_80092A7C	match	gcc	global
+80092BEC	80092C88	audio_80092BEC	func_80092BEC	match	gcc	global
+80092C88	80092D14	audio_80092C88	func_80092C88	match	gcc	global
+800926F4	8009290C	audio_800926F4	func_800926F4	match	gcc	global
+80002588	80002DA8	scene_parser	func_80002588	match	gcc	global
