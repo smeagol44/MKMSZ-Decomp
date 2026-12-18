@@ -81,7 +81,7 @@ The builds share intermediate names. The latest invocation owns the generated as
 
 ## Contribute
 
-[Engineering review and debt register](docs/engineering.md) · [Platform proposal](docs/architecture.md) · [Regression evidence](docs/omega3-validation.md)
+[Current approach and team agreement](docs/current-approach.md) · [Engineering review and debt register](docs/engineering.md) · [Platform proposal](docs/architecture.md) · [Regression evidence](docs/omega3-validation.md)
 
 After verified matching progress, regenerate the dashboard with `python3 tools/progress_dashboard.py`. To record a milestone, add `--record "Task N" --pr N` (use the actual PR number). Commit the generated SVG and milestone history with the implementation. `--check` checks for stale artwork without a ROM. The chart uses mapped CPU bytes, not an estimate of all game code or completion time; external SDK source is excluded to keep milestones comparable.
 
