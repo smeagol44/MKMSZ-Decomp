@@ -1,14 +1,13 @@
 #include "audio_message.h"
-extern int func_8007DD88(void), func_800817C0(int, int);
-extern void func_80082B38(int, int, int);
+#include "track_params.h"
 
-void func_80083588(int a, int b, int c, int d)
+void func_80083588(int id, int index, int value, TrackChange apply)
 {
     if (func_8007DD88()) {
-        int result;
+        SequenceTrack *track;
         func_80083C3C();
-        result = func_800817C0(a, b);
-        if (result) func_80082B38(result, c, d);
+        track = func_800817C0(id, index);
+        if (track) func_80082B38(track, value, apply);
         func_80083C7C();
     }
 }

@@ -1,6 +1,4 @@
-extern int audio_queue_full;
-extern volatile int audio_queue_count;
-extern unsigned char audio_queue[];
+#include "audio_stream.h"
 
 void func_800845D0(int value)
 {
