@@ -501,7 +501,20 @@ def census(rom, ghidra=None):
         for pc in code:
             site = slot_copy(code, pc, owners)
             if site is not None:
-                copies.add(pc)
+                # The full bank loader reproduces this load twice. Restrict
+                # ownership to the reviewed site, branch and exclusive body.
+                if (scope == "global" and pc == 0x8007E3E0
+                        and reviewed.get((scope, 0x8007E31C)) == 0x8007E90C):
+                    require(
+                        site == 0x8007E3C0
+                        and code[pc] == 0x8FB90038
+                        and owners[site] == owners[pc - 8] == owners[pc + 4] == {0x8007E31C}
+                        and transfer(pc - 8, code[pc - 8])[1] == 0x8007E900,
+                        "bank loader delay-slot copy",
+                    )
+                    duplicates.add(pc)
+                else:
+                    copies.add(pc)
                 emit("slot_copies", scope, fmt(pc), fmt(site), fmt(site + 4))
         for pc in sorted(stops):
             (group,) = [g for g in stats if (g, pc) in groups]

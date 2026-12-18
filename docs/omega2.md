@@ -18,6 +18,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#80](https://github.com/smeagol44/MKMSZ-Decomp/pull/80) Audio queue and parameters | 20 | 3,960 | 1,805 | 480,280 | 59.1545% | 85,452 |
 | [#81](https://github.com/smeagol44/MKMSZ-Decomp/pull/81) Startup and stage actions | 16 | 10,104 | 1,821 | 490,384 | 60.3990% | 75,348 |
 | [#82](https://github.com/smeagol44/MKMSZ-Decomp/pull/82) Paths and commands | 8 | 7,496 | 1,829 | 497,880 | 61.3222% | 67,852 |
+| [#83](https://github.com/smeagol44/MKMSZ-Decomp/pull/83) Bank loading | 9 | 4,056 | 1,838 | 501,936 | 61.8218% | 63,796 |
 
 ## Checks
 
@@ -114,3 +115,10 @@ add 1,644 bytes. [Earth decision](omega2-earth.md) closes a 920-byte
 gap from Omega I. The [two reaction loops](omega2-reactions.md) and
 [Wind source process](omega2-wind-sources.md) account for all 2,176
 constrained bytes in this checkpoint.
+
+### Bank loading · #83
+
+[SN64 loading and stream operations](omega2-audio-boot.md) account
+for nine IDO functions and 4,056 bytes. The original duplicate load
+inside 8007E31C is included in the function extent. The shared sequence
+layouts now cover both the producer and the parameter handlers.
