@@ -8,7 +8,7 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks",
+    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling",
     "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process stage_opponents fortress_start enemy_commands actor_update",
@@ -28,6 +28,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "func_8006FFC8", "func_802EECF8",
     "func_80017F80",
     "func_80031208", "func_8006EB8C",
     "func_8007AD84", "func_80035578",
