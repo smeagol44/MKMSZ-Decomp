@@ -105,3 +105,49 @@ python3 tools/workbench.py check global 80070488 80070704 src/stage_opponents.c
 python3 tools/workbench.py check global 80074D90 80074FBC src/panel_numbers.c
 python3 tools/units.py
 ```
+
+## Bridge contact and resident panel bar
+
+[The contact response](../src/bridge_contact.c) at 802F1B00–802F1D70
+adds 624 bytes. The [Bridge guard](omega-passages.md) at 8002CB38
+selects this call at 8002CB48. Its first argument comes from the
+caller's saved word at SP+3C. A result of 8000 hex takes the early
+return at 8002DFD8. The first argument passes through to 800665D0,
+which loads signed halfwords at offsets 0, 2, 4 and 6. The pose
+stride agrees with [802F1664](../src/bridge_wp_802f1664.c).
+Both calls restore the original 802C1900 pointer. Only a 4000 hex
+result retries on part zero. For the six listed player actions the
+choice of [802F18E0](../src/bridge_recoil.c) or
+[802F1768](../src/bridge_wp_802f1768.c) depends on that retry.
+A signed nonpositive halfword at controller +654 goes directly to
+the sound path, bypassing the byte write for action 101 hex.
+
+The transfer scan flags two resident calls to numerical address
+802F1D34. Both call the [Prison entry](../src/prison_segment_b.c).
+8006DB28 runs inside the stage 4 arm of [8006D694](../src/stage_exits.c)
+and 8006F9F8 runs in the child of [Prison 802ED5C8](../src/prison_wp_802ed5c8.c).
+Apparent addresses at 8004875C and 80068E20 instead add constants
+to a coordinate and a resource pointer respectively. Loads kill the
+high-half values in both cases.
+
+[The panel bar](../src/panel_bar.c) at 800749E8–80074D90 adds
+936 bytes. Its only direct caller at 8007296C passes an unsigned
+halfword from controller +654 followed by 47 and 22. The callee
+uses the full first argument, so the caller declaration now uses int.
+The three existing functions sharing that caller unit still match.
+The signed halfword at the end of the resource lookup scales the
+width after division by 166. A zero width skips both primitives.
+As in [8001B57C](omega-render.md), 8002018C returns the current
+primitive pointer. All RGB triples are written before they are read
+and alpha is 128. The two strips overlap by one coordinate. The
+second reverses the color order. The established debug profile
+reproduces the multiply delays. Keeping the adjacent ratio and width
+expressions on one source line avoids an additional assembler nop.
+
+```sh
+python3 tools/workbench.py check overlay_bridge 802F1B00 802F1D70 src/bridge_contact.c
+python3 tools/workbench.py check global 800749E8 80074D90 src/panel_bar.c --debug
+python3 tools/workbench.py check global 800728B0 80073588 src/segment_8007_w4.c
+python3 tools/workbench.py check global 80073E74 80074084 src/segment_8007_w4.c
+python3 tools/workbench.py check global 800750F0 80075320 src/segment_8007_w4.c
+```

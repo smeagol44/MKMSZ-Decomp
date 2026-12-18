@@ -67,7 +67,7 @@ void func_80000590(void)
     func_80002540();
 }
 
-void func_800012CC(byte *arg0)
+void func_800012CC(byte *arg0, int arg1, int arg2)
 {
     func_80017F68(arg0);
 }

@@ -1,0 +1,268 @@
+#include "resource_calls.h"
+#include "action_calls.h"
+#include "actor_slots.h"
+
+extern int func_800707B4(int), func_80000A48(int);
+extern void func_80016D1C(void), func_800798A8(void), func_8007F548(void);
+extern void func_8000E000(short), func_8000D940(void);
+extern void func_8001B928(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
+extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
+extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
+extern int raw_file_load(int, void *);
+extern void func_8008EA30(void *, int), func_8008E980(void *, int);
+extern void *func_80070710(void *, int, int);
+extern void func_80002DC8(byte *), func_80002DA8(int *);
+extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
+extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
+extern Actor *actor_alloc(void);
+extern void func_80063E70(int), func_80063E90(void), func_80064788(void);
+extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
+extern void func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
+extern void func_8007FCBC(signed char), func_8007FA70(signed char), func_80080A88(int, int, int);
+extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
+extern short field_800A5FA4, field_800A5FA6, field_802C1140;
+extern u16 field_800A5FA8, field_802E6E54;
+extern byte field_80291C0C, field_802C1870[];
+extern int field_8009A8E4, stage_id, field_8009A9C8, field_8011200C;
+extern int field_802E72C8, field_8009A618, field_8009A61C, field_8009A9D0, view_scale;
+extern byte *field_80291C10, *pickup_resources, *field_80111EA8, *field_802E82B4, *field_802E6E40;
+extern byte *field_801AE714, *field_802C1BFC, *field_800C271C, *field_802E7DC4, *field_802E83E4;
+extern byte *field_800C255C, *field_800C25B8, *field_802C19C0;
+extern u32 field_802E822C;
+extern Bounds *field_80111FF8, *field_8011152C;
+extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808[], field_8009A8AC[];
+extern byte field_802C1A00[], field_802E82A0[], field_800B33A8[], field_800B3C88[];
+extern byte *field_800C11E4;
+extern Actor *field_802C0DA0, *field_802C1900;
+extern int field_80111DF0[4], field_80111E44[3], field_8009A630;
+
+extern void overlay_target_802ECE30(void), fortress_target_802EEDD0(void);
+extern void fortress_target_802EEED4(void), fortress_target_802EEF50(void);
+extern byte fortress_end_802F1780[], fortress_bss_802F1770[], fortress_bss_end_802F1780[];
+extern byte *fortress_802F1774;
+typedef struct { byte pad[0x88]; u16 x, y; } ActorScale;
+
+#define LOAD(id, dest) { \
+    (dest) = (byte *)arena_bump_alloc(func_80065CE0(id)); \
+    raw_file_load(id, dest); \
+}
+
+#define ENCOUNTER ((g_stage_selector == 2 && !(field_802E6E54 & 1)) || \
+                   (g_stage_selector == 3 && !(field_802E6E54 & 2)) || \
+                   (g_stage_selector == 4 && !(field_802E6E54 & 4)))
+
+void func_8001205C(void)
+{
+    byte unused[0x30]; /* Frame extent is known, contents are not. */
+    byte *first, *second, *table, *extra;
+    int size, saved, i;
+    Actor **list;
+    int *message;
+
+    func_80016D1C();
+    if (!g_stage_selector && !field_80291C0C)
+        func_800798A8();
+    field_80291C0C = 0;
+    if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (func_800707B4(1) & 4)) {
+        field_802E72C8 = 0;
+        g_stage_selector = 8;
+    } else if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (func_800707B4(1) & 1)) {
+        field_802E72C8 = 0;
+        g_stage_selector = 9;
+    }
+
+    func_8007F548();
+    if (g_stage_selector == 0) {
+        field_800C11F8 = 0;
+        g_stage_selector = 1;
+    }
+    if (!field_802E72C8 && g_stage_selector == 8)
+        func_8000E000(0xB);
+    if (!field_802E72C8 && g_stage_selector == 9)
+        func_8000E000(field_8009A8A0 ? 0xC : 0x15);
+    if (!field_802E72C8) {
+        g_current_controller->arg0 = 9;
+        if (g_stage_selector >= 8)
+            g_current_controller->arg0 = g_stage_selector + 2;
+    } else {
+        g_current_controller->arg0 = -1;
+    }
+    controller_clone_alloc(0x15, func_8000D940);
+    controller_wait(0x40);
+    stage_id = 9;
+    field_8009A9C8 = 3;
+    func_8001B928();
+    func_8001B928();
+    func_8001C8D0();
+    if (!field_802E72C8) {
+        if (g_stage_selector < 8) {
+            arena_hard_reset();
+            arena_cursor_reset();
+            raw_file_load(0x9E, (byte *)overlay_target_802ECE30);
+            size = (u32)fortress_end_802F1780 - (u32)overlay_target_802ECE30;
+            func_8008EA30((byte *)overlay_target_802ECE30, size);
+            func_8008E980((byte *)overlay_target_802ECE30, size);
+            size = (u32)fortress_bss_end_802F1780 - (u32)fortress_bss_802F1770;
+            func_80070710(fortress_bss_802F1770, 0, size);
+            arena_cursor_reset();
+            func_8001C98C();
+            LOAD(0x47, table);
+            func_80002DC8(table);
+            arena_rewind((u32)table);
+            LOAD(0x5D, table);
+            func_80002DC8(table);
+            arena_cursor_reset();
+            func_80064930();
+            LOAD(0x46, table);
+            func_80002DA8((int *)table);
+            LOAD(0x87, field_80291C10);
+            LOAD(0x43, pickup_resources);
+            fortress_target_802EEED4();
+        } else {
+            arena_cursor_reset();
+            func_8001C98C();
+            LOAD(0x6E, table);
+            func_80002DC8(table);
+            arena_rewind((u32)table);
+            LOAD(0x5D, table);
+            func_80002DC8(table);
+            arena_cursor_reset();
+            func_80064930();
+            LOAD(0x6D, table);
+            func_80002DA8((int *)table);
+            LOAD(0x87, field_80291C10);
+            if (g_stage_selector == 8) {
+                LOAD(0x93, field_802C1BFC);
+                LOAD(0x1E, field_801AE714);
+                field_802C1140 = 1;
+            } else {
+                LOAD(0x96, field_802C19C0);
+                LOAD(0x6A, pickup_resources);
+                LOAD(0x67, fortress_802F1774);
+                field_802C1140 = 2;
+            }
+        }
+        field_802E822C = arena_next_payload_peek();
+        field_802E72C8 = 1;
+    } else {
+        arena_rewind(field_802E822C);
+    }
+    LOAD(0x42, field_80111EA8);
+    if (g_stage_selector < 8) {
+        LOAD(0x44, first);
+        LOAD(0x45, field_802E82B4);
+        LOAD(0x48, second);
+        func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+        switch (g_stage_selector) {
+        case 2:
+            if (field_802E6E54 & 1) goto common;
+            LOAD(0x1F, field_800C25B8);
+            break;
+        case 3:
+            if (field_802E6E54 & 2) goto common;
+            LOAD(0x1D, field_800C255C);
+            break;
+        case 4:
+            if (field_802E6E54 & 4) goto common;
+            LOAD(0x1C, field_801AE714);
+            break;
+        default:
+common:
+            LOAD(0x22, field_802E7DC4);
+            LOAD(0x23, field_802E83E4);
+            break;
+        }
+    } else {
+        LOAD(0x6B, first);
+        LOAD(0x6C, field_802E82B4);
+        LOAD(0x6F, second);
+        func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    }
+
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    list = &active_actors;
+    *list = field_802C0DA0 = actor_alloc();
+    field_802C0DA0 = actor_alloc();
+    actor_list_insert(field_802C0DA0, list);
+    g_player_controller = 0;
+    player_actor = 0;
+    field_802C0DA0->render = 0x80;
+    field_802C0DA0->field8E = 1;
+    field_802C0DA0->base = field_802E6E40;
+    field_802C0DA0->bounds = field_80111FF8;
+    func_8002EC78();
+    if (ENCOUNTER)
+        player_actor->render ^= 0x10;
+    if (g_stage_selector == 9) {
+        saved = field_8009A630;
+        LOAD(0x68, extra);
+        LOAD(0x69, field_800C271C);
+        func_80002588(extra, 0, &field_8011152C, field_802C1A00, field_802E82A0);
+        field_802C0DA0 = actor_alloc();
+        actor_list_insert(field_802C0DA0, &active_actors);
+        field_802C0DA0->render = 0x80;
+        field_802C0DA0->flags = 0x60;
+        field_802C0DA0->field8E = 1;
+        ((ActorScale *)field_802C0DA0)->x = 0x31;
+        ((ActorScale *)field_802C0DA0)->y = 0x31;
+        field_802C0DA0->base = field_802E6E40;
+        field_802C0DA0->bounds = field_8011152C;
+        field_802C0DA0->x = 0;
+        field_802C0DA0->y = 0xBB800;
+        field_802C0DA0->z = 0;
+        field_802C0DA0->fieldAE = 0x400;
+        field_802C1900 = field_802C0DA0;
+        field_8009A630 = saved;
+    }
+    field_80111E44[0] = (u32)player_actor->x - field_80111DF0[2] - ((u32)field_80111DF0[0] << 7);
+    field_80111E44[1] = (u32)player_actor->y - field_8009A8E4 - field_80111DF0[3] - ((u32)field_80111DF0[1] << 7);
+    field_80111E44[2] = (u32)player_actor->z - ((u32)view_scale << 8);
+    func_80063E70(0);
+    controller_clone_alloc(0x15, func_80063E90);
+    controller_clone_alloc(0x15, func_80064788);
+    for (i = 399; i >= 0; --i)
+        field_801AE720[i].value = -1;
+    controller_clone_alloc(0x70, func_80071500);
+    if (g_stage_selector < 8) {
+        fortress_target_802EEF50();
+        field_800C11E4 = field_800B33A8;
+        controller_clone_alloc(0x15, func_8006363C);
+        controller_clone_alloc(0x15, func_80063C3C);
+    } else {
+        fortress_target_802EEDD0();
+        field_800C11E4 = field_800B3C88;
+    }
+    palette_upload(field_800B182C, 0x100, 0x8A, 0);
+    palette_upload(field_800B1808, 0x100, 0x8B, 0);
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    func_80000A48(0);
+    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x15, func_80072800);
+    difficulty = field_800A5FA8;
+    controller_clone_alloc(0x101, func_80061678);
+    field_800C255A = 0;
+    field_8009A9D0 = 1;
+    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    func_8007FA70(field_800A5FA4 * 127 / 100);
+    message = (int *)field_802C1870;
+    *message = 0x100;
+    field_802C1870[11] = 1;
+    if (g_stage_selector < 8) {
+        if (ENCOUNTER)
+            func_80080A88(g_stage_selector != 4 ? 0x23F : 0x240, 1, (int)field_802C1870);
+        else
+            func_80080A88(0x23E, 1, (int)field_802C1870);
+    } else if (g_stage_selector == 8) {
+        func_8007FCBC((signed char)field_800A5FA6);
+        func_80080A88(0x246, 1, (int)message);
+    } else {
+        func_8007FCBC(field_800A5FA6 * 80 / 100);
+        func_80080A88(0x247, 1, (int)message);
+    }
+    controller_clone_alloc(0x75, func_80017024);
+    func_80028564();
+}

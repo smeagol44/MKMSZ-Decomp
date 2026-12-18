@@ -21,7 +21,8 @@ extern void func_80002DC8(byte *), func_80002DA8(byte *);
 extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
-extern void func_80063E70(int), func_80063E90(void), func_80000A48(int);
+extern void func_80063E70(int), func_80063E90(void);
+extern int func_80000A48(int);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void),
     func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
 extern void func_800615D8(int), func_8007FCBC(signed char), func_8007FA70(signed char);

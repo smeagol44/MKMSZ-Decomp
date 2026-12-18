@@ -16,6 +16,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#78](https://github.com/smeagol44/MKMSZ-Decomp/pull/78) Resident graphics and actions | 9 | 9,760 | 1,778 | 468,836 | 57.7450% | 96,896 |
 | [#79](https://github.com/smeagol44/MKMSZ-Decomp/pull/79) Contact and stage hazards | 7 | 7,484 | 1,785 | 476,320 | 58.6667% | 89,412 |
 | [#80](https://github.com/smeagol44/MKMSZ-Decomp/pull/80) Audio queue and parameters | 20 | 3,960 | 1,805 | 480,280 | 59.1545% | 85,452 |
+| [#81](https://github.com/smeagol44/MKMSZ-Decomp/pull/81) Startup and stage actions | 16 | 10,104 | 1,821 | 490,384 | 60.3990% | 75,348 |
 
 ## Checks
 
@@ -94,3 +95,12 @@ IDO functions, totaling 3,960 bytes. These include the opcode 11
 receiver and its two consumers. The unsigned division evidence
 resolves the earlier 80083CC4 hold. No queue payload was expanded,
 initialized or assumed safe to construct on the unresolved Fire path.
+
+### Startup and actions · #81
+
+The [Fortress startup](omega2-resident.md) adds 3,496 bytes.
+[Audio initialization and sample DMA](omega2-audio-boot.md) add
+2,656. [View and motion helpers](omega2-resident-motion.md) add
+1,232. [Bridge contact and the inventory bar](omega2-ice.md) add
+1,560. The [encounter walk](omega2-earth.md) adds 1,160 constrained
+bytes. The incoming s1 value is left unspecified and captured in place.
