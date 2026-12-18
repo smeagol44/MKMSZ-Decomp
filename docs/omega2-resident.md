@@ -248,3 +248,28 @@ the class 0x15 clone at 8000D89C. The stock heading at 800AA158 reads
   8000D260, the second palette call uses the wrapping sum of 800B15D8
   and the word at 80291C10. Keep the former in a0. Both linked routines
   and their contiguous group match with GCC 2.7.2 -O2.
+
+## Retrace and input
+
+[80015950–80015D90](../src/retrace_input.c) is one closed, unshared
+1,088-byte callback. 800147AC–B0 supplies its address to 80000F3C in
+[800145D8](../src/input_setup.c), which installs it at 800B43C0. The
+return and delay slot at 80015D88–90 directly precede the separately
+called event queue helper. The [Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+identifies the clocks at 802ECD44, 802E7DC0 and 800B7580. Only the
+last has the mode and process-state gate. The scaled value preserves
+the word product and signed division by 60.
+
+The low half at 800BF2EE and high half at 800BF2EC share a word.
+The callback applies the two state-dependent maps or clears the
+halves in state 0x19. The playback branch swaps bytes. The capture
+branch stores the low half and uses mask 0x7FF on reset. Preserve
+the separate reads through both views, the two history words and
+both queue calls. The first call uses base 32 after filtering rising
+edges with both history words. The second uses base zero and a fresh
+read after the call. Count and playback index increments wrap.
+
+This is constrained C. Bind the ignored argument to a0, the swap
+temporaries to v0 and v1 and the input words to t1 and a2. Empty
+register inputs retain the argument, mask and sample at the observed
+points. The callback and registrar match at GCC 2.7.2 -O2.

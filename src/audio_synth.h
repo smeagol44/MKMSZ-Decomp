@@ -18,11 +18,18 @@ typedef struct SynthFilter {
     int (*param)(struct SynthFilter *, int, void *);
 } SynthFilter;
 
+typedef struct {
+    int prefix[8];
+    int data[11];
+} SynthAux;
+
 typedef struct VoiceUnit {
     PairLink link;
     SynthVoice *voice;
     SynthFilter *filter;
-    unsigned char data[0xC8];
+    unsigned char data10[0x48];
+    unsigned char data58[0x34];
+    unsigned char data8C[0x4C];
     unsigned delay;
 } VoiceUnit;
 
@@ -55,13 +62,14 @@ typedef struct {
     void *heap;
     Link *head;
     void *field30;
-    void *field34;
+    SynthAux *aux;
     SynthFilter *output;
     int count, field40, outputRate, frameSize;
 } Synth;
 
 typedef char check_synth[(sizeof(Synth) == 0x4C && sizeof(SynthVoice) == 0x1C &&
-                          sizeof(VoiceUnit) == 0xDC && sizeof(Link) == 0x1C) ? 1 : -1];
+                          sizeof(VoiceUnit) == 0xDC && sizeof(Link) == 0x1C &&
+                          sizeof(SynthAux) == 0x4C) ? 1 : -1];
 
 extern void *field_800A8210;
 extern Link *func_800892BC(void);
@@ -70,6 +78,8 @@ extern void func_80089354(Synth *, VoiceUnit *);
 extern int func_80089394(Synth *, int);
 extern int func_800893DC(Synth *, int);
 extern unsigned func_80089428(Synth *, AudioPlayer **);
+extern int *func_80089B20(Synth *, short, SynthConfig *, void *);
+extern int func_80091E60(void *, int, void *);
 extern int func_80088DF0(int, int, void *, int, int);
 
 #endif

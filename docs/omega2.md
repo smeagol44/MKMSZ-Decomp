@@ -29,6 +29,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#92](https://github.com/smeagol44/MKMSZ-Decomp/pull/92) Track commands and initialization | 15 | 4,156 | 1,902 | 540,948 | 66.6268% | 24,784 |
 | [#93](https://github.com/smeagol44/MKMSZ-Decomp/pull/93) Selector and stage opponents | 6 | 4,856 | 1,908 | 545,804 | 67.2249% | 19,928 |
 | [#94](https://github.com/smeagol44/MKMSZ-Decomp/pull/94) Synth timing and voice updates | 17 | 1,760 | 1,925 | 547,564 | 67.4416% | 18,168 |
+| [#95](https://github.com/smeagol44/MKMSZ-Decomp/pull/95) Save flow, decoder and audio frames | 12 | 7,076 | 1,937 | 554,640 | 68.3132% | 11,092 |
 
 ## Checks
 
@@ -218,3 +219,16 @@ locals.
 reconstructions. The assembler option is allowlisted per GCC unit,
 with synthetic checks for swapped and unswapped branches. The external
 SDK selection is unchanged.
+
+### Save flow, decoder and audio frames · #95
+
+[Retrace input](omega2-resident.md), the [stage save path](omega2-ice.md)
+and the [fighter decoder](omega2-combat.md) contribute 4,016 constrained
+bytes. The nine-slot save vector adds 36 bytes of reconstructed data
+separately. [Uppercut particles](omega2-earth.md) add 780 bytes.
+The [Prison camera callback](omega2-prison.md) adds 236.
+
+[Paused voices](omega2-resume.md) add 580 bytes. The [synthesizer frame
+and initialization](omega2-synth-frame.md) add 1,464 local bytes. The
+subsystem report distinguishes these library candidates from the game
+sequencer. No external code is credited.

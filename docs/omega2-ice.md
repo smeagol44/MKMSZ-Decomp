@@ -330,3 +330,62 @@ through 80065668 and 80065BAC. Neither is a Bridge code entry.
 ```sh
 python3 tools/workbench.py check overlay_bridge 802F0E84 802F1270 src/bridge_ranged.c
 ```
+
+## Resident stage save
+
+[8007A430–8007AA44](../src/stage_save.c) adds 1,556 bytes. The only
+external control entry is 80079988 in [state 2](../src/menu_dispatch.c).
+The other references are exactly the nine bounded slots at 800AEFD8.
+The workbench compared each local target and the catalogued digest.
+The 36 data bytes are excluded. The [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+identifies 800798A8 as the automatic stage-save flow.
+
+The caller initially enters state 3, where [80079A00](../src/pad_menus.c)
+already writes the menu controller. Every route to state 2 passes
+through [80079C88](../src/save_panels.c). That function either checks
+for a nonnegative [available slot](../src/segment_wp_80079f04.c) or
+sends control to state 1. State 1 returns 2 only after setting a
+slot's used word to one. The new function obtains the index again,
+then clears that word and records the pre-increment global sequence.
+There is no new failure branch.
+
+The [stage dispatcher](../src/stage_dispatch.c) selects exactly the
+following seven stage entries with calls into this menu. Records use
+the absolute stage ID. Counter order follows the case bodies.
+
+| Stage | Process | Call to 800798A8 | Counter word | Label address |
+|---:|---|---|---|---|
+| 1 | 8000F004 | 8000F068 | 800B9C1C | 800AECB4 |
+| 3 | 8000E800 | 8000E858 | 800B9C20 | 800AECBC |
+| 4 | 8000FF28 | 8000FFA4 | 800B9C24 | 800AECC4 |
+| 2 | 8000F7D0 | 8000F80C | 800B9C28 | 800AECCC |
+| 5 | 800108FC | 80010940 | 800B9C2C | 800AECD4 |
+| 8 | 80011780 | 800117F4 | 800B9C30 | 800AECDC |
+| 9 | 8001205C | 80012090 | 800B9C34 | 800AECE4 |
+
+The switch vector sends 6 and 7 to 8007A5CC, also the out-of-range
+path. Those paths retain incoming s2 as the third formatter argument.
+The caller loads its six-slot vector address 800AEEC0 into s2 at
+8007992C–30. Its dispatch leaves s2 unchanged at 80079988. The first
+callee 80079F04 uses v0, v1 and a0 and preserves s2. Following the
+[Wind precedent](../src/wind_c.c), an empty output constraint captures
+that value after the call. It emits no instructions. Capturing it at
+entry instead moves the s2 save ahead of ra. This preserves the
+unusual default path without claiming that the vector is a valid
+string or that a normal stage uses it. The seven actual labels are
+at most six characters, and their signed modulo-100 suffixes fit
+the 16 bytes before the saved registers. 8008E880 spills a1 through
+a3, passes a pointer to those variable arguments, terminates on a
+nonnegative length and returns the length.
+
+[SaveBuffer](../src/save_buffer.h) supplies both the 0x7C-stride
+records and the word view. The ten inventory entries and eight
+zero-extended halfwords go to the same arrays read by the restore
+screen. The repeated +60 hex store precedes the [checksum](../src/segment_wp_8003c748.c).
+Three one-tick waits precede the [write](../src/save_write.c).
+On success a rising edge of button 2 returns 5. On failure the
+[status dispatcher](../src/save_status.c) runs and the caller gets 3.
+
+```sh
+python3 tools/workbench.py check global 8007A430 8007AA44 src/stage_save.c
+```

@@ -8,15 +8,15 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling debug_opponent encounter_region",
+    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling uppercut_particles debug_opponent encounter_region",
     "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process stage_opponents fortress_start enemy_commands actor_update",
     "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite color_scale prison_images",
     "math": "engine_math matrix_ops vector_root",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar character_select pause_menu continue_panel save_status frontend_resource_init frontend_start",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform dictionary stubs package_decoder",
+    "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder",
     "library_candidates": "memory byte_fill",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
@@ -28,6 +28,8 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "func_80065E00",
+    "func_8007A430", "func_80015950",
     "func_8000D468", "func_8000D6B0", "func_802F0E84",
     "func_80065668",
     "func_8006FFC8", "func_802EECF8",
@@ -76,6 +78,11 @@ def group(r, sdk):
         return r["scope"]
     if r["start"] in sdk:
         return "sdk"
+    # Independently reconstructed synth code. Candidate library origin only.
+    if r["unit"].startswith("audio_") and (
+        "80088D00" <= r["start"] < "8008A3C0" or "8008FC24" <= r["start"] < "80092E48"
+    ):
+        return "library_candidates"
     if r["unit"].startswith("audio_"):
         return "audio"
     if r["unit"].startswith("segment_"):

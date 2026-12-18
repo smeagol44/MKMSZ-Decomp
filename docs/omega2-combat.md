@@ -299,3 +299,70 @@ for pos in range(0x9AC0C, 0x9AEC8, 28):
     print([hex(x) for x in struct.unpack_from(">7I", rom, pos + 0xC00)])
 PY
 ```
+
+## Fighter image decoder
+
+Global 80065E00–8006635C adds 1,372 bytes in fighter_decoder.
+The direct call at 8000332C is in the type-5 arm of 8000322C.
+It passes the image-relative table, the stream at image +0xC, the
+packed dimensions and the current output address from 800EEB8C.
+The caller rounds the reservation to four columns and two rows.
+The decoder divides the supplied dimensions as-is.
+
+The [type-5 layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
+agrees with the 0x68 model stride and the 6-bit selector. Each 4-bit
+code chooses either an ordinary pattern class or one of three run
+classes. A transparent run consumes the base plus the extra bits
+plus one. The two row pointers advance together, even across block
+rows. The ordinary path reads the pattern size from the selected
+model's depth and the table's row count, then always emits two
+big-endian words of four palette indices. Retain the one-unit
+lookahead in both streams and the separate width read at 8006606C.
+
+Count this as constrained C. Keeping the number of block rows and
+then the pattern bit count per row in v0 orders the two multiplies.
+All assignments and uses are local to this leaf. The pinned -g
+profile also preserves the delay before the dictionary multiplication
+at 800660B4. The width, run base, run width and ordinary base pointer
+declaration order matters for the spills at sp+4 and sp+0xC.
+
+The decoder assumes valid stock data. A bounded static scan of
+aligned candidate headers found 117 distinct selected model records,
+all with depth 4, 5, 6 or 8 and extra counts between 1 and 14. This
+includes all four records at file 87 +0x14AC. These widths keep
+the stream shift counts below 32. The scan does not trace calls
+or establish safety on arbitrary input.
+
+```sh
+python3 tools/trial.py "$ROM" fighter_decoder
+python3 tools/workbench.py check global 80065E00 8006635C src/fighter_decoder.c --debug --dir build/decoder-check
+PYTHONPATH=tools python3 - <<'PY'
+import os, re, struct
+from layout import read_rom, rows
+from packages import decode
+rom = read_rom(os.environ["ROM"])
+models = {}
+for row in rows("config/files.tsv"):
+    data = rom[int(row["start"], 16):int(row["end"], 16)]
+    if row["flag"] == "1":
+        data = decode(data)[0]
+    for m in re.finditer(b"\x05\0\0\0", data):
+        i = m.start()
+        if i % 4 or i + 16 > len(data):
+            continue
+        off, h, w, first = struct.unpack_from(">iHHI", data, i + 4)
+        if not (0 < h <= 512 and 0 < w <= 512 and not h % 2 and not w % 4):
+            continue
+        table = i + off
+        if table < 0 or table % 4 or table + 108 > len(data):
+            continue
+        r, n = struct.unpack_from(">HH", data, table)
+        code = first >> 26
+        if r == 2 and code < n <= 64 and table + 4 + n * 104 <= len(data):
+            key = row["id"], table, code
+            models[key] = struct.unpack_from(">17H", data, table + 8 + code * 104)
+assert len(models) == 117 and all(("87", 0x14AC, k) in models for k in range(4))
+assert all(d in (4, 5, 6, 8) and 1 <= min(bits) <= max(bits) <= 14
+           for d, *bits in models.values())
+PY
+```
