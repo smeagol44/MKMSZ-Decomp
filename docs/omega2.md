@@ -26,6 +26,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#88](https://github.com/smeagol44/MKMSZ-Decomp/pull/88) Actor motion and Bridge triggers | 2 | 4,048 | 1,869 | 527,968 | 65.0281% | 37,764 |
 | [#90](https://github.com/smeagol44/MKMSZ-Decomp/pull/90) Voice playback and private statics | 13 | 3,984 | 1,882 | 531,952 | 65.5188% | 33,780 |
 | [#91](https://github.com/smeagol44/MKMSZ-Decomp/pull/91) Earth, Bridge and actor bounds | 5 | 4,840 | 1,887 | 536,792 | 66.1149% | 28,940 |
+| [#92](https://github.com/smeagol44/MKMSZ-Decomp/pull/92) Track commands and initialization | 15 | 4,156 | 1,902 | 540,948 | 66.6268% | 24,784 |
 
 ## Checks
 
@@ -190,3 +191,10 @@ remain unchanged.
 [Encounter activation, contact responses and the Bridge pose exchange](omega2-earth.md)
 add 4,052 bytes. [Actor culling](omega2-actor-culling.md) adds 788 bytes.
 The Earth gate and the pose exchange account for 1,476 constrained bytes.
+
+### Track commands and initialization · #92
+
+[Fourteen first-driver callbacks](omega2-events.md) and
+[the second driver initializer](omega2-voice.md) add 4,156 bytes.
+The storage checks apply to seven additional IDO functions. None
+of the unreferenced range-seek handlers enters the count.
