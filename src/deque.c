@@ -5,7 +5,7 @@ typedef struct Link {
 } Link;
 typedef struct { Link *first, *last; } Deque;
 extern int func_8008E920(void);
-extern void func_8008EB50(int);
+extern int func_8008EB50(int);
 
 Link *deque_push_front(Deque *list, Link *node)
 {
