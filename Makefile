@@ -245,3 +245,7 @@ PICKUP_CC ?= gcc
 .PHONY: pickup-predict
 pickup-predict:
 	$(PYTHON) tools/pickup_replay.py --cc "$(PICKUP_CC)"
+
+.PHONY: pickup-replay
+pickup-replay:
+	$(PYTHON) tools/pickup_reference.py "$(ROM)" --cc "$(PICKUP_CC)"

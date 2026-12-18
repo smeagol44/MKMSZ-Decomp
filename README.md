@@ -77,6 +77,8 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 
 The builds share intermediate names. The latest invocation owns the generated assembly, CPU ELF, map and section binaries. Inspect `build/code.tsv`, `build/regions.tsv`, `build/functions-O2.json` and `build/mixed.json` for the measurements.
 
+[Second-contact replay](docs/omega4.md) compares native synthetic pickup predictions with the original N64 manager. Run `make pickup-predict` without media or `make pickup-replay ROM=/path/to/clean.z64` for both sides.
+
 ## Contribute
 
 [Engineering review and debt register](docs/engineering.md) · [Platform proposal](docs/architecture.md) · [Regression evidence](docs/omega3-validation.md)
