@@ -1,0 +1,132 @@
+#include "action_calls.h"
+
+extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
+extern signed char field_800A0320;
+extern int field_800A1600, field_800A1604, field_80111DB8, field_802C0FA4;
+extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
+extern int func_80035088(Actor *a, int margin);
+extern void func_80047160(int kind, int index, int a2, int w, int h, int *texture, int offset);
+extern u16 func_8004CF3C(Actor *a, u16 index);
+extern void func_80060E68(void), func_80061220(void);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80064D78(int slot);
+extern void texture_release(int id);
+
+/* In the class-0x806 child the parent supplies eight words at +0x680.
+ * Some of these offsets are pointer fields on other controllers. */
+typedef struct {
+    byte pad[0x680];
+    u32 x, y, vx, vy, field50, field54, field4C;
+    int strike;
+} Shot;
+#define SHOT ((Shot *)g_current_controller)
+#define ACTOR (g_current_controller->actor)
+
+void func_80043EB0(void)
+{
+    int texture;
+    Actor *source = ACTOR;
+    int kind = g_current_controller->args[0];
+    int strike = SHOT->strike;
+    int hit = 0x4000;
+    int r, g, b, i;
+
+    if (kind == 0x15)
+        func_80064C18(0x126, 0, func_80064FA4());
+    if (kind == 0x17)
+        func_80064C18(0x22B, 0, func_80064FA4());
+    else
+        func_80064C18(0x22C, 0, func_80064FA4());
+
+    field_80111DB8 = g_current_controller->arg0;
+    if (source->render & 0x10)
+        field_80111DB8 = -field_80111DB8;
+    field_800A1604 = 0;
+    field_800A1600 = 2;
+    D_802C0FF4 = 4;
+    D_800C244C = -8;
+    D_802909E8 = 0x80;
+    D_802E8224 = 6;
+    field_802C0FA4 = ACTOR->z;
+    g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
+    field_802E7E08 = (int)g_current_controller->records;
+    g_current_controller->records = (struct Pickup *)ACTOR->y;
+    g_current_controller->args[0] = field_802C0FA4;
+
+    if ((kind == 0x15) | (kind == 0x17)) {
+        r = 0;
+        g = 0x40;
+        b = 0;
+    } else if (kind == 0x16) {
+        r = 0x40;
+        g = 0x30;
+        b = 0;
+    } else {
+        r = 0;
+        g = 0;
+        b = 0x40;
+    }
+    D_802909F0 = 0x18;
+    g_current_controller->args[2] = r;
+    g_current_controller->args[3] = g;
+    g_current_controller->args[4] = b;
+    controller_clone_alloc(0x15, func_80060E68);
+    controller_wait(1);
+    D_802C0FF4 = 2;
+    D_800C244C = -1;
+    D_802909E8 = 0x80;
+    D_802E8224 = 6;
+    g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
+    g_current_controller->records = (struct Pickup *)(ACTOR->y + ((u32)field_802E7E08 << 8));
+    g_current_controller->args[0] = field_802C0FA4;
+    g_current_controller->args[2] = r;
+    g_current_controller->args[3] = g;
+    g_current_controller->args[4] = b;
+    controller_clone_alloc(0x15, func_80061220);
+
+    func_80047160(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
+    ACTOR->y = ((ACTOR->y >> 8) + SHOT->y) << 8;
+    ACTOR->field54 = SHOT->field54;
+    ACTOR->layer = field_802C0FF0;
+    *(short *)&ACTOR->fieldEC = -1;
+    if (g_current_controller->args[1] == 0x10) {
+        ACTOR->field14 = -SHOT->vx;
+        ACTOR->x = ((ACTOR->x >> 8) - SHOT->x) << 8;
+        ACTOR->field50 = -SHOT->field50;
+        ACTOR->field4C = -SHOT->field4C;
+    } else {
+        ACTOR->field14 = SHOT->vx;
+        ACTOR->x = ((ACTOR->x >> 8) + SHOT->x) << 8;
+        ACTOR->field50 = SHOT->field50;
+        ACTOR->field4C = SHOT->field4C;
+    }
+    ACTOR->phase = SHOT->vy;
+    func_8002FE54(1, 6);
+    do {
+        animation_advance((byte *)ACTOR);
+        for (i = 0; i < 2; i++) {
+            if (hit == 0x4000)
+                hit = func_8004CF3C(ACTOR, strike);
+            if (hit == 0x8000)
+                goto impact;
+            controller_wait(1);
+        }
+    } while (!*(byte *)&field_800A0320 && !func_80035088(ACTOR, 200));
+    goto release;
+
+impact:
+    if (kind == 0x16)
+        func_80064D78(0x127);
+    if (kind == 0x18)
+        func_80064C18(1, 0, func_80064FA4());
+    else
+        func_80064C18(0x128, 0, func_80064FA4());
+    actor_clear_motion(ACTOR);
+    func_8002FE54(1, 7);
+    func_80031070(4);
+
+release:
+    texture_release(texture);
+    actor_list_remove(ACTOR, &active_actors);
+    func_80028564();
+}

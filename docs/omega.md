@@ -13,6 +13,7 @@ An open PR contributes nothing to merged main until accepted.
 | b2a03e3 after #67 | 0 | 0 | 1,640 | 356,208 | 0 | 81,192 |
 | [Resident #69](https://github.com/smeagol44/MKMSZ-Decomp/pull/69) | 11 | 7,808 | 1,651 | 364,016 | 0.9617 | 73,384 |
 | [Stages #70](https://github.com/smeagol44/MKMSZ-Decomp/pull/70) | 16 | 14,144 | 1,667 | 378,160 | 2.7038 | 59,240 |
+| [Engine #71](https://github.com/smeagol44/MKMSZ-Decomp/pull/71) | 15 | 9,552 | 1,682 | 387,712 | 3.8802 | 49,688 |
 
 ## Verification
 
@@ -112,6 +113,40 @@ verified data outside the coverage count. Its 802F5534 callee accepts
 the two observed arguments and still ignores both. Independent relocation
 checks used clean linker directories. The assembly, mixed and external
 SDK builds all passed with all 1,653 previous report rows preserved.
+
+## Engine and combat · #71
+
+The [eight math entries](omega-matrix.md) complete 80070828–80071088,
+including the two previously matching functions inside that interval.
+The two normalizers preserve the zero-length path that leaves the output
+untouched. The [password screen](omega-password.md) retains two impossible
+mask tests and the stock cursor edge case. Four more entries cover the
+[armed projectile](omega-armed-projectile.md), [separation](omega-separation.md)
+and [combo parser](omega-combo.md). Together these groups add 7,688 bytes.
+
+Two more global entries are contiguous, closed and unshared in the
+starting census. Both match at the usual -O2 without register bindings.
+
+* [Stage view setup](../src/stage_view_init.c), 80016D1C–80017024,
+  adds 776 bytes. Seven callers start with 8000E0EC and 8000E818.
+  Keep both stores of -0x10000 to 80111E48 and both values written
+  to 800BF2AC. The six calls at 80016F14 through 80016F58 use the
+  argument words of the empty routines 800707EC and 800707FC.
+  To recover scheduling, separate the independent stores by whether
+  they use v0. Interleave the two groups while preserving order inside
+  each. Moving the last use of 0x400 before the 0x4800 assignment
+  shortened its live range and resolved the final six register differences.
+* [Aerial slam](../src/aerial_slam.c), 8003D3D4–8003D814,
+  adds 1,088 bytes. The direct call at 8000C5A0 is in decision_calls.c.
+  The actor positions use wrapping word arithmetic. The two passes
+  differ in both the controller action and the wait. Writing the
+  condition as pass != 1 produces the branch-likely at 8003D790
+  with its argument 4 prepared only on the taken path. Keep the
+  restart destination 8004A0AC and the original trailing wait.
+
+All 135 tests passed and the three builds retained the 1,669 earlier
+report rows. The campaign's remaining allocation questions are tracked
+in [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68).
 
 ## Open work
 

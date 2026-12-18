@@ -1,0 +1,234 @@
+#include "action_calls.h"
+
+/* Option 3 in func_800762C4. The six displayed characters are edited in place
+ * and compared one byte at a time. Slot 6 is the confirmation cursor. */
+extern int D_8009F740;
+extern int field_800A0318;
+extern short field_800A5FA8;
+extern short field_800A5FAA;
+extern byte field_800AE948[];
+extern byte field_800AE9B8[];
+extern byte field_800AE9C0[];
+extern byte field_800AE9D4[];
+extern byte field_800AE9E4[];
+extern byte field_800AE9F8[];
+extern byte field_800B15B0[];
+extern byte field_800B20B4[];
+extern byte field_800B22B8[];
+extern byte field_800B273C[];
+extern volatile u16 field_800BF2EE[];
+extern int field_8011200C;
+extern byte field_802C1870[];
+extern int field_802E72C8;
+extern void func_8000D260(void);
+extern void func_8000E000(short mode);
+extern void func_80017F70(int);
+extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int func_8003C5CC(void);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
+extern int func_80075488(char *s, int i, int d);
+extern void func_80076088(void);
+extern void func_8007F548(void);
+extern void func_80080A88(int id, int arg, int extra);
+extern u16 g_stage_selector;
+extern int stage_id;
+extern void stock_default_inventory_loader(void);
+extern int g_default_inventory_template[10];
+extern char field_800AE940[];
+extern byte field_800AE954[], field_800AE970[], field_800AE988[], field_800AE9A0[];
+
+#define PAD field_800BF2EE[0]
+#define PRESSED(mask) ((PAD & (mask)) && !(prev & (mask)))
+#define BACKDROP() (\
+    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0), \
+    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0), \
+    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0), \
+    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0))
+#define CODE(a, b, c, d, e, f) \
+    (code[0] == a && code[1] == b && code[2] == c && code[3] == d && code[4] == e && code[5] == f)
+
+void func_8007550C(Controller *self)
+{
+    int prev, i, x;
+    char *p;
+    int cursor = 0;
+    int confirm = 0;
+    int saved;  /* initialized on the only transition into confirmation */
+    byte glyph[2] = {0, 0};
+    char *code = field_800AE940;
+
+    difficulty = field_800A5FA8;
+    prev = -1;
+    /* This masked value cannot equal 1. Preserve the stock comparison and
+     * volatile pad reads. The exits are in the button handlers. */
+    while ((PAD & 0x800) != 1) {
+        BACKDROP();
+        if (!confirm) {
+            if (PRESSED(1)) {
+                func_80064C18(0x1FD, 0, 0x3F);
+                return;
+            }
+            if (PRESSED(0x4000)) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                saved = cursor;
+                cursor = 6;
+                confirm = 1;
+            }
+            /* Independent of the confirmation edge above. A simultaneous
+             * character change can still reach code[6] on this frame. */
+            if (PRESSED(0x8000)) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                if (cursor > 0)
+                    cursor--;
+                else
+                    cursor = 5;
+            } else if (PRESSED(0x2000)) {
+                if (cursor < 5) {
+                    func_80064C18(0x1FC, 0, 0x3F);
+                    cursor++;
+                } else {
+                    cursor = 0;
+                }
+            } else if (PRESSED(0x10)) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                code[cursor] = func_80075488(code, cursor, -1);
+            } else if (PRESSED(0x40)) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                code[cursor] = func_80075488(code, cursor, 1);
+            }
+        } else {
+            if (PRESSED(1)) {
+                func_80064C18(0x1FD, 0, 0x3F);
+                return;
+            }
+            if (PRESSED(0x1000)) {
+                func_80064C18(0x1FC, 0, 0x3F);
+                cursor = saved;
+                confirm = 0;
+            } else if (PRESSED(2)) {
+                func_80064C18(0x1FD, 0, 0x3F);
+                break;
+            }
+        }
+
+        func_8001CA88(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
+        func_8001CA88(field_800AE954, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE970, 160, 65, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE988, 160, 80, 1, field_800B15B0, 0x3DF, 1);
+        func_8001CA88(field_800AE9A0, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        for (i = 0, x = 110, p = code; i < 6; i++) {
+            glyph[0] = *p;
+            func_8001CA88(glyph, x, 130, 1, field_800B273C, 0x3DF, 1);
+            x += 20;
+            p++;
+        }
+        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+
+        /* Menu convention at +6F8 is a selector, never dereferenced here. */
+        self->records = (struct Pickup *)3;
+        self->arg0 = cursor;
+        if (cursor != 6)
+            self->args[0] = 0;
+        else
+            self->args[0] = 1;
+        prev = PAD;
+        controller_wait(1);
+    }
+
+    stage_id = -1;
+    if (CODE('T', 'H', 'W', 'M', 'S', 'B')) {
+        stage_id = 1;
+        field_8011200C = 50;
+    }
+    if (CODE('Z', 'V', 'R', 'K', 'D', 'M')) {
+        stage_id = 2;
+        field_8011200C = 260;
+    }
+    if (CODE('C', 'N', 'S', 'Z', 'D', 'G')) {
+        stage_id = 3;
+        field_8011200C = 150;
+    }
+    if (CODE('R', 'G', 'T', 'K', 'C', 'S')) {
+        if (difficulty < 2) {
+            func_80076088();
+            return;
+        }
+        stage_id = 4;
+        field_8011200C = 700;
+    }
+    if (CODE('J', 'Y', 'P', 'P', 'H', 'D')) {
+        stage_id = 5;
+        field_8011200C = 500;
+    }
+    if (CODE('Q', 'F', 'T', 'L', 'W', 'N')) {
+        if (difficulty < 2) {
+            func_80076088();
+            return;
+        }
+        stage_id = 8;
+        field_8011200C = 800;
+    }
+    if (CODE('X', 'J', 'K', 'N', 'Z', 'T')) {
+        if (difficulty < 2) {
+            func_80076088();
+            return;
+        }
+        stage_id = 9;
+        field_8011200C = 2750;
+    }
+    if (CODE('G', 'T', 'T', 'B', 'H', 'R')) {
+        field_800A5FAA = 1000;
+        func_80064C18(0x142, 0, 0x3F);
+    }
+    if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
+        func_8007F548();
+        func_8000E000(2);
+        func_80017F70(320);
+        func_80080A88(0x22D, 1, (int)field_802C1870);
+    }
+    if (CODE('T', 'D', 'F', 'C', 'L', 'T')) {
+        D_8009F740 = 1;
+        func_80064C18(0x63, 0, 0x3F);
+    }
+    if (CODE('N', 'X', 'C', 'V', 'S', 'Z')) {
+        int slot;
+        int item = 5;
+        /* This changes the default template for subsequent loads. */
+        for (slot = 9; slot >= 0; slot--)
+            g_default_inventory_template[slot] = item;
+        func_80064C18(0x142, 0, 0x3F);
+    }
+    if (CODE('Z', 'C', 'H', 'R', 'R', 'Y')) {
+        if (difficulty < 2) {
+            func_80076088();
+            return;
+        }
+        stage_id = 9;
+        field_8011200C = 20000;
+    }
+
+    if (stage_id != -1) {
+        controller_remove(self);
+        prev = PAD;
+        func_8003C5CC();
+        while (field_800A0318 == 0) {
+            if (PRESSED(2)) {
+                func_8003C5CC();
+                break;
+            }
+            BACKDROP();
+            func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+            func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+            prev = PAD;
+            controller_wait(2);
+        }
+        stock_default_inventory_loader();
+        field_802E72C8 = 0;
+        g_stage_selector = 0;
+        controller_clone_alloc(0x15, func_8000D260);
+        func_80028564();
+    }
+}

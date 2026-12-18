@@ -122,6 +122,7 @@ typedef struct Controller {
     int arg0;
     struct Pickup *records;
     u32 args[8];
+    u32 field71C;
 } Controller;
 
 typedef char check_actor[sizeof(Actor) == 0x118 ? 1 : -1];

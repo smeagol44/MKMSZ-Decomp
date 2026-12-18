@@ -4,7 +4,7 @@ int func_800086B4(void) { return 0x4000; }
 int func_80008AF8(void) { return 0x4000; }
 void func_8000B85C(void) {}
 void func_8000B898(void) {}
-void func_80017F70(void) {}
+void func_80017F70(int unused) {}
 void func_80017F78(int a, int b, int c) {}
 int func_8001CA60(void) { return 0; }
 void func_800439D8(void) {}
@@ -23,7 +23,7 @@ void func_800707C4(void) {}
 void func_800707CC(int x, int y, int size) {}
 void func_800707DC(void) {}
 void func_800707EC(void *info) {}
-void func_800707FC(void) {}
+void func_800707FC(void *info, int mode) {}
 void func_800762BC(void) {}
 void water_802EDC04(void) {}
 void water_802F2428(void) {}
