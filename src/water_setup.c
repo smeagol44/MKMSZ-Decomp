@@ -1,0 +1,157 @@
+#include "action_calls.h"
+#include "event_region.h"
+#include "moving_record.h"
+#include "pickup.h"
+#include "resource_calls.h"
+#include "trigger_switch.h"
+
+extern int func_8000322C(byte *);
+extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
+extern void func_80036964(void), func_80037CD0(int), func_800385A0(void), func_80039564(void);
+extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
+extern void func_802ED7A8(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
+extern void func_802F0A84(void), func_802F1214(void), func_802F1A30(void), func_802F26EC(void);
+extern void func_802F1314(void), func_802F205C(void), func_802F24E8(void);
+extern u32 arena_bump_alloc(u32);
+extern int raw_file_load(int, void *);
+
+extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC, field_800EEC1C;
+extern int *field_802C1790;
+extern int field_802F2E60, field_802F2E68, field_802F2E6C, field_802F2E70, field_802F2E74;
+extern int field_802F2E7C, field_802F2E80, field_802F2E88, field_802F2E90, field_802F2E98;
+extern int field_802F2E9C, field_802F2EA0, field_802F2EAC;
+extern Trigger *field_802F2E78;
+extern short D_800A5F50, g_stage_selector;
+extern u32 stage_awards;
+extern byte *pickup_resources, *field_801114C0, *field_802E7268;
+extern byte field_800C2458[], field_801AE580[];
+extern Pickup water_records[];
+extern int field_802F2C10[], field_802F2B3C[], field_802F2B48, field_802F2B80;
+
+/* 802F1314 reads the word at +6F8 as the horizontal range. */
+typedef struct {
+    byte pad[0x6F4];
+    int trigger, range, other, texture;
+} WaterArgs;
+#define START(id, range_x, test) {                                    \
+    WaterArgs *args = (WaterArgs *)g_current_controller;               \
+    args->trigger = (id);                                             \
+    args->range = (range_x);                                          \
+    args->other = (test);                                             \
+    args->texture = texture;                                          \
+    controller_clone_alloc(0x4B, func_802F1314);                       \
+}
+
+void func_802ED0F8(void)
+{
+    int i, j, value, palette, texture;
+    byte *p;
+
+    field_802F2EA0 = -1;
+    field_802F2E60 = -1;
+    field_802F2E6C = -1;
+    field_800EEC1C = 0;
+    field_800BF308 = 0;
+    field_802F2E74 = 0;
+    field_802F2E7C = 0;
+    field_802F2E9C = 0;
+    field_802F2E98 = 0;
+    field_802F2E88 = 0;
+    field_802F2E80 = 0;
+    field_802F2EAC = 0;
+    field_802F2E68 = 0;
+    field_802F2E78 = 0;
+    field_802F2E70 = 0;
+    field_802F2E90 = 0;
+    field_800C11FC = 0x80010000;
+    field_802909EC = 0x7FFF0000;
+    D_800BF2E0 = 0x80010000;
+    D_801AE43C = 0x7FFF0000;
+    if (field_802E72C8) {
+        water_802F2428();
+    } else {
+        stage_awards = 0;
+        g_stage_selector++;
+        water_reset_pickups();
+    }
+    field_802E72C8 += 1U;
+    if (g_stage_selector == 3)
+        stage_awards = 1;
+
+    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x75));
+    raw_file_load(0x75, pickup_resources);
+    if (*field_802C1790 > 0)
+        func_80037CD0(0);
+    value = 1;
+    p = field_800C2458;
+    for (i = 255; i >= 0; --i)
+        p[i] = value;
+    value = 1;
+    p = field_801AE580;
+    for (i = 255; i >= 0; --i)
+        p[i] = value;
+
+    /* Same narrowed width and record copy as 800366B4. */
+    if (D_80291C04 > 0) {
+        byte *base = field_80291C10;
+        int *p = (int *)(base + *(int *)(base + 0xF88));
+        int v = func_8000322C(base + *p++);
+        func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
+    }
+    for (i = 0; i < D_80291C04; i++) {
+        for (j = 0; j < 8; j++)
+            D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
+        D_80111530[i].f14 = field_80111FF0[i].f14;
+        D_80111530[i].w = field_80111FF0[i].w;
+        D_80111530[i].h = field_80111FF0[i].h;
+        if (field_80111FF0[i].h)
+            D_80111530[i].h = 1;
+        g_current_controller->args[6] = i;
+        g_current_controller->args[7] = (u32)&D_80111530[i];
+        controller_clone_alloc((u16)(i + 0x180), func_80036964);
+    }
+    field_80111FF8[833].y -= 1000U;
+    field_80111FF8[834].y -= 1000U;
+    controller_clone_alloc(0x15, func_802ED7A8);
+    controller_clone_alloc(0x15, func_802EF784);
+    controller_clone_alloc(0x15, func_802EE920);
+    controller_clone_alloc(0x15, func_802EFD78);
+    g_current_controller->arg0 = 9;
+    g_current_controller->records = water_records;
+    controller_clone_alloc(0x15, pickup_manager);
+    g_current_controller->arg0 = (int)field_802F2C10;
+    controller_clone_alloc(0x15, func_802F0A84);
+    controller_clone_alloc(0x15, func_802F1214);
+    g_current_controller->arg0 = (int)player_actor;
+    g_current_controller->records = (Pickup *)g_player_controller;
+    controller_clone_alloc(0x15, func_802F1A30);
+    g_current_controller->arg0 = 0;
+    controller_clone_alloc(0x15, func_802F1A30);
+    controller_clone_alloc(0x15, func_802F26EC);
+
+    palette = palette_acquire(pickup_resources + 0x4208, 256, 0);
+    g_current_controller->arg0 = (int)field_802F2B3C;
+    controller_clone_alloc(0x49, func_80039564);
+    field_802F2B80 = 0;
+    field_802F2B48 = palette;
+    texture = texture_acquire(0x75, 0x26);
+    if (texture >= 0) {
+        START(0x4C, 0x100, 0x4D);
+        START(0x4E, 0x154, 0x50);
+        START(0x4F, 0x154, 0x51);
+        START(0x53, 0x100, 0x55);
+        START(0x54, 0x100, 0x56);
+        START(0x57, 0x100, 0x5A);
+        START(0x58, 0x100, 0x5B);
+        START(0x59, 0x100, 0x5C);
+    }
+    controller_clone_alloc(0x15, func_802F205C);
+    controller_clone_alloc(0x15, func_802F24E8);
+
+    field_801114C0 = (byte *)arena_bump_alloc(func_80065CE0(0x8C));
+    raw_file_load(0x8C, field_801114C0);
+    field_802E7268 = (byte *)arena_bump_alloc(func_80065CE0(0x8D));
+    raw_file_load(0x8D, field_802E7268);
+    D_800A5F50 = 1;
+    controller_clone_alloc(0x15, func_800385A0);
+}

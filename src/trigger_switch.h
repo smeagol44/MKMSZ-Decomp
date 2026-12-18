@@ -15,7 +15,9 @@ typedef struct {
     short field10;
     byte pad12[6];
     short field18;
-    byte pad1A[0x9E];
+    byte pad1A[0x7A];
+    int field94;
+    byte pad98[0x20];
 } RecordB8;
 
 extern RecordB8 *field_800C2568;

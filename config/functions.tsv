@@ -1761,3 +1761,12 @@ start	end	unit	name	status	compiler	scope
 800807D4	8008087C	audio_800807D4	func_800807D4	match	ido	global
 8008038C	800804F4	audio_8008038C	func_8008038C	match	ido	global
 800808AC	80080A38	audio_800808AC	func_800808AC	match	ido	global
+802EDDF8	802EDF30	wind_contact	func_802EDDF8	match	gcc	overlay_wind
+802ED448	802EDA64	fire_sequence	func_802ED448	match	gcc	overlay_fire
+802ED0F8	802ED7A8	water_setup	func_802ED0F8	match	gcc	overlay_water
+802F1ED8	802F205C	water_palette	func_802F1ED8	match	gcc	overlay_water
+802EEF28	802EF084	temple_late	func_802EEF28	match	gcc	overlay_temple
+802EFCCC	802F00C8	bridge_lift	func_802EFCCC	match	gcc	overlay_bridge
+802ECE78	802ED530	bridge_setup	func_802ECE78	match	gcc	overlay_bridge
+802F0B7C	802F1368	earth_first_lift	func_802F0B7C	match	gcc	overlay_earth
+8006B45C	8006B824	earth_recovery	func_8006B45C	match	gcc	global
