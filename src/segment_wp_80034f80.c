@@ -1,8 +1,8 @@
+#include "matrix_ops.h"
 typedef struct Hull {
     short normal[6][4];
     int point[6][4];
 } Hull;
-extern void func_80070828(int *v, short *out);
 int func_80034F80(int *pos, Hull *h)
 {
     int v[3];

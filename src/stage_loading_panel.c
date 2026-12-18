@@ -1,7 +1,8 @@
+#include "matrix_ops.h"
 #include "action_calls.h"
 extern Actor *actor_alloc(void);
-extern int field_8009A5F4;
-extern int field_8009A604;
+extern int field_8009A5F4[3];
+extern short field_8009A604[3];
 extern byte field_8009A8AC[];
 extern int field_8009A900;
 extern int field_8009A90C;
@@ -25,15 +26,13 @@ extern void func_800649F8(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
 extern void func_800707EC(void *);
-extern void func_80070BA8(void *, void *);
-extern void func_80070D88(void *, void *);
 extern void func_80071088(void *);
 extern void func_800710F0(void *arg);
 extern void palette_upload(byte *source, short count, short id, short mode);
 extern void presentation_setup(int x, int y, int arg);
 extern u32 texture_mode;
 extern int view_divisor;
-extern byte view_matrix[];
+extern Transform view_matrix;
 extern int field_8009AF3C;
 extern int field_8009AF40;
 extern int field_8009AF44;
@@ -86,10 +85,10 @@ void func_8000D940(void)
     func_8000D080();
     field_800EEB8C = field_80112014;
     func_800707EC(info);
-    func_80070BA8(view_matrix, &field_8009A5F4);
-    func_80070D88(&field_8009A604, view_matrix);
-    func_800710F0(view_matrix);
-    func_80071088(view_matrix);
+    func_80070BA8(&view_matrix, field_8009A5F4);
+    func_80070D88(field_8009A604, &view_matrix);
+    func_800710F0(&view_matrix);
+    func_80071088(&view_matrix);
     active_actors = field_802C0DA0 = actor_alloc();
     field_802E82AC = 0;
     g_player_controller = 0;

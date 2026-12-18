@@ -1,6 +1,7 @@
-#include "transform.h"
+#include "matrix_ops.h"
 
-void func_80070ECC(short *in, int *out)
+/* Callers set a2 as well, but this implementation never reads it. */
+void func_80070ECC(short *in, int *out, int *unused)
 {
     float x = in[0];
     float y = in[1];

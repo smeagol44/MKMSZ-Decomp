@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "matrix_ops.h"
 /* Task 8B W1. Stage setup processes next to stage_start.c: they reset the
  * arena, load resources with raw_file_load and create the stage's first
  * actors and processes. Struct views are local observations. */
@@ -16,9 +17,8 @@ extern void func_8005BFB0(void), func_8004DBF0(void), func_80072800(void), func_
 extern void func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void func_80064788(void), func_80065668(void);
-extern void func_80070BA8(int *, int *), func_80070D88(int *, int *);
 extern void func_800710F0(void *);
-extern void func_80071088(int *);
+extern void func_80071088(void *);
 extern short g_stage_selector, field_800C11F8;
 extern short field_800A5FA4, field_800A5FA6;
 extern u16 field_800EED78, field_800A5FA8, field_802ECE18;
@@ -42,7 +42,9 @@ extern int field_802E6E44;
 extern u32 texture_mode, field_800C11D8;
 extern byte *field_800EEB8C, *field_80112014;
 extern byte field_802E7240[], field_802C1798[], field_800C2570[];
-extern int view_matrix, field_8009A5F4, field_8009A604;
+extern Transform view_matrix;
+extern int field_8009A5F4[3];
+extern short field_8009A604[3];
 extern short field_800EEC20, field_802C1A04, field_802E6E4C, field_802C100A;
 extern int field_802E82AC;
 typedef struct {
@@ -168,8 +170,8 @@ void func_80011070(void)
     func_800707FC(field_802C1798, 0);
     func_800707FC(field_800C2570, 0);
     field_800EEC20 = 0;
-    func_80070BA8(&view_matrix, &field_8009A5F4);
-    func_80070D88(&field_8009A604, &view_matrix);
+    func_80070BA8(&view_matrix, field_8009A5F4);
+    func_80070D88(field_8009A604, &view_matrix);
     func_800710F0(&view_matrix);
     func_80071088(&view_matrix);
     field_802C1A04 = 1;

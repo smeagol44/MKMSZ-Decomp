@@ -1,5 +1,5 @@
+#include "matrix_ops.h"
 #include "actors.h"
-extern void func_80070828(int *v, short *out);
 void func_80034E70(int *a, int *b, int *c, short *out)
 {
     int v[3];
