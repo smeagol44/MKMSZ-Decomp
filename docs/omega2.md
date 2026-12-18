@@ -17,6 +17,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#79](https://github.com/smeagol44/MKMSZ-Decomp/pull/79) Contact and stage hazards | 7 | 7,484 | 1,785 | 476,320 | 58.6667% | 89,412 |
 | [#80](https://github.com/smeagol44/MKMSZ-Decomp/pull/80) Audio queue and parameters | 18 | 2,728 | 1,803 | 479,048 | 59.0027% | 86,684 |
 | [#81](https://github.com/smeagol44/MKMSZ-Decomp/pull/81) Startup and stage actions | 16 | 10,104 | 1,819 | 489,152 | 60.2472% | 76,580 |
+| [#82](https://github.com/smeagol44/MKMSZ-Decomp/pull/82) Paths and commands | 8 | 7,496 | 1,827 | 496,648 | 61.1705% | 69,084 |
 
 ## Checks
 
@@ -105,3 +106,12 @@ The [Fortress startup](omega2-resident.md) adds 3,496 bytes.
 1,232. [Bridge contact and the inventory bar](omega2-ice.md) add
 1,560. The [encounter walk](omega2-earth.md) adds 1,160 constrained
 bytes. The incoming s1 value is left unspecified and captured in place.
+
+### Paths and commands · #82
+
+[Attachment and derivative sampling](omega2-combat.md) add 2,756 bytes.
+The [enemy command interpreter and Fortress action](omega2-ice.md)
+add 1,644 bytes. [Earth decision](omega2-earth.md) closes a 920-byte
+gap from Omega I. The [two reaction loops](omega2-reactions.md) and
+[Wind source process](omega2-wind-sources.md) account for all 2,176
+constrained bytes in this checkpoint.
