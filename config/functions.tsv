@@ -1641,3 +1641,14 @@ start	end	unit	name	status	compiler	scope
 802F2A68	802F2CAC	wind_wp_802f2a68	func_802F2A68	match	gcc	overlay_wind
 802EE9B8	802EEC54	temple_wp_802ee9b8	func_802EE9B8	match	gcc	overlay_temple
 802EF1AC	802EF810	bridge_wp_802ef1ac	func_802EF1AC	match	gcc	overlay_bridge
+800432E0	80043514	projectile_rebounds	func_800432E0	match	gcc	global
+80049668	800498A8	projectile_rebounds	func_80049668	match	gcc	global
+80046318	800465E0	combat_pulses	func_80046318	match	gcc	global
+8004B82C	8004BA4C	ice_projectile	func_8004B82C	match	gcc	global
+800451B0	800453C8	combat_flight	func_800451B0	match	gcc	global
+80048604	8004889C	actor_follower	func_80048604	match	gcc	global
+8006E82C	8006EA34	scene_reactions	func_8006E82C	match	gcc	global
+8006F1CC	8006F528	scene_reactions	func_8006F1CC	match	gcc	global
+8000D940	8000E000	stage_loading_panel	func_8000D940	match	gcc	global
+800145D8	8001481C	input_setup	func_800145D8	match	gcc	global
+80016B10	80016D1C	frontend_resource_init	func_80016B10	match	gcc	global

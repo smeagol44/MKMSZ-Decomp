@@ -1,0 +1,45 @@
+#include "action_calls.h"
+#include "restart.h"
+
+extern int *field_800AF340[];
+extern u16 field_802ECD88;
+extern u16 func_8002BA04(int a, u16 b);
+extern int func_80035088(Actor *a, int margin);
+extern void func_80045048(void);
+extern void func_80045104(void);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80064D78(int slot);
+extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
+extern void texture_release(int id);
+
+void func_800451B0(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int hit;
+
+    func_80064C18(0x1CD, 0, func_80064FA4());
+    if (actor->render & 0x10)
+        player_set_horizontal_velocity((byte *)actor, -0x60000);
+    else
+        player_set_horizontal_velocity((byte *)actor, 0x60000);
+    animation_rate_init(2);
+    do {
+        hit = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0);
+        if (hit == 0x8000)
+            break;
+        animation_rate_advance();
+        controller_wait(1);
+    } while (!func_80035088(actor, 60));
+
+    if (hit == 0x8000) {
+        if (field_802ECD88 == 1) {
+            RESUME_WITH_TARGET(func_80045048);
+        } else {
+            RESUME_WITH_TARGET(func_80045104);
+        }
+    }
+    func_80064D78(0x1CD);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release(g_current_controller->actor->texture102);
+    func_80028564();
+}

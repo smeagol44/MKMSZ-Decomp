@@ -20,9 +20,9 @@ void func_80064AF4(void) {}
 void func_8007077C(int value) {}
 void func_80070784(void) {}
 void func_800707C4(void) {}
-void func_800707CC(void) {}
+void func_800707CC(int x, int y, int size) {}
 void func_800707DC(void) {}
-void func_800707EC(void) {}
+void func_800707EC(void *info) {}
 void func_800707FC(void) {}
 void func_800762BC(void) {}
 void water_802EDC04(void) {}

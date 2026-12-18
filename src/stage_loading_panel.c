@@ -1,0 +1,178 @@
+#include "action_calls.h"
+extern Actor *actor_alloc(void);
+extern int field_8009A5F4;
+extern int field_8009A604;
+extern byte field_8009A8AC[];
+extern int field_8009A900;
+extern int field_8009A90C;
+extern int field_8009A914;
+extern int field_8009A91C;
+extern int field_8009A9C8;
+extern int field_8009A9D0;
+extern int field_8009AF38;
+extern short field_800C255A;
+extern byte *field_800EEB8C;
+extern unsigned char *field_80112014;
+extern Actor *field_802C0DA0;
+extern int field_802E6E44;
+extern int field_802E82AC;
+extern void func_8000D080(void);
+extern void func_80017F78(int a, int b, int c);
+extern void func_8001B928(void);
+extern void func_8001D1BC(int);
+extern void func_800615D8(short v);
+extern void func_800649F8(void);
+extern void func_800707CC(int, int, int);
+extern int field_8009A618, field_8009A61C;
+extern void func_800707EC(void *);
+extern void func_80070BA8(void *, void *);
+extern void func_80070D88(void *, void *);
+extern void func_80071088(void *);
+extern void func_800710F0(void *arg);
+extern void palette_upload(byte *source, short count, short id, short mode);
+extern void presentation_setup(int x, int y, int arg);
+extern u32 texture_mode;
+extern int view_divisor;
+extern byte view_matrix[];
+extern int field_8009AF3C;
+extern int field_8009AF40;
+extern int field_8009AF44;
+extern int field_8009AF48;
+extern int field_8009AF4C;
+extern int field_8009AF50;
+extern int field_8009AF54;
+extern int field_8009AF58;
+extern int field_8009AF5C;
+extern int field_8009AF60;
+extern int field_8009AF64;
+extern int field_8009AF68;
+extern int field_8009AF6C;
+extern int field_8009AF70;
+extern int field_8009AF74;
+extern int field_8009AF78;
+extern int field_8009AF7C;
+extern int field_8009AF80;
+extern int field_8009AF84;
+extern int field_8009AF88;
+extern int field_8009AF8C;
+
+/* Stock calls position the cursor before fetching each presentation word.
+ * Keep the last draw in each case. The compiler shares only part of it. */
+#define DRAW(x, y, word) \
+    presentation_setup((x), (y), 1); \
+    func_8001D1BC(word)
+
+void func_8000D940(void)
+{
+    int unused[2]; /* Stack gap before the 0x28-byte view block. */
+    byte info[0x28];
+    int stage;
+
+    field_8009A90C = 1;
+    view_divisor = 0x100;
+    field_8009A900 = 0x10000;
+    field_8009A9D0 = 0;
+    field_8009A914 = 2;
+    func_8001B928();
+    func_8001B928();
+    field_8009A9C8 = 0;
+    field_802E6E44 = 0;
+    texture_mode = 0;
+    func_800615D8(0x80);
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    field_800EEB8C = field_80112014;
+    func_800707EC(info);
+    func_80070BA8(view_matrix, &field_8009A5F4);
+    func_80070D88(&field_8009A604, view_matrix);
+    func_800710F0(view_matrix);
+    func_80071088(view_matrix);
+    active_actors = field_802C0DA0 = actor_alloc();
+    field_802E82AC = 0;
+    g_player_controller = 0;
+    player_actor = 0;
+    func_800649F8();
+    field_8009A91C = 0;
+    field_8009A9D0 = 1;
+    field_800C255A = 1;
+    func_80017F78(0, 0xFF, 0xFF);
+    if (field_800C255A != 0) {
+        do {
+            stage = g_current_controller->arg0;
+            switch (stage) {
+            case 0:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x3D, 0x64, field_8009AF40);
+                DRAW(0x41, 0x82, field_8009AF44);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 1:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x35, 0x64, field_8009AF48);
+                DRAW(0x34, 0x82, field_8009AF4C);
+                DRAW(0x21, 0xA0, field_8009AF50);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 2:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x35, 0x64, field_8009AF48);
+                DRAW(0x34, 0x82, field_8009AF4C);
+                DRAW(0x1C, 0xA0, field_8009AF54);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 5:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x35, 0x64, field_8009AF48);
+                DRAW(0x34, 0x82, field_8009AF4C);
+                DRAW(0x29, 0xA0, field_8009AF5C);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 8:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x2B, 0x64, field_8009AF84);
+                DRAW(0x1E, 0x82, field_8009AF88);
+                DRAW(0x34, 0xA0, field_8009AF8C);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 3:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x35, 0x64, field_8009AF48);
+                DRAW(0x34, 0x82, field_8009AF4C);
+                DRAW(0x1E, 0xA0, field_8009AF58);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 9:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x5B, 0x64, field_8009AF60);
+                DRAW(0x3F, 0x82, field_8009AF64);
+                DRAW(0x1B, 0xA0, field_8009AF68);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 10:
+                DRAW(0x3E, 0x6E, field_8009AF6C);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 11:
+                DRAW(0x71, 0x50, field_8009AF70);
+                DRAW(0x6A, 0x6E, field_8009AF74);
+                DRAW(0x4B, 0x8C, field_8009AF78);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            case 4:
+                DRAW(0x3F, 0x32, field_8009AF3C);
+                DRAW(0x41, 0x64, field_8009AF7C);
+                DRAW(0x45, 0x82, field_8009AF80);
+                DRAW(0xDC, 0xD2, field_8009AF38);
+                break;
+            default:
+                DRAW(0x73, 0x6E, field_8009AF38);
+                break;
+            }
+            controller_wait(2);
+        } while (field_800C255A != 0);
+    }
+    func_80028564();
+}
