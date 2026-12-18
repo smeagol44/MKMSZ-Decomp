@@ -59,3 +59,4 @@ field_802F5C58 = 0x802F5C58;
 field_8009F9B8 = 0x8009F9B8;
 field_802F5E2C = 0x802F5E2C;
 func_802F4478 = 0x802F4478;
+earth_player_reload = 0x802E73DC;

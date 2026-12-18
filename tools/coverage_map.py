@@ -8,7 +8,7 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab",
+    "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery",
     "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process",

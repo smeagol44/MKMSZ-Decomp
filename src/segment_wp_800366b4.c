@@ -1,22 +1,9 @@
 #include "resource_calls.h"
-#include "actors.h"
-
-typedef struct {
-    byte pad0[0x10];
-    u16 w;
-    short h;
-    int f14;
-    int f18[8];
-    byte pad38[0xB8 - 0x38];
-} Rec;
+#include "moving_record.h"
 
 extern int func_8000322C(byte *p);
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void func_80036964(void);
-extern Rec D_80111530[];
-extern Rec *field_80111FF0;
-extern int D_80291C04;
-extern byte *field_80291C10;
 
 void func_800366B4(void)
 {
