@@ -28,3 +28,6 @@ extern struct {
     AudioCommand *commands[2];
     AudioFrame *frames[3];
 } field_800BA3E0;
+
+typedef struct { unsigned words[7]; } SynthVoice;
+extern SynthVoice *field_800BA460;

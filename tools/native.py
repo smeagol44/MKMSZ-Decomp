@@ -10,6 +10,7 @@ from pathlib import Path
 
 from elftools.elf.constants import SH_FLAGS
 from elftools.elf.elffile import ELFFile
+import ido_bss
 from layout import layout, rows as read_rows
 
 OUT = Path("build/c")
@@ -24,6 +25,7 @@ UNIT_FLAGS = {
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
 DEBUG_SWITCHES = True
+IDO_BSS = ido_bss.parse((Path(__file__).resolve().parents[1] / ido_bss.CONFIG).read_text().splitlines())
 for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
     unit = entry["unit"]
     if unit in UNIT_FLAGS or not re.fullmatch(r"\w+", unit):
@@ -141,6 +143,9 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
 def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
+    block = IDO_BSS.get(name)
+    if block and (not isinstance(body, Path) or group or tables):
+        raise ValueError(f"{name}: BSS requires an isolated IDO unit")
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
@@ -149,6 +154,13 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
         run(GCC / "as", "-g", "-G", "0", "-mips3", "-o", obj, asm)
         fix_info(obj, debug, tables=tables)
     placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
+    if isinstance(body, Path):
+        source = ELFFile(BytesIO(obj.read_bytes()))
+        if block:
+            refs = ido_bss.references(source, block, name)
+            placement += block.section()
+        elif any(s.name == ".bss" and s["sh_size"] for s in source.iter_sections()):
+            raise ValueError(f"{name}: unplaced IDO BSS")
     if tables:
         from switch_data import section
         placement += section(tables)
@@ -164,6 +176,8 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
                   f"SECTIONS {{ .text 0x{addr:X} : SUBALIGN(4) {{ *(.text) }}{placement} }}\n")
     run(CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
     binary = ELFFile(BytesIO(elf.read_bytes()))
+    if block:
+        ido_bss.verify(binary, block, refs)
     symbols = binary.get_section_by_name(".symtab").get_symbol_by_name(name)
     if not symbols or len(symbols) != 1:
         raise ValueError(f"{name}: missing or ambiguous linked symbol")
@@ -215,6 +229,7 @@ def compile_all(opt="-O2", *, vectors=None, only=None):
     from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
+    ido_bss.validate_manifest(IDO_BSS, rows)
     functions = {}
     planned = {r["name"]: for_row(r) for r in rows if r["compiler"] == "gcc"}
     units = {r["unit"] for r in rows if only is None or r["name"] in only}

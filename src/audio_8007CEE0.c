@@ -4,7 +4,7 @@
 extern unsigned field_800BA450, field_800BA454, field_800BA458, field_800BA45C;
 extern int field_800A7FF8, field_800A7FFC, field_800A800C;
 extern int field_800A8004;
-extern unsigned char *field_800BA460, *field_800BA464;
+extern unsigned char *field_800BA464;
 extern AudioBlock *field_800BA44C;
 extern IoMesg *field_800BA480;
 extern void **field_800BA484;
@@ -29,8 +29,8 @@ void func_8007CEE0(SynthConfig *synth, AudioConfig *config)
     field_800BA450 = field_800BA454 - 16;
     field_800BA458 = (int)field_800BA454 + (unsigned)field_800A8004 + 16;
 
-    field_800BA460 = ALLOCATE(unsigned char, field_800A800C * 0x1C);
-    CLEAR(field_800BA460, field_800A800C * 0x1C);
+    field_800BA460 = ALLOCATE(SynthVoice, field_800A800C * sizeof(SynthVoice));
+    CLEAR(field_800BA460, field_800A800C * sizeof(SynthVoice));
     field_800BA464 = ALLOCATE(unsigned char, field_800A800C);
     CLEAR(field_800BA464, field_800A800C);
     field_800BA44C = ALLOCATE(AudioBlock, field_800A7FF8 * sizeof(AudioBlock));

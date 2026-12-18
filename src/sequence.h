@@ -47,17 +47,52 @@ typedef struct {
 } SequenceTrack;
 
 typedef struct {
-    unsigned char pad0[0x18];
+    int field0;
+    short patchCount, pad6, subpatchCount, padA, waveformCount, padE, count10;
+    unsigned char pad12[6];
     unsigned char *payload;
 } SequenceBank;
 
 typedef struct {
-    unsigned char field0, driver, index, pad3[0x11];
+    unsigned char count, field1;
+    short first;
+} VoicePatch;
+
+typedef struct {
+    unsigned char priority, level;
+    signed char pan;
+    unsigned char field3, key;
+    signed char fine;
+    unsigned char low, high;
+    signed char field8, field9;
+    short waveform;
+    unsigned short fieldC, fieldE, release;
+    unsigned char field12, field13;
+} VoiceSubpatch;
+
+typedef struct {
+    unsigned address, length;
+    unsigned char kind, field9, padA[2];
+    unsigned fieldC;
+    int field10;
+    unsigned field14;
+} VoiceWave;
+
+typedef struct {
+    unsigned active:1;
+    unsigned releasing:1;
+    unsigned bit5:1;
+    unsigned pad:5;
+    unsigned char driver, index, trackIndex;
+    unsigned char priority, key, velocity, field7;
+    VoiceSubpatch *subpatch;
+    VoiceWave *wave;
+    unsigned time;
 } SequenceVoice;
 
 typedef struct {
     volatile unsigned *elapsed;
-    unsigned char active, activeTracks, pad6, voiceCount, pad8[2], indexCount, wordsPerTrack;
+    unsigned char active, activeTracks, activeVoices, voiceCount, pad8[2], indexCount, wordsPerTrack;
     SequenceTable *table;
     void *field10;
     SequenceBank *bank;
