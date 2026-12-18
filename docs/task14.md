@@ -106,4 +106,4 @@ builds byte-identically.
 | Limit `else if` chain | 113 |
 | Prologue order, temporaries, permuter swap | 82 |
 
-Elapsed about 1 h 40 min of single-worker time.
+Elapsed about 35 minutes of single-worker wall time (00:50–01:25 UTC).
