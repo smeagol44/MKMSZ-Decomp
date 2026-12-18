@@ -1,0 +1,83 @@
+# Register and empty assembly constraints
+
+At `913fcc8`, [the manifest](../config/functions.tsv) and the
+[coverage ledger](../tools/coverage_map.py) agree with the maintained
+C sources on 47 matched GCC functions spanning 43,604 bytes. Of these,
+46 bind named registers. Global 80092D20 uses only a tied operand.
+These are whole function sizes, not bytes emitted by constraints.
+The historical four-entry Task 6 set is a subset.
+
+Each function links to its source. The table shows local names and
+MIPS register numbers, followed where applicable by empty assembly
+operands in source order. A helper multiplier counts direct call sites.
+The classification identifies the most restrictive portability concern.
+
+- **Allocation** uses compiler-specific bindings for code generation.
+  Recheck the linked bytes after any change to the compiler or bindings.
+- **Lifetime** adds empty inputs or a tied output to influence scheduling
+  or register reuse. A tied input (`"0"`) supplies the C value to output
+  zero. A memory clobber constrains compiler reordering.
+- **State** uses an untied output to preserve existing machine state.
+  Empty templates emit no instructions and do not initialize registers
+  or memory. Ports must model the incoming bits explicitly where consumed.
+  No particular startup value or reachability follows from a static match.
+  See [actor and pad state](omega2-resident.md), [frame and pulse inputs](omega2-earth.md)
+  and [Fire counters](omega2-flame.md).
+
+Run `python3 tools/register_constraints.py` from the repository root.
+It preprocesses maintained translation units with the build's cpp flags,
+compares function membership to FIXED_REGISTERS and checks identities,
+links, bindings and operands below. It recognizes the current definitions
+and direct local helper calls, without proving inlining or semantics.
+Review new helper patterns manually. Runtime evidence and byte comparison
+remain separate checks.
+
+| Entry | Source | Bindings and operands | Reason |
+|---|---|---|---|
+| global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
+| global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
+| global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
+| global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
+| global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
+| global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
+| global/8002019C | [func_8002019C](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
+| global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
+| global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
+| global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
+| global/80031208 | [func_80031208](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
+| global/800321D0 | [func_800321D0](../src/reaction_motion.c) | `limit=$19` | Allocation. Hold the magnitude bound in s3. |
+| global/80032580 | [func_80032580](../src/reaction_motion.c) | `i=$16 limit=$21 ::"r"(limit)` | Lifetime. Retain the magnitude bound alongside the loop counter. |
+| global/80033914 | [func_80033914](../src/reaction_choice.c) | `result=$3 :"=r"(result):"r"(actor),"r"(g_current_controller)` | State. Choices outside 0 and 1 consume low v1. Preserve actor and controller loads. |
+| global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
+| global/80037CD0 | [func_80037CD0](../src/texture_groups.c) | `advance×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
+| global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
+| global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
+| global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
+| global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
+| global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
+| global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |
+| global/800625DC | [func_800625DC](../src/segment_wp_800625dc.c) | `offset=$4` | Allocation. Palette offset 0x8738 before texture acquisition. |
+| global/80063E70 | [func_80063E70](../src/segment_wp_80063e70.c) | `s=$4` | Allocation. Destination for the volatile stage read even though its result is discarded. |
+| global/80065668 | [func_80065668](../src/debug_opponent.c) | `payload=$2 idx=$4 offset=$3` | Allocation. Keep entry index, byte offset and payload distinct. |
+| global/80065E00 | [func_80065E00](../src/fighter_decoder.c) | `temp=$2` | Allocation. Reuse v0 for block count and stride arithmetic. |
+| global/800665D0 | [func_800665D0](../src/encounter_overlap.c) | `other=$4 offset=$2` | Allocation. Other actor and signed X offset for box endpoints. |
+| global/800672B0 | [func_800672B0](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Forward step. Retain stream pointers and count across pose decoding. |
+| global/80067754 | [func_80067754](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Reverse step. Preserve the same header, mask and output register reuse. |
+| global/80067DF0 | [func_80067DF0](../src/earth_approach.c) | `approach=$2 previous=$16 :"=r"(previous)` | State. 80068174 can compare s0 before the first step. |
+| global/80069A20 | [func_80069A20](../src/earth_grab.c) | `reverse=$17` | Allocation. Reverse flag in both loop delay slots. |
+| global/8006DCD4 | [func_8006DCD4](../src/encounter_walk.c) | `previous=$17 :"=r"(previous)` | State. 8006DE5C and 8006DE78 can test s1 before stepping. |
+| global/8006EB8C | [func_8006EB8C](../src/bridge_encounter_attacks.c) | `seed1=$17 seed4=$20 volatile:"=r"(seed1),"=r"(seed4)` | State. Pulse and tick inherit s1 and s4 after 80067CD0. |
+| global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |
+| global/8006FFC8 | [func_8006FFC8](../src/bridge_pose_swap.c) | `tmp=$5 other=$4` | Allocation. Two distinct copy-out temporaries for swaps of entries 9 and 31. |
+| global/80074084 | [text_width](../src/text.c) | `c=$7` | Allocation. Prevent the character and total exchanging registers. |
+| global/8007A430 | [func_8007A430](../src/stage_save.c) | `name=$18 :"=r"(name)` | State. Paths outside normal stage cases retain the dispatcher's s2 as name. |
+| global/8007AD84 | [func_8007AD84](../src/save_status.c) | `result=$2` | Allocation. Return the initial range check directly on failure. |
+| global/8009151C | [func_8009151C](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
+| global/80092D20 | [func_80092D20](../src/audio_80092D20.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Tie the returned cursor to itself before advancing. No numbered binding. |
+| overlay_bridge/802F0E84 | [func_802F0E84](../src/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
+| overlay_earth/802EECF8 | [func_802EECF8](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
+| overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
+| overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
+| overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
+| overlay_wind/802F1D70 | [wind_802F1D70](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |
+| overlay_wind/802F2DA8 | [func_802F2DA8](../src/wind_c.c) | `counter=$23 :"=r"(counter)` | State. Incoming s7 fixes the first low-nibble counter test. |
