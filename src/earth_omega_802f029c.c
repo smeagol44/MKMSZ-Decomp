@@ -1,7 +1,7 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 
 extern u32 arena_bump_alloc(u32);
-extern int func_80065CE0(int);
 extern void arena_rewind(u32);
 extern void controller_remove_masked(u16, u16);
 extern short earth_802F5E22;

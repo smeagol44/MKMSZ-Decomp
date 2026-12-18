@@ -1,5 +1,6 @@
+#include "resource_calls.h"
 #include "action_calls.h"
-extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
 extern Actor *actor_alloc(void);

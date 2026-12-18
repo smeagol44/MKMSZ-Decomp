@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 
 typedef struct {
@@ -33,7 +34,6 @@ extern byte field_800C2458[];
 extern void func_8000D8DC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
-extern int func_80065CE0(int i);
 extern void func_8007F19C(int);
 extern short g_stage_selector;
 extern void pickup_presentation_spawn(void);

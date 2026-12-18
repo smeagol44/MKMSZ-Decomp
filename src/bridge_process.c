@@ -1,8 +1,9 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "restart.h"
 extern void func_80071500(void), func_80063C3C(void), bridge_802F0ACC(void);
 extern int raw_file_load(int, void *);
-extern u32 arena_bump_alloc(u32), func_80065CE0(int);
+extern u32 arena_bump_alloc(u32);
 extern void *field_80111528, *field_80111ED0;
 extern Controller *bridge_802F2228;
 

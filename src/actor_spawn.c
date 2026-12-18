@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "restart.h"
 
@@ -9,9 +10,9 @@ extern void func_800039AC(void), func_80003700(void);
 extern byte *field_800C25B4;
 extern int field_802C0FF0, field_8009F748[];
 
-extern u32 func_80065CE0(int), arena_bump_alloc(u32);
+extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void palette_free(short), palette_upload(byte *, short, short, short);
+extern void palette_free(short);
 extern Controller *field_801AE548;
 extern u16 field_800A5F54[];
 extern int field_8009A644[];

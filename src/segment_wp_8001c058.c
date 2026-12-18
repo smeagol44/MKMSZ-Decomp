@@ -1,4 +1,4 @@
-extern void func_8001BF70(int, short, short, short);
+#include "resource_calls.h"
 extern short field_802E83FC[];
 void func_8001C058(int a0, short a1, short a2, short a3)
 {

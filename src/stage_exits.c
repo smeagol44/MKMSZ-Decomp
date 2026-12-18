@@ -1,3 +1,4 @@
+#include "resource_calls.h"
 #include "action_calls.h"
 #include "pickup.h"
 /* Global code that touches overlay data only for the overlay of the current
@@ -23,7 +24,6 @@ extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
 extern void func_8000D8DC(void), func_8002E104(Controller *, int), func_80037CA0(void);
-extern u32 func_80065CE0(int);
 extern int func_800672B0(void), raw_file_load(int, void *);
 extern void func_80067CD0(int, int), func_80071500(void), pickup_presentation_spawn(void);
 extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);

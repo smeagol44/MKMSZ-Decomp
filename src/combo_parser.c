@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "restart.h"
 
 typedef struct {
     u16 window;
@@ -22,6 +23,76 @@ extern u32 field_800A1170[];
 #define SIDE ((int)g_current_controller->records)
 #define EXTRA_BUTTONS (g_current_controller->args[0])
 #define PREVIOUS_EVENT (g_current_controller->args[6])
+
+u16 func_8004D764(int *cursor);
+
+extern u16 func_8002BA04(int, u16);
+extern void func_8004D9A8(u16), func_8004D9FC(void), func_80052EA8(void);
+extern int func_8004DB90(void), func_80052810(Controller *, int, int), func_80055FBC(void);
+extern int field_800B0D48[];
+
+#define CURRENT ((ComboRecord *)cursor)
+
+void func_8004D4C0(int cursor)
+{
+    /* The original compares this fixed mode to 2 before polling. */
+    u16 mode = 1;
+    u16 result;
+    int delay;
+
+    PREVIOUS_EVENT = 0;
+    g_current_controller->action = 0x116;
+    func_8004D9FC();
+next_record:
+    g_current_controller->arg0 = CURRENT->window & 0xFF;
+    if (func_80055FBC() == 0x4000) {
+        controller_wait(4);
+    } else if ((short)mode != 2) {
+        g_current_controller->timer = g_current_controller->arg0;
+        controller_wait(3);
+        g_current_controller->timer -= 3;
+        do {
+            controller_wait(1);
+            result = func_8004D764(&cursor);
+            if (result == 0x8000)
+                break;
+            g_current_controller->timer -= 3;
+        } while (g_current_controller->timer);
+        if (result != 0x8000) {
+            delay = 5;
+            goto recovery;
+        }
+    }
+    if (func_8004DB90() == 0x4000)
+        actor_clear_motion(g_current_controller->field63C);
+    func_8004D9FC();
+    PREVIOUS_EVENT = g_current_controller->field71C;
+    /* The sentinel record carries a process entry in place of a link. */
+    if (CURRENT->animation == 0x1111)
+        ((Process)CURRENT->next)();
+    func_8004D9A8(CURRENT->animation);
+    func_80031070(CURRENT->timing >> 8);
+    if (func_8002BA04(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
+        g_current_controller->args[5] = cursor;
+        delay = CURRENT->next;
+        if (delay < 0) {
+            cursor = delay;
+            goto next_record;
+        }
+        delay = (u16)delay;
+    } else {
+        controller_wait(16);
+        delay = 5;
+    }
+recovery:
+    controller_wait(delay);
+    func_8004D9A8(CURRENT->recovery);
+    if ((u16)func_80052810(g_current_controller, 210, 0) == 0x8000) {
+        RESUME_WITH_TARGET(func_80052EA8);
+    }
+    func_80031070(4);
+    func_800328FC(g_current_controller->actor);
+}
 
 u16 func_8004D764(int *cursor)
 {

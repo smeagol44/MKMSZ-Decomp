@@ -1700,3 +1700,17 @@ start	end	unit	name	status	compiler	scope
 802EEF50	802EF304	fortress_init	func_802EEF50	match	gcc	overlay_fortress
 802EF564	802EFD2C	fortress_lifts	func_802EF564	match	gcc	overlay_fortress
 802EFDA8	802F0978	fortress_encounters	func_802EFDA8	match	gcc	overlay_fortress
+8004D4C0	8004D764	combo_parser	func_8004D4C0	match	gcc	global
+800507D0	80050CAC	launch_reactions	func_800507D0	match	gcc	global
+80052898	80052C74	launch_reactions	func_80052898	match	gcc	global
+8004F7F8	8004FA74	contact_reactions	func_8004F7F8	match	gcc	global
+8006A9C8	8006AC7C	earth_encounter	func_8006A9C8	match	gcc	global
+802EDA64	802EDCE0	fire_omega_802eda64	func_802EDA64	match	gcc	overlay_fire
+802ECE30	802ED448	fire_omega_802ece30	overlay_fire_func_802ECE30	match	gcc	overlay_fire
+8005EAD4	8005ED88	debris_motion	func_8005EAD4	match	gcc	global
+8003354C	80033880	uppercut	func_8003354C	match	gcc	global
+80035D34	80035F38	life_transition	func_80035D34	match	gcc	global
+8003DB74	8003DE58	rising_strike	func_8003DB74	match	gcc	global
+8000D260	8000D468	frontend_start	func_8000D260	match	gcc	global
+80068DC4	80069164	earth_attack	func_80068DC4	match	gcc	global
+80069164	80069408	earth_attack	func_80069164	match	gcc	global

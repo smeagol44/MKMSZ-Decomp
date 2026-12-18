@@ -2,7 +2,7 @@
 extern int func_80031DDC(Controller *);
 extern void func_80034C8C(Actor *, int *, int *);
 
-int func_80052810(Controller *c, int limit)
+int func_80052810(Controller *c, int limit, int unused)
 {
     int value1;
     int value2;

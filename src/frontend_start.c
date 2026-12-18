@@ -1,0 +1,83 @@
+#include "resource_calls.h"
+#include "action_calls.h"
+extern int D_8009FBEC;
+extern Actor *actor_alloc(void);
+extern u32 arena_bump_alloc(u32 size);
+extern void arena_cursor_reset(void);
+extern u32 arena_next_payload_peek(void);
+extern byte field_8009A8AC[];
+extern int field_8009A91C;
+extern int field_8009A9C8;
+extern int field_8009A9D0;
+extern short field_800C11F8;
+extern short field_800C255A;
+extern byte field_80291C0C;
+extern byte *field_80291C10;
+extern Actor *field_802C0DA0;
+extern u32 field_802E822C;
+extern int field_802E82AC;
+extern void func_80002DC8(byte *);
+extern void func_8000D080(void);
+extern void func_80016080(void);
+extern void func_8001B928(void);
+extern void func_8001C98C(void);
+extern void func_80064AC4(void);
+extern void func_80064AF4(void);
+extern void func_800707CC(int, int, int);
+extern int field_8009A618, field_8009A61C;
+extern void func_8007F548(void);
+extern int raw_file_load(int id, void *dst);
+extern int stage_id;
+extern void func_80016B10(void);
+extern byte field_800B15D8[];
+
+void func_8000D260(void)
+{
+    /* The saved s0 starts at sp+0x40. The intervening area is untouched. */
+    byte unused[0x30];
+    /* s0 holds the palette across both uploads. Stock saves the file in s1. */
+    register byte *table __asm__("$17");
+
+    field_800C11F8 = 0;
+    func_8007F548();
+    func_80064AF4();
+    func_80064AC4();
+    arena_cursor_reset();
+    field_802E822C = arena_next_payload_peek();
+    func_80016B10();
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    field_8009A9C8 = 0x1E;
+    func_8001B928();
+    func_8001B928();
+    D_8009FBEC = 1;
+    arena_cursor_reset();
+    func_8001C98C();
+    table = (byte *)arena_bump_alloc(func_80065CE0(0x5F));
+    raw_file_load(0x5F, table);
+    func_80002DC8(table);
+    arena_cursor_reset();
+    field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+    raw_file_load(0x87, field_80291C10);
+    palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
+    palette_upload(field_800B15D8, 0x100, 0x1C2, 0);
+    func_8001B928();
+    func_8001B928();
+    func_800707CC(field_8009A618, field_8009A61C, 0x40);
+    func_8000D080();
+    active_actors = field_802C0DA0 = actor_alloc();
+    field_802E82AC = 0;
+    g_player_controller = 0;
+    player_actor = 0;
+    field_800C255A = 0;
+    if (stage_id == 0) {
+        field_80291C0C = 0;
+    } else {
+        field_80291C0C = 1;
+    }
+    field_8009A91C = 1;
+    controller_clone_alloc(0x15, func_80016080);
+    func_80028564();
+    field_8009A91C = 0;
+    field_8009A9D0 = 1;
+    func_80028564();
+}

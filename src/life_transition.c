@@ -1,0 +1,70 @@
+#include "action_calls.h"
+extern void arena_rewind(u32 payload);
+extern void controller_remove_masked(u16, u16);
+extern byte field_8009F988[];
+extern u16 field_800A5FA0;
+extern short field_800BF2EE;
+extern short field_800C11F8;
+extern u32 field_802E822C;
+extern short field_802ECE18;
+extern void func_80001F0C(void);
+extern void func_8000D080(void);
+extern void func_8000D260(void);
+extern void func_80016080(void);
+extern void func_80017F78(int a, int b, int c);
+extern void func_8001C98C(void);
+extern void func_80035578(void);
+extern void func_800615FC(void);
+extern void func_80061678(void);
+extern void func_80064C18(int slot, int arg, int value);
+extern int func_80064E90(int slot);
+extern void func_8007F548(void);
+extern void func_800807D4(int);
+extern unsigned int lives;
+extern short scheduler_mode;
+
+void func_80035D34(int state)
+{
+    short reason = state;
+
+    field_800C11F8 = 0;
+    g_current_controller->type = 0x15;
+    controller_remove_masked(0x400U, 0xFFFFU);
+    if (scheduler_mode != 0) {
+        func_800807D4(1);
+    }
+    field_802ECE18 = 0x1A;
+    scheduler_mode = 0;
+    if (reason != 0x1B) {
+        func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+        field_800BF308 = 1;
+        func_80064C18(0xAA, 2, 0x40);
+        controller_clone_alloc(0x101, func_800615FC);
+        while (controller_find_masked(0x101, 0xFFFF) || func_80064E90(0xAA) == 3)
+            controller_wait(2);
+    }
+    func_80001F0C();
+    func_8007F548();
+    func_8000D080();
+    arena_rewind(field_802E822C);
+    if ((reason == 0x16) | (reason == 0x1B)) {
+        field_800C11F8 = 1;
+        field_800BF2EE = 0;
+        func_80016080();
+    }
+    field_800A5FA0 = 0;
+    if (lives == 0) {
+        func_80035578();
+        controller_remove_masked(0U, 0U);
+        func_8001C98C();
+        controller_clone_alloc(0x15, func_8000D260);
+        controller_clone_alloc(0x101, func_80061678);
+        controller_wait(0xC);
+        func_80028564();
+        return;
+    }
+    lives -= 1;
+    field_800BF2EE = 0;
+    func_80017F78(0xFF, 0xFF, 0xFF);
+    func_80016080();
+}

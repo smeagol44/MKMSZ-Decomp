@@ -1,0 +1,94 @@
+#include "action_calls.h"
+extern short field_8009A8A0;
+extern short field_8009A8CC;
+extern Controller *field_802909E0;
+extern byte field_802C1870[];
+extern Actor *field_802C18F4;
+extern u16 field_802ECD88;
+extern void func_80028CBC(void);
+extern int func_8002E978(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
+extern void func_80030484(short index);
+extern void func_80032D28(void);
+extern void func_800334F4(void);
+extern void func_8005601C(void);
+extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80080A88(int id, int arg, int extra);
+extern void func_80081148(int);
+extern int stage_id;
+extern void func_80056780(void);
+
+void func_8003354C(void)
+{
+    Actor *actor = g_current_controller->actor;
+    Controller *controller;
+    u16 result;
+
+    func_80032880(actor);
+    func_80028CBC();
+    func_80064B98(0, 2U, 0, func_80064FA4(), g_current_controller->actor->field78);
+    func_80030484(0xB);
+    controller_wait(1);
+    animation_advance((byte *)actor);
+    controller_wait(1);
+    if (field_802909E0 != 0) {
+        controller = field_802909E0;
+        field_802909E0 = 0;
+        field_800BF308 = 1;
+        g_current_controller->action = 0x10E;
+        if (stage_id == 0) {
+            field_8009A8CC = 1;
+        } else {
+            field_8009A8A0 = 0;
+        }
+        controller_clone_alloc(0x15, func_8005601C);
+        animation_advance((byte *)actor);
+        controller_wait(1);
+        controller->saved_entry = func_80056780;
+        install_action(controller, func_80056780);
+        controller_wait(1);
+        animation_advance((byte *)actor);
+        if (field_802C18F4 != 0) {
+            field_802C18F4->flags &= ~0x20;
+            field_802C18F4->x = player_actor->x + (player_actor->render & 0x10 ? -0x58F9u : 0x58F9u);
+            field_802C18F4->y = player_actor->y + 0x1DBCu;
+        }
+        func_80064C18(0x1A, 0, func_80064FA4());
+        controller_wait(2);
+        controller_wait(0xB4);
+        g_current_controller->stream += 8;
+        if (field_802C18F4 != 0) {
+            field_802C18F4->step = 0x7851;
+        }
+        func_80081148(1);
+        if (stage_id == 0) {
+            func_80080A88(0x212, 1, (int)field_802C1870);
+            g_current_controller->arg0 = 0xB4;
+            g_current_controller->records = (struct Pickup *)0x210;
+        } else {
+            func_80080A88(0x242, 1, (int)field_802C1870);
+            g_current_controller->arg0 = 0xB4;
+            g_current_controller->records = (struct Pickup *)0x23E;
+        }
+        controller_clone_alloc(0x15, func_800334F4);
+        field_800BF308 = 0;
+    }
+    g_current_controller->field6C2 = 8;
+    result = func_8002E978(0U, 2U, 0x10EU, 0xB, 1U, 8U) & 0xFFFF;
+    g_current_controller->action = 0x603;
+    if (result == 0x4000) {
+        controller_wait(10);
+    } else if (field_802ECD88 == 1) {
+        controller_wait(18);
+    } else {
+        if (g_current_controller->field640->field6BC & 0x200) {
+            field_800BF308 = 1;
+            controller_wait(0x38);
+            field_800BF308 = 0;
+        }
+        controller_wait(32);
+    }
+    g_current_controller->action = 0x603;
+    func_80031070(4U);
+    func_80032D28();
+}
