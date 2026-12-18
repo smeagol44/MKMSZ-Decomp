@@ -1863,3 +1863,8 @@ start	end	unit	name	status	compiler	scope
 800885C4	80088784	audio_800885C4	func_800885C4	match	ido	global
 800887A8	80088864	audio_800887A8	func_800887A8	match	ido	global
 800880EC	80088500	audio_800880EC	func_800880EC	match	ido	global
+80016300	80016768	pause_menu	func_80016300	match	gcc	global
+80031208	80031394	local_position	func_80031208	match	gcc	global
+8006EB8C	8006EEEC	bridge_encounter_attacks	func_8006EB8C	match	gcc	global
+8006EEEC	8006F1CC	bridge_encounter_attacks	func_8006EEEC	match	gcc	global
+8006D204	8006D388	bridge_encounter_attacks	func_8006D204	match	gcc	global

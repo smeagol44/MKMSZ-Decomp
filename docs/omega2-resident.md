@@ -142,3 +142,29 @@ with alpha 0x40. The signed word at actor +0x0C is left unnamed.
 
 All eight affected functions and both contiguous groups match at
 GCC 2.7.2 -O2. These are static checks.
+
+## Native pause
+
+[80016300–80016768](../src/pause_menu.c), 1,128 bytes, GCC 2.7.2 -O2.
+The shared dispatcher [80015088](../src/segment_8001.c) supplies the
+callback to the class 0x400 clone on the state 2 path. See the
+[Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+entry for 80015088 and 80016300. This identification does not resolve
+the stage-specific entry gate.
+
+The callback saves the process state, installs 0x1B and scheduler mode 3
+and waits two ticks before entering its input and draw loop. Preserve the
+individual reads of 800BF2EE, including the final read before the
+one-tick wait. Initial previous bits suppress all rising edges. The
+0x800 edge restores state and mode 1. The 0x100 edge selects page one.
+Both selection pages clamp the same cursor. Confirmation on page two
+at row zero installs state 6, removes the masked controllers and starts
+the 800144E8 clone. The two paths to 80028564 retain the stock call
+shape.
+
+The census's 1,076-byte body ends with a jump back to 8001639C and a
+delay nop. Checked the additional 13 compiler words against ROM with
+the work-package tail rules. They restore ra, fp and s7–s0, pop the
+0x48 frame and return via jr ra and nop. No references to the delay
+word or return tail, no ownership overlap, next independently identified
+entry 80016768. The whole interval matches including this epilogue.

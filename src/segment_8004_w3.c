@@ -16,7 +16,7 @@ extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern int func_8002BA04(int, int);
 extern void func_80030E98(u16, short);
-extern void func_80031208(byte *, short, short);
+extern void func_80031208(byte *, int, int);
 extern void func_8004AB0C(void), func_80060A3C(void);
 extern void func_8004B524(void);
 extern void func_8004B584(int, int, int, int);

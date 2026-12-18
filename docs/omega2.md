@@ -22,6 +22,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#84](https://github.com/smeagol44/MKMSZ-Decomp/pull/84) Sprite rendering and encounters | 7 | 9,264 | 1,845 | 511,200 | 62.9628% | 54,532 |
 | [#85](https://github.com/smeagol44/MKMSZ-Decomp/pull/85) Switches, motion and Continue | 7 | 5,388 | 1,852 | 516,588 | 63.6264% | 49,144 |
 | [#86](https://github.com/smeagol44/MKMSZ-Decomp/pull/86) Synthesis and sequence loading | 10 | 3,820 | 1,862 | 520,408 | 64.0969% | 45,324 |
+| [#87](https://github.com/smeagol44/MKMSZ-Decomp/pull/87) Bridge attacks and Pause | 5 | 3,512 | 1,867 | 523,920 | 64.5295% | 41,812 |
 
 ## Checks
 
@@ -151,3 +152,12 @@ IDO entries and 3,820 bytes. The bounded initialization check covers
 both refresh modes. The second skipped stack load uses the same
 census checks as the bank loader with a distinct branch and frame
 offset. Unreferenced after-return roots remain excluded.
+
+### Bridge attacks and Pause · #87
+
+[Two resident attacks and their class 0x15 process](omega2-earth.md)
+add 1,988 bytes and establish the Bridge context for 8006D204.
+The [pause callback](omega2-resident.md) adds 1,128 and
+[actor placement](omega2-local-position.md) adds 396.
+The first attack and actor placement are constrained (1,260 bytes).
+No attack depends on a successful clone to store its result.

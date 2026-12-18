@@ -14,7 +14,10 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 | Global | 8006881C | 80068BB4 | 920 | earth_decision |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
 | Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
+| Global | 8006D204 | 8006D388 | 388 | bridge_encounter_attacks |
 | Global | 8006DCD4 | 8006E15C | 1,160 | encounter_walk |
+| Global | 8006EB8C | 8006EEEC | 864 | bridge_encounter_attacks |
+| Global | 8006EEEC | 8006F1CC | 736 | bridge_encounter_attacks |
 | Global | 8006F9EC | 8006FFC8 | 1,500 | prison_encounter |
 
 ## Earth 802F0B7C
@@ -157,3 +160,28 @@ same movement windows as 8006DCD4 but changes Z here. Neither the
 reload process nor 8006F76C has its clone result consumed. The
 restart at 8006FFA8 selects 8006F588. The [bank dispatch analysis](omega-water-banks.md)
 explains why the later 0x21 test excludes this ID.
+
+## Resident 8006EB8C, 8006EEEC and 8006D204
+
+The matched 8006F1CC dispatches IDs 0x20 and 0x21 at 8006F4E4 and
+8006F4FC. The tests at 8006F468, 8006F470, 8006F4DC and 8006F4F4
+exclude the Prison actor above. The [bank analysis](omega-water-banks.md)
+traces both IDs to the [Bridge overlay](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Bridge.md).
+The resident relocations retain that bank qualification. Bridge
+802F0DF8 reads the player controller argument at index 6. Bridge
+802F0D08 reads the word at 802F2204.
+
+Both attacks select stream 15 and rewind it to frame 7 six times.
+ID 0x20 tests frames 9 and 11 and takes the first of each four eligible
+contacts. Its counters test s4 at 8006EC18 and s1 at 8006EDE4 before
+the increments at 8006EDE0 and 8006EDEC respectively. The empty output
+constraint preserves these two incoming values after stream selection.
+Neither 8006F1CC nor 80067CD0 sets them. ID 0x21 tests frame 9 after
+16 steps and takes the first of each two eligible contacts.
+
+The frame 9 clone at 8006F10C starts 8006D204. It writes the record
+at Bridge 802F1E40, including the same word at +24 cleared by its
+parent. The horizontal shifts are asymmetric at -0xC800 and +0x7800.
+The controller +6F8 word carries the raw scaled Y plus actor Y. No
+clone result is read. The two adjacent attacks also match as a single
+contiguous group through 8006F1CC under tools/units.py.
