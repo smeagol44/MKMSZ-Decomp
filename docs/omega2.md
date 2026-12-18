@@ -28,6 +28,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#91](https://github.com/smeagol44/MKMSZ-Decomp/pull/91) Earth, Bridge and actor bounds | 5 | 4,840 | 1,887 | 536,792 | 66.1149% | 28,940 |
 | [#92](https://github.com/smeagol44/MKMSZ-Decomp/pull/92) Track commands and initialization | 15 | 4,156 | 1,902 | 540,948 | 66.6268% | 24,784 |
 | [#93](https://github.com/smeagol44/MKMSZ-Decomp/pull/93) Selector and stage opponents | 6 | 4,856 | 1,908 | 545,804 | 67.2249% | 19,928 |
+| [#94](https://github.com/smeagol44/MKMSZ-Decomp/pull/94) Synth timing and voice updates | 17 | 1,760 | 1,925 | 547,564 | 67.4416% | 18,168 |
 
 ## Checks
 
@@ -209,3 +210,11 @@ register constraints. The [Prison image process](omega2-prison.md)
 resolves the third texture group, adding 428 bytes. The
 [region check](omega2-earth.md) adds 796 using paired coordinate
 locals.
+
+### Synth timing and voice updates · #94
+
+[Timing, arena and lists](omega2-synth.md) add 572 bytes and
+[voice updates](omega2-synth-updates.md) add 1,188. All 17 are local
+reconstructions. The assembler option is allowlisted per GCC unit,
+with synthetic checks for swapped and unswapped branches. The external
+SDK selection is unchanged.

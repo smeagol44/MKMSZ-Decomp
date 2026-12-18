@@ -1,10 +1,4 @@
-typedef struct {
-    void *next;
-    unsigned field4;
-    int (*callback)(void *);
-    void *context;
-    unsigned sample;
-} AudioPlayer;
+#include "audio_frame.h"
 
 extern AudioPlayer field_800BA4C0;
 extern unsigned field_800BA4D4;

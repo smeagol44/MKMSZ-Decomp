@@ -21,8 +21,8 @@ extern struct {
 extern Queue field_800BA468;
 extern unsigned field_800A7F64, D_800A7F60;
 extern int field_800A8000;
-extern void func_80088D7C(AudioBlock *);
-extern void func_80088D5C(AudioBlock *, AudioBlock *);
+extern void func_80088D7C(void *);
+extern void func_80088D5C(void *, void *);
 typedef unsigned (*AudioDma)(unsigned, int, void *);
 extern unsigned func_8007D658(unsigned, int, void *);
 extern AudioDma func_8007D82C(void);

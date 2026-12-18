@@ -1,0 +1,75 @@
+#ifndef MKMSZ_AUDIO_SYNTH_H
+#define MKMSZ_AUDIO_SYNTH_H
+
+#include "audio_config.h"
+#include "audio_frame.h"
+
+typedef struct {
+    unsigned start, cursor, length, fieldC;
+} Arena;
+
+typedef struct PairLink {
+    struct PairLink *next, *prev;
+} PairLink;
+
+typedef struct SynthFilter {
+    void *field0;
+    AudioCommand *(*pull)(struct SynthFilter *, short *, int, unsigned, AudioCommand *);
+    int (*param)(struct SynthFilter *, int, void *);
+} SynthFilter;
+
+typedef struct VoiceUnit {
+    PairLink link;
+    SynthVoice *voice;
+    SynthFilter *filter;
+    unsigned char data[0xC8];
+    unsigned delay;
+} VoiceUnit;
+
+typedef struct Link {
+    struct Link *next;
+    unsigned sample;
+    short type;
+    unsigned short fieldA;
+    union {
+        int integer;
+        float rate;
+        VoiceUnit *unit;
+    } value;
+    union {
+        int duration;
+        struct {
+            unsigned short field10;
+            unsigned char field12, field13;
+        } start;
+    } data;
+    int field14;
+    void *field18;
+} Link;
+
+typedef struct {
+    AudioPlayer *players;
+    PairLink available, active, pending;
+    unsigned nextSample, sample;
+    AudioDma (*createDma)(void);
+    void *heap;
+    Link *head;
+    void *field30;
+    void *field34;
+    SynthFilter *output;
+    int count, field40, outputRate, frameSize;
+} Synth;
+
+typedef char check_synth[(sizeof(Synth) == 0x4C && sizeof(SynthVoice) == 0x1C &&
+                          sizeof(VoiceUnit) == 0xDC && sizeof(Link) == 0x1C) ? 1 : -1];
+
+extern void *field_800A8210;
+extern Link *func_800892BC(void);
+extern void func_80089300(Synth *);
+extern void func_80089354(Synth *, VoiceUnit *);
+extern int func_80089394(Synth *, int);
+extern int func_800893DC(Synth *, int);
+extern unsigned func_80089428(Synth *, AudioPlayer **);
+extern int func_80088DF0(int, int, void *, int, int);
+
+#endif

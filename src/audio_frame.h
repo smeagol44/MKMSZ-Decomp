@@ -29,5 +29,19 @@ extern struct {
     AudioFrame *frames[3];
 } field_800BA3E0;
 
-typedef struct { unsigned words[7]; } SynthVoice;
+typedef struct {
+    unsigned words[2];
+    struct VoiceUnit *unit;
+    unsigned fieldC, field10;
+    short field14, priority, field18;
+    unsigned short field1A;
+} SynthVoice;
 extern SynthVoice *field_800BA460;
+
+typedef struct {
+    void *next;
+    unsigned field4;
+    int (*callback)(void *);
+    void *context;
+    unsigned sample;
+} AudioPlayer;

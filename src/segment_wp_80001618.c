@@ -2,7 +2,7 @@ typedef struct Link { struct Link *prev, *next; } Link;
 typedef struct { Link *first, *last; } Deque;
 typedef struct Node { Link link; int pad[3]; volatile unsigned int flags; } Node;
 extern int func_8008E920(void);
-extern void func_8008EB50(int);
+extern int func_8008EB50(int);
 extern Link *deque_push_front(Deque *list, Link *node);
 extern Link *deque_push_back(Deque *list, Link *node);
 extern void func_80001794(Node *);
