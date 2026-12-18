@@ -13,6 +13,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | Main at #75 | 0 | 0 | 1,745 | 443,944 | 54.6791% | 121,788 |
 | [#76](https://github.com/smeagol44/MKMSZ-Decomp/pull/76) [Audio](omega2-tracks.md) | 15 | 5,072 | 1,760 | 449,016 | 55.3038% | 116,716 |
 | [#77](https://github.com/smeagol44/MKMSZ-Decomp/pull/77) Six stage banks | 9 | 10,060 | 1,769 | 459,076 | 56.5429% | 106,656 |
+| [#78](https://github.com/smeagol44/MKMSZ-Decomp/pull/78) Resident graphics and actions | 9 | 9,760 | 1,778 | 468,836 | 57.7450% | 96,896 |
 
 ## Checks
 
@@ -63,3 +64,12 @@ add 2,448 and [Fire and Wind](omega2-flame.md) add 1,876.
 Fire sequence uses the established single-function debug profile.
 The change to 800627B0 accounts for its fifth argument. The moving
 record view is shared with 800366B4. Both retain their earlier code.
+
+### Rendering and actions · #78
+
+The three [draw callbacks](omega2-resident.md) add 5,260 bytes. The
+[page sequence and lighting](omega2-combat.md) add 1,424, the
+[stage processes and inventory display](omega2-ice.md) add 1,880,
+and the [Earth exit](omega2-earth.md) adds 1,196. The queue node
+and cursor declarations now cover all three kinds and six prior
+functions. Only the callbacks themselves contribute new bytes.

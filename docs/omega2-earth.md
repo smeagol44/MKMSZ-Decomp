@@ -11,12 +11,13 @@ Ends are exclusive. All entries use the standard GCC 2.7.2 -O2 profile.
 |---|---|---|---:|---|
 | Earth | 802F0B7C | 802F1368 | 2,028 | earth_first_lift |
 | Global | 8006B45C | 8006B824 | 968 | earth_recovery |
+| Global | 8006B824 | 8006BCD0 | 1,196 | earth_encounter_end |
 
 ## Earth 802F0B7C
 
 The [Earth setup](omega-earth.md) clones this process at Earth 802EFE10
 after the fresh stage 3 load of file 9C. The [Earth stage catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md)
-identifies the Square award. Its bit 0 in stage_awards ends this loop
+identifies the Square pickup. Bit 0 in stage_awards ends this loop
 and releases the already matched 802F36C0. Both exits launch the
 [next phase](omega-earth-motion.md). Selector 3 and above advance four
 records by 0x14FF at once. The other path advances by 5 at most 0x433
@@ -49,3 +50,23 @@ parent restores 802C1900 before the next frame. No clone result is
 consumed. The boundary test agrees with 800664C0 on the signed region
 index, 0x48 stride and 0xE0 scale. The prospective X check here includes
 the step and uses an unsigned range comparison.
+
+## Resident 8006B824
+
+The maintained 8006AC7C installs this entry on the encounter controller
+at 8006ADC4, or restarts at it via 8006AE34 if already current. The
+[Earth setup](omega-earth-encounter.md) assigns 800C11CC and starts
+8006A594. The resident call at 8006BC8C therefore reaches the Earth
+802EF0AC continuation on this route. The resident relocation keeps
+the same bank-neutral convention as 80069164. The target, which advances
+the stage selector to 5, retains its Earth identity.
+
+Stream 20 loops from frame 38 back to 10 once. Frames 66 and 69 set the
+shake delay to one, launch 80037CA0 and prepare both 0x100-kind sound
+messages. The first write to byte 11 uses the record base. The second
+uses its address 802C1193. Keep both writes to this byte and both to
+the kind word around 80064EC8, which can change the record. The next
+child 8006D388 receives the table at 800A4C98 and count 13. Neither
+clone result is read. The caller waits 80 ticks, steps stream 21, then
+waits while the sequence query returns 3. The arena rewind precedes the
+file 88 hex reload, consistent with the Earth catalog's MONK1 mapping.

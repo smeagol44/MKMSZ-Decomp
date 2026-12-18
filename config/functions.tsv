@@ -1770,3 +1770,12 @@ start	end	unit	name	status	compiler	scope
 802ECE78	802ED530	bridge_setup	func_802ECE78	match	gcc	overlay_bridge
 802F0B7C	802F1368	earth_first_lift	func_802F0B7C	match	gcc	overlay_earth
 8006B45C	8006B824	earth_recovery	func_8006B45C	match	gcc	global
+8001ED00	8001F4B8	draw_nodes	func_8001ED00	match	gcc	global
+8001F4B8	8001F7A8	draw_nodes	func_8001F4B8	match	gcc	global
+8001F7A8	8002018C	draw_nodes	func_8001F7A8	match	gcc	global
+80024234	80024508	page_sequence	func_80024234	match	gcc	global
+80024F74	80025230	stage_lighting	func_80024F74	match	gcc	global
+800701D8	80070488	stage_opponents	func_800701D8	match	gcc	global
+80074D90	80074FBC	panel_numbers	func_80074D90	match	gcc	global
+80070488	80070704	stage_opponents	func_80070488	match	gcc	global
+8006B824	8006BCD0	earth_encounter_end	func_8006B824	match	gcc	global
