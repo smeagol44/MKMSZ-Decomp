@@ -26,7 +26,7 @@ extern int actor_bottom_fixed(Actor *);
 }
 
 /* Both callers read the signed word at actor +0x0C. */
-void func_8001A8E0(Actor *actor)
+void func_8001A8E0(Actor *actor, int unused)
 {
     Transform transform;
     Sprite sprite;
@@ -58,7 +58,7 @@ void func_8001A8E0(Actor *actor)
     }
 }
 
-void func_8001AAE8(Actor *actor)
+void func_8001AAE8(Actor *actor, int unused)
 {
     Transform transform;
     Sprite sprite;

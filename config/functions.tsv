@@ -1866,3 +1866,5 @@ start	end	unit	name	status	compiler	scope
 8006EB8C	8006EEEC	bridge_encounter_attacks	func_8006EB8C	match	gcc	global
 8006EEEC	8006F1CC	bridge_encounter_attacks	func_8006EEEC	match	gcc	global
 8006D204	8006D388	bridge_encounter_attacks	func_8006D204	match	gcc	global
+80017F80	80018CBC	actor_update	func_80017F80	match	gcc	global
+802ED5EC	802ED880	bridge_scan	func_802ED5EC	match	gcc	overlay_bridge

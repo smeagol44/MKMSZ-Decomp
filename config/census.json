@@ -1,17 +1,17 @@
 {
   "global": {
     "entries": {
-      "confirmed": 1739,
-      "direct_or_documented": 234,
+      "confirmed": 1740,
+      "direct_or_documented": 233,
       "address": 63,
       "after_return": 197
     },
     "bytes": {
-      "confirmed_root_flow": 407368,
+      "confirmed_root_flow": 410756,
       "startup_alignment": 20,
       "weak_flow": 63804,
       "detached_return": 1788,
-      "direct_root_flow": 147596,
+      "direct_root_flow": 144208,
       "zero_candidate": 1220,
       "detached_duplicate": 12,
       "slot_copy_candidate": 4,
@@ -32,7 +32,7 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 407748,
+    "strong": 411136,
     "direct": 555344,
     "linked_roots": 1916,
     "linked_bytes": 510900
@@ -64,13 +64,13 @@
   },
   "overlay_bridge": {
     "entries": {
-      "confirmed": 31,
-      "direct_or_documented": 4
+      "confirmed": 32,
+      "direct_or_documented": 3
     },
     "bytes": {
-      "confirmed_root_flow": 16064,
-      "direct_root_flow": 4116,
-      "detached_return": 252
+      "confirmed_root_flow": 16676,
+      "detached_return": 252,
+      "direct_root_flow": 3504
     },
     "edges": {
       "call": 275,
@@ -79,10 +79,10 @@
       "jump": 77,
       "case": 29
     },
-    "strong": 16064,
+    "strong": 16676,
     "direct": 20180,
-    "linked_roots": 32,
-    "linked_bytes": 17068
+    "linked_roots": 33,
+    "linked_bytes": 17680
   },
   "overlay_fortress": {
     "entries": {
@@ -228,17 +228,17 @@
   },
   "total": {
     "entries": {
-      "confirmed": 1952,
-      "direct_or_documented": 269,
+      "confirmed": 1954,
+      "direct_or_documented": 267,
       "address": 71,
       "after_return": 203
     },
     "bytes": {
-      "confirmed_root_flow": 541208,
+      "confirmed_root_flow": 545208,
       "startup_alignment": 20,
       "weak_flow": 72816,
       "detached_return": 4748,
-      "direct_root_flow": 191500,
+      "direct_root_flow": 187500,
       "zero_candidate": 1220,
       "detached_duplicate": 12,
       "slot_copy_candidate": 4,
@@ -259,13 +259,13 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 541588,
+    "strong": 545588,
     "direct": 733088,
-    "linked_roots": 2131,
-    "linked_bytes": 646180,
-    "reviewed_functions": 1948,
-    "reviewed_bytes": 542852,
-    "matching_outside_flow": 3212,
+    "linked_roots": 2132,
+    "linked_bytes": 646792,
+    "reviewed_functions": 1950,
+    "reviewed_bytes": 546900,
+    "matching_outside_flow": 3260,
     "flow_bytes": 805904
   }
 }

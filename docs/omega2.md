@@ -23,6 +23,7 @@ branch snapshot. Only accepted changes count toward merged main.
 | [#85](https://github.com/smeagol44/MKMSZ-Decomp/pull/85) Switches, motion and Continue | 7 | 5,388 | 1,850 | 515,356 | 63.4747% | 50,376 |
 | [#86](https://github.com/smeagol44/MKMSZ-Decomp/pull/86) Synthesis and sequence loading | 10 | 3,820 | 1,860 | 519,176 | 63.9452% | 46,556 |
 | [#87](https://github.com/smeagol44/MKMSZ-Decomp/pull/87) Bridge attacks and Pause | 5 | 3,512 | 1,865 | 522,688 | 64.3777% | 43,044 |
+| [#88](https://github.com/smeagol44/MKMSZ-Decomp/pull/88) Actor motion and Bridge triggers | 2 | 4,048 | 1,867 | 526,736 | 64.8763% | 38,996 |
 
 ## Checks
 
@@ -162,3 +163,15 @@ The [pause callback](omega2-resident.md) adds 1,128 and
 [actor placement](omega2-local-position.md) adds 396.
 The first attack and actor placement are constrained (1,260 bytes).
 No attack depends on a successful clone to store its result.
+
+### Actor motion and Bridge triggers · #88
+
+[Actor movement and drawing](omega2-resident.md) adds 3,388 constrained
+bytes. The [Bridge scanner](omega2-ice.md) adds 660. The entire incoming
+stack word at sp+98 is retained in 80017F80, including on paths where
+the floor helper leaves it unwritten.
+
+[Allocator follow-up](omega2-clone-stores.md) compares valid and empty
+lists and write protection at eight original call sites. It also checks
+the Sektor smoke reserve implementation. None of these held callers is
+included in the gain.

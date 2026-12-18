@@ -168,3 +168,50 @@ the work-package tail rules. They restore ra, fp and s7–s0, pop the
 0x48 frame and return via jr ra and nop. No references to the delay
 word or return tail, no ownership overlap, next independently identified
 entry 80016768. The whole interval matches including this epilogue.
+
+## Actor integration and draw dispatch
+
+[80017F80–80018CBC](../src/actor_update.c) adds **3,388 constrained
+bytes** in one closed, unshared range. 80014258 passes 802C1968 and
+the address of active_actors. Only the latter is consumed. The first
+word of each actor is the next link. The 0xD0 frame returns through
+80018CB4 and its delay slot immediately before the independently
+called 80018CBC. The [Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+and [projectile motion notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md)
+identify this loop and its local velocity calculation.
+
+* Save the original low flags and transform the velocity with the
+  negated middle angle. The ordinary path snapshots position before
+  integrating and preserves both arithmetic shifts after the rotation,
+  including the optional input halving. The path branch passes actor
+  +DC minus one as the path index and writes the new parameter through
+  +E0. For non-player floor updates, stop at the **first** non-null
+  controller in classes 2 through 5 even when its actor differs.
+* 80018230 passes sp+98 as the Y output to 80027878. The 800278D0–FC
+  inactive and below-minimum exits return zero without a Y store. At
+  either end of the path the helper can also report zero **with** a
+  Y store, through the sixth argument at 80027CE4. Positive returns
+  write that same output. 80018268 reads it on success. On failure
+  the player receives 0x01000000, but the matching non-player
+  controller receives the word at 80018380 regardless of whether
+  the helper wrote it. The empty memory-output constraint captures
+  the initial contents of precisely sp+98 once, outside the loop.
+  The slot therefore retains any previous actor's last output, or
+  the incoming bits if never written. It is a 32-bit MIPS int with
+  no trap representations. The bypass only copies it into floor_y.
+  No constant, new load, store, or callee write is assumed.
+* Projection uses the saved position. The sprite path tests the low
+  half of the swapped screen pair, checks clipping and dimensions and
+  can request a texture upload. Preserve the cached bounds across
+  the full 0x118 player copy, the six restored fields, the independent
+  crop and flip tests and both Stage 9 height tests. The two secondary
+  draw calls at 80018C00 and 80018C14 pass 3 and 6 respectively in
+  a1. Their callee views now include this unused word. The loop ends
+  by flushing the queue and adding the sync and end commands.
+* The two empty register-input constraints retain the lifetime of the
+  packed pairs. The initial pair is otherwise overwritten without
+  use. Bind dy, shift and the shared arithmetic temporary to s3, a1
+  and v0. Separate scale statements in the established GCC 2.7.2
+  -O2 -g profile preserve the gaps before mult. The full linked
+  function and both secondary sprite routines match, including
+  their contiguous group. Evidence is static.
