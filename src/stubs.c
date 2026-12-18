@@ -12,8 +12,9 @@ void func_800439E0(void) {}
 void func_80043A10(void) {}
 void func_80054994(void) {}
 void func_80064930(void) {}
-void func_80064AA4(void) {}
-void func_80064ABC(void) {}
+/* Argument words set by the paired calls in Fortress and 8006A9C8. */
+void func_80064AA4(int id, int value) {}
+void func_80064ABC(int id) {}
 void func_80064AC4(void) {}
 void func_80064AD4(void) {}
 void func_80064AF4(void) {}

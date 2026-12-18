@@ -67,3 +67,47 @@ the complete relocated intervals, including all detached bytes.
 python3 tools/workbench.py check overlay_water 802F24E8 802F26EC src/water_music.c --debug
 python3 tools/workbench.py check overlay_water 802F26EC 802F2818 src/water_contact.c
 ```
+
+## Splash process and its resident child
+
+Two more verified intervals use the same fresh-load root and GCC -O2.
+
+| Scope and interval | Reachable | Tail | Total |
+|---|---:|---:|---:|
+| Water 802F1A30–802F1ED8 | 1,140 | 52 | 1,192 |
+| Global 8005FEBC–80060100 | 580 | 0 | 580 |
+
+* Water 802ED4F0–F4 builds 802F1A30 in s0, copied to a1 at 802ED4F8
+  and 802ED514 for the clone calls at 802ED500 and 802ED518. The
+  first supplies the player actor and controller at +0x6F4 and +0x6F8.
+  The second zeros +0x6F4 and the child instead looks for type 2.
+  If missing, the child waits and retries. The argument words are
+  later reused for the outgoing position. The outer loop keeps rereading
+  the live +0x6F4, even after those writes.
+* The splash path ignores the clone result. At 802F1E0C–10 a1 is
+  8005FEBC when 802F1E48 clones it. The renderer and motion tests also
+  use the value built at 802F1BD0–D4 in s6, for example at 802F1C68
+  before 802F1C8C. The four-clone loop still draws both random values
+  after the fourth iteration. Splitting the x load from its displacement
+  and computing the surface before the two actor writes restored GCC's
+  stock temporary-register choices.
+* The resident child reads the inherited position, countdown, channel
+  value and selector index at 8005FEEC–8005FF1C. Its three volatile
+  locals reproduce the position words stored at sp+0x10..+0x18 and
+  reloaded after allocation. The qualifier is a reconstruction choice.
+  It reuses the selector address variable for the offset loaded there.
+  It advances once before testing the signed old counter, then waits
+  three ticks before each subsequent advance. Actor creation failure
+  calls 80028564 without releasing the palette or texture first, exactly
+  as at 8005FF84–90. The matched [process exit](../src/controller.c)
+  resumes the scheduler or remains in the terminal loop.
+* Both baseline ranges are closed, unshared and contiguous, with no
+  conflicting `workpkg.occupied` interval. The Water jump at 802F1E9C
+  returns to 802F1A88. Its delay slot and the following 13-word restore
+  and return sequence have no `workpkg.tail_references` hits. The next
+  process is independently cloned at 802F1814 and 802F1928.
+
+```sh
+python3 tools/workbench.py check global 8005FEBC 80060100 src/splash_effect.c
+python3 tools/workbench.py check overlay_water 802F1A30 802F1ED8 src/water_splash.c
+```

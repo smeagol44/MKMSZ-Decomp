@@ -1,0 +1,360 @@
+#include "action_calls.h"
+#include "matrix_ops.h"
+#include "trigger_switch.h"
+#include "event_region.h"
+#include "stage_sound.h"
+
+/* A single word. Keep the same shared int declaration as stage_triggers.c.
+ * The member access schedules its store before the three stack halfwords. */
+typedef struct { int value; } TriggerFlag;
+
+/* 0x3C-byte wall entries, distinct from the scene triggers. */
+typedef struct {
+    byte pad0[0x14];
+    int field14;
+    byte pad18[0x24];
+} Wall;
+
+/* Same setup records as wind_c.c. */
+typedef struct {
+    byte pad0[0x44];
+    int field44, field48, x, y, z;
+    byte pad58[0x28];
+} Particle;
+
+/* Only the mask and byte 11 are consumed by 0x100 setup. */
+typedef struct {
+    int mask;
+    byte pad4[7];
+    byte fieldB;
+    byte padC[8];
+} Setup;
+
+extern int *D_800BF378;
+extern signed char D_800EED7A, D_802C11B0, D_802ECE28;
+extern int field_8009A8FC, field_8009FBF0, field_8009FC00, field_80111E24;
+extern short field_800C11F8, field_801AE4C0;
+extern u16 field_800C2406;
+extern int field_80111E44[3];
+extern int field_802F60A4, field_802F60A8;
+extern void func_80035F38(void);
+extern void func_800649F8(void);
+extern void func_800710F0(void *);
+extern void func_80080A88(int, int, int);
+extern void func_802F0700(void), func_802F08EC(void), func_802F2920(void);
+extern void pickup_presentation_spawn(void);
+extern Trigger *scene_trigger;
+extern short g_stage_selector;
+extern u32 stage_awards;
+extern int view_divisor;
+extern Transform view_matrix;
+extern signed char wind_802F60A0;
+extern void func_802EFEC8(void);
+extern Wall *field_802E729C;
+extern short field_802F5FEC[], field_802F60A2, field_802F6870;
+extern int field_802F62E8;
+extern Particle field_802F6324, field_802F63A4, field_802F6424;
+extern byte field_802F6990[20], field_802F69A8[20], field_802F69C8[20];
+
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+#define X_VELOCITY_COPY(a) (*(int *)(a)->pad58)
+
+void func_802EE9FC(Trigger *p)
+{
+    short angles[3];
+    Setup msg;
+    /* The same working word holds the vertical impulse, sound distance
+     * and horizontal displacement in separate arms. */
+    int i, amount, scale, volume, position;
+    Actor *air, *actor, *player;
+
+    switch ((p->flags & 0xFF0u) >> 4) {
+    case 0:
+        field_8009FBF0 = 1;
+        break;
+    case 2:
+        player_actor->flags |= 0x20;
+        ((TriggerFlag *)&field_80111E24)->value = 1;
+        angles[0] = angles[1] = angles[2] = 0;
+        g_stage_selector = 9;
+        field_800C11F8 = 1;
+        field_801AE4C0 = g_player_controller->field654;
+        func_80035F38();
+        break;
+    case 3:
+        angles[0] = angles[1] = angles[2] = 0;
+        func_80070C44(angles, &view_matrix);
+        func_800710F0(&view_matrix);
+        field_8009A914 = 2;
+        view_scale = 0x320;
+        view_divisor = 0x190;
+        field_8009FC00 = 0x190;
+        func_800649F8();
+        msg.mask = 0x100;
+        msg.fieldB = 1;
+        func_80080A88(0x217, 1, (int)&msg);
+        g_player_controller->actor->fieldE0 = 0x22000;
+        g_player_controller->actor->fieldE4 = 0x22000;
+        g_player_controller->actor->x = g_player_controller->actor->field38 =
+            (u32)scene_trigger[p->field1C].x << 8;
+        g_player_controller->actor->y = g_player_controller->actor->field3C =
+            (u32)scene_trigger[p->field1C].y << 8;
+        g_player_controller->actor->z = g_player_controller->actor->field40 =
+            (u32)scene_trigger[p->field1C].field8 << 8;
+        break;
+    case 4:
+        g_current_controller->args[6] = p->field1C;
+        g_current_controller->args[7] = (u32)p;
+        controller_clone_alloc(0x15, func_802EFEC8);
+        p->active = 0;
+        break;
+    case 5:
+        g_current_controller->args[6] = (u32)p;
+        controller_clone_alloc(0x15, func_802F08EC);
+        p->active = 0;
+        break;
+    case 6:
+        if (g_player_controller->action != 0x50A) {
+            g_player_controller->field6D4 = 1;
+            air = g_player_controller->actor;
+            amount = p->field1C;
+            if (air->step && !air->fieldDC && field_8009A8FC && !(*g_player_controller->input & 0x4000))
+                air->phase = amount;
+        }
+        break;
+    case 7:
+        if (p->field28 > 0) {
+            if (p->y < p->field24) {
+                p->field28 = 0;
+            } else {
+                p->y -= 12;
+                for (i = 0; field_802F5FEC[i] > 0; i++)
+                    field_80111FF8[field_802F5FEC[i]].y -= 12;
+            }
+        } else if (p->field28 < 0) {
+            if (p->y > p->field20) {
+                p->field28 = 0;
+            } else {
+                p->y += 12;
+                for (i = 0; field_802F5FEC[i] > 0; i++)
+                    field_80111FF8[field_802F5FEC[i]].y += 12;
+            }
+        }
+        scene_trigger[p->field2C].y = p->y;
+        break;
+    case 10:
+        D_800BF378 = (int *)p;
+        break;
+    case 11:
+        scene_trigger[p->field1C].field28 = -1;
+        break;
+    case 12:
+        scene_trigger[p->field1C].field28 = 1;
+        break;
+    case 13:
+        /* Both action comparisons run. Preserve the phase delta and the
+         * fallback when the action passes but the motion test fails. */
+        g_player_controller->field6D4 = 1;
+        actor = g_player_controller->actor;
+        amount = p->field1C;
+        amount -= actor->phase;
+        if ((g_player_controller->action != 0x502) & (g_player_controller->action != 0x50A)) {
+            if (actor->step && !actor->fieldDC && !(*g_player_controller->input & 0x4000))
+                actor->phase += amount;
+            else
+                g_player_controller->actor->phase = 0x30000;
+        }
+        break;
+    case 14:
+        p->active = 0;
+        controller_clone_alloc(0x15, func_802F0700);
+        break;
+    case 15:
+        field_802F60A4 = 1;
+        break;
+    case 16:
+        field_802F60A8 = 1;
+        break;
+    case 19:
+        field_800C2406 |= 1;
+        if (stage_awards & 1) {
+            controller_clone_alloc(0x15, func_802F2920);
+            p->active = 0;
+        }
+        break;
+    case 20:
+        angles[0] = angles[1] = angles[2] = 0;
+        func_80070C44(angles, &view_matrix);
+        func_800710F0(&view_matrix);
+        view_divisor = 0xC8;
+        field_8009FC00 = 0xC8;
+        field_8009A914 = 2;
+        view_scale = 0x200;
+        func_800649F8();
+        msg.mask = 0x100;
+        msg.fieldB = 1;
+        func_80080A88(0x216, 1, (int)&msg);
+        g_player_controller->actor->x = g_player_controller->actor->field38 =
+            (u32)scene_trigger[p->field1C].x << 8;
+        g_player_controller->actor->y = g_player_controller->actor->field3C =
+            (u32)scene_trigger[p->field1C].y << 8;
+        g_player_controller->actor->z = g_player_controller->actor->field40 =
+            (u32)scene_trigger[p->field1C].field8 << 8;
+        break;
+    case 21:
+        angles[0] = angles[1] = angles[2] = 0;
+        func_80070C44(angles, &view_matrix);
+        func_800710F0(&view_matrix);
+        scale = p->field20;
+        field_80111E44[0] = g_player_controller->actor->x = g_player_controller->actor->field38 =
+            (u32)scene_trigger[p->field1C].x << 8;
+        view_scale = field_8009FC10 = scale;
+        g_player_controller->actor->z = g_player_controller->actor->field40 =
+            (u32)scene_trigger[p->field1C].field8 << 8;
+        field_802E729C[57].field14 = 1;
+        break;
+    case 22:
+        /* The second divide reloads width after the byte store. */
+        amount = ABS(p->x + (p->width >> 1) - (player_actor->x >> 8));
+        volume = (u32)amount << 8;
+        field_802F69A8[4] = ((u32)(volume / p->width) * 45) >> 7;
+        field_802F6990[4] = ((u32)(volume / p->width) * 15) >> 5;
+        func_80080D40(12, field_802F69A8);
+        func_80080D40(13, field_802F6990);
+        break;
+    case 23:
+        amount = p->width - ABS(p->x - (player_actor->x >> 8));
+        field_802F69C8[4] = ((u32)((int)((u32)amount << 8) / p->width) * 45) >> 7;
+        func_80080D40(14, field_802F69C8);
+        break;
+    case 24:
+        /* Assign the selector from the trigger in each accepted arm. */
+        switch (p->field1C) {
+        case 2:
+            if (g_stage_selector < 2) {
+                g_stage_selector = p->field1C;
+                controller_clone_alloc(0x15, pickup_presentation_spawn);
+            }
+            break;
+        case 4:
+            if ((stage_awards & 1) && g_stage_selector < 4) {
+                g_stage_selector = p->field1C;
+                controller_clone_alloc(0x15, pickup_presentation_spawn);
+            }
+            break;
+        case 6:
+            if (wind_802F60A0 && g_stage_selector < 6) {
+                g_stage_selector = p->field1C;
+                controller_clone_alloc(0x15, pickup_presentation_spawn);
+            }
+            break;
+        case 7:
+            if ((stage_awards & 7) == 7 && g_stage_selector < 7) {
+                g_stage_selector = p->field1C;
+                controller_clone_alloc(0x15, pickup_presentation_spawn);
+            }
+            break;
+        }
+        break;
+    case 25:
+        field_802F6870 = 1;
+        field_802F6324.x = p->x;
+        field_802F6324.y = p->y;
+        field_802F6324.z = p->field8;
+        field_802F6324.field44 = 7;
+        field_802F63A4.x = p->x;
+        field_802F63A4.y = p->y;
+        field_802F63A4.z = p->field8;
+        field_802F63A4.field44 = 7;
+        field_802F6424.x = p->x;
+        field_802F6424.y = p->y;
+        field_802F6424.z = p->field8;
+        field_802F6424.field44 = 7;
+        break;
+    case 26:
+        if (g_player_controller->action != 0x50A) {
+            g_player_controller->field6D4 = 1;
+            air = g_player_controller->actor;
+            amount = p->field1C;
+            if (air->step && !(*g_player_controller->input & 0x4000))
+                air->phase = amount;
+        }
+        break;
+    case 27:
+        field_800C2406 |= 2;
+        break;
+    case 28:
+        field_800C2406 |= 4;
+        break;
+    case 29:
+        if (g_stage_selector < 8) {
+            field_802F62E8 = 0;
+            g_stage_selector = 8;
+            controller_clone_alloc(0x15, pickup_presentation_spawn);
+        }
+        break;
+    case 64:
+        if (g_player_controller->action == 0x302 && D_800EED7A) {
+            D_802ECE28 = -1;
+            player_actor->x = (u32)(p->x + 0xC4) << 8;
+            p->active = 0;
+        }
+        break;
+    case 65:
+        if (g_player_controller->action == 0x302 && D_800EED7A) {
+            D_802ECE28 = 1;
+            player_actor->x = (u32)(p->x - 0xC4) << 8;
+            p->active = 0;
+        }
+        break;
+    case 66:
+        if (D_800EED7A && !D_802C11B0) {
+            g_player_controller->actor->step = 0x7851;
+            g_player_controller->actor->field14 = 0;
+            player = player_actor;
+            X_VELOCITY_COPY(g_player_controller->actor) = 0;
+            position = player->y;
+            field_802F60A2 = 1;
+            if ((position >> 8) > p->y - ((p->height >> 1) + (p->height >> 2)))
+                g_player_controller->actor->phase = -0x150000;
+            player_actor->x = (u32)p->x << 8;
+        }
+        break;
+    case 67:
+        /* Retain the individual multiply and shifts. GCC then reloads
+         * the player separately in each branch, as it does for case 68. */
+        if (D_800EED7A && !D_802C11B0) {
+            amount = ABS(p->x + (p->width >> 1) - (player_actor->x >> 8)) >> 1;
+            amount = 0x400 - amount;
+            if (amount < 0)
+                amount = 0;
+            amount *= 0x1600;
+            amount >>= 10;
+            amount <<= 8;
+            if (amount > 0x100000) {
+                player_actor->field14 = 0x180000;
+                X_VELOCITY_COPY(player_actor) = 0x180000;
+            } else {
+                player_actor->x += (amount >> 8) + (amount >> 7);
+            }
+        }
+        break;
+    case 68:
+        if (D_800EED7A && !D_802C11B0) {
+            amount = ABS(p->x - (p->width >> 1) - (player_actor->x >> 8)) >> 1;
+            amount = 0x400 - amount;
+            if (amount < 0)
+                amount = 0;
+            amount *= 0x1600;
+            amount >>= 10;
+            amount <<= 8;
+            if (amount > 0x100000) {
+                player_actor->field14 = -0x180000;
+                X_VELOCITY_COPY(player_actor) = -0x180000;
+            } else {
+                player_actor->x -= (amount >> 8) + (amount >> 7);
+            }
+        }
+        break;
+    }
+}
