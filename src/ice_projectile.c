@@ -1,0 +1,59 @@
+#include "action_calls.h"
+#include "restart.h"
+
+extern short field_80111F98;
+extern byte *field_80291C10;
+extern short func_8004B71C(int width, int x, int y);
+extern void func_8004BB64(void);
+extern int func_8004CC50(Actor *actor, u16 arg);
+extern void func_8004CDF8(Actor *actor);
+extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
+extern void func_8005F6D0(void);
+
+void func_8004B82C(void)
+{
+    int x, target;
+    short floor;
+    u32 vx;
+
+    g_current_controller->stream = field_80291C10 + *(u32 *)(field_80291C10 + 0xFD0);
+    g_current_controller->field69C = 0x100;
+    if (field_80111F98 == 0) {
+        projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x90000, 4);
+        g_current_controller->args[4] = 0;
+        func_8004CC50(g_current_controller->actor, 0x13);
+    } else {
+        projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x65D2C, 4);
+        if (field_80111F98 == 1) {
+            vx = g_current_controller->actor->field14;
+            if ((int)vx >= 0)
+                vx = -vx;
+            g_current_controller->actor->phase = vx;
+            g_current_controller->args[4] = 0;
+            func_8004CC50(g_current_controller->actor, 0x15);
+        } else {
+            x = g_current_controller->actor->x >> 8;
+            if (g_current_controller->actor->render & 0x10)
+                target = x - 290;
+            else
+                target = x + 290;
+            floor = func_8004B71C(48, target, g_current_controller->actor->y >> 8);
+            if (floor != -1) {
+                g_current_controller->arg0 = floor;
+                controller_clone_alloc(0x15, func_8005F6D0);
+                animation_advance((byte *)g_current_controller->actor);
+                controller_wait(2);
+                animation_advance((byte *)g_current_controller->actor);
+                controller_wait(2);
+                func_8004CDF8(g_current_controller->actor);
+            }
+            vx = g_current_controller->actor->field14;
+            if ((int)vx < 0)
+                vx = -vx;
+            g_current_controller->actor->phase = vx;
+            g_current_controller->args[4] = 0;
+            func_8004CC50(g_current_controller->actor, 0x16);
+        }
+    }
+    RESUME_WITH_TARGET(func_8004BB64);
+}
