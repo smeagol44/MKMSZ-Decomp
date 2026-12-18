@@ -2,9 +2,9 @@
 typedef struct { byte pad[0x2C]; int x, y; byte pad2[0x14]; } Region;
 extern Region *D_8011152C;
 extern Actor *field_802C1900;
-extern void func_80066F94(int *p, int x, int y);
+extern int func_80066F94(int *p, int x, int y);
 
-void func_802ED478(int *p)
+int func_802ED478(int *p)
 {
     int x, dx, fx;
     dx = (D_8011152C[*p].x * *(short *)&field_802C1900->scale) >> 8 << 8;
@@ -13,6 +13,6 @@ void func_802ED478(int *p)
         x = (fx - dx) >> 8;
     else
         x = (dx + fx) >> 8;
-    func_80066F94(p, x,
+    return func_80066F94(p, x,
         (((D_8011152C[*p].y * *(short *)&field_802C1900->scale) >> 8 << 8) + field_802C1900->y) >> 8);
 }

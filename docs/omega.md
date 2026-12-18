@@ -16,6 +16,7 @@ An open PR contributes nothing to merged main until accepted.
 | [Engine #71](https://github.com/smeagol44/MKMSZ-Decomp/pull/71) | 15 | 9,552 | 1,682 | 387,712 | 3.8802 | 49,688 |
 | [Events #72](https://github.com/smeagol44/MKMSZ-Decomp/pull/72) | 17 | 23,092 | 1,699 | 410,804 | 6.7244 | 26,596 |
 | [Reactions #73](https://github.com/smeagol44/MKMSZ-Decomp/pull/73) | 14 | 11,324 | 1,713 | 422,128 | 8.1191 | 15,272 |
+| [Actions #74](https://github.com/smeagol44/MKMSZ-Decomp/pull/74) | 18 | 18,360 | 1,731 | 440,488 | 10.3805 | 0 |
 
 ## Verification
 
@@ -205,6 +206,36 @@ in reverse source order even though each matched alone. The corrected
 unit puts 8004D4C0 first and declares 8004D764 before its first call.
 Clean reruns passed all 135 tests and all three builds with all 1,701
 earlier function reports identical.
+
+## Fortress and stage actions · #74
+
+| Area | Functions | Bytes | Evidence |
+|---|---:|---:|---|
+| Fortress | 1 | 4,716 | [Boss process after the amulet](omega-fortress-boss.md) |
+| Earth | 3 | 3,168 | [Action table](omega-earth-transitions.md) and [six-frame process](omega-earth-frames.md) |
+| Fire | 1 | 1,520 | [Effects](omega-fire-effects.md) |
+| Prison and Temple | 2 | 2,052 | [Two bank-specific entry chains](omega-passages.md) |
+| Wind | 2 | 1,124 | [Push](omega-wind-push.md) and [retreat](omega-wind-retreat.md) |
+| Resident | 9 | 5,780 | [Flight](omega-partner-flight.md), [fall](omega-fall.md), [camera](omega-shake.md), [grab](omega-earth-encounter.md), [model](omega-render.md) |
+
+This is the first tree above ten points. The target is cleared by
+3,088 bytes. All three builds matched and 135 tests passed. The entire
+1,715-row report from #73 is unchanged.
+
+The Fortress call at 800490AC needs independent bank evidence.
+The amulet continuation, internal clone destinations, paired records
+and four uses of the hit result establish that context. The detached
+52-byte return belongs to this body, including the original restoration
+of the 0x58-byte frame. Returning the result in 802ED478 accounts for
+the callers' tests without changing its previous 216 bytes.
+
+The Earth action-table walk identifies the texture process through
+the loaded package and inherited frame count. The resident grab
+at 80069A20 uses an initialized s1 local to preserve the original
+boolean conversion. Its 924 bytes are classified as constrained C.
+The Wind facing helper has mixed argument setup. The callers retain
+their observed register behavior through a period C declaration. This
+is a target-specific reconstruction.
 
 ## Open work
 

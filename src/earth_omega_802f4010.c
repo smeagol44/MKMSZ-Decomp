@@ -1,0 +1,50 @@
+#include "action_calls.h"
+#include "trigger_switch.h"
+
+extern int field_8009A8E4, field_80111E44[2];
+extern int D_802F5E30;
+extern int D_802F5E34;
+extern void func_800320A4(void);
+extern void func_802F2038(void), func_802F071C(void);
+extern void controller_remove_masked(u16, u16);
+extern short field_802F5C2C[], field_802F5C58[];
+extern int field_802F5BF4[];
+extern short field_8009FBE8;
+
+void func_802F4010(void)
+{
+    int d;
+    while (player_actor->y < D_802F5E34 + 100000) {
+        d = ((int)player_actor->field14 >> 7) + ((int)player_actor->field14 >> 8);
+        if ((d > 0 && player_actor->x + d > D_802F5E30) || (d < 0 && player_actor->x + d < D_802F5E30)) {
+            player_actor->x = D_802F5E30;
+            player_actor->field14 = 0;
+        }
+        animation_rate_advance();
+        controller_wait(1);
+    }
+    if (D_802F5E30 < -0x3BF00) {
+        player_actor->x = -0x240000;
+        controller_remove_masked(0x53, 0xFFFF);
+        g_current_controller->args[6] = (u32)field_802F5C2C;
+        g_current_controller->args[7] = 0;
+        controller_clone_alloc(0x53, func_802F071C);
+        g_current_controller->args[6] = (u32)field_802F5C58;
+        g_current_controller->args[7] = 60;
+        controller_clone_alloc(0x53, func_802F071C);
+    } else {
+        player_actor->x = -0x228000;
+    }
+    trigger_window.field10 = 1;
+    D_802F5E30 = -0x2FE00;
+    field_80111E44[0] = trigger_window.field8 = trigger_window.fieldC = player_actor->field38 = player_actor->x;
+    field_80111E44[1] = trigger_window.field14 = trigger_window.field18 = field_800C2568[20].field4 * 256 - field_8009A8E4;
+    player_actor->y = player_actor->field3C = -100000;
+    g_current_controller->args[4] = 0;
+    func_800321D0(player_actor, 0xD, 0xD, 0xD, 1, -1);
+    func_800320A4();
+    field_8009FBE8 = 0;
+    g_current_controller->args[6] = (u32)field_802F5BF4;
+    controller_clone_alloc(0x15, func_802F2038);
+    func_800328FC(player_actor);
+}

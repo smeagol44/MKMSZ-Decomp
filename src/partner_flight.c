@@ -1,0 +1,96 @@
+#include "action_calls.h"
+#include "restart.h"
+
+extern int func_80015F80(u32), func_80035088(Actor *, int);
+extern void func_80062448(void), func_800625DC(void), func_80064C18(int, int, int);
+extern u16 func_8004CF3C(Actor *, u16);
+extern int texture_acquire(short, short);
+extern void texture_release(int);
+#define ACTOR (g_current_controller->actor)
+#define ARG(i) (g_current_controller->args[i])
+
+void func_8003F3A4(void)
+{
+    u32 saved = ARG(4);
+    int texture = texture_acquire(68, 64);
+    int i;
+
+    if (texture > 0) {
+        if (ACTOR->render & 0x10)
+            g_current_controller->arg0 = g_player_controller->actor->x + 0xF00u;
+        else
+            g_current_controller->arg0 = g_player_controller->actor->x - 0xF00u;
+        if (!g_current_controller->field684)
+            g_current_controller->records = (struct Pickup *)(ACTOR->y - 0x9600u);
+        else
+            g_current_controller->records = (struct Pickup *)(ACTOR->y - 0xDC00u);
+        ARG(0) = ACTOR->z;
+        ARG(1) = 16;
+        ARG(2) = 5;
+        ARG(3) = 1;
+        ARG(4) = texture;
+        controller_clone_alloc(0x100, func_80062448);
+        ARG(4) = saved;
+    }
+    for (i = 0; i < 20; i++) {
+        if (ACTOR->render & 0x10)
+            g_current_controller->arg0 = g_player_controller->actor->x + 0xF00u;
+        else
+            g_current_controller->arg0 = g_player_controller->actor->x - 0xF00u;
+        g_current_controller->records = (struct Pickup *)(ACTOR->y - 0x9600u);
+        ARG(0) = ACTOR->z;
+        ARG(1) = (func_80015F80(0x2000) - 0x1000u) << 8;
+        ARG(2) = (func_80015F80(0x1000) - 0x800u) << 8;
+        controller_clone_alloc(0x100, func_800625DC);
+    }
+    func_80064C18(0xFD, 0, func_80064FA4());
+    func_80030378(70);
+    func_80031070(3);
+    texture_release(ACTOR->texture102);
+    actor_list_remove(ACTOR, &active_actors);
+    func_80028564();
+}
+
+void func_8003F5FC(void)
+{
+    int i;
+    int result = 0x4000;
+    int speed, strike;
+    u32 phase;
+
+    if (!g_current_controller->field684) {
+        speed = 0x80000;
+        phase = 0;
+        strike = 20;
+    } else {
+        speed = 0x60000;
+        phase = -0x60000;
+        strike = 21;
+    }
+    func_80064C18(0xF0, 0, func_80064FA4());
+    for (i = 0; i < 5; i++) {
+        animation_advance((byte *)ACTOR);
+        controller_wait(2);
+    }
+    if (ARG(1) == 0x10)
+        ACTOR->field14 = -speed;
+    else
+        ACTOR->field14 = speed;
+    ACTOR->phase = phase;
+    do {
+        if (result == 0x4000)
+            result = func_8004CF3C(ACTOR, strike);
+        if (result == 0x8000) {
+            actor_clear_motion(ACTOR);
+            break;
+        }
+        animation_advance((byte *)ACTOR);
+        controller_wait(1);
+    } while (!func_80035088(ACTOR, 300));
+    if (result == 0x8000) {
+        RESUME_WITH_TARGET(func_8003F3A4);
+    }
+    texture_release(ACTOR->texture102);
+    actor_list_remove(ACTOR, &active_actors);
+    func_80028564();
+}

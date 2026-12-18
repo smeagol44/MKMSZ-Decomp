@@ -1,0 +1,340 @@
+#include "action_calls.h"
+#include "trigger_switch.h"
+#include "stage_sound.h"
+
+extern byte D_8009A8E0;
+extern short D_802F1778;
+extern void controller_remove_masked(u16, u16);
+extern short field_8009FBE8;
+extern int field_800EEC1C;
+extern Controller *field_801AE548;
+extern byte field_802C1870[];
+extern Actor *field_802C1900;
+extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern int func_8002E1FC(Controller *, u16 *);
+extern int func_800343E8(void);
+extern void func_80035578(void), func_80035FC0(void), func_80037C80(void);
+extern void func_8004F034(void), func_80062E08(void);
+extern void func_80064C18(int, int, int);
+extern signed char func_80065200(int);
+extern int func_800672B0(void), func_80067754(void);
+extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
+extern void func_80080A88(int, int, int), func_80081148(int);
+extern void func_802ED39C(void);
+extern int func_802ED478(int *);
+extern int palette_acquire(byte *, short, short);
+extern void palette_release(short);
+extern byte *pickup_resources;
+extern void player_set_horizontal_velocity(byte *, u32);
+extern int texture_acquire(short, short);
+extern void texture_release(int);
+extern void func_802ECF7C(void), func_802ED550(void);
+extern struct { byte pad[0x44]; int index; } *D_8011152C;
+extern StageSound D_802C1188;
+extern short field_800A5F8E[];
+extern signed char field_80111C6C;
+extern byte field_802F1330;
+
+/* Consecutive 0x80-byte records. Only the word at +44 is reset. */
+typedef struct {
+    byte pad0[0x44];
+    int field44;
+    byte pad48[0x38];
+} Record80;
+extern Record80 field_802F1600, field_802F1680;
+extern int field_802F1700[], field_802F1718[];
+extern byte *field_802F1774;
+extern short field_802F177A;
+
+#define BOSS field_802C1900
+#define SELF g_current_controller
+#define PLAYER g_player_controller
+#define WINDOW trigger_window
+#define STREAM ((u32 *)SELF->stream)
+#define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
+/* The frame count is little-endian. Keep the count in a local before
+ * the final signed frame comparison. */
+static __inline__ int before_last(u32 *p, short frame)
+{
+    int count = SWAP32(p[1]);
+    return frame < count - 1;
+}
+#define SET_END_FRAME() { \
+    int count = SWAP32(STREAM[1]); \
+    D_8011152C->index = count; \
+}
+
+#define PLAY_SOUND(id) { \
+    D_802C1188.params.kind = 0x100; \
+    D_802C1188.message[0xB] = 1; \
+    func_80064EC8(id, 0, func_80065200(BOSS->x), &D_802C1188.params); \
+}
+
+#define STRIKE(type) { \
+    int x; \
+    func_8002E1FC(PLAYER, &damage); \
+    x = BOSS->x; \
+    hit = type; \
+    PLAYER->saved_entry = func_8004F034; \
+    PLAYER->args[6] = x; \
+    func_8002E078((int)func_8004F034, PLAYER); \
+}
+
+void func_802ED6FC(void)
+{
+    u16 damage = (difficulty + 2) * 14;
+    Actor *actor = SELF->actor;
+    short frame;
+    u32 *stream;
+    int hit, target, step;
+
+    hit = 0;
+    controller_remove_masked(0x70, 0xFFFF);
+    SELF->type = 0x57;
+    field_802F1680.field44 = 0;
+    field_802F1600.field44 = 0;
+    WINDOW.field10 = 1;
+    WINDOW.field8 = WINDOW.fieldC = SELF->actor->x;
+    D_802F1778 = 1;
+    field_8009FBE8 = 1;
+    field_800EEC1C = 1;
+    WINDOW.field4 = 8;
+    WINDOW.field0 = 0;
+    controller_clone_alloc(0x58, func_802ED550);
+
+    /* Preserve the unchecked numeric resource IDs and their release order. */
+    actor->palette = palette_acquire(pickup_resources + 0x104, 0x100, 0) - 0x80;
+    actor->base = pickup_resources;
+    SELF->stream = pickup_resources + *(u32 *)pickup_resources;
+    actor->render &= ~0x10;
+    actor->flags &= ~0x10;
+    player_set_horizontal_velocity((byte *)actor, 0);
+    texture_release((short)SELF->actor->texture_copy);
+    SELF->actor->texture_copy = texture_acquire(0xAA, 0xC5);
+    func_80081148(1);
+    func_80064C18(0x1EB, 0, func_80065200(SELF->actor->x));
+    func_80031070(4);
+    func_80080A88(0x248, 1, (int)field_802C1870);
+
+    /* Transfer control from the original actor to the second form. */
+    BOSS->x = SELF->actor->x + 0x18B9;
+    BOSS->y = SELF->actor->y - 0x730;
+    controller_clone_alloc(0x100, func_80062E08);
+    actor_list_remove(SELF->actor, &active_actors);
+    texture_release((short)SELF->actor->texture_copy);
+    palette_release(SELF->actor->palette + 0x80);
+    BOSS->render |= 0x10;
+    BOSS->flags &= ~0x20;
+    SELF->actor = BOSS;
+    BOSS->field78 = 0x1D;
+    SELF->field654 = field_800A5F8E[0];
+    controller_clone_alloc(0x15, func_802ED39C);
+
+    func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
+    D_8011152C->index = 0x12;
+    func_80067CD0(field_802F1774, 1);
+    func_80067C34();
+    func_80067CD0(field_802F1774, 5);
+    stream = STREAM;
+    if ((func_800343E8() & 0xFFFF) == 0x4000)
+        D_8011152C->index = 0;
+    else {
+        BOSS->fieldAE = 0;
+        SET_END_FRAME();
+    }
+    do {
+        if ((short)BOSS->fieldAE == 0x400)
+            frame = func_800672B0();
+        else
+            frame = func_80067754();
+        if ((frame == 10) | (frame == 24))
+            PLAY_SOUND(0xBB);
+        controller_wait(2);
+    } while (((short)BOSS->fieldAE == 0x400 && before_last(stream, frame)) ||
+             (((short)BOSS->fieldAE == 0) & (frame >= 2)));
+    if ((short)BOSS->fieldAE == 0x400) {
+        BOSS->fieldAE = 0x800;
+        BOSS->render ^= 0x10;
+    }
+    controller_clone_alloc(0x15, func_802ECF7C);
+    while (field_8009FBE8)
+        controller_wait(2);
+    D_8011152C->index = 0;
+    func_80067CD0(field_802F1774, 0);
+    func_80067C34();
+    field_800EEC1C = 0;
+    D_8009A8E0 = 1;
+    field_802F1330 = 0;
+    D_8011152C->index = 0;
+    func_80067CD0(field_802F1774, 3);
+    stream = STREAM;
+    do {
+        frame = func_800672B0();
+        if (frame == 20) {
+            PLAY_SOUND(0xBA);
+            /* Class 0x15 child receives a word sentinel in the actor slot. */
+            SELF->actor = (Actor *)1;
+            SELF->args[6] = 1;
+            controller_clone_alloc(0x15, func_80037C80);
+            SELF->actor = BOSS;
+            func_80001F8C(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
+        }
+        if (!hit && (frame == 19 || frame == 20) &&
+            func_802ED478(field_802F1700) == 0x8000)
+            STRIKE(1);
+        controller_wait(2);
+    } while (before_last(stream, frame));
+
+    D_8011152C->index = 0;
+    func_80067CD0(field_802F1774, 4);
+    if (BOSS->render & 0x10) {
+        target = -0x4BAF0;
+        step = -0x6A4;
+    } else {
+        target = 0x4BAF0;
+        step = 0x6A4;
+    }
+    /* Approach the selected edge. A hit reverses the step for part
+     * of animation 6 before the attack resumes. */
+    player_actor->fieldEC = 25;
+    while ((short)SELF->field654 > 0 && PLAYER->field654 && !field_802F177A &&
+           ((target < 0 && BOSS->x > target) || (target > 0 && BOSS->x < target))) {
+        frame = func_800672B0();
+        if ((frame == 17) | (frame == 37))
+            PLAY_SOUND(0xBB);
+        if ((frame == 20) | (frame == 40)) {
+            PLAY_SOUND(0xBA);
+            SELF->actor = (Actor *)1;
+            SELF->args[6] = 1;
+            controller_clone_alloc(0x15, func_80037C80);
+            func_80001F8C(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
+            SELF->actor = BOSS;
+        }
+        if (frame == 1)
+            hit = 0;
+        if ((!field_802F177A & (hit != 1)) && ((frame == 38) | (frame == 39) | (frame == 40)) &&
+            func_802ED478(field_802F1700) == 0x8000)
+            STRIKE(1);
+        if ((!field_802F177A & (hit != 2)) && ((frame == 18) | (frame == 19) | (frame == 20)) &&
+            func_802ED478(field_802F1718) == 0x8000)
+            STRIKE(2);
+        if (field_802F1330) {
+            WINDOW.field10 = 1;
+            field_8009FBE8 = 1;
+            field_800EEC1C = 1;
+            WINDOW.field8 = WINDOW.fieldC = BOSS->x;
+            WINDOW.field4 = 0x20;
+            WINDOW.field0 = 0;
+            SELF->field654 -= field_800A5F8E[0] / 5 + 1;
+            if ((short)SELF->field654 < 0)
+                SELF->field654 = 0;
+            if ((short)SELF->field654 <= 0)
+                break;
+            func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
+            field_802F1330 = 0;
+            func_80067CD0(field_802F1774, 6);
+            D_8011152C->index = 0;
+            stream = STREAM;
+            do {
+                frame = func_800672B0();
+                if ((frame == 10) | (frame == 17))
+                    PLAY_SOUND(0xBB);
+                if (frame < 17)
+                    BOSS->x -= step;
+                controller_wait(2);
+            } while (before_last(stream, frame));
+            field_8009FBE8 = 0;
+            WINDOW.field10 = 0;
+            WINDOW.field0 = 0;
+            field_800EEC1C = 0;
+            D_8011152C->index = 0;
+            func_80067CD0(field_802F1774, 3);
+            stream = STREAM;
+            do {
+                frame = func_800672B0();
+                if ((!field_802F177A & !hit) && (frame == 19 || frame == 20) &&
+                    func_802ED478(field_802F1700) == 0x8000)
+                    STRIKE(1);
+                controller_wait(2);
+            } while (before_last(stream, frame));
+            D_8011152C->index = 0;
+            func_80067CD0(field_802F1774, 4);
+        } else {
+            BOSS->x += step;
+            controller_wait(2);
+        }
+    }
+
+    /* End the approach and choose the closing animation. */
+    func_80067CD0(field_802F1774, 3);
+    SET_END_FRAME();
+    func_80067BF4();
+    WINDOW.field10 = 1;
+    field_8009FBE8 = 1;
+    WINDOW.field8 = WINDOW.fieldC = BOSS->x;
+    WINDOW.field4 = 8;
+    WINDOW.field0 = 0;
+    if (!field_802F177A || !PLAYER->field654) {
+        if (!PLAYER->field654)
+            func_80067CD0(field_802F1774, 5);
+        else {
+            func_80067CD0(field_802F1774, 7);
+            func_80081148(1);
+            func_80080A88(0x249, 1, (int)field_802C1870);
+            func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
+        }
+        stream = STREAM;
+        if (BOSS->render & 0x10)
+            D_8011152C->index = 0;
+        else {
+            BOSS->fieldAE = 0x400;
+            SET_END_FRAME();
+        }
+        do {
+            if ((short)BOSS->fieldAE != 0x400)
+                frame = func_800672B0();
+            else
+                frame = func_80067754();
+            if (frame == 10 || (frame == 24 && PLAYER->field654) ||
+                (frame == 28 && !PLAYER->field654))
+                PLAY_SOUND(0xBB);
+            controller_wait(2);
+        } while (((short)BOSS->fieldAE != 0x400 && before_last(stream, frame)) ||
+                 (((short)BOSS->fieldAE == 0x400) & (frame >= 2)));
+        if ((short)BOSS->fieldAE != 0x400)
+            BOSS->fieldAE = 0x400;
+    }
+    if ((short)SELF->field654 <= 0) {
+        field_801AE548 = 0;
+        BOSS->fieldAE = 0;
+        func_80064C18(0x22E, 0, func_80065200(BOSS->x));
+        D_8011152C->index = 0;
+        func_80067CD0(field_802F1774, 8);
+        func_80067C34();
+        field_8009FBE8 = 0;
+        field_800EEC1C = 0;
+        BOSS->z = -1;
+        WINDOW.field10 = 0;
+        WINDOW.field0 = 0;
+        func_80081148(1);
+        func_80080A88(0x24A, 1, (int)field_802C1870);
+        while (!field_802F177A)
+            controller_wait(2);
+        controller_wait(60);
+        field_80111C6C = 1;
+        SELF->arg0 = 1;
+        controller_clone_alloc(0x15, func_80035FC0);
+        func_80028564();
+    }
+    func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
+    D_8011152C->index = 0;
+    func_80067CD0(field_802F1774, 1);
+    func_80067C34();
+    SELF->arg0 = 1;
+    if (!PLAYER->field654)
+        controller_clone_alloc(0x15, func_80035578);
+    else
+        controller_clone_alloc(0x15, func_80035FC0);
+    for (;;)
+        func_80067C34();
+}

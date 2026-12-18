@@ -1,0 +1,65 @@
+#include "action_calls.h"
+
+extern u16 func_8004CF3C(Actor *a, u16 index);
+extern void func_80064C18(int slot, int arg, int value);
+extern void func_80064D78(int slot);
+extern void func_802F4BB4(int *v);
+
+/* Resident 8000C450 calls this no-argument Wind action for kind 8. */
+void func_802F4BF8(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int i;
+    int push;
+    int result = 0x4000;
+
+    func_80032880(actor);
+    func_8002FE54(1, 6);
+    for (i = 0; i < 3; i++) {
+        animation_advance((byte *)actor);
+        controller_wait(1);
+    }
+    func_8002FE54(1, 7);
+    for (i = 0; i < 10; i++) {
+        animation_advance((byte *)actor);
+        controller_wait(1);
+    }
+    func_80064C18(0x76, 0, 0x40);
+    func_8002FE54(1, 0xB);
+    for (i = 0; i < 3; i++) {
+        animation_advance((byte *)actor);
+        controller_wait(1);
+    }
+    if (actor->x < g_player_controller->actor->x)
+        push = -0x110000;
+    else
+        push = 0x110000;
+    func_80064C18(0x77, 0, 0x40);
+    func_8002FE54(1, 0xC);
+    g_current_controller->actor->flags |= 0x2000;
+    g_current_controller->action = 0x117;
+    /* Once a result other than 0x4000 is seen, stop testing for hits.
+     * Only 0x8000 also ends the animation loop immediately. */
+    for (i = 0; i < 50; i++) {
+        if (result == 0x4000)
+            result = func_8004CF3C(g_current_controller->actor, 0xC);
+        if (result == 0x8000)
+            break;
+        animation_advance((byte *)actor);
+        controller_wait(1);
+        func_802F4BB4(&push);
+    }
+    func_80064D78(0x77);
+    func_80064D78(0x76);
+    g_current_controller->actor->flags &= ~0x2000;
+    g_current_controller->action = 0;
+    func_8002FE54(1, 7);
+    for (i = 0; i < 5; i++) {
+        animation_advance((byte *)actor);
+        controller_wait(1);
+    }
+    for (i = 0; i < 3; i++) {
+        animation_advance((byte *)actor);
+        controller_wait(2);
+    }
+}

@@ -143,3 +143,54 @@ live from the selected branch removed a redundant pointer reload.
 ```sh
 python3 tools/workbench.py check overlay_bridge 802F18E0 802F1B00 src/bridge_recoil.c --dir build/check-bridge-recoil
 ```
+
+## Temple 802EE650–802EE9B8 (872 bytes)
+
+The after-return candidate has an independent incoming call. On the
+load path of the matched global setup 8000E0E0 (stage ID zero,
+802E72C8 clear), file A0 is loaded at 802ECE30, followed by the two
+cache routines 8008EA30 and 8008E980 with end 802F1AE0. 8000E618
+calls 802EE650 directly. The bank assignment is supported by this
+fresh load. No inference about resident bytes on the reuse path is
+needed. The function returns before the next Temple entry at 802EE9B8.
+
+The start process initializes the two 256-byte flag arrays in
+descending order and 400 halfword slots at stride eight. Indexed
+writes through a local array pointer with a separate fill value
+match the descending pointer loops without forming a C pointer below
+the first element. Selector 5 moves the same Y entries as 802EF9BC,
+by 870 units at once. The four clones at 802EFCC4 inherit IDs
+137–13A hex in argument 6, depth 324 in argument 7 and delay 60 in
+the actor word. The matched child reads those words accordingly.
+The manager uses the Temple pickup table with count 7 or 4 by
+signed difficulty. No clone return is dereferenced.
+
+```sh
+python3 tools/workbench.py check overlay_temple 802EE650 802EE9B8 src/temple_setup.c --dir build/check-temple-setup
+```
+
+## Prison 802EDBAC–802EE048 (1,180 bytes)
+
+The matched global setup 8000FF28 sets stage ID 4. With 802E72C8
+clear it loads file 9F at 802ECE30, calls 8008EA30 and 8008E980
+with end 802F2720 and clears the tail at 802F26D0. At 800104A8 it
+directly calls 802EDBAC. This proves an incoming Prison edge for
+the after-return candidate on the fresh-load path. The reuse path
+is outside that argument. The ordinary return precedes the confirmed
+same-bank 802EE048. No incoming parameter is required.
+
+This initializes the same pair of byte arrays as Temple. The
+positive-count scan retains the last qualifying index, including
+the original lack of a default assignment for an empty scan. Four
+selector paths clone the Prison process 802ECE30 with the integer
+arguments documented above. Selector 2 is read again after cloning.
+Four texture acquisitions precede the five 0x56 clones. Their data
+addresses are 0x58 apart but the middle two of the first three are
+launched in reverse address order. Separate labels retained the
+stock load sequences. Pickup count is ten and selectors 5 through
+9 start 802ED5C8. Expressing that inclusive range directly matched
+the unsigned halfword load at the end.
+
+```sh
+python3 tools/workbench.py check overlay_prison 802EDBAC 802EE048 src/prison_setup.c --dir build/check-prison-setup
+```

@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_802F360C(Actor *);
+#include "wind_facing.h"
 extern int animation_advance(Actor *);
 extern void func_802F3698(int, int, int);
 

@@ -1,9 +1,9 @@
 #include "actors.h"
-extern void func_802F360C(void);
+#include "wind_facing.h"
 extern int animation_advance(Actor *);
 extern void func_802F3698(int, int, int);
 extern void func_802F3B20(int, int);
-extern void func_802F3CBC(int, int);
+extern void func_802F3CBC(int *, int);
 extern void func_802F38E8(int, int);
 extern void func_802F3B94(int count, int vel, int target);
 extern int func_80015F80(unsigned int n);
@@ -20,7 +20,7 @@ void func_802F3EEC(int count, int a, int b)
         func_802F3698(a, b, 2);
         func_802F3B20(a, b);
         if (ABS(actor->x - g_player_controller->actor->x) < 0x10400) {
-            func_802F3CBC(a, b);
+            func_802F3CBC((int *)a, b);
             return;
         }
         if (ABS(actor->x - g_player_controller->actor->x) > 0x22600) {
