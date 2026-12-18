@@ -227,3 +227,15 @@ ps1-panel:
 pc:
 	@echo "PC is reserved for architecture work. No native game target exists." >&2
 	@exit 2
+
+.PHONY: quality constraints source-audit portability
+quality: constraints source-audit portability
+
+constraints:
+	$(PYTHON) tools/register_constraints.py
+
+source-audit:
+	$(PYTHON) tools/source_audit.py $(if $(AUDIT_BASE),--against "$(AUDIT_BASE)")
+
+portability:
+	$(PYTHON) tools/portability.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
