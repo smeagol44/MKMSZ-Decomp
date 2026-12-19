@@ -1972,3 +1972,10 @@ start	end	unit	name	status	compiler	scope
 80003B54	80003E68	decision_resume	func_80003B54	match	gcc	global
 802ED7A8	802EDC04	water_trigger_scan	func_802ED7A8	match	gcc	overlay_water
 802EF304	802EF564	fortress_awards	func_802EF304	match	gcc	overlay_fortress
+8005ACA0	8005AE80	capture_offsets	func_8005ACA0	match	gcc	global
+8005F54C	8005F6D0	triple_limits	func_8005F54C	match	gcc	global
+8005DA5C	8005DC10	scale_triples	func_8005DA5C	match	gcc	global
+8005DC10	8005DDC4	scale_triples	func_8005DC10	match	gcc	global
+80063388	8006352C	slot_probe	func_80063388	match	gcc	global
+8005DDC4	8005DDF8	follow_actor	func_8005DDC4	match	gcc	global
+8005DDF8	8005DEF4	follow_actor	func_8005DDF8	match	gcc	global

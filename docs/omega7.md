@@ -11,6 +11,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | Intake | 0 | 0 | 1,960 | 567,004 | 69.8360% | 82,524 |
 | 1 | 5 | 1,964 | 1,965 | 568,968 | 70.0779% | 80,560 |
 | 2 | 6 | 5,040 | 1,971 | 574,008 | 70.6987% | 75,520 |
+| 3 | 7 | 2,464 | 1,978 | 576,472 | 71.0021% | 73,056 |
 
 ## Verification
 
@@ -56,3 +57,19 @@ paths described in the ledger. They ignore clone results.
 The 640-byte [aim trial](../experiments/omega7/aim.c) reproduced
 the instructions, including both divide traps. The possible signed
 overflow keeps it outside the manifest and all totals above.
+
+## Batch 3 · Cross-build entry evidence
+
+Seven previously unanchored N64 functions now have independent evidence
+for their boundaries. The [byte scalers](omega7-scaling.md) have 13
+direct calls across the two PS1 entries. The [capture and triple routines](omega7-paired.md)
+and [three processes](omega7-loops.md) use ordered surrounding frames
+and distinctive behavior across independent builds. Live N64 use remains
+unknown. See the individual reports for required inputs and differences.
+The neighboring holds at 8005D9EC and 80063080 stay in assembly.
+
+All seven functions in five units match with GCC -O2. The two replay
+commands exercised 37 scripted cases per machine and another 15 on N64,
+including empty and occupied pools. In particular, 8005DDF8 explicitly
+transfers control on allocation failure. No new allocator guarantee or
+platform equivalence is assumed.
