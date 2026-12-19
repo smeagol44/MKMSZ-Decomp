@@ -11,6 +11,8 @@ import subprocess
 
 from pycparser import c_ast as ast, c_generator, c_parser
 
+from layout import BASE
+
 
 def parse(path, parser):
     # Retain cpp source coordinates. Empty GNU constraints are audited separately.
@@ -56,6 +58,52 @@ def signature(t, aliases):
     return result + "(" + ",".join(args) + ")"
 
 
+def object_shape(t, aliases):
+    """Keep element width and signedness across array/typedef layers."""
+    if isinstance(t, ast.ArrayDecl):
+        return "array(" + object_shape(t.type, aliases) + ")"
+    if isinstance(t, ast.TypeDecl):
+        return object_shape(t.type, aliases)
+    if isinstance(t, ast.IdentifierType) and len(t.names) == 1 and t.names[0] in aliases:
+        return object_shape(aliases[t.names[0]], aliases)
+    return shape(t, aliases)
+
+
+def link_labels(path):
+    """Read the repository's absolute assignments, failing closed on new syntax."""
+    labels = {}
+    script = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
+    for line in script.splitlines():
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"\s*(\w+)\s*=\s*0x([a-fA-F0-9]{8})\s*;\s*", line)
+        if not match:
+            raise ValueError(f"{path}: unsupported linker statement {line!r}")
+        name, address = match[1], int(match[2], 16)
+        if labels.setdefault(name, address) != address:
+            raise ValueError(f"{path}: conflicting labels for {name}")
+    return labels
+
+
+def object_key(name, scopes, labels):
+    """A mixed unit must resolve in every scope to exactly one storage key."""
+    keys = set()
+    for scope in scopes:
+        address = labels[scope].get(name, labels["global"].get(name))
+        if address is None:
+            return None
+        # A resident unit can reference an overlay's address too. Do not
+        # infer a particular loaded stage from the spelling of its label.
+        owner = "global" if address < BASE else scope
+        keys.add(f"{owner}/{address:08X}")
+    return next(iter(keys)) if len(keys) == 1 else None
+
+
+def disagreements(groups):
+    return {key: {kind: sorted(locs) for kind, locs in sorted(group.items())}
+            for key, group in sorted(groups.items()) if len(group) > 1}
+
+
 class Sites(ast.NodeVisitor):
     """Count distinct source coordinates, including headers once."""
 
@@ -86,7 +134,7 @@ class Sites(ast.NodeVisitor):
         self.shift(node, node.rvalue)
 
 
-def audit(files, manifest):
+def audit(files, manifest, config=Path("config")):
     parser = c_parser.CParser()
     generator = c_generator.CGenerator()
     owners = {(r["unit"], r["name"]): r["scope"] for r in manifest}
@@ -99,6 +147,12 @@ def audit(files, manifest):
     resident_names = {name for (_, name), scope in owners.items() if scope == "global"}
     declarations = defaultdict(lambda: defaultdict(set))
     objects = set()
+    labels = {"global": link_labels(config / "symbols.ld")}
+    for scope in set(owners.values()) - {"global"}:
+        script = config / (scope + ".ld")
+        labels[scope] = link_labels(script) if script.exists() else {}
+    storage = defaultdict(lambda: defaultdict(set))
+    unresolved = defaultdict(set)
     bodies = defaultdict(list)
     sites = Sites()
     sizes = Counter()
@@ -117,6 +171,14 @@ def audit(files, manifest):
             if not isinstance(d.type, ast.FuncDecl):
                 if d.name and "extern" in d.storage:
                     objects.add(d.name)
+                    kind = object_shape(d.type, aliases)
+                    if kind == "function":  # A typedef can hide a function declaration.
+                        continue
+                    address = object_key(d.name, scopes[path.stem], labels)
+                    if address is None:
+                        unresolved[d.name].add(str(d.coord))
+                    else:
+                        storage[address][kind].add(f"{d.name} @ {d.coord}")
                 continue
             key = path.stem, d.name
             if is_body and key in owners:
@@ -141,8 +203,6 @@ def audit(files, manifest):
             declarations[scope + "/" + d.name][signature(d.type, aliases)].add(str(d.coord))
     if definitions != set(owners):
         raise ValueError(sorted(set(owners) - definitions))
-    conflicts = {name: {sig: sorted(locs) for sig, locs in sorted(group.items())}
-                 for name, group in sorted(declarations.items()) if len(group) > 1}
     ids = {r["name"] for r in manifest if re.fullmatch(r"func_[0-9a-fA-F]{8}", r["name"])}
     files_by_type = {folder: dict(sorted(Counter(p.suffix for p in Path(folder).rglob("*")
                                                 if p.is_file() and "__pycache__" not in p.parts).items()))
@@ -158,23 +218,26 @@ def audit(files, manifest):
         "single_function_units": sum(n == 1 for n in sizes.values()),
         "largest_units": sizes.most_common(10),
         "external_function_groups": len(declarations),
-        "signature_review": conflicts,
+        "signature_review": disagreements(declarations),
+        "external_object_groups": len(storage),
+        "object_review": disagreements(storage),
+        "unresolved_objects": {name: sorted(locs) for name, locs in unresolved.items()},
         "duplicate_bodies": sorted(sorted(v) for v in bodies.values() if len(v) > 1),
         "locations": {k: sorted(v) for k, v in sites.sites.items()},
     }
 
 
-def new_signatures(old, current):
+def new_signatures(old, current, field="signature_review"):
     """Track new disagreements by symbol and shape, ignoring line movement."""
-    previous = old["signature_review"]
+    previous = old[field]
     return {name: sorted(set(group) - set(previous.get(name, {})))
-            for name, group in current["signature_review"].items()
+            for name, group in current[field].items()
             if set(group) - set(previous.get(name, {}))}
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--against", type=Path, help="fail for new signature differences")
+    cli.add_argument("--against", type=Path, help="fail for new function or object shape disagreements")
     output = Path("build/source-audit.json")
     args = cli.parse_args()
     with open("config/functions.tsv") as f:
@@ -187,8 +250,14 @@ if __name__ == "__main__":
     output.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
     print(report["manifest_functions"], "functions in", report["units"], "translation units")
     print(len(report["signature_review"]), "signature groups for review")
+    print(len(report["object_review"]), "of", report["external_object_groups"],
+          "object groups for review,", len(report["unresolved_objects"]), "unresolved names")
     print({k: len(v) for k, v in report["locations"].items()}, output)
     if previous is not None:
         changes = new_signatures(previous, report)
+        if "object_review" not in previous:
+            print("Earlier report has no object baseline. Comparing function signatures only.")
+        else:
+            changes.update(new_signatures(previous, report, "object_review"))
         if changes:
             raise SystemExit("review new signature disagreements: " + json.dumps(changes))
