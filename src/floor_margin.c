@@ -1,6 +1,4 @@
-#include "actors.h"
-
-extern byte *field_800C2568;
+#include "trigger_switch.h"
 
 /* Floor records and signed endpoint offsets also appear in 8004B71C.
  * Keep address arithmetic in guest words, including the count - 1 case. */
