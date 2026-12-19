@@ -56,6 +56,53 @@ Additional callers that reuse a known conflicting shape can pass. The
 check does not freeze line numbers or reject repairs. Review call sites
 before replacing a baseline.
 
+### Omega VI · External storage review
+
+On the unchanged N64 inputs of c4710c7, the same `make source-audit` pass
+resolved **1,358 scoped storage addresses**. Of 70 groups with multiple
+coarse shapes, 55 used one spelling and 15 involved aliases. Ten included
+both a pointer and a 32-bit scalar. Another 27 had exactly two scalar
+shapes differing only in signedness. Review these as leads. Overlapping
+views and end labels can intentionally share an address.
+
+```sh
+PYTHONPATH=tools python3 -m unittest discover -s tests -p test_object_audit.py
+make source-audit
+python3 - <<'PYTHON'
+import json
+with open("build/source-audit.json") as source:
+    report = json.load(source)
+print(report["object_review"]["global/800A81F4"])
+PYTHON
+```
+
+For example, [the setter unit](../src/audio_value.c) declares
+`field_800A81F4` as signed char and [the voice header](../src/audio_voice.h)
+declares it as unsigned char. [One consumer](../src/audio_800871DC.c)
+tests for zero. That test cannot decide the signedness, nor can the
+setter argument alone. Check the load widths and uses across callers
+before changing a shared declaration.
+
+* `external_object_groups` counts file-scope extern addresses from
+  absolute assignments in `config/symbols.ld` and the unit's overlay
+  script, with the latter applied last. Below 802ECE30, imports share
+  resident identity. At and above that boundary the consuming scope
+  stays in the key, even for labels declared in the global script.
+  This conservative split can miss shared high-memory objects.
+* `object_review` keeps each disagreeing shape, spelling and source
+  coordinate. Repeated includes count once per key. Array nesting and
+  element shapes survive typedefs. Bounds, pointer targets, qualifiers,
+  aggregate layouts, actual use and relocations are outside this check.
+  Only identical starting addresses are compared.
+* `unresolved_objects` lists 22 names with at least one declaration
+  lacking a unique address and scope across the unit's banks. These
+  declarations are excluded from comparisons. The tool does not guess
+  an address from a suffix.
+* `AUDIT_BASE` also rejects new shape disagreements by scoped address
+  when the saved report includes `object_review`. A pre-Omega VI
+  baseline still checks function signatures and prints a notice.
+  New aliases repeating an existing shape can pass.
+
 ### Source findings
 
 * **Calling conventions.** [The controller definition](../src/controller_io.c)
