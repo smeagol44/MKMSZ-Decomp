@@ -38,19 +38,26 @@ def parse(lines):
                 and re.fullmatch("[0-9A-F]{8}", addr), f"bad IDO BSS entry {line}")
         start = int(addr, 16)
         fields = {}
-        end = 0
-        for item in layout.split(","):
+        items = layout.split(",")
+        # An isolated unit can start partway through a word of the
+        # original BSS. Only the referenced fields belong to this block.
+        prefix = 0
+        if re.fullmatch(r"pad[1-3]", items[0]):
+            prefix = int(items.pop(0)[-1])
+            require(start % 4 == 0 and items, f"bad IDO BSS prefix {line}")
+        end = prefix
+        for item in items:
             require(re.fullmatch("[0-9A-F]{1,4}:[124]", item), f"bad IDO BSS field {item}")
             offset, width = int(item[:-2], 16), int(item[-1])
             require(end <= offset < 0x8000 and not (start + offset) % width
-                    and (fields or offset == 0), f"bad IDO BSS offset {line}")
+                    and (fields or offset == prefix), f"bad IDO BSS offset {line}")
             fields[offset] = width
             end = offset + width
         block = Block(start, fields)
         require(0x800B43C0 <= start and start + block.size <= BASE
                 and (start + 0x8000) >> 16 == (start + end - 1 + 0x8000) >> 16,
                 f"outside supported resident BSS range {line}")
-        used = range(start, start + end)
+        used = range(start + prefix, start + end)
         require(occupied.isdisjoint(used), f"overlapping IDO BSS {line}")
         occupied.update(used)
         result[name] = block

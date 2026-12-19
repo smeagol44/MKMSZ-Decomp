@@ -15,6 +15,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 4 | 8 | 4,004 | 1,986 | 580,476 | 71.4953% | 69,052 |
 | 5 | 5 | 4,916 | 1,991 | 585,392 | 72.1008% | 64,136 |
 | 6 | 2 | 2,304 | 1,993 | 587,696 | 72.3846% | 61,832 |
+| 7 | 5 | 824 | 1,998 | 588,520 | 72.4860% | 61,008 |
 
 ## Verification
 
@@ -153,3 +154,14 @@ python3 tools/trace_image_dispatch.py "$ROM"
 python3 tools/trace_water_motion.py "$ROM"
 python3 tools/trial.py "$ROM" image_dispatch fighter_decoder water_motion water_setup
 ```
+
+## Batch 7 · Sequence commands
+
+[Two parameter launchers and two slot resets](omega7-sequence.md)
+add 512 bytes. The second driver's [voice handler](ido-bss.md) adds
+312. The ten outputs in eight units matched. Three functions use IDO
+and two use GCC. The IDO placement check now permits an explicit
+unowned leading gap before the first referenced private field. A new
+synthetic test rejects bad alignment, overlaps and access to the gap.
+No static storage earns matching credit. The existing selector and
+allocator holds remain in effect.
