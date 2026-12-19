@@ -247,4 +247,4 @@ footer .keyline {margin-top:16px;font-size:12px}
 @media(prefers-reduced-motion:reduce) {
   * {scroll-behavior:auto!important;transition:none!important}
 }
-#tooltip {position:absolute;pointer-events:none;max-width:100%;padding:4px 8px;border-radius:4px;background:#132d42;border:1px solid #316077;color:#9ce5ff;font:11px/1.4 var(--mono);box-shadow:0 2px 6px #06111f66}
+#tooltip {position:absolute;width:max-content;pointer-events:none;max-width:100%;padding:4px 8px;border-radius:4px;background:#132d42;border:1px solid #316077;color:#9ce5ff;font:11px/1.4 var(--mono);box-shadow:0 2px 6px #06111f66}

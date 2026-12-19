@@ -50,7 +50,8 @@ def exercise(browser, width):
     assert get("#hits tr").count() == 8
     get("#scope").select_option("overlay_fire")
     assert get("#hits tr").count() == 1
-    assert "Fire" in get("#detail").inner_text()
+    assert "Fire" in get("#detail").inner_text(), get("#detail").inner_text()
+    assert get("#map .tile:not(.dim)").count() == 1
     get("#all").click()
     get("#status").select_option("match")
     get("#compiler").select_option("gcc")

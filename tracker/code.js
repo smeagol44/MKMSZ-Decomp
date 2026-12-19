@@ -70,7 +70,7 @@ function explorer() {
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${attrs}/>`;
   }
   function drawMap() {
-    plotted = blocks.filter(b => !scope || b.scope === scope);
+    plotted = blocks.filter(b => !scope || b.scope === scope.id);
     const boxes = plotted.map((b,i) =>
       rect(scope ? b.zoom : b.box, `class="tile" data-index="${i}" tabindex="-1" role="button" fill="${colors[b.status]}"
         aria-label="${esc(b.area)} ${esc(b.name)}, ${hex(b.start)} to ${hex(b.end)}, ${b.size} bytes, ${labels[b.status]}"`));
