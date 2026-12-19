@@ -102,6 +102,7 @@ typedef struct {
     SequenceVoice *voices;
 } SequenceState;
 extern SequenceState *sequence_state;
+extern SequenceState *func_8007DD54(void);
 extern int func_8007EC4C(unsigned char *, int, int, int, int);
 extern unsigned char field_800A8017;
 extern int func_8007DDAC(int id), func_8007DD88(void);

@@ -2096,3 +2096,12 @@ start	end	unit	name	status	compiler	scope
 8004D18C	8004D1B4	projectile_tests	func_8004D18C	match	gcc	global
 8003ACB0	8003AD68	step_controller	func_8003ACB0	match	gcc	global
 80086344	80086688	audio_80086344	func_80086344	match	ido	global
+80083EE0	80084080	audio_status_tables	func_80083EE0	match	ido	global
+80084080	8008421C	audio_status_tables	func_80084080	match	ido	global
+8008421C	80084268	audio_status_tables	func_8008421C	match	ido	global
+80084268	80084404	audio_status_tables	func_80084268	match	ido	global
+80084404	800845A0	audio_status_tables	func_80084404	match	ido	global
+80081410	800814C8	audio_active_queries	func_80081410	match	ido	global
+800814C8	800815B4	audio_active_queries	func_800814C8	match	ido	global
+800815B4	8008166C	audio_active_queries	func_800815B4	match	ido	global
+8008166C	80081758	audio_active_queries	func_8008166C	match	ido	global
