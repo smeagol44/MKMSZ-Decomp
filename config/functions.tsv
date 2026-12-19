@@ -1999,3 +1999,6 @@ start	end	unit	name	status	compiler	scope
 800649A0	800649D8	audio_sequence_params	func_800649A0	match	gcc	global
 80084F34	80085000	audio_80084F34	func_80084F34	match	ido	global
 80085000	800850CC	audio_80085000	func_80085000	match	ido	global
+8001B1CC	8001B53C	scene_faces	func_8001B1CC	match	gcc	global
+8000BA60	8000BB00	floor_margin	func_8000BA60	match	gcc	global
+8003AEE8	8003B004	trigger_height	func_8003AEE8	match	gcc	global

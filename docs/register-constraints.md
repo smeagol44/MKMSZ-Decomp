@@ -39,6 +39,7 @@ remain separate checks.
 | global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
 | global/8000322C | [func_8000322C](../src/image_dispatch.c) | `tmp=$2 start=$17 :"=r"(start) :::"memory" :::"memory"` | State. Capture s1 before the tag check. Only an unsupported tag returns it. Use v0 for the cursor load. Keep the two alignment stores on separate paths. |
 | global/80003428 | [func_80003428](../src/stream_type4.c) | `flags=$11 :"=r"(data):"0"(data) :"=r"(flags):"0"(flags)` | Lifetime. Keep separate initialized payload and flag cursors before parsing. |
+| global/8000BA60 | [func_8000BA60](../src/floor_margin.c) | `offset=$7 c=$4 table=$5 index=$3 base=$4 crossed=$2 volatile` | Lifetime. Keep margin live as a1 becomes the floor table. Reuse a0 for the endpoint base and retain the conditional result branch. |
 | global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
 | global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
 | global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
@@ -58,6 +59,7 @@ remain separate checks.
 | global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [func_80037CD0](../src/texture_groups.c) | `advance×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
+| global/8003AEE8 | [func_8003AEE8](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
