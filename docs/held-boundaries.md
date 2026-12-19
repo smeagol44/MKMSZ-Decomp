@@ -1,4 +1,8 @@
-# Three global boundaries on hold
+# Three historical global boundary holds
+
+[Omega VIII](omega8-gameplay.md) adds independent PS1 evidence for
+80026B70 and its successor. The other two entries remain held. The
+following diagnostic records the original review.
 
 ## Mark’s stock-ROM diagnostic
 

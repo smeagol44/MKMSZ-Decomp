@@ -1,0 +1,134 @@
+#include "action_calls.h"
+
+extern u32 field_800C11D8;
+extern int func_80015F80(unsigned int), func_800343E8(void);
+extern void func_8002EB38(void), func_8002FF50(void), func_8002FB08(void);
+extern void func_80031C10(void), func_80034658(void);
+extern void func_80032E9C(void), func_80032EBC(void);
+extern void func_80032F7C(void), func_80032F9C(void);
+
+static __inline__ int distance(Actor *actor)
+{
+    return (int)((u32)actor->x - player_actor->x) >> 8;
+}
+
+static __inline__ void advance(void)
+{
+    animation_rate_advance();
+    controller_wait(1);
+}
+
+static __inline__ void check_facing(void)
+{
+    if ((u16)func_800343E8() == 0x4000)
+        func_80031C10();
+}
+
+void func_8002F5CC(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int dx, choice_or_ticks;
+
+    actor_clear_motion(actor);
+    func_80034658();
+    g_current_controller->action = 0;
+    for (;;) {
+        func_80015F80(32);
+        func_8002FF50();
+        actor_clear_motion(actor);
+        while (field_800C11D8 || !g_player_controller)
+            advance();
+        while (!g_current_controller->field6CE) {
+            dx = distance(actor);
+            if (dx > 128)
+                break;
+            advance();
+        }
+        dx = distance(actor);
+        if (dx > 128) {
+            check_facing();
+            func_8002EB38();
+            if (distance(actor) > 96) {
+                do {
+                    advance();
+                } while (distance(actor) > 96);
+            }
+            continue;
+        }
+        if (dx < -128) {
+            check_facing();
+            func_8002EB38();
+            if (distance(actor) < -96) {
+                do {
+                    advance();
+                } while (distance(actor) < -96);
+            }
+            continue;
+        }
+
+        actor_clear_motion(actor);
+        check_facing();
+        choice_or_ticks = func_80015F80(256);
+        if (choice_or_ticks > 180)
+            func_80032F9C();
+        else if (choice_or_ticks > 120)
+            func_80032EBC();
+        else if (choice_or_ticks > 64)
+            func_80032E9C();
+        else
+            func_80032F7C();
+        choice_or_ticks = func_80015F80(256);
+        func_8002FF50();
+        while (choice_or_ticks--)
+            advance();
+    }
+}
+
+void func_8002F8C4(void)
+{
+    Actor *actor = g_current_controller->actor;
+    int dx, ticks;
+
+    actor_clear_motion(actor);
+    func_80034658();
+    g_current_controller->action = 0;
+    for (;;) {
+        func_80015F80(32);
+        func_8002FF50();
+        actor_clear_motion(actor);
+        while (field_800C11D8 || !g_player_controller)
+            advance();
+        while (!g_current_controller->field6CE) {
+            dx = distance(actor);
+            if (dx > 128)
+                break;
+            advance();
+        }
+        dx = distance(actor);
+        if (dx > 128) {
+            func_8002EB38();
+            if (distance(actor) > 96) {
+                do {
+                    advance();
+                } while (distance(actor) > 96);
+            }
+            continue;
+        }
+        if (dx < -128) {
+            func_8002EB38();
+            if (distance(actor) < -96) {
+                do {
+                    advance();
+                } while (distance(actor) < -96);
+            }
+            continue;
+        }
+
+        actor_clear_motion(actor);
+        func_8002FB08();
+        ticks = func_80015F80(256);
+        func_8002FF50();
+        while (ticks--)
+            advance();
+    }
+}
