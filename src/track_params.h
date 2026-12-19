@@ -25,3 +25,4 @@ extern void func_80082A88(SequenceTrack *, int);
 extern void func_80082AE0(SequenceTrack *, int);
 extern void func_80080ADC(SequenceTrack *, TrackParams *);
 extern void func_80080DC8(int, TrackParams *);
+extern void func_800834BC(int, int, int, TrackChange);

@@ -116,12 +116,22 @@ typedef struct {
     void (*command7)(SequenceTrack *);
     int pad20;
     void (*command9)(SequenceTrack *);
-    int pad28[2];
+    void (*command10)(SequenceTrack *);
+    void (*command11)(SequenceTrack *);
     void (*update)(SequenceTrack *);
     void (*command13)(SequenceTrack *);
-    int pad38[3];
+    void (*command14)(SequenceTrack *);
+    void (*command15)(SequenceTrack *);
+    void (*command16)(SequenceTrack *);
     void (*command17)(SequenceTrack *);
+    void (*command18)(SequenceTrack *);
 } TrackDriver;
+/* Indexed track callbacks occupy slots 2 through 18. The state callbacks
+ * in slots 0 and 1 use the named view and a different argument. */
+typedef union {
+    TrackDriver named;
+    void (*commands[19])(SequenceTrack *);
+} TrackDispatch;
 extern TrackDriver *field_800A7FD0[];
 extern int field_800A8014;
 extern void func_800862C4(int value);

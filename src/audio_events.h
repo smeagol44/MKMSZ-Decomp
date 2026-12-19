@@ -8,3 +8,4 @@ extern unsigned char *func_80084860(unsigned char *, unsigned *);
 #define EVENT_SHORT(p, i) (((p)[(i) + 1] << 8) | (p)[i])
 
 extern unsigned char field_800A80A0[];
+extern void (*field_800A813C[])(SequenceTrack *);
