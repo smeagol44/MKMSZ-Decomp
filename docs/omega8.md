@@ -22,6 +22,16 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 11 · [Scene vertex projection](omega8-scene.md#vertex-projection) | 1 | 604 | 2,107 | 611,692 | 75.3401% |
 | 12 · [Split vector arithmetic](omega8-projection.md#projection-and-controller-contracts) | 1 | 648 | 2,108 | 612,340 | 75.4199% |
 
+## Archive evidence
+
+The [Trilogy scanner and results](midway-archive.md) compare intact
+procedure extents in nine CPU windows. The [engine study](midway-contracts.md)
+records the identities of the other archives, including the difference
+between the Windows source and distribution. It separates scheduler,
+allocation, animation, collision and DMA observations from remaining
+hypotheses. The [prior retail comparison](midway.md) uses another
+Trilogy build with different addresses.
+
 ## Reproduction
 
 Follow [the pinned N64 workflow](targets.md). Retain the complete
