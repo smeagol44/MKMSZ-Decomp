@@ -14,6 +14,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 3 | 7 | 2,464 | 1,978 | 576,472 | 71.0021% | 73,056 |
 | 4 | 8 | 4,004 | 1,986 | 580,476 | 71.4953% | 69,052 |
 | 5 | 5 | 4,916 | 1,991 | 585,392 | 72.1008% | 64,136 |
+| 6 | 2 | 2,304 | 1,993 | 587,696 | 72.3846% | 61,832 |
 
 ## Verification
 
@@ -114,4 +115,41 @@ groups, unchanged. See the O32 qualifications on the panel call.
 ```sh
 python3 tools/scene_leaves.py "$ROM"
 python3 tools/trace_panel_resources.py "$ROM"
+```
+
+## Batch 6 · Image dispatch and Water motion
+
+[8000322C](../src/image_dispatch.c) has direct incoming calls including
+800185D8 in actor update and 800204E4 in the panels. The aligned header
+address arrives in a0. The returned v0 is an address word for known
+tags. The frame follows the complete 80003158 body and returns through
+80003398, immediately before the type-2 decoder. All six local targets
+are independently recorded in [switches.tsv](../config/switches.tsv)
+at 800A9FB8. The 24-byte vector is verified and earns zero credit.
+
+* Use the isolated GCC -O2 -g profile. Keeping the 2 and 4 tails together,
+  the 1/3 alignment store separate, and extracting both dimensions before
+  rounding reproduces the scheduled multiply and the original labels.
+  The shared [type-5 declaration](../src/fighter_image.h) preserves the
+  model layout. The cursor is reloaded after decoding.
+* Unknown tags branch from 80003264 to 80003380, which returns the
+  incoming s1 bits. Capture a raw word with an empty output, with no
+  pointer interpretation or assumed initial value. v0 only constrains
+  the cursor copy. The two memory barriers prevent store merging.
+* [The stock probe](../tools/trace_image_dispatch.py) exercised every
+  low byte and the separate 05000000 header twice, with distinct incoming
+  s1 words. Real type-2 and type-4 paths decode small synthetic streams.
+  Type 5 stops at a stubbed decoder for this dispatch check. Its actual
+  implementation was separately rebuilt and compared. This does not
+  establish that malformed inputs are safe or reachable.
+
+[Water 802F0A84](omega7-water.md) accounts for 1,936 bytes. Six child
+registrations and the first completion flag give a local failure argument.
+The stock test covers both selector arms at eight capacities. No earlier
+allocator hold is released. In total all 27 outputs in 14 units match.
+
+```sh
+python3 tools/trace_image_dispatch.py "$ROM"
+python3 tools/trace_water_motion.py "$ROM"
+python3 tools/trial.py "$ROM" image_dispatch fighter_decoder water_motion water_setup
 ```

@@ -1,16 +1,4 @@
-#include "actors.h"
-
-/* Fighter image type 5. Pattern offsets start after the last model. */
-typedef struct {
-    int pattern;
-    u16 depth, widths[13], zeros[3];
-    int base[13], run[3];
-} Model;
-
-typedef struct {
-    u16 rows, count;
-    Model models[0];
-} Table;
+#include "fighter_image.h"
 
 typedef char check_model[sizeof(Model) == 0x68 ? 1 : -1];
 

@@ -37,6 +37,7 @@ remain separate checks.
 | global/800009AC | [func_800009AC](../src/display_submit.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
 | global/80000C5C | [func_80000C5C](../src/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
 | global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
+| global/8000322C | [func_8000322C](../src/image_dispatch.c) | `tmp=$2 start=$17 :"=r"(start) :::"memory" :::"memory"` | State. Capture s1 before the tag check. Only an unsupported tag returns it. Use v0 for the cursor load. Keep the two alignment stores on separate paths. |
 | global/80003428 | [func_80003428](../src/stream_type4.c) | `flags=$11 :"=r"(data):"0"(data) :"=r"(flags):"0"(flags)` | Lifetime. Keep separate initialized payload and flag cursors before parsing. |
 | global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
 | global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
@@ -87,5 +88,6 @@ remain separate checks.
 | overlay_fortress/802EF304 | [func_802EF304](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
 | overlay_water/802ED7A8 | [func_802ED7A8](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
+| overlay_water/802F0A84 | [func_802F0A84](../src/water_motion.c) | `ready=$18 busy=$21 distance=$22 speed=$23 target=$3 step=$18 :"=r"(lists):"0"(lists):"$21","$22","$23" ::"r"(state),"r"(triggers),"r"(target):"memory"` | Allocation. Reuse s2 after setup, reserve the loop constants and keep the view samples ahead of the trigger write. |
 | overlay_wind/802F1D70 | [wind_802F1D70](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |
 | overlay_wind/802F2DA8 | [func_802F2DA8](../src/wind_c.c) | `counter=$23 :"=r"(counter)` | State. Incoming s7 fixes the first low-nibble counter test. |
