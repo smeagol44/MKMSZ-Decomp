@@ -1,8 +1,6 @@
 #include "scene_geometry.h"
 #include "draw_queue.h"
 
-typedef struct { short index, s, t; u16 value; } Corner;
-typedef struct { Corner corners[4]; u16 uv2, uv3; } Face;
 extern DrawNode *field_802C1BB8;
 extern int field_802E8234;
 extern u16 field_8009F71C;
@@ -31,7 +29,7 @@ void func_8001B1CC(SceneObject *o, int shift, byte *tiles, u32 payload)
     int layer = ((byte *)&o->flags)[1] << 5;
     byte color[16]; /* Stack window. Only the first three bytes are used. */
     int dx1, dy1, dx2, dy2, area, alpha, i, count, key, found;
-    Face *f;
+    SceneFace *f;
     int za, zb, zc, zd;
     Projected *a, *b, *c, *d;
     DrawNode *p, *node;

@@ -2064,3 +2064,5 @@ start	end	unit	name	status	compiler	scope
 80034E58	80034E70	trigger_limits	func_80034E58	match	gcc	global
 8002F5CC	8002F8C4	approach_loops	func_8002F5CC	match	gcc	global
 8002F8C4	8002FB08	approach_loops	func_8002F8C4	match	gcc	global
+8001A60C	8001A8E0	scene_layers	func_8001A60C	match	gcc	global
+8001ACF4	8001B1CC	scene_clipped	func_8001ACF4	match	gcc	global
