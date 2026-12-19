@@ -12,10 +12,12 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from layout import layout, rows
+from progress_treemap import collect, render as render_treemap
 
 ROOT = Path(__file__).resolve().parents[1]
 HISTORY = ROOT / "docs/progress-history.tsv"
 SVG = ROOT / "docs/progress.svg"
+TREEMAP = ROOT / "docs/progress-treemap.svg"
 FIELDS = ("milestone", "functions", "matching_bytes", "mapped_cpu_bytes", "pr")
 
 
@@ -128,11 +130,15 @@ def main():
             writer.writeheader()
             writer.writerows(history)
     svg = render(history, snapshot)
+    treemap = render_treemap(collect(), snapshot)
     if args.check:
         if SVG.read_text(encoding="utf-8") != svg:
             raise SystemExit("stale dashboard: run tools/progress_dashboard.py")
+        if not TREEMAP.is_file() or TREEMAP.read_text(encoding="utf-8") != treemap:
+            raise SystemExit("stale treemap: run tools/progress_dashboard.py")
     else:
         SVG.write_text(svg, encoding="utf-8")
+        TREEMAP.write_text(treemap, encoding="utf-8")
 
 
 if __name__ == "__main__":
