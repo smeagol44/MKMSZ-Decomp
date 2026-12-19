@@ -191,13 +191,21 @@ n64: verify
 
 # The external build overwrites functions-O2.json. Compare it to a
 # snapshot taken between builds, then check the pinned digests and images.
-n64-check: census verify
+OMEGA6 ?= 0
+GROWTH_MODE = $(if $(filter 1,$(OMEGA6)),--omega6)
+.PHONY: n64-inputs
+n64-inputs:
+	@test "$(OMEGA6)" = 0 || test "$(OMEGA6)" = 1 || { echo 'OMEGA6 must be 0 or 1'; exit 1; }
+	$(PYTHON) tools/verify_growth.py --preflight "$(ROM)" $(GROWTH_MODE) $(if $(PREVIOUS),"$(PREVIOUS)")
+
+n64-check: n64-inputs census verify
 	cmp config/census.json build/census.json
 	$(PYTHON) tools/progress_dashboard.py --check
 	cp build/functions-O2.json build/n64-mixed-report.json
+	rm build/functions-O2.json
 	$(MAKE) verify-sdk
 	cmp build/n64-mixed-report.json build/functions-O2.json
-	$(PYTHON) tools/verify_growth.py "$(or $(PREVIOUS),build/n64-mixed-report.json)"
+	$(PYTHON) tools/verify_growth.py $(GROWTH_MODE) "$(or $(PREVIOUS),build/n64-mixed-report.json)"
 
 ps1: ps1-exe
 

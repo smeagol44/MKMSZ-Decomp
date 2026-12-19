@@ -48,6 +48,7 @@ from draft import export as export_asm  # noqa: E402
 from frontier import shape  # noqa: E402
 from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows  # noqa: E402
 from tune import distance, frame_size  # noqa: E402
+from verify_growth import check_digests, protect_input, validate_rows  # noqa: E402
 
 FORMAT = 2
 GCC_DEBUG = "gcc2 -g"
@@ -1257,9 +1258,12 @@ def add_function(tree, info, meta, source):
 
 # ---------------------------------------------------------------- receipts
 
-def receipt(rom_path, expect_commit, expect_keys=(), make=("make",), ultra=None):
+def receipt(rom_path, expect_commit, expect_keys=(), make=("make",), ultra=None, *, out=None):
     """Fresh `make verify` (and `make verify-sdk` with ultra) on a clean checkout at the expected commit, as JSON."""
+    protect_input(rom_path)
     read_rom(rom_path)
+    if out is not None and Path(out).exists():
+        require(not Path(out).samefile(rom_path), "receipt output aliases original ROM")
     head = git("rev-parse", "HEAD")
     require(head and head.startswith(expect_commit) and len(expect_commit) >= 7,
             f"checkout is at {head}, receipt requested for {expect_commit}")
@@ -1270,11 +1274,20 @@ def receipt(rom_path, expect_commit, expect_keys=(), make=("make",), ultra=None)
     run = subprocess.run([*make, "verify", f"ROM={rom_path}", f"PYTHON={sys.executable}"],
                          capture_output=True, text=True)
     require(run.returncode == 0, f"make verify failed:\n{run.stdout[-1500:]}\n{run.stderr[-1500:]}")
+    report_path = OUT / "functions-O2.json"
+    require(report_path.is_file(), "mixed report was not rebuilt by this run")
+    mixed = report_path.read_bytes()
+    report = json.loads(mixed)
+    validate_rows(report)
+    check_digests(Path("config/matches.sha256").read_text().splitlines(), report)
     builds = list(REQUIRED_OUTPUTS)
     if ultra:
+        report_path.unlink()  # require an independent report from the external build
         sdk = subprocess.run([*make, "verify-sdk", f"ROM={rom_path}", f"ULTRA={ultra}", f"PYTHON={sys.executable}"],
                              capture_output=True, text=True)
         require(sdk.returncode == 0, f"make verify-sdk failed:\n{sdk.stdout[-1500:]}\n{sdk.stderr[-1500:]}")
+        require(report_path.is_file() and report_path.read_bytes() == mixed,
+                "external report missing or differs from mixed")
         builds.append("external.z64")
     outputs = {}
     for name in builds:
@@ -1293,7 +1306,7 @@ def receipt(rom_path, expect_commit, expect_keys=(), make=("make",), ultra=None)
             "config/census.json differs from the fresh census: run `make census`, review, copy "
             f"build/census.json to config/census.json and commit\n{snapshot.stderr[-800:]}")
     require(git("rev-parse", "HEAD") == head and clean_tree(), "checkout changed during the census")
-    report = json.loads((OUT / "functions-O2.json").read_text())
+    require(report_path.read_bytes() == mixed, "report changed during census")
     exact = {f"{r['scope']}_{r['start']}" for r in report if r["exact"]}
     missing = [k for k in expect_keys if k not in exact]
     require(not missing, f"expected exact functions are not exact: {missing}")
@@ -1543,7 +1556,7 @@ def main():
     elif args.cmd == "integrate":
         integrate(args.package, args.state, args.repo, args.base, args.branch, args.out, fetch=not args.no_fetch)
     elif args.cmd == "receipt":
-        data = receipt(args.rom, args.commit, args.expect, ultra=args.ultra)
+        data = receipt(args.rom, args.commit, args.expect, ultra=args.ultra, out=args.out)
         text = json.dumps(data, indent=1, sort_keys=True) + "\n"
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)

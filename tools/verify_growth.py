@@ -4,35 +4,117 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from layout import OUT, layout, read_rom, require
+from layout import OUT, digest, layout, read_rom, require
+from native import records
 from progress import report
+
+
+# c4710c7, functions-O2.json from both mixed and external builds.
+OMEGA6_SHA = "9c7ffbee566b8593a80bc1b30bc5e61f6341c40b648df5df122d0ba165f35974"
+
+
+def protect_input(path):
+    """Reject a build input that a subsequent recipe could unlink or overwrite."""
+    path = Path(path)
+    require(not path.absolute().is_relative_to(OUT.absolute()) and
+            not path.resolve().is_relative_to(OUT.resolve()), f"keep {path} outside build/")
+    for name in ("functions-O2.json", "n64-mixed-report.json", "census.json",
+                 "asm.z64", "mixed.z64", "external.z64"):
+        output = OUT / name
+        if output.exists() and path.exists():
+            require(not output.samefile(path), f"{path} aliases {output}")
+
+
+def baseline(path, omega6):
+    data = path.read_bytes()
+    if omega6:
+        require(digest(data) == OMEGA6_SHA, "expected the complete c4710c7 intake report")
+    rows = json.loads(data)
+    require(isinstance(rows, list) and rows, "empty or invalid baseline")
+    return rows
+
+
+def validate_rows(rows):
+    """Check row consistency and disjointness within each overlay or resident scope."""
+    require(isinstance(rows, list) and rows, "empty or invalid report")
+    names, ends = set(), {}
+    for row in sorted(rows, key=lambda r: int(r["start"], 16)):
+        scope = row["scope"]
+        key = scope, row["name"]
+        require(key not in names, f"duplicate report identity {key}")
+        names.add(key)
+        start, end = int(row["start"], 16), int(row["end"], 16)
+        require(ends.get(scope, 0) <= start < end <= 2**32 and start % 4 == end % 4 == 0,
+                f"invalid or overlapping interval {key}")
+        ends[scope] = end
+        require(type(row["expected"]) is int and row["expected"] == end - start and
+                type(row["emitted"]) is int and row["emitted"] >= 0, row)
+        require(row["status"] in ("match", "nonmatch") and type(row["exact"]) is bool
+                and row["exact"] == (row["status"] == "match"), row)
+        if row["exact"]:
+            require(row["emitted"] == row["expected"] and row.get("first_difference") is None
+                    and row.get("linked_start", row["start"]) == row["start"], row)
 
 
 def growth(previous, current):
     """Preserve entire earlier rows including both assembly fallbacks."""
     require(previous and current[:len(previous)] == previous, "earlier report changed")
+    validate_rows(current)
     counts, sizes = Counter(), Counter()
     for row in current[len(previous):]:
-        length = int(row["end"], 16) - int(row["start"], 16)
-        require(row["exact"] and row["status"] == "match" and
-                length == row["expected"] == row["emitted"] and length > 0, row)
+        require(row["exact"], row)
         counts[row["scope"]] += 1
-        sizes[row["scope"]] += length
+        sizes[row["scope"]] += row["expected"]
     return counts, sizes
 
 
-def check_digests(lines, current):
-    expected = {r["scope"] + "/" + r["name"]: r["sha256"] for r in current if r["exact"]}
-    pairs = [tuple(reversed(line.split())) for line in lines]
-    require(len(pairs) == len(expected) and dict(pairs) == expected, "digest manifest differs")
+def check_digests(lines, current, *, prefix=False):
+    hashes = {}
+    for line in lines:
+        value, key = line.split()
+        require(key not in hashes, f"duplicate digest manifest key {key}")
+        hashes[key] = value
+    for row in current:
+        if row["exact"]:
+            key = row["scope"] + "/" + row["name"]
+            require(key in hashes and hashes.pop(key) == row["sha256"],
+                    f"digest manifest differs for {key}")
+    require(prefix or not hashes, "unexpected digest manifest entries")
+
+
+def check_intake(previous, manifest, digests):
+    """Reject incompatible input cheaply. Full compiled report comparison still follows."""
+    validate_rows(previous)
+    require(len(previous) <= len(manifest), "previous report longer than manifest")
+    for row, spec in zip(previous, manifest):
+        require(all(row.get(k) == value for k, value in spec.items()),
+                f"earlier manifest entry changed: {row['scope']}/{row['name']}")
+    check_digests(digests, previous, prefix=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("previous", type=Path, help="saved functions-O2.json")
+    parser.add_argument("previous", nargs="?", type=Path, help="saved functions-O2.json")
     parser.add_argument("--points", type=int, default=0, help="minimum percentage point gain")
+    parser.add_argument("--omega6", action="store_true", help="pin the full c4710c7 baseline")
+    parser.add_argument("--preflight", type=Path, metavar="ROM",
+                        help="check n64-check input paths and baseline before builds")
     args = parser.parse_args()
     require(args.points >= 0, "negative target")
+    if args.preflight:
+        require(not args.points, "preflight cannot measure a gain")
+        protect_input(args.preflight)
+        if args.previous:
+            protect_input(args.previous)
+            check_intake(baseline(args.previous, args.omega6), records(),
+                         Path("config/matches.sha256").read_text().splitlines())
+        else:
+            require(not args.omega6, "OMEGA6=1 requires PREVIOUS")
+        read_rom(args.preflight)
+        return
+    if not args.previous:
+        parser.error("previous report required")
+    previous = baseline(args.previous, args.omega6)
     total = sum(r.end - r.start for r in layout()[0] if r.role in ("cpu", "asm"))
     require(total == 811908, "mapped CPU denominator changed")
     # Validate all three images and use the stock mixed image to verify each
@@ -42,7 +124,7 @@ def main():
     report(rom)
     current = json.loads((OUT / "functions-O2.json").read_text())
     check_digests(Path("config/matches.sha256").read_text().splitlines(), current)
-    counts, sizes = growth(json.loads(args.previous.read_text()), current)
+    counts, sizes = growth(previous, current)
     for bank in sorted(counts):
         print(f"{bank:<20} {counts[bank]:4} functions  {sizes[bank]:7,} bytes")
     added = sum(sizes.values())
