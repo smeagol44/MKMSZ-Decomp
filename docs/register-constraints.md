@@ -34,6 +34,7 @@ remain separate checks.
 
 | Entry | Source | Bindings and operands | Reason |
 |---|---|---|---|
+| global/80000C5C | [func_80000C5C](../src/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
 | global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
 | global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
 | global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
@@ -80,6 +81,7 @@ remain separate checks.
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
 | overlay_fortress/802EF304 | [func_802EF304](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
+| overlay_fortress/802EFD2C | [func_802EFD2C](../src/fortress_trigger.c) | `s=$3` | Allocation. Trigger base in v1 through the X adjustment. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
 | overlay_water/802ED7A8 | [func_802ED7A8](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
 | overlay_wind/802F1D70 | [wind_802F1D70](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |

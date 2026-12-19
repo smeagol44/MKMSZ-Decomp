@@ -26,7 +26,7 @@ void func_800014B8(void)
     func_80088B8C(0, func_80087FEC(), result);
     field_8009A530 = 1;
 }
-void func_800018C0(void)
+void func_800018C0(void *unused)
 {
     func_8008ECA0(&field_802E72A8, field_802909D0, 2);
     func_8008F450(5, &field_802E72A8, 0);

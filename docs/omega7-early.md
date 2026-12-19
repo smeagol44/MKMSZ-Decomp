@@ -95,3 +95,68 @@ empty body is unchanged. Without it, GCC schedules the 0x8000
 constant into the wrong call slot. Normal GCC reproduces all 788
 bytes and all 30 prior stub bodies. Recheck with
 `python3 tools/trial.py "$ROM" decision_resume stubs`.
+
+## Display setup
+
+The maintained 8001B55C calls 8000060C at 8001B564 with no incoming
+parameter or consumed result. Its single frame lies between 80000590
+and 800008D4, with the return and its delay at 800008CC and 800008D0.
+The two display-list slots and the two buffer addresses use distinct
+strides, 0x17800 and 0x25800. The queue layout follows `queue_setup`.
+The 80000700 call to 800018C0 passes 801AE688 in a0, unused by the
+callee. The conditional timer uses a 64-bit unsigned product and the
+unsigned divide helper at [80098210](omega2-parameters.md), with a
+constant nonzero divisor. Keep the O32 address words and message tokens
+local to the matching target.
+
+The SDK osCreateThread at 8008ECD0 subtracts 16 from the stack-top
+argument before saving sp. The calls at 80000790 and 800007D8 give
+threads 4 and 8 initial windows [800B71F0,800B7200) and
+[800B7520,800B7530). The first window ends at the next thread's
+object. Refer to the two distinct objects independently, without
+guessing full stack sizes. The same SDK contract establishes one
+pointer argument for 80000A70, 80000B20 and thread 3's entry
+800016F0. Normal GCC reproduces 712 bytes and all existing bodies in
+the affected units. Recheck with
+`python3 tools/trial.py "$ROM" display_setup segment_8000 queue_setup segment_wp_80000b20 segment_wp_800016f0`.
+
+## Resident startup and first thread
+
+The startup trampoline at 80000434 enters the independently established
+root 80000450. Its 92 bytes end at 800004AC. After SDK osInitialize it
+installs 800004AC as thread 1 via osCreateThread at 80000488. That
+callback takes the pointer argument unused and starts thread 2 with
+entry 80000590 at 80000564. Apply the same initial-sp rule as above
+at stack tops 800B46F8 and 800B58B0. These are also the starts of
+the next thread object and the PI message buffer, respectively.
+
+The callback selects a VI mode by the boot TV word, keeping mode
+storage opaque. Preserve the PI queue count of 480 and the idle
+loop at 80000574. The 208 reachable bytes are followed by a 20-byte
+detached epilogue that unwinds the same 32-byte frame, restores ra
+and s0 from their matching slots and ends exactly at 80000590. No
+edge enters the epilogue independently. Normal GCC emits all 228
+bytes per the existing [extent convention](task8b/README.md).
+Recheck with `python3 tools/trial.py "$ROM" thread_start segment_8000`.
+
+## Completed-buffer swap
+
+Thread 4's maintained 80000A70 calls 80000C5C at 80000ACC for message
+2 without arguments or a consumed result. The range lies between
+80000B6C and 80000E24, returning at 80000E1C with one delay slot.
+8000060C sets up event 9 with that token and initializes the slot
+pair. 80000F4C publishes an index from 0 to 1 before starting work.
+Keep the observed unchecked address arithmetic and the two volatile
+transfers. This does not prove timing or the absence of stray events.
+No safety behavior is added.
+
+The three OSViMode bases agree with the boot selection at 800004AC.
+Offsets +1C and +20 are hStart and xScale. The default path also
+saves first-field yScale and vStart at +2C and +30. All saved words
+correspond to the maintained restore at 800010B8. The constant
+adjustment wraps at 32 bits before storing the word. One local a1
+allocation fixes GCC's scheduling of the scale load on that path.
+It is initialized from memory within the branch, never from an input
+register. Normal GCC reproduces 456 bytes. Recheck with
+`python3 tools/trial.py "$ROM" display_swap` and
+`python3 tools/register_constraints.py`.

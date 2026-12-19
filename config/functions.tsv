@@ -1979,3 +1979,12 @@ start	end	unit	name	status	compiler	scope
 80063388	8006352C	slot_probe	func_80063388	match	gcc	global
 8005DDC4	8005DDF8	follow_actor	func_8005DDC4	match	gcc	global
 8005DDF8	8005DEF4	follow_actor	func_8005DDF8	match	gcc	global
+8000060C	800008D4	display_setup	func_8000060C	match	gcc	global
+80000450	800004AC	thread_start	func_80000450	match	gcc	global
+800004AC	80000590	thread_start	func_800004AC	match	gcc	global
+8001B928	8001BC18	draw_start	func_8001B928	match	gcc	global
+8002732C	80027878	stage_search	func_8002732C	match	gcc	global
+802F0F58	802F10C8	fire_camera	func_802F0F58	match	gcc	overlay_fire
+802F1ED8	802F1F00	earth_wait	overlay_earth_func_802F1ED8	match	gcc	overlay_earth
+80000C5C	80000E24	display_swap	func_80000C5C	match	gcc	global
+802EFD2C	802EFD98	fortress_trigger	func_802EFD2C	match	gcc	overlay_fortress

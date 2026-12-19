@@ -12,6 +12,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 1 | 5 | 1,964 | 1,965 | 568,968 | 70.0779% | 80,560 |
 | 2 | 6 | 5,040 | 1,971 | 574,008 | 70.6987% | 75,520 |
 | 3 | 7 | 2,464 | 1,978 | 576,472 | 71.0021% | 73,056 |
+| 4 | 9 | 4,112 | 1,987 | 580,584 | 71.5086% | 68,944 |
 
 ## Verification
 
@@ -73,3 +74,20 @@ commands exercised 37 scripted cases per machine and another 15 on N64,
 including empty and occupied pools. In particular, 8005DDF8 explicitly
 transfers control on allocation failure. No new allocator guarantee or
 platform equivalence is assumed.
+
+## Batch 4 · Thread startup, drawing and path search
+
+The [resident startup and display](omega7-early.md) work recovers
+the 80000450 game entry after the assembly trampoline. The SDK saves
+an initial stack pointer 16 bytes below each supplied top. The shared
+thread declaration gives all callbacks their unused pointer parameter.
+The swap uses the published slot, with no change to the effect of
+stray messages. [Draw setup](omega7-draw-start.md) preserves address
+conversion on the 32-bit target. [Path search](omega7-render.md)
+uses the existing spline convention and GCC -O2 -g to keep the sampling
+and rounding order. [Fire, Earth and Fortress](omega7-earth.md)
+use bank-specific process, restart and trigger evidence.
+
+All 58 outputs in 21 selected units matched. The two new fixed registers
+are local allocations for the PAL mode update and Fortress trigger base.
+The SDK functions, trampoline and preceding setup data earn no credit.
