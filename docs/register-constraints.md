@@ -34,15 +34,19 @@ remain separate checks.
 
 | Entry | Source | Bindings and operands | Reason |
 |---|---|---|---|
+| global/800009AC | [func_800009AC](../src/display_submit.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
 | global/80000C5C | [func_80000C5C](../src/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
 | global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
+| global/80003428 | [func_80003428](../src/stream_type4.c) | `flags=$11 :"=r"(data):"0"(data) :"=r"(flags):"0"(flags)` | Lifetime. Keep separate initialized payload and flag cursors before parsing. |
 | global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
 | global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
 | global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
 | global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
 | global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
+| global/80019C24 | [func_80019C24](../src/scene_tree.c) | `payload=$18 :"=r"(payload) :::"memory"` | State. Keep incoming s2 through tree descent and preserve it until projection. Order both halfword stores before reloading flags. |
 | global/8001D1BC | [func_8001D1BC](../src/glyph_text.c) | `w=$16 next=$2` | Allocation. Keep the unsigned glyph width in the index register and share the cursor write across both paths. |
 | global/8002019C | [func_8002019C](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
+| global/800228B8 | [func_800228B8](../src/scroll_panels.c) | `flags=$3` | Allocation. Materialize the draw mode in v1 for the call to 80020384. No incoming value or cross-call lifetime. |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |

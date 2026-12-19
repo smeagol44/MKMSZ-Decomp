@@ -13,6 +13,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 2 | 6 | 5,040 | 1,971 | 574,008 | 70.6987% | 75,520 |
 | 3 | 7 | 2,464 | 1,978 | 576,472 | 71.0021% | 73,056 |
 | 4 | 9 | 4,112 | 1,987 | 580,584 | 71.5086% | 68,944 |
+| 5 | 5 | 4,916 | 1,992 | 585,500 | 72.1141% | 64,028 |
 
 ## Verification
 
@@ -91,3 +92,25 @@ use bank-specific process, restart and trigger evidence.
 All 58 outputs in 21 selected units matched. The two new fixed registers
 are local allocations for the PAL mode update and Fortress trigger base.
 The SDK functions, trampoline and preceding setup data earn no credit.
+
+## Batch 5 · Scenery, panel lifetime and display handoff
+
+[Scene traversal](omega7-scene-tree.md) adds 1,932 bytes on the
+actor-update path. The 17 stock inputs establish the shift domain
+and 239,524 object references. The alternate path preserves s2 as
+machine state even when it skips projection. [Book dispatch and
+the single-image page](omega7-render.md) add 2,552 bytes. The stock
+resource probe checks allocation lifetimes across forward and rewind
+schedules. These results apply only to the documented presentation
+phase. The two panel holds remain in assembly. The [type-4 stream
+and display submission](omega7-early.md) add 432 bytes.
+
+Nine units produced 43 exact outputs. The register inventory covers
+56 constrained functions. Compared with the intake, the source audit
+reports 127 signature groups for review, down from 129, and 70 object
+groups, unchanged. See the O32 qualifications on the panel call.
+
+```sh
+python3 tools/scene_leaves.py "$ROM"
+python3 tools/trace_panel_resources.py "$ROM"
+```
