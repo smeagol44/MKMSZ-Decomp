@@ -1,6 +1,6 @@
-extern int field_800BA594;
+#include "audio_decode.h"
 
-void func_80083BA8(int arg0)
+void func_80083BA8(AudioDecode callback)
 {
-    field_800BA594 = arg0;
+    field_800BA594 = callback;
 }
