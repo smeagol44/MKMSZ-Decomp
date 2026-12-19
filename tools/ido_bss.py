@@ -6,7 +6,7 @@ from pathlib import Path
 
 from elftools.elf.constants import SH_FLAGS
 from elftools.elf.relocation import RelocationSection
-from layout import BASE, require
+from layout import BASE, digest, require
 
 CONFIG = Path("config/ido_bss.tsv")
 # Byte, halfword and word loads/stores including the single-precision FPU forms.
@@ -18,6 +18,7 @@ WIDTH = {0x20: 1, 0x24: 1, 0x28: 1, 0x21: 2, 0x25: 2, 0x29: 2,
 class Block:
     start: int
     fields: dict
+    peer: str | None = None
 
     @property
     def size(self):
@@ -39,6 +40,10 @@ def parse(lines):
         start = int(addr, 16)
         fields = {}
         items = layout.split(",")
+        peer = None
+        if re.fullmatch(r"with=[A-Za-z_]\w*", items[-1]):
+            peer = items.pop().split("=")[1]
+            require(items and peer != name, f"bad IDO context {line}")
         # An isolated unit can start partway through a word of the
         # original BSS. Only the referenced fields belong to this block.
         prefix = 0
@@ -53,7 +58,7 @@ def parse(lines):
                     and (fields or offset == prefix), f"bad IDO BSS offset {line}")
             fields[offset] = width
             end = offset + width
-        block = Block(start, fields)
+        block = Block(start, fields, peer)
         require(0x800B43C0 <= start and start + block.size <= BASE
                 and (start + 0x8000) >> 16 == (start + end - 1 + 0x8000) >> 16,
                 f"outside supported resident BSS range {line}")
@@ -65,11 +70,18 @@ def parse(lines):
 
 
 def validate_manifest(blocks, rows):
-    for name in blocks:
-        r, = [row for row in rows if row["name"] == name]
-        require(r["compiler"] == "ido" and r["scope"] == "global" and r["status"] == "match"
-                and sum(row["unit"] == r["unit"] for row in rows) == 1,
-                f"{name}: BSS requires a single matching resident IDO function")
+    for name, block in blocks.items():
+        if block.peer:
+            require(block.peer not in blocks, f"{name}: IDO context has private statics")
+            single_match(block.peer, rows)
+        single_match(name, rows)
+
+
+def single_match(name, rows):
+    r, = [row for row in rows if row["name"] == name]
+    require(r["compiler"] == "ido" and r["scope"] == "global" and r["status"] == "match"
+            and sum(row["unit"] == r["unit"] for row in rows) == 1,
+            f"{name}: profile requires a single matching resident IDO function")
 
 
 def check_section(elf, block, addr):
@@ -130,3 +142,54 @@ def verify(elf, block, refs):
     for site, value in refs.items():
         require(struct.unpack_from(">H", text, site + 2)[0] == value,
                 f"misplaced IDO BSS reference at +{site:X}")
+
+
+def check_peer(obj, linked, name, row):
+    """Permit one whole, separately verified IDO callee after the caller."""
+    peer = row["name"]
+    addr = int(row["start"], 16)
+    size = int(row["end"], 16) - addr
+    symbols = obj.get_section_by_name(".symtab")
+    text = obj.get_section_index(".text")
+    functions = [s for s in symbols.iter_symbols()
+                 if s["st_shndx"] == text and s["st_info"]["type"] != "STT_SECTION"]
+    require(len(functions) == 2 and {s.name for s in functions} == {name, peer}
+            and all(s["st_info"]["type"] == "STT_FUNC" and s["st_info"]["bind"] == "STB_GLOBAL"
+                    for s in functions), f"{name}: unexpected IDO context symbols")
+    caller, callee = sorted(functions, key=lambda s: s["st_value"])
+    start = caller["st_size"]
+    end = start + size
+    require(caller.name == name and caller["st_value"] == 0 and start > 0
+            and callee["st_value"] == start and callee["st_size"] == size,
+            f"{name}: unexpected IDO context extent")
+    result = linked.get_section_by_name(".text").data()
+    table = linked.get_section_by_name(".symtab")
+    main, = table.get_symbol_by_name(name)
+    require(main["st_shndx"] == linked.get_section_index(".text") and main["st_size"] == start,
+            f"{name}: expected linked IDO caller")
+    target, = table.get_symbol_by_name(peer)
+    require(target["st_shndx"] == "SHN_ABS" and target["st_value"] == addr,
+            f"{name}: expected original IDO callee address")
+    lines = Path("config/matches.sha256").read_text().splitlines()
+    expected, = [sha for sha, key in map(str.split, lines) if key == "global/" + peer]
+    require(len(result) == ((end + 15) & ~15) and not any(result[end:])
+            and digest(result[start:end]) == expected, f"{name}: IDO context bytes changed")
+
+    # Only direct calls may name the trailing definition. Absolute linker
+    # symbols must send each of them to the standalone callee in the ROM.
+    before = obj.get_section(text).data()
+    calls = set()
+    jal = 0x0C000000 | (addr >> 2 & 0x3FFFFFF)
+    for rel in obj.get_section_by_name(".rel.text").iter_relocations():
+        sym = symbols.get_symbol(rel["r_info_sym"])
+        if sym["st_shndx"] != text:
+            continue
+        site = rel["r_offset"]
+        require(sym.name == peer and rel["r_info_type"] == 4 and site % 4 == 0
+                and site < start and site not in calls
+                and struct.unpack_from(">I", before, site)[0] == 0x0C000000
+                and struct.unpack_from(">I", result, site)[0] == jal,
+                f"{name}: invalid IDO context call")
+        calls.add(site)
+    require(calls, f"{name}: missing IDO context call")
+    return result[:start]

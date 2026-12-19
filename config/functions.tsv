@@ -2083,3 +2083,7 @@ start	end	unit	name	status	compiler	scope
 80083650	80083660	audio_edit_settings	func_80083650	match	ido	global
 80083660	80083670	audio_edit_settings	func_80083660	match	ido	global
 80083670	80083694	audio_edit_settings	func_80083670	match	ido	global
+80085C8C	80086024	audio_80085C8C	func_80085C8C	match	ido	global
+80086B34	80086CD8	audio_80086B34	func_80086B34	match	ido	global
+800862E0	80086344	audio_800862E0	func_800862E0	match	ido	global
+80086D04	80086FA8	audio_80086D04	func_80086D04	match	ido	global

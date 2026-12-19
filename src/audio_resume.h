@@ -1,3 +1,6 @@
+#ifndef AUDIO_RESUME_H
+#define AUDIO_RESUME_H
+
 #include "sequence.h"
 
 typedef struct {
@@ -16,3 +19,5 @@ typedef struct {
 extern PausedVoices field_800BCAF0;
 extern PausedVoices *field_800A81FC;
 extern void func_80087AD8(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
+
+#endif

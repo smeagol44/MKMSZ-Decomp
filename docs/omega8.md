@@ -15,6 +15,7 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 4 · [Animation, pursuit and trigger checks](omega8-gameplay.md) | 15 | 2,096 | 2,065 | 601,428 | 74.0759% |
 | 5 · [Layer sprites and clipped faces](omega8-scene.md) | 2 | 1,964 | 2,067 | 603,392 | 74.3178% |
 | 6 · [Loaders](omega8-audio.md), [data](omega8-data.md) and [edit settings](omega8-edit-space.md) | 17 | 1,192 | 2,084 | 604,584 | 74.4646% |
+| 7 · [Sequence interpreter, muting and pitch](omega8-audio.md) | 4 | 2,116 | 2,088 | 606,700 | 74.7252% |
 
 ## Reproduction
 

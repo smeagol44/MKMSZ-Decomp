@@ -86,3 +86,26 @@ three fields was identified. This is static evidence.
 python3 tools/trial.py "$ROM" audio_800871DC audio_80087380 audio_800874B8
 PYTHONPATH=tools python3 -m unittest discover -s tests -p test_ido_bss.py
 ```
+
+## Compiling with one known callee
+
+A trailing `with=func_XXXXXXXX` on the BSS field list opts a caller into
+extra compiler context at `-O2`. IDO can keep the private pointer in a register
+across a direct call when it sees the callee body. Use this only with
+evidence of a common compilation unit, and after testing the isolated form.
+
+The normal build still compiles the callee separately at its own address.
+For the caller only, the compiler sees an include of each existing C file,
+caller first. The inspection object must contain exactly those two global
+functions, with no interior gap. BSS references are restricted to the
+caller. The linker script's existing absolute callee symbol resolves
+each direct call to the standalone address. Verify the original zero-addend
+R_MIPS_26 calls and the linked targets, the entire trailing callee against
+its existing digest, and zero tail alignment. The build returns only the
+caller text and credits the callee once in its original manifest row.
+Non-O2 diagnostic profiles continue to use isolated compilation.
+No object instructions are rewritten. The synthetic tests run without media.
+
+```sh
+PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
+```
