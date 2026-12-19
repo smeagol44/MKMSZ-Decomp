@@ -12,8 +12,8 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 1 | 5 | 1,964 | 1,965 | 568,968 | 70.0779% | 80,560 |
 | 2 | 6 | 5,040 | 1,971 | 574,008 | 70.6987% | 75,520 |
 | 3 | 7 | 2,464 | 1,978 | 576,472 | 71.0021% | 73,056 |
-| 4 | 9 | 4,112 | 1,987 | 580,584 | 71.5086% | 68,944 |
-| 5 | 5 | 4,916 | 1,992 | 585,500 | 72.1141% | 64,028 |
+| 4 | 8 | 4,004 | 1,986 | 580,476 | 71.4953% | 69,052 |
+| 5 | 5 | 4,916 | 1,991 | 585,392 | 72.1008% | 64,136 |
 
 ## Verification
 
@@ -86,11 +86,12 @@ The swap uses the published slot, with no change to the effect of
 stray messages. [Draw setup](omega7-draw-start.md) preserves address
 conversion on the 32-bit target. [Path search](omega7-render.md)
 uses the existing spline convention and GCC -O2 -g to keep the sampling
-and rounding order. [Fire, Earth and Fortress](omega7-earth.md)
-use bank-specific process, restart and trigger evidence.
+and rounding order. [Fire and Earth](omega7-earth.md)
+use bank-specific process and restart evidence.
 
-All 58 outputs in 21 selected units matched. The two new fixed registers
-are local allocations for the PAL mode update and Fortress trigger base.
+All 57 outputs in 20 selected units matched. The new fixed register
+is a local allocation for the PAL mode update. Fortress 802EFD2C remains
+in assembly pending proof of non-stream producers.
 The SDK functions, trampoline and preceding setup data earn no credit.
 
 ## Batch 5 · Scenery, panel lifetime and display handoff
@@ -106,7 +107,7 @@ phase. The two panel holds remain in assembly. The [type-4 stream
 and display submission](omega7-early.md) add 432 bytes.
 
 Nine units produced 43 exact outputs. The register inventory covers
-56 constrained functions. Compared with the intake, the source audit
+55 constrained functions. Compared with the intake, the source audit
 reports 127 signature groups for review, down from 129, and 70 object
 groups, unchanged. See the O32 qualifications on the panel call.
 

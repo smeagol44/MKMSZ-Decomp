@@ -118,7 +118,13 @@ already belongs to an unrelated 388-byte function.
 python3 tools/trial.py "$ROM" earth_wait earth_b stage_exits water_palette
 ```
 
-## Fortress 802EFD2C–802EFD98 · 108 bytes
+## Held · Fortress 802EFD2C–802EFD98 · 108 bytes
+
+The [draft](../experiments/omega7/fortress_trigger.c) matched in isolation.
+Keep it outside production. The stream census below does not exclude
+non-stream producers such as 800701D8, 80046F74 and 80047160. The gate
+at 80056A8C tests only zero versus nonzero stage ID. The bank for every
+possible nonzero-stage call is unresolved. Zero bytes credited.
 
 [Task 8C](task8c-handoff.md) needed bank evidence for the resident
 call. In the stock code at 80056AA4–80056AC8 the 0x12 or 0x1C test
@@ -136,8 +142,8 @@ writes that kind at +0x78. Only Temple (ROM B3A94, kind 0x12) and
 Fortress (B4014, kind 0x1C) have either kind in these streams. Both
 use opcode 6. [Fortress setup](../src/fortress_start.c) selects
 800B33A8 with stage selector below 8. Fortress has stage ID 9.
-This establishes stock bank ownership without a claim about debug
-spawns, arbitrary stage states or in-game reachability.
+These facts identify the stream producer only. Other paths to the
+resident call still need bank evidence.
 
 In every other bank this PC is interior to a different census body.
 In Fortress it follows the verified 802EF564 epilogue. The leaf takes
@@ -168,6 +174,6 @@ for base in (0xB2D40, 0xB2EB8, 0xB30E4, 0xB2F9C, 0xB361C, 0xB3890,
                 print(hex(base), hex(p), hex(kind))
         p += 4 * words[op]
 PY
-python3 tools/trial.py "$ROM" fortress_trigger temple_wp_802ece5c fortress_lifts fortress_start
+python3 tools/trial.py "$ROM" temple_wp_802ece5c fortress_lifts fortress_start
 python3 tools/register_constraints.py
 ```

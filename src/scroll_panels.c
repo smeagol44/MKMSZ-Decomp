@@ -315,6 +315,39 @@ void func_800223C0(Book *book, Entry *entries, int index)
     controller_wait(3);
 }
 
+/* Only book 11, page 1 uses this single-image panel (time -11).
+ * v1 holds the draw mode only for the call. Letting GCC hoist it
+ * across the loop instead spills the previous button word. */
+void func_800228B8(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    int tex1, count, scroll, i, j, z, prev, stop, delta;
+    register int flags __asm__("$3");
+    Prim *p;
+    int x0, y0, x1, y1;
+    tex1 = texture_acquire(0xF0, 0x78);
+    prev = -1;
+    textures[tex1].draw_w = 0xF0;
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
+    func_8001D7F0(1);
+    field_800EEB8C = field_80112014;
+    scroll = 57;
+    count = 0x257;
+    stop = 0;
+    delta = 1;
+    for (; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        flags = 0x0C084000;
+        func_80020384(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
+        DRAW_MASKS();
+        if (scroll != stop) scroll -= delta;
+        controller_wait(2);
+    }
+    texture_release(tex1);
+}
+
 /* Fixed three-image variant: entry offsets 3ACE8, 3C430 and 3CE40, the third
  * with its own palette. The scroll starts at 0x170 except for index 1 and
  * counts up to 0x170 for 600 frames. x2, x3 and y3 are kept as variables:
@@ -360,37 +393,4 @@ void func_80022C58(Book *book, Entry *entries, int index)
     texture_release(tex2);
     texture_release(tex3);
     palette_release(palette);
-}
-
-/* Only book 11, page 1 uses this single-image panel (time -11).
- * v1 holds the draw mode only for the call. Letting GCC hoist it
- * across the loop instead spills the previous button word. */
-void func_800228B8(Book *book, Entry *entries, int index)
-{
-    byte color[4][4];
-    int tex1, count, scroll, i, j, z, prev, stop, delta;
-    register int flags __asm__("$3");
-    Prim *p;
-    int x0, y0, x1, y1;
-    tex1 = texture_acquire(0xF0, 0x78);
-    prev = -1;
-    textures[tex1].draw_w = 0xF0;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
-    func_8001D7F0(1);
-    field_800EEB8C = field_80112014;
-    scroll = 57;
-    count = 0x257;
-    stop = 0;
-    delta = 1;
-    for (; count != -1; count--) {
-        if ((field_800BF2EE & 2) && !(prev & 2)) break;
-        prev = field_800BF2EE;
-        DRAW_LINES();
-        flags = 0x0C084000;
-        func_80020384(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
-        DRAW_MASKS();
-        if (scroll != stop) scroll -= delta;
-        controller_wait(2);
-    }
-    texture_release(tex1);
 }

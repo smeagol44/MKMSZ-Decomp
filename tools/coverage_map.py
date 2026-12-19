@@ -34,7 +34,6 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_80019C24",
     "func_80000C5C",
     "func_802EF304",
-    "func_802EFD2C",
     "func_80002588",
     "func_800672B0", "func_80067754", "func_800665D0",
     "func_8009151C", "func_80092D20",
