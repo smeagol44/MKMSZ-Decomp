@@ -9,12 +9,12 @@ from native import records
 
 GROUPS = {
     "motion_combat": "motion combat combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling uppercut_particles debug_opponent encounter_region encounter_overlap encounter_pose",
-    "decisions": "decisions decision_calls decision_checks decision_ranges",
+    "decisions": "decisions decision_calls decision_checks decision_ranges decision_tables decision_resume",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process stage_opponents fortress_start enemy_commands actor_update",
     "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser",
-    "math": "engine_math matrix_ops vector_root view_vector",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start",
+    "math": "engine_math matrix_ops vector_root view_vector random_threshold",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder",
     "library_candidates": "memory byte_fill",
