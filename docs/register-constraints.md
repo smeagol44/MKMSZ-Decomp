@@ -40,6 +40,7 @@ remain separate checks.
 | global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
 | global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
 | global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
+| global/8001D1BC | [func_8001D1BC](../src/glyph_text.c) | `w=$16 next=$2` | Allocation. Keep the unsigned glyph width in the index register and share the cursor write across both paths. |
 | global/8002019C | [func_8002019C](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |

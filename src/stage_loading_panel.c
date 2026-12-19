@@ -1,3 +1,4 @@
+#include "glyph_text.h"
 #include "resource_calls.h"
 #include "matrix_ops.h"
 #include "action_calls.h"
@@ -21,7 +22,6 @@ extern int field_802E82AC;
 extern void func_8000D080(void);
 extern void func_80017F78(int a, int b, int c);
 extern void func_8001B928(void);
-extern void func_8001D1BC(int);
 extern void func_800615D8(short v);
 extern void func_800649F8(void);
 extern void func_800707CC(int, int, int);
@@ -59,7 +59,7 @@ extern int field_8009AF8C;
  * Keep the last draw in each case. The compiler shares only part of it. */
 #define DRAW(x, y, word) \
     presentation_setup((x), (y), 1); \
-    func_8001D1BC(word)
+    func_8001D1BC((byte *)(word))
 
 void func_8000D940(void)
 {

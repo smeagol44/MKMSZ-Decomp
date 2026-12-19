@@ -1,3 +1,4 @@
+#include "glyph_text.h"
 #include "action_calls.h"
 #include "matrix_ops.h"
 extern Actor *actor_alloc(void);
@@ -42,7 +43,6 @@ extern Transform view_matrix;
 
 extern int D_800C1F64;
 extern volatile u16 field_800BF2EE;
-extern void func_8001D1BC(int);
 extern void func_8001D520(int index, int layer);
 extern void presentation_setup(int x, int y, int arg);
 extern byte *field_8009AEC8[], *field_8009AF30, field_800AA158[];
@@ -81,7 +81,7 @@ void func_8000D468(void)
         if (selection > 24) selection = 0;
         D_800C1F64 = selection;
         presentation_setup(80, 20, 1);
-        func_8001D1BC((int)field_800AA158);
+        func_8001D1BC(field_800AA158);
         next = field_8009AEC8;
         y = 40;
         x = 24;
@@ -89,7 +89,7 @@ void func_8000D468(void)
         while (*next) {
             label = *next++;
             presentation_setup(x, y, 1);
-            func_8001D1BC((int)label);
+            func_8001D1BC(label);
             if (i == selection) {
                 presentation_setup(x - 22, y - 3, 1);
                 func_8001D520(frame + 0x352, 0x1C2);

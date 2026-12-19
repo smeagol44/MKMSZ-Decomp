@@ -1,3 +1,4 @@
+#include "glyph_text.h"
 #include "draw_queue.h"
 
 typedef struct { u16 width; byte pad[4]; short height; byte rest[8]; } Glyph;
@@ -142,4 +143,53 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
         field_800ED930 += index + field_802C0FEC;
     }
     return total;
+}
+
+/* Fixed glyph range and palette. Unrecognized characters advance by
+ * the width of 'A' without allocating a node or adding spacing. */
+void func_8001D1BC(byte *p)
+{
+    int c;
+    byte color[4][4];
+    int i, space, h;
+    register u32 w __asm__("$16");
+    int index;
+    register int next __asm__("$2");
+    DrawNode *node;
+
+    for (i = 0; i < 4; i++) {
+        color[i][0] = 255;
+        color[i][1] = 255;
+        color[i][2] = 255;
+    }
+    space = glyphs[0x320].width >> 8;
+    while ((c = *(signed char *)p++)) {
+        if (c >= 'A' && c <= 'Z') index = 0x320 + c - 'A';
+        else if (c >= '0' && c <= '9') index = 0x33A + c - '0';
+        else if (c == '\'') index = 0x351;
+        else {
+            next = field_800ED930 + space;
+            goto advance;
+        }
+        node = (DrawNode *)func_8002018C();
+        node->kind = 2;
+        node->tiles = 0;
+        node->texture = index;
+        node->palette = 0x141;
+        node->mode = 0x0C087008;
+        node->combine = 1;
+        w = glyphs[index].width;
+        h = glyphs[index].height;
+        index = w >> 8;
+
+        VERTEX(0, field_800ED930, field_802ECD98, 0, 0);
+        VERTEX(1, field_800ED930 + index, field_802ECD98 + h, index, h);
+        VERTEX(2, 0, 0, 0, 0);
+        VERTEX(3, 0, 0, 1, 1);
+        func_8001EAE4(0);
+        index += field_802C0FEC;
+        next = field_800ED930 + index;
+advance:
+        field_800ED930 = next;
+    }
 }
