@@ -1,6 +1,5 @@
 extern void func_80083C18(int value);
-extern int field_800A7FC0;
-extern int field_800A7FC4;
+#include "audio_edit.h"
 
 void func_80083600(void)
 {

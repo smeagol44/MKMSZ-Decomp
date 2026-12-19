@@ -1,3 +1,4 @@
+#include "audio_decode.h"
 #include "audio_bank.h"
 
 extern unsigned field_800B3D38[];
@@ -7,7 +8,6 @@ extern unsigned field_800A7F98, field_800A7F9C;
 extern void func_8007DFD4(void), func_8007DF84(void), func_80083C2C(void);
 extern int func_80083C0C(int), func_8007DD64(void);
 extern void func_8007DD18(unsigned char *, unsigned);
-extern int func_80083BB4(unsigned char, void *, unsigned, void *, unsigned);
 
 int func_8007E31C(void *rom, int buffer, int length)
 {

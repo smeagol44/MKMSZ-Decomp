@@ -1,3 +1,4 @@
+#include "audio_decode.h"
 #include "audio_bank_stream.h"
 #include "audio_track_setup.h"
 
@@ -20,9 +21,9 @@ extern void func_80087FA0(int);
 extern int func_80088028(void);
 extern void func_80088098(void);
 extern void func_80083E9C(int);
-extern int func_80083BB4(unsigned char, void *, unsigned, void *, unsigned);
 extern int func_800880EC(int, int);
 extern int func_800887A8(int), func_80088864(int, int);
+extern int func_800888F0(int);
 
 #define MODULE_ENTRY(index) (((SequenceEntry *)field_800BCE00->table->entries) + (index))
 #define ALIGN_EVENT(x) do { (x) += (x) & 1; (x) += (x) & 2; (x) += (x) & 4; } while (0)
