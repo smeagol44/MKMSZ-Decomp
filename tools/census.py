@@ -506,6 +506,7 @@ def census(rom, ghidra=None):
                 cases = {
                     # copy: (entry, end, branch, load, skip destination)
                     0x8007E3E0: (0x8007E31C, 0x8007E90C, 0x8007E3C0, 0x8FB90038, 0x8007E900),
+                    0x800818D8: (0x800818B8, 0x80081928, 0x800818C8, 0x8FA40020, 0x80081918),
                     0x80088BD8: (0x80088B8C, 0x80088C3C, 0x80088BC8, 0x8FB00028, 0x80088C20),
                 }
                 case = cases.get(pc) if scope == "global" else None

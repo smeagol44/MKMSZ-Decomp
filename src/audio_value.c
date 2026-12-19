@@ -1,4 +1,4 @@
-extern signed char field_800A81F4;
+extern unsigned char field_800A81F4;
 
 void func_8007FF14(signed char value)
 {

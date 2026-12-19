@@ -92,6 +92,7 @@ typedef struct {
 
 typedef struct {
     volatile unsigned *elapsed;
+    /* Byte 9 (pad8[1]) counts marker registrations. See audio_markers.h. */
     unsigned char active, activeTracks, activeVoices, voiceCount, pad8[2], indexCount, wordsPerTrack;
     SequenceTable *table;
     void *field10;
