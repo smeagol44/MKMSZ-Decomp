@@ -78,3 +78,86 @@ python3 tools/trial.py "$ROM" actors scene_pushes
 PYTHONPATH=tools python3 -m unittest discover -s tests -p test_growth.py
 python3 tools/verify_growth.py --omega6 "$OMEGA6_INTAKE"
 ```
+
+## Result and regression references
+
+**100 exact functions and 19,484 bytes** add 2.3998 percentage points.
+All are resident. Two are in-place fallback promotions and 98 add new
+rows. The 2,008 intake matches retain their complete measured rows.
+IDO audio adds 71 functions and 12,540 bytes. GCC adds 29 and 6,944
+bytes. Twelve additions are at least 512 bytes. The remaining 199,568
+mapped bytes include 424 bytes of maintained assembly and alignment.
+No credit was added for SDK replacements, tables, private BSS, gaps
+or extra IDO compiler context.
+
+The largest new body is the 1,240-byte clipped face emitter at 8001ACF4.
+The 920-byte sequence tick at 80085C8C was the largest strict Trilogy
+match recovered. The 836-byte voice start at 80086344 has different
+gain and priority rules in the two games. See also the
+[player dispatch comparison](omega8-dispatch.md) for a case where
+importing the older check would suppress three MKMSZ requests.
+
+Compare the SHA-256 digests locally. Keep the reports private.
+
+| Input or result | SHA-256 |
+|---|---|
+| Clean USA Rev. 0 and expected assembly, mixed and external SDK images | `9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6` |
+| c4710c7 report for the pinned growth check | `9c7ffbee566b8593a80bc1b30bc5e61f6341c40b648df5df122d0ba165f35974` |
+| 00d9549 intake report | `40f84600117215b96b88684f8472499d0f818ae33ac5c427a64537f5a969b49d` |
+| Batch 12 mixed report | `487e0976e373fc0a732a9eb612c9b625567d7d7d387c360f7821a4455b6f8b5e` |
+
+All 15 production probes linked above passed on the combined tree.
+The paired probes cover 24 independently located functions per port.
+The stock scene checks include 146,355 face references. The insertion
+replay covers 4,320 steps. Rerun the existing [contract](task13.md)
+and [timing](omega5.md) checks as well.
+
+```sh
+python3 tools/engine_contracts.py "$ROM"
+python3 tools/trace_input_history.py "$ROM"
+python3 tools/pickup_timing.py --rom "$ROM" --ps1 "$PS1"
+make pickup-replay
+make coverage
+python3 tools/gap_audit.py "$ROM"
+```
+
+The source audit against 00d9549 adds no disagreements. Signature groups
+for review stay at 127, object groups drop from 70 to 69 and unresolved
+names stay at 22. The host syntax checks are a portability inventory.
+Using GCC 14.2.0 on Linux, 32-bit rejections remain 19. The 64-bit count
+changes from 880 of 1,119 units to 891 of 1,172. Twelve additional units
+include the existing 32-bit actor/controller layout checks and one old
+unit stops failing. Keep the target-size checks intact. The stock probes
+use bounded synthetic states and selected original data. They cannot
+establish full-game reachability, audiovisual quality or safety of
+arbitrary inputs.
+
+## Next campaign
+
+1. **Measure pool pressure at actual use sites.** The updated disjoint
+   inventory has 59,408 bytes in contract review. Record successful and
+   failed allocations, free counts, process type and lifetime across waits.
+   Start with the two clone-result stores in the separate 9,520-byte
+   8002BADC collision hold and the auxiliary actor paths in 800304C0.
+   Include exact depletion of chip damage. Recheck the outstanding
+   [Task 13 call sites](task13.md) against these records.
+2. **Watch [request storage](omega8-dispatch.md#remaining-proof).** All
+   97 direct map setups and all 37 direct request writes are accounted
+   for under the stated assumptions. Check aliases and lifetime during
+   controller replacement, then revisit the 8,480-byte player process.
+3. **Separate the raw mesh path.** 80019228 has one established caller
+   at 80019200 with shift 6 and a null tile argument. The [scene file
+   checks](omega8-scene.md) cover deduplicated records. Establish raw
+   face and color alignment, direct texture bounds and the optional
+   biased tile path before retrying the 2,556-byte floating-point leaf.
+   Keep its three 16-byte projected records distinct from the narrowed
+   records in the 0xA8 frame. See [the older trial](https://github.com/smeagol44/MKMSZ-Decomp/pull/118).
+4. **Use the [two short leads](omega8-projection.md#remaining-short-leads-outside-coverage)**
+   to test profile improvements. The [four remaining WESS
+   placements](midway-archive.md#what-changed-during-omega-viii)
+   each need a specific new contract or defined exact expression.
+   Keep 80025ED4 and 80056A8C with their existing owners.
+
+The next whole-instruction threshold for 80% is 649,528 bytes, a gap
+of 37,188. Inventory sizes are review estimates. No part of a held
+implementation or historical match contributes to the numerator.

@@ -18,7 +18,7 @@ from restarts import report as restart_report
 NOTES = {
     ("global", "80025ED4"): "reserved:task14",
     ("global", "80056A8C"): "reserved:omega2",
-    ("global", "80028F3C"): "dispatch-bound:task10-switches",
+    ("global", "80028F3C"): "dispatch-alias:omega8-dispatch",
     ("global", "8002BADC"): "clone:omega2",
     ("global", "80044CB4"): "clone:task13",
     ("global", "80047E10"): "clone:task13",
