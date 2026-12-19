@@ -2,7 +2,8 @@
  * No argument consumption is implied by a bare return. */
 int func_800086B4(void) { return 0x4000; }
 int func_80008AF8(void) { return 0x4000; }
-void func_8000B85C(void) {}
+/* 80003D6C passes 0x10 in the call slot. */
+void func_8000B85C(int unused) {}
 void func_8000B898(void) {}
 void func_80017F70(int unused) {}
 void func_80017F78(int a, int b, int c) {}

@@ -10,6 +10,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 |---|---:|---:|---:|---:|---:|---:|
 | Intake | 0 | 0 | 1,960 | 567,004 | 69.8360% | 82,524 |
 | 1 | 5 | 1,964 | 1,965 | 568,968 | 70.0779% | 80,560 |
+| 2 | 6 | 5,040 | 1,971 | 574,008 | 70.6987% | 75,520 |
 
 ## Verification
 
@@ -41,3 +42,17 @@ produced 21 exact functions. The glyph header fixes the argument type
 at the call sites, and the two new bindings are recorded in the
 [register ledger](register-constraints.md). No change to the allocation
 policy, queue capacity or scheduler is implied.
+
+## Batch 2 · Actor update, decisions and stage processes
+
+The [actor strip](omega7-strip.md) contributes 1,112 bytes from the
+800184F0 call. The [decision tables and restart](omega7-early.md)
+add 2,204. The [Water trigger scan](omega7-water.md) adds 1,116 and
+the [Fortress award loop](omega7-earth.md) adds 608. All 40 outputs
+in ten selected units matched, including the existing stubs. The
+two overlay routines preserve incoming register state on the specific
+paths described in the ledger. They ignore clone results.
+
+The 640-byte [aim trial](../experiments/omega7/aim.c) reproduced
+the instructions, including both divide traps. The possible signed
+overflow keeps it outside the manifest and all totals above.

@@ -79,6 +79,8 @@ remain separate checks.
 | overlay_earth/802EECF8 | [func_802EECF8](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
+| overlay_fortress/802EF304 | [func_802EF304](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
+| overlay_water/802ED7A8 | [func_802ED7A8](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
 | overlay_wind/802F1D70 | [wind_802F1D70](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |
 | overlay_wind/802F2DA8 | [func_802F2DA8](../src/wind_c.c) | `counter=$23 :"=r"(counter)` | State. Incoming s7 fixes the first low-nibble counter test. |
