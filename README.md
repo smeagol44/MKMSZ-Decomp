@@ -6,7 +6,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 [![Byte-weighted function treemap](docs/progress-treemap.svg)](docs/progress-treemap.svg)
 
-Click the treemap to open the SVG and inspect individual reviewed function blocks. Green is verified matching C; blue-gray is catalogued SDK/context assembly; amber is maintained C fallback; dark gray is unresolved or other mapped bytes. Block area represents bytes, not an estimated function count.
+Green is verified matching C; blue-gray is catalogued SDK/context assembly; amber is maintained C fallback; dark gray is unresolved or other mapped bytes. Block area represents bytes, not an estimated function count.
 
 **2,108 of 2,108 maintained C functions match, covering 612,340 of 811,908 mapped CPU bytes (75.42%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega VIII](docs/omega8.md) builds on [Omega VII](docs/omega7.md), [Omega II](docs/omega2.md) and the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
 
