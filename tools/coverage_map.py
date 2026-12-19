@@ -12,7 +12,7 @@ GROUPS = {
     "decisions": "decisions decision_calls decision_checks decision_ranges",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process stage_opponents fortress_start enemy_commands actor_update",
-    "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite color_scale prison_images glyph_text scene_parser",
+    "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser",
     "math": "engine_math matrix_ops vector_root view_vector",
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start",
     "pickup_inventory": "manager pickups special awards inventory rewards",
@@ -28,6 +28,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "func_802EF304",
     "func_80002588",
     "func_800672B0", "func_80067754", "func_800665D0",
     "func_8009151C", "func_80092D20",
@@ -48,6 +49,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_8000D260", "func_80069A20",
     "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
     "func_80037CD0", "func_80063E70", "func_802ECE5C", "func_802F2DA8",
+    "func_802ED7A8",
 }
 
 

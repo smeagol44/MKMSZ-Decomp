@@ -1966,3 +1966,9 @@ start	end	unit	name	status	compiler	scope
 8001D1BC	8001D3F0	glyph_text	func_8001D1BC	match	gcc	global
 802EDC70	802EDCEC	wind_action_trigger	func_802EDC70	match	gcc	overlay_wind
 80062908	80062B7C	counter_rows	func_80062908	match	gcc	global
+80018CBC	80019114	actor_strip	func_80018CBC	match	gcc	global
+8000B34C	8000B56C	decision_tables	func_8000B34C	match	gcc	global
+8000C994	8000CCFC	decision_tables	func_8000C994	match	gcc	global
+80003B54	80003E68	decision_resume	func_80003B54	match	gcc	global
+802ED7A8	802EDC04	water_trigger_scan	func_802ED7A8	match	gcc	overlay_water
+802EF304	802EF564	fortress_awards	func_802EF304	match	gcc	overlay_fortress
