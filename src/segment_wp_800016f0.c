@@ -11,7 +11,7 @@ extern int func_8008F1A0(Queue *, void *, int);
 extern Link *func_800023D8(Deque *list);
 extern void func_80001794(Node *);
 
-void func_800016F0(void)
+void func_800016F0(void *unused)
 {
     for (;;) {
         func_8008F1A0(&field_802C1B68, &D_802909C4, 1);

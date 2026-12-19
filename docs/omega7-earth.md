@@ -64,3 +64,116 @@ unchanged, and the caller never dereferences an allocation result.
 python3 tools/trial.py "$ROM" fortress_init fortress_lifts fortress_awards
 python3 tools/register_constraints.py
 ```
+
+## Fire 802F0F58–802F10C8 · 368 bytes
+
+In file 9D, matched setup at 802ECE30 launches 802EDCE0 at 802ED328
+(class 0x1D). In that process, 802EDE94 and 802EDFB8 launch 802F0F58
+(classes 0x2A and 0x2C). A third launch at 802EE148 constructs the
+same a1 at 802EE10C/110 and sets class 0x2F at 802EE138. This chain
+uses the Fire bank throughout. Matching the parent is unnecessary to
+identify the callback. The entry follows fire_reset_pickups directly.
+The single unshared body ends with a return and delay slot at the
+Fire text limit (ROM 0xE5E18 exclusive).
+
+This is a void process without register arguments. Before cloning,
+the three paths store s3 (30 from 802EDDFC) at +0x6F4 at 802EDE2C,
+802EDF50 and 802EE0D0. [Controller cloning](../src/controller.c)
+copies that count and the +0x6F8, +0x6FC and +0x700 words. The
++0x6F8 member uses the target's pointer-width spelling in the common
+controller declaration. Here it is copied as a raw coordinate without
+dereferencing it. With the observed count the post-decrement permits
+31 waits. Only the original five trigger words, scale and 8009FBF0
+are restored. +0x14 and +0x18 retain their final values and 800EEC1C
+is cleared. This is static control-flow evidence. It makes no claim
+about which launches succeed in play.
+
+All units on this page use the existing overlay GCC profile.
+
+```sh
+python3 tools/trial.py "$ROM" fire_camera fire_omega_802ece30 stage_reset
+```
+
+## Earth 802F1ED8–802F1F00 · 40 bytes
+
+[Task 8C](task8c-handoff.md) flagged an ambiguous resident address.
+The matched [8006D694](../src/stage_exits.c) now identifies its use.
+In the stage 8 arm, case 1, 8006D8F0 computes 802F1EEC for a read,
+mask and store of bridge_records[1].parameter. 8006D914 writes its x
+at 802F1ED8. These are Bridge data, with base 802F1EA8, stride 0x30
+and parameter at +0x14. Neither is a branch to Earth code.
+
+Matched Earth [802F2038](../src/earth_b.c) installs 802F2F94 as a
+player action. Within that action, 802F358C/90 form a1 = 802F1ED8,
+used at 802F3594 in install_action on the player controller. The clone
+result store in the delay slot at 802F3598 remains unchecked and the
+parent remains in assembly. The child takes no arguments and loops
+on controller_wait(60). The 24-byte loop has a 16-byte detached
+epilogue at 802F1EF0 with no static references (workpkg.tail_references).
+It restores ra at sp+0x10 and undoes this function's 0x18-byte frame
+before the next independent entry 802F1F00. The same PC in Water
+already belongs to an unrelated 388-byte function.
+
+```sh
+python3 tools/trial.py "$ROM" earth_wait earth_b stage_exits water_palette
+```
+
+## Held · Fortress 802EFD2C–802EFD98 · 108 bytes
+
+The [draft](../experiments/omega7/fortress_trigger.c) matched in isolation.
+Keep it outside production. The stream census below does not exclude
+non-stream producers such as 800701D8, 80046F74 and 80047160. The gate
+at 80056A8C tests only zero versus nonzero stage ID. The bank for every
+possible nonzero-stage call is unresolved. Zero bytes credited.
+
+[Task 8C](task8c-handoff.md) needed bank evidence for the resident
+call. In the stock code at 80056AA4–80056AC8 the 0x12 or 0x1C test
+reads actor +0x78. Controller +0x654 must be zero. The stage_id
+word at 8009A910 selects Temple 802ECE5C when zero, otherwise
+the jal at 80056AF8 targets 802EFD2C.
+
+The [Randomizer enemy catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+identifies the two singleton records. To reproduce, walk the ten stock
+stream pointers published in stage_start.c, fortress_start.c and
+bridge_setup.c. [80071500](../src/enemy_commands.c) decodes the kind.
+[800719F0](../src/segment_wp_800719f0.c) puts it in args[0] for
+[80071B20](../src/character_spawn.c). The [actor constructor](../src/actor_spawn.c)
+writes that kind at +0x78. Only Temple (ROM B3A94, kind 0x12) and
+Fortress (B4014, kind 0x1C) have either kind in these streams. Both
+use opcode 6. [Fortress setup](../src/fortress_start.c) selects
+800B33A8 with stage selector below 8. Fortress has stage ID 9.
+These facts identify the stream producer only. Other paths to the
+resident call still need bank evidence.
+
+In every other bank this PC is interior to a different census body.
+In Fortress it follows the verified 802EF564 epilogue. The leaf takes
+no arguments and the caller ignores v0. It ends at the delay-slot
+store at 802EFD94, before the unclaimed 802EFD98 range. The four
+stores use the [Fortress trigger](../src/fortress_lifts.h) at index
+23 (23 × 0x3C = 0x564). As in the paired Temple routine, assigning
+v1 to the base preserves it across the signed shift and X adjustment.
+A plain pointer swaps registers. This constraint carries no incoming
+state. The reserved resident caller remains unchanged.
+
+```sh
+PYTHONPATH=tools ROM="$ROM" python3 - <<'PY'
+import os, struct
+from layout import read_rom
+rom = read_rom(os.environ['ROM'])
+words = {0:7, 1:7, 2:2, 3:2, 4:2, 6:8, 7:2, 8:1, 9:7}
+for base in (0xB2D40, 0xB2EB8, 0xB30E4, 0xB2F9C, 0xB361C, 0xB3890,
+             0xB3A54, 0xB3A7C, 0xB33A8, 0xB3C88):
+    p = base + 0xC00
+    while True:
+        op = struct.unpack_from('>I', rom, p)[0]
+        if op == 0xFFFF:
+            break
+        if op in (0, 1, 6, 9):
+            kind = struct.unpack_from('>I', rom, p + (20 if op == 6 else 16))[0]
+            if kind in (0x12, 0x1C):
+                print(hex(base), hex(p), hex(kind))
+        p += 4 * words[op]
+PY
+python3 tools/trial.py "$ROM" temple_wp_802ece5c fortress_lifts fortress_start
+python3 tools/register_constraints.py
+```
