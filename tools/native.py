@@ -25,6 +25,7 @@ UNIT_FLAGS = {
 }
 DEBUG_UNITS = Path("config/gcc_debug_units.tsv")
 DEBUG_SWITCHES = True
+IDO_MUL_CONFIG = Path("config/ido_r4300_mul.tsv")
 IDO_BSS = ido_bss.parse((Path(__file__).resolve().parents[1] / ido_bss.CONFIG).read_text().splitlines())
 for entry in read_rows(Path(__file__).resolve().parents[1] / DEBUG_UNITS):
     unit = entry["unit"]
@@ -46,6 +47,18 @@ def swap_units(lines):
 
 SWAP_UNITS = swap_units((Path(__file__).resolve().parents[1] /
                          "config/gcc_swap_units.tsv").read_text().splitlines())
+
+
+def ido_mul_names(lines):
+    if not lines or lines[0] != "name":
+        raise ValueError("invalid IDO R4300 multiply profile header")
+    names = lines[1:]
+    if len(set(names)) != len(names) or any(not re.fullmatch(r"[A-Za-z_]\w*", n) for n in names):
+        raise ValueError("invalid IDO R4300 multiply profile")
+    return frozenset(names)
+
+
+IDO_MUL = ido_mul_names((Path(__file__).resolve().parents[1] / IDO_MUL_CONFIG).read_text().splitlines())
 
 
 @dataclass(frozen=True)
@@ -82,6 +95,8 @@ def records():
     for unit, flags in UNIT_FLAGS.items():
         if "-g" in flags and [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
             raise ValueError(f"{unit}: debug profile requires one GCC function")
+    for name in IDO_MUL:
+        ido_bss.single_match(name, rows)
     for unit in SWAP_UNITS:
         if [r["compiler"] for r in rows if r["unit"] == unit] != ["gcc"]:
             raise ValueError(f"{unit}: swap profile requires one GCC function")
@@ -170,7 +185,7 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
         yield name, SwapAssembly(body) if swap else body
 
 
-def link(name, body, addr, symbols, opt, group=None, *, tables=()):
+def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
     swap = isinstance(body, SwapAssembly)
@@ -179,9 +194,23 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     block = IDO_BSS.get(name)
     if block and (not isinstance(body, Path) or group or tables):
         raise ValueError(f"{name}: BSS requires an isolated IDO unit")
+    mul = name in IDO_MUL
+    if mul and (not isinstance(body, Path) or group or tables):
+        raise ValueError(f"{name}: R4300 multiply profile requires a standalone IDO unit")
+    if peer is not None:
+        if mul != (peer["name"] in IDO_MUL):
+            raise ValueError(f"{name}: inconsistent IDO multiply profiles")
+        if not block or peer["name"] != block.peer or opt != "-O2":
+            raise ValueError(f"{name}: invalid IDO context")
+        # Give IDO visibility of the real callee without cloning its source.
+        context = OUT / (name + ".context.c")
+        callee = Path("src") / (peer["unit"] + ".c")
+        context.write_text(f'#include "{body.resolve()}"\n#include "{callee.resolve()}"\n')
+        body = context
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
-        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, "-nostdinc", body, "-o", obj)
+        asm_flags = ["-Wab,-r4300_mul"] if mul else []
+        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, *asm_flags, "-nostdinc", body, "-o", obj)
     else:
         text = body.text if swap else body
         asm.write_text(body.text if debug else ".text\n" + text)
@@ -244,6 +273,8 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
         if any(section.data()[pos-addr:]):
             raise ValueError("unexpected IDO unit tail")
         return parts
+    if peer is not None:
+        return ido_bss.check_peer(source, binary, name, peer)
     size = symbol["st_size"]
     if not size or size > section.data_size or any(section.data()[size:]):
         raise ValueError(f"{name}: unexpected .text outside symbol")
@@ -295,8 +326,12 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
         body = functions[name]
         tables = planned.get(name, ())
         addr = int(r["start"], 16)
+        block = IDO_BSS.get(name)
+        peer = None
+        if opt == "-O2" and block and block.peer:
+            peer, = [item for item in rows if item["name"] == block.peer]
         code = body if isinstance(body, bytes) else link(
-            name, body, addr, symbols_for(r, rows), opt, tables=tables)
+            name, body, addr, symbols_for(r, rows), opt, tables=tables, peer=peer)
         if tables and opt == "-O2" and r["status"] == "match":
             checked = verify(OUT / name, addr, code, tables)
             if vectors is not None:

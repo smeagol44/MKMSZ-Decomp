@@ -65,3 +65,112 @@ python3 tools/trial.py "$ROM" audio_800847E0 audio_80084804 audio_80084828 \
   audio_80084860 audio_800848B4 audio_80084924 audio_800887A8 audio_80088864 \
   audio_800888F0 audio_80088970 audio_800889E8 audio_80088A94 audio_80088C3C
 ```
+
+## Sequence tick and voice mute
+
+Two more resident functions add 1,340 bytes. The WESS procedure records
+place the tick with the delta reader in one compilation unit and mute with
+the pause-record writer in another. The relocation-aware bodies are unique
+in the mapped MKMSZ ranges, with all non-relocated fields equal.
+
+| MKMSZ | Trilogy | Bytes | Relocations | Same-unit callee, MKMSZ | MKMSZ direct caller |
+|---|---|---:|---:|---|---|
+| 80085C8C–80086024 | 8008FEFC | 920 | 79 | 80084860 at 80085E5C and 80085EFC | 80083DA4 |
+| 80086B34–80086CD8 | 80090D94 | 420 | 39 | 80086188 at 80086C54 | 80086AC8 |
+
+With only declarations visible, the interpreter emitted 936 bytes.
+The [Omega VII trial](omega7-audio.md) at 80086B34 emitted 440. Making
+one real helper visible to IDO in each case prevents pointer reloads
+across the direct call. Mute also uses index plus slot base, in that
+order. See the [IDO context checks](ido-bss.md). Both attached helpers
+and both independent builds of them match their pre-existing digests.
+No loads or stores with displacements CA60–CA6F or CD30–CD3F appeared
+elsewhere in mapped code. The static address scan with
+`workpkg.tail_references` found no references to either 800B range.
+This supports private BSS ownership, with no claim about arbitrary
+runtime aliasing.
+
+* The [clock](../src/audio_clock.c) calls the interpreter after draining
+  the queue. The high half of accumulated step advances both elapsed
+  counters. Stop at the limit before testing for due commands. The
+  remaining count includes paused active tracks. Use the actual table
+  view for [commands 7–35](omega2-events.md), preserving the different
+  post-call flag and delta behavior. The fallback invokes command 29.
+  This requires valid tracks and streams and makes no progress guarantee
+  for malformed input. The slot-19 marker callback remains in assembly.
+* At 80086000 the caller passes the first track pointer to slot 2 of
+  that track's driver, even if no tracks were active. Both 800849E4 and
+  80086954 ignore the argument. The [module loader](../src/audio_8007E31C.c)
+  zeroes the region before setting up tracks. The boot setting adds 15 to
+  the initial 25, yielding 40 records. [Setup](../src/audio_8007E90C.c)
+  writes driver 1 when starting a track. Both driver slots are valid.
+* Driver 1 slot 6 at 800A81B8 also names the mute entry. Every active
+  voice of the selected track counts toward the limit, including one
+  already releasing or marked. Only unmarked, non-releasing voices with
+  a pause buffer reach the [record writer](../src/audio_80086188.c).
+  The existing mask, 32-entry bound, release call and decrements remain.
+
+The stock probe uses actual dispatch tables, handlers and delta decoder,
+including a label jump followed by another command in the same tick.
+It exercises both drivers, idle and paused tracks, insufficient elapsed
+time, a reached limit and an invalid opcode. The mute scenarios keep the
+record writer and release path real, stubbing only two lower synthesizer
+calls. These are synthetic records, not a playback test.
+
+```sh
+python3 tools/trace_wess_engine.py "$ROM"
+python3 tools/trial.py "$ROM" audio_clock audio_80085C8C audio_80084860 \
+  audio_80086A9C audio_80086B34 audio_80086188 audio_800877D8
+```
+
+## Pitch and the IDO assembler
+
+The Trilogy N64 `MAKE/MAKEDEFS` explicitly passes `-Wab,-r4300_mul` to the
+assembler. The hardware profile in that makefile also mentions MIPS II.
+The WESS object examined here is MIPS I. Keep the established IDO 5.3,
+MIPS I and -O2 settings. Apply only the multiply option to the two
+[listed functions](../config/ido_r4300_mul.tsv). Their counterpart
+procedure records are both in `n64cmd.c`.
+
+| MKMSZ | Trilogy | Bytes | Relocations | Entry evidence |
+|---|---|---:|---:|---|
+| 800862E0–80086344 | 80090550 | 100 | 6 | Direct calls 800865E8 and 80086EFC |
+| 80086D04–80086FA8 | 80090F64 | 676 | 46 | Driver 1, command 9 at 800A81C4, called at 80085E30 |
+
+* The [ratio helper](../src/audio_800862E0.c) in isolation emits only
+  96 bytes with the default assembler. The extra option gives the stock
+  NOP at 80086320 between the two multiplications and the corresponding
+  branch displacements. The static single-precision constants at 800B3D44
+  and 800B3D48 round to the positive and negative one-cent factors. Retain
+  the final product with the output-rate factor in 800A8200. The integer
+  magnitude uses unsigned subtraction and the original signed shift.
+* [Command 9](../src/audio_80086D04.c) retains the helper as verified
+  compiler context, with the same assembler option for both. The local
+  double is loaded only after the nonzero scan test. Its value at 800B3D60
+  is 0.0122. Use the signed high or low depth, truncate the product and
+  include key difference and fine adjustment. Preserve the unsigned
+  32-bit waveform word and IDO's conversion to a signed argument. The
+  second call at 80086F30 passes the ratio in a2 to 80089930.
+  The private fields occupy 800BCD44–800BCD5B. The only other mapped
+  memory operations with matching displacements use 802ECD44. The
+  static address scan found no other reference to the block.
+* The [bank initializer](../src/audio_80086688.c) copies waveform +C to
+  +14. The probe checks all 598 signed source words (−1,755 to 644)
+  and all 740 subpatches (base key 36–95, fine 0–85, depths 0–12).
+  For a full byte key and signed halfword command, the adjustment's
+  absolute value is at most 4,797. The resulting signed cents lie within
+  −16,137 to 27,341, excluding INT_MIN. This bound applies to the verified
+  bank with valid voice pointers. It does not depend on the exact set of
+  playable notes. No general guarantee for other banks is intended.
+
+The stock probe checks 18 direct ratios against independently rounded
+single-precision products. It exercises 15 driver commands with a repeat
+of each, retaining the helper and observing the arguments to the stubbed
+synthesizer update. The per-function assembler test uses a synthetic sum
+of squares. No constants or alignment bytes enter coverage.
+
+```sh
+python3 tools/trace_wess_pitch.py "$ROM"
+python3 tools/trial.py "$ROM" audio_800862E0 audio_80086D04 audio_80089930 audio_scale
+PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
+```
