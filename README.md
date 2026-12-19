@@ -69,6 +69,7 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 | `make large-live` | Regenerate the live queue, search it and try additional large-function repairs |
 | `make packages` | Decode flag-1 streams in memory and check their declared lengths |
 | `make actor-pair PS1=/path/to/ps1.zip` | Compare the documented actor allocation pair statically |
+| [Selected unit trials](docs/unit-trials.md) | Compare all peers, including grouped IDO and GCC data units, against stock and a prior report |
 | `make divergence` | Recompile and align differing basic blocks, stack references and live registers |
 | `make record-pairs` | Align stock pickup records and audit the Bridge launches using the PS1 ZIP |
 | `make triage` | Refresh the review list from an existing compiler sweep |

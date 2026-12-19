@@ -250,17 +250,17 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=()):
     return section.data()[:size]
 
 
-def ido_unit(group, rows, opt):
+def ido_unit(group, rows, opt, *, src=None):
     first = group[0]
     if (any(r["scope"] != first["scope"] or r["status"] != "match" for r in group)
             or any(a["end"] != b["start"] for a,b in zip(group,group[1:]))):
         raise ValueError("joint IDO linking requires contiguous matching functions in one scope")
     symbols = symbols_for(first, [r for r in rows if r not in group])
-    return link(first["name"], Path("src") / (first["unit"] + ".c"),
+    return link(first["name"], src or Path("src") / (first["unit"] + ".c"),
                 int(first["start"], 16), symbols, opt, group)
 
 
-def compile_all(opt="-O2", *, vectors=None, only=None):
+def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
     """Keep full symbol visibility even when a diagnostic selects a few functions."""
     from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
@@ -269,19 +269,22 @@ def compile_all(opt="-O2", *, vectors=None, only=None):
     functions = {}
     planned = {r["name"]: for_row(r) for r in rows if r["compiler"] == "gcc"}
     units = {r["unit"] for r in rows if only is None or r["name"] in only}
+    if sources and (only is None or not sources.keys() <= units):
+        raise ValueError("source overrides require explicit diagnostic selection")
     for unit in sorted(units):
+        src = (sources or {}).get(unit)
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
             if len(group) > 1:
-                functions.update(ido_unit(group, rows, opt))
+                functions.update(ido_unit(group, rows, opt, src=src))
                 continue
             entry, = group
-            functions[entry["name"]] = Path("src") / (unit + ".c")
+            functions[entry["name"]] = src or Path("src") / (unit + ".c")
             continue
         tables = tuple(t for r in group for t in planned[r["name"]])
         if tables and len(group) != 1:
             raise ValueError(f"{unit} needs an isolated GCC data unit")
-        bodies = dict(compile_unit(unit, opt, tables=tables))
+        bodies = dict(compile_unit(unit, opt, src=src, tables=tables))
         if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
             raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")
         functions.update(bodies)

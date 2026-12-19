@@ -38,9 +38,8 @@ RESULT = re.compile(r"^\S+: (EXACT|diff) .*?edits (\d+)", re.M)
 def parse(out):
     """(edits, not_exact) from one workbench check result line, else None.
 
-    Only an explicit EXACT counts as a match: a `diff` line can report
-    edits 0 when differing bytes disassemble to the same text (two jal
-    targets both print as `jal <target>`), so it sorts after EXACT.
+    Only an explicit EXACT counts as a match. Older workbench logs
+    can report zero edits for a changed call target.
     """
     m = RESULT.search(out)
     if not m:
