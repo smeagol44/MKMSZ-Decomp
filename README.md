@@ -79,6 +79,8 @@ The builds share intermediate names. The latest invocation owns the generated as
 
 [Second-contact replay](docs/omega4.md) compares native synthetic pickup predictions with the original N64 manager. Run `make pickup-predict` without media or `make pickup-replay ROM=/path/to/clean.z64` for both sides.
 
+[Pickup timing](docs/omega5.md) traces how animation bounds affect contact and reversal on N64 and PS1. Either private input can be tested independently.
+
 ## Contribute
 
 [Current approach and team agreement](docs/current-approach.md) · [Engineering review and debt register](docs/engineering.md) · [Platform proposal](docs/architecture.md) · [Regression evidence](docs/omega3-validation.md)
