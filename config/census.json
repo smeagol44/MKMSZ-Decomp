@@ -1,18 +1,18 @@
 {
   "global": {
     "entries": {
-      "confirmed": 1863,
-      "direct_or_documented": 155,
-      "address": 27,
+      "confirmed": 1869,
+      "direct_or_documented": 153,
+      "address": 23,
       "after_return": 188
     },
     "bytes": {
-      "confirmed_root_flow": 464872,
+      "confirmed_root_flow": 467004,
       "startup_alignment": 20,
       "detached_return": 1788,
       "zero_candidate": 1220,
-      "weak_flow": 48312,
-      "direct_root_flow": 105584,
+      "weak_flow": 47524,
+      "direct_root_flow": 104240,
       "detached_duplicate": 12,
       "slot_copy_candidate": 4,
       "shared": 380
@@ -32,10 +32,10 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 465252,
-    "direct": 570836,
-    "linked_roots": 1979,
-    "linked_bytes": 531668
+    "strong": 467384,
+    "direct": 571624,
+    "linked_roots": 1984,
+    "linked_bytes": 533072
   },
   "overlay_water": {
     "entries": {
@@ -228,18 +228,18 @@
   },
   "total": {
     "entries": {
-      "confirmed": 2087,
-      "direct_or_documented": 182,
-      "address": 32,
+      "confirmed": 2093,
+      "direct_or_documented": 180,
+      "address": 28,
       "after_return": 194
     },
     "bytes": {
-      "confirmed_root_flow": 607816,
+      "confirmed_root_flow": 609948,
       "startup_alignment": 20,
       "detached_return": 4748,
       "zero_candidate": 1220,
-      "weak_flow": 54776,
-      "direct_root_flow": 142932,
+      "weak_flow": 53988,
+      "direct_root_flow": 141588,
       "detached_duplicate": 12,
       "slot_copy_candidate": 4,
       "shared": 380
@@ -259,12 +259,12 @@
       "cross_branch": 2,
       "boundary": 2
     },
-    "strong": 608196,
-    "direct": 751128,
-    "linked_roots": 2204,
-    "linked_bytes": 675048,
-    "reviewed_functions": 2084,
-    "reviewed_bytes": 610008,
+    "strong": 610328,
+    "direct": 751916,
+    "linked_roots": 2209,
+    "linked_bytes": 676452,
+    "reviewed_functions": 2090,
+    "reviewed_bytes": 612140,
     "matching_outside_flow": 3668,
     "flow_bytes": 805904
   }

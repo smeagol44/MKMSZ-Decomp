@@ -1,6 +1,6 @@
-#include "actors.h"
+#include "input_history.h"
 
-extern void func_80014840(int, void *), func_800155C0(int, void *, int, int);
+extern void func_80014840(int, void *);
 extern void func_80028564(void);
 extern short field_802ECE18;
 extern int field_8009A9C4;

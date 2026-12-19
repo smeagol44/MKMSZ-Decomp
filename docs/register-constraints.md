@@ -43,6 +43,7 @@ remain separate checks.
 | global/8000D260 | [func_8000D260](../src/frontend_start.c) | `table=$17` | Allocation. File 5F buffer across load and parse calls. |
 | global/8000D468 | [func_8000D468](../src/character_select.c) | `incoming=$23 :"=r"(incoming)::"memory"` | State. First pad comparison uses s7. The clobber orders prologue saves. |
 | global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
+| global/800155C0 | [func_800155C0](../src/input_history.c) | `other=$3 actor=$2 requests=$4 volatile:::"memory" stamp=$4` | Lifetime. Reuse v0 for the two actors. Keep the other controller, request base and timestamp destination in the selected registers. Order the input store before the mode test. |
 | global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
 | global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
 | global/80019C24 | [func_80019C24](../src/scene_tree.c) | `payload=$18 :"=r"(payload) :::"memory"` | State. Keep incoming s2 through tree descent and preserve it until projection. Order both halfword stores before reloading flags. |
@@ -59,6 +60,7 @@ remain separate checks.
 | global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [func_80037CD0](../src/texture_groups.c) | `advance×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
+| global/8003A990 | [func_8003A990](../src/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
 | global/8003AEE8 | [func_8003AEE8](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
