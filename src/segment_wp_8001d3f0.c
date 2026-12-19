@@ -1,9 +1,8 @@
-#include "actors.h"
-extern void func_8001D1BC(char *);
+#include "glyph_text.h"
 
 void func_8001D3F0(int value, int digits)
 {
-    char buf[16];
+    byte buf[16];
     int i;
     int d, shift;
     if (digits > 10) digits = 10;

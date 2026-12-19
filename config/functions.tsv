@@ -1961,3 +1961,8 @@ start	end	unit	name	status	compiler	scope
 80092C88	80092D14	audio_80092C88	func_80092C88	match	gcc	global
 800926F4	8009290C	audio_800926F4	func_800926F4	match	gcc	global
 80002588	80002DA8	scene_parser	func_80002588	match	gcc	global
+80016008	80016080	random_threshold	func_80016008	match	gcc	global
+80009DAC	80009FBC	decision_ranges	func_80009DAC	match	gcc	global
+8001D1BC	8001D3F0	glyph_text	func_8001D1BC	match	gcc	global
+802EDC70	802EDCEC	wind_action_trigger	func_802EDC70	match	gcc	overlay_wind
+80062908	80062B7C	counter_rows	func_80062908	match	gcc	global

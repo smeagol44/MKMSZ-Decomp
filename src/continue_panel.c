@@ -1,3 +1,4 @@
+#include "glyph_text.h"
 #include "action_calls.h"
 
 typedef struct { short x[9]; } Offsets;
@@ -18,7 +19,7 @@ extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
 extern void func_80001F0C(void), func_8000D080(void), func_800144E8(void), func_80016080(void);
-extern void func_8001D1BC(byte *), func_8001D3F0(int, int), func_8001D520(int, int);
+extern void func_8001D3F0(int, int), func_8001D520(int, int);
 extern void func_800615D8(short), func_800615FC(void), func_8007F548(void);
 extern int palette_acquire(byte *, short, short);
 extern void presentation_setup(int, int, int);

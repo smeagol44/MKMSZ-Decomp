@@ -15,3 +15,4 @@ actor_update
 fighter_decoder
 view_vector
 encounter_overlap
+random_threshold

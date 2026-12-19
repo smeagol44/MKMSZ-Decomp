@@ -1,8 +1,9 @@
+#include "glyph_text.h"
 #include "action_calls.h"
 
 extern short field_800C255A, field_8009AFF4, field_8009AFF6, field_802ECE18;
 extern int field_8009AF38, field_8009A9D0;
-extern void presentation_setup(int, int, int), func_8001D1BC(int);
+extern void presentation_setup(int, int, int);
 extern void func_800615D8(int), func_8001C98C(void), func_80014308(void);
 extern void func_80078C40(void), func_80079510(void), func_80035578(void);
 
@@ -11,7 +12,7 @@ void func_8000D8DC(void)
     field_800C255A = 1;
     do {
         presentation_setup(220, 20, 1);
-        func_8001D1BC(field_8009AF38);
+        func_8001D1BC((byte *)field_8009AF38);
         controller_wait(2);
     } while (field_800C255A);
     func_80028564();
@@ -22,10 +23,10 @@ void func_800144E8(void)
     field_8009A9D0 = 1;
     func_800615D8(128);
     presentation_setup(115, 110, 1);
-    func_8001D1BC(field_8009AF38);
+    func_8001D1BC((byte *)field_8009AF38);
     controller_wait(2);
     presentation_setup(115, 110, 1);
-    func_8001D1BC(field_8009AF38);
+    func_8001D1BC((byte *)field_8009AF38);
     controller_wait(2);
     func_8001C98C();
     func_80014308();

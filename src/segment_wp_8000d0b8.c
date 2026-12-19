@@ -1,5 +1,4 @@
-typedef unsigned short u16;
-typedef unsigned char byte;
+#include "glyph_text.h"
 
 extern volatile u16 field_800BF2EE[];
 #define PAD field_800BF2EE[0]
@@ -10,7 +9,6 @@ extern int field_800C11E0;
 extern byte *D_8009ABDC[];
 extern byte D_800AA148[];
 extern void presentation_setup(int x, int y, int arg);
-extern void func_8001D1BC(byte *);
 extern void func_8001D520(int, int);
 extern void controller_wait(int ticks);
 extern void stock_inventory_sanitizer(void);
