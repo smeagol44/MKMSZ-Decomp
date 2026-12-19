@@ -1992,3 +1992,5 @@ start	end	unit	name	status	compiler	scope
 80023A98	800240F0	panel_book	func_80023A98	match	gcc	global
 80003428	8000353C	stream_type4	func_80003428	match	gcc	global
 800009AC	80000A48	display_submit	func_800009AC	match	gcc	global
+8000322C	8000339C	image_dispatch	func_8000322C	match	gcc	global
+802F0A84	802F1214	water_motion	func_802F0A84	match	gcc	overlay_water

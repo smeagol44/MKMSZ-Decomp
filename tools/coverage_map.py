@@ -16,7 +16,7 @@ GROUPS = {
     "math": "engine_math matrix_ops vector_root view_vector random_threshold",
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4",
+    "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
     "library_candidates": "memory byte_fill",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
@@ -28,6 +28,8 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "func_802F0A84",
+    "func_8000322C",
     "func_800009AC",
     "func_80003428",
     "func_800228B8",
