@@ -1,3 +1,4 @@
+#include "texture_table.h"
 #include "resource_calls.h"
 /* Partial views of texture slots, palette handles and their independent cache. */
 typedef unsigned int u32;
@@ -21,14 +22,14 @@ void palette_free(short);
 
 extern void func_8001C110(int, short, short, short);
 
-void func_8001C0AC(short a, short b, short slot)
+void func_8001C0AC(short a, short b, short slot, int extra0, int extra1, int extra2)
 {
     func_8001BF70(0, a, b, slot);
     textures[slot].slot.storage = 2;
     textures[slot].slot.busy = 0;
 }
 
-void func_8001C250(short a, short b, short slot)
+void func_8001C250(int a, short b, short slot, int extra0, int extra1, int extra2)
 {
     func_8001C110(0, a, b, slot);
     textures[slot].slot.storage = 1;
