@@ -1,5 +1,9 @@
 # Next assignments
 
+## After Omega V
+
+Use the [Omega VI gap audit](omega6.md) to select N64 work from the current census. Keep prior holds and reservations in force.
+
 ## After Task 10
 
 Preserve 1,615 digests and all three builds. See [switch recovery](task10-switches.md) and [Wind scheduling](task10-wind.md). Start with Bridge 802ED888 and Water 802EDC0C, then verify the multi-vector cases. Keep the unbounded 80028FA4 dispatch separate.
