@@ -47,6 +47,29 @@ class IdoBssTest(unittest.TestCase):
                 ido_bss.parse([HEADER, PROBE, bad])
         ido_bss.parse([HEADER, PROBE, "adjacent\t800BCDA4\t0:4"])
 
+    def test_alignment_prefix_is_unowned_and_inaccessible(self):
+        previous = "earlier\t800BCD9C\t0:2,2:1"
+        placed = "probe\t800BCD9C\tpad3,3:1,4:1,8:4"
+        self.src.write_text("""int probe(int n)
+{
+    static unsigned char prefix[3], a, b;
+    static int total;
+    a = n;
+    b = n + 1;
+    total += a + b;
+    return total;
+}
+""")
+        code = self.link(previous, placed)
+        immediates = {code[k+2:k+4].hex() for k in range(0, len(code), 4)}
+        self.assertTrue({"cd9f", "cda0", "cda4"} <= immediates)
+        for bad in ("pad3", "pad4,4:1", "pad2,3:1", "pad2,2:2,4:1", "pad3,4:4"):
+            with self.subTest(layout=bad), self.assertRaises(ValueError):
+                ido_bss.parse([HEADER, previous, "probe\t800BCD9C\t" + bad])
+        self.src.write_text(self.src.read_text().replace("a = n;", "prefix[0] = n; a = n;"))
+        with self.assertRaisesRegex(ValueError, "unexpected BSS access"):
+            self.link(previous, placed)
+
     def test_eligibility(self):
         specs = ido_bss.parse([HEADER, PROBE])
         good = dict(name="probe", unit="u", compiler="ido", scope="global", status="match")

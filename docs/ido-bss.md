@@ -22,7 +22,7 @@ func_80087964	800BCD9C	0:4,4:4
 ```
 
 The layout lists hexadecimal byte offsets from the block start and access
-widths of 1, 2 or 4 bytes. The first offset is zero. Here stores to
+widths of 1, 2 or 4 bytes. The first offset is zero unless an explicit prefix is listed below. Here stores to
 `800BCD9C` and `800BCDA0` both use words. Confirm the field addresses and
 widths independently from the stock code. Verify that no other routine
 shares the storage. An address taken, an array or a wider object needs
@@ -42,4 +42,47 @@ rejects missing, extra, overlapping and mis-sized placements.
 
 ```sh
 PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido_bss.py'
+```
+
+## A first field inside a word
+
+When splitting a unit leaves one to three leading bytes belonging to
+the previous unit, use an aligned section address and an explicit
+`pad1`, `pad2` or `pad3` before the field list. The first field must
+begin exactly at that offset. The prefix has no owned storage, no
+relocation may touch it and it contributes no ROM bytes. All fields
+remain subject to the existing width, placement and overlap checks.
+This is limited to private statics within an inspection ELF.
+
+The [second driver's command 14](../src/audio_80087380.c) begins its
+accesses at 800BCD7F. The preceding function ends its byte field at
+800BCD7E inclusive. IDO aligns the pointer after the next byte at
+800BCD80 to 800BCD84. Reproduce that spacing with an unused three-byte
+prefix in the isolated IDO unit. A plain pair of private bytes at
+section offset zero would put the pointer one byte too early.
+
+## 80087380–800874B8 · 312 bytes
+
+The [interpreter](omega2-events.md) at 80085E30 calls the entry selected
+by driver and opcode, passing the track pointer in a0 at 80085E20.
+Driver one at 800A7FD4 points to 800A81A0. Word 14 at 800A81D8 holds
+80087380. It lies exactly between the matched handlers in slots 13 and
+15, with one closed unshared body ending after the return delay slot.
+
+A nonzero command argument clears bit zero. A zero sets it and checks
+active voices on that track. Clear byte 7 before calling 8008789C only
+for a marked voice that is not releasing. Decrement the remaining byte
+only on that path. The scan count also uses a byte despite the source
+word. This relies on the [N64 voice layout](omega2-voice.md).
+
+Stock byte accesses at 800873B8 and 8008744C/60 give 800BCD7F.
+800873D8/E8 and 80087470/8C give 800BCD80. Word accesses at 800873D0/F0
+and 8008743C/68/7C give 800BCD84. Checking mapped banks for CD7F–CD87
+displacements found only four other memory references, all using
+802F as the high part and addressing 802ECD80. No sharing of these
+three fields was identified. This is static evidence.
+
+```sh
+python3 tools/trial.py "$ROM" audio_800871DC audio_80087380 audio_800874B8
+PYTHONPATH=tools python3 -m unittest discover -s tests -p test_ido_bss.py
 ```

@@ -1994,3 +1994,8 @@ start	end	unit	name	status	compiler	scope
 800009AC	80000A48	display_submit	func_800009AC	match	gcc	global
 8000322C	8000339C	image_dispatch	func_8000322C	match	gcc	global
 802F0A84	802F1214	water_motion	func_802F0A84	match	gcc	overlay_water
+80087380	800874B8	audio_80087380	func_80087380	match	ido	global
+80064970	800649A0	audio_sequence_params	func_80064970	match	gcc	global
+800649A0	800649D8	audio_sequence_params	func_800649A0	match	gcc	global
+80084F34	80085000	audio_80084F34	func_80084F34	match	ido	global
+80085000	800850CC	audio_80085000	func_80085000	match	ido	global
