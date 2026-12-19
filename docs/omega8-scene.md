@@ -1,12 +1,12 @@
 # Omega VIII · Scene draw paths
 
-Two global N64 leaf/dispatcher ranges add 1,964 bytes. The caller passes
-all listed parameters and discards the result. Both single-frame bodies
+Three global N64 functions add 2,568 bytes. All three ranges
 have one return and no open or shared edges in the stock census. Ends
 below exclude the next function.
 
 | Start | End | Caller site | Bytes | GCC 2.7.2 |
 |---|---|---|---:|---|
+| [8001A3B0](../src/scene_vertices.c) | 8001A60C | 8001A18C | 604 | -O2 -g |
 | [8001A60C](../src/scene_layers.c) | 8001A8E0 | 8001855C | 724 | -O2 |
 | [8001ACF4](../src/scene_clipped.c) | 8001B1CC | 8001A334 | 1,240 | -O2 -g |
 
@@ -79,21 +79,90 @@ table paths follow [the earlier scene analysis](omega7-scene-tree.md).
   separate the second blue and alpha stores and start the depth sum
   at the last corner. See the [constraint inventory](register-constraints.md).
 
+## Vertex projection
+
+All five calls from [the scene walker](../src/scene_tree.c) at
+8001A18C, 8001A1E4, 8001A254, 8001A2BC and 8001A314 take a pointer
+and count from paired arrays. The [deduplicator](../src/segment_wp_8000353c.c)
+supplies signed halfword triples. The checker bounds every original
+mesh's vertex count by four times its face count, below 32,768.
+The [arena](../src/arena.c) allocates ten bytes per vertex before
+the loop test, even at count zero. Both face consumers read the same
+five halfwords at this stride.
+
+The [earlier trial](https://github.com/smeagol44/MKMSZ-Decomp/pull/118)
+had 79 edits. Separate multiply and accumulate lines under the GCC
+debug profile recover the floating-point schedule. The nine matrix
+entries survive allocation, three in integer registers. The three
+translation floats share one base after the matrix. Grouping the
+divide with the screen products on a single line avoids an extra
+instruction after the divide. All five conversions truncate to signed
+word first and then keep its low half. The projection uses floating
+coordinates before truncation, with depth clamped to at least 1.
+This differs from [80070FD0](../src/matrix_ops.c), which projects
+integer components and adds the screen center.
+
+### Conversion domain
+
+The [matrix installer](../src/segment_wp_800710f0.c) divides signed
+halfwords by 4096. Each component of a matrix times a vertex therefore
+has magnitude at most 3 × 8 × 32,768 = 786,432. For installed translations
+of magnitude at most 2²² and a focal magnitude at most 400, even a depth
+of 1 gives a screen magnitude at most 1,992,294,400. Both bounds are
+representable in single precision and strictly inside signed word range.
+[80071088 and 80070804](../src/engine_math.c) install translations and
+focal length from integers.
+
+The [checker](../tools/trace_scene_draw.py) tests a sufficient input
+domain for those bounds, including the extra rotations before projection.
+
+* For the 17 files the largest initial translation is 50,876. The
+  32-byte [animation frames](../src/segment_wp_800380ec.c) reach
+  47,107. For [relative](../src/segment_wp_800382dc.c)
+  [playback](../src/segment_wp_80038488.c), the maximum absolute
+  origin plus the span of all frame translations per axis in the
+  same file bounds every such combination by 97,763.
+* Allow a camera translation and an auxiliary actor position of
+  up to 65,536 per component after shifting actor coordinates, and
+  auxiliary scale magnitude at most 0x100 in 8.8 fixed point.
+  The largest tree endpoint is 50,876. The five auxiliary files have
+  initial translations at most 1,633 and no frames. For examples see
+  [Bridge](../src/stage_start_w1.c), [Fortress](../src/fortress_start.c)
+  and [8006F870](../src/segment_wp_8006f870.c).
+* Each [rotation](../src/view_vector.c) multiplies a component bound
+  by at most 24, allowing the full signed Q12 coefficient range.
+  On the auxiliary path apply this factor before adding the actor and
+  camera, then once more for the view. On the primary path apply it
+  once after the camera offset. The largest resulting bound is
+  4,086,336, below 2²².
+* The test covers focal values 200, 256 and 400 seen in the [stage
+  initialization](../src/stage_view_init.c) and [Wind event](../src/wind_event.c).
+  These are explicit preconditions. Tree endpoints do not clamp the
+  camera. This calculation does not exhaust all camera motion, runtime
+  actor changes, [focal blends](../src/segment_wp_8003baf0.c) or
+  out-of-range floating exceptions.
+
 ## Reproduction
 
-Run with the private USA Rev. 0 ROM. The 128 synthetic layer cases
+Run with the private USA Rev. 0 ROM. The 27 projection cases use
+the stock installers, projection and arena with no stubs. They compare
+a single-precision model with all five fields for fractional inputs,
+clamped depth, halfword narrowing and the extreme Q12 coefficients.
+The 128 synthetic layer cases
 retain the palette clear and stop sprite processing at 8001E578.
 They test all 16 nibbles with incoming index 3 and distinct synthetic
 mode values. The 96 clipped cases use collapsed faces, both table
-paths, three shifts and queue counts 998 and 999. Neither test
-establishes invalid-input safety, full gameplay reachability or GPU
-output. The selected 17 units produce 32 exact outputs.
+paths, three shifts and queue counts 998 and 999. These checks do not
+establish invalid-input safety, full gameplay reachability or GPU
+output. The selected 25 units produce 57 exact outputs.
 
 ```sh
 python3 tools/trace_scene_draw.py "$ROM"
 python3 tools/trial.py "$ROM" scene_layers scene_clipped scene_tree scene_faces \
   actor_update actor_sprite scene_parser sprite_bands draw_start scene color_scale \
   segment_wp_8000353c segment_wp_8001c98c process_launch segment_wp_80063e70 \
-  segment_wp_80063e90 segment_wp_80064788
+  segment_wp_80063e90 segment_wp_80064788 scene_vertices arena engine_math \
+  segment_wp_800710f0 view_vector segment_wp_800380ec segment_wp_800382dc \
+  segment_wp_80038488
 python3 tools/register_constraints.py
 ```

@@ -1,4 +1,4 @@
-"""Check stock scene and layer inputs, then exercise both emitters in RAM."""
+"""Check scene and layer inputs, then exercise projection and emission in RAM."""
 import argparse
 from collections import Counter
 from functools import lru_cache
@@ -17,6 +17,7 @@ from trace_texture_table import expected
 # scenes requests a texture mode. The other twelve have these image banks.
 BANKS = dict(zip("28 31 36 3D 44 4A 61 6B 70 76 7B 82".split(),
                  "2B 34 39 40 47 4D 64 6E 73 79 7E 85".split(), strict=True))
+AUXILIARY = {"2E", "52", "56", "59", "68"}
 LAYERS = {"26": ["2B"], "3B": ["39", "40"], "42": ["47"], "4F": ["4D"],
           "66": ["64"], "80": ["7E", "85"]}
 MODES = {1: 1, 2: 0, 4: 3, 8: 2}
@@ -24,7 +25,33 @@ TEXTURES = 0x802E83F0
 MODE, ALPHA = 0x8009F6F4, 0x8009F704
 
 
-def faces(data, tiles, images):
+def projection_bounds(data, size, frames, tree, auxiliary):
+    """Bound the stock geometry, including relative poses from 800382DC."""
+    objects = range(24, 24 + 72 * size, 72)
+    origins = [unpack_from(">3i", data, obj + 12) for obj in objects]
+    initial = [unpack_from(">3i", data, obj + 44) for obj in objects]
+    poses = [unpack_from(">3i", data, objects.stop + 32 * i + 20) for i in range(frames)]
+    camera = unpack_from(">4i", data, tree + 8)
+    start = max(abs(v) for point in initial for v in point)
+    frame = max((abs(v) for point in poses for v in point), default=0)
+    relative = 0
+    if poses:
+        for origin, axis in zip(zip(*origins), zip(*poses)):
+            relative = max(relative, max(map(abs, origin)) + max(axis) - min(axis))
+    # Sufficient caller domain, including the view rotation. Each row
+    # multiplies three components by signed Q12 halfwords (magnitude <= 8).
+    limit = 65536
+    require(max(map(abs, camera)) <= limit, "tree extent")
+    local = max(start, frame, relative)
+    if auxiliary:
+        # Scale of at most one, first rotation, then actor position.
+        local = 24 * local + limit
+    translation = 24 * (local + limit)
+    require(translation <= 1 << 22, "translation envelope")
+    return start, frame, relative, max(map(abs, camera)), translation
+
+
+def faces(data, tiles, images, auxiliary):
     """Reconstruct the two independent sharing chains before testing any face."""
     check_scene(data)
     magic, size, total = unpack_from(">III", data)
@@ -68,7 +95,9 @@ def faces(data, tiles, images):
                 slot, = unpack_from(">h", tiles, 4 + 8 * (tile - 0x800) + 2)
                 require(0 <= slot < 0x48C and slot in images, ("texture slot", slot))
                 slots[slot] += 1
-    return visited, slots
+    require(FRAME_SIZE[magic] == 32, "pose layout")
+    tree = base + 16 * colors
+    return visited, slots, projection_bounds(data, size, frames, tree, auxiliary)
 
 
 def files(rom):
@@ -87,14 +116,21 @@ def files(rom):
         return images, palettes
 
     scenes = {key for group in SCENES.values() for key in group.split()}
+    require(scenes - BANKS.keys() == AUXILIARY, "auxiliary group")
     total, slots = 0, Counter()
+    limits = []
     for key in sorted(scenes):
         images = bank(BANKS[key])[0] if key in BANKS else set()
-        n, active = faces(load(key), load(f"{int(key, 16) + 1:02X}"), images)
+        n, active, bounds = faces(load(key), load(f"{int(key, 16) + 1:02X}"),
+                                  images, key in AUXILIARY)
+        limits.append(bounds)
         total += n
         slots.update(active)
     print(len(scenes), "scenes,", total, "face references,", sum(slots.values()),
           "mode lookups, slot range", min(slots), max(slots))
+
+    print("max |initial|, |frame|, relative bound, |tree|, translation bound",
+          *map(max, zip(*limits)))
 
     counts = Counter()
     for key, banks in LAYERS.items():
@@ -119,6 +155,57 @@ def files(rom):
                 counts[sel] += 1
                 pos += 24
     print(len(LAYERS), "layer files, nonterminal pieces by selector", dict(sorted(counts.items())))
+
+
+def f32(value):
+    return unpack_from(">f", pack(">f", value))[0]
+
+
+def project(vertex, matrix, offset, focal):
+    coords = []
+    for axis in range(3):
+        value = 0
+        for i in range(3):
+            coeff = matrix[3 * axis + i] / 4096
+            value = f32(value + f32(coeff * vertex[i]))
+        coords.append(f32(value + offset[axis]))
+    x, y, z = coords
+    z = max(z, 1)
+    factor = f32(focal / z)
+    values = (x, y, z, f32(x * factor), f32(y * factor))
+    require(all(-(2**31) <= v < 2**31 for v in values), "truncation range")
+    return pack(">5H", *(int(v) & 0xFFFF for v in values))
+
+
+def projection_cases(p):
+    """Run the stock setup, transform and arena allocation without stubs."""
+    transform, points, base = 0x80300000, 0x80301000, 0x80302000
+    cursor = 0x80111ECC
+    vertices = ((0, 0, 0), (2, -5, -4), (3, -3, 1), (-11, 5, 2),
+                (37, -7, 3), (32767, 32767, 32767), (-32768, -32768, -32768))
+    p.cpu.mem_write(phys(points), b"".join(pack(">3h", *v) for v in vertices))
+    identity = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
+    mixed = (2048, -128, 2047, -341, 1024, 128, 0, 0, 2048)
+    bound = 1 << 22
+    cases = 0
+    for matrix, offset in ((identity, (0, 0, 0)), (mixed, (-7, 11, 0)),
+                           ((-32768,) * 9, (bound, -bound, -bound))):
+        p.cpu.mem_write(phys(transform), pack(">9h2x3i", *matrix, *offset))
+        p.run(0x800710F0, args=(transform,))
+        p.run(0x80071088, args=(transform,))
+        for focal in (200, 256, 400):
+            p.run(0x80070804, args=(focal,))
+            for count in (0, 1, len(vertices)):
+                want = b"".join(project(v, matrix, offset, focal) for v in vertices[:count])
+                p.put(cursor, base)
+                p.fill(base, 128, 0xCD)
+                got, _, _ = p.run(0x8001A3B0, args=(points, count))
+                require(got == base + 8 and p.get(cursor) == got + ((len(want) + 7) & ~7),
+                        "projected arena bounds")
+                require(p.cpu.mem_read(phys(got), len(want)) == want, "projected components")
+                require(p.reg(UC_MIPS_REG_SP) == STACK, "projection frame restore")
+                cases += 1
+    print(cases, "projection cases")
 
 
 def layer_edges(p):
@@ -214,5 +301,6 @@ if __name__ == "__main__":
     parser.add_argument("rom")
     stock = read_rom(parser.parse_args().rom)
     files(stock)
+    projection_cases(Probe(stock))
     layer_edges(Probe(stock))
     clipped_edges(Probe(stock))

@@ -19,6 +19,7 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 8 · [Projectiles and projection](omega8-projection.md) | 8 | 984 | 2,096 | 607,684 | 74.8464% |
 | 9 · [Synthesizer voice start](omega8-audio.md#voice-start) | 1 | 836 | 2,097 | 608,520 | 74.9494% |
 | 10 · [Status](omega8-status.md) and [active queries](omega8-active.md) | 9 | 2,568 | 2,106 | 611,088 | 75.2657% |
+| 11 · [Scene vertex projection](omega8-scene.md#vertex-projection) | 1 | 604 | 2,107 | 611,692 | 75.3401% |
 
 ## Reproduction
 
