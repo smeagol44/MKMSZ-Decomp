@@ -2008,3 +2008,4 @@ start	end	unit	name	status	compiler	scope
 80087E94	80087F9C	audio_80087E94	func_80087E94	match	ido	global
 8003A990	8003ABF8	geometry_height	func_8003A990	match	gcc	global
 800155C0	80015898	input_history	func_800155C0	match	gcc	global
+80002DC8	80003138	texture_table	func_80002DC8	match	gcc	global

@@ -18,6 +18,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 7 | 5 | 824 | 1,998 | 588,520 | 72.4860% | 61,008 |
 | 8 | 3 | 1,324 | 2,001 | 589,844 | 72.6491% | 59,684 |
 | 9 | 6 | 2,132 | 2,007 | 591,976 | 72.9117% | 57,552 |
+| 10 | 1 | 880 | 2,008 | 592,856 | 73.0201% | 56,672 |
 
 ## Verification
 
@@ -213,4 +214,47 @@ independently established producer and stays outside coverage.
 python3 tools/trace_input_history.py "$ROM"
 python3 tools/trace_geometry_sound.py "$ROM"
 python3 tools/trace_audio_commands.py "$ROM"
+```
+
+## Batch 10 · Texture, palette and slot tables
+
+[80002DC8](../src/texture_table.c) adds 880 resident bytes under
+GCC 2.7.2 -O2 -g. It starts immediately after 80002DA8 and its
+single return at 80003130 with delay slot ends at 80003138. Both
+neighbors match. The census has 29 direct calls and no open edge.
+The seven caller units below pass a loaded table in a0 and discard
+the result. All 32 outputs in thirteen complete units matched.
+
+* The first two words are image and palette counts. The signed image
+  dimensions at +4 and +6 and the slot at +8 agree with the two
+  downstream texture constructors. Keep the low-byte width convention,
+  the two distinct remainder masks, the repeated cursor alignment steps
+  and the volatile counter traffic at sp+20.
+* The [shared declarations](../src/texture_table.h) cover the four
+  upload and reservation wrappers. Each has just one direct call in
+  the ROM and no raw address word. The first two receive three extra
+  words at sp+10 through sp+18. The reservation calls place one in
+  a3 and two on the stack. None is forwarded. Preserve each emitted
+  word without assigning it a meaning. The source width is a signed
+  halfword loaded into a full register. 8001C058 explicitly narrows
+  it when forwarding to the word-width argument of 8001BF70.
+  8001C0AC alone has a second sign extension at the slot call site.
+  All four pre-existing callee digests are unchanged.
+* The [register ledger](register-constraints.md) records s0 as
+  incoming state. Every checked table has a positive image count.
+  Each overwrites s0 before the palette or slot phase. File 7E or 85
+  can reach 8000E9AC. The two panel loads use 5E and 5F.
+  The [stock probe](../tools/trace_texture_table.py) decodes all
+  fifteen files in memory, consumes each exactly to its end, and
+  checks 9,048 calls over four synthetic stage and selector settings
+  per file. It compares the ordered register and stack arguments,
+  mode switches, final state and restoration. Uploads, reservations
+  and the final wait are stubbed. This does not verify rendering,
+  allocation capacity or malformed input.
+
+```sh
+python3 tools/trace_texture_table.py "$ROM"
+python3 tools/trial.py "$ROM" texture_table resources segment_wp_8001c058 \
+  segment_wp_8001c1fc segment_wp_8001bf70 segment_wp_8001c110 stage_start \
+  stage_start_w1 fortress_start panel_book frontend_start character_select segment_wp_80014308
 ```
