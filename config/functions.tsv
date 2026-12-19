@@ -1987,4 +1987,3 @@ start	end	unit	name	status	compiler	scope
 802F0F58	802F10C8	fire_camera	func_802F0F58	match	gcc	overlay_fire
 802F1ED8	802F1F00	earth_wait	overlay_earth_func_802F1ED8	match	gcc	overlay_earth
 80000C5C	80000E24	display_swap	func_80000C5C	match	gcc	global
-802EFD2C	802EFD98	fortress_trigger	func_802EFD2C	match	gcc	overlay_fortress
