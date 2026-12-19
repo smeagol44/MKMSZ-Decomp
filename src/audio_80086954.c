@@ -1,6 +1,6 @@
 #include "audio_voice.h"
 
-void func_80086954(SequenceState *state)
+void func_80086954(SequenceTrack *unused)
 {
     static int remaining, count;
     static SequenceVoice *voice;
