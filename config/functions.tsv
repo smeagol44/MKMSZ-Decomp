@@ -2002,3 +2002,9 @@ start	end	unit	name	status	compiler	scope
 8001B1CC	8001B53C	scene_faces	func_8001B1CC	match	gcc	global
 8000BA60	8000BB00	floor_margin	func_8000BA60	match	gcc	global
 8003AEE8	8003B004	trigger_height	func_8003AEE8	match	gcc	global
+80084D68	80084E48	audio_80084D68	func_80084D68	match	ido	global
+80084E48	80084F34	audio_80084E48	func_80084E48	match	ido	global
+800850CC	8008510C	audio_800850CC	func_800850CC	match	ido	global
+80087E94	80087F9C	audio_80087E94	func_80087E94	match	ido	global
+8003A990	8003ABF8	geometry_height	func_8003A990	match	gcc	global
+800155C0	80015898	input_history	func_800155C0	match	gcc	global

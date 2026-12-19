@@ -31,3 +31,68 @@ in order without introducing volatile declarations or executable code.
 python3 tools/trial.py "$ROM" trigger_height stage_triggers segment_wp_8003aeac segment_8003_b
 python3 tools/register_constraints.py
 ```
+
+## Two-pass motion · 8003A990 to 8003ABF8, 616 bytes
+
+The [resident process](../src/geometry_height.c) follows the restored
+frame of [8003A694](omega2-motion-inputs.md). Its entire closed range
+ends with jr ra at 8003ABF0 and a delay word, immediately before the
+matched reverse-order variant. Seven calls to 8002830C pass this
+entry in a1. The process consumes no argument registers or return
+value. Controller +6F4 identifies the target, +6F8/+6FC supply signed
+bounds, +700 is the step, +704 points to the completion flag and
++708 supplies a signed low half. The target's +6F8 is a Y word.
+Updates wrap and wait two ticks. Four GCC 2.7.2 -O2 register bindings
+keep loaded values live across calls. No incoming register is inferred.
+
+* [Water](omega7-water.md) registers it at 802F0CC0, 802F0E3C and
+  802F1138 on slots 0, 3 and 5. The earlier completion wait excludes
+  failed initial geometry clones. Stage 2 skips both the floor read
+  and sound, including the final send.
+* Fire 802EDCE0 clones 8003A694 at 802EDD54. With the three triples
+  at 802F1738, calls 802EDEF8 and 802EE01C pass slots 0 and 1 after
+  the parent already reads their +704 lists. Call 802EE0B8 passes
+  slot 1. Before the next yield the parent reads slot 2 at 802EE0CC.
+  Slot 2 cannot have succeeded after slot 1 failed in the uninterrupted
+  clone loop. Thus normal execution through that read into scheduling
+  requires both. This proves no safety property of the parent itself.
+* The [alternate](../src/segment_wp_80065428.c) and
+  [debug](../src/debug_opponent.c) routes use the single triple
+  at 800A43EC. Call 802EDDC4 immediately follows geometry setup.
+  Failed allocation leaves the head empty through this motion launch.
+  The target remains in its indefinite motion loop. Stage setup calls
+  8002EC78 → 8002ECF4 → 8002EF3C to publish player_actor before launch.
+
+### Fire address and message evidence
+
+The stage-5 path reads the first signed halfword in the target's
+floor list. The normal first two lists start with 11 and 24.
+The alternate list starts with **−1**. Both [stage](../src/stage_start.c)
+and [debug](../src/stage_start_w1.c) setup pass file 41 as geometry.
+The [parser](../src/scene_parser.c) publishes the floor base at byte
+192, after three 60-byte walls and three words. Subtracting 184
+therefore reads byte offset 8 inside the same file. Keep the o32 byte
+address calculation and avoid a negative C array index.
+
+The Fire-only link symbol covers 802F1908–802F191C (exclusive) inside
+the 802F18C0–802F1930 fresh-load clear. [Task 13](task13.md)
+established the 20-byte transport. Normal setup at 802EDEAC, 802EDFD0
+or 802EE06C targets this same shared storage. 802EE15C can also reuse
+it before the previous child runs. The alternate launch bypasses
+setup and leaves +708 equal to the wall-list pointer 800A43E8.
+Preserve the actual resulting argument 43FB. No assumption of a
+particular previous mask or valid playback slot is required here.
+Only bytes 5 and 4 are written during motion and only 4 on exit.
+
+The [bounded check](../tools/trace_geometry_sound.py) runs the
+alternate parent through its first wait at capacities 0–2, then
+checks the first pan and send arguments on success. Six synthetic
+cases test both step directions and completion in Fire and Water.
+Pan and send returns are stubbed for continued execution. This
+does not execute the scheduler, audio driver or player setup.
+No allocator hold or downstream sound hold changes.
+
+```sh
+python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/trial.py "$ROM" geometry_height water_motion geometry_motion segment_wp_8003abf8
+```

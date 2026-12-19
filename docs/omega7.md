@@ -17,6 +17,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 6 | 2 | 2,304 | 1,993 | 587,696 | 72.3846% | 61,832 |
 | 7 | 5 | 824 | 1,998 | 588,520 | 72.4860% | 61,008 |
 | 8 | 3 | 1,324 | 2,001 | 589,844 | 72.6491% | 59,684 |
+| 9 | 6 | 2,132 | 2,007 | 591,976 | 72.9117% | 57,552 |
 
 ## Verification
 
@@ -186,4 +187,30 @@ selector and allocation holds remain unchanged.
 python3 tools/trial.py "$ROM" scene_faces scene_tree floor_margin trigger_height \
   stage_triggers segment_wp_8003aeac segment_8003_b segment_wp_80004800 \
   segment_wp_800049dc segment_wp_8000bc54 segment_8000_d
+```
+
+## Batch 9 · Input, motion and sound dispatch
+
+The [input history dispatcher](omega7-resident.md) adds 728 bytes.
+Its indirect edge is a returning callback. The probe exercises the
+34 maintained callers and eight destinations. The second side's
+closed gate is tested independently of the enabled synthetic cases.
+Keep the action installed at 80028F3C in assembly.
+
+The [motion child](omega7-effects.md) adds 616 bytes. Alternate Fire
+reads a word eight bytes into the loaded geometry and can pass 43FB
+to the send routine. The probe stops at the send boundary. This says
+nothing about safe playback or a general guarantee of free controllers.
+
+[Four sequence commands](omega7-audio.md) add 788 bytes under IDO -O2.
+Byte fields recover operand order across three commands. The fourth
+compares the key through a byte access. The two GCC units use -O2
+with [documented bindings](register-constraints.md). All 48 outputs
+in fifteen units matched. The isolated 80084C44 callback lacks an
+independently established producer and stays outside coverage.
+
+```sh
+python3 tools/trace_input_history.py "$ROM"
+python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/trace_audio_commands.py "$ROM"
 ```

@@ -1,3 +1,4 @@
+#include "input_history.h"
 #include "glyph_text.h"
 #include "action_calls.h"
 
@@ -42,7 +43,8 @@ void func_8001459C(void)
     func_80028564();
 }
 
-void func_800158DC(int value)
+/* 80015614 supplies four argument words. Only a0 is read. */
+void func_800158DC(int value, int side, int mode, int id)
 {
     if ((u16)field_802ECE18 != 0x13) {
         if ((u16)value != 1) func_80028564();
