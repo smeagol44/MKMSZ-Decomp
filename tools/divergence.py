@@ -108,12 +108,13 @@ def analyze(body, start, *, cases=None):
                 live[pc] = inn
 
     result = []
-    for pc, (_, stop, kind, dst, delay, cont) in blocks.items():
+    for pc, (pos, stop, kind, dst, delay, cont) in blocks.items():
         result.append(
             dict(
                 pc=f"{pc:08X}",
                 end=f"{stop:08X}",
                 exit=kind,
+                exit_pc=f"{pos:08X}" if kind != "fall" else None,
                 delay=delay,
                 target=f"{dst:08X}" if dst is not None else None,
                 continues=cont,
@@ -143,12 +144,35 @@ def shape(w):
     return rz.Instruction(w).getOpcodeName()
 
 
+def exit_detail(block):
+    """Identify a transfer and its slot without treating a missing slot as a nop."""
+    if not block.get("exit_pc"):
+        return None, None
+    i = (int(block["exit_pc"], 16) - int(block["pc"], 16)) // 4
+    words = block["words"]
+    word = words[i]
+    detail = dict(pc=block["exit_pc"], opcode=rz.Instruction(word).getOpcodeName(),
+                  target=block["target"], delay=block["delay"])
+    if block["exit"] in ("jr", "jalr", "return"):
+        detail["via"] = GPRS[word >> 21 & 31]
+        if word & 63 == 9:
+            detail["link"] = GPRS[word >> 11 & 31]
+    if block["exit"] in ("call", "bal"):
+        detail["link"] = "ra"
+    if block["exit"] == "bal":
+        detail["condition_register"] = GPRS[word >> 21 & 31]
+    slot = words[i + 1] if i + 1 < len(words) else None
+    if detail["delay"] != "none":
+        detail["slot"] = rz.Instruction(slot).getOpcodeName() if slot is not None else "missing"
+    return detail, slot
+
+
 def compare(a, b, start):
     rom, trial = analyze(a, start), analyze(b, start)
     x, y = rom["blocks"], trial["blocks"]
 
-    # Monotone global alignment with a gap penalty equal to the number
-    # of unmatched words. Calls retain their full destination.
+    # Keep the historical shape costs used in candidate ranking. Report
+    # transfers separately so a register or target change survives alignment.
     def sig(r):
         return [shape(w) for w in r["words"]]
 
@@ -188,6 +212,11 @@ def compare(a, b, start):
                     ),
                 )
             )
+            old_exit, old_slot = exit_detail(old)
+            new_exit, new_slot = exit_detail(new)
+            if old_exit != new_exit or old_slot != new_slot:
+                changes[-1]["transfer"] = dict(rom=old_exit, trial=new_exit,
+                                                slot_changed=old_slot != new_slot)
         i, j = u, v
     for row in x + y:
         del row["words"]
@@ -240,13 +269,10 @@ def compare_trial(rom, name, path):
     off = region.start + start - region.vma
     dest = OUT / "diagnostics"
     dest.mkdir(exist_ok=True, parents=True)
-    original = native.OUT
-    try:
-        native.OUT = dest
-        obj = dict(native.compile_unit(row["unit"], "-O2", Path(path)))[name]
-        trial = native.link(name, obj, start, native.symbols_for(row, manifest), "-O2")
-    finally:
-        native.OUT = original
+    from trial import compile_selected
+
+    bodies = compile_selected(rom, [row["unit"]], src=path)
+    trial = next(code for r, code in bodies if r["name"] == name)
     data = compare(rom[off : off + int(row["end"], 16) - start], trial, start)
     (dest / (name + ".json")).write_text(json.dumps(data, indent=2) + "\n")
     print(name, data["word_edits"], "word edits", data["changes"][:5])
