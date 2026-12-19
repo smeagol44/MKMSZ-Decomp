@@ -75,7 +75,8 @@ void func_8006A594(void)
 {
     func_80067D18();
     if ((u16)func_800343E8() == 0x4000) {
-        g_current_controller->action = 0x300;
+        register int action __asm__("$2") = 0x300;
+        g_current_controller->action = action;
         func_80067CD0(field_802E829C, 3);
         field_8010BCA0->field44 = 0;
         if ((short)field_800A5F54[field_802C1900->field78] >> 1 < (short)field_800C11CC->field654)

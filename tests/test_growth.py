@@ -33,3 +33,30 @@ class GrowthTests(unittest.TestCase):
         for lines in ([line, line], ["a overlay_earth/entry"], ["b overlay_fire/entry"]):
             with self.assertRaises(ValueError):
                 check_digests(lines, [row])
+
+    def test_only_pinned_fallbacks_can_change_in_place(self):
+        from verify_growth import PROMOTIONS, check_intake, promoted
+        for name, (unit, start, end, emitted, diff, old, new) in PROMOTIONS.items():
+            size = int(end, 16) - int(start, 16)
+            before = dict(scope="global", name=name, start=start, end=end, unit=unit,
+                          expected=size, emitted=emitted, first_difference=diff,
+                          compiler="gcc", exact=False, status="nonmatch", sha256=old)
+            after = promoted(before)
+            spec = {k: after[k] for k in ("unit", "name", "status", "compiler", "scope", "start", "end")}
+            lines = [new + " global/" + name]
+            check_intake([before], [spec], lines)
+            self.assertEqual(growth([before], [after]), ({"global": 1}, {"global": size}))
+            self.assertEqual(growth([after], [after]), ({}, {}))
+            with self.assertRaises(ValueError):
+                growth([after], [before])
+            with self.assertRaises(ValueError):
+                check_intake([before], [spec], [old + " global/" + name])
+            for edit in (dict(unit="other"), dict(scope="overlay_fire"), dict(compiler="ido"),
+                         dict(sha256="x"), dict(first_difference=8), dict(extra=0)):
+                with self.subTest(name=name, edit=edit):
+                    with self.assertRaises(ValueError):
+                        growth([dict(before, **edit)], [after])
+                    with self.assertRaises(ValueError):
+                        growth([before], [dict(after, **edit)])
+                    with self.assertRaises(ValueError):
+                        check_intake([dict(before, **edit)], [spec], lines)

@@ -437,8 +437,11 @@ class WorkPackageTest(unittest.TestCase):
         explicit = workpkg.exclusions()
         self.assertEqual(explicit["overlay_temple", "802EDF2C"]["owner"], "Astra")
         records = workpkg.native.records()
-        nonmatch = [(r["scope"], int(r["start"], 16), int(r["end"], 16)) for r in records if r["status"] != "match"]
-        self.assertEqual(workpkg.assigned("global", "8006A594", 64, {}, set(), set(), nonmatch)[0], "Opus")
+        # Reproduce the pre-Omega VIII fallback independently of current coverage.
+        nonmatch = [("global", 0x8006A594, 0x8006A798)]
+        self.assertEqual(workpkg.assigned("global", "8006A594", 64, {}, set(), set(), nonmatch),
+                         ("Opus", "maintained nonmatch"))
+        self.assertIsNone(workpkg.assigned("global", "8006A594", 64, {}, set(), set(), []))
         self.assertEqual(workpkg.assigned("global", "80001000", 600, {}, set(), set(), [])[0], "Opus")
         self.assertEqual(workpkg.assigned("global", "80001000", 64, {}, {("global", "80001000")}, set(), [])[0],
                          "Astra")
