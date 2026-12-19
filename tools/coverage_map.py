@@ -12,11 +12,11 @@ GROUPS = {
     "decisions": "decisions decision_calls decision_checks decision_ranges decision_tables decision_resume",
     "animation_actions": "animation actions action_sequences control_actions sequence_actions streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle controller controller_actions actor_spawn actor_pair actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process stage_opponents fortress_start enemy_commands actor_update follow_actor slot_probe",
-    "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples draw_start display_setup display_swap",
+    "graphics_resources": "resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples draw_start display_setup display_swap scene_tree display_submit",
     "math": "engine_math matrix_ops vector_root view_vector random_threshold",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel options_panel password_screen stage_loading_panel input_setup page_sequence panel_numbers panel_bar stage_save retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
-    "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder",
+    "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4",
     "library_candidates": "memory byte_fill",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
@@ -28,6 +28,10 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "func_800009AC",
+    "func_80003428",
+    "func_800228B8",
+    "func_80019C24",
     "func_80000C5C",
     "func_802EF304",
     "func_80002588",

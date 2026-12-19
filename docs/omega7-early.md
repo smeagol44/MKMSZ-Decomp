@@ -160,3 +160,55 @@ It is initialized from memory within the branch, never from an input
 register. Normal GCC reproduces 456 bytes. Recheck with
 `python3 tools/trial.py "$ROM" display_swap` and
 `python3 tools/register_constraints.py`.
+
+## Type-4 stream expansion
+
+The maintained actor update calls 8000322C at 800185D8. Its dispatch
+bounds the index to six entries. Word 4 at 800A9FC8 points to
+800032D8. That arm alone justifies 80003428 independently of exact
+code generation. Its call at 800032EC passes the original source in
+a0 and the address of the output cursor at sp+0x10 in a1. The
+delay slot sets that cursor from 800EEB8C. Afterward the caller
+reads the updated cursor without consuming a return value. The
+closed leaf range between the maintained 8000339C and 8000353C
+ends with the cursor write in the return delay slot at 80003538.
+The dispatcher's own unchecked default return remains in assembly.
+
+The little-endian offset is relative to source+4. Cast the high byte
+to unsigned before shifting by 24. The flag stream is MSB-first.
+Copies from the 1024-byte circular window are forward and can see
+earlier writes from the current copy. A zero source index terminates
+the stream. Keep the existing history contents and initial write
+position 1. The function requires a valid terminated stream and
+sufficient output space. No new malformed-input policy is implied.
+
+The two empty tied operands preserve the initialized stream bases,
+keeping GCC from folding both into source-relative offsets. The t3
+binding keeps the flag pointer distinct from the shifting bit. No
+incoming register values or emitted instructions are supplied. Recheck
+all 276 bytes including the leaf return with
+`python3 tools/trial.py "$ROM" stream_type4` and
+`python3 tools/register_constraints.py`.
+
+## Display-list submission
+
+The maintained wrapper 8001B53C calls 800009AC at 8001B544 with
+neither arguments nor consumed result. The single frame ends at
+80000A48 between two maintained neighbors. The matched producer
+800008E4 selects one of two display lists and sets the cursor.
+800009AC publishes the pending index and writes the byte distance
+to +8. Its 800011C4 call sends message 4, which 80000A70 passes
+to 80000F4C. That handler consumes the pending index and passes
+it to 80001228, which uses +8 as the task data size.
+
+Keep the same valid-slot precondition as the producer. The three
+distinct loads from 80291C00 in stock code use the existing
+[volatile declaration](../src/segment_wp_800008e4.c) with one
+storage binding. This resolves the [Task 8c](task8c-handoff.md)
+load issue without aliases or extra volatility. Holding the middle
+load in a1 preserves the assignment slot across the unsigned O32
+byte subtraction. The binding uses a C assignment and takes no
+argument in a1. This establishes the instruction order, without
+claiming concurrent safety. Normal GCC reproduces 156 bytes.
+Recheck with `python3 tools/trial.py "$ROM" display_submit` and
+`python3 tools/register_constraints.py`.

@@ -1,11 +1,9 @@
-#include "action_calls.h"
-/* Scrolling picture panels. Each panel process copies one 0x50-byte layout
- * record, uploads two or three images of a book entry into textures, then
- * redraws the entry's text lines, scrolls the images and masks four screen
- * rectangles with black quads every second frame. A new press of button
- * bit 2 or the frame count ends it. Field roles are observations. */
+#include "panel_book.h"
+/* Scrolling picture panels. Panel processes upload one to three images
+ * of a book entry into textures, redraw the text lines, scroll the images
+ * and mask four screen rectangles with black quads every second frame.
+ * A new press of bit 2 or the frame limit ends the panel. Field roles are observations. */
 
-typedef struct { short flags, field2, width, height, draw_w, draw_h, storage, busy; } Texture;
 typedef struct { int x, y, w, h; } Rect;
 typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
 /* 0x58-byte draw node returned by func_8002018C and linked by func_8001EBB8. */
@@ -16,38 +14,17 @@ typedef struct {
     short field48, field4A, field4C, field4E;
     int field50;
 } Prim;
-typedef struct { int field0, field4, field8, fieldC, field10, field14; } Line;
-typedef struct { int image, field4, field8, fieldC, field10, count, field18; Line *lines; } Page;
-typedef struct { byte pad[8]; Page *pages; } Book;
-typedef struct { int base, field4, palette; } Entry;
 /* Words 0, 10 and 11 are offsets into the entry's data; 6/7, 14/15 and
  * 16/17 are image widths and heights; 19 (and 18) divide the scroll count. */
 typedef struct { int w[20]; } Layout;
 
-extern Texture textures[];
 extern Layout field_800AD23C[];
 extern Rect field_8009F67C[];
-/* Read twice per frame; the reloads and the extra zero extension of the
- * second read show a volatile access. */
-extern volatile u16 field_800BF2EE;
 extern int field_800BF304;
 extern byte *field_80112014, *field_800EEB8C;
-extern int texture_acquire(short, short);
-extern int palette_acquire(byte *, short, short);
-extern void texture_release(int), palette_release(short);
-extern byte *func_8000322C(int);
-extern void func_8001D6EC(int, byte *, int, int, int), func_8001D7F0(int);
-extern void func_8001CA88(int, int, int, int, int, int, int);
-extern void func_80020384(int, int, int, int, int, int, int);
+extern void func_8001D7F0(int);
 extern Prim *func_8002018C(void);
 extern void func_8001EBB8(int);
-
-#define DRAW_LINES()                                                                          \
-    for (i = 0; i < book->pages[index].count; i++)                                            \
-        func_8001CA88(book->pages[index].lines[i].field14, book->pages[index].lines[i].field0, \
-                      book->pages[index].lines[i].field4, 0,                                  \
-                      book->pages[index].lines[i].field10, book->pages[index].lines[i].fieldC, \
-                      book->pages[index].lines[i].field8)
 
 #define VERTEX(n, vx, vy)                                                                     \
     p->v[n].x = vx;                                                                           \
@@ -98,14 +75,14 @@ void func_80020410(Book *book, Entry *entries, int index)
     limit = info.w[17];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, func_8000322C(entries[index].base + book->pages[index].image), tex1,
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
     func_8001D7F0(1);
     limit += info.w[7];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     width = info.w[14];
@@ -113,7 +90,7 @@ void func_80020410(Book *book, Entry *entries, int index)
     tex3 = texture_acquire(info.w[14], info.w[15]);
     textures[tex3].draw_w = width;
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
-    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[10]), tex3, width, height);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     for (count = 0x12B; count != -1; count--) {
@@ -156,14 +133,14 @@ void func_80020A14(Book *book, Entry *entries, int index)
     limit = info.w[16];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, func_8000322C(entries[index].base + book->pages[index].image), tex1,
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
     func_8001D7F0(1);
     limit += info.w[6];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     width = info.w[14];
@@ -173,7 +150,7 @@ void func_80020A14(Book *book, Entry *entries, int index)
     textures[tex3].draw_w = width;
     y = 0x14;
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
-    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[10]), tex3, width, height);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     for (count = 0x10D; count != -1; count--) {
@@ -219,14 +196,14 @@ void func_80020A14(Book *book, Entry *entries, int index)
         limit = info.w[16];                                                                   \
         tex1 = texture_acquire(info.w[16], info.w[17]);                                       \
         textures[tex1].draw_w = info.w[16];                                                   \
-        func_8001D6EC(1, func_8000322C(entries[index].base + book->pages[index].image), tex1,  \
+        func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,   \
                       info.w[16], info.w[17]);                                                \
         func_8001D7F0(1);                                                                     \
         limit += info.w[6];                                                                   \
         field_800EEB8C = field_80112014;                                                      \
         tex2 = texture_acquire(info.w[6], info.w[7]);                                         \
         textures[tex2].draw_w = info.w[6];                                                    \
-        func_8001D6EC(1, func_8000322C(entries[index].base + info.w[0]), tex2, info.w[6],     \
+        func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6],       \
                       info.w[7]);                                                             \
         func_8001D7F0(1);                                                                     \
         field_800EEB8C = field_80112014;                                                      \
@@ -264,14 +241,14 @@ void func_80021520(Book *book, Entry *entries, int index)
     x2 = 0x43; /* kept as a variable: the ROM rebuilds 0x87 as 0x43 + 0x44 */
     tex1 = texture_acquire(0x6C, 0xB6);
     textures[tex1].draw_w = 0x6C;
-    func_8001D6EC(1, func_8000322C(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
     func_8001D7F0(1);
     scroll = 0x50;
     field_800EEB8C = field_80112014;
     palette = palette_acquire((byte *)(entries[index].base + 0x64F38), 0x100, 0);
     tex2 = texture_acquire(0x74, 0xC8);
     textures[tex2].draw_w = 0x74;
-    func_8001D6EC(1, func_8000322C(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
     func_8001D7F0(1);
     for (count = 0x257; count != -1; count--) {
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
@@ -309,14 +286,14 @@ void func_800223C0(Book *book, Entry *entries, int index)
     limit = info.w[16];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, func_8000322C(entries[index].base + book->pages[index].image), tex1,
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
     func_8001D7F0(1);
     limit += info.w[6];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, func_8000322C(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     wait = 2;
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
@@ -338,6 +315,39 @@ void func_800223C0(Book *book, Entry *entries, int index)
     controller_wait(3);
 }
 
+/* Only book 11, page 1 uses this single-image panel (time -11).
+ * v1 holds the draw mode only for the call. Letting GCC hoist it
+ * across the loop instead spills the previous button word. */
+void func_800228B8(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    int tex1, count, scroll, i, j, z, prev, stop, delta;
+    register int flags __asm__("$3");
+    Prim *p;
+    int x0, y0, x1, y1;
+    tex1 = texture_acquire(0xF0, 0x78);
+    prev = -1;
+    textures[tex1].draw_w = 0xF0;
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
+    func_8001D7F0(1);
+    field_800EEB8C = field_80112014;
+    scroll = 57;
+    count = 0x257;
+    stop = 0;
+    delta = 1;
+    for (; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        flags = 0x0C084000;
+        func_80020384(tex1, entries[index].palette - 0x80, -scroll + 0x44, 0x19, 5, -1, flags);
+        DRAW_MASKS();
+        if (scroll != stop) scroll -= delta;
+        controller_wait(2);
+    }
+    texture_release(tex1);
+}
+
 /* Fixed three-image variant: entry offsets 3ACE8, 3C430 and 3CE40, the third
  * with its own palette. The scroll starts at 0x170 except for index 1 and
  * counts up to 0x170 for 600 frames. x2, x3 and y3 are kept as variables:
@@ -350,18 +360,18 @@ void func_80022C58(Book *book, Entry *entries, int index)
     int x0, y0, x1, y1;
     prev = -1;
     tex1 = texture_acquire(0x100, 0x78);
-    func_8001D6EC(1, func_8000322C(entries[index].base + 0x3ACE8), tex1, 0x100, 0x78);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3ACE8), tex1, 0x100, 0x78);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(0x70, 0x78);
     textures[tex2].draw_w = 0x70;
-    func_8001D6EC(1, func_8000322C(entries[index].base + 0x3C430), tex2, 0x70, 0x78);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3C430), tex2, 0x70, 0x78);
     func_8001D7F0(1);
     field_800EEB8C = field_80112014;
     palette = palette_acquire((byte *)(entries[index].base + 0x46AF0), 0x100, 0);
     tex3 = texture_acquire(0x84, 0x70);
     textures[tex3].draw_w = 0x84;
-    func_8001D6EC(1, func_8000322C(entries[index].base + 0x3CE40), tex3, 0x84, 0x70);
+    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3CE40), tex3, 0x84, 0x70);
     func_8001D7F0(1);
     scroll = index == 1 ? 0 : 0x170;
     x2 = 0x100;
