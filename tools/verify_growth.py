@@ -1,8 +1,10 @@
 """Compare a fresh mixed report with a retained report from an earlier tree."""
 import argparse
 import json
+import os
 from collections import Counter
 from pathlib import Path
+import stat
 
 from layout import OUT, digest, layout, read_rom, require
 from native import records
@@ -18,11 +20,26 @@ def protect_input(path):
     path = Path(path)
     require(not path.absolute().is_relative_to(OUT.absolute()) and
             not path.resolve().is_relative_to(OUT.resolve()), f"keep {path} outside build/")
-    for name in ("functions-O2.json", "n64-mixed-report.json", "census.json",
-                 "asm.z64", "mixed.z64", "external.z64"):
-        output = OUT / name
-        if output.exists() and path.exists():
-            require(not output.samefile(path), f"{path} aliases {output}")
+    if not path.exists() or not OUT.exists():
+        return
+    # Enumerate existing outputs, including nested compiler products. A
+    # basename allowlist misses new writers. Follow directory links once
+    # per directory identity and propagate errors from unreadable entries.
+    source = path.stat()
+    pending, visited = [OUT], set()
+    while pending:
+        folder = pending.pop()
+        info = folder.stat()
+        key = info.st_dev, info.st_ino
+        if key in visited:
+            continue
+        visited.add(key)
+        with os.scandir(folder) as entries:
+            for item in entries:
+                output = item.stat()
+                require(not os.path.samestat(source, output), f"{path} aliases {item.path}")
+                if stat.S_ISDIR(output.st_mode):
+                    pending.append(Path(item.path))
 
 
 def baseline(path, omega6):

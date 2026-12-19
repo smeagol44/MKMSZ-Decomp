@@ -33,8 +33,12 @@ suite. See [the reproduction protocol](omega2.md#checks).
 ## Retained reports and Omega VI
 
 `make n64-inputs` runs the input checks for `n64-check` without compiling.
-It verifies the stock ROM digest and rejects ROM and baseline paths under `build/` or aliases of the reports,
-census snapshot and ROM outputs. A supplied report must preserve the
+It verifies the stock ROM digest and rejects ROM and baseline paths
+under `build/` or aliases anywhere in the existing output tree. It checks
+file identity across hard links and symlinks, including linked directories.
+Broken links and unreadable entries stop the check. Use a private output
+directory and avoid concurrent writers. This preflight cannot protect
+against links created after the scan. A supplied report must preserve the
 current manifest prefix and its exact digests. Later additions are allowed.
 It detects changed scopes, lengths, compiler assignments and digests
 before compilation. It cannot establish that the saved

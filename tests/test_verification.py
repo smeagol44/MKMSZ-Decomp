@@ -111,6 +111,27 @@ class ReceiptTests(unittest.TestCase):
                 workpkg.receipt(self.rom, "unused", out=out)
         self.assertEqual(self.rom.read_bytes(), b"synthetic")
 
+    def test_unlisted_outputs_cannot_alias_either_input(self):
+        saved = Path("intake.json")
+        saved.write_bytes(b"prior")
+        nested = Path("build/c")
+        nested.mkdir()
+        for source in (self.rom, saved):
+            for output in (Path("build/regions.tsv"), Path("build/asm.json"), nested / "trial.o"):
+                for link in (output.hardlink_to, output.symlink_to):
+                    with self.subTest(source=source, output=output, link=link.__name__):
+                        link(source.resolve())
+                        with self.assertRaisesRegex(ValueError, "aliases"):
+                            vg.protect_input(source)
+                        output.unlink()
+        # Exercise a directory alias and a cycle without writing through either.
+        nested.joinpath("cycle").symlink_to(nested.resolve(), target_is_directory=True)
+        vg.protect_input(saved)
+        nested.joinpath("redirect").symlink_to(Path.cwd(), target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, "aliases"):
+            workpkg.receipt(self.rom, "unused")
+        self.assertEqual((self.rom.read_bytes(), saved.read_bytes()), (b"synthetic", b"prior"))
+
     def test_receipt_requires_independent_identical_report_and_digest(self):
         Path("config").mkdir()
         for name in ("functions.tsv", "census.json"):
