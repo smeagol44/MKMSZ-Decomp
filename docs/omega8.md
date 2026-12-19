@@ -12,6 +12,7 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 1 · [Sequence controls and markers](omega8-api.md) | 17 | 2,396 | 2,025 | 595,252 | 73.3152% |
 | 2 · [Track queue](omega8-queue.md) and [seeks](omega8-positions.md) | 23 | 3,432 | 2,048 | 598,684 | 73.7379% |
 | 3 · [Actor insertion](omega8-actor.md) and [Earth restart](omega8-earth.md) | 2 | 648 | 2,050 | 599,332 | 73.8177% |
+| 4 · [Animation, pursuit and trigger checks](omega8-gameplay.md) | 15 | 2,096 | 2,065 | 601,428 | 74.0759% |
 
 ## Reproduction
 
