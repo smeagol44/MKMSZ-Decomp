@@ -17,6 +17,7 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 6 · [Loaders](omega8-audio.md), [data](omega8-data.md) and [edit settings](omega8-edit-space.md) | 17 | 1,192 | 2,084 | 604,584 | 74.4646% |
 | 7 · [Sequence interpreter, muting and pitch](omega8-audio.md) | 4 | 2,116 | 2,088 | 606,700 | 74.7252% |
 | 8 · [Projectiles and projection](omega8-projection.md) | 8 | 984 | 2,096 | 607,684 | 74.8464% |
+| 9 · [Synthesizer voice start](omega8-audio.md#voice-start) | 1 | 836 | 2,097 | 608,520 | 74.9494% |
 
 ## Reproduction
 

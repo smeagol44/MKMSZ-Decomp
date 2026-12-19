@@ -19,6 +19,7 @@ class Block:
     start: int
     fields: dict
     peer: str | None = None
+    address: int | None = None
 
     @property
     def size(self):
@@ -44,6 +45,10 @@ def parse(lines):
         if re.fullmatch(r"with=[A-Za-z_]\w*", items[-1]):
             peer = items.pop().split("=")[1]
             require(items and peer != name, f"bad IDO context {line}")
+        address = None
+        if re.fullmatch(r"addr=[0-9A-F]{1,4}", items[-1]):
+            address = int(items.pop().split("=")[1], 16)
+            require(items, f"bad IDO address {line}")
         # An isolated unit can start partway through a word of the
         # original BSS. Only the referenced fields belong to this block.
         prefix = 0
@@ -58,7 +63,8 @@ def parse(lines):
                     and (fields or offset == prefix), f"bad IDO BSS offset {line}")
             fields[offset] = width
             end = offset + width
-        block = Block(start, fields, peer)
+        require(address is None or address in fields, f"bad IDO address {line}")
+        block = Block(start, fields, peer, address)
         require(0x800B43C0 <= start and start + block.size <= BASE
                 and (start + 0x8000) >> 16 == (start + end - 1 + 0x8000) >> 16,
                 f"outside supported resident BSS range {line}")
@@ -109,12 +115,15 @@ def references(elf, block, name):
     refs = {}
     high = (block.start + 0x8000) >> 16
     has_high = False
+    address = None
     for section in elf.iter_sections():
         if section["sh_size"] and section["sh_flags"] & SH_FLAGS.SHF_ALLOC:
             require(section.name in (".bss", ".text", ".reginfo"), f"{name}: unexpected data")
         if not isinstance(section, RelocationSection):
             continue
+        pair = None
         for rel in section.iter_relocations():
+            previous, pair = pair, None
             if sym.get_symbol(rel["r_info_sym"])["st_shndx"] != index:
                 continue
             site = rel["r_offset"]
@@ -127,11 +136,21 @@ def references(elf, block, name):
                 require(op == 15 and offset == 0, f"{name}: bad BSS high half")
                 refs[site] = high
                 has_high = True
+                pair = site, word >> 16 & 31
+            elif rel["r_info_type"] == 6 and op == 9:  # addiu aN,aN,%lo(.bss+offset)
+                reg = word >> 16 & 31
+                require(address is None and offset == block.address
+                        and previous and previous[0] < site
+                        and 4 <= reg <= 7 and previous[1] == reg == (word >> 21 & 31),
+                        f"{name}: bad BSS address +{offset:X}")
+                address = offset
+                refs[site] = (block.start + offset) & 65535
             else:  # R_MIPS_LO16
                 require(rel["r_info_type"] == 6 and op in WIDTH and block.fields.get(offset) == WIDTH[op],
                         f"{name}: unexpected BSS access +{offset:X} (opcode {op:X})")
                 refs[site] = (block.start + offset) & 65535
                 offsets.add(offset)
+    require(address == block.address, f"{name}: missing BSS address")
     require(offsets == set(block.fields) and has_high, f"{name}: incomplete BSS references")
     return refs
 
