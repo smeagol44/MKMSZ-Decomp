@@ -2105,3 +2105,4 @@ start	end	unit	name	status	compiler	scope
 800814C8	800815B4	audio_active_queries	func_800814C8	match	ido	global
 800815B4	8008166C	audio_active_queries	func_800815B4	match	ido	global
 8008166C	80081758	audio_active_queries	func_8008166C	match	ido	global
+8001A3B0	8001A60C	scene_vertices	func_8001A3B0	match	gcc	global
