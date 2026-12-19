@@ -29,3 +29,38 @@ as `PREVIOUS` to `make n64-check`. Without it the final comparison uses
 the same-run mixed snapshot. A zero delta in this mode checks within-run
 consistency only. Use `make test` separately for the media-free regression
 suite. See [the reproduction protocol](omega2.md#checks).
+
+## Retained reports and Omega VI
+
+`make n64-inputs` runs the input checks for `n64-check` without compiling.
+It verifies the stock ROM digest and rejects ROM and baseline paths
+under `build/` or aliases anywhere in the existing output tree. It checks
+file identity across hard links and symlinks, including linked directories.
+Broken links and unreadable entries stop the check. Use a private output
+directory and avoid concurrent writers. This preflight cannot protect
+against links created after the scan. A supplied report must preserve the
+current manifest prefix and its exact digests. Later additions are allowed.
+It detects changed scopes, lengths, compiler assignments and digests
+before compilation. It cannot establish that the saved
+prefix is complete without an independent record of the starting point.
+
+For a comparison against merged Omega V, retain an unmodified copy of
+`build/functions-O2.json` from the verified c4710c7 checkout. Both builds
+there gave SHA-256
+`9c7ffbee566b8593a80bc1b30bc5e61f6341c40b648df5df122d0ba165f35974`.
+Use that file's absolute path below.
+
+```sh
+make n64-check OMEGA6=1 PREVIOUS="$SAVED" ROM="$ROM" ULTRA="$ULTRA"
+```
+
+The optional mode pins that full file before any recipe writes output and
+checks it again when computing gains. Even a valid shorter prefix fails.
+Other milestones can still use the historical `PREVIOUS` workflow.
+For existing outputs the comparison alone is
+`python3 tools/verify_growth.py "$SAVED" --omega6`. It verifies the three
+image hashes and current report, but cannot prove when they were built.
+Use the full make goal for independent mixed and external builds.
+Work-package receipts now check the digest manifest and require a fresh,
+identical second report whenever `--ultra` is supplied. Keep the receipt
+output separate from the input ROM.
