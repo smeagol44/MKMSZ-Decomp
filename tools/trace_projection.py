@@ -61,6 +61,30 @@ def signed(n):
     return (n + 2**31) % 2**32 - 2**31
 
 
+def vectors(m):
+    frame = (0x8003452C, 0x8003478C) if m.ps else (0x80024878, 0x80024B00)
+    matrix = (4096, -2, 7, 1, -4096, 51, -32768, -32768, -32768)
+    offsets = (0x7FFFFFFF, 1, -4)
+    m.cpu.mem_write(DATA, struct.pack(m.fmt + "9h2x3i", *matrix, *offsets))
+
+    def dot(row, parts):
+        return signed(sum(c * n for c, n in zip(row, parts))) >> 12
+
+    cases = ((1, -1, 0), (65535, -65535, 65536), (65537, -65537, -32769),
+             (-32768,) * 3, (-2**31,) * 3, (2**31 - 1,) * 3)
+    for values, dest in product(cases, (ACTOR, OTHER)):
+        low = [(v + 32768) % 65536 - 32768 for v in values]
+        high = [int(v / 65536) for v in values]
+        expected = []
+        for i, offset in enumerate(offsets):
+            row = matrix[3*i:3*i + 3]
+            expected.append(((dot(row, high) << 16) + dot(row, low) + offset) & MASK)
+        m.write(dest - 4, [99] * 5)
+        m.write(ACTOR, [v & MASK for v in values])
+        call(m, *frame, K0 + DATA, K0 + ACTOR, K0 + dest)
+        require(m.read(dest - 4, 5) == (99, *expected, 99), (dest, values))
+
+
 def projections(m):
     value, xcheck, ycheck, end = (
         ((0x80037CA0, 0x80037CC4), 0x80037CE8, 0x80037D78, 0x80037E08) if m.ps else
@@ -132,6 +156,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     rom, exe = read_rom(args.rom), load_ps(args.archive)[0]
     for ps in (False, True):
-        for check in (projectiles, projections, corners, step):
+        for check in (projectiles, vectors, projections, corners, step):
             check(machine(rom, exe, ps))
-        print("PS1" if ps else "N64", "8 resident projection, projectile and step entries passed")
+        print("PS1" if ps else "N64", "9 resident projection, projectile and step entries passed")

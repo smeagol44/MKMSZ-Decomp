@@ -1,7 +1,7 @@
 # Projectile and projection checks in the resident image
 
-Eight more post-return candidates now have matching GCC 2.7.2 C
-covering 984 bytes. Each row shows independent boundaries in the
+Nine more post-return candidates now have matching GCC 2.7.2 C
+covering 1,632 bytes. Each row shows independent boundaries in the
 two US builds. Ends are exclusive.
 
 | N64 start | End | Bytes | PS1 start | End | Observed operation |
@@ -9,6 +9,7 @@ two US builds. Ends are exclusive.
 | 80049E10 | 80049E60 | 80 | 8007284C | 800728A0 | Search other controllers by actor tag |
 | 8004CF80 | 8004D05C | 220 | 80075CB4 | 80075DA4 | Test directional screen edge |
 | 8004D18C | 8004D1B4 | 40 | 80075ED8 | 80075F0C | Test linked controller bit 2 |
+| 80024878 | 80024B00 | 648 | 8003452C | 8003478C | Transform three words with translation |
 | 80027E60 | 80027E90 | 48 | 80037CA0 | 80037CC4 | Project signed X displacement |
 | 80027EC0 | 80027F3C | 124 | 80037CE8 | 80037D78 | Check projected Y range |
 | 80027F3C | 80027FB8 | 124 | 80037D78 | 80037E08 | Check projected X range |
@@ -64,6 +65,23 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
 
 ## Projection and controller contracts
 
+* The [integer transform](../src/split_vector.c) occupies a distinct
+  frame between another three-word transform and actor list removal.
+  Its N64 predecessor uses floating point. PS1 uses integer arithmetic
+  there. The new pair is distinctive in both versions. It computes
+  **two separate** signed dot products for each matrix row, one with
+  the signed low halves and one with the signed quotients truncated
+  toward zero after division by 65,536. Wrap each sum to 32 bits
+  before shifting right 12. Shift the high result left 16 and add
+  the low result plus the corresponding word from +14, +18 or +1C.
+  This differs from one full-precision matrix multiply, particularly
+  for negative values. All input components are sampled before writing
+  any output, so an in-place transform works. N64 saves s0–s6 in a
+  0x20-byte frame. PS1 uses a 0x30-byte frame with spills. The N64
+  match uses the same debug profile as adjacent 80024754. Keeping
+  full-word quotients disrupted register allocation. A short quotient
+  and an inline dot helper left three missing nops. The macro preserves
+  the desired scheduling with the same arithmetic.
 * A record walk with stride 0xB8 precedes the [X projection](../src/axis_value.c)
   and its [transposed sibling](../src/segment_wp_80027e90.c). Both
   use the existing debug scheduler profile. The [range checks](../src/axis_tests.c)
@@ -96,17 +114,27 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
 
 ```sh
 python3 tools/trace_projection.py "$ROM" "$PS1"
-python3 tools/trial.py "$ROM" axis_value axis_tests quad_offsets projectile_tests step_controller \
+python3 tools/trial.py "$ROM" split_vector view_vector axis_value axis_tests quad_offsets projectile_tests step_controller \
     segment_wp_80027e90 segment_wp_80027d50 segment_8002 segment_wp_80028000 controller \
     segment_wp_80049d14 segment_wp_8004cf3c segment_wp_8004d05c process_launch \
     segment_wp_8004d1bc segment_wp_8003abf8 segment_wp_8003ad68
 ```
 
-All 48 linked functions in these 17 units match. The [paired probe](../tools/trace_projection.py)
+All 50 linked functions in these 19 units match. The [paired probe](../tools/trace_projection.py)
 checks flanking returns and saved registers, executes real controller
 search and extent helpers, and tests exact screen and range boundaries,
-negative shifts, word wrap, guarded corner writes and step overshoot.
+in-place vector transforms, negative shifts, word wrap, guarded corner
+writes and step overshoot.
 Only wait and termination calls are intercepted. The latter returns
 synthetically to exercise the epilogue. The probe establishes local
 behavior under synthetic inputs, without modeling scheduler internals,
 gameplay reachability or PS1 load delays.
+
+## Remaining short leads outside coverage
+
+| N64 | Probable PS1 | Evidence | Remaining difference |
+|---|---|---|---|
+| 8003433C | 80046D58 | Scan controller types 2–5, exclude action 502, test nearest below 0x20000 against player facing | Four differing words in 172 bytes around the facing comparison |
+| 8002EBE0 | 80040A5C | Kind 10 selects speed 0xB0000 instead of 0x90000, lookup (0, 16), set period 2 and sign from render bit | PS1 uses one saved temporary. The N64 target uses two and a distinct mask sequence |
+
+Both are static candidates. Neither is in the manifest or the paired probe.
