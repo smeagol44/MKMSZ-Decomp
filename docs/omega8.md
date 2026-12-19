@@ -11,6 +11,7 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | Intake | 0 | 0 | 2,008 | 592,856 | 73.0201% |
 | 1 · [Sequence controls and markers](omega8-api.md) | 17 | 2,396 | 2,025 | 595,252 | 73.3152% |
 | 2 · [Track queue](omega8-queue.md) and [seeks](omega8-positions.md) | 23 | 3,432 | 2,048 | 598,684 | 73.7379% |
+| 3 · [Actor insertion](omega8-actor.md) and [Earth restart](omega8-earth.md) | 2 | 648 | 2,050 | 599,332 | 73.8177% |
 
 ## Reproduction
 
@@ -34,3 +35,27 @@ entry. They do not establish retail use. The original names below and
 in the linked reports refer only to the specified comparison builds.
 Do not assign them to the target. Keep the commercial archives and all
 local outputs private.
+
+## Verifying the two fallback promotions
+
+The [actor loop](omega8-actor.md) and [Earth restart](omega8-earth.md)
+were existing nonmatching C entries. The former preserves a full
+comparison loop with a compiler barrier, the latter uses a local register
+initialized to 0x300. Neither requires a new address or ownership split.
+
+The [growth validator](../tools/verify_growth.py) accepts those two
+in-place changes only from their complete pre-promotion rows to their
+respective stock digests, preserving order, names, bounds, units and
+compiler. The input preflight checks the new digest when a transition
+is required. The full verification checks the actual measured row and
+the original ROM. An already matched row remains immutable. An unchanged
+fallback earns zero bytes, a promotion earns the stock size once. The
+historical work-package test retains the original fallback interval as
+a fixture. No work assignment rule changes.
+
+```sh
+python3 tools/trace_actor_insert.py "$ROM"
+python3 tools/trial.py "$ROM" actors scene_pushes
+PYTHONPATH=tools python3 -m unittest discover -s tests -p test_growth.py
+python3 tools/verify_growth.py --omega6 "$OMEGA6_INTAKE"
+```

@@ -25,9 +25,15 @@ void actor_copy(Actor *dest, Actor *src)
 void actor_list_insert(Actor *a, Actor **head)
 {
     Actor *other;
-    while ((other = *head)) {
-        if (a->layer > other->layer) break;
-        if (a->layer == other->layer && a->y > other->y) break;
+    for (;;) {
+        other = *head;
+        if (other) {
+            /* Keep both signed layer comparisons inside the loop. */
+            __asm__ __volatile__("" ::: "memory");
+            if (a->layer > other->layer) break;
+            if (a->layer == other->layer && a->y > other->y) break;
+        }
+        if (!other) break;
         head = &other->next;
     }
     a->next = other;

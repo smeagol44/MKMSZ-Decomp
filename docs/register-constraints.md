@@ -51,6 +51,7 @@ remain separate checks.
 | global/8001D1BC | [func_8001D1BC](../src/glyph_text.c) | `w=$16 next=$2` | Allocation. Keep the unsigned glyph width in the index register and share the cursor write across both paths. |
 | global/8002019C | [func_8002019C](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
 | global/800228B8 | [func_800228B8](../src/scroll_panels.c) | `flags=$3` | Allocation. Materialize the draw mode in v1 for the call to 80020384. No incoming value or cross-call lifetime. |
+| global/80024650 | [actor_list_insert](../src/actors.c) | `volatile:::"memory"` | Lifetime. Keep both layer loads in the nonempty loop body. No fixed register, emitted instruction or incoming state. |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
@@ -77,6 +78,7 @@ remain separate checks.
 | global/80067754 | [func_80067754](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Reverse step. Preserve the same header, mask and output register reuse. |
 | global/80067DF0 | [func_80067DF0](../src/earth_approach.c) | `approach=$2 previous=$16 :"=r"(previous)` | State. 80068174 can compare s0 before the first step. |
 | global/80069A20 | [func_80069A20](../src/earth_grab.c) | `reverse=$17` | Allocation. Reverse flag in both loop delay slots. |
+| global/8006A594 | [func_8006A594](../src/scene_pushes.c) | `action=$2` | Allocation. Load the action constant into v0 in the facing branch delay slot. No incoming state. |
 | global/8006DCD4 | [func_8006DCD4](../src/encounter_walk.c) | `previous=$17 :"=r"(previous)` | State. 8006DE5C and 8006DE78 can test s1 before stepping. |
 | global/8006EB8C | [func_8006EB8C](../src/bridge_encounter_attacks.c) | `seed1=$17 seed4=$20 volatile:"=r"(seed1),"=r"(seed4)` | State. Pulse and tick inherit s1 and s4 after 80067CD0. |
 | global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |

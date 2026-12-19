@@ -73,12 +73,48 @@ def validate_rows(rows):
                     and row.get("linked_start", row["start"]) == row["start"], row)
 
 
+# A previously compiled fallback has no entry in matches.sha256. Pin its
+# complete earlier output as well as the independently verified stock digest.
+# Keep these transitions one-way. A match can never be replaced.
+PROMOTIONS = {
+    "actor_list_insert": (
+        "actors", "80024650", "800246D4", 88, 0,
+        "a26f673aecc232f0ede26ba2deb5cd145c6c173a575592a7d82d4a3af6e97912",
+        "2b2ec791fd1e6b6a3209e547b438ace7b9e9f8bef96cab872367320add143ab8"),
+    "func_8006A594": (
+        "scene_pushes", "8006A594", "8006A798", 516, 36,
+        "2acba9b7e996fe56a57b40f6d3ab3a766ba6e009c145e29d72f84f166b4cbe0d",
+        "e8d3f1d36291e6b6313f3a082ad9ba8eadcf5620e81c126b94c2f7415ce62628"),
+}
+
+
+def promoted(row):
+    name = row["name"]
+    if name not in PROMOTIONS or row["exact"]:
+        return None
+    unit, start, end, emitted, diff, old, new = PROMOTIONS[name]
+    size = int(end, 16) - int(start, 16)
+    before = dict(scope="global", name=name, start=start, end=end, unit=unit,
+                  compiler="gcc", expected=size, emitted=emitted, status="nonmatch",
+                  first_difference=diff, exact=False, sha256=old)
+    if row != before or type(row["first_difference"]) is not int:
+        return None
+    return dict(before, status="match", exact=True, emitted=size,
+                first_difference=None, sha256=new)
+
+
 def growth(previous, current):
-    """Preserve entire earlier rows including both assembly fallbacks."""
-    require(previous and current[:len(previous)] == previous, "earlier report changed")
+    """Preserve all prior outputs except the two pinned fallback promotions."""
+    require(previous and len(current) >= len(previous), "earlier report changed")
+    validate_rows(previous)
+    additions = current[len(previous):]
+    for before, after in zip(previous, current):
+        if before != after:
+            require(after is not None and after == promoted(before), "earlier report changed")
+            additions.append(after)
     validate_rows(current)
     counts, sizes = Counter(), Counter()
-    for row in current[len(previous):]:
+    for row in additions:
         require(row["exact"], row)
         counts[row["scope"]] += 1
         sizes[row["scope"]] += row["expected"]
@@ -103,10 +139,15 @@ def check_intake(previous, manifest, digests):
     """Reject incompatible input cheaply. Full compiled report comparison still follows."""
     validate_rows(previous)
     require(len(previous) <= len(manifest), "previous report longer than manifest")
+    expected = []
     for row, spec in zip(previous, manifest):
+        if row["status"] == "nonmatch" and spec.get("status") == "match":
+            row = promoted(row)
+            require(row is not None, "unrecognized fallback promotion")
+        expected.append(row)
         require(all(row.get(k) == value for k, value in spec.items()),
                 f"earlier manifest entry changed: {row['scope']}/{row['name']}")
-    check_digests(digests, previous, prefix=True)
+    check_digests(digests, expected, prefix=True)
 
 
 def main():

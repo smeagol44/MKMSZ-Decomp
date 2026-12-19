@@ -105,7 +105,7 @@ start	end	unit	name	status	compiler	scope
 80024508	8002451C	scene	func_80024508	match	gcc	global
 800245A4	80024604	actors	actor_alloc	match	gcc	global
 80024604	80024650	actors	actor_copy	match	gcc	global
-80024650	800246D4	actors	actor_list_insert	nonmatch	gcc	global
+80024650	800246D4	actors	actor_list_insert	match	gcc	global
 800246D4	80024704	scene	func_800246D4	match	gcc	global
 80024704	80024754	scene	func_80024704	match	gcc	global
 80024B00	80024B4C	actors	actor_list_remove	match	gcc	global
@@ -849,7 +849,7 @@ start	end	unit	name	status	compiler	scope
 80069730	80069A20	player_throws	func_80069730	match	gcc	global
 8006CD58	8006D004	scene_pushes	func_8006CD58	match	gcc	global
 80057098	800572C4	combat_defeats	func_80057098	match	gcc	global
-8006A594	8006A798	scene_pushes	func_8006A594	nonmatch	gcc	global
+8006A594	8006A798	scene_pushes	func_8006A594	match	gcc	global
 80079C88	80079F04	save_panels	func_80079C88	match	gcc	global
 8004E904	8004EB70	hit_reactions	func_8004E904	match	gcc	global
 8004EB70	8004EDB8	hit_reactions	func_8004EB70	match	gcc	global
