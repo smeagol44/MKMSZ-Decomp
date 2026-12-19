@@ -16,6 +16,7 @@ Retain the two C fallbacks in the compiler report, with assembly in the ROM.
 | 5 | 5 | 4,916 | 1,991 | 585,392 | 72.1008% | 64,136 |
 | 6 | 2 | 2,304 | 1,993 | 587,696 | 72.3846% | 61,832 |
 | 7 | 5 | 824 | 1,998 | 588,520 | 72.4860% | 61,008 |
+| 8 | 3 | 1,324 | 2,001 | 589,844 | 72.6491% | 59,684 |
 
 ## Verification
 
@@ -165,3 +166,24 @@ unowned leading gap before the first referenced private field. A new
 synthetic test rejects bad alignment, overlaps and access to the gap.
 No static storage earns matching credit. The existing selector and
 allocator holds remain in effect.
+
+## Batch 8 · Scene faces, floor margins and trigger height
+
+Wave two starts at merged `60be711` with the first seven production
+batches. The [alternate scene emitter](omega7-scene.md) contributes
+880 bytes. The [floor test](omega7-resident.md) adds 160 and the
+[trigger callback](omega7-effects.md) adds 284. Three overlay tables
+provide the missing entry evidence for the resident callback. Count it
+once. Only the emitter uses GCC -O2 -g. The two new constrained
+functions are classified in the [register ledger](register-constraints.md).
+
+The eleven complete units below produced 36 exact functions. The
+shared scene view preserves the existing tree walker. The emitter's
+shift evidence applies only to the word at 8009F718. The separate
+selector and allocation holds remain unchanged.
+
+```sh
+python3 tools/trial.py "$ROM" scene_faces scene_tree floor_margin trigger_height \
+  stage_triggers segment_wp_8003aeac segment_8003_b segment_wp_80004800 \
+  segment_wp_800049dc segment_wp_8000bc54 segment_8000_d
+```

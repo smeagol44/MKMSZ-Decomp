@@ -4,6 +4,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import workpkg
 from layout import SHA, require
@@ -441,9 +442,24 @@ class WorkPackageTest(unittest.TestCase):
         self.assertEqual(workpkg.assigned("global", "80001000", 600, {}, set(), set(), [])[0], "Opus")
         self.assertEqual(workpkg.assigned("global", "80001000", 64, {}, {("global", "80001000")}, set(), [])[0],
                          "Astra")
-        plan = workpkg.select()
-        primary = [p for p in plan if p["role"] == "primary"]
-        self.assertTrue(primary)
+        self.check_selection(workpkg.select(), records)
+
+    def test_last_bounded_candidate(self):
+        # The default Task 6 queue reached zero with the floor test.
+        # Replay that transition without changing the on-disk manifest.
+        key = ("global", "8000BA60")
+        records = workpkg.native.records()
+        before = [r for r in records if (r["scope"], r["start"]) != key]
+        self.assertEqual(len(before), len(records) - 1)
+        with patch.object(workpkg.native, "records", return_value=before):
+            plan = workpkg.select()
+        self.check_selection(plan, before)
+        self.assertEqual([(r["scope"], r["entry"], r["role"], r["bytes"]) for r in plan],
+                         [(*key, "primary", 160)])
+        self.assertEqual(workpkg.select(), [])
+
+    def check_selection(self, plan, records):
+        explicit = workpkg.exclusions()
         self.assertLessEqual(len({p["family"] for p in plan}), 5)
         frozen = workpkg.frozen_exact_drafts()
         covered = [(r["scope"], int(r["start"], 16), int(r["end"], 16)) for r in records]

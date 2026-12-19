@@ -1,28 +1,13 @@
-#include "actors.h"
-#include "matrix_ops.h"
+#include "scene_geometry.h"
 #include "view_vector.h"
 
 typedef struct {
     int depth, field4, left, bottom, right, top;
 } Tree;
 
-/* Partial view of the 0x48-byte records installed by 80002588. */
-typedef struct {
-    int count;
-    void *faces;
-    byte pad8[0x10];
-    Transform t;
-    u16 flags;
-    byte pad3A[0xE];
-} SceneObject;
-
 typedef struct { short m[3][3]; } Matrix;
-typedef struct { short x, y, z; } SceneVertex;
 extern Matrix *func_80071264(Matrix *, int *);
 extern void func_800710F0(void *), func_80071088(void *);
-extern u32 func_8001A3B0(SceneVertex *, int);
-extern void func_8001ACF4(SceneObject *, int, byte *, u32);
-extern void func_8001B1CC(SceneObject *, int, byte *, u32);
 extern void arena_rewind(u32);
 extern int field_8009A90C, field_8009A924, field_8009F718, field_8009F720, stage_id;
 extern u16 field_8009F71C;
