@@ -2095,3 +2095,4 @@ start	end	unit	name	status	compiler	scope
 8004CF80	8004D05C	projectile_tests	func_8004CF80	match	gcc	global
 8004D18C	8004D1B4	projectile_tests	func_8004D18C	match	gcc	global
 8003ACB0	8003AD68	step_controller	func_8003ACB0	match	gcc	global
+80086344	80086688	audio_80086344	func_80086344	match	ido	global

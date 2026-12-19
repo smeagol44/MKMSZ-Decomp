@@ -25,8 +25,8 @@ The layout lists hexadecimal byte offsets from the block start and access
 widths of 1, 2 or 4 bytes. The first offset is zero unless an explicit prefix is listed below. Here stores to
 `800BCD9C` and `800BCDA0` both use words. Confirm the field addresses and
 widths independently from the stock code. Verify that no other routine
-shares the storage. An address taken, an array or a wider object needs
-further analysis and tooling. Keep shared data as ordinary named symbols.
+shares the storage. Arrays and wider objects need further analysis and
+tooling. Keep shared data as ordinary named symbols.
 
 The loader uses the resident zero-fill range from `tools/build.py` and
 `asm/startup.s`. IDO emits section-relative MIPS relocations for these
@@ -109,3 +109,19 @@ No object instructions are rewritten. The synthetic tests run without media.
 ```sh
 PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
 ```
+
+## Passing a static record to a callee
+
+After the field list, an optional `addr=10` declares one address
+calculation for field offset 0x10. If present, `with=` still comes last.
+All fields, including the one at that address, must also have direct
+width-checked accesses. In relocation order the pair must be a BSS
+R_MIPS_HI16 LUI followed by an R_MIPS_LO16 ADDIU to the same argument
+register, with the listed offset and the LUI at an earlier instruction.
+The linker checks still cover both immediates. An undeclared, missing or
+second address calculation fails validation.
+
+Check the consumer separately. The relocation verifies the address
+calculation only. Before using this form, confirm the call target,
+field widths and that no other code retains the pointer. Existing
+blocks without `addr=` continue to require only direct field accesses.

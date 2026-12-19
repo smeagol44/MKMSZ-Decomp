@@ -94,6 +94,36 @@ class IdoBssTest(unittest.TestCase):
             with self.subTest(declaration=declaration), self.assertRaises(ValueError):
                 self.link(PROBE)
 
+    def test_explicit_static_address(self):
+        self.src.write_text("""extern void send(int, int, short *);
+int probe(int n)
+{
+    static int word;
+    static short cfg;
+    word = n;
+    if (n < 0)
+        cfg = 0;
+    else
+        cfg = n;
+    send(1, 2, &cfg);
+    return word;
+}
+""")
+        base = "probe\t800BCD9C\t0:4,4:2"
+        line = base + ",addr=4"
+        blocks = ido_bss.parse([HEADER, line])
+        with patch.dict(native.IDO_BSS, blocks, clear=True):
+            code = native.link("probe", self.src, PC, "send = 0x80001000;\n", "-O2")
+        self.assertIn(bytes.fromhex("24c6cda0"), code)
+        # A normal width check is still mandatory even at the declared address.
+        for bad in [base, base + ",addr=0", base + ",addr=2", base + ",addr=4,addr=4",
+                    PROBE + ",addr=4"]:
+            with self.subTest(layout=bad), self.assertRaises(ValueError):
+                self.link(bad)
+        self.src.write_text(SOURCE)
+        with self.assertRaisesRegex(ValueError, "missing BSS address"):
+            self.link(PROBE + ",addr=4")
+
     def test_relocated_words(self):
         code = self.link(PROBE)
         elf = ELFFile(BytesIO((self.root / "probe.elf").read_bytes()))

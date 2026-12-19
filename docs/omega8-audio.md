@@ -174,3 +174,51 @@ python3 tools/trace_wess_pitch.py "$ROM"
 python3 tools/trial.py "$ROM" audio_800862E0 audio_80086D04 audio_80089930 audio_scale
 PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
 ```
+
+## Voice start
+
+[80086344–80086688](../src/audio_80086344.c) adds 836 bytes with
+ordinary standalone IDO -O2. The Trilogy `TriggerN64Voice` procedure at
+800905B4 in `n64cmd.c` spans 820 bytes. It fails a relocation-masked
+comparison. The three calls in order, the 80-byte track and 28-byte
+voice strides and the pan, pitch and timing inputs identify the common
+operation. The intermediate ratio helper is independently matched above.
+
+| Operation | MKMSZ site → destination | Trilogy site → destination |
+|---|---|---|
+| Allocate voice | 800865A0 → 800895D0 | 80090800 → 80096098 |
+| Convert pitch | 800865E8 → 800862E0 | 80090848 → 80090550 |
+| Queue start | 80086670 → 80089830 | 800908D0 → 800961E0 |
+
+Two differences affect playback. Both Trilogy volume paths add five to
+the selected master byte before multiplication and shift the product
+right by 14. MKMSZ uses the byte directly and shifts by 13. Both then
+scale by subpatch +12. Trilogy stores a fixed priority of 100. MKMSZ
+takes the priority set by [the caller](../src/audio_80087614.c)
+at 800876AC and limits it to 127. Retain the stock nonnegative test
+even though the priority load is unsigned.
+
+The static storage spans 800BCCFC–800BCD1B. No mapped memory operation
+outside this routine used any of the corresponding low displacements.
+The configuration record at 800BCD0C is passed in a2. Its high and low
+address instructions at 800863E0 and 80086484 are separated by 41
+instruction positions, beyond a short nearby-pair scan. The
+[explicit placement check](ido-bss.md) covers this reference in addition
+to the direct stores. 800895D0 reads the two halfwords and byte, then
+overwrites a2 with the signed priority before calling 800896F8.
+It does not retain the configuration pointer. The binding result in v0
+is ignored. The [start update](omega2-synth-updates.md) checks the
+binding and reads the low halfword of volume from the stack.
+
+The synthetic probe enters at 80087614 and runs the stock allocation,
+ratio, timing and filter code without stubs. It checks 16 starts across
+free selection, replacement, unavailable voices and unavailable start
+updates. Replacement has three update records available. The unchecked
+first allocation in the replacement branch of 800895D0 stays outside
+this promotion. No resource-exhaustion guarantee is inferred.
+
+```sh
+python3 tools/trace_wess_start.py "$ROM"
+python3 tools/trial.py "$ROM" audio_80087614 audio_80086344 audio_800862E0 \
+  audio_80089830 audio_800896F8 audio_8009151C
+```
