@@ -2087,3 +2087,11 @@ start	end	unit	name	status	compiler	scope
 80086B34	80086CD8	audio_80086B34	func_80086B34	match	ido	global
 800862E0	80086344	audio_800862E0	func_800862E0	match	ido	global
 80086D04	80086FA8	audio_80086D04	func_80086D04	match	ido	global
+80027E60	80027E90	axis_value	func_80027E60	match	gcc	global
+80027EC0	80027F3C	axis_tests	func_80027EC0	match	gcc	global
+80027F3C	80027FB8	axis_tests	func_80027F3C	match	gcc	global
+80028084	80028128	quad_offsets	func_80028084	match	gcc	global
+80049E10	80049E60	projectile_tests	func_80049E10	match	gcc	global
+8004CF80	8004D05C	projectile_tests	func_8004CF80	match	gcc	global
+8004D18C	8004D1B4	projectile_tests	func_8004D18C	match	gcc	global
+8003ACB0	8003AD68	step_controller	func_8003ACB0	match	gcc	global
