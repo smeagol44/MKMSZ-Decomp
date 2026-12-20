@@ -5,7 +5,7 @@
 #include "matrix_ops.h"
 #include "stage_path.h"
 
-/* Main thread after arena, display and audio startup. The view modes below
+/* Main thread after arena, display and brightness setup. The view modes below
  * share globals with the stage overlays. Individual linker labels and the
  * wider views describe the same storage. See docs/omega10-frame-loop.md. */
 extern int D_8009A904;
