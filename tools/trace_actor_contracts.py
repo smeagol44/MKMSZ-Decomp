@@ -7,16 +7,20 @@ import argparse
 from itertools import product
 
 from unicorn import UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1
+from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2
 
 from engine_contracts import CURRENT, OBJECT, PARENT, SENTINEL, Probe
-from layout import read_rom, require
+from layout import DELTA, read_rom, require
 from workpkg import tail_references
 
 
 def references(rom):
     """Include absolute words, transfers and nearby high/low pointer pairs."""
     for entry, expected in (
+        (0x800019F0, (0x800142C4,)),
+        (0x80001D08, (0x8003C3A0,)),
+        (0x80001ED8, (0x8003C564,)),
+        (0x8008B220, (0x800019D8, 0x80001D80)),
         (0x80001BA0, (0x8003C2B0,)),
         (0x80001C90, (0x8003C60C,)),
         (0x80001CBC, (0x8003C644,)),
@@ -54,6 +58,64 @@ def pad_query(rom):
         for status in (0, 10, 0xFFFFFFFF):
             got = p.run(entry, args=(OBJECT,), stubs={service: status})[0]
             require(got == status, ("status forwarding", hex(entry), status))
+
+
+def pad_poll(rom):
+    """Differential against the blocking reader. Supply already decoded port data."""
+    start, end = 0x80001D3C, 0x80001ED8
+    require(not tail_references(rom, "global", start, end, skip=range(start - DELTA, end - DELTA, 4)),
+            "unexpected pad poll entry or interior reference")
+    for i in range(0, 0x138, 4):
+        a = 0x80001A20 + i - DELTA
+        b = 0x80001D88 + i - DELTA
+        left = int.from_bytes(rom[a:a+4], "big")
+        right = int.from_bytes(rom[b:b+4], "big")
+        if left != right:
+            require(left >> 26 == right >> 26 == 2 and (right - left) * 4 == b - a,
+                    ("different pad translation", hex(i)))
+    p = Probe(rom)
+    receive, get, restart = 0x8008F1A0, 0x8008B2D0, 0x8008B220
+    queue, pad, cached, fast = 0x802E72A8, 0x802C1950, 0x8009A5A0, 0x802909D8
+    calls = []
+
+    def observe(cpu, pc, *_):
+        if pc == receive:
+            require(p.reg(UC_MIPS_REG_A1) == 0, "unexpected queue destination")
+            calls.append((pc, p.reg(UC_MIPS_REG_A0), p.reg(UC_MIPS_REG_A2)))
+        else:
+            calls.append((pc, p.reg(UC_MIPS_REG_A0)))
+
+    for pc in (receive, get, restart):
+        p.cpu.hook_add(UC_HOOK_CODE, observe, begin=pc, end=pc)
+
+    def read(entry, status=0):
+        calls.clear()
+        p.put(pad, 0x8040, 2)
+        p.put(cached, 0xA5A5)
+        p.put(fast, 7)
+        got = p.run(entry, stubs={receive: status, get: 0, restart: 0})[0]
+        require(got == p.get(cached), "pad cache")
+        return got, p.get(fast), p.get(pad, 2)
+
+    unchanged = 0xA5A5, 7, 0x8040
+    require(read(start, 0xFFFFFFFF) == unchanged and calls == [(receive, queue, 0)], "empty poll")
+    for x, y, error in product((-61, -60, -21, -20, 0, 20, 21, 60, 61),
+                               (-21, -20, 0, 20, 21), (0, 4, 8, 12)):
+        p.put(pad + 2, x & 255, 1)
+        p.put(pad + 3, y & 255, 1)
+        p.put(pad + 4, error, 1)
+        blocking = read(0x800019F0)
+        require(calls == [(receive, queue, 1), (get, pad)], "blocking pad sequence")
+        poll = read(start)
+        require(calls == [(receive, queue, 0), (get, pad), (restart, queue)], "poll sequence")
+        buttons = 0x8040 | (0x100 if x > 20 else 0x200 if x < -20 else 0)
+        buttons |= 0x800 if y > 20 else 0x400 if y < -20 else 0
+        mapped = 0
+        for address in range(0x8009A5A8, 0x8009A5E0, 4):
+            if p.get(address, 2) & buttons:
+                mapped |= p.get(address + 2, 2)
+        expected = unchanged if error in (4, 8) else (mapped, abs(x) > 60, buttons)
+        require(blocking == poll == expected, ("pad poll", x, y, error, blocking, poll, expected))
 
 
 def locomotion(rom):
@@ -173,6 +235,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     image = read_rom(parser.parse_args().rom)
-    for check in (references, pad_query, locomotion, frame_offsets, animation_step, scheduler):
+    for check in (references, pad_query, pad_poll, locomotion, frame_offsets, animation_step, scheduler):
         check(image)
         print(check.__name__, "passed")

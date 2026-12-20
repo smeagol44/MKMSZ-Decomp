@@ -6,3 +6,11 @@ field	TriggerRecord.kind	src/action_trigger.h	src/segment_wp_8004a0e0.c	Word at 
 field	TriggerRecord.test	src/action_trigger.h	src/check_input_records.c	Optional callback at +8. A low half of 0x4000 requests controller exit.
 field	TriggerRecord.entry	src/action_trigger.h	src/check_input_records.c	Callback at +C invoked directly on the successful scan path.
 field	TriggerRecord.list	src/action_trigger.h	src/check_input_records.c	Input sequence halfwords starting at +10 within the 44-byte stride.
+type	ContPad	src/segment_wp_800019f0.c	docs/omega10-combat.md	Six-byte per-port button, axis and error record passed to osContGetReadData.
+field	ContPad.button	src/segment_wp_800019f0.c	docs/omega10-combat.md	Input halfword at +0 augmented with stick direction bits before translation.
+field	ContPad.stick_x	src/segment_wp_800019f0.c	docs/omega10-combat.md	Signed horizontal byte at +2 with strict magnitude thresholds of 20 and 60.
+field	ContPad.stick_y	src/segment_wp_800019f0.c	docs/omega10-combat.md	Signed vertical byte at +3 with a strict magnitude threshold of 20.
+field	ContPad.errnum	src/segment_wp_800019f0.c	docs/omega10-combat.md	Error byte at +4. Values 4 and 8 skip translation.
+type	ButtonMap	src/segment_wp_800019f0.c	docs/omega10-combat.md	Four-byte translation record in a fourteen-entry table.
+field	ButtonMap.mask	src/segment_wp_800019f0.c	docs/omega10-combat.md	Input intersection mask in the first halfword.
+field	ButtonMap.bits	src/segment_wp_800019f0.c	docs/omega10-combat.md	Bits ORed into the mapped word on a mask hit.

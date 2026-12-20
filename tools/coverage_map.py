@@ -62,7 +62,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_8000D260", "func_80069A20", "func_8006A594",
     "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
-    "water_scan_scene_triggers", "water_patrol_contact_hazard",
+    "water_scan_scene_triggers", "water_update_level_and_platforms", "water_patrol_contact_hazard",
 }
 
 

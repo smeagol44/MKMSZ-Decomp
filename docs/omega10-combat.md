@@ -116,3 +116,38 @@ target in this experiment. A successful run does not prove pool capacity.
 python3 tools/trial.py "$ROM" player_status approach_reaction action_dispatch \
     segment_wp_80044874 segment_wp_800443b0
 ```
+
+## Nonblocking controller read
+
+[80001D3C–80001ED8](../src/segment_wp_800019f0.c) adds 412 bytes in the
+same unit as the blocking reader. This N64-specific post-return entry
+has no known live caller. Its boundary rests on independent local anchors.
+
+* The direct calls at 8003C3A0 and 8003C564 bound it with the matched Pak
+  read and write wrappers at 80001D08 and 80001ED8. Each wrapper has
+  its own 52-byte body and returns to its own caller. The entire gap is
+  one 0x20-byte frame saving and restoring ra, s1 and s0. All return
+  paths join at 80001EB8. No external reference to the gap was found.
+* 800142C4 anchors [800019F0](omega9-actors.md), the separate blocking
+  reader. Both call [verified](../config/sdk_verified.tsv) osRecvMesg
+  and osContGetReadData with the same queue and pad buffer. The polling
+  frame selects nonblocking receive, tests for -1 and, on success, calls
+  8008B220 on the queue after obtaining the sample. The standalone helper
+  at 800019C8 has the other call to 8008B220. Its behavior is consistent
+  with read-start. No additional SDK symbol is claimed.
+* All 312 bytes of translation and cache handling at 80001D88–80001EC0
+  agree with 80001A20–80001B58 after accounting for four local absolute
+  jumps. Both use the first record of a four-port buffer. Six bytes per
+  record agree with [OSContPad](https://github.com/decompals/ultralib/blob/e24c836796df4bf520ff8b11a5c9d2cea3a66cbd/include/PR/os_cont.h)
+  and the next global at 802C1968. Error 12 is treated differently from
+  4 or 8. The comparisons require exact equality.
+
+The [input probe](../tools/trace_actor_contracts.py) checks the anchors,
+translation equivalence, call order, receive modes, the empty queue and
+180 paired cases around both stick thresholds. It supplies decoded
+pad records and intercepts three services without simulating SI hardware.
+
+```sh
+python3 tools/trial.py "$ROM" segment_wp_800019f0 segment_wp_80001d08 segment_wp_80001ed8 controller_io
+python3 tools/trace_actor_contracts.py "$ROM"
+```

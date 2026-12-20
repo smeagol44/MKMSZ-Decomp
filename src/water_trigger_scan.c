@@ -8,7 +8,7 @@ extern int field_8009FBF0, field_800C11FC;
 extern u16 field_800C2406;
 extern int field_802F2E60, field_802F2E6C, field_802F2E84, field_802F2EA0, field_802F2EA8;
 extern void water_trigger_stub(void);
-extern void water_dispatch_trigger_event(Trigger *), water_apply_window_trigger(Trigger *), func_802EEB34(void);
+extern void water_dispatch_trigger_event(Trigger *), water_apply_window_trigger(Trigger *), water_update_level_and_platforms(void);
 typedef struct {
     int field0, field4, field8, fieldC, field10;
     TriggerWindow window;
@@ -26,7 +26,7 @@ extern View field_80111DF4;
     (state) = 0; \
     scene_trigger[scene_trigger[i].field20].y += 16U; \
     g_current_controller->args[1] = (u32)&(state); \
-    controller_clone_alloc(0x15, func_802EEB34); \
+    controller_clone_alloc(0x15, water_update_level_and_platforms); \
 }
 
 void water_scan_scene_triggers(void)

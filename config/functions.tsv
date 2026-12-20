@@ -2136,3 +2136,5 @@ start	end	unit	name	status	compiler	scope
 800175D0	8001780C	draw_nodes	draw_state	match	gcc	global
 8005BFB0	8005D9EC	gameplay_hud	gameplay_hud	match	gcc	global
 8005D9EC	8005DA5C	scale_triples	scale_single_byte_triple	match	gcc	global
+80001D3C	80001ED8	segment_wp_800019f0	pad_poll_mapped_buttons	match	gcc	global
+802EEB34	802EF784	water_level	water_update_level_and_platforms	match	gcc	overlay_water

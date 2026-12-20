@@ -32,5 +32,6 @@ field_802F2E70 = 0x802F2E70;
 field_802F2E7C = 0x802F2E7C;
 field_802F2E80 = 0x802F2E80;
 field_802F2E98 = 0x802F2E98;
-func_802EEB34 = 0x802EEB34;
+water_update_level_and_platforms = 0x802EEB34;
 field_802F2EA8 = 0x802F2EA8;
+water_max_heights = 0x802F2C64;
