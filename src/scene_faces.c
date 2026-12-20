@@ -5,7 +5,7 @@ extern u16 field_8009F71C;
 
 /* GCC schedules the preceding corner's depth load with the next X.
  * The last color write overlaps the search flag clear. */
-#define OUT(i) (node->vertices[i])
+#define OUT(i) (node->vertices.fields[i])
 #define CORNER(i, v, previous_depth) do { \
     short x = (v)->x;                    \
     previous_depth;                      \

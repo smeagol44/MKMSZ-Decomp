@@ -35,15 +35,15 @@ extern HudFrame *field_800B8D10, *field_800B8D14, *field_800B8D18;
 /* Texture rectangles read the first color four times. The last two
  * vertices carry fixed texture coordinates, even when the slot is full. */
 #define HUD_CORNER(n, vx, vy, vs, vt) { \
-    p->vertices[n].x = (vx); \
-    p->vertices[n].y = (vy); \
-    p->vertices[n].z = 0; \
-    p->vertices[n].s = (vs); \
-    p->vertices[n].t = (vt); \
-    p->vertices[n].r = color[0][0]; \
-    p->vertices[n].g = color[0][1]; \
-    p->vertices[n].b = color[0][2]; \
-    p->vertices[n].a = 255; \
+    p->vertices.fields[n].x = (vx); \
+    p->vertices.fields[n].y = (vy); \
+    p->vertices.fields[n].z = 0; \
+    p->vertices.fields[n].s = (vs); \
+    p->vertices.fields[n].t = (vt); \
+    p->vertices.fields[n].r = color[0][0]; \
+    p->vertices.fields[n].g = color[0][1]; \
+    p->vertices.fields[n].b = color[0][2]; \
+    p->vertices.fields[n].a = 255; \
 }
 
 /* Keep these as separate statements. With -g the marker between

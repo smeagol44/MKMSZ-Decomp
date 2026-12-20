@@ -6,15 +6,15 @@ extern void draw_submit_by_texture(int);
 extern int field_800ED930, field_802ECD98, field_802C0FEC;
 
 #define VERTEX(n, vx, vy, vs, vt)         \
-    node->vertices[n].x = vx;             \
-    node->vertices[n].y = vy;             \
-    node->vertices[n].z = 0;              \
-    node->vertices[n].s = vs;             \
-    node->vertices[n].t = vt;             \
-    node->vertices[n].r = color[0][0];    \
-    node->vertices[n].g = color[0][1];    \
-    node->vertices[n].b = color[0][2];    \
-    node->vertices[n].a = 0xFF
+    node->vertices.fields[n].x = vx;             \
+    node->vertices.fields[n].y = vy;             \
+    node->vertices.fields[n].z = 0;              \
+    node->vertices.fields[n].s = vs;             \
+    node->vertices.fields[n].t = vt;             \
+    node->vertices.fields[n].r = color[0][0];    \
+    node->vertices.fields[n].g = color[0][1];    \
+    node->vertices.fields[n].b = color[0][2];    \
+    node->vertices.fields[n].a = 0xFF
 
 void glyph_draw_at_cursor(int index, int palette_id)
 {

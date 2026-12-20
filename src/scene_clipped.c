@@ -8,7 +8,7 @@ extern byte field_8009F704[];
 /* Pair each depth read with the following corner's X. Order the
  * second alpha store after blue. Clear the search flag and start
  * the depth sum during the final color write. */
-#define OUT(i) (node->vertices[i])
+#define OUT(i) (node->vertices.fields[i])
 #define CORNER(i, v, previous_depth) do {           \
     short x = (v)->x;                               \
     previous_depth;                                 \

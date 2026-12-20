@@ -19,7 +19,7 @@ extern int field_802C1AB4, field_802C1BD4, field_802ECD8C;
 #define MODE(bits) EMIT(0xB900031D, bits)
 #define FILTER(bits) EMIT(0xBA000C02, bits)
 #define QUAD(p) { \
-    EMIT(0x0400103F, (u32)(p)->vertices - 0x80000000); \
+    EMIT(0x0400103F, (u32)(p)->vertices.fields - 0x80000000); \
     EMIT(0xB1020006, 0x20604); \
 }
 #define COORD(cmd, x, y) ((cmd) | (((x) & 0xFFF) << 12) | ((y) & 0xFFF))
@@ -132,8 +132,8 @@ void draw_emit_textured_quad(DrawNode *p)
         t1 = 0;
         s1 = 0;
         for (i = 0; i < 4; i++) {
-            short s = p->vertices[i].s >> 5;
-            short t = p->vertices[i].t >> 5;
+            short s = p->vertices.fields[i].s >> 5;
+            short t = p->vertices.fields[i].t >> 5;
             if (t < t0) t0 = t;
             if (t > t1) t1 = t;
             if (s < s0) s0 = s;
@@ -162,26 +162,26 @@ void draw_emit_untextured_quad(DrawNode *p)
 #define NEG(v) ((v) & -((v) < 1))
 #define OFFSET(x, d, test) \
     ((test) < 0 ? ((short)((u16)(d) * 1024) < 0 ? POS(DELTA(x, d)) : NEG(DELTA(x, d))) : 0)
-#define S_OFFSET(p) OFFSET((p)->vertices[0].x, (p)->vertices[3].s, (short)((u16)(p)->vertices[0].x * 4))
-#define T_OFFSET(p) OFFSET((p)->vertices[0].y, (p)->vertices[3].t, (p)->vertices[0].y * 4)
+#define S_OFFSET(p) OFFSET((p)->vertices.fields[0].x, (p)->vertices.fields[3].s, (short)((u16)(p)->vertices.fields[0].x * 4))
+#define T_OFFSET(p) OFFSET((p)->vertices.fields[0].y, (p)->vertices.fields[3].t, (p)->vertices.fields[0].y * 4)
 
 void draw_emit_texture_rect(DrawNode *p)
 {
     int synced;
-    int loaded = bind_texture(p->texture, p->vertices[0].t, p->vertices[0].s,
-                              p->vertices[1].t - 1, p->vertices[1].s - 1, p->palette);
+    int loaded = bind_texture(p->texture, p->vertices.fields[0].t, p->vertices.fields[0].s,
+                              p->vertices.fields[1].t - 1, p->vertices.fields[1].s - 1, p->palette);
     synced = draw_state(p->mode, p->combine, loaded);
     if (!synced) SYNC();
     if (field_8009F6C8) FILTER(0);
     EMIT(0xBA001301, 0);
-    EMIT(0xFA00FFFF, (u32)p->vertices[0].r << 24 | p->vertices[0].g << 16 |
-         p->vertices[0].b << 8 | p->vertices[0].a);
-    EMIT(COORD(0xE4000000, CLIP(p->vertices[1].x), CLIP(p->vertices[1].y)),
-         COORD(0, CLIP(p->vertices[0].x), CLIP(p->vertices[0].y)));
+    EMIT(0xFA00FFFF, (u32)p->vertices.fields[0].r << 24 | p->vertices.fields[0].g << 16 |
+         p->vertices.fields[0].b << 8 | p->vertices.fields[0].a);
+    EMIT(COORD(0xE4000000, CLIP(p->vertices.fields[1].x), CLIP(p->vertices.fields[1].y)),
+         COORD(0, CLIP(p->vertices.fields[0].x), CLIP(p->vertices.fields[0].y)));
     EMIT(0xB4000000,
-         ((u32)(u16)(p->vertices[2].s * 32 - S_OFFSET(p)) << 16) |
-         ((p->vertices[2].t * 32 - T_OFFSET(p)) & 0xFFFF));
-    EMIT(0xB3000000, ((u32)p->vertices[3].s << 26) | ((p->vertices[3].t * 1024) & 0xFFFF));
+         ((u32)(u16)(p->vertices.fields[2].s * 32 - S_OFFSET(p)) << 16) |
+         ((p->vertices.fields[2].t * 32 - T_OFFSET(p)) & 0xFFFF));
+    EMIT(0xB3000000, ((u32)p->vertices.fields[3].s << 26) | ((p->vertices.fields[3].t * 1024) & 0xFFFF));
     SYNC();
     if (field_8009F6C8) FILTER(field_8009F6D0[field_8009F6C8]);
     EMIT(0xBA001301, 0x80000);

@@ -285,20 +285,20 @@ void water_update_level_and_platforms(void)
                 color[0][2] = color[1][2] = color[2][2] = color[3][2] = 87 + ((int)(distance * 29u) >> 8);
                 /* X is the low half of packed Y:X. Keep the first S/T
                  * stores ahead of the Y load, then span to bottom right. */
-                node->vertices[0].s = 0;
-                node->vertices[0].t = 0;
+                node->vertices.fields[0].s = 0;
+                node->vertices.fields[0].t = 0;
                 y = screen.half[0];
                 if (y < 0)
                     y = 0;
                 w = 320 - x;
                 h = 240 - y;
-                node->vertices[0].x = x - 160;
-                node->vertices[0].y = y - 120;
-                node->vertices[0].z = depth;
-                node->vertices[0].r = color[0][0];
-                node->vertices[0].g = color[0][1];
-                node->vertices[0].b = color[0][2];
-                node->vertices[0].a = 0x80;
+                node->vertices.fields[0].x = x - 160;
+                node->vertices.fields[0].y = y - 120;
+                node->vertices.fields[0].z = depth;
+                node->vertices.fields[0].r = color[0][0];
+                node->vertices.fields[0].g = color[0][1];
+                node->vertices.fields[0].b = color[0][2];
+                node->vertices.fields[0].a = 0x80;
                 PANEL_VERTEX(node, 1, x - 160 + w, y - 120, depth, color, 0x80);
                 PANEL_VERTEX(node, 2, x - 160 + w, y - 120 + h, depth, color, 0x80);
                 PANEL_VERTEX(node, 3, x - 160, y - 120 + h, depth, color, 0x80);
