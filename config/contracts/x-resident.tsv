@@ -1,0 +1,12 @@
+kind	identifier	source	evidence	contract
+type	SaveRecord	src/save_buffer.h	docs/omega10-resident.md	124-byte slot record. Save creation and restoration agree on the inventory, stage and lives.
+type	SaveFields	src/save_buffer.h	docs/omega10-resident.md	Decoded view of the 2048-byte save transfer buffer.
+field	SaveFields.available	src/save_buffer.h	src/pad_menus.c	Nonzero slot flag means available. Successful deletion writes one and the list skips the slot.
+field	SaveFields.records	src/save_buffer.h	tools/trace_save_stride.py	Fourteen records starting at +0x5C.
+field	SaveRecord.sequence	src/save_buffer.h	src/stage_save.c	Previous global sequence, used for descending order.
+field	SaveRecord.stage	src/save_buffer.h	src/stage_save.c	Absolute stage ID at +4, used for the label and written back to stage_id on restore.
+field	SaveRecord.inventory	src/save_buffer.h	src/pad_menus.c	Ten inventory words restored from +0x10.
+field	SaveRecord.stageSequence	src/save_buffer.h	src/stage_save.c	For a recognized stage, previous value of its individual counter. The list formats its signed remainder by 100.
+field	SaveRecord.lives	src/save_buffer.h	src/pad_menus.c	Word at +0x74 restored to lives.
+signature	save_draw_list	src/save_list.c	tools/trace_save_stride.py	Width, x, y and slot ID halfword vectors, each with room for fourteen entries. Word count returned.
+signature	actor_set_stride	src/actor_stride.c	docs/omega10-resident.md	No argument consumed. The horizontal velocity setter is the last call and neither it nor this routine supplies a result.

@@ -1,0 +1,5 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	800786C0	established	Save menus	docs/omega10-resident.md	Draws one row per distinct occupied sequence in descending order below ten million. Returns count and writes widths, coordinates and slot indices.	Unrecognized stages forward a retained register to the formatter. No malformed string safety claim.
+global	80079F04	established	Save menus	docs/omega10-resident.md	Returns the first of fourteen slots with a nonzero availability word, or minus one if all are occupied.	-
+global	80078A18	established	Save menus	src/pad_menus.c	Restores the selected record including stage, inventory, lives and settings, clears run state, starts a controller and exits the menu controller.	Requires a valid slot. Does not validate the record.
+global	8002EBE0	established	Actor motion	docs/omega10-resident.md	Sets stream 16 and period two, then applies facing-signed horizontal speed using the initial actor kind and reloaded actor flags.	No execution route established. Requires the current controller and actor to be valid.

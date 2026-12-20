@@ -26,7 +26,6 @@ NOTES = {
     ("overlay_bridge", "802EE0DC"): "clone:omega2-ice",
     ("overlay_bridge", "802EE638"): "clone:PR89",
     ("global", "8005EF5C"): "allocation:task11",
-    ("global", "800786C0"): "incoming-s3:task11",
     ("global", "80080ADC"): "shift:omega2-parameters",
     ("global", "80082B7C"): "shift:omega2-parameters",
     ("global", "800888F0"): "entry:omega2-audio-boot",

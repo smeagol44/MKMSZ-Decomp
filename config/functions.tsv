@@ -2107,3 +2107,5 @@ start	end	unit	name	status	compiler	scope
 8008166C	80081758	audio_active_queries	wess_list_active_tags	match	ido	global
 8001A3B0	8001A60C	scene_vertices	scene_project_vertices	match	gcc	global
 80024878	80024B00	split_vector	transform_split_words	match	gcc	global
+800786C0	80078A18	save_list	save_draw_list	match	gcc	global
+8002EBE0	8002EC78	actor_stride	actor_set_stride	match	gcc	global

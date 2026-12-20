@@ -58,6 +58,7 @@ remain separate checks.
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
+| global/8002EBE0 | [actor_set_stride](../src/actor_stride.c) | `first=$2 forward=$16 mask=$2 :"=r"(forward):"0"(forward)` | Lifetime. Reuse v0 for the actor and mask, s0 for the fast constant and positive argument. |
 | global/80031208 | [func_80031208](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
 | global/800321D0 | [actor_run_airborne_motion](../src/reaction_motion.c) | `limit=$19` | Allocation. Hold the magnitude bound in s3. |
 | global/80032580 | [actor_run_timed_motion](../src/reaction_motion.c) | `i=$16 limit=$21 ::"r"(limit)` | Lifetime. Retain the magnitude bound alongside the loop counter. |
@@ -87,6 +88,7 @@ remain separate checks.
 | global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |
 | global/8006FFC8 | [func_8006FFC8](../src/bridge_pose_swap.c) | `tmp=$5 other=$4` | Allocation. Two distinct copy-out temporaries for swaps of entries 9 and 31. |
 | global/80074084 | [text_width](../src/text.c) | `c=$7` | Allocation. Prevent the character and total exchanging registers. |
+| global/800786C0 | [save_draw_list](../src/save_list.c) | `name=$19 saved=$22 :"=r"(name):"r"(saved):"memory"` | State. Retain s3 on an unknown first stage. The ID vector in s6 and memory clobber keep the caller saves in order. |
 | global/8007A430 | [func_8007A430](../src/stage_save.c) | `name=$18 :"=r"(name)` | State. Paths outside normal stage cases retain the dispatcher's s2 as name. |
 | global/8007AD84 | [func_8007AD84](../src/save_status.c) | `result=$2` | Allocation. Return the initial range check directly on failure. |
 | global/8009151C | [synth_voice_parameter](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
