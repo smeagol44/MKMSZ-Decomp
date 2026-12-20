@@ -11,7 +11,7 @@ import subprocess
 
 from pycparser import c_ast as ast, c_generator, c_parser
 
-from semantics import address_name, migrations
+from semantics import RENAMES, address_name, migrations
 from layout import BASE
 
 
@@ -263,7 +263,9 @@ if __name__ == "__main__":
           "object groups for review,", len(report["unresolved_objects"]), "unresolved names")
     print({k: len(v) for k, v in report["locations"].items()}, output)
     if previous is not None:
-        changes = new_signatures(previous, report, changes=migrations().values())
+        # Older checkouts have no migrations. Compare all spellings literally there.
+        renames = migrations().values() if RENAMES.is_file() else ()
+        changes = new_signatures(previous, report, changes=renames)
         if "object_review" not in previous:
             print("Earlier report has no object baseline. Comparing function signatures only.")
         else:
