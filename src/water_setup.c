@@ -7,7 +7,7 @@
 
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void func_80036964(void), func_80037CD0(int), func_800385A0(void), func_80039564(void);
+extern void func_80036964(void), launch_texture_groups(int), func_800385A0(void), func_80039564(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
 extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
@@ -81,7 +81,7 @@ void water_setup_stage_processes(void)
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x75));
     raw_file_load(0x75, pickup_resources);
     if (*field_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     value = 1;
     p = field_800C2458;
     for (i = 255; i >= 0; --i)
@@ -96,7 +96,7 @@ void water_setup_stage_processes(void)
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
         int v = embedded_image_decode_dispatch(base + *p++);
-        func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
+        init_texture_8bpp(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
     }
     for (i = 0; i < D_80291C04; i++) {
         for (j = 0; j < 8; j++)

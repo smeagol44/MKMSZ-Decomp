@@ -1,12 +1,12 @@
 #include "actors.h"
 
 #include "upload_queue.h"
-extern void func_8001DA98(void);
+extern void suppress_older_uploads(void);
 extern void copy_aligned_or_bytes(byte *dst, byte *src, u32 count);
 
 #define CURRENT upload_queue[upload_index]
 
-void func_8001D7F0(int single)
+void drain_image_uploads(int single)
 {
     int x, y;
     byte *src, *dst;
@@ -16,24 +16,26 @@ void func_8001D7F0(int single)
     /* Drain in reverse order. Single-upload callers skip suppression. */
     while (upload_index >= 0) {
         if (!single)
-            func_8001DA98();
+            suppress_older_uploads();
         switch (CURRENT.kind) {
-        case 1:
+        case UPLOAD_TEXTURE:
             src = CURRENT.source;
             dst = (byte *)texture_ptr[CURRENT.slot];
-            if ((textures[CURRENT.slot].flags & 0x180) == 0x80) {
-                copy_aligned_or_bytes(dst, src, (u32)CURRENT.count * CURRENT.field10);
+            if ((textures[CURRENT.slot].flags & TEXTURE_FORMAT_MASK) == TEXTURE_8BPP) {
+                copy_aligned_or_bytes(dst, src, (u32)CURRENT.count * CURRENT.height);
             } else {
-                for (y = 0; y < CURRENT.field10; ++y)
+                for (y = 0; y < CURRENT.height; ++y)
                     for (x = 0; x < CURRENT.count / 2; ++x) {
+                        /* Swap the two 4-bit pixels in each byte. */
                         byte c = *src;
                         *dst++ = (c << 4) | ((c & 0xf0) >> 4);
                         src++;
                     }
             }
             break;
-        case 2:
-            /* Preserve the source reload after the palette store. */
+        case UPLOAD_PALETTE:
+            /* Reverse the 5-bit color groups into RGBA5551. Preserve the
+             * source reload after the store for the alpha decision. */
             colors = (short *)CURRENT.source;
             palette = (u16 *)field_802E73E0[CURRENT.slot];
             for (x = 0; x < CURRENT.count; ++x) {
@@ -45,7 +47,7 @@ void func_8001D7F0(int single)
                 palette++;
             }
             break;
-        case 3:
+        case UPLOAD_SUPERSEDED:
             /* Already superseded by a later write to the same destination. */
             break;
         }

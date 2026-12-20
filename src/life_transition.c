@@ -12,7 +12,7 @@ extern void func_8000D080(void);
 extern void func_8000D260(void);
 extern void func_80016080(void);
 extern void func_80017F78(int a, int b, int c);
-extern void func_8001C98C(void);
+extern void reset_image_slots(void);
 extern void func_80035578(void);
 extern void func_800615FC(void);
 extern void func_80061678(void);
@@ -56,7 +56,7 @@ void func_80035D34(int state)
     if (lives == 0) {
         func_80035578();
         controller_remove_masked(0U, 0U);
-        func_8001C98C();
+        reset_image_slots();
         controller_clone_alloc(0x15, func_8000D260);
         controller_clone_alloc(0x101, func_80061678);
         controller_wait(0xC);

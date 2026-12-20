@@ -11,20 +11,20 @@ extern byte field_802F1A80[], field_802F1AE0[];
  * symbols would. Hypothesis only. */
 extern byte overlay_end_802F1AE0[];
 extern void func_80016D1C(void), func_8007F548(void), func_8000E000(int), func_8000D940(void);
-extern void draw_begin_frame(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
+extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *func_80070710(void *, int, int);
-extern void func_80002DC8(byte *), func_80002DA8(byte *);
+extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void),
-    func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
+    func_8004DBF0(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void func_800615D8(int), func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_80080A88(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_8009A8CC, field_802C1A8C, field_800C255A;
@@ -76,7 +76,7 @@ void func_8000E0E0(void)
     field_8009A9C8 = 3;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -87,14 +87,14 @@ void func_8000E0E0(void)
         size = field_802F1AE0 - field_802F1A80;
         func_80070710(field_802F1A80, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x64));
         raw_file_load(0x64, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         func_80064930();
         {
@@ -167,7 +167,7 @@ void func_8000E0E0(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_800615D8(0);
     controller_clone_alloc(0x101, func_80061678);
@@ -220,7 +220,7 @@ void func_8000E800(void)
     field_8009A9C8 = 0x1E;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -231,14 +231,14 @@ void func_8000E800(void)
         size = field_802F5E50 - field_802F5E20;
         func_80070710(field_802F5E20, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x34));
         raw_file_load(0x34, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         func_80064930();
         {
@@ -318,7 +318,7 @@ void func_8000E800(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_8007FCBC(field_800A5FA6 * 120 / 100);
     func_8007FA70(field_800A5FA4 * 120 / 100);
@@ -385,7 +385,7 @@ void func_8000F004(void)
     field_8009A9C8 = 3;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8 || g_stage_selector == 9) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -396,7 +396,7 @@ void func_8000F004(void)
         size = field_802F6A20 - field_802F6860;
         func_80070710(field_802F6860, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         if (g_stage_selector != 9) {
             table = (byte *)arena_bump_alloc(file_unpacked_size(0x7E));
             raw_file_load(0x7E, table);
@@ -404,11 +404,11 @@ void func_8000F004(void)
             table = (byte *)arena_bump_alloc(file_unpacked_size(0x85));
             raw_file_load(0x85, table);
         }
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         if (g_stage_selector != 9) {
             table = (byte *)arena_bump_alloc(file_unpacked_size(0x7D));
@@ -481,7 +481,7 @@ void func_8000F004(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_800615D8(0);
     controller_clone_alloc(0x101, func_80061678);
@@ -529,7 +529,7 @@ void func_8000F7D0(void)
     field_8009A9C8 = 0x1E;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -540,14 +540,14 @@ void func_8000F7D0(void)
         size = field_802F2EB0 - field_802F2DD0;
         func_80070710(field_802F2DD0, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x73));
         raw_file_load(0x73, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x72));
         raw_file_load(0x72, table);
@@ -561,14 +561,14 @@ void func_8000F7D0(void)
     }
     if (g_stage_selector == 6) {
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x79));
         raw_file_load(0x79, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x78));
         raw_file_load(0x78, table);
@@ -628,7 +628,7 @@ void func_8000F7D0(void)
     display_wait_for_swap_idle(0);
     if (g_stage_selector == 6) texture_mode = 0;
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     if (g_stage_selector != 6) {
         field_800C11E4 = field_800B2F9C;
@@ -694,7 +694,7 @@ void func_8000FF28(void)
     field_8009A9C8 = 3;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -705,14 +705,14 @@ void func_8000FF28(void)
         size = field_802F2720 - field_802F26D0;
         func_80070710(field_802F26D0, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x4D));
         raw_file_load(0x4D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         func_80064930();
         field_800B7570 = (byte *)arena_bump_alloc(file_unpacked_size(0x4C));
@@ -775,7 +775,7 @@ void func_8000FF28(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     scene_load_auxiliary_model();
     if (g_stage_selector == 3) {
@@ -861,7 +861,7 @@ void func_800108FC(void)
     field_8009A9C8 = 0x1E;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -872,14 +872,14 @@ void func_800108FC(void)
         size = field_802F1930 - field_802F18C0;
         func_80070710(field_802F18C0, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x39));
         raw_file_load(0x39, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x38));
         raw_file_load(0x38, table);
@@ -893,14 +893,14 @@ void func_800108FC(void)
     }
     if (g_stage_selector == 5) {
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x40));
         raw_file_load(0x40, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x3F));
         raw_file_load(0x3F, table);
@@ -962,7 +962,7 @@ void func_800108FC(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
     difficulty = field_800A5FA8;
     if (g_stage_selector != 5) {

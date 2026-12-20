@@ -23,7 +23,7 @@ extern signed char field_800A0320;
 extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
-extern void func_8000D8DC(void), func_8002E104(Controller *, int), func_80037CA0(void);
+extern void func_8000D8DC(void), award_scaled_experience(Controller *, int), func_80037CA0(void);
 extern int func_800672B0(void), raw_file_load(int, void *);
 extern void func_80067CD0(int, int), func_80071500(void), pickup_presentation_spawn(void);
 extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);
@@ -37,7 +37,7 @@ void func_8006D694(void)
 {
     int x;
     void *buffer;
-    func_8002E104(field_800C11DC, 100);
+    award_scaled_experience(field_800C11DC, 100);
     field_800EEC1C = 1;
     func_8002B05C(player_actor, (int)field_8009F988);
     field_80111E18[0] = 1;

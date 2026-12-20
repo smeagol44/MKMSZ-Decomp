@@ -1,6 +1,7 @@
 #include "sprite.h"
 
-void func_80073DE0(int a0, int a1, int a2, int x, int y)
+/* The third argument is supplied by the menu but never read here. */
+void draw_ui_texture_with_handle(int handle, int texture, int unused, int x, int y)
 {
     Sprite p;
     p.color[3][2] = 0x80;
@@ -15,8 +16,8 @@ void func_80073DE0(int a0, int a1, int a2, int x, int y)
     p.color[2][0] = 0x80;
     p.color[1][0] = 0x80;
     p.color[0][0] = 0x80;
-    p.texture = a1;
-    p.palette = a0 - 0x80;
+    p.texture = texture;
+    p.palette = handle - 0x80;
     p.flags = 0;
     p.pos[0][0] = x;
     p.pos[0][1] = y;

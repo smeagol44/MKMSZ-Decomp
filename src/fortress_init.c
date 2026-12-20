@@ -2,7 +2,7 @@
 #include "pickup.h"
 #include "fortress_encounters.h"
 
-extern void func_80037CD0(int);
+extern void launch_texture_groups(int);
 extern int scene_reverse_from_source(int, int);
 extern void fortress_update_lifts(void), func_8003B340(void), fortress_scan_scene_triggers(void);
 extern void fortress_run_three_encounters(void), fortress_process_award_changes(void), pickup_manager(void);
@@ -23,7 +23,7 @@ void fortress_setup_stage_processes(void)
 
     field_8009FBF0 = 1;
     if (*D_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     for (i = 0; i < 256; i++)
         field_800C2458[i] = 1;
     for (i = 0; i < 256; i++)

@@ -13,7 +13,7 @@ void func_800366B4(void)
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
         int v = embedded_image_decode_dispatch(base + *p++);
-        func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
+        init_texture_8bpp(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
     }
     for (i = 0; i < D_80291C04; i++) {
         for (j = 0; j < 8; j++)

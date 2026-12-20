@@ -1,30 +1,19 @@
-typedef unsigned int u32;
-typedef unsigned char byte;
-typedef struct { short storage, busy; } TextureSlot;
-typedef struct {
-    short flags, field2, width, height, draw_w, draw_h;
-    TextureSlot slot;
-} Texture;
-typedef struct { short index, active, size, field6; } Handle;
-extern Texture textures[];
-extern u32 texture_ptr[], texture_top, resource_floor, texture_mode;
-extern Handle handles[];
-extern short palette_sizes[];
-extern u32 palette_buffer[];
+#include "upload_queue.h"
+#include "palette_slots.h"
 void texture_release(int id);
-void func_8001CA38(void);
-extern Handle field_80290A00[];
-void func_8001C8D0(void)
+
+void release_transient_image_slots(void)
 {
     int i;
-    for (i = 0x200; i < 0x300; i++) {
-        if (textures[i].slot.storage != 1 && textures[i].slot.storage != 2)
+    for (i = TEXTURE_POOL_FIRST; i < TEXTURE_POOL_END; i++) {
+        if (textures[i].slot.storage != TEXTURE_FIXED_4BPP &&
+            textures[i].slot.storage != TEXTURE_FIXED_8BPP)
             texture_release(i);
     }
-    for (i = 0; i < 0x240; i++) {
-        if (field_80290A00[i].size != 0x200)
-            field_80290A00[i].active = -1;
-        if (palette_sizes[i] != 0x200)
+    for (i = 0; i < PALETTE_SELECTOR_COUNT; i++) {
+        if (field_80290A00[i].size != PALETTE_PRESERVED)
+            field_80290A00[i].active = PALETTE_FREE;
+        if (palette_sizes[i] != PALETTE_PRESERVED)
             palette_sizes[i] = 0;
     }
 }

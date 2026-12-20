@@ -16,7 +16,7 @@ typedef struct {
 extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
-extern void func_80037CD0(int), view_blend_process(void);
+extern void launch_texture_groups(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_8006FFC8(void), bridge_reset_pickups(void), bridge_802ED554(void);
@@ -120,7 +120,7 @@ void bridge_setup_stage_processes(void)
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x27));
     raw_file_load(0x27, pickup_resources);
     if (*field_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
 
     value = 1;
     p = field_800C2458;
@@ -137,7 +137,7 @@ void bridge_setup_stage_processes(void)
         int v = embedded_image_decode_dispatch(base + *p++);
         byte *q;
 
-        func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+        init_texture_8bpp(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
         q = field_80291C10 + p[2];
         i = *(volatile int *)q;
         palette_upload(q + 4, i, 0x8F, 0);

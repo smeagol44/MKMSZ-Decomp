@@ -1,146 +1,150 @@
 #include "action_calls.h"
+#include "inventory.h"
 extern u32 lives;
 extern short field_801AE47C;
 extern u16 field_802ECCC6, field_800A5FA0;
 extern int field_801AF414;
 extern void func_8007EF30(int);
 
-int func_80071F60(void)
+int use_herbs(void)
 {
     Controller *player = g_player_controller;
-    u16 value = player->field654 + 83;
+    /* Truncate to the controller halfword before applying the health cap. */
+    u16 value = player->field654 + METER_FULL / 2;
     player->field654 = value;
-    if (value > 166) player->field654 = 166;
-    return 1;
+    if (value > METER_FULL) player->field654 = METER_FULL;
+    return CONSUME_ITEM;
 }
 
-int func_80071F94(void)
+int use_healer(void)
 {
-    g_player_controller->field654 = 166;
-    return 1;
+    g_player_controller->field654 = METER_FULL;
+    return CONSUME_ITEM;
 }
 
-int func_80071FAC(void)
+int use_health_urn(void)
 {
     Controller *player = g_player_controller;
-    player->field654 = 166;
-    player->field656 = 166;
-    player->field658 = 166;
-    return 1;
+    player->field654 = METER_FULL;
+    player->field656 = METER_FULL;
+    player->field658 = METER_FULL;
+    return CONSUME_ITEM;
 }
 
-int func_80071FCC(void)
+int use_extra_life_urn(void)
 {
     lives++;
-    return 1;
+    return CONSUME_ITEM;
 }
 
-/* The three groups have distinct table slots even where bodies coincide. */
+/* The three groups have distinct use-table entries. Each gate bit at
+ * 800C2406 controls the corresponding stage bit. Wind IDs 14/15/16
+ * select masks 1/4/2, unlike the sequential Earth and Water tables. */
 extern u16 field_800C2406;
-extern u32 field_802C0D54;
+extern u32 stage_awards;
 
-int func_800720F0(void)
+int use_earth_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
-        field_802C0D54 |= 1;
+        stage_awards |= 1;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_8007213C(void)
+int use_earth_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
-        field_802C0D54 |= 2;
+        stage_awards |= 2;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_80072188(void)
+int use_earth_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
-        field_802C0D54 |= 4;
+        stage_awards |= 4;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_800721D4(void)
+int use_wind_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
-        field_802C0D54 |= 1;
+        stage_awards |= 1;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_80072220(void)
+int use_wind_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
-        field_802C0D54 |= 2;
+        stage_awards |= 2;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_8007226C(void)
+int use_wind_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
-        field_802C0D54 |= 4;
+        stage_awards |= 4;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_800722B8(void)
+int use_water_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
-        field_802C0D54 |= 1;
+        stage_awards |= 1;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_80072304(void)
+int use_water_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
-        field_802C0D54 |= 2;
+        stage_awards |= 2;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_80072350(void)
+int use_water_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
-        field_802C0D54 |= 4;
+        stage_awards |= 4;
         func_8007EF30(field_801AF414);
     }
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_800724DC(void)
+int use_strength_urn(void)
 {
     field_801AE47C++;
-    field_802ECCC6 |= 8;
-    field_800A5FA0 |= 8;
+    field_802ECCC6 |= ITEM_USE_STRENGTH;
+    field_800A5FA0 |= ITEM_USE_STRENGTH;
     func_8007EF30(field_801AF414);
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_800726D0(void)
+int use_formula(void)
 {
-    field_802ECCC6 |= 2;
-    field_800A5FA0 |= 2;
-    g_player_controller->field6BC |= 0x2000;
-    return 1;
+    field_802ECCC6 |= ITEM_USE_FORMULA;
+    field_800A5FA0 |= ITEM_USE_FORMULA;
+    g_player_controller->field6BC |= PLAYER_FORMULA;
+    return CONSUME_ITEM;
 }
 
-int func_80072770(void)
+int use_shield(void)
 {
-    field_802ECCC6 |= 4;
-    field_800A5FA0 |= 4;
-    g_player_controller->field6BC |= 0x4000;
-    return 1;
+    field_802ECCC6 |= ITEM_USE_SHIELD;
+    field_800A5FA0 |= ITEM_USE_SHIELD;
+    g_player_controller->field6BC |= PLAYER_SHIELD;
+    return CONSUME_ITEM;
 }

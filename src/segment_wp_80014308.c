@@ -2,11 +2,11 @@
 #include "stage_storage.h"
 #include "actors.h"
 #include "matrix_ops.h"
-extern void func_8007F548(void), draw_begin_frame(void), func_8001C98C(void), func_80064930(void);
+extern void func_8007F548(void), draw_begin_frame(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
-extern void func_80002DC8(byte *);
+extern void load_image_package(byte *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_800707EC(void *);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern short g_stage_selector, field_802C1A04, field_802ECE18;
@@ -50,10 +50,10 @@ void func_80014308(void)
     texture_mode = 0;
     D_8009FBEC = 1;
     arena_cursor_reset();
-    func_8001C98C();
+    reset_image_slots();
     table = (byte *)arena_bump_alloc(file_unpacked_size(0x5E));
     raw_file_load(0x5E, table);
-    func_80002DC8(table);
+    load_image_package(table);
     arena_cursor_reset();
     saved = stage_id;
     stage_id = 5;

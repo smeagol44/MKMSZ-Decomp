@@ -4,7 +4,7 @@ extern u32 field_802C0CE8;
 extern int stage_id;
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
-extern int func_80074FBC(int);
+extern int evaluate_power_tier(int);
 extern int field_80111FD4;
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
 extern void func_8004D134(byte *actor, short x, short y);
@@ -19,7 +19,7 @@ int func_8004A22C(void)
             temp_v0 = texture_acquire(0x80, 0x80);
             if (temp_v0 >= 0) {
                 texture_release(temp_v0);
-                if (((u16) g_player_controller->field656 >= 0x60U) && (func_80074FBC(field_8011200C) >= 5) && ((int) (field_802C0CE8 - field_80111FD4) >= 0x140)) {
+                if (((u16) g_player_controller->field656 >= 0x60U) && (evaluate_power_tier(field_8011200C) >= 5) && ((int) (field_802C0CE8 - field_80111FD4) >= 0x140)) {
                     g_player_controller->field656 -= 0x60;
                     return 0x8000;
                 }

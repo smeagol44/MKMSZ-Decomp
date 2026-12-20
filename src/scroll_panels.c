@@ -22,7 +22,7 @@ extern Layout field_800AD23C[];
 extern Rect field_8009F67C[];
 extern int field_800BF304;
 extern byte *field_80112014, *field_800EEB8C;
-extern void func_8001D7F0(int);
+extern void drain_image_uploads(int);
 extern Prim *draw_peek_node(void);
 extern void draw_prepend_node(int);
 
@@ -75,23 +75,23 @@ void func_80020410(Book *book, Entry *entries, int index)
     limit = info.w[17];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
-    func_8001D7F0(1);
+    drain_image_uploads(1);
     limit += info.w[7];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     width = info.w[14];
     height = info.w[15];
     tex3 = texture_acquire(info.w[14], info.w[15]);
     textures[tex3].draw_w = width;
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     for (count = 0x12B; count != -1; count--) {
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
@@ -133,15 +133,15 @@ void func_80020A14(Book *book, Entry *entries, int index)
     limit = info.w[16];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
-    func_8001D7F0(1);
+    drain_image_uploads(1);
     limit += info.w[6];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     width = info.w[14];
     height = info.w[15];
@@ -150,8 +150,8 @@ void func_80020A14(Book *book, Entry *entries, int index)
     textures[tex3].draw_w = width;
     y = 0x14;
     palette = palette_acquire((byte *)(entries[index].base + info.w[11] + 4), 0x100, 0);
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[10]), tex3, width, height);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     for (count = 0x10D; count != -1; count--) {
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
@@ -196,16 +196,16 @@ void func_80020A14(Book *book, Entry *entries, int index)
         limit = info.w[16];                                                                   \
         tex1 = texture_acquire(info.w[16], info.w[17]);                                       \
         textures[tex1].draw_w = info.w[16];                                                   \
-        func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,   \
+        queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,   \
                       info.w[16], info.w[17]);                                                \
-        func_8001D7F0(1);                                                                     \
+        drain_image_uploads(1);                                                                     \
         limit += info.w[6];                                                                   \
         field_800EEB8C = field_80112014;                                                      \
         tex2 = texture_acquire(info.w[6], info.w[7]);                                         \
         textures[tex2].draw_w = info.w[6];                                                    \
-        func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6],       \
+        queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6],       \
                       info.w[7]);                                                             \
-        func_8001D7F0(1);                                                                     \
+        drain_image_uploads(1);                                                                     \
         field_800EEB8C = field_80112014;                                                      \
         for (count = 0xEF; count != -1; count--) {                                            \
             if ((field_800BF2EE & 2) && !(prev & 2)) break;                                   \
@@ -241,15 +241,15 @@ void func_80021520(Book *book, Entry *entries, int index)
     x2 = 0x43; /* kept as a variable: the ROM rebuilds 0x87 as 0x43 + 0x44 */
     tex1 = texture_acquire(0x6C, 0xB6);
     textures[tex1].draw_w = 0x6C;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x60370), tex1, 0x6C, 0xB6);
+    drain_image_uploads(1);
     scroll = 0x50;
     field_800EEB8C = field_80112014;
     palette = palette_acquire((byte *)(entries[index].base + 0x64F38), 0x100, 0);
     tex2 = texture_acquire(0x74, 0xC8);
     textures[tex2].draw_w = 0x74;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x6124C), tex2, 0x74, 0xC8);
+    drain_image_uploads(1);
     for (count = 0x257; count != -1; count--) {
         if ((field_800BF2EE & 2) && !(prev & 2)) break;
         prev = field_800BF2EE;
@@ -286,16 +286,16 @@ void func_800223C0(Book *book, Entry *entries, int index)
     limit = info.w[16];
     tex1 = texture_acquire(info.w[16], info.w[17]);
     textures[tex1].draw_w = info.w[16];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image), tex1,
                   info.w[16], info.w[17]);
-    func_8001D7F0(1);
+    drain_image_uploads(1);
     limit += info.w[6];
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(info.w[6], info.w[7]);
     textures[tex2].draw_w = info.w[6];
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + info.w[0]), tex2, info.w[6], info.w[7]);
     wait = 2;
-    func_8001D7F0(1);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     scroll = (limit - 0xB7) * info.w[19];
     for (; count != -1; count--) {
@@ -328,8 +328,8 @@ void func_800228B8(Book *book, Entry *entries, int index)
     tex1 = texture_acquire(0xF0, 0x78);
     prev = -1;
     textures[tex1].draw_w = 0xF0;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x213D4), tex1, 0xF0, 0x78);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     scroll = 57;
     count = 0x257;
@@ -360,19 +360,19 @@ void func_80022C58(Book *book, Entry *entries, int index)
     int x0, y0, x1, y1;
     prev = -1;
     tex1 = texture_acquire(0x100, 0x78);
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3ACE8), tex1, 0x100, 0x78);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3ACE8), tex1, 0x100, 0x78);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     tex2 = texture_acquire(0x70, 0x78);
     textures[tex2].draw_w = 0x70;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3C430), tex2, 0x70, 0x78);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3C430), tex2, 0x70, 0x78);
+    drain_image_uploads(1);
     field_800EEB8C = field_80112014;
     palette = palette_acquire((byte *)(entries[index].base + 0x46AF0), 0x100, 0);
     tex3 = texture_acquire(0x84, 0x70);
     textures[tex3].draw_w = 0x84;
-    func_8001D6EC(1, PANEL_IMAGE(entries[index].base + 0x3CE40), tex3, 0x84, 0x70);
-    func_8001D7F0(1);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3CE40), tex3, 0x84, 0x70);
+    drain_image_uploads(1);
     scroll = index == 1 ? 0 : 0x170;
     x2 = 0x100;
     x3 = 0x189;

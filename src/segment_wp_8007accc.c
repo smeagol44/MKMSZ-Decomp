@@ -1,10 +1,10 @@
-extern int g_live_inventory[10];
+#include "inventory.h"
 
-void func_8007ACCC(int item)
+void inventory_remove_all(int item)
 {
     int i;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < INVENTORY_SLOTS; i++) {
         if (g_live_inventory[i] == item)
-            g_live_inventory[i] = -1;
+            g_live_inventory[i] = INVENTORY_EMPTY;
     }
 }

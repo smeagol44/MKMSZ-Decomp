@@ -7,7 +7,9 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern void func_802ED6FC(void);
 
-void func_8004903C(void)
+/* Installed by the successful Shinnok amulet interaction. The final
+ * call targets the Fortress overlay at the shared overlay address. */
+void continue_amulet_take(void)
 {
     Actor *actor = g_current_controller->actor;
     gameplay_sfx_wrapper(0x1D6, 0, func_80064FA4());

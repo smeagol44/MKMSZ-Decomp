@@ -8,7 +8,7 @@ extern volatile u16 field_800BF2EE[];
 extern int stage_id;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern int func_8003C5CC(void);
-extern void func_80073CEC(byte *, int, int, int, int);
+extern void draw_ui_texture(byte *, int, int, int, int);
 
 void func_8007AA44(Controller *self)
 {
@@ -29,10 +29,10 @@ void func_8007AA44(Controller *self)
     default: return;
     }
     for (;;) {
-        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
-        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B8, 0, 120, 0);
+        draw_ui_texture(field_800B20B4, 0x3B9, 160, 120, 0);
         glyph_draw_aligned_text(field_800AF034, 160, 60, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(label, 160, 75, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AE9C0, 160, 100, 1, field_800B15B0, 0x3DF, 1);

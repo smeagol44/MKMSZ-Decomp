@@ -16,7 +16,7 @@ extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
+extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern void func_800762BC(void);
 extern void func_800766BC(Controller *self);
 extern void func_80076D74(Controller *self);
@@ -90,10 +90,10 @@ void func_800762C4(Controller *self)
             }
         }
         if ((field_800BF2EE[0] & 1) && !(prev & 1)) return;
-        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B7, 0xA0, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B8, 0, 0x78, 0);
-        func_80073CEC(field_800B20B4, 0x3B9, 0xA0, 0x78, 0);
+        draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B7, 0xA0, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B8, 0, 0x78, 0);
+        draw_ui_texture(field_800B20B4, 0x3B9, 0xA0, 0x78, 0);
         glyph_draw_aligned_text(field_800AEA60, 0xA0, 0x14, 1, field_800B22B8, 0x320, 1);
         glyph_draw_aligned_text(field_800AEA68, 0xA0, 0x32, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AEA84, 0xA0, 0x46, 1, field_800B15B0, 0x3DF, 1);

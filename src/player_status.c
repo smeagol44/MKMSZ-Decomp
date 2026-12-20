@@ -1,3 +1,4 @@
+#include "inventory.h"
 #include "action_calls.h"
 #include "restart.h"
 
@@ -50,14 +51,14 @@ void func_80053520(void)
     if (g_current_controller->field6BE & 8) field_800C1F68 = 1;
     g_current_controller->field6BE |= 4;
     flags = g_player_controller->field6BC;
-    if (flags & 0x1000) {
+    if (flags & PLAYER_EYE) {
         Actor *player = g_player_controller->actor;
-        g_player_controller->field6BC = flags & ~0x1000;
+        g_player_controller->field6BC = flags & ~PLAYER_EYE;
         player->render &= ~0x4000;
         g_player_controller->actor->flags &= ~0x2000;
         g_player_controller->actor->fieldFC = 128;
         g_player_controller->actor->fieldFE = 128;
-        field_800A5FA0 &= ~1;
+        field_800A5FA0 &= ~ITEM_USE_EYE;
         g_player_controller->actor->field100 = 128;
     }
     func_80034578();
@@ -87,45 +88,47 @@ void func_8006C27C(int amount)
     }
 }
 
-void func_80072540(void)
+/* The inventory exit paths at 80073BD0..80073CAC launch one process
+ * per pending effect. Each process clears its own displayed status bit. */
+void expire_strength_urn(void)
 {
     controller_wait(180);
     field_801AE47C = 0;
-    field_800A5FA0 &= ~8;
+    field_800A5FA0 &= ~ITEM_USE_STRENGTH;
     func_80028564();
 }
 
-void func_80072644(void)
+void expire_eye(void)
 {
     Actor *player, *other, *last;
     controller_wait(1200);
     player = g_player_controller->actor;
-    g_player_controller->field6BC &= ~0x1000;
+    g_player_controller->field6BC &= ~PLAYER_EYE;
     player->render &= ~0x4000;
     other = g_player_controller->actor;
     other->flags &= ~0x2000;
     g_player_controller->actor->fieldFC = 128;
     g_player_controller->actor->fieldFE = 128;
     last = g_player_controller->actor;
-    field_800A5FA0 &= ~1;
+    field_800A5FA0 &= ~ITEM_USE_EYE;
     last->field100 = 128;
     func_80028564();
 }
 
-void func_80072714(void)
+void expire_formula_on_zero_health(void)
 {
     do {
         controller_wait(1);
     } while (g_player_controller->field654);
-    g_player_controller->field6BC &= ~0x2000;
-    field_800A5FA0 &= ~2;
+    g_player_controller->field6BC &= ~PLAYER_FORMULA;
+    field_800A5FA0 &= ~ITEM_USE_FORMULA;
     func_80028564();
 }
 
-void func_800727B4(void)
+void expire_shield(void)
 {
     controller_wait(1800);
-    field_800A5FA0 &= ~4;
-    g_player_controller->field6BC &= ~0x4000;
+    field_800A5FA0 &= ~ITEM_USE_SHIELD;
+    g_player_controller->field6BC &= ~PLAYER_SHIELD;
     func_80028564();
 }

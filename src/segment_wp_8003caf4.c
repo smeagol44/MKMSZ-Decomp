@@ -4,7 +4,7 @@ extern int func_8002B6F4(Controller *c);
 extern void func_80032AF8(Controller *c);
 extern u16 func_8003CCA8(Actor *a, int x, int y);
 extern void func_80049D14(int a, void *b);
-extern int func_80074FBC(int v);
+extern int evaluate_power_tier(int v);
 extern void D_8005A5C0(void);
 extern short field_800BF308;
 extern int field_8011200C;
@@ -17,7 +17,7 @@ void func_8003CAF4(void)
 
     if (func_8002B6F4(g_current_controller) == 0x4000)
         return;
-    if (func_80074FBC(field_8011200C) < 7)
+    if (evaluate_power_tier(field_8011200C) < 7)
         return;
     if (func_8003CCA8(g_current_controller->actor, 0x98, 0x98) == 0x4000)
         return;

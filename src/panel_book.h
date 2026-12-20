@@ -16,7 +16,7 @@ extern int texture_acquire(short, short);
 extern int palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern int embedded_image_decode_dispatch(byte *);
-extern void func_8001D6EC(int, byte *, int, int, int);
+extern void queue_image_upload(int, byte *, int, int, int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 /* o32 argument words. 80020384 consumes the low halves of x, y, key
  * and the low byte of alpha. Stock passes -1 in the full alpha word. */

@@ -5,19 +5,19 @@
 extern int func_800707B4(int), display_wait_for_swap_idle(int);
 extern void func_80016D1C(void), func_800798A8(void), func_8007F548(void);
 extern void func_8000E000(short), func_8000D940(void);
-extern void draw_begin_frame(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
+extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *func_80070710(void *, int, int);
-extern void func_80002DC8(byte *), func_80002DA8(int *);
+extern void load_image_package(byte *), func_80002DA8(int *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
-extern void func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
+extern void func_8004DBF0(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char), func_80080A88(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
 extern short field_800A5FA4, field_800A5FA6, field_802C1140;
@@ -93,7 +93,7 @@ void func_8001205C(void)
     field_8009A9C8 = 3;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         if (g_stage_selector < 8) {
             arena_hard_reset();
@@ -105,12 +105,12 @@ void func_8001205C(void)
             size = (u32)fortress_bss_end_802F1780 - (u32)fortress_bss_802F1770;
             func_80070710(fortress_bss_802F1770, 0, size);
             arena_cursor_reset();
-            func_8001C98C();
+            reset_image_slots();
             LOAD(0x47, table);
-            func_80002DC8(table);
+            load_image_package(table);
             arena_rewind((u32)table);
             LOAD(0x5D, table);
-            func_80002DC8(table);
+            load_image_package(table);
             arena_cursor_reset();
             func_80064930();
             LOAD(0x46, table);
@@ -120,12 +120,12 @@ void func_8001205C(void)
             fortress_target_802EEED4();
         } else {
             arena_cursor_reset();
-            func_8001C98C();
+            reset_image_slots();
             LOAD(0x6E, table);
-            func_80002DC8(table);
+            load_image_package(table);
             arena_rewind((u32)table);
             LOAD(0x5D, table);
-            func_80002DC8(table);
+            load_image_package(table);
             arena_cursor_reset();
             func_80064930();
             LOAD(0x6D, table);
@@ -241,7 +241,7 @@ common:
     display_wait_for_swap_idle(0);
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     controller_clone_alloc(0x101, func_80061678);
     field_800C255A = 0;

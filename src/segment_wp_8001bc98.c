@@ -1,33 +1,31 @@
 #include "actors.h"
-typedef struct { short storage, busy; } TextureSlot;
-typedef struct {
-    short flags, field2, width, height, draw_w, draw_h;
-    TextureSlot slot;
-} Texture;
-extern Texture textures[];
-extern void func_8001D6EC(int, byte *, int, int, int);
+#include "texture_table.h"
+#include "upload_queue.h"
 extern void controller_wait(int);
-void func_8001BC98(void)
+void cycle_texture_frames(void)
 {
     int delay = g_current_controller->arg0;
-    byte *data, *next;
+    TextureHeader *frame;
+    byte *pixels;
     int i;
     int width;
     short slot;
     int size;
+    /* The group launcher uses the actor word as a count. This process
+     * applies the same remainder mask to both pixel formats. */
     for (;;) {
-        data = (byte *)g_current_controller->args[6];
+        frame = (TextureHeader *)g_current_controller->args[6];
         for (i = 0; i < *(int *)&g_current_controller->actor; i++) {
-            width = *(short *)(data + 4);
-            next = data + 12;
-            if (*(int *)data) width >>= 1;
-            slot = *(short *)(data + 8);
-            func_8001D6EC(1, next, slot, textures[slot].draw_w, textures[slot].draw_h);
-            size = width * *(short *)(data + 6);
-            next += (size >> 1) * 2;
-            if (size & 3) next += 2;
+            width = frame->width;
+            pixels = (byte *)(frame + 1);
+            if (frame->flags) width >>= 1;
+            slot = frame->slot;
+            queue_image_upload(UPLOAD_TEXTURE, pixels, slot, textures[slot].draw_w, textures[slot].draw_h);
+            size = width * frame->height;
+            pixels += (size >> 1) * 2;
+            if (size & 3) pixels += 2;
             controller_wait((u16)delay);
-            data = next;
+            frame = (TextureHeader *)pixels;
         }
     }
 }

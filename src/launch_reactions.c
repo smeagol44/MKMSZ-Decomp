@@ -6,7 +6,7 @@ extern int field_800A1620, field_80111DB8, field_8011200C, field_802C0FA4, field
 extern byte field_800A130C[], field_800A132A, *field_80291C10;
 extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
 extern void func_80028958(void), func_80034658(void), func_80052E88(void);
-extern int func_80031DDC(Controller *), func_80074FBC(int);
+extern int func_80031DDC(Controller *), evaluate_power_tier(int);
 extern void func_80053028(int, int, int, int), func_800541D4(void), func_800556A4(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_8005FB60(void), func_80060A3C(void), func_80061220(void);
@@ -24,7 +24,7 @@ static inline void launch_effects(int uppercut)
 
     if (g_current_controller->action == 0x610 && !field_800A1620 &&
         g_current_controller != g_player_controller && field_800A130C[ACTOR->field78] == 1) {
-        if ((func_80074FBC(field_8011200C) >= 6 && g_current_controller->field6B8 > 0) ||
+        if ((evaluate_power_tier(field_8011200C) >= 6 && g_current_controller->field6B8 > 0) ||
             ACTOR->field78 == 11) {
             ARG(6) = (u32)g_current_controller;
             controller_clone_alloc(0x15, func_80061700);

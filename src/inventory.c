@@ -1,41 +1,39 @@
-enum { EMPTY = -1, SLOTS = 10 };
-extern int g_live_inventory[SLOTS];
-extern int g_default_inventory_template[SLOTS];
+#include "inventory.h"
 
 int inventory_item_count(void)
 {
     int count = 0;
-    int i;
-    for (i = 0; i < SLOTS; i++) {
-        if (g_live_inventory[i] != EMPTY)
+    int slot;
+    for (slot = 0; slot < INVENTORY_SLOTS; slot++) {
+        if (g_live_inventory[slot] != INVENTORY_EMPTY)
             count++;
     }
     return count;
 }
 
 /* Leave the output untouched if every slot is empty. */
-void inventory_find_first(int *index)
+void inventory_find_first(int *first_slot)
 {
-    int i = 0;
-    if (g_live_inventory[0] != EMPTY) {
-        *index = 0;
+    int slot = 0;
+    if (g_live_inventory[0] != INVENTORY_EMPTY) {
+        *first_slot = 0;
         return;
     }
 next:
-    if (++i < SLOTS) {
-        if (g_live_inventory[i] == EMPTY)
+    if (++slot < INVENTORY_SLOTS) {
+        if (g_live_inventory[slot] == INVENTORY_EMPTY)
             goto next;
-        *index = i;
+        *first_slot = slot;
     }
 }
 
 int inventory_insert(int item)
 {
     int inserted = 0;
-    int i;
-    for (i = 0; i < SLOTS; i++) {
-        if (g_live_inventory[i] == EMPTY) {
-            g_live_inventory[i] = item;
+    int slot;
+    for (slot = 0; slot < INVENTORY_SLOTS; slot++) {
+        if (g_live_inventory[slot] == INVENTORY_EMPTY) {
+            g_live_inventory[slot] = item;
             inserted = 1;
             break;
         }
@@ -43,21 +41,23 @@ int inventory_insert(int item)
     return inserted;
 }
 
+/* Clear the strength urn and IDs 13 through 46, preserving 12.
+ * Unsigned subtraction keeps the empty sentinel outside this range. */
 void stock_inventory_sanitizer(void)
 {
-    int i;
-    for (i = 0; i < SLOTS; i++) {
-        int item = g_live_inventory[i];
+    int slot;
+    for (slot = 0; slot < INVENTORY_SLOTS; slot++) {
+        int item = g_live_inventory[slot];
         if ((unsigned)(item - 13u) < 34) goto remove;
-        if (item != 11) continue;
+        if (item != ITEM_STRENGTH_URN) continue;
 remove:
-        g_live_inventory[i] = EMPTY;
+        g_live_inventory[slot] = INVENTORY_EMPTY;
     }
 }
 
 void stock_default_inventory_loader(void)
 {
-    int i;
-    for (i = 0; i < SLOTS; i++)
-        g_live_inventory[i] = g_default_inventory_template[i];
+    int slot;
+    for (slot = 0; slot < INVENTORY_SLOTS; slot++)
+        g_live_inventory[slot] = g_default_inventory_template[slot];
 }

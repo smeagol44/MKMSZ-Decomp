@@ -4,17 +4,17 @@
 /* Task 8B W1. Stage setup processes next to stage_start.c: they reset the
  * arena, load resources with raw_file_load and create the stage's first
  * actors and processes. Struct views are local observations. */
-extern void draw_begin_frame(void), func_8001C98C(void), func_80064930(void);
+extern void draw_begin_frame(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void func_80002DC8(byte *), func_80002DA8(byte *);
+extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_8005BFB0(void), func_8004DBF0(void), func_80072800(void), func_80061678(void);
+extern void func_8005BFB0(void), func_8004DBF0(void), draw_item_status_loop(void), func_80061678(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
@@ -57,7 +57,7 @@ typedef struct {
     int field71C;
 } ControllerTail;
 extern void func_80016D1C(void), func_8000E000(int), func_800798A8(void), func_8000D940(void);
-extern void func_8001C8D0(void), func_800649F8(void), func_80017F78(int, int, int);
+extern void release_transient_image_slots(void), func_800649F8(void), func_80017F78(int, int, int);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *func_80070710(void *, int, int);
 extern u32 arena_next_payload_peek(void);
@@ -115,14 +115,14 @@ void func_80011070(void)
     arena_hard_reset();
     arena_cursor_reset();
     arena_cursor_reset();
-    func_8001C98C();
+    reset_image_slots();
     table = (byte *)arena_bump_alloc(file_unpacked_size(0x40));
     raw_file_load(0x40, table);
-    func_80002DC8(table);
+    load_image_package(table);
     arena_rewind((u32)table);
     table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
     raw_file_load(0x5D, table);
-    func_80002DC8(table);
+    load_image_package(table);
     arena_cursor_reset();
     {
         byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x3F));
@@ -209,7 +209,7 @@ void func_80011070(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
     difficulty = field_800A5FA8;
     controller_clone_alloc(0x101, func_80061678);
@@ -246,7 +246,7 @@ void func_80011780(void)
     field_8009A9C8 = 0x1E;
     draw_begin_frame();
     draw_begin_frame();
-    func_8001C8D0();
+    release_transient_image_slots();
     if (!field_802E72C8) {
         arena_hard_reset();
         arena_cursor_reset();
@@ -258,14 +258,14 @@ void func_80011780(void)
         size = field_802F2230 - field_802F2200;
         func_80070710(field_802F2200, 0, size);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x2B));
         raw_file_load(0x2B, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_rewind((u32)table);
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
-        func_80002DC8(table);
+        load_image_package(table);
         arena_cursor_reset();
         {
             byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x2A));
@@ -378,7 +378,7 @@ void func_80011780(void)
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
-    controller_clone_alloc(0x15, func_80072800);
+    controller_clone_alloc(0x15, draw_item_status_loop);
     field_800C255A = 0;
     difficulty = field_800A5FA8;
     controller_clone_alloc(0x101, func_80061678);

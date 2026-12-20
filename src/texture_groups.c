@@ -1,28 +1,28 @@
 #include "action_calls.h"
+#include "texture_table.h"
 extern int *D_802C0F90;
 extern int *field_802C1790;
-extern void func_8001BC98(void);
+extern void cycle_texture_frames(void);
 extern int stage_id;
 
-typedef struct { int mode; short width, height, slot; byte padA[2]; } Header;
-typedef struct { Process entry; int arg0; struct Pickup *records; u32 arg; } Row;
+typedef struct { Process entry; int arg0; struct Pickup *records; u32 arg; } TextureProcessRow;
 
-extern Row stage0_802F1850[];
-extern Row stage4_802F23D0[];
-extern Row stage8_802F23F0[];
-extern Row stage3_802F599C[];
+extern TextureProcessRow stage0_802F1850[];
+extern TextureProcessRow stage4_802F23D0[];
+extern TextureProcessRow stage8_802F23F0[];
+extern TextureProcessRow stage3_802F599C[];
 
 /* Same header offsets as the default process, 8001BC98. The producer
  * tests bit 0 alone for the halved width and both low bits otherwise.
  * Keep a1, a2 and v1 consistent across both inlined copies. With -g,
  * splitting the height load and product adds a nop in each copy. */
-static __inline__ Header *advance(Header *p)
+static __inline__ TextureHeader *next_frame(TextureHeader *p)
 {
     register int width __asm__("$5") = p->width;
     register short *q __asm__("$6") = (short *)(p+1);
     int n;
     register int h __asm__("$3");
-    n = p->mode;
+    n = p->flags;
     if (n) {
         width >>= 1;
         h = p->height; n = width * h;
@@ -34,76 +34,76 @@ static __inline__ Header *advance(Header *p)
         n &= 3;
     }
     if (n) q++;
-    return (Header *)q;
+    return (TextureHeader *)q;
 }
 
-void func_80037CD0(int offset)
+void launch_texture_groups(int offset)
 {
-    Header *p = (Header *)D_802C0F90;
-    Header *start;
-    int i, j = 0, count;
-    int id;
+    TextureHeader *p = (TextureHeader *)D_802C0F90;
+    TextureHeader *start;
+    int frame, group = 0, frame_count;
+    int slot;
     Process entry;
 
     start = p;
-    id = p->slot;
-    p = advance(p);
-    i = 1;
+    slot = p->slot;
+    p = next_frame(p);
+    frame = 1;
     do {
-        count = 1;
-        while (i < *field_802C1790 && id == p->slot) {
-            i++;
-            count++;
-            p = advance(p);
+        frame_count = 1;
+        while (frame < *field_802C1790 && slot == p->slot) {
+            frame++;
+            frame_count++;
+            p = next_frame(p);
         }
-        /* 8001BC98 reads the actor word as a count and args[6] as data. */
-        g_current_controller->actor = (Actor *)count;
+        /* 8001BC98 reads the actor word as a frame count and args[6] as data. */
+        g_current_controller->actor = (Actor *)frame_count;
         g_current_controller->args[6] = (u32)start;
         switch (stage_id) {
         case 3:
-            g_current_controller->arg0 = stage3_802F599C[j].arg0;
-            g_current_controller->records = stage3_802F599C[j].records;
-            g_current_controller->args[0] = stage3_802F599C[j].arg;
-            entry = stage3_802F599C[j].entry;
+            g_current_controller->arg0 = stage3_802F599C[group].arg0;
+            g_current_controller->records = stage3_802F599C[group].records;
+            g_current_controller->args[0] = stage3_802F599C[group].arg;
+            entry = stage3_802F599C[group].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 4:
-            g_current_controller->arg0 = stage4_802F23D0[j + (short)offset].arg0;
-            g_current_controller->records = stage4_802F23D0[j + (short)offset].records;
-            g_current_controller->args[0] = stage4_802F23D0[j + (short)offset].arg;
-            entry = stage4_802F23D0[j + (short)offset].entry;
+            g_current_controller->arg0 = stage4_802F23D0[group + (short)offset].arg0;
+            g_current_controller->records = stage4_802F23D0[group + (short)offset].records;
+            g_current_controller->args[0] = stage4_802F23D0[group + (short)offset].arg;
+            entry = stage4_802F23D0[group + (short)offset].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 8:
             if ((short)offset != 2) goto fallback;
-            g_current_controller->arg0 = stage8_802F23F0[j].arg0;
-            g_current_controller->records = stage8_802F23F0[j].records;
-            g_current_controller->args[0] = stage8_802F23F0[j].arg;
-            entry = stage8_802F23F0[j].entry;
+            g_current_controller->arg0 = stage8_802F23F0[group].arg0;
+            g_current_controller->records = stage8_802F23F0[group].records;
+            g_current_controller->args[0] = stage8_802F23F0[group].arg;
+            entry = stage8_802F23F0[group].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 0:
-            g_current_controller->arg0 = stage0_802F1850[j].arg0;
-            g_current_controller->records = stage0_802F1850[j].records;
-            g_current_controller->args[0] = stage0_802F1850[j].arg;
-            entry = stage0_802F1850[j].entry;
+            g_current_controller->arg0 = stage0_802F1850[group].arg0;
+            g_current_controller->records = stage0_802F1850[group].records;
+            g_current_controller->args[0] = stage0_802F1850[group].arg;
+            entry = stage0_802F1850[group].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 2:
-            g_current_controller->actor = (Actor *)(count - 1);
-            entry = func_8001BC98;
+            g_current_controller->actor = (Actor *)(frame_count - 1);
+            entry = cycle_texture_frames;
             g_current_controller->arg0 = 4;
             controller_clone_alloc(0x15, entry);
             break;
         default:
         fallback:
-            entry = func_8001BC98;
+            entry = cycle_texture_frames;
             g_current_controller->arg0 = 4;
             controller_clone_alloc(0x15, entry);
             break;
         }
-        j++;
-        id = p->slot;
+        group++;
+        slot = p->slot;
         start = p;
-    } while (i < *field_802C1790);
+    } while (frame < *field_802C1790);
 }

@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern void func_80073E74(byte *, int, int, int, byte *);
+extern void draw_ui_text(byte *, int, int, int, byte *);
 extern byte *field_800A1608, *field_800A160C;
 extern byte field_800AD77C[], field_800AD784[], field_800B1E68[];
 
@@ -45,10 +45,10 @@ void func_80062908(void)
             x2 = 17;
             value = 0;
         }
-        func_80073E74(field_800A1608, x1, y, 1, field_800B1E68);
-        func_80073E74(digits1 + skip1, x1 + 78, y, 1, field_800B1E68);
-        func_80073E74(field_800A160C, x2, y + 10, 1, field_800B1E68);
-        func_80073E74(digits2 + skip2, x2 + 71, y + 10, 1, field_800B1E68);
+        draw_ui_text(field_800A1608, x1, y, 1, field_800B1E68);
+        draw_ui_text(digits1 + skip1, x1 + 78, y, 1, field_800B1E68);
+        draw_ui_text(field_800A160C, x2, y + 10, 1, field_800B1E68);
+        draw_ui_text(digits2 + skip2, x2 + 71, y + 10, 1, field_800B1E68);
         controller_wait(1);
     }
     func_80028564();
