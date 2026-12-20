@@ -25,3 +25,6 @@ axis_value
 scene_vertices
 split_vector
 gameplay_hud
+view_triangle
+view_point
+view_winding

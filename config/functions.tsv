@@ -2148,3 +2148,6 @@ start	end	unit	name	status	compiler	scope
 80060100	800604CC	splash_effect	water_spawn_splash_burst	match	gcc	global
 8008FB80	8008FC24	audio_8008FB80	synth_init_coefficients	match	gcc	global
 8008FC24	800900BC	audio_8008FC24	synth_init_delay	match	gcc	global
+8001780C	80017C84	view_triangle	transform_view_triangle	match	gcc	global
+80017C84	80017DBC	view_point	transform_view_point	match	gcc	global
+80017DBC	80017E70	view_winding	view_winding_test	match	gcc	global

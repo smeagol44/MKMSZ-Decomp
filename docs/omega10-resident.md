@@ -1,4 +1,4 @@
-# Two resident contracts
+# Resident graphics, saves and inventory
 
 ## Save listing at 800786C0
 
@@ -138,3 +138,45 @@ Run `python3 tools/trace_inventory_use.py "$ROM"`. As with the
 Masking just the count is defined but GCC 2.7.2 -O2 emits another ANDI.
 Additional differences remain in register allocation and control flow.
 All 1,892 bytes stay in assembly.
+
+## Three view helpers fill the interval before the queue copies
+
+The triangle transform at 8001780C, point transform at 80017C84 and
+winding test at 80017DBC occupy the entire interval between the draw
+state helper and 80017E70. Each has a complete entry and return,
+including the delay slot. There are no outside code or address
+references into those spans. The stack arguments on the first entry,
+fresh argument reads on the other two and separate results agree with
+three operations independently visible in the called 80019228. The
+callee at 80070ECC also confirms the matrix order, though it writes
+words without the depth clamp. The [installer](../src/segment_wp_800710f0.c)
+explains the two shortcut bits. With signed halfword coordinates and
+Q12 coefficients the absolute dot product is at most 786432 before
+translation. Word conversion requires a bounded translation, for
+example all components within ±2^30. Halfword conversion can still wrap.
+
+Run `python3 tools/trace_raw_model.py "$ROM"`. This goes beyond matching
+a previously withheld leaf in isolation. The stock builder starting at
+80060E68 runs through 800610B0 with a real free actor and a stubbed
+palette acquisition. It publishes a stack object with two faces,
+texture 600 and palette 2. The test keeps that stack alive and invokes
+80019114 on the resulting actor. This is the raw model branch of
+[actor update](../src/actor_update.c). An indexed stage object with
+a different +8E tag would not test it.
+
+The probe then executes all three standalone helpers, compares winding
+against actual submission, and checks each submitted XYZ triple,
+packed UV, color, mode and alpha. Across 128 synthetic cases it covers
+the inclusive Y gate, zero area, negative depth, three matrices, the
+last writable slot and four texture modes. Only the alternate tile
+cases call the emitter directly with an edited selector. With identity
+rotation and translation Z = 32767, the far edge at +80 becomes
+−32689. Preserve the word conversion before narrowing. These checks
+support function boundaries and the inlined behavior. They do not
+establish direct invocation of the separate copies, allocation safety
+for the builder or in-game reachability of extreme coordinates.
+
+All three use the existing isolated GCC debug profile. Moving the
+second product accumulation to a new source line while keeping the
+third beside it restored one missing scheduling stall in each of
+six blocks. Pinning just the first projected X is enough for winding.
