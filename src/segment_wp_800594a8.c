@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
-extern void func_800556A4(void), func_8003044C(void), func_8005ED88(void);
+extern void func_800556A4(void), animation_seek_before_terminator(void), func_8005ED88(void);
 extern int func_80031DDC(Controller *);
 extern int func_8004B71C(int, int, int);
 typedef struct {
@@ -26,8 +26,8 @@ void func_800594A8(void)
     func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);
     actor->y = y;
-    func_8002FE54(0, 0x20);
-    func_8003044C();
+    animation_select_stream(0, 0x20);
+    animation_seek_before_terminator();
     animation_advance((byte *)actor);
     controller_wait(1);
     do {

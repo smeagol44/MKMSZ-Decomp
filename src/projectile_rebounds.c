@@ -25,7 +25,7 @@ void func_800432E0(void)
         g_current_controller->actor->field14 = 0x80000;
     }
     g_current_controller->actor->y += g_current_controller->field698;
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     tick = 0;
     do {
         if (!(tick & 3))
@@ -37,7 +37,7 @@ void func_800432E0(void)
             g_current_controller->actor->field14 = -g_current_controller->actor->field14;
             g_current_controller->actor->phase = -0x40000;
             reversed = 1;
-            func_80030378(0x43);
+            animation_select_second_phase(0x43);
         }
         if (reversed == 1)
             g_current_controller->actor->phase += 0xA000;
@@ -47,7 +47,7 @@ void func_800432E0(void)
     } while (!func_80035088(g_current_controller->actor, 180));
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80049668(void)
@@ -67,7 +67,7 @@ void func_80049668(void)
         g_current_controller->actor->field14 = 0x60000;
     }
     g_current_controller->actor->y -= 0x1000;
-    func_8002FE54(1, 3);
+    animation_select_stream(1, 3);
     tick = 0;
     do {
         if (hit != 0x8000)
@@ -88,5 +88,5 @@ void func_80049668(void)
     } while (!func_80035088(g_current_controller->actor, 200));
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(texture);
-    func_80028564();
+    controller_exit_current();
 }

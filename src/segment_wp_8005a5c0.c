@@ -23,7 +23,7 @@ void func_8005A5C0(void)
     else
         player_set_horizontal_velocity((byte *)g_current_controller->actor, 0xACCCC);
     i = 0;
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     animation_rate_init(2);
     gameplay_sfx_wrapper(0x4E, 0, func_80064FA4());
     field_802E83E0 = 0x28;

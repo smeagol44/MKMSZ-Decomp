@@ -24,7 +24,7 @@ void func_802F1270(void)
             func_8002E1FC(g_player_controller, &value);
             field_800A132A = 1;
             triggered = 1;
-            func_8002E078((int)func_800507D0, g_player_controller);
+            actor_install_reaction((int)func_800507D0, g_player_controller);
         }
         controller_wait(2);
         /* The stream stores this limit in little-endian order. */

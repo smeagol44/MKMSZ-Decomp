@@ -9,7 +9,7 @@ extern void func_80006B54(void), func_80006D9C(void), func_80045A0C(void);
 /* Second member of the process pair at 8009A834. */
 void func_8000B34C(void)
 {
-    if (func_80034B14(g_current_controller) == 0x104) {
+    if (controller_other_player_action(g_current_controller) == 0x104) {
         RESUME_WITH_TARGET(func_80008248);
     }
     if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][8], 1) == 0x8000) {
@@ -31,7 +31,7 @@ void func_8000C994(void)
     int distance;
     func_80045A0C();
     if (g_player_controller->action == 0x61E && difficulty >= 7) {
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         animation_rate_init(6);
         do {
             int player = g_player_controller->actor->x;

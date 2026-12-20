@@ -37,5 +37,5 @@ void func_8006BCD0(void)
     x = (!(field_802C1900->render & 0x10) ? fx - off : off + fx) + dx;
     func_8005EF5C(3, field_800B12DC, x, field_802C1900->y + dy, n, 0x30);
     if (g_current_controller->actor) *(short *)&g_current_controller->actor->fieldEC = -3;
-    func_80028564();
+    controller_exit_current();
 }

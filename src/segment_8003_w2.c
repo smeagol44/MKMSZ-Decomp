@@ -99,12 +99,12 @@ void func_8003E5F8(void)
             actor->x = g_player_controller->actor->x + dx;
         else
             actor->x = g_player_controller->actor->x - dx;
-        func_8002FE54(1, 0xD);
+        animation_select_stream(1, 0xD);
         SFX(0xF7);
-        func_80031070(2);
+        animation_play_phase(2);
     }
     SFX(0x100);
-    func_8002FE54(0, 0x32);
+    animation_select_stream(0, 0x32);
     FORWARD(6, 8);
     SFX(0x100);
     BACKWARD(5, 8);
@@ -141,5 +141,5 @@ void func_8003E5F8(void)
     }
     controller_wait(0xA);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

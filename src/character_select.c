@@ -157,5 +157,5 @@ void func_8000D6B0(void)
     func_800649F8();
     field_8009A91C = 0;
     field_8009A9D0 = 1;
-    func_80028564();
+    controller_exit_current();
 }

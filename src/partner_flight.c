@@ -44,11 +44,11 @@ void func_8003F3A4(void)
         controller_clone_alloc(0x100, func_800625DC);
     }
     func_80064C18(0xFD, 0, func_80064FA4());
-    func_80030378(70);
-    func_80031070(3);
+    animation_select_second_phase(70);
+    animation_play_phase(3);
     texture_release(ACTOR->texture102);
     actor_list_remove(ACTOR, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8003F5FC(void)
@@ -92,5 +92,5 @@ void func_8003F5FC(void)
     }
     texture_release(ACTOR->texture102);
     actor_list_remove(ACTOR, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

@@ -4,7 +4,7 @@
 extern void func_8002E884(Controller *c);
 extern int func_80034498(Actor *a, Actor *b);
 extern int func_80052788(Controller *c, int limit, int arg2);
-extern int func_80025370(Actor *, Actor *);
+extern int actor_pair_spans_block(Actor *, Actor *);
 extern u16 field_802C0C7C;
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -73,7 +73,7 @@ int func_8002E538(Actor *actor, int input)
             continue;
         if ((u16)func_80034498(other, g_current_controller->actor) == 0x4000)
             continue;
-        if (func_80025370(other, g_current_controller->actor))
+        if (actor_pair_spans_block(other, g_current_controller->actor))
             return 0x4000;
         if (g_current_controller == g_player_controller)
             func_8002E884(c);

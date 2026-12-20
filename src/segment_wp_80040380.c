@@ -19,8 +19,8 @@ void func_80040380(void)
         func_80064D08(0x164, 5, 0, func_80064FA4());
     controller_clone_alloc(0x100, func_8003FF70);
     for (i = 0; i < 4; i++) {
-        func_8002FE54(1, 11);
-        func_80031070(6);
+        animation_select_stream(1, 11);
+        animation_play_phase(6);
     }
     controller_wait(0x28);
     actor_clear_motion(a);
@@ -34,6 +34,6 @@ void func_80040380(void)
     }
     }
     func_80031EF0(a);
-    func_8002FE54(0, 0x21);
-    func_80031070(1);
+    animation_select_stream(0, 0x21);
+    animation_play_phase(1);
 }

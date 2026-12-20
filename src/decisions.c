@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "locomotion.h"
 
 typedef struct {
     u16 test, field2;
@@ -20,8 +21,7 @@ extern void func_8000BE30(void), func_80004DF4(void), func_800055CC(void), func_
 extern void func_80006934(void), func_80005934(void), func_80006F8C(void), func_800067D4(void);
 extern void func_80005718(void), func_80006A24(void), func_80008B48(void), func_80003E68(void);
 extern void func_80008394(void), func_80006A84(void), func_80006B54(void), func_80032810(void);
-extern void func_80030208(void), func_80030178(void), func_8002B2E4(void), func_80009C50(void),
-    func_800062C0(void);
+extern void func_8002B2E4(void), func_80009C50(void), func_800062C0(void);
 extern void func_80005DF4(int), func_80007A4C(int), func_80008174(int, Process),
     func_8000B630(u16, u32 *);
 extern void func_8002B394(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
@@ -188,7 +188,7 @@ void func_80007C70(void)
     g_current_controller->saved_entry = func_80007C70;
     if ((u16)func_800343E8() != 0x8000) {
         actor_clear_motion(g_current_controller->actor);
-        func_8002FE54(0, 3);
+        animation_select_stream(0, 3);
         animation_rate_init(2);
         do {
             controller_wait(1);
@@ -204,8 +204,8 @@ void func_80007F0C(void)
     else
         RESUME_WITH_TARGET(func_80008248);
     if ((u16)func_800343E8() == 0x4000) {
-        func_8002FE54(0, 5);
-        func_80031070(4);
+        animation_select_stream(0, 5);
+        animation_play_phase(4);
     }
     func_80007A4C(0x100);
     func_8000814C();
@@ -216,11 +216,11 @@ void func_80007FF4(void)
     g_current_controller->action = 0x302;
     actor_clear_motion(g_current_controller->actor);
     func_80031EF0(g_current_controller->actor);
-    func_8002FE54(0, 4);
+    animation_select_stream(0, 4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(1);
     animation_advance((byte *)g_current_controller->actor);
-    func_80031070(1);
+    animation_play_phase(1);
 }
 void func_800080A4(void)
 {
@@ -244,19 +244,19 @@ void func_80008248(void)
 }
 void func_80008530(void)
 {
-    func_80030208();
+    actor_prepare_backward_step();
     animation_rate_init(g_current_controller->arg0);
     player_set_horizontal_velocity((byte *)g_current_controller->actor,
                                    (u32)g_current_controller->records);
-    func_8002FE54(0, g_current_controller->args[0]);
+    animation_select_stream(0, g_current_controller->args[0]);
 }
 void func_80008590(void)
 {
-    func_80030178();
+    actor_prepare_forward_step();
     animation_rate_init(g_current_controller->arg0);
     player_set_horizontal_velocity((byte *)g_current_controller->actor,
                                    (u32)g_current_controller->records);
-    func_8002FE54(0, g_current_controller->args[0]);
+    animation_select_stream(0, g_current_controller->args[0]);
 }
 int func_80008A30(void)
 {
@@ -274,7 +274,7 @@ extern u32 field_8009A7B4, field_8009A7D8, field_8009A7E0, field_8009A808;
 
 void func_80009584(void)
 {
-    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7B4);
+    func_8000B630((u16)controller_other_player_action(g_current_controller), &field_8009A7B4);
 }
 
 extern int func_80009D64(void);
@@ -331,19 +331,19 @@ void func_80009BB4(void)
     do {
         controller_wait(1);
         if (!--g_current_controller->args[6] || controller_find_masked(0x700, 0xF00)) return;
-        value = func_80034B14(g_current_controller);
+        value = controller_other_player_action(g_current_controller);
         g_current_controller->records = (struct Pickup *)value;
         if ((value == 0x604) | (value == 0)) return;
     } while (value < 0x100);
 }
 void func_8000A41C(void)
 {
-    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7D8);
+    func_8000B630((u16)controller_other_player_action(g_current_controller), &field_8009A7D8);
 }
 
 void func_8000A520(void)
 {
-    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A7E0);
+    func_8000B630((u16)controller_other_player_action(g_current_controller), &field_8009A7E0);
 }
 
 extern int func_80008818(void);
@@ -394,7 +394,7 @@ void func_8000A558(void)
 void func_8000AC44(void)
 {
     func_8000AE4C();
-    func_8000B630((u16)func_80034B14(g_current_controller), &field_8009A808);
+    func_8000B630((u16)controller_other_player_action(g_current_controller), &field_8009A808);
 }
 
 void func_8000B0E4(int value)

@@ -1,7 +1,7 @@
 #include "actors.h"
 #include "restart.h"
 extern int func_80004D18(void);
-extern void func_8002EB38(void);
+extern void actor_start_run(void);
 extern void func_8000B830(void);
 extern void func_8000B898(void);
 extern void controller_wait(int ticks);
@@ -17,7 +17,7 @@ int func_800049DC(u16 count, short limit)
     int a, b, d;
     g_current_controller->saved_entry = (Process)func_800049DC;
     if (func_8000BA60(-(int)g_current_controller->field6A0, 0x60)) {
-        func_8002EB38();
+        actor_start_run();
         do {
             if ((u16)func_800343E8() == 0x4000) RESUME(func_80007C48);
             controller_wait(1);

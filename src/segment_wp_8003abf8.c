@@ -1,5 +1,5 @@
 #include "actors.h"
-void func_80028564(void);
+void controller_exit_current(void);
 void controller_wait(int ticks);
 void func_8003ABF8(void)
 {
@@ -18,5 +18,5 @@ void func_8003ABF8(void)
         controller_wait(2);
     }
     *flag = 0;
-    func_80028564();
+    controller_exit_current();
 }

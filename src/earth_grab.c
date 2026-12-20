@@ -49,7 +49,7 @@ void func_80069A20(void)
         if (((!caught) & (frame >= 15)) && frame < 19 &&
             func_80066EB0(field_800A4C50) == 0x8000) {
             reverse = 0;
-            func_8002B05C(player_actor, (int)field_8009F988);
+            actor_set_input_map(player_actor, (int)field_8009F988);
             field_800BF308 = 1;
             caught = 1;
             func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
@@ -84,7 +84,7 @@ void func_80069A20(void)
             if (frame == 44) {
                 g_player_controller->args[6] = 1;
                 g_player_controller->saved_entry = func_80069730;
-                func_8002E078((int)func_80069730, g_player_controller);
+                actor_install_reaction((int)func_80069730, g_player_controller);
             }
         }
         controller_wait(2);

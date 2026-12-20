@@ -2,7 +2,7 @@
 extern void func_80053028(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_80030E98(u16, short);
+extern void animation_play_primary(u16, short);
 extern void func_800572C4(Actor *);
 extern int stage_id;
 void func_80051280(void)
@@ -19,6 +19,6 @@ void func_80051280(void)
         g_current_controller->arg0 = -0x56666;
     func_800572C4(g_current_controller->actor);
     player_set_horizontal_velocity((byte *)g_current_controller->actor, g_current_controller->arg0);
-    func_80030E98(6, 0x20);
+    animation_play_primary(6, 0x20);
     func_800328FC(g_current_controller->actor);
 }

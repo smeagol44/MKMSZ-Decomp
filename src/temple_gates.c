@@ -155,7 +155,7 @@ void temple_run_final_gate(void)
     field_800C2458[GATE.flag] = 0;
     field_800EEC1C = 0;
     field_800A1620 = 0;
-    func_80028564();
+    controller_exit_current();
 }
 
 #define DELTA(a, b) ((int)((u32)(a) - (b)))
@@ -177,7 +177,7 @@ void temple_monitor_gates(void)
             scene_reverse_from_source(ENTRY(3).id, ENTRY(3).other);
             field_800C2458[ENTRY(3).flag] = 0;
             scene_trigger[28].active = 0;
-            func_80028564();
+            controller_exit_current();
         }
         field_800C11B2 = 1;
         temple_run_final_gate();
@@ -213,7 +213,7 @@ void temple_monitor_gates(void)
                         for (i = 0; i < 8; i++)
                             field_801AE720[i].value = 0;
                         func_80063BB4();
-                        func_80028564();
+                        controller_exit_current();
                     }
                     field_802C1140 |= 1 << i;
                 }

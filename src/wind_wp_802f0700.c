@@ -12,7 +12,7 @@ typedef struct { byte pad0[0x6D0]; int field6D0; } Stage729C;
 extern Stage729C *field_802E729C;
 extern short field_802F5C30[];
 extern byte field_802F69A8[];
-extern void func_80037C80(void);
+extern void camera_shake_unit_amplitude(void);
 extern void func_80080A88(int, int, int);
 extern void func_80064EC8(int, int, signed char, void *);
 extern void scene_advance_frame(int);
@@ -27,7 +27,7 @@ void func_802F0700(void)
     scene_trigger[64].active = 0;
     *(int *)&g_current_controller->actor = 2;
     g_current_controller->args[6] = 6;
-    controller_clone_alloc(0x15, func_80037C80);
+    controller_clone_alloc(0x15, camera_shake_unit_amplitude);
     D_8009A8F8 = 0x30000;
     D_800C25CC = 0x1C2;
     *(int *)buf = 0x100;
@@ -54,5 +54,5 @@ void func_802F0700(void)
         controller_wait(2);
     }
     field_80111E0C = saved;
-    func_80028564();
+    controller_exit_current();
 }

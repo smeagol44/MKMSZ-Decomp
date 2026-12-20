@@ -46,7 +46,7 @@ remain separate checks.
 | global/8000D6B0 | [func_8000D6B0](../src/character_select.c) | `offset=$4` | Allocation. Palette upload base adjustment. |
 | global/800155C0 | [func_800155C0](../src/input_history.c) | `other=$3 actor=$2 requests=$4 volatile:::"memory" stamp=$4` | Lifetime. Reuse v0 for the two actors. Keep the other controller, request base and timestamp destination in the selected registers. Order the input store before the mode test. |
 | global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
-| global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
+| global/80017F80 | [actor_update_and_draw_list](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
 | global/80019C24 | [scene_draw_camera_leaf](../src/scene_tree.c) | `payload=$18 :"=r"(payload) :::"memory"` | State. Keep incoming s2 through tree descent and preserve it until projection. Order both halfword stores before reloading flags. |
 | global/8001A3B0 | [scene_project_vertices](../src/scene_vertices.c) | `:"=r"(t):"0"(t) ::"r"(i),"r"(iz)` | Lifetime. Keep the translation base intact and retain the loop index and truncated depth together before the three stores. |
 | global/8001A60C | [scene_draw_layer_sprites](../src/scene_layers.c) | `i=$21 incoming=$19 one=$30 :"=r"(incoming):"r"(i),"r"(one):"memory" :"=r"(q):"0"(q) col=$2 col=$2 col=$2` | State. Capture incoming s3 before the first selector. Keep the layer index and constant early, separate the piece cursor from its header, and reload each color in v0. |
@@ -59,8 +59,8 @@ remain separate checks.
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
 | global/80031208 | [func_80031208](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
-| global/800321D0 | [func_800321D0](../src/reaction_motion.c) | `limit=$19` | Allocation. Hold the magnitude bound in s3. |
-| global/80032580 | [func_80032580](../src/reaction_motion.c) | `i=$16 limit=$21 ::"r"(limit)` | Lifetime. Retain the magnitude bound alongside the loop counter. |
+| global/800321D0 | [actor_run_airborne_motion](../src/reaction_motion.c) | `limit=$19` | Allocation. Hold the magnitude bound in s3. |
+| global/80032580 | [actor_run_timed_motion](../src/reaction_motion.c) | `i=$16 limit=$21 ::"r"(limit)` | Lifetime. Retain the magnitude bound alongside the loop counter. |
 | global/80033914 | [func_80033914](../src/reaction_choice.c) | `result=$3 :"=r"(result):"r"(actor),"r"(g_current_controller)` | State. Choices outside 0 and 1 consume low v1. Preserve actor and controller loads. |
 | global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [launch_texture_groups](../src/texture_groups.c) | `next_frame×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |

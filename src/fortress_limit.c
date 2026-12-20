@@ -42,5 +42,5 @@ void func_802ED550(void)
     g_player_controller->timer = 1;
     g_player_controller->stream = field_80291C10 + offset;
     player_set_horizontal_velocity((byte *)player_actor, 0);
-    func_80028564();
+    controller_exit_current();
 }

@@ -4,7 +4,7 @@
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
 extern int field_800A1620, field_80111DB8, field_8011200C, field_802C0FA4, field_802E7E08;
 extern byte field_800A130C[], field_800A132A, *field_80291C10;
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_80028958(void), func_80034658(void), func_80052E88(void);
 extern int func_80031DDC(Controller *), evaluate_power_tier(int);
 extern void func_80053028(int, int, int, int), func_800541D4(void), func_800556A4(void);
@@ -77,7 +77,7 @@ static inline void launch_effects(int uppercut)
 void func_80052898(void)
 {
     if (g_current_controller == g_player_controller)
-        func_80001F8C(25, 60, 15, 3, 0, 6, 5, 6);
+        pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     func_800572C4(ACTOR);
     func_80057478(ACTOR);
     func_80064C18(30, 0, func_80064FA4());
@@ -91,14 +91,14 @@ void func_80052898(void)
     func_80061FB0();
     func_80053028(0, 0, 2, (int)func_80052E88);
     ARG(4) = 0;
-    func_800321D0(ACTOR, 0x56666, -0x875C2, 0x8EE1, 5, 30);
+    actor_run_airborne_motion(ACTOR, 0x56666, -0x875C2, 0x8EE1, 5, 30);
     func_800541D4();
 }
 
 void func_800507D0(void)
 {
     if (g_current_controller == g_player_controller)
-        func_80001F8C(25, 60, 15, 3, 0, 6, 5, 6);
+        pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     func_800572C4(ACTOR);
     func_80057478(ACTOR);
     if (!field_800A132A) {
@@ -126,6 +126,6 @@ void func_800507D0(void)
     if (ACTOR->field78 != 11)
         controller_clone_alloc(0x15, func_8005FB60);
     ARG(4) = 0;
-    func_800321D0(ACTOR, 0x1CCCC, -0xF0A3D, 0x8EE1, 4, 30);
+    actor_run_airborne_motion(ACTOR, 0x1CCCC, -0xF0A3D, 0x8EE1, 4, 30);
     func_80054158();
 }

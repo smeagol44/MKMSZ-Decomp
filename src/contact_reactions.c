@@ -6,7 +6,7 @@ extern void func_800604CC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
-extern void func_80030E98(u16, short), func_8003B150(void), func_8004F6A0(void);
+extern void animation_play_primary(u16, short), func_8003B150(void), func_8004F6A0(void);
 
 extern void func_8005ED88(void), func_8005EDD4(void);
 extern int func_80015F80(unsigned int), func_80015FD8(int);
@@ -64,7 +64,7 @@ void func_8004F468(void)
         controller = g_current_controller;
     }
     controller->args[4] = 0;
-    func_800321D0(controller->actor, 13, vertical, 0x8EE1, 4, 30);
+    actor_run_airborne_motion(controller->actor, 13, vertical, 0x8EE1, 4, 30);
     func_80054158();
 }
 
@@ -93,7 +93,7 @@ void func_8004F7F8(void)
             g_current_controller->records = (struct Pickup *)2;
     }
     controller_clone_alloc(0x15, func_8004F6A0);
-    func_80030E98(6, 32);
+    animation_play_primary(6, 32);
     if (!g_current_controller->field654) {
         player_actor->layer = field_802C0FF0 + 1;
         g_current_controller->args[3] = 18;
@@ -110,7 +110,7 @@ void func_8004F7F8(void)
             player_set_horizontal_velocity((byte *)actor, 0x39999);
         else
             player_set_horizontal_velocity((byte *)actor, -0x39999);
-        func_80030E98(6, 32);
+        animation_play_primary(6, 32);
     }
     func_800328FC(actor);
 }

@@ -33,7 +33,7 @@ void func_8003F228(void)
         g_current_controller->actor->x += dx;
     }
     g_current_controller->actor->y += dy;
-    func_8002FE54(1, 5);
+    animation_select_stream(1, 5);
     animation_advance((byte *)g_current_controller->actor);
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
@@ -46,11 +46,11 @@ void func_80040FEC(void)
     int texture;
     func_80047160(12, 15, 0, 140, 110, &texture, 0x57A30);
     g_current_controller->actor->y += g_current_controller->field680;
-    func_8002FE54(1, 15);
-    func_80031070(11);
+    animation_select_stream(1, 15);
+    animation_play_phase(11);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80041B70(void)
@@ -58,7 +58,7 @@ void func_80041B70(void)
     int texture;
     Actor *actor = g_current_controller->actor;
     func_80047160(actor->field78, 1, actor->fieldD8, 100, 100, &texture, 0x3F988);
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(20);
     g_current_controller->actor->flags |= 0x20;
@@ -71,37 +71,37 @@ void func_80041B70(void)
     controller_wait(4);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80042B90(void)
 {
     func_80044964(0, 32, 64, 80, 13);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80044AF8(void)
 {
     func_80044964(32, 64, 0, 80, 13);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_800472DC(void)
 {
     func_80044964(64, 0, 48, 90, 13);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8004AB0C(void)
 {
     func_80044964(128, 128, 192, 128, 6);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8004AB48(void)
 {
     func_80044964(128, 128, 192, 128, 13);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80042BCC(void)
@@ -112,7 +112,7 @@ void func_80042BCC(void)
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }
@@ -126,7 +126,7 @@ void func_80044F8C(void)
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
-    func_8002FE54(1, 3);
+    animation_select_stream(1, 3);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }
@@ -139,7 +139,7 @@ void func_800456C8(void)
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
-    func_8002FE54(1, 5);
+    animation_select_stream(1, 5);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }
@@ -149,11 +149,11 @@ void func_8004817C(void)
     int texture;
     func_80047160(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
     actor_clear_motion(g_current_controller->actor);
-    func_8002FE54(1, 6);
-    func_80031070(1);
+    animation_select_stream(1, 6);
+    animation_play_phase(1);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8004889C(void)

@@ -3,7 +3,7 @@ typedef struct { int w[0x45]; } ActorBody;
 extern int field_800A1600;
 extern void texture_release(int id);
 extern void controller_wait(int ticks);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern int animation_advance(byte *);
 void func_80060D14(void)
 {
@@ -28,5 +28,5 @@ void func_80060D14(void)
     actor_list_remove(copy, &active_actors);
     controller_wait(2);
     texture_release(texture);
-    func_80028564();
+    controller_exit_current();
 }

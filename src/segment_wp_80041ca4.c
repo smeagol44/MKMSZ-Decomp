@@ -23,7 +23,7 @@ void func_80041CA4(void)
         dx = -0x8000;
         g_current_controller->actor->field14 = 0xA0000;
     }
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     i = 0;
     do {
         if (result == 0x4000)
@@ -37,5 +37,5 @@ void func_80041CA4(void)
     } while (!func_80035088(g_current_controller->actor, 0x8C));
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

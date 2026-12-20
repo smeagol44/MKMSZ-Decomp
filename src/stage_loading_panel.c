@@ -173,5 +173,5 @@ void func_8000D940(void)
             controller_wait(2);
         } while (field_800C255A != 0);
     }
-    func_80028564();
+    controller_exit_current();
 }

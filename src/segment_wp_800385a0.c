@@ -10,10 +10,10 @@ extern short field_8009FC58, field_8009FC5A;
     g_player_controller->args[6] = -1; \
     g_player_controller->saved_entry = player_fall_transition; \
     g_player_controller->field6B2 = 1; \
-    func_8002E078((int)player_fall_transition, g_player_controller); \
+    actor_install_reaction((int)player_fall_transition, g_player_controller); \
     field_8009FC5A = 0; \
     field_8009FC58 = 0; \
-    func_80028564(); \
+    controller_exit_current(); \
 }
 
 void func_800385A0(void)

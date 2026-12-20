@@ -1,9 +1,9 @@
 #include "actors.h"
 
-extern void controller_wait(int), func_80031070(u16);
-extern byte *func_8002FE54(u16, short);
+extern void controller_wait(int), animation_play_phase(u16);
+extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
-extern void func_80030378(int);
+extern void animation_select_second_phase(int);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void func_80064B98(int, int, int, int, int);
@@ -19,7 +19,7 @@ void func_80043514(void)
     func_80032880(actor);
     pass = 0;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
     actor->phase = 0xFFFA0000;
     actor->step = 0x6000;
     g_current_controller->field6B2 = 1;
@@ -43,6 +43,6 @@ void func_80043514(void)
     g_current_controller->field6B2 = 0;
     actor_clear_motion(actor);
     controller_wait(40);
-    func_80030378(0x41);
-    func_80031070(4);
+    animation_select_second_phase(0x41);
+    animation_play_phase(4);
 }

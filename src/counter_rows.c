@@ -51,5 +51,5 @@ void func_80062908(void)
         draw_ui_text(digits2 + skip2, x2 + 71, y + 10, 1, field_800B1E68);
         controller_wait(1);
     }
-    func_80028564();
+    controller_exit_current();
 }

@@ -1,23 +1,23 @@
-#include "actors.h"
+#include "animation_frames.h"
 
 void func_800289E0(void) { g_current_controller->actor->flags |= 0x100; }
 
-void func_80028BF4(void)
+void animation_load_period(void)
 {
     Controller *c = g_current_controller;
     byte *stream = c->stream;
     c->stream += 4;
     c->timer = ((u16 *)stream)[1];
-    c->field6A6 = c->timer;
+    ANIMATION_PERIOD(c) = c->timer;
 }
 
-void func_80034714(Actor *actor, signed char first, signed char second, signed char third)
+void actor_set_vertex_rgb(Actor *actor, signed char red, signed char green, signed char blue)
 {
     int i;
     for (i = 0; i < 4; i++) {
-        actor->channels[0][i] = first;
-        actor->channels[1][i] = second;
-        actor->channels[2][i] = third;
+        actor->channels[0][i] = red;
+        actor->channels[1][i] = green;
+        actor->channels[2][i] = blue;
     }
 }
 
@@ -34,13 +34,13 @@ int func_8004DB70(void)
     return 0x8000;
 }
 
-void func_800625BC(void)
+void actor_advance_vertical_phase(void)
 {
     Actor *actor = g_current_controller->actor;
     actor->phase += actor->step;
 }
 
-void func_80062B7C(Actor *actor)
+void actor_scale_vertex_rgb(Actor *actor)
 {
 #define SCALE_ROW(row, factor)                                             \
     actor->channels[row][0] = actor->channels[row][0] * actor->factor / 128; \

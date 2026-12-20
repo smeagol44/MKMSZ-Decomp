@@ -12,5 +12,5 @@ void prison_wait_for_late_scene(void)
     }
     prison_toggle_window_triggers();
     controller_clone_alloc(0x15, func_8006F9EC);
-    func_80028564();
+    controller_exit_current();
 }

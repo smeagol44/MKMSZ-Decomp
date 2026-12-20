@@ -27,7 +27,7 @@ void func_80058F9C(void)
     func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61D;
-    func_80030378(0x20);
+    animation_select_second_phase(0x20);
     ticks = 0;
     func_80032734(g_current_controller, g_current_controller->actor, 0x30000);
     animation_rate_init(3U);

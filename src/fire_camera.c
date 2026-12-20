@@ -43,5 +43,5 @@ void fire_hold_camera_window(void)
     trigger_window.max_x = saved_max_x;
     field_800EEC1C = 0;
     view_scale = saved_scale;
-    func_80028564();
+    controller_exit_current();
 }

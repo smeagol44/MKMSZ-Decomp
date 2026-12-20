@@ -1,11 +1,12 @@
 #include "actors.h"
-void func_8003044C(void)
+void animation_seek_before_terminator(void)
 {
-    Controller *c = g_current_controller;
-    byte *p;
+    Controller *controller = g_current_controller;
+    byte *cursor;
     do {
-        p = c->stream;
-        c->stream = p + 4;
-    } while (*(u32 *)p);
+        cursor = controller->stream;
+        controller->stream = cursor + 4;
+    } while (*(u32 *)cursor);
+    /* Back up past the terminator to the preceding word. */
     g_current_controller->stream -= 8;
 }

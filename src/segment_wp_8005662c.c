@@ -12,11 +12,11 @@ typedef struct {
     int floor;
 } BounceSpec;
 
-extern void func_8003A300(MotionView *v, BounceSpec *s);
+extern void motion_step_three_components(MotionView *v, BounceSpec *s);
 
 void func_8005662C(MotionView *v, BounceSpec *s)
 {
-    func_8003A300(v, s);
+    motion_step_three_components(v, s);
     if ((short)v->position[1] >> 3 > s->y - s->floor) {
         v->velocity[1] = -((short)v->velocity[1] >> 1);
         v->position[1] = (s->y - s->floor) << 3;

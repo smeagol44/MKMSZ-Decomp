@@ -4,7 +4,7 @@ extern byte field_800B1E20[];
 extern volatile u16 field_800BF2EE[];
 extern u16 field_802ECE18;
 extern short field_800C11AA, scheduler_mode;
-extern void func_80001F0C(void), func_8000D080(void), func_800144E8(void);
+extern void pad_cancel_pulses(void), func_8000D080(void), func_800144E8(void);
 extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
@@ -39,7 +39,7 @@ void func_80016300(void)
     field_802ECE18 = 0x1B;
     scheduler_mode = 3;
     controller_wait(2);
-    func_80001F0C();
+    pad_cancel_pulses();
     func_800804F4(1, 3);
 
     buttons = field_800BF2EE;
@@ -48,7 +48,7 @@ void func_80016300(void)
             func_8003C5CC();
             scheduler_mode = 1;
             field_802ECE18 = saved;
-            func_80028564();
+            controller_exit_current();
         }
         if (PRESS(0x100)) page = 1;
         if (page == 0) {
@@ -77,7 +77,7 @@ void func_80016300(void)
                     func_8000D080();
                     controller_clone_alloc(0x15, func_800144E8);
                     scheduler_mode = 0;
-                    func_80028564();
+                    controller_exit_current();
                 } else {
                     page = 1;
                 }

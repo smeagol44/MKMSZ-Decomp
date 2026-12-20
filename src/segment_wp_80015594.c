@@ -1,8 +1,8 @@
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 
 void func_80015594(void) {
     volatile int count;
 
     count = count + 1;
-    func_80028564();
+    controller_exit_current();
 }

@@ -17,7 +17,7 @@ extern int D_802E7D98;
 extern short scheduler_mode;
 extern void func_8008B120(int);
 extern void func_8007F548(void);
-extern void func_80001F0C(void);
+extern void pad_cancel_pulses(void);
 
 void display_handle_pre_nmi(void)
 {
@@ -38,7 +38,7 @@ void display_handle_pre_nmi(void)
     scheduler_mode = 3;
     D_802E7D98 = 1;
     func_8007F548();
-    func_80001F0C();
-    func_80001F0C();
+    pad_cancel_pulses();
+    pad_cancel_pulses();
     field_800A0318 = 0;
 }

@@ -12,12 +12,12 @@ void func_8003FE88(void)
     c->args[0] = c->actor->z;
     func_80046F74(12, 16, 20, 50, 58, &texture, 0x57AB4);
     switch (func_80015F80(4) - 1) {
-    case 0: func_8002FE54(1, 16); break;
-    case 1: func_8002FE54(1, 17); break;
-    default: func_8002FE54(1, 18); break;
+    case 0: animation_select_stream(1, 16); break;
+    case 1: animation_select_stream(1, 17); break;
+    default: animation_select_stream(1, 18); break;
     }
-    func_80031070(3);
+    animation_play_phase(3);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

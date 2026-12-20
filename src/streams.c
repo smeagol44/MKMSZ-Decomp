@@ -1,48 +1,50 @@
-#include "actors.h"
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16);
+#include "animation_frames.h"
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16);
 extern int animation_advance(byte *);
 
-void func_80030484(short index)
+void animation_start_primary(short index)
 {
-    func_8002FE54(0, index);
+    animation_select_stream(ANIMATION_PRIMARY, index);
     animation_advance((byte *)g_current_controller->actor);
 }
 
-void func_80030E98(u16 ticks, short index)
+void animation_play_primary(u16 ticks, short index)
 {
-    func_8002FE54(0, index);
-    func_80031070(ticks);
+    animation_select_stream(ANIMATION_PRIMARY, index);
+    animation_play_phase(ticks);
 }
 
-void func_80030ED4(u16 ticks, short index)
+void animation_play_secondary(u16 ticks, short index)
 {
-    func_8002FE54(1, index);
-    func_80031070(ticks);
+    animation_select_stream(ANIMATION_SECONDARY, index);
+    animation_play_phase(ticks);
 }
 
-void func_80030F10(u16 words, short index)
+/* Both offset helpers skip raw words, including commands and their
+ * operands. This offset is not a count of displayed frames. */
+void animation_step_primary_at_word(u16 words, short index)
 {
-    func_8002FE54(0, index);
+    animation_select_stream(ANIMATION_PRIMARY, index);
     g_current_controller->stream += words * 4;
     animation_advance((byte *)g_current_controller->actor);
 }
 
-void func_80030FB0(u16 words, short index)
+void animation_step_secondary_at_word(u16 words, short index)
 {
-    func_8002FE54(1, index);
+    animation_select_stream(ANIMATION_SECONDARY, index);
     g_current_controller->stream += words * 4;
     animation_advance((byte *)g_current_controller->actor);
 }
 
 void func_80031C7C(void)
 {
-    func_8002FE54(0, 5);
-    func_80031070(2);
+    animation_select_stream(ANIMATION_PRIMARY, 5);
+    animation_play_phase(2);
 }
 
 void func_8005BC54(u16 ticks)
 {
-    func_8002FE54(0, 35);
-    func_80031070(ticks);
+    animation_select_stream(ANIMATION_PRIMARY, 35);
+    animation_play_phase(ticks);
 }

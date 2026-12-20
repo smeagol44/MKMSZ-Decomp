@@ -120,7 +120,7 @@ void func_802EFB68(void)
             if (!(++hits & 7)) \
                 BURST(amount); \
             if (other->action == 0x610) \
-                func_8002E078((int)func_80055B18, other); \
+                actor_install_reaction((int)func_80055B18, other); \
             func_8002E1FC(other, &jetDamage); \
         } \
     } \

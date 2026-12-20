@@ -1,10 +1,10 @@
 #include "actors.h"
 extern void texture_release(int);
 extern Controller *controller_clone_alloc(int, Process);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void actor_clear_motion(Actor *);
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern void func_800472DC(void);
@@ -22,7 +22,7 @@ void func_80047BC8(void)
     else
         gameplay_sfx_wrapper(0x1cb, 0, func_80064FA4());
     actor_clear_motion(a);
-    func_8002FE54(1, 6);
+    animation_select_stream(1, 6);
     if (a->render & 0x10)
         a->x = g_player_controller->actor->x + 0x1e00;
     else
@@ -34,8 +34,8 @@ void func_80047BC8(void)
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
-    func_80031070(2);
+    animation_play_phase(2);
     texture_release(a->texture102);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

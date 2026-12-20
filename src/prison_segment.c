@@ -12,15 +12,15 @@ extern u32 saved_entry_count;
 void func_802ED658(void)
 {
 
-    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     player_actor->flags &= ~0x20;
     g_current_controller->action = 0x308;
     g_current_controller->args[4] = (u32) func_8002B574;
     g_current_controller->args[7] = 5;
-    func_8002FE54(0U, 0x1A);
+    animation_select_stream(0U, 0x1A);
     g_current_controller->stream += 4;
     animation_advance((byte *) g_current_controller->actor);
-    func_800321D0(player_actor, 0x4B333, -0xB47AE, 0x7851, 2, -1);
+    actor_run_airborne_motion(player_actor, 0x4B333, -0xB47AE, 0x7851, 2, -1);
     func_8003BA64();
     player_actor->flags &= 0xFFFF7FFF;
     actor_clear_motion(player_actor);

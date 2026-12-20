@@ -12,5 +12,5 @@ void func_802F00C8(void)
         controller_wait(2);
     }
     D_802E729C->field1A4 += 0xA0;
-    func_80028564();
+    controller_exit_current();
 }

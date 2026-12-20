@@ -10,7 +10,7 @@ typedef struct {
 extern Room *field_800C2568;
 extern int D_802F5E30;
 extern byte field_8009F988[];
-extern void func_8002B05C(Actor *, int);
+extern void actor_set_input_map(Actor *, int);
 
 void func_802F3B14(void)
 {
@@ -21,7 +21,7 @@ void func_802F3B14(void)
     if (player_actor->y >= field_800C2568[51].y + 100000)
         g_player_controller->field6B2 = 0;
     if (player_actor->y >= field_800C2568[51].y + 30000) {
-        func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+        actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
         if (actor_left_fixed(player_actor) >> 8 < left) {
             if ((int)player_actor->field14 <= 0xBB300)
                 player_actor->field14 = 0xBB300;

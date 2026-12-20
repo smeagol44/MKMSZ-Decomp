@@ -16,5 +16,5 @@ void func_802F0DF8(void)
     g_current_controller->records = 0;
     g_current_controller->args[0] = 0;
     controller_clone_alloc(0x15, func_8005EDD4);
-    func_80028564();
+    controller_exit_current();
 }

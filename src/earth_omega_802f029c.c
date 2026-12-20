@@ -57,7 +57,7 @@ void earth_start_flying_monk_encounter(void)
     while (g_player_controller->action != 0x303) {
         if (!g_player_controller->field654) {
             field_800EEC1C = 0;
-            func_80028564();
+            controller_exit_current();
         }
         controller_wait(2);
     }
@@ -96,5 +96,5 @@ void earth_start_flying_monk_encounter(void)
         *(short *)field_802F5E20 = 1;
     }
     earth_802F5E22 = 1;
-    func_80028564();
+    controller_exit_current();
 }

@@ -19,9 +19,9 @@ extern void func_80032734(Controller *, Actor *, int);
 #define SET_ANIMATION() { \
     if (animation >= 0) { \
         if ((animation >> 16) == 0) \
-            func_8002FE54(0, animation & 0xFFF); \
+            animation_select_stream(0, animation & 0xFFF); \
         else \
-            func_8002FE54(1, (short)animation); \
+            animation_select_stream(1, (short)animation); \
     } \
     if ((short)rate != 13) animation_rate_init((u16)rate); \
     g_current_controller->field68C = (Controller *)g_current_controller->args[4]; \
@@ -42,7 +42,7 @@ extern byte field_8009F988[];
 extern int field_802E7DFC;
 extern void func_802F5A98(void);
 
-void func_800321D0(Actor *actor, int velocity, int phase, int step, int rateWord, int animation)
+void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, int rateWord, int animation)
 {
     u32 facing = field_8009A8EC;
     u16 rate = rateWord;
@@ -71,20 +71,20 @@ void func_800321D0(Actor *actor, int velocity, int phase, int step, int rateWord
         if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
             (*g_current_controller->input & 0x8000)) {
             actor->field14 -= 0x8000;
-            *(u32 *)actor->pad58 -= 0x8000;
+            actor->saved_velocity_x -= 0x8000;
         }
         if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
             (*g_current_controller->input & 0x2000)) {
             actor->field14 += 0x8000;
-            *(u32 *)actor->pad58 += 0x8000;
+            actor->saved_velocity_x += 0x8000;
         }
         if ((int)actor->field14 > upper) {
             actor->field14 = upper;
-            *(u32 *)actor->pad58 = upper;
+            actor->saved_velocity_x = upper;
         }
         if ((int)actor->field14 < -upper) {
             actor->field14 = -upper;
-            *(u32 *)actor->pad58 = -upper;
+            actor->saved_velocity_x = -upper;
         }
         callback = (Process)g_current_controller->field68C;
         if (callback)
@@ -99,7 +99,7 @@ void func_800321D0(Actor *actor, int velocity, int phase, int step, int rateWord
     LAND();
 }
 
-void func_80032580(Actor *actor, int velocity, int phase, int step, u16 rate, int animation)
+void actor_run_timed_motion(Actor *actor, int velocity, int phase, int step, u16 rate, int animation)
 {
     register int i __asm__("$16");
     register int limit __asm__("$21");

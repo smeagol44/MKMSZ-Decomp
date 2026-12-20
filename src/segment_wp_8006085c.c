@@ -8,7 +8,7 @@ extern int func_80015F80(unsigned int n);
 extern int func_80015FD8(int limit);
 extern void func_80024650(Actor *a, void *head);
 extern void actor_list_remove(Actor *a, Actor **head);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 
 void func_8006085C(void)
@@ -30,7 +30,7 @@ void func_8006085C(void)
     src = *(byte **)((byte *)g_current_controller + 0x6E0);
     a = actor_alloc();
     if (a == 0)
-        func_80028564();
+        controller_exit_current();
     *(Blk114 *)((byte *)a + 4) = *(Blk114 *)(src + 4);
     func_80024650(a, field_80111C98);
     FI(a, 0x14) = x;
@@ -47,5 +47,5 @@ void func_8006085C(void)
     }
     actor_list_remove(a, (Actor **)field_80111C98);
     FI(other, 0x680) -= 1;
-    func_80028564();
+    controller_exit_current();
 }

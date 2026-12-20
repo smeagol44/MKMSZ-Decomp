@@ -14,5 +14,5 @@ void func_80040BC8(void)
         c->actor = g_current_controller->actor;
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

@@ -27,9 +27,9 @@ extern int field_800EEC1C;
 extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002E1FC(Controller *, short *);
-extern void func_80035578(void), func_80037C80(void), func_8004E904(void);
+extern void func_80035578(void), camera_shake_unit_amplitude(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern void func_8005AA00(void);
 extern signed char func_800650EC(int);
@@ -49,7 +49,7 @@ static inline void push_back(Controller *pc, int x)
 {
     pc->args[6] = x;
     pc->saved_entry = func_8004E904;
-    func_8002E078((int)func_8004E904, pc);
+    actor_install_reaction((int)func_8004E904, pc);
 }
 
 /* Process (overlay_prison). args[6] is a slot: record id from field_802F2448,
@@ -142,7 +142,7 @@ void func_802EEF04(void)
                 player_actor->flags |= 0x100;
                 g_player_controller->request = 0;
                 player_actor->field14 = 0;
-                func_80001F8C(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
+                pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 hit = 1;
                 install_action(g_player_controller, func_8005AA00);
             } else if (!grabbed) {
@@ -156,7 +156,7 @@ void func_802EEF04(void)
             gameplay_sfx_wrapper(0x114, 0, func_800650EC(REC.field2C));
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
-            controller_clone_alloc(0x15, func_80037C80);
+            controller_clone_alloc(0x15, camera_shake_unit_amplitude);
             {
                 /* The ROM reloads the spilled u16 into $t2 and copies it to
                    $v0 before the test: a short copy reproduces that. */
@@ -164,10 +164,10 @@ void func_802EEF04(void)
                 if (h) {
                     controller_wait(0xD2);
                     func_80035578();
-                    func_80028564();
+                    controller_exit_current();
                 }
             }
-            func_80001F8C(5, 0x3C, 6, 3, 0, 6, 5, 2);
+            pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
         }
         if (r == 0x1B)
             TRIG.y -= 0x59;
@@ -187,7 +187,7 @@ void func_802EEF04(void)
         if (r >= 0x32) {
             scene_advance_from_source(id, 0x34);
             field_802F26E8[slot] = 0;
-            func_80028564();
+            controller_exit_current();
         }
         controller_wait(2);
     }

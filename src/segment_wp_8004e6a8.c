@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern void func_80030E98(u16 ticks, short index);
+extern void animation_play_primary(u16 ticks, short index);
 void func_8004E6A8(void)
 {
     Actor *a = g_current_controller->actor;
@@ -10,6 +10,6 @@ void func_8004E6A8(void)
         player_set_horizontal_velocity((byte *)a, 0x4F333);
     else
         player_set_horizontal_velocity((byte *)a, -0x4F333);
-    func_80030E98(6, 32);
+    animation_play_primary(6, 32);
     func_800328FC(a);
 }

@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
-    func_80030E98(u16, short);
+    animation_play_primary(u16, short);
 extern int func_80052788(Controller *, int, int), func_80055FBC(void),
     func_8002B6F4(Controller *), func_8002B690(Actor *);
 extern void func_80052EA8(void), func_8005BEA0(int, int), func_80053A98(void),
@@ -24,7 +24,7 @@ void func_8005163C(void)
     func_80053028(0, (int)func_800533C8, 0, 0);
     g_current_controller->actor->flags |= 4;
     func_80032734(g_current_controller, g_current_controller->actor, 0x1cccc);
-    func_80030E98(4, 28);
+    animation_play_primary(4, 28);
     func_800328FC(g_current_controller->actor);
 }
 void func_80052700(int threshold)
@@ -71,7 +71,7 @@ void func_800534BC(void)
     func_800572C4(g_current_controller->actor);
     func_80032734(g_current_controller, g_current_controller->actor,
                   g_current_controller->arg0);
-    func_80030E98(6, 32);
+    animation_play_primary(6, 32);
     func_800328FC(g_current_controller->actor);
 }
 void func_800536B0(void)
@@ -91,7 +91,7 @@ void func_80053D28(void)
 {
     func_80057478(g_current_controller->actor);
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 0, 0, 0x7851, 5, 30);
+    actor_run_airborne_motion(g_current_controller->actor, 0, 0, 0x7851, 5, 30);
     if (g_current_controller->actor->field78 != 29) func_80054158();
 }
 void func_80053DA8(void)
@@ -104,17 +104,17 @@ void func_80053DA8(void)
     a->base = pickup_resources;
     g_current_controller->stream = pickup_resources + *(int *)(pickup_resources + 40);
     gameplay_sfx_wrapper(71, 0, func_80064FA4());
-    func_80031070(6);
+    animation_play_phase(6);
     field_801AE724[a->fieldF8].count--;
     palette_release(palette);
     actor_list_remove(a, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 void func_80054158(void)
 {
     func_800546E8();
-    func_80030378(30);
-    func_80031070(4);
+    animation_select_second_phase(30);
+    animation_play_phase(4);
     controller_wait(3);
     if (g_current_controller == g_player_controller && !g_current_controller->field654) {
         g_current_controller->action = 0x509;
@@ -135,7 +135,7 @@ void func_80055B18(void)
     g_current_controller->action = 0x503;
     func_80057478(g_current_controller->actor);
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 0, 0xf0a3, 0x7851, 5, 30);
+    actor_run_airborne_motion(g_current_controller->actor, 0, 0xf0a3, 0x7851, 5, 30);
     func_800541D4();
 }
 void func_80055E54(int threshold)
@@ -147,12 +147,12 @@ void func_80055E54(int threshold)
 }
 void func_80055F08(void)
 {
-    g_current_controller->args[7] = func_80034B14(g_current_controller);
+    g_current_controller->args[7] = controller_other_player_action(g_current_controller);
     do {
         g_current_controller->field6DE = 10;
         controller_wait(2);
         g_current_controller->field6DE = 0;
-    } while (func_80034B14(g_current_controller) == g_current_controller->args[7]);
+    } while (controller_other_player_action(g_current_controller) == g_current_controller->args[7]);
 }
 void func_80059BEC(void)
 {
@@ -164,14 +164,14 @@ void func_80059BEC(void)
     controller_wait(6);
     texture_release(field_800B8CE0);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void),
     func_8002B874(void);
 extern void func_80031108(int), func_8002E1FC(Controller *, short *), func_800556A4(void);
 extern void func_8005BB30(int), func_8005B754(void), actor_flip_facing(byte *);
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 void func_8005B000(void)
 {
     short ticks;
@@ -186,14 +186,14 @@ void func_8005B000(void)
     func_80031108(5);
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
-    if (g_current_controller == g_player_controller) func_80001F8C(25, 30, 15, 3, 0, 6, 5, 6);
+    if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     ticks = 15;
     func_8002E1FC(g_player_controller, &ticks);
     func_800556A4();
     func_80031108(5);
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
-    if (g_current_controller == g_player_controller) func_80001F8C(25, 30, 15, 3, 0, 6, 5, 6);
+    if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     ticks = 15;
     func_8002E1FC(g_player_controller, &ticks);
     func_800556A4();
@@ -217,7 +217,7 @@ byte *func_8005BF44(int bank, short index)
     Controller *saved = g_current_controller, *target;
     byte *old = field_802C194C->stream, *result;
     g_current_controller = field_802C194C;
-    func_8002FE54(bank, index);
+    animation_select_stream(bank, index);
     target = g_current_controller;
     result = target->stream;
     g_current_controller = saved;
@@ -231,7 +231,7 @@ void func_80063B74(Controller *c)
 }
 
 extern void func_8003FD30(void), func_80040520(void), func_80064D78(int);
-extern void func_8002B74C(void), func_800303D8(void);
+extern void func_8002B74C(void), animation_skip_phase(void);
 
 void func_800405CC(void)
 {
@@ -245,8 +245,8 @@ void func_800405CC(void)
     func_8002E1FC(g_player_controller, &ticks);
     func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x144, 0, func_80064FA4());
-    func_8002FE54(1, 0);
-    func_80031070(3);
+    animation_select_stream(1, 0);
+    animation_play_phase(3);
     controller_wait(3);
     func_8002B74C();
     func_80031108(7);
@@ -256,10 +256,10 @@ void func_800405CC(void)
     child->field680 = 20;
     child->field684 = g_player_controller;
     do {
-        func_8002FE54(1, 0);
+        animation_select_stream(1, 0);
         step = 0;
-        func_800303D8();
-        func_800303D8();
+        animation_skip_phase();
+        animation_skip_phase();
         do {
             step++;
             func_800318E4();
@@ -270,7 +270,7 @@ void func_800405CC(void)
     func_8005BB30((int)func_80040520);
     controller_wait(30);
     func_80064D78(0x144);
-    func_80031070(8);
+    animation_play_phase(8);
     controller_wait(30);
 }
 
@@ -334,12 +334,12 @@ void func_80051B10(void)
             controller_clone_alloc(0x100, func_80062448);
         }
     }
-    func_80030E98(5, 31);
+    animation_play_primary(5, 31);
     func_800546E8();
     if ((u16)func_80055FBC() == 0x4000) {
         g_current_controller->field6A4 = 0;
         if (g_current_controller->actor->field78 == 11) {
-            func_80031070(3);
+            animation_play_phase(3);
             func_800328FC(g_current_controller->actor);
         }
         func_80008B48();
@@ -349,7 +349,7 @@ void func_80051B10(void)
         func_80008B48();
         controller_wait(1);
     } else {
-        func_80031070(4);
+        animation_play_phase(4);
     }
     func_80054038();
     func_80054218(34);
@@ -368,7 +368,7 @@ void func_8004E2D4(void)
     g_current_controller->action = 0x50B;
     func_80032734(g_current_controller, actor, 0x39999);
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x32666, -0x5A3D7, 0x5A3D, 4, 30);
+    actor_run_airborne_motion(actor, 0x32666, -0x5A3D7, 0x5A3D, 4, 30);
     func_800541D4();
 }
 
@@ -391,7 +391,7 @@ void func_8004E3F0(void)
     func_80053028(2, 0, 0, 0);
     actor->flags |= 0x100;
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x59999, -0x5A3D7, 0x5A3D, 4, 30);
+    actor_run_airborne_motion(actor, 0x59999, -0x5A3D7, 0x5A3D, 4, 30);
     func_800541D4();
 }
 
@@ -421,9 +421,9 @@ void func_80062448(void)
     g_current_controller->actor->step = 0x7851;
     g_current_controller->actor->flags |= 0x2000;
     actor_list_insert(g_current_controller->actor, &active_actors);
-    func_8002FE54(0, (short)g_current_controller->args[2]);
-    func_80031070(g_current_controller->args[3]);
+    animation_select_stream(0, (short)g_current_controller->args[2]);
+    animation_play_phase(g_current_controller->args[3]);
     texture_release(g_current_controller->args[4]);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

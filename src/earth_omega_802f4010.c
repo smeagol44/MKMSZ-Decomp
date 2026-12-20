@@ -41,7 +41,7 @@ void earth_reposition_and_restart_platforms(void)
     field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].field4 * 256 - field_8009A8E4;
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
-    func_800321D0(player_actor, 0xD, 0xD, 0xD, 1, -1);
+    actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
     func_800320A4();
     field_8009FBE8 = 0;
     g_current_controller->args[6] = (u32)field_802F5BF4;

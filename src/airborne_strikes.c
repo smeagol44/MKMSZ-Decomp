@@ -4,7 +4,7 @@
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int, u16);
-extern void func_8003044C(void), func_8004A0AC(void);
+extern void animation_seek_before_terminator(void), func_8004A0AC(void);
 extern int func_8004DB90(void), func_80035088(Actor *, int);
 extern void func_80031CA8(Controller *, byte *, int);
 extern void func_80064D08(int, u32, int, int), func_80064C18(int, int, int);
@@ -18,7 +18,7 @@ void func_80041094(void)
     Actor *actor = ACTOR;
 
     if (func_8002BA04(field_800AF340[actor->field78][0x18], 0) != 0x4000) {
-        func_8003044C();
+        animation_seek_before_terminator();
         animation_advance((byte *)actor);
         if (field_802ECD88) {
             if ((int)actor->field14 < 0)
@@ -28,7 +28,7 @@ void func_80041094(void)
             actor->y = g_player_controller->actor->y;
             func_80031EF0(actor);
             ARG(4) = 0;
-            func_800321D0(actor, 0xE666, -0x7851E, 0x5A3D, 2, 26);
+            actor_run_airborne_motion(actor, 0xE666, -0x7851E, 0x5A3D, 2, 26);
             RESUME_WITH_TARGET(func_8004A0AC);
         }
         actor_clear_motion(actor);
@@ -41,7 +41,7 @@ void func_80041094(void)
         }
         controller_wait((u16)ARG(6));
         ARG(4) = 0;
-        func_800321D0(actor, 0, 0xF0A3, ARG(7), 30, -1);
+        actor_run_airborne_motion(actor, 0, 0xF0A3, ARG(7), 30, -1);
         func_800328FC(actor);
     }
 }
@@ -55,7 +55,7 @@ void func_800427A8(void)
 
     func_80032880(actor);
     func_80064B00(8, 0, func_80064FA4(), ACTOR->field78);
-    func_8002FE54(1, 4);
+    animation_select_stream(1, 4);
     actor->phase = -0x78000;
     actor->step = 0x6000;
     g_current_controller->field6B2 = 1;
@@ -78,8 +78,8 @@ void func_800427A8(void)
     g_current_controller->field6B2 = 0;
     actor_clear_motion(actor);
     controller_wait(40);
-    func_80030378(0x45);
-    func_80031070(4);
+    animation_select_second_phase(0x45);
+    animation_play_phase(4);
 }
 
 void func_80042DB8(void)
@@ -93,7 +93,7 @@ void func_80042DB8(void)
         ACTOR->field14 = 0xA0000;
     }
     ACTOR->y += 0x3700u;
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     animation_rate_init(3);
     do {
         animation_rate_advance();
@@ -108,5 +108,5 @@ void func_80042DB8(void)
     }
     texture_release(ACTOR->texture102);
     actor_list_remove(ACTOR, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

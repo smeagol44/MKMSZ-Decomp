@@ -7,7 +7,7 @@ extern Actor *field_802C18F4;
 extern u16 field_802ECD88;
 extern void func_80028CBC(void);
 extern int func_8002E978(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
-extern void func_80030484(short index);
+extern void animation_start_primary(short index);
 extern void func_80032D28(void);
 extern void func_800334F4(void);
 extern void func_8005601C(void);
@@ -27,7 +27,7 @@ void func_8003354C(void)
     func_80032880(actor);
     func_80028CBC();
     func_80064B98(0, 2U, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80030484(0xB);
+    animation_start_primary(0xB);
     controller_wait(1);
     animation_advance((byte *)actor);
     controller_wait(1);
@@ -89,6 +89,6 @@ void func_8003354C(void)
         controller_wait(32);
     }
     g_current_controller->action = 0x603;
-    func_80031070(4U);
+    animation_play_phase(4U);
     func_80032D28();
 }

@@ -1,14 +1,14 @@
-#include "actors.h"
+#include "animation_frames.h"
 
 /* Unlike animation_rate_init, neither period setter primes the timer. */
-void func_80030298(void)
+void animation_set_period_three(void)
 {
-    g_current_controller->field6A6 = 3;
+    ANIMATION_PERIOD(g_current_controller) = 3;
 }
 
-void func_800302AC(void)
+void animation_set_period_six(void)
 {
-    g_current_controller->field6A6 = 6;
+    ANIMATION_PERIOD(g_current_controller) = 6;
 }
 
 void func_800302C0(void)

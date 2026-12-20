@@ -101,7 +101,7 @@ void func_80043EB0(void)
         ACTOR->field4C = SHOT->field4C;
     }
     ACTOR->phase = SHOT->vy;
-    func_8002FE54(1, 6);
+    animation_select_stream(1, 6);
     do {
         animation_advance((byte *)ACTOR);
         for (i = 0; i < 2; i++) {
@@ -122,11 +122,11 @@ impact:
     else
         func_80064C18(0x128, 0, func_80064FA4());
     actor_clear_motion(ACTOR);
-    func_8002FE54(1, 7);
-    func_80031070(4);
+    animation_select_stream(1, 7);
+    animation_play_phase(4);
 
 release:
     texture_release(texture);
     actor_list_remove(ACTOR, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

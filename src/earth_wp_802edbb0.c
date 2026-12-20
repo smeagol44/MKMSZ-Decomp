@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern signed char func_80064FA4(void);
 extern void func_80064EC8(int, int, signed char, void *);
@@ -23,5 +23,5 @@ void func_802EDBB0(void)
         func_80080D40(0x21, &rec);
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

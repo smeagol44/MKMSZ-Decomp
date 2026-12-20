@@ -2,8 +2,8 @@
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_wait(int ticks);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern void func_80030E98(u16 ticks, short index);
-extern void func_800321D0(Actor *, int, int, int, int, int);
+extern void animation_play_primary(u16 ticks, short index);
+extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void func_800328FC(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void func_80054158(void);
@@ -22,7 +22,7 @@ void func_8004E12C(void)
     g_current_controller->records = (struct Pickup *)g_current_controller->actor;
     controller_clone_alloc(0x15, (Process)D_802F535C);
     if (!g_current_controller->field6B2) {
-        func_80030E98(2, 0x20);
+        animation_play_primary(2, 0x20);
     } else {
         for (i = 0; i < 3; i++) {
             controller_wait(2);
@@ -34,7 +34,7 @@ void func_8004E12C(void)
             player_set_horizontal_velocity((byte *)a, -0x39999);
         }
         g_current_controller->args[4] = 0;
-        func_800321D0(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
+        actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
         func_80054158();
     }
     func_800328FC(a);

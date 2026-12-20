@@ -13,10 +13,10 @@ void prison_wait_for_trigger_21_exit(void)
     while (prison_player_in_trigger(21) ||
            (scene_trigger[21].x + (scene_trigger[21].width >> 1)) << 8 < player_actor->x) {
         if (field_8009A8DC)
-            func_80028564();
+            controller_exit_current();
         controller_wait(8);
     }
     prison_802F271E = 0;
     field_802C1900->flags &= ~0x20;
-    func_80028564();
+    controller_exit_current();
 }

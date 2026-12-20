@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern int stage_id;
 extern int field_8009A9C8;
@@ -28,5 +28,5 @@ void func_80017024(void)
     field_800BF2E4 = 0;
     field_802ECE18 = 2;
     scheduler_mode = 0;
-    func_80028564();
+    controller_exit_current();
 }

@@ -68,7 +68,7 @@ void temple_blend_trigger_action_vertices(void)
     from = field_80111FF8->field5BB0.faces;
     to = field_80111FF8->field5A00.faces;
     if (count != field_80111FF8->field5BB0.count || count != field_80111FF8->field5A00.count)
-        func_80028564();
+        controller_exit_current();
     n = 3;
     t = 0;
     for (;;) {
@@ -88,7 +88,7 @@ void temple_blend_trigger_action_vertices(void)
         if (t == 0x30) controller_wait(2);
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }
 
 typedef struct {
@@ -122,9 +122,9 @@ extern byte field_800C2458[];
 extern Controller *field_800A1620;
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002E1FC(Controller *, short *);
-extern void func_80035578(void), func_80036824(void), func_80037C80(void), func_8004E904(void);
+extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern signed char func_80065200(int), func_800650EC(int);
 extern void func_802F0918(int);
@@ -150,7 +150,7 @@ static inline void push_back(Controller *pc, int x)
 {
     pc->saved_entry = func_8004E904;
     pc->args[6] = x;
-    func_8002E078((int)func_8004E904, pc);
+    actor_install_reaction((int)func_8004E904, pc);
 }
 
 /* Process; args[6] selects record 0x137..0x13A (trigger 0x16..0x19), args[7]
@@ -274,7 +274,7 @@ void func_802EFCC4(void)
                     g_player_controller->args[6] = top;
                     g_player_controller->args[7] = id;
                     install_action(g_player_controller, func_80036824);
-                    func_80001F8C(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
+                    pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 } else if (!grabbed) {
                     func_8002E1FC(g_player_controller, &ticks);
                     grabbed = 1;
@@ -284,12 +284,12 @@ void func_802EFCC4(void)
             controller_wait(1);
             step += 0x10;
         } while (REC.field30 < top);
-        func_80001F8C(5, 0x3C, 6, 3, 0, 6, 5, 2);
+        pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
         func_802F0918(id);
         g_current_controller->actor = (Actor *)1;
         g_current_controller->args[6] = 1;
         gameplay_sfx_wrapper(0x16, 0, func_800650EC(REC.field2C));
-        controller_clone_alloc(0x15, func_80037C80);
+        controller_clone_alloc(0x15, camera_shake_unit_amplitude);
         REC.field30 = top;
         TRIG.y = ty;
         if (hits) {

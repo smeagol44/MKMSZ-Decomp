@@ -166,7 +166,7 @@ void func_8007EF30(int id)
     observe("full", stage_id, 0, 0);
 }
 
-int func_80035260(Actor *a) { observe("scan", lane(a), 0, 0); return 0; }
+int actor_outside_padded_view(Actor *a) { observe("scan", lane(a), 0, 0); return 0; }
 void animation_rate_init(u16 period) { if (period != 4) abort(); owner.timer = 1; }
 void animation_rate_advance(void) {}
 int animation_advance(byte *p) { (void)p; abort(); }

@@ -1,9 +1,9 @@
 #include "actors.h"
-extern int func_80001BA0(void *);
+#include "pad_query.h"
 extern byte D_801AE688[];
-int func_8003C2A0(void)
+int pad_check_card_flag_clear(void)
 {
-    switch (func_80001BA0(D_801AE688)) {
+    switch (pad_query_card_flag_clear(D_801AE688)) {
     case 0:
         return 0;
     case 1:

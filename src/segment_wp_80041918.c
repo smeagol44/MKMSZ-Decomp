@@ -2,8 +2,8 @@
 #include "restart.h"
 extern void func_80032880(Actor *);
 extern void func_8002B74C(void);
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16);
 extern Controller *controller_clone_alloc(int, Process);
 extern void controller_wait(int);
 extern int animation_advance(byte *);
@@ -20,8 +20,8 @@ void func_80041918(void)
     func_80032880(a);
     g_current_controller->action = 0x1D;
     func_8002B74C();
-    func_8002FE54(1, 2);
-    func_80031070(3);
+    animation_select_stream(1, 2);
+    animation_play_phase(3);
     c = controller_clone_alloc(0x800, func_800413DC);
     c->field680 = 0;
     c->field684 = g_current_controller;

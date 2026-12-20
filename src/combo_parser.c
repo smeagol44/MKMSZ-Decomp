@@ -71,7 +71,7 @@ next_record:
     if (CURRENT->animation == 0x1111)
         ((Process)CURRENT->next)();
     func_8004D9A8(CURRENT->animation);
-    func_80031070(CURRENT->timing >> 8);
+    animation_play_phase(CURRENT->timing >> 8);
     if (func_8002BA04(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
         g_current_controller->args[5] = cursor;
         delay = CURRENT->next;
@@ -90,7 +90,7 @@ recovery:
     if ((u16)func_80052810(g_current_controller, 210, 0) == 0x8000) {
         RESUME_WITH_TARGET(func_80052EA8);
     }
-    func_80031070(4);
+    animation_play_phase(4);
     func_800328FC(g_current_controller->actor);
 }
 

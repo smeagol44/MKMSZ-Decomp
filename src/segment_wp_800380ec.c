@@ -2,7 +2,7 @@
 #include "scene_playback.h"
 
 extern Controller *g_current_controller;
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 
 void scene_play_frames_loop(void)
@@ -14,7 +14,7 @@ void scene_play_frames_loop(void)
     ScenePlayback *target;
     target_id = g_current_controller->args[6];
     count = field_80111FF8[target_id].frame_count;
-    if (count < 2) func_80028564();
+    if (count < 2) controller_exit_current();
     for (;;) {
         for (i = 1; i < count; i++) {
             src = field_80111FF8[target_id].frames + i * SCENE_FRAME_WORDS;

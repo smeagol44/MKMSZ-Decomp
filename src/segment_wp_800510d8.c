@@ -1,9 +1,9 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_80030E98(u16, short);
+extern void animation_play_primary(u16, short);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern byte field_8009F988[];
 void func_800510D8(void)
 {
@@ -11,11 +11,11 @@ void func_800510D8(void)
     func_800572C4(actor);
     func_80057478(g_current_controller->actor);
     actor_clear_motion(actor);
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
     actor->step = 0;
     if (g_current_controller == g_player_controller)
-        func_80001F8C(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
+        pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
     func_80053028(0, 0, 0, 0);
     controller_wait(30);
     if (g_current_controller->actor->render & 0x10)
@@ -23,6 +23,6 @@ void func_800510D8(void)
     else
         g_current_controller->arg0 = -0x39999;
     player_set_horizontal_velocity((byte *)g_current_controller->actor, g_current_controller->arg0);
-    func_80030E98(6, 0x20);
+    animation_play_primary(6, 0x20);
     func_800328FC(g_current_controller->actor);
 }

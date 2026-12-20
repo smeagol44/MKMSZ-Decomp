@@ -9,7 +9,7 @@ typedef struct {
     int field225C;
 } Field800C2568;
 extern Field800C2568 *field_800C2568;
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 void func_802F1D70(void)
 {
     field_80111FF8[678].y += 0xAE;
@@ -18,5 +18,5 @@ void func_802F1D70(void)
     field_800C2568->field21A4 = 0x800;
     field_800C2568->field225C = 0x800;
     D_802E729C->fieldCAC += 0xAE;
-    func_80028564();
+    controller_exit_current();
 }

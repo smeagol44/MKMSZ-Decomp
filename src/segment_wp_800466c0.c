@@ -24,9 +24,9 @@ void func_800466C0(void)
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
-    func_8002FE54(1, 13);
-    func_80031070(2);
+    animation_select_stream(1, 13);
+    animation_play_phase(2);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->texture102);
-    func_80028564();
+    controller_exit_current();
 }

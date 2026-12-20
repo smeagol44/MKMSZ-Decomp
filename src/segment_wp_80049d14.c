@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern int func_8002B690(Actor *);
 extern void install_action(Controller *p, Process entry);
 void func_80049D14(u16 mode, Process entry)
@@ -15,14 +15,14 @@ void func_80049D14(u16 mode, Process entry)
             { int m; r = g_player_controller->field6B2; r |= g_player_controller->field6B0; m = -((g_player_controller->field69C & 0x100) == 0); r &= m; }
         g_current_controller = c;
         if (r)
-            func_80028564();
+            controller_exit_current();
         break;
     case 1:
         c = g_current_controller->field68C;
         if (c->field6BE & 0x1C)
-            func_80028564();
+            controller_exit_current();
         break;
     }
     install_action(g_current_controller->field68C, entry);
-    func_80028564();
+    controller_exit_current();
 }

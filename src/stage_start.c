@@ -16,7 +16,7 @@ extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
-extern void *func_80070710(void *, int, int);
+extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
@@ -24,7 +24,7 @@ extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void),
-    func_8004DBF0(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
+    actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void func_800615D8(int), func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_80080A88(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_8009A8CC, field_802C1A8C, field_800C255A;
@@ -85,7 +85,7 @@ void func_8000E0E0(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F1AE0 - field_802F1A80;
-        func_80070710(field_802F1A80, 0, size);
+        fill_bytes_signed_count(field_802F1A80, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x64));
@@ -166,7 +166,7 @@ void func_8000E0E0(void)
     controller_clone_alloc(0x15, overlay_target_802EEF28);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_800615D8(0);
@@ -179,7 +179,7 @@ void func_8000E0E0(void)
     field_802C1870[11] = 1;
     func_80080A88(0x210, 1, (int)field_802C1870);
     controller_clone_alloc(0x75, func_80017024);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern void overlay_target_802EFFA8(void), overlay_target_802EFBE4(void);
@@ -229,7 +229,7 @@ void func_8000E800(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F5E50 - field_802F5E20;
-        func_80070710(field_802F5E20, 0, size);
+        fill_bytes_signed_count(field_802F5E20, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x34));
@@ -317,7 +317,7 @@ void func_8000E800(void)
     controller_clone_alloc(0x15, func_80063C3C);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_8007FCBC(field_800A5FA6 * 120 / 100);
@@ -339,7 +339,7 @@ void func_8000E800(void)
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, func_80017024);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern short field_8009AFF6;
@@ -394,7 +394,7 @@ void func_8000F004(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F6A20 - field_802F6860;
-        func_80070710(field_802F6860, 0, size);
+        fill_bytes_signed_count(field_802F6860, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         if (g_stage_selector != 9) {
@@ -480,7 +480,7 @@ void func_8000F004(void)
     controller_clone_alloc(0x15, func_8006363C);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     func_800615D8(0);
@@ -497,7 +497,7 @@ void func_8000F004(void)
         controller_clone_alloc(0x75, func_80017024);
     else
         controller_clone_alloc(0x75, func_8001710C);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern void overlay_target_802ED0F8(void);
@@ -538,7 +538,7 @@ void func_8000F7D0(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F2EB0 - field_802F2DD0;
-        func_80070710(field_802F2DD0, 0, size);
+        fill_bytes_signed_count(field_802F2DD0, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x73));
@@ -627,7 +627,7 @@ void func_8000F7D0(void)
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     display_wait_for_swap_idle(0);
     if (g_stage_selector == 6) texture_mode = 0;
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     if (g_stage_selector != 6) {
@@ -640,7 +640,7 @@ void func_8000F7D0(void)
     field_8009A9D0 = 1;
     field_800C255A = 0;
     controller_clone_alloc(0x75, func_80017024);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern void overlay_target_802ED538(void), overlay_target_802EDBAC(void);
@@ -703,7 +703,7 @@ void func_8000FF28(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F2720 - field_802F26D0;
-        func_80070710(field_802F26D0, 0, size);
+        fill_bytes_signed_count(field_802F26D0, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x4D));
@@ -774,7 +774,7 @@ void func_8000FF28(void)
     display_wait_for_swap_idle(0);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
     scene_load_auxiliary_model();
@@ -828,7 +828,7 @@ void func_8000FF28(void)
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, func_80017024);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern byte field_802F18C0[], field_802F1930[], overlay_end_802F1930[], field_800B3890[], field_800B3A54[];
@@ -870,7 +870,7 @@ void func_800108FC(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F1930 - field_802F18C0;
-        func_80070710(field_802F18C0, 0, size);
+        fill_bytes_signed_count(field_802F18C0, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x39));
@@ -961,7 +961,7 @@ void func_800108FC(void)
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
     difficulty = field_800A5FA8;
@@ -979,5 +979,5 @@ void func_800108FC(void)
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, func_80017024);
-    func_80028564();
+    controller_exit_current();
 }

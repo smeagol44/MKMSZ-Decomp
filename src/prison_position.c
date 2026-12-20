@@ -42,5 +42,5 @@ void func_802F03A4(void)
         controller_wait(120);
         POSITION -= 1000U;
     }
-    func_80028564();
+    controller_exit_current();
 }

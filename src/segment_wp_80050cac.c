@@ -20,6 +20,6 @@ void func_80050CAC(void)
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 0x800;
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 0x24000, -0xF0A3D, 0x8EE1, 4, 0x1E);
+    actor_run_airborne_motion(g_current_controller->actor, 0x24000, -0xF0A3D, 0x8EE1, 4, 0x1E);
     func_80054158();
 }

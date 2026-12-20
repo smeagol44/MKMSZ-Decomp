@@ -11,10 +11,10 @@ extern short field_800C255A;
 extern byte *field_801AE470;
 extern byte field_801AE580[];
 extern u16 g_stage_selector;
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
-extern void func_8000D8DC(void), func_80037CA0(void), func_8004E904(void), func_80039564(void);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
+extern void func_8000D8DC(void), camera_shake_single_tick(void), func_8004E904(void), func_80039564(void);
 extern void func_8002E1FC(Controller *, short *);
-extern int func_8002FE90(Controller *, int, int, int);
+extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
 extern void func_802EDF50(void), earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
@@ -184,11 +184,11 @@ void func_802F2038(void)
         /* The ROM keeps this 9 in a long-lived register (t1) at the i != 9 test below. */
         nine = 9;
         if (sp2C && result == 1)
-            func_80028564();
+            controller_exit_current();
         i = 3;
         n = r[3];
         if (g_player_controller->action == 0x502)
-            func_80028564();
+            controller_exit_current();
         if ((result == field_80111FF8[tbl[3]].field3A - 1) | (result == 0)) {
             while (ABS_X(n) > 0x190 || !NEAR_Y(n, 0xC9))
                 controller_wait(1);
@@ -233,9 +233,9 @@ void func_802F2038(void)
             if (r[0] != 0) {
                 g_current_controller->args[6] = 1;
                 g_current_controller->args[7] = 1;
-                controller_clone_alloc(0x15, func_80037CA0);
+                controller_clone_alloc(0x15, camera_shake_single_tick);
             } else if ((player_actor->y >> 8) == field_800C2568[r[1]].field4) {
-                func_8002B05C(player_actor, (int)field_8009F988);
+                actor_set_input_map(player_actor, (int)field_8009F988);
                 field_800BF308 = 1;
                 actor_clear_motion(player_actor);
                 g_player_controller->args[6] = (u32)r;
@@ -261,8 +261,8 @@ void func_802F2038(void)
                 }
                 if (!dropped && g_player_controller->field6B2 != 0 &&
                     (g_player_controller->action != 0x308 ||
-                     ((d = func_8002FE90(g_player_controller, 0, 0x1A, 2)) == -1 &&
-                      func_8002FE90(g_player_controller, 0, 0x1B, 2) == d)) &&
+                     ((d = animation_find_cursor_word(g_player_controller, 0, 0x1A, 2)) == -1 &&
+                      animation_find_cursor_word(g_player_controller, 0, 0x1B, 2) == d)) &&
                     actor_bottom_fixed(player_actor) - (player_actor->fieldD8 << nine) > field_800C2568[r[1]].field4 << 8) {
                     actor_clear_motion(player_actor);
                     player_actor->y = player_actor->field3C = field_800C2568[r[1]].field4 << 8;
@@ -275,7 +275,7 @@ void func_802F2038(void)
                             if (result >= 0x1D && result <= 0x1E &&
                                 (player_actor->y >> 8) == field_800C2568[r[1]].field4) {
                                 actor_clear_motion(player_actor);
-                                func_8002B05C(player_actor, (int)field_8009F988);
+                                actor_set_input_map(player_actor, (int)field_8009F988);
                                 field_800BF308 = 1;
                                 g_player_controller->args[6] = result - 0x1C;
                                 install_action(g_player_controller, func_802F1F00);
@@ -283,7 +283,7 @@ void func_802F2038(void)
                             if (result == 0x1F) {
                                 g_player_controller->args[1] = field_800C2568[r[1]].field4 << 8;
                                 install_action(g_player_controller, func_802F1BF4);
-                                func_80028564();
+                                controller_exit_current();
                             }
                         } else {
                             g_player_controller->field6B2 = 1;
@@ -291,8 +291,8 @@ void func_802F2038(void)
                             g_player_controller->args[6] = field_800C2568[r[1]].field0 << 8;
                             dropped = 1;
                             g_player_controller->saved_entry = func_8004E904;
-                            func_8002E078((int)func_8004E904, g_player_controller);
-                            func_80001F8C(5, 0x3C, 6, 3, 0, 6, 5, 2);
+                            actor_install_reaction((int)func_8004E904, g_player_controller);
+                            pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
                         }
                     }
                 }

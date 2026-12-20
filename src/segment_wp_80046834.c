@@ -2,7 +2,7 @@
 #include "restart.h"
 extern void texture_release(int id);
 extern void actor_list_remove(Actor *a, Actor **head);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern int func_8002BA04(int, int);
@@ -29,5 +29,5 @@ void func_80046834(void)
     }
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->texture102);
-    func_80028564();
+    controller_exit_current();
 }

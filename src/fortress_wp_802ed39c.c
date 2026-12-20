@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Actor *field_802C1900;
 extern void controller_wait(int ticks);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 
 void func_802ED39C(void)
 {
@@ -27,5 +27,5 @@ void func_802ED39C(void)
     next:
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

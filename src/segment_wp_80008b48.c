@@ -1,5 +1,5 @@
 #include "actors.h"
-extern u32 func_80034B14(Controller *c);
+extern u32 controller_other_player_action(Controller *c);
 extern short field_8009AFF6;
 extern byte field_800BF2E4;
 extern u16 field_802E82B0;
@@ -17,7 +17,7 @@ void func_80008B48(void)
     *(u32 *)&c->saved_entry |= 0x40000000;
     if (flag == 0 && field_800BF2E4 == 0 && c->field654 != 0 &&
         !(g_player_controller->field6BC & 0x1000) && field_802E82B0 == 0) {
-        do { id = func_80034B14(c); } while (0);
+        do { id = controller_other_player_action(c); } while (0);
         if (id != 0) {
             c = g_current_controller;
             if (c->field6A4 != id &&

@@ -21,16 +21,15 @@ extern Floor *field_800C2568;
 extern Rope *field_80111FF0;
 extern Block *field_802E729C;
 extern void func_80025230(void);
-int func_80025498(Block *, Actor *, Controller *);
+int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int func_800258FC(Rope *, Actor *, int, Controller *);
 extern int func_80025ED4(Floor *, Actor *, Controller *, int);
 extern void func_80027D50(void *);
 
 #define FLOOR_FLAGS(i) (*(u32 *)((u32)field_800C2568 + (i) * sizeof(Floor) + 0x94))
-#define CONTACT(c) (*(short *)(c)->pad6AE)
 #define WORD_AT(p, n) (*(int *)((byte *)(p) + (n)))
 
-void func_80024BA8(Actor *actor, int arg1, int arg2)
+void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
 {
     int i, found = 0;
     Controller *c;
@@ -97,10 +96,10 @@ void func_80024BA8(Actor *actor, int arg1, int arg2)
             }
         }
     }
-    CONTACT(c) = 0;
+    c->side_contact = 0;
     if (!(actor->flags & 0x8000)) {
         for (i = 0; i < D_802C0D58; i++) {
-            if (field_800C2458[i] && func_80025498(&field_802E729C[i], actor, c))
+            if (field_800C2458[i] && actor_resolve_block_contact(&field_802E729C[i], actor, c))
                 break;
         }
     }
@@ -113,7 +112,7 @@ void func_80024BA8(Actor *actor, int arg1, int arg2)
     }
 }
 
-int func_80025370(Actor *a, Actor *b)
+int actor_pair_spans_block(Actor *a, Actor *b)
 {
     int i, left, right, top, bottom;
     /* The only writes are consecutive edge values to sp+0. */
@@ -152,7 +151,7 @@ extern void func_80034B38(Actor *, int);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define FIXED(x) ((int)((u32)(x) << 8))
 
-int func_80025498(Block *block, Actor *actor, Controller *c)
+int actor_resolve_block_contact(Block *block, Actor *actor, Controller *c)
 {
     /* Stock leaves sp+0x10 through sp+0x3F untouched. */
     byte unused[0x30];
@@ -219,7 +218,7 @@ int func_80025498(Block *block, Actor *actor, Controller *c)
             actor->x = actor->field38;
             return 1;
         }
-        CONTACT(c) = 1;
+        c->side_contact = 1;
         actor->x = actor->field38 = FIXED(left - 1);
         if (c->field6B0) {
             if (WORD_AT(c->field644, 0x65C) > 0)
@@ -235,7 +234,7 @@ int func_80025498(Block *block, Actor *actor, Controller *c)
             actor->x = actor->field38;
             return 1;
         }
-        CONTACT(c) = 1;
+        c->side_contact = 1;
         actor->x = actor->field38 = FIXED(right + 1);
         if (c->field6B0) {
             if (WORD_AT(c->field644, 0x65C) < 0)

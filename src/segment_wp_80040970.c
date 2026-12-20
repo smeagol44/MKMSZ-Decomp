@@ -12,7 +12,7 @@ void func_80040970(void)
         g_current_controller->actor->x -= 0x5C00;
     else
         g_current_controller->actor->x += 0x5C00;
-    func_8002FE54(1, 3);
+    animation_select_stream(1, 3);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }

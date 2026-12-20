@@ -90,7 +90,7 @@ void func_8006D204(void)
     bridge_802F1E40.field34[1] = (int)(SCALED(field_802ECD70[9].y) + field_802C1900->y - 0x1200) >> 8;
     bridge_802F1E40.field34[2] = 0;
     bridge_802F1E40.field24 = 7;
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8006EB8C(void)
@@ -130,7 +130,7 @@ void func_8006EB8C(void)
                 else
                     g_player_controller->args[6] = 2;
                 if ((g_player_controller->action & ~1) != 0x700 || !g_player_controller->field654)
-                    func_8002E078((int)func_8004FD64, g_player_controller);
+                    actor_install_reaction((int)func_8004FD64, g_player_controller);
                 else
                     controller_clone_alloc(0x15, bridge_802F0DF8);
             }

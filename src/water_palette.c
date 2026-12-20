@@ -34,5 +34,5 @@ void water_cycle_actor_palettes(void)
     palette_release(first);
     palette_release(second);
     APPLY(saved);
-    func_80028564();
+    controller_exit_current();
 }

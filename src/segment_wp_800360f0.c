@@ -16,5 +16,5 @@ void fall_clamp_player_to_trigger(void)
         if (correction < 0) player_actor->x += correction;
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

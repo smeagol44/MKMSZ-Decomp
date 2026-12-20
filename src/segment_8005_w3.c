@@ -4,7 +4,7 @@
 #include "restart.h"
 extern void func_80003B54(void);
 extern void func_80008B48(void);
-extern void func_8003044C(void);
+extern void animation_seek_before_terminator(void);
 extern void func_80032D28(void);
 extern int func_80055FBC(void);
 extern void func_80056D50(void);
@@ -25,7 +25,7 @@ extern byte *field_801AE714;
 extern Actor *field_802C18F4;
 
 /* Observed: process body; arg0 selects an animation (passed as a short to
- * func_8002FE54) and 0x22 disables the input checks in the second loop. */
+ * animation_select_stream) and 0x22 disables the input checks in the second loop. */
 void func_80054218(int arg0)
 {
     u16 id;
@@ -37,15 +37,15 @@ void func_80054218(int arg0)
     }
     id = g_current_controller->actor->field78;
     if ((id != 0x12) & (id != 0x1C) && g_current_controller->field654 == 0) {
-        func_80030378(0x1E);
-        func_80031070(4);
+        animation_select_second_phase(0x1E);
+        animation_play_phase(4);
         func_80056D50();
     }
     if (g_current_controller->actor->field78 == 0xC)
         func_80064D08(0x14B, 2, 0, func_80064FA4());
     func_80032D28();
     if ((u16)func_80055FBC() == 0x4000) {
-        func_8002FE54(0, arg0);
+        animation_select_stream(0, arg0);
         animation_rate_init(2);
         while (1) {
             if (*(int *)g_current_controller->stream == 0) {
@@ -61,14 +61,14 @@ void func_80054218(int arg0)
     }
     if (*g_current_controller->input & 0x4000) {
         func_80032D28();
-        func_8002FE54(0, 4);
-        func_8003044C();
+        animation_select_stream(0, 4);
+        animation_seek_before_terminator();
         animation_advance((byte *)g_current_controller->actor);
         g_current_controller->request = 0x12;
         RESUME(pickup_action);
         return;
     }
-    func_8002FE54(0, arg0);
+    animation_select_stream(0, arg0);
     animation_rate_init(2);
     while (1) {
         animation_rate_advance();
@@ -108,11 +108,11 @@ void func_8005601C(void)
     if (stage_id == 0) {
         palette = palette_acquire(pickup_resources + (pal = 0x8E18), 0x100, 0);
         if (palette < 0)
-            func_80028564();
+            controller_exit_current();
         texture = texture_acquire(0x41, 0x44);
         if (texture < 0) {
             palette_release(palette);
-            func_80028564();
+            controller_exit_current();
         }
         base = pickup_resources;
         field_802C18F4 = actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
@@ -121,11 +121,11 @@ void func_8005601C(void)
     } else {
         palette = palette_acquire(field_801AE714 + (pal = 0x372FC), 0x100, 0);
         if (palette < 0)
-            func_80028564();
+            controller_exit_current();
         texture = texture_acquire(0x3C, 0x44);
         if (texture < 0) {
             palette_release(palette);
-            func_80028564();
+            controller_exit_current();
         }
         base = field_801AE714;
         field_802C18F4 = actor_from_selector((u32 *)(base + 0x124), 0, base, 1);
@@ -184,7 +184,7 @@ void func_8005601C(void)
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release((short)g_current_controller->actor->texture_copy);
     palette_release(g_current_controller->actor->palette + 0x80);
-    func_80028564();
+    controller_exit_current();
 }
 
 /* View of the Controller words at 0x680-0x693 (actors.h keeps 0x688-0x693 as padding). */
@@ -213,7 +213,7 @@ void func_80057478(Actor *a)
     if (id == 0x15) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
@@ -229,7 +229,7 @@ void func_80057478(Actor *a)
     } else if (id == 0x16) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
@@ -245,7 +245,7 @@ void func_80057478(Actor *a)
     } else if (id == 0x17) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
@@ -261,7 +261,7 @@ void func_80057478(Actor *a)
     } else if (id == 0x18) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
@@ -279,7 +279,7 @@ void func_80057478(Actor *a)
         y = *(int *)(field_800C2568 + y * 0xB8 + 4) << 8;
         a->base = field_802E7DC4;
         g_current_controller->actor->field78 = 0xE;
-        func_8002FE54(0, 0);
+        animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;

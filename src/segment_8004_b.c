@@ -7,7 +7,7 @@ extern void texture_release(int id);
 extern int evaluate_power_tier(int);
 extern int field_80111FD4;
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
-extern void func_8004D134(byte *actor, short x, short y);
+extern void actor_flip_and_offset(byte *actor, short x, short y);
 extern int func_8002B72C(Controller *, int);
 
 int func_8004A22C(void)
@@ -56,7 +56,7 @@ void func_8004D0F0(byte *arg0, short arg1)
     u16 temp_s1;
 
     temp_s1 = (*(u16 *)((byte *)arg0 + 0x30));
-    func_8004D134(arg0, arg1, 0);
+    actor_flip_and_offset(arg0, arg1, 0);
     (*(u16 *)((byte *)arg0 + 0x30)) = temp_s1;
 }
 

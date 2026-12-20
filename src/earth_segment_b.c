@@ -22,14 +22,14 @@ void earth_rope_hit_reaction(void)
      * unconditional write through this pointer after the hit reaction. */
     companion = g_current_controller->field650;
     companion->flags |= 0x20;
-    func_8002FE54(0U, 0x30);
+    animation_select_stream(0U, 0x30);
     animation_advance((byte *) player_actor);
     controller_wait(4);
     animation_advance((byte *) player_actor);
     controller_wait(4);
     animation_advance((byte *) player_actor);
     controller_wait(4);
-    func_8002FE54(0U, 0x28);
+    animation_select_stream(0U, 0x28);
     g_current_controller->stream += 0x10;
     animation_rate_init(2U);
     g_current_controller->request = 1;

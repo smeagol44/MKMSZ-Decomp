@@ -33,7 +33,7 @@ void func_80069DBC(void)
             x = field_802C1900->x;
             g_player_controller->saved_entry = func_8004F280;
             g_player_controller->args[6] = x;
-            func_8002E078((int)func_8004F280, g_player_controller);
+            actor_install_reaction((int)func_8004F280, g_player_controller);
             field_800C11CC->args[0] = 5;
             triggered = 1;
         }

@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80030E98(u16 ticks, short index);
+extern void animation_play_primary(u16 ticks, short index);
 extern void func_80053028(int, int, int, int);
 extern void func_800572C4(Actor *), func_80057980(void);
 
@@ -10,6 +10,6 @@ void func_80068D14(void)
     func_80053028(2, 0, 0, 0);
     gameplay_sfx_wrapper(0x11, 0, func_80064FA4());
     func_80057980();
-    func_80030E98(4, 0x1C);
+    animation_play_primary(4, 0x1C);
     func_800328FC(g_current_controller->actor);
 }

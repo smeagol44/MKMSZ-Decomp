@@ -20,7 +20,7 @@ void func_8005DDF8(void)
     Actor *source = g_current_controller->actor;
     Actor *copy = actor_alloc();
     if (!copy)
-        func_80028564();
+        controller_exit_current();
     actor_copy(copy, g_current_controller->actor);
     actor_list_insert(copy, &active_actors);
 

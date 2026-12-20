@@ -25,8 +25,9 @@ extern int actor_bottom_fixed(Actor *);
     sprite.mode = 0x404240; \
 }
 
-/* Both callers read the signed word at actor +0x0C. */
-void func_8001A8E0(Actor *actor, int unused)
+/* The regular path submits a flattened black quad. The stage-9 branch
+ * below subtracts the bottom extent and reverses the vertical ordering. */
+void actor_draw_flat_black_quad(Actor *actor, int unused)
 {
     Transform transform;
     Sprite sprite;
@@ -37,7 +38,7 @@ void func_8001A8E0(Actor *actor, int unused)
     if ((actor->flags & 0x2010) == 0x10) {
         transform_copy_current(&transform);
         field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
-        field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8) + (u32)field_802C0F70;
+        field_800B7598[1] = (actor->sprite_y >> 8) + (u32)field_802C0F70;
         field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
         transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);
         transform_install_translation(&transform);
@@ -58,7 +59,7 @@ void func_8001A8E0(Actor *actor, int unused)
     }
 }
 
-void func_8001AAE8(Actor *actor, int unused)
+void actor_draw_inverted_quad(Actor *actor, int unused)
 {
     Transform transform;
     Sprite sprite;
@@ -69,7 +70,7 @@ void func_8001AAE8(Actor *actor, int unused)
     if (actor->flags & 0x10) {
         transform_copy_current(&transform);
         field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
-        field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8)
+        field_800B7598[1] = (actor->sprite_y >> 8)
             - ((actor_bottom_fixed(actor) >> 8) - (actor->y >> 8)) + (u32)field_802C0F70;
         field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
         transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);

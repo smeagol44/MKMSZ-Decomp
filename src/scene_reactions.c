@@ -53,7 +53,7 @@ void func_8006E82C(void)
                     triggered = 1;
                     g_player_controller->args[7] = 1;
                     g_player_controller->saved_entry = D_8004F468;
-                    func_8002E078((int)D_8004F468, g_player_controller);
+                    actor_install_reaction((int)D_8004F468, g_player_controller);
                 } else {
                     if (frame >= 13) {
                         triggered = 1;
@@ -63,7 +63,7 @@ void func_8006E82C(void)
                     }
                     g_player_controller->args[7] = frame;
                     g_player_controller->saved_entry = func_8004F7F8;
-                    func_8002E078((int)func_8004F7F8, g_player_controller);
+                    actor_install_reaction((int)func_8004F7F8, g_player_controller);
                 }
             }
         }

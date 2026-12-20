@@ -11,7 +11,7 @@ void func_8003F820(void)
     Actor *partner;
     int i;
     func_80032880(a);
-    func_8002FE54(1, 10);
+    animation_select_stream(1, 10);
     animation_advance((byte *)a);
     controller_wait(6);
     animation_advance((byte *)a);
@@ -24,7 +24,7 @@ void func_8003F820(void)
     saved = g_current_controller;
     partner = saved->field648;
     g_current_controller = partner->field4;
-    func_8002FE54(1, 5);
+    animation_select_stream(1, 5);
     g_current_controller = saved;
     for (i = 0; i < 3; i++) {
         func_80044B34(0x6E00, 0);
@@ -46,6 +46,6 @@ void func_8003F820(void)
     install_action(partner->field4, func_8003F3A4);
     controller_wait(30);
 end:
-    func_80030378(0x4B);
-    func_80031070(6);
+    animation_select_second_phase(0x4B);
+    animation_play_phase(6);
 }

@@ -5,7 +5,7 @@ extern int *field_800AF340[];
 extern u16 field_802ECD88;
 extern void func_80003E68(void);
 extern u16 func_8002BA04(int a, u16 b);
-extern void func_800303D8(void);
+extern void animation_skip_phase(void);
 extern void func_80045EFC(void);
 extern void func_8004611C(void);
 extern void func_8004621C(void);
@@ -20,8 +20,8 @@ void func_80046318(void)
     Actor *actor = g_current_controller->actor;
 
     func_80032880(actor);
-    func_8002FE54(1, 8);
-    func_80031070(4);
+    animation_select_stream(1, 8);
+    animation_play_phase(4);
     func_80064C18(0x1C9, 0, func_80064FA4());
     do {
         if (++pulse == 4) {
@@ -33,7 +33,7 @@ void func_80046318(void)
             hit = func_8002BA04(field_800AF340[actor->field78][0x17], 0);
         if (hit == 0x8000 && field_802ECD88 == 0) {
             g_player_controller->field680 = (u32)g_current_controller;
-            func_8002E078((int)func_80045EFC, g_player_controller);
+            actor_install_reaction((int)func_80045EFC, g_player_controller);
             break;
         }
     } while (++tick < 30);
@@ -50,7 +50,7 @@ void func_80046318(void)
             hit = func_8002BA04(field_800AF340[actor->field78][0x17], 0);
             if (hit == 0x8000 && field_802ECD88 == 0) {
                 g_player_controller->field680 = (u32)g_current_controller;
-                func_8002E078((int)func_80045EFC, g_player_controller);
+                actor_install_reaction((int)func_80045EFC, g_player_controller);
             }
         }
         animation_rate_advance();
@@ -59,9 +59,9 @@ void func_80046318(void)
 
     controller_wait(34);
     func_80064D78(0x1C9);
-    func_80030378(0x49);
-    func_800303D8();
-    func_80031070(4);
+    animation_select_second_phase(0x49);
+    animation_skip_phase();
+    animation_play_phase(4);
     if (hit == 0x8000 && field_802ECD88 == 0) {
         RESUME_WITH_TARGET(func_80003E68);
     }

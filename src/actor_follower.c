@@ -29,7 +29,7 @@ void func_80048604(void)
         } while (((distance >= 300) & (projectile == 0)) ||
                  owner->action == 0x21 || *(short *)&amulet_flag != 0);
 
-        func_8002FE54(1, 5);
+        animation_select_stream(1, 5);
         if (projectile)
             g_current_controller->stream += 8;
         func_80064C18(0x1E6, 0, func_80064FA4());
@@ -65,7 +65,7 @@ void func_80048604(void)
         } while ((((distance < 300) | (projectile != 0)) || ticks < 20) &&
                  owner->action != 0x21 && *(short *)&amulet_flag == 0);
         func_80064D78(0x1E6);
-        func_80030378(0x46);
-        func_80031070(3);
+        animation_select_second_phase(0x46);
+        animation_play_phase(3);
     }
 }

@@ -11,6 +11,8 @@ extern int animation_advance(byte *);
 extern Controller controller_pool[];
 extern void context_save(byte *);
 
+/* The loop writes 64 links then terminates a 65th record. The sentinel
+ * is separate. This does not establish a safe live gameplay count. */
 void controller_pool_init(void)
 {
     int i;
@@ -122,7 +124,9 @@ Controller *controller_find_masked(u16 type, u16 mask)
     return 0;
 }
 
-void func_80028564(void)
+/* Hand dispatch back the predecessor so its next step finds the successor.
+ * Context restore does not return here. Keep the unmatched-target spin. */
+void controller_exit_current(void)
 {
     Controller *target = g_current_controller;
     Controller *current = &controller_sentinel;
@@ -151,21 +155,30 @@ extern void func_80028834(void);
 extern u32 saved_entry_count;
 extern Process saved_entries[];
 
-/* A resumed process can unlink itself. Always reload the cursor after a switch. */
+enum {
+    SCHEDULER_RESTRICTED_MODE = 3,
+    SCHEDULER_RESTRICTED_CLASS = 0x400,
+    SCHEDULER_CLASS_MASK = 0xFF00,
+    SAVED_ENTRY_SLOTS = 16
+};
+
+/* Reload the cursor after a switch. Normal dispatch subtracts the extra
+ * ticks and saturates expired waits at zero. Restricted dispatch instead
+ * resumes one class only on the exact transition from one to zero. */
 void controller_dispatch(void)
 {
     short i;
 
     g_current_controller = &controller_sentinel;
     func_80028834();
-    if (scheduler_mode < 3) {
+    if (scheduler_mode < SCHEDULER_RESTRICTED_MODE) {
         while (g_current_controller->next) {
             g_current_controller = g_current_controller->next;
             g_current_controller->wait_ticks -= (short)(scheduler_extra + 1);
             if ((short)g_current_controller->wait_ticks <= 0) {
                 g_current_controller->wait_ticks = 0;
                 saved_entry_count = 0;
-                for (i = 0; i < 16; i++)
+                for (i = 0; i < SAVED_ENTRY_SLOTS; i++)
                     saved_entries[i] = 0;
                 func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);
             }
@@ -173,7 +186,7 @@ void controller_dispatch(void)
     } else {
         while (g_current_controller->next) {
             g_current_controller = g_current_controller->next;
-            if ((g_current_controller->type & 0xFF00) == 0x400 &&
+            if ((g_current_controller->type & SCHEDULER_CLASS_MASK) == SCHEDULER_RESTRICTED_CLASS &&
                 --g_current_controller->wait_ticks == 0)
                 func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);
         }
@@ -240,7 +253,9 @@ void actor_clear_2000(void) { g_current_controller->actor->flags &= ~0x2000; }
 void actor_set_20(void)     { g_current_controller->actor->flags |= 0x20; }
 void actor_clear_20(void)   { g_current_controller->actor->flags &= ~0x20; }
 
-void func_80031070(u16 ticks)
+/* Round odd delays above one down. Phase end takes precedence even when
+ * the same result also carries the normal yield bits (e.g. 0x4002). */
+void animation_play_phase(u16 ticks)
 {
     Actor *actor = g_current_controller->actor;
     int result;
@@ -256,7 +271,9 @@ extern int view_scale, view_divisor;
 /* +0x14 is the start of the observed three-word translation. */
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
 
-int func_80035260(Actor *a)
+/* Scale the half-screen before adding the fixed margin. Only X and Y
+ * are compared and equality is still inside. */
+int actor_outside_padded_view(Actor *a)
 {
     int xlimit = view_scale * 160 / view_divisor;
     int ylimit = view_scale * 120 / view_divisor;

@@ -1,6 +1,6 @@
 #include "actors.h"
 extern int func_80015F80(unsigned int n);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
@@ -49,5 +49,5 @@ void func_802ED5E8(void)
     field_80111E08[7] = 0;
     field_800EEC1C = 0;
     view_scale = saved_scale;
-    func_80028564();
+    controller_exit_current();
 }

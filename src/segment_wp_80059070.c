@@ -18,7 +18,7 @@ void func_80059070(void)
     func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61E;
-    func_8002FE54(0, 0x31);
+    animation_select_stream(0, 0x31);
     animation_rate_init(2);
     y -= 0xD200;
     actor->phase = -0x70000;

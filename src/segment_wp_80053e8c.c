@@ -15,19 +15,19 @@ void func_80053E8C(void)
     if (t == 9 || t == 10 || (t == 20 || t == 13) || (t == 19 || t == 17) || t == 14) {
         controller_wait(60);
         a->palette = palette_acquire(a->base + field_800B1538[a->field78] + 4, 256, 0) - 128;
-        func_8002FE54(0, 50);
+        animation_select_stream(0, 50);
         if (a->field78 == 17) {
             func_80081148(1);
             func_80080A88(0x235, 1, (int)field_802C1870);
         }
         gameplay_sfx_wrapper(71, 0, func_80064FA4());
-        func_80031070(6);
+        animation_play_phase(6);
         field_801AE724[a->fieldF8].count--;
         actor_list_remove(a, &active_actors);
-        func_80028564();
+        controller_exit_current();
     }
     gameplay_sfx_wrapper(71, 0, func_80064FA4());
     field_801AE724[a->fieldF8].count--;
     actor_list_remove(a, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

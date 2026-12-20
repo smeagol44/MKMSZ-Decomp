@@ -1,11 +1,11 @@
-#include "actors.h"
-extern byte *func_8002FE54(u16, short);
-void func_80030378(short index)
+#include "animation_frames.h"
+extern byte *animation_select_stream(u16, short);
+void animation_select_second_phase(short index)
 {
-    Controller *c;
-    byte *p;
-    func_8002FE54(0, index);
-    c = g_current_controller;
-    while (p = c->stream, c->stream = p + 4, *(u32 *)p)
+    Controller *controller;
+    byte *cursor;
+    animation_select_stream(ANIMATION_PRIMARY, index);
+    controller = g_current_controller;
+    while (cursor = controller->stream, controller->stream = cursor + 4, *(u32 *)cursor)
         ;
 }

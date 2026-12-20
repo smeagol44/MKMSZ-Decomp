@@ -6,7 +6,7 @@ extern int actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[], field_800C2458[];
 extern short field_802F5C2C[], field_802F5C58[];
-extern void func_80035578(void), func_80036964(void), func_80037CA0(void);
+extern void func_80035578(void), func_80036964(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -56,7 +56,7 @@ extern ViewB8 *field_80111FF0, D_80111530[];
     g_current_controller->args[7] = (u32)D_80111530; \
     controller_clone_alloc(0x180, func_80036964); \
     controller_clone_alloc(0x15, earth_run_later_lift_sequence); \
-    func_80028564()
+    controller_exit_current()
 
 void earth_run_first_lift(void)
 {
@@ -148,7 +148,7 @@ void earth_run_first_lift(void)
                     g_player_controller->field654 = 0;
                     g_player_controller->action = 0x502;
                     player_actor->flags |= 0x20;
-                    func_8002B05C(player_actor, (int)field_8009F988);
+                    actor_set_input_map(player_actor, (int)field_8009F988);
                     field_800BF308 = 1;
                 }
             }
@@ -160,7 +160,7 @@ void earth_run_first_lift(void)
         func_80064C18(0xA8, 0, func_800650EC(PLATFORM.x));
         g_current_controller->args[6] = 1;
         g_current_controller->args[7] = 2;
-        controller_clone_alloc(0x15, func_80037CA0);
+        controller_clone_alloc(0x15, camera_shake_single_tick);
     }
     field_80111FF8[0xBC].y = 0x73;
     field_80111FF8[0xDB].y = 0x73;

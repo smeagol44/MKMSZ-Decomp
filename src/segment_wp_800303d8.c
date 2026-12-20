@@ -1,10 +1,10 @@
 #include "actors.h"
-void func_800303D8(void)
+void animation_skip_phase(void)
 {
-    Controller *c = g_current_controller;
-    byte *p;
+    Controller *controller = g_current_controller;
+    byte *cursor;
     do {
-        p = c->stream;
-        c->stream = p + 4;
-    } while (*(u32 *)p);
+        cursor = controller->stream;
+        controller->stream = cursor + 4;
+    } while (*(u32 *)cursor);
 }

@@ -13,7 +13,7 @@ void func_80044BEC(void)
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }

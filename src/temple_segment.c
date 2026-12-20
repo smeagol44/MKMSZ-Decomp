@@ -16,13 +16,13 @@ void func_802EDF2C(void)
     controller_wait(0x3C);
     g_player_controller->saved_entry = func_802EDDAC;
     install_action(g_player_controller, func_802EDDAC);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_802EEED0(void)
 {
     g_current_controller->field69C = -0x21524111;
-    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     actor_clear_motion(g_current_controller->actor);
     controller_wait(0x2710);
 }

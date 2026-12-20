@@ -1,14 +1,14 @@
-#include "actors.h"
+#include "animation_frames.h"
 
-int func_8002FE90(Controller *c, u16 flag, short index, short count)
+int animation_find_cursor_word(Controller *c, u16 bank, short index, short count)
 {
     Actor *a = c->actor;
     int *table = (int *)a->base;
     int *list;
     short i;
 
-    if (flag)
-        table = (int *)(a->base + 0x104);
+    if (bank)
+        table = (int *)(a->base + ANIMATION_SECOND_TABLE);
     list = (int *)(a->base + table[index]);
     for (i = 0; i < count; i++) {
         if (c->stream == (byte *)&list[i])

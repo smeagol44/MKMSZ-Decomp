@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void func_80032880(Actor *);
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16);
 extern void controller_wait(int);
 extern signed char func_80064FA4(void);
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
@@ -19,8 +19,8 @@ void func_800429BC(void)
     func_80032880(g_current_controller->actor);
     func_80064D08(0x17f, 3, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_8002FE54(1, 6);
-    func_80031070(4);
+    animation_select_stream(1, 6);
+    animation_play_phase(4);
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
             state = (u16)func_8002BA04(
@@ -29,7 +29,7 @@ void func_800429BC(void)
     }
     func_80064D08(0x17f, 3, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80031070(4);
+    animation_play_phase(4);
     state = 0x4000;
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
@@ -38,5 +38,5 @@ void func_800429BC(void)
         controller_wait(1);
     }
     controller_wait(30);
-    func_80031070(4);
+    animation_play_phase(4);
 }

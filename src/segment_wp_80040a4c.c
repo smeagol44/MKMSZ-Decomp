@@ -17,15 +17,15 @@ void func_80040A4C(void)
         g_current_controller->actor->render &= ~0x10;
     vx = (func_80015F80(0x30000) + 0x8000) * (int)g_current_controller->field680;
     vy = -0x70000 - func_80015F80(0x70000);
-    func_8002FE54(1, 19);
+    animation_select_stream(1, 19);
     animation_advance((byte *)g_current_controller->actor);
     g_current_controller->field6B2 = 1;
     player_set_horizontal_velocity((byte *)g_current_controller->actor, vx);
     g_current_controller->actor->phase = vy;
     controller_wait(4);
-    func_80030378(0x54);
-    func_80031070(3);
+    animation_select_second_phase(0x54);
+    animation_play_phase(3);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

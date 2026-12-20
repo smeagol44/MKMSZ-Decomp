@@ -15,7 +15,7 @@ extern void func_802F40B4(int, int);
 void func_802F37B4(void)
 {
     Actor *a = g_current_controller->actor;
-    func_8002FE54(1, 4);
+    animation_select_stream(1, 4);
     a->phase = 0x30000;
     do {
         animation_advance((byte *)a);
@@ -25,8 +25,8 @@ void func_802F37B4(void)
     actor_clear_motion(a);
     a->step = 0;
     g_current_controller->field6B2 = 0;
-    func_8002FE54(1, 5);
-    func_80031070(4);
+    animation_select_stream(1, 5);
+    animation_play_phase(4);
 }
 void func_802F4128(int a, int b)
 {

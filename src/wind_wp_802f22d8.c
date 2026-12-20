@@ -14,7 +14,7 @@ void func_802F22D8(void)
     g_current_controller->action = 0x502;
     g_current_controller->field654 = 0;
     g_current_controller->field69C = 0xDEADBEEF;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);
     gameplay_sfx_wrapper(0x7B, 0, 0x40);
     player_actor->flags = (player_actor->flags & ~0x10) | 0x20;

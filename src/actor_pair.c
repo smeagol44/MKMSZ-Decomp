@@ -8,7 +8,7 @@ extern void func_8005BB84(short);
 
 /* Both sides receive the opposite actor and controller. The signed
  * halfword at +30 read by decisions.c is the high half of Actor.y. */
-void func_8002ECC0(void)
+void actor_link_fighter_pair(void)
 {
     g_player_controller->field63C = actor_802E83DC;
     g_player_controller->field640 = field_802ECD90;
@@ -24,7 +24,7 @@ void func_8005BE14(Actor *actor, short index, short other)
     g_current_controller->args[7] = (u32)func_8005BF44(0, other);
     g_current_controller->stream = stream;
     g_current_controller->args[6] = (u32)g_current_controller->field63C;
-    func_8002FE54(1, index);
+    animation_select_stream(1, index);
     func_8005BB84(0x504);
     field_802E83E0 = 0x30;
 }

@@ -3,7 +3,7 @@
 
 extern int func_80034C00(int, Trigger *);
 
-extern void func_8002B05C(Actor *, int);
+extern void actor_set_input_map(Actor *, int);
 extern short field_800BF308;
 extern int D_802F297C;
 extern int actor_bottom_fixed(Actor *a);
@@ -124,7 +124,7 @@ void water_dispatch_trigger_event(Trigger *p)
         if (stage_awards & 4) {
             field_800EEC1C = 1;
             field_800BF308 = 1;
-            func_8002B05C(g_player_controller->actor, (int) field_8009F988);
+            actor_set_input_map(g_player_controller->actor, (int) field_8009F988);
             install_action(g_player_controller, func_80028DEC);
             field_802F2E68 = 1;
             p->active = 0;

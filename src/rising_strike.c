@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern int *field_800AF340[];
 extern u16 func_8002BA04(int a, u16 b);
-extern void func_800303D8(void);
+extern void animation_skip_phase(void);
 extern void func_8003DE58(void);
 extern void func_8003DEF4(void);
 extern void func_80046F74(int kind, int index, int fieldD8, int width, int height, int *texture, int pal_offset);
@@ -23,7 +23,7 @@ void func_8003DB74(void)
     g_current_controller->actor->step = 0x7851;
     func_8003DE58();
     func_80064C18(0xEF, 0, func_80064FA4());
-    func_8002FE54(1U, 0xC);
+    animation_select_stream(1U, 0xC);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
     for (i = 0; i < 6; i++) {
@@ -34,15 +34,15 @@ void func_8003DB74(void)
             parent->records = (struct Pickup *)1;
             texture_release(texture);
             actor_list_remove(g_current_controller->actor, &active_actors);
-            func_80028564();
+            controller_exit_current();
         }
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(4);
     }
     i = 0;
     if (hit == 0) {
-        func_8002FE54(1U, 0xC);
-        func_800303D8();
+        animation_select_stream(1U, 0xC);
+        animation_skip_phase();
         g_current_controller->actor->y -= 0x1E00u;
         do {
             g_current_controller->actor->step = 0x7851;
@@ -54,7 +54,7 @@ void func_8003DB74(void)
                 parent->records = (struct Pickup *)1;
                 texture_release(texture);
                 actor_list_remove(g_current_controller->actor, &active_actors);
-                func_80028564();
+                controller_exit_current();
             }
             i++;
             controller_wait(1);
@@ -62,5 +62,5 @@ void func_8003DB74(void)
     }
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

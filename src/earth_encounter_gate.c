@@ -20,7 +20,7 @@ extern Record3C *field_802E729C;
 extern int field_800EEC1C;
 extern byte field_802C1870[];
 extern short field_802F5E38;
-extern void func_80037CA0(void);
+extern void camera_shake_single_tick(void);
 extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -82,7 +82,7 @@ void earth_run_encounter_gate(void)
         }
         g_current_controller->args[6] = 1;
         g_current_controller->args[7] = 1;
-        controller_clone_alloc(0x15, func_80037CA0);
+        controller_clone_alloc(0x15, camera_shake_single_tick);
         field_800BF308 = 0;
         field_800EEC1C = 0;
         field_802E729C[32].field0 = saved0;
@@ -95,5 +95,5 @@ void earth_run_encounter_gate(void)
     controller_clone_alloc(0x15, func_8006A9C8);
     controller_clone_alloc(0x15, func_802EF3F0);
     scene_trigger[12].active = 1;
-    func_80028564();
+    controller_exit_current();
 }

@@ -1,7 +1,7 @@
 #include "actors.h"
 Controller *controller_find_masked(u16 type, u16 mask);
 void controller_wait(int ticks);
-extern void func_80063748(Controller *c);
+extern void actor_cull_outside_view(Controller *c);
 extern Controller *g_player_controller;
 
 void func_80063C3C(void)
@@ -13,12 +13,12 @@ void func_80063C3C(void)
             continue;
         c = controller_find_masked(2, 0xFFFF);
         if (c)
-            func_80063748(c);
+            actor_cull_outside_view(c);
         c = controller_find_masked(3, 0xFFFF);
         if (c)
-            func_80063748(c);
+            actor_cull_outside_view(c);
         c = controller_find_masked(4, 0xFFFF);
         if (c)
-            func_80063748(c);
+            actor_cull_outside_view(c);
     }
 }

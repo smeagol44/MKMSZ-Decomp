@@ -55,7 +55,7 @@ void earth_open_first_award_gate(void)
     install_action(g_player_controller, pickup_action);
     field_800BF308 = 1;
     offset = 0;
-    func_8002B05C(player_actor, (int)field_8009F988);
+    actor_set_input_map(player_actor, (int)field_8009F988);
     controller_remove_masked(0x53, 0xFFFF);
     controller_remove_masked(0x70, 0xFFFF);
     saved4 = field_802E729C[14].field4;
@@ -105,5 +105,5 @@ void earth_open_first_award_gate(void)
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     field_80111E08 = 0;
     scene_trigger[1].active = 1;
-    func_80028564();
+    controller_exit_current();
 }

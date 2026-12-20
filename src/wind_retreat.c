@@ -14,7 +14,7 @@ void func_802F3CBC(int *velocity, int target)
     Actor *actor = g_current_controller->actor;
     int speed, raw;
 
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     do {
         raw = g_player_controller->actor->field14;
         /* Both expressions use the original velocity. GCC shares the
@@ -40,5 +40,5 @@ void func_802F3CBC(int *velocity, int target)
     } while (MAGNITUDE(actor->x - g_player_controller->actor->x) < 0x12C00);
     func_802F360C(actor);
     player_set_horizontal_velocity((byte *)actor, 0);
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
 }

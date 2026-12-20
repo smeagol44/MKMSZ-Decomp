@@ -19,7 +19,7 @@ void func_80047AD0(void)
     owner->field648 = a;
     a->texture102 = texture;
     c->actor->field4 = c;
-    func_8002FE54(1, 4);
+    animation_select_stream(1, 4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }

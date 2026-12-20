@@ -15,7 +15,7 @@ void func_80058660(void)
     else
         player_set_horizontal_velocity((byte *)actor, 0x48000);
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 13, -0x4B333, 0x6947, 5, 30);
+    actor_run_airborne_motion(g_current_controller->actor, 13, -0x4B333, 0x6947, 5, 30);
     func_800556A4();
     func_80054158();
 }

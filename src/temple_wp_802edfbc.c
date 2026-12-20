@@ -24,5 +24,5 @@ void temple_wait_for_trigger_13_action(void) {
     actor_clear_motion(player_actor);
     g_player_controller->saved_entry = temple_run_trigger_13_action;
     install_action(g_player_controller, temple_run_trigger_13_action);
-    func_80028564();
+    controller_exit_current();
 }

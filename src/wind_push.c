@@ -14,18 +14,18 @@ void func_802F4BF8(void)
     int result = 0x4000;
 
     func_80032880(actor);
-    func_8002FE54(1, 6);
+    animation_select_stream(1, 6);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
         controller_wait(1);
     }
-    func_8002FE54(1, 7);
+    animation_select_stream(1, 7);
     for (i = 0; i < 10; i++) {
         animation_advance((byte *)actor);
         controller_wait(1);
     }
     func_80064C18(0x76, 0, 0x40);
-    func_8002FE54(1, 0xB);
+    animation_select_stream(1, 0xB);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
         controller_wait(1);
@@ -35,7 +35,7 @@ void func_802F4BF8(void)
     else
         push = 0x110000;
     func_80064C18(0x77, 0, 0x40);
-    func_8002FE54(1, 0xC);
+    animation_select_stream(1, 0xC);
     g_current_controller->actor->flags |= 0x2000;
     g_current_controller->action = 0x117;
     /* Once a result other than 0x4000 is seen, stop testing for hits.
@@ -53,7 +53,7 @@ void func_802F4BF8(void)
     func_80064D78(0x76);
     g_current_controller->actor->flags &= ~0x2000;
     g_current_controller->action = 0;
-    func_8002FE54(1, 7);
+    animation_select_stream(1, 7);
     for (i = 0; i < 5; i++) {
         animation_advance((byte *)actor);
         controller_wait(1);

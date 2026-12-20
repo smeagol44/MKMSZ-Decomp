@@ -6,7 +6,7 @@ extern void texture_release(int id);
 extern void palette_release(short id);
 extern void palette_free(short id);
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 
 void temple_watch_exit_triggers(void)
@@ -31,5 +31,5 @@ void temple_watch_exit_triggers(void)
     controller_wait(10);
     g_current_controller->arg0 = 0;
     controller_clone_alloc(0x15, func_80035FC0);
-    func_80028564();
+    controller_exit_current();
 }

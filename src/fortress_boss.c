@@ -10,10 +10,10 @@ extern int field_800EEC1C;
 extern Controller *field_801AE548;
 extern byte field_802C1870[];
 extern Actor *field_802C1900;
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int func_8002E1FC(Controller *, u16 *);
 extern int func_800343E8(void);
-extern void func_80035578(void), func_80035FC0(void), func_80037C80(void);
+extern void func_80035578(void), func_80035FC0(void), camera_shake_unit_amplitude(void);
 extern void func_8004F034(void), func_80062E08(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
@@ -77,7 +77,7 @@ static __inline__ int before_last(u32 *p, short frame)
     hit = type; \
     PLAYER->saved_entry = func_8004F034; \
     PLAYER->args[6] = x; \
-    func_8002E078((int)func_8004F034, PLAYER); \
+    actor_install_reaction((int)func_8004F034, PLAYER); \
 }
 
 void fortress_run_amulet_boss(void)
@@ -113,7 +113,7 @@ void fortress_run_amulet_boss(void)
     SELF->actor->texture_copy = texture_acquire(0xAA, 0xC5);
     func_80081148(1);
     func_80064C18(0x1EB, 0, func_80065200(SELF->actor->x));
-    func_80031070(4);
+    animation_play_phase(4);
     func_80080A88(0x248, 1, (int)field_802C1870);
 
     /* Transfer control from the original actor to the second form. */
@@ -175,9 +175,9 @@ void fortress_run_amulet_boss(void)
             /* Class 0x15 child receives a word sentinel in the actor slot. */
             SELF->actor = (Actor *)1;
             SELF->args[6] = 1;
-            controller_clone_alloc(0x15, func_80037C80);
+            controller_clone_alloc(0x15, camera_shake_unit_amplitude);
             SELF->actor = BOSS;
-            func_80001F8C(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
+            pad_schedule_pulses(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
         }
         if (!hit && (frame == 19 || frame == 20) &&
             fortress_test_boss_hit(field_802F1700) == 0x8000)
@@ -206,8 +206,8 @@ void fortress_run_amulet_boss(void)
             PLAY_SOUND(0xBA);
             SELF->actor = (Actor *)1;
             SELF->args[6] = 1;
-            controller_clone_alloc(0x15, func_80037C80);
-            func_80001F8C(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
+            controller_clone_alloc(0x15, camera_shake_unit_amplitude);
+            pad_schedule_pulses(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
             SELF->actor = BOSS;
         }
         if (frame == 1)
@@ -324,7 +324,7 @@ void fortress_run_amulet_boss(void)
         field_80111C6C = 1;
         SELF->arg0 = 1;
         controller_clone_alloc(0x15, func_80035FC0);
-        func_80028564();
+        controller_exit_current();
     }
     func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
     D_8011152C->index = 0;

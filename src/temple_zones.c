@@ -7,7 +7,7 @@ extern short field_8009FBE8, field_8009A8E2, field_800BF286, field_800C2450;
 extern short field_801114EC, field_802ECE1A, field_802F1A80, temple_802F1A82;
 extern int scene_trigger_count;
 extern Trigger *scene_trigger;
-extern int func_8002FE90(Controller *, u16, short, short);
+extern int animation_find_cursor_word(Controller *, u16, short, short);
 extern void player_fall_transition(void), trigger_lock_window_x(int), trigger_set_window_min_x(int), trigger_set_window_max_x(int);
 extern void temple_check_fall_trigger(int);
 
@@ -88,13 +88,13 @@ void temple_scan_scene_triggers(void)
                 field_8009FBF0 = 1;
             } else if (ZONE.flags & 0x30) {
                 if (((i == 22) | (i == 27)) && g_player_controller->saved_entry != player_fall_transition) {
-                    if (func_8002FE90(g_player_controller, 0, 30, 5) != -1)
+                    if (animation_find_cursor_word(g_player_controller, 0, 30, 5) != -1)
                         temple_check_fall_trigger(-2);
                     else
                         temple_check_fall_trigger(-1);
                     if (g_player_controller->saved_entry == player_fall_transition &&
                             (int)player_actor->field14 < 0x59999) {
-                        *(u32 *)&player_actor->pad58[0] = 0x59999;
+                        player_actor->saved_velocity_x = 0x59999;
                         player_actor->field14 = 0x59999;
                     }
                 } else {

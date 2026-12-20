@@ -4,7 +4,7 @@ extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern byte *field_8010BCF0;
-extern void func_800625BC(void);
+extern void actor_advance_vertical_phase(void);
 
 void func_800625DC(void)
 {
@@ -12,7 +12,7 @@ void func_800625DC(void)
     int palette = palette_acquire(field_8010BCF0 + offset, 0x100, 0);
     int texture = texture_acquire(0x14, 0x14);
     byte *base;
-    if (texture < 0) func_80028564();
+    if (texture < 0) controller_exit_current();
     base = field_8010BCF0;
     actor_from_selector((u32 *)(base + 0x20), 0, base, 1);
     g_current_controller->actor->texture_copy = texture;
@@ -29,12 +29,12 @@ void func_800625DC(void)
     g_current_controller->actor->flags |= 0x2000;
     g_current_controller->actor->base = base;
     actor_list_insert(g_current_controller->actor, &active_actors);
-    func_8002FE54(0, 8);
-    g_current_controller->args[4] = (u32)func_800625BC;
-    func_800321D0(g_current_controller->actor, g_current_controller->args[2], g_current_controller->args[1], 0x7851, 4, -1);
-    func_8002FE54(0, 10);
-    func_80031070(4);
+    animation_select_stream(0, 8);
+    g_current_controller->args[4] = (u32)actor_advance_vertical_phase;
+    actor_run_airborne_motion(g_current_controller->actor, g_current_controller->args[2], g_current_controller->args[1], 0x7851, 4, -1);
+    animation_select_stream(0, 10);
+    animation_play_phase(4);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

@@ -83,6 +83,6 @@ void temple_move_map_trigger_regions(void)
         field_800EEC1C = 0;
         controller_clone_alloc(0x15, temple_watch_exit_triggers);
         g_stage_selector = 5;
-        func_80028564();
+        controller_exit_current();
     }
 }

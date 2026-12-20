@@ -5,7 +5,7 @@ extern void func_80081148(int);
 extern void texture_release(int id);
 extern void palette_release(short id);
 extern void controller_remove(Controller *target);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 #define STREAM_INT (*(int *)&g_current_controller->stream)
@@ -45,5 +45,5 @@ void func_802ED7B8(void)
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release((short)g_current_controller->actor->texture_copy);
     palette_release(g_current_controller->actor->palette + 0x80);
-    func_80028564();
+    controller_exit_current();
 }

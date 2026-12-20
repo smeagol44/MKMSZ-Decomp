@@ -17,7 +17,7 @@ void func_8003BE94(void)
             g_current_controller->arg0 = 1;
             controller_wait(300);
             func_80035FC0();
-            func_80028564();
+            controller_exit_current();
         }
         controller_wait(2);
     }

@@ -126,5 +126,5 @@ void func_8006A798(void)
         }
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

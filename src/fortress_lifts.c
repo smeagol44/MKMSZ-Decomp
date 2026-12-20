@@ -68,7 +68,7 @@ void fortress_update_lifts(void)
                 continue;
             field_800BF2E4 = 1;
             field_800EEC1C = 1;
-            func_8002B05C(player_actor, (int)field_8009F988);
+            actor_set_input_map(player_actor, (int)field_8009F988);
             field_800BF308 = 1;
             g_player_controller->request = 0;
             install_action(g_player_controller, pickup_action);
