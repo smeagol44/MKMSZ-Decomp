@@ -326,3 +326,33 @@ and stubs for loading, display, texture/palette and sound services.
 A second slice forces valid random results and checks 18 cycles for
 timing, sound calls, node contents, colors and positions. These checks
 do not emulate rendering or establish the intended weather effect.
+
+## Global 80061F44–80061FB0
+
+These [three loops](../src/effect_waits.c) have no demonstrated incoming
+transfer. As for [Omega VII's loops](omega7-loops.md), admission relies
+on [independent cross-build evidence](task8c-handoff.md#evidence-standard-used).
+The PS1 resident neighbors establish the sequence despite the large
+difference in drawing code.
+
+| N64 entry | PS1 entry | Shared behavior and extent evidence |
+|---|---|---|
+| 80061700 | 8007F168 | A 0xB8 frame, +714/+414 then actor +6E0/+3E0, kind 11 at +78 bypasses a clear at +654/+354. Both also guard actor and controller removal with kind 11. The complete restores end at the next entry. This predecessor remains outside the match. |
+| 80061F44 | 8007FA14 | A separate frame followed by a recurring two-tick wait. The PS1 form also calls 8009A418 and emits drawing work. The N64 jump at 80061F54 returns to 80061F4C. The following 16 bytes restore ra and the 0x40 frame and return. |
+| 80061F6C | 8007FD8C | Both wait 30, zero the three halfwords at sp+3C, +3A and +38 in that order, then loop with a two-tick wait. PS1 again uses 8009A418. N64 jumps at 80061F90 to 80061F88 then has a separate 16-byte restore for the 0x58 frame. |
+| 80061FA8 | 80080308 | Both place a jump to its own PC with an empty delay immediately after the second return. This resolves the [open jump](task8a.md) concern. No outgoing edge reaches the next process. |
+| 80061FB0 | 80080310 | Both clone 0x15, switching entry on actor kind 11 and adding 0x1800 to +718/+418 for that kind only. Six direct PS1 calls include 80058B38 and 80064230. |
+
+Only the two back edges and the self-jump appeared in the N64 reference
+sweep. The two C frames preserve stack space without assigning graphics
+types to N64 locals. The spin has no frame, yield or return. Purpose and
+gameplay reachability are unknown. All three entries are partial.
+
+```sh
+python3 tools/trial.py "$ROM" effect_waits segment_wp_80061fb0
+python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
+```
+
+All four outputs match. The probe checks the flanking returns, wait
+arguments, cleared locals, loop targets, spin and both successor paths.
+It bypasses PS1 drawing between setup and the final wait in each loop.
