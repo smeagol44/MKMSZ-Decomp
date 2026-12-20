@@ -66,7 +66,7 @@ remain separate checks.
 | global/80037CD0 | [func_80037CD0](../src/texture_groups.c) | `advance×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003A990 | [func_8003A990](../src/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
-| global/8003AEE8 | [func_8003AEE8](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
+| global/8003AEE8 | [trigger_lock_window_to_floor](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
@@ -92,12 +92,12 @@ remain separate checks.
 | global/8009151C | [func_8009151C](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
 | global/80092D20 | [func_80092D20](../src/audio_80092D20.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Tie the returned cursor to itself before advancing. No numbered binding. |
 | overlay_bridge/802F0E84 | [func_802F0E84](../src/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
-| overlay_earth/802EECF8 | [func_802EECF8](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
+| overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
-| overlay_fortress/802EF304 | [func_802EF304](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
+| overlay_fortress/802EF304 | [fortress_process_award_changes](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
-| overlay_water/802ED7A8 | [func_802ED7A8](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
+| overlay_water/802ED7A8 | [water_scan_scene_triggers](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
 | overlay_water/802F0A84 | [func_802F0A84](../src/water_motion.c) | `ready=$18 busy=$21 distance=$22 speed=$23 target=$3 step=$18 :"=r"(lists):"0"(lists):"$21","$22","$23" ::"r"(state),"r"(triggers),"r"(target):"memory"` | Allocation. Reuse s2 after setup, reserve the loop constants and keep the view samples ahead of the trigger write. |
-| overlay_wind/802F1D70 | [wind_802F1D70](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |
+| overlay_wind/802F1D70 | [wind_place_nearby_trigger_sources](../src/wind_sources.c) | `tick=$23 :"=r"(tick) delay=$4 ::"r"(delay)` | State. Tick phase starts from s7. Keep delay 4 ready in a0. |
 | overlay_wind/802F2DA8 | [func_802F2DA8](../src/wind_c.c) | `counter=$23 :"=r"(counter)` | State. Incoming s7 fixes the first low-nibble counter test. |

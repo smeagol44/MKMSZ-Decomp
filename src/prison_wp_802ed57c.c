@@ -1,19 +1,21 @@
 #include "action_calls.h"
-extern int *scene_trigger;
+#include "scene_trigger.h"
+extern Trigger *scene_trigger;
 extern volatile byte D_800C2476;
 extern volatile byte D_800C2477;
 
-void func_802ED57C(void)
+void prison_toggle_window_triggers(void)
 {
     volatile byte *p = &D_800C2476;
     byte a = *p;
     byte b = D_800C2477;
-    volatile int *t = scene_trigger;
-    int x, y;
+    volatile Trigger *triggers = scene_trigger;
+    int was_active_18, was_active_19;
     *p = a ^ 1;
     D_800C2477 = b ^ 1;
-    x = t[0x44C / 4];
-    y = t[0x488 / 4];
-    t[0x44C / 4] = x ^ 1;
-    ((int *)t)[0x488 / 4] = y ^ 1;
+    was_active_18 = triggers[18].active;
+    was_active_19 = triggers[19].active;
+    triggers[18].active = was_active_18 ^ 1;
+    /* Only the first trigger store is volatile in this reconstruction. */
+    ((Trigger *)triggers)[19].active = was_active_19 ^ 1;
 }

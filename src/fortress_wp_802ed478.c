@@ -4,7 +4,7 @@ extern Region *D_8011152C;
 extern Actor *field_802C1900;
 extern int func_80066F94(int *p, int x, int y);
 
-int func_802ED478(int *p)
+int fortress_test_boss_hit(int *p)
 {
     int x, dx, fx;
     dx = (D_8011152C[*p].x * *(short *)&field_802C1900->scale) >> 8 << 8;

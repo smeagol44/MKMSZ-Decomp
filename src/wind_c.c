@@ -1,6 +1,7 @@
 #include "resource_calls.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
 #include "action_calls.h"
+#include "scene_trigger.h"
 /* 0x48-byte records addressed through field_80111FF8 (layout as in
  * prison_wp_802ee048.c). +3C points to rows of eight words; words 5..7 of a
  * row line up with x, y and z. The short at byte +0xB8BA of the same block is
@@ -27,14 +28,6 @@ typedef struct {
     int field0, field4, field8;
     byte padC[0xAC];
 } RecordB8;
-/* Scene trigger records and the trigger window (as in stage_triggers.c). */
-typedef struct {
-    int x, y, field8, width, height, active, flags;
-    byte pad1C[0x20];
-} Trigger;
-typedef struct {
-    int field0, field4, field8, fieldC, field10, field14, field18, field1C;
-} TriggerWindow;
 /* 0xB8-byte records (layout as in segment_wp_800366b4.c). */
 typedef struct {
     byte pad0[0x10];
@@ -64,7 +57,6 @@ extern Region *field_80111FF8;
 extern Record3C *field_802E729C;
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
-extern TriggerWindow trigger_window;
 extern RecordB8 *field_800C2568;
 extern u16 field_800C2406;
 extern int field_802F6860, field_802909EC;
@@ -72,9 +64,9 @@ extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
 extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
 extern short field_802F6870;
 extern void func_80035D34(int);
-/* func_802EE9FC and func_802EF774 read the trigger from a0; the empty
- * wind_802EE9F4 shows no argument use. */
-extern void wind_802EE9F4(void), func_802EE9FC(Trigger *), func_802EF774(Trigger *);
+/* wind_dispatch_trigger_event and wind_apply_window_trigger read the trigger from a0; the empty
+ * wind_trigger_stub shows no argument use. */
+extern void wind_trigger_stub(void), wind_dispatch_trigger_event(Trigger *), wind_apply_window_trigger(Trigger *);
 extern u32 stage_awards;
 extern u16 field_8009F71C;
 extern short field_802F5FEC[];
@@ -116,20 +108,20 @@ extern short field_802F664C[];
 extern short D_800A5F50;
 extern int wind_records[];
 extern int raw_file_load(int, void *);
-extern void func_802F2A68(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
+extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
 extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void func_80080A88(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
-extern void func_802F0E7C(void), func_802F1D70(void), func_802EE2F0(void), func_802EFB68(void);
-extern void func_802EDDF8(void), func_802EDF30(void), func_802ED7A0(void);
+extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
+extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
 extern void func_80064010(void), func_80064788(void), func_8003BAF0(void), func_800385A0(void);
-extern void func_802EE4D4(void), func_802F24D0(void);
+extern void wind_scan_scene_triggers(void), func_802F24D0(void);
 
 #define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
 #define REGION(i) field_80111FF8[i]
 
-void overlay_wind_func_802ECE30(void)
+void wind_setup_stage_processes(void)
 {
     int i, j;
     short palette;
@@ -155,7 +147,7 @@ void overlay_wind_func_802ECE30(void)
     field_8009FC0C = 0;
     field_8009FC10 = 0x190;
     if (field_802E72C8 != 0) {
-        func_802F2A68();
+        wind_restore_selector_triggers();
     } else {
         wind_reset_pickups();
         g_stage_selector = 1;
@@ -219,9 +211,9 @@ void overlay_wind_func_802ECE30(void)
             g_current_controller->arg0 = 6;
         g_current_controller->records = (struct Pickup *)wind_records;
         controller_clone_alloc(0x15, pickup_manager);
-        controller_clone_alloc(0x15, func_802EDDF8);
+        controller_clone_alloc(0x15, wind_check_trigger_27_contact);
         controller_clone_alloc(0x15, func_802EDF30);
-        controller_clone_alloc(0x15, func_802EE2F0);
+        controller_clone_alloc(0x15, wind_update_trigger_sound);
         controller_clone_alloc(0x15, func_802EFB68);
         palette = palette_acquire(field_800B19D8, 0x100, 0);
         field_802F6324.fieldC = palette;
@@ -258,7 +250,7 @@ void overlay_wind_func_802ECE30(void)
     } else {
         controller_clone_alloc(0x15, func_802ED7A0);
     }
-    controller_clone_alloc(0x15, func_802EE4D4);
+    controller_clone_alloc(0x15, wind_scan_scene_triggers);
     controller_clone_alloc(0x15, func_80064010);
     controller_clone_alloc(0x15, func_80064788);
     controller_clone_alloc(0x4D, func_8003BAF0);
@@ -280,10 +272,10 @@ void overlay_wind_func_802ECE30(void)
     field_800C2568[dst].field4 = field_80111FF8[src].y;      \
     field_800C2568[dst].field8 = field_80111FF8[src].z
 
-void func_802EE4D4(void)
+void wind_scan_scene_triggers(void)
 {
     int i;
-    int old10, old1C;
+    int old_x_mode, old_y_mode;
 
     field_802F6860 = 0;
     for (;;) {
@@ -292,10 +284,10 @@ void func_802EE4D4(void)
             && ((player_actor->y > field_802909EC + 0x40000 && field_802F6860 == 0)
                 || (player_actor->y > -0x7AF00 && field_802F6860 != 0)))
             func_80035D34(0x11);
-        trigger_window.field8 = D_800BF2E0;
-        trigger_window.fieldC = D_801AE43C;
-        trigger_window.field14 = D_800C11FC;
-        trigger_window.field18 = field_802909EC;
+        trigger_window.min_x = D_800BF2E0;
+        trigger_window.max_x = D_801AE43C;
+        trigger_window.min_y = D_800C11FC;
+        trigger_window.max_y = field_802909EC;
         COPY_POS(29, 523);
         COPY_POS(30, 530);
         COPY_POS(31, 537);
@@ -306,8 +298,8 @@ void func_802EE4D4(void)
         COPY_POS(60, 789);
         COPY_POS(61, 796);
         COPY_POS(70, 906);
-        old10 = trigger_window.field10;
-        old1C = trigger_window.field1C;
+        old_x_mode = trigger_window.x_mode;
+        old_y_mode = trigger_window.y_mode;
         field_800C2406 = 0;
         field_8009FBF8 = 0;
         field_8009FC08 = 0;
@@ -316,46 +308,46 @@ void func_802EE4D4(void)
         field_802F60A4 = 0;
         field_802F60A8 = 0;
         field_802F6870 = 0;
-        trigger_window.field10 = 0;
-        trigger_window.field1C = 0;
+        trigger_window.x_mode = 0;
+        trigger_window.y_mode = 0;
         g_player_controller->field6D4 = 0;
         for (i = 0; i < scene_trigger_count; i++) {
             if (scene_trigger[i].active && scene_trigger[i].flags && g_player_controller != 0) {
                 int x = g_player_controller->actor->x >> 8;
                 int y = g_player_controller->actor->y >> 8;
-                int lim, dz;
+                int limit, z;
 
                 if (scene_trigger[i].height < scene_trigger[i].width)
-                    lim = scene_trigger[i].height >> 1;
+                    limit = scene_trigger[i].height >> 1;
                 else
-                    lim = scene_trigger[i].width >> 1;
-                dz = g_player_controller->actor->z >> 8;
-                if (((dz - scene_trigger[i].field8) < 0 ? scene_trigger[i].field8 - dz : dz - scene_trigger[i].field8) > lim)
+                    limit = scene_trigger[i].width >> 1;
+                z = g_player_controller->actor->z >> 8;
+                if (((z - scene_trigger[i].z) < 0 ? scene_trigger[i].z - z : z - scene_trigger[i].z) > limit)
                     continue;
                 if (scene_trigger[i].y >= y && y >= scene_trigger[i].y - scene_trigger[i].height) {
-                    int w;
-                    /* lim is reused for the trigger x; a separate local changes the registers. */
-                    lim = scene_trigger[i].x;
-                    w = scene_trigger[i].width >> 1;
-                    if (x >= lim - w && lim + w >= x) {
-                        switch ((u32)scene_trigger[i].flags & 0xC000) {
-                        case 0:
-                            wind_802EE9F4();
+                    int half_width;
+                    /* limit is reused for the trigger x; a separate local changes the registers. */
+                    limit = scene_trigger[i].x;
+                    half_width = scene_trigger[i].width >> 1;
+                    if (x >= limit - half_width && limit + half_width >= x) {
+                        switch ((u32)scene_trigger[i].flags & TRIGGER_ROUTE_MASK) {
+                        case TRIGGER_ROUTE_STUB:
+                            wind_trigger_stub();
                             break;
-                        case 0x4000:
+                        case TRIGGER_ROUTE_SKIP:
                             break;
-                        case 0x8000:
-                            func_802EE9FC(&scene_trigger[i]);
+                        case TRIGGER_ROUTE_EVENT:
+                            wind_dispatch_trigger_event(&scene_trigger[i]);
                             break;
-                        case 0xC000:
-                            func_802EF774(&scene_trigger[i]);
+                        case TRIGGER_ROUTE_WINDOW:
+                            wind_apply_window_trigger(&scene_trigger[i]);
                             break;
                         }
                     }
                 }
             }
         }
-        if ((old10 == 1 && trigger_window.field10 != 1) || (old1C == 1 && trigger_window.field1C != 1))
+        if ((old_x_mode == 1 && trigger_window.x_mode != 1) || (old_y_mode == 1 && trigger_window.y_mode != 1))
             trigger_window.field0 = 0;
     }
 }

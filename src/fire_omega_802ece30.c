@@ -18,10 +18,10 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void func_80037CD0(int), func_8003BAF0(void);
-extern void fire_reset_pickups(void), func_802ED448(void), func_802EDA64(void);
-extern void func_802EDCE0(void), func_802EE210(void), func_802EE34C(void);
+extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
+extern void func_802EDCE0(void), func_802EE210(void), fire_scan_scene_triggers(void);
 extern void func_802EF930(void), func_802EEF98(void), func_802EF538(void);
-extern void func_802EFB68(void), func_802F02A8(void), func_802F08CC(void);
+extern void func_802EFB68(void), func_802F02A8(void), fire_cycle_trigger_effects(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
@@ -47,7 +47,7 @@ extern Pickup fire_records[];
     g_current_controller->args[3] = (slot); \
     controller_clone_alloc(id, func_802EDA64)
 
-void overlay_fire_func_802ECE30(void)
+void fire_setup_stage_processes(void)
 {
     int i, j;
     short palette;
@@ -113,7 +113,7 @@ void overlay_fire_func_802ECE30(void)
     }
     field_802F18EC = 0;
     field_802F18D4 = 0;
-    controller_clone_alloc(0x23, func_802ED448);
+    controller_clone_alloc(0x23, fire_run_paired_effect_sequence);
     palette = palette_acquire(pickup_resources + 0x24D4, 0x100, 0);
     field_802F1248.palette = palette;
     field_802F11C8.palette = palette;
@@ -135,14 +135,14 @@ void overlay_fire_func_802ECE30(void)
     controller_clone_alloc(0x1D, func_802EDCE0);
     g_current_controller->arg0 = (int)field_802F1768;
     controller_clone_alloc(0x1E, func_802EE210);
-    controller_clone_alloc(0x1F, func_802EE34C);
+    controller_clone_alloc(0x1F, fire_scan_scene_triggers);
     controller_clone_alloc(0x20, func_8003BAF0);
     controller_clone_alloc(0x21, func_802EF930);
     controller_clone_alloc(0x22, func_802EEF98);
     controller_clone_alloc(0x23, func_802EF538);
     controller_clone_alloc(0x24, func_802EFB68);
     controller_clone_alloc(0x25, func_802F02A8);
-    controller_clone_alloc(0x26, func_802F08CC);
+    controller_clone_alloc(0x26, fire_cycle_trigger_effects);
     field_801AE578 = (byte *)arena_bump_alloc(file_unpacked_size(0x25));
     raw_file_load(0x25, field_801AE578);
     field_800C2560 = (byte *)arena_bump_alloc(file_unpacked_size(0x20));

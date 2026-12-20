@@ -30,12 +30,12 @@ extern int field_802F2EA0;
 extern int field_802F2EA4;
 extern int field_802F2EAC;
 
-void func_802EDC0C(Trigger *p)
+void water_dispatch_trigger_event(Trigger *p)
 {
     /* No direct stack references between +0x10 and saved s0 at +0x30. */
     byte unused[0x20];
 
-    switch ((p->flags & 0xFF0u) >> 4) {
+    switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
         field_8009FBF0 = 1;
         break;

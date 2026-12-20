@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_802EF5E4(int);
+extern int temple_player_overlaps_trigger(int);
 extern Actor *func_802EF6DC(void);
 extern void func_80035FC0(void);
 extern void texture_release(int id);
@@ -9,17 +9,17 @@ extern Controller *controller_clone_alloc(int type, Process entry);
 extern void func_80028564(void);
 extern void controller_wait(int ticks);
 
-void func_802EF890(void)
+void temple_watch_exit_triggers(void)
 {
     Actor *a;
 
     for (;;) {
-        while (!func_802EF5E4(6))
+        while (!temple_player_overlaps_trigger(6))
             controller_wait(0x3C);
         a = func_802EF6DC();
-        while ((!func_802EF5E4(1) || g_player_controller->action != 0x308) && func_802EF5E4(6))
+        while ((!temple_player_overlaps_trigger(1) || g_player_controller->action != 0x308) && temple_player_overlaps_trigger(6))
             controller_wait(2);
-        if (func_802EF5E4(6))
+        if (temple_player_overlaps_trigger(6))
             break;
         if (a != 0) {
             actor_list_remove(a, &active_actors);

@@ -19,13 +19,13 @@ extern short fire_802F1900;
 extern int fire_802F191C;
 
 /* Direct call at 802EE5F0 in Fire. */
-void func_802EE6CC(Trigger *p)
+void fire_dispatch_trigger_event(Trigger *p)
 {
     /* The 0x48 frame has no accesses between the last outgoing word
      * at +0x14 and saved s0 at +0x38. The gap's original use is unknown. */
     byte unused[0x20];
     int n;
-    switch ((p->flags & 0xFF0u) >> 4) {
+    switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
         field_8009FBF0 = 1;
         break;

@@ -21,7 +21,7 @@ extern void func_80080A88(int, int, int);
 #define START(p, i) \
     (p).x = scene_trigger[fire_802F18C6[i]].x; \
     (p).y = scene_trigger[fire_802F18C6[i]].y; \
-    (p).z = scene_trigger[fire_802F18C6[i]].field8; \
+    (p).z = scene_trigger[fire_802F18C6[i]].z; \
     (p).field3C = 6
 #define UPDATE_SOUND() do { \
     short distance; \
@@ -35,7 +35,7 @@ extern void func_80080A88(int, int, int);
     func_80080D40(9, &sound); \
 } while (0)
 
-void func_802ED448(void)
+void fire_run_paired_effect_sequence(void)
 {
     StageSound sound;
     int position, count, x, ticks;

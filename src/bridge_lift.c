@@ -30,8 +30,8 @@ extern void func_80064D78(int);
         field_80111FF8[559].y += step; \
         PLATFORM.y += step; \
         if (ON_FLOOR) { \
-            trigger_window.field18 = ((u32)PLATFORM.y << 8) - (offset); \
-            trigger_window.field14 = ((u32)PLATFORM.y << 8) - (offset); \
+            trigger_window.max_y = ((u32)PLATFORM.y << 8) - (offset); \
+            trigger_window.min_y = ((u32)PLATFORM.y << 8) - (offset); \
         } \
         PLATFORM.step = step; \
         PLATFORM.flags |= 0x77; \
@@ -39,7 +39,7 @@ extern void func_80064D78(int);
     } \
 }
 
-void func_802EFCCC(void)
+void bridge_run_lift_cycle(void)
 {
     StageSound sound;
     int i, step = -4;

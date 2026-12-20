@@ -57,7 +57,7 @@ extern Record3C *field_802E729C;
     g_current_controller->args[7] = 2; \
     controller_clone_alloc(0x15, func_80037CA0)
 
-void func_802F1368(void)
+void earth_run_later_lift_sequence(void)
 {
     int i, j, oldX, oldY, top, raised;
 
@@ -103,13 +103,13 @@ void func_802F1368(void)
         func_8002B05C(player_actor, (int)field_8009F988);
         field_800BF308 = 1;
         controller_wait(30);
-        trigger_window.field10 = 1;
+        trigger_window.x_mode = 1;
         oldX = field_80111E44[0];
         field_8009FBE8 = 1;
-        field_80111E44[0] = trigger_window.fieldC = trigger_window.field8 = scene_trigger[11].x * 256;
-        trigger_window.field1C = 1;
+        field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = scene_trigger[11].x * 256;
+        trigger_window.y_mode = 1;
         oldY = field_80111E44[1];
-        field_80111E44[1] = trigger_window.field14 = trigger_window.field18 = field_800C2568[14].field4 * 256 - field_8009A8E4;
+        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[14].field4 * 256 - field_8009A8E4;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
         controller_wait(60);
@@ -126,10 +126,10 @@ void func_802F1368(void)
         field_8009FBE8 = 0;
         field_800EEC1C = 0;
         scene_trigger[11].active = 1;
-        trigger_window.field10 = 1;
-        field_80111E44[0] = trigger_window.fieldC = trigger_window.field8 = oldX;
-        trigger_window.field1C = 1;
-        field_80111E44[1] = trigger_window.field14 = trigger_window.field18 = oldY;
+        trigger_window.x_mode = 1;
+        field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = oldX;
+        trigger_window.y_mode = 1;
+        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = oldY;
         controller_wait(120);
         field_801AE580[0x29] = 1;
         field_800C2458[0x13] = 0;

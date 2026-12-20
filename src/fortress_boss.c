@@ -21,7 +21,7 @@ extern int func_800672B0(void), func_80067754(void);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
 extern void func_80080A88(int, int, int), func_80081148(int);
 extern void func_802ED39C(void);
-extern int func_802ED478(int *);
+extern int fortress_test_boss_hit(int *);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern byte *pickup_resources;
@@ -80,7 +80,7 @@ static __inline__ int before_last(u32 *p, short frame)
     func_8002E078((int)func_8004F034, PLAYER); \
 }
 
-void func_802ED6FC(void)
+void fortress_run_amulet_boss(void)
 {
     u16 damage = (difficulty + 2) * 14;
     Actor *actor = SELF->actor;
@@ -93,8 +93,8 @@ void func_802ED6FC(void)
     SELF->type = 0x57;
     field_802F1680.field44 = 0;
     field_802F1600.field44 = 0;
-    WINDOW.field10 = 1;
-    WINDOW.field8 = WINDOW.fieldC = SELF->actor->x;
+    WINDOW.x_mode = 1;
+    WINDOW.min_x = WINDOW.max_x = SELF->actor->x;
     D_802F1778 = 1;
     field_8009FBE8 = 1;
     field_800EEC1C = 1;
@@ -180,7 +180,7 @@ void func_802ED6FC(void)
             func_80001F8C(0x19, 0x2D, 0xF, 3, 0, 6, 5, 6);
         }
         if (!hit && (frame == 19 || frame == 20) &&
-            func_802ED478(field_802F1700) == 0x8000)
+            fortress_test_boss_hit(field_802F1700) == 0x8000)
             STRIKE(1);
         controller_wait(2);
     } while (before_last(stream, frame));
@@ -213,16 +213,16 @@ void func_802ED6FC(void)
         if (frame == 1)
             hit = 0;
         if ((!field_802F177A & (hit != 1)) && ((frame == 38) | (frame == 39) | (frame == 40)) &&
-            func_802ED478(field_802F1700) == 0x8000)
+            fortress_test_boss_hit(field_802F1700) == 0x8000)
             STRIKE(1);
         if ((!field_802F177A & (hit != 2)) && ((frame == 18) | (frame == 19) | (frame == 20)) &&
-            func_802ED478(field_802F1718) == 0x8000)
+            fortress_test_boss_hit(field_802F1718) == 0x8000)
             STRIKE(2);
         if (field_802F1330) {
-            WINDOW.field10 = 1;
+            WINDOW.x_mode = 1;
             field_8009FBE8 = 1;
             field_800EEC1C = 1;
-            WINDOW.field8 = WINDOW.fieldC = BOSS->x;
+            WINDOW.min_x = WINDOW.max_x = BOSS->x;
             WINDOW.field4 = 0x20;
             WINDOW.field0 = 0;
             SELF->field654 -= field_800A5F8E[0] / 5 + 1;
@@ -244,7 +244,7 @@ void func_802ED6FC(void)
                 controller_wait(2);
             } while (before_last(stream, frame));
             field_8009FBE8 = 0;
-            WINDOW.field10 = 0;
+            WINDOW.x_mode = 0;
             WINDOW.field0 = 0;
             field_800EEC1C = 0;
             D_8011152C->index = 0;
@@ -253,7 +253,7 @@ void func_802ED6FC(void)
             do {
                 frame = func_800672B0();
                 if ((!field_802F177A & !hit) && (frame == 19 || frame == 20) &&
-                    func_802ED478(field_802F1700) == 0x8000)
+                    fortress_test_boss_hit(field_802F1700) == 0x8000)
                     STRIKE(1);
                 controller_wait(2);
             } while (before_last(stream, frame));
@@ -269,9 +269,9 @@ void func_802ED6FC(void)
     func_80067CD0(field_802F1774, 3);
     SET_END_FRAME();
     func_80067BF4();
-    WINDOW.field10 = 1;
+    WINDOW.x_mode = 1;
     field_8009FBE8 = 1;
-    WINDOW.field8 = WINDOW.fieldC = BOSS->x;
+    WINDOW.min_x = WINDOW.max_x = BOSS->x;
     WINDOW.field4 = 8;
     WINDOW.field0 = 0;
     if (!field_802F177A || !PLAYER->field654) {
@@ -314,7 +314,7 @@ void func_802ED6FC(void)
         field_8009FBE8 = 0;
         field_800EEC1C = 0;
         BOSS->z = -1;
-        WINDOW.field10 = 0;
+        WINDOW.x_mode = 0;
         WINDOW.field0 = 0;
         func_80081148(1);
         func_80080A88(0x24A, 1, (int)field_802C1870);

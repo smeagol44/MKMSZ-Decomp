@@ -27,7 +27,7 @@ extern short field_801AE760, field_801AE764;
 #define FIXED(x) ((int)((u32)(x) << 8))
 #define ABS(n) ((n) < 0 ? -(n) : (n))
 
-void func_802F111C(void)
+void prison_update_gate_panels(void)
 {
     struct Img *frames[10];
     int i, j;

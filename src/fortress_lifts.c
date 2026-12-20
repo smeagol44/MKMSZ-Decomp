@@ -25,7 +25,7 @@ extern byte field_802F1730[5][5];
 #define PLAYER_X (player_actor->x >> 8)
 #define PLAYER_Y (player_actor->y >> 8)
 
-void func_802EF564(void)
+void fortress_update_lifts(void)
 {
     short i, step;
     int id, left, right;
@@ -72,9 +72,9 @@ void func_802EF564(void)
             field_800BF308 = 1;
             g_player_controller->request = 0;
             install_action(g_player_controller, pickup_action);
-            WINDOW.field10 = 1;
+            WINDOW.x_mode = 1;
             field_8009FBE8 = 1;
-            WINDOW.field8 = WINDOW.fieldC = (u32)LIFT_REGION(i).x << 8;
+            WINDOW.min_x = WINDOW.max_x = (u32)LIFT_REGION(i).x << 8;
             WINDOW.field0 = 0;
             func_80064C18(0x1EE, 0x14, 0x3F);
 
@@ -82,7 +82,7 @@ void func_802EF564(void)
                 FLOOR_Y(i) += step;
                 LIFT_REGION(i).y += step;
                 LIFT_TRIGGER(i).height -= step;
-                WINDOW.field18 = ((u32)FLOOR_Y(i) << 8) - field_8009A8E4 -
+                WINDOW.max_y = ((u32)FLOOR_Y(i) << 8) - field_8009A8E4 -
                                  field_80111DF4.field8 - ((u32)field_80111DF4.field0 << 7);
                 if ((PLAYER_X <= left || PLAYER_X >= right) && !g_player_controller->field6B2) {
                     if (ABS(PLAYER_Y - LIFT(i).top) < ABS(PLAYER_Y - LIFT(i).bottom))
@@ -101,10 +101,10 @@ void func_802EF564(void)
             func_80081148(0x14);
             if (field_8009FBE8) {
                 field_8009FBE8 = 0;
-                WINDOW.field10 = 0;
-                WINDOW.field8 = 0x80010000;
-                WINDOW.fieldC = 0x7FFF0000;
-                WINDOW.field18 = 0x7FFF0000;
+                WINDOW.x_mode = 0;
+                WINDOW.min_x = 0x80010000;
+                WINDOW.max_x = 0x7FFF0000;
+                WINDOW.max_y = 0x7FFF0000;
                 WINDOW.field0 = 0;
             }
             field_800EEC1C = 0;

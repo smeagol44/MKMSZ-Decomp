@@ -9,9 +9,9 @@ extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern void func_80036964(void), func_80037CD0(int), func_800385A0(void), func_80039564(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
-extern void func_802ED7A8(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
-extern void func_802F0A84(void), func_802F1214(void), func_802F1A30(void), func_802F26EC(void);
-extern void func_802F1314(void), func_802F205C(void), func_802F24E8(void);
+extern void water_scan_scene_triggers(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
+extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
+extern void func_802F1314(void), water_run_player_orbit(void), water_alternate_music_tracks(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
@@ -42,7 +42,7 @@ typedef struct {
     controller_clone_alloc(0x4B, func_802F1314);                       \
 }
 
-void func_802ED0F8(void)
+void water_setup_stage_processes(void)
 {
     int i, j, value, palette, texture;
     byte *p;
@@ -112,7 +112,7 @@ void func_802ED0F8(void)
     }
     field_80111FF8[833].y -= 1000U;
     field_80111FF8[834].y -= 1000U;
-    controller_clone_alloc(0x15, func_802ED7A8);
+    controller_clone_alloc(0x15, water_scan_scene_triggers);
     controller_clone_alloc(0x15, func_802EF784);
     controller_clone_alloc(0x15, func_802EE920);
     controller_clone_alloc(0x15, func_802EFD78);
@@ -124,10 +124,10 @@ void func_802ED0F8(void)
     controller_clone_alloc(0x15, func_802F1214);
     g_current_controller->arg0 = (int)player_actor;
     g_current_controller->records = (Pickup *)g_player_controller;
-    controller_clone_alloc(0x15, func_802F1A30);
+    controller_clone_alloc(0x15, water_watch_actor_splashes);
     g_current_controller->arg0 = 0;
-    controller_clone_alloc(0x15, func_802F1A30);
-    controller_clone_alloc(0x15, func_802F26EC);
+    controller_clone_alloc(0x15, water_watch_actor_splashes);
+    controller_clone_alloc(0x15, water_update_type_two_contact);
 
     palette = palette_acquire(pickup_resources + 0x4208, 256, 0);
     g_current_controller->arg0 = (int)field_802F2B3C;
@@ -145,8 +145,8 @@ void func_802ED0F8(void)
         START(0x58, 0x100, 0x5B);
         START(0x59, 0x100, 0x5C);
     }
-    controller_clone_alloc(0x15, func_802F205C);
-    controller_clone_alloc(0x15, func_802F24E8);
+    controller_clone_alloc(0x15, water_run_player_orbit);
+    controller_clone_alloc(0x15, water_alternate_music_tracks);
 
     field_801114C0 = (byte *)arena_bump_alloc(file_unpacked_size(0x8C));
     raw_file_load(0x8C, field_801114C0);

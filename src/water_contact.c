@@ -8,7 +8,7 @@ extern Controller *controller_find_masked(u16, u16);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 
-void func_802F26EC(void)
+void water_update_type_two_contact(void)
 {
     Actor *actor;
     Controller *controller;

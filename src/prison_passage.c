@@ -1,10 +1,6 @@
 #include "resource_calls.h"
 #include "action_calls.h"
-
-typedef struct {
-    int x, y, field8, width, height, active, flags;
-    byte pad1C[0x20];
-} Trigger;
+#include "scene_trigger.h"
 
 typedef struct {
     byte pad0[0x2C];
@@ -45,7 +41,7 @@ extern Trigger *field_802E729C;
 /* This process treats +0x6F4, +0x6F8 and +0x6FC as integer slots. */
 #define ARG(i) (((ControllerArgs *)g_current_controller)->arg[i])
 
-void overlay_prison_func_802ECE30(void)
+void prison_run_passage_sequence(void)
 {
     Controller *c;
     short id, slot, trigger, distance, step;
@@ -137,7 +133,7 @@ void overlay_prison_func_802ECE30(void)
         ARG(0) = 0xE1;
         ARG(1) = 0x11;
         ARG(2) = 4;
-        controller_clone_alloc(0x15, overlay_prison_func_802ECE30);
+        controller_clone_alloc(0x15, prison_run_passage_sequence);
     }
     if (id == 0xE1) {
         while (player_actor->x <= 0x25FA9B)
@@ -162,7 +158,7 @@ void overlay_prison_func_802ECE30(void)
         ARG(0) = 0x4C;
         ARG(1) = 0x12;
         ARG(2) = 6;
-        controller_clone_alloc(0x15, overlay_prison_func_802ECE30);
+        controller_clone_alloc(0x15, prison_run_passage_sequence);
         g_stage_selector = 3;
         controller_clone_alloc(0x15, pickup_presentation_spawn);
     }

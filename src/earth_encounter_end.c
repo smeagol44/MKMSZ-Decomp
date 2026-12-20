@@ -32,7 +32,7 @@ extern byte field_800A4C98[], field_802C1193[];
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 
-void func_8006B824(void)
+void finish_earth_encounter(void)
 {
     int repeats = 2;
     int frame;
@@ -49,8 +49,8 @@ void func_8006B824(void)
     field_8009FBE8 = 1;
     field_8010BCA0->frame = 0;
     stream = (u32 *)g_current_controller->stream;
-    trigger_window.field10 = 1;
-    trigger_window.fieldC = trigger_window.field8 = field_802C1900->x +
+    trigger_window.x_mode = 1;
+    trigger_window.max_x = trigger_window.min_x = field_802C1900->x +
         (field_802C1900->render & 0x10 ? 0xC800 : -0xC800);
     if (view_scale != 0x200) {
         field_80111E24 = 1;

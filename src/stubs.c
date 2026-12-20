@@ -28,8 +28,8 @@ void func_800707DC(void) {}
 void func_800707EC(void *info) {}
 void func_800707FC(void *info, int mode) {}
 void func_800762BC(void) {}
-void water_802EDC04(void) {}
+void water_trigger_stub(void) {}
 void water_802F2428(void) {}
-void bridge_802ED880(void) {}
-void wind_802EE9F4(void) {}
-void fire_802EE6C4(void) {}
+void bridge_trigger_stub(void) {}
+void wind_trigger_stub(void) {}
+void fire_trigger_stub(void) {}

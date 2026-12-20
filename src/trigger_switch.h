@@ -1,13 +1,5 @@
 #include "actors.h"
-
-/* Partial views of the 0x3C-byte trigger and 0xB8-byte indexed record. */
-typedef struct {
-    int x, y, field8, width, height, active, flags;
-    int field1C, field20;
-    int field24, field28, field2C;
-    int field30;
-    int field34, field38;
-} Trigger;
+#include "scene_trigger.h"
 
 typedef struct {
     int field0, field4, field8;
@@ -35,13 +27,6 @@ extern struct {
     int flags;
 } field_802C0D60;
 
-/* Extends the view in stage_triggers.c through the two trailing words. */
-typedef struct {
-    int field0, field4, field8, fieldC, field10, field14, field18, field1C;
-    int field20, field24;
-} TriggerWindow;
-extern TriggerWindow trigger_window;
-
 /* Shared cases in the Bridge, Water and Fire dispatchers. Keep the last two
  * stores in each arm so GCC can choose where to merge the common tails. */
 #define COMMON_TRIGGER_CASES(p) \
@@ -68,30 +53,30 @@ extern TriggerWindow trigger_window;
         field_8009FBFC = (p)->field20;                                     \
         break;                                                             \
     case 5:                                                                \
-        trigger_window.fieldC = (u32)(p)->x << 8;                          \
-        trigger_window.field8 = 0x90000000;                                \
-        trigger_window.field10 = 1;                                        \
+        trigger_window.max_x = (u32)(p)->x << 8;                           \
+        trigger_window.min_x = 0x90000000;                                 \
+        trigger_window.x_mode = 1;                                         \
         trigger_window.field20 = (p)->field1C;                             \
         trigger_window.field24 = (p)->field20;                             \
         break;                                                             \
     case 6:                                                                \
-        trigger_window.fieldC = 0x70000000;                                \
-        trigger_window.field8 = (u32)(p)->x << 8;                          \
-        trigger_window.field10 = 1;                                        \
+        trigger_window.max_x = 0x70000000;                                 \
+        trigger_window.min_x = (u32)(p)->x << 8;                           \
+        trigger_window.x_mode = 1;                                         \
         trigger_window.field20 = (p)->field1C;                             \
         trigger_window.field24 = (p)->field20;                             \
         break;                                                             \
     case 7:                                                                \
-        trigger_window.field14 = ((u32)(p)->y << 8) - ((u32)(p)->height << 7); \
-        trigger_window.field18 = 0x70000000;                               \
-        trigger_window.field1C = 1;                                        \
+        trigger_window.min_y = ((u32)(p)->y << 8) - ((u32)(p)->height << 7);\
+        trigger_window.max_y = 0x70000000;                                 \
+        trigger_window.y_mode = 1;                                         \
         trigger_window.field20 = (p)->field1C;                             \
         trigger_window.field24 = (p)->field20;                             \
         break;                                                             \
     case 8:                                                                \
-        trigger_window.field18 = (u32)(p)->y << 8;                         \
-        trigger_window.field14 = 0x90000000;                               \
-        trigger_window.field1C = 1;                                        \
+        trigger_window.max_y = (u32)(p)->y << 8;                           \
+        trigger_window.min_y = 0x90000000;                                 \
+        trigger_window.y_mode = 1;                                         \
         trigger_window.field20 = (p)->field1C;                             \
         trigger_window.field24 = (p)->field20;                             \
         break;                                                             \

@@ -24,22 +24,22 @@ extern u16 field_802F26D0[];
 extern byte field_802F2460[], field_802F2510[], field_802F24B8[], field_802F2568[], field_802F25C0[];
 extern void func_80037CD0(int), func_80071500(void);
 extern int texture_acquire(short, short);
-extern void func_802ED990(void), overlay_prison_func_802ECE30(void);
-extern void func_802F1E44(void), func_802EE048(void), func_802EED58(void);
-extern void func_802EE320(void), pickup_manager(void), func_802ED5C8(void);
+extern void func_802ED990(void), prison_run_passage_sequence(void);
+extern void prison_scan_scene_triggers(void), func_802EE048(void), func_802EED58(void);
+extern void func_802EE320(void), pickup_manager(void), prison_wait_for_late_scene(void);
 
 #define START_PASSAGE(id, slot, trigger) {                        \
     ((ControllerArgs *)g_current_controller)->arg[0] = (id);      \
     ((ControllerArgs *)g_current_controller)->arg[1] = (slot);    \
     ((ControllerArgs *)g_current_controller)->arg[2] = (trigger); \
-    controller_clone_alloc(0x15, overlay_prison_func_802ECE30);   \
+    controller_clone_alloc(0x15, prison_run_passage_sequence);   \
 }
 #define START_RECORD(record) {                                    \
     g_current_controller->arg0 = (int)(record);                   \
     controller_clone_alloc(0x56, func_802EE320);                  \
 }
 
-void func_802EDBAC(void)
+void prison_setup_stage_processes(void)
 {
     int i, value;
     byte *p;
@@ -102,7 +102,7 @@ void func_802EDBAC(void)
         else
             field_802C1140 = 0;
     }
-    controller_clone_alloc(0x15, func_802F1E44);
+    controller_clone_alloc(0x15, prison_scan_scene_triggers);
     controller_clone_alloc(0x15, func_802EE048);
     controller_clone_alloc(0x15, func_802EED58);
     field_802F26D0[0] = texture_acquire(27, 26);
@@ -119,5 +119,5 @@ void func_802EDBAC(void)
     g_current_controller->records = prison_records;
     controller_clone_alloc(0x15, pickup_manager);
     if (g_stage_selector >= 5 && g_stage_selector <= 9)
-        controller_clone_alloc(0x15, func_802ED5C8);
+        controller_clone_alloc(0x15, prison_wait_for_late_scene);
 }

@@ -20,8 +20,8 @@ extern void func_80037CD0(int), func_8003BAF0(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_8006FFC8(void), bridge_reset_pickups(void), bridge_802ED554(void);
-extern void func_802ECE30(void), func_802ED5EC(void), func_802EE0DC(void);
-extern void func_802EE638(void), func_802EEAE0(void), func_802EF1AC(void), func_802EFCCC(void);
+extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), func_802EE0DC(void);
+extern void func_802EE638(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
 
 extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC;
 extern int *field_802C1790, D_80291C04, D_8009FBEC, field_80111DF0[4];
@@ -51,7 +51,7 @@ extern struct { byte pad[0xC]; int palette; byte *data; } field_802F1E28;
     controller_clone_alloc(0x15, func_802EF1AC); \
 }
 
-void func_802ECE78(void)
+void bridge_setup_stage_processes(void)
 {
     int i, j, value;
     byte *p;
@@ -155,11 +155,11 @@ void func_802ECE78(void)
         controller_clone_alloc((u16)(i + 0x180), func_80036964);
     }
 
-    controller_clone_alloc(0x15, func_802ECE30);
-    controller_clone_alloc(0x15, func_802ED5EC);
+    controller_clone_alloc(0x15, bridge_start_delayed_track);
+    controller_clone_alloc(0x15, bridge_scan_scene_triggers);
     controller_clone_alloc(0x15, func_802EE0DC);
     controller_clone_alloc(0x15, func_802EE638);
-    controller_clone_alloc(0x15, func_802EEAE0);
+    controller_clone_alloc(0x15, bridge_animate_region_groups);
     g_current_controller->arg0 = 10;
     g_current_controller->records = bridge_records;
     controller_clone_alloc(0x15, pickup_manager);
@@ -174,7 +174,7 @@ void func_802ECE78(void)
     field_802F1E28.palette = palette;
     g_current_controller->arg0 = (int)&field_802F1E28;
     controller_clone_alloc(0x16, func_80039564);
-    controller_clone_alloc(0x15, func_802EFCCC);
+    controller_clone_alloc(0x15, bridge_run_lift_cycle);
     controller_clone_alloc(0x50, bridge_802ED554);
     controller_clone_alloc(0x4D, func_8003BAF0);
 }

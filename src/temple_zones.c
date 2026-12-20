@@ -8,8 +8,8 @@ extern short field_801114EC, field_802ECE1A, field_802F1A80, temple_802F1A82;
 extern int scene_trigger_count;
 extern Trigger *scene_trigger;
 extern int func_8002FE90(Controller *, u16, short, short);
-extern void func_800361E4(void), func_8003AE20(int), func_8003AE70(int), func_8003AEAC(int);
-extern void func_802F1630(int);
+extern void player_fall_transition(void), trigger_lock_window_x(int), trigger_set_window_min_x(int), trigger_set_window_max_x(int);
+extern void temple_check_fall_trigger(int);
 
 /* A single address calculation reaches both the horizontal offset
  * and the window fields at 80111E10..80111E24. */
@@ -23,7 +23,7 @@ extern ZoneView field_80111DF8;
 #define VIEW field_80111DF8
 #define ZONE scene_trigger[i]
 
-void func_802EF084(void)
+void temple_scan_scene_triggers(void)
 {
     int i, j, x, y, half;
     short right = 0, left = 0, old_left, old_right;
@@ -87,18 +87,18 @@ void func_802EF084(void)
             if (ZONE.flags & 0x800) {
                 field_8009FBF0 = 1;
             } else if (ZONE.flags & 0x30) {
-                if (((i == 22) | (i == 27)) && g_player_controller->saved_entry != func_800361E4) {
+                if (((i == 22) | (i == 27)) && g_player_controller->saved_entry != player_fall_transition) {
                     if (func_8002FE90(g_player_controller, 0, 30, 5) != -1)
-                        func_802F1630(-2);
+                        temple_check_fall_trigger(-2);
                     else
-                        func_802F1630(-1);
-                    if (g_player_controller->saved_entry == func_800361E4 &&
+                        temple_check_fall_trigger(-1);
+                    if (g_player_controller->saved_entry == player_fall_transition &&
                             (int)player_actor->field14 < 0x59999) {
                         *(u32 *)&player_actor->pad58[0] = 0x59999;
                         player_actor->field14 = 0x59999;
                     }
                 } else {
-                    func_802F1630(i);
+                    temple_check_fall_trigger(i);
                 }
             } else if (!field_8009FBE8) {
                 if (ZONE.flags & 0x200) {
@@ -106,19 +106,19 @@ void func_802EF084(void)
                     field_80111E1C = field_80111E20 =
                         ((u32)field_800C2568[ZONE.field1C].field4 << 8) - field_8009A8E4 - 0x1200;
                 } else if (ZONE.flags & 0x100) {
-                    func_8003AE70(i);
+                    trigger_set_window_min_x(i);
                     if (old_right)
                         field_80111E08 = 0;
                     left = 1;
                     if (i == 3)
                         field_80111E20 = ((u32)field_800C2568[4].field4 << 8) - field_8009A8E4 - 0x1200;
                 } else if (ZONE.flags & 0x400) {
-                    func_8003AEAC(i);
+                    trigger_set_window_max_x(i);
                     right = 1;
                     if (old_left)
                         field_80111E08 = 0;
                 } else if (ZONE.flags & 0x1000) {
-                    func_8003AE20(i);
+                    trigger_lock_window_x(i);
                 } else if ((ZONE.flags & 0x2000) && (i != 26 || g_player_controller->field6B0)) {
                     field_8009A8E2 = 0;
                     if (VIEW.offset < -0x800)

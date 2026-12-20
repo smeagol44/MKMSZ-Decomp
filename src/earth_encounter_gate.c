@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 
 typedef struct {
     byte pad[0xC];
@@ -29,7 +30,7 @@ extern void func_80081148(int);
 extern void func_802EF3F0(void);
 extern short g_stage_selector;
 extern void pickup_action(void);
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 
 #define RESET() \
     field_80111FF8[0x40A].index = 0; \
@@ -37,7 +38,7 @@ extern int *scene_trigger;
     field_80111FF8[0x40A].field10 = field_80111FF8[0x40A].frame[6]; \
     field_80111FF8[0x40A].field14 = field_80111FF8[0x40A].frame[7]
 
-void func_802EECF8(void)
+void earth_run_encounter_gate(void)
 {
     int saved0, saved4;
     int i, frame;
@@ -93,6 +94,6 @@ void func_802EECF8(void)
     func_80080A88(0x21F, 1, (int)field_802C1870);
     controller_clone_alloc(0x15, func_8006A9C8);
     controller_clone_alloc(0x15, func_802EF3F0);
-    scene_trigger[0x2E4 / 4] = 1;
+    scene_trigger[12].active = 1;
     func_80028564();
 }

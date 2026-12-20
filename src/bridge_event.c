@@ -25,11 +25,11 @@ extern short field_802F221C;
 extern short field_802F2220[];
 extern short field_802F2222[];
 
-void func_802ED888(Trigger *p)
+void bridge_dispatch_trigger_event(Trigger *p)
 {
     /* No direct accesses between the argument area and saved s0 at +0x30. */
     byte unused[0x20];
-    switch ((p->flags & 0xFF0u) >> 4) {
+    switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
         field_8009FBF0 = 1;
         field_802C19C8->flags |= 0x20;

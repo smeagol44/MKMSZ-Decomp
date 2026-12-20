@@ -5,29 +5,29 @@ extern Trigger *scene_trigger;
 extern int scene_trigger_count, D_800BF2E0, D_801AE43C, field_800C11FC;
 extern u16 field_800C2406;
 extern u16 field_800A5FA0;
-extern void func_80035D34(int), bridge_802ED880(void);
-extern void func_802ED888(Trigger *), func_802EDDCC(Trigger *);
+extern void func_80035D34(int), bridge_trigger_stub(void);
+extern void bridge_dispatch_trigger_event(Trigger *), bridge_apply_window_trigger(Trigger *);
 
-static __inline__ void dispatch(Trigger *t)
+static __inline__ void dispatch(Trigger *trigger)
 {
-    switch ((u32)t->flags & 0xC000) {
-    case 0:
-        bridge_802ED880();
+    switch ((u32)trigger->flags & TRIGGER_ROUTE_MASK) {
+    case TRIGGER_ROUTE_STUB:
+        bridge_trigger_stub();
         break;
-    case 0x4000:
+    case TRIGGER_ROUTE_SKIP:
         break;
-    case 0x8000:
-        func_802ED888(t);
+    case TRIGGER_ROUTE_EVENT:
+        bridge_dispatch_trigger_event(trigger);
         break;
-    case 0xC000:
-        func_802EDDCC(t);
+    case TRIGGER_ROUTE_WINDOW:
+        bridge_apply_window_trigger(trigger);
         break;
     }
 }
 
-void func_802ED5EC(void)
+void bridge_scan_scene_triggers(void)
 {
-    int i, old10, old1C, changed;
+    int i, old_x_mode, old_y_mode, x_mode_changed;
 
     field_802909EC = 0xBB800;
     for (;;) {
@@ -36,15 +36,15 @@ void func_802ED5EC(void)
             field_800A5FA0 = 0;
             func_80035D34(1);
         }
-        trigger_window.field8 = D_800BF2E0;
-        trigger_window.fieldC = D_801AE43C;
-        trigger_window.field14 = field_800C11FC;
-        trigger_window.field18 = field_802909EC;
-        old10 = trigger_window.field10;
-        old1C = trigger_window.field1C;
+        trigger_window.min_x = D_800BF2E0;
+        trigger_window.max_x = D_801AE43C;
+        trigger_window.min_y = field_800C11FC;
+        trigger_window.max_y = field_802909EC;
+        old_x_mode = trigger_window.x_mode;
+        old_y_mode = trigger_window.y_mode;
         field_800C2406 = 0;
-        trigger_window.field10 = 0;
-        trigger_window.field1C = 0;
+        trigger_window.x_mode = 0;
+        trigger_window.y_mode = 0;
         field_8009FBF8 = 0;
         field_8009FC08 = 0;
         for (i = 0; i < scene_trigger_count; i++) {
@@ -52,19 +52,19 @@ void func_802ED5EC(void)
                 int x = g_player_controller->actor->x >> 8;
                 int y = g_player_controller->actor->y >> 8;
                 if (scene_trigger[i].y >= y && y >= scene_trigger[i].y - scene_trigger[i].height) {
-                    int lim, w;
-                    lim = scene_trigger[i].x;
-                    w = scene_trigger[i].width >> 1;
-                    if (x >= lim - w && lim + w >= x)
+                    int center_x, half_width;
+                    center_x = scene_trigger[i].x;
+                    half_width = scene_trigger[i].width >> 1;
+                    if (x >= center_x - half_width && center_x + half_width >= x)
                         dispatch(&scene_trigger[i]);
                 }
             }
         }
         /* Keep this comparison separate. Both later reads observe the post-scan window. */
-        changed = old10 != trigger_window.field10;
-        if (changed && trigger_window.field0 == 0x400 && trigger_window.field10 == 1)
+        x_mode_changed = old_x_mode != trigger_window.x_mode;
+        if (x_mode_changed && trigger_window.field0 == 0x400 && trigger_window.x_mode == 1)
             trigger_window.field0 = 0;
-        if (old1C != trigger_window.field1C && trigger_window.field1C == 1 && trigger_window.field0 > 0x300)
+        if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.field0 > 0x300)
             trigger_window.field0 = 0;
     }
 }

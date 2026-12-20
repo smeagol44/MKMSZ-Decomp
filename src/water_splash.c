@@ -40,7 +40,7 @@ typedef struct {
     controller_clone_alloc(0x15, func_8005FEBC)      \
 )
 
-void func_802F1A30(void)
+void water_watch_actor_splashes(void)
 {
     Actor *actor = (Actor *)ARG(0);
     Controller *controller = (Controller *)ARG(1);

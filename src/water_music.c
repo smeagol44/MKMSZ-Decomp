@@ -26,7 +26,7 @@ static inline void play_track(int id)
     controller_wait(2);
 }
 
-void func_802F24E8(void)
+void water_alternate_music_tracks(void)
 {
     func_800649F8();
     for (;;) {
