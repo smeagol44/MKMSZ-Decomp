@@ -1,0 +1,57 @@
+{
+  "build": {
+    "revision": "40bb9aee5e5bb9869ec8ed8e4ccb354e30a976d9",
+    "pr": 134,
+    "observed": null,
+    "method": "USA Rev. 0 byte comparison",
+    "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Prior reports preserved against the preceding batch, 00d9549 and c4710c7"]
+  },
+  "suite": {
+    "revision": "4564ca694de7e5c6f5c1a70c12767567c7d0804c",
+    "observed": "2026-12-19T15:13:09Z",
+    "run": 50503041655,
+    "method": "make test · media-free · Python unittest",
+    "passed": 211,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "regression": {
+    "revision": "913fcc8a910455d9865f541ffcc31e17c09c2469",
+    "report": "docs/omega3-validation.md",
+    "method": "make ps1 · make ps1-track · Ghidra stage analysis",
+    "exe": 821248,
+    "sectors": 228991,
+    "files": 183,
+    "overlays": 8
+  },
+  "audit": {
+    "revision": "913fcc8a910455d9865f541ffcc31e17c09c2469",
+    "report": "docs/engineering.md",
+    "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
+    "units": 1079,
+    "findings": {"Coarse signature conflicts": 129, "Unspecified argument lists in conflicts": 15, "Duplicate body groups": 7, "Nonliteral shifts": 91, "Bit fields": 18, "Possible KSEG constants": 64},
+    "host": {
+      "Rejected units": [20, 850],
+      "Pointer to integer": [0, 575],
+      "Integer to pointer": [0, 496],
+      "Strict alignment": [428, 454],
+      "Implicit declarations": [19, 19],
+      "Incompatible pointers": [7, 7],
+      "Old-style prototypes": [18, 18]
+    }
+  },
+  "behavior": [
+    ["Pickup manager", "N64 ↔ native", "6 scenarios agreed across 252 checkpoints. Resource success and the player response were supplied.", "Synthetic fixtures · Omega IV", "docs/omega4.md"],
+    ["Animation timing", "N64 ↔ PS1", "11 paired scenarios agreed in 22 executions. Pose bounds changed contact timing.", "Bounded MIPS · Omega V", "docs/omega5.md"],
+    ["Scheduling", "N64", "Four original and four trial scheduler scenarios passed. Full-system timing remains open.", "Lifecycle checks · #98", "docs/omega3-validation.md"],
+    ["Resource exhaustion", "N64", "Eight clone sites attempted low stores with empty pools. Hardware recovery remains unknown.", "Synthetic guest memory · #98", "docs/omega2-clone-stores.md"],
+    ["Text output", "N64 ↔ PS1", "Platform differences were expected. The text probes observed 384 distinct outputs.", "Paired oracles · Task 1", "ps1/README.md"]
+  ],
+  "midway": [
+    ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],
+    ["Voice start", "Different", "Volume scaling and voice priority differ from Trilogy. Keep the N64 rules.", "docs/omega8-audio.md"],
+    ["Projectile checks", "Comparative", "Control flow and neighboring routines support the comparison. Live invocation is unknown.", "docs/omega8-projection.md"]
+  ]
+}

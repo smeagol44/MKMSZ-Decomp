@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore Absolute Zero's N64 matching coverage, scoped functions, engineering checks and platform research.">
+  <title>Absolute Zero · Project tracker</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./snapshot.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./code.js"></script>
+  <script defer src="./evidence.js"></script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to metrics</a>
+<header>
+  <div class="wrap top">
+    <h1><svg viewBox="0 0 44 44" width="41" height="41" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M22 2 39 12v20L22 42 5 32V12Z" opacity=".48"/>
+        <path d="M22 2v40M5 12l34 20M5 32l34-20M14 7l8 5 8-5M14 37l8-5 8 5M6 21l8-4v-9M38 23l-8 4v9M38 21l-8-4v-9M6 23l8 4v9"/>
+      </g></svg>Absolute Zero <span>Tracker</span></h1>
+    <nav aria-label="Sections">
+      <a href="#overview" aria-current="location">Overview</a><a href="#code">Code map</a><a href="#engineering">Engineering</a><a href="#research">Research</a><a href="#activity">Activity</a>
+    </nav>
+    <a class="repo" href="https://github.com/smeagol44/MKMSZ-Decomp">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M5 19V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M9 3v10l3-2 3 2V3"/></svg>Repository ↗</a>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>This tracker needs JavaScript. The repository README includes a static dashboard and treemap.</noscript>
+  <section id="overview" aria-label="N64 overview">
+    <div id="meta" class="row">Loading the local snapshot…</div>
+    <div id="kpis" class="grid"></div>
+    <div class="grid">
+      <article class="eight" id="trend">
+        <div class="row"><h2>Matching history</h2><div id="history-mode"></div></div>
+        <div id="plot"></div>
+        <div id="milestone" class="row"></div>
+      </article>
+      <article class="four" id="mix">
+        <div class="row"><h2>Byte composition</h2><div id="mix-mode"></div></div>
+        <div id="donut"></div>
+      </article>
+    </div>
+  </section>
+  <section id="code" aria-labelledby="map-heading">
+    <div class="section-head">
+      <h2 id="map-heading">Code map</h2>
+      <div id="filters">
+        <label class="search"><span class="sr">Search functions, units, addresses, compilers and status</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg>
+          <input id="query" type="search" placeholder="Name, address or unit" autocomplete="off" maxlength="96"></label>
+        <select id="scope" aria-label="Zoom to scope"><option value="">All scopes</option></select>
+        <select id="status" aria-label="Filter by status"><option value="">All statuses</option></select>
+        <select id="compiler" aria-label="Filter by compiler"><option value="">All compilers</option></select>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="grid">
+      <article class="eight" id="map-panel">
+        <div class="row"><div id="crumb"></div><small id="map-size"></small></div>
+        <div id="map"></div>
+        <div id="legend" class="row"></div>
+        <div id="detail" aria-live="polite"></div>
+      </article>
+      <article class="four" id="rank">
+        <div class="row"><h3>Scope ranking</h3><select id="rank-by" aria-label="Rank scopes by">
+          <option value="ratio">Coverage</option><option value="left">Remaining bytes</option>
+          <option value="matched">Exact bytes</option><option value="count">Exact functions</option>
+          <option value="title">Name</option></select></div>
+        <div id="leaders"></div>
+      </article>
+      <article class="eight" id="explorer">
+        <div class="row"><h3>Function explorer</h3><small id="results" role="status"></small></div>
+        <div class="scroll"><table aria-label="Functions and unresolved intervals"><thead><tr id="columns"></tr></thead><tbody id="hits"></tbody></table></div>
+        <div class="row pagination"><small>End address excluded</small><div><button id="prev">← Prev</button> <span id="pages"></span> <button id="next">Next →</button></div></div>
+      </article>
+      <article class="four"><h3>Largest unresolved ranges</h3><p>Each interval may contain several functions, padding or data.</p><div id="ranges"></div></article>
+      <article class="four"><div class="row"><h3>Function sizes</h3><div id="size-mode"></div></div><div id="histogram"></div></article>
+      <article class="four"><div class="row"><h3>Compilers</h3><div id="compiler-mode"></div></div><div id="compilers"></div></article>
+      <article class="four"><div class="row"><h3>Translation units</h3><div id="unit-mode"></div></div>
+        <input type="search" id="unit-query" placeholder="Find a matching unit" aria-label="Search translation units"><div id="units"></div></article>
+    </div>
+  </section>
+  <section id="engineering"><div class="section-head"><h2>Engineering</h2><a href="#overview">Back to overview ↑</a></div><div class="grid" id="health"></div></section>
+  <section id="research"><div class="section-head"><h2>Platform research</h2><a href="#overview">Back to overview ↑</a></div><div class="grid" id="platforms"></div></section>
+  <section id="activity"><div class="section-head"><h2>Project activity</h2><a href="#overview">Back to overview ↑</a></div><div class="grid" id="work"></div></section>
+  <footer id="sources"></footer>
+</main>
+</body>
+</html>

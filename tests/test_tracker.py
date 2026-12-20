@@ -1,0 +1,141 @@
+"""No game files, toolchain, network or browser required."""
+import copy
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from layout import Region, layout, rows
+from progress_treemap import Block, partition_blocks
+import tracker_data as tracker
+
+
+class TrackerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = tracker.snapshot()
+        cls.current = tracker.dashboard.current()
+
+    def test_snapshot(self):
+        s = self.data
+        self.assertEqual(s["coverage"]["size"], s["composition"]["match"])
+        self.assertEqual(s["storage"]["cpu"], sum(s["composition"].values()))
+        self.assertEqual(sum(s["storage"].values()), tracker.SIZE)
+        self.assertEqual(s["history"][-1]["size"], s["coverage"]["size"])
+        self.assertEqual(sum(r["maintained"] for r in s["scopes"]), s["coverage"]["maintained"])
+        self.assertFalse(s["published"])
+        self.assertIsNone(s["activity"])
+        w, h = s["map"][2:]
+        for scope in s["scopes"]:
+            for t in scope["tiles"]:
+                for key, denominator in (("box", s["coverage"]["total"]), ("zoom", scope["size"])):
+                    self.assertAlmostEqual(t[key][2]*t[key][3]/(w*h),
+                                           (t["end"]-t["start"])/denominator, places=8)
+
+    def test_reviewed_alias_and_overlay_identity(self):
+        regions = [Region(0x1000, 0x1020, "cpu", "global"),
+                   Region(0x1200, 0x1208, "cpu", "overlay_a"), Region(0x1300, 0x1308, "cpu", "overlay_b")]
+        a, b = regions[0].vma, regions[1].vma
+        entries = [Block("global", a, a+8, "queue", "match"),
+                   Block("global", a, a+8, "alias", "sdk"),
+                   Block("overlay_a", b, b+8, "one", "match"),
+                   Block("overlay_b", b, b+4, "two", "nonmatch")]
+        result = partition_blocks(regions, entries)
+        self.assertEqual(result["overlay_a"][0].name, "one")
+        self.assertEqual(result["overlay_b"][0].name, "two")
+        self.assertEqual([t.status for t in result["global"]], ["match", "gap"])
+        for start in (a+4, a-4):
+            with self.assertRaises(ValueError):
+                partition_blocks(regions, entries+[Block("global", start, start+8, "bad", "sdk")])
+
+    def test_export_drift(self):
+        for field in ("matched", "count", "maintained", "size"):
+            scopes = copy.deepcopy(self.data["scopes"])
+            scopes[0][field] += 1
+            with self.assertRaises(ValueError):
+                tracker.validate(scopes, self.current, layout()[0])
+        scopes = copy.deepcopy(self.data["scopes"])
+        scopes[0]["tiles"][1]["start"] -= 4
+        with self.assertRaises(ValueError):
+            tracker.validate(scopes, self.current, layout()[0])
+
+    def test_history_drift_and_denominator_changes(self):
+        records = rows(tracker.dashboard.HISTORY)
+        records[-1]["functions"] = str(self.current[0]+1)
+        with self.assertRaises(ValueError):
+            tracker.history(records, self.current)
+        raw = [dict(milestone="A", functions="2", matching_bytes="16", mapped_cpu_bytes="32", pr=""),
+               dict(milestone="B", functions="1", matching_bytes="8", mapped_cpu_bytes="64", pr="2")]
+        self.assertEqual([r["total"] for r in tracker.history(raw, (1, 8, 64))], [32, 64])
+        raw[0]["mapped_cpu_bytes"] = "0"
+        with self.assertRaises(ValueError):
+            tracker.history(raw, (1, 8, 64))
+
+    def test_stale_graphic(self):
+        with patch.object(tracker.dashboard, "render", return_value="stale"):
+            with self.assertRaisesRegex(ValueError, "stale"):
+                tracker.snapshot()
+
+    def test_unknown_is_not_zero_and_script_is_inert(self):
+        text = "</script><script>alert(1)</script>&\u2028"
+        raw = tracker.serialize(dict(message=text, unknown=None, measured=0))
+        self.assertNotIn("<", raw)
+        self.assertNotIn("&", raw)
+        obj = json.loads(raw.split("=", 1)[1][:-2])
+        self.assertEqual(obj["message"], text)
+        self.assertEqual(obj["measured"], 0)
+        self.assertIsNone(obj["unknown"])
+
+    def test_optional_data_and_offline_build(self):
+        with patch.object(tracker, "receipts", side_effect=FileNotFoundError), \
+             patch.object(tracker, "github", side_effect=TimeoutError), \
+             patch.dict(os.environ, SOURCE_DATE_EPOCH="1000000000"):
+            first = tracker.snapshot(enrich=True)
+            self.assertIsNone(first["receipts"])
+            self.assertIsNone(first["activity"])
+            self.assertEqual(tracker.serialize(first), tracker.serialize(tracker.snapshot()))
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            tracker.build(first, dest)
+            self.assertEqual({p.name for p in dest.iterdir()}, {*tracker.ASSETS, "snapshot.js"})
+            (dest/"other").touch()
+            with self.assertRaises(ValueError):
+                tracker.build(first, dest)
+
+    def test_candidate_filter(self):
+        remaining = tracker.gaps(self.data["scopes"])
+        leads = tracker.pairs(remaining)["leads"]
+        for lead in leads:
+            start = int(lead["address"], 16)
+            self.assertTrue(any(a <= start < start+lead["size"] <= b for a,b in remaining[lead["scope"]]))
+        none = dict.fromkeys(remaining, ())
+        self.assertEqual(tracker.pairs(none)["leads"], [])
+        self.assertEqual(tracker.holds(none), [])
+
+    def test_sensitive_paths_and_unknown_receipt_fields(self):
+        for path in ("/home/example/input", r"C:\Users\example\input"):
+            with self.assertRaisesRegex(ValueError, "private path"):
+                tracker.serialize(dict(path=path))
+        example = tracker.receipts()
+        example["suite"]["unreviewed"] = "unexpected"
+        with patch.object(Path, "read_text", return_value=json.dumps(example)):
+            self.assertIsNone(tracker.optional("invalid receipt", tracker.receipts))
+
+    def test_public_metadata_is_limited_to_this_revision(self):
+        expected = self.data["sha"]
+        runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},
+                {"head_sha": "0"*40, "id": 8, "conclusion": "failure"}]
+        prs = [{"number": 10, "draft": True, "body": "private"}]
+        from io import BytesIO
+        fixtures = [BytesIO(json.dumps(raw).encode()) for raw in (prs, {"workflow_runs": runs})]
+        with patch.object(tracker.urllib.request, "urlopen", side_effect=fixtures):
+            activity = tracker.github(expected)
+        self.assertEqual(activity["prs"], [dict(number=10, draft=True)])
+        self.assertEqual(activity["runs"], [dict(id=7, result="success")])
+
+    def test_preview_cannot_publish(self):
+        with patch.dict(os.environ, GITHUB_REF="refs/pull/99/merge"):
+            with self.assertRaisesRegex(ValueError, "clean main"):
+                tracker.snapshot(published=True)

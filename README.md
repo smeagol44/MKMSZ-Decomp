@@ -2,6 +2,8 @@
 
 An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for Nintendo 64, USA Rev. 0. The baseline is the original game. Supply your own clean, big-endian ROM.
 
+[**Interactive project tracker**](https://smeagol44.github.io/MKMSZ-Decomp/) · [Local preview and data definitions](tracker/README.md) · [PR maintenance](docs/tracker.md)
+
 [![Matching C progress dashboard](docs/progress.svg)](docs/progress-history.tsv)
 
 [![Byte-weighted function treemap](docs/progress-treemap.svg)](docs/progress-treemap.svg)
