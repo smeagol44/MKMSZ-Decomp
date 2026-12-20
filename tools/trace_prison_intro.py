@@ -1,8 +1,10 @@
-"""Check Prison's stock startup data and run its intro with bounded synthetic occupancy."""
+"""Check Prison startup data, bounded intro occupancy and later allocation hazards."""
 import argparse
 from struct import unpack_from
 
-from engine_contracts import CURRENT, FREE_ACTOR, OBJECT, PARENT, Probe, phys
+from unicorn.mips_const import UC_MIPS_REG_A0
+
+from engine_contracts import CURRENT, FREE_ACTOR, FREE_CONTROLLER, OBJECT, PARENT, Probe, phys
 from layout import read_rom, require, rows
 from packages import decode
 
@@ -98,6 +100,44 @@ def intro(rom, occupied, palette):
     require(p.get(0x802C18F8, 2) == 2, "selector")
 
 
+def held(rom):
+    # Inject failures, stopping before the offending stores. This tests
+    # propagation, not whether these pool states occur during gameplay.
+    for palette, texture, failure in (
+        (0xFFFFFFFF, 0, 0x8005EFC8),
+        (128, 0xFFFFFFFF, 0x8005F090),
+        (128, 0x200, 0x8005F114),
+    ):
+        p = Probe(rom, "overlay_prison")
+        p.put(CURRENT, PARENT)
+        p.put(PARENT + 0x6E0, OBJECT)
+        p.put(0x802E82B8, RESOURCE)
+        p.cpu.mem_write(phys(RESOURCE), bytes(payload(rom, "49")))
+        p.put(FREE_ACTOR, 0)
+        stubs = {0x80015F80: 1, 0x8001C528: palette, 0x8001C2B4: texture,
+                 0x8001C64C: 0, 0x8001C424: 0}
+        p.run(0x802EFA80, end=failure, stubs=stubs)
+        p.run(failure, end=0x802EFB30, stubs=stubs)
+        require(not p.get(PARENT + 0x6E0) and not p.reg(UC_MIPS_REG_A0),
+                ("effect missing actor", hex(failure)))
+
+    p = Probe(rom, "overlay_prison")
+    p.put(CURRENT, PARENT)
+    p.put(0x80112008, RESOURCE)
+    p.cpu.mem_write(phys(RESOURCE), bytes(payload(rom, "8F")))
+    p.put(FREE_ACTOR, 0)
+    p.run(0x802F0754, end=0x802F0818, stubs={0x8001C528: 128})
+    require(not p.reg(UC_MIPS_REG_A0), "capture missing actor")
+
+    # Independent cut at a later clone request in the capture loop.
+    p = Probe(rom, "overlay_prison")
+    p.put(CURRENT, PARENT)
+    p.put(0x802C1AC0, OBJECT)
+    p.put(FREE_CONTROLLER, 0)
+    result = p.run(0x802F0C18, end=0x802F0C28, args=(0x15, 0x8005ED88, PARENT))[0]
+    require(not result, "capture missing controller")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
@@ -105,4 +145,6 @@ if __name__ == "__main__":
     count = startup(rom)
     for palette in (128, 0xFFFFFFFF):
         intro(rom, count, palette)
+    held(rom)
+    print("Five synthetic allocation failures propagated to unchecked store sites.")
     print(f"Prison startup data checked. Two intro slices after {count} synthetic allocations.")

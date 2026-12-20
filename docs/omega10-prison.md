@@ -76,3 +76,27 @@ They do not simulate a full stage. The capacity conclusion uses the
 first-dispatch order, not the sample runs. In particular it cannot justify
 the class 0x56 stores **after** a duplicate-texture wait on arbitrary
 selectors, or later effect requests during gameplay.
+
+## Why the two later processes stay in assembly
+
+* [802F02C0](../src/prison_wp_802f02c0.c) tests the player's facing,
+  position and action 0x200. The resulting 802EFD54 waits ten ticks,
+  checks [the Strength Urn flag](../src/status_callbacks.c) at 801AE47C
+  and on the nonzero path requests 802EFA80 at index 0x1F. Each of its
+  four loops clears +6E0 before calling 8005EF5C in mode three. A palette,
+  texture or actor failure at 8005EFC8, 8005F090 or 8005F114 leaves +6E0
+  null for the unconditional +8A store. Even a successful actor allocation
+  needs a child controller for the helper's own +708 store at 8005F2EC.
+* [Gate panels](../src/prison_gates.c) can request 802F0D84 after
+  controllers of classes two and three have disappeared. That test and
+  the subsequent polling of player position and action cannot bound
+  other occupants. 802F0ED4 requests 802F0754, which uses the file 8F
+  selector result unchecked at 802F0818. The later loop writes +6E0
+  through a new class 0x15 clone at 802F0C28 and can yield between rounds.
+
+The same probe checks three failures on the first effect iteration, an
+empty actor list entering the capture and an independent empty controller
+list at its clone request. All five synthetic cases reach the corresponding
+store with base zero. The probe stops before each store. Whether stock play
+can exhaust those resources remains open. Revisit with bounds on concurrent
+allocations and releases over the entire sequence, including across waits.
