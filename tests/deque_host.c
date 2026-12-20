@@ -64,7 +64,7 @@ int main(void)
             } else {
                 i = !n || op == 2 ? 0 : op == 3 ? n - 1 : state % n;
                 Link *want = n ? model[i] : 0;
-                Link *got = op == 2 ? func_800023D8(&q) :
+                Link *got = op == 2 ? deque_pop_front(&q) :
                             op == 3 ? deque_pop_back(&q) : deque_remove(&q, want);
                 assert(got == want);
                 assert(writes == (op == 2 || op == 3 ? 4 : 2));
