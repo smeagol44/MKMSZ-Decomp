@@ -25,9 +25,11 @@ extern int field_802C1AB4, field_802C1BD4, field_802ECD8C;
 #define COORD(cmd, x, y) ((cmd) | (((x) & 0xFFF) << 12) | ((y) & 0xFFF))
 #define LINE(bytes) (((((bytes) + 7) >> 3) & 0x1FF) << 9)
 
+/* GCC 2.7.2 also emits these two inline definitions as adjacent resident
+ * bodies at 80017180 and 800175D0. Keep their external linkage. */
 /* Reload only when the cached rectangle fails to cover the requested one.
  * Both texture and palette loads end with a pipeline sync. */
-static __inline__ int bind_texture(int slot, int top, int left, int bottom, int right, int palette)
+__inline__ int bind_texture(int slot, int top, int left, int bottom, int right, int palette)
 {
     int loaded = 0;
     if (slot != field_802C1AB4 || top < field_802C1BD4 || left < field_800C11C4 ||
@@ -72,7 +74,7 @@ static __inline__ int bind_texture(int slot, int top, int left, int bottom, int 
     return loaded;
 }
 
-static __inline__ int draw_state(int mode, int combine, int synced)
+__inline__ int draw_state(int mode, int combine, int synced)
 {
     if (mode != field_8010BD18) {
         if (!synced) { synced = 1; SYNC(); }

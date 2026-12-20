@@ -2132,3 +2132,5 @@ start	end	unit	name	status	compiler	scope
 800903B0	800907F4	audio_800903B0	synth_pull_adpcm	match	gcc	global
 800907F4	80090B90	audio_800907F4	synth_pull_pcm	match	gcc	global
 80090B90	80090D3C	audio_80090B90	synth_sample_parameter	match	gcc	global
+80017180	800175D0	draw_nodes	bind_texture	match	gcc	global
+800175D0	8001780C	draw_nodes	draw_state	match	gcc	global

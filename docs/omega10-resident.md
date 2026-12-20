@@ -62,3 +62,27 @@ python3 tools/trace_save_stride.py "$ROM" "$PS1_ZIP"
 python3 tools/trial.py "$ROM" actor_stride save_list stage_save pad_menus save_panels \
     segment_wp_80001934 save_write segment_wp_80001d08 save_read segment_wp_80001ed8 segment_wp_80079f04
 ```
+
+## Two external inline definitions
+
+The merged [draw unit](../src/draw_nodes.c) at ccd6925 already described
+both helpers. Removing only `static` from their inline definitions emits
+two additional whole functions, in order. There were no edits to the
+calculations, types or call sites. This independently predicts 1,104
+bytes followed by 572. The sequence begins at the aligned 80017180
+after the previous return and padding, with its only internal boundary
+at 800175D0, and ends at the separate floating-point frame at 8001780C.
+Each leaf returns through its own delay slot. The other three functions
+in the same compiler output retain all 5,260 matching bytes.
+
+The [probe](../tools/trace_draw_helpers.py) checks both complete spans for
+outside references and finds none. It then compares the command prefix
+and eight cache words from the sequence with 8001ED00, the independent
+textured quad path, after checking and removing the quad suffix. It
+varies format, mode, combine, filter and sixteen cache-hit patterns, for
+768 synthetic states. The two command buffers start with different fill
+bytes to expose skipped writes. Use `python3 tools/trace_draw_helpers.py "$ROM"`
+and `python3 tools/trial.py "$ROM" draw_nodes`. The inline callers establish
+the contracts. No direct invocation of the separate bodies is claimed.
+A search at the inlined caller's link address misses both copies because
+internal jump destinations move with the body.

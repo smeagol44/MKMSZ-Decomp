@@ -10,3 +10,5 @@ field	SaveRecord.stageSequence	src/save_buffer.h	src/stage_save.c	For a recogniz
 field	SaveRecord.lives	src/save_buffer.h	src/pad_menus.c	Word at +0x74 restored to lives.
 signature	save_draw_list	src/save_list.c	tools/trace_save_stride.py	Width, x, y and slot ID halfword vectors, each with room for fourteen entries. Word count returned.
 signature	actor_set_stride	src/actor_stride.c	docs/omega10-resident.md	No argument consumed. The horizontal velocity setter is the last call and neither it nor this routine supplies a result.
+signature	bind_texture	src/draw_nodes.c	tools/trace_draw_helpers.py	Six integer inputs in slot, top, left, bottom, right and palette order. Word return indicates a sync.
+signature	draw_state	src/draw_nodes.c	tools/trace_draw_helpers.py	Render mode, combine index and incoming sync flag. Word return propagates or sets that flag.
