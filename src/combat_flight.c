@@ -41,5 +41,5 @@ void func_800451B0(void)
     func_80064D78(0x1CD);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->texture102);
-    func_80028564();
+    controller_exit_current();
 }

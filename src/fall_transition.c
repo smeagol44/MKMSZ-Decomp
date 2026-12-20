@@ -5,12 +5,12 @@ extern byte field_8009F988[];
 extern byte field_800B12DC[];
 extern byte field_800B1318[];
 extern byte field_801AE580[];
-extern void func_80001F8C(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
+extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
 extern int func_80015FD8(int limit);
-extern int func_8002FE90(Controller *c, u16 flag, short index, short count);
+extern int animation_find_cursor_word(Controller *c, u16 flag, short index, short count);
 extern void func_80035578(void);
 extern void fall_clamp_player_to_trigger(void);
-extern void func_80037C80(void);
+extern void camera_shake_unit_amplitude(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern void func_80064C18(int slot, int arg, int value);
 extern void func_80081148(int);
@@ -23,7 +23,7 @@ void player_fall_transition(void)
     int dir, i;
     byte *effect;
 
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
     func_80064C18(0xAA, 2, func_80064FA4());
     player_actor->flags |= 0x4000;
@@ -37,17 +37,17 @@ void player_fall_transition(void)
         controller_clone_alloc(0x15, fall_clamp_player_to_trigger);
 
     if (g_current_controller->action == 0x308) {
-        func_8002FE54(0, 0x2E);
+        animation_select_stream(0, 0x2E);
         g_current_controller->stream += 8;
-        func_80031070(2);
-        func_8002FE54(0, 0x1E);
+        animation_play_phase(2);
+        animation_select_stream(0, 0x1E);
         g_current_controller->stream += 16;
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(2);
     } else {
-        start = func_8002FE90(g_player_controller, 0, 0x1E, 5);
+        start = animation_find_cursor_word(g_player_controller, 0, 0x1E, 5);
         if (start <= 0) {
-            func_8002FE54(0, 0x1E);
+            animation_select_stream(0, 0x1E);
             g_current_controller->stream += 4;
             start = 1;
         }
@@ -58,7 +58,7 @@ void player_fall_transition(void)
     }
 
     g_current_controller->action = 0x50A;
-    func_8002FE54(1, 8);
+    animation_select_stream(1, 8);
     animation_rate_init(2);
     do {
         animation_rate_advance();
@@ -67,7 +67,7 @@ void player_fall_transition(void)
     player_actor->step = 0;
     actor_clear_motion(player_actor);
     player_actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : player_actor->y;
-    func_80001F8C(10, 30, 30, 3, 0, 6, 5, 6);
+    pad_schedule_pulses(10, 30, 30, 3, 0, 6, 5, 6);
     func_80081148(2);
     func_80064C18(16, 0, func_80064FA4());
 
@@ -85,9 +85,9 @@ void player_fall_transition(void)
 
     g_current_controller->actor = (Actor *)1;
     g_current_controller->args[6] = 1;
-    controller_clone_alloc(0x15, func_80037C80);
+    controller_clone_alloc(0x15, camera_shake_unit_amplitude);
     g_current_controller->actor = player_actor;
-    func_8002FE54(0, 0x1E);
+    animation_select_stream(0, 0x1E);
     g_current_controller->stream += 28;
     animation_advance((byte *)g_current_controller->actor);
     g_current_controller->action = 0x502;

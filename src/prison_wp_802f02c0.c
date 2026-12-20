@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_8002B05C(Actor *a, int value);
+extern void actor_set_input_map(Actor *a, int value);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern byte field_8009F988[];
 extern short field_8009FBE8;
@@ -24,7 +24,7 @@ void func_802F02C0(void)
         field_800EEC1C = 1;
         p = &field_80111E48;
         *p = field_80111E20 = D_80111E1C = *p;
-        func_8002B05C(player_actor, (int)field_8009F988);
+        actor_set_input_map(player_actor, (int)field_8009F988);
         field_800BF308 = 1;
     }
 }

@@ -1,10 +1,9 @@
 #include "action_calls.h"
 #include "triples.h"
 #include "scene_trigger.h"
+#include "animation_frames.h"
 /* Both argument registers are zero-extended at this site. */
-extern void func_80030F10(u16, u16);
-extern void func_80031B00(int, int, u16);
-extern int func_800317C8(Actor *);
+extern void animation_step_primary_at_word(u16, u16);
 extern int func_8002E978(int, int, int, int, int, int);
 extern void func_800338E8(u16 action, u16 ticks);
 extern void func_80064B98(int, int, int, int, int);
@@ -23,35 +22,35 @@ extern void func_80035D34(int);
 extern int field_80111E20;
 extern void func_80049D14(int, int);
 
-void func_80030F68(int arg0, int arg1)
+void animation_step_linked_primary(int arg0, int arg1)
 {
     Controller *controller;
 
     controller = g_current_controller;
     g_current_controller = controller->field640;
-    func_80030F10(arg0 & 0xFFFF, arg1 & 0xFFFF);
+    animation_step_primary_at_word(arg0 & 0xFFFF, arg1 & 0xFFFF);
     g_current_controller = controller;
 }
 
-void func_80031A58(Actor *actor)
+void animation_flip_bounds_facing(Actor *actor)
 {
-    u16 render = actor->render ^ 0x10;
+    u16 render = actor->render ^ ACTOR_FLIP_X;
     actor->render = render;
-    func_80031B00(0, (int)actor->bounds, render);
+    animation_bind_bounds_frame(0, actor->bounds, render);
 }
 
-void func_80031A88(int arg0)
+void animation_play_bounds_stream(int ticks)
 {
     Actor *actor;
 
     actor = g_current_controller->actor;
 retry:
-    if ((func_800317C8(actor) & 0xFFFF) != 0x8000) {
-        controller_wait(arg0 & 0xFFFF);
+    if ((animation_step_bounds_stream(actor) & 0xFFFF) != 0x8000) {
+        controller_wait(ticks & 0xFFFF);
         goto retry;
     }
     g_current_controller->stream += 4;
-    controller_wait(arg0 & 0xFFFF);
+    controller_wait(ticks & 0xFFFF);
 }
 
 void func_80033408(void)
@@ -154,7 +153,7 @@ void func_8003C8AC(int arg0)
         func_80049D14(0, arg0);
     }
     if (controller->field680 == g_current_controller->actor->tag) {
-        func_80028564();
+        controller_exit_current();
         return;
     }
     func_80049D14(0, arg0);

@@ -1,19 +1,19 @@
 #include "actors.h"
 
-extern void controller_wait(int), func_80031070(u16);
-extern byte *func_8002FE54(u16, short);
+extern void controller_wait(int), animation_play_phase(u16);
+extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
-extern void func_80030378(int), func_800303D8(void);
+extern void animation_select_second_phase(int), animation_skip_phase(void);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern int func_8004CF3C(Actor *, int);
 extern void actor_clear_motion(Actor *), func_8002B74C(void);
-extern void func_8002B05C(Actor *, int);
+extern void actor_set_input_map(Actor *, int);
 extern byte field_8009F988[];
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
-extern void func_80037CA0(void), func_80049668(void), func_800432E0(void);
+extern void camera_shake_single_tick(void), func_80049668(void), func_800432E0(void);
 void func_800556A4(void);
 
 void func_80032880(Actor *actor)
@@ -26,7 +26,7 @@ void func_80032880(Actor *actor)
     actor->flags |= 4;
     func_8002B74C();
     g_current_controller->field6BE |= 0x10;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
 }
 
 static __inline__ void start_sound(void)
@@ -39,13 +39,13 @@ static __inline__ void start_child(int index, int argument)
     Controller *child;
     func_80032880(g_current_controller->actor);
     start_sound();
-    func_8002FE54(1, index);
-    func_80031070(5);
+    animation_select_stream(1, index);
+    animation_play_phase(5);
     child = controller_clone_alloc(0x800, func_800432E0);
     child->field698 = argument;
-    func_80031070(5);
+    animation_play_phase(5);
     controller_wait(30);
-    func_80031070(4);
+    animation_play_phase(4);
 }
 
 void func_8004319C(void) { start_child(0, 0); }
@@ -59,8 +59,8 @@ static __inline__ void sample_action(int sound, int index, int test, int delay)
     i = 0;
     start_sound();
     gameplay_sfx_wrapper(sound, 0, func_80064FA4());
-    func_8002FE54(0, index);
-    func_80031070(3);
+    animation_select_stream(0, index);
+    animation_play_phase(3);
     do {
         if (result != 0x8000)
             result = func_8004CF3C(g_current_controller->actor, test) & 0xFFFF;
@@ -68,7 +68,7 @@ static __inline__ void sample_action(int sound, int index, int test, int delay)
         i++;
     } while (i < 5);
     if (result == 0x8000) controller_wait(delay);
-    func_80031070(3);
+    animation_play_phase(3);
 }
 
 void func_800436DC(void) { sample_action(2, 15, 3, 20); }
@@ -77,26 +77,26 @@ void func_800438D4(void) { sample_action(48, 17, 0, 50); }
 
 extern int player_floor_test(void);
 extern void func_8002E1FC(Controller *, short *);
-extern void func_8002E078(int, Controller *);
+extern void actor_install_reaction(int, Controller *);
 extern void func_80058884(void);
 
 void func_80043A20(void)
 {
     short value = 15;
     func_80032880(g_current_controller->actor);
-    func_8002FE54(1, 8);
-    func_80031070(8);
+    animation_select_stream(1, 8);
+    animation_play_phase(8);
     controller_wait(20);
-    func_80031070(5);
+    animation_play_phase(5);
     gameplay_sfx_wrapper(0x128, 0, func_80064FA4());
     func_800556A4();
     if (player_floor_test() == 0x4000) {
         func_80064B98(6, 2, 0, func_80064FA4(), g_player_controller->actor->field78);
         func_8002E1FC(g_player_controller, &value);
-        func_8002E078((int)func_80058884, g_player_controller);
+        actor_install_reaction((int)func_80058884, g_player_controller);
     }
     controller_wait(40);
-    func_80031070(5);
+    animation_play_phase(5);
 }
 
 extern void func_80043B18(int, byte *, int);
@@ -119,7 +119,7 @@ static __inline__ void begin(Actor *actor, int index)
 {
     int i = 0;
     start_sound();
-    func_8002FE54(1, index);
+    animation_select_stream(1, index);
     do {
         step(actor);
         i++;
@@ -142,26 +142,26 @@ void func_80049540(void)
     if (result == 0x8000) {
         func_800556A4();
         controller_wait(40);
-        func_80030378(0x46);
-        func_800303D8();
+        animation_select_second_phase(0x46);
+        animation_skip_phase();
     } else {
-        func_80030378(0x46);
+        animation_select_second_phase(0x46);
     }
-    func_80031070(6);
+    animation_play_phase(6);
 }
 
 void func_800498A8(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     step(actor);
     step(actor);
     step(actor);
     animation_advance((byte *)actor);
     controller_clone_alloc(0x800, func_80049668);
     controller_wait(40);
-    func_80030378(0x43);
-    func_80031070(4);
+    animation_select_second_phase(0x43);
+    animation_play_phase(4);
 }
 
 void func_80049940(void)
@@ -172,7 +172,7 @@ void func_80049940(void)
     func_8004CF3C(actor, 0x16);
     controller_wait(4);
     start_sound();
-    func_80030378(0x47);
+    animation_select_second_phase(0x47);
     step(actor);
     step(actor);
     step(actor);
@@ -180,9 +180,9 @@ void func_80049940(void)
     result = func_8004CF3C(actor, 0x17) & 0xFFFF;
     controller_wait(4);
     if (result == 0x8000) controller_wait(30);
-    func_80030378(0x47);
-    func_800303D8();
-    func_80031070(8);
+    animation_select_second_phase(0x47);
+    animation_skip_phase();
+    animation_play_phase(8);
 }
 
 void func_80049AA8(void)
@@ -192,15 +192,15 @@ void func_80049AA8(void)
     func_8004CF3C(actor, 0x14);
     controller_wait(4);
     start_sound();
-    func_80030378(0x45);
+    animation_select_second_phase(0x45);
     step(actor);
     step(actor);
     animation_advance((byte *)actor);
     func_8004CF3C(actor, 0x15);
     controller_wait(4);
-    func_80030378(0x45);
-    func_800303D8();
-    func_80031070(4);
+    animation_select_second_phase(0x45);
+    animation_skip_phase();
+    animation_play_phase(4);
 }
 
 /* The clone inherits these words. The actor slot holds a sentinel here. */
@@ -212,7 +212,7 @@ void func_800556A4(void)
     g_current_controller->args[6] = 1;
     g_current_controller->args[7] = 1;
     if (!controller_find_masked(0x103, 0xFFFF))
-        controller_clone_alloc(0x103, func_80037CA0);
+        controller_clone_alloc(0x103, camera_shake_single_tick);
     g_current_controller->actor = actor;
     g_current_controller->args[6] = a;
     g_current_controller->args[7] = b;

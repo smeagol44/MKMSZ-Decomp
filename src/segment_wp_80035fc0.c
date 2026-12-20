@@ -4,7 +4,7 @@ extern unsigned short g_stage_selector;
 extern int stage_id, field_802E72C8, field_800C11E0;
 extern byte field_8009FBC8[];
 extern void func_800615FC(void), func_80016080(void);
-void func_80001F0C(void);
+void pad_cancel_pulses(void);
 void func_8000D080(void);
 void func_80064AC4(void);
 void func_80064AF4(void);
@@ -16,7 +16,7 @@ void func_80035FC0(void)
     controller_remove_masked(0x12, 0xffff);
     controller_remove_masked(0, 0);
     scheduler_mode = 0;
-    func_80001F0C();
+    pad_cancel_pulses();
     g_player_controller = 0;
     player_actor = 0;
     if (g_current_controller->arg0) {

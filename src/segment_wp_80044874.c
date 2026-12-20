@@ -12,11 +12,11 @@ void func_80044874(void)
     a->flags |= 0x100;
     controller_clone_alloc(0x15, func_800447BC);
     if (g_current_controller->action != 0x303) {
-        func_8002FE54(0, 0x21);
-        func_80031070(4);
+        animation_select_stream(0, 0x21);
+        animation_play_phase(4);
     }
     g_current_controller->action = 0x303;
-    func_8002FE54(0, 0);
+    animation_select_stream(0, 0);
     animation_rate_init(4);
     i = 0;
     for (;;) {

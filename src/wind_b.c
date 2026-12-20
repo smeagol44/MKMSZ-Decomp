@@ -3,7 +3,7 @@
 extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern int func_80015F80(int);
-extern void func_8002B74C(void), func_8002B874(void), func_800303D8(void), func_8003044C(void);
+extern void func_8002B74C(void), func_8002B874(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_802F40B4(int, int), func_802F4128(int, int);
@@ -241,7 +241,7 @@ void func_802F4578(int unused, int floor)
     int n, vx, vy, state, target_x, target_y, i;
 
     func_802F360C(a);
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     state = 0x4000;
     func_8002B874();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
@@ -274,11 +274,11 @@ done:
     a->y -= 0x5A00;
     g_player_controller->field640 = g_current_controller;
     g_player_controller->field6B2 = 1;
-    func_8002E078((int)func_802F448C, g_player_controller);
+    actor_install_reaction((int)func_802F448C, g_player_controller);
     g_current_controller = g_player_controller;
-    func_8002FE54(0, 0x20);
+    animation_select_stream(0, 0x20);
     i = 0;
-    func_8003044C();
+    animation_seek_before_terminator();
     animation_advance((byte *)g_player_controller->actor);
     actor_clear_motion(g_player_controller->actor);
     g_current_controller = self;
@@ -286,7 +286,7 @@ done:
     func_80031EF0(g_player_controller->actor);
     g_current_controller = self;
     field_802E83E0 = 0x3000;
-    func_8002FE54(1, 8);
+    animation_select_stream(1, 8);
     func_80064D08(0x95, 3, 0, func_80064FA4());
     func_802F40B4(0xA, 0x64);
     animation_advance((byte *)a);
@@ -318,9 +318,9 @@ done:
     g_player_controller->actor->step = 1;
     if ((u32)func_80015F80(1000) < 500) {
         func_80064D08(0x9A, 2, 0, func_80064FA4());
-        func_8002FE54(1, 0xA);
+        animation_select_stream(1, 0xA);
         g_current_controller = g_player_controller;
-        func_8002FE54(1, 0x16);
+        animation_select_stream(1, 0x16);
         g_current_controller = self;
         func_8002B74C();
         animation_advance((byte *)a);
@@ -335,22 +335,22 @@ done:
         animation_advance((byte *)a);
         func_802F40B4(0x41, -0x46);
         controller_wait(0x1E);
-        func_80030378(0x4B);
+        animation_select_second_phase(0x4B);
         animation_advance((byte *)a);
         controller_wait(3);
         animation_advance((byte *)a);
         controller_wait(3);
         animation_advance((byte *)a);
-        func_8002E078((int)func_802F4194, g_player_controller);
+        actor_install_reaction((int)func_802F4194, g_player_controller);
         controller_wait(3);
-        func_80030378(0x4B);
-        func_800303D8();
-        func_80031070(3);
+        animation_select_second_phase(0x4B);
+        animation_skip_phase();
+        animation_play_phase(3);
     } else {
         func_80064D08(0x98, 2, 0, func_80064FA4());
-        func_8002FE54(1, 9);
+        animation_select_stream(1, 9);
         g_current_controller = g_player_controller;
-        func_8002FE54(1, 0x16);
+        animation_select_stream(1, 0x16);
         g_current_controller = self;
         animation_advance((byte *)a);
         g_player_controller->actor->render ^= 0x10;
@@ -368,16 +368,16 @@ done:
         animation_advance((byte *)a);
         func_802F4128(0x78, 0);
         controller_wait(5);
-        func_8002E078((int)func_802F432C, g_player_controller);
+        actor_install_reaction((int)func_802F432C, g_player_controller);
     }
     field_802E83E0 = 0;
     controller_wait(0x28);
-    func_8002FE54(1, 4);
+    animation_select_stream(1, 4);
     a->phase = 0x70000;
     do {
         animation_advance((byte *)a);
         controller_wait(3);
     } while (a->y < floor - 0x1000);
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
 }
 

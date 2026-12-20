@@ -4,7 +4,7 @@
 extern Controller *controller_clone_alloc(int, Process);
 extern void pickup_presentation_spawn(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern void func_80031070(u16), controller_wait(int), func_80028564(void);
+extern void animation_play_phase(u16), controller_wait(int), controller_exit_current(void);
 extern void fire_802EED24(void), fire_802EEDD8(void), fire_802EEEB8(void);
 extern u32 script_bits;
 extern int stage_id;
@@ -14,10 +14,10 @@ extern u16 g_stage_selector;
 /* Used when a Fire script index has no dedicated child. */
 void pickup_script_default(void)
 {
-    func_80031070(4);
+    animation_play_phase(4);
     controller_wait(60);
-    func_80031070(4);
-    func_80028564();
+    animation_play_phase(4);
+    controller_exit_current();
 }
 
 /* Dispatch is gated by the script bit. The callback ignores its kind. */
@@ -88,12 +88,12 @@ void pickup_presentation_spawn(void)
     int handle, tick;
     gameplay_sfx_wrapper(PICKUP_SFX, 0, 0x3F);
     handle = palette_acquire(pickup_palette, 16, 0);
-    if (handle < 0) func_80028564();
+    if (handle < 0) controller_exit_current();
     for (tick = 0; tick < 60; tick++) {
         presentation_setup(160, 16, 2);
         glyph_draw_at_cursor(0x398, handle);
         controller_wait(2);
     }
     palette_release(handle);
-    func_80028564();
+    controller_exit_current();
 }

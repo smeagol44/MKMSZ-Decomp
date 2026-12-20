@@ -19,11 +19,11 @@ void func_802F11F4(void)
                 do {
                     controller_wait(1);
                 } while (c->action == 0x503 || c->action == 0x507 || c->action == 0x50B);
-                func_8002E078((int)func_802F0D40, c);
+                actor_install_reaction((int)func_802F0D40, c);
                 field_802ECD90 = g_current_controller;
                 actor_802E83DC = g_current_controller->actor;
                 controller_clone_alloc(0x15, func_802F0DD8)->field680 = (u32)c;
-                func_80028564();
+                controller_exit_current();
             }
         }
         controller_wait(1);

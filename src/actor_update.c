@@ -25,8 +25,8 @@ extern void draw_emit_buckets(void);
 extern void transform_rotate_words(byte *, int *, int *);
 extern short func_8004B71C(int width, int x, int y);
 extern void transform_install_translation(void *), transform_install_rotation(void *), transform_copy_current(Transform *);
-extern void func_80018CBC(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
-extern void func_8001A8E0(Actor *, int), func_8001AAE8(Actor *, int), func_80024F74(Actor *);
+extern void actor_draw_vertical_strip(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
+extern void actor_draw_flat_black_quad(Actor *, int), actor_draw_inverted_quad(Actor *, int), func_80024F74(Actor *);
 extern int func_80027878(int, int, int, u32 *, int *, int *, int *, Actor *, PathTangent *);
 
 #define WORD(off) (*(u32 *)((byte *)a + (off)))
@@ -50,16 +50,16 @@ extern int func_80027878(int, int, int, u32 *, int *, int *, int *, Actor *, Pat
     sprite.pos[i][2] = 0; \
 } while (0)
 
-void func_80017F80(void *unused, Actor **link)
+void actor_update_and_draw_list(void *unused, Actor **link)
 {
     Sprite sprite;
-    short in[4];
-    int v[4];
+    short local_vector[4];
+    int world_vector[4];
     struct { volatile u16 offset; int clipped; } work;
     int floor;
-    u32 packed;
+    u32 projected_yx;
     int scratch;
-    int i, j, result, mode, angle;
+    int i, j, path_result, mode, angle;
     register int scaled __asm__("$2");
     register int shift __asm__("$5");
     int dx;
@@ -72,7 +72,7 @@ void func_80017F80(void *unused, Actor **link)
     Controller *controller;
     Bounds *bounds;
     Gfx *cmd;
-    int *saved;
+    int *transform_words;
 
     /* The path helper can leave sp+0x98 unchanged. Preserve this word
      * across the loop, including its original bits on first entry. */
@@ -82,50 +82,52 @@ void func_80017F80(void *unused, Actor **link)
      * same word is the next field of the current actor. */
     if (*(Actor **)a) {
         /* Use the translation of 802C1908 as temporary angle storage. */
-        saved = field_802C191C;
+        transform_words = field_802C191C;
         do {
             a = *(Actor **)a;
             flags = a->flags;
-            in[0] = a->x >> 8;
-            in[1] = a->y >> 8;
-            in[2] = a->z >> 8;
-            screen = (u32)in[0] << 16;
-            screen |= (u16)in[1];
+            local_vector[0] = a->x >> 8;
+            local_vector[1] = a->y >> 8;
+            local_vector[2] = a->z >> 8;
+            screen = (u32)local_vector[0] << 16;
+            screen |= (u16)local_vector[1];
 
-            saved[0] = a->fieldAC;
-            saved[1] = (short)a->fieldAE;
-            saved[2] = a->fieldB0;
+            transform_words[0] = a->fieldAC;
+            transform_words[1] = (short)a->fieldAE;
+            transform_words[2] = a->fieldB0;
             a->fieldAC = a->fieldB0 = 0;
             a->fieldAE = -a->fieldAE;
             transform_rotation_yxz(&a->fieldAC, &field_802C1908);
             a->fieldAE = -a->fieldAE;
-            a->fieldAC = saved[0];
-            a->fieldAE = saved[1];
-            a->fieldB0 = saved[2];
-            saved[0] = saved[1] = saved[2] = 0;
+            a->fieldAC = transform_words[0];
+            a->fieldAE = transform_words[1];
+            a->fieldB0 = transform_words[2];
+            transform_words[0] = transform_words[1] = transform_words[2] = 0;
             transform_install_rotation(&field_802C1908);
             transform_install_translation(&field_802C1908);
 
+            /* Integrate from the current position, but use the saved
+             * position for the following view transform. */
             if (!field_802909C8 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
                 if (!a->fieldDC) {
                     a->field38 = a->x;
                     a->field3C = a->y;
                     a->field40 = a->z;
-                    in[0] = (int)a->field14 >> 8;
-                    in[1] = (int)a->phase >> 8;
-                    in[2] = 0;
+                    local_vector[0] = (int)a->field14 >> 8;
+                    local_vector[1] = (int)a->phase >> 8;
+                    local_vector[2] = 0;
                     if (a->render & 0x800) {
-                        in[0] >>= 1;
-                        in[1] >>= 1;
-                        in[2] >>= 1;
+                        local_vector[0] >>= 1;
+                        local_vector[1] >>= 1;
+                        local_vector[2] >>= 1;
                     }
-                    transform_current_point(in, v, &work.clipped);
-                    v[0] = (u32)v[0] << 8;
-                    v[1] = (u32)v[1] << 8;
-                    v[2] = (u32)v[2] << 8;
-                    a->x += (u32)((v[0] >> 7) + (v[0] >> 8));
-                    a->y += (u32)((v[1] >> 7) + (v[1] >> 8));
-                    a->z += (u32)((v[2] >> 7) + (v[2] >> 8));
+                    transform_current_point(local_vector, world_vector, &work.clipped);
+                    world_vector[0] = (u32)world_vector[0] << 8;
+                    world_vector[1] = (u32)world_vector[1] << 8;
+                    world_vector[2] = (u32)world_vector[2] << 8;
+                    a->x += (u32)((world_vector[0] >> 7) + (world_vector[0] >> 8));
+                    a->y += (u32)((world_vector[1] >> 7) + (world_vector[1] >> 8));
+                    a->z += (u32)((world_vector[2] >> 7) + (world_vector[2] >> 8));
                     WORD(0x44) += WORD(0x20);
                     WORD(0x48) += WORD(0x24);
                     WORD(0x4C) += WORD(0x28);
@@ -134,17 +136,17 @@ void func_80017F80(void *unused, Actor **link)
                     a->field3C = a->y;
                     a->field40 = a->z;
                     a->y += (u32)(((int)a->phase >> 8) + ((int)a->phase >> 7));
-                    result = func_80027878((u32)a->fieldDC - 1, a->fieldE0, a->field14,
+                    path_result = func_80027878((u32)a->fieldDC - 1, a->fieldE0, a->field14,
                         &a->fieldE0, &a->x, &floor, &a->z, a, 0);
-                    if (result > 0) {
+                    if (path_result > 0) {
                         a->fieldE4 = a->fieldE0;
-                        if (a->y > floor || (((a->step == 0) & (result == 1)) && !WORD(0xF0))) {
+                        if (a->y > floor || (((a->step == 0) & (path_result == 1)) && !WORD(0xF0))) {
                             a->y = floor;
                             if (a == player_actor) g_player_controller->field6B2 = 0;
                         }
-                        if ((a == player_actor) & (result == 1)) {
+                        if ((a == player_actor) & (path_result == 1)) {
                             g_player_controller->floor_y = floor;
-                        } else if (result == 1) {
+                        } else if (path_result == 1) {
                             SET_FLOOR();
                         }
                     } else if (a == player_actor) {
@@ -158,7 +160,7 @@ void func_80017F80(void *unused, Actor **link)
             field_800B7598[0] = (a->field38 >> 8) + (u32)field_802C0F6C;
             field_800B7598[1] = (a->field3C >> 8) + (u32)field_802C0F70;
             field_800B7598[2] = (a->field40 >> 8) + (u32)field_802C0F74;
-            transform_rotate_words((byte *)&view_matrix, field_800B7598, saved);
+            transform_rotate_words((byte *)&view_matrix, field_800B7598, transform_words);
             /* Keep the initial packed coordinates live across the calls
              * even though projection later overwrites them. */
             __asm__("" : : "r"(screen));
@@ -170,12 +172,12 @@ void func_80017F80(void *unused, Actor **link)
             transform_multiply_rotation(view_matrix.m, field_802C17C8.m, &field_802C1908);
             transform_install_rotation(&field_802C1908);
             transform_install_translation(&field_802C1908);
-            in[0] = in[1] = in[2] = 0;
-            view_project_packed_point(in, &packed, &scratch, &work.clipped);
-            screen = (packed << 16) | (packed >> 16);
+            local_vector[0] = local_vector[1] = local_vector[2] = 0;
+            view_project_packed_point(local_vector, &projected_yx, &scratch, &work.clipped);
+            screen = (projected_yx << 16) | (projected_yx >> 16);
 
-            if (HALF(8) == 2) {
-                func_80018CBC(a);
+            if (a->draw_kind == 2) {
+                actor_draw_vertical_strip(a);
             } else if (a->render & 0x80) {
                 if (a->field8E) {
                     if (!(flags & 0x20)) scene_draw_camera_leaf(a);
@@ -202,12 +204,14 @@ void func_80017F80(void *unused, Actor **link)
                     a->width = bounds->size.pair.width;
                     a->height = bounds->size.pair.height;
                 }
+                /* A player copy retains the receiving list link, X and Y,
+                 * and color factors. The render tests still use cached flags. */
                 if (a->render & 0x2000) {
                     if (!player_actor) continue;
                     if (!(player_actor->flags & 0x20)) {
                         Actor *next = a->next;
                         int x = a->x, y = a->y;
-                        u16 fc = a->fieldFC, fe = a->fieldFE, f100 = a->field100;
+                        u16 red_factor = a->fieldFC, green_factor = a->fieldFE, blue_factor = a->field100;
                         *a = *player_actor;
                         a->next = next;
                         a->field14 = 0;
@@ -215,9 +219,9 @@ void func_80017F80(void *unused, Actor **link)
                         a->layer = 0;
                         a->x = x;
                         a->y = y;
-                        a->fieldFC = fc;
-                        a->fieldFE = fe;
-                        a->field100 = f100;
+                        a->fieldFC = red_factor;
+                        a->fieldFE = green_factor;
+                        a->field100 = blue_factor;
                         a->render |= 0x2000;
                         a->flags = (a->flags | 0x2000) & ~0x10;
                     }
@@ -288,12 +292,12 @@ void func_80017F80(void *unused, Actor **link)
                             index = func_8004B71C(2, a->x >> 8, a->y >> 8);
                             if (index != -1 && (int)(field_80111E48 + 0x7148U)
                                     <= (int)((u32)field_800C2568[index].y << 8))
-                                func_8001AAE8(a, 3);
-                        } else func_8001A8E0(a, 6);
+                                actor_draw_inverted_quad(a, 3);
+                        } else actor_draw_flat_black_quad(a, 6);
                     }
                 } else if (stage_id == 9 && g_stage_selector < 8) {
-                    if (a->y >= (int)(field_80111E48 + 0x9200U)) func_8001AAE8(a, 3);
-                } else func_8001A8E0(a, 6);
+                    if (a->y >= (int)(field_80111E48 + 0x9200U)) actor_draw_inverted_quad(a, 3);
+                } else actor_draw_flat_black_quad(a, 6);
             }
             /* Retain the projected pair through rendering. */
             __asm__("" : : "r"(screen));

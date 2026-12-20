@@ -54,7 +54,7 @@ void func_802EFEC8(void)
     case 9: pairs = field_802F5FD8; platform = 48; break;
     default:
         /* Removes this process and switches to the scheduler. */
-        func_80028564();
+        controller_exit_current();
         break;
     }
     for (j = 0; pairs[j].index != -1; j++) {
@@ -77,7 +77,7 @@ void func_802EFEC8(void)
             do {
                 if ((player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field10 - 32) {
                     trigger->active = 1;
-                    func_80028564();
+                    controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
@@ -87,7 +87,7 @@ void func_802EFEC8(void)
             do {
                 if ((player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field10 - 32) {
                     trigger->active = 1;
-                    func_80028564();
+                    controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
@@ -126,5 +126,5 @@ void func_802EFEC8(void)
         step += 4;
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

@@ -10,5 +10,5 @@ void func_8005EE94(void)
         controller_wait(4);
     }
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

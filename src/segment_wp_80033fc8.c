@@ -2,7 +2,7 @@
 extern void controller_wait(int ticks);
 extern void actor_clear_motion(Actor *a);
 extern u16 func_8002BA04(int a, u16 b);
-extern byte *func_8002FE54(u16 bank, short index);
+extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 extern void func_800341AC(Actor *actor);
@@ -16,7 +16,7 @@ u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
     if (rate & 1)
         rate--;
     animation_rate_init(rate);
-    func_8002FE54(0, anim);
+    animation_select_stream(0, anim);
     if (a->y < g_current_controller->floor_y) {
     loop:
             controller_wait(1);

@@ -10,8 +10,8 @@ extern void func_80028CBC(void);
 extern void func_80033880(u16 a, u16 b, u16 c, u16 d);
 extern int actor_top_pixels(Actor *a);
 extern void func_80059690(int);
-extern void func_800303D8(void);
-extern void func_80030FB0(u16 words, short index);
+extern void animation_skip_phase(void);
+extern void animation_step_secondary_at_word(u16 words, short index);
 extern void func_80032EFC(void);
 extern void func_8003DE58(void);
 
@@ -27,7 +27,7 @@ void func_80031008(short arg0)
     controller = g_current_controller;
     g_current_controller = controller->field640;
     if (arg0 >= 0) {
-        func_8002FE54(0U, arg0);
+        animation_select_stream(0U, arg0);
     }
     animation_advance((byte *) g_current_controller->actor);
     g_current_controller = controller;
@@ -43,7 +43,7 @@ void func_8003115C(int arg0)
     temp_s1 = g_current_controller->stream;
     g_current_controller->stream = (byte *) g_current_controller->args[7];
     g_current_controller->actor = g_current_controller->field63C;
-    func_80031070(arg0 & 0xFFFF);
+    animation_play_phase(arg0 & 0xFFFF);
     temp_v1 = g_current_controller->stream;
     g_current_controller->actor = temp_s0;
     g_current_controller->stream = temp_s1;
@@ -119,11 +119,11 @@ void func_8003CFAC(void)
 
 void func_8003D86C(void)
 {
-    func_8002FE54(1U, 3);
-    func_800321D0(g_current_controller->actor, 0x50000, -0xB47AE, 0x7851, 4, -1);
-    func_80031070(2U);
-    func_80030FB0(3U, 3);
-    func_800303D8();
+    animation_select_stream(1U, 3);
+    actor_run_airborne_motion(g_current_controller->actor, 0x50000, -0xB47AE, 0x7851, 4, -1);
+    animation_play_phase(2U);
+    animation_step_secondary_at_word(3U, 3);
+    animation_skip_phase();
 }
 
 void func_8003F180(void)

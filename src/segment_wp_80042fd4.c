@@ -14,7 +14,7 @@ void func_80042FD4(void)
     func_80032880(a);
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x1AE, 0, func_80064FA4());
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
     animation_advance((byte *)a);
     controller_wait(3);
     animation_advance((byte *)a);
@@ -41,6 +41,6 @@ hit:
     install_action(partner->field4, func_80042C78);
 end:
     controller_wait(40);
-    func_80030378(0x41);
-    func_80031070(4);
+    animation_select_second_phase(0x41);
+    animation_play_phase(4);
 }

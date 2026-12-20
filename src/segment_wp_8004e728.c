@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern byte *func_8002FE54(u16 bank, short index);
+extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
 extern void func_800328FC(Actor *actor);
 extern void func_80053028(int, int, int, int);
@@ -29,7 +29,7 @@ void func_8004E728(void)
         player_set_horizontal_velocity((byte *)a, -0x7333);
         flag = 0;
     }
-    func_8002FE54(0, 0x20);
+    animation_select_stream(0, 0x20);
     for (i = start; i < 0xBC; i++) {
         d = a->x - target;
         if (ABS(d) > 0x4800) {
@@ -41,7 +41,7 @@ void func_8004E728(void)
         }
         flag ^= 1;
         if (flag && (animation_advance((byte *)a) & 3) == 2) {
-            func_8002FE54(0, 0x20);
+            animation_select_stream(0, 0x20);
             animation_advance((byte *)a);
         }
         controller_wait(2);

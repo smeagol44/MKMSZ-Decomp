@@ -3,7 +3,7 @@ extern void func_80053028(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064C18(int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_80030E98(u16, short);
+extern void animation_play_primary(u16, short);
 extern void func_800556A4(void);
 void func_80058754(void)
 {
@@ -16,11 +16,11 @@ void func_80058754(void)
         player_set_horizontal_velocity((byte *)actor, -0x39999);
     else
         player_set_horizontal_velocity((byte *)actor, 0x39999);
-    func_80030E98(4, 0x1D);
+    animation_play_primary(4, 0x1D);
     if (g_current_controller->field63C->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x48000);
     else
         player_set_horizontal_velocity((byte *)actor, 0x48000);
-    func_80030E98(6, 0x20);
+    animation_play_primary(6, 0x20);
     func_800328FC(g_current_controller->actor);
 }

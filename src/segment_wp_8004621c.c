@@ -16,9 +16,9 @@ void func_8004621C(void)
         player_set_horizontal_velocity((byte *)c->actor, 0x38000);
     }
     g_current_controller->actor->y += 0x3700;
-    func_8002FE54(1, 12);
-    func_80031070(3);
+    animation_select_stream(1, 12);
+    animation_play_phase(3);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

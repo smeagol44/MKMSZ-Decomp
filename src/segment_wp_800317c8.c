@@ -1,27 +1,28 @@
-#include "actors.h"
-extern void func_80031B00(int, int, u16);
+#include "animation_frames.h"
 
-int func_800317C8(Actor *actor)
+/* Frame offsets start at 16. Command 13 consumes one extra word. After a
+ * frame the next command is inspected without an unconditional advance. */
+int animation_step_bounds_stream(Actor *actor)
 {
     Controller *c = g_current_controller;
-    byte *p = c->stream;
+    byte *cursor = c->stream;
     u16 render = actor->render;
-    u32 v;
-    c->stream = p + 4;
-    v = *(u32 *)p;
-    if (v == 13) {
-        c->stream = p + 8;
-        v = *(u32 *)(p + 4);
+    u32 word;
+    c->stream = cursor + 4;
+    word = *(u32 *)cursor;
+    if (word == 13) {
+        c->stream = cursor + 8;
+        word = *(u32 *)(cursor + 4);
     }
-    if (v >= 16) {
-        func_80031B00(1, (int)(actor->base + v), render);
-        v = *(u32 *)g_current_controller->stream;
-        if (v >= 16)
+    if (word >= 16) {
+        animation_bind_bounds_frame(1, (Bounds *)(actor->base + word), render);
+        word = *(u32 *)g_current_controller->stream;
+        if (word >= 16)
             return 0x4000;
     }
-    if (v == 0)
+    if (word == 0)
         return 0x8000;
-    if (v == 1)
+    if (word == 1)
         g_current_controller->stream = actor->base + *(u32 *)(g_current_controller->stream + 4);
     return 0x4000;
 }

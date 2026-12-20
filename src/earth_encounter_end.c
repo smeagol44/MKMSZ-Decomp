@@ -17,7 +17,7 @@ extern int field_80111E24, field_80111E48;
 extern byte *field_801AE470, *field_802E829C;
 extern Actor *field_802C1900;
 extern int field_802E7270;
-extern void func_8000D8DC(void), award_scaled_experience(Controller *, u16), func_80037CA0(void);
+extern void func_8000D8DC(void), award_scaled_experience(Controller *, u16), camera_shake_single_tick(void);
 extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800672B0(void);
@@ -40,7 +40,7 @@ void finish_earth_encounter(void)
     func_80081148(1);
     func_80080A88(0x220, 1, (int)field_802C1870);
     field_800EEC1C = 1;
-    func_8002B05C(player_actor, (int)field_8009F988);
+    actor_set_input_map(player_actor, (int)field_8009F988);
     field_800C11CC->action = 0x503;
     field_800BF308 = 1;
     func_80064C18(0x14, 0, func_80065200(field_802C1900->x));
@@ -71,7 +71,7 @@ void finish_earth_encounter(void)
             g_current_controller->args[6] = 2;
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[7] = 3;
-            controller_clone_alloc(0x15, func_80037CA0);
+            controller_clone_alloc(0x15, camera_shake_single_tick);
             D_802C1188.params.kind = 0x100;
             D_802C1188.message[11] = 1;
             func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
@@ -116,5 +116,5 @@ void finish_earth_encounter(void)
     field_800EEC1C = 0;
     overlay_target_802EF0AC();
     field_80111E0C = 0x40;
-    func_80028564();
+    controller_exit_current();
 }

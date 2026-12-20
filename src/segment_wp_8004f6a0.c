@@ -27,5 +27,5 @@ void func_8004F6A0(void)
         }
         count--;
     }
-    func_80028564();
+    controller_exit_current();
 }

@@ -21,5 +21,5 @@ void func_802F079C(void)
         }
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

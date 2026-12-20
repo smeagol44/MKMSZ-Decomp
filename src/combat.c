@@ -3,11 +3,11 @@
 extern void func_80032CD4(Controller *, int, int);
 extern u16 field_800EED78, field_8009FA90[], field_802E6E58, field_802909A4;
 extern short field_800EEC20, field_8009FACC[];
-extern void func_8002ECF4(void), func_80034658(void);
+extern void player_create_controller(void), func_80034658(void);
 extern u16 field_800C0938;
 extern int func_80015FD8(int);
 
-void func_8002E078(int value, Controller *c)
+void actor_install_reaction(int value, Controller *c)
 {
     u16 id = c->actor->field78;
     if ((id == 10) | (id == 8)) {
@@ -32,7 +32,7 @@ void func_8002E2C0(PairView *a, PairView *b, short delta, u32 flags)
 void func_8002EC78(void)
 {
     field_802E6E58 = field_8009FA90[field_800EED78];
-    func_8002ECF4();
+    player_create_controller();
     func_80034658();
 }
 

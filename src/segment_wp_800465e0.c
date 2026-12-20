@@ -16,7 +16,7 @@ void func_800465E0(void)
         a->x -= (int)c->field684;
     else
         a->x += (int)c->field684;
-    func_8002FE54(1, 10);
+    animation_select_stream(1, 10);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5000);
 }

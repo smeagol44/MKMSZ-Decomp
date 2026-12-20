@@ -1,15 +1,15 @@
 #include "actors.h"
-extern void func_800321D0(Actor *, int, int, int, int, int);
+extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void func_800541D4(void);
 
 void func_80053410(void)
 {
     if ((g_current_controller->field6BC & 0x200) && g_current_controller->field6CC >= 4) {
         g_current_controller->args[4] = 0;
-        func_800321D0(g_current_controller->actor, 0x32666, -0xF0A3, 0xF0A3, 5, 0x1E);
+        actor_run_airborne_motion(g_current_controller->actor, 0x32666, -0xF0A3, 0xF0A3, 5, 0x1E);
     } else {
         g_current_controller->args[4] = 0;
-        func_800321D0(g_current_controller->actor, 0x32666, -0x5A3D7, 0x7851, 5, 0x1E);
+        actor_run_airborne_motion(g_current_controller->actor, 0x32666, -0x5A3D7, 0x7851, 5, 0x1E);
     }
     func_800541D4();
 }

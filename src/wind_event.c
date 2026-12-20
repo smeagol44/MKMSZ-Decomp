@@ -57,7 +57,7 @@ extern Particle field_802F6324, field_802F63A4, field_802F6424;
 extern byte field_802F6990[20], field_802F69A8[20], field_802F69C8[20];
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define X_VELOCITY_COPY(a) (*(int *)(a)->pad58)
+#define X_VELOCITY_COPY(a) ((a)->saved_velocity_x)
 
 void wind_dispatch_trigger_event(Trigger *p)
 {

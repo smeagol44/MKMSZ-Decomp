@@ -6,7 +6,7 @@ extern byte *field_80291C10;
 extern int func_8004B71C(int width, int x, int y);
 extern void func_8004BB64(void);
 extern int func_8004CC50(Actor *actor, u16 arg);
-extern void func_8004CDF8(Actor *actor);
+extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
 extern void func_8005F6D0(void);
 
@@ -45,7 +45,7 @@ void func_8004B82C(void)
                 controller_wait(2);
                 animation_advance((byte *)g_current_controller->actor);
                 controller_wait(2);
-                func_8004CDF8(g_current_controller->actor);
+                projectile_remove_actor_and_exit(g_current_controller->actor);
             }
             vx = g_current_controller->actor->field14;
             if ((int)vx < 0)

@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int, Process);
-extern void func_8004CDF8(Actor *actor);
+extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_80064C18(int, int, int);
 extern short field_80111F98;
 extern int field_80111DB8, field_802E7E08, field_802C0FA4;
@@ -61,5 +61,5 @@ void func_8004BB64(void)
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;
-    func_8004CDF8(self);
+    projectile_remove_actor_and_exit(self);
 }

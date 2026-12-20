@@ -4,8 +4,8 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern int func_80015F80(int), func_80016008(int), func_8007EFA0(int);
 extern void func_80064D08(int, int, int, signed char);
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16), func_80030378(int), func_800303D8(void);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16), animation_select_second_phase(int), animation_skip_phase(void);
 extern int animation_advance(byte *);
 extern void func_800471C0(u32, u32, int), func_80048A5C(u32, u32);
 extern void func_8007F19C(int), func_8007F548(void);
@@ -25,8 +25,8 @@ void func_80028D54(void)
 void func_8003E2B4(void)
 {
     gameplay_sfx_wrapper(0xF7, 0, func_80064FA4());
-    func_8002FE54(1, 0);
-    func_80031070(2);
+    animation_select_stream(1, 0);
+    animation_play_phase(2);
 }
 
 int func_800400E4(void)
@@ -45,30 +45,30 @@ void func_80047480(u32 a, u32 b)
     Actor *actor = g_current_controller->actor;
     int i;
     func_80064D08(0x1DA, 2, 0, func_80064FA4());
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
     for (i = 0; i < 5; i++) {
         animation_advance((byte *)actor);
         func_800471C0(a, b, 4);
     }
-    func_80030378(65);
+    animation_select_second_phase(65);
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)actor);
         func_800471C0(a, b, 4);
     }
-    func_80030378(65);
-    func_800303D8();
+    animation_select_second_phase(65);
+    animation_skip_phase();
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)actor);
         func_800471C0(a, b, 4);
     }
-    func_80030378(65);
-    func_800303D8();
-    func_800303D8();
+    animation_select_second_phase(65);
+    animation_skip_phase();
+    animation_skip_phase();
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
         func_800471C0(a, b, 4);
     }
-    func_8002FE54(0, 0);
+    animation_select_stream(0, 0);
 }
 
 void func_80048CF0(u32 a, u32 b)

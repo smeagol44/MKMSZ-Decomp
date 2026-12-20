@@ -15,7 +15,7 @@ extern int field_800A1600, field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern int func_8002BA04(int, int);
-extern void func_80030E98(u16, short);
+extern void animation_play_primary(u16, short);
 extern void func_80031208(byte *, int, int);
 extern void func_8004AB0C(void), func_80060A3C(void);
 extern void func_8004B524(void);
@@ -94,7 +94,7 @@ void func_800413DC(void)
     g_current_controller->actor->x += off;
     g_current_controller->actor->y += 0x3000;
     gameplay_sfx_wrapper(0x13E, 0, func_80064FA4());
-    func_8002FE54(1, 3);
+    animation_select_stream(1, 3);
     animation_rate_init(3);
     do {
         TRACK(owner, off, d);
@@ -130,7 +130,7 @@ landed:
         if (g_current_controller->actor->field104 >= 0xFE)
             g_current_controller->actor->field104 = 0xFD;
         g_current_controller->action = 0x11A;
-        func_80030378(0x44);
+        animation_select_second_phase(0x44);
         animation_advance((byte *)g_current_controller->actor);
         func_80064D08(0x140, 2, 0, func_80064FA4());
         func_80041328();
@@ -153,7 +153,7 @@ done:
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_wait(0x32);
-    func_80028564();
+    controller_exit_current();
 }
 
 /* Observed: spawns an effect actor (func_80047160, texture slot returned via
@@ -182,7 +182,7 @@ void func_80041E54(void)
         dx = -0x7000;
         g_current_controller->actor->field14 = 0xA0000;
     }
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     i = 0;
     do {
         tick++;
@@ -264,7 +264,7 @@ void func_80041E54(void)
     } while (!func_80035088(g_current_controller->actor, 0xA0));
     goto done;
 bounce:
-    func_8002FE54(1, 1);
+    animation_select_stream(1, 1);
     g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
     g_current_controller->actor->field14 = -g_current_controller->actor->field14;
     i = 0;
@@ -287,7 +287,7 @@ fall:
 done:
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }
 
 /* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
@@ -328,23 +328,23 @@ void func_8004AB84(void)
     field_800BF308 = 1;
     switch (field_80111F98) {
     case 1:
-        func_80030E98(3, 0x2C);
+        animation_play_primary(3, 0x2C);
         field_80111DB8 = 0x5DC0;
         field_802E7E08 = 0x1388;
         break;
     case 2:
-        func_80030E98(3, 0x2D);
+        animation_play_primary(3, 0x2D);
         field_80111DB8 = 0x6590;
         field_802E7E08 = 0x84D0;
         break;
     case 0:
-        func_80030E98(3, 0x24);
+        animation_play_primary(3, 0x24);
         field_80111DB8 = 0x7000;
         field_802E7E08 = 0x55F0;
         break;
     default:
         field_80111F98 = 0;
-        func_80030E98(3, 0x24);
+        animation_play_primary(3, 0x24);
         field_80111DB8 = 0x7000;
         field_802E7E08 = 0x55F0;
         break;

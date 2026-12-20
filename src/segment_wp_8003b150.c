@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_wait(int ticks);
-extern void func_8002B05C(Actor *a, int value);
+extern void actor_set_input_map(Actor *a, int value);
 extern void actor_clear_motion(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern int actor_bottom_fixed(Actor *a);
@@ -18,7 +18,7 @@ void func_8003B150(void)
     g_current_controller->action = 0x502;
     g_current_controller->field654 = 0;
     g_current_controller->field69C = 0xDEADBEEF;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);
     gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
     controller_wait(12);

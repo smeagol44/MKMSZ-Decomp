@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
-    func_80030E98(u16, short), func_80052D30(void), func_80061FB0(void);
+    animation_play_primary(u16, short), func_80052D30(void), func_80061FB0(void);
 extern int func_80031DDC(Controller *);
 extern void func_800328FC(Actor *);
 void func_800592D8(void)
@@ -13,6 +13,6 @@ void func_800592D8(void)
     g_current_controller->arg0 = g_current_controller->actor->z;
     func_80061FB0();
     func_80032734(g_current_controller, actor, 0x1CCCC);
-    func_80030E98(4, 0x1C);
+    animation_play_primary(4, 0x1C);
     func_800328FC(actor);
 }

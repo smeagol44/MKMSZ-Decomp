@@ -2,17 +2,17 @@
 
 extern int field_802E7DFC, field_80291C08;
 extern void player_set_horizontal_velocity(Actor *, u32);
-extern void func_80030378(int), func_80031070(u16);
+extern void animation_select_second_phase(int), animation_play_phase(u16);
 extern signed char func_80064FA4(void);
 extern void func_80064B00(int, int, signed char, u16);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern void controller_wait(int);
 
-void func_8002B05C(Actor *a, int value)
+void actor_set_input_map(Actor *a, int input_map)
 {
-    if (a == player_actor) field_802E7DFC = value;
-    else field_80291C08 = value;
+    if (a == player_actor) field_802E7DFC = input_map;
+    else field_80291C08 = input_map;
 }
 
 void actor_clear_motion(Actor *a)
@@ -23,7 +23,9 @@ void actor_clear_motion(Actor *a)
     player_set_horizontal_velocity(a, 0);
 }
 
-void func_800315FC(Actor *a, u16 delay)
+/* Walk a nonempty zero-terminated phase backwards. The first yield is
+ * for its last descriptor, the last yield is for the saved start. */
+void animation_play_phase_reverse(Actor *a, u16 delay)
 {
     Controller *c;
     g_current_controller->args[6] = (u32)g_current_controller->stream;
@@ -47,11 +49,11 @@ void func_800546E8(void)
 
 void func_8005480C(u16 delay, u16 repeats)
 {
-    func_80030378(30);
+    animation_select_second_phase(30);
     g_current_controller->args[7] = (u32)g_current_controller->stream;
     do {
         g_current_controller->stream = (byte *)g_current_controller->args[7];
-        func_80031070(delay);
+        animation_play_phase(delay);
     } while (--repeats);
 }
 
@@ -60,7 +62,7 @@ typedef struct {
     u16 position[4], velocity[4], acceleration[4], ticks;
 } MotionView;
 
-void func_8003A300(MotionView *v)
+void motion_step_three_components(MotionView *v)
 {
     v->velocity[0] += v->acceleration[0];
     v->velocity[1] += v->acceleration[1];

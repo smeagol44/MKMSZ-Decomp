@@ -1,7 +1,7 @@
 #include "input_history.h"
 
 extern void func_80014840(int, void *);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern short field_802ECE18;
 extern u16 field_8009A8D2;
 extern byte field_802C0CF8[];
@@ -12,5 +12,5 @@ void func_80014EE0(void)
     *p -= 12;
     if ((u16)field_802ECE18 == 1) func_80014840(4, field_802C0CF8);
     func_800155C0(4, field_802C0CF8, 1, 1);
-    func_80028564();
+    controller_exit_current();
 }

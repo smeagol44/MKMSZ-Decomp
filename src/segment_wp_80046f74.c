@@ -9,14 +9,14 @@ void func_80046F74(int kind, int index, int fieldD8, int width, int height, int 
     g_current_controller->args[1] = g_current_controller->actor->render & 0x10;
     pal = palette_acquire(*field_800A0324[kind] + pal_offset + 4, 0x100, 0);
     actor_from_selector((u32 *)(*field_800A0324[kind] + (index * 4 + 0x104)), 0, *field_800A0324[kind], 1);
-    if (!g_current_controller->actor) func_80028564();
+    if (!g_current_controller->actor) controller_exit_current();
     actor_list_insert(g_current_controller->actor, &active_actors);
     g_current_controller->actor->texture_copy = 0x23;
     if ((width != 0) & (height != 0)) {
         *texture = texture_acquire(width, height);
         if (*texture < 0) {
             actor_list_remove(g_current_controller->actor, &active_actors);
-            func_80028564();
+            controller_exit_current();
         }
         g_current_controller->actor->texture_copy = *texture;
     }

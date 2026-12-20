@@ -428,7 +428,7 @@ void func_802F08EC(void)
             n = 0x49;
         if (count++ > 0x100) {
             arena_rewind((u32)ticks);
-            func_80028564();
+            controller_exit_current();
         }
         field_802C0FA8[0x74C / 4] += 0x3C0;
         box->fieldC = 0x40;
@@ -438,7 +438,7 @@ void func_802F08EC(void)
             func_8002E1FC(g_player_controller, &damage);
             field_800A132A = 1;
             g_player_controller->saved_entry = func_80052898;
-            func_8002E078((int)func_800507D0, g_player_controller);
+            actor_install_reaction((int)func_800507D0, g_player_controller);
         }
     }
 }
@@ -469,7 +469,7 @@ void func_802F24D0(void)
     for (;;) {
         controller_wait(6);
         if (first & second)
-            func_80028564();
+            controller_exit_current();
         if ((stage_awards >> 1) & 1 & (first == 0)) {
             func_80064C18(0x7A, 0, 0x40);
             first = 1;
@@ -509,8 +509,8 @@ extern int func_8004CF3C(Actor *, int);
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
-extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002B74C(void), func_80037CA0(void), func_8005DF48(void);
+extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
+extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern void func_80081148(int), func_80035FC0(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
@@ -542,11 +542,11 @@ void func_802F2DA8(void)
     func_8002B74C();
     flag = 0;
     g_current_controller->field6BE |= 0x10;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x117;
     g_current_controller->floor_y = a->y;
-    func_8002FE54(1, 3);
-    func_80031070(3);
+    animation_select_stream(1, 3);
+    animation_play_phase(3);
     a->step = 0x6000;
     a->phase = 0xFFEC0000u - ((a->y + 0xB9700u) * 4);
     do {
@@ -556,7 +556,7 @@ void func_802F2DA8(void)
     g_current_controller->field6B2 = 1;
     a->x = 0x9B4200;
     controller_wait(0x3C);
-    func_8002FE54(1, 4);
+    animation_select_stream(1, 4);
     a->phase = 0x20000;
     do {
         animation_advance((byte *)a);
@@ -564,7 +564,7 @@ void func_802F2DA8(void)
     } while ((u32)a->y < 0xFFF39700u);
     actor_clear_motion(a);
     saved_y = a->y;
-    func_8002FE54(1, 0x10);
+    animation_select_stream(1, 0x10);
     x0 = x1 = a->x >> 8;
     /* Keep the y and z stores in both arms. GCC merges the tails but
      * schedules the flag separately from the coordinate calculation. */
@@ -602,10 +602,10 @@ void func_802F2DA8(void)
     field_802F65A4.field44 = 7;
     g_current_controller->args[6] = 0x2000;
     g_current_controller->args[7] = 1;
-    controller_clone_alloc(0x103, func_80037CA0);
+    controller_clone_alloc(0x103, camera_shake_single_tick);
     g_current_controller->actor = a;
     ticks = 0x78;
-    func_80001F8C(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
+    pad_schedule_pulses(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
     do {
         if (!(counter++ & 0xF)) {
             int n = func_80015F80(2);
@@ -643,7 +643,7 @@ void func_802F2DA8(void)
             break;
         }
     } while ((saved_y && ticks-- > 0) || field_802F60A2);
-    func_80001F8C(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
+    pad_schedule_pulses(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
     field_802F60AC = 0;
     D_800EED7A = 0;
     field_802F6324.field44 = 0;
@@ -698,7 +698,7 @@ void func_802F2DA8(void)
         controller_wait(0x12C);
         g_current_controller->arg0 = 1;
         controller_clone_alloc(0x15, func_80035FC0);
-        func_80028564();
+        controller_exit_current();
     }
     for (;;) {
         animation_advance((byte *)a);
@@ -725,7 +725,7 @@ void func_802F4E2C(int *arg0, int arg1)
     result = 0x4000;
     a = g_current_controller->actor;
     self = g_current_controller;
-    func_8002FE54(1, 0xF);
+    animation_select_stream(1, 0xF);
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)a);
         func_802F3698(arg0, arg1, 3);
@@ -750,9 +750,9 @@ void func_802F4E2C(int *arg0, int arg1)
     if (result == 0x8000) {
         g_player_controller->field640 = g_current_controller;
         g_player_controller->field6B2 = 1;
-        func_8002E078((int)func_802F448C, g_player_controller);
+        actor_install_reaction((int)func_802F448C, g_player_controller);
         g_current_controller = g_player_controller;
-        func_8002FE54(1, 0x2A);
+        animation_select_stream(1, 0x2A);
         animation_advance((byte *)g_current_controller->actor);
         animation_rate_init(4);
         g_current_controller = self;
@@ -771,7 +771,7 @@ void func_802F4E2C(int *arg0, int arg1)
         g_player_controller->actor->phase = 0;
         func_802F38E8(arg0, arg1);
     } else {
-        func_80030378(0x50);
+        animation_select_second_phase(0x50);
         animation_advance((byte *)a);
         func_802F3698(arg0, arg1, 2);
         animation_advance((byte *)a);
@@ -787,5 +787,5 @@ void func_802F4E2C(int *arg0, int arg1)
     field_802F64A4.field44 = 0;
     field_802F6524.field44 = 0;
     field_802F65A4.field44 = 0;
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
 }

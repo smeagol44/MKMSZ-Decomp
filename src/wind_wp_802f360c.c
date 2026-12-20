@@ -9,8 +9,8 @@ void func_802F360C(void)
     if (side == 0x8000) desired = 0;
     else if (!side) return;
     if ((u16)desired != (actor->render & 0x10)) {
-        func_8002FE54(0, 3);
-        func_80031070(4);
-        func_8002FE54(1, 0);
+        animation_select_stream(0, 3);
+        animation_play_phase(4);
+        animation_select_stream(1, 0);
     }
 }

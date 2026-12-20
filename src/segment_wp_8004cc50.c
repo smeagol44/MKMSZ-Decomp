@@ -2,8 +2,8 @@
 extern void set_actor_channels(Actor *a, int value);
 extern void controller_wait(int ticks);
 extern void animation_rate_advance(void);
-extern int func_80035260(Actor *a);
-extern void func_8004CDF8(Actor *actor);
+extern int actor_outside_padded_view(Actor *a);
+extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_8004CE6C(int);
 extern int func_8004CF3C(Actor *, int);
 extern signed char func_80064FA4(void);
@@ -21,10 +21,10 @@ int func_8004CC50(Actor *actor, u16 arg)
         field_802C1B88[5] = func_80064FA4();
         func_80080D40(7, field_802C1B88);
         animation_rate_advance();
-        if (func_80035260(g_current_controller->actor))
-            func_8004CDF8(actor);
+        if (actor_outside_padded_view(g_current_controller->actor))
+            projectile_remove_actor_and_exit(actor);
         if (n-- < 0)
-            func_8004CDF8(actor);
+            projectile_remove_actor_and_exit(actor);
         if (g_current_controller->field680)
             ((Process)g_current_controller->field680)();
         func_8004CE6C(arg);

@@ -23,7 +23,7 @@ void func_8002FBD4(void)
     func_80033880(1, 0x104, 14, 1);
 }
 
-void func_8003417C(Actor *actor, u16 ticks)
+void actor_stop_and_wait(Actor *actor, u16 ticks)
 {
     actor_clear_motion(actor);
     controller_wait(ticks);

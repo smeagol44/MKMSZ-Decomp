@@ -49,6 +49,6 @@ void func_802EEF28(void)
         field_80111FF8[225].field38 += 3;
         scene_trigger[14].active = 1;
         scene_trigger[19].active = 0;
-        func_80028564();
+        controller_exit_current();
     }
 }

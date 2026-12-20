@@ -13,14 +13,14 @@ int func_80048A5C(int arg0, int arg1)
         goto out;
     if (side == (actor->render & 0x10))
         return 0x4000;
-    func_8002FE54(0, 3);
+    animation_select_stream(0, 3);
     animation_advance((byte *)actor);
     func_800471C0(arg0, arg1, 2);
     animation_advance((byte *)actor);
     func_800471C0(arg0, arg1, 2);
     animation_advance((byte *)actor);
     func_800471C0(arg0, arg1, 2);
-    func_8002FE54(0, 0);
+    animation_select_stream(0, 0);
     return 0x8000;
 out:;
 }

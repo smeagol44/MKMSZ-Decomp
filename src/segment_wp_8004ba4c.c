@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void func_80060A3C(void);
 extern void func_8004AB48(void);
@@ -42,5 +42,5 @@ void func_8004BA4C(void)
     clone->arg0 = field_80111DB8;
     clone->records = (struct Pickup *)(field_802E7E08 - 0xD600);
     clone->args[0] = field_802C0FA4;
-    func_80028564();
+    controller_exit_current();
 }

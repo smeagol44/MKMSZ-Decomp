@@ -42,5 +42,5 @@ void func_8006C0D0(void)
         func_80080D40(0x31, &sound);
     }
     func_80081148(0x31);
-    func_80028564();
+    controller_exit_current();
 }

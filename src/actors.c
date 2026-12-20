@@ -1,22 +1,24 @@
-#include "actors.h"
+#include "animation_frames.h"
 extern Actor *free_actors, *actor_802E83DC;
-extern void *func_80070710(void *, int, int);
-extern void actor_render_descriptor_bind(Actor *, u32 *);
-extern byte *func_8002FE54(u16, short);
-extern void func_800315FC(Actor *, u16);
+extern void *fill_bytes_signed_count(void *, int, int);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase_reverse(Actor *, u16);
 
+/* Empty means failure. Clear a reused record before installing the
+ * packed 8.8 unity scale on both axes. */
 Actor *actor_alloc(void)
 {
     Actor *a = free_actors;
     if (a) {
         free_actors = a->next;
-        func_80070710(a, 0, sizeof(Actor));
+        fill_bytes_signed_count(a, 0, sizeof(Actor));
         a->field90 = 0xffff;
         a->scale = 0x01000100;
     }
     return a;
 }
 
+/* Copies the link and embedded pointers verbatim, even &src->local. */
 void actor_copy(Actor *dest, Actor *src)
 {
     *dest = *src;
@@ -76,6 +78,7 @@ void actor_remove_tagged(u16 tag, u16 mask, Actor **head)
     }
 }
 
+/* All incoming arguments go unused. Publish the result even on exhaustion. */
 Actor *actor_prepare(byte *descriptor, int arg, int flag)
 {
     Actor *a = actor_alloc();
@@ -97,7 +100,7 @@ Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags)
     Actor *a = actor_prepare((byte *)(*entry + (u32)base), arg, flags & 1);
     g_current_controller->actor = a;
     if (!a) return 0;
-    a->flags = 2;
+    a->flags = ACTOR_SCRIPTED_ANIMATION;
     a->base = base;
     if (flags & 2) {
         a->render |= 0x40;
@@ -150,18 +153,19 @@ int actor_right_fixed(Actor *a)
     return a->x - a->bounds->dx * 512 + a->bounds->size.pair.width * 512;
 }
 
-void actor_setup_0(u16 id, short mode)
+void actor_setup_0(u16 delay, short index)
 {
-    if (mode >= 0) func_8002FE54(0, mode);
-    func_800315FC(g_current_controller->actor, id);
+    if (index >= 0) animation_select_stream(ANIMATION_PRIMARY, index);
+    animation_play_phase_reverse(g_current_controller->actor, delay);
 }
 
-void actor_setup_1(u16 id, short mode)
+void actor_setup_1(u16 delay, short index)
 {
-    if (mode >= 0) func_8002FE54(1, mode);
-    func_800315FC(g_current_controller->actor, id);
+    if (index >= 0) animation_select_stream(ANIMATION_SECONDARY, index);
+    animation_play_phase_reverse(g_current_controller->actor, delay);
 }
 
+/* Restart uses +620. A newly cloned process instead starts at +628. */
 void install_action(Controller *p, Process entry)
 {
     p->wait_ticks = 1;
@@ -170,17 +174,19 @@ void install_action(Controller *p, Process entry)
     p->field6DE = 0;
 }
 
-void *func_80070710(void *dest, int value, int count)
+void *fill_bytes_signed_count(void *dest, int value, int count)
 {
     byte *p = dest;
     while (count-- > 0) *p++ = value;
     return dest;
 }
 
-byte *func_8002FE54(u16 bank, short index)
+byte *animation_select_stream(u16 bank, short index)
 {
     Actor *a = g_current_controller->actor;
     byte *table = a->base;
-    if (bank) table += 0x104;
+    /* Any nonzero bank selects the second table. Primary index 65 aliases
+     * secondary index 0. Both offsets are relative to the actor base. */
+    if (bank) table += ANIMATION_SECOND_TABLE;
     return g_current_controller->stream = a->base + ((u32 *)table)[index];
 }

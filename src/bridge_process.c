@@ -20,7 +20,7 @@ void bridge_802ED554(void)
     buffer = (void *)arena_bump_alloc(file_unpacked_size(0x91));
     field_80111ED0 = buffer;
     raw_file_load(0x91, buffer);
-    func_80028564();
+    controller_exit_current();
 }
 
 void bridge_802F0174(int amount)

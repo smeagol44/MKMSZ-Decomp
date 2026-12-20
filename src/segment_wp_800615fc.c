@@ -1,5 +1,5 @@
 #include "actors.h"
-void func_80028564(void);
+void controller_exit_current(void);
 void controller_wait(int ticks);
 extern u16 field_800C1F80[];
 void func_800615FC(void)
@@ -10,7 +10,7 @@ void func_800615FC(void)
             if (field_800C1F80[i] != 0)
                 field_800C1F80[i] -= 8;
             else
-                func_80028564();
+                controller_exit_current();
         }
         controller_wait(2);
     }

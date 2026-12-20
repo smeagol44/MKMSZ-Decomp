@@ -95,5 +95,5 @@ void func_80016080(void)
     case 7: controller_clone_alloc(0x15, func_80011070); break;
     }
     func_80017F78(255, 0, 255);
-    func_80028564();
+    controller_exit_current();
 }

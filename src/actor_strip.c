@@ -29,7 +29,7 @@ typedef struct {
     node->vertices[i].a = 255; \
 }
 
-void func_80018CBC(Actor *a)
+void actor_draw_vertical_strip(Actor *a)
 {
     short in[8];
     int delta[4], out[4];

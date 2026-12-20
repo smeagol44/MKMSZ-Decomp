@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern Actor *field_802C1900;
-extern void func_8002E1FC(Controller *, short *), func_80037C80(void), func_80054218(int);
+extern void func_8002E1FC(Controller *, short *), camera_shake_unit_amplitude(void), func_80054218(int);
 extern void func_800579D4(void), func_80069434(void), func_800695AC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
@@ -22,15 +22,15 @@ void func_80069730(void)
         mode = 0x19;
         gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
         func_800579D4();
-        func_8002FE54(0, 0x2F);
+        animation_select_stream(0, 0x2F);
     }
     animation_advance((byte *)g_current_controller->actor);
     player_set_horizontal_velocity((byte *)player_actor,
                                    field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
-    func_800321D0(player_actor, 13, 0xB47AE, 0x7851, 2, -1);
+    actor_run_airborne_motion(player_actor, 13, 0xB47AE, 0x7851, 2, -1);
     if (mode == 0x19) {
-        func_8002FE54(1, 8);
+        animation_select_stream(1, 8);
         animation_advance((byte *)g_current_controller->actor);
     }
     func_8002E1FC(g_player_controller, &mode);
@@ -38,18 +38,18 @@ void func_80069730(void)
     gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
     g_current_controller->actor = (Actor *)1;
     g_current_controller->args[6] = 1;
-    controller_clone_alloc(0x15, func_80037C80);
+    controller_clone_alloc(0x15, camera_shake_unit_amplitude);
     g_current_controller->actor = player_actor;
     controller_clone_alloc(0x15, func_80069434);
     player_set_horizontal_velocity((byte *)player_actor,
                                    field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
-    func_800321D0(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
+    actor_run_airborne_motion(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
     gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
     controller_clone_alloc(0x15, func_800695AC);
     if (!g_player_controller->field654) {
         g_current_controller->action = 0x509;
-        func_8002FE54(0, 0x1E);
+        animation_select_stream(0, 0x1E);
         g_current_controller->stream += 0x1C;
         animation_advance((byte *)player_actor);
         func_800328FC(player_actor);

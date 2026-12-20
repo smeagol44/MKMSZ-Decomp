@@ -36,7 +36,7 @@ void wind_place_nearby_trigger_sources(void)
 
     field_802F69C4 = palette_new(field_800B19D8, 0x100, 0);
     if (field_802F69C4 < 0)
-        func_80028564();
+        controller_exit_current();
     for (i = 15; i >= 0; i--)
         field_802F69E0[i] = 0;
     /* Initial phase comes from the resumed context. */

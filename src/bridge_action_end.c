@@ -22,7 +22,7 @@ extern short field_800C255A;
 extern void award_scaled_experience(Controller *, u16);
 extern void func_80064D78(int), func_80064C18(int, int, int);
 extern void func_80067CD0(byte *, int), func_80067C34(void);
-extern void func_80037CA0(void), pickup_presentation_spawn(void);
+extern void camera_shake_single_tick(void), pickup_presentation_spawn(void);
 extern void controller_remove_masked(u16, u16);
 extern void func_8000D8DC(void), func_80071500(void);
 extern u32 arena_bump_alloc(u32);
@@ -52,7 +52,7 @@ void bridge_802F0ACC(void)
     func_80064C18(0x226, 0, 0x40);
     g_current_controller->args[6] = 1;
     g_current_controller->args[7] = 3;
-    controller_clone_alloc(0x15, func_80037CA0);
+    controller_clone_alloc(0x15, camera_shake_single_tick);
 
     field_802C0C80 = 0;
     field_801AE548 = 0;
@@ -80,5 +80,5 @@ void bridge_802F0ACC(void)
     field_800A0320 = 0;
     field_800C255A = 0;
     controller_wait(4);
-    func_80028564();
+    controller_exit_current();
 }

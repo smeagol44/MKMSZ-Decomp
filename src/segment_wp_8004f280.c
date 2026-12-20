@@ -36,7 +36,7 @@ void func_8004F280(void)
         controller_clone_alloc(0x15, func_8005ED88);
     }
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
+    actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
     if (field_8009A8D8)
         controller_clone_alloc(0x15, func_800695AC);
     func_80054158();

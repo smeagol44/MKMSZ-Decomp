@@ -21,13 +21,13 @@ void func_802F5A98(void)
     temp_s0->flags |= 4;
     func_8002B74C();
     g_current_controller->field6BE |= 0x10;
-    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     g_current_controller->action = 0x117;
     field_802F60AC = 1;
     g_current_controller->floor_y = temp_s0->y;
     func_80064D08(0x95, 3, 0, func_80064FA4());
-    func_8002FE54(1U, 3);
-    func_80031070(3U);
+    animation_select_stream(1U, 3);
+    animation_play_phase(3U);
     temp_s0->step = 0x6000;
     temp_s0->phase = 0xFFF30000 - ((temp_s0->y + 0xB9700) * 4);
     do {

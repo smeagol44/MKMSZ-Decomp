@@ -23,7 +23,7 @@ extern signed char field_800A0320;
 extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
-extern void func_8000D8DC(void), award_scaled_experience(Controller *, int), func_80037CA0(void);
+extern void func_8000D8DC(void), award_scaled_experience(Controller *, int), camera_shake_single_tick(void);
 extern int func_800672B0(void), raw_file_load(int, void *);
 extern void func_80067CD0(int, int), func_80071500(void), pickup_presentation_spawn(void);
 extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);
@@ -39,7 +39,7 @@ void func_8006D694(void)
     void *buffer;
     award_scaled_experience(field_800C11DC, 100);
     field_800EEC1C = 1;
-    func_8002B05C(player_actor, (int)field_8009F988);
+    actor_set_input_map(player_actor, (int)field_8009F988);
     field_80111E18[0] = 1;
     x = field_802C1900->x;
     field_800BF308 = 1;
@@ -59,7 +59,7 @@ void func_8006D694(void)
     while (field_800C2402) controller_wait(2);
     g_current_controller->args[6] = 1;
     g_current_controller->args[7] = 3;
-    controller_clone_alloc(0x15, func_80037CA0);
+    controller_clone_alloc(0x15, camera_shake_single_tick);
     gameplay_sfx_wrapper(0x229, 0, 0x3F);
     func_80067CD0(field_802C1AB8, 7);
     field_802ECD70->field44 = 0;
@@ -142,5 +142,5 @@ void func_8006D694(void)
     field_800EEC1C = 0;
     field_80111E0C = 0x40;
     controller_wait(4);
-    func_80028564();
+    controller_exit_current();
 }

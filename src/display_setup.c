@@ -8,7 +8,7 @@ extern int D_80000300;
 extern volatile int D_800EEC24, D_8010BD0C, D_80291C00, D_802E7298, D_802E7DAC, D_802ECCC0;
 extern byte *field_80112014;
 extern byte field_801AE420[], field_802C1970[], field_801AE688[];
-extern void display_event_thread(void *), display_timer_thread(void *), func_800012EC(void), func_800018C0(void *);
+extern void display_event_thread(void *), display_timer_thread(void *), func_800012EC(void), pad_initialize_input(void *);
 extern void func_8008ABC0(Queue *, void *, u32);
 extern void func_8008F450(int, Queue *, void *);
 extern int func_8008F5C0(void *, Ticks, Ticks, Queue *, void *);
@@ -44,7 +44,7 @@ void display_setup_tasks(void)
     D_802E7298 = -1;
     D_802ECCC0 = -1;
 
-    func_800018C0(field_801AE688);
+    pad_initialize_input(field_801AE688);
     func_8008ECA0((Queue *)field_802C1970, field_801AE4C8, 32);
     func_8008F450(DISPLAY_EVENT_PRE_NMI, (Queue *)field_802C1970, (void *)DISPLAY_MSG_PRE_NMI);
     func_8008F450(DISPLAY_EVENT_SP, (Queue *)field_802C1970, (void *)DISPLAY_MSG_SP_DONE);

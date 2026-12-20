@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void texture_release(int);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void actor_setup_0(u16 id, short mode);
 extern void func_80047160(u16, int, int, int, int, int *, int);
@@ -20,5 +20,5 @@ void func_8004611C(void)
     actor_setup_0(3, 0x4d);
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

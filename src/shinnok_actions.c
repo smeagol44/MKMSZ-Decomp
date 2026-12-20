@@ -32,7 +32,7 @@ void func_80048D90(void)
     func_80032880(actor);
     g_current_controller->field6B2 = 1;
     g_current_controller->field684 = 0;
-    func_8002FE54(0, 0);
+    animation_select_stream(0, 0);
     g_current_controller->action = 0;
     func_80048CF0((u32)&speed, target);
     while (1) {

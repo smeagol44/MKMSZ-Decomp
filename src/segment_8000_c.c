@@ -171,7 +171,7 @@ block_6:
             RESUME_WITH_TARGET(func_8000CECC);
         }
     }
-    func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7BC);
+    func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7BC);
 }
 
 void func_80009780(void)
@@ -193,7 +193,7 @@ block_6:
             RESUME_WITH_TARGET(func_8000CECC);
         }
     }
-    func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7C4);
+    func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7C4);
 }
 
 void func_80009FBC(void)

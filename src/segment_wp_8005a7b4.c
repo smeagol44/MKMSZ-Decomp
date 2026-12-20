@@ -7,7 +7,7 @@ extern ActionView50 *field_800AF340[];
 extern volatile u16 field_800BF2EE;
 extern short field_802E83E0;
 extern void func_8004BA4C(void), func_8005A198(void);
-extern void func_8002EB38(void), func_80034658(void), func_80034740(void);
+extern void actor_start_run(void), func_80034658(void), func_80034740(void);
 extern int func_8002BA04(int, int);
 
 void func_8005A7B4(void)
@@ -24,7 +24,7 @@ void func_8005A7B4(void)
     controller_clone_alloc(0x100, func_8004BA4C);
     g_current_controller->arg0 = 0x1B;
     controller_clone_alloc(0x123, func_8005A198);
-    func_8002EB38();
+    actor_start_run();
     field_802E83E0 = 30;
     g_current_controller->action = 30;
     func_80034740();

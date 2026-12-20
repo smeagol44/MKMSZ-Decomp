@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern void func_800303D8(void), func_80030ED4(u16, short), func_80031208(byte *, int, int);
+extern void animation_skip_phase(void), animation_play_secondary(u16, short), func_80031208(byte *, int, int);
 extern void func_8004CBC4(Process), func_8004D1BC(int, int, int, Actor *);
 extern void func_8007F19C(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
@@ -17,13 +17,13 @@ void func_8004B1D0(void)
     if (g_current_controller->action == 0x20) func_800328FC(g_current_controller->actor);
     if (g_current_controller->field656 < 0x20) {
         field_800BF308 = 0;
-        func_8002B05C(actor, (int)&field_8009FA00);
+        actor_set_input_map(actor, (int)&field_8009FA00);
         RESUME_WITH_TARGET(func_80049FF4);
     }
     g_current_controller->field656 -= 0x20;
     func_8004D1BC(0, 0x20, 0, actor);
     field_800BF308 = 1;
-    func_80030ED4(4, 12);
+    animation_play_secondary(4, 12);
     field_80111DB8 = 0x7000;
     field_802E7E08 = 0x55F0;
     if (func_80080F4C(7) == 3) func_8007F19C(7);
@@ -46,13 +46,13 @@ void func_8004B1D0(void)
     field_80111F98 = 0;
     g_current_controller->actor = saved;
     func_8004CBC4(func_8004B82C);
-    func_8002FE54(1, 12);
-    func_800303D8();
-    func_800303D8();
-    func_800303D8();
-    func_80031070(4);
+    animation_select_stream(1, 12);
+    animation_skip_phase();
+    animation_skip_phase();
+    animation_skip_phase();
+    animation_play_phase(4);
     field_800BF308 = 0;
-    func_8002B05C(actor, (int)&field_8009FA00);
+    actor_set_input_map(actor, (int)&field_8009FA00);
     RESUME_WITH_TARGET(func_80049FF4);
 }
 
@@ -74,7 +74,7 @@ void func_800598BC(void)
     Actor *actor;
     short i;
     g_current_controller->field680 = source->tag;
-    func_8002FE54(0, 0);
+    animation_select_stream(0, 0);
     actor_from_selector((u32 *)base, 0, base, 1);
     copy = g_current_controller->actor;
     func_80031394(g_player_controller->actor, copy);
@@ -82,7 +82,7 @@ void func_800598BC(void)
     copy->render = g_player_controller->actor->render;
     copy->field78 = g_player_controller->actor->field78;
     field_800B8CE0 = texture_acquire(0x80, 0x80);
-    if (field_800B8CE0 < 0) func_80028564();
+    if (field_800B8CE0 < 0) controller_exit_current();
     g_current_controller->actor->texture_copy = field_800B8CE0;
     g_current_controller->floor_y = 0;
     g_current_controller->actor->fieldDC = 0;

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern int func_8002BA04(int, int);
-extern void func_80030FB0(u16 words, short index);
+extern void animation_step_secondary_at_word(u16 words, short index);
 extern void func_8005A750(Actor *actor);
 extern byte *field_800AF340[];
 extern u16 field_802ECD88;
@@ -14,7 +14,7 @@ void func_80059FF0(void)
         player_set_horizontal_velocity((byte *)g_current_controller->actor, -0xACCCC);
     else
         player_set_horizontal_velocity((byte *)g_current_controller->actor, 0xACCCC);
-    func_8002FE54(1, 2);
+    animation_select_stream(1, 2);
     animation_rate_init(2);
     g_current_controller->args[6] = 28;
     do {
@@ -23,7 +23,7 @@ void func_80059FF0(void)
         if (g_current_controller->args[6] < 21 &&
             (func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x40), 0) & 0xFFFF) == 0x8000) {
             if (field_802ECD88) break;
-            func_80030FB0(2, 2);
+            animation_step_secondary_at_word(2, 2);
             player_set_horizontal_velocity((byte *)a, (int)a->field14 >> 1);
             controller_wait(3);
             actor_clear_motion(a);

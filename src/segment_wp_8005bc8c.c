@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80034578(void), func_80034658(void), func_80032D28(void);
+extern void actor_remove_attachments(void), func_80034658(void), func_80032D28(void);
 extern void func_8005BB84(short);
 extern byte *func_8005BF44(int, short);
 extern short field_802ECCC8;
@@ -19,8 +19,8 @@ void func_8005BC8C(Actor *a)
     else
         g_current_controller->args[7] = (u32)func_8005BF44(1, field_800A15B8[a->field78]);
     g_current_controller->args[6] = (u32)field_802C194C->actor;
-    func_8002FE54(0, 0x23);
-    func_80034578();
+    animation_select_stream(0, 0x23);
+    actor_remove_attachments();
     saved = g_current_controller;
     c = field_802C194C;
     saved->field640 = c;
@@ -31,7 +31,7 @@ void func_8005BC8C(Actor *a)
     func_80034658();
     func_80032D28();
     g_current_controller->actor->flags &= ~0x20;
-    func_80034578();
+    actor_remove_attachments();
     g_current_controller->field640 = saved;
     g_current_controller->field63C = saved->actor;
     g_current_controller = saved;

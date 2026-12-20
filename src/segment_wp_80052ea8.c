@@ -1,7 +1,7 @@
 #include "actors.h"
 void controller_wait(int ticks);
 extern int func_8002B690(Actor *);
-extern void func_800321D0(Actor *, int, int, int, int, int);
+extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void func_80032734(Controller *, Actor *, int);
 extern void func_800328FC(Actor *);
 void func_80052FD8(void);
@@ -12,7 +12,7 @@ void func_80052EA8(void)
     Actor *a = g_current_controller->actor;
     if (func_8002B690(a) == 0x8000) {
         g_current_controller->args[4] = 0;
-        func_800321D0(a, 0x32666, -0x5A3D7, 0x7851, 5, 30);
+        actor_run_airborne_motion(a, 0x32666, -0x5A3D7, 0x7851, 5, 30);
         func_800541D4();
     } else {
         func_80032734(g_current_controller, a, 0x73333);

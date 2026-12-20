@@ -38,5 +38,5 @@ void func_802EF810(void)
     STEP(1000, 0);
     controller_wait(120);
     STEP(-1000, 1);
-    func_80028564();
+    controller_exit_current();
 }

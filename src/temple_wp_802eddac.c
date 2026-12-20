@@ -10,7 +10,7 @@ extern int D_802F19DC[];
 
 void func_802EDDAC(void)
 {
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x308;
     g_current_controller->args[4] = (u32)func_8002B574;
     g_current_controller->args[7] = 5;
@@ -18,7 +18,7 @@ void func_802EDDAC(void)
     g_current_controller->arg0 = (u32)D_802F19DC;
     controller_clone_alloc(0x15, func_80039564);
     gameplay_sfx_wrapper(0x34, 0, func_80064FA4());
-    func_800321D0(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
+    actor_run_airborne_motion(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
     func_8003BA64();
     player_actor->flags &= 0xFFFF7FFF;
     controller_clone_alloc(0x15, func_802EDA3C);

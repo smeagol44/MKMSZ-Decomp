@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void gameplay_sfx_wrapper(int, int, int);
-void func_80028C18(void)
+void animation_play_sound_word(void)
 {
     Controller *c = g_current_controller;
     byte *stream = c->stream;

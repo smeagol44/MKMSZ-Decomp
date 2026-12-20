@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 
 void func_802EDB14(void)
@@ -14,5 +14,5 @@ void func_802EDB14(void)
                 g_current_controller->actor->channels[2][j] = v;
         controller_wait(2);
     }
-    func_80028564();
+    controller_exit_current();
 }

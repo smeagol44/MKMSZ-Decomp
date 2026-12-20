@@ -21,9 +21,9 @@ void func_80042C78(void)
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
     gameplay_sfx_wrapper(0x1AF, 0, func_80064FA4());
-    func_80030378(0x42);
-    func_80031070(2);
+    animation_select_second_phase(0x42);
+    animation_play_phase(2);
     texture_release(g_current_controller->actor->texture102);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

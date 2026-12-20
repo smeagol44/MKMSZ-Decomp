@@ -3,7 +3,7 @@
 
 extern void actor_clear_motion(Actor *), actor_setup_0(u16, short);
 extern Controller *controller_find_masked(u16, u16);
-extern void controller_wait(int), func_80028564(void), func_80031070(u16);
+extern void controller_wait(int), controller_exit_current(void), animation_play_phase(u16);
 extern void func_80004BA0(int, int), func_80004E4C(void), func_8000549C(void);
 extern int func_800054F4(void);
 extern void func_80005B50(void), func_80005768(void), func_800057E8(void);
@@ -116,7 +116,7 @@ void func_8000C628(void)
     func_8000B830();
 }
 
-void func_80014840(int index, void *base) { func_80028564(); }
+void func_80014840(int index, void *base) { controller_exit_current(); }
 
 int func_8002B1F8(void)
 {
@@ -159,17 +159,17 @@ void func_80033880(u16 a, u16 b, u16 c, u16 d)
 void func_800338E8(u16 action, u16 ticks)
 {
     g_current_controller->action = action;
-    func_80031070(ticks);
+    animation_play_phase(ticks);
 }
 
-void func_8004DBC0(Actor *a, Actor *b)
+void actor_apply_pair_velocity(Actor *a, Actor *b)
 {
     Controller *c = g_current_controller;
     a->field14 = c->args[4];
     b->field14 = c->args[5];
 }
 
-void func_8004DBDC(Actor *a)
+void actor_apply_second_velocity(Actor *a)
 {
     a->field14 = g_current_controller->args[5];
 }

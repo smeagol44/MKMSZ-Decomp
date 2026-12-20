@@ -15,12 +15,12 @@ void func_8003D3D4(void)
     Actor *actor = g_current_controller->actor;
     g_current_controller->action = 0x20F;
     func_80032880(actor);
-    func_8002FE54(0U, 4);
-    func_80031070(3U);
+    animation_select_stream(0U, 4);
+    animation_play_phase(3U);
     controller_wait(0xE);
     hit = 0x4000;
     func_80064C18(0x12, 0, (int) func_80064FA4());
-    func_8002FE54(1U, 6);
+    animation_select_stream(1U, 6);
     animation_advance((byte *) actor);
     actor->phase = -0x80000;
     actor->step = -0x10000;
@@ -57,9 +57,9 @@ void func_8003D3D4(void)
     actor_clear_motion(actor);
     actor->y = g_current_controller->floor_y;
     g_player_controller->actor->y = g_player_controller->floor_y;
-    func_80030378(0x47);
-    func_80031070(3U);
-    func_8002E078((int) func_8003D370, g_player_controller);
+    animation_select_second_phase(0x47);
+    animation_play_phase(3U);
+    actor_install_reaction((int) func_8003D370, g_player_controller);
     func_800556A4();
     controller_wait(0xA);
     if (hit == 0x8000) {
@@ -68,8 +68,8 @@ void func_8003D3D4(void)
             if (pass == 1) {
                 func_80032734(g_current_controller, actor, 0x60000);
             }
-            func_8002FE54(1U, 6);
-            func_80031070(3U);
+            animation_select_stream(1U, 6);
+            animation_play_phase(3U);
             actor->phase = -0xA0000;
             actor->step = 0xC000;
             g_current_controller->field6B2 = 1;
@@ -80,15 +80,15 @@ void func_8003D3D4(void)
             actor->y = g_current_controller->floor_y;
             if (pass == 1) {
                 field_802E83E0 = 0;
-                func_8002E078((int) func_8003D350, g_player_controller);
+                actor_install_reaction((int) func_8003D350, g_player_controller);
                 RESUME(func_8004A0AC);
             }
-            func_80030378(0x47);
-            func_80031070(3U);
+            animation_select_second_phase(0x47);
+            animation_play_phase(3U);
             func_80064C18(0x10, 0, (int) func_80064FA4());
             func_800556A4();
             if (pass != 1) {
-                func_8002E078((int)func_8003D370, g_player_controller);
+                actor_install_reaction((int)func_8003D370, g_player_controller);
                 controller_wait(10);
             } else {
                 controller_wait(4);
@@ -96,7 +96,7 @@ void func_8003D3D4(void)
             pass++;
         } while (pass < 2);
         actor_clear_motion(actor);
-        func_8002E078((int) func_8003D350, g_player_controller);
+        actor_install_reaction((int) func_8003D350, g_player_controller);
     }
     field_802E83E0 = 0;
 }

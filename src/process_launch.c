@@ -2,14 +2,14 @@
 #include "restart.h"
 
 extern void func_8000B8A0(void), pickup_action(void), func_8003FE88(void);
-extern void func_80081148(int), func_80080A88(int, int, int), func_80037A24(int);
+extern void func_80081148(int), func_80080A88(int, int, int), camera_shake_process(int);
 extern void func_8005EAD4(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), func_80031208(byte *, int, int);
 extern Actor *actor_alloc(void);
 extern byte field_802C1870[], *field_801AF418;
 extern int field_800A1610;
 
-void func_80028EAC(void)
+void fighter_start_dispatch(void)
 {
     func_8000B8A0();
     g_current_controller->request = 0;
@@ -21,20 +21,20 @@ void func_800334F4(void)
     controller_wait((u16)g_current_controller->arg0);
     func_80081148(1);
     func_80080A88((int)g_current_controller->records, 1, (int)field_802C1870);
-    func_80028564();
+    controller_exit_current();
 }
 
-void func_80037C80(void)
+void camera_shake_unit_amplitude(void)
 {
-    func_80037A24(1);
+    camera_shake_process(1);
 }
 
-void func_80037CA0(void)
+void camera_shake_single_tick(void)
 {
     /* This process uses the actor word as a sentinel. */
     Controller *c = g_current_controller;
     c->actor = (Actor *)1;
-    func_80037A24(c->args[7]);
+    camera_shake_process(c->args[7]);
 }
 
 void func_8003FF70(void)
@@ -44,10 +44,10 @@ void func_8003FF70(void)
         controller_clone_alloc(0x28, func_8003FE88);
         controller_wait(4);
     }
-    func_80028564();
+    controller_exit_current();
 }
 
-void func_8004D134(byte *actor, short x, short y)
+void actor_flip_and_offset(byte *actor, short x, short y)
 {
     actor_flip_facing(actor);
     func_80031208(actor, x, y);
@@ -56,7 +56,7 @@ void func_8004D134(byte *actor, short x, short y)
 void func_8005ED88(void)
 {
     Controller *c;
-    if (field_800A1610 >= 5) func_80028564();
+    if (field_800A1610 >= 5) controller_exit_current();
     c = g_current_controller;
     c->records = (struct Pickup *)0x50000;
     c->args[0] = -0x1000;
@@ -71,13 +71,13 @@ void func_8005EDD4(void)
 void func_8005EDF4(void)
 {
     g_current_controller->args[3] = 1;
-    func_80031070(4);
+    animation_play_phase(4);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release((short)g_current_controller->actor->texture_copy);
     palette_release(g_current_controller->actor->palette + 0x80);
     g_current_controller->args[3] = 0;
     controller_wait(6);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80063FC4(void)
@@ -86,5 +86,5 @@ void func_80063FC4(void)
     actor->render = 0x200;
     actor->base = field_801AF418;
     actor_list_insert(actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

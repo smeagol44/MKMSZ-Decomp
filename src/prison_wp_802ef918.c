@@ -12,7 +12,7 @@ void func_802EF918(void)
     g_current_controller->action = 0x308;
     g_current_controller->args[4] = (u32)func_8002B574;
     g_current_controller->args[7] = 5;
-    func_800321D0(player_actor, 0x3C28F, -0xD28F5, 0x7851, 2, 0x1A);
+    actor_run_airborne_motion(player_actor, 0x3C28F, -0xD28F5, 0x7851, 2, 0x1A);
     func_8003BA64();
     player_actor->field4C = -0x100;
     player_actor->flags &= ~0x10;

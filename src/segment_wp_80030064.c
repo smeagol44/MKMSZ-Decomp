@@ -1,5 +1,5 @@
 #include "actors.h"
-extern byte *func_8002FE54(u16 bank, short index);
+extern byte *animation_select_stream(u16 bank, short index);
 extern void func_80031724(u16 period);
 extern byte field_8009F84C[];
 #define SAVED(c) (*(byte **)&(c)->args[3])
@@ -10,7 +10,7 @@ void func_80030064(void)
     u32 *p;
     g_current_controller->action = 0x303;
     SAVED(g_current_controller) = g_current_controller->stream;
-    func_8002FE54(0, 13);
+    animation_select_stream(0, 13);
     SCAN(g_current_controller) = (u32 *)g_current_controller->stream;
     func_80031724(field_8009F84C[g_current_controller->actor->field78] >> 1);
     c = g_current_controller;

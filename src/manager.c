@@ -25,7 +25,7 @@ extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
 extern void pickup_action(void), controller_wait(int), func_8007EF30(int);
-extern int func_80035260(Actor *);
+extern int actor_outside_padded_view(Actor *);
 
 static __inline__ void restore(Batch *batch, int i)
 {
@@ -39,7 +39,7 @@ static __inline__ void tick(Batch *batch, int i, Pickup *r, int scanning)
 {
     Controller *c;
     restore(batch, i);
-    if ((!scanning || !func_80035260(g_current_controller->actor)) && r->kind != SCRIPT)
+    if ((!scanning || !actor_outside_padded_view(g_current_controller->actor)) && r->kind != SCRIPT)
         animation_rate_advance();
     c = g_current_controller;
     batch->timers[i] = c->timer;

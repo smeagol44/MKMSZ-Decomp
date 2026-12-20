@@ -229,6 +229,6 @@ void func_8007550C(Controller *self)
         field_802E72C8 = 0;
         g_stage_selector = 0;
         controller_clone_alloc(0x15, func_8000D260);
-        func_80028564();
+        controller_exit_current();
     }
 }

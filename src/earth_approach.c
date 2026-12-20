@@ -12,7 +12,7 @@ extern byte field_802C1193[];
 extern int func_800343E8(void), func_800672B0(void), overlay_target_802EF288(void);
 extern signed char func_80065200(int);
 extern void func_80067CD0(byte *, int);
-extern void func_80037C80(void), func_80067C34(void), func_80068BB4(void);
+extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
 extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -65,7 +65,7 @@ void func_80067DF0(void)
             if ((frame == 24) | (frame == 55)) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;
-                controller_clone_alloc(0x15, func_80037C80);
+                controller_clone_alloc(0x15, camera_shake_unit_amplitude);
                 D_802C1188.params.kind = 0x100;
                 D_802C1188.message[11] = 1;
                 func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
@@ -117,7 +117,7 @@ void func_80067DF0(void)
             func_80067CD0(field_802E829C, 0);
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
-            controller_clone_alloc(0x15, func_80037C80);
+            controller_clone_alloc(0x15, camera_shake_unit_amplitude);
             D_802C1188.params.kind = 0x100;
             field_802C1193[0] = 1;
             func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);

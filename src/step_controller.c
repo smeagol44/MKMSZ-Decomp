@@ -19,5 +19,5 @@ void func_8003ACB0(void)
         controller_wait(2);
     }
     *done = 0;
-    func_80028564();
+    controller_exit_current();
 }

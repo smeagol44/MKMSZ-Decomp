@@ -27,5 +27,5 @@ void prison_blend_trigger_zoom(void)
     }
     if (!prison_802F2710) view_scale = 0x200;
     prison_802F271C = 0;
-    func_80028564();
+    controller_exit_current();
 }

@@ -9,7 +9,7 @@ typedef struct {
 } Prim;
 extern Prim *draw_peek_node(void);
 extern void draw_submit_by_texture(int);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern int field_800BF304;
 
@@ -54,5 +54,5 @@ void func_80062E08(void)
         g -= step;
         b -= step;
     }
-    func_80028564();
+    controller_exit_current();
 }

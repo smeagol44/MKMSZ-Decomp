@@ -26,7 +26,7 @@ void temple_run_trigger_13_action(void)
     u16 side;
     int i;
 
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
     field_801AE581 = 1;
     g_current_controller->action = 0x304;
@@ -45,7 +45,7 @@ void temple_run_trigger_13_action(void)
     g_current_controller->action = 0x30D;
     g_current_controller->field6B2 = 0;
     scene_trigger[13].active = 0;
-    func_8002FE54(1U, 7);
+    animation_select_stream(1U, 7);
     animation_rate_init(3U);
     do {
         i += 1;
@@ -79,11 +79,11 @@ void temple_run_trigger_13_action(void)
                 g_player_controller->args[4] = (u32) &func_8002B574;
                 g_player_controller->args[7] = 5;
                 player_set_horizontal_velocity((byte *) player_actor, 0x19333U);
-                func_800321D0(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, side);
+                actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, side);
                 gameplay_sfx_wrapper(0x233, 0, func_80064FA4());
                 gameplay_sfx_wrapper(0x2C, 0, func_80064FA4());
                 player_set_horizontal_velocity((byte *) player_actor, 0x39999U);
-                func_800321D0(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, -1);
+                actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, -1);
                 player_actor->flags |= 0x10;
                 gameplay_sfx_wrapper(0x35, 0, func_80064FA4());
                 func_8003BA64();

@@ -27,7 +27,7 @@ void func_8006E42C(void)
             triggered = 1;
             g_player_controller->args[6] = field_802C1900->x;
             g_player_controller->saved_entry = D_8004EDB8;
-            func_8002E078((int)D_8004EDB8, g_player_controller);
+            actor_install_reaction((int)D_8004EDB8, g_player_controller);
         }
         controller_wait(2);
         word = stream[1];

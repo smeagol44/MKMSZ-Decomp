@@ -2,8 +2,8 @@
 extern void controller_wait(int ticks);
 extern void func_8002B874(void);
 extern u16 func_8002BA04(int a, u16 b);
-extern byte *func_8002FE54(u16 bank, short index);
-extern void func_80031070(u16 ticks);
+extern byte *animation_select_stream(u16 bank, short index);
+extern void animation_play_phase(u16 ticks);
 extern void func_80032880(Actor *actor);
 extern int *field_800AF340[];
 
@@ -15,24 +15,24 @@ int func_8002E978(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 s
     case 2:
         func_80032880(actor);
         if (index >= 0)
-            func_8002FE54(0, index);
+            animation_select_stream(0, index);
         break;
     case 3:
         func_80032880(actor);
-        func_8002FE54(1, index);
+        animation_select_stream(1, index);
         break;
     case 1:
         func_80032880(actor);
         func_8002B874();
         if (index >= 0)
-            func_8002FE54(0, index);
+            animation_select_stream(0, index);
         break;
     case 0:
         func_80032880(actor);
         break;
     }
     g_current_controller->action = action;
-    func_80031070(ticks);
+    animation_play_phase(ticks);
     do {
         if (func_8002BA04(field_800AF340[actor->field78][sel], 0) == 0x8000)
             return 0x8000;

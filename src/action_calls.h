@@ -3,19 +3,19 @@
  * observations, not a claim about original source types. */
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
-extern void controller_wait(int), controller_remove(Controller *), func_80028564(void);
+extern void controller_wait(int), controller_remove(Controller *), controller_exit_current(void);
 extern void actor_clear_motion(Actor *), func_80031EF0(Actor *), func_800328FC(Actor *);
-extern void func_80032880(Actor *), func_80030378(int), func_80031070(u16);
-extern void func_800321D0(Actor *, int, int, int, int, int);
-extern void func_8002B05C(Actor *, int), func_8002E078(int, Controller *);
-extern byte *func_8002FE54(u16, short);
+extern void func_80032880(Actor *), animation_select_second_phase(int), animation_play_phase(u16);
+extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
+extern void actor_set_input_map(Actor *, int), actor_install_reaction(int, Controller *);
+extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern void func_80064B00(int, int, signed char, u16);
 extern int func_80016008(int);
-extern u32 func_80034B14(Controller *);
+extern u32 controller_other_player_action(Controller *);
 extern short difficulty, field_800BF308;
 extern Controller *field_802C194C;
 extern void func_80009BB4(void), func_80008248(void), func_8000814C(void);

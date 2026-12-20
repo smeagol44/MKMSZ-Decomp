@@ -49,5 +49,5 @@ void func_8003A990(void)
         func_80080D40(0x13 + slot, &fire_802F1908);
     }
     *flag = 0;
-    func_80028564();
+    controller_exit_current();
 }

@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void func_80049D14(u16 mode, Process entry);
 extern int func_80049E60(u16 x, u16 y, u16 *list);
 
@@ -16,7 +16,7 @@ void func_8004A0E0(TriggerRecord *r)
     while (r->x != 0) {
         if ((u16)func_80049E60(r->x, r->y, r->list) == 0x8000) {
             if (r->test && r->test() == 0x4000)
-                func_80028564();
+                controller_exit_current();
             switch (r->kind) {
             case 0:
                 func_80049D14(0, r->entry);
@@ -30,5 +30,5 @@ void func_8004A0E0(TriggerRecord *r)
         }
         r++;
     }
-    func_80028564();
+    controller_exit_current();
 }

@@ -3,7 +3,7 @@
 extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int a, u16 b);
-extern void func_8003044C(void);
+extern void animation_seek_before_terminator(void);
 extern void func_80031208(byte *, int, int);
 extern void func_80031394(Actor *src, Actor *dst);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
@@ -17,8 +17,8 @@ void func_8003CFF4(void)
     g_current_controller->action = 0x504;
     func_80032880(actor);
     func_80064B00(0xB, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_8002FE54(1U, 0);
-    func_80031070(4U);
+    animation_select_stream(1U, 0);
+    animation_play_phase(4U);
     if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field44, 0U) & 0xFFFF) == 0x8000) {
         actor_clear_motion(g_player_controller->actor);
         if (field_802ECD88 == 0) {
@@ -29,8 +29,8 @@ void func_8003CFF4(void)
             player_actor->flags |= 0x80;
             g_current_controller = g_player_controller;
             g_player_controller->action = 0x503;
-            func_8002FE54(0U, 0x20);
-            func_8003044C();
+            animation_select_stream(0U, 0x20);
+            animation_seek_before_terminator();
             animation_advance((byte *)g_player_controller->actor);
             g_current_controller = controller;
             func_80031394(actor, g_player_controller->actor);
@@ -56,14 +56,14 @@ void func_8003CFF4(void)
             animation_advance((byte *)actor);
             controller_wait(4);
             func_80064B98(0, 2U, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-            func_80031070(4U);
+            animation_play_phase(4U);
             player_actor->flags &= ~0x80;
             actor->flags &= ~0x100;
             field_802E83E0 = 0;
             func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field48, 0U);
-            func_80031070(4U);
+            animation_play_phase(4U);
             controller_wait(0x1E);
-            func_80031070(4U);
+            animation_play_phase(4U);
             return;
         }
         controller_wait(25);

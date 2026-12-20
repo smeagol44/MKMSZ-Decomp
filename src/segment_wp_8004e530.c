@@ -18,7 +18,7 @@ void func_8004E530(void)
     func_80064B98(2, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_80053028(0, (int)func_800533C8, 2, 0);
     func_80032734(g_current_controller, a, 0x4F333);
-    func_8002FE54(0, 28);
+    animation_select_stream(0, 28);
     animation_advance((byte *)a);
     controller_wait(2);
     animation_advance((byte *)a);

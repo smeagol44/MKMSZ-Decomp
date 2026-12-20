@@ -39,7 +39,7 @@ void func_80056780(void)
         g_current_controller->stream = pickup_resources + ((int *)pickup_resources)[7];
         actor->base = pickup_resources;
     } else {
-        func_8002FE54(1, 7);
+        animation_select_stream(1, 7);
     }
     animation_advance((byte *)actor);
     controller_clone_alloc(0x15, func_800566AC);
@@ -71,7 +71,7 @@ void func_80056780(void)
         overlay_target_802EFD98();
     }
     actor->layer = field_802C0FF0 - 1;
-    func_80031070(6);
+    animation_play_phase(6);
     func_80064C18(0x10, 0, func_80064FA4());
     if (stage_id == 0)
         field_800C11B2 = 0;

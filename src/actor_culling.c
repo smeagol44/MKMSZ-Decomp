@@ -12,7 +12,7 @@ static inline void remove_pair(Controller *c)
     controller_remove(c);
 }
 
-void func_80063748(Controller *c)
+void actor_cull_outside_view(Controller *c)
 {
     Actor *actor = c->actor;
     int dx = g_player_controller->actor->x - actor->x;

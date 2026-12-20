@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern void func_800604CC(void);
 extern short field_800A1614;
@@ -29,5 +29,5 @@ void func_800566AC(void)
     controller_clone_alloc(0x15, func_800604CC);
     controller_wait(2);
     field_800A1614 = 0;
-    func_80028564();
+    controller_exit_current();
 }

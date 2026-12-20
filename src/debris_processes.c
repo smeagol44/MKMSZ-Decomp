@@ -18,11 +18,11 @@ void func_8005DF48(void)
     int texture;
     byte *base;
     int speed, dx, i, dy;
-    if (palette < 0) func_80028564();
+    if (palette < 0) controller_exit_current();
     texture = texture_acquire(0x20, 0x22);
     if (texture < 0) {
         palette_release(palette);
-        func_80028564();
+        controller_exit_current();
     }
     base = field_80291C10;
     if (actor_from_selector((u32 *)(base + 0xF90), 0, base, 1)) {
@@ -48,14 +48,14 @@ void func_8005DF48(void)
         g_current_controller->args[4] = (u32)func_8005DEF4;
         dy = -0x40000 - func_80015F80(0x80000);
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
-        func_800321D0(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;
-        func_800321D0(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }
     texture_release(texture);
     palette_release(palette);
-    func_80028564();
+    controller_exit_current();
 }
 
 extern int func_80016008(int);
@@ -67,11 +67,11 @@ void func_8005E530(void)
     int texture;
     byte *base;
     int dy, dx;
-    if (palette < 0) func_80028564();
+    if (palette < 0) controller_exit_current();
     texture = texture_acquire(0x1B, 0x1B);
     if (texture < 0) {
         palette_release(palette);
-        func_80028564();
+        controller_exit_current();
     }
     base = field_80291C10;
     if (actor_from_selector((u32 *)(base + 0xFBC), 0, base, 1)) {
@@ -94,14 +94,14 @@ void func_8005E530(void)
         dx = func_80015F80(0x40000) + 0x10000;
         if (func_80016008(500) == 0x8000) dx = -dx;
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
-        func_800321D0(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;
-        func_800321D0(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }
     texture_release(texture);
     palette_release(palette);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8005E7F4(void)
@@ -110,11 +110,11 @@ void func_8005E7F4(void)
     int texture;
     byte *base;
     int speed, dx, i, dy;
-    if (palette < 0) func_80028564();
+    if (palette < 0) controller_exit_current();
     texture = texture_acquire(0x1C, 0x20);
     if (texture < 0) {
         palette_release(palette);
-        func_80028564();
+        controller_exit_current();
     }
     base = field_80291C10;
     if (actor_from_selector((u32 *)(base + 0xF98), 0, base, 1)) {
@@ -141,12 +141,12 @@ void func_8005E7F4(void)
         g_current_controller->args[4] = (u32)func_8005DEF4;
         dy = -0x30000 - func_80015F80(0x80000);
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
-        func_800321D0(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;
-        func_800321D0(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 13, dy >> 1, 0x8000, 2, -1);
         actor_list_remove(g_current_controller->actor, &active_actors);
     }
     texture_release(texture);
     palette_release(palette);
-    func_80028564();
+    controller_exit_current();
 }

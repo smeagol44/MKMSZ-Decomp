@@ -2,8 +2,8 @@
 #include "action_view.h"
 extern void func_8000B830(void);
 extern void controller_wait(int ticks);
-extern void func_80030484(short index);
-extern void func_80031070(u16 ticks);
+extern void animation_start_primary(short index);
+extern void animation_play_phase(u16 ticks);
 extern void func_80032880(Actor *actor);
 extern int animation_advance(byte *);
 extern void func_80064B98(int, int, int, int, int);
@@ -19,13 +19,13 @@ void func_80006BA4(void)
     func_80032880(a);
     gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80030484(0xE);
+    animation_start_primary(0xE);
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
     if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
         controller_wait(4);
-        func_80031070(4);
+        animation_play_phase(4);
         controller_wait(0x10);
         done = 1;
     } else
@@ -33,7 +33,7 @@ void func_80006BA4(void)
     if (!done) {
         animation_advance((byte *)g_current_controller->actor);
         if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
-            func_80031070(4);
+            animation_play_phase(4);
             controller_wait(0x10);
             done = 1;
         } else
@@ -47,7 +47,7 @@ void func_80006BA4(void)
                 controller_wait(4);
         }
     }
-    func_80031070(4);
+    animation_play_phase(4);
     if (done) func_80005DF4(0xF0);
     func_8000B830();
 }

@@ -4,9 +4,9 @@ extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 extern int palette_acquire(byte *source, short count, short mode);
 extern void func_80024650(Actor *a, Actor **head);
-extern void func_80028564(void);
-extern byte *func_8002FE54(u16 bank, short index);
-extern void func_80031070(u16 ticks);
+extern void controller_exit_current(void);
+extern byte *animation_select_stream(u16 bank, short index);
+extern void animation_play_phase(u16 ticks);
 extern byte *field_800C25B4;
 
 void func_80028A24(void)
@@ -25,7 +25,7 @@ void func_80028A24(void)
     actor_from_selector((u32 *)(field_800C25B4 + (sel * 4 + 0x104)), 0, field_800C25B4, 1);
     tex = texture_acquire(0x2C, 0x5A);
     if (tex < 0)
-        func_80028564();
+        controller_exit_current();
     g_current_controller->actor->texture_copy = tex;
     g_current_controller->actor->x = g_current_controller->arg0;
     g_current_controller->actor->y = *(int *)&g_current_controller->records;
@@ -41,10 +41,10 @@ void func_80028A24(void)
     g_current_controller->actor->step = 0;
     g_current_controller->actor->flags |= 0x2000;
     func_80024650(g_current_controller->actor, &active_actors);
-    func_8002FE54(1, sel);
-    func_80031070(3);
-    func_80031070(8);
+    animation_select_stream(1, sel);
+    animation_play_phase(3);
+    animation_play_phase(8);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(tex);
-    func_80028564();
+    controller_exit_current();
 }

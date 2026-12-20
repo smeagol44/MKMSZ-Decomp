@@ -27,11 +27,11 @@ void earth_reposition_from_floor_pair(void)
         field_80111E44[0] = player_actor->field38 = player_actor->x = trigger_window.min_x = trigger_window.max_x = -0x1C8000;
         field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].field4 * 256 - field_8009A8E4;
         player_actor->y = player_actor->field3C = -100000;
-        func_8002B05C(player_actor, (int)field_8009F9B8);
+        actor_set_input_map(player_actor, (int)field_8009F9B8);
         field_802F5E2C = 1;
         player_actor->phase = 0;
         g_current_controller->args[4] = (u32)func_802F3B14;
-        func_800321D0(player_actor, 0xD, 0xD, 0xD, 1, -1);
+        actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
         if (player_actor->y < field_800C2568[51].field4 + 100000) {
             func_800320A4();
             D_802F5E30 = 0;
@@ -44,7 +44,7 @@ void earth_reposition_from_floor_pair(void)
     player_actor->field3C = player_actor->y = 0x120000;
     player_actor->field14 = 0;
     g_current_controller->args[4] = 0;
-    func_800321D0(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
+    actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
     func_800320A4();
     D_802F5E30 = 0;
     field_8009FBE8 = 0;

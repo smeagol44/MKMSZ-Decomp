@@ -218,9 +218,9 @@ void func_80008320(void)
 {
     actor_clear_motion(g_current_controller->actor);
     func_80031EF0(g_current_controller->actor);
-    func_8002FE54(0U, 6);
+    animation_select_stream(0U, 6);
     g_current_controller->action = 0x701;
-    func_80031070(3U);
+    animation_play_phase(3U);
     func_80007A4C(0x80);
     func_8000B830();
 }
@@ -287,7 +287,7 @@ void func_8000A8F8(void)
         g_current_controller->args[7] = g_current_controller->field694;
         return;
     }
-    func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7E8);
+    func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7E8);
 }
 
 void func_8000AA54(void)
@@ -306,7 +306,7 @@ void func_8000AA54(void)
         }
     } else if ((temp_v1 - temp_a0) < 0x57) {
 block_4:
-        func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A7F0);
+        func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7F0);
     }
     g_current_controller->args[6] = (u32) g_current_controller->field698;
     g_current_controller->args[7] = g_current_controller->field694;
@@ -335,7 +335,7 @@ void func_8000AEF8(void)
         }
     }
     if ((func_8000889C() & 0xFFFF) == 0x8000) {
-        func_8000B630(func_80034B14(g_current_controller) & 0xFFFF, &field_8009A824);
+        func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A824);
     }
     g_current_controller->args[6] = (u32) g_current_controller->field698;
     g_current_controller->args[7] = g_current_controller->field694;

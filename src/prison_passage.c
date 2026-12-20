@@ -162,5 +162,5 @@ void prison_run_passage_sequence(void)
         g_stage_selector = 3;
         controller_clone_alloc(0x15, pickup_presentation_spawn);
     }
-    func_80028564();
+    controller_exit_current();
 }

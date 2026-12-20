@@ -94,7 +94,7 @@ void func_802EF1AC(void)
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;
                     } else g_player_controller->args[6] = REGION.x * 256;
                     g_player_controller->saved_entry = func_8004E8E4;
-                    func_8002E078((int)func_8004E8E4, g_player_controller);
+                    actor_install_reaction((int)func_8004E8E4, g_player_controller);
                 }
             } else if (active == i + 1) active = 0;
         }

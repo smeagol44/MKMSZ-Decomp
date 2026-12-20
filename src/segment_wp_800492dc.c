@@ -10,7 +10,7 @@ void func_800492DC(void)
     int r = 0x4000;
     int i;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
     func_80031CA8(g_current_controller, a, 0x40000);
     for (i = 0; i < 20; i++) {
         if (!(i & 7))
@@ -29,7 +29,7 @@ void func_800492DC(void)
             controller_wait(2);
         }
     }
-    func_80030378(0x41);
-    func_80031070(4);
+    animation_select_second_phase(0x41);
+    animation_play_phase(4);
     controller_wait(4);
 }

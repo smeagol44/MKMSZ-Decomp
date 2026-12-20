@@ -16,7 +16,7 @@ void func_8000D8DC(void)
         glyph_draw_fixed_text((byte *)field_8009AF38);
         controller_wait(2);
     } while (field_800C255A);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_800144E8(void)
@@ -33,27 +33,27 @@ void func_800144E8(void)
     func_80014308();
     controller_clone_alloc(0x15, func_80078C40);
     field_8009A9D0 = 1;
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8001459C(void)
 {
     controller_clone_alloc(0x15, func_80079510);
     field_8009A9D0 = 1;
-    func_80028564();
+    controller_exit_current();
 }
 
 /* 80015614 supplies four argument words. Only a0 is read. */
 void func_800158DC(int value, int side, int mode, int id)
 {
     if ((u16)field_802ECE18 != 0x13) {
-        if ((u16)value != 1) func_80028564();
+        if ((u16)value != 1) controller_exit_current();
         if ((u16)field_802ECE18 == 9 ||
             (((u16)field_802ECE18 != 2) & ((u16)field_802ECE18 != 0x19))) goto stop;
         return;
     }
 stop:
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80016768(void)
@@ -67,5 +67,5 @@ void func_80016768(void)
         } while (field_8009AFF6);
     }
     controller_clone_alloc(0, func_80035578);
-    func_80028564();
+    controller_exit_current();
 }

@@ -1,14 +1,14 @@
 #include "actors.h"
 
-extern void controller_wait(int), controller_remove(Controller *), func_80028564(void);
+extern void controller_wait(int), controller_remove(Controller *), controller_exit_current(void);
 extern Controller *controller_clone_alloc(int, Process);
 extern void texture_release(int);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern int animation_advance(byte *);
-extern void func_8002B05C(Actor *, int), actor_clear_motion(Actor *);
-extern byte *func_8002FE54(u16, short);
-extern void func_80031070(u16), animation_rate_init(u16);
-extern void func_800303D8(void), func_80030484(short), func_80030FB0(u16, short);
+extern void actor_set_input_map(Actor *, int), actor_clear_motion(Actor *);
+extern byte *animation_select_stream(u16, short);
+extern void animation_play_phase(u16), animation_rate_init(u16);
+extern void animation_skip_phase(void), animation_start_primary(short), animation_step_secondary_at_word(u16, short);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
@@ -22,20 +22,22 @@ void func_8002B2E4(void)
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     actor_clear_motion(g_current_controller->actor);
-    func_8002FE54(0, 4);
+    animation_select_stream(0, 4);
     g_current_controller->action = 0x302;
-    func_80031070(2);
+    animation_play_phase(2);
 }
 
 void func_8002B344(void)
 {
     actor_clear_motion(g_current_controller->actor);
-    func_8002FE54(0, 6);
+    animation_select_stream(0, 6);
     g_current_controller->action = 0x701;
-    func_80031070(3);
+    animation_play_phase(3);
 }
 
-void func_8002EB38(void)
+/* Run animation and speed share the facing test. Kind 10 also gets a
+ * sound call and the faster of the two magnitudes. */
+void actor_start_run(void)
 {
     int speed = 0x90000;
     Actor *actor;
@@ -44,7 +46,7 @@ void func_8002EB38(void)
         func_80064D08(0x17D, 1, 0, func_80064FA4());
     }
     g_current_controller->action = 0x30E;
-    func_8002FE54(0, 0x2B);
+    animation_select_stream(0, 0x2B);
     animation_rate_init(2);
     actor = g_current_controller->actor;
     {
@@ -59,12 +61,12 @@ static __inline__ void step101(void)
     func_80028C68();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     g_current_controller->action = 0x101;
-    func_80031070(4);
+    animation_play_phase(4);
 }
 
 void func_8002FB08(void)
 {
-    func_8002FE54(0, 14);
+    animation_select_stream(0, 14);
     step101();
     step101();
 }
@@ -74,9 +76,9 @@ void func_80031C10(void)
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     actor_clear_motion(g_current_controller->actor);
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
-    func_8002FE54(0, 3);
-    func_80031070(2);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    animation_select_stream(0, 3);
+    animation_play_phase(2);
 }
 
 void func_80032AF8(Controller *c);
@@ -87,9 +89,9 @@ void func_80032810(void)
     field_800C11B4 = 0;
     func_80032AF8(g_current_controller);
     actor_clear_motion(g_current_controller->actor);
-    func_8002FE54(0, 12);
+    animation_select_stream(0, 12);
     g_current_controller->action = 0x700;
-    func_80031070(3);
+    animation_play_phase(3);
 }
 
 void func_80032AF8(Controller *c)
@@ -108,14 +110,14 @@ void func_80032AF8(Controller *c)
     c->field6B0 = 0;
 }
 
-void func_80032CF4(void)
+void actor_restore_normal_input(void)
 {
-    func_8002B05C(g_current_controller->actor, (int)field_8009F9E8);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F9E8);
 }
 
 /* The second attachment alone honors render bit 7. Unlink before
  * reading the controller field, even when the texture was retained. */
-void func_80034578(void)
+void actor_remove_attachments(void)
 {
     Actor *a = g_current_controller->field648;
     if (a) {
@@ -169,7 +171,7 @@ int func_800349C0(void)
     return result;
 }
 
-u32 func_80034B14(Controller *c)
+u32 controller_other_player_action(Controller *c)
 {
     Controller *player = g_player_controller;
     if (c == player) return 0;
@@ -205,13 +207,13 @@ void func_8003DE58(void)
 void func_8003E0DC(void)
 {
     func_80064D08(0x107, 5, 0, func_80064FA4());
-    func_8002FE54(1, 2);
-    func_80031070(3);
+    animation_select_stream(1, 2);
+    animation_play_phase(3);
     controller_clone_alloc(0x800, func_8003E170);
-    func_8002FE54(1, 2);
-    func_800303D8();
-    func_80031070(3);
-    func_80030FB0(8, 2);
+    animation_select_stream(1, 2);
+    animation_skip_phase();
+    animation_play_phase(3);
+    animation_step_secondary_at_word(8, 2);
     controller_wait(30);
     func_8000B830();
 }
@@ -226,7 +228,7 @@ void func_8003FFC4(void)
     func_80032880(a);
     func_80064D08(0x14B, 2, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80030484(0x4B);
+    animation_start_primary(0x4B);
     controller_wait(1);
     animation_advance((byte *)a);
     controller_wait(1);
@@ -235,13 +237,15 @@ void func_8003FFC4(void)
     g_current_controller->action = 0x603;
     if (field_802ECD88 == 1) controller_wait(10);
     g_current_controller->action = 0x603;
-    func_80031070(4);
+    animation_play_phase(4);
     func_80032D28();
 }
 
-void func_8004CDF8(Actor *actor)
+/* Removal skips the current controller. Recycle the actor before the
+ * final self-removal, which hands control back to the dispatcher. */
+void projectile_remove_actor_and_exit(Actor *actor)
 {
     controller_remove(actor->field4);
     actor_list_remove(actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

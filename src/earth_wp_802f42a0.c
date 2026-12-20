@@ -32,7 +32,7 @@ void func_802F42A0(void)
     field_80111E48[0] = field_80111E1C = field_80111E20 = (field_800C2568[20].y << 8) - field_8009A8E4;
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
-    func_800321D0(player_actor, 0xD, 0xD, 0xD, 1, -1);
+    actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
     func_800320A4();
     g_current_controller->args[6] = (u32)D_802F5BBC;
     controller_clone_alloc(0x15, func_802F2038);

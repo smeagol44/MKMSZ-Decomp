@@ -75,7 +75,7 @@ extern int func_8007C128(int, int, byte **);
 extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
 extern int func_800786C0(short *, short *, short *, short *);
 extern void func_80078A18(int);
-extern int func_8003C1D0(void), func_8003C2A0(void);
+extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
 extern int func_8007AD84(int, Controller *);
 extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
 extern void func_800762C4(Controller *);
@@ -547,7 +547,7 @@ void func_80077D48(void)
     }
 }
 
-/* Save-slot list. Returns through func_8007AD84 when func_8003C2A0 or
+/* Save-slot list. Returns through func_8007AD84 when pad_check_card_flag_clear or
    func_8003C5CC report a status; shows a three-frame message, then
    func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
    nonzero). The list is laid out by func_800786C0(w, x, y, ids), which
@@ -570,7 +570,7 @@ void func_8007816C(Controller *self)
     sel = 0;
     prev = -1;
     self->records = (struct Pickup *)-1;
-    status = func_8003C2A0();
+    status = pad_check_card_flag_clear();
     if (status == 0) {
         status = func_8003C5CC();
     }
@@ -704,17 +704,17 @@ void func_80078A18(int slot)
     stage_awards = 0;
     field_80291C0C = 1;
     controller_clone_alloc(0x15, func_80016080);
-    func_80028564();
+    controller_exit_current();
 }
 
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
-   polls func_8003C5CC / func_8007AD84, then (func_8003C2A0 and
+   polls func_8003C5CC / func_8007AD84, then (pad_check_card_flag_clear and
    func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
    unused record with the largest first word: field_800A5FA8/difficulty,
    field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
    field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
    entry 0 resets the run state, shows one or two message pages and starts
-   func_8000D260 via controller_clone_alloc + func_80028564; entry 1 opens
+   func_8000D260 via controller_clone_alloc + controller_exit_current; entry 1 opens
    func_800762C4. After 900 idle frames it alternates stage_id 8 / 1 through
    field_800A6D32 and starts func_80016080 (an attract-mode hypothesis). */
 void func_80078C40(void)
@@ -735,7 +735,7 @@ void func_80078C40(void)
         do {
             status = func_8003C5CC();
         } while (status >= 2 && func_8007AD84(status, c) == 0);
-        if (func_8003C2A0() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
+        if (pad_check_card_flag_clear() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
             best = -1;
             max = -1;
             for (i = 0; i < 14; i++) {
@@ -844,7 +844,7 @@ void func_80078C40(void)
                     controller_wait(2);
                 }
                 controller_clone_alloc(0x15, func_8000D260);
-                func_80028564();
+                controller_exit_current();
             case 1:
                 func_800762C4(c);
                 break;
@@ -867,7 +867,7 @@ void func_80078C40(void)
             }
             field_8009AFF6 = -1;
             controller_clone_alloc(0x15, func_80016080);
-            func_80028564();
+            controller_exit_current();
         }
         c->arg0 = sel;
         c->records = (struct Pickup *)6;
@@ -1193,7 +1193,7 @@ int func_8007B690(Controller *self)
     }
 }
 
-/* Returns at once when func_8003C2A0() is nonzero, or when func_8003C5CC()
+/* Returns at once when pad_check_card_flag_clear() is nonzero, or when func_8003C5CC()
    reports 1 (also after func_8007AD84 for statuses >= 2 returning 0).
    Otherwise lists entries through func_80001C00(field_801AE688,
    field_800A6D34, names, &count) / func_8007C128 (cursor step) /
@@ -1223,7 +1223,7 @@ void func_8007BC44(void)
     choice = 0;
     names = *(NameTable16 *)field_800AF298;
     count = 0;
-    if (func_8003C2A0() != 0) {
+    if (pad_check_card_flag_clear() != 0) {
         return;
     }
     prev = -1;

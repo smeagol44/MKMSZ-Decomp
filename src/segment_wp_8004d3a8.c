@@ -2,7 +2,7 @@
 extern void controller_wait(int ticks);
 extern void func_8002B74C(void);
 extern int func_8002E978(int, int, int, int, int, int);
-extern byte *func_8002FE54(u16 bank, short index);
+extern byte *animation_select_stream(u16 bank, short index);
 extern void func_80032880(Actor *actor);
 extern void func_800338E8(u16 action, u16 ticks);
 extern void func_8004D4C0(int);
@@ -20,9 +20,9 @@ void func_8004D3A8(void)
     b = field_800A1150[a->field78];
     do { ok = 1; } while (0);
     if (b & 0x80) {
-        g_current_controller->stream = func_8002FE54(1, b & 0x7F);
+        g_current_controller->stream = animation_select_stream(1, b & 0x7F);
     } else {
-        g_current_controller->stream = func_8002FE54(0, b & 0x7F);
+        g_current_controller->stream = animation_select_stream(0, b & 0x7F);
     }
     if ((u16)func_8002E978(2, 1, 0x10A, 0xFFFF, 5, 15) == 0x8000) {
         func_8002B74C();

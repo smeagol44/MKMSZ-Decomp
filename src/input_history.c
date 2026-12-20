@@ -37,7 +37,7 @@ void func_800155C0(u16 id, void *history, u16 side, u16 mode)
     c->args[0] = side;
     if (!side) {
         if (!g_player_controller || !player_actor)
-            func_80028564();
+            controller_exit_current();
         actor = actor_802E83DC;
         c->field63C = actor;
         other = field_802ECD90;
@@ -94,5 +94,5 @@ void func_800155C0(u16 id, void *history, u16 side, u16 mode)
             handler();
     }
 finish:
-    func_80028564();
+    controller_exit_current();
 }

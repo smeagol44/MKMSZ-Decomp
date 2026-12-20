@@ -5,8 +5,8 @@ typedef struct { byte pad[0x44]; int frame; } Pose;
 extern Pose *field_8010BCA0;
 extern Actor *field_802C1900;
 extern byte *field_802E829C;
-extern void func_80001F8C(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
-extern void func_80037CA0(void);
+extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
+extern void camera_shake_single_tick(void);
 extern void func_8004E6A8(void);
 extern signed char func_80065200(int x);
 extern int func_800672B0(void);
@@ -45,7 +45,7 @@ void func_80068DC4(void)
     if (!func_8005F368(11, pickup_resources + 0x1B48,
                         player_actor->x + func_80015FD8(50) * 0xA00,
                         player_actor->y - 0x1B800, 0, 0))
-        func_80028564();
+        controller_exit_current();
 
     g_current_controller->actor->field4C = func_80015F80(0x1000) - 1;
     g_current_controller->actor->field50 = 0;
@@ -71,10 +71,10 @@ void func_80068DC4(void)
                 func_80057980();
             } else if ((short)damage == 4) {
                 g_player_controller->saved_entry = func_80053988;
-                func_8002E078((int)func_80053988, g_player_controller);
+                actor_install_reaction((int)func_80053988, g_player_controller);
             } else {
                 g_player_controller->saved_entry = func_80068D14;
-                func_8002E078((int)func_80068D14, g_player_controller);
+                actor_install_reaction((int)func_80068D14, g_player_controller);
             }
             break;
         }
@@ -87,11 +87,11 @@ void func_80068DC4(void)
     sound = func_80015F80(4) + 0xBB;
     func_80064C18(sound, 0, func_80064FA4());
     g_current_controller->stream = pickup_resources + ((u32 *)pickup_resources)[12];
-    func_80031070(4);
+    animation_play_phase(4);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release((short)g_current_controller->actor->texture_copy);
     palette_release(g_current_controller->actor->palette + 0x80);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80069164(void)
@@ -111,7 +111,7 @@ void func_80069164(void)
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 2;
             g_current_controller->args[7] = 2;
-            controller_clone_alloc(0x15, func_80037CA0);
+            controller_clone_alloc(0x15, camera_shake_single_tick);
             D_802C1188.params.kind = 0x100;
             D_802C1188.message[11] = 1;
             func_80064EC8(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
@@ -123,14 +123,14 @@ void func_80069164(void)
             controller_clone_alloc(0x15, func_8006BCD0);
             g_current_controller->args[6] = 11;
             controller_clone_alloc(0x15, func_8006BCD0);
-            func_80001F8C(5, 60, 6, 3, 0, 6, 5, 2);
+            pad_schedule_pulses(5, 60, 6, 3, 0, 6, 5, 2);
             g_current_controller->actor = field_802C1900;
         }
         if (frame >= 28 && field_8009FC54 && g_player_controller->action != 0x503 &&
             overlay_target_802EF288() && !g_player_controller->field6B2) {
             g_player_controller->args[6] = player_actor->x;
             g_player_controller->saved_entry = func_8004E6A8;
-            func_8002E078((int)func_8004E6A8, g_player_controller);
+            actor_install_reaction((int)func_8004E6A8, g_player_controller);
         }
         controller_wait(2);
         word = stream[1];

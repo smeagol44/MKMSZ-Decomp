@@ -3,7 +3,7 @@ extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void);
 extern void func_8002B874(void), func_80031108(int), func_8005BB30(int);
 extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
 extern void func_8002E1FC(Controller *, short *), func_8003FD30(void);
-extern void func_80064D08(int, int, int, signed char), func_8003044C(void);
+extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern short field_802E83E0;
 void func_8005B6BC(void), func_8005B754(void), func_8005B828(void);
@@ -39,7 +39,7 @@ void func_8005B2CC(void)
     func_80031108(6);
     func_8005BB30((int)func_8005B8FC);
     controller_wait(0x1E);
-    func_80031070(3);
+    animation_play_phase(3);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
 }
@@ -61,7 +61,7 @@ void func_8005B350(void)
     func_80031108(4);
     func_8005BB30((int)func_8005B828);
     controller_wait(0x1E);
-    func_80031070(3U);
+    animation_play_phase(3U);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
 }
@@ -96,7 +96,7 @@ void func_8005B4D8(void)
     func_80031108(4);
     player_actor->flags &= ~0x80;
     func_8005BB30((int)func_8005B6BC);
-    func_80031070(4);
+    animation_play_phase(4);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
 }
@@ -113,7 +113,7 @@ void func_8005B584(void)
     func_80031108(4);
     func_8005BB30((int)func_8005B9D0);
     controller_wait(0x1E);
-    func_80031070(3);
+    animation_play_phase(3);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
 }
@@ -129,7 +129,7 @@ void func_8005B618(void)
     player_actor->flags &= ~0x80;
     func_8005BB30((int)func_8005B8FC);
     controller_wait(0x1E);
-    func_80031070(3);
+    animation_play_phase(3);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
 }
@@ -139,7 +139,7 @@ void func_8005B6BC(void)
     short ticks = 30;
     Actor *actor = g_current_controller->actor;
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x9E666, -0xE199, 0x9666, 0xFFF, -1);
+    actor_run_airborne_motion(actor, 0x9E666, -0xE199, 0x9666, 0xFFF, -1);
     func_8002E1FC(g_current_controller, &ticks);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
@@ -155,7 +155,7 @@ void func_8005B754(void)
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
+    actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
     func_8002E1FC(g_current_controller, &ticks);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
@@ -170,7 +170,7 @@ void func_8005B828(void)
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
+    actor_run_airborne_motion(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
     func_8002E1FC(g_current_controller, &ticks);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
@@ -185,7 +185,7 @@ void func_8005B8FC(void)
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
+    actor_run_airborne_motion(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
     func_8002E1FC(g_current_controller, &ticks);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
@@ -200,7 +200,7 @@ void func_8005B9D0(void)
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
-    func_800321D0(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
+    actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
     func_8002E1FC(g_current_controller, &ticks);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
@@ -209,8 +209,8 @@ void func_8005B9D0(void)
 
 void func_8005BAA4(void)
 {
-    func_8002FE54(0, 30);
-    func_8003044C();
+    animation_select_stream(0, 30);
+    animation_seek_before_terminator();
     animation_advance((byte *)g_current_controller->actor);
 }
 

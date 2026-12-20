@@ -38,5 +38,5 @@ void func_8003C070(void)
     trigger_window.field1C = 0;
     field_800EEC1C = 0;
     view_scale = saved_scale;
-    func_80028564();
+    controller_exit_current();
 }

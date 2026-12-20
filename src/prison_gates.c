@@ -146,7 +146,7 @@ void prison_update_gate_panels(void)
                         else
                             c->args[6] = (u32)c->actor->x + (i + 1 == phase ? -0x3E800 : 0x3E800);
                         c->saved_entry = func_8004E8E4;
-                        func_8002E078((int)func_8004E8E4, c);
+                        actor_install_reaction((int)func_8004E8E4, c);
                     }
                 } else if (touching[j] == i + 1) {
                     touching[j] = 0;
@@ -165,7 +165,7 @@ void prison_update_gate_panels(void)
                     else
                         g_player_controller->args[6] = (u32)player_actor->x + (i + 1 == phase ? -0x3E800 : 0x3E800);
                     g_player_controller->saved_entry = func_8004E8E4;
-                    func_8002E078((int)func_8004E8E4, g_player_controller);
+                    actor_install_reaction((int)func_8004E8E4, g_player_controller);
                 }
             } else if (playerContact == i + 1) {
                 playerContact = 0;

@@ -26,5 +26,5 @@ void func_80047D20(void)
     if (r == 0x8000) func_80047BC8();
     texture_release(a->texture102);
     actor_list_remove(a, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

@@ -1,9 +1,9 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void *func_80070710(void *, int, int);
-extern Actor *func_8002FCDC(u16, u16, int, byte *, int);
-extern void func_8002FE20(Actor *), func_80030484(short);
+extern void *fill_bytes_signed_count(void *, int, int);
+extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
+extern void func_8002FE20(Actor *), animation_start_primary(short);
 extern void func_800039AC(void), func_80003700(void);
 extern int field_802C0FF0, field_8009F748[];
 extern Controller *field_801AE548;
@@ -36,11 +36,11 @@ void func_80071B20(void)
     kind = g_current_controller->args[0];
     tag = ((u16 *)&g_current_controller->args[1])[1];
     mode = ((u16 *)&g_current_controller->records)[1];
-    func_80070710(&g_current_controller->input, 0, 0xA0);
+    fill_bytes_signed_count(&g_current_controller->input, 0, 0xA0);
     g_current_controller->field69C = (int)stream;
     g_current_controller->field6A0 = field_800B9BDC;
     g_current_controller->field6D0 = g_current_controller->args[2];
-    actor = func_8002FCDC(kind, 1, 0, *field_800B14C0[kind], 0);
+    actor = fighter_create_from_selector(kind, 1, 0, *field_800B14C0[kind], 0);
     field_802C1BB8[g_current_controller->type] = actor;
     field_801114A8[g_current_controller->type] = g_current_controller;
     g_current_controller->actor = actor;
@@ -73,7 +73,7 @@ void func_80071B20(void)
     if (actor->field78 == 7) RESUME_WITH_TARGET(func_800039AC);
     type = actor->field78;
     if ((type == 2) | (type == 5) || type == 15) actor->render |= 0x100;
-    func_80030484(0);
+    animation_start_primary(0);
     if (g_current_controller->field69C & 0x8000) RESUME_WITH_TARGET(func_80003700);
     field_802ECD90 = g_current_controller;
     actor_802E83DC = g_current_controller->actor;

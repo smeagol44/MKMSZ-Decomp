@@ -14,12 +14,12 @@ void func_800341AC(Actor *actor)
         animation_rate_advance();
         if (*(int *)g_current_controller->stream == 0 && stage_id == 1 && FIELD6D4(g_current_controller)) {
             g_current_controller->action = 0x308;
-            func_8002FE54(0, 0x1A);
+            animation_select_stream(0, 0x1A);
             g_current_controller->stream += 4;
             animation_advance((byte *)g_current_controller->actor);
             g_current_controller->args[4] = 0;
-            func_8002B05C(g_current_controller->actor, (int)D_8009F9A0);
-            func_800321D0(g_current_controller->actor, 13, 13, 13, 2, -1);
+            actor_set_input_map(g_current_controller->actor, (int)D_8009F9A0);
+            actor_run_airborne_motion(g_current_controller->actor, 13, 13, 13, 2, -1);
             func_800320A4();
             func_800328FC(g_current_controller->actor);
         }

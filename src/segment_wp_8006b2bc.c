@@ -27,7 +27,7 @@ void func_8006B2BC(void)
             done = 1;
             g_player_controller->args[6] = 0;
             g_player_controller->saved_entry = func_80069730;
-            func_8002E078((int)func_80069730, g_player_controller);
+            actor_install_reaction((int)func_80069730, g_player_controller);
         }
         controller_wait(2);
         word = *(u32 *)(stream + 4);

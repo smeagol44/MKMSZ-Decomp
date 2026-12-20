@@ -25,7 +25,7 @@ void func_80052064(void)
     func_80053028(0, (int)func_800533C8, 1, 0);
     g_current_controller->action = 0;
     func_80032734(g_current_controller, actor, 0x48000);
-    func_8002FE54(0, 0x1C);
+    animation_select_stream(0, 0x1C);
     animation_advance((byte *)actor);
     controller_wait(2);
     animation_advance((byte *)actor);
@@ -41,9 +41,9 @@ void func_80052064(void)
     } while (--g_current_controller->args[6]);
     actor_clear_motion(actor);
     g_current_controller->action = 0;
-    func_8002FE54(0, 0x1C);
+    animation_select_stream(0, 0x1C);
     g_current_controller->stream += 4;
-    func_80031070(4);
+    animation_play_phase(4);
     func_800328FC(actor);
 }
 
@@ -65,7 +65,7 @@ void func_80052278(void)
     func_80053028(0, (int)func_800533C8, 1, 0);
     g_current_controller->action = 0;
     func_80032734(g_current_controller, actor, 0xACCCC);
-    func_8002FE54(0, 0x1C);
+    animation_select_stream(0, 0x1C);
     animation_advance((byte *)actor);
     controller_wait(2);
     animation_advance((byte *)actor);
@@ -81,8 +81,8 @@ void func_80052278(void)
     } while (--g_current_controller->args[6]);
     actor_clear_motion(actor);
     g_current_controller->action = 0;
-    func_8002FE54(0, 0x1C);
+    animation_select_stream(0, 0x1C);
     g_current_controller->stream += 4;
-    func_80031070(4);
+    animation_play_phase(4);
     func_800328FC(actor);
 }

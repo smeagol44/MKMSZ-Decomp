@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_8000196C(void);
+extern int pad_query_first_port_ok(void);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern void controller_wait(int ticks);
@@ -11,7 +11,7 @@ extern byte field_800AF28C[];
 
 void func_8007BB08(void)
 {
-    if (func_8000196C() == 0) {
+    if (pad_query_first_port_ok() == 0) {
         for (;;) {
             draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
             draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0);

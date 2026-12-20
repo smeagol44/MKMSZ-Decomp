@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80028564(void);
+extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern byte field_800B1B28[];
@@ -14,5 +14,5 @@ void show_new_power(void)
         draw_ui_texture(field_800B1B28, field_800A5FAC[g_current_controller->field680], 0x90, 0x1E, 0);
         controller_wait(1);
     }
-    func_80028564();
+    controller_exit_current();
 }

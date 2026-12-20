@@ -18,7 +18,7 @@ extern int field_8011200C, field_802E72C8, stage_id;
 extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
-extern void func_80001F0C(void), func_8000D080(void), func_800144E8(void), func_80016080(void);
+extern void pad_cancel_pulses(void), func_8000D080(void), func_800144E8(void), func_80016080(void);
 extern void func_8001D3F0(int, int), glyph_draw_at_cursor(int, int);
 extern void func_800615D8(short), func_800615FC(void), func_8007F548(void);
 extern int palette_acquire(byte *, short, short);
@@ -51,7 +51,7 @@ void func_80035578(void)
     scheduler_mode = 0;
     field_800C11F8 = 0;
     selected = 1;
-    func_80001F0C();
+    pad_cancel_pulses();
     field_802ECE18 = 0x1A;
     field_800A5FA0 = 0;
     frame = 0;
@@ -164,7 +164,7 @@ void func_80035578(void)
             g_stage_selector = 0;
             stage_awards = 0;
             controller_clone_alloc(0x15, func_800144E8);
-            func_80028564();
+            controller_exit_current();
         }
         controller_clone_alloc(0x101, func_800615FC);
         while (controller_find_masked(0x101, 0xFFFF))

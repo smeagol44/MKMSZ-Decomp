@@ -24,17 +24,17 @@ void func_8005FEBC(void)
     index = g_current_controller->args[4] * 4;
     palette = palette_acquire(pickup_resources + 0x4208, 0x100, 0);
     if (palette < 0)
-        func_80028564();
+        controller_exit_current();
     texture = texture_acquire(0x40, 0x40);
     if (texture < 0) {
         palette_release(palette);
-        func_80028564();
+        controller_exit_current();
     }
     entry = (u32)(pickup_resources + index);
     actor_from_selector((u32 *)entry, 0, pickup_resources, 1);
     /* Stock exits here without releasing the palette or texture. */
     if (!g_current_controller->actor)
-        func_80028564();
+        controller_exit_current();
 
     g_current_controller->actor->texture_copy = texture;
     g_current_controller->actor->x = x;
@@ -64,5 +64,5 @@ void func_8005FEBC(void)
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(texture);
     palette_release(palette);
-    func_80028564();
+    controller_exit_current();
 }

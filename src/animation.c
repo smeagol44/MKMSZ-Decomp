@@ -1,57 +1,60 @@
-/* Verified byte offsets only. These views do not assert complete layouts. */
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned char byte;
-extern byte *g_current_controller;
-extern void actor_render_descriptor_bind(byte *, void *);
-extern int animation_advance(byte *);
-extern void func_800317C8(byte *);
+#include "animation_frames.h"
 
-void player_set_horizontal_velocity(byte *actor, u32 velocity)
+extern int animation_advance(byte *);
+
+void player_set_horizontal_velocity(byte *data, u32 velocity)
 {
-    *(u32 *)(actor + 0x58) = velocity;
-    *(u32 *)(actor + 0x14) = velocity;
+    Actor *actor = (Actor *)data;
+    actor->saved_velocity_x = velocity;
+    actor->field14 = velocity;
 }
 
+/* Most periods advance on the first tick. The long period waits in full. */
 void animation_rate_init(u16 period)
 {
-    byte *p = g_current_controller;
-    *(u16 *)(p + 0x6A6) = period;
-    *(u16 *)(p + 0x6A8) = period == 0xFFF ? 0xFFF : 1;
+    Controller *controller = g_current_controller;
+    ANIMATION_PERIOD(controller) = period;
+    controller->timer = period == ANIMATION_LONG_PERIOD ? ANIMATION_LONG_PERIOD : 1;
 }
 
+/* Keep the predecrement and unsigned halfword wrap. A zero stream word
+ * suppresses both interpreters, but only after the timer has reloaded. */
 void animation_rate_advance(void)
 {
-    byte *p = g_current_controller;
-    byte *actor = *(byte **)(p + 0x6E0);
-    if (--*(u16 *)(p + 0x6A8) == 0) {
-        *(u16 *)(p + 0x6A8) = *(u16 *)(p + 0x6A6);
-        if (**(u32 **)(p + 0x6E4)) {
-            if (*(u32 *)(actor + 0x64) & 2)
-                animation_advance(actor);
+    Controller *controller = g_current_controller;
+    Actor *actor = controller->actor;
+    if (--controller->timer == 0) {
+        controller->timer = ANIMATION_PERIOD(controller);
+        if (*(u32 *)controller->stream) {
+            if (actor->flags & ACTOR_SCRIPTED_ANIMATION)
+                animation_advance((byte *)actor);
             else
-                func_800317C8(actor);
+                animation_step_bounds_stream(actor);
         }
     }
 }
 
-void actor_flip_facing(byte *actor)
+void actor_flip_facing(byte *data)
 {
-    *(u16 *)(actor + 0x8C) ^= 0x10;
-    actor_render_descriptor_bind(actor, *(void **)(actor + 0x74));
+    Actor *actor = (Actor *)data;
+    actor->render ^= ACTOR_FLIP_X;
+    actor_render_descriptor_bind(actor, actor->descriptor);
 }
 
-void actor_flip_vertical(byte *actor)
+void actor_flip_vertical(byte *data)
 {
-    *(u16 *)(actor + 0x8C) ^= 0x20;
-    actor_render_descriptor_bind(actor, *(void **)(actor + 0x74));
+    Actor *actor = (Actor *)data;
+    actor->render ^= ACTOR_FLIP_Y;
+    actor_render_descriptor_bind(actor, actor->descriptor);
 }
 
-void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period)
+/* Only the live horizontal velocity changes. The saved copy is untouched. */
+void projectile_velocity_rate_setup(byte *data, u32 velocity, u16 period)
 {
-    if (*(u16 *)(actor + 0x8C) & 0x10)
-        *(u32 *)(actor + 0x14) = -velocity;
+    Actor *actor = (Actor *)data;
+    if (actor->render & ACTOR_FLIP_X)
+        actor->field14 = -velocity;
     else
-        *(u32 *)(actor + 0x14) = velocity;
+        actor->field14 = velocity;
     animation_rate_init(period);
 }

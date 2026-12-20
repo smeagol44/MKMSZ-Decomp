@@ -2,7 +2,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void func_80034578(void), func_80034658(void), pickup_action(void);
+extern void actor_remove_attachments(void), func_80034658(void), pickup_action(void);
 extern void func_80044598(void), func_800536F8(void), func_8006D694(void);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_800C25BC;
@@ -18,24 +18,24 @@ void func_80040C84(void)
     field_800EEC1C = 1;
     g_player_controller->request = 0;
     func_80034658();
-    func_80034578();
+    actor_remove_attachments();
     install_action(g_player_controller, pickup_action);
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_800447BC(void)
 {
     g_player_controller->request = 0;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     do {
         controller_wait(1);
     } while (g_player_controller->action != 0x303);
     g_player_controller->request = 0;
     field_800EEC1C = 1;
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
-    func_8002E078((int)func_80044598, g_player_controller);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
+    actor_install_reaction((int)func_80044598, g_player_controller);
     field_800C25BC = 1;
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80053520(void)
@@ -61,12 +61,12 @@ void func_80053520(void)
         field_800A5FA0 &= ~ITEM_USE_EYE;
         g_player_controller->actor->field100 = 128;
     }
-    func_80034578();
+    actor_remove_attachments();
     actor->flags = (actor->flags & ~0x1A4) | 0x18;
     g_current_controller->field6C2 = 0;
     g_current_controller->field6C8 = 0;
     actor_clear_motion(actor);
-    func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
     func_800536F8();
 }
@@ -95,7 +95,7 @@ void expire_strength_urn(void)
     controller_wait(180);
     field_801AE47C = 0;
     field_800A5FA0 &= ~ITEM_USE_STRENGTH;
-    func_80028564();
+    controller_exit_current();
 }
 
 void expire_eye(void)
@@ -112,7 +112,7 @@ void expire_eye(void)
     last = g_player_controller->actor;
     field_800A5FA0 &= ~ITEM_USE_EYE;
     last->field100 = 128;
-    func_80028564();
+    controller_exit_current();
 }
 
 void expire_formula_on_zero_health(void)
@@ -122,7 +122,7 @@ void expire_formula_on_zero_health(void)
     } while (g_player_controller->field654);
     g_player_controller->field6BC &= ~PLAYER_FORMULA;
     field_800A5FA0 &= ~ITEM_USE_FORMULA;
-    func_80028564();
+    controller_exit_current();
 }
 
 void expire_shield(void)
@@ -130,5 +130,5 @@ void expire_shield(void)
     controller_wait(1800);
     field_800A5FA0 &= ~ITEM_USE_SHIELD;
     g_player_controller->field6BC &= ~PLAYER_SHIELD;
-    func_80028564();
+    controller_exit_current();
 }

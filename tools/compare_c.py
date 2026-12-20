@@ -42,7 +42,7 @@ def cases():
     for ch in range(256):
         yield "text_width", (0x80180000, 2), ch
     for mode in ((0, 0), (272, 232), (273, 230), (-272, -232), (-273, 0), (0, -233)):
-        yield "func_80035260", (0x80180000,), mode
+        yield "actor_outside_padded_view", (0x80180000,), mode
 
 
 def execute(machine, pc, name, args, mode):

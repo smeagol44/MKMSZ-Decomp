@@ -1,8 +1,8 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
-extern void func_80031070(u16 ticks);
-extern void func_8004CDF8(Actor *actor);
-extern void func_800303D8(void);
+extern void animation_play_phase(u16 ticks);
+extern void projectile_remove_actor_and_exit(Actor *actor);
+extern void animation_skip_phase(void);
 extern int animation_advance(byte *);
 extern int func_8004CF3C(Actor *, int);
 extern short field_800EEC20;
@@ -11,7 +11,7 @@ void func_8004CA70(void)
 {
     Actor *a = g_current_controller->actor;
     short limit;
-    func_800303D8();
+    animation_skip_phase();
     *(short *)&a->x = *(short *)&g_current_controller->field63C->x + g_current_controller->args[7];
     animation_advance((byte *)a);
     *(short *)&a->y = D_802C19D4 - 0x196;
@@ -23,13 +23,13 @@ void func_8004CA70(void)
         controller_wait(1);
         if ((u16)func_8004CF3C(a, 0x12) == 0x8000) {
             a->phase = 0x3C28F;
-            func_80031070(3);
-            func_8004CDF8(a);
+            animation_play_phase(3);
+            projectile_remove_actor_and_exit(a);
         }
     } while (*(short *)&a->y < limit);
     a->phase = 0;
     a->field14 = 0;
     *(short *)&a->y = limit;
-    func_80031070(3);
-    func_8004CDF8(a);
+    animation_play_phase(3);
+    projectile_remove_actor_and_exit(a);
 }

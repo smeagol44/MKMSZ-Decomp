@@ -2,7 +2,7 @@
 
 extern u32 field_800C11D8;
 extern int func_80015F80(unsigned int), func_800343E8(void);
-extern void func_8002EB38(void), func_8002FF50(void), func_8002FB08(void);
+extern void actor_start_run(void), func_8002FF50(void), func_8002FB08(void);
 extern void func_80031C10(void), func_80034658(void);
 extern void func_80032E9C(void), func_80032EBC(void);
 extern void func_80032F7C(void), func_80032F9C(void);
@@ -47,7 +47,7 @@ void func_8002F5CC(void)
         dx = distance(actor);
         if (dx > 128) {
             check_facing();
-            func_8002EB38();
+            actor_start_run();
             if (distance(actor) > 96) {
                 do {
                     advance();
@@ -57,7 +57,7 @@ void func_8002F5CC(void)
         }
         if (dx < -128) {
             check_facing();
-            func_8002EB38();
+            actor_start_run();
             if (distance(actor) < -96) {
                 do {
                     advance();
@@ -106,7 +106,7 @@ void func_8002F8C4(void)
         }
         dx = distance(actor);
         if (dx > 128) {
-            func_8002EB38();
+            actor_start_run();
             if (distance(actor) > 96) {
                 do {
                     advance();
@@ -115,7 +115,7 @@ void func_8002F8C4(void)
             continue;
         }
         if (dx < -128) {
-            func_8002EB38();
+            actor_start_run();
             if (distance(actor) < -96) {
                 do {
                     advance();

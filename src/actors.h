@@ -17,16 +17,18 @@ typedef struct {
 typedef struct Actor {
     struct Actor *next;
     struct Controller *field4;
-    byte pad8[8];
-    u32 step, field14, phase;
+    short draw_kind;
+    byte padA[2];
+    int sprite_y; /* secondary sprite translation input only */
+    u32 step, field14, phase; /* +14 is live X velocity in motion paths */
     byte pad1C[16];
     int x, y, z;
-    int field38, field3C, field40;
+    int field38, field3C, field40; /* saved X/Y/Z before integration */
     byte pad44[8];
     short field4C;
     byte pad4E[2];
     int field50, field54;
-    byte pad58[4];
+    u32 saved_velocity_x;  /* separation reads signed bits, steering wraps */
     short layer;
     byte pad5E[6];
     u32 flags;
@@ -42,7 +44,8 @@ typedef struct Actor {
     u16 render;
     u16 field8E;
     u16 field90;
-    byte pad92[6];
+    byte pad92[2];
+    byte *frame_pixels;
     byte *base;
     u16 texture_copy, palette;
     signed char channels[3][4];
@@ -69,7 +72,7 @@ typedef struct Controller {
     struct Controller *next;
     byte pad4[4];
     Process entry;
-    byte *sp, *saved;
+    byte *sp, *saved; /* stack and frame slots for the context switch */
     int field14;
     byte pad18[0x610];
     long long field628, field630;
@@ -95,7 +98,7 @@ typedef struct Controller {
     u16 field6A4, field6A6;
     u16 timer, action;
     short field6AC;
-    byte pad6AE[2];
+    short side_contact;
     short field6B0, field6B2;
     int floor_y, field6B8;
     u16 field6BC;
@@ -114,9 +117,10 @@ typedef struct Controller {
     u16 type;
     short wait_ticks;
     u16 request, field6DE;
+    /* Inherited argument words. Non-actor processes can pass integers here. */
     Actor *actor;
     byte *stream;
-    byte pad6E8[4];
+    int companion_texture;
     int field6EC;
     Process saved_entry;
     int arg0;

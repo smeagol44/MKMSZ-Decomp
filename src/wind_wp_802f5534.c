@@ -16,7 +16,7 @@ void func_802F5534(int *unused_velocity, int unused_target)
     int i;
     u16 r;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_8002FE54(1, 13);
+    animation_select_stream(1, 13);
     animation_advance((byte *)a);
     if (a->x < g_player_controller->actor->x)
         player_set_horizontal_velocity((byte *)a, 0x70000);
@@ -40,13 +40,13 @@ void func_802F5534(int *unused_velocity, int unused_target)
         controller_wait(26);
     }
     actor_clear_motion(a);
-    func_8002FE54(1, 3);
-    func_80031070(3);
+    animation_select_stream(1, 3);
+    animation_play_phase(3);
     g_current_controller->field6B2 = 0;
     a->phase = -0xC0000;
     a->step = 0x6000;
     for (i = 0; i < 8; i++) controller_wait(1);
     actor_clear_motion(a);
     g_current_controller->field6B2 = 1;
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
 }

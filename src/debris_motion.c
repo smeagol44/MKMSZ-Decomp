@@ -26,11 +26,11 @@ void func_8005EAD4(void)
         colors = field_800B194C;
     palette = palette_acquire(colors + 4, 0x100, 0);
     if (palette < 0)
-        func_80028564();
+        controller_exit_current();
     texture = texture_acquire(0x2E, 0x46);
     if (texture < 0) {
         palette_release(palette);
-        func_80028564();
+        controller_exit_current();
     }
 
     field_800A1610++;
@@ -67,5 +67,5 @@ void func_8005EAD4(void)
     texture_release(texture);
     palette_release(palette);
     field_800A1610--;
-    func_80028564();
+    controller_exit_current();
 }

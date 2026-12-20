@@ -96,5 +96,5 @@ void func_802ED7A0(void)
     field_802F62E8 = 0;
     controller_clone_alloc(0x4D, func_802EDCEC);
     controller_clone_alloc(0x50, func_802EDC70);
-    func_80028564();
+    controller_exit_current();
 }

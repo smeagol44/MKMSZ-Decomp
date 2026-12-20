@@ -20,7 +20,7 @@ void func_802F572C(void)
     int velocity = -0x4000;
     int target = actor->y;
 
-    func_8002FE54(1, 0);
+    animation_select_stream(1, 0);
     func_802F3EEC(10, (int)&velocity, target);
     do {
         if (ABS(actor->x - g_player_controller->actor->x) < 0x14000 &&

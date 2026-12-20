@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_wait(int ticks);
-extern void func_8002B05C(Actor *a, int value);
+extern void actor_set_input_map(Actor *a, int value);
 extern void scene_advance_from_source(int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_800650EC(int);
@@ -26,7 +26,7 @@ void func_802EF0AC(void)
            ((g_player_controller->action != 0x303) & (g_player_controller->action != 0x305) &&
             (g_player_controller->action != 0x307) & (g_player_controller->action != 0x30E)))
         controller_wait(2);
-    func_8002B05C(player_actor, (int)field_8009F988);
+    actor_set_input_map(player_actor, (int)field_8009F988);
     field_800BF308 = 1;
     flag = 1;
     install_action(g_player_controller, D_802EECAC);
@@ -36,7 +36,7 @@ void func_802EF0AC(void)
         controller_wait(4);
     }
     if (flag) {
-        func_8002B05C(player_actor, (int)field_8009F9E8);
+        actor_set_input_map(player_actor, (int)field_8009F9E8);
         field_800BF308 = 0;
         g_player_controller->request = 1;
         install_action(g_player_controller, pickup_action);

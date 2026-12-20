@@ -1,39 +1,38 @@
-#include "actors.h"
+#include "pad_pulse.h"
+#include "pad_query.h"
 
-extern byte field_802E72A8[], field_802C1888[];
-extern void func_8008D160(void *), func_8008CFD0(void *), func_8008D2F0(void *, void *, int);
+extern byte field_802C1888[];
+extern void func_8008D160(void *), func_8008CFD0(void *);
 extern void controller_wait(int ticks);
-extern void func_80028564(void);
-extern int field_8009A5A4;
-extern short field_802C1118, field_802C19F8;
-extern u16 field_800EEB88, field_800BF310, field_802909E4, field_800C1330;
-extern short field_802C0FF8, field_802E7228;
+extern void controller_exit_current(void);
 
-void func_8000209C(void)
+void pad_run_pulses(void)
 {
-    short on = 0;
-    short off = 0;
+    short on_count = 0;
+    short off_count = 0;
 
-    while (field_802C19F8 > 0) {
+    /* Both waits subtract from the same signed duration. The off wait
+     * still runs if the on wait alone used the remaining duration. */
+    while (PULSE_REMAINING > 0) {
         func_8008D160(field_802C1888);
-        field_8009A5A4 = 1;
-        controller_wait(field_800EEB88);
-        field_802C19F8 -= field_800EEB88;
-        if (++on >= field_802C0FF8) {
-            on = 0;
-            field_800EEB88 += field_802909E4;
+        PULSE_ACTIVE = 1;
+        controller_wait(PULSE_ON_TICKS);
+        PULSE_REMAINING -= PULSE_ON_TICKS;
+        if (++on_count >= PULSE_ON_INTERVAL) {
+            on_count = 0;
+            PULSE_ON_TICKS += PULSE_ON_STEP;
         }
         func_8008CFD0(field_802C1888);
-        field_8009A5A4 = 0;
-        controller_wait(field_800BF310);
-        field_802C19F8 -= field_800BF310;
-        if (++off >= field_802E7228) {
-            off = 0;
-            field_800BF310 += field_800C1330;
+        PULSE_ACTIVE = 0;
+        controller_wait(PULSE_OFF_TICKS);
+        PULSE_REMAINING -= PULSE_OFF_TICKS;
+        if (++off_count >= PULSE_OFF_INTERVAL) {
+            off_count = 0;
+            PULSE_OFF_TICKS += PULSE_OFF_STEP;
         }
     }
-    field_802C1118 = -1;
-    func_8008D2F0(field_802E72A8, field_802C1888, 0);
+    PULSE_PRIORITY = -1;
+    func_8008D2F0(&field_802E72A8, field_802C1888, 0);
     func_8008CFD0(field_802C1888);
-    func_80028564();
+    controller_exit_current();
 }

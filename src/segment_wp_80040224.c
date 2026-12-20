@@ -13,8 +13,8 @@ void func_80040224(void)
         g_current_controller->actor->x -= 0x5000;
     else
         g_current_controller->actor->x += 0x5000;
-    func_8002FE54(1, 13);
-    func_80031070(4);
+    animation_select_stream(1, 13);
+    animation_play_phase(4);
     animation_rate_init(3);
     for (i = 0; i < 13; i++) {
         animation_rate_advance();
@@ -24,5 +24,5 @@ void func_80040224(void)
     }
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    func_80028564();
+    controller_exit_current();
 }

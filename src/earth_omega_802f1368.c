@@ -9,7 +9,7 @@ extern byte field_8009F988[], field_800C2458[], field_801AE580[];
 extern short field_8009FBE8, field_800BF286, field_801114EC;
 extern int field_800EEC1C;
 extern int field_80111E44[2];
-extern void func_80035FC0(void), func_80037CA0(void);
+extern void func_80035FC0(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -55,7 +55,7 @@ extern Record3C *field_802E729C;
     func_80064C18(0xA8, 0, func_800650EC(field_80111FF8[n].x)); \
     g_current_controller->args[6] = 1; \
     g_current_controller->args[7] = 2; \
-    controller_clone_alloc(0x15, func_80037CA0)
+    controller_clone_alloc(0x15, camera_shake_single_tick)
 
 void earth_run_later_lift_sequence(void)
 {
@@ -100,7 +100,7 @@ void earth_run_later_lift_sequence(void)
         g_stage_selector = 6;
         START_PAIR();
         field_800EEC1C = 1;
-        func_8002B05C(player_actor, (int)field_8009F988);
+        actor_set_input_map(player_actor, (int)field_8009F988);
         field_800BF308 = 1;
         controller_wait(30);
         trigger_window.x_mode = 1;

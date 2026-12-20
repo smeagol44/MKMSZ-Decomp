@@ -14,7 +14,7 @@ extern Pose *field_8010BCA0, *field_80111FF8;
 extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern int func_800343E8(void);
-extern void func_80037C80(void);
+extern void camera_shake_unit_amplitude(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800672B0(void);
@@ -57,7 +57,7 @@ void func_8006B45C(void)
             if ((frame == 15) | (frame == 35)) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;
-                controller_clone_alloc(0x15, func_80037C80);
+                controller_clone_alloc(0x15, camera_shake_unit_amplitude);
                 func_80064C18(0xBB, 0, func_80065200(field_802C1900->x));
                 if (frame == 35)
                     g_current_controller->args[6] = 6;

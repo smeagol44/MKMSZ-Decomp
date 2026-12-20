@@ -14,12 +14,12 @@ void func_800320A4(void)
         gameplay_sfx_wrapper(0xE9, 0, func_80064FA4());
     else
         gameplay_sfx_wrapper((-(func_80016008(500) != 0x8000) & 0x37) | 0x36, 0, func_80064FA4());
-    func_8002FE54(0, 0x16);
+    animation_select_stream(0, 0x16);
     g_current_controller->args[6] = (u32)g_current_controller->stream;
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(3);
     g_current_controller->stream = (byte *)g_current_controller->args[6];
-    func_8002FE54(0, 0x16);
+    animation_select_stream(0, 0x16);
     p = (u32 *)g_current_controller->stream;
     g_current_controller->stream = (byte *)(p + 1);
     off = *p;

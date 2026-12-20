@@ -14,7 +14,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_8005BFB0(void), func_8004DBF0(void), draw_item_status_loop(void), func_80061678(void);
+extern void func_8005BFB0(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
@@ -59,7 +59,7 @@ typedef struct {
 extern void func_80016D1C(void), func_8000E000(int), func_800798A8(void), func_8000D940(void);
 extern void release_transient_image_slots(void), func_800649F8(void), func_80017F78(int, int, int);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
-extern void *func_80070710(void *, int, int);
+extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
 extern void func_80017024(void), func_8001710C(void), overlay_target_802ECE78(void);
 extern void overlay_target_802ECE30(void);
@@ -208,13 +208,13 @@ void func_80011070(void)
     display_wait_for_swap_idle(0);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
     difficulty = field_800A5FA8;
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80011780(void)
@@ -256,7 +256,7 @@ void func_80011780(void)
         func_8008EA30((byte *)overlay_target_802ECE30, size);
         func_8008E980((byte *)overlay_target_802ECE30, size);
         size = field_802F2230 - field_802F2200;
-        func_80070710(field_802F2200, 0, size);
+        fill_bytes_signed_count(field_802F2200, 0, size);
         arena_cursor_reset();
         reset_image_slots();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x2B));
@@ -377,7 +377,7 @@ void func_80011780(void)
     overlay_target_802ECE78();
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
-    controller_clone_alloc(0x17, func_8004DBF0);
+    controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_800C255A = 0;
     difficulty = field_800A5FA8;
@@ -387,5 +387,5 @@ void func_80011780(void)
         controller_clone_alloc(0x75, func_80017024);
     else
         controller_clone_alloc(0x75, func_8001710C);
-    func_80028564();
+    controller_exit_current();
 }

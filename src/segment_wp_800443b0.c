@@ -23,7 +23,7 @@ void func_800443B0(void)
     else
         player_set_horizontal_velocity((byte *)g_current_controller->actor, -0x14000);
     g_current_controller->actor->phase = -0x100000;
-    func_8002FE54(0, 30);
+    animation_select_stream(0, 30);
     animation_rate_init(4);
     for (i = 0; i < 100; i++) {
         animation_rate_advance();

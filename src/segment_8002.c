@@ -15,8 +15,8 @@ extern void func_80028A24();
 
 void func_80025230(void)
 {
-    func_8002B05C(g_current_controller->actor, (int) field_8009F988);
-    func_8002B05C(g_current_controller->actor, (int) &field_8009FA00);
+    actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
+    actor_set_input_map(g_current_controller->actor, (int) &field_8009FA00);
     g_current_controller->action = 0x30A;
     g_current_controller->args[4] = 0;
     func_80034658();
@@ -24,13 +24,13 @@ void func_80025230(void)
     func_80057478(g_current_controller->actor);
     if (g_current_controller->field6BC & 0x10)
 {
-        func_800321D0(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, 0);
+        actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, 0);
     } else {
-        func_8002FE54(0U, 0x16);
+        animation_select_stream(0U, 0x16);
         g_current_controller->stream += 4;
         animation_advance((byte *) g_current_controller->actor);
         g_current_controller->args[4] = 0;
-        func_800321D0(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
+        actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
         func_800320A4();
     }
     func_800328FC(g_current_controller->actor);

@@ -19,7 +19,7 @@ void func_80015088(void)
 
     if (field_800C255A != 0)
 {
-        func_80028564();
+        controller_exit_current();
     }
     if ((u16) field_802ECE18 == 2) {
         var_a1 = func_80016300;
@@ -34,7 +34,7 @@ void func_80015088(void)
 block_6:
         controller_clone_alloc(var_a0, var_a1);
     }
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80015428(void)
@@ -46,7 +46,7 @@ void func_80015428(void)
         scheduler_mode = 0;
         field_800C11AA = 0;
     }
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_8001547C(void)
@@ -55,7 +55,7 @@ void func_8001547C(void)
 {
         scheduler_mode = 0;
     }
-    func_80028564();
+    controller_exit_current();
 }
 
 void func_80017F68(byte *arg0)

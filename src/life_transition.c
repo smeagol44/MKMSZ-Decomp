@@ -7,7 +7,7 @@ extern short field_800BF2EE;
 extern short field_800C11F8;
 extern u32 field_802E822C;
 extern short field_802ECE18;
-extern void func_80001F0C(void);
+extern void pad_cancel_pulses(void);
 extern void func_8000D080(void);
 extern void func_8000D260(void);
 extern void func_80016080(void);
@@ -36,14 +36,14 @@ void func_80035D34(int state)
     field_802ECE18 = 0x1A;
     scheduler_mode = 0;
     if (reason != 0x1B) {
-        func_8002B05C(g_current_controller->actor, (int)field_8009F988);
+        actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
         field_800BF308 = 1;
         func_80064C18(0xAA, 2, 0x40);
         controller_clone_alloc(0x101, func_800615FC);
         while (controller_find_masked(0x101, 0xFFFF) || func_80064E90(0xAA) == 3)
             controller_wait(2);
     }
-    func_80001F0C();
+    pad_cancel_pulses();
     func_8007F548();
     func_8000D080();
     arena_rewind(field_802E822C);
@@ -60,7 +60,7 @@ void func_80035D34(int state)
         controller_clone_alloc(0x15, func_8000D260);
         controller_clone_alloc(0x101, func_80061678);
         controller_wait(0xC);
-        func_80028564();
+        controller_exit_current();
         return;
     }
     lives -= 1;
