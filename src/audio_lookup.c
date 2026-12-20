@@ -1,13 +1,13 @@
 #include "audio_message.h"
 #include "track_params.h"
 
-void func_80083588(int id, int index, int value, TrackChange apply)
+void wess_apply_track_change(int handle, int index, int value, TrackChange apply)
 {
-    if (func_8007DD88()) {
+    if (wess_bank_loaded()) {
         SequenceTrack *track;
-        func_80083C3C();
-        track = func_800817C0(id, index);
-        if (track) func_80082B38(track, value, apply);
-        func_80083C7C();
+        wess_enter_critical();
+        track = wess_find_reserved_track(handle, index);
+        if (track) wess_with_track_command(track, value, apply);
+        wess_leave_critical();
     }
 }

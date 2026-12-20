@@ -1,10 +1,10 @@
 #include "audio_synth.h"
-extern void func_800894D0(int *);
+extern void synth_clear_players(int *);
 
-void func_80088D2C(int *word)
+void synth_detach(int *word)
 {
     if (field_800A8210) {
-        func_800894D0(word);
+        synth_clear_players(word);
         field_800A8210 = 0;
     }
 }

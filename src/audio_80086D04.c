@@ -1,10 +1,10 @@
 #include "audio_voice.h"
 
 extern const double field_800B3D60;
-extern float func_800862E0(int);
-extern void func_80089930(void *, SynthVoice *, float);
+extern float wess_pitch_ratio(int);
+extern void synth_set_voice_rate(void *, SynthVoice *, float);
 
-void func_80086D04(SequenceTrack *track)
+void wess_change_pitch(SequenceTrack *track)
 {
     static int remaining, count;
     static SequenceVoice *voice;
@@ -14,9 +14,9 @@ void func_80086D04(SequenceTrack *track)
     double scale;
 
     value = (track->command[2] << 8) | track->command[1];
-    if (value == track->field6) return;
-    track->field6 = value;
-    remaining = track->field11;
+    if (value == track->pitchBend) return;
+    track->pitchBend = value;
+    remaining = track->voiceCount;
     if (remaining) {
         count = field_800BCA80;
         voice = field_800BCA7C;
@@ -24,16 +24,16 @@ void func_80086D04(SequenceTrack *track)
             scale = field_800B3D60;
             do {
                 if (voice->active && voice->trackIndex == track->index) {
-                    if (!track->field6)
+                    if (!track->pitchBend)
                         adjust = 0;
-                    else if (track->field6 > 0)
-                        adjust = voice->subpatch->field9 * track->field6 * scale;
+                    else if (track->pitchBend > 0)
+                        adjust = voice->subpatch->bendUp * track->pitchBend * scale;
                     else
-                        adjust = voice->subpatch->field8 * track->field6 * scale;
-                    ratio = func_800862E0(voice->wave->field14 + adjust +
+                        adjust = voice->subpatch->bendDown * track->pitchBend * scale;
+                    ratio = wess_pitch_ratio(voice->wave->tuningCents + adjust +
                                           (voice->key - voice->subpatch->key) * 100 -
                                           voice->subpatch->fine);
-                    func_80089930(field_800A8210, voice->index + field_800BA460, ratio);
+                    synth_set_voice_rate(field_800A8210, voice->index + field_800BA460, ratio);
                     if (!--remaining) break;
                 }
                 voice++;

@@ -1,1 +1,1 @@
-void func_80083E9C(int value) {}
+void wess_close_stream_stub(int value) {}

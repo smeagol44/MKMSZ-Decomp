@@ -10,7 +10,7 @@ extern void func_80035578(void), func_80036964(void), camera_shake_single_tick(v
 extern int scene_advance_frame(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern void func_802F071C(void), earth_run_later_lift_sequence(void), func_802F1F00(void), earth_open_first_award_gate(void);
 extern u16 g_stage_selector;
 extern Trigger *scene_trigger;
@@ -101,7 +101,7 @@ void earth_run_first_lift(void)
     for (i = 0; i < 0x433 && !(stage_awards & 1); i++) {
         MOVE_PAIR(5);
         field_80111EB8.params.field5 = func_800650EC(PLATFORM.x);
-        func_80080D40(10, &field_80111EB8);
+        wess_queue_tag_update(10, &field_80111EB8);
         if (!g_player_controller->field6B0 && OVERLAP) {
             top = PLAYER_TOP;
             if (top < PLATFORM.y + 0x67 &&
@@ -155,7 +155,7 @@ void earth_run_first_lift(void)
         }
         controller_wait(1);
     }
-    func_80081148(10);
+    wess_stop_tag(10);
     if (!(stage_awards & 1)) {
         func_80064C18(0xA8, 0, func_800650EC(PLATFORM.x));
         g_current_controller->args[6] = 1;

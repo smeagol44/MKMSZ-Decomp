@@ -1,7 +1,7 @@
 #include "sequence.h"
 #include "audio_message.h"
 
-int func_80080F4C(int id)
+int wess_tag_status(int tag)
 {
     /* The stock 0x30 frame leaves its final eight bytes unused. */
     unsigned char unused[8];
@@ -9,16 +9,16 @@ int func_80080F4C(int id)
     unsigned char count, active;
     SequenceSlot *slot;
 
-    if (!func_8007DD88()) return 1;
+    if (!wess_bank_loaded()) return 1;
     result = 1;
-    func_80083C3C();
+    wess_enter_critical();
     count = field_800A8017;
-    active = sequence_state->active;
+    active = sequence_state->activeSlots;
     slot = sequence_state->slots;
     if (active) {
         while (count--) {
             if (slot->active) {
-                if (id == slot->handle) {
+                if (tag == slot->tag) {
                     if (slot->status == 0) result = 2;
                     else if (slot->status == 1) result = 3;
                 }
@@ -27,6 +27,6 @@ int func_80080F4C(int id)
             slot++;
         }
     }
-    func_80083C7C();
+    wess_leave_critical();
     return result;
 }

@@ -2,7 +2,7 @@
 #include "stage_storage.h"
 #include "actors.h"
 #include "matrix_ops.h"
-extern void func_8007F548(void), draw_begin_frame(void), reset_image_slots(void), func_80064930(void);
+extern void wess_stop_all(void), draw_begin_frame(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
@@ -30,7 +30,7 @@ void func_80014308(void)
     byte *table;
     int saved;
 
-    func_8007F548();
+    wess_stop_all();
     field_8009A91C = 0;
     field_802E72C8 = 0;
     field_802ECE18 = 1;

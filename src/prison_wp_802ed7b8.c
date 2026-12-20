@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern byte *pickup_resources, *field_802C1BFC;
 extern void func_8005EF5C(int, byte *, int, int, int, int);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern void texture_release(int id);
 extern void palette_release(short id);
 extern void controller_remove(Controller *target);
@@ -34,7 +34,7 @@ void func_802ED7B8(void)
         animation_rate_advance();
         controller_wait(2);
     } while (++i < 60);
-    func_80081148(0x12);
+    wess_stop_tag(0x12);
     gameplay_sfx_wrapper(0x22F, 0, 0);
     STREAM_INT -= 8;
     while (limit < STREAM_INT) {

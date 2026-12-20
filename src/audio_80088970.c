@@ -1,6 +1,6 @@
 #include "audio_module.h"
 
-int func_80088970(short *input)
+int wess_measure_event_list(short *input)
 {
     short *list;
     int total = 0;
@@ -9,7 +9,7 @@ int func_80088970(short *input)
         if (*input != -1) {
             list = input;
             do {
-                total += func_800887A8(*list);
+                total += wess_measure_event(*list);
                 list++;
             } while (*list != -1);
         }

@@ -13,8 +13,8 @@ extern void func_800334F4(void);
 extern void func_8005601C(void);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80080A88(int id, int arg, int extra);
-extern void func_80081148(int);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
+extern void wess_stop_tag(int);
 extern int stage_id;
 extern void func_80056780(void);
 
@@ -60,13 +60,13 @@ void func_8003354C(void)
         if (field_802C18F4 != 0) {
             field_802C18F4->step = 0x7851;
         }
-        func_80081148(1);
+        wess_stop_tag(1);
         if (stage_id == 0) {
-            func_80080A88(0x212, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x212, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
             g_current_controller->records = (struct Pickup *)0x210;
         } else {
-            func_80080A88(0x242, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x242, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
             g_current_controller->records = (struct Pickup *)0x23E;
         }

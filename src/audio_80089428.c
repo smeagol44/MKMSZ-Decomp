@@ -3,7 +3,7 @@
 extern char field_800B3D90[], field_800B3D94[];
 extern void func_8008FB70(char *, char *, int);
 
-unsigned func_80089428(Synth *synth, AudioPlayer **current)
+unsigned synth_next_player(Synth *synth, AudioPlayer **current)
 {
     AudioPlayer *player;
     int minimum = 0x7FFFFFFF;

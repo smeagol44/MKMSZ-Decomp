@@ -1,6 +1,6 @@
 extern int wess_active;
 
-void func_80083C2C(void)
+void wess_enable_playback(void)
 {
     wess_active = 1;
 }

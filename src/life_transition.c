@@ -18,8 +18,8 @@ extern void func_800615FC(void);
 extern void func_80061678(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern int func_80064E90(int slot);
-extern void func_8007F548(void);
-extern void func_800807D4(int);
+extern void wess_stop_all(void);
+extern void wess_queue_global_resume(int);
 extern unsigned int lives;
 extern short scheduler_mode;
 
@@ -31,7 +31,7 @@ void func_80035D34(int state)
     g_current_controller->type = 0x15;
     controller_remove_masked(0x400U, 0xFFFFU);
     if (scheduler_mode != 0) {
-        func_800807D4(1);
+        wess_queue_global_resume(1);
     }
     field_802ECE18 = 0x1A;
     scheduler_mode = 0;
@@ -44,7 +44,7 @@ void func_80035D34(int state)
             controller_wait(2);
     }
     pad_cancel_pulses();
-    func_8007F548();
+    wess_stop_all();
     func_8000D080();
     arena_rewind(field_802E822C);
     if ((reason == 0x16) | (reason == 0x1B)) {

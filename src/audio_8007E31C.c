@@ -5,11 +5,11 @@ extern unsigned field_800B3D38[];
 extern int field_800A7F90;
 extern unsigned char *field_800A7F94;
 extern unsigned field_800A7F98, field_800A7F9C;
-extern void func_8007DFD4(void), func_8007DF84(void), func_80083C2C(void);
-extern int func_80083C0C(int), func_8007DD64(void);
-extern void func_8007DD18(unsigned char *, unsigned);
+extern void wess_unload_bank(void), wess_release_owned_bank(void), wess_enable_playback(void);
+extern int wess_allocate_stub(int), wess_system_ready(void);
+extern void wess_zero_workspace(unsigned char *, unsigned);
 
-int func_8007E31C(void *rom, int buffer, int length)
+int wess_load_bank(void *rom, int buffer, int length)
 {
     unsigned framePadding, copied;
     int i;
@@ -17,29 +17,29 @@ int func_8007E31C(void *rom, int buffer, int length)
     int count;
     unsigned char *indices;
 
-    if (field_800A7F88) func_8007DFD4();
+    if (field_800A7F88) wess_unload_bank();
     if (!buffer) {
         field_800A7F90 = 1;
-        field_800A7F94 = (unsigned char *)func_80083C0C(length);
+        field_800A7F94 = (unsigned char *)wess_allocate_stub(length);
         if (!field_800A7F94) return field_800A7F88;
     } else {
         field_800A7F90 = 0;
         field_800A7F94 = (unsigned char *)buffer;
     }
     field_800A7F9C = length;
-    func_8007DD18(field_800A7F94, field_800A7F9C);
-    if (!func_8007DD64()) {
-        func_8007DF84();
+    wess_zero_workspace(field_800A7F94, field_800A7F9C);
+    if (!wess_system_ready()) {
+        wess_release_owned_bank();
         return field_800A7F88;
     }
     if (!rom) {
-        func_8007DF84();
+        wess_release_owned_bank();
         return field_800A7F88;
     }
-    field_800A7F80 = func_80083DEC(rom);
+    field_800A7F80 = wess_open_rom_stream(rom);
     if (!field_800A7F80) {
-        func_8007DCE0(1);
-        func_8007DF84();
+        wess_report_bank_error(1);
+        wess_release_owned_bank();
         return field_800A7F88;
     }
     sequence_state = &field_800BA528;
@@ -47,18 +47,18 @@ int func_8007E31C(void *rom, int buffer, int length)
     sequence_state->elapsed = &wess_elapsed;
     sequence_state->table = &field_800BA4E0;
     sequence_state->bank = &field_800BA508;
-    if (func_80083E00(sequence_state->table, 0x20, field_800A7F80) != 0x20) {
-        func_8007DCE0(2);
-        func_8007DF84();
+    if (wess_read_rom_stream(sequence_state->table, 0x20, field_800A7F80) != 0x20) {
+        wess_report_bank_error(2);
+        wess_release_owned_bank();
         return 0;
     }
     if (sequence_state->table->magic != field_800B3D38[0] || sequence_state->table->version != 2) {
-        func_8007DF84();
+        wess_release_owned_bank();
         return 0;
     }
-    if (func_80083E00(&field_800BA508, 0x18, field_800A7F80) != 0x18) {
-        func_8007DCE0(2);
-        func_8007DF84();
+    if (wess_read_rom_stream(&field_800BA508, 0x18, field_800A7F80) != 0x18) {
+        wess_report_bank_error(2);
+        wess_release_owned_bank();
         return 0;
     }
     cursor = (unsigned)field_800A7F94;
@@ -68,16 +68,16 @@ int func_8007E31C(void *rom, int buffer, int length)
     cursor += sequence_state->table->size;
     if (!sequence_state->table->encoding) {
         size = sequence_state->table->size;
-        copied = func_80083E00(sequence_state->bank->payload, size, field_800A7F80);
+        copied = wess_read_rom_stream(sequence_state->bank->payload, size, field_800A7F80);
         if (size != copied) {
-            func_8007DCE0(2);
-            func_8007DF84();
+            wess_report_bank_error(2);
+            wess_release_owned_bank();
             return 0;
         }
-        func_80083E9C((int)field_800A7F80);
+        wess_close_stream_stub((int)field_800A7F80);
     } else {
-        func_80083E9C((int)field_800A7F80);
-        if (func_80083BB4(sequence_state->table->encoding, rom, 0x38,
+        wess_close_stream_stub((int)field_800A7F80);
+        if (wess_decode_block(sequence_state->table->encoding, rom, 0x38,
                          sequence_state->bank->payload, sequence_state->table->size) < 0) return 0;
     }
 
@@ -88,17 +88,17 @@ int func_8007E31C(void *rom, int buffer, int length)
     sequence_state->voices = (SequenceVoice *)cursor;
     cursor += sequence_state->voiceCount * sizeof(SequenceVoice);
     for (i = 0; i < sequence_state->voiceCount; i++) {
-        sequence_state->voices[i].driver = 1;
+        sequence_state->voices[i].driver = WESS_DRIVER_N64;
         sequence_state->voices[i].index = i;
     }
-    sequence_state->field10 = (void *)cursor;
-    cursor += field_800A8024 * 8;
+    sequence_state->markers = (AudioMarker *)cursor;
+    cursor += field_800A8024 * sizeof(AudioMarker);
     sequence_state->indexCount = field_800A8028;
     for (i = 0; i < (unsigned)field_800A8014; i++) {
-        sequence_state->slots[i].data10 = (unsigned char *)cursor;
+        sequence_state->slots[i].gates = (unsigned char *)cursor;
         cursor += field_800A801C;
         ALIGN_WORD(cursor);
-        sequence_state->slots[i].data14 = (unsigned char *)cursor;
+        sequence_state->slots[i].counters = (unsigned char *)cursor;
         cursor += field_800A8020;
         ALIGN_WORD(cursor);
         count = sequence_state->indexCount;
@@ -106,20 +106,20 @@ int func_8007E31C(void *rom, int buffer, int length)
         indices = (unsigned char *)cursor;
         cursor += count;
         ALIGN_WORD(cursor);
-        while (count--) *indices++ = 0xFF;
+        while (count--) *indices++ = WESS_NO_TRACK;
     }
     sequence_state->wordsPerTrack = field_800A802C;
     for (i = 0; i < (unsigned)field_800A8018; i++) {
         sequence_state->tracks[i].index = i;
-        sequence_state->tracks[i].data = (unsigned *)cursor;
+        sequence_state->tracks[i].returnStack = (unsigned *)cursor;
         cursor += sequence_state->wordsPerTrack * 4;
-        sequence_state->tracks[i].end = (unsigned *)cursor;
+        sequence_state->tracks[i].stackEnd = (unsigned *)cursor;
     }
     ALIGN_WORD(cursor);
     field_800A7FD0[0]->initialize(sequence_state);
-    field_800A7FD0[1]->initialize(sequence_state);
+    field_800A7FD0[WESS_DRIVER_N64]->initialize(sequence_state);
     field_800A7F98 = cursor;
     field_800A7F88 = 1;
-    func_80083C2C();
+    wess_enable_playback();
     return 1;
 }

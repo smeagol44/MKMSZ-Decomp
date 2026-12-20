@@ -1,12 +1,12 @@
 #include "track_params.h"
 #include "audio_read.h"
 
-void func_80080D8C(void)
+void wess_receive_tag_update(void)
 {
-    int handle;
+    int tag;
     TrackParams params;
 
-    func_800846D4(&handle, 4);
-    func_800846D4(&params, sizeof(params));
-    func_80080DC8(handle, &params);
+    wess_read_payload(&tag, 4);
+    wess_read_payload(&params, sizeof(params));
+    wess_apply_tag_update(tag, &params);
 }

@@ -1,27 +1,27 @@
 #include "audio_synth.h"
 
-void func_80089830(void *storage, SynthVoice *voice, void *data, float rate,
-                   unsigned short field10, unsigned char field12, unsigned char field13, int usec)
+void synth_start_voice(void *storage, SynthVoice *voice, void *wave, float rate,
+                   unsigned short level, unsigned char pan, unsigned char control15, int usec)
 {
     Synth *synth = storage;
-    Link *update;
+    SynthUpdate *update;
     SynthFilter *filter;
 
     if (voice->unit) {
-        update = func_800892BC();
+        update = synth_take_update();
         if (update) {
             update->sample = synth->nextSample + voice->unit->delay;
             update->next = 0;
-            update->type = 13;
+            update->type = SYNTH_START_VOICE;
             update->fieldA = voice->field1A;
-            update->data.start.field12 = field12;
-            update->data.start.field10 = field10;
-            update->data.start.field13 = field13;
+            update->data.start.pan = pan;
+            update->data.start.level = level;
+            update->data.start.control15 = control15;
             update->value.rate = rate;
-            update->field14 = func_800893DC(synth, usec);
-            update->field18 = data;
+            update->attackSamples = synth_aligned_samples_for_usec(synth, usec);
+            update->wave = wave;
             filter = voice->unit->filter;
-            filter->param(filter, 3, update);
+            filter->param(filter, SYNTH_QUEUE_UPDATE, update);
         }
     }
 }

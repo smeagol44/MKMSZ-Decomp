@@ -3,7 +3,7 @@
 extern void func_800008D4(void);
 extern void func_800008DC(void);
 extern int func_80015FD8(int limit);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 
 typedef struct {
     u16 sequence;
@@ -23,7 +23,7 @@ void func_80064EC8(int slot, int arg, int value, SoundParams *params)
     params->field8 = field_800A1730[slot].field6 + func_80015FD8(field_800A1730[slot].field8);
     func_800008D4();
     func_800008DC();
-    func_80080A88(field_800A1730[slot].sequence, arg, (int)params);
+    wess_play_tagged_event_with_params(field_800A1730[slot].sequence, arg, (int)params);
     func_800008D4();
     func_800008DC();
 }

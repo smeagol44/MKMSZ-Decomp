@@ -1,21 +1,21 @@
-extern void func_8007F458(int, int);
-extern void func_8007F5E4(int, int);
+extern void wess_queue_global_stop(int, int);
+extern void wess_apply_global_stop(int, int);
 #include "audio_read.h"
 
-void func_8007F56C(int arg0)
+void wess_stop_all_with_ramp(int releaseMs)
 {
-    func_8007F458(1, arg0);
+    wess_queue_global_stop(1, releaseMs);
 }
 
-void func_8007F590(void)
+void wess_receive_global_stop(void)
 {
-    func_8007F5E4(0, 0);
+    wess_apply_global_stop(0, 0);
 }
 
-void func_8007F5B4(void)
+void wess_receive_global_ramp(void)
 {
-    int value;
+    int releaseMs;
 
-    func_800846D4(&value, 4);
-    func_8007F5E4(1, value);
+    wess_read_payload(&releaseMs, 4);
+    wess_apply_global_stop(1, releaseMs);
 }

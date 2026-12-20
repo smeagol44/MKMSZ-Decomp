@@ -1,20 +1,20 @@
 #include "audio_synth.h"
 
-void func_80089930(void *storage, SynthVoice *voice, float rate)
+void synth_set_voice_rate(void *storage, SynthVoice *voice, float rate)
 {
     Synth *synth = storage;
-    Link *update;
+    SynthUpdate *update;
     SynthFilter *filter;
 
     if (voice->unit) {
-        update = func_800892BC();
+        update = synth_take_update();
         if (update) {
             update->sample = synth->nextSample + voice->unit->delay;
-            update->type = 7;
+            update->type = SYNTH_CHANGE_RATE;
             update->value.rate = rate;
             update->next = 0;
             filter = voice->unit->filter;
-            filter->param(filter, 3, update);
+            filter->param(filter, SYNTH_QUEUE_UPDATE, update);
         }
     }
 }

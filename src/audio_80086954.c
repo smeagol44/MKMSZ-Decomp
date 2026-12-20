@@ -1,6 +1,6 @@
 #include "audio_voice.h"
 
-void func_80086954(SequenceTrack *unused)
+void wess_poll_voices(SequenceTrack *unused)
 {
     static int remaining, count;
     static SequenceVoice *voice;
@@ -12,9 +12,9 @@ void func_80086954(SequenceTrack *unused)
         while (count--) {
             if (voice->active) {
                 if (voice->releasing && voice->time < *field_800BCA88) {
-                    func_800876C4(voice);
-                } else if (voice->bit5 && voice->time + voice->subpatch->fieldC < *field_800BCA88) {
-                    func_80087964(voice);
+                    wess_retire_voice(voice);
+                } else if (voice->attacking && voice->time + voice->subpatch->attackMs < *field_800BCA88) {
+                    wess_begin_voice_decay(voice);
                 }
                 if (!--remaining) break;
             }

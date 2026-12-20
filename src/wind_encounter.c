@@ -10,7 +10,7 @@ extern void func_80039564(void);
 extern void func_80063BB4(void);
 extern void func_800649F8(void);
 extern void func_80071B20(void);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_802EDCEC(void);
 extern int palette_acquire(byte *source, short count, short mode);
 extern int view_divisor;
@@ -66,7 +66,7 @@ void func_802ED7A0(void)
     func_800649F8();
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
-    func_80080A88(0x218, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x218, 1, (int)field_802C1870);
 
     /* Stock writes the palette to field_802F63A4 twice. */
     palette = palette_acquire(field_800B19D8, 0x100, 0);

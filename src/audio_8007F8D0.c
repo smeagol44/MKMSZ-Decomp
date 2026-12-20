@@ -1,23 +1,23 @@
 #include "audio_markers.h"
 #include "audio_message.h"
 
-void func_8007F8D0(unsigned char key)
+void wess_remove_marker(unsigned char key)
 {
     /* IDO retains these counters and the cursor in private BSS. */
     static unsigned char count, active;
     static AudioMarker *record;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
-        active = sequence_state->pad8[1];
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
+        active = sequence_state->markerCount;
         if (active) {
             count = ((unsigned char *)&field_800A8024)[3];
-            record = sequence_state->field10;
+            record = sequence_state->markers;
             while (count--) {
                 if (record->active) {
                     if (key == *(unsigned char *)&record->key) {
                         record->active = 0;
-                        sequence_state->pad8[1]--;
+                        sequence_state->markerCount--;
                         break;
                     }
                     if (!--active) break;
@@ -25,6 +25,6 @@ void func_8007F8D0(unsigned char key)
                 record++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

@@ -1,10 +1,10 @@
 #include "audio_read.h"
-extern void func_8007FD28(byte);
+extern void wess_apply_music_level(byte);
 
-void func_8007FCF8(void)
+void wess_receive_music_level(void)
 {
     byte value;
 
-    func_800846D4(&value, 1);
-    func_8007FD28(value);
+    wess_read_payload(&value, 1);
+    wess_apply_music_level(value);
 }

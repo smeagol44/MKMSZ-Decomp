@@ -1396,7 +1396,7 @@ def fake_census(folder, plan):
 
 def selftest():
     """Place three maintained matches in a blank image and round-trip them."""
-    picks = ["controller_remove", "func_8007CCA0", "bridge_icon_award"]
+    picks = ["controller_remove", "audio_delay_samples", "bridge_icon_award"]
     image, plan, built = blank_image(picks)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)

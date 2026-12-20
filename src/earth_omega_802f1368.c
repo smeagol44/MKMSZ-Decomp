@@ -13,7 +13,7 @@ extern void func_80035FC0(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
-extern void func_80081148(int), pickup_action(void);
+extern void wess_stop_tag(int), pickup_action(void);
 extern u16 g_stage_selector, pickup_state;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -49,9 +49,9 @@ extern Record3C *field_802E729C;
     func_80064EC8(0xA7, 10, func_800650EC(field_80111FF8[n].x), &field_80111EB8.params)
 #define UPDATE_SOUND(n) \
     field_80111EB8.params.field5 = func_800650EC(field_80111FF8[n].x); \
-    func_80080D40(10, &field_80111EB8)
+    wess_queue_tag_update(10, &field_80111EB8)
 #define END_SOUND(n) \
-    func_80081148(10); \
+    wess_stop_tag(10); \
     func_80064C18(0xA8, 0, func_800650EC(field_80111FF8[n].x)); \
     g_current_controller->args[6] = 1; \
     g_current_controller->args[7] = 2; \

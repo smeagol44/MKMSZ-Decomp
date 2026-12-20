@@ -1,12 +1,12 @@
 #include "audio_read.h"
-extern void func_800800D8(int, int);
+extern void wess_apply_event_pause(int, int);
 
-void func_80080098(void)
+void wess_receive_event_pause(void)
 {
-    int value1;
-    int value2;
+    int id;
+    int mode;
 
-    func_800846D4(&value1, 4);
-    func_800846D4(&value2, 4);
-    func_800800D8(value1, value2);
+    wess_read_payload(&id, 4);
+    wess_read_payload(&mode, 4);
+    wess_apply_event_pause(id, mode);
 }

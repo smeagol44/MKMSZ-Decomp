@@ -1,6 +1,6 @@
 #include "audio_filter.h"
 
-int func_8009151C(void *storage, int mode, void *arg)
+int synth_voice_parameter(void *storage, int mode, void *arg)
 {
     VoiceFilter *filter = storage;
     /* v1 preserves the queue owner for mode 3. Modes 4 and 9 reuse
@@ -8,10 +8,10 @@ int func_8009151C(void *storage, int mode, void *arg)
     register VoiceFilter *queue __asm__("$3") = storage;
     register SynthFilter *input __asm__("$3");
     switch (mode) {
-    case 1:
+    case SYNTH_SET_INPUT:
         filter->base.input = arg;
         break;
-    case 3:
+    case SYNTH_QUEUE_UPDATE:
         if (filter->tail)
             filter->tail->next = arg;
         else

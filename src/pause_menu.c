@@ -9,7 +9,7 @@ extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
 extern void func_80077A28(int x, int y, int w, int h);
-extern void func_800804F4(int, int);
+extern void wess_queue_global_pause(int, int);
 extern int text_width(signed char *text, int spacing);
 extern byte field_800AA360[], field_800AA368[], field_800AA380[], field_800AA38C[];
 extern byte field_800AA394[], field_800AA39C[], field_800AA3A0[];
@@ -40,7 +40,7 @@ void func_80016300(void)
     scheduler_mode = 3;
     controller_wait(2);
     pad_cancel_pulses();
-    func_800804F4(1, 3);
+    wess_queue_global_pause(1, 3);
 
     buttons = field_800BF2EE;
     for (;;) {

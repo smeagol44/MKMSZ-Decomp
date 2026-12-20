@@ -15,7 +15,7 @@ extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
 extern void func_8005BFB0(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
-extern void func_8007FCBC(signed char), func_8007FA70(signed char);
+extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
 extern void transform_install_rotation(void *);
@@ -130,8 +130,8 @@ void func_80011070(void)
         func_80002DA8(text);
     }
     func_80064930();
-    func_8007FCBC(field_800A5FA6 * 127 / 100);
-    func_8007FA70(field_800A5FA4 * 127 / 100);
+    wess_queue_music_level(field_800A5FA6 * 127 / 100);
+    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
     field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
@@ -279,8 +279,8 @@ void func_80011780(void)
     } else {
         arena_rewind(field_802E822C);
     }
-    func_8007FCBC(field_800A5FA6 * 127 / 100);
-    func_8007FA70(field_800A5FA4 * 127 / 100);
+    wess_queue_music_level(field_800A5FA6 * 127 / 100);
+    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
     func_800649F8();
     first = (byte *)arena_bump_alloc(file_unpacked_size(0x28));
     raw_file_load(0x28, first);

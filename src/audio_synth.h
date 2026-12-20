@@ -38,14 +38,31 @@ typedef struct VoiceUnit {
     PairLink link;
     SynthVoice *voice;
     SynthFilter *filter;
-    unsigned char data10[0x48];
-    unsigned char data58[0x34];
-    unsigned char data8C[0x4C];
+    unsigned char sampleFilter[0x48];
+    unsigned char rateFilter[0x34];
+    unsigned char voiceFilter[0x4C];
     unsigned delay;
 } VoiceUnit;
 
-typedef struct Link {
-    struct Link *next;
+/* Dispatch values go to the filter callback. Update types live in
+ * the queued record and select a separate payload interpretation. */
+enum {
+    SYNTH_SET_INPUT = 1,
+    SYNTH_ADD_INPUT = 2,
+    SYNTH_QUEUE_UPDATE = 3,
+    SYNTH_SET_OUTPUT = 6
+};
+enum {
+    SYNTH_RELEASE_UNIT = 0,
+    SYNTH_CHANGE_RATE = 7,
+    SYNTH_RAMP_LEVEL = 11,
+    SYNTH_CONTROL_BYTE = 12,
+    SYNTH_START_VOICE = 13,
+    SYNTH_STOP_VOICE = 15
+};
+
+typedef struct SynthUpdate {
+    struct SynthUpdate *next;
     unsigned sample;
     short type;
     unsigned short fieldA;
@@ -57,13 +74,13 @@ typedef struct Link {
     union {
         int duration;
         struct {
-            unsigned short field10;
-            unsigned char field12, field13;
+            unsigned short level;
+            unsigned char pan, control15;
         } start;
     } data;
-    int field14;
-    void *field18;
-} Link;
+    int attackSamples;
+    void *wave;
+} SynthUpdate;
 
 typedef struct {
     AudioPlayer *players;
@@ -71,26 +88,26 @@ typedef struct {
     unsigned nextSample, sample;
     AudioDma (*createDma)(void *);
     void *heap;
-    Link *head;
-    SynthBus *field30;
+    SynthUpdate *freeUpdates;
+    SynthBus *mainBus;
     SynthAux *aux;
     SynthFilter *output;
-    int count, field40, outputRate, frameSize;
+    int voiceUnits, field40, outputRate, frameSize;
 } Synth;
 
 typedef char check_synth[(sizeof(Synth) == 0x4C && sizeof(SynthVoice) == 0x1C &&
-                          sizeof(VoiceUnit) == 0xDC && sizeof(Link) == 0x1C &&
+                          sizeof(VoiceUnit) == 0xDC && sizeof(SynthUpdate) == 0x1C &&
                           sizeof(SynthAux) == 0x4C) ? 1 : -1];
 
 extern void *field_800A8210;
-extern Link *func_800892BC(void);
-extern void func_80089300(Synth *);
-extern void func_80089354(Synth *, VoiceUnit *);
-extern int func_80089394(Synth *, int);
-extern int func_800893DC(Synth *, int);
-extern unsigned func_80089428(Synth *, AudioPlayer **);
-extern unsigned *func_80089B20(Synth *, short, SynthConfig *, void *);
-extern int func_80091E60(void *, int, void *);
-extern int func_80088DF0(int, int, void *, int, int);
+extern SynthUpdate *synth_take_update(void);
+extern void synth_collect_pending(Synth *);
+extern void synth_defer_unit(Synth *, VoiceUnit *);
+extern int synth_samples_for_usec(Synth *, int);
+extern int synth_aligned_samples_for_usec(Synth *, int);
+extern unsigned synth_next_player(Synth *, AudioPlayer **);
+extern unsigned *synth_attach_effect(Synth *, short, SynthConfig *, void *);
+extern int synth_add_main_input(void *, int, void *);
+extern int audio_arena_allocate(int, int, void *, int, int);
 
 #endif

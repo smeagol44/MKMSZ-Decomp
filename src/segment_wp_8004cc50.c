@@ -7,7 +7,7 @@ extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_8004CE6C(int);
 extern int func_8004CF3C(Actor *, int);
 extern signed char func_80064FA4(void);
-extern void func_80080D40(int value, void *record);
+extern void wess_queue_tag_update(int value, void *record);
 extern byte field_802C1B88[];
 
 int func_8004CC50(Actor *actor, u16 arg)
@@ -19,7 +19,7 @@ int func_8004CC50(Actor *actor, u16 arg)
     do {
         controller_wait(1);
         field_802C1B88[5] = func_80064FA4();
-        func_80080D40(7, field_802C1B88);
+        wess_queue_tag_update(7, field_802C1B88);
         animation_rate_advance();
         if (actor_outside_padded_view(g_current_controller->actor))
             projectile_remove_actor_and_exit(actor);

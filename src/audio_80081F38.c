@@ -1,7 +1,7 @@
 #include "track_params.h"
 #include "audio_message.h"
 
-void func_80081F38(int id, short rate)
+void wess_set_handle_tempo(int handle, short tempo)
 {
     int step;
     SequenceSlot *slot;
@@ -9,27 +9,27 @@ void func_80081F38(int id, short rate)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
+    if (wess_bank_loaded()) {
         step = 0;
-        func_80083C3C();
-        slot = func_80081760(id);
+        wess_enter_critical();
+        slot = wess_find_reserved_slot(handle);
         if (slot) {
             tracks = slot->trackCount;
             remaining = sequence_state->indexCount;
             index = slot->indices;
             /* A zero result forces a fresh conversion at the next live index. */
             while (remaining--) {
-                if (*index != 0xFF) {
+                if (*index != WESS_NO_TRACK) {
                     track = sequence_state->tracks + *index;
-                    track->rate = rate;
+                    track->tempo = tempo;
                     if (!step)
-                        step = func_80083CC4(func_80083CBC(), track->factor, track->rate);
+                        step = wess_compute_track_step(wess_tick_rate(), track->pulsesPerBeat, track->tempo);
                     track->step = step;
                     if (!--tracks) break;
                 }
                 index++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

@@ -1,4 +1,4 @@
 #include "sequence.h"
 
 /* Each table entry has its own address. IDO spills the unused argument. */
-void func_80085C84(SequenceTrack *unused) {}
+void wess_empty_event(SequenceTrack *unused) {}

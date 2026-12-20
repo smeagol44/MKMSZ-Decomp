@@ -21,7 +21,7 @@ typedef struct {
 } AudioFrame;
 extern int field_800A7F68, field_800A7F6C, field_800A7F74;
 extern AudioFrame *field_800A7F70, *field_800BA3E8[];
-extern int func_8007D4A8(AudioFrame *);
+extern int audio_build_task(AudioFrame *);
 
 typedef struct { unsigned words[2]; } AudioCommand;
 extern struct {

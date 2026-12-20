@@ -2,9 +2,9 @@
 #include "restart.h"
 extern void animation_skip_phase(void), animation_play_secondary(u16, short), func_80031208(byte *, int, int);
 extern void func_8004CBC4(Process), func_8004D1BC(int, int, int, Actor *);
-extern void func_8007F19C(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
+extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
-extern int func_80080F4C(int);
+extern int wess_tag_status(int);
 extern int field_8009FA00, field_800A1600, field_800A1604, field_80111DB8, field_802E7E08;
 extern short field_80111F98;
 extern byte field_802C1B88[];
@@ -26,7 +26,7 @@ void func_8004B1D0(void)
     animation_play_secondary(4, 12);
     field_80111DB8 = 0x7000;
     field_802E7E08 = 0x55F0;
-    if (func_80080F4C(7) == 3) func_8007F19C(7);
+    if (wess_tag_status(7) == 3) wess_stop_sequence(7);
     func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
     field_800A1604 = 0;
     field_800A1600 = 2;

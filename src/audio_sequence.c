@@ -1,11 +1,11 @@
 #include "sequence.h"
 
-void func_80080A40(int id, int arg)
+void wess_play_tagged_event(int id, int tag)
 {
-    func_8007EC4C(sequence_state->table->entries + id * 16, id, arg, 0, 0);
+    wess_claim_slot(sequence_state->table->entries + id, id, tag, 0, 0);
 }
 
-void func_80080A88(int id, int arg, int extra)
+void wess_play_tagged_event_with_params(int id, int tag, int paramsAddress)
 {
-    func_8007EC4C(sequence_state->table->entries + id * 16, id, arg, 0, extra);
+    wess_claim_slot(sequence_state->table->entries + id, id, tag, 0, paramsAddress);
 }

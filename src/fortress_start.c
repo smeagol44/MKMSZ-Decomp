@@ -3,7 +3,7 @@
 #include "actor_slots.h"
 
 extern int func_800707B4(int), display_wait_for_swap_idle(int);
-extern void func_80016D1C(void), func_800798A8(void), func_8007F548(void);
+extern void func_80016D1C(void), func_800798A8(void), wess_stop_all(void);
 extern void func_8000E000(short), func_8000D940(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
@@ -18,7 +18,7 @@ extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
 extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
-extern void func_8007FCBC(signed char), func_8007FA70(signed char), func_80080A88(int, int, int);
+extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
 extern short field_800A5FA4, field_800A5FA6, field_802C1140;
 extern u16 field_800A5FA8, field_802E6E54;
@@ -71,7 +71,7 @@ void func_8001205C(void)
         g_stage_selector = 9;
     }
 
-    func_8007F548();
+    wess_stop_all();
     if (g_stage_selector == 0) {
         field_800C11F8 = 0;
         g_stage_selector = 1;
@@ -246,22 +246,22 @@ common:
     controller_clone_alloc(0x101, func_80061678);
     field_800C255A = 0;
     field_8009A9D0 = 1;
-    func_8007FCBC(field_800A5FA6 * 127 / 100);
-    func_8007FA70(field_800A5FA4 * 127 / 100);
+    wess_queue_music_level(field_800A5FA6 * 127 / 100);
+    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
     message = (int *)field_802C1870;
     *message = 0x100;
     field_802C1870[11] = 1;
     if (g_stage_selector < 8) {
         if (ENCOUNTER)
-            func_80080A88(g_stage_selector != 4 ? 0x23F : 0x240, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(g_stage_selector != 4 ? 0x23F : 0x240, 1, (int)field_802C1870);
         else
-            func_80080A88(0x23E, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
     } else if (g_stage_selector == 8) {
-        func_8007FCBC((signed char)field_800A5FA6);
-        func_80080A88(0x246, 1, (int)message);
+        wess_queue_music_level((signed char)field_800A5FA6);
+        wess_play_tagged_event_with_params(0x246, 1, (int)message);
     } else {
-        func_8007FCBC(field_800A5FA6 * 80 / 100);
-        func_80080A88(0x247, 1, (int)message);
+        wess_queue_music_level(field_800A5FA6 * 80 / 100);
+        wess_play_tagged_event_with_params(0x247, 1, (int)message);
     }
     controller_clone_alloc(0x75, func_80017024);
     controller_exit_current();

@@ -1,9 +1,9 @@
 #include "sequence.h"
 
-int func_80081860(int arg0)
+int wess_reserve_event(int id)
 {
-    if (func_8007DDAC(arg0) == 0) {
+    if (wess_has_event(id) == 0) {
         return 0;
     }
-    return func_8007EC4C(sequence_state->table->entries + (arg0 * 0x10), arg0, 0, 1, 0);
+    return wess_claim_slot(sequence_state->table->entries + id, id, 0, 1, 0);
 }

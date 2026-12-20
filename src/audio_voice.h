@@ -15,20 +15,20 @@ extern VoiceWave *field_800BCA94;
 extern unsigned char field_800A81EC, field_800A81F0;
 extern int field_800A81F8, field_800A8030;
 
-extern void func_800849FC(SequenceTrack *);
-extern void func_80086344(SequenceVoice *);
-extern void func_80086B34(SequenceTrack *);
-extern void func_80087614(SequenceVoice *, SequenceTrack *, VoiceSubpatch *, VoiceWave *,
+extern void wess_stop_track(SequenceTrack *);
+extern void wess_start_voice(SequenceVoice *);
+extern void wess_mute_track_voices(SequenceTrack *);
+extern void wess_bind_voice(SequenceVoice *, SequenceTrack *, VoiceSubpatch *, VoiceWave *,
                          unsigned char, unsigned char);
-extern void func_800876C4(SequenceVoice *);
-extern void func_800877D8(SequenceVoice *, int);
-extern void func_8008789C(SequenceVoice *);
-extern void func_80087964(SequenceVoice *);
-extern void func_80087AD8(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
+extern void wess_retire_voice(SequenceVoice *);
+extern void wess_ramp_voice_off(SequenceVoice *, int);
+extern void wess_release_voice(SequenceVoice *);
+extern void wess_begin_voice_decay(SequenceVoice *);
+extern void wess_select_voice(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
 
-extern void func_80089530(void *, SynthVoice *);
-extern void func_800897B0(void *, SynthVoice *);
-extern void func_800899C0(void *, SynthVoice *, short, int);
-extern void func_80089B10(void *, SynthVoice *, int);
-extern void func_80089A80(void *, SynthVoice *, unsigned char);
+extern void synth_release_voice(void *, SynthVoice *);
+extern void synth_stop_voice(void *, SynthVoice *);
+extern void synth_ramp_voice_level(void *, SynthVoice *, short, int);
+extern void synth_set_voice_priority(void *, SynthVoice *, int);
+extern void synth_send_control_byte(void *, SynthVoice *, unsigned char);
 extern unsigned char field_800A81F4;

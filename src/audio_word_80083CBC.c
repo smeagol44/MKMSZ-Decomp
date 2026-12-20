@@ -1,1 +1,1 @@
-int func_80083CBC(void) { return 120; }
+int wess_tick_rate(void) { return 120; }

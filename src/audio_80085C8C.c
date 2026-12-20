@@ -2,7 +2,7 @@
 
 extern unsigned char field_800A8184;
 
-void func_80085C8C(void)
+void wess_advance_tracks(void)
 {
     static SequenceTrack *track;
     static unsigned char remaining;
@@ -13,32 +13,33 @@ void func_80085C8C(void)
         count = field_800A8184;
         track = field_800A8188;
         while (count--) {
-            if (track->bit7) {
-                if (!track->bit4) {
-                    track->field20 += track->step;
-                    track->position += track->field20 >> 16;
-                    track->field24 += track->field20 >> 16;
-                    track->field20 &= 0xFFFF;
-                    if (track->bit3 && track->position >= track->limit) {
-                        field_800A7FD0[track->driver]->dispatch(track);
+            if (track->active) {
+                if (!track->stopped) {
+                    /* Carry whole pulses into both counters and retain the fraction. */
+                    track->fraction += track->step;
+                    track->position += track->fraction >> 16;
+                    track->elapsed += track->fraction >> 16;
+                    track->fraction &= 0xFFFF;
+                    if (track->hasLimit && track->position >= track->limit) {
+                        field_800A7FD0[track->driver]->stopTrack(track);
                     } else {
-                        while (track->field24 >= track->delta && track->bit7 && !track->bit4) {
-                            track->field24 -= track->delta;
+                        while (track->elapsed >= track->delta && track->active && !track->stopped) {
+                            track->elapsed -= track->delta;
                             op = *track->command;
-                            if (op >= 7 && op < 19) {
+                            if (op >= WESS_PATCH && op < WESS_MARKER) {
                                 ((TrackDispatch *)field_800A7FD0[track->driver])->commands[op](track);
                                 track->command += field_800A80A0[op];
-                                track->command = func_80084860(track->command, &track->delta);
-                            } else if (op >= 19 && op < 36) {
-                                field_800A813C[op - 19](track);
-                                if (track->bit7 && !track->bit1) {
+                                track->command = wess_decode_delta(track->command, &track->delta);
+                            } else if (op >= WESS_MARKER && op < WESS_COMMAND_COUNT) {
+                                field_800A813C[op - WESS_MARKER](track);
+                                if (track->active && !track->skipAdvance) {
                                     track->command += field_800A80A0[op];
-                                    track->command = func_80084860(track->command, &track->delta);
+                                    track->command = wess_decode_delta(track->command, &track->delta);
                                 } else {
-                                    track->bit1 = 0;
+                                    track->skipAdvance = 0;
                                 }
                             } else {
-                                field_800A813C[29 - 19](track);
+                                field_800A813C[WESS_END_SEQUENCE - WESS_MARKER](track);
                             }
                         }
                     }
@@ -48,5 +49,6 @@ void func_80085C8C(void)
             track++;
         }
     }
-    ((TrackDispatch *)field_800A7FD0[field_800A8188->driver])->commands[2](field_800A8188);
+    /* The first track selects the poll driver, including on idle ticks. */
+    ((TrackDispatch *)field_800A7FD0[field_800A8188->driver])->commands[WESS_POLL](field_800A8188);
 }

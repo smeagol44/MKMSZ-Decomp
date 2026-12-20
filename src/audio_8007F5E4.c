@@ -1,35 +1,35 @@
 #include "sequence.h"
 #include "audio_message.h"
 
-void func_8007F5E4(int extra, int value)
+void wess_apply_global_stop(int useRamp, int releaseMs)
 {
     unsigned char count, active;
     SequenceSlot *slot;
     int remaining, tracks;
     unsigned char *index;
     SequenceTrack *track;
-    int saved;
+    int previousMs;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
         count = field_800A8017;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
-            if (extra) {
-                saved = func_800862D0();
-                func_800862C4(value);
+            if (useRamp) {
+                previousMs = wess_mute_duration();
+                wess_set_mute_duration(releaseMs);
             }
             while (count--) {
-                if (slot->active && slot->bit3) {
-                    slot->bit3 = 0;
+                if (slot->active && slot->stopPending) {
+                    slot->stopPending = 0;
                     tracks = slot->trackCount;
                     remaining = sequence_state->indexCount;
                     index = slot->indices;
                     while (remaining--) {
-                        if (*index != 0xFF) {
+                        if (*index != WESS_NO_TRACK) {
                             track = sequence_state->tracks + *index;
-                            field_800A7FD0[track->driver]->dispatch(track);
+                            field_800A7FD0[track->driver]->stopTrack(track);
                             if (!--tracks) break;
                         }
                         index++;
@@ -38,8 +38,8 @@ void func_8007F5E4(int extra, int value)
                 }
                 slot++;
             }
-            if (extra) func_800862C4(saved);
+            if (useRamp) wess_set_mute_duration(previousMs);
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

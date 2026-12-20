@@ -1,14 +1,14 @@
 #include "track_params.h"
 
-SequenceTrack *func_800817C0(int id, int index)
+SequenceTrack *wess_find_reserved_track(int handle, int index)
 {
-    if (id > 0 && (unsigned)id <= (unsigned)field_800A8014) {
-        SequenceSlot *slot = sequence_state->slots + (unsigned char)(id - 1);
-        if (slot->bit6) {
+    if (handle > 0 && (unsigned)handle <= (unsigned)field_800A8014) {
+        SequenceSlot *slot = sequence_state->slots + (unsigned char)(handle - 1);
+        if (slot->reserved) {
             int n = slot->indices[index];
-            if (n != 0xFF) {
+            if (n != WESS_NO_TRACK) {
                 SequenceTrack *track = n + sequence_state->tracks;
-                if (track->bit5) return track;
+                if (track->reserved) return track;
             }
         }
     }

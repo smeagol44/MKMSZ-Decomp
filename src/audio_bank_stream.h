@@ -2,7 +2,7 @@ typedef struct {
     unsigned base, cursor;
 } AudioStream;
 
-extern AudioStream *func_80083DEC(void *);
-extern unsigned func_80083E00(void *, unsigned, AudioStream *);
-extern int func_80083E54(AudioStream *, unsigned, int);
-extern unsigned char *func_80084860(unsigned char *, unsigned *);
+extern AudioStream *wess_open_rom_stream(void *);
+extern unsigned wess_read_rom_stream(void *, unsigned, AudioStream *);
+extern int wess_seek_rom_stream(AudioStream *, unsigned, int);
+extern unsigned char *wess_decode_delta(unsigned char *, unsigned *);

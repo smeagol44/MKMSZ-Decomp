@@ -1,15 +1,15 @@
 #include "audio_voice.h"
 
-void func_80086A9C(SequenceTrack *track)
+void wess_stop_voiced_track(SequenceTrack *track)
 {
     static SequenceSlot *slot;
 
     slot = &field_800BCA74[track->slotIndex];
-    func_80086B34(track);
-    if (track->field11) {
-        track->bit4 = 1;
+    wess_mute_track_voices(track);
+    if (track->voiceCount) {
+        track->stopped = 1;
         if (!--slot->running) slot->status = 0;
     } else {
-        func_800849FC(track);
+        wess_stop_track(track);
     }
 }

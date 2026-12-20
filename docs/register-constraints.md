@@ -89,8 +89,8 @@ remain separate checks.
 | global/80074084 | [text_width](../src/text.c) | `c=$7` | Allocation. Prevent the character and total exchanging registers. |
 | global/8007A430 | [func_8007A430](../src/stage_save.c) | `name=$18 :"=r"(name)` | State. Paths outside normal stage cases retain the dispatcher's s2 as name. |
 | global/8007AD84 | [func_8007AD84](../src/save_status.c) | `result=$2` | Allocation. Return the initial range check directly on failure. |
-| global/8009151C | [func_8009151C](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
-| global/80092D20 | [func_80092D20](../src/audio_80092D20.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Tie the returned cursor to itself before advancing. No numbered binding. |
+| global/8009151C | [synth_voice_parameter](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
+| global/80092D20 | [synth_pull_output](../src/audio_80092D20.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Tie the returned cursor to itself before advancing. No numbered binding. |
 | overlay_bridge/802F0E84 | [func_802F0E84](../src/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
 | overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |

@@ -14,7 +14,7 @@ extern struct {
 } field_80111DF4;
 
 extern void func_80064C18(int, int, int);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern void pickup_action(void);
 extern byte field_802F1730[5][5];
@@ -93,12 +93,12 @@ void fortress_update_lifts(void)
                 controller_wait(2);
                 if ((step == -5 && FLOOR_Y(i) == LIFT(i).top + 50) ||
                     (step == 5 && FLOOR_Y(i) == LIFT(i).bottom - 50)) {
-                    func_80081148(0x14);
+                    wess_stop_tag(0x14);
                     func_80064C18(0x1EF, 0, 0x3F);
                 }
             } while (FLOOR_Y(i) != LIFT(i).top && FLOOR_Y(i) != LIFT(i).bottom);
 
-            func_80081148(0x14);
+            wess_stop_tag(0x14);
             if (field_8009FBE8) {
                 field_8009FBE8 = 0;
                 WINDOW.x_mode = 0;

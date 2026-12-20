@@ -1,20 +1,20 @@
 #include "audio_read.h"
-extern void func_80081204(int, int, int);
+extern void wess_apply_tag_stop(int, int, int);
 
-void func_80081190(void)
+void wess_receive_tag_stop(void)
 {
-    int value;
+    int tag;
 
-    func_800846D4(&value, 4);
-    func_80081204(value, 0, 0);
+    wess_read_payload(&tag, 4);
+    wess_apply_tag_stop(tag, 0, 0);
 }
 
-void func_800811C4(void)
+void wess_receive_tag_ramp(void)
 {
-    int value1;
-    int value2;
+    int tag;
+    int releaseMs;
 
-    func_800846D4(&value2, 4);
-    func_800846D4(&value1, 4);
-    func_80081204(value1, 1, value2);
+    wess_read_payload(&releaseMs, 4);
+    wess_read_payload(&tag, 4);
+    wess_apply_tag_stop(tag, 1, releaseMs);
 }

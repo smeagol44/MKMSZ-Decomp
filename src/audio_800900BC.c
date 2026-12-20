@@ -1,10 +1,10 @@
 #include "audio_filter.h"
 
-void func_800900BC(void *storage, void *heap)
+void synth_init_voice_filter(void *storage, void *heap)
 {
     VoiceFilter *filter = storage;
-    func_80091D00(&filter->base, func_80090FD0, func_8009151C, 4);
-    filter->field14 = (void *)func_80088DF0(0, 0, heap, 1, 0x50);
+    synth_init_filter(&filter->base, func_80090FD0, synth_voice_parameter, 4);
+    filter->field14 = (void *)audio_arena_allocate(0, 0, heap, 1, 0x50);
     filter->field38 = 1;
     filter->field48 = 0;
     filter->field1A = 1;

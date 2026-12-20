@@ -4,7 +4,7 @@ extern u32 lives;
 extern short field_801AE47C;
 extern u16 field_802ECCC6, field_800A5FA0;
 extern int field_801AF414;
-extern void func_8007EF30(int);
+extern void wess_play_event(int);
 
 int use_herbs(void)
 {
@@ -47,7 +47,7 @@ int use_earth_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
         stage_awards |= 1;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -56,7 +56,7 @@ int use_earth_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
         stage_awards |= 2;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -65,7 +65,7 @@ int use_earth_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
         stage_awards |= 4;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -74,7 +74,7 @@ int use_wind_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
         stage_awards |= 1;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -83,7 +83,7 @@ int use_wind_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
         stage_awards |= 2;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -92,7 +92,7 @@ int use_wind_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
         stage_awards |= 4;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -101,7 +101,7 @@ int use_water_key_mask_1(void)
 {
     if (field_800C2406 & 1) {
         stage_awards |= 1;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -110,7 +110,7 @@ int use_water_key_mask_2(void)
 {
     if (field_800C2406 & 2) {
         stage_awards |= 2;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -119,7 +119,7 @@ int use_water_key_mask_4(void)
 {
     if (field_800C2406 & 4) {
         stage_awards |= 4;
-        func_8007EF30(field_801AF414);
+        wess_play_event(field_801AF414);
     }
     return KEEP_ITEM;
 }
@@ -129,7 +129,7 @@ int use_strength_urn(void)
     field_801AE47C++;
     field_802ECCC6 |= ITEM_USE_STRENGTH;
     field_800A5FA0 |= ITEM_USE_STRENGTH;
-    func_8007EF30(field_801AF414);
+    wess_play_event(field_801AF414);
     return KEEP_ITEM;
 }
 

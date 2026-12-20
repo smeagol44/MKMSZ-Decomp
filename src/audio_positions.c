@@ -1,41 +1,41 @@
 #include "audio_events.h"
 #include "audio_message.h"
 
-extern unsigned func_800828F0(int);
+extern unsigned wess_handle_position(int);
 
-unsigned func_80082090(int id)
+unsigned wess_reset_handle_position(int handle)
 {
     SequenceSlot *slot;
     int remaining, tracks;
     unsigned char *index;
     SequenceTrack *track;
 
-    if (!func_8007DD88()) return 0;
-    func_80083C3C();
-    slot = func_80081760(id);
+    if (!wess_bank_loaded()) return 0;
+    wess_enter_critical();
+    slot = wess_find_reserved_slot(handle);
     if (slot) {
         tracks = slot->trackCount;
         remaining = sequence_state->indexCount;
         index = slot->indices;
         while (remaining--) {
-            if (*index != 0xFF) {
+            if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->pause(track);
-                track->field20 = 0;
+                field_800A7FD0[track->driver]->muteVoices(track);
+                track->fraction = 0;
                 track->position = 0;
-                track->command = func_80084860(track->field30, &track->delta);
+                track->command = wess_decode_delta(track->stream, &track->delta);
                 if (!--tracks) break;
             }
             index++;
         }
     }
-    func_80083C7C();
+    wess_leave_critical();
     return 0;
 }
 
 /* Relative seek starts from the current command. On a taken branch
  * this scan also publishes the resulting command through out. */
-unsigned func_800821D0(SequenceTrack *track, unsigned target, unsigned char **out)
+unsigned wess_seek_from_current(SequenceTrack *track, unsigned target, unsigned char **out)
 {
     unsigned position;
     unsigned char *cursor;
@@ -44,7 +44,7 @@ unsigned func_800821D0(SequenceTrack *track, unsigned target, unsigned char **ou
     int reached;
     unsigned frame; /* Preserve the 0x60 frame and delta at sp+0x54. */
 
-    position = track->position + (track->field20 >> 16);
+    position = track->position + (track->fraction >> 16);
     delta = track->delta;
     cursor = track->command;
     for (;;) {
@@ -54,44 +54,44 @@ unsigned func_800821D0(SequenceTrack *track, unsigned target, unsigned char **ou
             break;
         }
         op = *track->command;
-        if (op == 34) {
+        if (op == WESS_END_TRACK) {
             reached = 0;
             break;
         }
         /* Consume notes without playing them. */
-        if (op != 17 && op != 18) {
-            if (op >= 7 && op < 19) {
+        if (op != WESS_NOTE_ON && op != WESS_NOTE_OFF) {
+            if (op >= WESS_PATCH && op < WESS_MARKER) {
                 ((TrackDispatch *)field_800A7FD0[track->driver])->commands[op](track);
                 track->command += field_800A80A0[op];
                 cursor = track->command;
-                track->command = func_80084860(track->command, &delta);
-            } else if (op >= 19 && op < 36) {
-                field_800A813C[op - 19](track);
-                if (!track->bit1) {
+                track->command = wess_decode_delta(track->command, &delta);
+            } else if (op >= WESS_MARKER && op < WESS_COMMAND_COUNT) {
+                field_800A813C[op - WESS_MARKER](track);
+                if (!track->skipAdvance) {
                     track->command += field_800A80A0[op];
                     cursor = track->command;
-                    track->command = func_80084860(track->command, &delta);
+                    track->command = wess_decode_delta(track->command, &delta);
                 } else {
-                    track->bit1 = 0;
+                    track->skipAdvance = 0;
                     cursor = track->command;
                 }
             } else {
-                field_800A813C[29 - 19](track);
+                field_800A813C[WESS_END_SEQUENCE - WESS_MARKER](track);
                 cursor = track->command;
             }
         } else {
             track->command += field_800A80A0[op];
             cursor = track->command;
-            track->command = func_80084860(track->command, &delta);
+            track->command = wess_decode_delta(track->command, &delta);
         }
     }
     if (reached) {
         track->delta = position - target;
-        track->field20 = 0;
+        track->fraction = 0;
         track->position = target;
     } else {
         track->delta = 0;
-        track->field20 = 0;
+        track->fraction = 0;
         track->position = position;
     }
     *out = cursor;
@@ -100,7 +100,7 @@ unsigned func_800821D0(SequenceTrack *track, unsigned target, unsigned char **ou
 
 /* Absolute seek starts at the leading delta. On a taken branch
  * the output cursor still identifies the last decoded delta. */
-unsigned func_80082404(SequenceTrack *track, unsigned target, unsigned char **out)
+unsigned wess_seek_from_start(SequenceTrack *track, unsigned target, unsigned char **out)
 {
     unsigned position;
     unsigned char *cursor;
@@ -111,9 +111,9 @@ unsigned func_80082404(SequenceTrack *track, unsigned target, unsigned char **ou
 
     position = 0;
     delta = 0;
-    track->command = track->field30;
+    track->command = track->stream;
     cursor = track->command;
-    track->command = func_80084860(cursor, &delta);
+    track->command = wess_decode_delta(cursor, &delta);
     for (;;) {
         position += delta;
         if (position >= target) {
@@ -121,49 +121,49 @@ unsigned func_80082404(SequenceTrack *track, unsigned target, unsigned char **ou
             break;
         }
         op = *track->command;
-        if (op == 34) {
+        if (op == WESS_END_TRACK) {
             reached = 0;
             break;
         }
         /* Consume notes without playing them. */
-        if (op != 17 && op != 18) {
-            if (op >= 7 && op < 19) {
+        if (op != WESS_NOTE_ON && op != WESS_NOTE_OFF) {
+            if (op >= WESS_PATCH && op < WESS_MARKER) {
                 ((TrackDispatch *)field_800A7FD0[track->driver])->commands[op](track);
                 track->command += field_800A80A0[op];
                 cursor = track->command;
-                track->command = func_80084860(track->command, &delta);
-            } else if (op >= 19 && op < 36) {
-                field_800A813C[op - 19](track);
-                if (!track->bit1) {
+                track->command = wess_decode_delta(track->command, &delta);
+            } else if (op >= WESS_MARKER && op < WESS_COMMAND_COUNT) {
+                field_800A813C[op - WESS_MARKER](track);
+                if (!track->skipAdvance) {
                     track->command += field_800A80A0[op];
                     cursor = track->command;
-                    track->command = func_80084860(track->command, &delta);
+                    track->command = wess_decode_delta(track->command, &delta);
                 } else {
-                    track->bit1 = 0;
+                    track->skipAdvance = 0;
                 }
             } else {
-                field_800A813C[29 - 19](track);
+                field_800A813C[WESS_END_SEQUENCE - WESS_MARKER](track);
             }
         } else {
             track->command += field_800A80A0[op];
             cursor = track->command;
-            track->command = func_80084860(track->command, &delta);
+            track->command = wess_decode_delta(track->command, &delta);
         }
     }
     if (reached) {
         track->delta = position - target;
-        track->field20 = 0;
+        track->fraction = 0;
         track->position = target;
     } else {
         track->delta = 0;
-        track->field20 = 0;
+        track->fraction = 0;
         track->position = position;
     }
     *out = cursor;
     return track->position;
 }
 
-unsigned func_80082638(int id, unsigned distance)
+unsigned wess_advance_handle(int handle, unsigned distance)
 {
     SequenceSlot *slot;
     int remaining;
@@ -173,28 +173,28 @@ unsigned func_80082638(int id, unsigned distance)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (!func_8007DD88()) return 0;
-    func_80083C3C();
-    slot = func_80081760(id);
+    if (!wess_bank_loaded()) return 0;
+    wess_enter_critical();
+    slot = wess_find_reserved_slot(handle);
     if (slot) {
         tracks = slot->trackCount;
         remaining = sequence_state->indexCount;
         index = slot->indices;
         while (remaining--) {
-            if (*index != 0xFF) {
+            if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->pause(track);
-                func_800821D0(track, track->position + distance, &cursor);
+                field_800A7FD0[track->driver]->muteVoices(track);
+                wess_seek_from_current(track, track->position + distance, &cursor);
                 if (!--tracks) break;
             }
             index++;
         }
     }
-    func_80083C7C();
-    return func_800828F0(id);
+    wess_leave_critical();
+    return wess_handle_position(handle);
 }
 
-unsigned func_80082798(int id, unsigned position)
+unsigned wess_seek_handle(int handle, unsigned position)
 {
     SequenceSlot *slot;
     int remaining;
@@ -203,28 +203,28 @@ unsigned func_80082798(int id, unsigned position)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (!func_8007DD88()) return 0;
-    func_80083C3C();
-    slot = func_80081760(id);
+    if (!wess_bank_loaded()) return 0;
+    wess_enter_critical();
+    slot = wess_find_reserved_slot(handle);
     if (slot) {
         tracks = slot->trackCount;
         remaining = sequence_state->indexCount;
         index = slot->indices;
         while (remaining--) {
-            if (*index != 0xFF) {
+            if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
-                field_800A7FD0[track->driver]->pause(track);
-                func_80082404(track, position, &cursor);
+                field_800A7FD0[track->driver]->muteVoices(track);
+                wess_seek_from_start(track, position, &cursor);
                 if (!--tracks) break;
             }
             index++;
         }
     }
-    func_80083C7C();
-    return func_800828F0(id);
+    wess_leave_critical();
+    return wess_handle_position(handle);
 }
 
-unsigned func_800828F0(int id)
+unsigned wess_handle_position(int handle)
 {
     SequenceSlot *slot;
     int remaining, tracks;
@@ -232,15 +232,15 @@ unsigned func_800828F0(int id)
     SequenceTrack *track;
     unsigned position = 0;
 
-    if (!func_8007DD88()) return 0;
-    func_80083C3C();
-    slot = func_80081760(id);
+    if (!wess_bank_loaded()) return 0;
+    wess_enter_critical();
+    slot = wess_find_reserved_slot(handle);
     if (slot) {
         tracks = slot->trackCount;
         remaining = sequence_state->indexCount;
         index = slot->indices;
         while (remaining--) {
-            if (*index != 0xFF) {
+            if (*index != WESS_NO_TRACK) {
                 track = sequence_state->tracks + *index;
                 if (track->position > position) position = track->position;
                 if (!--tracks) break;
@@ -248,6 +248,6 @@ unsigned func_800828F0(int id)
             index++;
         }
     }
-    func_80083C7C();
+    wess_leave_critical();
     return position;
 }

@@ -1,2 +1,2 @@
 extern int field_800BCCF8;
-void func_80086068(int value) { field_800BCCF8 = value; }
+void wess_set_sample_base(int value) { field_800BCCF8 = value; }

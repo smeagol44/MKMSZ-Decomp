@@ -24,7 +24,7 @@ extern int texture_acquire(short, short), palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
-extern void pickup_action(void), controller_wait(int), func_8007EF30(int);
+extern void pickup_action(void), controller_wait(int), wess_play_event(int);
 extern int actor_outside_padded_view(Actor *);
 
 static __inline__ void restore(Batch *batch, int i)
@@ -175,7 +175,7 @@ void pickup_manager(void)
         }
         if (occupied_slots >= INVENTORY_SLOTS && records[chosen - 1].kind != 3 &&
             records[chosen - 1].kind != SCRIPT && records[chosen - 1].kind != 2)
-            func_8007EF30(full_sound);
+            wess_play_event(full_sound);
         i = chosen - 1;
         restore(&storage, i);
         pickup_state = 0;

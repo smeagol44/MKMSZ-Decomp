@@ -49,7 +49,7 @@ void prison_update_gate_panels(void)
     advance = 1;
     sound.params.field4 = 0;
     sound.params.field5 = 0;
-    func_80080D40(0x30, &sound);
+    wess_queue_tag_update(0x30, &sound);
     field_802E729C[27].x += 216;
     field_802E729C[28].x -= 40;
     index_texture_frames(frames);
@@ -62,7 +62,7 @@ void prison_update_gate_panels(void)
             if (sound.params.field4) {
                 sound.params.field4 = 0;
                 sound.params.field5 = 0;
-                func_80080D40(0x30, &sound);
+                wess_queue_tag_update(0x30, &sound);
             }
             controller_wait(2);
         }
@@ -79,13 +79,13 @@ void prison_update_gate_panels(void)
         if (PANEL(nearest).y != initialY) {
             sound.params.field4 = 0;
             sound.params.field5 = 0;
-            func_80080D40(0x30, &sound);
+            wess_queue_tag_update(0x30, &sound);
         } else {
             if (best > 127) best = 127;
             best = 127 - best;
             sound.params.field4 = best;
             sound.params.field5 = func_800650EC(PANEL(nearest).x);
-            func_80080D40(0x30, &sound);
+            wess_queue_tag_update(0x30, &sound);
         }
         if (advance) {
             frame++;

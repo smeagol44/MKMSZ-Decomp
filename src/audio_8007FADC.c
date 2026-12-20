@@ -3,7 +3,7 @@
 
 extern unsigned char field_800A81EC;
 
-void func_8007FADC(unsigned char value)
+void wess_apply_sfx_level(unsigned char value)
 {
     unsigned char count, active;
     SequenceSlot *slot;
@@ -13,11 +13,11 @@ void func_8007FADC(unsigned char value)
     unsigned char *saved;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
+    if (wess_bank_loaded()) {
         field_800A81EC = value;
-        func_80083C3C();
+        wess_enter_critical();
         count = field_800A8014;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
@@ -26,15 +26,15 @@ void func_8007FADC(unsigned char value)
                     remaining = sequence_state->indexCount;
                     index = slot->indices;
                     while (remaining--) {
-                        if (*index != 0xFF) {
+                        if (*index != WESS_NO_TRACK) {
                             track = sequence_state->tracks + *index;
-                            if (track->kind == 0) {
+                            if (track->kind == WESS_SFX) {
                                 saved = track->command;
                                 track->command = command;
-                                track->command[0] = 12;
+                                track->command[0] = WESS_LEVEL;
                                 track->command[1] = track->level;
                                 track->level = 0;
-                                field_800A7FD0[track->driver]->update(track);
+                                field_800A7FD0[track->driver]->setLevel(track);
                                 track->command = saved;
                             }
                             if (!--tracks) break;
@@ -46,6 +46,6 @@ void func_8007FADC(unsigned char value)
                 slot++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

@@ -1,29 +1,30 @@
 #include "track_params.h"
 #include "audio_message.h"
 
-void func_80081D34(int id, TrackParams *params)
+void wess_set_handle_params(int handle, TrackParams *params)
 {
     SequenceSlot *slot;
     int remaining, tracks;
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
-        slot = func_80081760(id);
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
+        slot = wess_find_reserved_slot(handle);
         if (slot) {
             tracks = slot->trackCount;
             remaining = sequence_state->indexCount;
             index = slot->indices;
             while (remaining--) {
-                if (*index != 0xFF) {
+                if (*index != WESS_NO_TRACK) {
                     track = sequence_state->tracks + *index;
+                    /* The assembly setter retains its hardware-masked shift. */
                     func_80082B7C(track, params);
                     if (!--tracks) break;
                 }
                 index++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

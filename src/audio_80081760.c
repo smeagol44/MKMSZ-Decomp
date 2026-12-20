@@ -1,10 +1,10 @@
 #include "track_params.h"
 
-SequenceSlot *func_80081760(int id)
+SequenceSlot *wess_find_reserved_slot(int handle)
 {
-    if (id > 0 && (unsigned)id <= (unsigned)field_800A8014) {
-        SequenceSlot *slot = sequence_state->slots + (unsigned char)(id - 1);
-        if (slot->bit6) return slot;
+    if (handle > 0 && (unsigned)handle <= (unsigned)field_800A8014) {
+        SequenceSlot *slot = sequence_state->slots + (unsigned char)(handle - 1);
+        if (slot->reserved) return slot;
     }
     return 0;
 }

@@ -1,4 +1,4 @@
-unsigned char *func_800848B4(unsigned char *out, unsigned value)
+unsigned char *wess_encode_delta(unsigned char *out, unsigned value)
 {
     unsigned char bytes[12];
     unsigned char *cursor = bytes;

@@ -19,7 +19,7 @@ extern int stage_id;
         d = 127 - d; \
         fire_802F1908.params.field5 = func_800650EC(pos); \
         fire_802F1908.params.field4 = d; \
-        func_80080D40(0x13 + slot, &fire_802F1908); \
+        wess_queue_tag_update(0x13 + slot, &fire_802F1908); \
     } \
 } while (0)
 
@@ -46,7 +46,7 @@ void func_8003A990(void)
     }
     if (stage_id == 5) {
         fire_802F1908.params.field4 = 0;
-        func_80080D40(0x13 + slot, &fire_802F1908);
+        wess_queue_tag_update(0x13 + slot, &fire_802F1908);
     }
     *flag = 0;
     controller_exit_current();

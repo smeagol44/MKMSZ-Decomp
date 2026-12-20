@@ -2,7 +2,7 @@
 #include "restart.h"
 
 extern void func_8000B8A0(void), pickup_action(void), func_8003FE88(void);
-extern void func_80081148(int), func_80080A88(int, int, int), camera_shake_process(int);
+extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
 extern void func_8005EAD4(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), func_80031208(byte *, int, int);
 extern Actor *actor_alloc(void);
@@ -19,8 +19,8 @@ void fighter_start_dispatch(void)
 void func_800334F4(void)
 {
     controller_wait((u16)g_current_controller->arg0);
-    func_80081148(1);
-    func_80080A88((int)g_current_controller->records, 1, (int)field_802C1870);
+    wess_stop_tag(1);
+    wess_play_tagged_event_with_params((int)g_current_controller->records, 1, (int)field_802C1870);
     controller_exit_current();
 }
 

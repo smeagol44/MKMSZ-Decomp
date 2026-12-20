@@ -1,7 +1,7 @@
 #include "audio_events.h"
 
-void func_800859B8(SequenceTrack *track)
+void wess_track_tempo(SequenceTrack *track)
 {
-    track->rate = EVENT_SHORT(track->command, 1);
-    track->step = func_80083CC4(func_80083CBC(), track->factor, track->rate);
+    track->tempo = EVENT_SHORT(track->command, 1);
+    track->step = wess_compute_track_step(wess_tick_rate(), track->pulsesPerBeat, track->tempo);
 }

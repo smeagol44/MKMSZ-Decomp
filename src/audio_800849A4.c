@@ -2,7 +2,7 @@
 extern int field_800A8018;
 extern unsigned char field_800A8184;
 
-void func_800849A4(SequenceState *state)
+void wess_initialize_event_driver(SequenceState *state)
 {
     field_800A8190 = state;
     field_800A8188 = field_800A8190->tracks;

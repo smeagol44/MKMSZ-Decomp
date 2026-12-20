@@ -1,1 +1,1 @@
-void func_800894D0(int *word) { *word = 0; }
+void synth_clear_players(int *word) { *word = 0; }

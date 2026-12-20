@@ -7,7 +7,7 @@ extern int field_802C0FF0;
 extern void func_80039564(void), func_800566AC(void), func_80056420(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_upload(byte *, int, short, short);
 extern byte *pickup_resources;
@@ -33,7 +33,7 @@ void func_80056780(void)
 
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     field_800C11B2 = 1;
-    func_80081148(3);
+    wess_stop_tag(3);
     if (stage_id == 0) {
         actor->palette = palette_acquire(pickup_resources + 0x753C, 0x100, 0) - 0x80;
         g_current_controller->stream = pickup_resources + ((int *)pickup_resources)[7];
@@ -63,7 +63,7 @@ void func_80056780(void)
     func_80064C18(0x46, 3, func_80065200(actor->x));
     controller_wait(300);
     field_800A1458.field44 = 0;
-    func_80081148(3);
+    wess_stop_tag(3);
     if (stage_id == 0) {
         func_80064C18(0x40, 0, 0x3F);
         overlay_target_802ECEEC();

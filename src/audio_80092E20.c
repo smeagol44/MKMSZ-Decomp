@@ -1,13 +1,13 @@
 #include "audio_filter.h"
 
-int func_80092E20(void *storage, int mode, void *arg)
+int synth_output_parameter(void *storage, int mode, void *arg)
 {
     OutputFilter *filter = storage;
     switch (mode) {
-    case 1:
+    case SYNTH_SET_INPUT:
         filter->base.input = arg;
         break;
-    case 6:
+    case SYNTH_SET_OUTPUT:
         filter->address = arg;
         break;
     }

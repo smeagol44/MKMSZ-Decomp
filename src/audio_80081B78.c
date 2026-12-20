@@ -1,7 +1,7 @@
 #include "track_params.h"
-extern void func_80081A60(int, TrackParams *);
+extern void wess_play_handle_with_params(int, TrackParams *);
 
-void func_80081B78(int id)
+void wess_play_handle(int handle)
 {
-    func_80081A60(id, 0);
+    wess_play_handle_with_params(handle, 0);
 }

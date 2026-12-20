@@ -15,7 +15,7 @@ class WorkPackageTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.picks = ["controller_remove", "func_8007CCA0", "bridge_icon_award"]
+        cls.picks = ["controller_remove", "audio_delay_samples", "bridge_icon_award"]
         cls.image, cls.plan, cls.built = workpkg.blank_image(cls.picks)
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = Path(cls.tmp.name)

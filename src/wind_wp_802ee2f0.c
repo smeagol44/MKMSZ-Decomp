@@ -4,7 +4,7 @@ extern void controller_wait(int);
 extern void scene_advance_frame(int);
 extern void func_80064D78(int);
 extern void func_80064EC8(int, int, int, void *);
-extern void func_80080D40(int value, void *record);
+extern void wess_queue_tag_update(int value, void *record);
 extern Trigger *scene_trigger;
 extern signed char wind_802F60A0;
 extern short D_802F6074[];
@@ -40,10 +40,10 @@ void wind_update_trigger_sound(void)
                 func_80064EC8(0x79, 0xF, 0, &rec);
                 playing = 1;
                 rec.volume = vol;
-                func_80080D40(0xF, &rec);
+                wess_queue_tag_update(0xF, &rec);
             } else if (vol > 0) {
                 rec.volume = vol;
-                func_80080D40(0xF, &rec);
+                wess_queue_tag_update(0xF, &rec);
             }
             if (counter++ >= 0x10)
                 counter = 1;

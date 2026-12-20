@@ -3,7 +3,7 @@ extern unsigned int wess_ticks, wess_fraction;
  * qualifier is inferred from codegen, not from a recovered declaration. */
 extern volatile unsigned int wess_elapsed;
 extern int wess_active;
-extern void func_80084718(void), func_80085C8C(void);
+extern void wess_drain_queue(void), wess_advance_tracks(void);
 
 int wess_tick_service(void)
 {
@@ -12,8 +12,8 @@ int wess_tick_service(void)
     wess_elapsed += wess_fraction >> 16;
     wess_fraction &= 0xFFFF;
     if (wess_active) {
-        func_80084718();
-        func_80085C8C();
+        wess_drain_queue();
+        wess_advance_tracks();
     }
     return 0;
 }

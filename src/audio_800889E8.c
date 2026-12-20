@@ -1,20 +1,20 @@
 #include "audio_module.h"
 
-int func_800889E8(short *input, int buffer)
+int wess_load_event_list(short *input, int buffer)
 {
     short *list;
     int total = 0;
 
     if (field_800BCE20) {
-        if (!func_80088028()) return 0;
+        if (!wess_acquire_event_stream()) return 0;
         if (*input != -1) {
             list = input;
             do {
-                total += func_80088864(*list, buffer + total);
+                total += wess_load_event(*list, buffer + total);
                 list++;
             } while (*list != -1);
         }
-        func_80088098();
+        wess_release_event_stream();
     }
     return total;
 }

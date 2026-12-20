@@ -1,4 +1,4 @@
-unsigned char func_80084924(unsigned value)
+unsigned char wess_delta_size(unsigned value)
 {
     unsigned char bytes[12];
     unsigned char *cursor = bytes;

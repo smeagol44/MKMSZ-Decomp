@@ -7,7 +7,7 @@ extern void func_80061678(void), func_80077D48(void);
 extern int func_80079A00(Controller *), func_80079C88(Controller *), func_80079F3C(Controller *);
 extern int func_8007A430(Controller *);
 extern void func_8007AA44(Controller *);
-extern void func_8007F548(void), func_80064AF4(void), func_80064AC4(void);
+extern void wess_stop_all(void), func_80064AF4(void), func_80064AC4(void);
 
 void func_800798A8(void)
 {
@@ -33,7 +33,7 @@ void func_800798A8(void)
             controller_remove(menu);
             controller_remove_masked(0, 0);
             palette_cache_reset();
-            func_8007F548();
+            wess_stop_all();
             func_80064AF4();
             func_80064AC4();
             return;

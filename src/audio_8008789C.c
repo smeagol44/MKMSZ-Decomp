@@ -1,10 +1,10 @@
 #include "audio_voice.h"
 
-void func_8008789C(SequenceVoice *voice)
+void wess_release_voice(SequenceVoice *voice)
 {
-    func_80089B10(field_800A8210, &field_800BA460[voice->index], 0);
-    func_800899C0(field_800A8210, &field_800BA460[voice->index], 0, voice->subpatch->release * 1000);
+    synth_set_voice_priority(field_800A8210, &field_800BA460[voice->index], 0);
+    synth_ramp_voice_level(field_800A8210, &field_800BA460[voice->index], 0, voice->subpatch->releaseMs * 1000);
     voice->releasing = 1;
-    voice->bit5 = 0;
-    voice->time = *field_800BCA88 + voice->subpatch->release;
+    voice->attacking = 0;
+    voice->time = *field_800BCA88 + voice->subpatch->releaseMs;
 }

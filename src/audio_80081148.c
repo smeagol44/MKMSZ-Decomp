@@ -1,6 +1,6 @@
-extern void func_80081038(int, int, int);
+extern void wess_queue_tag_stop(int, int, int);
 
-void func_80081148(int id)
+void wess_stop_tag(int tag)
 {
-    func_80081038(id, 0, 0);
+    wess_queue_tag_stop(tag, 0, 0);
 }

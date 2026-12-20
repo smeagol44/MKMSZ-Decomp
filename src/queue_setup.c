@@ -6,16 +6,16 @@ extern unsigned char field_80111EA4[], field_802ECCB0[], field_802C1C00[],
     *field_80112014;
 extern void func_8008F450(int, Queue *, void *), func_8008B430(Queue *, void *, void *),
     func_8008B770(int);
-extern int func_80087FEC(void), func_80088B10(int, int),
-    func_80088DF0(int, int, void *, int, int);
-extern int func_80088B8C(int, int, int);
+extern int wess_event_count(void), wess_measure_event_range(int, int),
+    audio_arena_allocate(int, int, void *, int, int);
+extern int wess_load_event_range(int, int, int);
 extern void arena_cold_init(void), draw_initialize_display(void),
     func_800615D8(int), func_80012E04(void);
 
 void func_800014B8(void)
 {
-    int result = func_80088DF0(0, 0, field_802ECCB0, 1, func_80088B10(0, func_80087FEC()));
-    func_80088B8C(0, func_80087FEC(), result);
+    int result = audio_arena_allocate(0, 0, field_802ECCB0, 1, wess_measure_event_range(0, wess_event_count()));
+    wess_load_event_range(0, wess_event_count(), result);
     field_8009A530 = 1;
 }
 void pad_initialize_input(void *unused)

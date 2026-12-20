@@ -1,7 +1,7 @@
 extern float field_800A8200;
 extern const float field_800B3D44, field_800B3D48;
 
-float func_800862E0(int cents)
+float wess_pitch_ratio(int cents)
 {
     float ratio = 1.0f;
     float step;

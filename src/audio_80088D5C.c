@@ -1,6 +1,6 @@
 #include "audio_synth.h"
 
-void func_80088D5C(void *address, void *after)
+void audio_insert_after(void *address, void *after)
 {
     PairLink *node = address;
     PairLink *prev = after;

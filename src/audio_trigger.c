@@ -1,12 +1,12 @@
 #include "sequence.h"
-extern void func_80080A40(int, int);
+extern void wess_play_tagged_event(int, int);
 
-void func_8007EF30(int id)
+void wess_play_event(int id)
 {
-    func_80080A40(id, 0);
+    wess_play_tagged_event(id, 0);
 }
 
-void func_8007EF50(int id, int arg)
+void wess_play_event_with_params(int id, int paramsAddress)
 {
-    func_8007EC4C(sequence_state->table->entries + id * 16, id, 0, 0, arg);
+    wess_claim_slot(sequence_state->table->entries + id, id, 0, 0, paramsAddress);
 }

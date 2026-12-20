@@ -1,10 +1,11 @@
 #include "audio_events.h"
 
-void func_80085B10(SequenceTrack *track)
+void wess_track_return(SequenceTrack *track)
 {
-    track->cursor--;
-    track->command = (unsigned char *)*track->cursor;
-    track->command = func_80084860(track->command, &track->delta);
+    track->stackTop--;
+    track->command = (unsigned char *)*track->stackTop;
+    /* Consume the encoded delta bytes, but resume at zero delay. */
+    track->command = wess_decode_delta(track->command, &track->delta);
     track->delta = 0;
-    track->bit1 = 1;
+    track->skipAdvance = 1;
 }

@@ -1,6 +1,6 @@
 #include "audio_module.h"
 
-int func_80088A94(short *input)
+int wess_forget_event_list(short *input)
 {
     short *list;
     int any = 0;
@@ -8,7 +8,7 @@ int func_80088A94(short *input)
     if (field_800BCE20) {
         list = input;
         while (*list != -1) {
-            func_800888F0(*list);
+            wess_forget_event(*list);
             any = 1;
             list++;
         }

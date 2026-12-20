@@ -18,6 +18,6 @@ typedef struct {
 
 extern PausedVoices field_800BCAF0;
 extern PausedVoices *field_800A81FC;
-extern void func_80087AD8(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
+extern void wess_select_voice(SequenceTrack *, VoiceSubpatch *, VoiceWave *, unsigned char, unsigned char);
 
 #endif

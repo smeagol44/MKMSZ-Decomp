@@ -2,23 +2,23 @@
 #include "audio_message.h"
 extern unsigned char field_800BA560[];
 
-void func_80083048(int id, int index, unsigned char first, unsigned char second)
+void wess_apply_note_on(int handle, int index, unsigned char key, unsigned char velocity)
 {
     SequenceTrack *track;
     unsigned char *saved;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
-        track = func_800817C0(id, index);
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
+        track = wess_find_reserved_track(handle, index);
         if (track) {
             saved = track->command;
             track->command = field_800BA560;
-            track->command[0] = 17;
-            track->command[1] = first;
-            track->command[2] = second;
-            field_800A7FD0[track->driver]->command17(track);
+            track->command[0] = WESS_NOTE_ON;
+            track->command[1] = key;
+            track->command[2] = velocity;
+            field_800A7FD0[track->driver]->noteOn(track);
             track->command = saved;
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

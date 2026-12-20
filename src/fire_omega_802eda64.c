@@ -50,7 +50,7 @@ void func_802EDA64(void)
     controller_wait(12);
     func_80064EC8(0x17B, slot + 0x20, 0, &sound.params);
     sound.params.field4 = 0;
-    func_80080D40(slot + 0x20, &sound);
+    wess_queue_tag_update(slot + 0x20, &sound);
     phase = *offset;
     step = g_current_controller->args[1];
     baseY = FLOOR.y;
@@ -74,7 +74,7 @@ void func_802EDA64(void)
         distance = 127 - distance;
         sound.params.field5 = func_800650EC(x);
         sound.params.field4 = distance;
-        func_80080D40(slot + 0x20, &sound);
+        wess_queue_tag_update(slot + 0x20, &sound);
         FLOOR.y = phase + baseY;
         field_802E729C[record].y = FLOOR.y + 0x3F;
         FLOOR.step = step;

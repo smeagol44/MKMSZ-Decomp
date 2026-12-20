@@ -19,7 +19,7 @@ extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800672B0(void), func_80067754(void);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
-extern void func_80080A88(int, int, int), func_80081148(int);
+extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern void func_802ED39C(void);
 extern int fortress_test_boss_hit(int *);
 extern int palette_acquire(byte *, short, short);
@@ -111,10 +111,10 @@ void fortress_run_amulet_boss(void)
     player_set_horizontal_velocity((byte *)actor, 0);
     texture_release((short)SELF->actor->texture_copy);
     SELF->actor->texture_copy = texture_acquire(0xAA, 0xC5);
-    func_80081148(1);
+    wess_stop_tag(1);
     func_80064C18(0x1EB, 0, func_80065200(SELF->actor->x));
     animation_play_phase(4);
-    func_80080A88(0x248, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x248, 1, (int)field_802C1870);
 
     /* Transfer control from the original actor to the second form. */
     BOSS->x = SELF->actor->x + 0x18B9;
@@ -279,8 +279,8 @@ void fortress_run_amulet_boss(void)
             func_80067CD0(field_802F1774, 5);
         else {
             func_80067CD0(field_802F1774, 7);
-            func_80081148(1);
-            func_80080A88(0x249, 1, (int)field_802C1870);
+            wess_stop_tag(1);
+            wess_play_tagged_event_with_params(0x249, 1, (int)field_802C1870);
             func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
         }
         stream = STREAM;
@@ -316,8 +316,8 @@ void fortress_run_amulet_boss(void)
         BOSS->z = -1;
         WINDOW.x_mode = 0;
         WINDOW.field0 = 0;
-        func_80081148(1);
-        func_80080A88(0x24A, 1, (int)field_802C1870);
+        wess_stop_tag(1);
+        wess_play_tagged_event_with_params(0x24A, 1, (int)field_802C1870);
         while (!field_802F177A)
             controller_wait(2);
         controller_wait(60);

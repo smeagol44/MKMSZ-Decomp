@@ -1,4 +1,4 @@
-int func_8007CCA0(int value, float rate)
+int audio_delay_samples(int milliseconds, float samplesPerSecond)
 {
-    return (int)(value * (rate / 1000.0f)) & ~7;
+    return (int)(milliseconds * (samplesPerSecond / 1000.0f)) & ~7;
 }

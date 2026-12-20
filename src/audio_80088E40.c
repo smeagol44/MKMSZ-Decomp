@@ -1,31 +1,31 @@
 #include "audio_synth.h"
 
-extern void func_80090368(SynthFilter *);
-extern void func_800902B0(SynthAux *, void *, int);
-extern void func_8009030C(void *, void *, int);
-extern void func_80090174(void *, AudioDma (*)(void *), void *);
+extern void synth_init_output(SynthFilter *);
+extern void synth_init_aux_bus(SynthAux *, void *, int);
+extern void synth_init_main_bus(void *, void *, int);
+extern void synth_init_sample_filter(void *, AudioDma (*)(void *), void *);
 extern int func_80090B90(void *, int, void *);
-extern void func_80090224(void *, void *);
+extern void synth_init_rate_filter(void *, void *);
 extern int func_8009207C(void *, int, void *);
-extern void func_800900BC(void *, void *);
-extern int func_8009151C(void *, int, void *);
-extern int func_80090F9C(void *, int, void *);
-extern int func_80092E20(void *, int, void *);
+extern void synth_init_voice_filter(void *, void *);
+extern int synth_voice_parameter(void *, int, void *);
+extern int synth_add_aux_input(void *, int, void *);
+extern int synth_output_parameter(void *, int, void *);
 
-#define ALLOC(count, size) ((void *)func_80088DF0(0, 0, heap, (count), (size)))
+#define ALLOC(count, size) ((void *)audio_arena_allocate(0, 0, heap, (count), (size)))
 
-void func_80088E40(void *storage, SynthConfig *config)
+void synth_build_graph(void *storage, SynthConfig *config)
 {
     Synth *synth = storage;
     void *heap = config->heap;
     SynthFilter *output;
     VoiceUnit *units;
-    Link *updates;
+    SynthUpdate *updates;
     void *inputs;
     int i;
 
     synth->players = 0;
-    synth->count = config->count4;
+    synth->voiceUnits = config->voiceUnits;
     synth->sample = 0;
     synth->nextSample = 0;
     synth->outputRate = config->outputRate;
@@ -33,19 +33,19 @@ void func_80088E40(void *storage, SynthConfig *config)
     synth->createDma = config->createDma;
 
     output = ALLOC(1, 0x1C);
-    func_80090368(output);
+    synth_init_output(output);
     synth->output = output;
     synth->aux = ALLOC(1, sizeof(SynthAux));
     synth->field40 = 1;
-    inputs = ALLOC(config->count4, sizeof(void *));
-    func_800902B0(synth->aux, inputs, config->count4);
-    synth->field30 = ALLOC(1, 0x20);
-    inputs = ALLOC(config->count4, sizeof(void *));
-    func_8009030C(synth->field30, inputs, config->count4);
+    inputs = ALLOC(config->voiceUnits, sizeof(void *));
+    synth_init_aux_bus(synth->aux, inputs, config->voiceUnits);
+    synth->mainBus = ALLOC(1, sizeof(SynthBus));
+    inputs = ALLOC(config->voiceUnits, sizeof(void *));
+    synth_init_main_bus(synth->mainBus, inputs, config->voiceUnits);
     if (config->mode)
-        func_80089B20(synth, 0, config, heap);
+        synth_attach_effect(synth, 0, config, heap);
     else
-        func_80091E60(synth->field30, 2, synth->aux);
+        synth_add_main_input(synth->mainBus, SYNTH_ADD_INPUT, synth->aux);
 
     synth->available.next = 0;
     synth->available.prev = 0;
@@ -53,26 +53,26 @@ void func_80088E40(void *storage, SynthConfig *config)
     synth->pending.prev = 0;
     synth->active.next = 0;
     synth->active.prev = 0;
-    units = ALLOC(config->count4, sizeof(VoiceUnit));
-    for (i = 0; i < config->count4; i++) {
+    units = ALLOC(config->voiceUnits, sizeof(VoiceUnit));
+    for (i = 0; i < config->voiceUnits; i++) {
         VoiceUnit *unit = &units[i];
-        func_80088D5C(unit, &synth->available);
+        audio_insert_after(unit, &synth->available);
         unit->voice = 0;
-        func_80090174(unit->data10, synth->createDma, heap);
-        func_80090B90(unit->data10, 1, 0);
-        func_80090224(unit->data58, heap);
-        func_8009207C(unit->data58, 1, unit->data10);
-        func_800900BC(unit->data8C, heap);
-        func_8009151C(unit->data8C, 1, unit->data58);
-        func_80090F9C(synth->aux, 2, unit->data8C);
-        unit->filter = (SynthFilter *)unit->data8C;
+        synth_init_sample_filter(unit->sampleFilter, synth->createDma, heap);
+        func_80090B90(unit->sampleFilter, SYNTH_SET_INPUT, 0);
+        synth_init_rate_filter(unit->rateFilter, heap);
+        func_8009207C(unit->rateFilter, SYNTH_SET_INPUT, unit->sampleFilter);
+        synth_init_voice_filter(unit->voiceFilter, heap);
+        synth_voice_parameter(unit->voiceFilter, SYNTH_SET_INPUT, unit->rateFilter);
+        synth_add_aux_input(synth->aux, SYNTH_ADD_INPUT, unit->voiceFilter);
+        unit->filter = (SynthFilter *)unit->voiceFilter;
     }
-    func_80092E20(output, 1, synth->field30);
-    updates = ALLOC(config->count8, sizeof(Link));
-    synth->head = 0;
-    for (i = 0; i < config->count8; i++) {
-        updates[i].next = synth->head;
-        synth->head = &updates[i];
+    synth_output_parameter(output, SYNTH_SET_INPUT, synth->mainBus);
+    updates = ALLOC(config->updateSlots, sizeof(SynthUpdate));
+    synth->freeUpdates = 0;
+    for (i = 0; i < config->updateSlots; i++) {
+        updates[i].next = synth->freeUpdates;
+        synth->freeUpdates = &updates[i];
     }
     synth->heap = heap;
 }

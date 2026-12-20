@@ -1,6 +1,6 @@
 #include "audio_voice.h"
 
-void func_80087AD8(SequenceTrack *track, VoiceSubpatch *subpatch, VoiceWave *wave,
+void wess_select_voice(SequenceTrack *track, VoiceSubpatch *subpatch, VoiceWave *wave,
                    unsigned char key, unsigned char velocity)
 {
     static int count, replace;
@@ -16,11 +16,13 @@ void func_80087AD8(SequenceTrack *track, VoiceSubpatch *subpatch, VoiceWave *wav
     replace = 0;
     while (count--) {
         if (!voice->active) {
-            func_80087614(voice, track, subpatch, wave, key, velocity);
+            wess_bind_voice(voice, track, subpatch, wave, key, velocity);
             replace = 0;
             break;
         }
         if (voice->priority <= subpatch->priority) {
+            /* Release and time can displace a lower-priority candidate.
+             * The comparison here is deliberately not limited to ties. */
             if (voice->priority < priority) {
                 replace = 1;
                 priority = voice->priority;
@@ -50,7 +52,7 @@ void func_80087AD8(SequenceTrack *track, VoiceSubpatch *subpatch, VoiceWave *wav
         voice++;
     }
     if (replace) {
-        func_800876C4(best);
-        func_80087614(best, track, subpatch, wave, key, velocity);
+        wess_retire_voice(best);
+        wess_bind_voice(best, track, subpatch, wave, key, velocity);
     }
 }

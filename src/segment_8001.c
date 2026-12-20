@@ -8,7 +8,7 @@ extern int stage_id;
 extern void func_80016300();
 extern int field_8009A91C;
 extern int field_800C11E0;
-extern void func_800807D4(int);
+extern void wess_queue_global_resume(int);
 extern short field_800C11AA;
 extern short scheduler_mode;
 
@@ -42,7 +42,7 @@ void func_80015428(void)
     if (scheduler_mode == 1)
 {
         field_802ECE18 = 2;
-        func_800807D4(1);
+        wess_queue_global_resume(1);
         scheduler_mode = 0;
         field_800C11AA = 0;
     }

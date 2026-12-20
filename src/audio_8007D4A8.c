@@ -7,12 +7,12 @@ extern int field_800A8004;
 extern char field_80098340[];
 extern char D_80098270[], D_80098340[], field_800A94D0[];
 extern unsigned char field_800B3D04[];
-extern void func_8007D860(void);
+extern void audio_recycle_dma(void);
 extern int func_8008A500(void *, unsigned);
 extern unsigned func_8008A3C0(void);
-extern AudioCommand *func_8008910C(AudioCommand *, unsigned *, unsigned, int);
+extern AudioCommand *synth_render_frame(AudioCommand *, unsigned *, unsigned, int);
 
-int func_8007D4A8(AudioFrame *frame)
+int audio_build_task(AudioFrame *frame)
 {
     unsigned unusedFrameWord;
     unsigned output;
@@ -20,16 +20,17 @@ int func_8007D4A8(AudioFrame *frame)
     unsigned count;
     unsigned framePadding[2];
 
-    func_8007D860();
+    audio_recycle_dma();
     output = func_8008FAC0(frame->samples);
     if (field_800A7F70) {
         /* The original ignores a full AI FIFO. */
         func_8008A500(field_800A7F70->samples, field_800A7F70->length * 4);
     }
+    /* AI reports bytes remaining. Each PCM frame uses four bytes. */
     frame->length = ((field_800BA454 - (func_8008A3C0() >> 2) + field_800A8004) & 0xFFF0) + 16;
     if (frame->length < field_800BA450) frame->length = field_800BA450;
-    end = func_8008910C(field_800BA3E0.commands[field_800A7F68], &count, output, frame->length);
-    if (count > field_800BA45C) func_80083B7C(field_800B3D04, 0, 0);
+    end = synth_render_frame(field_800BA3E0.commands[field_800A7F68], &count, output, frame->length);
+    if (count > field_800BA45C) audio_report_diagnostic(field_800B3D04, 0, 0);
 
     frame->task.type = 2;
     frame->task.flags = 0;

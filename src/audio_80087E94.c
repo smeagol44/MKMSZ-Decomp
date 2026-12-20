@@ -1,6 +1,6 @@
 #include "audio_voice.h"
 
-void func_80087E94(SequenceTrack *track)
+void wess_note_off(SequenceTrack *track)
 {
     static int count;
     static SequenceVoice *voice;
@@ -12,10 +12,10 @@ void func_80087E94(SequenceTrack *track)
         if (voice->active && !voice->releasing &&
             track->command[1] == *(unsigned char *)&voice->key &&
             voice->trackIndex == track->index) {
-            if (track->bit0) {
-                func_8008789C(voice);
+            if (track->releaseOnKeyUp) {
+                wess_release_voice(voice);
             } else {
-                voice->field7 = 1;
+                voice->pendingRelease = 1;
             }
         }
         ++voice;

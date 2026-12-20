@@ -1,6 +1,6 @@
-extern void func_8007F458(int, int);
+extern void wess_queue_global_stop(int, int);
 
-void func_8007F548(void)
+void wess_stop_all(void)
 {
-    func_8007F458(0, 0);
+    wess_queue_global_stop(0, 0);
 }

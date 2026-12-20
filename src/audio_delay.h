@@ -33,10 +33,10 @@ typedef struct DelaySection {
 typedef char check_delay[(sizeof(DelayBuffer) == 0x2C && sizeof(DelayCoefficients) == 0x30 &&
                           sizeof(DelaySection) == 0x28) ? 1 : -1];
 
-extern AudioCommand *func_800926F4(DelayBuffer *, DelaySection *, int, int, AudioCommand *);
-extern AudioCommand *func_80092BEC(DelayCoefficients *, int, int, AudioCommand *);
-extern float func_80092C88(DelaySection *, int);
-extern AudioCommand *func_8009290C(DelayBuffer *, unsigned, int, int, AudioCommand *);
-extern AudioCommand *func_80092A7C(DelayBuffer *, unsigned, int, int, AudioCommand *);
+extern AudioCommand *synth_pull_delay_section(DelayBuffer *, DelaySection *, int, int, AudioCommand *);
+extern AudioCommand *synth_filter_delay(DelayCoefficients *, int, int, AudioCommand *);
+extern float synth_advance_delay_phase(DelaySection *, int);
+extern AudioCommand *synth_load_delay_ring(DelayBuffer *, unsigned, int, int, AudioCommand *);
+extern AudioCommand *synth_save_delay_ring(DelayBuffer *, unsigned, int, int, AudioCommand *);
 
 #endif
