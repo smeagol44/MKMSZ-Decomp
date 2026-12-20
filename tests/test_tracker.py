@@ -114,6 +114,27 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(tracker.pairs(none)["leads"], [])
         self.assertEqual(tracker.holds(none), [])
 
+    def test_sensitive_paths_and_unknown_receipt_fields(self):
+        for path in ("/home/example/input", r"C:\Users\example\input"):
+            with self.assertRaisesRegex(ValueError, "private path"):
+                tracker.serialize(dict(path=path))
+        example = tracker.receipts()
+        example["suite"]["unreviewed"] = "unexpected"
+        with patch.object(Path, "read_text", return_value=json.dumps(example)):
+            self.assertIsNone(tracker.optional("invalid receipt", tracker.receipts))
+
+    def test_public_metadata_is_limited_to_this_revision(self):
+        expected = self.data["sha"]
+        runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},
+                {"head_sha": "0"*40, "id": 8, "conclusion": "failure"}]
+        prs = [{"number": 10, "draft": True, "body": "private"}]
+        from io import BytesIO
+        fixtures = [BytesIO(json.dumps(raw).encode()) for raw in (prs, {"workflow_runs": runs})]
+        with patch.object(tracker.urllib.request, "urlopen", side_effect=fixtures):
+            activity = tracker.github(expected)
+        self.assertEqual(activity["prs"], [dict(number=10, draft=True)])
+        self.assertEqual(activity["runs"], [dict(id=7, result="success")])
+
     def test_preview_cannot_publish(self):
         with patch.dict(os.environ, GITHUB_REF="refs/pull/99/merge"):
             with self.assertRaisesRegex(ValueError, "clean main"):

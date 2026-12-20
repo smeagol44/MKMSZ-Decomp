@@ -39,6 +39,9 @@ def exercise(browser, width):
     assert get("#hits tr").count() > 1
     assert get("#work article").count() == 2
     get("#map-panel").screenshot(path=SCREENS/f"map-{width}.png")
+    if width == 1440:
+        for section in ("engineering", "research", "activity", "explorer"):
+            get("#" + section).screenshot(path=SCREENS/f"{section}.png")
     get("#mix-mode button").last.click()
     assert "ROM bytes" in get("#donut").inner_text()
     get("#history-mode button").last.click()
@@ -59,6 +62,9 @@ def exercise(browser, width):
     assert get("#hits tr").count() == 1 and get("#detail a").count() == 1
     get("#query").fill("<script>")
     assert "No results" in get("#hits").inner_text()
+    get("#reset").click()
+    get("#ranges button").first.click()
+    assert get("#all").is_visible() and "Unresolved" in get("#detail").inner_text()
     get("#reset").click()
     get("#next").click()
     assert get("#pages").inner_text().startswith("2 /")

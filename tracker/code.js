@@ -101,6 +101,10 @@ function explorer() {
     map.querySelectorAll(".map-label").forEach(button => {
       const box = scopes.find(s => s.id === button.dataset.scope).box;
       button.hidden = false;
+      button.textContent = title(button.dataset.scope);
+      if (box[2]/data.map[2]*map.clientWidth < button.offsetWidth+3) {
+        button.textContent = button.textContent.slice(0,3) + ".";
+      }
       button.hidden = box[2]/data.map[2]*map.clientWidth < button.offsetWidth+3 ||
         box[3]/data.map[3]*map.clientHeight < button.offsetHeight+3;
     });

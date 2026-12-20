@@ -4,6 +4,7 @@ import ast
 from collections import Counter
 from datetime import datetime, timezone
 import json
+from http.client import HTTPException
 import os
 from pathlib import Path
 import re
@@ -39,7 +40,7 @@ def optional(name, reader):
     """Fail closed for an absent, malformed or stale auxiliary data set."""
     try:
         return reader()
-    except (OSError, ValueError, KeyError, IndexError, TypeError, SyntaxError, AttributeError) as exc:
+    except (OSError, HTTPException, ValueError, KeyError, IndexError, TypeError, SyntaxError, AttributeError) as exc:
         print(f"{name} unavailable ({type(exc).__name__})", file=sys.stderr)
         return None
 
@@ -156,7 +157,15 @@ def check_evidence(manifest, scopes, total):
             aliases += start in sdk
             sdk[start] = item
     census = json.loads(Path("config/census.json").read_text())
-    c = census["total"]
+    required = ("strong", "direct", "linked_roots", "linked_bytes", "flow_bytes",
+                "reviewed_functions", "reviewed_bytes", "matching_outside_flow")
+    c = {key: census["total"][key] for key in (*required, "bytes", "entries")}
+    require(all(type(c[key]) is int and c[key] >= 0 for key in required), "census measurement")
+    require(set(c["entries"]) <= {"confirmed", "direct_or_documented", "address", "after_return"},
+            "review new census evidence classes")
+    for field in ("entries", "bytes"):
+        require(all(re.fullmatch(IDENT, k) and type(v) is int and v >= 0 for k, v in c[field].items()),
+                "census categories")
     for s in scopes:
         require(sum(census[s["id"]]["bytes"].values()) == s["size"], "census scope drift")
     for field in ("entries", "bytes"):
@@ -274,8 +283,19 @@ def switches():
 
 def receipts():
     data = json.loads((SITE / "records/evidence.json").read_text())
-    require(set(data) == {"build", "regression", "audit", "behavior", "midway"}, "receipt groups")
-    for name in ("build", "regression", "audit"):
+    require(set(data) == {"build", "suite", "regression", "audit", "behavior", "midway"}, "receipt groups")
+    fields = {
+        "build": {"revision", "pr", "observed", "method", "results", "checks"},
+        "suite": {"revision", "observed", "run", "method", "passed", "failed", "skipped", "errors"},
+        "regression": {"revision", "report", "method", "exe", "sectors", "files", "overlays"},
+        "audit": {"revision", "report", "method", "units", "findings", "host"},
+    }
+    for name, expected in fields.items():
+        require(set(data[name]) == expected, "unexpected receipt fields")
+        stamp = data[name].get("observed")
+        if stamp is not None:
+            require(stamp.endswith("Z") and datetime.fromisoformat(stamp).tzinfo is not None, "UTC timestamp")
+    for name in fields:
         r = data[name]
         require(re.fullmatch("[a-f0-9]{40}", r["revision"]) and r["method"], "missing provenance")
     build = data["build"]
@@ -283,11 +303,17 @@ def receipts():
             and all(v in ("identical", "different", "not run", None) for v in build["results"].values())
             and isinstance(build["checks"], list), "build result")
     reg = data["regression"]
-    for k in ("passed", "failed", "skipped", "errors", "exe", "sectors", "files", "overlays"):
+    suite = data["suite"]
+    require(type(suite["run"]) is int and suite["run"] > 0, "missing test run")
+    for k in ("passed", "failed", "skipped", "errors"):
+        require(suite[k] is None or type(suite[k]) is int and suite[k] >= 0, "invalid test count")
+    for k in ("exe", "sectors", "files", "overlays"):
         require(reg[k] is None or type(reg[k]) is int and reg[k] >= 0, "invalid measurement")
     audit = data["audit"]
     require(audit["units"] > 0 and isinstance(audit["findings"], dict) and
-            all(len(pair) == 2 for pair in audit["host"].values()), "audit measurements")
+            all(type(n) is int and n >= 0 for n in audit["findings"].values()) and
+            all(isinstance(pair, list) and len(pair) == 2 and all(type(n) is int and n >= 0 for n in pair)
+                for pair in audit["host"].values()), "audit measurements")
     paths = [reg["report"], audit["report"]]
     for name, length in (("behavior", 5), ("midway", 4)):
         for row in data[name]:
@@ -344,6 +370,8 @@ def snapshot(published=False, enrich=False):
 def serialize(data):
     # External script works over file:// too. No HTML parsing or interpolation of script text.
     raw = json.dumps(data, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+    require(not re.search(r"/(?:home|Users|workspace|tmp|private|root)/|[A-Za-z]:\\\\|github_pat_|gh[pousr]_[a-zA-Z0-9]{30,}", raw),
+            "private path or credential in snapshot")
     return "window.SNAPSHOT=" + raw.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026") + ";\n"
 
 

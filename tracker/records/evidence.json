@@ -7,14 +7,20 @@
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
     "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Prior reports preserved against the preceding batch, 00d9549 and c4710c7"]
   },
+  "suite": {
+    "revision": "4564ca694de7e5c6f5c1a70c12767567c7d0804c",
+    "observed": "2026-12-19T15:13:09Z",
+    "run": 50503041655,
+    "method": "make test · media-free · Python unittest",
+    "passed": 211,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
   "regression": {
     "revision": "913fcc8a910455d9865f541ffcc31e17c09c2469",
     "report": "docs/omega3-validation.md",
-    "method": "make test · intake",
-    "passed": 146,
-    "failed": null,
-    "skipped": null,
-    "errors": null,
+    "method": "make ps1 · make ps1-track · Ghidra stage analysis",
     "exe": 821248,
     "sectors": 228991,
     "files": 183,

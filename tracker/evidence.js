@@ -76,8 +76,8 @@ function holdPanel() {
     tableOf(columns,holds.slice(0,6).map(row)) +
     (holds.length>6 ? fold("Other review notes ("+(holds.length-6)+")",tableOf(columns,holds.slice(6).map(row))) : "") +
     `<p>${source("docs/omega6.md","Omega VI trials")} reproduced three isolated matches with unresolved contracts.
-    Fire’s exclusive range omits a detached 24-byte tail. ${source("docs/omega2-parameters.md","Two selector trials")} remain in assembly.
-    Neither group earns credit.</p>`;
+    Fire’s exclusive range omits a detached 24-byte tail. ${source("docs/omega2-parameters.md","The selector review")} documented two further exclusions.
+    Historical trials receive no credit here.</p>`;
 }
 
 function checksPanel() {
@@ -85,13 +85,14 @@ function checksPanel() {
   let html = `<p><span class="good">Snapshot checks passed</span> · partition, digest keys, census totals, milestone tip and README graphics.</p>
     <p>${c.duplicate_sdk} repeated SDK records reconciled. ${c.local_sdk} local SDK overlap counted once. Compiled digest preservation requires a private build.</p>`;
   if (!receipt) return html + unknown;
-  const b = receipt.build, r = receipt.regression;
+  const b = receipt.build, r = receipt.suite;
   return html + `<h4>N64 · ${esc(b.method)}</h4>
     <p><span class="warn">Historical</span> · ${commit(b.revision)} · ${pr(b.pr)} · ${date(b.observed)}</p>` +
     metrics(Object.entries(b.results).map(([k,v])=>[esc(k),v === "different" ? '<span class="bad">Different</span>' : esc(v || "Unknown")])) +
     `<p>${b.checks.map(esc).join(". ")}.</p>` +
-    fold("Last recorded test breakdown",historical(r) +
-      `<p>${esc(r.method)} · media-free</p>` +
+    fold("Recorded tests · " + fmt(r.passed) + " passed",
+      `<p><span class="warn">Historical</span> · ${commit(r.revision)} · ${link("actions/runs/"+r.run,"Check run")} · ${date(r.observed)}</p>` +
+      `<p>${esc(r.method)}</p>` +
       metrics(["passed","failed","skipped","errors"].map(k=>[k,fmt(r[k])]))) +
     `<p>Current private-media runs are unreported. CI and independent technical review are separate.</p>`;
 }
