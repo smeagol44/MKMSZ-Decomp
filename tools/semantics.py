@@ -56,6 +56,22 @@ def migrations(path=RENAMES):
     return result
 
 
+def historical_digests():
+    """Reconstruct the exact old spelling for frozen pre-IX prefix checks.
+
+    Replace only whole, byte-identical records, including scope, digest and
+    newline. An altered hash, different bank, extra space or reordered line
+    still fails the original frozen prefix SHA-256. Production builds and
+    report verification always read the current file directly.
+    """
+    def line(r, field):
+        return f'{r["sha256"]} {r["scope"]}/{r[field]}\n'.encode("ascii")
+
+    previous = {line(r, "name"): line(r, "previous") for r in migrations().values()}
+    lines = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
+    return [previous.get(raw, raw) for raw in lines]
+
+
 def evidence(path):
     require(re.fullmatch(r"(?:docs|tools|src|ps1)/(?:[\w-]+/)*[\w.-]+\.(?:md|py|tsv|h|c)", path)
             and Path(path).is_file(), f"missing or unsafe evidence {path}")
