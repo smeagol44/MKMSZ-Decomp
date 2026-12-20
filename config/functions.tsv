@@ -2109,3 +2109,6 @@ start	end	unit	name	status	compiler	scope
 80024878	80024B00	split_vector	transform_split_words	match	gcc	global
 800786C0	80078A18	save_list	save_draw_list	match	gcc	global
 8002EBE0	8002EC78	actor_stride	actor_set_stride	match	gcc	global
+80023180	8002365C	scroll_panels	panel_scroll_bidirectional	match	gcc	global
+8002365C	80023A98	scroll_panels	panel_scroll_forward	match	gcc	global
+800167D8	80016B10	opponent_camera	camera_track_opponent	match	gcc	global

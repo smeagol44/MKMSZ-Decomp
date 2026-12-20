@@ -394,3 +394,88 @@ void func_80022C58(Book *book, Entry *entries, int index)
     texture_release(tex3);
     palette_release(palette);
 }
+
+/* Book 10 uses time -5 only at indices 3 through 6. These are all
+ * the initializers in the ROM. The second acquisition succeeds before
+ * the width store on each stock visit (see trace_panel_resources.py).
+ * Keep the zero y offset before the switch and the two x offsets as
+ * locals for GCC's loop induction and spill choices. */
+void panel_scroll_bidirectional(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    int tex1, tex2, stop, delta, prev, count, scroll, i, j, z, right, top, left;
+    Prim *p;
+    int x0, y0, x1, y1;
+    tex1 = texture_acquire(256, 120);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3D5E0), tex1, 256, 120);
+    drain_image_uploads(1);
+    field_800EEB8C = field_80112014;
+    tex2 = texture_acquire(44, 120);
+    textures[tex2].draw_w = 44;
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3EF3C), tex2, 44, 120);
+    drain_image_uploads(1);
+    field_800EEB8C = field_80112014;
+    prev = -1;
+    top = 0;
+    switch (index) {
+    case 3: scroll = 0; stop = 117; delta = 1; break;
+    case 4: scroll = 117; stop = 117; delta = 1; break;
+    case 5: scroll = 117; stop = 60; delta = -1; break;
+    case 6: scroll = 60; stop = 0; delta = -1; break;
+    }
+    right = 256;
+    left = 0;
+    for (count = 599; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        func_80020384(tex1, entries[index].palette - 0x80,
+                      left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
+        func_80020384(tex2, entries[index].palette - 0x80,
+                      right - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
+        DRAW_MASKS();
+        if (scroll != stop) scroll += delta;
+        controller_wait(2);
+    }
+    texture_release(tex1);
+    texture_release(tex2);
+}
+
+/* Book 10, page 7 (time -6) uses a wider second image. */
+void panel_scroll_forward(Book *book, Entry *entries, int index)
+{
+    byte color[4][4];
+    int tex1, tex2, stop, delta, prev, count, scroll, i, j, z, right, top, left;
+    Prim *p;
+    int x0, y0, x1, y1;
+    prev = -1;
+    tex1 = texture_acquire(256, 120);
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x3F384), tex1, 256, 120);
+    drain_image_uploads(1);
+    field_800EEB8C = field_80112014;
+    tex2 = texture_acquire(72, 120);
+    textures[tex2].draw_w = 72;
+    queue_image_upload(1, PANEL_IMAGE(entries[index].base + 0x40C60), tex2, 72, 120);
+    drain_image_uploads(1);
+    field_800EEB8C = field_80112014;
+    scroll = 0;
+    stop = 145;
+    delta = 1;
+    right = 256;
+    left = 0;
+    top = 0;
+    for (count = 599; count != -1; count--) {
+        if ((field_800BF2EE & 2) && !(prev & 2)) break;
+        prev = field_800BF2EE;
+        DRAW_LINES();
+        func_80020384(tex1, entries[index].palette - 0x80,
+                      left - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
+        func_80020384(tex2, entries[index].palette - 0x80,
+                      right - scroll + 0x44, top + 25, 5, -1, 0x0C084000);
+        DRAW_MASKS();
+        if (scroll != stop) scroll += delta;
+        controller_wait(2);
+    }
+    texture_release(tex1);
+    texture_release(tex2);
+}

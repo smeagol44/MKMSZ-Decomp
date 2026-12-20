@@ -4,7 +4,7 @@ extern Controller *controller_find_masked(u16 type, u16 mask);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void func_80064D78(int);
 extern signed char func_80064FA4(void);
-extern void func_800167D8(void);
+extern void camera_track_opponent(void);
 extern void func_8004889C(void);
 
 void func_8000B8A0(void)
@@ -15,7 +15,7 @@ void func_8000B8A0(void)
     if (g_current_controller->actor->field78 == 12) {
         func_80064D78(0x14A);
         gameplay_sfx_wrapper(0x14A, 0, func_80064FA4());
-        c = controller_clone_alloc(0x51, func_800167D8);
+        c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 600;
         *(int *)&c->field684 = 750;
     }
@@ -30,13 +30,13 @@ void func_8000B8A0(void)
     }
     t = g_current_controller->actor->field78;
     if (t == 11 || t == 27 || t == 29) {
-        c = controller_clone_alloc(0x51, func_800167D8);
+        c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 0x200;
         *(int *)&c->field684 = 800;
     }
     t = g_current_controller->actor->field78;
     if (t == 13 || t == 28 || t == 19) {
-        c = controller_clone_alloc(0x51, func_800167D8);
+        c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 0x200;
         *(int *)&c->field684 = 600;
     }

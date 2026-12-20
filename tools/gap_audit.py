@@ -32,8 +32,6 @@ NOTES = {
     ("global", "8007DEE8"): "entry:omega",
     ("global", "8001A60C"): "incoming-s3:omega2",
     ("global", "8005BFB0"): "incoming-fp:omega",
-    ("global", "80023180"): "texture-index:omega",
-    ("global", "8002365C"): "texture-index:omega",
     ("global", "80090FD0"): "ownership:omega2",
     ("global", "80091004"): "ownership:omega2",
     ("overlay_fire", "802EE210"): "clone:omega",

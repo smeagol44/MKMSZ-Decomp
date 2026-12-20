@@ -27,8 +27,8 @@ extern void func_80021EB4(Book *, Entry *, int);
 extern void func_800223C0(Book *, Entry *, int);
 extern void func_800228B8(Book *, Entry *, int);
 extern void func_80022C58(Book *, Entry *, int);
-extern void func_80023180(Book *, Entry *, int);
-extern void func_8002365C(Book *, Entry *, int);
+extern void panel_scroll_bidirectional(Book *, Entry *, int);
+extern void panel_scroll_forward(Book *, Entry *, int);
 
 extern Book *field_8009E94C[];
 
@@ -97,8 +97,8 @@ void func_80023A98(short id)
                 case -8: func_800219A8(book, entries, index); break;
                 case -9: func_80021EB4(book, entries, index); break;
                 case -4: func_80022C58(book, entries, index); break;
-                case -5: func_80023180(book, entries, index); break;
-                case -6: func_8002365C(book, entries, index); break;
+                case -5: panel_scroll_bidirectional(book, entries, index); break;
+                case -6: panel_scroll_forward(book, entries, index); break;
                 case -10: func_800223C0(book, entries, index); break;
                 case -11: func_800228B8(book, entries, index); break;
                 }

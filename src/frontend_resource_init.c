@@ -21,7 +21,7 @@ extern byte field_800BF2E4;
 extern short field_800C11B2;
 extern int field_800C11FC;
 extern int field_800EEC1C;
-extern int field_80111E10;
+extern int field_80111E10[3];
 extern int field_80111E14;
 extern int field_80111E1C;
 extern int field_80111E20;
@@ -86,7 +86,7 @@ void func_80016B10(void)
     D_801AE43C = 0x7FFF0000;
     field_80111E1C = 0x80010000;
     field_80111E20 = 0x7FFF0000;
-    field_80111E10 = 0x80010000;
+    field_80111E10[0] = 0x80010000;
     field_80111E14 = 0x7FFF0000;
     field_802E72C8 = 0;
     field_800EEC1C = 0;
