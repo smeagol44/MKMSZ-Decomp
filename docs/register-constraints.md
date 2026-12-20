@@ -72,6 +72,8 @@ remain separate checks.
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
+| global/8005499C | [func_8005499C](../src/segment_wp_8005499c.c) | `incoming=$20 :"=r"(incoming)` | State. Four stores require writable words at incoming s4 + 0x690 through + 0x69C. The caller forwards s4 without defining it locally. |
+| global/80054A08 | [func_80054A08](../src/segment_wp_80054a08.c) | `incoming=$3 side=$2 :"=r"(incoming):"r"(a)` | State. The low half of incoming v1 is signed for the placement test in v0. The actor input preserves the preceding load. |
 | global/8005BFB0 | [gameplay_hud](../src/gameplay_hud.c) | `incoming=$30 :"=r"(incoming)` | State. Before the first update the pixel Y test reads fp. The equality path redundantly writes the initial motion and velocity. Later passes compare the previous pixel Y. |
 | global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
 | global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |

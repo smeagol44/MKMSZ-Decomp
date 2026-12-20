@@ -124,3 +124,47 @@ functions in [this unit](../src/scale_triples.c). A local bounded test
 repeated the 48-byte Omega VII buffer check for this N64/PS1 pair with
 all 256 offsets and the same factors plus −0x1234567, passing all 2,816
 cases on each machine.
+
+## Global 80054880–80054994 and two existing callees
+
+The [N64 entry](../src/airborne_pair.c) occupies 276 unshared bytes
+between the complete return of 8005480C and the stub at 80054994,
+also called independently at 80054AF4. No direct stock entry use was
+located. The independent PS1 resident interval 8005F288–8005F40C has
+the same initial actor capture, helper call, displacement 0x1CCCC,
+phase −0x10EB85, step 0x52B8, stream 30, rate 15 and wait loop.
+Both pass the actor and five more words (13, 13, 0x8000, 5, −1) to
+airborne motion. Both sign-extend the integer part of Y and install
+the adjacent partner on the linked controller. The PS1 sound path
+then differs. Each build has the same sequence of a stub, a four-word
+helper and that partner after the return.
+
+- The first call passes the incoming argument words through untouched.
+  At N64 8005499C and PS1 8005F414, the [helper](../src/segment_wp_8005499c.c)
+  saves those words and s4, calls masked removal and writes the words
+  through the **incoming** s4. The stores in register order target
+  +690, +69C, +698, +694 on N64, and +390, +39C, +398, +394 on PS1.
+  This same 0x300 shift separates controller fields in the callers.
+  The precondition is an aligned writable block still valid at the
+  stores. No route proving the owner of that block is known. In
+  particular the code does not load s4 from the current controller.
+- The [partner](../src/segment_wp_80054a08.c), N64 80054A08 and PS1
+  8005F480, compares signed low v1 against 160. It sets the integer
+  part of X to 262 below that threshold or 57 otherwise, and Y to
+  239. The caller installs this address rather than calling it
+  directly. There is no evidence for a formal v1 parameter.
+
+The [constraints](register-constraints.md) replace two uninitialized
+C reads in existing matches. The [paired probe](../tools/trace_effect_pairs.py)
+runs both caller prefixes through their actual four-word helpers,
+intercepts masked removal and the motion callees, and stops at
+installation. Two distinct synthetic s4 destinations and six v1 test
+values passed on both builds. This verifies the register dependencies
+and observable stores. It does not establish that gameplay supplies a
+valid s4 or that either routine runs in a particular encounter.
+
+```sh
+python3 tools/trial.py "$ROM" airborne_pair segment_wp_8005499c segment_wp_80054a08 scale_triples
+python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
+python3 tools/register_constraints.py
+```

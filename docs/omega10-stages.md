@@ -96,3 +96,60 @@ python3 tools/trial.py "$ROM" earth_slots earth_palette fortress_death_trigger \
     segment_wp_8004e12c uppercut_particles fortress_lifts fortress_encounters resources
 python3 tools/register_constraints.py
 ```
+
+## Earth flying monk
+
+[802EDF50–802EECAC](../src/earth_monk.c) implements the type-0x19 process
+identified in the [registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
+and [Earth catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md).
+[The single](../src/earth_omega_802f029c.c) and [paired](../src/earth_b.c)
+launchers supply the variant, fixed-point origin X, pixel Y and horizontal
+radius in inherited words +6F4 through +700. The process selects one of
+two five-offset tables, acquires two palettes, a texture and an actor,
+and unwinds earlier acquisitions on the corresponding negative or null
+tests. The 20-byte sound record follows the [existing mask contract](task12.md).
+
+The [contact tick](../src/earth_wp_802ed7a4.c) restores health to 0xA6
+during flight. Both it and the main process use the [same reaction
+protocol](../src/earth_monk.h). Clear the old backlink when present,
+pass the parent through +710, attempt a class-0x15 clone and save the
+actual list successor at +70C. This can be zero or a preexisting
+successor. The attack also attempts a second clone. The 18 two-tick
+steps replace one flight step and only advance the animation once.
+The fade loops skip the contact tick. A changed health word during or
+at the end of disappearance transfers to 802EDCB8 with argument 1,
+and after reappearance with argument 0. This leaves the separate
+allocation questions in the reaction and death routines open.
+
+The N64 probe in `stage_peers.py` checks three synthetic negative resource
+returns and an actual empty actor pool, including release order. For
+both variants it exercises both sides of the attack, real empty-pool
+clone failures, the retained successor, sound record reuse, wait and
+advance counts, and both death transfers. It models the player, stream,
+sound, time, contact tick and successful resource calls. These tests
+check branches in the original process without predicting the frequency
+of any outcome in play.
+
+The closed reachable extent ends at 802EEC78 with a back edge to
+802EE218. The remaining 52 bytes before the next maintained entry
+restore ra, fp and s7 through s0, unwind the 0xB0 frame and return.
+The work-package tail scan found no outside reference. GCC emits the
+entire range. The single 120-tick wait uses its own loop block to retain
+the argument scheduling. Adding loop wrappers to the shared flight
+steps changes saved-register assignment.
+
+The apparently redundant previous-motion read has independent evidence.
+N64 stores the initial value at sp+74, reloads it at 802EE6BC and
+overwrites the slot at 802EE6C4. The corresponding PS1 Earth flight
+loop has the same pursuit limits and XOR 1 at 8013267C–801326FC.
+It initializes sp+68 at 80132538, skips the old-value load at 80132994
+if motion is zero and stores the current word at 801329B0 either way.
+The loaded register is overwritten before use. A conditional replacement
+followed by an unconditional one preserves that shape in C. Removing
+the conditional loses 12 bytes and changes the frame size. No additional
+gameplay effect or original source spelling is inferred.
+
+```sh
+python3 tools/trial.py "$ROM" earth_monk earth_wp_802ed7a4 earth_omega_802f029c earth_b
+python3 tools/stage_peers.py "$ROM" "$PS1_ZIP"
+```

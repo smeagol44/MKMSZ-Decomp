@@ -42,7 +42,7 @@ class Stage:
     def get(self, address, size=4):
         return int.from_bytes(self.cpu.mem_read(phys(address), size), self.order)
 
-    def run(self, entry, stubs=None, stop=RETURN):
+    def run(self, entry, stubs=None, stop=RETURN, count=1000):
         def hook(cpu, pc, *_):
             if stubs and pc in stubs:
                 result = stubs[pc](*(cpu.reg_read(r) for r in ARGS))
@@ -51,7 +51,7 @@ class Stage:
 
         self.cpu.reg_write(UC_MIPS_REG_RA, RETURN)
         self.cpu.hook_add(UC_HOOK_CODE, hook)
-        self.cpu.emu_start(entry, stop, count=1000)
+        self.cpu.emu_start(entry, stop, count=count)
         require(self.cpu.reg_read(UC_MIPS_REG_PC) == stop, ("stage limit", hex(entry)))
 
 
@@ -129,6 +129,97 @@ def fortress(inputs, ps, flip):
     require(m.get(flag - 3) == (0x00ADBEEF if ps else 0xDEADBE00), "clear byte")
 
 
+def monk_failures(rom):
+    # Keep the real selector for the fourth case. The free actor list is empty.
+    for index, expected in enumerate(([], [0x140], [0x140, 0x141], [0x140, 0x141, 11])):
+        p = Probe(rom, "overlay_earth")
+        p.put(0x802ECE20, CTRL)
+        p.put(0x802E72C4, RESOURCE)
+        p.put(CTRL + 0x6E0, ACTOR)
+        releases = []
+        results = iter((0xFFFFFFFF if index == 0 else 0x140, 0xFFFFFFFF if index == 1 else 0x141))
+        stubs = {0x8001C528: 0, 0x8001C2B4: 0xFFFFFFFF if index == 2 else 11,
+                 0x8001C64C: 0, 0x8001C424: 0}
+
+        def observe(cpu, pc, *_):
+            if pc == 0x8001C528:
+                stubs[pc] = next(results)
+            if pc in (0x8001C64C, 0x8001C424):
+                releases.append(cpu.reg_read(ARGS[0]))
+
+        p.cpu.hook_add(UC_HOOK_CODE, observe)
+        p.run(0x802EDF50, 0x80028564, stubs=stubs)
+        require(releases == expected and (index < 3 or p.get(CTRL + 0x6E0) == 0),
+                ("resource failure", index, releases))
+
+
+def monk_cycle(rom, inputs, variant, hit):
+    """Model animation/sound calls. Let the original clone fail on an empty pool."""
+    m = Stage(inputs, "earth", False)
+    m.cpu.mem_write(0x400, rom[0x1000:0xB4FC0])
+    player = ACTOR + 0x200
+    table = RESOURCE + variant * 20
+    m.put(0x802E72C4, RESOURCE)
+    m.put(0x802E73DC, player)
+    m.put(CTRL + 0x6F4, variant)
+    m.put(CTRL + 0x6F8, 0x120E00)
+    m.put(CTRL + 0x6FC, 0xF00)
+    m.put(CTRL + 0x700, 0x12C00)
+    m.put(CTRL, CTRL + 0x800)
+    m.put(player + 0x2C, 0x120E00 + (100 if variant else -100))
+    m.put(player + 0x30, 0xF0000)
+    for index in range(5):
+        m.put(table + index * 4, 0x100 + 4 * index)
+    waits, advances, clones, tags = [], [], [], []
+    handles = iter((0x140, 0x141))
+
+    def phase():
+        return (m.get(CTRL + 0x6E4) - RESOURCE - 0x100) // 4
+
+    def selector(*args):
+        require(args == (table, 0, RESOURCE, 1), "monk table")
+        return ACTOR
+
+    def wait(ticks, *_):
+        step = phase()
+        waits.append((step, ticks))
+        if step == hit:
+            m.put(CTRL + 0x654, 165, 2)
+
+    def trace(cpu, pc, *_):
+        clones.append((len(waits), cpu.reg_read(ARGS[1])))
+
+    def sound(slot, tag, pan, params):
+        require((slot, tag, pan, m.get(params)) == (0xB4 + variant, variant + 3, 32, 0), "tag start")
+        tags.append(params)
+
+    def update(tag, params, *_):
+        require(tag == variant + 3 and m.get(params + 5, 1) == 32, "tag update")
+        tags.append(params)
+
+    m.cpu.hook_add(UC_HOOK_CODE, trace, begin=0x8002830C, end=0x8002830C)
+    m.run(0x802EDF50, {
+        0x8001C528: lambda *_: next(handles), 0x8001C2B4: lambda *_: 11,
+        0x800281A0: selector, 0x80024650: lambda *_: None,
+        0x80031724: lambda *_: None, 0x8003174C: lambda *_: advances.append(phase()),
+        0x802ED7A4: lambda *_: None, 0x80028794: wait,
+        0x800314CC: lambda *_: 0xF0000, 0x80016008: lambda n, *_: 0 if n == 500 else 0x8000,
+        0x80015FD8: lambda *_: 5, 0x80064FA4: lambda *_: 32,
+        0x80064EC8: sound, 0x80080D40: update, 0x80081148: lambda *_: None,
+        0x80064C18: lambda *_: None,
+    }, 0x802EDCB8, count=30000)
+    flight, turn, fade = (32, 14, 12) if variant else (30, 16, 14)
+    tick = 9 if variant else 23
+    require(clones == [(tick, 0x802ED364), (tick, 0x802ED05C)] and
+            m.get(CTRL + 0x70C) == CTRL + 0x800, "failed clone keeps the list successor")
+    require(len(tags) == flight and len(set(tags)) == 1, "single sound record")
+    expected = [(0, 2)] * (flight + 17) + [(1, 2)] * turn
+    expected += [(2, 2)] if hit == 2 else [(2, 2)] * fade + [(2, 120)] + [(3, 2)] * fade
+    require(waits == expected and advances.count(0) == flight, "timing")
+    args = tuple(m.cpu.reg_read(r) for r in ARGS)
+    require(args == (table, int(hit == 2), 0x140, 0x141), ("death arguments", args))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
@@ -155,6 +246,11 @@ def main():
         for flip in (0, 16):
             fortress(inputs, ps, flip)
     cycle(inputs, False, 1, (0, 0))
+    monk_failures(rom)
+    for variant in (0, 1):
+        for hit in (2, 3):
+            monk_cycle(rom, inputs, variant, hit)
+    print("N64 monk allocation cleanup, attack timing, clone failure and death entries verified")
     print("Earth class scan, Earth palette cycle and both Fortress leaves verified on both images")
     print("N64 palette exhaustion and zero-handle translation verified separately")
 

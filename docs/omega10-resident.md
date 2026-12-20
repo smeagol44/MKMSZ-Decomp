@@ -110,3 +110,31 @@ Only the two outer extents gain credit. No external caller of either
 copy has been shown. Run `python3 tools/trace_display_contracts.py "$ROM"`
 for cursor checks and 24 address calculations per entry, including
 negative low halves, high bits and wrap. No synthetic address is dereferenced.
+
+## Hold the inventory menu at 80073588
+
+The [use probe](../tools/trace_inventory_use.py) now starts a second
+slice at 800738C4 after two selections and stops on entry to the sound
+routine. With two occupied slots separated by a hole, each order of
+physical placement gives the same four accepted pairs across 47 × 47
+synthetic IDs. The result occupies the earlier row.
+
+| First | Second | Result |
+|---:|---:|---:|
+| 1 | 4 | 12 |
+| 4 | 1 | 12 |
+| 4 | 33 | 12 |
+| 1 | 36 | 1 |
+
+The combination mask at 800A6034 is indexed by the first ID. SRAV at
+800738E4 uses the low five bits of the second. The subsequent swap
+compares the **full** second ID to four. Masking the entire ID changes
+the last row. The [Fortress reward path](../src/rewards.c) can insert
+IDs starting at 32. This experiment does not establish that every pair,
+especially ID 36, can occur in ordinary play.
+
+Run `python3 tools/trace_inventory_use.py "$ROM"`. As with the
+[WESS holds](omega2-parameters.md), a plain C shift is unsafe here.
+Masking just the count is defined but GCC 2.7.2 -O2 emits another ANDI.
+Additional differences remain in register allocation and control flow.
+All 1,892 bytes stay in assembly.
