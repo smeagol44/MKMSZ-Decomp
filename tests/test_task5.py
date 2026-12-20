@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from coverage_map import external, subsystem
 from frontier import classify, identity, shape, slice_at
+from semantics import historical_digests
 from layout import Region, digest, rows
 from native import records
 from rtl import unpin
@@ -106,7 +107,7 @@ class FrontierTests(unittest.TestCase):
 
 class EvidenceTests(unittest.TestCase):
     def test_prior_hashes_and_reviews(self):
-        checks = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
+        checks = historical_digests()
         self.assertEqual(
             digest(b"".join(checks[:305])),
             "5be33a1dd1c64d1b80a71733c14a45ee4897812f60c3b5b7d67add714af0742e",

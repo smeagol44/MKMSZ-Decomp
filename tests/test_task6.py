@@ -9,6 +9,7 @@ from coverage_map import CONSTRAINED, production
 from external_sdk import catalog
 from frontier import identity
 from large import annotate, refinements
+from semantics import historical_digests
 from layout import digest, layout, rows, SIZE
 from native import records
 from packages import decode
@@ -19,7 +20,7 @@ from selector_data import relocate, BASE, TARGETS
 
 class ReviewTests(unittest.TestCase):
     def test_frozen_backlog(self):
-        checks = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
+        checks = historical_digests()
         self.assertEqual(
             digest(b"".join(checks[:397])),
             "c1f8648177cf40f62acc522487765a4c31ec0b24d20c9ea736244528bf8c20f8",

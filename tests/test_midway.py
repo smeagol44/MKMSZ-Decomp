@@ -1,14 +1,14 @@
 import unittest
-from pathlib import Path
 
 from large import split_joined_call
+from semantics import historical_digests
 from layout import digest
 from restarts import installed
 
 
 class MidwayTests(unittest.TestCase):
     def test_baseline(self):
-        lines = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)
+        lines = historical_digests()
         self.assertEqual(
             digest(b"".join(lines[:692])),
             "18df7dbd1cd78ddc14ecae0d804eaac84e6e059bbfc29ea98aa1af1f8a3e687e",

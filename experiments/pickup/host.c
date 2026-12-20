@@ -160,13 +160,13 @@ int palette_acquire(byte *p, short n, short z)
 
 void texture_release(int id) { observe("texture", id - 100, 0, 0); }
 void palette_release(short id) { observe("palette", id - 200, 0, 0); }
-void func_8007EF30(int id)
+void wess_play_event(int id)
 {
     if (id != 900 + stage_id) abort();
     observe("full", stage_id, 0, 0);
 }
 
-int func_80035260(Actor *a) { observe("scan", lane(a), 0, 0); return 0; }
+int actor_outside_padded_view(Actor *a) { observe("scan", lane(a), 0, 0); return 0; }
 void animation_rate_init(u16 period) { if (period != 4) abort(); owner.timer = 1; }
 void animation_rate_advance(void) {}
 int animation_advance(byte *p) { (void)p; abort(); }
