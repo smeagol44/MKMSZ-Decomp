@@ -1,6 +1,9 @@
 """Check stock matrix boundaries and conversions with synthetic inputs."""
 import argparse
+import math
 import struct
+
+from unicorn.mips_const import UC_MIPS_REG_F0, UC_MIPS_REG_F12
 
 from census import signed, transfer, unpack
 from engine_contracts import Probe, STACK
@@ -87,10 +90,35 @@ def matrix_checks(p):
         require(read(RESULT) == read(PACKED), "inline frustum")
 
 
+def angle_checks(p):
+    def floating(word):
+        return struct.unpack(">f", word.to_bytes(4, "big"))[0]
+
+    for pc, function, wrappers in ((0x80089BD0, math.cos, (0x800713E8, 0x80071440)),
+                                    (0x8008A220, math.sin, (0x800712E4, 0x8007133C))):
+        for angle in (-7.5, -1.5, -0.25, -0.0, 0.0, 0.00001, 0.75, 1.5, math.pi, 1000):
+            value = f32(angle)
+            p.reg(UC_MIPS_REG_F12, value)
+            p.run(pc)
+            result = floating(p.reg(UC_MIPS_REG_F0))
+            require(abs(result - function(floating(value))) < 0.000001, "angle approximation")
+        for value, expected in ((0x4D800000, 0), (0xCD800000, 0), (0x7FC00000, 0x7F810000)):
+            p.reg(UC_MIPS_REG_F12, value)
+            p.run(pc)
+            require(p.reg(UC_MIPS_REG_F0) == expected, "out of range or unordered angle")
+        for angle in (-1024, 0, 512, 1024, 2048, 4096):
+            first, second = (p.run(wrapper, args=(angle & 0xFFFFFFFF,))[0] for wrapper in wrappers)
+            actual = first if first < 0x80000000 else first - 0x100000000
+            require(first == second and abs(actual - function(angle * math.pi / 2048) * 4096) < 2,
+                    "Q12 angle wrappers")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     rom = read_rom(parser.parse_args().rom)
     boundaries(rom)
-    matrix_checks(Probe(rom))
-    print("Stock matrix range, identity, frusta, packing and inverse passed")
+    p = Probe(rom)
+    matrix_checks(p)
+    angle_checks(p)
+    print("Stock matrix range, identity, frusta, packing, inverse and angles passed")

@@ -17,7 +17,7 @@ GROUPS = {
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
-    "library_candidates": "memory byte_fill math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130",
+    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
 SEGMENT_GROUP = "unclassified_segments"
@@ -46,6 +46,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "synth_voice_parameter", "synth_pull_output",
     "synth_pull_voice", "synth_pull_rate", "synth_rate_parameter",
     "synth_pull_delay", "synth_set_delay_parameter",
+    "sine_f32", "cosine_f32",
     "decode_fighter_image_blocks",
     "save_draw_list", "actor_set_stride", "func_8007A430", "func_80015950",
     "func_8000D468", "func_8000D6B0", "func_802F0E84",

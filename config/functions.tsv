@@ -2163,3 +2163,5 @@ start	end	unit	name	status	compiler	scope
 8008A038	8008A0E0	math_8008A038	matrix_unpack_fixed	match	gcc	global
 8008A0E0	8008A130	math_8008A0E0	matrix_identity_f32	match	gcc	global
 8008A130	8008A220	math_8008A130	matrix_pack_identity	match	gcc	global
+80089BD0	80089D20	math_80089BD0	cosine_f32	match	gcc	global
+8008A220	8008A3C0	math_8008A220	sine_f32	match	gcc	global

@@ -20,3 +20,5 @@ global	80089FA0	established	Transform math	docs/omega10-audio.md	Convert a 4×4 
 global	8008A038	established	Transform math	docs/omega10-audio.md	Recombine packed high and low halves into signed fixed-point entries and convert them to float.	No known game caller.
 global	8008A0E0	established	Transform math	docs/omega10-audio.md	Fill a 4×4 floating-point identity matrix.	-
 global	8008A130	established	Transform math	docs/omega10-audio.md	Write a packed identity matrix using the same construction and conversion loops as the floating-point path.	-
+global	80089BD0	established	Transform math	docs/omega10-audio.md	Approximate cosine of a float in radians via a shifted, reduced sine polynomial.	The out-of-range and NaN results are stock constants.
+global	8008A220	established	Transform math	docs/omega10-audio.md	Approximate sine of a float in radians with a small-input path and split-pi range reduction.	The out-of-range and NaN results are stock constants.

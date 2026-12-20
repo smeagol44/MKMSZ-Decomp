@@ -308,3 +308,22 @@ and asymmetric frusta, signed fractions, packed composition and
 inverse conversion in stock code. These independent library
 candidates use the isolated GCC swap profile and count only as
 local C. No source or symbol identity with an SDK is assumed.
+
+## Angle reduction
+
+The Q12 wrappers at 800712E4 and 8007133C call 8008A220. Those at
+800713E8 and 80071440 call 80089BD0. All four convert their integer
+angle to a float with the same 0.00153398 step. The two callees
+inspect bits 30 through 22 using an argument spill and a word load.
+A union supplies the target float representation without an aliased
+integer pointer. The empty input constraint keeps the argument slot
+materialized while the original value stays live in f12.
+
+Sine passes through tiny inputs and directly evaluates the polynomial
+below 1.5 in magnitude. Both paths use the same ninth-degree odd
+polynomial on a reduced angle, with separate copies of each coefficient.
+Keep both subtractions for the high and low parts of pi. Cosine
+uses the absolute value and shifts the reduction by pi/2. At magnitude
+2^28 or greater both return the zero constant. For unordered inputs
+they load the word at 800B4110. The matrix probe also checks finite
+samples, cutoff, NaN result bits and both pairs of Q12 wrappers.
