@@ -40,7 +40,9 @@ def address_name(name):
 def migrations(path=RENAMES):
     """The only permitted spelling changes in a retained compiler report."""
     result = {}
-    used = set()
+    # The same numeric label may belong to two banks. The scope and
+    # start identify it uniquely. Keep assigned destinations unambiguous.
+    assigned = set()
     for r in read_table(path, "scope start previous name sha256"):
         key = scope, start = identity(r)
         old, new = r["previous"], r["name"]
@@ -50,8 +52,8 @@ def migrations(path=RENAMES):
         require(re.fullmatch("[0-9A-F]{8}", start) and old in {p + start for p in prefixes}
                 and re.fullmatch("[a-z][a-z0-9_]*", new) and not address_name(new)
                 and re.fullmatch("[0-9a-f]{64}", r["sha256"])
-                and key not in result and not used.intersection((old, new)), f"bad migration {key}")
-        used.update((old, new))
+                and key not in result and new not in assigned, f"bad migration {key}")
+        assigned.add(new)
         result[key] = r
     return result
 
