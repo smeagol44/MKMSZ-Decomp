@@ -1,0 +1,5 @@
+scope	start	class	subsystem	evidence	contract	limits
+overlay_earth	802F3F6C	partial	Stage encounters	docs/omega10-stages.md	Search classes 2 through 4 in order. On the first vacancy pass numeric actor word 0x21 through 0x23 and fixed coordinates to one clone attempt. Exit either way.	No live launch is known. The target starts by exiting.
+overlay_earth	802F535C	established	Stage encounters	docs/omega10-stages.md	For each requested cycle apply first, saved and second palette with two-tick waits. Release both handles and restore the saved palette even for nonpositive counts.	-
+overlay_fortress	802EFD2C	partial	Stage triggers	docs/omega10-stages.md	Size trigger 23 to 128 by 64 and place it 58 units to either side of the current actor according to render bit 0x10.	The resident call is stage dependent. Other possible actor producers and the trigger consumer remain open.
+overlay_fortress	802EFD98	partial	Stage encounters	docs/omega10-stages.md	Clear the byte at resident 800C246F, also reached through the nonzero stage arm of the uppercut process.	The purpose of the byte and the full set of caller routes remain open.

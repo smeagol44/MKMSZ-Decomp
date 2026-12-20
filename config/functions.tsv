@@ -2118,3 +2118,8 @@ start	end	unit	name	status	compiler	scope
 8004A7B0	8004A888	check_input_records	check_input_records	match	gcc	global
 80044598	800447BC	approach_reaction	approach_reaction	match	gcc	global
 80053028	800532B4	reaction_preamble	reaction_preamble	match	gcc	global
+802F1314	802F1A30	water_patrol	water_patrol_contact_hazard	match	gcc	overlay_water
+802F3F6C	802F4010	earth_slots	earth_try_first_free_controller_class	match	gcc	overlay_earth
+802F535C	802F54D8	earth_palette	earth_cycle_actor_palettes	match	gcc	overlay_earth
+802EFD2C	802EFD98	fortress_death_trigger	fortress_place_trigger_23	match	gcc	overlay_fortress
+802EFD98	802EFDA8	fortress_death_trigger	func_802EFD98	match	gcc	overlay_fortress

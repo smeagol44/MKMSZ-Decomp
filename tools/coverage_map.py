@@ -38,7 +38,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_800228B8",
     "scene_draw_camera_leaf", "scene_project_vertices", "scene_draw_layer_sprites", "scene_emit_clipped_faces",
     "display_swap_framebuffer",
-    "fortress_process_award_changes",
+    "fortress_process_award_changes", "fortress_place_trigger_23",
     "scene_link_tables",
     "func_800672B0", "func_80067754", "func_800665D0",
     "synth_voice_parameter", "synth_pull_output",
@@ -60,7 +60,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_8000D260", "func_80069A20", "func_8006A594",
     "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
-    "water_scan_scene_triggers",
+    "water_scan_scene_triggers", "water_patrol_contact_hazard",
 }
 
 

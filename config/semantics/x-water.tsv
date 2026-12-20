@@ -1,0 +1,2 @@
+scope	start	class	subsystem	evidence	contract	limits
+overlay_water	802F1314	established	Stage mechanisms	docs/omega10-water.md	Patrol horizontally with a moving trigger. After four consecutive qualifying contacts apply damage and launch a palette cycle, preferring the player over type two. Keep separate cooldowns and gate animation by another trigger and the incoming frame phase.	-
