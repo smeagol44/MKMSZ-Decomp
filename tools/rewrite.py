@@ -7,7 +7,7 @@ import re
 VIEWS = {
     "func_800846D4": "extern void func_800846D4(void *, int);",
     "func_80004800": "extern int func_80004800(short *, int);",
-    "func_800317C8": "extern int func_800317C8(Actor *);",
+    "animation_step_bounds_stream": "extern int animation_step_bounds_stream(Actor *);",
 }
 
 # Indexed ram load in m2c's no-inference mode. Fold the signed low half only
@@ -116,8 +116,8 @@ def variants(body, asm):
 
 def call_views(body, decls, asm):
     """Use observed register widths, even if a maintained callee ignores high bits."""
-    if "func_80030F10(arg0 & 0xFFFF, arg1 & 0xFFFF)" in body and asm.count("andi") >= 2:
-        decls = ["extern void func_80030F10(u16, u16);" if "func_80030F10(" in d else d for d in decls]
+    if "animation_step_primary_at_word(arg0 & 0xFFFF, arg1 & 0xFFFF)" in body and asm.count("andi") >= 2:
+        decls = ["extern void animation_step_primary_at_word(u16, u16);" if "animation_step_primary_at_word(" in d else d for d in decls]
     if ("func_80054650(0x30000);" in body and
             re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+func_80054650\s+addu\s+\$a2, \$zero, \$zero", asm)):
         body = body.replace("func_80054650(0x30000);", "func_80054650(0x30000, 0x30000, 0);")
