@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "bridge_floor.h"
@@ -24,7 +25,7 @@ extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), 
 extern void func_802EE638(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
 
 extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC;
-extern int *field_802C1790, D_80291C04, D_8009FBEC, field_80111DF0[4];
+extern int *field_802C1790, D_80291C04, D_8009FBEC;
 extern int bridge_802F1E64, field_8009A8D8, field_8009FBF0, field_800EEB74;
 extern void *field_80111ED0, *field_80111528;
 extern byte *field_800C11E4, field_800B3A7C[], bridge_802F2224, field_802C0C80;
@@ -76,7 +77,7 @@ void bridge_setup_stage_processes(void)
 
     view_scale = 0x285;
     field_8009FC10 = 0x285;
-    field_80111DF0[0] = 0x40;
+    field_80111DF0.width = 0x40;
     field_800C11FC = 0x80100000;
     field_802909EC = 0x7FF00000;
     D_800BF2E0 = 0x80100000;

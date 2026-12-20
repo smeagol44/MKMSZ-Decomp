@@ -18,10 +18,10 @@ extern u32 draw_peek_node(void);
     node->combine = p->combine; \
 }
 #define COLOR(i, j) { \
-    node->vertices[i].r = p->color[j][0]; \
-    node->vertices[i].g = p->color[j][1]; \
-    node->vertices[i].b = p->color[j][2]; \
-    node->vertices[i].a = p->alpha; \
+    node->vertices.fields[i].r = p->color[j][0]; \
+    node->vertices.fields[i].g = p->color[j][1]; \
+    node->vertices.fields[i].b = p->color[j][2]; \
+    node->vertices.fields[i].a = p->alpha; \
 }
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -30,11 +30,11 @@ extern u32 draw_peek_node(void);
     if ((i) == 0) in[2] = p->pos[0][2]; \
     transform_current_point(in, out, &unused); \
     depth = out[2]; \
-    node->vertices[i].x = out[0]; \
-    node->vertices[i].y = out[1]; \
-    node->vertices[i].z = out[2]; \
-    node->vertices[i].s = vs; \
-    node->vertices[i].t = vt; \
+    node->vertices.fields[i].x = out[0]; \
+    node->vertices.fields[i].y = out[1]; \
+    node->vertices.fields[i].z = out[2]; \
+    node->vertices.fields[i].s = vs; \
+    node->vertices.fields[i].t = vt; \
     COLOR(i, i) \
 }
 #define STRIP() { \
@@ -121,11 +121,11 @@ void draw_project_sprite_bands(Sprite *p)
 /* Rectangles store ordered bounds in vertices 0 and 1, starting coordinates
  * in vertex 2, and direction signs in vertex 3. */
 #define SET(i, vx, vy, vs, vt) { \
-    node->vertices[i].x = vx; \
-    node->vertices[i].y = vy; \
-    node->vertices[i].z = 0; \
-    node->vertices[i].s = vs; \
-    node->vertices[i].t = vt; \
+    node->vertices.fields[i].x = vx; \
+    node->vertices.fields[i].y = vy; \
+    node->vertices.fields[i].z = 0; \
+    node->vertices.fields[i].s = vs; \
+    node->vertices.fields[i].t = vt; \
     COLOR(i, 0) \
 }
 #define RECTANGLE() { \

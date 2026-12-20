@@ -1,0 +1,53 @@
+kind	identifier	source	evidence	contract
+type	TriggerRecord	src/action_trigger.h	docs/omega10-combat.md	44-byte input record used by the scans at 8004A0E0 and 8004A7B0.
+field	TriggerRecord.mask0	src/action_trigger.h	src/check_input_records.c	First side mask and zero record terminator.
+field	TriggerRecord.mask1	src/action_trigger.h	src/check_input_records.c	Second side mask at +2 when the side is nonzero.
+field	TriggerRecord.kind	src/action_trigger.h	src/segment_wp_8004a0e0.c	Word at +4 selects the action dispatch path in 8004A0E0.
+field	TriggerRecord.test	src/action_trigger.h	src/check_input_records.c	Optional callback at +8. A low half of 0x4000 requests controller exit.
+field	TriggerRecord.entry	src/action_trigger.h	src/check_input_records.c	Callback at +C invoked directly on the successful scan path.
+field	TriggerRecord.list	src/action_trigger.h	src/check_input_records.c	Input sequence halfwords starting at +10 within the 44-byte stride.
+type	ContPad	src/segment_wp_800019f0.c	docs/omega10-combat.md	Six-byte per-port button, axis and error record passed to osContGetReadData.
+field	ContPad.button	src/segment_wp_800019f0.c	docs/omega10-combat.md	Input halfword at +0 augmented with stick direction bits before translation.
+field	ContPad.stick_x	src/segment_wp_800019f0.c	docs/omega10-combat.md	Signed horizontal byte at +2 with strict magnitude thresholds of 20 and 60.
+field	ContPad.stick_y	src/segment_wp_800019f0.c	docs/omega10-combat.md	Signed vertical byte at +3 with a strict magnitude threshold of 20.
+field	ContPad.errnum	src/segment_wp_800019f0.c	docs/omega10-combat.md	Error byte at +4. Values 4 and 8 skip translation.
+type	ButtonMap	src/segment_wp_800019f0.c	docs/omega10-combat.md	Four-byte translation record in a fourteen-entry table.
+field	ButtonMap.mask	src/segment_wp_800019f0.c	docs/omega10-combat.md	Input intersection mask in the first halfword.
+field	ButtonMap.bits	src/segment_wp_800019f0.c	docs/omega10-combat.md	Bits ORed into the mapped word on a mask hit.
+type	MovingRecord	src/moving_record.h	docs/omega10-combat.md	0xB8-byte table C rope record. Working copies have the same stride and initially use two points.
+field	MovingRecord.x	src/moving_record.h	tools/trace_rope_contact.py	World X of the rope origin. The working copy supplies the base X on capture.
+field	MovingRecord.y	src/moving_record.h	tools/trace_rope_contact.py	World Y of the rope origin. The scan adds signed point offsets.
+field	MovingRecord.count	src/moving_record.h	docs/omega10-combat.md	Logical point count at +C. The working copy can differ from the stage count.
+field	MovingRecord.h	src/moving_record.h	tools/trace_rope_contact.py	Nonzero active halfword at +12. Tested before any point access.
+field	MovingRecord.points	src/moving_record.h	docs/omega10-combat.md	Sixteen physical slots of eight bytes from +38. Signed dx and dy are relative to the origin.
+field	Controller.field65C	src/actors.h	tools/trace_rope_contact.py	On rope attachment takes signed actor velocity bits at +14 shifted right four.
+field	Controller.field660	src/actors.h	tools/trace_rope_contact.py	Rope controller receives the computed capture X in world units.
+field	Controller.field664	src/actors.h	tools/trace_rope_contact.py	Rope controller receives actor Y in world units less 24 and signed bounds height.
+field	Controller.field670	src/actors.h	tools/trace_rope_contact.py	Horizontal projection multiplier on the rope process. Reset to zero on capture.
+field	Controller.field674	src/actors.h	tools/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
+signature	actor_check_rope_contact	src/rope_contact.c	docs/omega10-combat.md	Accepts a rope record, actor, rope index and player controller. Returns a zero or one result tested by 80024CB4. Caller also places the index in s0.
+signature	game_frame_loop	src/frame_loop.c	docs/omega10-frame-loop.md	Caller 80002570 supplies no consumed arguments. Initializes persistent frame state and does not return.
+signature	func_80027878	src/stage_path.c	docs/omega10-frame-loop.md	Path index, parameter, speed, output parameter, X, Y, Z destinations, actor and optional tangent. Both callers supply nine arguments.
+type	FrameAction	src/frame_loop.c	docs/omega10-frame-loop.md	64 records at 8009A9D4. A stacked halfword ID selects an eight-byte record.
+field	FrameAction.type	src/frame_loop.c	tools/trace_frame_loop.py	Unsigned halfword at +0 supplied as the controller type for a live entry.
+field	FrameAction.entry	src/frame_loop.c	tools/trace_frame_loop.py	Nullable controller entry address at +4. Null consumes the pending ID without allocating.
+type	Path	src/stage_path.h	docs/omega10-frame-loop.md	Stage spline record with stride 0x270. Selection and evaluation share this table.
+field	Path.active	src/stage_path.h	tools/trace_frame_loop.py	Zero at +248 makes the solver return without writing the output coordinates.
+field	Path.flags	src/stage_path.h	tools/trace_frame_loop.py	Word at +24C. The frame selector tests 0x4000 and the solver upgrades positive results for 0x8000.
+field	Path.order	src/stage_path.h	tools/trace_frame_loop.py	Word at +250 matched against the requested adjacent order independently of the array index.
+type	PathTangent	src/stage_path.h	docs/omega10-frame-loop.md	Optional three-halfword derivative output. The frame loop supplies storage and the actor loop passes null.
+type	FrameCamera	src/frame_camera.h	docs/omega10-frame-loop.md	Partial 0x80-byte view at 80111DF0, overlapping stage-specific labels and the trigger window.
+field	FrameCamera.width	src/frame_camera.h	docs/omega10-frame-loop.md	Horizontal dead-zone span at +0. Action panning can grow it in steps of eight up to 128.
+field	FrameCamera.height	src/frame_camera.h	docs/omega10-frame-loop.md	Vertical dead-zone span at +4. Half of this word sets the follow thresholds.
+field	FrameCamera.bias_x	src/frame_camera.h	docs/omega10-frame-loop.md	Fixed-point horizontal offset at +8 adjusted by action 0x30E and reset in rotated view.
+field	FrameCamera.bias_y	src/frame_camera.h	docs/omega10-frame-loop.md	Fixed-point vertical offset at +C added to the center before the bounds comparison.
+field	FrameCamera.fade	src/frame_camera.h	docs/omega10-frame-loop.md	Interpolation phase at +18. Linear mode uses it as the weight, rotated mode uses its sine.
+field	FrameCamera.step	src/frame_camera.h	docs/omega10-frame-loop.md	Word at +1C added to the phase before applying the upper limit of 1024.
+field	FrameCamera.lock_x	src/frame_camera.h	docs/omega10-frame-loop.md	Nonzero horizontal trigger mode at +28 enables the X and angle limits in path view.
+field	FrameCamera.locked	src/frame_camera.h	docs/omega10-frame-loop.md	Word at +40 skips path evaluation when nonzero. Reaching an X bound can set it.
+field	FrameCamera.x	src/frame_camera.h	docs/omega10-frame-loop.md	View X at +54, also the first position output from the path solver.
+field	FrameCamera.y	src/frame_camera.h	docs/omega10-frame-loop.md	View Y at +58. Path view limits the change toward the stack output before the upper clamp.
+field	FrameCamera.z	src/frame_camera.h	docs/omega10-frame-loop.md	View Z at +5C, negated after the eight-bit shift to produce translation Z.
+field	FrameCamera.tx	src/frame_camera.h	docs/omega10-frame-loop.md	Mode-two interpolation target X at +74, shifted in place before weighting.
+field	FrameCamera.ty	src/frame_camera.h	docs/omega10-frame-loop.md	Mode-two interpolation target Y at +78, clamped before weighting.
+field	FrameCamera.tz	src/frame_camera.h	docs/omega10-frame-loop.md	Mode-two interpolation target Z at +7C, generated from scale or a transformed axis.

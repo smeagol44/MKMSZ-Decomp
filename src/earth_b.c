@@ -1,8 +1,8 @@
 #include "resource_calls.h"
-#include "action_calls.h"
+#include "earth_monk.h"
 
 /* Earth overlay functions (Task 8B W5). Names are analysis labels. */
-extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
+extern int actor_top_fixed(Actor *);
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int raw_file_load(int, void *);
@@ -17,7 +17,7 @@ extern void func_8002E1FC(Controller *, short *);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
-extern void func_802EDF50(void), earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
+extern void earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
 extern void func_802F1FDC(void), func_802F2F94(void);
 
 /* 0x48-byte records addressed through field_80111FF8. */
@@ -170,12 +170,12 @@ void func_802F2038(void)
             g_current_controller->records = (struct Pickup *)0x120E00;
             g_current_controller->args[0] = 0xF00;
             g_current_controller->args[1] = 0x12C00;
-            controller_clone_alloc(0x50, func_802EDF50);
+            controller_clone_alloc(0x50, earth_run_flying_monk);
             g_current_controller->arg0 = 1;
             g_current_controller->records = (struct Pickup *)0x17FF00;
             g_current_controller->args[0] = 0xF00;
             g_current_controller->args[1] = 0x12C00;
-            controller_clone_alloc(0x52, func_802EDF50);
+            controller_clone_alloc(0x52, earth_run_flying_monk);
             controller_clone_alloc(0x15, earth_run_encounter_gate);
         }
     }

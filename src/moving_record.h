@@ -3,15 +3,17 @@
 
 #include "actors.h"
 
-/* 800366B4 copies eight words and the three fields preceding them. */
+/* Table C ropes and their working copies. 800366B4 copies the run
+ * +10..+37 and 80036964 initializes the working endpoint pair. */
 typedef struct {
-    byte pad0[0x10];
+    int x, y, z, count;
     u16 w;
-    short h;
+    short h; /* active */
     int f14;
     int f18[8];
-    byte pad38[0xB8 - 0x38];
+    struct { short dx, dy, dz, w; } points[16];
 } MovingRecord;
+typedef char check_moving_record[sizeof(MovingRecord) == 0xB8 ? 1 : -1];
 
 extern MovingRecord D_80111530[], *field_80111FF0;
 extern int D_80291C04;

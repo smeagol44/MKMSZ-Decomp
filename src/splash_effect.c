@@ -1,6 +1,10 @@
 #include "action_calls.h"
 
 extern int field_802C0FF0;
+extern int func_80015F80(unsigned int n);
+extern int func_80015FD8(int limit);
+extern void burst_particle(void);
+extern u16 controller_count;
 extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
 extern byte *pickup_resources;
@@ -66,3 +70,80 @@ void func_8005FEBC(void)
     palette_release(palette);
     controller_exit_current();
 }
+
+#define DIST(a, b) ((int)((b) - (a)) < 0 ? (a) - (b) : (b) - (a))
+
+/* Water 802EFD78 passes the four endpoints as words in +6F4..+700.
+ * Compare signed spans, then use their magnitudes for the random ranges.
+ * DIST deliberately re-reads the volatile stack copies after the test. */
+void water_spawn_splash_burst(void)
+{
+    int i, count, palette, texture;
+    volatile u32 x1, x2, y1, y2;
+    u32 index, entry;
+
+    count = g_current_controller->args[3];
+    x1 = g_current_controller->arg0;
+    x2 = (u32)g_current_controller->records;
+    y1 = g_current_controller->args[0];
+    y2 = g_current_controller->args[1];
+    index = g_current_controller->args[4] * 4;
+    /* Reduce the request under pressure. This does not guarantee space. */
+    if ((int)((short)controller_count + (u32)count + 1) >= 59)
+        count >>= 2;
+
+    palette = palette_acquire(pickup_resources + 0x4208, 0x100, 0);
+    if (palette < 0)
+        controller_exit_current();
+    texture = texture_acquire(0x40, 0x40);
+    if (texture < 0) {
+        palette_release(palette);
+        controller_exit_current();
+    }
+    entry = (u32)(pickup_resources + index);
+    actor_from_selector((u32 *)entry, 0, pickup_resources, 1);
+    /* No palette or texture release on this failure path. */
+    if (!g_current_controller->actor)
+        controller_exit_current();
+
+    g_current_controller->actor->texture_copy = texture;
+    g_current_controller->actor->z = g_current_controller->args[2];
+    g_current_controller->actor->render = 0x1040;
+    g_current_controller->actor->flags = 0x3022;
+    g_current_controller->actor->palette = palette - 0x80;
+    g_current_controller->actor->fieldD8 = 0x6C;
+    g_current_controller->actor->layer = field_802C0FF0;
+    entry = *(u32 *)entry;
+    g_current_controller->stream = pickup_resources + entry;
+    actor_list_insert(g_current_controller->actor, &active_actors);
+    animation_advance((byte *)g_current_controller->actor);
+    for (i = 0; i < count; i++) {
+        if ((int)(x2 - x1) > (int)(y2 - y1)) {
+            g_current_controller->args[6] = x1 + func_80015F80(DIST(x1, x2)) + 0xF00;
+            g_current_controller->args[7] = ((int)(y1 + y2) >> 1)
+                                          + (u32)func_80015FD8((int)DIST(y1, y2) >> 2);
+        } else {
+            g_current_controller->args[6] = ((int)(x1 + x2) >> 1)
+                                          + (u32)func_80015FD8((int)DIST(x1, x2) >> 2) + 0xF00;
+            g_current_controller->args[7] = y1 + func_80015F80(DIST(y1, y2));
+        }
+        controller_clone_alloc(0x15, burst_particle);
+        /* Requires a live successor on failure. Water setup puts the
+         * persistent 802EE920 behind the sender. If the pool runs out,
+         * the old successor takes the write, even on the first attempt. */
+        g_current_controller->next->arg0 = (int)g_current_controller;
+    }
+    /* Attempted count, including failed clones. This wait can persist. */
+    g_current_controller->field680 = count;
+    controller_wait(1);
+    while (g_current_controller->field680) {
+        controller_wait(3);
+        animation_advance((byte *)g_current_controller->actor);
+    }
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release(texture);
+    palette_release(palette);
+    controller_exit_current();
+}
+
+#undef DIST

@@ -33,3 +33,10 @@ class RegisterTests(unittest.TestCase):
             inventory(code.replace('""', '"nop"'), {"a"})
         with self.assertRaises(ValueError):
             inventory(code, {"unrelated"})
+
+    def test_float_registers_are_inventoried_and_bounded(self):
+        code = 'float a(void) { register float x __asm__("$f8") = 1; return x; }'
+        self.assertEqual(inventory(code, {"a"}), {"a": "x=$f8"})
+        for bad in ("$f32", "$32", "$foo"):
+            with self.assertRaises(ValueError):
+                inventory(code.replace("$f8", bad), {"a"})

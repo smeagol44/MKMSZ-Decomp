@@ -15,7 +15,7 @@ extern short field_800C255A, field_8009FBE8;
 /* Indexed views of two words of the 80111E08 block; GCC 2.7.2 then keeps the
  * original store order around the actor loads. */
 extern int field_80111E18[], field_80111E08[];
-extern int field_800EEC1C, field_80111E0C, field_80111E10, field_80111E14,
+extern int field_800EEC1C, field_80111E0C, field_80111E10[3], field_80111E14,
     field_8009A8DC, field_802C1AB8, stage_id;
 extern void *field_80111528, *field_80111ED0;
 extern u32 field_802C0FA0;
@@ -46,7 +46,7 @@ void func_8006D694(void)
     field_8009FBE8 = 1;
     field_80111E0C = 8;
     field_80111E08[0] = 0;
-    field_80111E10 = x;
+    field_80111E10[0] = x;
     field_80111E14 = x;
     if (stage_id == 8) {
         bridge_802F1E64 = 0;

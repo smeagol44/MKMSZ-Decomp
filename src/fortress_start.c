@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "actor_slots.h"
@@ -16,7 +17,7 @@ extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
-extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
+extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), gameplay_hud(void);
 extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
@@ -34,7 +35,7 @@ extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808
 extern byte field_802C1A00[], field_802E82A0[], field_800B33A8[], field_800B3C88[];
 extern byte *field_800C11E4;
 extern Actor *field_802C0DA0, *field_802C1900;
-extern int field_80111DF0[4], field_80111E44[3], field_8009A630;
+extern int field_80111E44[3], field_8009A630;
 
 extern void overlay_target_802ECE30(void), fortress_target_802EEDD0(void);
 extern void fortress_target_802EEED4(void), fortress_target_802EEF50(void);
@@ -217,8 +218,8 @@ common:
         field_802C1900 = field_802C0DA0;
         field_8009A630 = saved;
     }
-    field_80111E44[0] = (u32)player_actor->x - field_80111DF0[2] - ((u32)field_80111DF0[0] << 7);
-    field_80111E44[1] = (u32)player_actor->y - field_8009A8E4 - field_80111DF0[3] - ((u32)field_80111DF0[1] << 7);
+    field_80111E44[0] = (u32)player_actor->x - field_80111DF0.bias_x - ((u32)field_80111DF0.width << 7);
+    field_80111E44[1] = (u32)player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - ((u32)field_80111DF0.height << 7);
     field_80111E44[2] = (u32)player_actor->z - ((u32)view_scale << 8);
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
@@ -239,7 +240,7 @@ common:
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     display_wait_for_swap_idle(0);
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;

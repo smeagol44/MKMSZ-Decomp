@@ -19,15 +19,15 @@ int synth_voice_parameter(void *storage, int mode, void *arg)
         queue->tail = arg;
         break;
     case 4:
-        filter->field38 = 1;
-        filter->field48 = 0;
-        filter->field1A = 1;
+        filter->resetMix = 1;
+        filter->active = 0;
+        filter->level = 1;
         input = filter->base.input;
         if (input)
             input->param(input, 4, arg);
         break;
     case 9:
-        filter->field48 = 1;
+        filter->active = 1;
         input = filter->base.input;
         if (input)
             input->param(input, 9, arg);

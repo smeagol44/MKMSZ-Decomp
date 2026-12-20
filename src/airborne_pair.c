@@ -1,0 +1,33 @@
+#include "action_calls.h"
+
+extern void func_8005499C(int, int, int, int), func_80054994(void), func_80054A08(void);
+extern void func_80032734(Controller *, Actor *, int);
+extern void func_8002FF18(void), func_800546E8(void), func_80054218(int);
+
+/* The first call forwards all four o32 words and incoming s4. Its stores
+ * require a writable block at s4 + 0x690. No upstream route is known. */
+void func_80054880(int first, int second, int third, int fourth)
+{
+    Actor *actor = g_current_controller->actor;
+    func_8005499C(first, second, third, fourth);
+    func_80032734(g_current_controller, actor, 0x1CCCC);
+    actor->phase = -0x10EB85;
+    actor->step = 0x52B8;
+    animation_select_stream(0, 30);
+    animation_rate_init(15);
+    do {
+        controller_wait(1);
+        animation_rate_advance();
+    } while ((int)actor->phase < 0);
+    g_current_controller->args[4] = 0;
+    actor_run_airborne_motion(actor, 13, 13, 0x8000, 5, -1);
+    func_8002FF18();
+    g_current_controller->floor_y = actor->y >> 16;
+    install_action(g_current_controller->field640, func_80054A08);
+    func_800546E8();
+    animation_select_second_phase(30);
+    animation_play_phase(4);
+    controller_wait(32);
+    func_80054994();
+    func_80054218(33);
+}

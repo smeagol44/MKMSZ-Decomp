@@ -24,3 +24,9 @@ scene_clipped
 axis_value
 scene_vertices
 split_vector
+gameplay_hud
+view_triangle
+view_point
+view_winding
+model_quads
+frame_loop

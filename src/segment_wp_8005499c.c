@@ -1,12 +1,17 @@
 #include "actors.h"
 extern void controller_remove_masked(u16 type, u16 mask);
 
-void func_8005499C(int a, int b, int c, int d)
+/* Both builds store these four words through incoming s4, with
+ * controller-relative offsets. The caller must supply writable storage. */
+void func_8005499C(int first, int second, int third, int fourth)
 {
-    Controller *g;
+    register int *incoming __asm__("$20");
+    int *slots;
+    __asm__("" : "=r"(incoming));
+    slots = incoming + 0x690 / sizeof(int);
     controller_remove_masked(0, 0x8000);
-    *(int *)g->pad690 = a;
-    g->field69C = b;
-    g->field698 = c;
-    g->field694 = d;
+    slots[0] = first;
+    slots[3] = second;
+    slots[2] = third;
+    slots[1] = fourth;
 }

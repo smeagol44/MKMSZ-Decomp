@@ -5,33 +5,33 @@
 
 typedef struct {
     SynthFilter base;
-    void *field14, *field18;
+    void *decodeState, *loopState;
     unsigned start, end, loops;
-    void *field28;
-    int field2C;
+    struct VoiceWave *wave;
+    int bookBytes;
     AudioDma dma;
     void *context;
-    unsigned field38, field3C, field40, address;
+    unsigned position, blockOffset, decodeFlags, address;
 } SampleFilter;
 
 typedef struct {
     SynthFilter base;
     void *resampleState;
     float rate;
-    int field1C;
+    int bypass;
     float fraction;
     int resampleFlags, field28, field2C, field30;
 } RateFilter;
 
 typedef struct {
     SynthFilter base;
-    void *field14;
-    short field18, field1A, field1C, field1E;
-    short field20, field22, field24, field26;
-    short field28, field2A, field2C, field2E;
-    int field30, field34, field38;
+    void *mixState;
+    short pan, level, levelA, levelB;
+    short mixA, mixB, fractionA, wholeA;
+    short targetA, fractionB, wholeB, targetB;
+    int elapsed, duration, resetMix;
     SynthUpdate *head, *tail;
-    int field44, field48;
+    int field44, active;
 } VoiceFilter;
 
 typedef struct {
@@ -45,18 +45,18 @@ typedef char check_filters[(sizeof(SynthFilter) == 0x14 && sizeof(SynthBus) == 0
                             sizeof(VoiceFilter) == 0x4C && sizeof(OutputFilter) == 0x1C) ? 1 : -1];
 
 extern void synth_init_filter(SynthFilter *, SynthPull, SynthParam, unsigned);
-extern AudioCommand *func_800903B0(void *, short *, int, unsigned, AudioCommand *);
-extern AudioCommand *func_800907F4(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *synth_pull_adpcm(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *synth_pull_pcm(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_aux_bus(void *, short *, int, unsigned, AudioCommand *);
-extern AudioCommand *func_80090FD0(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *synth_pull_voice(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_main_bus(void *, short *, int, unsigned, AudioCommand *);
-extern AudioCommand *func_80091E90(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *synth_pull_rate(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_output(void *, short *, int, unsigned, AudioCommand *);
 
-extern int func_80090B90(void *, int, void *);
+extern int synth_sample_parameter(void *, int, void *);
 extern int synth_add_aux_input(void *, int, void *);
 extern int synth_voice_parameter(void *, int, void *);
-extern int func_8009207C(void *, int, void *);
+extern int synth_rate_parameter(void *, int, void *);
 extern int synth_output_parameter(void *, int, void *);
 
 #define PUT_COMMAND(cursor, first, second) { \

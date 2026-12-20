@@ -66,8 +66,8 @@ void synth_init_filter(SynthFilter *filter, SynthPull pull, SynthParam param, un
     filter->type = type;
 }
 
-int synth_effect_parameter(u32 *dst, int mode, u32 value)
+int synth_effect_parameter(void *storage, int mode, void *value)
 {
-    if (mode == 1) *dst = value;
+    if (mode == SYNTH_SET_INPUT) ((SynthFilter *)storage)->input = value;
     return 0;
 }

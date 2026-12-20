@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "fortress_lifts.h"
 
 extern int field_8009A8E4;
@@ -5,13 +6,6 @@ extern byte field_8009F988[];
 extern short field_8009FBE8;
 extern byte field_800BF2E4;
 extern int field_800EEC1C;
-
-/* Local view spans two earlier scale/offset words and the trigger
- * window at 80111E08. Only the observed fields are used. */
-extern struct {
-    int field0, field4, field8, fieldC, field10;
-    TriggerWindow window;
-} field_80111DF4;
 
 extern void func_80064C18(int, int, int);
 extern void wess_stop_tag(int);
@@ -83,7 +77,7 @@ void fortress_update_lifts(void)
                 LIFT_REGION(i).y += step;
                 LIFT_TRIGGER(i).height -= step;
                 WINDOW.max_y = ((u32)FLOOR_Y(i) << 8) - field_8009A8E4 -
-                                 field_80111DF4.field8 - ((u32)field_80111DF4.field0 << 7);
+                                 field_80111DF4.bias_y - ((u32)field_80111DF4.height << 7);
                 if ((PLAYER_X <= left || PLAYER_X >= right) && !g_player_controller->field6B2) {
                     if (ABS(PLAYER_Y - LIFT(i).top) < ABS(PLAYER_Y - LIFT(i).bottom))
                         step = -5;

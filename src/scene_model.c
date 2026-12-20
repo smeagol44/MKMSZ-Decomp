@@ -1,16 +1,9 @@
 #include "view_vector.h"
-#include "matrix_ops.h"
-
-typedef struct {
-    int count;
-    byte pad4[0x14];
-    Transform transform;
-} SceneModel;
+#include "scene_model.h"
 
 extern void transform_install_translation(void *);
 extern void transform_install_rotation(void *);
 extern Transform view_matrix;
-extern void func_80019228(SceneModel *, int, void *);
 extern int field_8009A924;
 extern int field_800B7598[3];
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;
@@ -31,7 +24,7 @@ void scene_draw_model_in_range(Actor *actor)
             transform_rotate_words((byte *)&view_matrix, field_800B7598, &field_802C1908.x);
             transform_install_rotation(&field_802C1908);
             transform_install_translation(&field_802C1908);
-            func_80019228(model, 6, 0);
+            scene_emit_model_quads(model, 6, 0);
         }
     }
 }

@@ -73,7 +73,6 @@ extern void func_80001B6C(byte *, byte *);
 extern void func_80001C00(byte *, byte *, byte **, int *);
 extern int func_8007C128(int, int, byte **);
 extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
-extern int func_800786C0(short *, short *, short *, short *);
 extern void func_80078A18(int);
 extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
 extern int func_8007AD84(int, Controller *);
@@ -550,7 +549,7 @@ void func_80077D48(void)
 /* Save-slot list. Returns through func_8007AD84 when pad_check_card_flag_clear or
    func_8003C5CC report a status; shows a three-frame message, then
    func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
-   nonzero). The list is laid out by func_800786C0(w, x, y, ids), which
+   nonzero). The list is laid out by save_draw_list(w, x, y, ids), which
    returns the entry count; the extra last row leaves. Button 2 on an entry
    shows a message until field_800A0318 is set or button 2 is pressed, then
    calls func_80078A18(ids[sel]). Hypothesis: a load-game screen. */
@@ -643,7 +642,7 @@ void func_8007816C(Controller *self)
         draw_ui_texture(field_800B22DC, 0x3C4, 120, 120, 0);
         draw_ui_texture(field_800B22DC, 0x3C5, 220, 120, 0);
         glyph_draw_aligned_text(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
-        count = func_800786C0(w, x, y, ids);
+        count = save_draw_list(w, x, y, ids);
         width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
         if (sel > count) {
             sel = 0;
@@ -672,12 +671,12 @@ void func_80078A18(int slot)
     int i;
     int value;
 
-    stage_id = field_800B9BE0.fields.records[slot].f4;
+    stage_id = field_800B9BE0.fields.records[slot].stage;
     field_800A5FAA = field_800B9BE0.fields.records[slot].f8;
-    lives = field_800B9BE0.fields.records[slot].f74;
+    lives = field_800B9BE0.fields.records[slot].lives;
     field_8011200C = field_800B9BE0.fields.records[slot].fC;
     for (i = 0; i < 10; i++) {
-        g_live_inventory[i] = field_800B9BE0.fields.records[slot].f10[i];
+        g_live_inventory[i] = field_800B9BE0.fields.records[slot].inventory[i];
     }
     for (i = 0; i < 8; i++) {
         field_801114C8[i] = field_800B9BE0.fields.records[slot].f38[i];
@@ -710,7 +709,7 @@ void func_80078A18(int slot)
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
    polls func_8003C5CC / func_8007AD84, then (pad_check_card_flag_clear and
    func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
-   unused record with the largest first word: field_800A5FA8/difficulty,
+   occupied record with the largest sequence number: field_800A5FA8/difficulty,
    field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
    field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
    entry 0 resets the run state, shows one or two message pages and starts
@@ -739,8 +738,8 @@ void func_80078C40(void)
             best = -1;
             max = -1;
             for (i = 0; i < 14; i++) {
-                if (field_800B9BE0.fields.used[i] == 0 && max < field_800B9BE0.fields.records[i].f0) {
-                    max = field_800B9BE0.fields.records[i].f0;
+                if (field_800B9BE0.fields.available[i] == 0 && max < field_800B9BE0.fields.records[i].sequence) {
+                    max = field_800B9BE0.fields.records[i].sequence;
                     best = i;
                 }
             }
@@ -922,7 +921,7 @@ int func_80079A00(Controller *self)
 
 /* Same list as func_8007816C after a 150-frame message. Button 2 on an
    entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
-   confirming choice 1 sets field_800B9BE0.fields.used[ids[sel]] = 1. The exit row
+   confirming choice 1 sets field_800B9BE0.fields.available[ids[sel]] = 1. The exit row
    returns 2 when any entry was changed, else 3. Hypothesis: a delete-save
    screen. */
 int func_80079F3C(Controller *self)
@@ -993,7 +992,7 @@ int func_80079F3C(Controller *self)
                 confirm = 0;
                 if (choice == 1) {
                     changed = 1;
-                    field_800B9BE0.fields.used[ids[sel]] = choice;
+                    field_800B9BE0.fields.available[ids[sel]] = choice;
                 }
             }
         }
@@ -1004,7 +1003,7 @@ int func_80079F3C(Controller *self)
         draw_ui_texture(field_800B22DC, 0x3C4, 120, 120, 0);
         draw_ui_texture(field_800B22DC, 0x3C5, 220, 120, 0);
         glyph_draw_aligned_text(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
-        count = func_800786C0(w, x, y, ids);
+        count = save_draw_list(w, x, y, ids);
         width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
         if (sel == count) {
             func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);

@@ -30,15 +30,15 @@ extern int palette_acquire(byte *, short, short);
 
 /* All four vertices use the first RGB triple. */
 #define VERTEX(i, vx, vy, vs, vt) { \
-    node->vertices[i].x = vx; \
-    node->vertices[i].y = vy; \
-    node->vertices[i].z = 0; \
-    node->vertices[i].s = vs; \
-    node->vertices[i].t = vt; \
-    node->vertices[i].r = color[0][0]; \
-    node->vertices[i].g = color[0][1]; \
-    node->vertices[i].b = color[0][2]; \
-    node->vertices[i].a = 255; \
+    node->vertices.fields[i].x = vx; \
+    node->vertices.fields[i].y = vy; \
+    node->vertices.fields[i].z = 0; \
+    node->vertices.fields[i].s = vs; \
+    node->vertices.fields[i].t = vt; \
+    node->vertices.fields[i].r = color[0][0]; \
+    node->vertices.fields[i].g = color[0][1]; \
+    node->vertices.fields[i].b = color[0][2]; \
+    node->vertices.fields[i].a = 255; \
 }
 
 int glyph_draw_aligned_text(byte *p, int x, int y, int spacing, byte *palette, int base, int align)

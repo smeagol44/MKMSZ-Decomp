@@ -1,6 +1,6 @@
 #include "resource_calls.h"
 #include "scene_trigger.h"
-#include "action_calls.h"
+#include "earth_monk.h"
 
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
@@ -11,7 +11,7 @@ extern int field_800EEC1C;
 extern byte *field_801AE470;
 extern u32 field_802E72C4;
 extern byte field_802F5E20[];
-extern void func_8000D8DC(void), func_80039564(void), func_802EDF50(void);
+extern void func_8000D8DC(void), func_80039564(void);
 extern int raw_file_load(int, void *);
 extern Trigger *scene_trigger;
 
@@ -81,7 +81,7 @@ void earth_start_flying_monk_encounter(void)
         g_current_controller->args[0] = -0x600;
         g_current_controller->records = (struct Pickup *)0xFFFA991C;
         g_current_controller->args[1] = 0x6400;
-        controller_clone_alloc(0x50, func_802EDF50);
+        controller_clone_alloc(0x50, earth_run_flying_monk);
         *(short *)field_802F5E20 = 0;
         field_800EEC1C = 0;
         while (controller_find_masked(0x50, 0xFFFF))

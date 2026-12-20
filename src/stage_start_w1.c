@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "matrix_ops.h"
@@ -14,7 +15,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_8005BFB0(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
+extern void gameplay_hud(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
@@ -75,7 +76,6 @@ extern byte *field_802909AC, *field_800C271C, *field_800C25C4;
 extern byte field_8009A8AC[], field_802C1A00[], field_802E82A0[], field_801AE680[], field_802C1144[];
 extern Bounds *field_802ECD70, *field_801AE460;
 extern Actor *field_802C1900, *field_802C19C8;
-extern int field_80111DF0[4];
 typedef struct {
     byte pad[0x88];
     u16 scale_x, scale_y;
@@ -207,7 +207,7 @@ void func_80011070(void)
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     display_wait_for_swap_idle(0);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
@@ -324,8 +324,8 @@ void func_80011780(void)
     g_player_controller = 0;
     player_actor = 0;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
@@ -376,7 +376,7 @@ void func_80011780(void)
     }
     overlay_target_802ECE78();
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_800C255A = 0;

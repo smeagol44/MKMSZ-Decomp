@@ -20,6 +20,20 @@ typedef struct {
     byte r, g, b, a;
 } DrawVertex;
 
+/* Raw model quads copy X/Y and RGBA as aligned big-endian words.
+ * The producers share all four slots with the field-wise view. */
+typedef struct {
+    u32 xy;
+    short z, pad, s, t;
+    u32 rgba;
+} DrawPackedVertex;
+typedef union {
+    DrawVertex fields[4];
+    DrawPackedVertex packed[4];
+} DrawQuad;
+typedef char check_draw_vertex[
+    sizeof(DrawVertex) == 16 && sizeof(DrawPackedVertex) == 16 ? 1 : -1];
+
 /* The cursor points at writable storage even when submission is full.
  * Producers can populate the last slot but never link it into a bucket. */
 enum {
@@ -39,7 +53,7 @@ enum {
 typedef struct DrawNode {
     struct DrawNode *next;
     byte *tiles;
-    DrawVertex vertices[4];
+    DrawQuad vertices;
     u16 kind, texture, palette, combine;
     int mode;
     int field54;

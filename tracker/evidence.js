@@ -56,6 +56,8 @@ function auditPanel() {
 
 const reasons = {
   clone:"Unchecked controller clone store", "clone+sound":"Clone store and first sound message",
+  capacity:"Controller capacity after isolation", successor:"List successor after a failed clone",
+  "replacement-actor":"Actor capacity on replacement",
   shift:"Selector shift width unproved", allocation:"Allocation failure path",
   "incoming-s3":"Incoming s3 value", "incoming-fp":"Incoming fp value",
   "dispatch-bound":"Dispatch index bounds", "texture-index":"Texture index bounds",
@@ -75,8 +77,9 @@ function holdPanel() {
     tableOf(columns,holds.slice(0,6).map(row)) +
     (holds.length>6 ? fold("Other review notes ("+(holds.length-6)+")",tableOf(columns,holds.slice(6).map(row))) : "") +
     `<p>${source("docs/omega6.md","Omega VI trials")} reproduced three isolated matches with unresolved contracts.
-    Fire’s exclusive range omits a detached 24-byte tail. ${source("docs/omega2-parameters.md","The selector review")} documented two further exclusions.
-    Historical trials receive no credit here.</p>`;
+    The 802EEF98 range omits a detached 24-byte tail. ${source("docs/omega2-parameters.md","The selector review")} documented two further exclusions.
+    ${source("docs/omega10.md","Omega X")} reports exclusive flow sizes here, including two Fire trials with 36 more emitted bytes apiece.
+    Holds receive no matching credit.</p>`;
 }
 
 function checksPanel() {

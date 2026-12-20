@@ -7,7 +7,8 @@ stage setup or scheduler is modeled.
 import argparse
 
 from unicorn import UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_S0, UC_MIPS_REG_S5
+from unicorn.mips_const import (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_PC,
+                                UC_MIPS_REG_S0, UC_MIPS_REG_S5, UC_MIPS_REG_S6)
 
 from engine_contracts import Probe, STACK
 from layout import read_rom, require
@@ -181,6 +182,37 @@ def check_slots(rom):
             "remove identical items without compaction")
 
 
+def check_combination(rom):
+    """Exercise the menu between its second selection and the sound call."""
+    p = Probe(rom)
+    p.reg(UC_MIPS_REG_S5, LIVE)
+    p.reg(UC_MIPS_REG_S6, EMPTY)
+    p.put(SOUND_ID, 1)
+    p.put(0x800C2844, 2)
+    # Synthetic pairs in two occupied slots with a gap. Only ID 4 has
+    # special swapping behavior, even where the shift aliases another ID.
+    accepted = {(1, 4): 12, (4, 1): 12, (4, 33): 12, (1, 36): 1}
+    for first in range(47):
+        for second in range(47):
+            for i, j in ((0, 2), (2, 0)):
+                p.reg(UC_MIPS_REG_S0, first)
+                p.put(STACK + 0x10, i)
+                p.put(STACK + 0x14, i // 2)
+                p.put(STACK + 0x18, j)
+                p.put(STACK + 0x1C, j // 2)
+                slots = [EMPTY] * 10
+                slots[i], slots[j] = first, second
+                p.m.write(LIVE & 0x1FFFFFFF, slots)
+                p.cpu.emu_start(0x800738C4, SOUND, count=100)
+                result = accepted.get((first, second))
+                if result is not None:
+                    slots[0], slots[2] = result, EMPTY
+                require(p.reg(UC_MIPS_REG_PC) == SOUND and p.reg(UC_MIPS_REG_S0) == EMPTY
+                        and p.reg(UC_MIPS_REG_A0) == (1 if result is not None else 2)
+                        and p.m.read(LIVE & 0x1FFFFFFF, 10) == tuple(slots),
+                        ("combination", first, second, i))
+
+
 def check_tiers(rom):
     p = Probe(rom)
     # Canonical Wiki XP-and-Progression thresholds, independent of C arithmetic.
@@ -209,5 +241,6 @@ if __name__ == "__main__":
     check_dispatch(rom)
     check_effects(rom)
     check_slots(rom)
+    check_combination(rom)
     check_tiers(rom)
-    print("All 47 item IDs, bounded menu effects and XP tier edges passed.")
+    print("All 47 item IDs, 4,418 pair trials, bounded menu effects and XP tier edges passed.")

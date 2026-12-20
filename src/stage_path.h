@@ -14,7 +14,8 @@ typedef struct {
     int scale[45];
     int active;
     u32 flags;
-    byte pad250[0x1C];
+    int order;
+    byte pad254[0x18];
     int minimum;
 } Path;
 typedef char check_path[sizeof(Path) == 0x270 ? 1 : -1];
@@ -22,5 +23,8 @@ typedef char check_path[sizeof(Path) == 0x270 ? 1 : -1];
 extern Path *field_802C0FA8;
 extern int func_80026D40(Path *, Actor *, Controller *, int);
 extern int func_8002732C(Path *, Actor *, Controller *, int);
+/* The frame loop retains the previous Y slot across inactive paths. */
+extern int func_80027878(int id, int pos, int speed, u32 *out,
+                         int *outX, volatile int *outY, int *outZ, Actor *actor, PathTangent *tangent);
 
 #endif

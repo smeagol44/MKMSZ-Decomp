@@ -67,7 +67,7 @@ void func_80016080(void)
     D_801AE43C = 0x7FFF0000;
     field_80111E1C = 0x80010000;
     field_80111E20 = 0x7FFF0000;
-    field_80111E10 = 0x80010000;
+    field_80111E10[0] = 0x80010000;
     field_80111E14 = 0x7FFF0000;
     palette_cache_reset();
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);

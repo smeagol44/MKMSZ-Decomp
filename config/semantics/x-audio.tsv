@@ -1,0 +1,36 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80090D3C	established	Audio	docs/omega10-audio.md	Append an optional aligned DMA load, loop-state command on flag 2 and ADPCM decode, then clear decode flags.	-
+global	80091E90	established	Audio	docs/omega10-audio.md	Pull source frames with quantized rate and fractional carry, or copy unchanged on bypass.	-
+global	8009207C	partial	Audio	docs/omega10-audio.md	Bind the input, reset, select bypass or set rate bits and forward other parameters.	The role of the separate flag at +0x30 set by mode 9 remains open.
+global	80092E50	established	Audio	docs/omega10-audio.md	Copy a positive count of bytes in ascending order from the first argument to the second.	-
+global	800915F0	established	Audio	docs/omega10-audio.md	Pull an active voice, supply mix destinations, program both ramps on reset and advance the source offset and elapsed count.	-
+global	80091C74	established	Audio	docs/omega10-audio.md	Advance one level by a 16.16 factor raised to the number of complete eight-sample groups.	-
+global	800903B0	established	Audio	docs/omega10-audio.md	Load predictor coefficients, decode nine-byte blocks, splice wrapped sample spans and zero-fill the missing tail.	-
+global	800907F4	established	Audio	docs/omega10-audio.md	Load two-byte samples, align wrapped DMA spans and clear the out-of-wave tail.	Selected by kind one, absent from the stock bank.
+global	80090B90	established	Audio	docs/omega10-audio.md	Select a sample pull and resolve its loop state from an initialized wave on mode 5, or rewind on mode 4.	Callers discard the callback result.
+global	80090FD0	established	Audio	docs/omega10-audio.md	Process queued voice updates through the requested sample boundary, mix spans, return consumed records and clamp elapsed time.	Kinds 14 and 16 have defined dispatch arms but no identified producer on this graph.
+global	8008FB80	established	Audio	docs/omega10-audio.md	Rebuild the delay coefficient table from one signed halfword, update the command gain and request filter initialization.	-
+global	8008FC24	established	Audio	docs/omega10-audio.md	Install the delay callbacks, initialize ring storage and parse eight settings per section from a preset or caller data.	Stock startup bypasses the delay.
+global	80092140	established	Audio	docs/omega10-audio.md	Pull the auxiliary bus, mix the section taps with optional rate and coefficient processing and advance the delay ring cursor.	Stock startup bypasses the delay.
+global	80092504	established	Audio	docs/omega10-audio.md	Set a single delay tap offset, gain, modulation parameter or existing coefficient table by selector.	The installed setter needs a valid section index. No game caller is known.
+global	800918F0	established	Audio	docs/omega10-audio.md	Normalize a finite double to a signed fraction and write a base-two exponent.	The standalone entry has no known caller. Its counterpart runs inside voice ramp setup.
+global	80089D20	established	Transform math	docs/omega10-audio.md	Build and scale a row-major floating-point projection from six frustum bounds.	Requires nondegenerate bounds.
+global	80089E50	established	Transform math	docs/omega10-audio.md	Build the same frustum in scratch space and pack it to a signed 16.16 matrix.	No known game caller. Requires nondegenerate bounds and representable scaled values.
+global	80089FA0	established	Transform math	docs/omega10-audio.md	Convert a 4×4 float matrix to paired 16.16 integer and fraction planes.	Scaled values must fit a signed word.
+global	8008A038	established	Transform math	docs/omega10-audio.md	Recombine packed high and low halves into signed fixed-point entries and convert them to float.	No known game caller.
+global	8008A0E0	established	Transform math	docs/omega10-audio.md	Fill a 4×4 floating-point identity matrix.	-
+global	8008A130	established	Transform math	docs/omega10-audio.md	Write a packed identity matrix using the same construction and conversion loops as the floating-point path.	-
+global	80089BD0	established	Transform math	docs/omega10-audio.md	Approximate cosine of a float in radians via a shifted, reduced sine polynomial.	The out-of-range and NaN results are stock constants.
+global	8008A220	established	Transform math	docs/omega10-audio.md	Approximate sine of a float in radians with a small-input path and split-pi range reduction.	The out-of-range and NaN results are stock constants.
+global	8008FB70	established	Library diagnostics	docs/omega10-audio.md	Return immediately after a failed condition supplies a message string, file string and line number.	All fifteen callers discard the result. Original symbol and library version unknown.
+global	80092F20	established	Device transfers	docs/omega10-audio.md	Check SP busy state and program memory address, physical buffer address and the direction-specific length minus one.	The caller supplies aligned addresses and a valid transfer size.
+global	80093140	established	Device transfers	docs/omega10-audio.md	Read one uncached device word into the destination when SI is idle or return minus one on busy.	The destination and aligned address must be valid.
+global	800931D0	established	Device transfers	docs/omega10-audio.md	Write one uncached device word when SI is idle or return minus one on busy.	The aligned address must be valid.
+global	80093240	established	Device transfers	docs/omega10-audio.md	Begin an SI transfer of 64 bytes with direction-specific cache handling and a fixed PIF address.	The buffer must be valid and aligned.
+global	80095100	established	Device transfers	docs/omega10-audio.md	Wait for both PI status bits to clear and read an uncached word using the base at 80000308.	The output and target address must be valid.
+global	80095290	established	Device transfers	docs/omega10-audio.md	Wait for PI and read an uncached word using the device base at offset 12.	The device, output and target address must be valid.
+global	80093130	established	Display scheduling	docs/omega10-audio.md	Return the VI context pointer whose retrace count and optional notification queue are read by the manager.	No current-versus-pending buffer designation is assumed.
+global	80093300	established	Message queues	docs/omega10-audio.md	Mark SI access initialized, create a one-slot queue and post one zero token without blocking.	-
+global	80093354	established	Message queues	docs/omega10-audio.md	Initialize the SI access queue if needed and block to receive its token.	-
+global	800933C0	established	Message queues	docs/omega10-audio.md	Release SI access by sending one zero token without blocking.	The send result is discarded.
+global	80095330	established	Device transfers	docs/omega10-audio.md	Wait for PI and write one uncached word using the device base at offset 12.	The device and target address must be valid.

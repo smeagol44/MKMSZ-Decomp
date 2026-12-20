@@ -25,7 +25,7 @@ def constraints(tokens):
         if tokens[j] != "(":
             raise ValueError(tokens[i:i+8])
         template = tokens[j+1]
-        if re.fullmatch(r'"\$\d+"', template) and tokens[j+2] == ")" and not volatile:
+        if re.fullmatch(r'"\$f?(?:[0-9]|[12][0-9]|3[01])"', template) and tokens[j+2] == ")" and not volatile:
             yield tokens[i-1] + "=" + template[1:-1]
         elif template == '""':
             end = tokens.index(";", j)

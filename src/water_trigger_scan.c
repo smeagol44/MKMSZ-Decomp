@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 
@@ -8,13 +9,7 @@ extern int field_8009FBF0, field_800C11FC;
 extern u16 field_800C2406;
 extern int field_802F2E60, field_802F2E6C, field_802F2E84, field_802F2EA0, field_802F2EA8;
 extern void water_trigger_stub(void);
-extern void water_dispatch_trigger_event(Trigger *), water_apply_window_trigger(Trigger *), func_802EEB34(void);
-typedef struct {
-    int field0, field4, field8, fieldC, field10;
-    TriggerWindow window;
-} View;
-extern View field_80111DF4;
-
+extern void water_dispatch_trigger_event(Trigger *), water_apply_window_trigger(Trigger *), water_update_level_and_platforms(void);
 #define WINDOW view->window
 /* Both interior addresses refer back to trigger window +0 on o32. */
 #define WINDOW_BASE(ptr, offset) (*(int *)((u32)(ptr) - (offset)))
@@ -26,7 +21,7 @@ extern View field_80111DF4;
     (state) = 0; \
     scene_trigger[scene_trigger[i].field20].y += 16U; \
     g_current_controller->args[1] = (u32)&(state); \
-    controller_clone_alloc(0x15, func_802EEB34); \
+    controller_clone_alloc(0x15, water_update_level_and_platforms); \
 }
 
 void water_scan_scene_triggers(void)
@@ -34,7 +29,7 @@ void water_scan_scene_triggers(void)
     byte unused[8];  /* Leave saved s0 at sp + 0x20. */
     int i;
     register u32 offset __asm__("$16");
-    View *view;
+    CameraHeightView *view;
     int *x_mode, *y_mode;
     int limit;
     register int previousX __asm__("$23");
@@ -69,7 +64,7 @@ void water_scan_scene_triggers(void)
         field_802F2EA8 = 0;
         if (player_actor)
             player_actor->render &= 0xF7FF;
-        view->field0 = 0x40;
+        view->height = 0x40;
         if (!field_8009FBE8) {
             int min_x = D_800BF2E0;
             int max_x = D_801AE43C;

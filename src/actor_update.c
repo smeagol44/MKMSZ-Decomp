@@ -4,7 +4,8 @@
 #include "sprite.h"
 #include "upload_queue.h"
 
-typedef struct { short x, y, z; } PathTangent;
+#include "stage_path.h"
+
 typedef struct { short index, active, size, field6; } PaletteView;
 extern PaletteView actor_palette_table[];
 extern int field_8009A918, field_8009FBF0, field_80111E48, field_802E8234, field_8009F6C4;
@@ -27,7 +28,6 @@ extern short func_8004B71C(int width, int x, int y);
 extern void transform_install_translation(void *), transform_install_rotation(void *), transform_copy_current(Transform *);
 extern void actor_draw_vertical_strip(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
 extern void actor_draw_flat_black_quad(Actor *, int), actor_draw_inverted_quad(Actor *, int), func_80024F74(Actor *);
-extern int func_80027878(int, int, int, u32 *, int *, int *, int *, Actor *, PathTangent *);
 
 #define WORD(off) (*(u32 *)((byte *)a + (off)))
 #define HALF(off) (*(short *)((byte *)a + (off)))

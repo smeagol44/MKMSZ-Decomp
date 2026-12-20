@@ -4,6 +4,7 @@
 #include "pickup.h"
 #include "resource_calls.h"
 #include "trigger_switch.h"
+#include "water_patrol.h"
 
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
@@ -11,7 +12,7 @@ extern void func_80036964(void), launch_texture_groups(int), func_800385A0(void)
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
 extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
-extern void func_802F1314(void), water_run_player_orbit(void), water_alternate_music_tracks(void);
+extern void water_run_player_orbit(void), water_alternate_music_tracks(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
@@ -28,18 +29,13 @@ extern byte field_800C2458[], field_801AE580[];
 extern Pickup water_records[];
 extern int field_802F2C10[], field_802F2B3C[], field_802F2B48, field_802F2B80;
 
-/* 802F1314 reads the word at +6F8 as the horizontal range. */
-typedef struct {
-    byte pad[0x6F4];
-    int trigger, range, other, texture;
-} WaterArgs;
 #define START(id, range_x, test) {                                    \
     WaterArgs *args = (WaterArgs *)g_current_controller;               \
     args->trigger = (id);                                             \
     args->range = (range_x);                                          \
-    args->other = (test);                                             \
+    args->animation_trigger = (test);                                 \
     args->texture = texture;                                          \
-    controller_clone_alloc(0x4B, func_802F1314);                       \
+    controller_clone_alloc(0x4B, water_patrol_contact_hazard);         \
 }
 
 void water_setup_stage_processes(void)

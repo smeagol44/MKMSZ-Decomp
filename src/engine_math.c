@@ -1,3 +1,4 @@
+#include "angle_math.h"
 #include "transform.h"
 
 extern short field_802E823A, field_800B7574, field_800B7576;
@@ -54,11 +55,10 @@ void transform_install_translation(void *input)
     field_80111524 = z;
 }
 
-extern float func_8008A220(float), func_80089BD0(float);
 /* One revolution uses 4096 angle units. Keep the stock float literal.
  * Each pair of wrappers has distinct entry points with identical math. */
 #define ANGLE_STEP 0.00153398f
-int angle_sine_q12(int angle) { return (int)(func_8008A220(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_sine_q12_alt(int angle) { return (int)(func_8008A220(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_cosine_q12(int angle) { return (int)(func_80089BD0(angle * ANGLE_STEP) * Q12_ONE); }
-int angle_cosine_q12_alt(int angle) { return (int)(func_80089BD0(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_sine_q12(int angle) { return (int)(sine_f32(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_sine_q12_alt(int angle) { return (int)(sine_f32(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12(int angle) { return (int)(cosine_f32(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12_alt(int angle) { return (int)(cosine_f32(angle * ANGLE_STEP) * Q12_ONE); }

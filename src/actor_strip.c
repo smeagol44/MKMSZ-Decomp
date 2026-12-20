@@ -18,15 +18,15 @@ typedef struct {
 } Strip;
 
 #define VERTEX(i, dx, vs, vt) { \
-    node->vertices[i].x = out[0] + (u32)(dx); \
-    node->vertices[i].y = out[1]; \
-    node->vertices[i].z = out[2]; \
-    node->vertices[i].s = vs; \
-    node->vertices[i].t = vt; \
-    node->vertices[i].r = color[i][0]; \
-    node->vertices[i].g = color[i][1]; \
-    node->vertices[i].b = color[i][2]; \
-    node->vertices[i].a = 255; \
+    node->vertices.fields[i].x = out[0] + (u32)(dx); \
+    node->vertices.fields[i].y = out[1]; \
+    node->vertices.fields[i].z = out[2]; \
+    node->vertices.fields[i].s = vs; \
+    node->vertices.fields[i].t = vt; \
+    node->vertices.fields[i].r = color[i][0]; \
+    node->vertices.fields[i].g = color[i][1]; \
+    node->vertices.fields[i].b = color[i][2]; \
+    node->vertices.fields[i].a = 255; \
 }
 
 void actor_draw_vertical_strip(Actor *a)

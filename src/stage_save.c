@@ -40,45 +40,45 @@ int func_8007A430(Controller *menu)
     if (stage < 0)
         stage = -(u32)stage;
     menu->records = (struct Pickup *)-1;
-    SAVE.used[slot] = 0;
-    RECORD.f0 = field_800B9BE0.words[0]++;
+    SAVE.available[slot] = 0;
+    RECORD.sequence = field_800B9BE0.words[0]++;
     switch (stage) {
     case 1:
         name = field_800AECB4;
-        RECORD.f70 = STAGE_COUNT(0)++;
+        RECORD.stageSequence = STAGE_COUNT(0)++;
         break;
     case 3:
         name = field_800AECBC;
-        RECORD.f70 = STAGE_COUNT(1)++;
+        RECORD.stageSequence = STAGE_COUNT(1)++;
         break;
     case 4:
         name = field_800AECC4;
-        RECORD.f70 = STAGE_COUNT(2)++;
+        RECORD.stageSequence = STAGE_COUNT(2)++;
         break;
     case 2:
         name = field_800AECCC;
-        RECORD.f70 = STAGE_COUNT(3)++;
+        RECORD.stageSequence = STAGE_COUNT(3)++;
         break;
     case 5:
         name = field_800AECD4;
-        RECORD.f70 = STAGE_COUNT(4)++;
+        RECORD.stageSequence = STAGE_COUNT(4)++;
         break;
     case 8:
         name = field_800AECDC;
-        RECORD.f70 = STAGE_COUNT(5)++;
+        RECORD.stageSequence = STAGE_COUNT(5)++;
         break;
     case 9:
         name = field_800AECE4;
-        RECORD.f70 = STAGE_COUNT(6)++;
+        RECORD.stageSequence = STAGE_COUNT(6)++;
         break;
     }
-    func_8008E880(label, field_800AECEC, name, RECORD.f70 % 100);
-    RECORD.f4 = stage;
+    func_8008E880(label, field_800AECEC, name, RECORD.stageSequence % 100);
+    RECORD.stage = stage;
     RECORD.f8 = field_800A5FAA;
-    RECORD.f74 = lives;
+    RECORD.lives = lives;
     RECORD.fC = field_8011200C;
     for (i = 0; i < 10; i++)
-        RECORD.f10[i] = g_live_inventory[i];
+        RECORD.inventory[i] = g_live_inventory[i];
     for (i = 0; i < 8; i++)
         RECORD.f38[i] = (u16)field_801114C8[i];
     RECORD.f58 = field_800A5FA8;

@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
-    "pr": 146,
-    "observed": "2026-12-20T05:09:12Z",
+    "revision": "8b5f789f82ac2288a48752fb47db18c0c29f337e",
+    "pr": 150,
+    "observed": "2026-12-20T10:42:44Z",
     "method": "make n64-check · USA Rev. 0 · identical production inputs",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Preceding batch, ee878e8 and pinned c4710c7 reports preserved"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Both accepted batches, ccd6925 and pinned c4710c7 reports preserved"]
   },
   "suite": {
-    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
-    "observed": "2026-12-20T05:07:53Z",
-    "run": 50584024390,
+    "revision": "8b5f789f82ac2288a48752fb47db18c0c29f337e",
+    "observed": "2026-12-20T10:38:17Z",
+    "run": 50613962526,
     "method": "make test · media-free · Python unittest",
-    "passed": 229,
+    "passed": 237,
     "failed": 0,
     "skipped": 0,
     "errors": 0
@@ -27,17 +27,17 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
-    "report": "docs/omega9.md",
+    "revision": "8b5f789f82ac2288a48752fb47db18c0c29f337e",
+    "report": "docs/omega10.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1172,
-    "findings": {"Coarse signature conflicts": 118, "Unspecified argument lists in conflicts": 15, "Object shape conflicts": 57, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 116, "Bit fields": 18, "Possible KSEG constants": 74},
+    "units": 1236,
+    "findings": {"Coarse signature conflicts": 118, "Unspecified argument lists in conflicts": 15, "Object shape conflicts": 56, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 121, "Bit fields": 18, "Possible KSEG constants": 95},
     "host": {
-      "Rejected units": [19, 902],
-      "Pointer to integer": [0, 660],
-      "Integer to pointer": [0, 643],
-      "Strict alignment": [402, 428],
-      "Implicit declarations": [19, 19],
+      "Rejected units": [18, 941],
+      "Pointer to integer": [0, 690],
+      "Integer to pointer": [0, 723],
+      "Strict alignment": [393, 419],
+      "Implicit declarations": [18, 18],
       "Incompatible pointers": [6, 6],
       "Old-style prototypes": [18, 18]
     }
@@ -51,7 +51,13 @@
     ["PI transfer queue", "N64", "Seven request sizes and four queue orders passed with synthetic completions. No hardware timing bound.", "Stock MIPS · Omega IX", "docs/omega9-resources.md"],
     ["Item use", "N64", "Exercised all 47 IDs. The menu can keep an item even when its callback applies an effect.", "Synthetic slots · Omega IX", "docs/omega9-pickups.md"],
     ["Actor scheduling", "N64", "Checked both wait policies, two status returns and alternate frame data. Capacity remains open.", "Bounded MIPS · Omega IX", "docs/omega9-actors.md"],
-    ["Display handoff", "N64", "Four task handoffs, including both yield outcomes. Notifications were supplied.", "Synthetic events · Omega IX", "docs/omega9-graphics.md"]
+    ["Display handoff", "N64", "Four task handoffs, including both yield outcomes. Notifications were supplied.", "Synthetic events · Omega IX", "docs/omega9-graphics.md"],
+    ["Frame loop", "N64", "15 frame slices cover input order, dispatch, camera gates, path output retention and the loop boundary.", "Bounded MIPS · Omega X", "docs/omega10-frame-loop.md"],
+    ["Inventory isolation", "N64", "Moving a Start release across the queue drain left 32 of 65 processes detached on nested quit. Live timing remains open.", "Synthetic schedules · Omega X", "docs/omega10-isolation.md"],
+    ["Model quads", "N64", "128 cases include a projected depth of 32,847 narrowed to a signed halfword. Direct texture and table paths checked.", "Stock code and synthetic inputs · Omega X", "docs/omega10-scene.md"],
+    ["Water burst", "N64", "189 launch cases, six child slices and two list lifecycles. The successor argument is specific to this caller.", "Bounded MIPS · Omega X", "docs/omega10-effects.md"],
+    ["Earth rope", "N64", "Reusing a controller left its original actor linked at both lift sites. Empty actor pools were imposed.", "Synthetic pressure · Omega X", "docs/omega10-combat.md"],
+    ["Voice pull", "N64", "The stock voice graph entered the full callback. Stream command 15 queued a type-12 pan update.", "Bounded MIPS · Omega X", "docs/omega10-audio.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],

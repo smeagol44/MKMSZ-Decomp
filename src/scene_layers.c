@@ -1,19 +1,6 @@
 #include "sprite.h"
 #include "upload_queue.h"
-
-/* File offsets lead to a 16-byte layer header, then 24-byte pieces. */
-typedef struct {
-    byte r, g, b, stop;
-    u32 x, y;
-    u16 dx, dy;
-    int flags;
-    short palette, texture;
-} Piece;
-
-typedef struct {
-    u32 x, y;
-    int pad[2];
-} Layer;
+#include "scene_layers.h"
 
 extern byte *field_80111EA8;
 extern int field_8009F6F4[];
@@ -47,8 +34,8 @@ void scene_draw_layer_sprites(Actor *a)
 
     offsets = (int *)a->base;
     for (; i < 17; i++, offsets++) {
-        Layer *layer = (Layer *)(field_80111EA8 + *offsets);
-        Piece *q = (Piece *)(layer + 1);
+        SceneLayer *layer = (SceneLayer *)(field_80111EA8 + *offsets);
+        LayerPiece *q = (LayerPiece *)(layer + 1);
         u32 x = layer->x;
         u32 y = layer->y;
         /* Keep the first piece address separate from its header. */

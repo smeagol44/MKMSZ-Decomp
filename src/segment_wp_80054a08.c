@@ -8,10 +8,16 @@ extern void func_800320A4(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void func_800328FC(Actor *actor);
 extern void func_80054994(void);
+
+/* Both ports compare the signed low half of incoming v1 with 160.
+ * Keep the actor load before the shift into v0. */
 void func_80054A08(void)
 {
     Actor *a = g_current_controller->actor;
-    short side;
+    register int incoming __asm__("$3");
+    register int side __asm__("$2");
+    __asm__("" : "=r"(incoming) : "r"(a));
+    side = (short)incoming;
     *(short *)&a->x = side < 160 ? 0x106 : 0x39;
     *(short *)&a->y = 0xEF;
     animation_select_stream(0, 0x16);
