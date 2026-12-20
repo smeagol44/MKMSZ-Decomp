@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_800615D8(int), func_800241B4(void), func_80024138(void);
-extern void func_80073CEC(byte *, int, int, int, int);
+extern void draw_ui_texture(byte *, int, int, int, int);
 extern byte field_800B2BD4[], field_800B29D0[];
 extern void func_8007C44C(void), func_8007C50C(void);
 #include "restart.h"
@@ -63,8 +63,8 @@ void func_8007C44C(void)
     func_800615D8(0);
     controller_clone_alloc(0x101, func_800241B4);
     for (i = 149; i != -1; i--) {
-        func_80073CEC(field_800B2BD4, 0x3b4, 30, 80, 0);
-        func_80073CEC(field_800B2BD4, 0x3b5, 229, 107, 0);
+        draw_ui_texture(field_800B2BD4, 0x3b4, 30, 80, 0);
+        draw_ui_texture(field_800B2BD4, 0x3b5, 229, 107, 0);
         if (i == 32) controller_clone_alloc(0x101, func_80024138);
         controller_wait(2);
     }
@@ -75,8 +75,8 @@ void func_8007C50C(void)
     func_800615D8(0);
     controller_clone_alloc(0x101, func_800241B4);
     for (i = 149; i != -1; i--) {
-        func_80073CEC(field_800B29D0, 0x3b2, 18, 40, 0);
-        func_80073CEC(field_800B29D0, 0x3b3, 218, 40, 0);
+        draw_ui_texture(field_800B29D0, 0x3b2, 18, 40, 0);
+        draw_ui_texture(field_800B29D0, 0x3b3, 218, 40, 0);
         if (i == 32) controller_clone_alloc(0x101, func_80024138);
         controller_wait(2);
     }

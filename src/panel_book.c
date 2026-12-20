@@ -9,10 +9,10 @@ extern int field_8009A9D0;
 extern int field_8009F6C0;
 extern byte *field_80291C10;
 extern byte field_802C1870[];
-extern void func_80002DC8(byte *);
+extern void load_image_package(byte *);
 extern void func_8000D080(void);
 extern void draw_begin_frame(void);
-extern void func_8001C98C(void);
+extern void reset_image_slots(void);
 extern void func_800615D8(short v);
 extern int file_unpacked_size(int i);
 extern void func_8007F548(void);
@@ -47,13 +47,13 @@ void func_80023A98(short id)
         field_8009A9C8 = 0;
         field_8009F6C0 = 1;
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         controller_remove_masked(0, 0);
         func_8000D080();
         field_8009A9D0 = 1;
         data = arena_bump_alloc(file_unpacked_size(0x5E));
         raw_file_load(0x5E, (void *)data);
-        func_80002DC8((byte *)data);
+        load_image_package((byte *)data);
         arena_rewind(data);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
@@ -106,7 +106,7 @@ void func_80023A98(short id)
             } else {
                 tex = texture_acquire(0xB8, 0x78);
                 textures[tex].draw_w = 0xB8;
-                func_8001D6EC(1, PANEL_IMAGE(entries[index].base + book->pages[index].image),
+                queue_image_upload(1, PANEL_IMAGE(entries[index].base + book->pages[index].image),
                               tex, 0xB8, 0x78);
                 for (time *= 30; time != 0; time--) {
                     if ((field_800BF2EE & 1) && !(prev & 1)) {
@@ -137,10 +137,10 @@ void func_80023A98(short id)
         }
         arena_rewind((u32)entries);
         arena_cursor_reset();
-        func_8001C98C();
+        reset_image_slots();
         data = arena_bump_alloc(file_unpacked_size(0x5F));
         raw_file_load(0x5F, (void *)data);
-        func_80002DC8((byte *)data);
+        load_image_package((byte *)data);
         arena_rewind(data);
         field_8009F6C0 = 0;
         field_8009A9C8 = saved;

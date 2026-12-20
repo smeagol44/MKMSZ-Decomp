@@ -26,7 +26,7 @@ extern void func_80017F70(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
+extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern int func_80075488(char *s, int i, int d);
 extern void func_80076088(void);
 extern void func_8007F548(void);
@@ -41,10 +41,10 @@ extern byte field_800AE954[], field_800AE970[], field_800AE988[], field_800AE9A0
 #define PAD field_800BF2EE[0]
 #define PRESSED(mask) ((PAD & (mask)) && !(prev & (mask)))
 #define BACKDROP() (\
-    func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0), \
-    func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0), \
-    func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0), \
-    func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0))
+    draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0), \
+    draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0), \
+    draw_ui_texture(field_800B20B4, 0x3B8, 0, 120, 0), \
+    draw_ui_texture(field_800B20B4, 0x3B9, 160, 120, 0))
 #define CODE(a, b, c, d, e, f) \
     (code[0] == a && code[1] == b && code[2] == c && code[3] == d && code[4] == e && code[5] == f)
 

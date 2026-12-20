@@ -108,7 +108,7 @@ extern short field_802F664C[];
 extern short D_800A5F50;
 extern int wind_records[];
 extern int raw_file_load(int, void *);
-extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
+extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), inventory_remove_all(int), launch_texture_groups(int);
 extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void func_80080A88(int id, int arg, int extra);
@@ -155,13 +155,13 @@ void wind_setup_stage_processes(void)
     field_802E72C8++;
     if (wind_802F60A0 && g_stage_selector < 6) {
         wind_802F60A0 = 0;
-        func_8007ACCC(0xF);
+        inventory_remove_all(0xF);
         field_802F6210 = 0;
     }
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x81));
     raw_file_load(0x81, pickup_resources);
     if (*field_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     for (i = 0; i < 0x100; i++) {
         D_800C2458[i] = 1;
         D_801AE580[i] = 1;
@@ -183,7 +183,7 @@ void wind_setup_stage_processes(void)
             int v = embedded_image_decode_dispatch(base + *p++);
             byte *q;
 
-            func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
+            init_texture_8bpp(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
             q = field_80291C10 + p[2];
             /* The volatile read keeps the ROM's full-word load into i; a plain
              * read is narrowed to lh. */

@@ -29,7 +29,7 @@ extern Pose *field_802ECD70;
 extern void func_80002DA8(int *p);
 extern void func_8000D8DC(void);
 extern int func_800343E8(void);
-extern void func_80037CD0(int);
+extern void launch_texture_groups(int);
 extern void func_80063BB4(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
@@ -85,7 +85,7 @@ void func_8006F9EC(void)
         field_800C255A = 0;
     }
     func_80002DA8((int *)field_80111EFC);
-    func_80037CD0(2);
+    launch_texture_groups(2);
     g_current_controller->actor = field_802C1900;
     field_802C1900->field78 = 0x1F;
     field_800C11DC->field654 = field_800A5F54[field_802C1900->field78];

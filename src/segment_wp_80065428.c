@@ -4,7 +4,7 @@
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern int raw_file_load(int id, void *dst);
 extern u32 arena_bump_alloc(u32 size);
-extern void func_80037CD0(int);
+extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
 extern void func_802EE34C(void);
 extern void func_800653B0(void);
@@ -42,7 +42,7 @@ void func_80065428(void)
     pickup_resources = 0;
     field_800C25B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x21));
     raw_file_load(0x21, field_800C25B4);
-    if (*field_802C1790 > 0) func_80037CD0(0);
+    if (*field_802C1790 > 0) launch_texture_groups(0);
     one = 1;
     p = field_800C2458;
     for (i = 255; i >= 0; i--) p[i] = one;

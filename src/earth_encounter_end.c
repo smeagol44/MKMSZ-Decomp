@@ -17,7 +17,7 @@ extern int field_80111E24, field_80111E48;
 extern byte *field_801AE470, *field_802E829C;
 extern Actor *field_802C1900;
 extern int field_802E7270;
-extern void func_8000D8DC(void), func_8002E104(Controller *, u16), func_80037CA0(void);
+extern void func_8000D8DC(void), award_scaled_experience(Controller *, u16), func_80037CA0(void);
 extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800672B0(void);
@@ -88,7 +88,7 @@ void finish_earth_encounter(void)
     field_800C2402 = 13;
     g_current_controller->arg0 = (int)field_800A4C98;
     controller_clone_alloc(0x15, func_8006D388);
-    func_8002E104(field_800C11CC, 100);
+    award_scaled_experience(field_800C11CC, 100);
     field_801AE548 = 0;
     field_8009A8D8 = 0;
     controller_wait(80);

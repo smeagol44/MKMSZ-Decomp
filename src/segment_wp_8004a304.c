@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-extern int func_80074FBC(int);
+extern int evaluate_power_tier(int);
 extern int field_8011200C;
 extern short field_802E7DE8;
 int func_8004A304(void)
@@ -15,11 +15,11 @@ int func_8004A304(void)
             if (!a->fieldDC && g->field656 >= 0x20) {
                 if (a->y < g->floor_y) {
                     if (g_current_controller->action != 0x1A && !controller_find_masked(0x700, 0xFFFF)
-                        && !field_802E7DE8 && func_80074FBC(field_8011200C) >= 4)
+                        && !field_802E7DE8 && evaluate_power_tier(field_8011200C) >= 4)
                         return 0x8000;
                 } else {
                     if (g_current_controller->action != 0x1A && !controller_find_masked(0x700, 0xFFFF)
-                        && !field_802E7DE8 && func_80074FBC(field_8011200C) > 0)
+                        && !field_802E7DE8 && evaluate_power_tier(field_8011200C) > 0)
                         return 0x8000;
                 }
             }

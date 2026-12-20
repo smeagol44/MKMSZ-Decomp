@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80037CD0(int);
-extern void func_8007ACCC(int);
+extern void launch_texture_groups(int);
+extern void inventory_remove_all(int);
 extern void func_802ECEA4(void);
 extern void func_802F11F4(void);
 extern void func_802EE990(void);
@@ -21,7 +21,7 @@ void fortress_setup_late_processes(void)
     int i;
     field_8009FBF0 = 1;
     if (*D_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     for (i = 0; i < 256; i++)
         field_800C2458[i] = 1;
     for (i = 0; i < 256; i++)
@@ -33,7 +33,7 @@ void fortress_setup_late_processes(void)
     if (field_8009A8A0)
         controller_clone_alloc(0x15, func_802F11F4);
     if (g_stage_selector == 9) {
-        func_8007ACCC(0x23);
+        inventory_remove_all(0x23);
         controller_clone_alloc(0x15, func_802EE990);
     }
     controller_clone_alloc(0x15, fortress_scan_scene_triggers);

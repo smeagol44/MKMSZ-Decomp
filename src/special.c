@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int inventory_insert(int);
+#include "inventory.h"
 extern int palette_new(byte *, short, short), texture_acquire(short, short);
 extern void palette_free(short), texture_release(int), controller_wait(int);
 extern int animation_advance(byte *);
@@ -14,8 +14,9 @@ extern u32 saved_entry_count;
 extern Process saved_entries[];
 extern void controller_remove_masked(u16, u16), pickup_action(void);
 extern void func_80034658(void), func_800546E8(void), func_8005480C(u16, u16);
-extern void func_8004903C(void), func_8007CB84(Process *, Process);
+extern void continue_amulet_take(void), func_8007CB84(Process *, Process);
 
+/* A missing player controller reports the same code as a grounded player. */
 int player_floor_test(void)
 {
     Controller *c = g_player_controller;
@@ -55,7 +56,8 @@ void shinnok_amulet(void)
         g_player_controller->request = 0x16;
         install_action(g_player_controller, pickup_action);
         amulet_flag = 1;
-        inventory_insert(0x23);
+        /* This direct award does not test the insertion result. */
+        inventory_insert(ITEM_AMULET);
         g_current_controller->field6B8 = 0;
         g_current_controller->actor->flags |= 0x100;
         func_80034658();
@@ -69,10 +71,10 @@ void shinnok_amulet(void)
         /* Reload after writing the saved-entry array. */
         {
             Controller *resume = g_current_controller;
-            resume->saved_entry = func_8004903C;
+            resume->saved_entry = continue_amulet_take;
             resume->saved = resume->sp = (byte *)resume + 0x620;
-            resume->entry = func_8004903C;
-            func_8007CB84(&resume->entry, func_8004903C);
+            resume->entry = continue_amulet_take;
+            func_8007CB84(&resume->entry, continue_amulet_take);
         }
     }
 }

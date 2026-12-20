@@ -14,7 +14,7 @@ extern int field_802F5C70[], field_802F59CC[], field_802F5A0C[], field_802F5A4C[
 extern int field_802F5A84[], field_802F5AC4[], field_802F5AFC[], field_802F5B3C[], field_802F5B7C[];
 extern Trigger *scene_trigger;
 extern Pickup earth_records[];
-extern void func_80037CD0(int), func_800366B4(void);
+extern void launch_texture_groups(int), func_800366B4(void);
 extern void earth_scan_scene_triggers(void), func_8003B340(void), earth_run_first_lift(void);
 extern void func_802F2038(void), earth_run_encounter_gate(void), pickup_manager(void);
 
@@ -59,7 +59,7 @@ void earth_setup_stage_processes(void)
     field_802F5E24 = 0;
     field_802F5DA2 = (difficulty + 2) * 512;
     if (*field_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     one = 1;
     p = field_800C2458;
     for (i = 255; i >= 0; i--)

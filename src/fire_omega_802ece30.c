@@ -17,7 +17,7 @@ extern int embedded_image_decode_dispatch(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
-extern void func_80037CD0(int), view_blend_process(void);
+extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
 extern void func_802EDCE0(void), func_802EE210(void), fire_scan_scene_triggers(void);
 extern void func_802EF930(void), func_802EEF98(void), func_802EF538(void);
@@ -82,7 +82,7 @@ void fire_setup_stage_processes(void)
     pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x3C));
     raw_file_load(0x3C, pickup_resources);
     if (*field_802C1790 > 0)
-        func_80037CD0(0);
+        launch_texture_groups(0);
     for (i = 0; i < 256; i++)
         field_800C2458[i] = 1;
     for (i = 0; i < 256; i++)
@@ -93,7 +93,7 @@ void fire_setup_stage_processes(void)
         int v = embedded_image_decode_dispatch(base + *p++);
         byte *q;
 
-        func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+        init_texture_8bpp(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
         q = field_80291C10 + p[2];
         /* Keep the full-word resource read through i, as in Wind. */
         i = *(volatile int *)q;

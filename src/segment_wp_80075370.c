@@ -1,17 +1,17 @@
+#include "inventory.h"
 #include "actors.h"
-extern int field_800A600C[];
-int func_80075370(int *index, int *count)
+int inventory_select_next(int *slot, int *visible_row)
 {
-    int i = *index;
-    int old = *count;
-    while (i < 9) {
+    int i = *slot;
+    int old_row = *visible_row;
+    while (i < INVENTORY_SLOTS - 1) {
         i++;
-        if (field_800A600C[i] != -1) {
-            (*count)++;
-            *index = i;
+        if (g_live_inventory[i] != INVENTORY_EMPTY) {
+            (*visible_row)++;
+            *slot = i;
             break;
         }
     }
-    if (*count == old) return 0x4000;
+    if (*visible_row == old_row) return 0x4000;
     return 0x8000;
 }

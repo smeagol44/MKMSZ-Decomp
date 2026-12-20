@@ -19,7 +19,7 @@ extern u16 g_stage_selector;
 extern void *field_80111528, *field_80111ED0;
 extern signed char field_800A0320;
 extern short field_800C255A;
-extern void func_8002E104(Controller *, u16);
+extern void award_scaled_experience(Controller *, u16);
 extern void func_80064D78(int), func_80064C18(int, int, int);
 extern void func_80067CD0(byte *, int), func_80067C34(void);
 extern void func_80037CA0(void), pickup_presentation_spawn(void);
@@ -35,7 +35,7 @@ void bridge_802F0ACC(void)
     int mode;
     void *buffer;
 
-    func_8002E104(bridge_802F2228, 100);
+    award_scaled_experience(bridge_802F2228, 100);
     func_80064D78(0x21C);
     bridge_802F1E64 = 0;
     bridge_802F2228->action = 0x503;

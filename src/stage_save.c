@@ -12,7 +12,7 @@ extern byte field_800AEFC0[], field_800AEFCC[];
 extern char field_800AECB4[], field_800AECBC[], field_800AECC4[], field_800AECCC[];
 extern char field_800AECD4[], field_800AECDC[], field_800AECE4[], field_800AECEC[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern void func_80073CEC(byte *, int, int, int, int);
+extern void draw_ui_texture(byte *, int, int, int, int);
 extern int func_80079F04(void), func_8003C5CC(void), func_8007AD84(int, Controller *);
 extern u32 func_8003C748(u32 *);
 extern int func_8008E880(char *, char *, ...);
@@ -93,10 +93,10 @@ int func_8007A430(Controller *menu)
     SAVE.checksum = func_8003C748(field_800B9BE0.words);
     remaining = 2;
     do {
-        func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
-        func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
-        func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+        draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0);
+        draw_ui_texture(field_800B20B4, 0x3B8, 0, 120, 0);
+        draw_ui_texture(field_800B20B4, 0x3B9, 160, 120, 0);
         glyph_draw_aligned_text(field_800AEFC0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
         controller_wait(1);
         remaining--;
@@ -109,10 +109,10 @@ int func_8007A430(Controller *menu)
                 return 5;
             }
             prev = PAD;
-            func_80073CEC(field_800B20B4, 0x3B6, 0, 0, 0);
-            func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
-            func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
-            func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
+            draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
+            draw_ui_texture(field_800B20B4, 0x3B7, 160, 0, 0);
+            draw_ui_texture(field_800B20B4, 0x3B8, 0, 120, 0);
+            draw_ui_texture(field_800B20B4, 0x3B9, 160, 120, 0);
             glyph_draw_aligned_text(field_800AEFCC, 160, 75, 1, field_800B15B0, 0x3DF, 1);
             glyph_draw_aligned_text((byte *)label, 160, 100, 1, field_800B2724, 10, 1);
             glyph_draw_aligned_text(field_800AE9C0, 160, 160, 1, field_800B15B0, 0x3DF, 1);

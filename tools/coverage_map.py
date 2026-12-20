@@ -32,7 +32,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_800155C0",
     "func_8000BA60",
     "func_802F0A84",
-    "func_80002DC8", "embedded_image_decode_dispatch",
+    "load_image_package", "embedded_image_decode_dispatch",
     "display_submit_list",
     "embedded_image_type4_decode",
     "func_800228B8",
@@ -58,7 +58,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_8006DCD4", "func_8004F468", "func_802EFB68", "func_802F02A8",
     "func_8000D260", "func_80069A20", "func_8006A594",
     "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
-    "func_80037CD0", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
+    "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
     "water_scan_scene_triggers",
 }
 

@@ -233,7 +233,7 @@ def compare(rom, predictions, stages):
 
 
 def sources():
-    files = ("src/actors.c", "src/inventory.c", "src/awards.c", "src/manager.c",
+    files = ("src/actors.c", "src/inventory.c", "src/inventory.h", "src/awards.c", "src/manager.c",
              "experiments/pickup/host.c", "tools/pickup_replay.py", "tools/pickup_reference.py",
              "tools/layout.py", "tools/pickups.py", "tools/behavior.py", "tools/trace_pickups.py",
              "config/pickups.tsv", "config/functions.tsv")

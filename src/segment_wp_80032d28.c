@@ -1,7 +1,7 @@
 #include "actors.h"
 Controller *controller_clone_alloc(int type, Process entry);
 void controller_remove_masked(u16 type, u16 mask);
-extern void func_8002E104(Controller *, u16);
+extern void award_scaled_experience(Controller *, u16);
 extern void D_80062908(void);
 extern int stage_id;
 extern int field_8011200C;
@@ -24,7 +24,7 @@ void func_80032D28(void)
         }
         if (c->field6CC >= 2 && c != g_player_controller) {
             controller_remove_masked(0x4E, 0xFFFF);
-            func_8002E104(g_current_controller, g_current_controller->field6CC * 2);
+            award_scaled_experience(g_current_controller, g_current_controller->field6CC * 2);
             if (field_8011200C < field_800A63FC[stage_id]) {
                 child = controller_clone_alloc(0x4E, D_80062908);
                 child->args[7] = g_current_controller->field6CC;

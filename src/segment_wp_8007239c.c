@@ -1,10 +1,11 @@
 #include "actors.h"
-extern int stage_awards;
+#include "inventory.h"
+extern u32 stage_awards;
 
-int func_8007239C(void)
+int use_fortress_crystal_1(void)
 {
-    if (player_actor->y > -0x151A00) return 0;
-    if ((u32)(player_actor->x - 0x9B800) > 0x19000) return 0;
+    if (player_actor->y > -0x151A00) return KEEP_ITEM;
+    if ((u32)(player_actor->x - 0x9B800) > 0x19000) return KEEP_ITEM;
     stage_awards |= 8;
-    return 1;
+    return CONSUME_ITEM;
 }

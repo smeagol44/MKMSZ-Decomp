@@ -7,7 +7,7 @@ extern short field_800C11AA, scheduler_mode;
 extern void func_80001F0C(void), func_8000D080(void), func_800144E8(void);
 extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80073E74(byte *text, int x, int y, int spacing, byte *sheet);
+extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
 extern void func_80077A28(int x, int y, int w, int h);
 extern void func_800804F4(int, int);
 extern int text_width(signed char *text, int spacing);
@@ -15,7 +15,7 @@ extern byte field_800AA360[], field_800AA368[], field_800AA380[], field_800AA38C
 extern byte field_800AA394[], field_800AA39C[], field_800AA3A0[];
 
 #define PRESS(mask) ((*buttons & (mask)) && !(previous & (mask)))
-#define CENTER(text, y) func_80073E74(text, 160 - text_width((signed char *)text, 2) / 2, y, 2, field_800B1E20)
+#define CENTER(text, y) draw_ui_text(text, 160 - text_width((signed char *)text, 2) / 2, y, 2, field_800B1E20)
 #define MOVE_CHOICE() do { \
     if (PRESS(0x1000)) { \
         func_80064C18(0x1FC, 0, 63); \

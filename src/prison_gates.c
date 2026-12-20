@@ -10,9 +10,9 @@ extern Trigger *field_802E729C;
 extern short field_802C1140;
 extern short field_802F26A0[2], field_802F26A4[2];
 extern short field_802F2712[2], field_802F2714, field_802F2716;
-extern void func_8001BC4C(byte *);
+extern void queue_texture_frame(byte *);
 extern int func_8002E1FC(Controller *, u16 *);
-extern void func_80038048(struct Img **);
+extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -52,7 +52,7 @@ void prison_update_gate_panels(void)
     func_80080D40(0x30, &sound);
     field_802E729C[27].x += 216;
     field_802E729C[28].x -= 40;
-    func_80038048(frames);
+    index_texture_frames(frames);
     field_802F2716 = 0;
     field_802F2714 = 0; /* Direct store to field_802F2712[1]. */
     field_802F2712[0] = 0;
@@ -90,7 +90,7 @@ void prison_update_gate_panels(void)
         if (advance) {
             frame++;
             if (frame >= 10) frame = 0;
-            func_8001BC4C((byte *)frames[frame]);
+            queue_texture_frame((byte *)frames[frame]);
         }
         advance ^= 1;
 

@@ -37,7 +37,7 @@ extern byte field_802C1870[];
 extern short field_802C1A04;
 extern int embedded_image_decode_dispatch(byte *p);
 extern void func_80036964(void);
-extern void func_80037CD0(int);
+extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
 extern void func_800649F8(void);
 extern void func_80064AA4(int, int);
@@ -56,7 +56,7 @@ extern int field_800EEB74;
 #define TEST field_8009AC0C[D_800C1F64]
 #define ENTRY_AT(offset) ((TestEntry *)((byte *)field_8009AC0C + (offset)))
 #define RESET_FLAGS() \
-    if (*field_802C1790 > 0) func_80037CD0(0); \
+    if (*field_802C1790 > 0) launch_texture_groups(0); \
     one = 1; flags = field_800C2458; \
     for (i = 255; i >= 0; i--) flags[i] = one; \
     one = 1; flags = field_801AE580; \
@@ -139,7 +139,7 @@ void func_80065668(void)
             int *p = (int *)(base + *(int *)(base + 0xF88));
             int v = embedded_image_decode_dispatch(base + *p++);
             int *q;
-            func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
+            init_texture_8bpp(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
             q = (int *)(field_80291C10 + p[2]);
             i = *q++;
             palette_upload((byte *)q, i, 0x8F, 0);

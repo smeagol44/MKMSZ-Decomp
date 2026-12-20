@@ -1,13 +1,13 @@
 #include "sprite.h"
 
-extern int func_8001C528(byte *, int, int);
+extern int palette_acquire(byte *, short, short);
 
-void func_80073CEC(byte *a0, int a1, int x, int y, int flags)
+void draw_ui_texture(byte *sheet, int texture, int x, int y, int flags)
 {
     Sprite p;
-    int v;
+    int handle;
 
-    v = func_8001C528(a0 + 4, 0x100, 0);
+    handle = palette_acquire(sheet + 4, 0x100, 0);
     p.color[3][2] = 0xFF;
     p.color[2][2] = 0xFF;
     p.color[1][2] = 0xFF;
@@ -20,8 +20,8 @@ void func_80073CEC(byte *a0, int a1, int x, int y, int flags)
     p.color[2][0] = 0xFF;
     p.color[1][0] = 0xFF;
     p.color[0][0] = 0xFF;
-    p.texture = a1;
-    p.palette = v - 0x80;
+    p.texture = texture;
+    p.palette = handle - 0x80;
     p.flags = 0;
     if (flags & 1)
         p.flags = 0x10;

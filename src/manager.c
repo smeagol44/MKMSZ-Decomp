@@ -1,5 +1,6 @@
 #include "actors.h"
 #include "pickup.h"
+#include "inventory.h"
 
 enum { LIMIT = 24, HIDDEN = 0x8000, SCRIPT = 4, INTERACT = 0x30C };
 typedef struct {
@@ -24,7 +25,7 @@ extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
 extern void pickup_action(void), controller_wait(int), func_8007EF30(int);
-extern int func_80035260(Actor *), inventory_item_count(void);
+extern int func_80035260(Actor *);
 
 static __inline__ void restore(Batch *batch, int i)
 {
@@ -61,7 +62,7 @@ void pickup_manager(void)
     Pickup *records;
     Actor *p;
     u32 *entry;
-    short used;
+    short occupied_slots;
 
     script_bits = 0;
     if (stage_id == 9 && g_stage_selector >= 8)
@@ -164,26 +165,27 @@ void pickup_manager(void)
 
         /* Keep the one-based selection across release. Kinds 2 and 3
          * bypass capacity. Scripts retain their actor and resources. */
-        used = inventory_item_count();
+        occupied_slots = inventory_item_count();
         if ((records[chosen - 1].kind != 3 &&
-             records[chosen - 1].kind != SCRIPT && used < 10) ||
+             records[chosen - 1].kind != SCRIPT && occupied_slots < INVENTORY_SLOTS) ||
             records[chosen - 1].kind == 2 || records[chosen - 1].kind == 3) {
             actor_list_remove(storage.actors[chosen - 1], &active_actors);
             texture_release(storage.textures[chosen - 1]);
             palette_release(storage.palettes[chosen - 1]);
         }
-        if (used >= 10 && records[chosen - 1].kind != 3 &&
+        if (occupied_slots >= INVENTORY_SLOTS && records[chosen - 1].kind != 3 &&
             records[chosen - 1].kind != SCRIPT && records[chosen - 1].kind != 2)
             func_8007EF30(full_sound);
         i = chosen - 1;
         restore(&storage, i);
         pickup_state = 0;
         pending = 0;
-        if ((records[i].kind != SCRIPT && used < 10) ||
+        if ((records[i].kind != SCRIPT && occupied_slots < INVENTORY_SLOTS) ||
             records[i].kind == 3 || records[i].kind == SCRIPT || records[i].kind == 2)
             records[i].award(records[i].kind, records[i].parameter & ~HIDDEN);
         /* Reload kind after the indirect call. Type 4 may be reused. */
-        if ((records[i].kind != SCRIPT && used < 10) || records[i].kind == 2 || records[i].kind == 3)
+        if ((records[i].kind != SCRIPT && occupied_slots < INVENTORY_SLOTS) ||
+            records[i].kind == 2 || records[i].kind == 3)
             records[i].collected = 1;
         while (g_player_controller->action == INTERACT) {
             for (i = 0; i < count; i++)

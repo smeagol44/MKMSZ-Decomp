@@ -1,6 +1,6 @@
 #include "actors.h"
 
-extern int inventory_insert(int);
+#include "inventory.h"
 extern Controller *controller_clone_alloc(int, Process);
 extern void pickup_presentation_spawn(void);
 extern void gameplay_sfx_wrapper(int, int, int);
@@ -11,6 +11,7 @@ extern int stage_id;
 extern u32 stage_awards;
 extern u16 g_stage_selector;
 
+/* Used when a Fire script index has no dedicated child. */
 void pickup_script_default(void)
 {
     func_80031070(4);
@@ -19,6 +20,7 @@ void pickup_script_default(void)
     func_80028564();
 }
 
+/* Dispatch is gated by the script bit. The callback ignores its kind. */
 void fire_script_dispatch(int mode, int index)
 {
     if (!(((int)script_bits >> index) & 1)) {
@@ -41,9 +43,9 @@ void stage_key_crystal_award(int mode, int index)
             if (stage_id == 3) g_stage_selector = 2;
         }
         switch (stage_id) {
-        case 3: inventory_insert(index + 17); break;
+        case 3: inventory_insert(index + ITEM_EARTH_FIRST); break;
         case 4:
-            inventory_insert(index + 26);
+            inventory_insert(index + ITEM_PRISON_FIRST);
             if (index == 0) {
                 g_stage_selector = 7;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
@@ -53,18 +55,18 @@ void stage_key_crystal_award(int mode, int index)
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
             }
             break;
-        case 9: inventory_insert(index + 32); break;
+        case 9: inventory_insert(index + ITEM_CRYSTAL_FIRST); break;
         }
         if (stage_id != 1 && stage_id != 3)
             stage_awards |= 1u << index;
-        gameplay_sfx_wrapper(0x3B, 0, 0x40);
+        gameplay_sfx_wrapper(PICKUP_SFX, 0, 0x40);
     }
 }
 
 void pickup_strength(void)
 {
-    inventory_insert(11);
-    g_stage_selector = 11;
+    inventory_insert(ITEM_STRENGTH_URN);
+    g_stage_selector = 11;  /* Presentation selector, distinct from item ID. */
     controller_clone_alloc(0x15, pickup_presentation_spawn);
 }
 
@@ -73,6 +75,7 @@ extern int palette_acquire(byte *, short, short);
 extern void palette_release(short), glyph_draw_at_cursor(int, int);
 extern int field_800ED930, field_802ECD98, field_802C0FEC;
 
+/* Shared draw state used by both the reward popup and inventory panel. */
 void presentation_setup(int x, int y, int arg)
 {
     field_800ED930 = x;
@@ -82,15 +85,15 @@ void presentation_setup(int x, int y, int arg)
 
 void pickup_presentation_spawn(void)
 {
-    int id, i;
-    gameplay_sfx_wrapper(0x3B, 0, 0x3F);
-    id = palette_acquire(pickup_palette, 16, 0);
-    if (id < 0) func_80028564();
-    for (i = 0; i < 60; i++) {
+    int handle, tick;
+    gameplay_sfx_wrapper(PICKUP_SFX, 0, 0x3F);
+    handle = palette_acquire(pickup_palette, 16, 0);
+    if (handle < 0) func_80028564();
+    for (tick = 0; tick < 60; tick++) {
         presentation_setup(160, 16, 2);
-        glyph_draw_at_cursor(0x398, id);
+        glyph_draw_at_cursor(0x398, handle);
         controller_wait(2);
     }
-    palette_release(id);
+    palette_release(handle);
     func_80028564();
 }

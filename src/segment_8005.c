@@ -45,7 +45,7 @@ extern void func_8005B6BC(void);
 extern void func_8005BB30(int value);
 extern void func_8005BC54(u16 ticks);
 extern void func_8005BC8C(Actor *);
-extern void func_8002E104(Controller *, int);
+extern void award_scaled_experience(Controller *, int);
 
 void func_80050198(void)
 {
@@ -693,7 +693,7 @@ void func_8005AE80(void)
     Controller *controller;
 
     temp_s1 = g_current_controller->actor;
-    func_8002E104(field_802C194C, 0xC);
+    award_scaled_experience(field_802C194C, 0xC);
     controller = g_current_controller;
     temp_s2 = controller->actor;
     temp_a0 = field_802C194C->actor;

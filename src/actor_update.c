@@ -20,7 +20,7 @@ extern int field_8009F6F4[];
 extern byte field_8009F704[];
 extern int embedded_image_decode_dispatch(byte *p);
 extern void scene_draw_model_in_range(Actor *);
-extern void func_8001D6EC(int kind, byte *source, int slot, int count, int arg);
+extern void queue_image_upload(int kind, byte *source, int slot, int count, int arg);
 extern void draw_emit_buckets(void);
 extern void transform_rotate_words(byte *, int *, int *);
 extern short func_8004B71C(int width, int x, int y);
@@ -194,7 +194,7 @@ void func_80017F80(void *unused, Actor **link)
                     bounds->pixels = (byte *)embedded_image_decode_dispatch(bounds->pixels);
                     TEXTURE.draw_w = ((u16)bounds->size.pair.width + 3) & 0xFFFC;
                     TEXTURE.draw_h = bounds->size.pair.height;
-                    func_8001D6EC(1, bounds->pixels, (short)a->texture_copy, TEXTURE.draw_w, TEXTURE.draw_h);
+                    queue_image_upload(1, bounds->pixels, (short)a->texture_copy, TEXTURE.draw_w, TEXTURE.draw_h);
                     a->texture = a->texture_copy;
                     a->field80 = actor_palette_table[(short)a->palette].active;
                     a->field6A = TEXTURE.field2 & 255;

@@ -1,11 +1,11 @@
-#include "action_calls.h"
+#include "inventory.h"
 
-int func_80071F50(void)
+int inventory_keep_item(void)
 {
-    return 0;
+    return KEEP_ITEM;
 }
 
-int func_80071F58(void)
+int inventory_consume_item(void)
 {
-    return 1;
+    return CONSUME_ITEM;
 }

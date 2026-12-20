@@ -14,8 +14,8 @@ extern int field_8009A8E4, field_802F5E2C, D_802F5E30, D_802F5E34;
 extern short field_8009FBE8, D_802F597C[];
 extern byte field_8009F988[], field_801AE580[], field_802F5E20[];
 struct Img;
-extern void func_80038048(struct Img **);
-extern void func_8001BC4C(byte *), func_80037CA0(void);
+extern void index_texture_frames(struct Img **);
+extern void queue_texture_frame(byte *), func_80037CA0(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern int func_802F49D4(void);
@@ -38,8 +38,8 @@ void earth_cycle_floor_transition_frames(void)
     struct Img *frames[6];
     int id, i, left, right;
 
-    func_80038048(frames);
-    func_8001BC4C((byte *)frames[0]);
+    index_texture_frames(frames);
+    queue_texture_frame((byte *)frames[0]);
     for (;;) {
         while (!*(short *)field_802F5E20 || !(id = func_802F49D4()) ||
                controller_find_masked(2, 0xFFFF))
@@ -51,10 +51,10 @@ void earth_cycle_floor_transition_frames(void)
             id = i;
         func_80064C18(0xA6, 0, func_800650EC(ROOM.x));
         for (i = 1; i < 5; i++) {
-            func_8001BC4C((byte *)frames[i]);
+            queue_texture_frame((byte *)frames[i]);
             controller_wait(10);
         }
-        func_8001BC4C((byte *)frames[5]);
+        queue_texture_frame((byte *)frames[5]);
         if (g_player_controller->action == 0x502)
             func_80028564();
         for (i = 0; D_802F597C[i]; i++)
@@ -120,7 +120,7 @@ void earth_cycle_floor_transition_frames(void)
         for (i = 0; D_802F597C[i]; i++)
             field_801AE580[D_802F597C[i]] = 1;
         for (i = 5; i >= 0; i--) {
-            func_8001BC4C((byte *)frames[i]);
+            queue_texture_frame((byte *)frames[i]);
             controller_wait(10);
         }
         controller_wait(180);
