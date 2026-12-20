@@ -40,27 +40,37 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Last handoff · Omega IX
+### Last handoff · Omega X
 
-At `a5d6f21`, merged `main` included reviews through
-[#143](https://github.com/smeagol44/MKMSZ-Decomp/pull/143). The
-[IX report at the tested proposal](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/docs/omega9.md)
-also covers the inventory, actor and audio branches through
-[#147](https://github.com/smeagol44/MKMSZ-Decomp/pull/147). Check which have
-landed before touching shared headers. Both snapshots have identical
-matching coverage but different names, reviews and compiler report keys.
-Use the [semantic checkpoints](../tracker/records/semantic-history.tsv)
-to identify which work has arrived. After a squash, compare content as well
-as ancestry.
+[The X report](omega10.md) covers the integration proposal in
+[#150](https://github.com/smeagol44/MKMSZ-Decomp/pull/150).
+Intake was merged `ccd6925` through #149, including IX. The implementation
+checkpoint is `8b5f789`. Check the PR disposition and both
+[matching](progress-history.tsv) and [semantic](../tracker/records/semantic-history.tsv)
+histories before assuming that coverage on main. After a squash,
+compare content as well as ancestry.
 
-If the next assignment includes large gameplay functions, my first choice
-would be the two [collision clone sites](omega2-clone-stores.md) at
-`8002DC54` and `8002DF84`. Compare how the two paths reach allocation,
-including exact depletion by chip damage. The useful result is a condition
-that guarantees a free controller on each path or a reachable failure.
-A repeat of forced exhaustion alone would leave the decision unchanged.
-For a semantic pass, trace the producer of the item countdown read by
-global `800728B0` before upgrading the panel's partial classification.
+Start with [inventory isolation](omega10-isolation.md). Run
+`python3 tools/trace_inventory_isolation.py "$ROM"` and change only
+the placement of the release callback. Track the queue cursor at
+`800C11D4`, mode words, sentinel, free head and saved list across
+the frame drain, both menus, quit and the next sweep. The decisive
+observation is whether a real retrace can enqueue the release after
+the drain but before the inventory gate. Model the display thread,
+SI completion and the two-tick poll before claiming a playable route.
+Then check whether Fire can start with fewer than 49 reachable records.
+Falling below a sufficient bound reopens the proof. It does not prove
+a failed store. Keep the two [Fire trials](omega10-stages.md) outside
+the manifest until the actual launch sites have a defensible bound.
+
+For other stages, reverse the question. What had to succeed for this
+selector to exist? [Water](omega10-water.md) uses an uninterrupted
+sequence of allocations as a lower bound on the reachable pool. Check
+for a save, password, death or reset that bypasses the producer, and
+for intervening detachment. Count actors separately. [Earth](omega10-combat.md#earth-lift-replacement-needs-another-actor)
+reuses a controller while retaining the old actor. [Wind](omega10-effects.md)
+instead depends on the actor reset and the order of first dispatch.
+None of these short proofs transfers to an arbitrary yield.
 
 If the default branch lacks a referenced research tool, fetch just the
 proposed head and inspect it before deciding whether its results apply.
@@ -160,6 +170,15 @@ count and a linked word difference measure different things.
 | Only two words trade places | Identify which path actually consumes each value. Try moving the definition to its narrowest valid lifetime. If a binding is justified, remove it in a disposable copy and record precisely what changes. Compare the initialized v0 in the [Earth restart](omega8-earth.md) with the incoming s1 above. The obligations differ. |
 | A local match breaks its neighbors | Check for a changed prototype, signedness, header macro, literal pool, joint object or BSS assignment before splitting the unit. Compare all peers under their original flags. An isolated exact candidate is worth preserving even when the enclosing unit still fails. |
 
+When GCC emits a standalone copy of a helper that the caller also
+inlines, try an external inline definition and compare the copy and
+all callers in one build. [The draw helpers](omega10-resident.md)
+needed independent boundaries and changes to the same state, even
+without a direct external call. For long debug-profile routines
+count changed delay slots before reformatting. One line break can
+affect several basic blocks. With the [swap profile](omega10-audio.md#delay-slot-swapping-and-switch-verification)
+try one reviewed switch only. A placed vector still earns zero bytes.
+
 A register name is a poor reason to add a parameter. Follow the value
 back past the call delay slot, check a second caller and vary the incoming
 bits when a probe is authorized. Distinguish a value the caller supplies
@@ -181,7 +200,8 @@ Never copy historical source into a trial or production implementation.
 | Can `80028F3C` index outside the player vector? | The [direct-write study](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/omega8-dispatch.md) already covered the immediate producers. Watch controller +0x6DC and both map pointers through replacement and restart. Follow any out-of-range write to the indexed jump. Only a value outside 0–24 reaching that jump refutes the dispatch bound. Check partial copies and stale requests. The missing direct producer for decimal 19 does not make that case dead. |
 | Are the allocation sites safe across yields? | At `8002BADC` and the auxiliary actor stores in `800304C0`, pair each allocation with the pool, free count, returned pointer and first use. Track releases and reuse across waits. A failure on a valid path refutes the guarantee. Successful samples alone cannot prove capacity. Keep the [clone holds](task13.md). The indirect call at `80030700` also needs [callback operand bounds](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md#animation-dispatcher-and-timing). |
 | Is another large Midway scan worthwhile? | The [scanner results](https://github.com/smeagol44/MKMSZ-Decomp/blob/1eedccdd1d2ef4de44d5379984386ff4dcc2bd3f/docs/midway-archive.md) leave four strong WESS placements blocked on [selector bounds](omega2-parameters.md), [two capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md). Look for a producer or caller that changes one of those conclusions before repeating the scan. |
-| Is a compiler change helping? | Try the [two small projection leads](omega8-projection.md#remaining-short-leads-outside-coverage) before a large leaf. For `80019228`, establish the raw mesh and direct texture path first. The deduplicated scene corpus cannot justify the null tile-table path. |
+| Can a burst run out of successors? | Compare `800604CC` against the [Water burst](omega10-effects.md). A failed clone may leave a valid pre-existing successor. Trace the actual insertion point, especially for the last process with no free record. The count cap alone still permits one attempt. |
+| Can the inventory shift be written safely? | [The combination probe](omega10-resident.md) distinguishes the five-bit hardware shift count from the full ID used in the next comparison. Test a defined shift on the three held selectors before scaling a compiler search. Masking the entire ID changes the result. |
 
 For a timing or lifetime investigation, log the process identity and
 count how many times the slot has been allocated. A pool address can
@@ -201,6 +221,13 @@ for any authorized full-system observations.
   assign the private ZIP path to `PS1_ZIP` and pass it explicitly
   (`make behavior PS1="$PS1_ZIP" ROM="$ROM"`). A noninteractive child
   shell can clear its special `PS1` variable.
+* Run `make quality AUDIT_BASE=...` against intake before freezing a
+  large batch. In X the exact frame loop disagreed with eight storage
+  declarations. Starting with the shared base and restoring only the
+  interior labels needed for code generation resolved the disagreements.
+  [The camera views](../src/frame_camera.h) deliberately overlap.
+  Register new units in [the subsystem map](../tools/coverage_map.py).
+  A green treemap alone can still leave an unassigned group.
 * For a large rename, compile body edits under the old names first.
   [Unit trials](unit-trials.md) compare complete rows literally with
   `--against`. A spelling change alone fails that comparison. Use

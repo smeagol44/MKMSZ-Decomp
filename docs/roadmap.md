@@ -1,5 +1,15 @@
 # Next assignments
 
+## After Omega X
+
+Use the [campaign results and remaining opportunities](omega10.md)
+and [handoff](omega-handoff.md) before reviving historical assignments.
+Start with controller reachability across the inventory and pause
+handoff. Then follow collision allocations and the player dispatch
+selector through restarts. Rebuild the scoped gap audit first.
+The former 8008FB70 lead is [resolved](omega10-audio.md#empty-diagnostic-and-device-access).
+Older targets, work assignments and counts below describe their respective snapshots.
+
 ## After Omega V
 
 Use the [Omega VI gap audit](omega6.md) to select N64 work from the current census. Keep prior holds and reservations in force.
