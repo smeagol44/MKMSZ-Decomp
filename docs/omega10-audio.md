@@ -124,3 +124,69 @@ for i in range(598):
         spans.append(end - start)
 assert (len(spans), min(spans), max(spans)) == (60, 1512, 44156)
 ```
+
+## Delay-slot swapping and switch verification
+
+The [original isolated GCC profile](omega2-synth.md) rejected all
+switches. The extension allows exactly one bounded, scoped switch in
+a single non-debug GCC function using the paired assembler's default
+delay-slot scheduling. The object must have one entry, read-only
+vector data, only local text relocations for its slots, and no other
+live data. Carry the placement through to link. The normal production
+and trial paths require matching site, address, order, digest, base
+relocations and ROM data at the same time as exact text. No vector
+bytes count as text. The synthetic swap test checks repeated targets,
+changed order, missing relocations, unrelated data and placement errors.
+
+The regenerated catalog includes the four bounded dispatches at
+8008FCA8, 800910B0, 800920A4 and 8009254C. They index 6 configuration
+cases, 17 voice update values, 9 rate modes and 8 delay settings.
+A catalog entry provides placement even before its owner is matched.
+Other upper resident dispatches remain excluded. The library candidate
+group now includes the adjacent delay coefficient and byte copy helpers.
+
+```sh
+make census
+python3 tools/switch_data.py baserom.z64 | cmp - config/switches.tsv
+python3 tools/switch_scan.py baserom.z64
+PYTHONPATH=tools:tests python3 -m unittest test_swap_profile test_debug_profile test_switch_data
+```
+
+## Voice callback ownership and command 15
+
+The [old split](omega2-synth-filters.md) separates the frame setup
+80090FD0–80091004 from the first head load at 80091004. The latter
+uses s0 set from a0 at 80090FE0. Its common epilogue restores the
+same ten registers and releases the same 0x50 bytes. The only two
+aligned raw words equal to 80091004 in the ROM are at B1DC0 and
+B1DE0 in resident data, each preceded by its own resident address.
+No direct transfer targets that load. No interpretation of these
+data records is needed to assign the 1,356-byte callback.
+
+800900E4 installs the prologue as the voice pull. 80090F58 invokes it
+through the auxiliary bus. The [stock probe](../tools/trace_synth_pull.py)
+observes both PCs in order and checks s0 and the frame depth at the
+second. The linked function has one return and its own 17-slot switch.
+With the exact function entered into the manifest, the unchanged
+census assigns the whole interval to 80090FD0 with zero shared bytes.
+
+The callback retains future updates when their sample distance exceeds
+the remaining frames. Equality is due. Start 13 installs the wave,
+activates the voice and sets rate bits through the input. The paired
+mix gains +20/+22 use start byte +13 and its complement. In contrast,
+a **live** stream command 15 at 800874B8 calls 80089A80, just like
+pan. Its queue item is type 12. The shared handler at 800911E8 mixes
+the previous span, advances levels, then writes the new pan at 8009130C.
+Type 16 would change +20/+22. No type-16 producer or separate audible
+effect is inferred. This resolves the previous two partial reviews.
+Type 11 is produced from a signed short and uses its squared level.
+The caller supplies ordered times and indices in the gain table's
+range. Diagnostic calls on unusual gaps do not clamp them.
+
+Run `python3 tools/trace_synth_pull.py baserom.z64` and
+`python3 tools/trace_wess_start.py baserom.z64`. The former installs a
+single-voice graph with a private arena, binds a synthetic voice and
+stubs only sample DMA. It exercises start, command 15, delayed and
+boundary consumption, stop and reset, ADPCM loop, silent tail,
+synthetic PCM, fractional rate and bypass. It checks command generation
+and queue state without running the RSP or testing audible output.

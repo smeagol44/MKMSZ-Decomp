@@ -2142,3 +2142,4 @@ start	end	unit	name	status	compiler	scope
 80017F54	80017F68	draw_nodes	draw_tile_address	match	gcc	global
 802EDF50	802EECAC	earth_monk	earth_run_flying_monk	match	gcc	overlay_earth
 80054880	80054994	airborne_pair	func_80054880	match	gcc	global
+80090FD0	8009151C	audio_80090FD0	synth_pull_voice	match	gcc	global

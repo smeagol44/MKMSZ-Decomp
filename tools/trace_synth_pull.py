@@ -1,0 +1,124 @@
+"""Run the stock one-voice graph in private memory. Only sample DMA is stubbed."""
+import argparse
+
+from unicorn import UC_HOOK_CODE
+from unicorn.mips_const import UC_MIPS_REG_S0, UC_MIPS_REG_SP
+
+from engine_contracts import Probe, STACK, phys
+from layout import read_rom, require
+
+SYNTH, CONFIG, HEAP, VOICE = 0x80300000, 0x80300100, 0x80300200, 0x80300300
+WAVE, LOOP, BOOK, TRACK = 0x80300400, 0x80300500, 0x80300600, 0x80300700
+OFFSET, SLOT, EVENT, OUTPUT = 0x80300800, 0x80300900, 0x80300A00, 0x80310000
+
+
+def setup(p, kind=0, rate=0x3F800000, bypass=0, repeat=0, length=38):
+    p.fill(SYNTH, 0x11000, 0)
+    p.put(0x800A8210, 0)
+    p.run(0x80088DB0, args=(HEAP, SYNTH + 0x1000, 0xD000))
+    for offset, value in ((4, 1), (8, 8), (16, 0x8007D82C), (20, HEAP), (24, 32000)):
+        p.put(CONFIG + offset, value)
+    p.run(0x80088D00, args=(SYNTH, CONFIG))
+    # Bind one synthetic voice to the initialized unit, bypassing allocation.
+    unit = p.get(SYNTH + 4)
+    filt = p.get(unit + 12)
+    require(filt == unit + 0x8C and p.get(filt + 4) == 0x80090FD0, "voice entry")
+    p.put(VOICE + 8, unit)
+    p.put(VOICE + 0x1A, bypass, 2)
+    p.put(WAVE, 0x20000)
+    p.put(WAVE + 4, length)
+    p.put(WAVE + 8, kind, 1)
+    p.put(WAVE + 12, LOOP)
+    p.put(WAVE + 16, BOOK)
+    p.put(LOOP, 8)
+    p.put(LOOP + 4, 40)
+    p.put(LOOP + 8, repeat)
+    p.fill(LOOP + 12, 32, 0xAB)
+    p.put(BOOK, 2)
+    p.put(BOOK + 4, 8)
+    for i, value in enumerate((16000, 40, 22, 2500)):
+        p.put(STACK + 16 + i * 4, value)
+    p.run(0x80089830, args=(SYNTH, VOICE, WAVE, rate))
+    return filt, unit + 0x10
+
+
+def pull(p, filt, frames, sample=0):
+    # Observe both former census roots on the real indirect bus call.
+    path = []
+
+    def record(cpu, pc, *_):
+        if pc in (0x80090FD0, 0x80091004):
+            path.append((pc, p.reg(UC_MIPS_REG_SP), p.reg(UC_MIPS_REG_S0)))
+
+    bus = p.get(SYNTH + 0x34)
+    p.put(STACK + 16, OUTPUT)
+    hook = p.cpu.hook_add(UC_HOOK_CODE, record, begin=0x80090FD0, end=0x80091004)
+    try:
+        end = p.run(p.get(bus + 4), args=(bus, OFFSET, frames, sample),
+                    stubs={0x8007D658: 0x20203})[0]
+    finally:
+        p.cpu.hook_del(hook)
+    require([v[0] for v in path] == [0x80090FD0, 0x80091004]
+            and path[1][1:] == (path[0][1] - 0x50, filt)
+            and p.reg(UC_MIPS_REG_SP) == STACK, "voice prologue and frame")
+    require(OUTPUT < end < OUTPUT + 0x1000 and end % 8 == 0, "command cursor")
+    return [(p.get(pc), p.get(pc + 4)) for pc in range(OUTPUT, end, 8)]
+
+
+def check(p):
+    filt, source = setup(p)
+    head = p.get(filt + 0x3C)
+    out = pull(p, filt, 16)
+    require(not p.get(filt + 0x3C) and not p.get(filt + 0x40) and
+            p.get(SYNTH + 0x2C) == head, "recycle start")
+    require(p.get(WAVE + 4) == 36 and p.get(source + 0x38) == 16 and
+            p.get(source + 0x44) == 0x20009 and p.get(filt + 0x48) == 1, "start ADPCM")
+    require(len(out) == 17 and out[2:5] == [(0x0B000100, phys(BOOK + 8)),
+            (0x08000000, 16), (0x04000000, 0x20200)] and out[8][0] == 0x05018000, "decode")
+    require(p.get(p.get(source + 0x18), 32) == int.from_bytes(b"\xAB" * 32, "big"), "loop copy")
+
+    # Command 15 changes the track byte and queues type 12 for the active voice.
+    p.put(0x800BCA80, 1)
+    p.put(0x800BCA7C, SLOT)
+    p.put(0x800BA460, VOICE)
+    p.put(SLOT, 0x80000001)
+    p.put(TRACK + 1, 1, 1)
+    p.put(TRACK + 17, 1, 1)
+    p.put(TRACK + 0x34, EVENT)
+    p.put(EVENT, 0x0F63, 2)
+    p.put(SYNTH + 0x1C, 32)
+    mix = p.get(filt + 0x20)
+    p.run(0x800874B8, args=(TRACK,))
+    require(p.get(TRACK + 12, 1) == 99 and p.get(head + 8, 2) == 12, "driver update")
+    pull(p, filt, 8, 16)
+    require(p.get(filt + 0x3C) == head and p.get(filt + 0x18, 2) == 40, "defer")
+    pull(p, filt, 8, 24)
+    require(not p.get(filt + 0x3C) and p.get(filt + 0x18, 2) == 99
+            and p.get(filt + 0x20) == mix, "type 12 pan at equality")
+    p.run(0x800897B0, args=(SYNTH, VOICE))
+    require(len(pull(p, filt, 16, 32)) == 2 and not p.get(filt + 0x48)
+            and not p.get(source + 0x38), "stop and rewind")
+
+    filt, source = setup(p, kind=1)
+    out = pull(p, filt, 16)
+    require(p.get(source + 4) == 0x800907F4 and p.get(source + 0x44) == 0x20020
+            and out[2:4] == [(0x08000140, 40), (0x04000000, 0x20200)], "PCM")
+    filt, source = setup(p, repeat=0xFFFFFFFF)
+    out = pull(p, filt, 55)
+    require(p.get(source + 0x38) == 23 and p.get(source + 0x3C) == 7 and
+            (0x0F000000, phys(p.get(source + 0x18))) in out, "wrap")
+    filt, source = setup(p, length=18)
+    require((0x020001A0, 64) in pull(p, filt, 64), "clear missing samples")
+    for bypass in (0, 1):
+        filt, source = setup(p, rate=0x3FC00000, bypass=bypass)
+        out = pull(p, filt, 15)
+        require(p.get(source + 0x38) == (15 if bypass else 22)
+                and out[7 if bypass else 8][0] == (0x0A000160 if bypass else 0x0501C000), "rate")
+        require(p.get(p.get(filt) + 0x20) == (0 if bypass else 0x3F000000), "fraction")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom")
+    check(Probe(read_rom(parser.parse_args().rom)))
+    print("Stock voice queue, source pulls, loop, tail, resampling and bypass passed")

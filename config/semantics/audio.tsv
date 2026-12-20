@@ -249,7 +249,7 @@ global	80086FB0	partial	Audio	docs/omega9-audio.md	Ignore command 11 on the voic
 global	80086FB8	established	Audio	docs/omega2-voice.md	Update a changed track level and issue one-millisecond ramps for its active voices.	-
 global	800871DC	established	Audio	docs/omega2-voice.md	Save a changed pan byte and, when enabled, clamp the combined subpatch and track pan for each active voice.	-
 global	80087380	established	Audio	docs/omega2-voice.md	Disable immediate key release for a nonzero operand or release matching marked voices when cleared.	-
-global	800874B8	partial	Audio	docs/omega2-voice.md	Store the new operand and send a type-12 update for each active voice on this track.	The same synth helper carries pan, so a distinct reverb effect is unproven.
+global	800874B8	established	Audio	docs/omega10-audio.md	Store changed command 15 data on the track and enqueue a type-12 pan update for its active voices.	No separate audible effect is inferred.
 global	8008760C	partial	Audio	docs/omega9-audio.md	Ignore command 16 on the voice driver.	A sender exists but no effect is implemented.
 global	80087614	established	Audio	docs/omega2-voice.md	Store note and patch references, set the attack time and increment both counts before requesting voice start.	-
 global	800876C4	established	Audio	docs/omega2-voice.md	Stop and release the synth binding, decrement counts and finish deferred track cleanup when allowed.	-
@@ -301,7 +301,7 @@ global	800897B0	established	Audio	docs/omega2-synth-updates.md	Queue a type-15 s
 global	80089830	established	Audio	docs/omega2-synth-updates.md	Queue a type-13 start with rate, level, pan, control byte, aligned duration and waveform.	-
 global	80089930	established	Audio	docs/omega2-synth-updates.md	Queue the supplied float as a type-7 change for a bound voice.	-
 global	800899C0	established	Audio	docs/omega2-synth-updates.md	Queue a signed target level and aligned sample duration as a type-11 update.	-
-global	80089A80	partial	Audio	docs/omega2-synth-updates.md	Queue an unsigned byte as a type-12 update at the voice-adjusted sample.	Pan and stream command 15 both use this update and the downstream distinction is unverified.
+global	80089A80	established	Audio	docs/omega10-audio.md	Queue an unsigned byte at the voice-adjusted sample for the type-12 pan setter.	-
 global	80089B10	established	Audio	docs/omega2-synth-updates.md	Store the low halfword of the supplied priority directly on the synth voice.	-
 global	80089B20	partial	Audio	docs/omega2-synth-frame.md	Set up the optional auxiliary subobject and add it to the main bus.	Stock cold boot selects mode zero and bypasses the effect.
 global	800900BC	established	Audio	docs/omega2-synth-filters.md	Install voice callbacks and initialize the update queue and work area, retaining the repeated halfword stores.	-

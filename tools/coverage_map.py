@@ -42,7 +42,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "scene_link_tables",
     "func_800672B0", "func_80067754", "func_800665D0",
     "synth_voice_parameter", "synth_pull_output",
-    "synth_pull_rate", "synth_rate_parameter",
+    "synth_pull_voice", "synth_pull_rate", "synth_rate_parameter",
     "decode_fighter_image_blocks",
     "save_draw_list", "actor_set_stride", "func_8007A430", "func_80015950",
     "func_8000D468", "func_8000D6B0", "func_802F0E84",
@@ -100,7 +100,7 @@ def group(r, sdk):
         return "sdk"
     # Independently reconstructed synth code. Candidate library origin only.
     if r["unit"].startswith("audio_") and (
-        "80088D00" <= r["start"] < "8008A3C0" or "8008FC24" <= r["start"] < "80092E48"
+        "80088D00" <= r["start"] < "8008A3C0" or "8008FB80" <= r["start"] < "80092E84"
     ):
         return "library_candidates"
     if r["unit"].startswith("audio_"):

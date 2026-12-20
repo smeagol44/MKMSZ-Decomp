@@ -29,8 +29,6 @@ NOTES = {
     ("global", "80073588"): "shift:omega10-resident",
     ("global", "80080ADC"): "shift:omega2-parameters",
     ("global", "80082B7C"): "shift:omega2-parameters",
-    ("global", "80090FD0"): "ownership:omega2",
-    ("global", "80091004"): "ownership:omega2",
     ("overlay_fire", "802EE210"): "clone:omega",
     ("overlay_earth", "802ED05C"): "allocation:omega",
     ("overlay_earth", "802ED364"): "allocation:omega",

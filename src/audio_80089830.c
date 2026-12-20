@@ -13,7 +13,7 @@ void synth_start_voice(void *storage, SynthVoice *voice, void *wave, float rate,
             update->sample = synth->nextSample + voice->unit->delay;
             update->next = 0;
             update->type = SYNTH_START_VOICE;
-            update->fieldA = voice->field1A;
+            update->bypass = voice->field1A;
             update->data.start.pan = pan;
             update->data.start.level = level;
             update->data.start.control15 = control15;

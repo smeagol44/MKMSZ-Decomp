@@ -65,7 +65,7 @@ typedef struct SynthUpdate {
     struct SynthUpdate *next;
     unsigned sample;
     short type;
-    unsigned short fieldA;
+    short bypass;
     union {
         int integer;
         float rate;

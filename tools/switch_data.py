@@ -84,7 +84,7 @@ def single_body(text):
 
 
 def check_vector_object(obj):
-    """Reject unrelated data before scoring a combined debug/switch trial.
+    """Reject unrelated data before scoring a debug or swap switch trial.
 
     A nonmatching trial may have different destinations or a different slot
     count. Full verification against the catalog is still required for matches.
@@ -100,7 +100,7 @@ def check_vector_object(obj):
     size = 4 * len(offsets)
     require(size and sorted(offsets) == list(range(0, size, 4))
             and ro.data_size in (size, (size + 7) & ~7) and not any(ro.data()[size:]),
-            "unexpected data in debug switch object")
+            "unexpected data in debug or swap switch object")
 
 
 def verify(stem, addr, code, tables):
@@ -162,8 +162,11 @@ def snapshot(rom):
     regions = {r.name: r for r in layout()[0]}
     yield "scope\tsite\ttable\tcount\tsha256"
     for r in rows(OUT / "switches.tsv"):
-        # Exclude the unbounded action array and the SDK/exception region.
-        if r["scope"] == "global" and (r["site"] == "80028FA4" or r["site"] >= "80080000"):
+        # Four bounded synth dispatches have independent resident evidence.
+        # Keep the action array, SDK and exception dispatches excluded.
+        if r["scope"] == "global" and (r["site"] == "80028FA4" or
+                r["site"] >= "80080000" and r["site"] not in {
+                    "8008FCA8", "800910B0", "800920A4", "8009254C"}):
             continue
         reg = regions[r["scope"]]
         pos = reg.start + int(r["table"], 16) - reg.vma

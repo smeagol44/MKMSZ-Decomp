@@ -12,3 +12,7 @@ field	SampleFilter.wave	src/audio_filter.h	docs/omega10-audio.md	Mode 5 installs
 field	SampleFilter.bookBytes	src/audio_filter.h	docs/omega10-audio.md	ADPCM setup derives the byte size at +0x2C from the two predictor header words.
 field	SampleFilter.position	src/audio_filter.h	docs/omega10-audio.md	The sample count at +0x38 controls loop boundaries separately from the encoded byte address.
 field	SampleFilter.blockOffset	src/audio_filter.h	docs/omega10-audio.md	Offset +0x3C preserves position modulo sixteen for ADPCM.
+field	SynthUpdate.bypass	src/audio_synth.h	docs/omega10-audio.md	When the halfword at +0xA is nonzero, either start form sends bypass mode 8 before wave selection.
+field	VoiceFilter.mixA	src/audio_filter.h	docs/omega10-audio.md	Start control byte +0x13 indexes the first mix gain at +0x20.
+field	VoiceFilter.mixB	src/audio_filter.h	docs/omega10-audio.md	The complementary control byte index supplies the second gain at +0x22.
+signature	synth_pull_voice	src/audio_80090FD0.c	docs/omega10-audio.md	The auxiliary bus calls the installed five-argument pull with sample in a3 and command cursor on the stack.

@@ -95,6 +95,7 @@ remain separate checks.
 | global/800786C0 | [save_draw_list](../src/save_list.c) | `name=$19 saved=$22 :"=r"(name):"r"(saved):"memory"` | State. Retain s3 on an unknown first stage. The ID vector in s6 and memory clobber keep the caller saves in order. |
 | global/8007A430 | [func_8007A430](../src/stage_save.c) | `name=$18 :"=r"(name)` | State. Paths outside normal stage cases retain the dispatcher's s2 as name. |
 | global/8007AD84 | [func_8007AD84](../src/save_status.c) | `result=$2` | Allocation. Return the initial range check directly on failure. |
+| global/80090FD0 | [synth_pull_voice](../src/audio_80090FD0.c) | `filter=$16 release=$2 owner=$20 previous=$3 :"=r"(previous):"0"(previous),"r"(pending):"memory"` | Lifetime. Keep the previous sample and pending head live before the timestamp load. Preserve the voice and separate input owner across callbacks and use v0 for the release record. |
 | global/8009151C | [synth_voice_parameter](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
 | global/80091E90 | [synth_pull_rate](../src/audio_80091E90.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Keep the returned command cursor together across the rate reload. |
 | global/8009207C | [synth_rate_parameter](../src/audio_8009207C.c) | `filter=$3` | Allocation. Keep the rate filter in v1 while a0 addresses the base input. |

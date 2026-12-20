@@ -65,6 +65,7 @@ IDO_MUL = ido_mul_names((Path(__file__).resolve().parents[1] / IDO_MUL_CONFIG).r
 class SwapAssembly:
     """One complete GCC function for the paired assembler with swapping enabled."""
     text: str
+    tables: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -103,12 +104,13 @@ def records():
     return rows
 
 
-def check_debug_object(elf, tables=()):
+def check_profile_object(elf, debug, tables):
     # cc1 emits empty data markers even for pure code. Only accept the
-    # pinned metadata, debug records and explicitly placed switch vectors.
-    allowed = {".text", ".reginfo", ".note", ".comment", ".symtab",
-               ".strtab", ".shstrtab", ".line", ".debug", ".debug_srcinfo",
-               ".debug_sfnames", ".debug_pubnames", ".debug_aranges"}
+    # pinned metadata, optional debug records and reviewed switch vectors.
+    allowed = {".text", ".reginfo", ".note", ".comment", ".symtab", ".strtab", ".shstrtab"}
+    if debug:
+        allowed.update({".line", ".debug", ".debug_srcinfo", ".debug_sfnames",
+                        ".debug_pubnames", ".debug_aranges"})
     loadable = {".text", ".reginfo"}
     if tables:
         allowed.add(".rodata")
@@ -124,13 +126,13 @@ def check_debug_object(elf, tables=()):
         raise ValueError("common symbol requires a data placement rule")
 
 
-def fix_info(obj, debug=False, *, tables=()):
+def fix_info(obj, debug=False, *, tables=(), swap=False):
     # gas 2.6 counts section locals but omits FILE and other local symbols.
     data = bytearray(obj.read_bytes())
     elf = ELFFile(BytesIO(data))
     sym = elf.get_section_by_name(".symtab")
-    if debug:
-        check_debug_object(elf, tables)
+    if debug or (swap and tables):
+        check_profile_object(elf, debug, tables)
     local = [s["st_info"]["bind"] == "STB_LOCAL" for s in sym.iter_symbols()]
     if local != sorted(local, reverse=True):
         raise ValueError("unordered locals")
@@ -152,8 +154,12 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
     swap = unit in SWAP_UNITS
-    if swap and (tables or "-g" in options):
-        raise ValueError(f"{unit}: swap profile requires non-debug text only")
+    if swap:
+        from switch_data import Table
+        if "-g" in options or tables and (len(tables) != 1 or not isinstance(tables[0], Table)):
+            raise ValueError(f"{unit}: swap profile requires non-debug text with at most one switch")
+        if tables:
+            tables[0].location()
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
@@ -174,9 +180,14 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
     if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
         if tables:
             from switch_data import single_body
-            yield single_body(text)
+            name, body = single_body(text)
+            if swap and re.findall(r"^\s*\.ent\s+(\w+)", text, re.M) != [name]:
+                raise ValueError(f"{unit}: swap profile requires one GCC function")
+            yield name, SwapAssembly(body, tuple(tables)) if swap else body
             return
         raise ValueError(f"{unit} requires a data placement rule")
+    if swap and tables:
+        raise ValueError(f"{unit}: missing switch vector")
     functions = re.findall(
             r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S)
     if swap and (len(functions) != 1 or len(re.findall(r"^\s*\.ent\s+", text, re.M)) != 1):
@@ -189,8 +200,8 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
     asm, obj, ld, elf = [OUT / (name + ext) for ext in (".s", ".o", ".ld", ".elf")]
     debug = isinstance(body, DebugAssembly)
     swap = isinstance(body, SwapAssembly)
-    if swap and (group or tables):
-        raise ValueError(f"{name}: swap profile requires isolated text")
+    if swap and (group or tuple(tables) != body.tables):
+        raise ValueError(f"{name}: swap profile requires one isolated unit with its own data")
     block = IDO_BSS.get(name)
     if block and (not isinstance(body, Path) or group or tables):
         raise ValueError(f"{name}: BSS requires an isolated IDO unit")
@@ -217,7 +228,9 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
         # The paired GNU assembler enables delay-slot swapping unless given -g.
         as_flags = [] if swap else ["-g"]
         run(GCC / "as", *as_flags, "-G", "0", "-mips3", "-o", obj, asm)
-        fix_info(obj, debug, tables=tables)
+        # A swap switch uses the same section and local-slot checks as
+        # debug switches, even when comparing alternate optimization levels.
+        fix_info(obj, debug, tables=tables, swap=swap)
     placement = " /DISCARD/ : { *(.debug* .line) }" if debug else ""
     if isinstance(body, Path):
         source = ELFFile(BytesIO(obj.read_bytes()))

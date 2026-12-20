@@ -8,3 +8,4 @@ global	80091C74	established	Audio	docs/omega10-audio.md	Advance one level by a 1
 global	800903B0	established	Audio	docs/omega10-audio.md	Load predictor coefficients, decode nine-byte blocks, splice wrapped sample spans and zero-fill the missing tail.	-
 global	800907F4	established	Audio	docs/omega10-audio.md	Load two-byte samples, align wrapped DMA spans and clear the out-of-wave tail.	Selected by kind one, absent from the stock bank.
 global	80090B90	established	Audio	docs/omega10-audio.md	Select a sample pull and resolve its loop state from an initialized wave on mode 5, or rewind on mode 4.	Callers discard the callback result.
+global	80090FD0	established	Audio	docs/omega10-audio.md	Process queued voice updates through the requested sample boundary, mix spans, return consumed records and clamp elapsed time.	Kinds 14 and 16 have defined dispatch arms but no identified producer on this graph.

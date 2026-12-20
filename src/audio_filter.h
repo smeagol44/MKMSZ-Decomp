@@ -48,7 +48,7 @@ extern void synth_init_filter(SynthFilter *, SynthPull, SynthParam, unsigned);
 extern AudioCommand *synth_pull_adpcm(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_pcm(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_aux_bus(void *, short *, int, unsigned, AudioCommand *);
-extern AudioCommand *func_80090FD0(void *, short *, int, unsigned, AudioCommand *);
+extern AudioCommand *synth_pull_voice(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_main_bus(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_rate(void *, short *, int, unsigned, AudioCommand *);
 extern AudioCommand *synth_pull_output(void *, short *, int, unsigned, AudioCommand *);
