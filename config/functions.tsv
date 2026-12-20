@@ -1489,7 +1489,7 @@ start	end	unit	name	status	compiler	scope
 80000A48	80000A70	segment_wp_80000a48	display_wait_for_swap_idle	match	gcc	global
 8003CCA8	8003CCF8	segment_wp_8003cca8	func_8003CCA8	match	gcc	global
 80034C8C	80034D80	segment_wp_80034c8c	func_80034C8C	match	gcc	global
-8006085C	80060A3C	segment_wp_8006085c	func_8006085C	match	gcc	global
+8006085C	80060A3C	segment_wp_8006085c	burst_particle	match	gcc	global
 80063DC0	80063E6C	segment_wp_80063dc0	func_80063DC0	match	gcc	global
 802F3EEC	802F40B4	wind_wp_802f3eec	func_802F3EEC	match	gcc	overlay_wind
 8002B72C	8002B74C	segment_wp_8002b72c	func_8002B72C	match	gcc	global
@@ -2145,3 +2145,4 @@ start	end	unit	name	status	compiler	scope
 80090FD0	8009151C	audio_80090FD0	synth_pull_voice	match	gcc	global
 800258FC	80025E48	rope_contact	actor_check_rope_contact	match	gcc	global
 802ED990	802EDBAC	prison_intro	prison_play_intro	match	gcc	overlay_prison
+80060100	800604CC	splash_effect	water_spawn_splash_burst	match	gcc	global

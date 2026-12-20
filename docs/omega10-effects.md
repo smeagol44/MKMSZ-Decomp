@@ -168,3 +168,77 @@ python3 tools/trial.py "$ROM" airborne_pair segment_wp_8005499c segment_wp_80054
 python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
 python3 tools/register_constraints.py
 ```
+
+## Global 80060100–800604CC and shared child 8006085C
+
+The three class 0x15 dispatches at Water 802F088C, 802F0950 and
+802F09C8 use the same 80060100 entry. The last two reuse s0. They
+supply signed endpoint words in +6F4 through +700, depth zero, counts
+12, 7 and 3 and selectors 20, 20 and 21. The [splash identification](omega-water.md)
+uses the same selectors and palette in bank 60. The [new process](../src/splash_effect.c)
+compares the signed spans, then randomizes along the longer one with a
+quarter-range displacement on the other. X gets an extra 0xF00. Under
+pressure the requested count shifts right by two, possibly to zero.
+No palette or texture is released if actor preparation fails.
+
+**Why the unchecked successor works on the observed routes.** The
+[setup](../src/water_setup.c) calls 8002830C at 802ED45C and 802ED46C
+for 802EE920 and 802EFD78 with no wait, removal or free between them.
+If the second succeeded the first necessarily did too. Both insert after
+the same current node. The sender therefore precedes a persistent
+[process](../src/water_wp_802ee920.c) of its own class. Neither handle
+escapes setup. The persistent node loops on two ticks without an exit,
+class change or nested clone. It writes +6F4 at 802EEA28, 802EEA68
+and 802EEA88, never reads that slot. The sender likewise remains 0x15.
+Each burst is inserted after the sender and before that suffix.
+Dispatch is cooperative and the burst does not wait before its clone loop.
+
+I checked global and Water census edges for disrupting that order.
+
+* Of 32 masked removals, exact-type kills miss 0x15. The low-type
+  and full clears remove both when run by a third process. Neither
+  member calls a clear. The pause, continue and [life transition](../src/life_transition.c)
+  paths either leave both or clear both. Both [isolation](../src/controller.c)
+  routes at 8002427C and 80073688 suspend dispatch of the old chain
+  until rejoin at 800244CC and 80073BC8.
+* The 15 pointer removals use menu handles, actor/controller links or
+  enemy selections, including the victim passed at 800509F0 and
+  80052A14 to 80061700. Neither Water setup return is retained. The
+  four Water install_action sites and 802F0388 target the player.
+  No global lookup targeting either Water process was identified.
+  The five global swaps take snapshots of the same caller's successor
+  across effect insertions with no intervening wait. No Water swap
+  or swap by the sender or its persistent neighbor was found.
+* This is a stock-route precondition, not a universal guarantee about
+  controller lists. It assumes ordinary list integrity and no unknown
+  indirect intervention. The [clone](../src/controller.c) still can
+  fail. At capacity the store takes the *previous* successor as its
+  destination. If any child was already inserted this repeats the
+  preceding backlink. Otherwise it can overwrite an unrelated node.
+  With no successor and no free node this code would be invalid. The
+  similar 800604CC has additional callers including combat paths for
+  which the same suffix argument has not been established.
+
+The [typed child](../src/segment_wp_8006085c.c) retains its original 480
+bytes. Only the non-link portion is copied on allocation. Sixteen
+three-tick waits refresh bytes +60 through +9F, apply 0x8000 to velocity Y
+and clear flags bit 5. The child needs its source and parent to stay
+live. On success it removes the copy and decrements the parent count.
+A missed clone or failed child actor allocation can leave that count
+positive indefinitely. No compensating decrement was introduced.
+
+```sh
+python3 tools/trial.py "$ROM" splash_effect segment_wp_8006085c water_setup water_wp_802ee920
+python3 tools/trace_water_successor.py "$ROM"
+```
+
+Five exact outputs. The [probe](../tools/trace_water_successor.py)
+executes the stock init prefix, adjacent setup clones and all three launch
+slices at synthetic occupancies 3 through 65. It uses stock bank 60,
+actor allocation, selector, animation and clone code with palette and
+texture acquisition stubbed. No initial animation callback at 80030700
+was observed. Counts and backlinks agreed in 189 cases, including writes
+into the existing motion node at occupancy 65 for requests 12 and 7.
+Six child slices cover actor failure and the complete successful wait
+sequence. Two synthetic isolate, rejoin and removal tests exercise list
+mechanics. These are bounded cases, not measured gameplay occupancy.
