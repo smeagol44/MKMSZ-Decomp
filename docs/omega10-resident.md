@@ -214,3 +214,34 @@ exactly 128 units, one step outside and both zero and negative wrapped
 sums. They stub actor creation, rendering, preparation, the early test,
 animation and waits. Controller restarts are stop points. The [probe](../tools/trace_rope_wait.py)
 does not assume this is a playable state.
+
+## Pulse reaction at 80045EFC
+
+The two installs in [80046318](../src/combat_pulses.c) first publish
+the attacker at player controller +680. The [reaction](../src/pulse_reaction.c)
+picks the side from player render bit 4, chases only when the facing
+order allows, then snaps to the attacker's X plus or minus 0x3C00.
+The alternating 0x400 displacement carries through the snap and over
+up to twenty one-tick waits. Action 0x610 or bit 2 at +6BE interrupts
+either loop. The attacker's slot must still contain a live actor when
+used. The magnitude calculation retains low-word differences even
+when signed negation would overflow.
+
+The last call at 800460EC is unusual. The final wait saves registers
+through 8007CAF8. [Normal dispatch](../src/controller.c) restores
+from current controller +8. The restore at 8007CB50 sets a0 to that
+address, which survives all the way to 800328FC. The preexisting
+live-a0 alias is also used at 80058F9C but the incoming bits differ
+there. Reloading the player would change the writes. The handoff's
+motion clear writes zero at controller offsets +20, +1C, +18, +60
+and +1C again, all hexadecimal. The purpose of these context writes
+is unclear. A native port must account for the storage overlap.
+
+Run `python3 tools/trace_pulse_reaction.py "$ROM"`. The 24 synthetic
+cases use the stock save and restore halves back to back, redirecting
+the scheduler to the same process after each save. All five stores
+are watched. The test supplies preparation, animation, velocity and
+facing services, interrupt gates, one position change during approach
+and the airborne call at 80032920. It stops before 80032D28. This
+checks register flow and the anomalous destination, without modeling
+concurrent process lifetimes or claiming an intended game effect.

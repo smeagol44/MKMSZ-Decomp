@@ -72,6 +72,7 @@ remain separate checks.
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003A990 | [func_8003A990](../src/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
 | global/8003AEE8 | [trigger_lock_window_to_floor](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
+| global/80045EFC | [player_react_to_pulse](../src/pulse_reaction.c) | `gap=$6 distance=$2 ::"r"(rate) close=$2` | State. Preserve the final live a0 from context restore. Bind the two magnitude results and reuse v0 for the exit test. Keep the shifted rate ahead of the call setup. |
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |

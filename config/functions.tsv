@@ -2169,3 +2169,4 @@ start	end	unit	name	status	compiler	scope
 80061F6C	80061FA8	effect_waits	func_80061F6C	match	gcc	global
 80061FA8	80061FB0	effect_waits	func_80061FA8	match	gcc	global
 80019228	80019C24	model_quads	scene_emit_model_quads	match	gcc	global
+80045EFC	8004611C	pulse_reaction	player_react_to_pulse	match	gcc	global
