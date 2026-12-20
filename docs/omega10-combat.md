@@ -151,3 +151,60 @@ pad records and intercepts three services without simulating SI hardware.
 python3 tools/trial.py "$ROM" segment_wp_800019f0 segment_wp_80001d08 segment_wp_80001ed8 controller_io
 python3 tools/trace_actor_contracts.py "$ROM"
 ```
+
+## Rope contact
+
+[800258FC–80025E48](../src/rope_contact.c) adds 1,356 bytes. The
+[canonical geometry findings](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md#stage-geometry-file-minimap-investigation-2026-11-30)
+identify table C. [80024BA8](../src/stage_collision.c) supplies
+the indexed record, actor, index and player controller at the only
+external transfer found, 80024CA8. It passes the index in a2 and also
+retains it in s0. This explains a seemingly uninitialized point index.
+
+* The Y band runs from the first point through 96 past the last. In
+  the first 96 units the scan can use the incoming **rope index** as
+  the previous point. At the far boundary it can read slot count.
+  Both fit the 16 physical slots. Decoding all 12 geometry packages
+  gives 18 records with indices 0–7, counts 2 or 8 and 16 initially
+  active. [Earth's replacement](../src/earth_first_lift.c) shortens
+  point 1 and [Temple](../src/temple_late.c) activates a dormant rope.
+  Neither changes the slot count.
+* [800366B4](../src/segment_wp_800366b4.c) and the parallel loops in
+  e.g. [Water](../src/water_setup.c) copy +10 through +37, normalize
+  the working active field and launch 80036964 as type 0x180 + index.
+  Its first pass copies the origin and both endpoints, sets the working
+  count to two, records the index and clears the partner. Do not assume
+  the working points stay in this state.
+* An inactive record returns zero. Outside the band an active record
+  returns whether the controller is attached. In band an existing
+  attachment computes an unused projection and sets floor Y to 0x7FBC00.
+  Zero-length edges can leave stack words unchanged in both paths.
+  [State constraints](register-constraints.md) preserve those words.
+* New attachment uses the working endpoint when below it, otherwise
+  X plus the signed low product of relative Y and +670 shifted right
+  17. Crossing in either direction suffices unless bit 0x8000 is set.
+  The alternative distance test is strictly less than 32. The signed
+  direction tests use raw motion even after normalization. Attachment
+  clears a former partner link, sets both links, initializes rope
+  state at +65C through +674, clears actor motion and installs
+  [80025E48](../src/segment_8002_b.c) to request state 1.
+
+The [stock probe](../tools/trace_rope_contact.py) checks the caller on
+a disabled table, executes the generic spawn loop after texture setup,
+and runs each child to its first active test with synthetic free actors
+and palette acquisition intercepted. It checks 25 contact cases per
+record, including zero edges with nonzero prior stack contents,
+crossings, signed product wrap, boundary points, action and flag gates,
+old partners and installation. These use real lookup and installation
+with controlled inputs. The probe does not run a full stage or establish
+that capacity always suffices. Contact requires the corresponding live
+noncurrent process, valid links and actor bounds. Stock has no null
+fallback for the required lookups.
+
+```sh
+python3 tools/trace_rope_contact.py "$ROM"
+python3 tools/trial.py "$ROM" rope_contact stage_collision decision_resume \
+    segment_wp_800366b4 temple_late water_setup controller segment_wp_80027e90 \
+    segment_wp_80070934 segment_8002_b actor_lifecycle
+python3 tools/register_constraints.py
+```

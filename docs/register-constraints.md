@@ -56,6 +56,7 @@ remain separate checks.
 | global/8002019C | [draw_brighten_quad_rgb](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
 | global/800228B8 | [func_800228B8](../src/scroll_panels.c) | `flags=$3` | Allocation. Materialize the draw mode in v1 for the call to 80020384. No incoming value or cross-call lifetime. |
 | global/80024650 | [actor_list_insert](../src/actors.c) | `volatile:::"memory"` | Lifetime. Keep both layer loads in the nonempty loop body. No fixed register, emitted instruction or incoming state. |
+| global/800258FC | [actor_check_rope_contact](../src/rope_contact.c) | `i=$4 offset=$16 incoming=$16 :"=r"(incoming) dx=$3 :"=m"(unit) dx=$2 prior_x=$5 :"=m"(axis) product=$2` | State. The caller also carries the rope index in s0. Zero-length edges leave the vector output untouched. Preserve the exact point loads and low product placement. See [rope contracts](omega10-combat.md). |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
@@ -106,6 +107,7 @@ remain separate checks.
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
 | overlay_fortress/802EF304 | [fortress_process_award_changes](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_fortress/802EFD2C | [fortress_place_trigger_23](../src/fortress_death_trigger.c) | `triggers=$3` | Allocation. Keep the trigger base in v1 while a0 carries the actor X coordinate. |
+| overlay_prison/802ED990 | [prison_play_intro](../src/prison_intro.c) | `palette_offset=$4` | Allocation. Keep the offset in a0 and load the resource base into v0 for the first palette call. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
 | overlay_water/802ED7A8 | [water_scan_scene_triggers](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |
 | overlay_water/802EEB34 | [water_update_level_and_platforms](../src/water_level.c) | `volatile:"=g"(tick),"=m"(sound),"=g"(frame_gap):"r"(owner) ::"g"(frame_gap)` | State. Preserve the incoming word at sp+5C and 20 bytes at sp+18. Anchor the post-wait controller reload and leave one unused spill slot below the saves. |

@@ -24,7 +24,7 @@ extern u16 field_802F26D0[];
 extern byte field_802F2460[], field_802F2510[], field_802F24B8[], field_802F2568[], field_802F25C0[];
 extern void launch_texture_groups(int), func_80071500(void);
 extern int texture_acquire(short, short);
-extern void func_802ED990(void), prison_run_passage_sequence(void);
+extern void prison_play_intro(void), prison_run_passage_sequence(void);
 extern void prison_scan_scene_triggers(void), func_802EE048(void), func_802EED58(void);
 extern void func_802EE320(void), pickup_manager(void), prison_wait_for_late_scene(void);
 
@@ -64,7 +64,7 @@ void prison_setup_stage_processes(void)
     field_800C2458[30] = 0;
     if (field_800EEB7C) {
         player_actor->flags |= 0x20;
-        controller_clone_alloc(0x15, func_802ED990);
+        controller_clone_alloc(0x15, prison_play_intro);
     } else {
         controller_clone_alloc(0x70, func_80071500);
     }

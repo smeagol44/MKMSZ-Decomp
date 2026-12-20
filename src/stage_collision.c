@@ -1,5 +1,6 @@
 #include "action_calls.h"
 #include "stage_path.h"
+#include "moving_record.h"
 
 typedef struct {
     int x, y, z, width, height, field14;
@@ -13,16 +14,14 @@ typedef struct {
     byte pad98[0x20];
 } Floor;
 
-typedef struct { byte pad0[0xB8]; } Rope;
-extern int D_80290998, D_80291C04, D_802C0D58, field_801AE6F0, field_802C1884;
+extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
 extern Floor *field_800C2568;
-extern Rope *field_80111FF0;
 extern Block *field_802E729C;
 extern void func_80025230(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
-extern int func_800258FC(Rope *, Actor *, int, Controller *);
+extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
 extern int func_80025ED4(Floor *, Actor *, Controller *, int);
 extern void func_80027D50(void *);
 
@@ -53,7 +52,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         c->field6EC--;
     if (c == g_player_controller && !(actor->flags & 0x4000) && c->field654) {
         for (i = 0; i < D_80291C04 && !c->field6EC; i++) {
-            found = func_800258FC(&field_80111FF0[i], actor, i, c);
+            found = actor_check_rope_contact(&field_80111FF0[i], actor, i, c);
             if (found)
                 break;
         }

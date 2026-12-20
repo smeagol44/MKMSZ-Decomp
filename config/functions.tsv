@@ -2143,3 +2143,5 @@ start	end	unit	name	status	compiler	scope
 802EDF50	802EECAC	earth_monk	earth_run_flying_monk	match	gcc	overlay_earth
 80054880	80054994	airborne_pair	func_80054880	match	gcc	global
 80090FD0	8009151C	audio_80090FD0	synth_pull_voice	match	gcc	global
+800258FC	80025E48	rope_contact	actor_check_rope_contact	match	gcc	global
+802ED990	802EDBAC	prison_intro	prison_play_intro	match	gcc	overlay_prison
