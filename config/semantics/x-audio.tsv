@@ -13,3 +13,4 @@ global	8008FB80	established	Audio	docs/omega10-audio.md	Rebuild the delay coeffi
 global	8008FC24	established	Audio	docs/omega10-audio.md	Install the delay callbacks, initialize ring storage and parse eight settings per section from a preset or caller data.	Stock startup bypasses the delay.
 global	80092140	established	Audio	docs/omega10-audio.md	Pull the auxiliary bus, mix the section taps with optional rate and coefficient processing and advance the delay ring cursor.	Stock startup bypasses the delay.
 global	80092504	established	Audio	docs/omega10-audio.md	Set a single delay tap offset, gain, modulation parameter or existing coefficient table by selector.	The installed setter needs a valid section index. No game caller is known.
+global	800918F0	established	Audio	docs/omega10-audio.md	Normalize a finite double to a signed fraction and write a base-two exponent.	The standalone entry has no known caller. Its counterpart runs inside voice ramp setup.

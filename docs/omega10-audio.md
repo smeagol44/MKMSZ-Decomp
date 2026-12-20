@@ -243,3 +243,26 @@ extra save for a forward mix with no options, the **addition** when
 computing the previous end for tap reuse and the strict greater-than
 cursor wrap. The caller supplies an initialized graph and valid ring
 dimensions. The diagnostic on a missing input does not recover.
+
+## Normalization leaf
+
+Before promotion the census listed 800918F0–800919D0 as an
+`after_return` candidate with no edges out of its interval. The
+matched mixer ends immediately before it. Its own return and delay
+slot at 800919C8 and 800919CC are followed by a self-contained
+36-byte leaf with its own return before the directly called ramp
+builder at 800919F4. The probe checks the combined interval against
+aligned pointers in the ROM, transfers in every CPU region and
+LUI with ADDIU or ORI from the same register within 32 instructions.
+No external reference was found. This check cannot exclude computed
+targets.
+
+The positive identification comes from the ramp builder itself.
+Its block from 80091AC8 to 80091BA0 uses the same sign tests,
+normalization loops and constants (1, 0.5, 0.5 at 800B4030 instead
+of 800B3FC8). It writes an exponent at sp+40 in place of the leaf's
+a2 output. The stock probe compares both with `math.frexp` over
+the clamped positive level-ratio extremes, powers of two, zero and
+negative examples. This supports the operation and the O32 argument
+locations. The result is for finite inputs. No caller of the
+standalone function is claimed. The next 36 bytes stay in assembly.

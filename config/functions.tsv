@@ -2153,3 +2153,4 @@ start	end	unit	name	status	compiler	scope
 80017DBC	80017E70	view_winding	view_winding_test	match	gcc	global
 80092140	800924F0	audio_80092140	synth_pull_delay	match	gcc	global
 80092504	800926F4	audio_80092504	synth_set_delay_parameter	match	gcc	global
+800918F0	800919D0	audio_800918F0	synth_split_exponent	match	gcc	global

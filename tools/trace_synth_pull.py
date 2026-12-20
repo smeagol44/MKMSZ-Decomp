@@ -1,11 +1,15 @@
 """Run the stock one-voice graph in private memory. Only sample DMA is stubbed."""
 import argparse
+import math
+import struct
 
 from unicorn import UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_S0, UC_MIPS_REG_SP
+from unicorn.mips_const import (UC_MIPS_REG_F0, UC_MIPS_REG_F1, UC_MIPS_REG_F12,
+                                UC_MIPS_REG_F13, UC_MIPS_REG_S0, UC_MIPS_REG_SP)
 
+from census import signed, transfer, unpack
 from engine_contracts import Probe, STACK, phys
-from layout import read_rom, require
+from layout import BASE, layout, read_rom, require
 
 SYNTH, CONFIG, HEAP, VOICE = 0x80300000, 0x80300100, 0x80300200, 0x80300300
 WAVE, LOOP, BOOK, TRACK = 0x80300400, 0x80300500, 0x80300600, 0x80300700
@@ -69,6 +73,55 @@ def pull(p, filt, frames, sample=0):
             and p.reg(UC_MIPS_REG_SP) == STACK, "voice prologue and frame")
     require(OUTPUT < end < OUTPUT + 0x1000 and end % 8 == 0, "command cursor")
     return [(p.get(pc), p.get(pc + 4)) for pc in range(OUTPUT, end, 8)]
+
+
+def check_exponent(rom, p):
+    # The unreferenced normalization leaf and a 36-byte neighbor are
+    # bracketed by a matched mixer and its directly called ramp builder.
+    first, limit = 0x800918F0, 0x800919F4
+    require(not any(first <= word < limit for word, in struct.iter_unpack(">I", rom)),
+            "unexpected raw leaf pointer")
+    for region in layout()[0]:
+        if region.role != "cpu":
+            continue
+        resident = region.name == "global"
+        code = unpack(rom, 0x1000 if resident else region.start, region.end,
+                      0x80000400 if resident else BASE)
+        for pc, word in code.items():
+            if first <= pc < limit:
+                continue
+            edge = transfer(pc, word)
+            require(not edge or not edge[1] or not first <= edge[1] < limit, "incoming edge")
+            if word >> 26 != 15 or word & 65535 != 0x8009:
+                continue
+            register = word >> 16 & 31
+            for step in range(4, 129, 4):
+                low = code.get(pc + step, 0)
+                if low >> 21 & 31 == register and low >> 26 in (9, 13):
+                    address = 0x80090000 + (signed(low) if low >> 26 == 9 else low & 65535)
+                    require(not first <= address < limit, "unexpected materialized address")
+
+    # Stock O32 places low and high words in consecutive FPRs. Compare the
+    # isolated helper to the inline code at the positive level-ratio bounds
+    # and exercise the otherwise unreachable zero and negative cases too.
+    for value in (0.0, 1 / 32767, 0.25, 0.5, 0.999, 1.0, 2.0, 32767.0, -2.0, -0.25):
+        bits, = struct.unpack(">Q", struct.pack(">d", value))
+        fraction, exponent = math.frexp(value)
+        for inline in (False, True):
+            p.reg(UC_MIPS_REG_F12, bits & 0xFFFFFFFF)
+            p.reg(UC_MIPS_REG_F13, bits >> 32)
+            if inline:
+                p.reg(UC_MIPS_REG_F0, 0)  # independent power conversion in the same block
+                p.reg(UC_MIPS_REG_F1, 0)
+                p.run(0x80091AC8, 0x80091BA0)
+                result = p.reg(UC_MIPS_REG_F12) | (p.reg(UC_MIPS_REG_F13) << 32)
+                output = STACK + 0x40
+            else:
+                p.run(first, args=(0, 0, EVENT))
+                result = p.reg(UC_MIPS_REG_F0) | (p.reg(UC_MIPS_REG_F1) << 32)
+                output = EVENT
+            require(result.to_bytes(8, "big") == struct.pack(">d", fraction) and
+                    p.get(output) == exponent & 0xFFFFFFFF, "split exponent")
 
 
 def check_delay(p):
@@ -173,5 +226,8 @@ def check(p):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
-    check(Probe(read_rom(parser.parse_args().rom)))
-    print("Stock voice queue, source pulls, loop, tail, resampling, bypass and optional delay passed")
+    rom = read_rom(parser.parse_args().rom)
+    p = Probe(rom)
+    check_exponent(rom, p)
+    check(p)
+    print("Stock voice queue, source pulls, loop, tail, resampling, bypass, delay and exponent passed")
