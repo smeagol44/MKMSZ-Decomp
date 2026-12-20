@@ -106,11 +106,20 @@ def startup(rom, prior, selector, first, hot, slots):
     require(p.get(CONTROLLER_COUNT, 2) == 3, "loader, optional process and panel")
     # Each case fills all sixteen input slots. The first four cases cover
     # every table index. Index 43 is the Start handler at 80015088.
-    p.put(0x800C11D4, 0x800C1330)
-    for i in range(16):
-        p.put(0x800C1310 + 2 * i, first + i if first != 43 else first, 2)
-    p.run(0x800130F8, end=DISPATCH)
-    p.put(0x802ECD44, 63, 2)
+    # The short-pool case drains a full queue on every tick of the loader
+    # wait. Rotate the partitions, then submit only Start on the last pass.
+    passes = 64 if first == 43 else 1
+    for turn in range(passes):
+        p.put(0x800C11D4, 0x800C1330)
+        base = first if passes == 1 else (turn % 4) * 16
+        for i in range(16):
+            key = 43 if turn == 63 else base + i
+            p.put(0x800C1310 + 2 * i, key, 2)
+        p.run(0x800130F8, end=DISPATCH)
+        if turn + 1 < passes:
+            p.run(DISPATCH, stubs=stubs, count=50000)
+            require(p.get(CONTROLLER_COUNT, 2) == 3, "input processes retained")
+    p.put(0x802ECD44, 64 - passes, 2)
     p.run(DISPATCH, end=0x802EDD74, stubs=stubs, count=300000)
     require(visits == [0x800108FC, 0x802ECE30, AWARDS, PLATFORMS], "dispatch order")
     counts = Counter(entry for entry, _ in launches)
@@ -151,8 +160,10 @@ def trigger(rom, index, spare):
     for i in range(size):
         require(p.get(STACK - 0x48 + 0x10 + i * 4) == POOL + i * STRIDE, "stack slot")
     require(p.get(FLAGS[index]) == 2, "busy even if motion clone fails")
+    requested = (2, 2, 3, 1)[index]
+    head = 0 if spare <= requested else POOL + (size + requested) * STRIDE
+    require(p.get(FREE_CONTROLLER) == head, "launch count")
     if not spare:
-        require(p.get(FREE_CONTROLLER) == 0, "no spare")
         return
     child = POOL + size * STRIDE
     if not single:
@@ -160,12 +171,17 @@ def trigger(rom, index, spare):
             require(p.get(child + 8) == HEIGHT and p.get(child + 0x6F4) == POOL + STRIDE,
                     "restart second platform")
             child += STRIDE
+            spare -= 1
+            if not spare:
+                return
         require(p.get(child + 8) == CAMERA and p.get(child + 0x6F4) == 30, "camera")
         floor = p.get(0x800C2568) + (11, 24, 30)[index] * 184
         for offset, delta in ((0, -0x6000), (4, -0xA000)):
             coordinate = (p.get(floor + offset) << 8) + (delta if index == 2 else 0)
             require(p.get(child + 0x6F8 + offset) == coordinate & 0xFFFFFFFF, "camera position")
         child += STRIDE
+        if spare == 1:
+            return
     require(p.get(child + 8) == (HEIGHT if index < 2 else MOTION), "motion")
     require(p.get(child + 0x700) == (5, 4, 1, 6)[index], "motion step")
     require(p.get(child + 0x6F4) == POOL + (index % 3) * STRIDE and
@@ -180,6 +196,6 @@ if __name__ == "__main__":
                  (63, 3, 48, True, 64), (48, 4, 43, True, 49)):
         startup(stock, *case)
     for switch in range(4):
-        for remaining in (0, 3):
+        for remaining in range(4):
             trigger(stock, switch, remaining)
-    print("Fire geometry passed five startup cases and eight trigger handoffs")
+    print("Fire geometry passed five startup cases and sixteen trigger handoffs")

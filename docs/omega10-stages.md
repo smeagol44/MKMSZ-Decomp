@@ -257,16 +257,19 @@ The neutral resident symbol remains intact, as for the adjacent trigger
 scan.
 
 [The stock scheduler probe](../tools/trace_fire_geometry.py) runs init,
-the initial clear, the input drain, two dispatches, context switches,
+the initial clear, the input drain, dispatches, context switches,
 the regular loader and both geometry launchers. It checks fresh and
 retry paths with up to 63 already allocated nodes, every input index
 and a queue full of Start presses. Synthetic simultaneous hits force
 the two effects and nine related processes. The list has 38 nodes
 without contacts and 49 with them, including the retained loading
 panel. The 49-node case also passes with a deliberately shortened
-free list. Eight separate trigger checks exercise successful handoffs
-and failed later motion launches. The script models I/O, display,
-arena, bounds, sound and timing, including an accelerated loader wait.
+free list. That case runs all 64 ticks of the loader wait, draining
+sixteen inputs per tick with no retained input processes. Sixteen
+trigger checks exercise zero through three spare slots, including a
+successful camera launch followed by a failed motion launch.
+The script models I/O, display, arena, bounds, sound and timing,
+accelerating the loader wait in the other four cases.
 These tests cover the startup reasoning, excluding corrupted lists,
 timer overflow, gameplay peaks or a proof of later 802EEF98 safety.
 
