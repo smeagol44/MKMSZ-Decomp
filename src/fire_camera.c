@@ -3,43 +3,45 @@
 
 extern int field_8009FBF0, field_800EEC1C;
 
-void func_802F0F58(void)
+void fire_hold_camera_window(void)
 {
-    int scale, flag, left, right, limit, first, second, count;
-    Controller *c;
+    int saved_scale, saved_flag, saved_min_x, saved_max_x;
+    int saved_window_word, saved_x_mode, saved_y_mode, remaining;
+    Controller *controller;
     int enabled;
 
-    scale = view_scale;
-    flag = field_8009FBF0;
-    first = trigger_window.field10;
-    second = trigger_window.field1C;
-    limit = trigger_window.field0;
-    left = trigger_window.field8;
-    right = trigger_window.fieldC;
-    count = g_current_controller->arg0;
+    saved_scale = view_scale;
+    saved_flag = field_8009FBF0;
+    saved_x_mode = trigger_window.x_mode;
+    saved_y_mode = trigger_window.y_mode;
+    saved_window_word = trigger_window.field0;
+    saved_min_x = trigger_window.min_x;
+    saved_max_x = trigger_window.max_x;
+    remaining = g_current_controller->arg0;
 
     enabled = 1;
     do {
-        c = g_current_controller;
-        if (c->args[1])
+        controller = g_current_controller;
+        if (controller->args[1])
             view_scale = 750;
-        trigger_window.field10 = enabled;
-        trigger_window.field1C = enabled;
+        trigger_window.x_mode = enabled;
+        trigger_window.y_mode = enabled;
         /* The launchers put a coordinate word in controller +0x6F8. */
-        trigger_window.field8 = trigger_window.fieldC = (int)c->records;
-        trigger_window.field14 = trigger_window.field18 = c->args[0];
+        trigger_window.min_x = trigger_window.max_x = (int)controller->records;
+        trigger_window.min_y = trigger_window.max_y = controller->args[0];
         field_8009FBF0 = 0;
         field_800EEC1C = enabled;
         trigger_window.field0 = 0x400;
         controller_wait(2);
-    } while (count-- > 0);
-    field_8009FBF0 = flag;
-    trigger_window.field10 = first;
-    trigger_window.field1C = second;
-    trigger_window.field0 = limit;
-    trigger_window.field8 = left;
-    trigger_window.fieldC = right;
+    } while (remaining-- > 0);
+    /* Restore the modes and horizontal bounds. This process does not restore the Y bounds. */
+    field_8009FBF0 = saved_flag;
+    trigger_window.x_mode = saved_x_mode;
+    trigger_window.y_mode = saved_y_mode;
+    trigger_window.field0 = saved_window_word;
+    trigger_window.min_x = saved_min_x;
+    trigger_window.max_x = saved_max_x;
     field_800EEC1C = 0;
-    view_scale = scale;
+    view_scale = saved_scale;
     func_80028564();
 }

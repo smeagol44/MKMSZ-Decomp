@@ -6,7 +6,7 @@ extern u16 field_800A5F54[];
 extern short D_802E7DC8;
 extern short D_800C25A2;
 extern void install_action(Controller *p, Process entry);
-extern void func_8006B824(void);
+extern void finish_earth_encounter(void);
 
 void func_8006AC7C(int amount)
 {
@@ -31,9 +31,9 @@ void func_8006AC7C(int amount)
             return;
         }
         if (g_current_controller != field_800C11CC) {
-            install_action(field_800C11CC, func_8006B824);
+            install_action(field_800C11CC, finish_earth_encounter);
             return;
         }
-        RESUME_WITH_TARGET(func_8006B824);
+        RESUME_WITH_TARGET(finish_earth_encounter);
     }
 }

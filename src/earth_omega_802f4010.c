@@ -11,7 +11,7 @@ extern short field_802F5C2C[], field_802F5C58[];
 extern int field_802F5BF4[];
 extern short field_8009FBE8;
 
-void func_802F4010(void)
+void earth_reposition_and_restart_platforms(void)
 {
     int d;
     while (player_actor->y < D_802F5E34 + 100000) {
@@ -35,10 +35,10 @@ void func_802F4010(void)
     } else {
         player_actor->x = -0x228000;
     }
-    trigger_window.field10 = 1;
+    trigger_window.x_mode = 1;
     D_802F5E30 = -0x2FE00;
-    field_80111E44[0] = trigger_window.field8 = trigger_window.fieldC = player_actor->field38 = player_actor->x;
-    field_80111E44[1] = trigger_window.field14 = trigger_window.field18 = field_800C2568[20].field4 * 256 - field_8009A8E4;
+    field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = player_actor->field38 = player_actor->x;
+    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].field4 * 256 - field_8009A8E4;
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
     func_800321D0(player_actor, 0xD, 0xD, 0xD, 1, -1);

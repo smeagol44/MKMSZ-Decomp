@@ -1,10 +1,9 @@
 #include "actors.h"
+#include "stage_fall.h"
 extern u16 D_802F26CC;
 extern short D_802F26CE;
-extern int field_802C0CE8;
-extern void func_800361E4(void);
 
-void func_802F20D0(int arg)
+void prison_check_fall_trigger(int mode)
 {
     if (D_802F26CC == 0)
         D_802F26CC = field_802C0CE8 - 4;
@@ -12,22 +11,22 @@ void func_802F20D0(int arg)
         return;
     if (g_player_controller->field6B2 == 0)
         return;
-    if (g_player_controller->saved_entry == func_800361E4)
+    if (g_player_controller->saved_entry == player_fall_transition)
         return;
-    if (arg >= -1 && D_802F26CE < 11) {
-        if (field_802C0CE8 - D_802F26CC < 3)
+    if (mode >= FALL_ALTERNATE_MODE && D_802F26CE < FALL_SHORT_STREAK) {
+        if (field_802C0CE8 - D_802F26CC < FALL_STREAK_GAP)
             D_802F26CE++;
         else
             D_802F26CE = 0;
         D_802F26CC = field_802C0CE8;
         return;
     }
-    if (arg < -1)
-        arg = -1;
+    if (mode < FALL_ALTERNATE_MODE)
+        mode = FALL_ALTERNATE_MODE;
     player_actor->field14 = 0;
-    g_player_controller->args[6] = arg;
-    g_player_controller->saved_entry = func_800361E4;
-    install_action(g_player_controller, func_800361E4);
+    g_player_controller->args[6] = mode;
+    g_player_controller->saved_entry = player_fall_transition;
+    install_action(g_player_controller, player_fall_transition);
     D_802F26CE = 0;
     D_802F26CC = field_802C0CE8 - 4;
 }

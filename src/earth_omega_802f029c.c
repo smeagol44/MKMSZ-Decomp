@@ -1,4 +1,5 @@
 #include "resource_calls.h"
+#include "scene_trigger.h"
 #include "action_calls.h"
 
 extern u32 arena_bump_alloc(u32);
@@ -12,7 +13,7 @@ extern u32 field_802E72C4;
 extern byte field_802F5E20[];
 extern void func_8000D8DC(void), func_80039564(void), func_802EDF50(void);
 extern int raw_file_load(int, void *);
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 
 typedef struct {
     byte pad0[0x30];
@@ -34,14 +35,14 @@ typedef char check_record48[sizeof(Record48) == 0x48 ? 1 : -1];
 extern Record48 *field_80111FF8;
 extern Vertex **field_800BF28C;
 
-void func_802F029C(void)
+void earth_start_flying_monk_encounter(void)
 {
     int id, i, step;
     short *index;
 
     /* The trigger word lies at +0x14 of the twelfth 0x3C-byte record. */
     controller_remove_masked(0x70, 0xFFFF);
-    scene_trigger[0x2A8 / 4] = 1;
+    scene_trigger[11].active = 1;
     id = field_802F5C2C[0];
     index = field_80111FF8[id].index;
     field_800BF28C[id][*index].x = 0x2A;

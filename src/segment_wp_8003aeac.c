@@ -1,8 +1,8 @@
-extern int *scene_trigger;
-extern int field_80111E18;
-extern int field_80111E14;
-void func_8003AEAC(int index)
+#include "scene_trigger.h"
+extern Trigger *scene_trigger;
+void trigger_set_window_max_x(int index)
 {
-    field_80111E18 = 1;
-    field_80111E14 = scene_trigger[index * 15] << 8;
+    unsigned x = scene_trigger[index].x;
+    trigger_window.x_mode = 1;
+    trigger_window.max_x = x << 8;
 }

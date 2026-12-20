@@ -1,13 +1,15 @@
 #include "action_calls.h"
-extern void func_802F1AD0(void), func_802F1C6C(void);
+extern void prison_blend_trigger_zoom(void), prison_wait_for_trigger_21_exit(void);
 extern short g_stage_selector, prison_802F271E;
 extern byte prison_802F271C, prison_802F2710;
 
-void func_802F1D58(int index)
+void prison_start_trigger_zoom(int index)
 {
     if (!prison_802F271C && !prison_802F2710) {
         prison_802F271C = 1;
         g_current_controller->arg0 = index;
+        /* The zoom child reads +0x6F8 as a target scale. An unknown
+         * index returns with the latch set and without a child. */
         switch (index) {
         case 20:
             *(int *)&g_current_controller->records = 1024;
@@ -15,7 +17,7 @@ void func_802F1D58(int index)
         case 21:
             if (!prison_802F271E && g_stage_selector < 9) {
                 prison_802F271E = 1;
-                controller_clone_alloc(0x15, func_802F1C6C);
+                controller_clone_alloc(0x15, prison_wait_for_trigger_21_exit);
             }
             *(int *)&g_current_controller->records = 600;
             break;
@@ -28,6 +30,6 @@ void func_802F1D58(int index)
         default:
             return;
         }
-        controller_clone_alloc(0x15, func_802F1AD0);
+        controller_clone_alloc(0x15, prison_blend_trigger_zoom);
     }
 }

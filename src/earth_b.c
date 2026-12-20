@@ -17,7 +17,7 @@ extern void func_8002E1FC(Controller *, short *);
 extern int func_8002FE90(Controller *, int, int, int);
 extern int func_800382DC(int, int);
 extern signed char func_800650EC(int);
-extern void func_802EDF50(void), func_802EECF8(void), func_802F1BF4(void), func_802F1F00(void);
+extern void func_802EDF50(void), earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
 extern void func_802F1FDC(void), func_802F2F94(void);
 
 /* 0x48-byte records addressed through field_80111FF8. */
@@ -176,7 +176,7 @@ void func_802F2038(void)
             g_current_controller->args[0] = 0xF00;
             g_current_controller->args[1] = 0x12C00;
             controller_clone_alloc(0x52, func_802EDF50);
-            controller_clone_alloc(0x15, func_802EECF8);
+            controller_clone_alloc(0x15, earth_run_encounter_gate);
         }
     }
     tbl = field_802F5A84;

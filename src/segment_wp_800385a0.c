@@ -1,16 +1,16 @@
 #include "action_calls.h"
 
 extern int stage_id, wind_802F60AC;
-extern void func_800361E4(void);
+extern void player_fall_transition(void);
 extern short field_8009FC58, field_8009FC5A;
 
 /* Keep both paths local to let GCC reuse the player pointer at the join. */
 #define TRANSITION() { \
     player_actor->field14 = 0; \
     g_player_controller->args[6] = -1; \
-    g_player_controller->saved_entry = func_800361E4; \
+    g_player_controller->saved_entry = player_fall_transition; \
     g_player_controller->field6B2 = 1; \
-    func_8002E078((int)func_800361E4, g_player_controller); \
+    func_8002E078((int)player_fall_transition, g_player_controller); \
     field_8009FC5A = 0; \
     field_8009FC58 = 0; \
     func_80028564(); \

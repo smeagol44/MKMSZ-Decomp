@@ -11,7 +11,7 @@ extern int func_8003823C(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void func_80081148(int);
-extern void func_802F071C(void), func_802F1368(void), func_802F1F00(void), func_802F36C0(void);
+extern void func_802F071C(void), earth_run_later_lift_sequence(void), func_802F1F00(void), earth_open_first_award_gate(void);
 extern u16 g_stage_selector;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -55,10 +55,10 @@ extern ViewB8 *field_80111FF0, D_80111530[];
     g_current_controller->args[6] = 0; \
     g_current_controller->args[7] = (u32)D_80111530; \
     controller_clone_alloc(0x180, func_80036964); \
-    controller_clone_alloc(0x15, func_802F1368); \
+    controller_clone_alloc(0x15, earth_run_later_lift_sequence); \
     func_80028564()
 
-void func_802F0B7C(void)
+void earth_run_first_lift(void)
 {
     int i, top, floor, gap, delta;
     field_80111FF8[0x390].index = 0;
@@ -95,7 +95,7 @@ void func_802F0B7C(void)
     g_current_controller->args[6] = (u32)field_802F5C58;
     g_current_controller->args[7] = 60;
     controller_clone_alloc(0x53, func_802F071C);
-    controller_clone_alloc(0x15, func_802F36C0);
+    controller_clone_alloc(0x15, earth_open_first_award_gate);
     field_80111EB8.params.kind = 0;
     func_80064EC8(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.params);
     for (i = 0; i < 0x433 && !(stage_awards & 1); i++) {

@@ -1,11 +1,10 @@
-extern int *scene_trigger;
+#include "scene_trigger.h"
+extern Trigger *scene_trigger;
 extern short field_800C2450;
-extern int field_80111E18;
-extern int field_80111E10;
-extern int field_80111E14;
-void func_8003AE20(int index)
+void trigger_lock_window_x(int index)
 {
+    unsigned x = scene_trigger[index].x;
     field_800C2450 = 1;
-    field_80111E18 = 1;
-    field_80111E10 = field_80111E14 = scene_trigger[index * 15] << 8;
+    trigger_window.x_mode = 1;
+    trigger_window.min_x = trigger_window.max_x = x << 8;
 }

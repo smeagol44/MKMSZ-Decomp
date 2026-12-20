@@ -23,11 +23,11 @@ extern int scene_trigger_count;
 #define PLACE(record) { \
     record.x = scene_trigger[index].x; \
     record.y = scene_trigger[index].y; \
-    record.z = scene_trigger[index].field8; \
+    record.z = scene_trigger[index].z; \
     record.field44 = 7; \
 }
 
-void wind_802F1D70(void)
+void wind_place_nearby_trigger_sources(void)
 {
     int count = 0;
     int i, n, dx;

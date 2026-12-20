@@ -13,8 +13,8 @@ extern Trigger *scene_trigger, *field_802E729C;
 extern struct Pickup temple_records[];
 extern void func_80037CD0(int), func_800366B4(void);
 extern int palette_acquire(byte *, short, short);
-extern void func_802EF890(void), func_802EFCC4(void), func_802EF9BC(void);
-extern void func_802EF084(void), func_802EDFBC(void), func_802ED55C(void);
+extern void temple_watch_exit_triggers(void), func_802EFCC4(void), temple_move_map_trigger_regions(void);
+extern void temple_scan_scene_triggers(void), temple_wait_for_trigger_13_action(void), temple_monitor_gates(void);
 extern void temple_map(void), pickup_manager(void);
 
 /* The cloned process reads the actor word as a delay. The stream word
@@ -27,7 +27,7 @@ extern void temple_map(void), pickup_manager(void);
     controller_clone_alloc(0x15, func_802EFCC4);            \
 }
 
-void func_802EE650(void)
+void temple_setup_stage_processes(void)
 {
     int i;
     byte *p;
@@ -64,7 +64,7 @@ void func_802EE650(void)
         field_802E729C[16].y -= 870U;
         field_80111FF8[296].y -= 870U;
         field_80111FF8[330].y -= 870U;
-        controller_clone_alloc(0x15, func_802EF890);
+        controller_clone_alloc(0x15, temple_watch_exit_triggers);
     }
 
     field_800C2458[16] = 1;
@@ -78,13 +78,13 @@ void func_802EE650(void)
     START_COLUMN(0x13A, 60);
     func_800366B4();
     controller_clone_alloc(0x15, temple_map);
-    controller_clone_alloc(0x15, func_802EF9BC);
-    controller_clone_alloc(0x15, func_802EF084);
+    controller_clone_alloc(0x15, temple_move_map_trigger_regions);
+    controller_clone_alloc(0x15, temple_scan_scene_triggers);
     if (g_stage_selector == 1)
-        controller_clone_alloc(0x15, func_802EDFBC);
+        controller_clone_alloc(0x15, temple_wait_for_trigger_13_action);
     else
         field_8009FBE8 = 0;
-    controller_clone_alloc(0x15, func_802ED55C);
+    controller_clone_alloc(0x15, temple_monitor_gates);
 
     if (difficulty <= 0)
         g_current_controller->arg0 = 7;

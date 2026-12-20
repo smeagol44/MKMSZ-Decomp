@@ -41,7 +41,7 @@ extern void func_80035F38(void);
 extern void func_800649F8(void);
 extern void func_800710F0(void *);
 extern void func_80080A88(int, int, int);
-extern void func_802F0700(void), func_802F08EC(void), func_802F2920(void);
+extern void func_802F0700(void), func_802F08EC(void), wind_activate_trigger_37_with_sound(void);
 extern void pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
 extern short g_stage_selector;
@@ -59,7 +59,7 @@ extern byte field_802F6990[20], field_802F69A8[20], field_802F69C8[20];
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define X_VELOCITY_COPY(a) (*(int *)(a)->pad58)
 
-void func_802EE9FC(Trigger *p)
+void wind_dispatch_trigger_event(Trigger *p)
 {
     short angles[3];
     Setup msg;
@@ -68,7 +68,7 @@ void func_802EE9FC(Trigger *p)
     int i, amount, scale, volume, position;
     Actor *air, *actor, *player;
 
-    switch ((p->flags & 0xFF0u) >> 4) {
+    switch (TRIGGER_SUBTYPE(p->flags)) {
     case 0:
         field_8009FBF0 = 1;
         break;
@@ -100,7 +100,7 @@ void func_802EE9FC(Trigger *p)
         g_player_controller->actor->y = g_player_controller->actor->field3C =
             (u32)scene_trigger[p->field1C].y << 8;
         g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].field8 << 8;
+            (u32)scene_trigger[p->field1C].z << 8;
         break;
     case 4:
         g_current_controller->args[6] = p->field1C;
@@ -178,7 +178,7 @@ void func_802EE9FC(Trigger *p)
     case 19:
         field_800C2406 |= 1;
         if (stage_awards & 1) {
-            controller_clone_alloc(0x15, func_802F2920);
+            controller_clone_alloc(0x15, wind_activate_trigger_37_with_sound);
             p->active = 0;
         }
         break;
@@ -199,7 +199,7 @@ void func_802EE9FC(Trigger *p)
         g_player_controller->actor->y = g_player_controller->actor->field3C =
             (u32)scene_trigger[p->field1C].y << 8;
         g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].field8 << 8;
+            (u32)scene_trigger[p->field1C].z << 8;
         break;
     case 21:
         angles[0] = angles[1] = angles[2] = 0;
@@ -210,7 +210,7 @@ void func_802EE9FC(Trigger *p)
             (u32)scene_trigger[p->field1C].x << 8;
         view_scale = field_8009FC10 = scale;
         g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].field8 << 8;
+            (u32)scene_trigger[p->field1C].z << 8;
         field_802E729C[57].field14 = 1;
         break;
     case 22:
@@ -260,15 +260,15 @@ void func_802EE9FC(Trigger *p)
         field_802F6870 = 1;
         field_802F6324.x = p->x;
         field_802F6324.y = p->y;
-        field_802F6324.z = p->field8;
+        field_802F6324.z = p->z;
         field_802F6324.field44 = 7;
         field_802F63A4.x = p->x;
         field_802F63A4.y = p->y;
-        field_802F63A4.z = p->field8;
+        field_802F63A4.z = p->z;
         field_802F63A4.field44 = 7;
         field_802F6424.x = p->x;
         field_802F6424.y = p->y;
-        field_802F6424.z = p->field8;
+        field_802F6424.z = p->z;
         field_802F6424.field44 = 7;
         break;
     case 26:

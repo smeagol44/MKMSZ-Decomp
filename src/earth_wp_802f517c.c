@@ -1,32 +1,33 @@
 #include "actors.h"
-extern int *scene_trigger;
-extern int field_802C0CE8, earth_802F5DD4;
+#include "stage_fall.h"
+#include "scene_trigger.h"
+extern Trigger *scene_trigger;
+extern int earth_802F5DD4;
 extern short D_802F5E12;
-extern void func_800361E4(void);
 
-void func_802F517C(int mode)
+void earth_check_fall_trigger(int mode)
 {
     if (earth_802F5DD4 == 0)
         earth_802F5DD4 = field_802C0CE8 - 4;
     if (g_player_controller->field6B0 == 0 && g_player_controller->field6B2 != 0 &&
-        g_player_controller->saved_entry != func_800361E4) {
-        if (mode >= -1 && D_802F5E12 < 21) {
-            if (field_802C0CE8 - earth_802F5DD4 < 3)
+        g_player_controller->saved_entry != player_fall_transition) {
+        if (mode >= FALL_ALTERNATE_MODE && D_802F5E12 < FALL_LONG_STREAK) {
+            if (field_802C0CE8 - earth_802F5DD4 < FALL_STREAK_GAP)
                 D_802F5E12++;
             else
                 D_802F5E12 = 0;
             earth_802F5DD4 = field_802C0CE8;
             return;
         }
-        if (mode < -1)
-            mode = -1;
+        if (mode < FALL_ALTERNATE_MODE)
+            mode = FALL_ALTERNATE_MODE;
         player_actor->field14 = 0;
         g_player_controller->args[6] = mode;
-        g_player_controller->saved_entry = func_800361E4;
-        install_action(g_player_controller, func_800361E4);
+        g_player_controller->saved_entry = player_fall_transition;
+        install_action(g_player_controller, player_fall_transition);
         D_802F5E12 = 0;
         earth_802F5DD4 = field_802C0CE8 - 4;
-        scene_trigger[0x320 / 4] = 0;
-        scene_trigger[0x1B8 / 4] = 0;
+        scene_trigger[13].active = 0;
+        scene_trigger[7].active = 0;
     }
 }

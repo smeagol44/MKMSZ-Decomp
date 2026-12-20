@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 
 typedef struct {
     int x, y;
@@ -8,14 +9,6 @@ typedef struct {
     short right;
     byte pad1A[0x9E];
 } Room;
-/* Extend the window through the paired camera words at 80111E44/48. */
-typedef struct {
-    int field0, field4, field8, fieldC, field10, field14, field18, field1C;
-    int field20, field24;
-    byte pad28[0x14];
-    int x, y;
-} Window;
-extern Window trigger_window;
 extern Room *field_800C2568;
 extern int field_8009A8E4, field_802F5E2C, D_802F5E30, D_802F5E34;
 extern short field_8009FBE8, D_802F597C[];
@@ -26,7 +19,7 @@ extern void func_8001BC4C(byte *), func_80037CA0(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern int func_802F49D4(void);
-extern void func_802F3C74(void), func_802F4010(void), func_802F42A0(void), func_802F4478(void);
+extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), func_802F42A0(void), func_802F4478(void);
 
 #define SHAKE() \
     g_current_controller->args[6] = 3; \
@@ -39,7 +32,7 @@ extern void func_802F3C74(void), func_802F4010(void), func_802F42A0(void), func_
     while (D_802F5E30) \
         controller_wait(1)
 
-void func_802F4AA4(void)
+void earth_cycle_floor_transition_frames(void)
 {
     /* Earth texture group 1 passes exactly six frames. */
     struct Img *frames[6];
@@ -88,19 +81,19 @@ void func_802F4AA4(void)
                     } else {
                         player_actor->field14 = 0;
                     }
-                    trigger_window.field1C = 1;
+                    trigger_window.y_mode = 1;
                     field_8009FBE8 = 1;
-                    trigger_window.y = trigger_window.field14 = trigger_window.field18 = ROOM.y * 256 - field_8009A8E4;
+                    trigger_window.y = trigger_window.min_y = trigger_window.max_y = ROOM.y * 256 - field_8009A8E4;
                     D_802F5E30 = (left + right) * 128;
                     D_802F5E34 = ROOM.y * 256;
                     func_8002B05C(player_actor, (int)field_8009F988);
                     field_800BF308 = 1;
                     if ((id == 30) | (id == 51)) {
-                        install_action(g_player_controller, func_802F3C74);
+                        install_action(g_player_controller, earth_reposition_from_floor_pair);
                         WAIT_FOR_ACTION();
                         i = 240;
                     } else if (id == 45 || id == 46) {
-                        install_action(g_player_controller, func_802F4010);
+                        install_action(g_player_controller, earth_reposition_and_restart_platforms);
                         WAIT_FOR_ACTION();
                         controller_wait(30);
                         i = 240;

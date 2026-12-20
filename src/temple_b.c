@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 /* Temple overlay functions. Struct views below cover only the observed
  * offsets; their names are analysis labels, not original names. */
 typedef struct {
@@ -31,7 +32,7 @@ typedef struct {
 } VertexSet;
 extern VertexSet *field_800BF28C;
 extern FaceSet *field_80111FF8;
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 
 /* Corner k, component j of face i. */
 #define BLEND(k, j)                                                                           \
@@ -40,12 +41,12 @@ extern int *scene_trigger;
          (t & 0xFF) * field_800BF28C->field500[to[i].corner[k].index].v[j]) >> 8
 #define BLEND_CORNER(k) BLEND(k, 0); BLEND(k, 1); BLEND(k, 2)
 
-/* Started by temple_802EE1BC (controller_clone_alloc 0x15). Waits until the
+/* Started by temple_run_trigger_13_action (controller_clone_alloc 0x15). Waits until the
  * player is above y 0x3FB87, then blends three face lists' vertices:
  * dst = ((0x100 - t) * from + t * to) >> 8, with t bouncing between 0 and
  * 0x100 in steps of 0x30 until three bounces. Two further volatile words
  * occupy 0x14 and 0x18 of the original frame and are never accessed. */
-void temple_802F0AD0(void)
+void temple_blend_trigger_action_vertices(void)
 {
     volatile int i;
     volatile int unused14, unused18;
@@ -57,8 +58,8 @@ void temple_802F0AD0(void)
 
     while (player_actor->y <= 0x3FB87) {
         if (g_player_controller->action == 0x503) {
-            scene_trigger[0x668 / 4] = 1;
-            scene_trigger[0x53C / 4] = 1;
+            scene_trigger[27].active = 1;
+            scene_trigger[22].active = 1;
         }
         controller_wait(2);
     }
@@ -100,7 +101,7 @@ typedef struct {
 typedef struct {
     int x, y, field8, width, height;
     byte pad14[0x28];
-} Trigger;
+} WallBox;
 typedef struct {
     byte pad[0x14];
     int field14;
@@ -114,7 +115,7 @@ typedef struct {
     byte pad[0x6F4];
     int word[10];
 } ControllerArgs;
-extern Trigger *field_802E729C;
+extern WallBox *field_802E729C;
 extern Record *field_80111FF0;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];

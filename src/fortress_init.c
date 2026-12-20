@@ -4,8 +4,8 @@
 
 extern void func_80037CD0(int);
 extern int func_80038488(int, int);
-extern void func_802EF564(void), func_8003B340(void), func_802F0978(void);
-extern void func_802EFDA8(void), func_802EF304(void), pickup_manager(void);
+extern void fortress_update_lifts(void), func_8003B340(void), fortress_scan_scene_triggers(void);
+extern void fortress_run_three_encounters(void), fortress_process_award_changes(void), pickup_manager(void);
 extern int field_8009FBF0;
 extern Controller *field_801AE548;
 extern int *D_802C1790;
@@ -17,7 +17,7 @@ extern Pickup fortress_records[];
 
 #define NODE(i) field_80111FF8[field_802F15AC[i]]
 
-void func_802EEF50(void)
+void fortress_setup_stage_processes(void)
 {
     int i, dy;
 
@@ -54,13 +54,13 @@ void func_802EEF50(void)
     }
 
     field_800C2458[0x33] = field_800C2458[0x34] = field_800C2458[0x35] = 0;
-    controller_clone_alloc(0x15, func_802EF564);
+    controller_clone_alloc(0x15, fortress_update_lifts);
     g_current_controller->args[6] = (u32)field_802F155C;
     g_current_controller->args[7] = (u32)field_802F1584;
     controller_clone_alloc(0x15, func_8003B340);
-    controller_clone_alloc(0x15, func_802F0978);
-    controller_clone_alloc(0x15, func_802EFDA8);
-    controller_clone_alloc(0x15, func_802EF304);
+    controller_clone_alloc(0x15, fortress_scan_scene_triggers);
+    controller_clone_alloc(0x15, fortress_run_three_encounters);
+    controller_clone_alloc(0x15, fortress_process_award_changes);
     g_current_controller->arg0 = 9;
     g_current_controller->records = fortress_records;
     controller_clone_alloc(0x15, pickup_manager);

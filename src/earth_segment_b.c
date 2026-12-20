@@ -13,13 +13,15 @@ void overlay_earth_func_802ECE30(TripleView *out, TripleSpec *spec)
     func_8003A5F0(out, spec);
 }
 
-void overlay_earth_func_802F05F4(void)
+void earth_rope_hit_reaction(void)
 {
-    Actor *actor;
+    Actor *companion;
 
     func_80057980();
-    actor = g_current_controller->field650;
-    actor->flags |= 0x20;
+    /* The rope must already have its companion. Stock code performs an
+     * unconditional write through this pointer after the hit reaction. */
+    companion = g_current_controller->field650;
+    companion->flags |= 0x20;
     func_8002FE54(0U, 0x30);
     animation_advance((byte *) player_actor);
     controller_wait(4);

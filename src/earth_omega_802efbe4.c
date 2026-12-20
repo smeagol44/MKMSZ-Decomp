@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 #include "pickup.h"
 
 extern byte field_802F5E20[];
@@ -11,11 +12,11 @@ extern u16 g_stage_selector;
 extern short field_802F5974[];
 extern int field_802F5C70[], field_802F59CC[], field_802F5A0C[], field_802F5A4C[];
 extern int field_802F5A84[], field_802F5AC4[], field_802F5AFC[], field_802F5B3C[], field_802F5B7C[];
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 extern Pickup earth_records[];
 extern void func_80037CD0(int), func_800366B4(void);
-extern void func_802F0018(void), func_8003B340(void), func_802F0B7C(void);
-extern void func_802F2038(void), func_802EECF8(void), pickup_manager(void);
+extern void earth_scan_scene_triggers(void), func_8003B340(void), earth_run_first_lift(void);
+extern void func_802F2038(void), earth_run_encounter_gate(void), pickup_manager(void);
 
 typedef struct {
     short value;
@@ -45,7 +46,7 @@ extern Record3C *field_802E729C;
     g_current_controller->args[6] = (u32)record; \
     controller_clone_alloc(0x15, func_802F2038)
 
-void func_802EFBE4(void)
+void earth_setup_stage_processes(void)
 {
     int i, one;
     int raised;
@@ -90,12 +91,12 @@ void func_802EFBE4(void)
         field_802E729C[0x21].field4 -= 800;
         field_802E729C[0x2F].field4 -= 800;
     }
-    scene_trigger[0x2E4 / 4] = 0;
-    controller_clone_alloc(0x15, func_802F0018);
+    scene_trigger[12].active = 0;
+    controller_clone_alloc(0x15, earth_scan_scene_triggers);
     g_current_controller->args[6] = (u32)field_802F5C70;
     g_current_controller->args[7] = 0;
     controller_clone_alloc(0x15, func_8003B340);
-    controller_clone_alloc(0x15, func_802F0B7C);
+    controller_clone_alloc(0x15, earth_run_first_lift);
     LAUNCH(field_802F59CC);
     LAUNCH(field_802F5A0C);
     LAUNCH(field_802F5A4C);
@@ -105,7 +106,7 @@ void func_802EFBE4(void)
     LAUNCH(field_802F5B3C);
     LAUNCH(field_802F5B7C);
     if ((short)g_stage_selector == 4)
-        controller_clone_alloc(0x15, func_802EECF8);
+        controller_clone_alloc(0x15, earth_run_encounter_gate);
     /* The stock reset also covers all 23 slots, including the extra three. */
     if (difficulty <= 0)
         g_current_controller->arg0 = 23;

@@ -17,7 +17,7 @@ static inline int prior_awards(short state)
     return previous;
 }
 
-void func_802EF304(void)
+void fortress_process_award_changes(void)
 {
     short state = ((int)stage_awards >> 3) & 7;
     short pending;

@@ -1,9 +1,5 @@
 #include "action_calls.h"
-
-typedef struct {
-    int x, y, field8, width, height, active, flags;
-    byte pad1C[0x20];
-} Trigger;
+#include "scene_trigger.h"
 
 typedef struct {
     /* Current position within the 0x48-byte record, as in temple_b.c. */
@@ -62,7 +58,7 @@ extern void func_80063BB4(void);
      g_player_controller->action == 0x307 || g_player_controller->action == 0x30E))
 
 /* The last entry can be reached both by a direct call and as a process. */
-void func_802ECEFC(void)
+void temple_run_final_gate(void)
 {
     Controller *controller;
     short step;
@@ -165,7 +161,7 @@ void func_802ECEFC(void)
 #define DELTA(a, b) ((int)((u32)(a) - (b)))
 #define DIST(a, b) (DELTA(a, b) >= 0 ? DELTA(a, b) : DELTA(b, a))
 
-void func_802ED55C(void)
+void temple_monitor_gates(void)
 {
     short i, step;
     u16 action;
@@ -184,7 +180,7 @@ void func_802ED55C(void)
             func_80028564();
         }
         field_800C11B2 = 1;
-        func_802ECEFC();
+        temple_run_final_gate();
     }
 
     /* Slot 3 waits for the other two controllers to leave. Breaking
@@ -211,7 +207,7 @@ void func_802ED55C(void)
                     field_800C2458[ENTRY(i).flag] = 0;
                     field_800EEC1C = 0;
                     if (i == 3) {
-                        controller_clone_alloc(0x15, func_802ECEFC);
+                        controller_clone_alloc(0x15, temple_run_final_gate);
                         field_800C11B2 = 1;
                         /* The original reuses the scan index here. */
                         for (i = 0; i < 8; i++)

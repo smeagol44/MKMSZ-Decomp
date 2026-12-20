@@ -1,9 +1,9 @@
 #include "actors.h"
 extern byte field_801AE581;
 extern byte field_801AE589;
-extern int func_802EE0A0(void);
-extern void temple_802EE1BC(void);
-void func_802EDFBC(void) {
+extern int temple_player_overlaps_trigger_13(void);
+extern void temple_run_trigger_13_action(void);
+void temple_wait_for_trigger_13_action(void) {
     u16 action;
     field_801AE589 = 0;
     field_801AE581 = 0;
@@ -14,7 +14,7 @@ void func_802EDFBC(void) {
                 if (action != 0x200 && action != 0x201)
                     goto wait;
             }
-            if ((int)player_actor->field14 > 0 && func_802EE0A0())
+            if ((int)player_actor->field14 > 0 && temple_player_overlaps_trigger_13())
                 break;
         }
     wait:
@@ -22,7 +22,7 @@ void func_802EDFBC(void) {
     }
     player_actor->step = 0;
     actor_clear_motion(player_actor);
-    g_player_controller->saved_entry = temple_802EE1BC;
-    install_action(g_player_controller, temple_802EE1BC);
+    g_player_controller->saved_entry = temple_run_trigger_13_action;
+    install_action(g_player_controller, temple_run_trigger_13_action);
     func_80028564();
 }

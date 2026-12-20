@@ -74,7 +74,7 @@ static inline void orbit(void)
     }
 }
 
-void func_802F205C(void)
+void water_run_player_orbit(void)
 {
     int frames;
 

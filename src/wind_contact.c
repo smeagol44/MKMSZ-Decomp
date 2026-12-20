@@ -6,7 +6,7 @@ extern int field_802F688C;
 extern int func_80034B6C(Actor *, int *);
 extern Trigger *scene_trigger;
 
-void func_802EDDF8(void)
+void wind_check_trigger_27_contact(void)
 {
     Controller *other;
     int i;

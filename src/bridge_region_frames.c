@@ -33,7 +33,7 @@ extern signed char func_800650EC(int x);
     if ((field_802F2200 & bit) && REGION(table).index == 1)\
         func_80064C18(0x206, 0, func_800650EC(REGION(table).x))
 
-void func_802EEAE0(void)
+void bridge_animate_region_groups(void)
 {
     int i, distance;
 

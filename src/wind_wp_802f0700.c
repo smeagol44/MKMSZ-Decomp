@@ -1,11 +1,12 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 typedef struct {
     byte pad0[0x2C];
     int x, y;
     byte pad34[0x14];
 } Region;
 extern Region *field_80111FF8;
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 extern int field_80111E0C, D_8009A8F8, D_800C25CC;
 typedef struct { byte pad0[0x6D0]; int field6D0; } Stage729C;
 extern Stage729C *field_802E729C;
@@ -23,7 +24,7 @@ void func_802F0700(void)
     int *p;
     int saved, i, j, step;
 
-    scene_trigger[0xF14 / 4] = 0;
+    scene_trigger[64].active = 0;
     *(int *)&g_current_controller->actor = 2;
     g_current_controller->args[6] = 6;
     controller_clone_alloc(0x15, func_80037C80);
@@ -36,7 +37,7 @@ void func_802F0700(void)
     gameplay_sfx_wrapper(0x6A, 0, 0x40);
     controller_wait(0x3C);
     field_802E729C->field6D0 += 0x200;
-    scene_trigger[0xE9C / 4] = 0;
+    scene_trigger[62].active = 0;
     p = &field_80111E0C;
     saved = *p;
     *p = 0x100;

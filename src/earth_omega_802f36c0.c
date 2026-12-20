@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "scene_trigger.h"
 
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
@@ -11,7 +12,7 @@ extern void func_80071500(void);
 extern u16 g_stage_selector;
 extern void pickup_action(void), pickup_presentation_spawn(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern int *scene_trigger;
+extern Trigger *scene_trigger;
 extern u32 stage_awards;
 
 typedef struct {
@@ -41,7 +42,7 @@ extern Record3C *field_802E729C;
     g_player_controller->timer = 1; \
     g_player_controller->stream = field_80291C10 + offset
 
-void func_802F36C0(void)
+void earth_open_first_award_gate(void)
 {
     int offset, i, frame, saved4;
 
@@ -98,11 +99,11 @@ void func_802F36C0(void)
     }
     field_800BF308 = 0;
     field_800EEC1C = 0;
-    scene_trigger[0x3D4 / 4] = 1;
+    scene_trigger[16].active = 1;
     controller_clone_alloc(0x70, func_80071500);
     g_stage_selector = 3;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     field_80111E08 = 0;
-    scene_trigger[0x50 / 4] = 1;
+    scene_trigger[1].active = 1;
     func_80028564();
 }

@@ -12,7 +12,7 @@ extern PaletteView actor_palette_table[];
     actor->field80 = actor_palette_table[(short)(id)].active; \
 }
 
-void func_802F1ED8(void)
+void water_cycle_actor_palettes(void)
 {
     int i;
     int count = g_current_controller->arg0;

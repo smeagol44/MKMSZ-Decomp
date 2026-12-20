@@ -17,7 +17,7 @@ extern signed char func_800650EC(int);
     (p).field3C = 5; \
     (p).x = TRIGGER(i).x; \
     (p).y = TRIGGER(i).y; \
-    (p).z = TRIGGER(i).field8; \
+    (p).z = TRIGGER(i).z; \
     (p).field1A = -50; \
     (p).field1C = -500; \
     (p).field6C = 64; \
@@ -35,7 +35,7 @@ extern signed char func_800650EC(int);
     (p).field6C = 40; \
     (p).field34 = 12
 
-void func_802F08CC(void)
+void fire_cycle_trigger_effects(void)
 {
     StageSound sound;
     int active = 0;

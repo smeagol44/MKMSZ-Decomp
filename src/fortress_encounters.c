@@ -42,7 +42,7 @@ extern Pickup fortress_records[];
 #define LIMIT (field_80111FF8[field_802F15AC[0]].field3A - 1)
 #define SOUND_ARG func_800650EC(field_80111FF8[ROOM.first].y)
 
-void func_802EFDA8(void)
+void fortress_run_three_encounters(void)
 {
     short i, frame;
     Controller *other;

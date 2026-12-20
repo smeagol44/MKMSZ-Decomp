@@ -5,7 +5,7 @@ extern void func_8007ACCC(int);
 extern void func_802ECEA4(void);
 extern void func_802F11F4(void);
 extern void func_802EE990(void);
-extern void func_802F0978(void);
+extern void fortress_scan_scene_triggers(void);
 extern short g_stage_selector;
 extern short field_8009A8A0;
 extern u16 amulet_flag;
@@ -16,7 +16,7 @@ extern byte D_8009A8E0;
 extern byte field_800C2458[];
 extern byte field_801AE580[];
 
-void func_802EEDD0(void)
+void fortress_setup_late_processes(void)
 {
     int i;
     field_8009FBF0 = 1;
@@ -36,5 +36,5 @@ void func_802EEDD0(void)
         func_8007ACCC(0x23);
         controller_clone_alloc(0x15, func_802EE990);
     }
-    controller_clone_alloc(0x15, func_802F0978);
+    controller_clone_alloc(0x15, fortress_scan_scene_triggers);
 }

@@ -1,26 +1,27 @@
 #include "action_calls.h"
-extern int func_802F1A40(int);
+extern int prison_player_in_trigger(int);
 extern int view_scale;
 extern byte prison_802F2710;
 extern byte prison_802F271C;
 
-void func_802F1AD0(void)
+void prison_blend_trigger_zoom(void)
 {
-    short level = 0;
-    int arg = g_current_controller->arg0;
-    int target = *(int *)&g_current_controller->records;
+    /* The blend tops out at 255/256. Keep truncation on both ramps. */
+    short blend = 0;
+    int trigger_index = g_current_controller->arg0;
+    int target_scale = *(int *)&g_current_controller->records;
 
-    while (func_802F1A40(arg) && !prison_802F2710) {
-        while (func_802F1A40(arg) && !prison_802F2710) {
-            level += 16;
-            if (level >= 0x100) level = 0xFF;
-            view_scale = (((0x100 - (level & 0xFF)) << 9) + (level & 0xFF) * target) >> 8;
+    while (prison_player_in_trigger(trigger_index) && !prison_802F2710) {
+        while (prison_player_in_trigger(trigger_index) && !prison_802F2710) {
+            blend += 16;
+            if (blend >= 0x100) blend = 0xFF;
+            view_scale = (((0x100 - (blend & 0xFF)) << 9) + (blend & 0xFF) * target_scale) >> 8;
             controller_wait(2);
         }
-        while (!func_802F1A40(arg) && view_scale != 0x200 && !prison_802F2710) {
-            level -= 16;
-            if (level < 0) level = 0;
-            view_scale = (((0x100 - (level & 0xFF)) << 9) + (level & 0xFF) * target) >> 8;
+        while (!prison_player_in_trigger(trigger_index) && view_scale != 0x200 && !prison_802F2710) {
+            blend -= 16;
+            if (blend < 0) blend = 0;
+            view_scale = (((0x100 - (blend & 0xFF)) << 9) + (blend & 0xFF) * target_scale) >> 8;
             controller_wait(2);
         }
     }
