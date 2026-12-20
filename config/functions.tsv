@@ -2156,3 +2156,4 @@ start	end	unit	name	status	compiler	scope
 800918F0	800919D0	audio_800918F0	synth_split_exponent	match	gcc	global
 80064010	80064788	wind_flash	wind_flash_layer_pieces	match	gcc	global
 80003700	800039AC	rope_wait	fighter_wait_by_rope	match	gcc	global
+802ECE30	802ED0F8	water_selector_six	water_setup_selector_six	match	gcc	overlay_water

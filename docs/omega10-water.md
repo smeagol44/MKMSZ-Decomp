@@ -88,3 +88,111 @@ copy. With status forced to 3, all 19 untouched bytes in the first message
 survive. Three patrol cases check both parities and unsigned wrap. These
 slices establish behavior under the supplied inputs, without asserting
 which bytes or statuses occur in play.
+
+## Selector-six setup · 802ECE30–802ED0F8
+
+This [match](../src/water_selector_six.c) revisits the
+[held Omega VII candidate](https://github.com/smeagol44/MKMSZ-Decomp/blob/f22696314d4c2c7aef2a5bc09472045d832062c1/experiments/omega7-water/README.md).
+It uses the current declarations and the shared scene views. The sole
+stock Water caller is [8000FE08](../src/stage_start.c). Files 75, 98
+and 97 are loaded in order. [80071B20](../src/character_spawn.c) uses
+the inherited actor word as texture 0x21 and args[0] as kind 11. The
+clone is published at 802ECF88. The unchecked +6D0 halfword store
+follows at **802ECF8C**. Preserve it even though the child later clears
+the field and writes the inherited three. [File 76](../src/scene_parser.c)
+has one positive frame count among 26 objects, 121 at index 11. Its
+first face has value 0x81F. [80024508](../src/scene.c) maps that to
+file 77 +FC and the halfword at +FE selects texture 0x85. The process
+sets mode two, requests frame playback, starts the Water scanner, queues
+event 0x228 and requests the last two processes.
+
+### Why the first clone has a slot
+
+Earlier requests require **at least nine reachable nodes**. At most six
+are live when the overlay requests the first clone.
+It does not assume the full [65-node initialization](task13.md) remains
+available throughout play. It applies to stock stage transitions with
+intact records, the ordinary scheduler and no external state edits.
+As in [Prison](omega10-prison.md), assume at most 32768 VI increments
+between dispatch reset and each wait-one test. The original 0x8001
+counterexample still applies outside this domain.
+
+1. **A lower bound after the last reset.** Stage advance at
+   [80035FC0](../src/segment_wp_80035fc0.c), the [front end](../src/segment_wp_80014308.c),
+   [load](../src/pad_menus.c) and [password](../src/password_screen.c)
+   paths clear both the selector and 802E72C8. Neither save nor password
+   supplies selector six. Water's first [ordinary setup](../src/water_setup.c)
+   increments zero to one. Reload with 802E72C8 set skips that increment.
+   The [Water writer census](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Water.md)
+   leaves only the assignment of four at 802F0A18, motion increment at
+   802F11A8 and pickup increment at 802F247C. The resident stores of six
+   during Earth and Bridge events are scoped to those stages. A transition
+   to Water clears the selector. This argument needs no particular order
+   of Water's awards.
+2. All three writers require a successful clone at 802ED46C, 802ED4BC
+   or 802ED498 respectively. Each follows **eight** class 0x180–187
+   requests at 802ED3D4 from the third geometry table in file 74.
+   Between these calls no process runs, yields or returns a slot.
+   [Clone](../src/controller.c) on an empty head leaves it empty.
+   Therefore a successful writer request proves that all eight earlier
+   requests succeeded on that pass, giving at least nine distinct nodes
+   even before counting the parent. Later exits recycle them. The same
+   argument applies when the next stage load reuses resources.
+3. **Preservation between the two setups.** Clone moves one free node
+   into the active list. Remove, masked removal and exit return unlinked
+   nodes to the free chain. Swap only permutes them. The direct root
+   writes found by the probe below are confined to those scheduler
+   routines, initialization and isolation. Two code paths use the
+   isolate/rejoin pair. [Pages](../src/page_sequence.c) run during the
+   ending or password route, outside this transition. They wait for
+   each fade child. [Inventory](omega9-pickups.md) saves both links,
+   sets input mode 0x16 at 800736A4 and rejoins at 80073BC8 before
+   requesting status children. The 47 use-table entries have no clone or
+   wait path. [Retrace](../src/retrace_input.c) suppresses new input
+   events in that mode. Existing successors are in the saved list.
+
+   A late Start release deserves separate treatment. In scheduler mode one,
+   [80015428](../src/segment_8001.c) can write input mode two. Even if such
+   a release reached an already isolated menu, the eight [history targets](omega7-resident.md)
+   and seven predicates called at 8004A148 have no clone or wait path.
+   [80049D14](../src/segment_wp_80049d14.c) installs actions on the saved
+   fighter, then removes the input process. It does not execute the action.
+   The two mode-two clone sites are [inventory](../src/segment_wp_80014fc0.c)
+   and [pause](../src/segment_8001.c). A nested inventory overwrites the
+   single saved pair. Inner rejoin clears saved_head. Outer rejoin then
+   publishes a null head, so exit cannot find its target and cannot reach
+   a subsequent load. [Pause](../src/pause_menu.c) switches to restricted
+   mode three before yielding. Resume removes the pause child, then
+   inventory can rejoin. Losing that child in a same-pass rejoin leaves
+   restricted dispatch without the class 0x400 pause process to clear it.
+   Quitting instead can abandon the saved list, but leads through
+   [800144E8](../src/process_panels.c) to 80014308 and a **new selector
+   reset**. Any subsequent qualifying route must witness nine nodes again.
+   These are control-flow bounds, not reports of observed input races.
+
+4. **Occupancy at 802ECF70.** [80016080](../src/stage_dispatch.c)
+   sweeps every linked process except itself at 800160AC. It can
+   launch [80016768](../src/process_panels.c), launches the Water
+   loader, then exits. Allow two optional slots for the watcher or its
+   [continue replacement](../src/continue_panel.c) and one fade or
+   redispatch child. The no-lives path removes the loader. Redispatch
+   sweeps again. The loader sets scheduler mode zero and input mode six,
+   requests the loading panel and waits 64. The panel creates no
+   children. Input requests at 8001318C are inserted at the sentinel
+   before dispatch. Their wait of one expires before the loader, and
+   all 43 entry points self-remove in modes six and 0x1A. No further
+   input process can be inserted mid-dispatch by the VI queue producer.
+   After the wait the player uses file 87 primary stream zero, whose
+   first word bypasses interpreter commands. The player clone and
+   8005BFB0 cannot run before the overlay call. This gives loader,
+   loading panel, player, 8005BFB0 and at most two optional processes.
+   The class 0x71 request precedes texture groups and all other requests
+   in the overlay. No later clone result is dereferenced here.
+
+Run `python3 tools/trace_water_startup.py "$ROM"` for the [probe](../tools/trace_water_startup.py).
+It checks the tables and resident call graph, direct root stores, wait
+arithmetic, late release and nested restoration. Synthetic list cases
+exercise the stock sweep with the owner first, middle or last, callbacks
+through actual self-removal, and the setup slice starting at 802ECF24.
+One case restricts the final list to nine reachable nodes. These tests
+do not simulate asynchronous events or infer a gameplay peak.
