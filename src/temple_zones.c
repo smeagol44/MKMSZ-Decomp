@@ -1,8 +1,9 @@
+#include "frame_camera.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 
 extern int field_8009A8E4, field_8009FBF0, field_802F1A74;
-extern int field_80111DF0[], field_80111E08, field_80111E1C, field_80111E20, field_80111E24;
+extern int field_80111E08, field_80111E1C, field_80111E20, field_80111E24;
 extern short field_8009FBE8, field_8009A8E2, field_800BF286, field_800C2450;
 extern short field_801114EC, field_802ECE1A, field_802F1A80, temple_802F1A82;
 extern int scene_trigger_count;
@@ -10,15 +11,6 @@ extern Trigger *scene_trigger;
 extern int animation_find_cursor_word(Controller *, u16, short, short);
 extern void player_fall_transition(void), trigger_lock_window_x(int), trigger_set_window_min_x(int), trigger_set_window_max_x(int);
 extern void temple_check_fall_trigger(int);
-
-/* A single address calculation reaches both the horizontal offset
- * and the window fields at 80111E10..80111E24. */
-typedef struct {
-    int offset;
-    byte pad4[0x14];
-    int left, right, lock_x, top, bottom, lock_y;
-} ZoneView;
-extern ZoneView field_80111DF8;
 
 #define VIEW field_80111DF8
 #define ZONE scene_trigger[i]
@@ -127,9 +119,9 @@ void temple_scan_scene_triggers(void)
                         VIEW.offset -= 0x800;
                     else
                         VIEW.offset = 0;
-                    field_80111DF0[0] -= 8U;
-                    if (field_80111DF0[0] < 0)
-                        field_80111DF0[0] = 0;
+                    field_80111DF0.width -= 8U;
+                    if (field_80111DF0.width < 0)
+                        field_80111DF0.width = 0;
                 }
             }
         }

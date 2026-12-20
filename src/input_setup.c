@@ -8,7 +8,7 @@ extern void display_set_frame_callback(u32 value);
 extern void func_80015E44(short a, short b);
 extern void palette_cache_reset(void);
 extern u32 func_8008E910(void);
-extern short field_800C1310;
+extern short field_800C1310[];
 extern short field_802C0F78;
 extern void func_80015950(void);
 
@@ -40,7 +40,7 @@ void func_800145D8(void)
     SET_BUTTON(15, 0x8000);
     func_800008D4();
     display_set_frame_callback((u32) &func_80015950);
-    field_800C11D4 = &field_800C1310;
+    field_800C11D4 = field_800C1310;
     field_802C0F78 = 0;
     func_800008DC();
 

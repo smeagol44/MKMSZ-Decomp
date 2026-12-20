@@ -21,10 +21,11 @@ void func_80064AC4(void) {}
 void func_80064AD4(int id, unsigned int value) {}
 void func_80064AF4(void) {}
 void func_8007077C(int value) {}
-void func_80070784(void) {}
-void func_800707C4(void) {}
+/* 80012E04 supplies these words and addresses even for no-op stubs. */
+void func_80070784(int unused) {}
+void func_800707C4(int a, int b) {}
 void func_800707CC(int x, int y, int size) {}
-void func_800707DC(void) {}
+void func_800707DC(void *info) {}
 void func_800707EC(void *info) {}
 void func_800707FC(void *info, int mode) {}
 void func_800762BC(void) {}

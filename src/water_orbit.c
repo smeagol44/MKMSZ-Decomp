@@ -1,7 +1,7 @@
+#include "frame_camera.h"
 #include "action_calls.h"
 
 extern int actor_top_fixed(Actor *a);
-extern int field_80111DF0[4];
 extern short field_80111FB8;
 extern int field_802F2E60;
 extern int field_802F2E6C;
@@ -43,7 +43,7 @@ static inline void orbit(void)
 
     timer = 0;
     for (;;) {
-        field_80111DF0[0] = 0x400;
+        field_80111DF0.width = 0x400;
         target = (u32)field_802F2EA4 - (DIFFERENCE(field_802F2EA4, field_802F2E8C) >> 1);
         player_actor->phase = -1;
         y = player_actor->y >> 8;

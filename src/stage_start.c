@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "actor_slots.h"
@@ -42,7 +43,7 @@ extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808
 extern byte *field_800C11E4;
 extern Actor *field_802C0DA0;
 extern Controller *field_801AE548;
-extern int field_80111DF0[4], field_80111E44[3];
+extern int field_80111E44[3];
 
 void func_8000E0E0(void)
 {
@@ -149,8 +150,8 @@ void func_8000E0E0(void)
         player_actor->flags |= 0x20;
         controller_clone_alloc(0x15, overlay_target_802EDF2C);
     }
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
@@ -302,8 +303,8 @@ void func_8000E800(void)
     g_player_controller = 0;
     player_actor = 0;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     overlay_target_802EFBE4();
     field_800C11E4 = field_800B2EB8;
@@ -470,8 +471,8 @@ void func_8000F004(void)
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = field_80111FF8;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     scene_publish_layer_offsets(0);
     overlay_target_802ECE30();
@@ -615,9 +616,9 @@ void func_8000F7D0(void)
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = field_80111FF8;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
     field_801AE548 = 0;
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     controller_clone_alloc(0x15, gameplay_hud);
     if (g_stage_selector != 6)
@@ -760,8 +761,8 @@ void func_8000FF28(void)
     g_player_controller = 0;
     player_actor = 0;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     overlay_target_802EDBAC();
     field_800C11E4 = field_800B361C;

@@ -66,7 +66,7 @@ extern int angle_from_inverted_y(int, int);
     func_80026CFC(slopes, coords, &d##axis)
 
 int func_80027878(int id, int pos, int speed, u32 *out,
-                  int *outX, int *outY, int *outZ, Actor *actor, PathTangent *tangent)
+                  int *outX, volatile int *outY, int *outZ, Actor *actor, PathTangent *tangent)
 {
     int powers[4], deriv[4], coords[4], weights[4], slopes[4];
     volatile int scratch;

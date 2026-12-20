@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "matrix_ops.h"
@@ -75,7 +76,6 @@ extern byte *field_802909AC, *field_800C271C, *field_800C25C4;
 extern byte field_8009A8AC[], field_802C1A00[], field_802E82A0[], field_801AE680[], field_802C1144[];
 extern Bounds *field_802ECD70, *field_801AE460;
 extern Actor *field_802C1900, *field_802C19C8;
-extern int field_80111DF0[4];
 typedef struct {
     byte pad[0x88];
     u16 scale_x, scale_y;
@@ -324,8 +324,8 @@ void func_80011780(void)
     g_player_controller = 0;
     player_actor = 0;
     func_8002EC78();
-    field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
-    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
+    field_80111E44[0] = player_actor->x - field_80111DF0.bias_x - (field_80111DF0.width << 7);
+    field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0.bias_y - (field_80111DF0.height << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);

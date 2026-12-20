@@ -2182,3 +2182,4 @@ start	end	unit	name	status	compiler	scope
 80093354	800933C0	io_80093354	si_acquire_access	match	gcc	global
 800933C0	800933E8	io_800933C0	si_release_access	match	gcc	global
 80095330	80095378	io_80095330	pi_write_device_word	match	gcc	global
+80012E04	80014308	frame_loop	game_frame_loop	match	gcc	global

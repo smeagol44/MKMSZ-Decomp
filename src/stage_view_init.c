@@ -1,3 +1,4 @@
+#include "frame_camera.h"
 #include "matrix_ops.h"
 #include "action_calls.h"
 extern int D_8009A904;
@@ -23,7 +24,6 @@ extern byte *field_800EEB8C;
 extern int field_800EEC1C;
 extern short field_800EEC20;
 extern u16 field_800EED78;
-extern int field_80111DF0[4];
 extern int field_80111E08[];
 extern int field_80111E0C;
 extern int field_80111E18;
@@ -81,8 +81,8 @@ void func_80016D1C(void)
     field_8009A90C = 1;
     field_8009A914 = 2;
     view_scale = 0x200;
-    field_80111DF0[0] = 0x80;
-    field_80111DF0[1] = 0x80;
+    field_80111DF0.width = 0x80;
+    field_80111DF0.height = 0x80;
     field_80111E2C = 0;
     field_80111E28 = 0;
     field_80111E48 = -0x10000;

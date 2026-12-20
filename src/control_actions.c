@@ -1,6 +1,7 @@
+#include "frame_origin.h"
 #include "actors.h"
 extern short field_802E7DE8, difficulty, field_800A3148[];
-extern u32 field_800A405C[], field_8009FBF0, field_802C1968;
+extern u32 field_800A405C[], field_8009FBF0;
 extern void controller_wait(int), func_8000B830(void), func_80004390(void);
 extern void func_80004800(short *, int), func_8004AA4C(int);
 extern void func_80032F7C(void), func_80007914(u32), func_80032D28(void);
@@ -79,5 +80,5 @@ void func_8000D080(void)
     func_8007077C(0);
     func_80024520();
     field_8009FBF0 = 0;
-    field_802C1968 = 0;
+    field_802C1968.word = 0;
 }
