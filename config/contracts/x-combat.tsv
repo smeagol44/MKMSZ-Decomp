@@ -1,0 +1,8 @@
+kind	identifier	source	evidence	contract
+type	TriggerRecord	src/action_trigger.h	docs/omega10-combat.md	44-byte input record used by the scans at 8004A0E0 and 8004A7B0.
+field	TriggerRecord.mask0	src/action_trigger.h	src/check_input_records.c	First side mask and zero record terminator.
+field	TriggerRecord.mask1	src/action_trigger.h	src/check_input_records.c	Second side mask at +2 when the side is nonzero.
+field	TriggerRecord.kind	src/action_trigger.h	src/segment_wp_8004a0e0.c	Word at +4 selects the action dispatch path in 8004A0E0.
+field	TriggerRecord.test	src/action_trigger.h	src/check_input_records.c	Optional callback at +8. A low half of 0x4000 requests controller exit.
+field	TriggerRecord.entry	src/action_trigger.h	src/check_input_records.c	Callback at +C invoked directly on the successful scan path.
+field	TriggerRecord.list	src/action_trigger.h	src/check_input_records.c	Input sequence halfwords starting at +10 within the 44-byte stride.

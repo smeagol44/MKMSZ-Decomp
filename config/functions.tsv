@@ -2112,3 +2112,9 @@ start	end	unit	name	status	compiler	scope
 80023180	8002365C	scroll_panels	panel_scroll_bidirectional	match	gcc	global
 8002365C	80023A98	scroll_panels	panel_scroll_forward	match	gcc	global
 800167D8	80016B10	opponent_camera	camera_track_opponent	match	gcc	global
+8003433C	800343E8	nearest_facing	nearest_facing	match	gcc	global
+80034550	80034578	controller_park	controller_park	match	gcc	global
+8003CBF4	8003CCA8	timed_action	timed_action	match	gcc	global
+8004A7B0	8004A888	check_input_records	check_input_records	match	gcc	global
+80044598	800447BC	approach_reaction	approach_reaction	match	gcc	global
+80053028	800532B4	reaction_preamble	reaction_preamble	match	gcc	global

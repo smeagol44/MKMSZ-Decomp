@@ -1,0 +1,2 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80053028	partial	Combat reactions	docs/omega10-effects.md	Performs victim setup by mode, dispatches the actor and subtype callbacks, conditionally resets palette state and runs the airborne and final hooks.	Subtype 4 is passed by several callers but valid dispatch for kind 0x1D is unproved. Runtime table population and exact roles of the six cleared words are unresolved.
