@@ -2157,3 +2157,9 @@ start	end	unit	name	status	compiler	scope
 80064010	80064788	wind_flash	wind_flash_layer_pieces	match	gcc	global
 80003700	800039AC	rope_wait	fighter_wait_by_rope	match	gcc	global
 802ECE30	802ED0F8	water_selector_six	water_setup_selector_six	match	gcc	overlay_water
+80089D20	80089E50	math_80089D20	matrix_frustum_f32	match	gcc	global
+80089E50	80089F9C	math_80089E50	matrix_frustum_fixed	match	gcc	global
+80089FA0	8008A038	math_80089FA0	matrix_pack_fixed	match	gcc	global
+8008A038	8008A0E0	math_8008A038	matrix_unpack_fixed	match	gcc	global
+8008A0E0	8008A130	math_8008A0E0	matrix_identity_f32	match	gcc	global
+8008A130	8008A220	math_8008A130	matrix_pack_identity	match	gcc	global

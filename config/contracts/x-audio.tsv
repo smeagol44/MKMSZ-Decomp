@@ -24,3 +24,5 @@ signature	synth_effect_parameter	src/memory.c	docs/omega10-audio.md	The delay in
 field	DelaySection.startToEnd	src/audio_delay.h	docs/omega10-audio.md	The +8 mix gain sends the start tap to the end tap before processing.
 field	DelaySection.endToStart	src/audio_delay.h	docs/omega10-audio.md	The +A mix gain controls the reverse path to the start tap.
 field	DelaySection.endToOutput	src/audio_delay.h	docs/omega10-audio.md	The +C mix gain feeds the accumulated output at 0x800.
+signature	matrix_frustum_f32	src/math_80089D20.c	docs/omega10-audio.md	The draw setup passes the destination in a0, three floats in a1 through a3 and four more on the stack.
+signature	matrix_pack_fixed	src/math_80089FA0.c	docs/omega10-audio.md	The draw setup passes a 4×4 float matrix and a writable array of sixteen words.

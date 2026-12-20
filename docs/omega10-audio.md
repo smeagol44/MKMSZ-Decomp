@@ -1,4 +1,4 @@
-# Omega X · Resident audio
+# Omega X · Resident audio and projection math
 
 Independent C reconstructed from USA Rev 0 resident text. Names describe
 behavior. These are library candidates under the same convention as
@@ -266,3 +266,45 @@ the clamped positive level-ratio extremes, powers of two, zero and
 negative examples. This supports the operation and the O32 argument
 locations. The result is for finite inputs. No caller of the
 standalone function is claimed. The next 36 bytes stay in assembly.
+
+## Projection helpers
+
+The [draw setup](omega7-draw-start.md) establishes three direct calls
+and their signatures. 8001BB04 builds a floating-point frustum through
+80089D20, which calls 8008A0E0 to initialize a 4×4 identity matrix.
+The draw code changes the sign of the third row and calls 80089FA0 at
+8001BB64. It separately requests a packed identity from 8008A130 at
+8001BB9C. The latter expands both identity and packing loops. The
+frustum requires unequal left/right, bottom/top and near/far bounds.
+The draw path supplies ±160, ±120, the focal length and 32767 with
+scale one. The caller at 800130AC sets the focal length from
+`view_divisor`, for example 256 at stage setup. Packing expects
+values representable as signed 16.16. Adjacent entries share one
+word of integer halves and one word of fractional halves eight words
+later. Keep the unsigned operations when joining halves.
+
+The two further entries below were `after_return` candidates. Both
+have whole, closed, unshared bodies between independently anchored
+neighbors. The probe scans transfers, adjacent or separated address
+loads through 32 instructions and all aligned words in the image.
+
+* 80089E50–80089F9C has its own 0x90 frame and calls the same identity
+  and packing functions. It expands the same frustum construction as
+  the previous entry, with a local matrix at sp+10. Four padding
+  bytes follow its return slot before the packer.
+* 8008A038–8008A0E0 starts its own eight-byte frame after the packer's
+  return slot, finishing exactly at the identity builder. The inverse
+  pair loop uses signed conversion and division by 65536. No direct
+  incoming edge or materialized entry address was found for either
+  candidate. The two raw word hits in the inverse interval are in
+  binary resources file_39 and file_3f, at ROM offsets 373FCC and
+  39526C. The first value is unaligned. The second points into the
+  middle of a loop at 8008A064 that depends on earlier registers.
+  Neither establishes an entry. No actual game caller is claimed.
+
+Run `python3 tools/trace_library_math.py baserom.z64` to check the
+evidence, SDK catalog separation, both identity paths, symmetric
+and asymmetric frusta, signed fractions, packed composition and
+inverse conversion in stock code. These independent library
+candidates use the isolated GCC swap profile and count only as
+local C. No source or symbol identity with an SDK is assumed.
