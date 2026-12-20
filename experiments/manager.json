@@ -2,8 +2,8 @@
   "source": "src/manager.c",
   "choices": [
     [
-      "short used;",
-      "int used;"
+      "short occupied_slots;",
+      "int occupied_slots;"
     ],
     [
       "behind ^ 1",
