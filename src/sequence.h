@@ -125,7 +125,7 @@ typedef struct {
     unsigned char attackLevel, decayLevel;
 } VoiceSubpatch;
 
-typedef struct {
+typedef struct VoiceWave {
     unsigned address, length;
     unsigned char kind, field9, padA[2];
     /* Bank setup saves the tuning word, then resolves loop and book addresses. */

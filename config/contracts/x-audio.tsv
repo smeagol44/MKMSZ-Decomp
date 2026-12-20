@@ -1,0 +1,14 @@
+kind	identifier	source	evidence	contract
+field	SampleFilter.decodeState	src/audio_filter.h	docs/omega10-audio.md	The first 32-byte allocation at +0x14 supplies the decode command state.
+field	SampleFilter.loopState	src/audio_filter.h	docs/omega10-audio.md	The second 32-byte allocation at +0x18 receives loop data and supplies the flag-2 command.
+field	SampleFilter.decodeFlags	src/audio_filter.h	docs/omega10-audio.md	The word at +0x40 starts at one and is cleared after emitting a decode.
+field	RateFilter.bypass	src/audio_filter.h	docs/omega10-audio.md	Mode 8 sets +0x1C to copy input directly and mode 4 clears it.
+field	VoiceFilter.pan	src/audio_filter.h	docs/omega10-audio.md	Update byte +0x12 selects complementary positions in the gain table.
+field	VoiceFilter.elapsed	src/audio_filter.h	docs/omega10-audio.md	The counter at +0x30 advances by the number of samples mixed.
+field	VoiceFilter.duration	src/audio_filter.h	docs/omega10-audio.md	The length at +0x34 bounds ramp progress for both channels.
+field	VoiceFilter.resetMix	src/audio_filter.h	docs/omega10-audio.md	The flag at +0x38 requests the full level and rate setup on the next active mix.
+field	VoiceFilter.active	src/audio_filter.h	docs/omega10-audio.md	Mode 9 enables mixing through +0x48 and mode 4 disables it.
+field	SampleFilter.wave	src/audio_filter.h	docs/omega10-audio.md	Mode 5 installs the wave pointer at +0x28 after bank resolution.
+field	SampleFilter.bookBytes	src/audio_filter.h	docs/omega10-audio.md	ADPCM setup derives the byte size at +0x2C from the two predictor header words.
+field	SampleFilter.position	src/audio_filter.h	docs/omega10-audio.md	The sample count at +0x38 controls loop boundaries separately from the encoded byte address.
+field	SampleFilter.blockOffset	src/audio_filter.h	docs/omega10-audio.md	Offset +0x3C preserves position modulo sixteen for ADPCM.

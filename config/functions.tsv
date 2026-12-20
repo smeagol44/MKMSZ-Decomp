@@ -2123,3 +2123,12 @@ start	end	unit	name	status	compiler	scope
 802F535C	802F54D8	earth_palette	earth_cycle_actor_palettes	match	gcc	overlay_earth
 802EFD2C	802EFD98	fortress_death_trigger	fortress_place_trigger_23	match	gcc	overlay_fortress
 802EFD98	802EFDA8	fortress_death_trigger	func_802EFD98	match	gcc	overlay_fortress
+80090D3C	80090EB4	audio_80090D3C	synth_decode_chunk	match	gcc	global
+80091E90	8009207C	audio_80091E90	synth_pull_rate	match	gcc	global
+8009207C	8009213C	audio_8009207C	synth_rate_parameter	match	gcc	global
+80092E50	80092E84	audio_80092E50	synth_copy_bytes	match	gcc	global
+800915F0	800918F0	audio_800915F0	synth_mix_voice	match	gcc	global
+80091C74	80091CF8	audio_80091C74	synth_advance_level	match	gcc	global
+800903B0	800907F4	audio_800903B0	synth_pull_adpcm	match	gcc	global
+800907F4	80090B90	audio_800907F4	synth_pull_pcm	match	gcc	global
+80090B90	80090D3C	audio_80090B90	synth_sample_parameter	match	gcc	global
