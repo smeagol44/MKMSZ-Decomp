@@ -106,6 +106,15 @@ def check_delay(p):
         if rate:
             require(out[17] == (0x05017FFF if mode == 3 else 0x05018000) and
                     not p.get(rate + 0x24), "delay rate")
+        if mode == 5:
+            # Exercise all eight setters on the single section without options.
+            for field, value in enumerate((95, 265, 3, 4, 5, 1000, 700, 16384)):
+                p.put(EVENT, value)
+                require(not p.run(p.get(effect + 0x28), args=(effect, field + 2, EVENT))[0], "setter")
+            require(p.get(sections) == 88 and p.get(sections + 4) == 264 and
+                    [p.get(sections + i, 2) for i in (8, 10, 12)] == [4, 3, 5], "section update")
+            require(p.get(sections + 0x10) and p.get(sections + 0x1C) and
+                    not p.get(sections + 0x20) and not p.get(sections + 0x24), "no new options")
 
 
 def check(p):

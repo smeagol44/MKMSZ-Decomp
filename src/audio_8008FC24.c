@@ -1,6 +1,4 @@
 #include "audio_coefficients.h"
-extern AudioCommand *func_80092140(void *, short *, int, unsigned, AudioCommand *);
-extern int func_80092504(DelayBuffer *, int, int *);
 extern int field_800A9010[], field_800A9078[], field_800A9100[];
 extern int field_800A9128[], field_800A9150[], field_800A9178[];
 extern const double field_800B3F50, field_800B3F58, field_800B3F60;
@@ -11,8 +9,8 @@ void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
     unsigned short i, j, next;
 
     synth_init_filter(&buffer->base, 0, synth_effect_parameter, 5);
-    buffer->base.pull = func_80092140;
-    buffer->setParameter = func_80092504;
+    buffer->base.pull = synth_pull_delay;
+    buffer->setParameter = synth_set_delay_parameter;
     switch (config->mode) {
     case 1: params = field_800A9010; break;
     case 2: params = field_800A9078; break;
@@ -37,9 +35,9 @@ void synth_init_delay(DelayBuffer *buffer, SynthConfig *config, void *heap)
         DelaySection *section = &buffer->sections[i];
         section->start = params[next++];
         section->end = params[next++];
-        section->fieldA = params[next++];
-        section->field8 = params[next++];
-        section->fieldC = params[next++];
+        section->endToStart = params[next++];
+        section->startToEnd = params[next++];
+        section->endToOutput = params[next++];
         if (params[next]) {
             double ratio, length;
             int span;

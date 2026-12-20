@@ -226,3 +226,20 @@ sample main-bus pull. Explicitly setting the last coefficient to
 to 64 and one command with initialization and gain 8192. These tests
 exercise synthetic configurations. Stock startup uses mode zero
 and no in-game caller of the separate setter has been identified.
+
+For the setter, subtract two from the selector. Signed division by
+eight selects a section and the remainder indexes the eight-slot
+dispatch at 800B40B0. Both offsets round down to a multiple of eight.
+Changing the last three settings never allocates missing options.
+The probe tests all slots on a section with no options. The empty
+constraints preserve the selector through the intermediate quotient,
+its copy to the index and the subtraction that supplies the remainder.
+
+The pull at 80092140 saves the initial mix, then visits the sections
+in order. Section +8 mixes the start tap into the end tap, +A mixes back
+and +C feeds the result to output 0x800. The save at 800923A8 needs
+the arguments prepared while forming the second packet. Preserve the
+extra save for a forward mix with no options, the **addition** when
+computing the previous end for tap reuse and the strict greater-than
+cursor wrap. The caller supplies an initialized graph and valid ring
+dimensions. The diagnostic on a missing input does not recover.

@@ -2151,3 +2151,5 @@ start	end	unit	name	status	compiler	scope
 8001780C	80017C84	view_triangle	transform_view_triangle	match	gcc	global
 80017C84	80017DBC	view_point	transform_view_point	match	gcc	global
 80017DBC	80017E70	view_winding	view_winding_test	match	gcc	global
+80092140	800924F0	audio_80092140	synth_pull_delay	match	gcc	global
+80092504	800926F4	audio_80092504	synth_set_delay_parameter	match	gcc	global

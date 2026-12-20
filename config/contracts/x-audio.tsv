@@ -21,3 +21,6 @@ field	DelayBuffer.setParameter	src/audio_synth.h	docs/omega10-audio.md	The setti
 field	DelayCoefficients.coefficient	src/audio_delay.h	docs/omega10-audio.md	The signed input at +0 supplies the geometric series after an arithmetic shift by one.
 field	DelayCoefficients.commandGain	src/audio_delay.h	docs/omega10-audio.md	The halfword at +2 holds 0x4000 minus the shifted input for command 0x0E.
 signature	synth_effect_parameter	src/memory.c	docs/omega10-audio.md	The delay installer supplies this callback to the filter initializer and the attachment path passes the auxiliary pointer in a2.
+field	DelaySection.startToEnd	src/audio_delay.h	docs/omega10-audio.md	The +8 mix gain sends the start tap to the end tap before processing.
+field	DelaySection.endToStart	src/audio_delay.h	docs/omega10-audio.md	The +A mix gain controls the reverse path to the start tap.
+field	DelaySection.endToOutput	src/audio_delay.h	docs/omega10-audio.md	The +C mix gain feeds the accumulated output at 0x800.
