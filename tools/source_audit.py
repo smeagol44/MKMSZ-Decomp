@@ -204,14 +204,14 @@ def audit(files, manifest, config=Path("config")):
             declarations[scope + "/" + d.name][signature(d.type, aliases)].add(str(d.coord))
     if definitions != set(owners):
         raise ValueError(sorted(set(owners) - definitions))
-    ids = {r["name"] for r in manifest if address_name(r["name"])}
+    names_by_scope = {(r["scope"], r["name"]) for r in manifest if address_name(r["name"])}
     files_by_type = {folder: dict(sorted(Counter(p.suffix for p in Path(folder).rglob("*")
                                                 if p.is_file() and "__pycache__" not in p.parts).items()))
                      for folder in ("src", "asm", "tests", "tools", "ps1", "docs", "config", "experiments")}
     return {
         "files": files_by_type,
         "manifest_functions": len(manifest),
-        "address_named": len(ids),
+        "address_named": len(names_by_scope),
         "extern_object_names": len(objects),
         "address_named_objects": sum(bool(re.search(r"[0-9A-Fa-f]{8}$", n)) for n in objects),
         "compiler": dict(Counter(r["compiler"] for r in manifest)),

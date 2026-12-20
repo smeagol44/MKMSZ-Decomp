@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "40bb9aee5e5bb9869ec8ed8e4ccb354e30a976d9",
-    "pr": 134,
-    "observed": null,
-    "method": "USA Rev. 0 byte comparison",
+    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
+    "pr": 146,
+    "observed": "2026-12-20T05:09:12Z",
+    "method": "make n64-check · USA Rev. 0 · identical production inputs",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Prior reports preserved against the preceding batch, 00d9549 and c4710c7"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "Preceding batch, ee878e8 and pinned c4710c7 reports preserved"]
   },
   "suite": {
-    "revision": "4564ca694de7e5c6f5c1a70c12767567c7d0804c",
-    "observed": "2026-12-19T15:13:09Z",
-    "run": 50503041655,
+    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
+    "observed": "2026-12-20T05:07:53Z",
+    "run": 50584024390,
     "method": "make test · media-free · Python unittest",
-    "passed": 211,
+    "passed": 229,
     "failed": 0,
     "skipped": 0,
     "errors": 0
@@ -27,18 +27,18 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "913fcc8a910455d9865f541ffcc31e17c09c2469",
-    "report": "docs/engineering.md",
+    "revision": "38c9ae38107e8c249373f1c8b1af5f4dde9792b9",
+    "report": "docs/omega9.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1079,
-    "findings": {"Coarse signature conflicts": 129, "Unspecified argument lists in conflicts": 15, "Duplicate body groups": 7, "Nonliteral shifts": 91, "Bit fields": 18, "Possible KSEG constants": 64},
+    "units": 1172,
+    "findings": {"Coarse signature conflicts": 118, "Unspecified argument lists in conflicts": 15, "Object shape conflicts": 57, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 116, "Bit fields": 18, "Possible KSEG constants": 74},
     "host": {
-      "Rejected units": [20, 850],
-      "Pointer to integer": [0, 575],
-      "Integer to pointer": [0, 496],
-      "Strict alignment": [428, 454],
+      "Rejected units": [19, 902],
+      "Pointer to integer": [0, 660],
+      "Integer to pointer": [0, 643],
+      "Strict alignment": [402, 428],
       "Implicit declarations": [19, 19],
-      "Incompatible pointers": [7, 7],
+      "Incompatible pointers": [6, 6],
       "Old-style prototypes": [18, 18]
     }
   },
@@ -47,11 +47,16 @@
     ["Animation timing", "N64 ↔ PS1", "11 paired scenarios agreed in 22 executions. Pose bounds changed contact timing.", "Bounded MIPS · Omega V", "docs/omega5.md"],
     ["Scheduling", "N64", "Four original and four trial scheduler scenarios passed. Full-system timing remains open.", "Lifecycle checks · #98", "docs/omega3-validation.md"],
     ["Resource exhaustion", "N64", "Eight clone sites attempted low stores with empty pools. Hardware recovery remains unknown.", "Synthetic guest memory · #98", "docs/omega2-clone-stores.md"],
-    ["Text output", "N64 ↔ PS1", "Platform differences were expected. The text probes observed 384 distinct outputs.", "Paired oracles · Task 1", "ps1/README.md"]
+    ["Text output", "N64 ↔ PS1", "Platform differences were expected. The text probes observed 384 distinct outputs.", "Paired oracles · Task 1", "ps1/README.md"],
+    ["PI transfer queue", "N64", "Seven request sizes and four queue orders passed with synthetic completions. No hardware timing bound.", "Stock MIPS · Omega IX", "docs/omega9-resources.md"],
+    ["Item use", "N64", "Exercised all 47 IDs. The menu can keep an item even when its callback applies an effect.", "Synthetic slots · Omega IX", "docs/omega9-pickups.md"],
+    ["Actor scheduling", "N64", "Checked both wait policies, two status returns and alternate frame data. Capacity remains open.", "Bounded MIPS · Omega IX", "docs/omega9-actors.md"],
+    ["Display handoff", "N64", "Four task handoffs, including both yield outcomes. Notifications were supplied.", "Synthetic events · Omega IX", "docs/omega9-graphics.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],
     ["Voice start", "Different", "Volume scaling and voice priority differ from Trilogy. Keep the N64 rules.", "docs/omega8-audio.md"],
-    ["Projectile checks", "Comparative", "Control flow and neighboring routines support the comparison. Live invocation is unknown.", "docs/omega8-projection.md"]
+    ["Projectile checks", "Comparative", "Control flow and neighboring routines support the comparison. Live invocation is unknown.", "docs/omega8-projection.md"],
+    ["Stream position", "Supported", "The 27-procedure ordering and target reads and writes at +4 agree on the position query. No original symbol asserted.", "docs/omega9-audio.md"]
   ]
 }

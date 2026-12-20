@@ -59,6 +59,15 @@ class SemanticsTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sem.history(d["total"], key, record=label, path=self.path)
 
+    def test_identical_labels_in_two_banks(self):
+        header = "scope\tstart\tprevious\tname\tsha256\n"
+        row = "overlay_fire\t802ECE30\tfunc_802ECE30\tfire_init\t" + "0"*64 + "\n"
+        self.path.write_text(header + row + row.replace("fire", "earth"))
+        self.assertEqual(len(sem.migrations(self.path)), 2)
+        self.path.write_text(header + row + row.replace("overlay_fire", "overlay_earth"))
+        with self.assertRaises(ValueError):
+            sem.migrations(self.path)
+
     def test_bad_rename_bank_or_digest(self):
         header = "scope\tstart\tprevious\tname\tsha256\n"
         line = "overlay_fire\t802ECE30\tfire_802ECE30\tfire_init\t" + "0"*64 + "\n"
