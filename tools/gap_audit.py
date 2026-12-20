@@ -20,6 +20,7 @@ NOTES = {
     ("global", "80056A8C"): "reserved:omega2",
     ("global", "80028F3C"): "dispatch-bound:task10-switches",
     ("global", "8002BADC"): "clone:omega2",
+    ("global", "80036964"): "replacement-actor:omega10-combat",
     ("global", "80044CB4"): "clone:task13",
     ("global", "80047E10"): "clone:task13",
     ("overlay_fire", "802EEF98"): "clone+sound:task13",

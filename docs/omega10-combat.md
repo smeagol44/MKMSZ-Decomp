@@ -208,3 +208,27 @@ python3 tools/trial.py "$ROM" rope_contact stage_collision decision_resume \
     segment_wp_80070934 segment_8002_b actor_lifecycle
 python3 tools/register_constraints.py
 ```
+
+## Earth lift replacement needs another actor
+
+The two transitions inside [Earth's first lift](../src/earth_first_lift.c)
+at 802F0C3C and 802F12F0 both remove class 0x180, shorten the endpoint
+halfword at +42 by 0x1356 and relaunch 80036964. They then insert the
+next lift process before the new rope. The controller record can be
+reused immediately. The old actor stays on the active list and still
+points to the working record at 80111530.
+
+Run `python3 tools/trace_rope_replacement.py "$ROM"`. The [probe](../tools/trace_rope_replacement.py)
+uses the first Table C record in [Earth file 35](omega9-stages.md),
+the stock pool initializers, actor insertion and both masked removal
+and clone paths. It supplies the list order and palette result, holds
+78 or 79 other actors and runs the replacement before any intervening
+process can release an actor. With one free actor the new allocation
+consumes the last record. With none the layer read at 800246A4 would
+use address 0x5C. The probe stops before that load.
+
+This distinguishes two pool contracts. A successful replacement clone
+cannot guarantee an actor. The fixture establishes neither gameplay
+pressure nor actual sibling ordering under dispatch. Before promoting
+the 3,760-byte global process, bound the actor pool through each of the
+eight identified launch sites, including these two late replacements.

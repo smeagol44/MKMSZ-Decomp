@@ -22,9 +22,9 @@ MASK = 0xFFFFFFFF
 FILES = "2C 35 3A 41 48 4E 65 6F 74 7A 7F 86".split()
 
 
-def geometry(rom):
+def geometry(rom, names=FILES):
     files = {f["id"]: f for f in rows("config/files.tsv")}
-    for name in FILES:
+    for name in names:
         f = files[name]
         data = decode(rom[int(f["start"], 16):int(f["end"], 16)])[0]
         require(unpack_from(">I", data)[0] == 0x112233, name)
