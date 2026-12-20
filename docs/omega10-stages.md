@@ -153,3 +153,138 @@ gameplay effect or original source spelling is inferred.
 python3 tools/trial.py "$ROM" earth_monk earth_wp_802ed7a4 earth_omega_802f029c earth_b
 python3 tools/stage_peers.py "$ROM" "$PS1_ZIP"
 ```
+
+## Fire geometry processes withheld
+
+The two local trials at 802EDCE0 and 802EE210 reproduced 1,328 and
+316 bytes. **Both stay in assembly.** The 49-node bound below assumes
+a pool partition that an earlier menu interaction can invalidate.
+The [isolation probe](omega10-isolation.md) strands a prior list under
+synthetic input timing. Even a complete clear can reclaim only reachable
+nodes. There is no unconditional lower bound of 49 after such a quit.
+Fire needs either a proof that the timing cannot occur or a smaller
+necessary population bound with evidence for all remaining routes.
+[Fire setup](omega-fire-setup.md) registers them at 802ED328 and 802ED34C
+as classes 1D and 1E hex. Both take their list table from controller
++6F4. The [stock triples](omega2-motion-inputs.md) at 802F1738 and
+802F1768 select three and one [geometry processes](../src/geometry_motion.c).
+The first three floor lists start with 11, 24 and 30, all within the
+36 floors. The last list starts with −1 and never enters the camera
+calculation. All four geometry processes run indefinitely, read their
+lists from the cloned words and update the geometry from their coordinates.
+The two parents keep the returned controller pointers on their own stacks.
+The affected motion children write the Y word at +6F8. They leave the
++704 floor list intact.
+
+The [three switch handlers](../src/fire.c) set the request words.
+The third also restarts the second platform, then launches a camera
+hold with offsets −0x6000 and −0xA000. It waits only on its own
+completion word. Keep the two sound setups on the same [20-byte
+record](omega7-effects.md). The [trigger event](../src/fire_event.c)
+sets 802F191C when the three awards equal 7. The second process then
+requests slot 0x3C, passes its geometry controller to [8003ABF8](../src/segment_wp_8003abf8.c)
+with both bounds −640 and step 6, and exits. It does not check the
+later motion launch. No new checks or retries have been introduced.
+
+### What 49 reachable controllers suffice for
+
+The [old hold](omega.md) concerns the potential forwarding of a null
+target through +6F4. This is a startup bound for the stock normal Fire
+route. It depends on a valid, non-isolated scheduler list at stage
+dispatch and ordinary elapsed ticks, under which a newly cloned
+one-tick process runs on this pass. The underlying [pool and clone
+contracts](task13.md) are unchanged.
+
+* [Stage dispatch](../src/stage_dispatch.c) removes every other process
+  at 800160AC. [Removal](../src/controller.c) returns each node to the
+  free head. The dispatcher creates the optional 80016768, then the
+  Fire loader and exits. The later clone comes first in list order.
+  If [the menu](../src/menu_dispatch.c) runs, its only return performs
+  another complete clear at 800799A4. Prior gameplay occupancy cannot
+  be carried through either clear. The [page sequence](../src/page_sequence.c)
+  rejoins before returning. Inventory rejoins at 80073BC8 before the
+  follow-up clones at 80073BEC onward. A quit while isolated can instead
+  reach the main menu with a reduced pool.
+* The [loader](../src/stage_start.c) waits 64 ticks after creating
+  [the panel](../src/stage_loading_panel.c), which creates no children.
+  [80016768](../src/process_panels.c) waits 20 then 120 before any
+  further launch. With the panel retained and optional process enabled
+  there are three live nodes on loader wake. Input can queue another
+  sixteen per pass. The loop at 800130F8–800131A4 inserts these at
+  the head, ahead of the loader. The load modes 6 or 1 prevent
+  [pause, inventory](../src/segment_wp_80014fc0.c) and stage restart
+  and force the [history gate](../src/process_panels.c) to exit.
+  Stage enable 80017024 sets mode 7 and waits before setting 2. There
+  is no new queue drain inside dispatch.
+* From loader wake to its exit, one player, two layer processes, one
+  texture group, three moving records, eighteen other Fire launches
+  and seven resident launches add 32. File 38 contains ten frames in
+  one slot. File 3A contains 56 walls, 36 floors and three moving
+  records. [Setup](../src/fire_omega_802ece30.c) and [the parser](../src/scene_parser.c)
+  give the count on both fresh and reused banks. The loader exits,
+  leaving at most 34.
+* Newest runs first. The seven resident children do not clone before
+  their first waits or exits. In particular 80071500 waits even if
+  its initial countdown is zero. The Fire callbacks from class 26
+  down to 1F hex run next. The trigger scan waits before touching events.
+  The repeating particle burst needs nine active passes. The two
+  class-2 contact paths have no such controller yet. There is no
+  ordinary enemy command dispatch in this prefix.
+* Even allowing simultaneous player contacts, [802EFB68](../src/fire_contact.c)
+  waits before a center burst. Across its three jet tests at most one
+  increment can be a multiple of eight. [800627B0](../src/segment_wp_800627b0.c)
+  makes at most two effect calls, each with at most one clone. At
+  802EEF98 even a first-pass collision launches 800604CC only once
+  before waiting. That child receives 8 at +708. Its count adjustment
+  at 80060508–534 can only reduce this bound. Its 8006085C children
+  cannot clone. The actual first frame words at file 3C selector 3
+  and file 87 offset F8C are 3F0 and 1218 hex, ordinary descriptors
+  outside the animation command range. This adds at most eleven nodes.
+* 802EE210 and 802EDCE0 then allocate four nodes, reaching at most
+  **49**. Setup zeroes 802F191C and the three switch words. No switch
+  runs before these initial allocations. The first geometry child
+  reaches its wait without another clone. This is a sufficient bound
+  under the listed assumptions. The persistent geometry processes have no
+  natural exit, and the Fire path does not remove classes 32 or 28
+  hex independently of stage teardown. Later motion or camera clones
+  can fail. Their returns are ignored even if a busy flag remains set.
+
+The [alternate](../src/segment_wp_80065428.c) and [debug](../src/debug_opponent.c)
+routes set 800C2564 and pass one triple at 800A43EC. They skip every
+camera and switch access. With no free slot for geometry, the immediate
+motion clone must also fail, as [tested separately](omega7-effects.md).
+The neutral resident symbol remains intact, as for the adjacent trigger
+scan.
+
+[The stock scheduler probe](../tools/trace_fire_geometry.py) runs init,
+the initial clear, the input drain, two dispatches, context switches,
+the regular loader and both geometry launchers. It checks fresh and
+retry paths with up to 63 already allocated nodes, every input index
+and a queue full of Start presses. Synthetic simultaneous hits force
+the two effects and nine related processes. The list has 38 nodes
+without contacts and 49 with them, including the retained loading
+panel. The 49-node case also passes with a deliberately shortened
+free list. Eight separate trigger checks exercise successful handoffs
+and failed later motion launches. The script models I/O, display,
+arena, bounds, sound and timing, including an accelerated loader wait.
+These tests cover the startup reasoning, excluding corrupted lists,
+timer overflow, gameplay peaks or a proof of later 802EEF98 safety.
+
+Both ranges are closed and unshared at intake. After back edges to
+802EDE0C and 802EE2BC, the 36-byte epilogues at 802EE1EC and 802EE328
+restore ra and s4 through s0 and undo the same 0x48 frame. The tail
+scanner's one apparent reference to 802EE200 combines 8003DD38 with
+8003DD5C across two overwrites of v0. [8003DD4C](../src/rising_strike.c)
+loads the actor Y word and the latter instruction subtracts 0x1E00.
+Neither addresses the tail. Removing the tied cursor adds two words
+in each function. Unbinding a3 changes 38 words at the three camera
+sites. These constraints belong only to the two excluded trials.
+
+```sh
+python3 tools/trace_fire_geometry.py "$ROM"
+python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/trial.py "$ROM" fire_omega_802ece30 fire_camera fire_event fire \
+    geometry_height geometry_motion segment_wp_8003abf8 segment_wp_80065428 debug_opponent \
+    stage_start stage_dispatch controller rising_strike
+python3 tools/register_constraints.py
+```
