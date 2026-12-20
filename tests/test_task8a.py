@@ -1,9 +1,9 @@
 from collections import Counter
-from pathlib import Path
 import unittest
 
 from extent import leaf
 from frontier import identity
+from semantics import historical_digests
 from layout import digest, rows
 from review import JR_RA
 from rewrite import indexed, locals_by_address, preserved_argument
@@ -12,7 +12,7 @@ from unlinked import stack_view, switch_view
 
 class RecoveryTests(unittest.TestCase):
     def test_baseline_and_holds(self):
-        original = Path("config/matches.sha256").read_bytes().splitlines(keepends=True)[:887]
+        original = historical_digests()[:887]
         self.assertEqual(digest(b"".join(original)),
                          "a601e2a7306a06dac57002f61983baa0ffe257614345c6a94e2d5e333d45836a")
         review = rows("experiments/task8a_review.tsv")
