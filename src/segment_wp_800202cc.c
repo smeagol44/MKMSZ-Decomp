@@ -1,8 +1,8 @@
 #include "actors.h"
 
-byte *func_8008E854(byte *dst, const byte *src, u32 count);
+byte *copy_bytes_forward(byte *dst, const byte *src, u32 count);
 
-void func_800202CC(byte *dst, byte *src, u32 count)
+void copy_aligned_or_bytes(byte *dst, byte *src, u32 count)
 {
     int *d;
     int *s;
@@ -10,7 +10,7 @@ void func_800202CC(byte *dst, byte *src, u32 count)
     int a, b, c, e;
 
     if ((count & 3) || ((u32)dst & 3) || ((u32)src & 3)) {
-        func_8008E854(dst, src, count);
+        copy_bytes_forward(dst, src, count);
         return;
     }
     d = (int *)dst;

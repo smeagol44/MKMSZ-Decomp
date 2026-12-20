@@ -117,7 +117,7 @@ extern short D_800A5F50;
 extern int wind_records[];
 extern int raw_file_load(int, void *);
 extern void func_802F2A68(void), wind_reset_pickups(void), func_8007ACCC(int), func_80037CD0(int);
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void func_80080A88(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
@@ -166,7 +166,7 @@ void overlay_wind_func_802ECE30(void)
         func_8007ACCC(0xF);
         field_802F6210 = 0;
     }
-    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x81));
+    pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x81));
     raw_file_load(0x81, pickup_resources);
     if (*field_802C1790 > 0)
         func_80037CD0(0);
@@ -188,7 +188,7 @@ void overlay_wind_func_802ECE30(void)
         if (D_80291C04 > 0) {
             byte *base = field_80291C10;
             int *p = (int *)(base + *(int *)(base + 0xF88));
-            int v = func_8000322C(base + *p++);
+            int v = embedded_image_decode_dispatch(base + *p++);
             byte *q;
 
             func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
@@ -248,7 +248,7 @@ void overlay_wind_func_802ECE30(void)
         g_current_controller->arg0 = (int)&field_802F62A4;
         controller_clone_alloc(0x49, func_80039564);
         field_802F62E8 = 0;
-        field_802E7DF0 = arena_bump_alloc(func_80065CE0(0x8B));
+        field_802E7DF0 = arena_bump_alloc(file_unpacked_size(0x8B));
         raw_file_load(0x8B, (void *)field_802E7DF0);
         if (g_stage_selector >= 2) {
             *(int *)field_802C1870 = 0x100;

@@ -15,14 +15,14 @@ extern volatile u16 field_800BF2EE;
 extern int texture_acquire(short, short);
 extern int palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
-extern int func_8000322C(byte *);
+extern int embedded_image_decode_dispatch(byte *);
 extern void func_8001D6EC(int, byte *, int, int, int);
 extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
 /* o32 argument words. 80020384 consumes the low halves of x, y, key
  * and the low byte of alpha. Stock passes -1 in the full alpha word. */
 extern void func_80020384(int, int, int, int, int, int, int);
 
-#define PANEL_IMAGE(address) ((byte *)func_8000322C((byte *)(address)))
+#define PANEL_IMAGE(address) ((byte *)embedded_image_decode_dispatch((byte *)(address)))
 #define DRAW_LINES()                                                                          \
     for (i = 0; i < book->pages[index].count; i++)                                            \
         func_8001CA88(book->pages[index].lines[i].field14, book->pages[index].lines[i].field0, \

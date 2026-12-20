@@ -1,9 +1,6 @@
 /* Intrusive links occupy the first two words of each node. The pop
  * wrappers deliberately nest the same mask save/restore as removal. */
-typedef struct Link {
-    struct Link *prev, *next;
-} Link;
-typedef struct { Link *first, *last; } Deque;
+#include "pi_transfer.h"
 extern int func_8008E920(void);
 extern int func_8008EB50(int);
 
@@ -56,7 +53,7 @@ Link *deque_remove(Deque *list, Link *node)
     return node;
 }
 
-Link *func_800023D8(Deque *list)
+Link *deque_pop_front(Deque *list)
 {
     int mask = func_8008E920();
     Link *result;

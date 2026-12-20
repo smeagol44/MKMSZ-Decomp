@@ -52,11 +52,11 @@ void func_8000D260(void)
     D_8009FBEC = 1;
     arena_cursor_reset();
     func_8001C98C();
-    table = (byte *)arena_bump_alloc(func_80065CE0(0x5F));
+    table = (byte *)arena_bump_alloc(file_unpacked_size(0x5F));
     raw_file_load(0x5F, table);
     func_80002DC8(table);
     arena_cursor_reset();
-    field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+    field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
     raw_file_load(0x87, field_80291C10);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     palette_upload(field_800B15D8, 0x100, 0x1C2, 0);

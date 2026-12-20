@@ -43,7 +43,7 @@ extern byte *fortress_802F1774;
 typedef struct { byte pad[0x88]; u16 x, y; } ActorScale;
 
 #define LOAD(id, dest) { \
-    (dest) = (byte *)arena_bump_alloc(func_80065CE0(id)); \
+    (dest) = (byte *)arena_bump_alloc(file_unpacked_size(id)); \
     raw_file_load(id, dest); \
 }
 

@@ -1,0 +1,39 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80000450	established	Boot and PI transfers	docs/omega9-resources.md	Initializes the OS then creates and starts thread 1 with its dedicated stack.	-
+global	800004AC	established	Boot and PI transfers	docs/omega9-resources.md	Chooses one of three VI modes, blanks video, starts the PI manager and thread 2, then idles forever.	-
+global	80000590	established	Boot and PI transfers	docs/omega9-resources.md	Creates a one-message PI completion queue, starts thread 3 and calls the resident initialization routine.	-
+global	80001530	established	Boot and PI transfers	docs/omega9-resources.md	Splits a request into chunks of at most 0x6000 bytes, submits even a zero count and spins on the last node only.	-
+global	80001618	established	Boot and PI transfers	docs/omega9-resources.md	Clears completion, queues behind active work by priority and front flags or immediately starts an idle request.	-
+global	800016F0	established	Boot and PI transfers	docs/omega9-resources.md	Waits for a completion, sets bit 15 on the active transfer and takes the priority head before the ordinary head.	-
+global	80001794	partial	Boot and PI transfers	docs/omega9-resources.md	Sets the active pointer, makes flag-dependent cache calls and submits to osPiStartDma unless inhibited.	The owner of the inhibit word and the reason for its override remain unknown.
+global	80002230	established	Intrusive lists	docs/omega9-resources.md	Links a non-null node at the head with interrupts masked and initializes the tail if empty.	-
+global	800022B0	established	Intrusive lists	docs/omega9-resources.md	Appends a non-null node with interrupts masked and initializes the head if empty.	-
+global	80002330	established	Intrusive lists	docs/omega9-resources.md	Unlinks and clears both links of a known member under the saved mask. Empty returns null without touching the node.	-
+global	800023D8	established	Intrusive lists	docs/omega9-resources.md	Removes and returns the first link, preserving the outer mask around the nested removal.	-
+global	80002430	established	Intrusive lists	docs/omega9-resources.md	Removes and returns the last link, restoring the mask even for an empty list.	-
+global	80002488	established	Intrusive lists	docs/omega9-resources.md	Builds a doubly linked list at the supplied byte stride or clears both endpoints on count zero.	-
+global	8000322C	established	Embedded images	docs/omega9-resources.md	Selects direct pixels, cursor alignment or a decoder by masked tag and special header. Unsupported tags return entry s1.	-
+global	8000339C	established	Embedded images	docs/omega9-resources.md	Consumes signed controls after a 24-bit little-endian length. Negative repeats, nonnegative copies literals, both count magnitude plus one.	-
+global	80003428	established	Embedded images	docs/omega9-resources.md	Reads separate control and token streams, expanding through a 1024-byte wrapping window until reference offset zero.	-
+global	800202CC	established	Byte operations	docs/omega9-resources.md	Selects the forward byte helper for unaligned addresses or sizes. Otherwise transfers four words at a time and a word tail.	-
+global	80065CE0	established	File packages	docs/omega9-resources.md	Returns the raw stored extent or reads 0x400 bytes into shared scratch for the flag-1 size word.	-
+global	80065D64	established	File packages	docs/omega9-resources.md	Selects decoder or direct PI read by the 12-byte table entry and returns one without checking status.	-
+global	80065E00	established	Embedded images	docs/omega9-resources.md	Uses a six-bit model selector, transparent runs and pattern indices to emit four pixels on each of two rows per block.	Valid dimensions and model tables are required. The dispatch probe stubs this callee.
+global	80066360	established	Arena	docs/omega9-resources.md	Clears the initial eight-byte link and resets the floor and cursor to the arena start.	-
+global	80066390	established	Arena	docs/omega9-resources.md	Rewinds the cursor to the current floor without clearing storage.	-
+global	800663A8	established	Arena	docs/omega9-resources.md	Rounds the given address up to eight bytes, skips sixteen more bytes and resets the cursor to that floor.	-
+global	800663E0	established	Arena	docs/omega9-resources.md	Returns both floor and cursor to the fixed start without clearing the first link.	-
+global	80066410	established	Arena	docs/omega9-resources.md	Returns the next payload address eight bytes above the cursor without allocation.	-
+global	80066420	established	Arena	docs/omega9-resources.md	Returns the signed distance to the arena end in eight-byte units, before accounting for the next link.	-
+global	8006643C	established	Arena	docs/omega9-resources.md	Reserves an eight-byte link and rounded payload, writes the sign-extended old cursor at the new cursor and returns the payload. No capacity check.	-
+global	80066478	established	Arena	docs/omega9-resources.md	Sets the cursor to the supplied payload minus eight without verifying ownership.	-
+global	8006648C	established	Arena	docs/omega9-resources.md	Rewinds to a payload then allocates its replacement in place, invalidating later allocations.	-
+global	8007C5D0	established	File packages	docs/omega9-resources.md	Seeds the literal dictionary and calls the decoder with the stored interval, ignoring its word count.	-
+global	8007C620	established	File packages	docs/omega9-resources.md	Reads MSB-first codes after the size word. Handles clear, end and next-phrase expansion, releases scratch and returns the input word count.	Assumes a valid reset-led stream and writable output. Malformed codes have no general safety check.
+global	8007C8C0	established	File packages	docs/omega9-resources.md	Points the table at stage scratch and seeds slots 0 through 255 from literal bytes after the table.	-
+global	8007C938	established	File packages	docs/omega9-resources.md	Stores a borrowed phrase, advances the slot and widens one code early up to twelve bits.	-
+global	8007C998	established	File packages	docs/omega9-resources.md	Copies the indexed bytes forward into output and returns the phrase length.	-
+global	8007C9EC	established	File packages	docs/omega9-resources.md	Reads at most 0x5000 bytes, advances the ROM cursor and decreases the remaining byte count by that amount.	-
+global	8007CBD0	established	Byte operations	docs/omega9-resources.md	Writes the supplied low byte exactly count times from the destination, including a zero-count no-op.	-
+global	8008E830	established	Byte operations	docs/omega9-resources.md	Scans to the first zero byte and returns its displacement, excluding the terminator.	-
+global	8008E854	established	Byte operations	docs/omega9-resources.md	Copies count bytes in ascending address order and returns the original destination. No overlap protection.	-

@@ -74,9 +74,9 @@ void overlay_prison_func_802ECE30(void)
             arena_rewind((u32)field_802C1BFC);
         else
             arena_rewind((u32)field_802E7DC4);
-        field_80112008 = (byte *)arena_bump_alloc(func_80065CE0(0x8F));
+        field_80112008 = (byte *)arena_bump_alloc(file_unpacked_size(0x8F));
         raw_file_load(0x8F, field_80112008);
-        field_80111528 = (void *)arena_bump_alloc(func_80065CE0(0x8E));
+        field_80111528 = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
         raw_file_load(0x8E, field_80111528);
         field_800C255A = 0;
         if (id == 0xE) {
@@ -95,7 +95,7 @@ void overlay_prison_func_802ECE30(void)
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
         arena_rewind((u32)field_80112008);
-        field_802E7DC4 = (byte *)arena_bump_alloc(func_80065CE0(0x22));
+        field_802E7DC4 = (byte *)arena_bump_alloc(file_unpacked_size(0x22));
         raw_file_load(0x22, field_802E7DC4);
         field_800C255A = 0;
         field_802C1140 = 0;
@@ -106,9 +106,9 @@ void overlay_prison_func_802ECE30(void)
             controller_clone_alloc(0x15, func_8000D8DC);
             controller_wait(4);
             arena_rewind((u32)field_802C1998);
-            field_802C0FA0 = (byte *)arena_bump_alloc(func_80065CE0(0x90));
+            field_802C0FA0 = (byte *)arena_bump_alloc(file_unpacked_size(0x90));
             raw_file_load(0x90, field_802C0FA0);
-            field_80111528 = (void *)arena_bump_alloc(func_80065CE0(0x8E));
+            field_80111528 = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
             raw_file_load(0x8E, field_80111528);
             field_800C255A = 0;
             field_8009A8CC = 0;

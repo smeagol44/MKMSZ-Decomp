@@ -1,34 +1,36 @@
 #include "actors.h"
-void func_8000339C(byte *src, byte **out)
+/* The low 24 bits include the header. A negative control -N repeats
+ * the next byte N+1 times. A nonnegative N copies N+1 literals. */
+void decode_image_type2(byte *src, byte **output_cursor)
 {
-    byte v;
-    int n;
-    byte *p;
+    byte repeat;
+    int control;
+    byte *input;
     byte *dst;
-    int len;
+    int remaining;
 
-    p = src + 4;
-    dst = *out;
-    len = src[0];
-    len += src[1] << 8;
-    len += src[2] << 16;
-    len -= 4;
-    while (len > 0) {
-        n = (signed char)*p++;
-        if (n < 0) {
-            v = *p++;
-            len -= 2;
+    input = src + 4;
+    dst = *output_cursor;
+    remaining = src[0];
+    remaining += src[1] << 8;
+    remaining += src[2] << 16;
+    remaining -= 4;
+    while (remaining > 0) {
+        control = (signed char)*input++;
+        if (control < 0) {
+            repeat = *input++;
+            remaining -= 2;
             do {
-                *dst++ = v;
-                n++;
-            } while (n <= 0);
+                *dst++ = repeat;
+                control++;
+            } while (control <= 0);
         } else {
-            len -= n + 2;
+            remaining -= control + 2;
             do {
-                *dst++ = *p++;
-                n--;
-            } while (n >= 0);
+                *dst++ = *input++;
+                control--;
+            } while (control >= 0);
         }
     }
-    *out = dst;
+    *output_cursor = dst;
 }

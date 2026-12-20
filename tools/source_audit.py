@@ -11,6 +11,7 @@ import subprocess
 
 from pycparser import c_ast as ast, c_generator, c_parser
 
+from semantics import RENAMES, address_name, migrations
 from layout import BASE
 
 
@@ -203,7 +204,7 @@ def audit(files, manifest, config=Path("config")):
             declarations[scope + "/" + d.name][signature(d.type, aliases)].add(str(d.coord))
     if definitions != set(owners):
         raise ValueError(sorted(set(owners) - definitions))
-    ids = {r["name"] for r in manifest if re.fullmatch(r"func_[0-9a-fA-F]{8}", r["name"])}
+    ids = {r["name"] for r in manifest if address_name(r["name"])}
     files_by_type = {folder: dict(sorted(Counter(p.suffix for p in Path(folder).rglob("*")
                                                 if p.is_file() and "__pycache__" not in p.parts).items()))
                      for folder in ("src", "asm", "tests", "tools", "ps1", "docs", "config", "experiments")}
@@ -227,9 +228,17 @@ def audit(files, manifest, config=Path("config")):
     }
 
 
-def new_signatures(old, current, field="signature_review"):
+def new_signatures(old, current, field="signature_review", *, changes=()):
     """Track new disagreements by symbol and shape, ignoring line movement."""
-    previous = old[field]
+    previous = old[field].copy()
+    if field == "signature_review":
+        for r in changes:
+            key = r["scope"] + "/"
+            before, after = key + r["previous"], key + r["name"]
+            if before in previous and after in current[field]:
+                if after in previous or before in current[field]:
+                    raise ValueError(f"ambiguous signature migration {before}")
+                previous[after] = previous.pop(before)
     return {name: sorted(set(group) - set(previous.get(name, {})))
             for name, group in current[field].items()
             if set(group) - set(previous.get(name, {}))}
@@ -254,7 +263,9 @@ if __name__ == "__main__":
           "object groups for review,", len(report["unresolved_objects"]), "unresolved names")
     print({k: len(v) for k, v in report["locations"].items()}, output)
     if previous is not None:
-        changes = new_signatures(previous, report)
+        # Older checkouts have no migrations. Compare all spellings literally there.
+        renames = migrations().values() if RENAMES.is_file() else ()
+        changes = new_signatures(previous, report, changes=renames)
         if "object_review" not in previous:
             print("Earlier report has no object baseline. Comparing function signatures only.")
         else:

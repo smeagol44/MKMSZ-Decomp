@@ -27,6 +27,17 @@ class QualityTests(unittest.TestCase):
             self.assertFalse(new_signatures(changed, original))
             self.assertFalse(new_signatures(changed, json.loads(json.dumps(changed))))
 
+    def test_signature_migration_keeps_shape_and_bank(self):
+        migration = [dict(scope="overlay_fire", previous="func_802ECE30", name="fire_init")]
+        prior = {"signature_review": {"overlay_fire/func_802ECE30": {"void(ptr)": []}}}
+        current = {"signature_review": {"overlay_fire/fire_init": {"void(ptr)": [], "int(ptr)": []},
+                                        "overlay_wind/fire_init": {"void(ptr)": []}}}
+        self.assertEqual(new_signatures(prior, current, changes=migration),
+                         {"overlay_fire/fire_init": ["int(ptr)"], "overlay_wind/fire_init": ["void(ptr)"]})
+        prior["signature_review"]["overlay_fire/fire_init"] = {}
+        with self.assertRaises(ValueError):
+            new_signatures(prior, current, changes=migration)
+
     def test_shift_literal_and_bitfield(self):
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp) / "bits.c"

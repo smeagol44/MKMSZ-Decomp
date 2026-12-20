@@ -14,7 +14,7 @@ extern void func_8000D080(void);
 extern void func_8001B928(void);
 extern void func_8001C98C(void);
 extern void func_800615D8(short v);
-extern int func_80065CE0(int i);
+extern int file_unpacked_size(int i);
 extern void func_8007F548(void);
 extern void func_80080A88(int id, int arg, int extra);
 extern int raw_file_load(int id, void *dst);
@@ -51,11 +51,11 @@ void func_80023A98(short id)
         controller_remove_masked(0, 0);
         func_8000D080();
         field_8009A9D0 = 1;
-        data = arena_bump_alloc(func_80065CE0(0x5E));
+        data = arena_bump_alloc(file_unpacked_size(0x5E));
         raw_file_load(0x5E, (void *)data);
         func_80002DC8((byte *)data);
         arena_rewind(data);
-        field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+        field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_8001B928();
         func_8001B928();
@@ -75,7 +75,7 @@ void func_80023A98(short id)
                 }
             }
             if (!found) {
-                entries[index].base = arena_bump_alloc(func_80065CE0(book->pages[index].file));
+                entries[index].base = arena_bump_alloc(file_unpacked_size(book->pages[index].file));
                 raw_file_load(book->pages[index].file, (void *)entries[index].base);
             }
         }
@@ -138,7 +138,7 @@ void func_80023A98(short id)
         arena_rewind((u32)entries);
         arena_cursor_reset();
         func_8001C98C();
-        data = arena_bump_alloc(func_80065CE0(0x5F));
+        data = arena_bump_alloc(file_unpacked_size(0x5F));
         raw_file_load(0x5F, (void *)data);
         func_80002DC8((byte *)data);
         arena_rewind(data);

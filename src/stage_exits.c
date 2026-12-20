@@ -114,9 +114,9 @@ void func_8006D694(void)
         field_80112014 = field_802C1C00;
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
-        field_802C0FA0 = arena_bump_alloc(func_80065CE0(0x90));
+        field_802C0FA0 = arena_bump_alloc(file_unpacked_size(0x90));
         raw_file_load(0x90, (void *)field_802C0FA0);
-        buffer = (void *)arena_bump_alloc(func_80065CE0(0x8E));
+        buffer = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
         field_80111528 = buffer;
         raw_file_load(0x8E, buffer);
         prison_802ED57C();
@@ -128,10 +128,10 @@ void func_8006D694(void)
     if (stage_id == 8) {
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
-        buffer = (void *)arena_bump_alloc(func_80065CE0(0x8E));
+        buffer = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
         field_80111528 = buffer;
         raw_file_load(0x8E, buffer);
-        buffer = (void *)arena_bump_alloc(func_80065CE0(0x91));
+        buffer = (void *)arena_bump_alloc(file_unpacked_size(0x91));
         field_80111ED0 = buffer;
         raw_file_load(0x91, buffer);
         controller_remove_masked(0x18, 0xFFFF);

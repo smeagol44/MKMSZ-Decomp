@@ -5,7 +5,7 @@
 #include "resource_calls.h"
 #include "trigger_switch.h"
 
-extern int func_8000322C(byte *);
+extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern void func_80036964(void), func_80037CD0(int), func_800385A0(void), func_80039564(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
@@ -78,7 +78,7 @@ void func_802ED0F8(void)
     if (g_stage_selector == 3)
         stage_awards = 1;
 
-    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x75));
+    pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x75));
     raw_file_load(0x75, pickup_resources);
     if (*field_802C1790 > 0)
         func_80037CD0(0);
@@ -95,7 +95,7 @@ void func_802ED0F8(void)
     if (D_80291C04 > 0) {
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
-        int v = func_8000322C(base + *p++);
+        int v = embedded_image_decode_dispatch(base + *p++);
         func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
     }
     for (i = 0; i < D_80291C04; i++) {
@@ -148,9 +148,9 @@ void func_802ED0F8(void)
     controller_clone_alloc(0x15, func_802F205C);
     controller_clone_alloc(0x15, func_802F24E8);
 
-    field_801114C0 = (byte *)arena_bump_alloc(func_80065CE0(0x8C));
+    field_801114C0 = (byte *)arena_bump_alloc(file_unpacked_size(0x8C));
     raw_file_load(0x8C, field_801114C0);
-    field_802E7268 = (byte *)arena_bump_alloc(func_80065CE0(0x8D));
+    field_802E7268 = (byte *)arena_bump_alloc(file_unpacked_size(0x8D));
     raw_file_load(0x8D, field_802E7268);
     D_800A5F50 = 1;
     controller_clone_alloc(0x15, func_800385A0);

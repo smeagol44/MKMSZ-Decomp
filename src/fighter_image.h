@@ -6,8 +6,8 @@
 /* Fighter image type 5. Pattern offsets start after the last model. */
 typedef struct {
     int pattern;
-    u16 depth, widths[13], zeros[3];
-    int base[13], run[3];
+    u16 depth, pattern_widths[13], run_widths[3];
+    int pattern_base[13], run_base[3];
 } Model;
 
 typedef struct {
@@ -15,6 +15,6 @@ typedef struct {
     Model models[0];
 } Table;
 
-void func_80065E00(Table *table, u32 *source, int dimensions, u32 *out);
+void decode_fighter_image_blocks(Table *table, u32 *source, int dimensions, u32 *out);
 
 #endif

@@ -2,7 +2,7 @@
 
 #include "upload_queue.h"
 extern void func_8001DA98(void);
-extern void func_800202CC(byte *dst, byte *src, u32 count);
+extern void copy_aligned_or_bytes(byte *dst, byte *src, u32 count);
 
 #define CURRENT upload_queue[upload_index]
 
@@ -22,7 +22,7 @@ void func_8001D7F0(int single)
             src = CURRENT.source;
             dst = (byte *)texture_ptr[CURRENT.slot];
             if ((textures[CURRENT.slot].flags & 0x180) == 0x80) {
-                func_800202CC(dst, src, (u32)CURRENT.count * CURRENT.field10);
+                copy_aligned_or_bytes(dst, src, (u32)CURRENT.count * CURRENT.field10);
             } else {
                 for (y = 0; y < CURRENT.field10; ++y)
                     for (x = 0; x < CURRENT.count / 2; ++x) {

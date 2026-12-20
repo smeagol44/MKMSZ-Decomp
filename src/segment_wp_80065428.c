@@ -40,7 +40,7 @@ void func_80065428(void)
     view_scale = 600;
     field_802909EC = 0x7FF00000;
     pickup_resources = 0;
-    field_800C25B4 = (byte *)arena_bump_alloc(func_80065CE0(0x21));
+    field_800C25B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x21));
     raw_file_load(0x21, field_800C25B4);
     if (*field_802C1790 > 0) func_80037CD0(0);
     one = 1;

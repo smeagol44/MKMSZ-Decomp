@@ -76,11 +76,11 @@ void func_8006F9EC(void)
         controller_remove_masked(0x70, 0xFFFF);
         func_80063BB4();
         arena_rewind((u32)field_802C0FA0);
-        field_802C1AB8 = (byte *)arena_bump_alloc(func_80065CE0(0x54));
+        field_802C1AB8 = (byte *)arena_bump_alloc(file_unpacked_size(0x54));
         raw_file_load(0x54, field_802C1AB8);
-        field_802E6E50 = (byte *)arena_bump_alloc(func_80065CE0(0x55));
+        field_802E6E50 = (byte *)arena_bump_alloc(file_unpacked_size(0x55));
         raw_file_load(0x55, field_802E6E50);
-        field_80111EFC = (byte *)arena_bump_alloc(func_80065CE0(0x58));
+        field_80111EFC = (byte *)arena_bump_alloc(file_unpacked_size(0x58));
         raw_file_load(0x58, field_80111EFC);
         field_800C255A = 0;
     }

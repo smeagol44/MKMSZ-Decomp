@@ -13,7 +13,7 @@ typedef struct {
     byte pad38[0xB8 - 0x38];
 } Rec;
 
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
@@ -79,7 +79,7 @@ void overlay_fire_func_802ECE30(void)
     }
     stage_awards = 0;
     field_802E72C8++;
-    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x3C));
+    pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x3C));
     raw_file_load(0x3C, pickup_resources);
     if (*field_802C1790 > 0)
         func_80037CD0(0);
@@ -90,7 +90,7 @@ void overlay_fire_func_802ECE30(void)
     if (D_80291C04 > 0) {
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
-        int v = func_8000322C(base + *p++);
+        int v = embedded_image_decode_dispatch(base + *p++);
         byte *q;
 
         func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
@@ -143,9 +143,9 @@ void overlay_fire_func_802ECE30(void)
     controller_clone_alloc(0x24, func_802EFB68);
     controller_clone_alloc(0x25, func_802F02A8);
     controller_clone_alloc(0x26, func_802F08CC);
-    field_801AE578 = (byte *)arena_bump_alloc(func_80065CE0(0x25));
+    field_801AE578 = (byte *)arena_bump_alloc(file_unpacked_size(0x25));
     raw_file_load(0x25, field_801AE578);
-    field_800C2560 = (byte *)arena_bump_alloc(func_80065CE0(0x20));
+    field_800C2560 = (byte *)arena_bump_alloc(file_unpacked_size(0x20));
     raw_file_load(0x20, field_800C2560);
     D_800A5F50 = 1;
 }

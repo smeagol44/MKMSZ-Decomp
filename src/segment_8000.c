@@ -3,12 +3,12 @@
 #include "action_calls.h"
 #include "thread_setup.h"
 extern int func_80002540(void);
-extern void func_8008ECA0(int *, int *, int);
+#include "message_queue.h"
 extern int field_800C1140;
-extern int field_80111EB0;
+extern void *field_80111EB0;
 extern Thread field_802C0DA8;
-extern int field_802C1B68;
-extern void func_800016F0(void *);
+extern Queue field_802C1B68;
+extern void pi_completion_thread(void *);
 extern int func_80017F68(unsigned char *);
 extern void func_80004DF4(void);
 extern int func_80008740(void);
@@ -58,10 +58,10 @@ extern unsigned int lives;
 extern void func_8000E000(int);
 extern short field_801AE45C;
 
-void func_80000590(void *unused)
+void start_pi_worker_and_init(void *unused)
 {
     func_8008ECA0(&field_802C1B68, &field_80111EB0, 1);
-    func_8008ECD0(&field_802C0DA8, 3, &func_800016F0, 0, &field_800C1140, 0x32);
+    func_8008ECD0(&field_802C0DA8, 3, &pi_completion_thread, 0, &field_800C1140, 0x32);
     func_8008F660(&field_802C0DA8);
     func_80002540();
 }

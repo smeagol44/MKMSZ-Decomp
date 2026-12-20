@@ -13,7 +13,7 @@ typedef struct {
     byte pad38[0xB8 - 0x38];
 } Rec;
 
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void func_80037CD0(int), func_8003BAF0(void);
@@ -117,7 +117,7 @@ void func_802ECE78(void)
     field_800EEB74 = 0;
     field_802C1900->x = 0x154A79;
     field_802C1900->y = -0x500;
-    pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x27));
+    pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x27));
     raw_file_load(0x27, pickup_resources);
     if (*field_802C1790 > 0)
         func_80037CD0(0);
@@ -134,7 +134,7 @@ void func_802ECE78(void)
     if (D_80291C04 > 0) {
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
-        int v = func_8000322C(base + *p++);
+        int v = embedded_image_decode_dispatch(base + *p++);
         byte *q;
 
         func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);

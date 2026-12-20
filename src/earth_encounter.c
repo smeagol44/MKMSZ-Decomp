@@ -58,9 +58,9 @@ void func_8006A9C8(void)
         arena_rewind(field_802E72C4);
         func_80064ABC(8);
         func_80064AA4(9, field_802E7270);
-        field_802E829C = (byte *)arena_bump_alloc(func_80065CE0(0x50));
+        field_802E829C = (byte *)arena_bump_alloc(file_unpacked_size(0x50));
         raw_file_load(0x50, field_802E829C);
-        field_801114F0 = (byte *)arena_bump_alloc(func_80065CE0(0x51));
+        field_801114F0 = (byte *)arena_bump_alloc(file_unpacked_size(0x51));
         raw_file_load(0x51, field_801114F0);
         field_800C255A = 0;
         controller_wait(2);

@@ -50,7 +50,7 @@ void func_802F088C(void)
     }
     controller_clone_alloc(0x15, func_8000D8DC);
     controller_wait(4);
-    animation = arena_bump_alloc(func_80065CE0(0x2D));
+    animation = arena_bump_alloc(file_unpacked_size(0x2D));
     bridge_802F2214 = animation;
     raw_file_load(0x2D, (void *)animation);
     g_current_controller->actor = field_802C19C8;
