@@ -104,17 +104,22 @@ __inline__ int draw_state(int mode, int combine, int synced)
     return synced;
 }
 
+/* The tile stream uses a signed selector and a biased eight-byte stride.
+ * Keep the address calculation unsigned until the caller uses the tile. */
+__inline__ u32 draw_tile_address(int selector, u32 base)
+{
+    u32 entry = base + (short)selector * 8;
+    entry -= 0x3FFC;
+    return entry;
+}
+
 void draw_emit_textured_quad(DrawNode *p)
 {
     short t0, s0, t1, s1;
     int i, slot, loaded;
 
     if (p->tiles) {
-        /* The signed selector indexes an eight-byte record with a bias. */
-        u32 entry = (u32)p->tiles + (short)p->texture * 8;
-        Tile *tile;
-        entry -= 0x3FFC;
-        tile = (Tile *)entry;
+        Tile *tile = (Tile *)draw_tile_address(p->texture, (u32)p->tiles);
         slot = tile->slot;
         t0 = tile->top;
         s0 = tile->left;

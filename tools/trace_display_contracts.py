@@ -99,7 +99,8 @@ def submit(rom, entry, match, full):
     p.put(new + 0x4A, 9 if match else 10, 2)
     p.put(CURSOR, new)
     p.put(COUNT, 999 if full else 998)
-    require(p.run(0x8002018C)[0] == new and p.get(CURSOR) == new, "peek only")
+    for peek in (0x8002018C, 0x80017E70):
+        require(p.run(peek)[0] == new and p.get(CURSOR) == new, "peek only")
     p.run(entry, args=(0x407,))
     require(p.get(COUNT) == 999 and p.get(CURSOR) == new + (0 if full else 0x58), "queue cap")
     expected = [first, second]
@@ -192,6 +193,32 @@ def direction(rom):
             require(got == (13 + (product >> 12)) & MASK, "signed shift of low product")
 
 
+def draw_copies(rom):
+    # Predict three consecutive extents using independent, called bodies.
+    # Only the local J in the insertion routine may need a new target.
+    p = Probe(rom)
+    dest = 0x80017E70
+    jumps = 0
+    for source, end in ((0x8002018C, 0x8002019C), (0x8001EAE4, 0x8001EBB8),
+                        (0x80024508, 0x8002451C)):
+        for pc in range(source, end, 4):
+            word = p.get(pc)
+            if word >> 26 == 2:
+                target = (pc & 0xF0000000) | ((word & 0x3FFFFFF) << 2)
+                require(source <= target < end, "nonlocal jump")
+                word += (dest - source) // 4
+                jumps += 1
+            require(p.get(dest + pc - source) == word, "draw helper extent")
+        dest += end - source
+    require(jumps == 1 and dest == 0x80017F68, "draw block end")
+    for selector in (0, 1, 0x7FF, 0x800, 0x7FFF, 0x8000, 0xFFFF, 0x12348000):
+        for base in (0, 0x80001000, MASK):
+            signed = ((selector & 0xFFFF) ^ 0x8000) - 0x8000
+            for entry in (0x80017F54, 0x80024508):
+                require(p.run(entry, args=(selector, base))[0] == (base + signed * 8 - 0x3FFC) & MASK,
+                        "tile address")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
@@ -203,6 +230,7 @@ def main():
         for match in (False, True):
             for full in (False, True):
                 submit(rom, entry, match, full)
+    draw_copies(rom)
     brightness(rom)
     playback(rom)
     angles(rom)

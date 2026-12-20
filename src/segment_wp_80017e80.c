@@ -1,5 +1,10 @@
 #include "draw_queue.h"
 
+DrawNode *draw_current_node(void)
+{
+    return field_802C1BB8;
+}
+
 void draw_insert_by_texture(int key)
 {
     DrawNode *before;

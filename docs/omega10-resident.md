@@ -86,3 +86,27 @@ and `python3 tools/trial.py "$ROM" draw_nodes`. The inline callers establish
 the contracts. No direct invocation of the separate bodies is claimed.
 A search at the inlined caller's link address misses both copies because
 internal jump destinations move with the body.
+
+## Three contiguous draw copies
+
+[Omega VI](omega6.md) had only neighbor evidence for 80017F54.
+The [display probe](../tools/trace_display_contracts.py) now predicts
+**all 248 bytes** at 80017E70–80017F68 from three independently called
+functions. It consumes the full length of each reference body in order.
+Exactly one internal J needs its target relocated.
+
+| Predicted entry | Called sibling | Sample JAL | Bytes | Contract |
+|---|---|---|---:|---|
+| 80017E70 | 8002018C | global 80018EC8 | 16 | Return the current node without advancing |
+| 80017E80 | 8001EAE4 | global 800190A0 | 212 | Insert by texture, already matched |
+| 80017F54 | 80024508 | Water 802ED034 | 20 | Sign-extend the selector, scale by eight and apply the tile bias |
+
+The middle body was covered on intake. The short leaves uniquely
+complete both sides of that matched insertion, ending at the called
+80017F68. The independent check is stronger than finding a second
+occurrence of a short word pattern. The tile calculation also emits
+inline in the verified quad draw with no change to that consumer.
+Only the two outer extents gain credit. No external caller of either
+copy has been shown. Run `python3 tools/trace_display_contracts.py "$ROM"`
+for cursor checks and 24 address calculations per entry, including
+negative low halves, high bits and wrap. No synthetic address is dereferenced.
