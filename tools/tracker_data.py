@@ -21,7 +21,7 @@ from layout import SIZE, layout, require, rows
 REPO = "smeagol44/MKMSZ-Decomp"
 SITE = Path("tracker")
 OUTPUT = Path("build/tracker")
-ASSETS = ("index.html", "style.css", "app.js", "code.js", "evidence.js")
+ASSETS = ("index.html", "style.css", "app.js", "semantics.js", "code.js", "evidence.js")
 STATES = ("match", "nonmatch", "sdk", "context", "gap")
 C = ("match", "nonmatch")
 IDENT = r"[a-zA-Z_]\w*"

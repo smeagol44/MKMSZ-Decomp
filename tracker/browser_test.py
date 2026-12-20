@@ -1,4 +1,5 @@
 """Smoke test the Pages subpath and the same offline assets on a narrow touchscreen."""
+import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -7,6 +8,61 @@ from playwright.sync_api import sync_playwright
 SITE = Path("build/tracker").resolve()
 SCREENS = Path("build/screens")
 BASE = "https://smeagol44.github.io/MKMSZ-Decomp/"
+
+
+def semantic_checks(page, width):
+    get = page.locator
+    sem = page.evaluate("SNAPSHOT.semantics")
+    total = sem["total"]
+    assert get("#groups tbody tr").count() == len(sem["scopes"])
+    assert get("#recovery tbody tr").count() == len(sem["history"])
+    assert f'{total["descriptive"]:,}' in get("#names").inner_text()
+    assert f'{total["size"]:,}' in get("#understanding").inner_text()
+    get("#semantics").screenshot(path=SCREENS/f"semantics-{width}.png")
+    get("#recovery-mode button").last.click()
+    assert get("#recovery tbody tr").first.locator("td").nth(3).inner_text() == f'{total["established_bytes"]:,}'
+    get("#group-mode button").last.click()
+    get("#group-unit button").last.click()
+    assert get("#groups tbody tr").count() == len(sem["subsystems"])
+    group = get("#groups button[data-filter]").first
+    if width < 680:
+        group.tap()
+    else:
+        group.press("Enter")
+    assert get("#subsystem").input_value() == sem["subsystems"][0]["name"]
+    assert get("#map .tile:not(.dim)").count() == sem["subsystems"][0]["count"]
+    assert get("#map-mode button").last.get_attribute("aria-pressed") == "true"
+    assert "Outside matching C" in get("#legend").inner_text()
+    selected = get("#map .tile[tabindex='0']")
+    geometry = "tile => ['data-index','x','y','width','height'].map(k=>tile.getAttribute(k))"
+    before = selected.evaluate(geometry)
+    tint = selected.get_attribute("fill")
+    get("#map-mode button").first.click()
+    assert selected.get_attribute("fill") != tint
+    assert selected.evaluate(geometry) == before
+    get("#names [data-value=address]").click()
+    assert get("#map .tile:not(.dim)").count() == total["address"]
+    get("#level").select_option("partial")
+    assert get("#map .tile:not(.dim)").count() == page.evaluate(
+        "SNAPSHOT.scopes.flatMap(s=>s.tiles).filter(t=>t.semantic?.level==='partial' && t.semantic.naming==='address').length")
+    for level in ("established", "partial", "unclassified"):
+        get(f"#understanding [data-value={level}]").click()
+        assert get("#map .tile:not(.dim)").count() == total[level]
+        if total[level]:
+            assert level.title() in get("#detail").inner_text()
+            assert get("#detail .keyline a").count() == (level != "unclassified")
+    get("#reset").click()
+    assert get("#map .dim").count() == 0
+    assert get("#map-mode button").first.get_attribute("aria-pressed") == "true"
+    if width == 1440:
+        renamed = page.evaluate("SNAPSHOT.scopes.flatMap(s=>s.tiles).find(t=>t.semantic?.previous)")
+        if renamed:
+            get("#query").fill(renamed["semantic"]["previous"])
+            assert get("#hits tr").count() == 1
+            assert get("#detail b").first.inner_text() == renamed["name"]
+            assert renamed["semantic"]["previous"] in get("#detail").inner_text()
+            get("#reset").click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
 def exercise(browser, width):
@@ -42,6 +98,7 @@ def exercise(browser, width):
     if width == 1440:
         for section in ("engineering", "research", "activity", "explorer"):
             get("#" + section).screenshot(path=SCREENS/f"{section}.png")
+    semantic_checks(page, width)
     get("#mix-mode button").last.click()
     assert "ROM bytes" in get("#donut").inner_text()
     get("#history-mode button").last.click()
@@ -59,7 +116,7 @@ def exercise(browser, width):
     get("#status").select_option("match")
     get("#compiler").select_option("gcc")
     get("#query").fill("pickup_manager")
-    assert get("#hits tr").count() == 1 and get("#detail a").count() == 1
+    assert get("#hits tr").count() == 1 and get("#detail > small a").count() == 1
     get("#query").fill("<script>")
     assert "No results" in get("#hits").inner_text()
     get("#reset").click()
@@ -90,10 +147,11 @@ def exercise(browser, width):
 if __name__ == "__main__":
     SCREENS.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel="chrome")
+        browser = pw.chromium.launch(channel=None if os.getenv("TRACKER_BROWSER") == "chromium" else "chrome")
         for width in (1440, 390, 768, 320):
             exercise(browser, width)
         page = browser.new_page()
         page.goto((SITE/"index.html").as_uri())
         assert page.locator("#sources a").count() > 0
+        assert page.locator("#understanding tbody tr").count() == 3
         browser.close()
