@@ -97,3 +97,98 @@ animation work, audio and context switches are outside the slice.
 Both sides of the stage gate give 28 cases and 168 updates. Computed
 aliases are outside the store screen. The [constraints](register-constraints.md)
 introduce no instructions or incoming state.
+
+## Raw actor quads
+
+Global [80019228–80019C24](../src/model_quads.c) adds 2,556 bytes with
+GCC 2.7.2 -O2 -g. The [Omega VII experiment](https://github.com/smeagol44/MKMSZ-Decomp/pull/118)
+provided the working order of operations and started at 600 edits.
+The [standalone helpers](omega10-resident.md#three-view-helpers-fill-the-interval-before-the-queue-copies)
+independently explain all three geometric operations. The matching
+caller at [80019114](../src/scene_model.c) passes a live actor model,
+shift six and a null tile table. This is the only known call.
+
+### Record and draw contract
+
+* The [model](../src/scene_model.h) advances by one 36-byte RawFace
+  and four RGBA words per iteration. The raw format shares the
+  [pre-indexing layout](../src/scene_geometry.h). Stage geometry
+  [deduplication](../src/segment_wp_8000353c.c) overwrites those triples.
+  The +0x18 transform supplies rotation and translation to the caller.
+  Byte +0x39 contributes a layer scaled by 32.
+* [800710F0](../src/segment_wp_800710f0.c) installs nine Q12 coefficients
+  as floats and two flags per coefficient. Only the first three
+  corners use the zero and unit shortcuts. Clamp Z to 1 before
+  projection. Reject projected signed area ≤0 using unrounded floats.
+  The fourth corner always uses the full matrix. The visible quad
+  keeps the unprojected, transformed positions.
+* The halfword at +6 selects the texture, +14 the palette. Packed UVs
+  at +22, +30, +32 and +34 give S in the low byte and T in the high
+  byte, each scaled by 32. Bit 1 of the first color's low byte selects
+  the texture mode and alpha tables. Otherwise use 0x0C084000 and 255.
+  Each vertex copies the source color then overrides only alpha.
+  [DrawQuad](../src/draw_queue.h) provides aligned packed and component
+  views of the same four records. XY is also an aligned union in the
+  stack scratch. Existing consumers retain the field-wise view.
+* Add the four **narrowed signed** depths, shift right four and then
+  by the caller's shift, add the layer contribution and mask to ten
+  bits. The last node is writable even at count 999. Only smaller
+  counts link it before the first matching texture or at the head.
+  The alternate path looks up a signed slot at table +4 plus eight
+  times the biased texture index, plus two. It stores the original
+  selector in the node.
+
+### Numeric limits
+
+For a sufficient domain, assume installed translation magnitudes at
+most 2³⁰, focal magnitude at most 400 and ordinary live faces, textures
+and queue state. Three products of signed short input with signed Q12
+have sum bounded by 786,432. Even the bound plus 2³⁰ is a representable
+single-precision number below 2³¹. Depth is at least 1 for projection,
+so the area computation also stays in float range. Only the transformed
+positions undergo word conversion. The caller gates X and Y at ±8,500,
+but has no equivalent check for Z. These are explicit sufficient
+conditions, without a proof for arbitrary actors or matrix producers.
+As elsewhere, the caller must also keep the earlier fixed-point matrix
+composition within its own valid conversion domain.
+
+Run `python3 tools/trace_raw_model.py "$ROM"` for the linked
+[stock exercise](../tools/trace_raw_model.py). The 128 cases compare
+the live code with the separately emitted helpers and include 200
+matrix-sweep quads. With a real builder, identity rotation and synthetic
+Z=32,767, the far edge 32,847 becomes −32,689. A direct conversion from
+float to short would be undefined here. The probe's non-null tile cases
+are synthetic and establish no extra caller.
+
+### Matching lessons
+
+The fourth transform in its own static inline helper prevents GCC
+from hoisting the matrix address into a saved base. All reads now use
+the installed array directly. The inline winding helper retains the
+three depth values while reloading X/Y on the accepted path. Inspect
+the first 0x18 stack bytes for the three narrowed positions and the
+next three 16-byte vector slots for transformed floats. The last
+eight local bytes carry no identified value.
+
+Keep the first multiplication on the coefficient declaration line
+and the next two accumulations on one new line in each Y/Z block.
+Those debug boundaries reproduce the assembler's floating-point
+stalls. For narrowing, a direct explicit word cast and store changed
+the register schedule. A short-returning inline helper with a word
+cast gives GCC a separate halfword temporary in its intermediate
+representation. This recovers the schedule and preserves the necessary
+word-first conversion. The [register inventory](register-constraints.md)
+lists the remaining explicit bindings. All inputs are defined in C.
+
+Recheck the matched units and packed layout consumers with the following
+commands from the repository root.
+
+```sh
+python3 tools/trial.py "$ROM" scene_model model_quads segment_wp_800710f0 engine_math matrix_ops view_vector \
+    $(grep -lE '(draw_queue|inventory_panel)\.h' src/*.c | sed 's@src/@@;s@\.c$@@')
+python3 tools/trace_display_contracts.py "$ROM"
+python3 tools/trace_draw_helpers.py "$ROM"
+python3 tools/trace_scene_draw.py "$ROM"
+python3 tools/trace_raw_model.py "$ROM"
+python3 tools/register_constraints.py
+```
