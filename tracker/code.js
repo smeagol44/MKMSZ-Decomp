@@ -1,7 +1,7 @@
 "use strict";
 
 const hex = n => n.toString(16).toUpperCase().padStart(8,"0");
-const blocks = scopes.flatMap(s => s.tiles.map(t => ({...t, scope:s.id, area:s.title, size:t.end-t.start})));
+const blocks = scopes.flatMap(s => s.tiles.map(t => ({...t, level:t.semantic?.level, scope:s.id, area:s.title, size:t.end-t.start})));
 const routines = blocks.filter(b => b.status !== "gap");
 const maintained = routines.filter(b => b.unit);
 const exact = maintained.filter(b => b.status === "match");
@@ -37,11 +37,24 @@ function explorer() {
   let scope = null, hits = [], selected = null, plotted = [];
   const map = $("map");
   const query = $("query");
-  const columnNames = {name:"Name", area:"Scope", start:"VMA range", size:"Bytes", unit:"Unit",compiler:"Compiler",status:"Status"};
+  const columnNames = {name:"Name", area:"Scope", level:"Understanding", start:"VMA range", size:"Bytes", unit:"Unit",compiler:"Compiler",status:"Status"};
   selectOptions("scope",scopes.map(s => [s.id,s.title]));
   selectOptions("status",Object.entries(labels));
   selectOptions("compiler",[...new Set(maintained.map(t => t.compiler))].sort().map(name => [name,name.toUpperCase()]));
-  $("legend").innerHTML = Object.keys(labels).map(k => key(colors[k],labels[k])).join("");
+  selectOptions("naming",Object.entries(naming));
+  selectOptions("level",Object.entries(levels));
+  selectOptions("subsystem",data.semantics.subsystems.map(r=>[r.name,r.name]));
+  let colorOf;
+  modes("map-mode",{binary:"Matching",semantic:"Understanding"},mode => {
+    const semantic = mode === "semantic";
+    colorOf = semantic ? semanticColor : b => colors[b.status];
+    query.placeholder = semantic ? "Name, address or contract" : "Name, address or unit";
+    const legend = semantic ? {...levels, outside:"Outside matching C"} : labels;
+    $("legend").innerHTML = Object.entries(legend).map(([k,label]) =>
+      key((semantic ? semanticColors : colors)[k],label)).join("");
+    // Change the palette in place so that size, keyboard selection and zoom survive.
+    for (const b of plotted) b.el.setAttribute("fill",colorOf(b));
+  });
 
   function detail(b) {
     if (!b) {
@@ -51,7 +64,7 @@ function explorer() {
     const info = b.unit ? `${file(b)} · ${esc(b.compiler.toUpperCase())}` :
       b.status === "gap" ? "Boundaries inside this range are unknown" : source(b.status === "sdk" ? "tools/progress_treemap.py" : "config/context.tsv", "Catalogue");
     $("detail").innerHTML = `<div class="row"><b>${esc(b.name)}</b>${key(colors[b.status], labels[b.status])}</div>
-      <small>${esc(b.area)} · ${interval(b)} · ${fmt(b.size)} B · ${info}</small>`;
+      <small>${esc(b.area)} · ${interval(b)} · ${fmt(b.size)} B · ${info}</small>${semanticDetail(b.semantic)}`;
   }
 
   function mark(b) {
@@ -72,8 +85,8 @@ function explorer() {
   function drawMap() {
     plotted = blocks.filter(b => !scope || b.scope === scope.id);
     const boxes = plotted.map((b,i) =>
-      rect(scope ? b.zoom : b.box, `class="tile" data-index="${i}" tabindex="-1" role="button" fill="${colors[b.status]}"
-        aria-label="${esc(b.area)} ${esc(b.name)}, ${hex(b.start)} to ${hex(b.end)}, ${b.size} bytes, ${labels[b.status]}"`));
+      rect(scope ? b.zoom : b.box, `class="tile" data-index="${i}" tabindex="-1" role="button" fill="${colorOf(b)}"
+        aria-label="${esc(b.area)} ${esc(b.name)}, ${hex(b.start)} to ${hex(b.end)}, ${b.size} bytes, ${labels[b.status]}${b.semantic ? ", "+levels[b.level]+", "+naming[b.semantic.naming]+" name" : ""}"`));
     map.innerHTML = `<svg viewBox="${data.map.join(" ")}" preserveAspectRatio="none" aria-label="Byte-weighted map. Arrow keys select intervals. Use the table below for small tiles.">
       ${boxes.join("")}${scope ? "" : scopes.map(s => rect(s.box, 'class="outline"')).join("")}
       <rect id="selected"/></svg>`;
@@ -121,20 +134,31 @@ function explorer() {
         <button data-sort="${k}">${name}${sort===k ? direction>0?' ↑':' ↓' : ''}</button></th>`).join("");
     $("hits").innerHTML = hits.slice(page*pageSize,(page+1)*pageSize).map((b,i) =>
       `<tr class="${b===selected ? 'chosen':''}"><td><button class="link" data-row="${page*pageSize+i}">${esc(b.name)}</button></td>
-        <td>${esc(b.area)}</td><td>${interval(b)}</td><td>${fmt(b.size)}</td>
+        <td>${esc(b.area)}</td>
+        <td>${b.semantic ? key(semanticColors[b.level],levels[b.level]) : "—"}</td>
+        <td>${interval(b)}</td><td>${fmt(b.size)}</td>
         <td>${b.unit ? file(b) : "—"}</td><td>${esc(b.compiler?.toUpperCase() || "—")}</td>
         <td>${key(colors[b.status],labels[b.status])}</td></tr>`
-    ).join("") || '<tr><td colspan="7">No results for this search.</td></tr>';
+    ).join("") || '<tr><td colspan="8">No results for this search.</td></tr>';
   }
 
   function update() {
     const term = query.value.trim().toLowerCase().replace(/^0x/,"");
     const address = /^[0-9a-f]{8}$/.test(term) ? parseInt(term,16) : null;
     const status = $("status").value, compiler = $("compiler").value;
+    const filters = ["level","naming","subsystem"].map(k=>[k,$(k).value]).filter(([,v])=>v);
+    // An exact symbol search must still locate a definition when other
+    // contracts mention it as a caller or dependency.
+    const isSymbol = b => b.name.toLowerCase() === term || b.semantic?.previous?.toLowerCase() === term;
+    const symbol = term && plotted.some(isSymbol);
     hits = plotted.filter(b => {
-      const fields = [b.name,b.scope,b.area,b.unit,b.compiler,b.status,labels[b.status],hex(b.start)];
+      const s = b.semantic;
+      const fields = [b.name,b.scope,b.area,b.unit,b.compiler,b.status,labels[b.status],hex(b.start),
+        s?.previous,s?.contract,s?.subsystem,s?.limits];
       const found = (!status || b.status===status) && (!compiler || b.compiler===compiler) &&
-        (address !== null ? b.start<=address && address<b.end : fields.join(" ").toLowerCase().includes(term));
+        filters.every(([k,v])=>s?.[k]===v) &&
+        (address !== null ? b.start<=address && address<b.end :
+          symbol ? isSymbol(b) : fields.join(" ").toLowerCase().includes(term));
       b.el.classList.toggle("dim",!found);
       b.el.setAttribute("aria-hidden",!found);
       return found;
@@ -161,12 +185,25 @@ function explorer() {
     drawMap();
     update();
   }
-  function reset() {
+  function reset(filter, value) {
     query.value = $("compiler").value = $("status").value = "";
+    $("naming").value = $("level").value = $("subsystem").value = "";
     sort = "size";
     direction = -1;
-    zoom("");
+    if (filter) {
+      $("status").value = "match";
+      $(filter).value = value;
+    }
+    $("map-mode").children[filter ? 1 : 0].click();
+    zoom(filter === "scope" ? value : "");
   }
+  $("semantics").onclick = e => {
+    const button = e.target.closest("[data-filter]");
+    if (!button) return;
+    reset(button.dataset.filter, button.dataset.value);
+    $("code").scrollIntoView();
+    $(button.dataset.filter).focus({preventScroll:true});
+  };
 
   $("rank-by").onchange = ranking;
   $("leaders").onclick = e => {
@@ -177,8 +214,9 @@ function explorer() {
     }
   };
   $("scope").onchange = e => zoom(e.target.value);
-  $("status").onchange = $("compiler").onchange = query.oninput = update;
-  $("reset").onclick = reset;
+  for (const id of ["status","compiler","level","naming","subsystem"]) $(id).onchange = update;
+  query.oninput = update;
+  $("reset").onclick = () => reset();
   $("columns").onclick = e => {
     const field = e.target.dataset.sort;
     if (!field) return;

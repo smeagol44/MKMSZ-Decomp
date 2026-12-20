@@ -14,9 +14,17 @@ python3 tools/tracker_data.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/tracker
 ```
 
-Open [the preview](http://127.0.0.1:8000/) or open `build/tracker/index.html` directly. Keep all six assets together. Never commit `build/`. For deterministic output set `SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)` in the generator's environment and omit `--github`. The preview includes working tree edits and shows the checkout SHA. Add new C files to the Git index before running it.
+Open [the preview](http://127.0.0.1:8000/) or open `build/tracker/index.html` directly. Keep all seven assets together. Never commit `build/`. For deterministic output set `SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)` in the generator's environment and omit `--github`. The preview includes working tree edits and shows the checkout SHA. Add new C files to the Git index before running it.
 
 Select a scope label, ranking row or scope menu to zoom. Search full hex addresses to find the containing half-open range in every applicable bank. Filters dim excluded areas without changing tile weights. Select a tile to retain the details and source link. Use arrow keys on the map to move through filtered entries in table order and Enter to reach the selected row. The explorer exposes the same intervals without needing to hit a tiny tile.
+
+## Semantic recovery
+
+The overview links to a separate semantic dashboard. Its denominator is the set of exact C matches, including the local queue once. The naming and understanding filters work independently. An assigned name can still lack a review. An address label can carry an established contract. Each function contributes its full byte extent to exactly one level. The group view covers reviewed subsystem membership, with all remaining functions in Unassigned. It does not estimate total subsystem size.
+
+Choose **Understanding** in the code map to recolor tiles without changing areas, filters, zoom or selection. Outside matching C has its own color. Select a function to see its scoped address, source, name provenance, previous spelling if applicable, contract, limits and evidence where available. The search includes previous names and contract text. Selecting a name category, evidence level or group in Semantic recovery starts a fresh map search.
+
+Use [the review standard](../docs/semantics.md) to add evidence and record a semantic checkpoint. The history starts with the first measured snapshot. An intake count of zero established or partial reviews says only that no entries had been recorded in this ledger yet. Matching history stays separate.
 
 ## Browser checks
 
@@ -27,20 +35,24 @@ python3 -m pip install playwright==1.55.0
 python3 tracker/browser_test.py
 ```
 
+For a local run without Google Chrome, use `python3 -m playwright install chromium --only-shell` and `TRACKER_BROWSER=chromium python3 tracker/browser_test.py`. CI uses Chrome.
+
 The test serves local files through intercepted requests under the repository subpath, rejects remote resource requests, checks console errors, keyboard and touch interactions, and opens the build offline. Layout captures stay under `build/screens`, outside the public directory.
 
 ## Data contract
 
-Schema 1 is emitted by [tracker_data.py](../tools/tracker_data.py) as `window.SNAPSHOT` in an external script. The page uses local classic scripts so file previews work without fetch. The generator validates the core fields on every build. Bump the schema and document a migration here for incompatible changes. Use null for an unobserved value. Counts of zero require an actual empty set or measured zero.
+Schema 1 is emitted by [tracker_data.py](../tools/tracker_data.py) as `window.SNAPSHOT` in an external script. The page uses local classic scripts so file previews work without fetch. The generator validates the core fields on every build. Bump the schema and document a migration here for incompatible changes. Generator 1.1 adds semantic fields. Rebuild all offline assets together when upgrading from 1.0. Use null for an unobserved value. Counts of zero require an actual empty set or measured zero.
 
 | Field | Meaning and authority |
 |---|---|
 | `schema_version`, `generator_version`, `repo`, `sha`, `committed`, `generated`, `published` | Contract and generator versions, Git source, UTC commit and generation times, merged-main build flag. Generation time is independent of verification time. |
 | `coverage`, `history` | `count` exact functions, `size` credited bytes and `total` mapped CPU bytes from [progress_dashboard](../tools/progress_dashboard.py). `maintained` counts all maintained C records. Each [milestone](../docs/progress-history.tsv) keeps its denominator and nullable PR. The last row must reconcile. Δ is the change from the previous row in ledger order, including negative changes. The first is a baseline. |
 | `scopes`, `map`, `composition` | [Canonical partition and layout](../tools/progress_treemap.py). Each tile is identified by scope ID and [start, end) in numeric VMAs. `box` and `zoom` are x, y, width, height in the map coordinate system. Status counts use bytes. Startup belongs to resident and appears in other mapped bytes. Only maintained matches earn credit, including the local SDK queue once. |
+| `semantics` | [Semantic measurements](../tools/semantics.py) supply function counts and matching bytes for each level, descriptive and address-based counts, groups by scope and subsystem, counts of documented types, fields and signatures, and [checkpoints](records/semantic-history.tsv) in ledger order. The history table shows the newest first. The named column always counts functions. |
+| `scopes[].tiles[].semantic` | Present only on exact matches. Review level, naming category, origin, subsystem, evidence path, behavior, limits and previous name are joined by scope and start. Descriptive names are project assignments. Neither a shared engine name nor an exact byte match authenticates an original symbol. |
 | `storage` | [Layout](../tools/layout.py) in bytes. CPU includes startup. Data includes resident data regions, overlay data tails and the file table. Resources include remaining file packages and audio banks. Header, boot and RSP include the named RSP windows. Fill and unknown remain separate. These are storage regions, independent of which build generated the bytes. |
 | `census`, `checks` | The reviewed [census](../config/census.json) total and SDK alias counts. Census byte sums, reviewed totals, digest **keys** and static graphics are checked here. Only the separate private workflow can recompute the census from media and verify compiled digests, growth and ROMs. |
-| `inventory`, `constraints`, `switches` | Tracked src files, manifest units and the exact func_XXXXXXXX pattern. Remaining labels are working names. The structured [constraints table](../docs/register-constraints.md) is joined by scope and address. Counts cover whole functions. Vector sizes are four bytes per [entry](../config/switches.tsv). |
+| `inventory`, `constraints`, `switches` | Tracked src files, manifest units and the legacy count of bare `func_XXXXXXXX` labels. The naming widget uses the broader semantic spelling test, including overlay prefixes. The structured [constraints table](../docs/register-constraints.md) is joined by scope and address. Counts cover whole functions. Vector sizes are four bytes per [entry](../config/switches.tsv). |
 | `pickup` | [Callbacks](records/callbacks.tsv) are the scoped name projection of the stock stage records. Add the six explicit entries from [progress.py](../tools/progress.py) and rejoin the manifest. [Task 5](../docs/task5.md) documents the bounded panel. With private inputs, compare the projection after `make census` using `cut -f10,11 build/pickups.tsv` and deduplicate the body by owner and name. |
 | `holds`, `pairs` | Read literal NOTES in [gap_audit.py](../tools/gap_audit.py) without importing a toolchain. [Trial sizes](records/trials.json) are scoped exclusive ranges from [Omega VI](../docs/omega6.md) and the [selector table](../docs/omega2-parameters.md). The original [PS1 panel](../ps1/panel.tsv) and [expansion](../ps1/task3/expansion.tsv) are historical. Current opportunities must fit wholly inside one unresolved range. Exclude overlaps and flag holds, including reservations. These are research leads only. |
 | `receipts` | [Historical evidence](records/evidence.json) records the tested revision, method, report or PR and results. Build keys are ROM variants. Test fields count unittest outcomes at the recorded run and UTC time. Refresh from the final summary of a completed run, never its job status alone. Audit fields count groups, sites or rejected units as labeled, with host columns ordered -m32, -m64. Behavioral and Midway rows link the campaign, method and limits to the report. Observation times are unknown unless stated. |

@@ -29,7 +29,7 @@ h1,h2,h3,h4,p {margin:0}
 h1 {font-size:23px;letter-spacing:-.85px;gap:10px;font-weight:700;white-space:nowrap}
 h1 svg {color:var(--ice)}
 h1 span {margin-left:4px;padding:3px 0 3px 14px;border-left:1px solid #344b64;color:var(--muted);text-transform:uppercase;font:600 11px system-ui;letter-spacing:2px}
-nav {align-self:stretch;gap:clamp(14px,2.4vw,36px)}
+nav {align-self:stretch;gap:clamp(12px,1.7vw,30px)}
 nav a {display:grid;align-items:center;color:#abc0d7;white-space:nowrap;font-size:13px;font-weight:550;border-bottom:2px solid transparent;padding:2px 0 0}
 nav a[aria-current],nav a:hover {color:var(--ice);border-color:var(--ice);height:100%;text-decoration:none}
 nav a {height:100%}
@@ -103,10 +103,13 @@ h4 {margin:14px 0 4px;font-size:13px}
 .search svg {position:absolute;left:10px;top:9px;width:16px;height:16px;stroke:var(--muted);stroke-width:1.6;fill:none}
 .search input {padding-left:32px;width:240px}
 #map-panel {display:flex;flex-direction:column}
+#semantic-filters {margin-top:12px;flex-wrap:wrap;gap:8px}
+#semantic-filters select {flex:1;min-width:115px}
+#semantic-filters #subsystem {flex:1.5;min-width:150px}
 #crumb {font-weight:600}
 .link {padding:0;min-height:0;background:transparent;border:none;color:var(--ice);font-size:inherit;text-align:left}
 .link:hover {text-decoration:underline}
-#map {position:relative;margin:14px 0;aspect-ratio:1200/560;min-height:300px;background:#09121e;flex:auto}
+#map {position:relative;margin:14px 0;aspect-ratio:1200/560;min-height:300px;background:#09121e;flex:none}
 #map svg {position:absolute;inset:0;width:100%;height:100%}
 .tile {stroke:#0a1d2c;stroke-width:.6;vector-effect:non-scaling-stroke;cursor:pointer}
 .tile.dim {opacity:.14;cursor:default}
@@ -117,6 +120,8 @@ h4 {margin:14px 0 4px;font-size:13px}
 #legend {flex-wrap:wrap;justify-content:flex-start;gap:6px 14px;color:#c3d2e6}
 #detail {margin-top:12px;border-top:1px solid var(--line);padding-top:11px;min-height:63px;font-size:12px;overflow-wrap:anywhere}
 #detail b {font-size:14px}
+#detail .keyline {gap:4px 13px;margin-top:7px}
+#detail p {color:#c9d7e7;margin:5px 0 0}
 #detail .row {flex-wrap:wrap;gap:6px}
 #detail small {display:block;margin-top:5px}
 #leaders,#ranges {display:grid;gap:8px;margin-top:12px}
@@ -137,7 +142,7 @@ tbody tr:hover, tr.chosen {background:#162b3d}
 .pagination {margin-top:13px;font-size:12px}
 .pagination span {margin:0 6px}
 #explorer td:first-child button {font:12px var(--mono)}
-#explorer td:nth-child(2),#explorer td:nth-child(5) {text-align:left}
+#explorer td:nth-child(2),#explorer td:nth-child(3),#explorer td:nth-child(6) {text-align:left}
 .range {display:flex;align-items:center;justify-content:space-between;gap:5px;padding:6px 0;font-size:12px;border-bottom:1px solid var(--line)}
 .range span {display:grid}
 .range b {font-weight:500;color:#d8e2f0}
@@ -162,6 +167,25 @@ details[open] summary {margin-bottom:10px}
 .note small {display:block;margin:4px 0}
 footer {margin:18px 0 38px;overflow-wrap:anywhere}
 footer .keyline {margin-top:16px;font-size:12px}
+#semantic-summary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:13px 20px;margin-top:14px;font-size:12px;border:1px solid #295066;background:linear-gradient(112deg,#122c3e,var(--panel));border-radius:10px}
+#semantic-summary:hover {border-color:var(--ice);text-decoration:none}
+#semantic-summary strong {font-size:14px}
+#semantic-summary span {color:#c7d7e7}
+#semantic-summary b {font-size:14px;color:var(--text);margin-right:3px}
+#recovery .changes {gap:12px;margin:10px 0 15px;color:var(--muted);font-size:12px}
+#recovery .changes b {display:block;color:var(--text);font-size:19px;letter-spacing:-.5px}
+#semantics .composition {margin-top:14px;font-size:13px;width:100%}
+#semantics .link {min-height:24px}
+#semantics .row {flex-wrap:wrap}
+#semantics th,#semantics td {padding-inline:5px;padding-block:6px}
+#semantics td:first-child,#semantics th:first-child {padding-left:0}
+#semantics td:last-child,#semantics th:last-child {padding-right:0}
+#semantics .scroll {max-height:352px}
+#semantics .scroll th {position:sticky;top:0;background:var(--panel)}
+#semantics .scroll .meter {height:3px;margin-top:4px}
+#understanding table {margin-top:9px}
+#understanding a,#contracts a {font-size:12px}
+#groups>.row {margin-top:8px}
 @media(max-width:1190px) {
   .wrap {width:96%}
   article,footer,#kpis article {padding:14px}
@@ -169,6 +193,12 @@ footer .keyline {margin-top:16px;font-size:12px}
   #kpis .caption {font-size:12px}
   .map-label {font-size:10px;padding:2px 4px}
   #filters {gap:5px}
+  #semantic-summary {display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px 14px}
+  #semantic-summary span:last-child {grid-column:span 2}
+  #semantics .grid {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #semantics .four {grid-column:span 3}
+  #semantics #contracts {grid-column:span 6}
+  #contracts .metrics {grid-template-columns:repeat(3,1fr);gap:20px}
   .modes button {padding:4px 7px}
   .section-head {margin-top:22px}
 }
@@ -219,6 +249,16 @@ footer .keyline {margin-top:16px;font-size:12px}
   #leaders,#ranges {grid-template-columns:1fr}
   #filters {display:grid;width:100%;grid-template-columns:1fr 1fr;gap:7px}
   #filters .search {grid-column:1/-1}
+  #semantic-filters {display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  #subsystem,#map-mode {grid-column:1/-1}
+  #semantic-filters select {min-width:0}
+  #map-mode button {flex:1}
+  #semantic-summary {display:grid;grid-template-columns:auto auto;justify-content:stretch}
+  #semantic-summary strong,#semantic-summary span:last-child {grid-column:1/-1}
+  #semantic-summary span {display:grid}
+  #semantic-summary span:last-child {grid-column:1/-1;display:block}
+  #contracts .metrics {grid-template-columns:1fr;gap:0}
+  #semantics .link {min-height:31px}
   #filters input {width:100%}
   select,input,button {min-height:38px}
   .search svg {top:11px}
@@ -236,9 +276,28 @@ footer .keyline {margin-top:16px;font-size:12px}
   .stat {font-size:22px}
   footer h3 {width:100%}
 }
+@media(max-width:570px) {
+  #semantics .scroll {max-height:390px}
+  #semantics .scroll thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #semantics .scroll tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px 0;border-bottom:1px solid var(--line);align-items:center}
+  #semantics .scroll td {white-space:normal;overflow-wrap:anywhere;border:0}
+  #semantics .scroll td:first-child {grid-column:1/-1}
+  #semantics .scroll td:nth-child(2) {grid-column:span 2}
+  #semantics .scroll td:nth-child(2),#semantics .scroll td:nth-child(4) {text-align:left;padding-left:0}
+  #semantics .scroll td:nth-child(5) {text-align:center}
+  #semantics .scroll td:nth-child(3) {padding-right:0}
+  #semantics .scroll td::before {color:var(--muted);font-size:11px;display:block;content:attr(data-label)}
+  #semantics .scroll td:nth-child(2) .meter {display:none}
+}
+@media(max-width:460px) {
+  nav {display:grid;grid-template-columns:repeat(3,1fr);height:auto;text-align:center}
+  nav a {padding:10px 0}
+}
 @media(max-width:385px) {
   h1 span {display:none}
   nav a {font-size:10px}
+  #understanding th,#understanding td,#understanding .key {font-size:10px}
+  #semantics #understanding th,#semantics #understanding td {padding-inline:2px}
   #kpis .caption svg {display:none}
   #kpis .value {font-size:21px}
   .wrap {width:95%}

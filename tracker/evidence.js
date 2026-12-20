@@ -37,9 +37,8 @@ function inventoryPanel() {
   const s = data.inventory, q = data.constraints;
   return stat(s.units,"maintained C units") +
     metrics([["Definitions in manifest",fmt(coverage.maintained)],["C files / headers",fmt(s.files)+" / "+fmt(s.headers)],
-      ["Single-function units",fmt(s.single)],["func_ + address",fmt(s.address)],
-      ["Other working names",fmt(coverage.maintained-s.address)]]) +
-    `<p>Working names do not establish original symbols.</p>` +
+      ["Single-function units",fmt(s.single)]]) +
+    `<p>See <a href="#semantics">naming and understanding</a> for exact functions.</p>` +
     (q ? `<h4>${source("docs/register-constraints.md","Compiler constraints")}</h4>
       <p>${q.count} functions · ${fmt(q.size)} B · ${percent(q.size,coverage.size)} of matching bytes by whole function.</p>
       ${Object.entries(q.reasons).map(([k,n])=>bar(esc(k),n,q.count,"var(--sdk)")).join("")}` : unknown);
@@ -212,5 +211,6 @@ $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
     ["config/functions.tsv","C manifest"],["config/layout.tsv","ROM layout"],["config/overlays.tsv","Overlays"],
     ["config/sdk.tsv","SDK"],["config/sdk_external.tsv","External SDK"],["config/context.tsv","Context"],
     ["docs/progress-history.tsv","Milestones"],["tools/progress_treemap.py","Partition"],["tracker/records/evidence.json","Receipts"],
+    ["docs/semantics.md","Semantic evidence"],["tracker/records/semantic-history.tsv","Semantic history"],
     ["docs/tracker.md","Maintenance"],["tracker/README.md","Data contract"]
   ].map(([p,label])=>source(p,label)).join("")}</div>`;

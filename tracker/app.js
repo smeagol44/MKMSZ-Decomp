@@ -159,6 +159,9 @@ function trend() {
   }
   function draw() {
     const w = chart.clientWidth, h = chart.clientHeight;
+    // A hidden chart can have zero width while capturing another section.
+    // ResizeObserver redraws it when the axis margins fit again.
+    if (w <= 62 || h <= 80) return;
     const left = unit === "size" ? 52 : 42, right = w - 10;
     const top = 12, bottom = h - 68;
     const maximum = Math.max(1, ...rows.map(r => r[unit]));
