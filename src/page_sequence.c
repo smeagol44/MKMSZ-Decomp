@@ -17,8 +17,8 @@ extern int field_8009A9C8, field_8009F6C0;
 extern Sequence field_8009F670;
 extern volatile u16 field_800BF2EE;
 extern byte field_802C1870[];
-extern void func_8001B928(void), func_80024138(void), func_800241B4(void);
-extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void draw_begin_frame(void), func_80024138(void), func_800241B4(void);
+extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void func_800615D8(short), func_8007F548(void), func_80080A88(int, int, int);
 extern void controller_isolate(void), controller_rejoin(void);
 
@@ -26,7 +26,7 @@ extern void controller_isolate(void), controller_rejoin(void);
 #define LINE sequence->pages[page].lines[i]
 #define DRAW_PAGE() \
     for (i = 0; i < sequence->pages[page].count; i++) \
-        func_8001CA88(LINE.text, LINE.x, LINE.y, 0, LINE.style, LINE.fieldC, LINE.field8)
+        glyph_draw_aligned_text(LINE.text, LINE.x, LINE.y, 0, LINE.style, LINE.fieldC, LINE.field8)
 
 void func_80024234(void)
 {
@@ -37,8 +37,8 @@ void func_80024234(void)
     field_8009A9C8 = 0;
     field_8009F6C0 = 1;
     controller_isolate();
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_800615D8(0);
     func_80080A88(sequence->sound, 1, (int)field_802C1870);
     for (page = 0; page < sequence->count; page++) {

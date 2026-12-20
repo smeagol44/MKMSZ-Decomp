@@ -1,6 +1,6 @@
 extern float sqrtf(float);
 
-int func_80071498(unsigned int x)
+int sqrt_unsigned_via_float(unsigned int x)
 {
     return (int)sqrtf((float)x);
 }

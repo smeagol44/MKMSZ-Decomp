@@ -17,7 +17,7 @@ int func_80035088(Actor *a, int margin)
     input.z += view_matrix.offset.z;
     xh = xlimit / 2;
     yh = ylimit / 2;
-    func_80024754(view_matrix.matrix, &input, &out);
+    transform_rotate_words(view_matrix.matrix, &input, &out);
     if ((int)a->field14 < 0) {
         if (out.x < -xh - margin) return 1;
     } else if ((int)a->field14 > 0) {

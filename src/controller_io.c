@@ -15,7 +15,7 @@ extern int field_800A0318, field_8009A5A4;
 extern short field_802C1118, field_8009AFF6, field_802C19F8, field_800EEB88, field_800BF310;
 extern u16 field_802909E4, field_800C1330, field_802C0FF8, field_802E7228;
 
-void func_800011C4(void)
+void display_request_schedule(void)
 {
     osSendMesg(field_802C1970, 4, 1);
 }

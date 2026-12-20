@@ -5,7 +5,7 @@
 #include "trigger_switch.h"
 
 /* The coordinates at 0x2C..0x34 are words 5..7 of the current frame
- * copied by func_80038488. The corresponding base is at 0x0C..0x14. */
+ * copied by scene_reverse_from_source. The corresponding base is at 0x0C..0x14. */
 typedef struct {
     int pad0[3];
     int base_x, base_y, base_z;

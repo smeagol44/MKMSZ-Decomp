@@ -267,7 +267,7 @@ int func_80035260(Actor *a)
     input.x += view_matrix.offset.x;
     input.y += view_matrix.offset.y;
     input.z += view_matrix.offset.z;
-    func_80024754(view_matrix.matrix, &input, &out);
+    transform_rotate_words(view_matrix.matrix, &input, &out);
     xlimit += 112;
     ylimit += 112;
     if ((out.x < 0 ? -out.x : out.x) > xlimit) return 1;

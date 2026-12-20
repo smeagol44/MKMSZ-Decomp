@@ -16,7 +16,7 @@ typedef struct {
 extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
-extern void func_80037CD0(int), func_8003BAF0(void);
+extern void func_80037CD0(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_8006FFC8(void), bridge_reset_pickups(void), bridge_802ED554(void);
@@ -176,5 +176,5 @@ void bridge_setup_stage_processes(void)
     controller_clone_alloc(0x16, func_80039564);
     controller_clone_alloc(0x15, bridge_run_lift_cycle);
     controller_clone_alloc(0x50, bridge_802ED554);
-    controller_clone_alloc(0x4D, func_8003BAF0);
+    controller_clone_alloc(0x4D, view_blend_process);
 }

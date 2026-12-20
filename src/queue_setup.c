@@ -16,7 +16,7 @@ extern void func_8008F450(int, Queue *, void *), func_8008B430(Queue *, void *, 
 extern int func_80087FEC(void), func_80088B10(int, int),
     func_80088DF0(int, int, void *, int, int);
 extern int func_80088B8C(int, int, int);
-extern void arena_cold_init(void), func_8001B55C(void),
+extern void arena_cold_init(void), draw_initialize_display(void),
     func_800615D8(int), func_80012E04(void);
 void func_8008ECA0(Queue *, void **, int);
 
@@ -38,7 +38,7 @@ int func_80002540(void)
 {
     field_80112014 = field_802C1C00;
     arena_cold_init();
-    func_8001B55C();
+    draw_initialize_display();
     func_800615D8(128);
     func_80012E04();
     return 0;

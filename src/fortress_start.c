@@ -2,20 +2,20 @@
 #include "action_calls.h"
 #include "actor_slots.h"
 
-extern int func_800707B4(int), func_80000A48(int);
+extern int func_800707B4(int), display_wait_for_swap_idle(int);
 extern void func_80016D1C(void), func_800798A8(void), func_8007F548(void);
 extern void func_8000E000(short), func_8000D940(void);
-extern void func_8001B928(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
+extern void draw_begin_frame(void), func_8001C8D0(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *func_80070710(void *, int, int);
 extern void func_80002DC8(byte *), func_80002DA8(int *);
-extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
+extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
-extern void func_80063E70(int), func_80063E90(void), func_80064788(void);
+extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
 extern void func_8004DBF0(void), func_80072800(void), func_80061678(void), func_80017024(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char), func_80080A88(int, int, int);
@@ -91,8 +91,8 @@ void func_8001205C(void)
     controller_wait(0x40);
     stage_id = 9;
     field_8009A9C8 = 3;
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_8001C8D0();
     if (!field_802E72C8) {
         if (g_stage_selector < 8) {
@@ -152,7 +152,7 @@ void func_8001205C(void)
         LOAD(0x44, first);
         LOAD(0x45, field_802E82B4);
         LOAD(0x48, second);
-        func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+        scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
         switch (g_stage_selector) {
         case 2:
             if (field_802E6E54 & 1) goto common;
@@ -176,11 +176,11 @@ common:
         LOAD(0x6B, first);
         LOAD(0x6C, field_802E82B4);
         LOAD(0x6F, second);
-        func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+        scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
     }
 
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     func_8000D080();
     list = &active_actors;
@@ -200,7 +200,7 @@ common:
         saved = field_8009A630;
         LOAD(0x68, extra);
         LOAD(0x69, field_800C271C);
-        func_80002588(extra, 0, &field_8011152C, field_802C1A00, field_802E82A0);
+        scene_link_tables(extra, 0, &field_8011152C, field_802C1A00, field_802E82A0);
         field_802C0DA0 = actor_alloc();
         actor_list_insert(field_802C0DA0, &active_actors);
         field_802C0DA0->render = 0x80;
@@ -220,9 +220,9 @@ common:
     field_80111E44[0] = (u32)player_actor->x - field_80111DF0[2] - ((u32)field_80111DF0[0] << 7);
     field_80111E44[1] = (u32)player_actor->y - field_8009A8E4 - field_80111DF0[3] - ((u32)field_80111DF0[1] << 7);
     field_80111E44[2] = (u32)player_actor->z - ((u32)view_scale << 8);
-    func_80063E70(0);
-    controller_clone_alloc(0x15, func_80063E90);
-    controller_clone_alloc(0x15, func_80064788);
+    scene_publish_layer_offsets(0);
+    controller_clone_alloc(0x15, scene_animate_layer_actor);
+    controller_clone_alloc(0x15, scene_update_layer_origins);
     for (i = 399; i >= 0; --i)
         field_801AE720[i].value = -1;
     controller_clone_alloc(0x70, func_80071500);
@@ -238,7 +238,7 @@ common:
     palette_upload(field_800B182C, 0x100, 0x8A, 0);
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
-    func_80000A48(0);
+    display_wait_for_swap_idle(0);
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
     controller_clone_alloc(0x15, func_80072800);

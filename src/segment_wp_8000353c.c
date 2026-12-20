@@ -1,48 +1,46 @@
-#include "actors.h"
+#include "scene_geometry.h"
 u32 arena_bump_alloc(u32 size);
 u32 arena_top_reallocate(u32 payload, u32 size);
-typedef struct { short x, y, z; } Vec3;
-typedef struct { short x, y, z; u16 w; } Vtx8;
-typedef struct { Vtx8 v[4]; u16 uv2, uv3; } Quad;
-Vec3 *func_8000353C(Quad *quads, int n, int *out_count)
-{
-    Vec3 *out;
-    Vec3 *dst;
-    Vec3 *q;
-    Vtx8 *v;
-    Quad *r;
-    int count, i, j, k;
 
-    out = (Vec3 *)arena_bump_alloc(n * sizeof(Vec3) * 4);
+SceneVertex *scene_index_face_vertices(RawFace *faces, int face_count, int *out_count)
+{
+    SceneVertex *out;
+    SceneVertex *candidate;
+    RawCorner *corner;
+    int count, vertex, slot, face;
+
+    out = (SceneVertex *)arena_bump_alloc(face_count * sizeof(SceneVertex) * 4);
     count = 0;
-    for (k = 0; k < n; k++) {
-        for (j = 0; j < 4; j++) {
-            v = &quads[k].v[j];
-            for (i = 0; i < count; i++) {
-                q = &out[i];
-                if (v->x == q->x && v->y == q->y && v->z == q->z) {
-                    v->x = i;
+    for (face = 0; face < face_count; face++) {
+        for (slot = 0; slot < 4; slot++) {
+            corner = &faces[face].corners[slot];
+            /* The first occurrence assigns the index used by every later face. */
+            for (vertex = 0; vertex < count; vertex++) {
+                candidate = &out[vertex];
+                if (corner->x == candidate->x && corner->y == candidate->y && corner->z == candidate->z) {
+                    corner->x = vertex;
                     break;
                 }
             }
-            if (i == count) {
-                out[count].x = v->x;
-                out[count].y = v->y;
-                out[count].z = v->z;
-                v->x = count;
+            if (vertex == count) {
+                out[count].x = corner->x;
+                out[count].y = corner->y;
+                out[count].z = corner->z;
+                corner->x = count;
                 count++;
             }
         }
-        quads[k].v[0].y = (quads[k].v[2].w & 0xFF) << 5;
-        quads[k].v[0].z = ((quads[k].v[2].w >> 8) & 0xFF) << 5;
-        quads[k].v[1].y = (quads[k].v[3].w & 0xFF) << 5;
-        quads[k].v[1].z = ((quads[k].v[3].w >> 8) & 0xFF) << 5;
-        quads[k].v[2].y = (quads[k].uv2 & 0xFF) << 5;
-        quads[k].v[2].z = ((quads[k].uv2 >> 8) & 0xFF) << 5;
-        quads[k].v[3].y = (quads[k].uv3 & 0xFF) << 5;
-        quads[k].v[3].z = ((quads[k].uv3 >> 8) & 0xFF) << 5;
+        /* Store S/T in units of 1/32 in the two remaining halfwords. */
+        faces[face].corners[0].y = (faces[face].corners[2].value & 0xFF) << 5;
+        faces[face].corners[0].z = ((faces[face].corners[2].value >> 8) & 0xFF) << 5;
+        faces[face].corners[1].y = (faces[face].corners[3].value & 0xFF) << 5;
+        faces[face].corners[1].z = ((faces[face].corners[3].value >> 8) & 0xFF) << 5;
+        faces[face].corners[2].y = (faces[face].uv2 & 0xFF) << 5;
+        faces[face].corners[2].z = ((faces[face].uv2 >> 8) & 0xFF) << 5;
+        faces[face].corners[3].y = (faces[face].uv3 & 0xFF) << 5;
+        faces[face].corners[3].z = ((faces[face].uv3 >> 8) & 0xFF) << 5;
     }
-    arena_top_reallocate((u32)out, count * sizeof(Vec3));
+    arena_top_reallocate((u32)out, count * sizeof(SceneVertex));
     *out_count = count;
     return out;
 }

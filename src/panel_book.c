@@ -11,7 +11,7 @@ extern byte *field_80291C10;
 extern byte field_802C1870[];
 extern void func_80002DC8(byte *);
 extern void func_8000D080(void);
-extern void func_8001B928(void);
+extern void draw_begin_frame(void);
 extern void func_8001C98C(void);
 extern void func_800615D8(short v);
 extern int file_unpacked_size(int i);
@@ -57,8 +57,8 @@ void func_80023A98(short id)
         arena_rewind(data);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
-        func_8001B928();
-        func_8001B928();
+        draw_begin_frame();
+        draw_begin_frame();
         func_800615D8(0x80);
 
         /* Earlier entries with the same file share the payload.

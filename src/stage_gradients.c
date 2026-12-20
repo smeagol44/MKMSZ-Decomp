@@ -13,8 +13,8 @@ extern int field_8009FBF0;
 extern int field_800BF304;
 extern short field_800C255A;
 extern u16 field_802ECE18;
-extern void func_8001EAE4(int key);
-extern Prim *func_8002018C(void);
+extern void draw_submit_by_texture(int key);
+extern Prim *draw_peek_node(void);
 extern int stage_id;
 extern int field_8009F6C0;
 
@@ -45,7 +45,7 @@ void func_8001B57C(void)
         (field_802ECE18 < 26 || field_802ECE18 > 27) && field_802ECE18 != 7)
         return;
     if (stage_id == 1) {
-        p = func_8002018C();
+        p = draw_peek_node();
         p->field48 = 1;
         p->field50 = 0x0C084000;
         top = -120;
@@ -61,9 +61,9 @@ void func_8001B57C(void)
         bottom = top - (u32)offset;
         VERTEX(2, 160, bottom);
         VERTEX(3, -160, bottom);
-        func_8001EAE4(0x3FF);
+        draw_submit_by_texture(0x3FF);
 
-        p = func_8002018C();
+        p = draw_peek_node();
         p->field48 = 1;
         p->field50 = 0x0C084000;
         p->field4E = 2;
@@ -78,6 +78,6 @@ void func_8001B57C(void)
         VERTEX(1, 160, top);
         VERTEX(2, 160, 120);
         VERTEX(3, -160, 120);
-        func_8001EAE4(0x3FF);
+        draw_submit_by_texture(0x3FF);
     }
 }

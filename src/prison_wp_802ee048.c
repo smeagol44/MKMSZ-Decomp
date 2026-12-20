@@ -12,7 +12,7 @@ typedef struct {
 } RegionPair;
 extern Region *field_80111FF8;
 extern RegionPair D_802F2400[];
-extern void func_800382DC(int, int);
+extern void scene_advance_from_source(int, int);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 void func_802EE048(void)
@@ -46,7 +46,7 @@ void func_802EE048(void)
                     field_80111FF8[336].field44 = 15 - (d >> 5);
                 }
             }
-            func_800382DC(D_802F2400[i].index, D_802F2400[i].arg);
+            scene_advance_from_source(D_802F2400[i].index, D_802F2400[i].arg);
         }
         controller_wait(6);
     }

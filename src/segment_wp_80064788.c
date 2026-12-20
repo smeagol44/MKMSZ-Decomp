@@ -9,7 +9,7 @@ extern byte *field_80111EA8;
 extern int *field_801AF418;
 extern void controller_wait(int ticks);
 
-void func_80064788(void)
+void scene_update_layer_origins(void)
 {
     int *offsets = field_801AF418;
     int i;

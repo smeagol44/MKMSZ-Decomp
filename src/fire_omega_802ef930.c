@@ -10,7 +10,7 @@ typedef struct {
 } Region;
 extern Region *field_80111FF8;
 extern short field_802F10E0[], field_802F1110[];
-extern int func_8003823C(int id), func_800382DC(int id, int other);
+extern int scene_advance_frame(int id), scene_advance_from_source(int id, int other);
 
 #define REGION(table) field_80111FF8[table[i]]
 #define INIT(table) \
@@ -32,12 +32,12 @@ void func_802EF930(void)
         g_current_controller->records = (struct Pickup *)0xDEAF;
         g_current_controller->args[0] = 0xDEAF;
         g_current_controller->args[1] = 0xDEAF;
-        func_8003823C(0x5A);
-        func_8003823C(0x88);
+        scene_advance_frame(0x5A);
+        scene_advance_frame(0x88);
         for (i = 1; field_802F10E0[i] != -1; i++)
-            func_800382DC(field_802F10E0[i], 0x5A);
+            scene_advance_from_source(field_802F10E0[i], 0x5A);
         for (i = 1; field_802F1110[i] != -1; i++)
-            func_800382DC(field_802F1110[i], 0x88);
+            scene_advance_from_source(field_802F1110[i], 0x88);
         controller_wait(2);
     }
 }

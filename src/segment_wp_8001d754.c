@@ -1,15 +1,14 @@
-extern unsigned short field_800C1F80[];
-typedef struct { unsigned char pad[4]; unsigned char r, g, b, a; unsigned char pad2[8]; } Light;
-typedef struct { unsigned char pad[0x10]; Light l[4]; } Lights;
-void func_8001D754(void *arg)
+#include "draw_queue.h"
+extern u16 field_800C1F80[];
+
+void draw_scale_node_rgb(DrawNode *node)
 {
-    Lights *p = arg;
     int i;
-    int s = field_800C1F80[0];
+    int brightness = field_800C1F80[0];
     for (i = 0; i < 4; i++) {
-        int r = p->l[i].r, g = p->l[i].g, b = p->l[i].b;
-        p->l[i].r = (r * s) / 128;
-        p->l[i].g = (g * s) / 128;
-        p->l[i].b = (b * s) / 128;
+        int r = node->vertices[i].r, g = node->vertices[i].g, b = node->vertices[i].b;
+        node->vertices[i].r = (r * brightness) / DRAW_RGB_UNITY;
+        node->vertices[i].g = (g * brightness) / DRAW_RGB_UNITY;
+        node->vertices[i].b = (b * brightness) / DRAW_RGB_UNITY;
     }
 }

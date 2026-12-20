@@ -1,7 +1,7 @@
 #include "save_buffer.h"
 #include "action_calls.h"
 extern void func_80073CEC(byte *, int, int, int, int);
-extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800B20B4[], field_800B15B0[], field_800AEF2C[], field_800AEF48[];
 extern byte field_800AEC94[], field_800AECA8[];
 extern int func_8003C2A0(void), func_8003C5CC(void), func_80079F04(void);
@@ -22,8 +22,8 @@ int func_80079C88(Controller *c)
             func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
             func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
             func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-            func_8001CA88(field_800AEF2C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
-            func_8001CA88(field_800AEF48, 160, 90, -1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEF2C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEF48, 160, 90, -1, field_800B15B0, 0x3DF, 1);
             controller_wait(1);
             remaining--;
         } while (remaining != -1);
@@ -34,8 +34,8 @@ int func_80079C88(Controller *c)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AEC94, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AECA8, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEC94, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AECA8, 160, 90, 1, field_800B15B0, 0x3DF, 1);
         controller_wait(1);
         remaining--;
     } while (remaining != -1);

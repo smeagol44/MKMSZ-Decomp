@@ -29,23 +29,23 @@
 <rect class="tile" x="254.93470" y="337.99779" width="39.82813" height="72.38089" fill="#36b89a"><title>pickup_manager · global · 0x80038ACC–0x80039564 · 2,712 bytes · Matching C · manager</title></rect>
 <rect class="tile" x="294.76283" y="100.00000" width="67.97186" height="40.72264" fill="#36b89a"><title>func_80067DF0 · global · 0x80067DF0–0x8006881C · 2,604 bytes · Matching C · earth_approach</title></rect>
 <rect class="tile" x="294.76283" y="140.72264" width="67.97186" height="39.97199" fill="#39495d"><title>Unresolved range · global · 0x80019228–0x80019C24 · 2,556 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="362.73469" y="100.00000" width="66.54920" height="40.44315" fill="#36b89a"><title>func_8001F7A8 · global · 0x8001F7A8–0x8002018C · 2,532 bytes · Matching C · draw_nodes</title></rect>
+<rect class="tile" x="362.73469" y="100.00000" width="66.54920" height="40.44315" fill="#36b89a"><title>draw_emit_texture_rect · global · 0x8001F7A8–0x8002018C · 2,532 bytes · Matching C · draw_nodes</title></rect>
 <rect class="tile" x="362.73469" y="140.44315" width="66.54920" height="40.25148" fill="#39495d"><title>Unresolved range · global · 0x800304C0–0x80030E98 · 2,520 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="294.76283" y="180.69463" width="69.68688" height="38.37812" fill="#36b89a"><title>func_8000FF28 · global · 0x8000FF28–0x800108FC · 2,516 bytes · Matching C · stage_start</title></rect>
-<rect class="tile" x="294.76283" y="219.07275" width="69.68688" height="36.97479" fill="#36b89a"><title>func_8001DC00 · global · 0x8001DC00–0x8001E578 · 2,424 bytes · Matching C · sprite_bands</title></rect>
+<rect class="tile" x="294.76283" y="219.07275" width="69.68688" height="36.97479" fill="#36b89a"><title>draw_project_sprite_bands · global · 0x8001DC00–0x8001E578 · 2,424 bytes · Matching C · sprite_bands</title></rect>
 <rect class="tile" x="364.44970" y="180.69463" width="64.83419" height="38.16832" fill="#39495d"><title>Unresolved range · global · 0x80023180–0x80023A98 · 2,328 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="364.44970" y="218.86294" width="64.83419" height="37.18460" fill="#36b89a"><title>func_80011780 · global · 0x80011780–0x8001205C · 2,268 bytes · Matching C · stage_start_w1</title></rect>
 <rect class="tile" x="429.28389" y="100.00000" width="66.06679" height="36.29777" fill="#36b89a"><title>func_80078C40 · global · 0x80078C40–0x80079510 · 2,256 bytes · Matching C · pad_menus</title></rect>
 <rect class="tile" x="429.28389" y="136.29777" width="66.06679" height="35.78291" fill="#39495d"><title>Unresolved range · global · 0x80061700–0x80061FB0 · 2,224 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="495.35068" y="100.00000" width="61.99661" height="36.41755" fill="#39495d"><title>Unresolved range · global · 0x8008CEC4–0x8008D710 · 2,124 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="495.35068" y="136.41755" width="61.99661" height="35.66314" fill="#36b89a"><title>func_80002588 · global · 0x80002588–0x80002DA8 · 2,080 bytes · Matching C · scene_parser</title></rect>
+<rect class="tile" x="495.35068" y="136.41755" width="61.99661" height="35.66314" fill="#36b89a"><title>scene_link_tables · global · 0x80002588–0x80002DA8 · 2,080 bytes · Matching C · scene_parser</title></rect>
 <rect class="tile" x="429.28389" y="172.08068" width="52.05582" height="42.06511" fill="#39495d"><title>Unresolved range · global · 0x80089BB4–0x8008A3C0 · 2,060 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="429.28389" y="214.14579" width="52.05582" height="41.90175" fill="#36b89a"><title>func_8000E800 · global · 0x8000E800–0x8000F004 · 2,052 bytes · Matching C · stage_start</title></rect>
 <rect class="tile" x="481.33971" y="172.08068" width="76.00758" height="28.36189" fill="#39495d"><title>Unresolved range · global · 0x8005F6D0–0x8005FEBC · 2,028 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="481.33971" y="200.44257" width="38.15672" height="55.60497" fill="#36b89a"><title>func_8000F004 · global · 0x8000F004–0x8000F7D0 · 1,996 bytes · Matching C · stage_start</title></rect>
 <rect class="tile" x="519.49643" y="200.44257" width="37.85086" height="55.60497" fill="#36b89a"><title>func_80035578 · global · 0x80035578–0x80035D34 · 1,980 bytes · Matching C · continue_panel</title></rect>
-<rect class="tile" x="294.76283" y="256.04754" width="53.05134" height="39.59266" fill="#36b89a"><title>func_8001ED00 · global · 0x8001ED00–0x8001F4B8 · 1,976 bytes · Matching C · draw_nodes</title></rect>
-<rect class="tile" x="294.76283" y="295.64020" width="53.05134" height="38.71104" fill="#36b89a"><title>func_80019C24 · global · 0x80019C24–0x8001A3B0 · 1,932 bytes · Matching C · scene_tree</title></rect>
+<rect class="tile" x="294.76283" y="256.04754" width="53.05134" height="39.59266" fill="#36b89a"><title>draw_emit_textured_quad · global · 0x8001ED00–0x8001F4B8 · 1,976 bytes · Matching C · draw_nodes</title></rect>
+<rect class="tile" x="294.76283" y="295.64020" width="53.05134" height="38.71104" fill="#36b89a"><title>scene_draw_camera_leaf · global · 0x80019C24–0x8001A3B0 · 1,932 bytes · Matching C · scene_tree</title></rect>
 <rect class="tile" x="347.81417" y="256.04754" width="77.70365" height="26.15595" fill="#39495d"><title>Unresolved range · global · 0x80064010–0x80064788 · 1,912 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="347.81417" y="282.20350" width="38.89259" height="52.14775" fill="#36b89a"><title>func_800108FC · global · 0x800108FC–0x80011070 · 1,908 bytes · Matching C · stage_start</title></rect>
 <rect class="tile" x="386.70676" y="282.20350" width="38.81106" height="52.14775" fill="#39495d"><title>Unresolved range · global · 0x80060E68–0x800615D8 · 1,904 bytes · Unresolved / other mapped bytes</title></rect>
@@ -53,7 +53,7 @@
 <rect class="tile" x="294.76283" y="372.44550" width="52.79415" height="37.93318" fill="#39495d"><title>Unresolved range · global · 0x80060100–0x8006085C · 1,884 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="347.55697" y="334.35124" width="26.28522" height="76.02743" fill="#36b89a"><title>func_8000F7D0 · global · 0x8000F7D0–0x8000FF28 · 1,880 bytes · Matching C · stage_start</title></rect>
 <rect class="tile" x="373.84219" y="334.35124" width="51.67563" height="38.09600" fill="#36b89a"><title>func_80041E54 · global · 0x80041E54–0x80042590 · 1,852 bytes · Matching C · segment_8004_w3</title></rect>
-<rect class="tile" x="373.84219" y="372.44724" width="51.67563" height="37.93143" fill="#36b89a"><title>func_8001CA88 · global · 0x8001CA88–0x8001D1BC · 1,844 bytes · Matching C · glyph_text</title></rect>
+<rect class="tile" x="373.84219" y="372.44724" width="51.67563" height="37.93143" fill="#36b89a"><title>glyph_draw_aligned_text · global · 0x8001CA88–0x8001D1BC · 1,844 bytes · Matching C · glyph_text</title></rect>
 <rect class="tile" x="425.51782" y="256.04754" width="53.02216" height="36.64738" fill="#39495d"><title>Unresolved range · global · 0x8003B340–0x8003BA64 · 1,828 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="425.51782" y="292.69492" width="53.02216" height="36.56718" fill="#36b89a"><title>func_8000E0E0 · global · 0x8000E0E0–0x8000E800 · 1,824 bytes · Matching C · stage_start</title></rect>
 <rect class="tile" x="478.53998" y="256.04754" width="26.30782" height="73.21456" fill="#39495d"><title>Unresolved range · global · 0x80045774–0x80045E88 · 1,812 bytes · Unresolved / other mapped bytes</title></rect>
@@ -78,7 +78,7 @@
 <rect class="tile" x="122.22211" y="483.03952" width="38.41558" height="41.17368" fill="#36b89a"><title>func_80065668 · global · 0x80065668–0x80065C38 · 1,488 bytes · Matching C · debug_opponent</title></rect>
 <rect class="tile" x="83.49673" y="524.21320" width="39.42523" height="39.79571" fill="#39495d"><title>Unresolved range · global · 0x800469B0–0x80046F74 · 1,476 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="122.92196" y="524.21320" width="37.71573" height="39.79571" fill="#36b89a"><title>func_8006D694 · global · 0x8006D694–0x8006DC18 · 1,412 bytes · Matching C · stage_exits</title></rect>
-<rect class="tile" x="160.63769" y="410.37868" width="56.05659" height="26.32006" fill="#36b89a"><title>func_8001E578 · global · 0x8001E578–0x8001EAE4 · 1,388 bytes · Matching C · sprite_bands</title></rect>
+<rect class="tile" x="160.63769" y="410.37868" width="56.05659" height="26.32006" fill="#36b89a"><title>draw_sprite_rect_bands · global · 0x8001E578–0x8001EAE4 · 1,388 bytes · Matching C · sprite_bands</title></rect>
 <rect class="tile" x="160.63769" y="436.69874" width="28.02829" height="52.03332" fill="#36b89a"><title>func_80008EC4 · global · 0x80008EC4–0x80009420 · 1,372 bytes · Matching C · decision_ranges</title></rect>
 <rect class="tile" x="188.66598" y="436.69874" width="28.02829" height="52.03332" fill="#36b89a"><title>decode_fighter_image_blocks · global · 0x80065E00–0x8006635C · 1,372 bytes · Matching C · fighter_decoder</title></rect>
 <rect class="tile" x="216.69428" y="410.37868" width="36.92789" height="39.26305" fill="#36b89a"><title>func_8007816C · global · 0x8007816C–0x800786C0 · 1,364 bytes · Matching C · pad_menus</title></rect>
@@ -98,7 +98,7 @@
 <rect class="tile" x="57.99195" y="604.16463" width="33.56303" height="39.65220" fill="#36b89a"><title>func_8007BC44 · global · 0x8007BC44–0x8007C128 · 1,252 bytes · Matching C · pad_menus</title></rect>
 <rect class="tile" x="91.55498" y="564.00892" width="33.08489" height="39.96821" fill="#36b89a"><title>func_800507D0 · global · 0x800507D0–0x80050CAC · 1,244 bytes · Matching C · launch_reactions</title></rect>
 <rect class="tile" x="124.63988" y="564.00892" width="33.08489" height="39.96821" fill="#39495d"><title>Unresolved range · global · 0x80083694–0x80083B70 · 1,244 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="91.55498" y="603.97713" width="33.08489" height="39.83970" fill="#36b89a"><title>func_8001ACF4 · global · 0x8001ACF4–0x8001B1CC · 1,240 bytes · Matching C · scene_clipped</title></rect>
+<rect class="tile" x="91.55498" y="603.97713" width="33.08489" height="39.83970" fill="#36b89a"><title>scene_emit_clipped_faces · global · 0x8001ACF4–0x8001B1CC · 1,240 bytes · Matching C · scene_clipped</title></rect>
 <rect class="tile" x="124.63988" y="603.97713" width="33.08489" height="39.83970" fill="#36b89a"><title>func_80027878 · global · 0x80027878–0x80027D50 · 1,240 bytes · Matching C · stage_path</title></rect>
 <rect class="tile" x="24.00000" y="643.81683" width="34.09911" height="38.40535" fill="#36b89a"><title>player_fall_transition · global · 0x800361E4–0x800366B4 · 1,232 bytes · Matching C · fall_transition</title></rect>
 <rect class="tile" x="58.09911" y="643.81683" width="33.65626" height="38.40535" fill="#36b89a"><title>func_80071500 · global · 0x80071500–0x800719C0 · 1,216 bytes · Matching C · enemy_commands</title></rect>
@@ -135,7 +135,7 @@
 <rect class="tile" x="393.89191" y="410.37868" width="32.46666" height="30.90712" fill="#36b89a"><title>func_800321D0 · global · 0x800321D0–0x80032580 · 944 bytes · Matching C · reaction_motion</title></rect>
 <rect class="tile" x="360.59983" y="441.28579" width="22.01325" height="45.39079" fill="#36b89a"><title>func_8001B57C · global · 0x8001B57C–0x8001B928 · 940 bytes · Matching C · stage_gradients</title></rect>
 <rect class="tile" x="382.61308" y="441.28579" width="43.74549" height="22.74399" fill="#36b89a"><title>func_800749E8 · global · 0x800749E8–0x80074D90 · 936 bytes · Matching C · panel_bar</title></rect>
-<rect class="tile" x="382.61308" y="464.02978" width="43.74549" height="22.64679" fill="#36b89a"><title>func_8003BAF0 · global · 0x8003BAF0–0x8003BE94 · 932 bytes · Matching C · segment_wp_8003baf0</title></rect>
+<rect class="tile" x="382.61308" y="464.02978" width="43.74549" height="22.64679" fill="#36b89a"><title>view_blend_process · global · 0x8003BAF0–0x8003BE94 · 932 bytes · Matching C · segment_wp_8003baf0</title></rect>
 <rect class="tile" x="290.55005" y="486.67658" width="31.44724" height="31.36819" fill="#36b89a"><title>func_800228B8 · global · 0x800228B8–0x80022C58 · 928 bytes · Matching C · scroll_panels</title></rect>
 <rect class="tile" x="321.99729" y="486.67658" width="31.44724" height="31.36819" fill="#36b89a"><title>func_80068DC4 · global · 0x80068DC4–0x80069164 · 928 bytes · Matching C · earth_attack</title></rect>
 <rect class="tile" x="290.55005" y="518.04477" width="21.02551" height="46.71427" fill="#36b89a"><title>func_80069A20 · global · 0x80069A20–0x80069DBC · 924 bytes · Matching C · earth_grab</title></rect>
@@ -145,7 +145,7 @@
 <rect class="tile" x="378.10664" y="486.67658" width="24.44765" height="39.65353" fill="#7796bd"><title>osPfsAllocateFile · global · 0x8008B7D0–0x8008BB60 · 912 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="402.55428" y="486.67658" width="23.80429" height="39.65353" fill="#36b89a"><title>func_80037CD0 · global · 0x80037CD0–0x80038048 · 888 bytes · Matching C · texture_groups</title></rect>
 <rect class="tile" x="353.44453" y="526.33011" width="24.34156" height="38.42894" fill="#36b89a"><title>func_80002DC8 · global · 0x80002DC8–0x80003138 · 880 bytes · Matching C · texture_table</title></rect>
-<rect class="tile" x="377.78610" y="526.33011" width="24.34156" height="38.42894" fill="#36b89a"><title>func_8001B1CC · global · 0x8001B1CC–0x8001B53C · 880 bytes · Matching C · scene_faces</title></rect>
+<rect class="tile" x="377.78610" y="526.33011" width="24.34156" height="38.42894" fill="#36b89a"><title>scene_emit_alpha_faces · global · 0x8001B1CC–0x8001B53C · 880 bytes · Matching C · scene_faces</title></rect>
 <rect class="tile" x="402.12766" y="526.33011" width="24.23092" height="38.42894" fill="#39495d"><title>Unresolved range · global · 0x80047E10–0x8004817C · 876 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="426.35857" y="410.37868" width="30.13408" height="30.75974" fill="#36b89a"><title>func_8000C994 · global · 0x8000C994–0x8000CCFC · 872 bytes · Matching C · decision_tables</title></rect>
 <rect class="tile" x="456.49265" y="410.37868" width="30.13408" height="30.75974" fill="#36b89a"><title>func_8002F264 · global · 0x8002F264–0x8002F5CC · 872 bytes · Matching C · actor_spawn</title></rect>
@@ -175,8 +175,8 @@
 <rect class="tile" x="331.68526" y="564.75904" width="20.35447" height="39.89861" fill="#36b89a"><title>func_8003A694 · global · 0x8003A694–0x8003A990 · 764 bytes · Matching C · geometry_motion</title></rect>
 <rect class="tile" x="290.55005" y="604.65765" width="20.60501" height="39.20712" fill="#36b89a"><title>func_8002F5CC · global · 0x8002F5CC–0x8002F8C4 · 760 bytes · Matching C · approach_loops</title></rect>
 <rect class="tile" x="311.15505" y="604.65765" width="20.49656" height="39.20712" fill="#39495d"><title>Unresolved range · global · 0x80048228–0x8004851C · 756 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="331.65161" y="604.65765" width="20.38811" height="39.20712" fill="#36b89a"><title>func_8001B928 · global · 0x8001B928–0x8001BC18 · 752 bytes · Matching C · draw_start</title></rect>
-<rect class="tile" x="352.03972" y="564.75904" width="23.39904" height="34.16205" fill="#36b89a"><title>func_8001F4B8 · global · 0x8001F4B8–0x8001F7A8 · 752 bytes · Matching C · draw_nodes</title></rect>
+<rect class="tile" x="331.65161" y="604.65765" width="20.38811" height="39.20712" fill="#36b89a"><title>draw_begin_frame · global · 0x8001B928–0x8001BC18 · 752 bytes · Matching C · draw_start</title></rect>
+<rect class="tile" x="352.03972" y="564.75904" width="23.39904" height="34.16205" fill="#36b89a"><title>draw_emit_untextured_quad · global · 0x8001F4B8–0x8001F7A8 · 752 bytes · Matching C · draw_nodes</title></rect>
 <rect class="tile" x="375.43876" y="564.75904" width="23.39904" height="34.16205" fill="#39495d"><title>Unresolved range · global · 0x8004FA74–0x8004FD64 · 752 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="398.83781" y="564.75904" width="23.39904" height="34.16205" fill="#36b89a"><title>func_80069730 · global · 0x80069730–0x80069A20 · 752 bytes · Matching C · player_throws</title></rect>
 <rect class="tile" x="352.03972" y="598.92109" width="35.19317" height="22.59266" fill="#7796bd"><title>__osViSwapContext · global · 0x8008AE30–0x8008B11C · 748 bytes · Catalogued SDK (not matching C credit)</title></rect>
@@ -190,13 +190,13 @@
 <rect class="tile" x="310.98999" y="682.14041" width="20.43994" height="37.85959" fill="#39495d"><title>Unresolved range · global · 0x80044CB4–0x80044F8C · 728 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="331.42992" y="682.14041" width="20.43994" height="37.85959" fill="#39495d"><title>Unresolved range · global · 0x80060A3C–0x80060D14 · 728 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="351.86986" y="643.86477" width="23.54190" height="32.87108" fill="#7796bd"><title>__osPfsRWInode · global · 0x800943C4–0x8009469C · 728 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="375.41175" y="643.86477" width="23.41255" height="32.87108" fill="#36b89a"><title>func_8001A60C · global · 0x8001A60C–0x8001A8E0 · 724 bytes · Matching C · scene_layers</title></rect>
+<rect class="tile" x="375.41175" y="643.86477" width="23.41255" height="32.87108" fill="#36b89a"><title>scene_draw_layer_sprites · global · 0x8001A60C–0x8001A8E0 · 724 bytes · Matching C · scene_layers</title></rect>
 <rect class="tile" x="398.82430" y="643.86477" width="23.41255" height="32.87108" fill="#36b89a"><title>func_80024234 · global · 0x80024234–0x80024508 · 724 bytes · Matching C · page_sequence</title></rect>
 <rect class="tile" x="351.86986" y="676.73585" width="35.18350" height="21.63207" fill="#36b89a"><title>func_8007E050 · global · 0x8007E050–0x8007E31C · 716 bytes · Matching C · audio_8007E050</title></rect>
 <rect class="tile" x="351.86986" y="698.36793" width="35.18350" height="21.63207" fill="#36b89a"><title>func_8007E90C · global · 0x8007E90C–0x8007EBD8 · 716 bytes · Matching C · audio_8007E90C</title></rect>
 <rect class="tile" x="387.05335" y="676.73585" width="35.18350" height="21.63207" fill="#36b89a"><title>func_80088E40 · global · 0x80088E40–0x8008910C · 716 bytes · Matching C · audio_80088E40</title></rect>
 <rect class="tile" x="387.05335" y="698.36793" width="35.18350" height="21.63207" fill="#39495d"><title>Unresolved range · global · 0x80093124–0x800933F0 · 716 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="422.23685" y="564.75904" width="22.83759" height="33.14011" fill="#36b89a"><title>func_8000060C · global · 0x8000060C–0x800008D4 · 712 bytes · Matching C · display_setup</title></rect>
+<rect class="tile" x="422.23685" y="564.75904" width="22.83759" height="33.14011" fill="#36b89a"><title>display_setup_tasks · global · 0x8000060C–0x800008D4 · 712 bytes · Matching C · display_setup</title></rect>
 <rect class="tile" x="445.07443" y="564.75904" width="22.83759" height="33.14011" fill="#36b89a"><title>func_80046318 · global · 0x80046318–0x800465E0 · 712 bytes · Matching C · combat_pulses</title></rect>
 <rect class="tile" x="467.91202" y="564.75904" width="22.70928" height="33.14011" fill="#39495d"><title>Unresolved range · global · 0x80056A8C–0x80056D50 · 708 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="422.23685" y="597.89915" width="34.38650" height="21.88615" fill="#36b89a"><title>func_8005E530 · global · 0x8005E530–0x8005E7F4 · 708 bytes · Matching C · debris_processes</title></rect>
@@ -221,7 +221,7 @@
 <rect class="tile" x="486.50794" y="661.47831" width="35.63499" height="19.68754" fill="#39495d"><title>Unresolved range · global · 0x8006BE3C–0x8006C0D0 · 660 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="522.14293" y="641.67145" width="35.20435" height="19.80759" fill="#36b89a"><title>func_80085728 · global · 0x80085728–0x800859B8 · 656 bytes · Matching C · audio_80085728</title></rect>
 <rect class="tile" x="522.14293" y="661.47904" width="35.20435" height="19.68681" fill="#39495d"><title>Unresolved range · global · 0x80053028–0x800532B4 · 652 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="486.50794" y="681.16584" width="35.47442" height="19.41708" fill="#36b89a"><title>func_80024878 · global · 0x80024878–0x80024B00 · 648 bytes · Matching C · split_vector</title></rect>
+<rect class="tile" x="486.50794" y="681.16584" width="35.47442" height="19.41708" fill="#36b89a"><title>transform_split_words · global · 0x80024878–0x80024B00 · 648 bytes · Matching C · split_vector</title></rect>
 <rect class="tile" x="486.50794" y="700.58292" width="35.47442" height="19.41708" fill="#36b89a"><title>func_80079A00 · global · 0x80079A00–0x80079C88 · 648 bytes · Matching C · pad_menus</title></rect>
 <rect class="tile" x="521.98236" y="681.16584" width="35.36493" height="19.47719" fill="#36b89a"><title>func_8007AA44 · global · 0x8007AA44–0x8007ACCC · 648 bytes · Matching C · stage_panel</title></rect>
 <rect class="tile" x="521.98236" y="700.64304" width="35.36493" height="19.35696" fill="#39495d"><title>Unresolved range · global · 0x80059D6C–0x80059FF0 · 644 bytes · Unresolved / other mapped bytes</title></rect>
@@ -239,7 +239,7 @@
 <rect class="tile" x="620.47133" y="138.04948" width="35.03621" height="18.68907" fill="#36b89a"><title>func_8003A990 · global · 0x8003A990–0x8003ABF8 · 616 bytes · Matching C · geometry_height</title></rect>
 <rect class="tile" x="620.47133" y="156.73855" width="35.03621" height="18.56771" fill="#36b89a"><title>func_800518AC · global · 0x800518AC–0x80051B10 · 612 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="655.50754" y="138.04948" width="34.69384" height="18.75095" fill="#39495d"><title>Unresolved range · global · 0x80080ADC–0x80080D40 · 612 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="655.50754" y="156.80042" width="34.69384" height="18.50584" fill="#36b89a"><title>func_8001A3B0 · global · 0x8001A3B0–0x8001A60C · 604 bytes · Matching C · scene_vertices</title></rect>
+<rect class="tile" x="655.50754" y="156.80042" width="34.69384" height="18.50584" fill="#36b89a"><title>scene_project_vertices · global · 0x8001A3B0–0x8001A60C · 604 bytes · Matching C · scene_vertices</title></rect>
 <rect class="tile" x="557.34729" y="175.30626" width="31.92203" height="20.11271" fill="#36b89a"><title>func_80037A24 · global · 0x80037A24–0x80037C80 · 604 bytes · Matching C · shake_process</title></rect>
 <rect class="tile" x="557.34729" y="195.41897" width="31.92203" height="19.97951" fill="#36b89a"><title>func_8002F00C · global · 0x8002F00C–0x8002F264 · 600 bytes · Matching C · actor_spawn</title></rect>
 <rect class="tile" x="589.26931" y="175.30626" width="31.49781" height="20.24860" fill="#36b89a"><title>func_8003F3A4 · global · 0x8003F3A4–0x8003F5FC · 600 bytes · Matching C · partner_flight</title></rect>
@@ -256,7 +256,7 @@
 <rect class="tile" x="620.76713" y="232.73030" width="27.94899" height="21.75474" fill="#36b89a"><title>func_80087AD8 · global · 0x80087AD8–0x80087D14 · 572 bytes · Matching C · audio_80087AD8</title></rect>
 <rect class="tile" x="648.71612" y="210.82342" width="41.48526" height="14.65637" fill="#7796bd"><title>osPfsFileState · global · 0x8008C680–0x8008C8BC · 572 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="648.71612" y="225.47979" width="20.81593" height="29.00525" fill="#36b89a"><title>func_8004F468 · global · 0x8004F468–0x8004F6A0 · 568 bytes · Matching C · contact_reactions</title></rect>
-<rect class="tile" x="669.53205" y="225.47979" width="20.66934" height="29.00525" fill="#36b89a"><title>func_8001D1BC · global · 0x8001D1BC–0x8001D3F0 · 564 bytes · Matching C · glyph_text</title></rect>
+<rect class="tile" x="669.53205" y="225.47979" width="20.66934" height="29.00525" fill="#36b89a"><title>glyph_draw_fixed_text · global · 0x8001D1BC–0x8001D3F0 · 564 bytes · Matching C · glyph_text</title></rect>
 <rect class="tile" x="690.20138" y="100.00000" width="33.98241" height="17.64205" fill="#36b89a"><title>func_800432E0 · global · 0x800432E0–0x80043514 · 564 bytes · Matching C · projectile_rebounds</title></rect>
 <rect class="tile" x="690.20138" y="117.64205" width="33.98241" height="17.64205" fill="#36b89a"><title>func_80076088 · global · 0x80076088–0x800762BC · 564 bytes · Matching C · pad_menus</title></rect>
 <rect class="tile" x="724.18380" y="100.00000" width="33.98241" height="17.64205" fill="#36b89a"><title>func_800821D0 · global · 0x800821D0–0x80082404 · 564 bytes · Matching C · audio_positions</title></rect>
@@ -341,11 +341,11 @@
 <rect class="tile" x="692.57087" y="293.61609" width="25.55823" height="19.29796" fill="#36b89a"><title>func_80028A24 · global · 0x80028A24–0x80028BF4 · 464 bytes · Matching C · segment_wp_80028a24</title></rect>
 <rect class="tile" x="692.57087" y="312.91405" width="25.55823" height="19.29796" fill="#36b89a"><title>func_8006AC7C · global · 0x8006AC7C–0x8006AE4C · 464 bytes · Matching C · segment_wp_8006ac7c</title></rect>
 <rect class="tile" x="718.12910" y="293.61609" width="38.00685" height="12.86531" fill="#36b89a"><title>func_800012EC · global · 0x800012EC–0x800014B8 · 460 bytes · Matching C · segment_wp_800012ec</title></rect>
-<rect class="tile" x="718.12910" y="306.48139" width="19.00342" height="25.73061" fill="#36b89a"><title>func_8001D520 · global · 0x8001D520–0x8001D6EC · 460 bytes · Matching C · segment_wp_8001d520</title></rect>
+<rect class="tile" x="718.12910" y="306.48139" width="19.00342" height="25.73061" fill="#36b89a"><title>glyph_draw_at_cursor · global · 0x8001D520–0x8001D6EC · 460 bytes · Matching C · segment_wp_8001d520</title></rect>
 <rect class="tile" x="737.13252" y="306.48139" width="19.00342" height="25.73061" fill="#36b89a"><title>func_800800D8 · global · 0x800800D8–0x800802A4 · 460 bytes · Matching C · audio_800800D8</title></rect>
 <rect class="tile" x="756.13594" y="254.48504" width="27.53902" height="17.75552" fill="#7796bd"><title>__osPfsDeclearPage · global · 0x8008BB60–0x8008BD2C · 460 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="756.13594" y="272.24056" width="27.53902" height="17.75552" fill="#7796bd"><title>osEPiRawStartDma · global · 0x8008D8A0–0x8008DA6C · 460 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="783.67497" y="254.48504" width="13.64978" height="35.51104" fill="#36b89a"><title>func_80000C5C · global · 0x80000C5C–0x80000E24 · 456 bytes · Matching C · display_swap</title></rect>
+<rect class="tile" x="783.67497" y="254.48504" width="13.64978" height="35.51104" fill="#36b89a"><title>display_swap_framebuffer · global · 0x80000C5C–0x80000E24 · 456 bytes · Matching C · display_swap</title></rect>
 <rect class="tile" x="797.32474" y="254.48504" width="27.29955" height="17.75552" fill="#36b89a"><title>func_8000AC84 · global · 0x8000AC84–0x8000AE4C · 456 bytes · Matching C · segment_wp_8000ac84</title></rect>
 <rect class="tile" x="797.32474" y="272.24056" width="27.29955" height="17.75552" fill="#36b89a"><title>func_80042FD4 · global · 0x80042FD4–0x8004319C · 456 bytes · Matching C · segment_wp_80042fd4</title></rect>
 <rect class="tile" x="756.13594" y="289.99608" width="34.34490" height="14.11324" fill="#36b89a"><title>func_80043514 · global · 0x80043514–0x800436DC · 456 bytes · Matching C · segment_wp_80043514</title></rect>
@@ -361,7 +361,7 @@
 <rect class="tile" x="732.69327" y="350.06854" width="26.66889" height="17.85653" fill="#36b89a"><title>func_800885C4 · global · 0x800885C4–0x80088784 · 448 bytes · Matching C · audio_800885C4</title></rect>
 <rect class="tile" x="692.57087" y="367.92507" width="33.59743" height="14.17412" fill="#39495d"><title>Unresolved range · global · 0x80093AA0–0x80093C60 · 448 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="692.57087" y="382.09919" width="16.87473" height="27.96857" fill="#36b89a"><title>func_8004E728 · global · 0x8004E728–0x8004E8E4 · 444 bytes · Matching C · segment_wp_8004e728</title></rect>
-<rect class="tile" x="709.44560" y="382.09919" width="16.72270" height="27.96857" fill="#36b89a"><title>func_8000353C · global · 0x8000353C–0x800036F4 · 440 bytes · Matching C · segment_wp_8000353c</title></rect>
+<rect class="tile" x="709.44560" y="382.09919" width="16.72270" height="27.96857" fill="#36b89a"><title>scene_index_face_vertices · global · 0x8000353C–0x800036F4 · 440 bytes · Matching C · segment_wp_8000353c</title></rect>
 <rect class="tile" x="726.16830" y="367.92507" width="33.19386" height="14.09026" fill="#36b89a"><title>func_800072CC · global · 0x800072CC–0x80007484 · 440 bytes · Matching C · segment_wp_800072cc</title></rect>
 <rect class="tile" x="726.16830" y="382.01533" width="16.67271" height="28.05243" fill="#36b89a"><title>func_800852A8 · global · 0x800852A8–0x80085460 · 440 bytes · Matching C · audio_800852A8</title></rect>
 <rect class="tile" x="742.84102" y="382.01533" width="16.52114" height="28.05243" fill="#36b89a"><title>func_8000BC54 · global · 0x8000BC54–0x8000BE08 · 436 bytes · Matching C · segment_wp_8000bc54</title></rect>
@@ -385,7 +385,7 @@
 <rect class="tile" x="824.62430" y="149.58284" width="16.03267" height="27.84630" fill="#36b89a"><title>func_80041918 · global · 0x80041918–0x80041ABC · 420 bytes · Matching C · segment_wp_80041918</title></rect>
 <rect class="tile" x="840.65697" y="149.58284" width="16.03267" height="27.84630" fill="#36b89a"><title>func_80048B4C · global · 0x80048B4C–0x80048CF0 · 420 bytes · Matching C · segment_wp_80048b4c</title></rect>
 <rect class="tile" x="856.68964" y="135.52709" width="31.96387" height="13.96735" fill="#36b89a"><title>func_80063388 · global · 0x80063388–0x8006352C · 420 bytes · Matching C · slot_probe</title></rect>
-<rect class="tile" x="856.68964" y="149.49444" width="15.98194" height="27.93470" fill="#36b89a"><title>func_80064788 · global · 0x80064788–0x8006492C · 420 bytes · Matching C · segment_wp_80064788</title></rect>
+<rect class="tile" x="856.68964" y="149.49444" width="15.98194" height="27.93470" fill="#36b89a"><title>scene_update_layer_origins · global · 0x80064788–0x8006492C · 420 bytes · Matching C · segment_wp_80064788</title></rect>
 <rect class="tile" x="872.67158" y="149.49444" width="15.98194" height="27.93470" fill="#36b89a"><title>func_8006B118 · global · 0x8006B118–0x8006B2BC · 420 bytes · Matching C · segment_wp_8006b118</title></rect>
 <rect class="tile" x="888.65352" y="100.00000" width="34.29291" height="13.01874" fill="#36b89a"><title>func_80086B34 · global · 0x80086B34–0x80086CD8 · 420 bytes · Matching C · audio_80086B34</title></rect>
 <rect class="tile" x="888.65352" y="113.01874" width="17.22849" height="25.91350" fill="#36b89a"><title>func_800871DC · global · 0x800871DC–0x80087380 · 420 bytes · Matching C · audio_800871DC</title></rect>
@@ -440,7 +440,7 @@
 <rect class="tile" x="1039.15540" y="111.84265" width="17.23361" height="23.43858" fill="#36b89a"><title>func_8003F228 · global · 0x8003F228–0x8003F3A4 · 380 bytes · Matching C · actor_effects</title></rect>
 <rect class="tile" x="1056.38901" y="100.00000" width="34.34671" height="11.76041" fill="#36b89a"><title>func_80040A4C · global · 0x80040A4C–0x80040BC8 · 380 bytes · Matching C · segment_wp_80040a4c</title></rect>
 <rect class="tile" x="1056.38901" y="111.76041" width="17.17335" height="23.52083" fill="#36b89a"><title>func_80046834 · global · 0x80046834–0x800469B0 · 380 bytes · Matching C · segment_wp_80046834</title></rect>
-<rect class="tile" x="1073.56236" y="111.76041" width="17.17335" height="23.52083" fill="#36b89a"><title>func_8006F870 · global · 0x8006F870–0x8006F9EC · 380 bytes · Matching C · segment_wp_8006f870</title></rect>
+<rect class="tile" x="1073.56236" y="111.76041" width="17.17335" height="23.52083" fill="#36b89a"><title>scene_load_auxiliary_model · global · 0x8006F870–0x8006F9EC · 380 bytes · Matching C · segment_wp_8006f870</title></rect>
 <rect class="tile" x="1021.92178" y="135.28124" width="29.61084" height="13.64134" fill="#36b89a"><title>func_800849FC · global · 0x800849FC–0x80084B78 · 380 bytes · Matching C · audio_800849FC</title></rect>
 <rect class="tile" x="1021.92178" y="148.92257" width="14.88376" height="27.13908" fill="#7796bd"><title>osPfsIsPlug · global · 0x80094E00–0x80094F7C · 380 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="1036.80554" y="148.92257" width="14.72709" height="27.13908" fill="#36b89a"><title>func_80004BA0 · global · 0x80004BA0–0x80004D18 · 376 bytes · Matching C · segment_wp_80004ba0</title></rect>
@@ -464,7 +464,7 @@
 <rect class="tile" x="1022.06990" y="176.06165" width="29.61214" height="13.20998" fill="#36b89a"><title>func_800581E4 · global · 0x800581E4–0x80058354 · 368 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="1022.06990" y="189.27163" width="14.80607" height="26.41996" fill="#36b89a"><title>func_8009290C · global · 0x8009290C–0x80092A7C · 368 bytes · Matching C · audio_8009290C</title></rect>
 <rect class="tile" x="1036.87597" y="189.27163" width="14.80607" height="26.41996" fill="#36b89a"><title>func_80092A7C · global · 0x80092A7C–0x80092BEC · 368 bytes · Matching C · audio_80092A7C</title></rect>
-<rect class="tile" x="1051.68203" y="176.06165" width="19.52684" height="19.81497" fill="#36b89a"><title>func_80000F4C · global · 0x80000F4C–0x800010B8 · 364 bytes · Matching C · segment_wp_80000f4c</title></rect>
+<rect class="tile" x="1051.68203" y="176.06165" width="19.52684" height="19.81497" fill="#36b89a"><title>display_schedule_sp_tasks · global · 0x80000F4C–0x800010B8 · 364 bytes · Matching C · segment_wp_80000f4c</title></rect>
 <rect class="tile" x="1071.20888" y="176.06165" width="19.52684" height="19.81497" fill="#36b89a"><title>func_8002ECF4 · global · 0x8002ECF4–0x8002EE60 · 364 bytes · Matching C · segment_wp_8002ecf4</title></rect>
 <rect class="tile" x="1051.68203" y="195.87662" width="19.52684" height="19.81497" fill="#36b89a"><title>func_80058354 · global · 0x80058354–0x800584C0 · 364 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="1071.20888" y="195.87662" width="19.52684" height="19.81497" fill="#39495d"><title>Unresolved range · global · 0x80058A3C–0x80058BA8 · 364 bytes · Unresolved / other mapped bytes</title></rect>
@@ -505,7 +505,7 @@
 <rect class="tile" x="939.74608" y="312.80120" width="18.83776" height="19.18553" fill="#36b89a"><title>func_80054E94 · global · 0x80054E94–0x80054FE8 · 340 bytes · Matching C · segment_8005_b</title></rect>
 <rect class="tile" x="824.62430" y="331.98673" width="29.38038" height="12.30115" fill="#36b89a"><title>func_80060D14 · global · 0x80060D14–0x80060E68 · 340 bytes · Matching C · segment_wp_80060d14</title></rect>
 <rect class="tile" x="824.62430" y="344.28788" width="14.77711" height="24.45758" fill="#36b89a"><title>func_800874B8 · global · 0x800874B8–0x8008760C · 340 bytes · Matching C · audio_800874B8</title></rect>
-<rect class="tile" x="839.40141" y="344.28788" width="14.60327" height="24.45758" fill="#36b89a"><title>func_800380EC · global · 0x800380EC–0x8003823C · 336 bytes · Matching C · segment_wp_800380ec</title></rect>
+<rect class="tile" x="839.40141" y="344.28788" width="14.60327" height="24.45758" fill="#36b89a"><title>scene_play_frames_loop · global · 0x800380EC–0x8003823C · 336 bytes · Matching C · segment_wp_800380ec</title></rect>
 <rect class="tile" x="854.00468" y="331.98673" width="19.43269" height="18.37936" fill="#36b89a"><title>func_8004EDB8 · global · 0x8004EDB8–0x8004EF08 · 336 bytes · Matching C · segment_wp_8004edb8</title></rect>
 <rect class="tile" x="854.00468" y="350.36609" width="19.43269" height="18.37936" fill="#36b89a"><title>func_8007D860 · global · 0x8007D860–0x8007D9B0 · 336 bytes · Matching C · audio_8007D860</title></rect>
 <rect class="tile" x="873.43737" y="331.98673" width="19.20135" height="18.37936" fill="#36b89a"><title>palette_upload · global · 0x8001C6D0–0x8001C81C · 332 bytes · Matching C · resources</title></rect>
@@ -525,8 +525,8 @@
 <rect class="tile" x="920.96726" y="350.29805" width="18.80829" height="18.31132" fill="#36b89a"><title>func_8003C2E8 · global · 0x8003C2E8–0x8003C42C · 324 bytes · Matching C · save_read</title></rect>
 <rect class="tile" x="939.77555" y="331.98673" width="18.80829" height="18.31132" fill="#36b89a"><title>func_8003E170 · global · 0x8003E170–0x8003E2B4 · 324 bytes · Matching C · segment_wp_8003e170</title></rect>
 <rect class="tile" x="939.77555" y="350.29805" width="18.80829" height="18.31132" fill="#36b89a"><title>func_80057FF0 · global · 0x80057FF0–0x80058134 · 324 bytes · Matching C · segment_8005</title></rect>
-<rect class="tile" x="892.63872" y="368.60937" width="16.56320" height="20.79337" fill="#36b89a"><title>func_80070C44 · global · 0x80070C44–0x80070D88 · 324 bytes · Matching C · matrix_ops</title></rect>
-<rect class="tile" x="909.20192" y="368.60937" width="16.56320" height="20.79337" fill="#36b89a"><title>func_80070D88 · global · 0x80070D88–0x80070ECC · 324 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="892.63872" y="368.60937" width="16.56320" height="20.79337" fill="#36b89a"><title>transform_rotation_xyz · global · 0x80070C44–0x80070D88 · 324 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="909.20192" y="368.60937" width="16.56320" height="20.79337" fill="#36b89a"><title>transform_rotation_yxz · global · 0x80070D88–0x80070ECC · 324 bytes · Matching C · matrix_ops</title></rect>
 <rect class="tile" x="892.63872" y="389.40274" width="16.66608" height="20.66501" fill="#36b89a"><title>func_8007B2CC · global · 0x8007B2CC–0x8007B410 · 324 bytes · Matching C · message_panels</title></rect>
 <rect class="tile" x="909.30480" y="389.40274" width="16.46032" height="20.66501" fill="#36b89a"><title>func_80025230 · global · 0x80025230–0x80025370 · 320 bytes · Matching C · segment_8002</title></rect>
 <rect class="tile" x="925.76512" y="368.60937" width="16.40936" height="20.72919" fill="#36b89a"><title>func_80036824 · global · 0x80036824–0x80036964 · 320 bytes · Matching C · segment_wp_80036824</title></rect>
@@ -550,10 +550,10 @@
 <rect class="tile" x="1007.45621" y="311.71708" width="16.18702" height="20.48857" fill="#36b89a"><title>func_80087380 · global · 0x80087380–0x800874B8 · 312 bytes · Matching C · audio_80087380</title></rect>
 <rect class="tile" x="1023.64323" y="254.82617" width="16.85521" height="19.42409" fill="#36b89a"><title>func_80041B70 · global · 0x80041B70–0x80041CA4 · 308 bytes · Matching C · actor_effects</title></rect>
 <rect class="tile" x="1040.49844" y="254.82617" width="16.85521" height="19.42409" fill="#36b89a"><title>func_80050390 · global · 0x80050390–0x800504C4 · 308 bytes · Matching C · segment_wp_80050390</title></rect>
-<rect class="tile" x="1023.64323" y="274.25026" width="16.85521" height="19.42409" fill="#36b89a"><title>func_80063E90 · global · 0x80063E90–0x80063FC4 · 308 bytes · Matching C · segment_wp_80063e90</title></rect>
+<rect class="tile" x="1023.64323" y="274.25026" width="16.85521" height="19.42409" fill="#36b89a"><title>scene_animate_layer_actor · global · 0x80063E90–0x80063FC4 · 308 bytes · Matching C · segment_wp_80063e90</title></rect>
 <rect class="tile" x="1040.49844" y="274.25026" width="16.85521" height="19.42409" fill="#36b89a"><title>func_80074FBC · global · 0x80074FBC–0x800750F0 · 308 bytes · Matching C · segment_wp_80074fbc</title></rect>
 <rect class="tile" x="1057.35365" y="254.82617" width="16.80013" height="19.48777" fill="#7796bd"><title>osJamMesg · global · 0x8008F060–0x8008F194 · 308 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="1074.15378" y="254.82617" width="16.58194" height="19.48777" fill="#36b89a"><title>func_8002019C · global · 0x8002019C–0x800202CC · 304 bytes · Matching C · color_scale</title></rect>
+<rect class="tile" x="1074.15378" y="254.82617" width="16.58194" height="19.48777" fill="#36b89a"><title>draw_brighten_quad_rgb · global · 0x8002019C–0x800202CC · 304 bytes · Matching C · color_scale</title></rect>
 <rect class="tile" x="1057.35365" y="274.31394" width="16.69104" height="19.36040" fill="#36b89a"><title>func_80049E60 · global · 0x80049E60–0x80049F90 · 304 bytes · Matching C · segment_wp_80049e60</title></rect>
 <rect class="tile" x="1074.04468" y="274.31394" width="16.69104" height="19.36040" fill="#36b89a"><title>func_8004A304 · global · 0x8004A304–0x8004A434 · 304 bytes · Matching C · segment_wp_8004a304</title></rect>
 <rect class="tile" x="1023.64323" y="293.67434" width="16.77312" height="19.26565" fill="#36b89a"><title>func_800506A0 · global · 0x800506A0–0x800507D0 · 304 bytes · Matching C · segment_8005_b</title></rect>
@@ -582,7 +582,7 @@
 <rect class="tile" x="1007.32167" y="390.70038" width="16.24594" height="19.36738" fill="#7796bd"><title>osAiSetFrequency · global · 0x8008A3D0–0x8008A4F8 · 296 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="1023.56762" y="332.20565" width="16.79203" height="18.48434" fill="#36b89a"><title>func_80004FE0 · global · 0x80004FE0–0x80005104 · 292 bytes · Matching C · segment_wp_80004fe0</title></rect>
 <rect class="tile" x="1040.35964" y="332.20565" width="16.79203" height="18.48434" fill="#36b89a"><title>palette_acquire · global · 0x8001C528–0x8001C64C · 292 bytes · Matching C · resources</title></rect>
-<rect class="tile" x="1023.56762" y="350.68999" width="16.79203" height="18.48434" fill="#36b89a"><title>func_80024754 · global · 0x80024754–0x80024878 · 292 bytes · Matching C · view_vector</title></rect>
+<rect class="tile" x="1023.56762" y="350.68999" width="16.79203" height="18.48434" fill="#36b89a"><title>transform_rotate_words · global · 0x80024754–0x80024878 · 292 bytes · Matching C · view_vector</title></rect>
 <rect class="tile" x="1040.35964" y="350.68999" width="16.79203" height="18.48434" fill="#36b89a"><title>func_80035FC0 · global · 0x80035FC0–0x800360E4 · 292 bytes · Matching C · segment_wp_80035fc0</title></rect>
 <rect class="tile" x="1057.15167" y="332.20565" width="16.79203" height="18.48434" fill="#36b89a"><title>func_8003BF4C · global · 0x8003BF4C–0x8003C070 · 292 bytes · Matching C · segment_wp_8003bf4c</title></rect>
 <rect class="tile" x="1073.94369" y="332.20565" width="16.79203" height="18.48434" fill="#36b89a"><title>func_8004CA70 · global · 0x8004CA70–0x8004CB94 · 292 bytes · Matching C · segment_wp_8004ca70</title></rect>
@@ -601,8 +601,8 @@
 <rect class="tile" x="573.90877" y="410.06776" width="16.56148" height="18.22818" fill="#36b89a"><title>func_8004E2D4 · global · 0x8004E2D4–0x8004E3F0 · 284 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="557.34729" y="428.29594" width="16.56148" height="18.22818" fill="#36b89a"><title>func_800525E4 · global · 0x800525E4–0x80052700 · 284 bytes · Matching C · segment_wp_800525e4</title></rect>
 <rect class="tile" x="573.90877" y="428.29594" width="16.56148" height="18.22818" fill="#36b89a"><title>func_8005938C · global · 0x8005938C–0x800594A8 · 284 bytes · Matching C · segment_wp_8005938c</title></rect>
-<rect class="tile" x="590.47024" y="410.06776" width="16.32822" height="18.22818" fill="#36b89a"><title>func_80000E24 · global · 0x80000E24–0x80000F3C · 280 bytes · Matching C · segment_wp_80000e24</title></rect>
-<rect class="tile" x="606.79846" y="410.06776" width="16.32822" height="18.22818" fill="#36b89a"><title>func_80038488 · global · 0x80038488–0x800385A0 · 280 bytes · Matching C · segment_wp_80038488</title></rect>
+<rect class="tile" x="590.47024" y="410.06776" width="16.32822" height="18.22818" fill="#36b89a"><title>display_handle_frame_tick · global · 0x80000E24–0x80000F3C · 280 bytes · Matching C · segment_wp_80000e24</title></rect>
+<rect class="tile" x="606.79846" y="410.06776" width="16.32822" height="18.22818" fill="#36b89a"><title>scene_reverse_from_source · global · 0x80038488–0x800385A0 · 280 bytes · Matching C · segment_wp_80038488</title></rect>
 <rect class="tile" x="590.47024" y="428.29594" width="16.32822" height="18.22818" fill="#36b89a"><title>func_80042690 · global · 0x80042690–0x800427A8 · 280 bytes · Matching C · effect_actions</title></rect>
 <rect class="tile" x="606.79846" y="428.29594" width="16.32822" height="18.22818" fill="#36b89a"><title>func_8004BA4C · global · 0x8004BA4C–0x8004BB64 · 280 bytes · Matching C · segment_wp_8004ba4c</title></rect>
 <rect class="tile" x="557.34729" y="446.52412" width="14.66420" height="20.29663" fill="#36b89a"><title>func_8004D3A8 · global · 0x8004D3A8–0x8004D4C0 · 280 bytes · Matching C · segment_wp_8004d3a8</title></rect>
@@ -614,7 +614,7 @@
 <rect class="tile" x="586.67568" y="462.85474" width="12.26716" height="24.26263" fill="#7796bd"><title>osStartThread · global · 0x8008F660–0x8008F778 · 280 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="598.94284" y="462.85474" width="24.18384" height="12.13132" fill="#36b89a"><title>embedded_image_type4_decode · global · 0x80003428–0x8000353C · 276 bytes · Matching C · stream_type4</title></rect>
 <rect class="tile" x="598.94284" y="474.98605" width="24.18384" height="12.13132" fill="#36b89a"><title>func_80009C50 · global · 0x80009C50–0x80009D64 · 276 bytes · Matching C · segment_wp_80009c50</title></rect>
-<rect class="tile" x="623.12668" y="410.06776" width="15.12043" height="19.40300" fill="#36b89a"><title>func_80019114 · global · 0x80019114–0x80019228 · 276 bytes · Matching C · scene_model</title></rect>
+<rect class="tile" x="623.12668" y="410.06776" width="15.12043" height="19.40300" fill="#36b89a"><title>scene_draw_model_in_range · global · 0x80019114–0x80019228 · 276 bytes · Matching C · scene_model</title></rect>
 <rect class="tile" x="638.24712" y="410.06776" width="15.12043" height="19.40300" fill="#36b89a"><title>func_8002FF50 · global · 0x8002FF50–0x80030064 · 276 bytes · Matching C · segment_wp_8002ff50</title></rect>
 <rect class="tile" x="623.12668" y="429.47076" width="15.12043" height="19.40300" fill="#36b89a"><title>func_80030064 · global · 0x80030064–0x80030178 · 276 bytes · Matching C · segment_wp_80030064</title></rect>
 <rect class="tile" x="638.24712" y="429.47076" width="15.12043" height="19.40300" fill="#36b89a"><title>func_80033BB4 · global · 0x80033BB4–0x80033CC8 · 276 bytes · Matching C · segment_wp_80033bb4</title></rect>
@@ -627,7 +627,7 @@
 <rect class="tile" x="638.24712" y="448.87377" width="15.12043" height="19.12180" fill="#36b89a"><title>func_800066C4 · global · 0x800066C4–0x800067D4 · 272 bytes · Matching C · decisions</title></rect>
 <rect class="tile" x="623.12668" y="467.99557" width="15.12043" height="19.12180" fill="#36b89a"><title>func_80027D50 · global · 0x80027D50–0x80027E60 · 272 bytes · Matching C · segment_wp_80027d50</title></rect>
 <rect class="tile" x="638.24712" y="467.99557" width="15.12043" height="19.12180" fill="#36b89a"><title>func_80031B00 · global · 0x80031B00–0x80031C10 · 272 bytes · Matching C · segment_wp_80031b00</title></rect>
-<rect class="tile" x="653.36755" y="448.87377" width="18.90054" height="15.29744" fill="#36b89a"><title>func_80034E70 · global · 0x80034E70–0x80034F80 · 272 bytes · Matching C · segment_wp_80034e70</title></rect>
+<rect class="tile" x="653.36755" y="448.87377" width="18.90054" height="15.29744" fill="#36b89a"><title>normal_from_three_points · global · 0x80034E70–0x80034F80 · 272 bytes · Matching C · segment_wp_80034e70</title></rect>
 <rect class="tile" x="672.26809" y="448.87377" width="18.90054" height="15.29744" fill="#36b89a"><title>func_8004B71C · global · 0x8004B71C–0x8004B82C · 272 bytes · Matching C · segment_wp_8004b71c</title></rect>
 <rect class="tile" x="653.36755" y="464.17121" width="12.60036" height="22.94616" fill="#36b89a"><title>func_80050590 · global · 0x80050590–0x800506A0 · 272 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="665.96791" y="464.17121" width="12.60036" height="22.94616" fill="#36b89a"><title>func_80050CAC · global · 0x80050CAC–0x80050DBC · 272 bytes · Matching C · segment_wp_80050cac</title></rect>
@@ -640,31 +640,31 @@
 <rect class="tile" x="605.30034" y="487.11737" width="18.41006" height="15.70499" fill="#36b89a"><title>func_8007F08C · global · 0x8007F08C–0x8007F19C · 272 bytes · Matching C · audio_8007F08C</title></rect>
 <rect class="tile" x="586.89028" y="502.82236" width="12.33384" height="23.44201" fill="#36b89a"><title>func_80081038 · global · 0x80081038–0x80081148 · 272 bytes · Matching C · audio_80081038</title></rect>
 <rect class="tile" x="599.22411" y="502.82236" width="12.33384" height="23.44201" fill="#7796bd"><title>osPfsFreeBlocks · global · 0x8008CA50–0x8008CB60 · 272 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="611.55795" y="502.82236" width="12.15246" height="23.44201" fill="#36b89a"><title>func_800010B8 · global · 0x800010B8–0x800011C4 · 268 bytes · Matching C · segment_wp_800010b8</title></rect>
-<rect class="tile" x="557.34729" y="526.26437" width="14.79644" height="19.25315" fill="#36b89a"><title>func_800382DC · global · 0x800382DC–0x800383E8 · 268 bytes · Matching C · segment_wp_800382dc</title></rect>
+<rect class="tile" x="611.55795" y="502.82236" width="12.15246" height="23.44201" fill="#36b89a"><title>display_handle_pre_nmi · global · 0x800010B8–0x800011C4 · 268 bytes · Matching C · segment_wp_800010b8</title></rect>
+<rect class="tile" x="557.34729" y="526.26437" width="14.79644" height="19.25315" fill="#36b89a"><title>scene_advance_from_source · global · 0x800382DC–0x800383E8 · 268 bytes · Matching C · segment_wp_800382dc</title></rect>
 <rect class="tile" x="572.14372" y="526.26437" width="14.79644" height="19.25315" fill="#39495d"><title>Unresolved range · global · 0x8003C5CC–0x8003C6D8 · 268 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="557.34729" y="545.51752" width="14.79644" height="19.25315" fill="#36b89a"><title>func_80049434 · global · 0x80049434–0x80049540 · 268 bytes · Matching C · segment_wp_80049434</title></rect>
 <rect class="tile" x="572.14372" y="545.51752" width="14.79644" height="19.25315" fill="#36b89a"><title>func_80057EDC · global · 0x80057EDC–0x80057FE8 · 268 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="586.94016" y="526.26437" width="18.38512" height="15.49503" fill="#36b89a"><title>func_80058930 · global · 0x80058930–0x80058A3C · 268 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="605.32528" y="526.26437" width="18.38512" height="15.49503" fill="#36b89a"><title>func_8006363C · global · 0x8006363C–0x80063748 · 268 bytes · Matching C · segment_wp_8006363c</title></rect>
-<rect class="tile" x="586.94016" y="541.75940" width="12.37993" height="23.01127" fill="#36b89a"><title>func_80070828 · global · 0x80070828–0x80070934 · 268 bytes · Matching C · segment_wp_80070828</title></rect>
+<rect class="tile" x="586.94016" y="541.75940" width="12.37993" height="23.01127" fill="#36b89a"><title>vector_normalize_q12_short · global · 0x80070828–0x80070934 · 268 bytes · Matching C · segment_wp_80070828</title></rect>
 <rect class="tile" x="599.32009" y="541.75940" width="12.19516" height="23.01127" fill="#36b89a"><title>func_80004288 · global · 0x80004288–0x80004390 · 264 bytes · Matching C · segment_8000_d</title></rect>
 <rect class="tile" x="611.51525" y="541.75940" width="12.19516" height="23.01127" fill="#36b89a"><title>func_8001BC98 · global · 0x8001BC98–0x8001BDA0 · 264 bytes · Matching C · segment_wp_8001bc98</title></rect>
 <rect class="tile" x="623.71041" y="487.11737" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80050288 · global · 0x80050288–0x80050390 · 264 bytes · Matching C · segment_wp_80050288</title></rect>
 <rect class="tile" x="638.75177" y="487.11737" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80051F5C · global · 0x80051F5C–0x80052064 · 264 bytes · Matching C · segment_wp_80051f5c</title></rect>
 <rect class="tile" x="623.71041" y="505.77433" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80055364 · global · 0x80055364–0x8005546C · 264 bytes · Matching C · segment_8005</title></rect>
-<rect class="tile" x="638.75177" y="505.77433" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80070A28 · global · 0x80070A28–0x80070B30 · 264 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="638.75177" y="505.77433" width="15.04136" height="18.65696" fill="#36b89a"><title>transform_multiply_rotation · global · 0x80070A28–0x80070B30 · 264 bytes · Matching C · matrix_ops</title></rect>
 <rect class="tile" x="653.79313" y="487.11737" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80077850 · global · 0x80077850–0x80077958 · 264 bytes · Matching C · segment_wp_80077850</title></rect>
 <rect class="tile" x="653.79313" y="505.77433" width="15.04136" height="18.65696" fill="#36b89a"><title>func_80087E94 · global · 0x80087E94–0x80087F9C · 264 bytes · Matching C · audio_80087E94</title></rect>
 <rect class="tile" x="668.83449" y="487.11737" width="22.33414" height="12.56489" fill="#7796bd"><title>__osInsertTimer · global · 0x8008F9B0–0x8008FAB8 · 264 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="668.83449" y="499.68226" width="22.33414" height="12.37452" fill="#36b89a"><title>func_8006F76C · global · 0x8006F76C–0x8006F870 · 260 bytes · Matching C · segment_wp_8006f76c</title></rect>
-<rect class="tile" x="668.83449" y="512.05678" width="22.33414" height="12.37452" fill="#36b89a"><title>func_80070ECC · global · 0x80070ECC–0x80070FD0 · 260 bytes · Matching C · segment_wp_80070ecc</title></rect>
+<rect class="tile" x="668.83449" y="512.05678" width="22.33414" height="12.37452" fill="#36b89a"><title>transform_current_point · global · 0x80070ECC–0x80070FD0 · 260 bytes · Matching C · segment_wp_80070ecc</title></rect>
 <rect class="tile" x="623.71041" y="524.43129" width="17.04840" height="16.21115" fill="#7796bd"><title>__osViInit · global · 0x80093020–0x80093124 · 260 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="640.75880" y="524.43129" width="16.78612" height="16.21115" fill="#36b89a"><title>func_80007DAC · global · 0x80007DAC–0x80007EAC · 256 bytes · Matching C · segment_wp_80007dac</title></rect>
 <rect class="tile" x="623.71041" y="540.64244" width="11.27817" height="24.12823" fill="#36b89a"><title>func_80008430 · global · 0x80008430–0x80008530 · 256 bytes · Matching C · segment_wp_80008430</title></rect>
 <rect class="tile" x="634.98858" y="540.64244" width="22.55634" height="12.06411" fill="#36b89a"><title>func_8003CAF4 · global · 0x8003CAF4–0x8003CBF4 · 256 bytes · Matching C · segment_wp_8003caf4</title></rect>
 <rect class="tile" x="634.98858" y="552.70656" width="22.55634" height="12.06411" fill="#36b89a"><title>func_8004611C · global · 0x8004611C–0x8004621C · 256 bytes · Matching C · segment_wp_8004611c</title></rect>
-<rect class="tile" x="657.54492" y="524.43129" width="16.81185" height="16.18633" fill="#36b89a"><title>func_800710F0 · global · 0x800710F0–0x800711F0 · 256 bytes · Matching C · segment_wp_800710f0</title></rect>
+<rect class="tile" x="657.54492" y="524.43129" width="16.81185" height="16.18633" fill="#36b89a"><title>transform_install_rotation · global · 0x800710F0–0x800711F0 · 256 bytes · Matching C · segment_wp_800710f0</title></rect>
 <rect class="tile" x="674.35677" y="524.43129" width="16.81185" height="16.18633" fill="#36b89a"><title>func_8007F7D0 · global · 0x8007F7D0–0x8007F8D0 · 256 bytes · Matching C · audio_8007F7D0</title></rect>
 <rect class="tile" x="657.54492" y="540.61763" width="11.26658" height="24.15304" fill="#36b89a"><title>func_80092D20 · global · 0x80092D20–0x80092E20 · 256 bytes · Matching C · audio_80092D20</title></rect>
 <rect class="tile" x="668.81150" y="540.61763" width="22.35712" height="12.17161" fill="#39495d"><title>Unresolved range · global · 0x80092F20–0x80093020 · 256 bytes · Unresolved / other mapped bytes</title></rect>
@@ -693,10 +693,10 @@
 <rect class="tile" x="757.08720" y="425.54698" width="11.17052" height="23.21883" fill="#36b89a"><title>fall_clamp_player_to_trigger · global · 0x800360F0–0x800361E4 · 244 bytes · Matching C · segment_wp_800360f0</title></rect>
 <rect class="tile" x="768.25773" y="425.54698" width="22.34105" height="11.60942" fill="#36b89a"><title>func_80058660 · global · 0x80058660–0x80058754 · 244 bytes · Matching C · segment_wp_80058660</title></rect>
 <rect class="tile" x="768.25773" y="437.15640" width="22.34105" height="11.60942" fill="#36b89a"><title>func_8006C27C · global · 0x8006C27C–0x8006C370 · 244 bytes · Matching C · player_status</title></rect>
-<rect class="tile" x="790.59877" y="410.06776" width="16.64591" height="15.58140" fill="#36b89a"><title>func_80070934 · global · 0x80070934–0x80070A28 · 244 bytes · Matching C · segment_wp_80070934</title></rect>
+<rect class="tile" x="790.59877" y="410.06776" width="16.64591" height="15.58140" fill="#36b89a"><title>vector_normalize_q12_word · global · 0x80070934–0x80070A28 · 244 bytes · Matching C · segment_wp_80070934</title></rect>
 <rect class="tile" x="807.24468" y="410.06776" width="16.64591" height="15.58140" fill="#36b89a"><title>func_80073CEC · global · 0x80073CEC–0x80073DE0 · 244 bytes · Matching C · segment_wp_80073cec</title></rect>
 <rect class="tile" x="790.59877" y="425.64915" width="11.21990" height="23.11666" fill="#36b89a"><title>func_80089830 · global · 0x80089830–0x80089924 · 244 bytes · Matching C · audio_80089830</title></rect>
-<rect class="tile" x="801.81867" y="425.64915" width="22.07193" height="11.55833" fill="#36b89a"><title>func_80000B6C · global · 0x80000B6C–0x80000C5C · 240 bytes · Matching C · segment_wp_80000b6c</title></rect>
+<rect class="tile" x="801.81867" y="425.64915" width="22.07193" height="11.55833" fill="#36b89a"><title>display_handle_sp_completion · global · 0x80000B6C–0x80000C5C · 240 bytes · Matching C · segment_wp_80000b6c</title></rect>
 <rect class="tile" x="801.81867" y="437.20748" width="22.07193" height="11.55833" fill="#36b89a"><title>func_8000A964 · global · 0x8000A964–0x8000AA54 · 240 bytes · Matching C · segment_8000_c</title></rect>
 <rect class="tile" x="757.08720" y="448.76582" width="16.70085" height="15.27555" fill="#36b89a"><title>func_80031FB4 · global · 0x80031FB4–0x800320A4 · 240 bytes · Matching C · actor_transitions</title></rect>
 <rect class="tile" x="773.78805" y="448.76582" width="16.70085" height="15.27555" fill="#36b89a"><title>func_8003DA84 · global · 0x8003DA84–0x8003DB74 · 240 bytes · Matching C · segment_wp_8003da84</title></rect>
@@ -740,12 +740,12 @@
 <rect class="tile" x="802.38562" y="501.98122" width="21.50497" height="11.26990" fill="#36b89a"><title>func_80066EB0 · global · 0x80066EB0–0x80066F94 · 228 bytes · Matching C · segment_wp_80066eb0</title></rect>
 <rect class="tile" x="802.38562" y="513.25112" width="21.50497" height="11.26990" fill="#36b89a"><title>func_8006C954 · global · 0x8006C954–0x8006CA38 · 228 bytes · Matching C · segment_wp_8006c954</title></rect>
 <rect class="tile" x="758.92295" y="524.52102" width="14.78938" height="16.09986" fill="#36b89a"><title>func_800061E0 · global · 0x800061E0–0x800062C0 · 224 bytes · Matching C · decisions</title></rect>
-<rect class="tile" x="773.71233" y="524.52102" width="14.78938" height="16.09986" fill="#36b89a"><title>func_8001EC20 · global · 0x8001EC20–0x8001ED00 · 224 bytes · Matching C · segment_wp_8001ec20</title></rect>
+<rect class="tile" x="773.71233" y="524.52102" width="14.78938" height="16.09986" fill="#36b89a"><title>draw_emit_buckets · global · 0x8001EC20–0x8001ED00 · 224 bytes · Matching C · segment_wp_8001ec20</title></rect>
 <rect class="tile" x="758.92295" y="540.62088" width="9.85959" height="24.14979" fill="#36b89a"><title>actor_from_selector · global · 0x800281A0–0x80028280 · 224 bytes · Matching C · actors</title></rect>
 <rect class="tile" x="768.78254" y="540.62088" width="19.71918" height="12.07489" fill="#36b89a"><title>func_80031DDC · global · 0x80031DDC–0x80031EBC · 224 bytes · Matching C · segment_wp_80031ddc</title></rect>
 <rect class="tile" x="768.78254" y="552.69578" width="19.71918" height="12.07489" fill="#36b89a"><title>func_80033218 · global · 0x80033218–0x800332F8 · 224 bytes · Matching C · segment_wp_80033218</title></rect>
 <rect class="tile" x="788.50171" y="524.52102" width="11.79629" height="20.18490" fill="#36b89a"><title>func_80034578 · global · 0x80034578–0x80034658 · 224 bytes · Matching C · actor_lifecycle</title></rect>
-<rect class="tile" x="800.29801" y="524.52102" width="11.79629" height="20.18490" fill="#36b89a"><title>func_80037944 · global · 0x80037944–0x80037A24 · 224 bytes · Matching C · vector_root</title></rect>
+<rect class="tile" x="800.29801" y="524.52102" width="11.79629" height="20.18490" fill="#36b89a"><title>vector_length_estimate · global · 0x80037944–0x80037A24 · 224 bytes · Matching C · vector_root</title></rect>
 <rect class="tile" x="812.09430" y="524.52102" width="11.79629" height="20.18490" fill="#36b89a"><title>func_800465E0 · global · 0x800465E0–0x800466C0 · 224 bytes · Matching C · segment_wp_800465e0</title></rect>
 <rect class="tile" x="788.50171" y="544.70592" width="11.86693" height="20.06475" fill="#36b89a"><title>func_80057DFC · global · 0x80057DFC–0x80057EDC · 224 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="800.36864" y="544.70592" width="11.86693" height="20.06475" fill="#36b89a"><title>func_80084D68 · global · 0x80084D68–0x80084E48 · 224 bytes · Matching C · audio_80084D68</title></rect>
@@ -766,10 +766,10 @@
 <rect class="tile" x="580.14713" y="602.54726" width="11.39992" height="20.14077" fill="#36b89a"><title>func_800516B4 · global · 0x800516B4–0x8005178C · 216 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="557.34729" y="622.68803" width="11.47073" height="20.01644" fill="#36b89a"><title>func_80067D18 · global · 0x80067D18–0x80067DF0 · 216 bytes · Matching C · segment_wp_80067d18</title></rect>
 <rect class="tile" x="568.81801" y="622.68803" width="11.47073" height="20.01644" fill="#36b89a"><title>func_800860B0 · global · 0x800860B0–0x80086188 · 216 bytes · Matching C · audio_800860B0</title></rect>
-<rect class="tile" x="580.28874" y="622.68803" width="11.25831" height="20.01644" fill="#36b89a"><title>func_80003158 · global · 0x80003158–0x8000322C · 212 bytes · Matching C · segment_wp_80003158</title></rect>
+<rect class="tile" x="580.28874" y="622.68803" width="11.25831" height="20.01644" fill="#36b89a"><title>angle_from_inverted_y · global · 0x80003158–0x8000322C · 212 bytes · Matching C · segment_wp_80003158</title></rect>
 <rect class="tile" x="591.54705" y="602.54726" width="11.22345" height="20.07860" fill="#36b89a"><title>func_80008174 · global · 0x80008174–0x80008248 · 212 bytes · Matching C · segment_wp_80008174</title></rect>
-<rect class="tile" x="602.77050" y="602.54726" width="11.22345" height="20.07860" fill="#36b89a"><title>func_80017E80 · global · 0x80017E80–0x80017F54 · 212 bytes · Matching C · segment_wp_80017e80</title></rect>
-<rect class="tile" x="613.99395" y="602.54726" width="11.22345" height="20.07860" fill="#36b89a"><title>func_8001EAE4 · global · 0x8001EAE4–0x8001EBB8 · 212 bytes · Matching C · segment_wp_8001eae4</title></rect>
+<rect class="tile" x="602.77050" y="602.54726" width="11.22345" height="20.07860" fill="#36b89a"><title>draw_insert_by_texture · global · 0x80017E80–0x80017F54 · 212 bytes · Matching C · segment_wp_80017e80</title></rect>
+<rect class="tile" x="613.99395" y="602.54726" width="11.22345" height="20.07860" fill="#36b89a"><title>draw_submit_by_texture · global · 0x8001EAE4–0x8001EBB8 · 212 bytes · Matching C · segment_wp_8001eae4</title></rect>
 <rect class="tile" x="591.54705" y="622.62587" width="11.22345" height="20.07860" fill="#36b89a"><title>func_8002B874 · global · 0x8002B874–0x8002B948 · 212 bytes · Matching C · segment_wp_8002b874</title></rect>
 <rect class="tile" x="602.77050" y="622.62587" width="11.22345" height="20.07860" fill="#36b89a"><title>func_8002EE60 · global · 0x8002EE60–0x8002EF34 · 212 bytes · Matching C · segment_wp_8002ee60</title></rect>
 <rect class="tile" x="613.99395" y="622.62587" width="11.22345" height="20.07860" fill="#36b89a"><title>func_800566AC · global · 0x800566AC–0x80056780 · 212 bytes · Matching C · segment_wp_800566ac</title></rect>
@@ -799,7 +799,7 @@
 <rect class="tile" x="557.34729" y="642.70447" width="10.95508" height="19.79423" fill="#36b89a"><title>func_80084F34 · global · 0x80084F34–0x80085000 · 204 bytes · Matching C · audio_80084F34</title></rect>
 <rect class="tile" x="568.30237" y="642.70447" width="10.95508" height="19.79423" fill="#36b89a"><title>func_80085000 · global · 0x80085000–0x800850CC · 204 bytes · Matching C · audio_80085000</title></rect>
 <rect class="tile" x="579.25745" y="642.70447" width="10.95508" height="19.79423" fill="#7796bd"><title>osDestroyThread · global · 0x80096880–0x8009694C · 204 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="557.34729" y="662.49870" width="10.95508" height="19.40611" fill="#36b89a"><title>func_800008E4 · global · 0x800008E4–0x800009AC · 200 bytes · Matching C · segment_wp_800008e4</title></rect>
+<rect class="tile" x="557.34729" y="662.49870" width="10.95508" height="19.40611" fill="#36b89a"><title>display_acquire_list · global · 0x800008E4–0x800009AC · 200 bytes · Matching C · segment_wp_800008e4</title></rect>
 <rect class="tile" x="568.30237" y="662.49870" width="10.95508" height="19.40611" fill="#36b89a"><title>func_80014FC0 · global · 0x80014FC0–0x80015088 · 200 bytes · Matching C · segment_wp_80014fc0</title></rect>
 <rect class="tile" x="579.25745" y="662.49870" width="10.95508" height="19.40611" fill="#36b89a"><title>func_80034A20 · global · 0x80034A20–0x80034AE8 · 200 bytes · Matching C · segment_wp_80034a20</title></rect>
 <rect class="tile" x="590.21253" y="642.70447" width="10.84662" height="19.60017" fill="#36b89a"><title>func_80044BEC · global · 0x80044BEC–0x80044CB4 · 200 bytes · Matching C · segment_wp_80044bec</title></rect>
@@ -856,7 +856,7 @@
 <rect class="tile" x="733.55026" y="564.77067" width="12.03227" height="16.25527" fill="#36b89a"><title>func_80044B34 · global · 0x80044B34–0x80044BEC · 184 bytes · Matching C · segment_wp_80044b34</title></rect>
 <rect class="tile" x="745.58253" y="564.77067" width="12.03227" height="16.25527" fill="#36b89a"><title>func_80049FF4 · global · 0x80049FF4–0x8004A0AC · 184 bytes · Matching C · segment_wp_80049ff4</title></rect>
 <rect class="tile" x="721.51799" y="581.02594" width="18.04841" height="10.83685" fill="#36b89a"><title>func_80058BA8 · global · 0x80058BA8–0x80058C60 · 184 bytes · Matching C · segment_8005</title></rect>
-<rect class="tile" x="721.51799" y="591.86279" width="18.04841" height="10.83685" fill="#36b89a"><title>func_80070FD0 · global · 0x80070FD0–0x80071088 · 184 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="721.51799" y="591.86279" width="18.04841" height="10.83685" fill="#36b89a"><title>view_project_packed_point · global · 0x80070FD0–0x80071088 · 184 bytes · Matching C · matrix_ops</title></rect>
 <rect class="tile" x="739.56640" y="581.02594" width="18.04841" height="10.83685" fill="#36b89a"><title>func_800802A4 · global · 0x800802A4–0x8008035C · 184 bytes · Matching C · audio_800802A4</title></rect>
 <rect class="tile" x="739.56640" y="591.86279" width="18.04841" height="10.83685" fill="#36b89a"><title>func_800804F4 · global · 0x800804F4–0x800805AC · 184 bytes · Matching C · audio_800804F4</title></rect>
 <rect class="tile" x="690.57785" y="602.69964" width="11.26080" height="17.36891" fill="#36b89a"><title>func_80081410 · global · 0x80081410–0x800814C8 · 184 bytes · Matching C · audio_active_queries</title></rect>
@@ -873,7 +873,7 @@
 <rect class="tile" x="724.36026" y="631.46802" width="16.62728" height="11.50735" fill="#36b89a"><title>func_8005B424 · global · 0x8005B424–0x8005B4D8 · 180 bytes · Matching C · combat_followups</title></rect>
 <rect class="tile" x="740.98753" y="619.96067" width="16.62728" height="11.50735" fill="#7796bd"><title>__osPfsGetInitData · global · 0x80095040–0x800950F4 · 180 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="740.98753" y="631.46802" width="16.62728" height="11.50735" fill="#7796bd"><title>__osLeoResume · global · 0x80096F4C–0x80097000 · 180 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="757.61481" y="564.77067" width="11.04596" height="16.93687" fill="#36b89a"><title>func_80000A70 · global · 0x80000A70–0x80000B20 · 176 bytes · Matching C · segment_wp_80000a70</title></rect>
+<rect class="tile" x="757.61481" y="564.77067" width="11.04596" height="16.93687" fill="#36b89a"><title>display_event_thread · global · 0x80000A70–0x80000B20 · 176 bytes · Matching C · segment_wp_80000a70</title></rect>
 <rect class="tile" x="768.66077" y="564.77067" width="11.04596" height="16.93687" fill="#36b89a"><title>func_80004D44 · global · 0x80004D44–0x80004DF4 · 176 bytes · Matching C · segment_8000</title></rect>
 <rect class="tile" x="779.70674" y="564.77067" width="11.04596" height="16.93687" fill="#36b89a"><title>func_8000AEF8 · global · 0x8000AEF8–0x8000AFA8 · 176 bytes · Matching C · segment_8000</title></rect>
 <rect class="tile" x="757.61481" y="581.70754" width="16.56895" height="11.29125" fill="#36b89a"><title>func_800315FC · global · 0x800315FC–0x800316AC · 176 bytes · Matching C · motion</title></rect>
@@ -924,10 +924,10 @@
 <rect class="tile" x="706.46912" y="708.76237" width="15.89127" height="11.23763" fill="#36b89a"><title>func_80089428 · global · 0x80089428–0x800894D0 · 168 bytes · Matching C · audio_80089428</title></rect>
 <rect class="tile" x="722.36038" y="680.66828" width="18.05204" height="9.89252" fill="#39495d"><title>Unresolved range · global · 0x8008A4F8–0x8008A5A0 · 168 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="722.36038" y="690.56080" width="18.05204" height="9.89252" fill="#7796bd"><title>osPiStartDma · global · 0x8008E0E0–0x8008E188 · 168 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="740.41242" y="680.66828" width="17.62223" height="9.89252" fill="#36b89a"><title>func_80001228 · global · 0x80001228–0x800012CC · 164 bytes · Matching C · segment_wp_80001228</title></rect>
+<rect class="tile" x="740.41242" y="680.66828" width="17.62223" height="9.89252" fill="#36b89a"><title>display_patch_graphics_task · global · 0x80001228–0x800012CC · 164 bytes · Matching C · segment_wp_80001228</title></rect>
 <rect class="tile" x="740.41242" y="690.56080" width="17.62223" height="9.89252" fill="#36b89a"><title>pi_completion_thread · global · 0x800016F0–0x80001794 · 164 bytes · Matching C · segment_wp_800016f0</title></rect>
 <rect class="tile" x="722.36038" y="700.45333" width="17.83713" height="9.77334" fill="#39495d"><title>Unresolved range · global · 0x80007D08–0x80007DAC · 164 bytes · Unresolved / other mapped bytes</title></rect>
-<rect class="tile" x="722.36038" y="710.22666" width="17.83713" height="9.77334" fill="#36b89a"><title>func_80028084 · global · 0x80028084–0x80028128 · 164 bytes · Matching C · quad_offsets</title></rect>
+<rect class="tile" x="722.36038" y="710.22666" width="17.83713" height="9.77334" fill="#36b89a"><title>quad_write_corner_uv · global · 0x80028084–0x80028128 · 164 bytes · Matching C · quad_offsets</title></rect>
 <rect class="tile" x="740.19752" y="700.45333" width="17.83713" height="9.77334" fill="#36b89a"><title>func_80033174 · global · 0x80033174–0x80033218 · 164 bytes · Matching C · segment_8003</title></rect>
 <rect class="tile" x="740.19752" y="710.22666" width="17.83713" height="9.77334" fill="#36b89a"><title>func_80038048 · global · 0x80038048–0x800380EC · 164 bytes · Matching C · segment_wp_80038048</title></rect>
 <rect class="tile" x="758.03465" y="642.97538" width="10.34102" height="16.85795" fill="#36b89a"><title>func_8003A5F0 · global · 0x8003A5F0–0x8003A694 · 164 bytes · Matching C · combat</title></rect>
@@ -938,8 +938,8 @@
 <rect class="tile" x="773.73768" y="659.83333" width="15.32002" height="11.10158" fill="#36b89a"><title>func_80009FBC · global · 0x80009FBC–0x8000A05C · 160 bytes · Matching C · segment_8000_c</title></rect>
 <rect class="tile" x="773.73768" y="670.93491" width="15.32002" height="11.10158" fill="#36b89a"><title>func_8000AA54 · global · 0x8000AA54–0x8000AAF4 · 160 bytes · Matching C · segment_8000</title></rect>
 <rect class="tile" x="789.05770" y="642.97538" width="17.41645" height="9.76528" fill="#36b89a"><title>func_8000BA60 · global · 0x8000BA60–0x8000BB00 · 160 bytes · Matching C · floor_margin</title></rect>
-<rect class="tile" x="789.05770" y="652.74065" width="17.41645" height="9.76528" fill="#36b89a"><title>func_8003823C · global · 0x8003823C–0x800382DC · 160 bytes · Matching C · segment_wp_8003823c</title></rect>
-<rect class="tile" x="806.47415" y="642.97538" width="17.41645" height="9.76528" fill="#36b89a"><title>func_800383E8 · global · 0x800383E8–0x80038488 · 160 bytes · Matching C · segment_wp_800383e8</title></rect>
+<rect class="tile" x="789.05770" y="652.74065" width="17.41645" height="9.76528" fill="#36b89a"><title>scene_advance_frame · global · 0x8003823C–0x800382DC · 160 bytes · Matching C · segment_wp_8003823c</title></rect>
+<rect class="tile" x="806.47415" y="642.97538" width="17.41645" height="9.76528" fill="#36b89a"><title>scene_reverse_frame · global · 0x800383E8–0x80038488 · 160 bytes · Matching C · segment_wp_800383e8</title></rect>
 <rect class="tile" x="806.47415" y="652.74065" width="17.41645" height="9.76528" fill="#36b89a"><title>func_8003C8AC · global · 0x8003C8AC–0x8003C94C · 160 bytes · Matching C · segment_8003_b</title></rect>
 <rect class="tile" x="789.05770" y="662.50593" width="17.41645" height="9.76528" fill="#36b89a"><title>func_8003FD30 · global · 0x8003FD30–0x8003FDD0 · 160 bytes · Matching C · clone_effect</title></rect>
 <rect class="tile" x="789.05770" y="672.27121" width="17.41645" height="9.76528" fill="#36b89a"><title>func_80042590 · global · 0x80042590–0x80042630 · 160 bytes · Matching C · effect_actions</title></rect>
@@ -948,11 +948,11 @@
 <rect class="tile" x="758.03465" y="682.03648" width="10.30399" height="16.50588" fill="#36b89a"><title>func_80051450 · global · 0x80051450–0x800514F0 · 160 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="768.33864" y="682.03648" width="10.30399" height="16.50588" fill="#36b89a"><title>func_8005EDF4 · global · 0x8005EDF4–0x8005EE94 · 160 bytes · Matching C · process_launch</title></rect>
 <rect class="tile" x="778.64263" y="682.03648" width="10.30399" height="16.50588" fill="#36b89a"><title>func_800817C0 · global · 0x800817C0–0x80081860 · 160 bytes · Matching C · audio_800817C0</title></rect>
-<rect class="tile" x="758.03465" y="698.54236" width="15.45599" height="10.72882" fill="#36b89a"><title>func_800009AC · global · 0x800009AC–0x80000A48 · 156 bytes · Matching C · display_submit</title></rect>
+<rect class="tile" x="758.03465" y="698.54236" width="15.45599" height="10.72882" fill="#36b89a"><title>display_submit_list · global · 0x800009AC–0x80000A48 · 156 bytes · Matching C · display_submit</title></rect>
 <rect class="tile" x="758.03465" y="709.27118" width="15.45599" height="10.72882" fill="#36b89a"><title>func_8000567C · global · 0x8000567C–0x80005718 · 156 bytes · Matching C · segment_8000_c</title></rect>
 <rect class="tile" x="773.49064" y="698.54236" width="15.45599" height="10.72882" fill="#36b89a"><title>func_80005F1C · global · 0x80005F1C–0x80005FB8 · 156 bytes · Matching C · segment_wp_80005f1c</title></rect>
 <rect class="tile" x="773.49064" y="709.27118" width="15.45599" height="10.72882" fill="#36b89a"><title>func_80009BB4 · global · 0x80009BB4–0x80009C50 · 156 bytes · Matching C · decisions</title></rect>
-<rect class="tile" x="788.94663" y="682.03648" width="17.47198" height="9.49088" fill="#36b89a"><title>func_8001D754 · global · 0x8001D754–0x8001D7F0 · 156 bytes · Matching C · segment_wp_8001d754</title></rect>
+<rect class="tile" x="788.94663" y="682.03648" width="17.47198" height="9.49088" fill="#36b89a"><title>draw_scale_node_rgb · global · 0x8001D754–0x8001D7F0 · 156 bytes · Matching C · segment_wp_8001d754</title></rect>
 <rect class="tile" x="788.94663" y="691.52736" width="17.47198" height="9.49088" fill="#36b89a"><title>func_8003DE58 · global · 0x8003DE58–0x8003DEF4 · 156 bytes · Matching C · actor_lifecycle</title></rect>
 <rect class="tile" x="806.41861" y="682.03648" width="17.47198" height="9.49088" fill="#36b89a"><title>func_80051DA0 · global · 0x80051DA0–0x80051E3C · 156 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="806.41861" y="691.52736" width="17.47198" height="9.49088" fill="#36b89a"><title>func_80065C38 · global · 0x80065C38–0x80065CD4 · 156 bytes · Matching C · segment_wp_80065c38</title></rect>
@@ -1081,7 +1081,7 @@
 <rect class="tile" x="921.85019" y="516.02728" width="14.15772" height="9.61038" fill="#36b89a"><title>func_80053D28 · global · 0x80053D28–0x80053DA8 · 128 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="936.00792" y="506.41690" width="7.07886" height="19.22076" fill="#36b89a"><title>func_8005662C · global · 0x8005662C–0x800566AC · 128 bytes · Matching C · segment_wp_8005662c</title></rect>
 <rect class="tile" x="943.08678" y="506.41690" width="14.15772" height="9.61038" fill="#36b89a"><title>func_80064B98 · global · 0x80064B98–0x80064C18 · 128 bytes · Matching C · segment_wp_80064b98</title></rect>
-<rect class="tile" x="943.08678" y="516.02728" width="14.15772" height="9.61038" fill="#36b89a"><title>func_80071264 · global · 0x80071264–0x800712E4 · 128 bytes · Matching C · segment_wp_80071264</title></rect>
+<rect class="tile" x="943.08678" y="516.02728" width="14.15772" height="9.61038" fill="#36b89a"><title>transform_scale_columns · global · 0x80071264–0x800712E4 · 128 bytes · Matching C · segment_wp_80071264</title></rect>
 <rect class="tile" x="889.77410" y="525.63767" width="13.73069" height="9.90927" fill="#36b89a"><title>func_80084924 · global · 0x80084924–0x800849A4 · 128 bytes · Matching C · audio_80084924</title></rect>
 <rect class="tile" x="889.77410" y="535.54694" width="13.73069" height="9.90927" fill="#36b89a"><title>func_800888F0 · global · 0x800888F0–0x80088970 · 128 bytes · Matching C · audio_800888F0</title></rect>
 <rect class="tile" x="903.50479" y="525.63767" width="6.86535" height="19.81854" fill="#7796bd"><title>osContStartQuery · global · 0x8008B180–0x8008B200 · 128 bytes · Catalogued SDK (not matching C credit)</title></rect>
@@ -1091,8 +1091,8 @@
 <rect class="tile" x="889.77410" y="555.17732" width="13.55906" height="9.72112" fill="#36b89a"><title>func_8001533C · global · 0x8001533C–0x800153B8 · 124 bytes · Matching C · menu_calls</title></rect>
 <rect class="tile" x="903.33316" y="545.45620" width="6.77953" height="19.44224" fill="#36b89a"><title>palette_new · global · 0x8001C81C–0x8001C898 · 124 bytes · Matching C · resources</title></rect>
 <rect class="tile" x="910.11269" y="545.45620" width="13.55906" height="9.72112" fill="#36b89a"><title>func_80024138 · global · 0x80024138–0x800241B4 · 124 bytes · Matching C · segment_wp_80024138</title></rect>
-<rect class="tile" x="910.11269" y="555.17732" width="13.55906" height="9.72112" fill="#36b89a"><title>func_80027EC0 · global · 0x80027EC0–0x80027F3C · 124 bytes · Matching C · axis_tests</title></rect>
-<rect class="tile" x="923.67175" y="525.63767" width="13.42910" height="9.81519" fill="#36b89a"><title>func_80027F3C · global · 0x80027F3C–0x80027FB8 · 124 bytes · Matching C · axis_tests</title></rect>
+<rect class="tile" x="910.11269" y="555.17732" width="13.55906" height="9.72112" fill="#36b89a"><title>projected_y_in_range · global · 0x80027EC0–0x80027F3C · 124 bytes · Matching C · axis_tests</title></rect>
+<rect class="tile" x="923.67175" y="525.63767" width="13.42910" height="9.81519" fill="#36b89a"><title>projected_x_in_range · global · 0x80027F3C–0x80027FB8 · 124 bytes · Matching C · axis_tests</title></rect>
 <rect class="tile" x="923.67175" y="535.45286" width="13.42910" height="9.81519" fill="#36b89a"><title>func_8002B234 · global · 0x8002B234–0x8002B2B0 · 124 bytes · Matching C · player_tests</title></rect>
 <rect class="tile" x="937.10085" y="525.63767" width="6.71455" height="19.63039" fill="#36b89a"><title>animation_rate_advance · global · 0x8003174C–0x800317C8 · 124 bytes · Matching C · animation</title></rect>
 <rect class="tile" x="943.81540" y="525.63767" width="13.42910" height="9.81519" fill="#36b89a"><title>func_80032880 · global · 0x80032880–0x800328FC · 124 bytes · Matching C · action_sequences</title></rect>
@@ -1100,7 +1100,7 @@
 <rect class="tile" x="923.67175" y="545.26805" width="13.42910" height="9.81519" fill="#36b89a"><title>func_8005BBD8 · global · 0x8005BBD8–0x8005BC54 · 124 bytes · Matching C · segment_wp_8005bbd8</title></rect>
 <rect class="tile" x="923.67175" y="555.08325" width="13.42910" height="9.81519" fill="#36b89a"><title>func_800615FC · global · 0x800615FC–0x80061678 · 124 bytes · Matching C · segment_wp_800615fc</title></rect>
 <rect class="tile" x="937.10085" y="545.26805" width="6.71455" height="19.63039" fill="#36b89a"><title>func_800655EC · global · 0x800655EC–0x80065668 · 124 bytes · Matching C · segment_wp_800655ec</title></rect>
-<rect class="tile" x="943.81540" y="545.26805" width="13.42910" height="9.81519" fill="#36b89a"><title>func_80070BC8 · global · 0x80070BC8–0x80070C44 · 124 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="943.81540" y="545.26805" width="13.42910" height="9.81519" fill="#36b89a"><title>transform_premultiply_z · global · 0x80070BC8–0x80070C44 · 124 bytes · Matching C · matrix_ops</title></rect>
 <rect class="tile" x="943.81540" y="555.08325" width="13.42910" height="9.81519" fill="#36b89a"><title>func_8007DEE8 · global · 0x8007DEE8–0x8007DF64 · 124 bytes · Matching C · audio_8007DEE8</title></rect>
 <rect class="tile" x="957.24450" y="410.06776" width="13.45298" height="9.79777" fill="#36b89a"><title>func_8007DFD4 · global · 0x8007DFD4–0x8007E050 · 124 bytes · Matching C · audio_shutdown</title></rect>
 <rect class="tile" x="957.24450" y="419.86553" width="13.45298" height="9.79777" fill="#36b89a"><title>func_80088B10 · global · 0x80088B10–0x80088B8C · 124 bytes · Matching C · audio_80088B10</title></rect>
@@ -1116,7 +1116,7 @@
 <rect class="tile" x="990.65996" y="419.80319" width="13.10238" height="9.73543" fill="#36b89a"><title>func_8005163C · global · 0x8005163C–0x800516B4 · 120 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="1003.76233" y="410.06776" width="6.55119" height="19.47087" fill="#36b89a"><title>func_800565B4 · global · 0x800565B4–0x8005662C · 120 bytes · Matching C · segment_wp_800565b4</title></rect>
 <rect class="tile" x="1010.31352" y="410.06776" width="13.10238" height="9.73543" fill="#36b89a"><title>func_800653B0 · global · 0x800653B0–0x80065428 · 120 bytes · Matching C · segment_wp_800653b0</title></rect>
-<rect class="tile" x="1010.31352" y="419.80319" width="13.10238" height="9.73543" fill="#36b89a"><title>func_80070B30 · global · 0x80070B30–0x80070BA8 · 120 bytes · Matching C · segment_wp_80070b30</title></rect>
+<rect class="tile" x="1010.31352" y="419.80319" width="13.10238" height="9.73543" fill="#36b89a"><title>transform_premultiply_rotation · global · 0x80070B30–0x80070BA8 · 120 bytes · Matching C · segment_wp_80070b30</title></rect>
 <rect class="tile" x="990.65996" y="429.53863" width="13.27943" height="9.60563" fill="#36b89a"><title>func_80072464 · global · 0x80072464–0x800724DC · 120 bytes · Matching C · segment_wp_80072464</title></rect>
 <rect class="tile" x="990.65996" y="439.14425" width="13.27943" height="9.60563" fill="#36b89a"><title>init_package_dictionary · global · 0x8007C8C0–0x8007C938 · 120 bytes · Matching C · dictionary</title></rect>
 <rect class="tile" x="1003.93939" y="429.53863" width="6.63972" height="19.21126" fill="#36b89a"><title>func_80088970 · global · 0x80088970–0x800889E8 · 120 bytes · Matching C · audio_80088970</title></rect>
@@ -1136,7 +1136,7 @@
 <rect class="tile" x="988.80652" y="457.65682" width="13.84375" height="8.90693" fill="#36b89a"><title>func_8005480C · global · 0x8005480C–0x80054880 · 116 bytes · Matching C · motion</title></rect>
 <rect class="tile" x="1002.65027" y="448.74988" width="6.92188" height="17.81387" fill="#36b89a"><title>func_80055F08 · global · 0x80055F08–0x80055F7C · 116 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="1009.57214" y="448.74988" width="13.84375" height="8.90693" fill="#36b89a"><title>func_8005AC2C · global · 0x8005AC2C–0x8005ACA0 · 116 bytes · Matching C · segment_8005</title></rect>
-<rect class="tile" x="1009.57214" y="457.65682" width="13.84375" height="8.90693" fill="#36b89a"><title>func_800711F0 · global · 0x800711F0–0x80071264 · 116 bytes · Matching C · segment_wp_800711f0</title></rect>
+<rect class="tile" x="1009.57214" y="457.65682" width="13.84375" height="8.90693" fill="#36b89a"><title>transform_copy_current · global · 0x800711F0–0x80071264 · 116 bytes · Matching C · segment_wp_800711f0</title></rect>
 <rect class="tile" x="988.80652" y="466.56375" width="17.40472" height="7.08460" fill="#36b89a"><title>file_read_chunk · global · 0x8007C9EC–0x8007CA60 · 116 bytes · Matching C · files</title></rect>
 <rect class="tile" x="988.80652" y="473.64835" width="8.70236" height="14.16919" fill="#36b89a"><title>func_8007DDAC · global · 0x8007DDAC–0x8007DE20 · 116 bytes · Matching C · audio_8007DDAC</title></rect>
 <rect class="tile" x="997.50887" y="473.64835" width="8.70236" height="14.16919" fill="#36b89a"><title>func_8007EBD8 · global · 0x8007EBD8–0x8007EC4C · 116 bytes · Matching C · audio_8007EBD8</title></rect>
@@ -1187,7 +1187,7 @@
 <rect class="tile" x="1064.62876" y="475.11407" width="8.70232" height="12.70347" fill="#36b89a"><title>func_80006178 · global · 0x80006178–0x800061E0 · 104 bytes · Matching C · segment_8000</title></rect>
 <rect class="tile" x="1073.33108" y="468.76233" width="17.40464" height="6.35174" fill="#36b89a"><title>func_8000BBEC · global · 0x8000BBEC–0x8000BC54 · 104 bytes · Matching C · control_actions</title></rect>
 <rect class="tile" x="1073.33108" y="475.11407" width="8.70232" height="12.70347" fill="#36b89a"><title>func_8001D6EC · global · 0x8001D6EC–0x8001D754 · 104 bytes · Matching C · resources</title></rect>
-<rect class="tile" x="1082.03340" y="475.11407" width="8.70232" height="12.70347" fill="#36b89a"><title>func_8001EBB8 · global · 0x8001EBB8–0x8001EC20 · 104 bytes · Matching C · segment_wp_8001ebb8</title></rect>
+<rect class="tile" x="1082.03340" y="475.11407" width="8.70232" height="12.70347" fill="#36b89a"><title>draw_prepend_node · global · 0x8001EBB8–0x8001EC20 · 104 bytes · Matching C · segment_wp_8001ebb8</title></rect>
 <rect class="tile" x="957.24450" y="487.81754" width="16.83239" height="6.56768" fill="#36b89a"><title>func_80026C90 · global · 0x80026C90–0x80026CF8 · 104 bytes · Matching C · segment_wp_80026c90</title></rect>
 <rect class="tile" x="957.24450" y="494.38522" width="8.41619" height="13.13535" fill="#36b89a"><title>func_80031008 · global · 0x80031008–0x80031070 · 104 bytes · Matching C · segment_8003</title></rect>
 <rect class="tile" x="965.66070" y="494.38522" width="8.41619" height="13.13535" fill="#36b89a"><title>func_8003115C · global · 0x8003115C–0x800311C4 · 104 bytes · Matching C · segment_8003</title></rect>
@@ -1197,7 +1197,7 @@
 <rect class="tile" x="957.24450" y="507.52057" width="16.94098" height="6.52558" fill="#36b89a"><title>func_80054680 · global · 0x80054680–0x800546E8 · 104 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="957.24450" y="514.04615" width="8.47049" height="13.05115" fill="#36b89a"><title>func_800552FC · global · 0x800552FC–0x80055364 · 104 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="965.71499" y="514.04615" width="8.47049" height="13.05115" fill="#36b89a"><title>func_8005AB38 · global · 0x8005AB38–0x8005ABA0 · 104 bytes · Matching C · segment_8005</title></rect>
-<rect class="tile" x="974.18549" y="507.52057" width="16.72379" height="6.61032" fill="#36b89a"><title>func_80071088 · global · 0x80071088–0x800710F0 · 104 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="974.18549" y="507.52057" width="16.72379" height="6.61032" fill="#36b89a"><title>transform_install_translation · global · 0x80071088–0x800710F0 · 104 bytes · Matching C · engine_math</title></rect>
 <rect class="tile" x="974.18549" y="514.13089" width="8.52585" height="12.96640" fill="#36b89a"><title>func_800753E0 · global · 0x800753E0–0x80075448 · 104 bytes · Matching C · segment_wp_800753e0</title></rect>
 <rect class="tile" x="982.71134" y="514.13089" width="8.19794" height="12.96640" fill="#36b89a"><title>func_800058D0 · global · 0x800058D0–0x80005934 · 100 bytes · Matching C · decisions</title></rect>
 <rect class="tile" x="990.90928" y="487.81754" width="16.23703" height="6.54663" fill="#36b89a"><title>func_8000C058 · global · 0x8000C058–0x8000C0BC · 100 bytes · Matching C · decision_checks</title></rect>
@@ -1214,7 +1214,7 @@
 <rect class="tile" x="1015.26482" y="514.00405" width="8.11851" height="13.09325" fill="#36b89a"><title>func_8004E058 · global · 0x8004E058–0x8004E0BC · 100 bytes · Matching C · actor_separation</title></rect>
 <rect class="tile" x="957.24450" y="527.09730" width="16.87215" height="6.30019" fill="#36b89a"><title>func_800534BC · global · 0x800534BC–0x80053520 · 100 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="957.24450" y="533.39749" width="8.43608" height="12.60038" fill="#36b89a"><title>func_8005A750 · global · 0x8005A750–0x8005A7B4 · 100 bytes · Matching C · controller_actions</title></rect>
-<rect class="tile" x="965.68058" y="533.39749" width="8.43608" height="12.60038" fill="#36b89a"><title>func_80071498 · global · 0x80071498–0x800714FC · 100 bytes · Matching C · segment_wp_80071498</title></rect>
+<rect class="tile" x="965.68058" y="533.39749" width="8.43608" height="12.60038" fill="#36b89a"><title>sqrt_unsigned_via_float · global · 0x80071498–0x800714FC · 100 bytes · Matching C · segment_wp_80071498</title></rect>
 <rect class="tile" x="974.11665" y="527.09730" width="16.87215" height="6.30019" fill="#36b89a"><title>func_8007239C · global · 0x8007239C–0x80072400 · 100 bytes · Matching C · segment_wp_8007239c</title></rect>
 <rect class="tile" x="974.11665" y="533.39749" width="8.43608" height="12.60038" fill="#36b89a"><title>func_80072400 · global · 0x80072400–0x80072464 · 100 bytes · Matching C · segment_wp_80072400</title></rect>
 <rect class="tile" x="982.55273" y="533.39749" width="8.43608" height="12.60038" fill="#36b89a"><title>func_800724DC · global · 0x800724DC–0x80072540 · 100 bytes · Matching C · status_callbacks</title></rect>
@@ -1302,10 +1302,10 @@
 <rect class="tile" x="846.67763" y="582.49153" width="9.11481" height="10.26264" fill="#36b89a"><title>func_800514F0 · global · 0x800514F0–0x80051548 · 88 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="837.56282" y="592.75417" width="9.11481" height="10.26264" fill="#36b89a"><title>func_800538F0 · global · 0x800538F0–0x80053948 · 88 bytes · Matching C · segment_8005</title></rect>
 <rect class="tile" x="846.67763" y="592.75417" width="9.11481" height="10.26264" fill="#36b89a"><title>func_80064D78 · global · 0x80064D78–0x80064DD0 · 88 bytes · Matching C · segment_wp_80064d78</title></rect>
-<rect class="tile" x="855.79245" y="564.89844" width="14.72393" height="6.35306" fill="#36b89a"><title>func_800712E4 · global · 0x800712E4–0x8007133C · 88 bytes · Matching C · engine_math</title></rect>
-<rect class="tile" x="855.79245" y="571.25150" width="7.36197" height="12.70612" fill="#36b89a"><title>func_8007133C · global · 0x8007133C–0x80071394 · 88 bytes · Matching C · engine_math</title></rect>
-<rect class="tile" x="863.15441" y="571.25150" width="7.36197" height="12.70612" fill="#36b89a"><title>func_800713E8 · global · 0x800713E8–0x80071440 · 88 bytes · Matching C · engine_math</title></rect>
-<rect class="tile" x="870.51638" y="564.89844" width="9.81595" height="9.52959" fill="#36b89a"><title>func_80071440 · global · 0x80071440–0x80071498 · 88 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="855.79245" y="564.89844" width="14.72393" height="6.35306" fill="#36b89a"><title>angle_sine_q12 · global · 0x800712E4–0x8007133C · 88 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="855.79245" y="571.25150" width="7.36197" height="12.70612" fill="#36b89a"><title>angle_sine_q12_alt · global · 0x8007133C–0x80071394 · 88 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="863.15441" y="571.25150" width="7.36197" height="12.70612" fill="#36b89a"><title>angle_cosine_q12 · global · 0x800713E8–0x80071440 · 88 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="870.51638" y="564.89844" width="9.81595" height="9.52959" fill="#36b89a"><title>angle_cosine_q12_alt · global · 0x80071440–0x80071498 · 88 bytes · Matching C · engine_math</title></rect>
 <rect class="tile" x="870.51638" y="574.42803" width="9.81595" height="9.52959" fill="#36b89a"><title>func_8007C128 · global · 0x8007C128–0x8007C180 · 88 bytes · Matching C · segment_wp_8007c128</title></rect>
 <rect class="tile" x="880.33233" y="564.89844" width="9.81595" height="9.52959" fill="#36b89a"><title>func_80081860 · global · 0x80081860–0x800818B8 · 88 bytes · Matching C · audio_80081860</title></rect>
 <rect class="tile" x="880.33233" y="574.42803" width="9.81595" height="9.52959" fill="#36b89a"><title>func_80082A88 · global · 0x80082A88–0x80082AE0 · 88 bytes · Matching C · audio_80082A88</title></rect>
@@ -1349,7 +1349,7 @@
 <rect class="tile" x="890.14828" y="570.96656" width="7.35732" height="12.13624" fill="#36b89a"><title>func_8005BB30 · global · 0x8005BB30–0x8005BB84 · 84 bytes · Matching C · controller_actions</title></rect>
 <rect class="tile" x="897.50560" y="570.96656" width="7.35732" height="12.13624" fill="#36b89a"><title>func_8005BB84 · global · 0x8005BB84–0x8005BBD8 · 84 bytes · Matching C · combat_transitions</title></rect>
 <rect class="tile" x="904.86292" y="564.89844" width="9.80975" height="9.10218" fill="#36b89a"><title>func_8005DEF4 · global · 0x8005DEF4–0x8005DF48 · 84 bytes · Matching C · segment_8005_c</title></rect>
-<rect class="tile" x="904.86292" y="574.00062" width="9.80975" height="9.10218" fill="#36b89a"><title>func_80071394 · global · 0x80071394–0x800713E8 · 84 bytes · Matching C · segment_wp_80071394</title></rect>
+<rect class="tile" x="904.86292" y="574.00062" width="9.80975" height="9.10218" fill="#36b89a"><title>angle_from_q12_slope · global · 0x80071394–0x800713E8 · 84 bytes · Matching C · segment_wp_80071394</title></rect>
 <rect class="tile" x="914.67267" y="564.89844" width="9.80975" height="9.10218" fill="#36b89a"><title>emit_package_phrase · global · 0x8007C998–0x8007C9EC · 84 bytes · Matching C · dictionary</title></rect>
 <rect class="tile" x="914.67267" y="574.00062" width="9.80975" height="9.10218" fill="#36b89a"><title>func_8007D9E0 · global · 0x8007D9E0–0x8007DA34 · 84 bytes · Matching C · audio_8007D9E0</title></rect>
 <rect class="tile" x="890.14828" y="583.10279" width="8.63493" height="10.34057" fill="#36b89a"><title>func_80080A88 · global · 0x80080A88–0x80080ADC · 84 bytes · Matching C · audio_sequence</title></rect>
@@ -1393,7 +1393,7 @@
 <rect class="tile" x="923.32989" y="603.78393" width="8.65326" height="9.82730" fill="#36b89a"><title>func_8007FF80 · global · 0x8007FF80–0x8007FFD0 · 80 bytes · Matching C · audio_8007FF80</title></rect>
 <rect class="tile" x="931.98316" y="603.78393" width="8.65326" height="9.82730" fill="#36b89a"><title>func_80083600 · global · 0x80083600–0x80083650 · 80 bytes · Matching C · audio_80083600</title></rect>
 <rect class="tile" x="923.32989" y="613.61123" width="8.87514" height="9.58162" fill="#36b89a"><title>func_800894E0 · global · 0x800894E0–0x80089530 · 80 bytes · Matching C · audio_800894E0</title></rect>
-<rect class="tile" x="932.20504" y="613.61123" width="8.43139" height="9.58162" fill="#36b89a"><title>func_80000B20 · global · 0x80000B20–0x80000B6C · 76 bytes · Matching C · segment_wp_80000b20</title></rect>
+<rect class="tile" x="932.20504" y="613.61123" width="8.43139" height="9.58162" fill="#36b89a"><title>display_timer_thread · global · 0x80000B20–0x80000B6C · 76 bytes · Matching C · segment_wp_80000b20</title></rect>
 <rect class="tile" x="940.63642" y="603.78393" width="8.32466" height="9.70446" fill="#36b89a"><title>func_800087A4 · global · 0x800087A4–0x800087F0 · 76 bytes · Matching C · segment_wp_800087a4</title></rect>
 <rect class="tile" x="948.96108" y="603.78393" width="8.32466" height="9.70446" fill="#36b89a"><title>func_8000BE30 · global · 0x8000BE30–0x8000BE7C · 76 bytes · Matching C · actions</title></rect>
 <rect class="tile" x="940.63642" y="613.48839" width="8.32466" height="9.70446" fill="#36b89a"><title>func_8001BC4C · global · 0x8001BC4C–0x8001BC98 · 76 bytes · Matching C · resources</title></rect>
@@ -1545,7 +1545,7 @@
 <rect class="tile" x="923.69063" y="700.12956" width="7.81033" height="8.16594" fill="#36b89a"><title>func_8007FCBC · global · 0x8007FCBC–0x8007FCF8 · 60 bytes · Matching C · audio_message_3</title></rect>
 <rect class="tile" x="931.50096" y="700.12956" width="7.81033" height="8.16594" fill="#36b89a"><title>func_80080D8C · global · 0x80080D8C–0x80080DC8 · 60 bytes · Matching C · audio_80080D8C</title></rect>
 <rect class="tile" x="923.69063" y="708.29549" width="5.44907" height="11.70451" fill="#36b89a"><title>func_80083E54 · global · 0x80083E54–0x80083E90 · 60 bytes · Matching C · audio_80083E54</title></rect>
-<rect class="tile" x="929.13969" y="708.29549" width="10.17159" height="5.85225" fill="#36b89a"><title>func_800011F0 · global · 0x800011F0–0x80001228 · 56 bytes · Matching C · platform</title></rect>
+<rect class="tile" x="929.13969" y="708.29549" width="10.17159" height="5.85225" fill="#36b89a"><title>display_start_sp_task · global · 0x800011F0–0x80001228 · 56 bytes · Matching C · platform</title></rect>
 <rect class="tile" x="929.13969" y="714.14775" width="10.17159" height="5.85225" fill="#36b89a"><title>func_80001934 · global · 0x80001934–0x8000196C · 56 bytes · Matching C · segment_wp_80001934</title></rect>
 <rect class="tile" x="939.31129" y="700.12956" width="5.99149" height="9.93522" fill="#39495d"><title>Unresolved range · global · 0x80008A8C–0x80008AC4 · 56 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="945.30277" y="700.12956" width="5.99149" height="9.93522" fill="#36b89a"><title>func_80009584 · global · 0x80009584–0x800095BC · 56 bytes · Matching C · decisions</title></rect>
@@ -1656,8 +1656,8 @@
 <rect class="tile" x="1040.53018" y="574.28887" width="5.43350" height="9.39043" fill="#36b89a"><title>func_80015FD8 · global · 0x80015FD8–0x80016008 · 48 bytes · Matching C · engine_math</title></rect>
 <rect class="tile" x="1045.96368" y="574.28887" width="5.43350" height="9.39043" fill="#36b89a"><title>func_80024108 · global · 0x80024108–0x80024138 · 48 bytes · Matching C · resources</title></rect>
 <rect class="tile" x="1051.39718" y="574.28887" width="5.43350" height="9.39043" fill="#36b89a"><title>func_800246D4 · global · 0x800246D4–0x80024704 · 48 bytes · Matching C · scene</title></rect>
-<rect class="tile" x="1024.22968" y="583.67931" width="5.01554" height="10.17297" fill="#36b89a"><title>func_80027E60 · global · 0x80027E60–0x80027E90 · 48 bytes · Matching C · axis_value</title></rect>
-<rect class="tile" x="1029.24522" y="583.67931" width="10.03108" height="5.08649" fill="#36b89a"><title>func_80027E90 · global · 0x80027E90–0x80027EC0 · 48 bytes · Matching C · segment_wp_80027e90</title></rect>
+<rect class="tile" x="1024.22968" y="583.67931" width="5.01554" height="10.17297" fill="#36b89a"><title>project_y_from_x · global · 0x80027E60–0x80027E90 · 48 bytes · Matching C · axis_value</title></rect>
+<rect class="tile" x="1029.24522" y="583.67931" width="10.03108" height="5.08649" fill="#36b89a"><title>project_x_from_y · global · 0x80027E90–0x80027EC0 · 48 bytes · Matching C · segment_wp_80027e90</title></rect>
 <rect class="tile" x="1029.24522" y="588.76579" width="10.03108" height="5.08649" fill="#36b89a"><title>controller_rejoin · global · 0x800288A8–0x800288D8 · 48 bytes · Matching C · controller</title></rect>
 <rect class="tile" x="1024.22968" y="593.85228" width="5.01554" height="10.17297" fill="#36b89a"><title>func_8002B05C · global · 0x8002B05C–0x8002B08C · 48 bytes · Matching C · motion</title></rect>
 <rect class="tile" x="1029.24522" y="593.85228" width="10.03108" height="5.08649" fill="#36b89a"><title>func_8002B9D4 · global · 0x8002B9D4–0x8002BA04 · 48 bytes · Matching C · history</title></rect>
@@ -1697,7 +1697,7 @@
 <rect class="tile" x="1081.60744" y="598.43571" width="9.12828" height="5.58954" fill="#36b89a"><title>func_80090F9C · global · 0x80090F9C–0x80090FCC · 48 bytes · Matching C · audio_80090F9C</title></rect>
 <rect class="tile" x="1024.22968" y="604.02525" width="5.30236" height="9.62269" fill="#36b89a"><title>func_80091E60 · global · 0x80091E60–0x80091E90 · 48 bytes · Matching C · audio_80091E60</title></rect>
 <rect class="tile" x="1029.53204" y="604.02525" width="5.30236" height="9.62269" fill="#7796bd"><title>__osSpSetPc · global · 0x80092EF0–0x80092F20 · 48 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="1034.83440" y="604.02525" width="4.86050" height="9.62269" fill="#36b89a"><title>func_800011C4 · global · 0x800011C4–0x800011F0 · 44 bytes · Matching C · controller_io</title></rect>
+<rect class="tile" x="1034.83440" y="604.02525" width="4.86050" height="9.62269" fill="#36b89a"><title>display_request_schedule · global · 0x800011C4–0x800011F0 · 44 bytes · Matching C · controller_io</title></rect>
 <rect class="tile" x="1024.22968" y="613.64794" width="5.15507" height="9.07282" fill="#36b89a"><title>func_80001C90 · global · 0x80001C90–0x80001CBC · 44 bytes · Matching C · controller_io</title></rect>
 <rect class="tile" x="1029.38475" y="613.64794" width="5.15507" height="9.07282" fill="#36b89a"><title>func_80001CBC · global · 0x80001CBC–0x80001CE8 · 44 bytes · Matching C · controller_io</title></rect>
 <rect class="tile" x="1034.53982" y="613.64794" width="5.15507" height="9.07282" fill="#36b89a"><title>func_80004D18 · global · 0x80004D18–0x80004D44 · 44 bytes · Matching C · actions</title></rect>
@@ -1746,7 +1746,7 @@
 <rect class="tile" x="1074.41839" y="623.55459" width="5.43911" height="8.59902" fill="#36b89a"><title>func_80088D00 · global · 0x80088D00–0x80088D2C · 44 bytes · Matching C · audio_80088D00</title></rect>
 <rect class="tile" x="1079.85750" y="623.55459" width="5.43911" height="8.59902" fill="#36b89a"><title>func_800892BC · global · 0x800892BC–0x800892E8 · 44 bytes · Matching C · memory</title></rect>
 <rect class="tile" x="1085.29661" y="623.55459" width="5.43911" height="8.59902" fill="#7796bd"><title>osSpTaskStartGo · global · 0x8008A7AC–0x8008A7D8 · 44 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="1074.41839" y="632.15361" width="8.15866" height="5.21153" fill="#36b89a"><title>func_80000A48 · global · 0x80000A48–0x80000A70 · 40 bytes · Matching C · segment_wp_80000a48</title></rect>
+<rect class="tile" x="1074.41839" y="632.15361" width="8.15866" height="5.21153" fill="#36b89a"><title>display_wait_for_swap_idle · global · 0x80000A48–0x80000A70 · 40 bytes · Matching C · segment_wp_80000a48</title></rect>
 <rect class="tile" x="1074.41839" y="637.36514" width="8.15866" height="5.21153" fill="#36b89a"><title>func_800019C8 · global · 0x800019C8–0x800019F0 · 40 bytes · Matching C · controller_io</title></rect>
 <rect class="tile" x="1082.57706" y="632.15361" width="8.15866" height="5.21153" fill="#36b89a"><title>func_800055CC · global · 0x800055CC–0x800055F4 · 40 bytes · Matching C · actions</title></rect>
 <rect class="tile" x="1082.57706" y="637.36514" width="8.15866" height="5.21153" fill="#36b89a"><title>func_80005718 · global · 0x80005718–0x80005740 · 40 bytes · Matching C · decision_calls</title></rect>
@@ -1840,7 +1840,7 @@
 <rect class="tile" x="986.23250" y="700.50071" width="4.41561" height="8.66635" fill="#36b89a"><title>func_800615D8 · global · 0x800615D8–0x800615FC · 36 bytes · Matching C · segment_wp_800615d8</title></rect>
 <rect class="tile" x="972.98568" y="709.16706" width="7.06497" height="5.41647" fill="#36b89a"><title>func_80064A58 · global · 0x80064A58–0x80064A7C · 36 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="972.98568" y="714.58353" width="7.06497" height="5.41647" fill="#36b89a"><title>func_80070710 · global · 0x80070710–0x80070734 · 36 bytes · Matching C · actors</title></rect>
-<rect class="tile" x="980.05065" y="709.16706" width="10.59745" height="3.61098" fill="#36b89a"><title>func_80070804 · global · 0x80070804–0x80070828 · 36 bytes · Matching C · engine_math</title></rect>
+<rect class="tile" x="980.05065" y="709.16706" width="10.59745" height="3.61098" fill="#36b89a"><title>view_set_focal_length · global · 0x80070804–0x80070828 · 36 bytes · Matching C · engine_math</title></rect>
 <rect class="tile" x="980.05065" y="712.77804" width="5.29873" height="7.22196" fill="#36b89a"><title>func_8007DD64 · global · 0x8007DD64–0x8007DD88 · 36 bytes · Matching C · audio_state</title></rect>
 <rect class="tile" x="985.34937" y="712.77804" width="5.29873" height="7.22196" fill="#36b89a"><title>func_8007DD88 · global · 0x8007DD88–0x8007DDAC · 36 bytes · Matching C · audio_state</title></rect>
 <rect class="tile" x="990.64810" y="681.38376" width="7.92769" height="4.82703" fill="#36b89a"><title>func_8007DE20 · global · 0x8007DE20–0x8007DE44 · 36 bytes · Matching C · audio_8007DE20</title></rect>
@@ -1878,8 +1878,8 @@
 <rect class="tile" x="1006.50348" y="715.17297" width="7.04683" height="4.82703" fill="#36b89a"><title>func_80014D30 · global · 0x80014D30–0x80014D50 · 32 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="1013.55031" y="710.34594" width="3.52342" height="9.65406" fill="#36b89a"><title>func_80015254 · global · 0x80015254–0x80015274 · 32 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="1017.07373" y="710.34594" width="7.04683" height="4.82703" fill="#36b89a"><title>func_80015408 · global · 0x80015408–0x80015428 · 32 bytes · Matching C · process_calls</title></rect>
-<rect class="tile" x="1017.07373" y="715.17297" width="7.04683" height="4.82703" fill="#36b89a"><title>func_8001B53C · global · 0x8001B53C–0x8001B55C · 32 bytes · Matching C · platform</title></rect>
-<rect class="tile" x="1024.12057" y="642.57667" width="7.87568" height="4.31903" fill="#36b89a"><title>func_8001B55C · global · 0x8001B55C–0x8001B57C · 32 bytes · Matching C · platform</title></rect>
+<rect class="tile" x="1017.07373" y="715.17297" width="7.04683" height="4.82703" fill="#36b89a"><title>draw_submit_display_list · global · 0x8001B53C–0x8001B55C · 32 bytes · Matching C · platform</title></rect>
+<rect class="tile" x="1024.12057" y="642.57667" width="7.87568" height="4.31903" fill="#36b89a"><title>draw_initialize_display · global · 0x8001B55C–0x8001B57C · 32 bytes · Matching C · platform</title></rect>
 <rect class="tile" x="1024.12057" y="646.89569" width="7.87568" height="4.31903" fill="#36b89a"><title>presentation_setup · global · 0x8001CA68–0x8001CA88 · 32 bytes · Matching C · rewards</title></rect>
 <rect class="tile" x="1031.99625" y="642.57667" width="7.87568" height="4.31903" fill="#36b89a"><title>actor_clear_2000 · global · 0x800288FC–0x8002891C · 32 bytes · Matching C · controller</title></rect>
 <rect class="tile" x="1031.99625" y="646.89569" width="7.87568" height="4.31903" fill="#36b89a"><title>actor_clear_20 · global · 0x80028938–0x80028958 · 32 bytes · Matching C · controller</title></rect>
@@ -1922,7 +1922,7 @@
 <rect class="tile" x="1065.27504" y="642.57667" width="7.90159" height="4.30487" fill="#36b89a"><title>func_80059670 · global · 0x80059670–0x80059690 · 32 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="1065.27504" y="646.88153" width="7.90159" height="4.30487" fill="#36b89a"><title>func_8005EDD4 · global · 0x8005EDD4–0x8005EDF4 · 32 bytes · Matching C · process_launch</title></rect>
 <rect class="tile" x="1057.37345" y="651.18640" width="6.32127" height="5.38108" fill="#36b89a"><title>func_800625BC · global · 0x800625BC–0x800625DC · 32 bytes · Matching C · actor_fields</title></rect>
-<rect class="tile" x="1057.37345" y="656.56748" width="6.32127" height="5.38108" fill="#36b89a"><title>func_80063E70 · global · 0x80063E70–0x80063E90 · 32 bytes · Matching C · segment_wp_80063e70</title></rect>
+<rect class="tile" x="1057.37345" y="656.56748" width="6.32127" height="5.38108" fill="#36b89a"><title>scene_publish_layer_offsets · global · 0x80063E70–0x80063E90 · 32 bytes · Matching C · segment_wp_80063e70</title></rect>
 <rect class="tile" x="1063.69472" y="651.18640" width="9.48191" height="3.58739" fill="#36b89a"><title>func_80064950 · global · 0x80064950–0x80064970 · 32 bytes · Matching C · segment_8006</title></rect>
 <rect class="tile" x="1063.69472" y="654.77378" width="4.74095" height="7.17478" fill="#36b89a"><title>func_800649D8 · global · 0x800649D8–0x800649F8 · 32 bytes · Matching C · sequence_actions</title></rect>
 <rect class="tile" x="1068.43568" y="654.77378" width="4.74095" height="7.17478" fill="#36b89a"><title>func_800649F8 · global · 0x800649F8–0x80064A18 · 32 bytes · Matching C · sequence_actions</title></rect>
@@ -1930,7 +1930,7 @@
 <rect class="tile" x="1073.17663" y="647.41964" width="7.02364" height="4.84297" fill="#36b89a"><title>func_80064A38 · global · 0x80064A38–0x80064A58 · 32 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="1080.20027" y="642.57667" width="3.51182" height="9.68595" fill="#36b89a"><title>func_80064A7C · global · 0x80064A7C–0x80064A9C · 32 bytes · Matching C · process_calls</title></rect>
 <rect class="tile" x="1083.71208" y="642.57667" width="7.02364" height="4.84297" fill="#36b89a"><title>func_80065388 · global · 0x80065388–0x800653A8 · 32 bytes · Matching C · sequence_actions</title></rect>
-<rect class="tile" x="1083.71208" y="647.41964" width="7.02364" height="4.84297" fill="#36b89a"><title>func_80070BA8 · global · 0x80070BA8–0x80070BC8 · 32 bytes · Matching C · matrix_ops</title></rect>
+<rect class="tile" x="1083.71208" y="647.41964" width="7.02364" height="4.84297" fill="#36b89a"><title>transform_set_translation · global · 0x80070BA8–0x80070BC8 · 32 bytes · Matching C · matrix_ops</title></rect>
 <rect class="tile" x="1073.17663" y="652.26261" width="7.02364" height="4.84297" fill="#36b89a"><title>func_80071FAC · global · 0x80071FAC–0x80071FCC · 32 bytes · Matching C · status_callbacks</title></rect>
 <rect class="tile" x="1073.17663" y="657.10559" width="7.02364" height="4.84297" fill="#36b89a"><title>audio_wess_player_callback · global · 0x8007DA34–0x8007DA54 · 32 bytes · Matching C · audio_callback</title></rect>
 <rect class="tile" x="1080.20027" y="652.26261" width="3.51182" height="9.68595" fill="#36b89a"><title>func_8007DE44 · global · 0x8007DE44–0x8007DE64 · 32 bytes · Matching C · audio_control</title></rect>
@@ -1953,7 +1953,7 @@
 <rect class="tile" x="1082.23161" y="665.44844" width="4.25205" height="6.99976" fill="#7796bd"><title>osSpTaskYield · global · 0x8008A7E0–0x8008A7FC · 28 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="1086.48367" y="665.44844" width="4.25205" height="6.99976" fill="#36b89a"><title>func_80091D00 · global · 0x80091D00–0x80091D1C · 28 bytes · Matching C · memory</title></rect>
 <rect class="tile" x="1073.72750" y="672.44821" width="8.50411" height="2.99990" fill="#36b89a"><title>func_80008650 · global · 0x80008650–0x80008668 · 24 bytes · Matching C · segment_wp_80008650</title></rect>
-<rect class="tile" x="1073.72750" y="675.44811" width="4.25205" height="5.99980" fill="#36b89a"><title>func_800240F0 · global · 0x800240F0–0x80024108 · 24 bytes · Matching C · scene</title></rect>
+<rect class="tile" x="1073.72750" y="675.44811" width="4.25205" height="5.99980" fill="#36b89a"><title>draw_clear_palette_first_color · global · 0x800240F0–0x80024108 · 24 bytes · Matching C · scene</title></rect>
 <rect class="tile" x="1077.97956" y="675.44811" width="4.25205" height="5.99980" fill="#36b89a"><title>actor_top_pixels · global · 0x8003147C–0x80031494 · 24 bytes · Matching C · actors</title></rect>
 <rect class="tile" x="1082.23161" y="672.44821" width="8.50411" height="2.99990" fill="#36b89a"><title>actor_top_fixed · global · 0x80031494–0x800314AC · 24 bytes · Matching C · actors</title></rect>
 <rect class="tile" x="1082.23161" y="675.44811" width="4.25205" height="5.99980" fill="#36b89a"><title>actor_left_pixels · global · 0x800314F0–0x80031508 · 24 bytes · Matching C · actors</title></rect>
@@ -1988,8 +1988,8 @@
 <rect class="tile" x="1024.12057" y="700.40586" width="3.96441" height="5.36261" fill="#36b89a"><title>func_80087FD8 · global · 0x80087FD8–0x80087FEC · 20 bytes · Matching C · audio_80087FD8</title></rect>
 <rect class="tile" x="1028.08497" y="700.40586" width="3.96441" height="5.36261" fill="#36b89a"><title>func_800924F0 · global · 0x800924F0–0x80092504 · 20 bytes · Matching C · memory</title></rect>
 <rect class="tile" x="1024.12057" y="705.76847" width="4.40490" height="4.82634" fill="#7796bd"><title>__osAiDeviceBusy · global · 0x80092E90–0x80092EA4 · 20 bytes · Catalogued SDK (not matching C credit)</title></rect>
-<rect class="tile" x="1028.52546" y="705.76847" width="3.52392" height="4.82634" fill="#36b89a"><title>func_80000F3C · global · 0x80000F3C–0x80000F4C · 16 bytes · Matching C · platform</title></rect>
-<rect class="tile" x="1032.04938" y="700.40586" width="4.17306" height="4.07558" fill="#36b89a"><title>func_8002018C · global · 0x8002018C–0x8002019C · 16 bytes · Matching C · platform</title></rect>
+<rect class="tile" x="1028.52546" y="705.76847" width="3.52392" height="4.82634" fill="#36b89a"><title>display_set_frame_callback · global · 0x80000F3C–0x80000F4C · 16 bytes · Matching C · platform</title></rect>
+<rect class="tile" x="1032.04938" y="700.40586" width="4.17306" height="4.07558" fill="#36b89a"><title>draw_peek_node · global · 0x8002018C–0x8002019C · 16 bytes · Matching C · platform</title></rect>
 <rect class="tile" x="1036.22244" y="700.40586" width="4.17306" height="4.07558" fill="#36b89a"><title>func_8003A2F0 · global · 0x8003A2F0–0x8003A300 · 16 bytes · Matching C · segment_8003_b</title></rect>
 <rect class="tile" x="1032.04938" y="704.48144" width="2.78204" height="6.11337" fill="#36b89a"><title>func_8004DA84 · global · 0x8004DA84–0x8004DA94 · 16 bytes · Matching C · segment_8004_b</title></rect>
 <rect class="tile" x="1034.83142" y="704.48144" width="5.56408" height="3.05669" fill="#39495d"><title>Unresolved range · global · 0x80064AAC–0x80064ABC · 16 bytes · Unresolved / other mapped bytes</title></rect>

@@ -14,7 +14,7 @@ int func_800353D0(int x, int y, int z)
     input.x += view_matrix.offset.x;
     input.y += view_matrix.offset.y;
     input.z += view_matrix.offset.z;
-    func_80024754(view_matrix.matrix, &input, &out);
+    transform_rotate_words(view_matrix.matrix, &input, &out);
     xlimit += 48;
     ylimit += 48;
     if ((out.x < 0 ? -out.x : out.x) > xlimit) return 1;

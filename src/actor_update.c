@@ -19,13 +19,13 @@ extern Transform field_802C0C88, field_802C0F58, field_802C17C8, field_802C1908,
 extern int field_8009F6F4[];
 extern byte field_8009F704[];
 extern int embedded_image_decode_dispatch(byte *p);
-extern void func_80019114(Actor *);
+extern void scene_draw_model_in_range(Actor *);
 extern void func_8001D6EC(int kind, byte *source, int slot, int count, int arg);
-extern void func_8001EC20(void);
-extern void func_80024754(byte *, int *, int *);
+extern void draw_emit_buckets(void);
+extern void transform_rotate_words(byte *, int *, int *);
 extern short func_8004B71C(int width, int x, int y);
-extern void func_80071088(void *), func_800710F0(void *), func_800711F0(Transform *);
-extern void func_80018CBC(Actor *), func_80019C24(Actor *), func_8001A60C(Actor *);
+extern void transform_install_translation(void *), transform_install_rotation(void *), transform_copy_current(Transform *);
+extern void func_80018CBC(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
 extern void func_8001A8E0(Actor *, int), func_8001AAE8(Actor *, int), func_80024F74(Actor *);
 extern int func_80027878(int, int, int, u32 *, int *, int *, int *, Actor *, PathTangent *);
 
@@ -77,7 +77,7 @@ void func_80017F80(void *unused, Actor **link)
     /* The path helper can leave sp+0x98 unchanged. Preserve this word
      * across the loop, including its original bits on first entry. */
     __asm__("" : "=m"(floor));
-    func_800711F0(&field_802C0F58);
+    transform_copy_current(&field_802C0F58);
     /* The cursor initially points at the list head. Thereafter the
      * same word is the next field of the current actor. */
     if (*(Actor **)a) {
@@ -97,14 +97,14 @@ void func_80017F80(void *unused, Actor **link)
             saved[2] = a->fieldB0;
             a->fieldAC = a->fieldB0 = 0;
             a->fieldAE = -a->fieldAE;
-            func_80070D88(&a->fieldAC, &field_802C1908);
+            transform_rotation_yxz(&a->fieldAC, &field_802C1908);
             a->fieldAE = -a->fieldAE;
             a->fieldAC = saved[0];
             a->fieldAE = saved[1];
             a->fieldB0 = saved[2];
             saved[0] = saved[1] = saved[2] = 0;
-            func_800710F0(&field_802C1908);
-            func_80071088(&field_802C1908);
+            transform_install_rotation(&field_802C1908);
+            transform_install_translation(&field_802C1908);
 
             if (!field_802909C8 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
                 if (!a->fieldDC) {
@@ -119,7 +119,7 @@ void func_80017F80(void *unused, Actor **link)
                         in[1] >>= 1;
                         in[2] >>= 1;
                     }
-                    func_80070ECC(in, v, &work.clipped);
+                    transform_current_point(in, v, &work.clipped);
                     v[0] = (u32)v[0] << 8;
                     v[1] = (u32)v[1] << 8;
                     v[2] = (u32)v[2] << 8;
@@ -158,32 +158,32 @@ void func_80017F80(void *unused, Actor **link)
             field_800B7598[0] = (a->field38 >> 8) + (u32)field_802C0F6C;
             field_800B7598[1] = (a->field3C >> 8) + (u32)field_802C0F70;
             field_800B7598[2] = (a->field40 >> 8) + (u32)field_802C0F74;
-            func_80024754((byte *)&view_matrix, field_800B7598, saved);
+            transform_rotate_words((byte *)&view_matrix, field_800B7598, saved);
             /* Keep the initial packed coordinates live across the calls
              * even though projection later overwrites them. */
             __asm__("" : : "r"(screen));
             if (a == player_actor) field_8009A918 = g_player_controller->actor->field38;
-            func_800710F0(&view_matrix);
+            transform_install_rotation(&view_matrix);
             field_800B75C8[0] = field_800B75C8[2] = 0;
             field_800B75C8[1] = -a->fieldAE;
-            func_80070C44(field_800B75C8, &field_802C17C8);
-            func_80070A28(view_matrix.m, field_802C17C8.m, &field_802C1908);
-            func_800710F0(&field_802C1908);
-            func_80071088(&field_802C1908);
+            transform_rotation_xyz(field_800B75C8, &field_802C17C8);
+            transform_multiply_rotation(view_matrix.m, field_802C17C8.m, &field_802C1908);
+            transform_install_rotation(&field_802C1908);
+            transform_install_translation(&field_802C1908);
             in[0] = in[1] = in[2] = 0;
-            func_80070FD0(in, &packed, &scratch, &work.clipped);
+            view_project_packed_point(in, &packed, &scratch, &work.clipped);
             screen = (packed << 16) | (packed >> 16);
 
             if (HALF(8) == 2) {
                 func_80018CBC(a);
             } else if (a->render & 0x80) {
                 if (a->field8E) {
-                    if (!(flags & 0x20)) func_80019C24(a);
+                    if (!(flags & 0x20)) scene_draw_camera_leaf(a);
                 } else {
-                    func_80019114(a);
+                    scene_draw_model_in_range(a);
                 }
             } else if (a->render & 0x200) {
-                if (!field_8009FBF0) func_8001A60C(a);
+                if (!field_8009FBF0) scene_draw_layer_sprites(a);
             } else if (((u16)(screen + 0xF9) < 0x2F9U || (a->flags & 0x1000)) &&
                     (flags & 2) && !work.clipped && a->width && a->height) {
                 /* Retain this pointer and the original low flags across
@@ -249,9 +249,9 @@ void func_80017F80(void *unused, Actor **link)
                 work.offset = scaled;
 
                 if (angle) {
-                    func_80070BC8(angle >> 16, &field_802C17C8);
-                    func_80070A28(field_802C1908.m, field_802C17C8.m, &field_802C0C88);
-                    func_800710F0(&field_802C0C88);
+                    transform_premultiply_z(angle >> 16, &field_802C17C8);
+                    transform_multiply_rotation(field_802C1908.m, field_802C17C8.m, &field_802C0C88);
+                    transform_install_rotation(&field_802C0C88);
                 }
                 if (a->render & 0x1000) func_80024F74(a);
                 POS(0, LEFT, work.offset - (u32)dy);
@@ -281,7 +281,7 @@ void func_80017F80(void *unused, Actor **link)
                     sprite.color[j][2] = a->channels[2][j];
                 }
                 sprite.key = a->fieldEC + (u16)a->layer * 32;
-                func_8001DC00(&sprite);
+                draw_project_sprite_bands(&sprite);
                 if (a == player_actor) {
                     if (!g_player_controller->field6B0) {
                         if (stage_id == 9 && g_stage_selector < 8) {
@@ -300,7 +300,7 @@ void func_80017F80(void *unused, Actor **link)
         } while (*(Actor **)a);
     }
 
-    func_8001EC20();
+    draw_emit_buckets();
     cmd = D_802C18F0++;
     cmd->w0 = 0xE9000000;
     cmd->w1 = 0;

@@ -3,7 +3,7 @@
 #include "fortress_encounters.h"
 
 extern void func_80037CD0(int);
-extern int func_80038488(int, int);
+extern int scene_reverse_from_source(int, int);
 extern void fortress_update_lifts(void), func_8003B340(void), fortress_scan_scene_triggers(void);
 extern void fortress_run_three_encounters(void), fortress_process_award_changes(void), pickup_manager(void);
 extern int field_8009FBF0;
@@ -49,8 +49,8 @@ void fortress_setup_stage_processes(void)
         NODE(i).base_z = NODE(i).z;
     }
     for (i = 0; i < 3; i++) {
-        func_80038488(field_802F15B8[i].first, field_802F15B8[i].first_source);
-        func_80038488(field_802F15B8[i].second, field_802F15B8[i].second_source);
+        scene_reverse_from_source(field_802F15B8[i].first, field_802F15B8[i].first_source);
+        scene_reverse_from_source(field_802F15B8[i].second, field_802F15B8[i].second_source);
     }
 
     field_800C2458[0x33] = field_800C2458[0x34] = field_800C2458[0x35] = 0;

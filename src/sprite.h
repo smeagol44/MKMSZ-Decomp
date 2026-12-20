@@ -15,7 +15,7 @@ typedef struct {
 
 typedef char check_sprite[sizeof(Sprite) == 0x50 ? 1 : -1];
 
-void func_8001DC00(Sprite *p);
-void func_8001E578(Sprite *p);
+void draw_project_sprite_bands(Sprite *p);
+void draw_sprite_rect_bands(Sprite *p);
 
 #endif

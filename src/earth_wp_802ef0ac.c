@@ -2,7 +2,7 @@
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_wait(int ticks);
 extern void func_8002B05C(Actor *a, int value);
-extern void func_800382DC(int, int);
+extern void scene_advance_from_source(int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_800650EC(int);
 extern void pickup_action(void);
@@ -32,7 +32,7 @@ void func_802EF0AC(void)
     install_action(g_player_controller, D_802EECAC);
     gameplay_sfx_wrapper(0xCA, 0, func_800650EC(*(int *)(field_80111FF8 + 0x122FC)));
     for (i = 1; i < *(short *)(field_80111FF8 + 0x100BA) - 1; i++) {
-        func_800382DC(0x40A, 0x390);
+        scene_advance_from_source(0x40A, 0x390);
         controller_wait(4);
     }
     if (flag) {

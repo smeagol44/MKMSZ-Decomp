@@ -3,15 +3,16 @@
 
 #include "transform.h"
 
-int func_80070828(int *in, short *out);
-int func_80070934(int *in, int *out);
-Transform *func_80070A28(short left[][3], short right[][3], Transform *out);
-short (*func_80070B30(short src[][3], short out[][3]))[3];
-Transform *func_80070BA8(Transform *out, int *v);
-Transform *func_80070BC8(int angle, Transform *out);
-Transform *func_80070C44(short *angles, Transform *out);
-Transform *func_80070D88(short *angles, Transform *out);
-void func_80070ECC(short *in, int *out, int *unused);
-int func_80070FD0(short *in, unsigned *out, int *unused, int *clipped);
+int vector_normalize_q12_short(int *in, short *out);
+int vector_normalize_q12_word(int *in, int *out);
+Transform *transform_multiply_rotation(short left[][3], short right[][3], Transform *out);
+short (*transform_premultiply_rotation(short src[][3], short out[][3]))[3];
+Transform *transform_set_translation(Transform *out, int *v);
+Transform *transform_premultiply_z(int angle, Transform *out);
+Transform *transform_rotation_xyz(short *angles, Transform *out);
+Transform *transform_rotation_yxz(short *angles, Transform *out);
+void transform_current_point(short *in, int *out, int *unused);
+int view_project_packed_point(short *in, unsigned *out, int *unused, int *clipped);
+Transform *transform_scale_columns(Transform *matrix, int *scale);
 
 #endif

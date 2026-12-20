@@ -16,8 +16,8 @@ typedef struct {
     byte pad38[8];
     int amp;
 } Wave;
-int func_800712E4(int a);
-int func_80071440(int a);
+int angle_sine_q12(int a);
+int angle_cosine_q12_alt(int a);
 void func_8003A370(Particle *p, Wave *w)
 {
     short t = p->t++;
@@ -28,7 +28,7 @@ void func_8003A370(Particle *p, Wave *w)
     p->x += p->vx;
     p->y += p->vy;
     p->z += p->vz;
-    p->ox = p->x + ((func_80071440(ang) * w->amp) >> 12);
+    p->ox = p->x + ((angle_cosine_q12_alt(ang) * w->amp) >> 12);
     p->oy = p->y;
-    p->oz = p->z + ((func_800712E4(ang) * w->amp) >> 12);
+    p->oz = p->z + ((angle_sine_q12(ang) * w->amp) >> 12);
 }

@@ -24,8 +24,8 @@ extern int field_80111E08[];
 extern Region *field_80111FF8;
 extern Controller *field_801AE548;
 extern byte *field_80291C10;
-extern int func_800382DC(int id, int other);
-extern int func_80038488(int id, int other);
+extern int scene_advance_from_source(int id, int other);
+extern int scene_reverse_from_source(int id, int other);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
 extern signed char func_80065200(int x);
@@ -80,7 +80,7 @@ void temple_run_final_gate(void)
         func_80064C18(0x3C, 10, func_800650EC(MOVING.x));
         step = MOVING.step.pair.lo;
         while (step >= 2) {
-            step = func_80038488(GATE.id, GATE.other);
+            step = scene_reverse_from_source(GATE.id, GATE.other);
             controller_wait(2);
         }
         func_80081148(10);
@@ -148,7 +148,7 @@ void temple_run_final_gate(void)
     MOVING.step.index = 0;
     step = 0;
     while (step < LIMIT(3)) {
-        step = func_800382DC(GATE.id, GATE.other);
+        step = scene_advance_from_source(GATE.id, GATE.other);
         controller_wait(2);
     }
     func_80081148(10);
@@ -171,10 +171,10 @@ void temple_monitor_gates(void)
     field_802909E0 = 0;
     REC(0).step.index = REC(1).step.index = REC(2).step.index = REC(3).step.index = 0;
     if (g_stage_selector >= 3) {
-        func_80038488(ENTRY(2).id, ENTRY(2).other);
+        scene_reverse_from_source(ENTRY(2).id, ENTRY(2).other);
         field_800C2458[ENTRY(2).flag] = 0;
         if (g_stage_selector >= 4) {
-            func_80038488(ENTRY(3).id, ENTRY(3).other);
+            scene_reverse_from_source(ENTRY(3).id, ENTRY(3).other);
             field_800C2458[ENTRY(3).flag] = 0;
             scene_trigger[28].active = 0;
             func_80028564();
@@ -200,7 +200,7 @@ void temple_monitor_gates(void)
                     install_action(g_player_controller, pickup_action);
                     step = 0;
                     while (step < LIMIT(i)) {
-                        step = func_800382DC(ENTRY(i).id, ENTRY(i).other);
+                        step = scene_advance_from_source(ENTRY(i).id, ENTRY(i).other);
                         controller_wait(2);
                     }
                     func_80081148(10);

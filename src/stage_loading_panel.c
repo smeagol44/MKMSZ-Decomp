@@ -21,14 +21,14 @@ extern int field_802E6E44;
 extern int field_802E82AC;
 extern void func_8000D080(void);
 extern void func_80017F78(int a, int b, int c);
-extern void func_8001B928(void);
+extern void draw_begin_frame(void);
 extern void func_800615D8(short v);
 extern void func_800649F8(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
 extern void func_800707EC(void *);
-extern void func_80071088(void *);
-extern void func_800710F0(void *arg);
+extern void transform_install_translation(void *);
+extern void transform_install_rotation(void *arg);
 extern void presentation_setup(int x, int y, int arg);
 extern u32 texture_mode;
 extern int view_divisor;
@@ -59,7 +59,7 @@ extern int field_8009AF8C;
  * Keep the last draw in each case. The compiler shares only part of it. */
 #define DRAW(x, y, word) \
     presentation_setup((x), (y), 1); \
-    func_8001D1BC((byte *)(word))
+    glyph_draw_fixed_text((byte *)(word))
 
 void func_8000D940(void)
 {
@@ -72,23 +72,23 @@ void func_8000D940(void)
     field_8009A900 = 0x10000;
     field_8009A9D0 = 0;
     field_8009A914 = 2;
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     field_8009A9C8 = 0;
     field_802E6E44 = 0;
     texture_mode = 0;
     func_800615D8(0x80);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     func_8000D080();
     field_800EEB8C = field_80112014;
     func_800707EC(info);
-    func_80070BA8(&view_matrix, field_8009A5F4);
-    func_80070D88(field_8009A604, &view_matrix);
-    func_800710F0(&view_matrix);
-    func_80071088(&view_matrix);
+    transform_set_translation(&view_matrix, field_8009A5F4);
+    transform_rotation_yxz(field_8009A604, &view_matrix);
+    transform_install_rotation(&view_matrix);
+    transform_install_translation(&view_matrix);
     active_actors = field_802C0DA0 = actor_alloc();
     field_802E82AC = 0;
     g_player_controller = 0;

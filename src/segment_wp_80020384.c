@@ -24,5 +24,5 @@ void func_80020384(int a0, int a1, short x, short y, u16 e, byte f, int g) {
     p.key = e;
     p.alpha = f;
     p.mode = g;
-    func_8001E578(&p);
+    draw_sprite_rect_bands(&p);
 }

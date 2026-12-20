@@ -1,0 +1,47 @@
+kind	identifier	source	evidence	contract
+type	FramebufferSlot	src/display_task.h	tools/trace_display_contracts.py	Two eight-byte VI slot records at 80111FE0, distinct from the command list records at 802C1B38.
+field	FramebufferSlot.address	src/display_task.h	docs/omega9-graphics.md	Word +0 gives the KSEG0 address used for VI swap and converted to a physical address for the list patch.
+field	FramebufferSlot.available	src/display_task.h	tools/trace_display_contracts.py	Word +4 is cleared when scheduled and restored on replacement of the displayed slot.
+type	DrawBuffer	src/draw_queue.h	docs/omega7-early.md	Two command list records at 802C1B38 with 0x14-byte stride and independent selection from the VI pair.
+field	DrawBuffer.dl	src/draw_queue.h	tools/trace_display_contracts.py	Word +0 supplies the command cursor base and the task data pointer.
+field	DrawBuffer.command_bytes	src/draw_queue.h	tools/trace_display_contracts.py	Word +8 holds the cursor distance in bytes, transferred unchanged to task +0x34.
+field	DrawBuffer.available	src/draw_queue.h	tools/trace_display_contracts.py	Word +0xC is claimed at list selection and released via the interior symbol at 802C1B44 on SP completion.
+type	OSTask	src/display_task.h	docs/omega9-graphics.md	Shared O32 task record used at 8009A548 by SP scheduling and the command patcher.
+field	OSTask.flags	src/display_task.h	src/segment_wp_80000f4c.c	Word +4 is reset for a newly assigned display list, bypassed on a yield resume.
+field	OSTask.data_ptr	src/display_task.h	tools/trace_display_contracts.py	Task +0x30 receives the display list address selected by the scheduler.
+field	OSTask.data_size	src/display_task.h	tools/trace_display_contracts.py	Task +0x34 receives the display list byte length.
+type	DrawNode	src/draw_queue.h	docs/omega2-resident.md	One 0x58-byte node carries a linked-list pointer, optional tile table, four vertices and drawing state.
+field	DrawNode.next	src/draw_queue.h	tools/trace_display_contracts.py	Word +0 links nodes within a depth bucket. Submission advances the free cursor by 0x58.
+field	DrawNode.vertices	src/draw_queue.h	docs/omega9-graphics.md	Four 16-byte records start at +8. Rectangle nodes reuse the final two records for texture origin and direction.
+field	DrawNode.kind	src/draw_queue.h	docs/omega2-resident.md	Unsigned halfword +0x48 dispatches through 8009F708 to entries 0, 1 and 2.
+field	DrawNode.texture	src/draw_queue.h	tools/trace_display_contracts.py	Unsigned halfword +0x4A supplies the insertion comparison key even when a renderer interprets it as a biased tile ID.
+field	DrawNode.palette	src/draw_queue.h	docs/omega2-resident.md	Halfword +0x4C selects an eight-byte palette handle on the textured paths.
+type	Glyph	src/glyph_text.h	docs/omega7-glyph.md	The glyph dimension lookup uses 16-byte records shared by text measurement and rectangle generation.
+field	Glyph.packed_width	src/glyph_text.h	src/glyph_text.c	The high byte of the first halfword supplies glyph width. Text measurement has separate sign rules.
+field	Glyph.height	src/glyph_text.h	src/segment_wp_8001d520.c	The signed halfword at +6 determines the second rectangle corner and vertical texture extent.
+type	RawFace	src/scene_geometry.h	src/segment_wp_8000353c.c	A 36-byte quad carries four eight-byte raw corners and two final packed texture coordinates.
+field	RawFace.corners	src/scene_geometry.h	src/segment_wp_8000353c.c	Four consecutive records are rewritten in place from signed XYZ to index and scaled ST.
+type	SceneVertex	src/scene_geometry.h	docs/omega8-scene.md	Three signed halfwords form the six-byte deduplicated vertex consumed by the projector.
+type	Projected	src/scene_geometry.h	tools/trace_scene_draw.py	Each projected vertex holds three view and two screen halfwords at a ten-byte stride.
+type	ScenePlayback	src/scene_playback.h	tools/trace_display_contracts.py	Shared 0x48-byte object view for the 32-byte frame playback paths.
+field	ScenePlayback.origin_x	src/scene_playback.h	tools/trace_display_contracts.py	Word +0x0C anchors relative X when source and target differ.
+field	ScenePlayback.origin_y	src/scene_playback.h	tools/trace_display_contracts.py	Word +0x10 anchors relative Y when source and target differ.
+field	ScenePlayback.origin_z	src/scene_playback.h	tools/trace_display_contracts.py	Word +0x14 anchors relative Z when source and target differ.
+field	ScenePlayback.transform	src/scene_playback.h	tools/trace_display_contracts.py	Eight words at +0x18 receive the pose, with translation in the final three.
+field	ScenePlayback.frame_count	src/scene_playback.h	tools/trace_display_contracts.py	Signed halfword +0x3A on the source bounds the frame index and determines reverse wrap.
+field	ScenePlayback.frames	src/scene_playback.h	src/scene_parser.c	Pointer at +0x3C refers to the first frame in the source sequence installed during parsing.
+field	ScenePlayback.frame_index	src/scene_playback.h	tools/trace_display_contracts.py	Word +0x44 on the target stores the returned frame index. Cyclic stepping skips frame zero.
+type	Transform	src/transform.h	docs/omega-matrix.md	32-byte signed Q12 rotation and word translation view with two bytes of padding before translation.
+field	Transform.m	src/transform.h	docs/omega-matrix.md	Nine signed halfwords form three rows. The multiplication routine updates only these coefficients.
+signature	display_event_thread	src/segment_wp_80000a70.c	docs/omega7-early.md	Thread 4 callback receives the unused pointer installed by the thread creator and loops on its message queue.
+signature	display_timer_thread	src/segment_wp_80000b20.c	docs/omega7-early.md	Thread 8 callback receives the unused pointer installed by the thread creator and waits on the timer queue.
+signature	display_acquire_list	src/segment_wp_800008e4.c	tools/trace_display_contracts.py	No input argument. Returns signed -1 for a busy pair and zero for selection or reuse.
+signature	display_patch_graphics_task	src/segment_wp_80001228.c	tools/trace_display_contracts.py	The scheduler supplies a list index in a0. The framebuffer index comes from separate state.
+signature	draw_scale_node_rgb	src/segment_wp_8001d754.c	src/segment_wp_8001ec20.c	The brightness pass supplies a node pointer in a0. The routine edits four RGB triples in place.
+signature	scene_index_face_vertices	src/segment_wp_8000353c.c	src/scene_parser.c	The parser supplies the face pointer, count and count-output address, then stores the returned vertex pointer.
+signature	scene_project_vertices	src/scene_vertices.c	docs/omega7-scene-tree.md	Five direct sites pass a vertex address and signed count. The returned arena payload feeds both face consumers.
+signature	scene_emit_clipped_faces	src/scene_clipped.c	docs/omega8-scene.md	Four arguments carry object, shift count, tile table and projection payload. No result is consumed.
+signature	scene_emit_alpha_faces	src/scene_faces.c	docs/omega7-scene.md	The alternate emitter takes object, shift count, tile table and projection payload in a0 through a3.
+signature	scene_advance_from_source	src/segment_wp_800382dc.c	tools/trace_display_contracts.py	Two object IDs designate target and source. The forward step returns the target index after update.
+signature	scene_reverse_from_source	src/segment_wp_80038488.c	tools/trace_display_contracts.py	Two object IDs designate target and source. The reverse step returns the target index after update.
+signature	view_project_packed_point	src/matrix_ops.c	docs/omega-matrix.md	The fourth argument receives the clipping flag and the third is ignored. The return carries quarter depth.

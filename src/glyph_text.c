@@ -1,11 +1,9 @@
 #include "glyph_text.h"
 #include "draw_queue.h"
 
-typedef struct { u16 width; byte pad[4]; short height; byte rest[8]; } Glyph;
-extern Glyph glyphs[];
 extern int field_800ED930, field_802ECD98, field_802C0FEC;
-extern u32 func_8002018C(void);
-extern void func_8001EAE4(int);
+extern u32 draw_peek_node(void);
+extern void draw_submit_by_texture(int);
 extern int palette_acquire(byte *, short, short);
 
 /* The two passes use the same offsets. Some symbols also change Y. */
@@ -43,7 +41,7 @@ extern int palette_acquire(byte *, short, short);
     node->vertices[i].a = 255; \
 }
 
-int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, int align)
+int glyph_draw_aligned_text(byte *p, int x, int y, int spacing, byte *palette, int base, int align)
 {
     byte *start;
     int c, total = 0;
@@ -58,7 +56,7 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
         color[i][2] = 255;
     }
     pal = palette_acquire(palette + 4, 0x100, 0);
-    space = glyphs[base].width >> 8;
+    space = glyphs[base].packed_width >> 8;
     while ((c = *(signed char *)p++)) {
         if (c >= 'A' && c <= 'Z') {
             int upper = base - 'A';
@@ -76,7 +74,7 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
             total += space;
             continue;
         }
-        index = glyphs[index].width >> 8;
+        index = glyphs[index].packed_width >> 8;
         total += index + spacing;
     }
     if (align == 0) field_800ED930 = x;
@@ -123,14 +121,14 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
             field_800ED930 += space;
             continue;
         }
-        node = (DrawNode *)func_8002018C();
-        node->kind = 2;
+        node = (DrawNode *)draw_peek_node();
+        node->kind = DRAW_TEXTURED_RECT;
         node->tiles = 0;
         node->texture = index;
         node->palette = pal - 0x80;
         node->mode = 0x0C087008;
         node->combine = 1;
-        w = glyphs[index].width >> 8;
+        w = glyphs[index].packed_width >> 8;
         h = glyphs[index].height;
         /* Reuse the index register for width across submission. */
         index = w;
@@ -139,7 +137,7 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
         VERTEX(1, field_800ED930 + index, field_802ECD98 + dy + h, index, h);
         VERTEX(2, 0, 0, 0, 0);
         VERTEX(3, 0, 0, 1, 1);
-        func_8001EAE4(0);
+        draw_submit_by_texture(0);
         field_800ED930 += index + field_802C0FEC;
     }
     return total;
@@ -147,7 +145,7 @@ int func_8001CA88(byte *p, int x, int y, int spacing, byte *palette, int base, i
 
 /* Fixed glyph range and palette. Unrecognized characters advance by
  * the width of 'A' without allocating a node or adding spacing. */
-void func_8001D1BC(byte *p)
+void glyph_draw_fixed_text(byte *p)
 {
     int c;
     byte color[4][4];
@@ -162,7 +160,7 @@ void func_8001D1BC(byte *p)
         color[i][1] = 255;
         color[i][2] = 255;
     }
-    space = glyphs[0x320].width >> 8;
+    space = glyphs[0x320].packed_width >> 8;
     while ((c = *(signed char *)p++)) {
         if (c >= 'A' && c <= 'Z') index = 0x320 + c - 'A';
         else if (c >= '0' && c <= '9') index = 0x33A + c - '0';
@@ -171,14 +169,14 @@ void func_8001D1BC(byte *p)
             next = field_800ED930 + space;
             goto advance;
         }
-        node = (DrawNode *)func_8002018C();
-        node->kind = 2;
+        node = (DrawNode *)draw_peek_node();
+        node->kind = DRAW_TEXTURED_RECT;
         node->tiles = 0;
         node->texture = index;
         node->palette = 0x141;
         node->mode = 0x0C087008;
         node->combine = 1;
-        w = glyphs[index].width;
+        w = glyphs[index].packed_width;
         h = glyphs[index].height;
         index = w >> 8;
 
@@ -186,7 +184,7 @@ void func_8001D1BC(byte *p)
         VERTEX(1, field_800ED930 + index, field_802ECD98 + h, index, h);
         VERTEX(2, 0, 0, 0, 0);
         VERTEX(3, 0, 0, 1, 1);
-        func_8001EAE4(0);
+        draw_submit_by_texture(0);
         index += field_802C0FEC;
         next = field_800ED930 + index;
 advance:

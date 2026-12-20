@@ -24,8 +24,8 @@ extern signed char field_802F688A;
 extern int field_802F688C;
 extern signed char wind_802F60A0;
 extern void func_80064C18(int slot, int arg, int value);
-extern int func_800382DC(int id, int other);
-extern int func_80038488(int id, int other);
+extern int scene_advance_from_source(int id, int other);
+extern int scene_reverse_from_source(int id, int other);
 
 #define REGION(i) field_80111FF8[field_802F6098[i].index]
 #define STEPS (*(short *)((byte *)field_80111FF8 + 0xB8BA))
@@ -58,7 +58,7 @@ void func_802EDF30(void)
                     field_802E729C[15].field4 -= 0x11F;
                 }
                 for (j = 0; field_802F6098[j].index != -1; j++)
-                    func_800382DC(field_802F6098[j].index, field_802F6098[j].arg);
+                    scene_advance_from_source(field_802F6098[j].index, field_802F6098[j].arg);
                 controller_wait(4);
             }
             ticks = 4;
@@ -80,7 +80,7 @@ void func_802EDF30(void)
                     field_802E729C[15].field4 += 0x11F;
                 }
                 for (j = 0; field_802F6098[j].index != -1; j++)
-                    func_80038488(field_802F6098[j].index, field_802F6098[j].arg);
+                    scene_reverse_from_source(field_802F6098[j].index, field_802F6098[j].arg);
                 controller_wait(4);
             }
             if (wind_802F60A0 && LATCH)

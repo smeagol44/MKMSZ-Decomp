@@ -7,8 +7,8 @@ typedef struct {
     short field48, field4A, field4C, field4E;
     int field50;
 } Prim;
-extern Prim *func_8002018C(void);
-extern void func_8001EAE4(int);
+extern Prim *draw_peek_node(void);
+extern void draw_submit_by_texture(int);
 extern void func_80028564(void);
 extern void controller_wait(int ticks);
 extern int field_800BF304;
@@ -36,7 +36,7 @@ void func_80062E08(void)
     b = g = r = 0x80;
     for (i = 0; i < 7; i++) {
         z = field_800BF304;
-        p = func_8002018C();
+        p = draw_peek_node();
         p->field48 = 1;
         p->field4E = 2;
         p->field4 = 0;
@@ -48,7 +48,7 @@ void func_80062E08(void)
         VERTEX(1, 0xA0, -0x78);
         VERTEX(2, 0xA0, 0x78);
         VERTEX(3, -0xA0, 0x78);
-        func_8001EAE4(0);
+        draw_submit_by_texture(0);
         controller_wait(1);
         r -= step;
         g -= step;

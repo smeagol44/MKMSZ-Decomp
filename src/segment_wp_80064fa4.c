@@ -13,7 +13,7 @@ signed char func_80064FA4(void)
     input.x += view_matrix.offset.x;
     input.y += view_matrix.offset.y;
     input.z += view_matrix.offset.z;
-    func_80024754(view_matrix.matrix, &input, &out);
+    transform_rotate_words(view_matrix.matrix, &input, &out);
     width = view_scale * 160 / view_divisor;
     pan = ((out.x << 8) / width) << 6 >> 8;
     pan += 63;

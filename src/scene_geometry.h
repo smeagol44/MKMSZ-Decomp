@@ -4,6 +4,14 @@
 #include "actors.h"
 #include "matrix_ops.h"
 
+/* The parser and the deduplicator see raw position triples. The fourth
+ * halfword depends on corner number. The last pair packs S/T for the
+ * final two corners. The deduplicator rewrites the triples in place. */
+typedef struct { short x, y, z; } SceneVertex;
+typedef struct { short x, y, z; u16 value; } RawCorner;
+typedef struct { RawCorner corners[4]; u16 uv2, uv3; } RawFace;
+SceneVertex *scene_index_face_vertices(RawFace *faces, int face_count, int *out_count);
+
 /* After 8000353C the first three halfwords hold a vertex index and
  * texture coordinates. 80002588 links the color records separately. */
 typedef struct { short index, s, t; u16 value; } SceneCorner;
@@ -21,11 +29,15 @@ typedef struct {
     byte pad3A[0xE];
 } SceneObject;
 
-typedef struct { short x, y, z; } SceneVertex;
 typedef struct { short x, y, z, sx, sy; } Projected;
 
-u32 func_8001A3B0(SceneVertex *, int);
-void func_8001ACF4(SceneObject *, int, byte *, u32);
-void func_8001B1CC(SceneObject *, int, byte *, u32);
+typedef char check_raw_face[sizeof(RawFace) == 36 ? 1 : -1];
+typedef char check_indexed_face[sizeof(SceneFace) == sizeof(RawFace) ? 1 : -1];
+typedef char check_scene_vertex[sizeof(SceneVertex) == 6 ? 1 : -1];
+typedef char check_projected[sizeof(Projected) == 10 ? 1 : -1];
+
+u32 scene_project_vertices(SceneVertex *, int);
+void scene_emit_clipped_faces(SceneObject *, int, byte *, u32);
+void scene_emit_alpha_faces(SceneObject *, int, byte *, u32);
 
 #endif

@@ -23,7 +23,7 @@ extern int field_802E72C8;
 extern void func_8000D260(void);
 extern void func_8000E000(short mode);
 extern void func_80017F70(int);
-extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void func_80073CEC(byte *a0, int a1, int x, int y, int flags);
@@ -112,18 +112,18 @@ void func_8007550C(Controller *self)
             }
         }
 
-        func_8001CA88(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
-        func_8001CA88(field_800AE954, 160, 50, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE970, 160, 65, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE988, 160, 80, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE9A0, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AE954, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE970, 160, 65, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE988, 160, 80, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9A0, 160, 95, 1, field_800B15B0, 0x3DF, 1);
         for (i = 0, x = 110, p = code; i < 6; i++) {
             glyph[0] = *p;
-            func_8001CA88(glyph, x, 130, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(glyph, x, 130, 1, field_800B273C, 0x3DF, 1);
             x += 20;
             p++;
         }
-        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
 
         /* Menu convention at +6F8 is a selector, never dereferenced here. */
         self->records = (struct Pickup *)3;
@@ -218,10 +218,10 @@ void func_8007550C(Controller *self)
                 break;
             }
             BACKDROP();
-            func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-            func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
-            func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-            func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
             prev = PAD;
             controller_wait(2);
         }

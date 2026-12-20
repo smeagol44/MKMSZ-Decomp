@@ -5,7 +5,7 @@ extern u32 arena_bump_alloc(u32);
 
 typedef struct { float x, y, z; } Translation;
 
-u32 func_8001A3B0(SceneVertex *in, int count)
+u32 scene_project_vertices(SceneVertex *in, int count)
 {
     int i;
     Projected *out;

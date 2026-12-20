@@ -3,7 +3,7 @@
 
 extern Transform field_800B8CC0;
 extern int *field_802C0FA8;
-extern void func_800710F0(void *), func_80071088(void *);
+extern void transform_install_rotation(void *), transform_install_translation(void *);
 
 void func_80031208(byte *base, int dx, int dy)
 {
@@ -16,11 +16,11 @@ void func_80031208(byte *base, int dx, int dy)
     actor->fieldB0 = 0;
     actor->fieldAC = 0;
     actor->fieldAE = -actor->fieldAE;
-    func_80070D88((short *)(base + 0xAC), &field_800B8CC0);
+    transform_rotation_yxz((short *)(base + 0xAC), &field_800B8CC0);
     actor->fieldAE = -actor->fieldAE;
     field_800B8CC0.x = field_800B8CC0.y = field_800B8CC0.z = 0;
-    func_800710F0(&field_800B8CC0);
-    func_80071088(&field_800B8CC0);
+    transform_install_rotation(&field_800B8CC0);
+    transform_install_translation(&field_800B8CC0);
 
     /* In this branch +0xDC supplies a path number, +0xE1 its segment. */
     if (actor->fieldDC) {
@@ -40,7 +40,7 @@ void func_80031208(byte *base, int dx, int dy)
         local[0] = dx;
         local[1] = dy;
         local[2] = 0;
-        func_80070ECC(local, world, unused);
+        transform_current_point(local, world, unused);
         world[0] = (u32)world[0] << 8;
         world[1] = (u32)world[1] << 8;
         world[2] = (u32)world[2] << 8;

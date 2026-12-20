@@ -2,7 +2,7 @@
 
 #define WORD(p, n) (*(int *)((byte *)(p) + (n) * sizeof(int)))
 
-void func_80024754(byte *matrix, void *input, void *output)
+void transform_rotate_words(byte *matrix, void *input, void *output)
 {
     short *m = (short *)matrix;
     float x, y, z, sum;

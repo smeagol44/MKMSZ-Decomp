@@ -1,3 +1,5 @@
+#include "transform.h"
+
 extern short field_802E823A, field_800B7574, field_800B7576;
 extern int field_800C11A4;
 extern short func_80015EA4(void);
@@ -26,22 +28,20 @@ int func_80015FD8(int limit)
 extern int field_8009A5A0, field_800BF304;
 extern float field_802C1A08;
 extern volatile int field_802C177C, field_802C1780, field_802C1784;
-extern float field_8011151C, field_80111520, field_80111524;
 
 int func_800707B4(int unused) { return field_8009A5A0; }
 
-void func_80070804(int value)
+void view_set_focal_length(int focal_length)
 {
-    field_800BF304 = value;
-    field_802C1A08 = value;
+    field_800BF304 = focal_length;
+    field_802C1A08 = focal_length;
 }
 
-typedef struct {
-    volatile int pad[5], x, y, z;
-} VectorView;
-
-void func_80071088(VectorView *v)
+/* This setter uses only the translation. Preserve the three volatile
+ * loads while mirroring each word into the floating-point transform. */
+void transform_install_translation(void *input)
 {
+    volatile Transform *v = input;
     int x, y, z;
     x = v->x;
     field_802C177C = x;
@@ -55,8 +55,10 @@ void func_80071088(VectorView *v)
 }
 
 extern float func_8008A220(float), func_80089BD0(float);
+/* One revolution uses 4096 angle units. Keep the stock float literal.
+ * Each pair of wrappers has distinct entry points with identical math. */
 #define ANGLE_STEP 0.00153398f
-int func_800712E4(int a) { return (int)(func_8008A220(a * ANGLE_STEP) * 4096.0f); }
-int func_8007133C(int a) { return (int)(func_8008A220(a * ANGLE_STEP) * 4096.0f); }
-int func_800713E8(int a) { return (int)(func_80089BD0(a * ANGLE_STEP) * 4096.0f); }
-int func_80071440(int a) { return (int)(func_80089BD0(a * ANGLE_STEP) * 4096.0f); }
+int angle_sine_q12(int angle) { return (int)(func_8008A220(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_sine_q12_alt(int angle) { return (int)(func_8008A220(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12(int angle) { return (int)(func_80089BD0(angle * ANGLE_STEP) * Q12_ONE); }
+int angle_cosine_q12_alt(int angle) { return (int)(func_80089BD0(angle * ANGLE_STEP) * Q12_ONE); }

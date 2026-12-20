@@ -15,8 +15,8 @@ extern u16 field_802F2200;
 extern short field_802F20A8[], field_802F20C0[];
 extern short field_802F20FC[], field_802F2110[], field_802F2124[];
 
-extern int func_8003823C(int id);
-extern int func_800382DC(int id, int other);
+extern int scene_advance_frame(int id);
+extern int scene_advance_from_source(int id, int other);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
 
@@ -50,18 +50,18 @@ void bridge_animate_region_groups(void)
 
     for (;;) {
         /* The first region in each list supplies the frames for its followers. */
-        func_8003823C(0x90);
-        func_8003823C(0x91);
+        scene_advance_frame(0x90);
+        scene_advance_frame(0x91);
         for (i = 1; field_802F20A8[i] != -1; i++) {
             if (REGION(field_802F20A8).index == 1) {
                 distance = DIST(player_actor->x >> 8, REGION(field_802F20A8).x);
                 if (distance < 512)
                     func_80064C18(0x222, 0, func_800650EC(REGION(field_802F20A8).x));
             }
-            func_800382DC(field_802F20A8[i], 0x90);
+            scene_advance_from_source(field_802F20A8[i], 0x90);
         }
         for (i = 1; field_802F20C0[i] != -1; i++)
-            func_800382DC(field_802F20C0[i], 0x91);
+            scene_advance_from_source(field_802F20C0[i], 0x91);
 
         /* A set bit starts a group. In-progress cycles finish even if cleared. */
         for (i = 0; field_802F20FC[i] != -1; i++) {
@@ -69,11 +69,11 @@ void bridge_animate_region_groups(void)
             PLAY_START_SOUND(field_802F2110, 2);
             PLAY_START_SOUND(field_802F2124, 4);
             if (REGION(field_802F20FC).index > 1 || (field_802F2200 & 1))
-                func_8003823C(field_802F20FC[i]);
+                scene_advance_frame(field_802F20FC[i]);
             if (REGION(field_802F2110).index > 1 || (field_802F2200 & 2))
-                func_800382DC(field_802F2110[i], field_802F20FC[i]);
+                scene_advance_from_source(field_802F2110[i], field_802F20FC[i]);
             if (REGION(field_802F2124).index > 1 || (field_802F2200 & 4))
-                func_800382DC(field_802F2124[i], field_802F20FC[i]);
+                scene_advance_from_source(field_802F2124[i], field_802F20FC[i]);
         }
         controller_wait(2);
     }

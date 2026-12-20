@@ -8,7 +8,7 @@ extern u32 field_802C16C4, field_800C1334, field_802C0DA0;
 extern Actor *field_802C1900;
 extern Controller *field_800C11CC;
 
-void func_800240F0(int slot) { *field_802E73E0[slot] = 0; }
+void draw_clear_palette_first_color(int slot) { *field_802E73E0[slot] = 0; }
 
 u32 func_80024508(short index, u32 base)
 {

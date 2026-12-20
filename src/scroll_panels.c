@@ -6,7 +6,7 @@
 
 typedef struct { int x, y, w, h; } Rect;
 typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
-/* 0x58-byte draw node returned by func_8002018C and linked by func_8001EBB8. */
+/* 0x58-byte draw node returned by draw_peek_node and linked by draw_prepend_node. */
 typedef struct {
     void *next;
     int field4;
@@ -23,8 +23,8 @@ extern Rect field_8009F67C[];
 extern int field_800BF304;
 extern byte *field_80112014, *field_800EEB8C;
 extern void func_8001D7F0(int);
-extern Prim *func_8002018C(void);
-extern void func_8001EBB8(int);
+extern Prim *draw_peek_node(void);
+extern void draw_prepend_node(int);
 
 #define VERTEX(n, vx, vy)                                                                     \
     p->v[n].x = vx;                                                                           \
@@ -41,7 +41,7 @@ extern void func_8001EBB8(int);
 #define DRAW_MASKS()                                                                          \
     for (j = 0; j < 4; j++) {                                                                 \
         z = field_800BF304;                                                                   \
-        p = func_8002018C();                                                                  \
+        p = draw_peek_node();                                                                  \
         p->field48 = 1;                                                                       \
         p->field4 = 0;                                                                        \
         p->field50 = 0x0C084000;                                                              \
@@ -57,7 +57,7 @@ extern void func_8001EBB8(int);
         VERTEX(1, x1, y0);                                                                    \
         VERTEX(2, x1, y1);                                                                    \
         VERTEX(3, x0, y1);                                                                    \
-        func_8001EBB8(0);                                                                     \
+        draw_prepend_node(0);                                                                     \
     }
 
 /* Layout 0: two images scrolled vertically for 300 frames, and a third image

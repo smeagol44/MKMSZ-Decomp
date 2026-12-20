@@ -5,9 +5,9 @@
 extern int field_800B7590, field_800B7598[3];
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;
 extern Transform field_802C17C8, view_matrix;
-extern void func_800710F0(void *), func_80071088(void *);
-extern void func_8002019C(byte (*)[4]), func_8001EAE4(int);
-extern u32 func_8002018C(void);
+extern void transform_install_rotation(void *), transform_install_translation(void *);
+extern void draw_brighten_quad_rgb(byte (*)[4]), draw_submit_by_texture(int);
+extern u32 draw_peek_node(void);
 
 /* Partial header followed by count eight-byte points at +0x38. */
 typedef struct {
@@ -42,16 +42,16 @@ void func_80018CBC(Actor *a)
     DrawNode *node;
     Strip *p = (Strip *)a->base;
 
-    func_800710F0(&view_matrix);
+    transform_install_rotation(&view_matrix);
     field_800B7598[0] = p->x + field_802C0F6C;
     field_800B7598[1] = p->y + p->points[0][1] + field_802C0F70;
     field_800B7598[2] = p->z + field_802C0F74;
-    func_80024754((byte *)&view_matrix, field_800B7598, &field_802C17C8.x);
-    func_80071088(&field_802C17C8);
+    transform_rotate_words((byte *)&view_matrix, field_800B7598, &field_802C17C8.x);
+    transform_install_translation(&field_802C17C8);
     delta[0] = p->points[p->count - 1][0] - p->points[0][0];
     delta[1] = p->points[p->count - 1][1] - p->points[0][1];
     delta[2] = 0;
-    func_80070828(delta, direction);
+    vector_normalize_q12_short(delta, direction);
     /* The target computes the direction, then forces a vertical strip. */
     direction[0] = direction[2] = 0;
     direction[1] = 0x1000;
@@ -67,29 +67,29 @@ void func_80018CBC(Actor *a)
         color[i][1] = a->channels[1][i];
         color[i][2] = a->channels[2][i];
     }
-    func_8002019C(color);
+    draw_brighten_quad_rgb(color);
     while (top < height) {
-        field_800B7590 = func_80070FD0(in, &screen[0].word, &unused, &clipped);
+        field_800B7590 = view_project_packed_point(in, &screen[0].word, &unused, &clipped);
         if ((u16)(screen[0].coord[1] + 16) < 357 &&
             (u16)(screen[0].coord[0] + 16) < 273 && !clipped) {
-            node = (DrawNode *)func_8002018C();
+            node = (DrawNode *)draw_peek_node();
             node->kind = 0;
             node->tiles = 0;
             node->texture = 0x10;
             node->palette = a->palette;
             node->mode = 0x0C087008;
             node->combine = 0;
-            func_80070ECC(in, out, &clipped);
+            transform_current_point(in, out, &clipped);
             VERTEX(0, 0, 0, 0);
             VERTEX(1, 4, 0x80, 0);
             in[0] = p->points[first][0] + (((top + 8) * direction[0]) >> 12);
             in[1] = p->points[first][1] + (((top + 8) * direction[1]) >> 12);
-            func_80070ECC(in, out, &clipped);
+            transform_current_point(in, out, &clipped);
             VERTEX(2, 4, 0x80, 0x200);
             VERTEX(3, 0, 0, 0x200);
             field_800B7590 >>= 4;
             if (field_800B7590 >= 32) field_800B7590 = 31;
-            func_8001EAE4(field_800B7590 + p->layer * 32u);
+            draw_submit_by_texture(field_800B7590 + p->layer * 32u);
         } else {
             in[0] = p->points[first][0];
             in[1] = p->points[first][1] + (((top + 8) * 0x1000) >> 12);

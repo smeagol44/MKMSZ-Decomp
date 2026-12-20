@@ -19,7 +19,7 @@ extern void func_8008B120(int);
 extern void func_8007F548(void);
 extern void func_80001F0C(void);
 
-void func_800010B8(void)
+void display_handle_pre_nmi(void)
 {
     if (D_80000300 == 1) {
         D_800A8270 = D_80111FC4;

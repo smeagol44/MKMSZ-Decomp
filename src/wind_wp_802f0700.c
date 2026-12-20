@@ -15,7 +15,7 @@ extern byte field_802F69A8[];
 extern void func_80037C80(void);
 extern void func_80080A88(int, int, int);
 extern void func_80064EC8(int, int, signed char, void *);
-extern void func_8003823C(int);
+extern void scene_advance_frame(int);
 
 void func_802F0700(void)
 {
@@ -43,7 +43,7 @@ void func_802F0700(void)
     *p = 0x100;
     for (i = 0; i < 30; i++) {
         for (j = 0; field_802F5C30[j] != -1; j++)
-            func_8003823C(field_802F5C30[j]);
+            scene_advance_frame(field_802F5C30[j]);
         controller_wait(2);
     }
     step = 0x10;

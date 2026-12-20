@@ -4,8 +4,8 @@
 extern Transform view_matrix;
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;
 extern int field_800B7598[3];
-extern void func_800711F0(Transform *);
-extern void func_80024754(byte *, int *, int *), func_80071088(void *);
+extern void transform_copy_current(Transform *);
+extern void transform_rotate_words(byte *, int *, int *), transform_install_translation(void *);
 extern int actor_bottom_fixed(Actor *);
 
 /* The first three halfwords of each point are written. The fourth is untouched. */
@@ -35,12 +35,12 @@ void func_8001A8E0(Actor *actor, int unused)
     int i;
 
     if ((actor->flags & 0x2010) == 0x10) {
-        func_800711F0(&transform);
+        transform_copy_current(&transform);
         field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
         field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8) + (u32)field_802C0F70;
         field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
-        func_80024754((byte *)&view_matrix, field_800B7598, &transform.x);
-        func_80071088(&transform);
+        transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);
+        transform_install_translation(&transform);
         bounds = actor->bounds;
         offset = (int)-(u32)actor->fieldD8 >> 3;
         POS(0, -(u16)bounds->dx, offset - (bounds->dy >> 3))
@@ -54,7 +54,7 @@ void func_8001A8E0(Actor *actor, int unused)
             sprite.color[i][2] = 0;
         }
         sprite.key = actor->fieldEC + (u16)actor->layer * 32;
-        func_8001DC00(&sprite);
+        draw_project_sprite_bands(&sprite);
     }
 }
 
@@ -67,13 +67,13 @@ void func_8001AAE8(Actor *actor, int unused)
     int i;
 
     if (actor->flags & 0x10) {
-        func_800711F0(&transform);
+        transform_copy_current(&transform);
         field_800B7598[0] = (actor->field38 >> 8) + (u32)field_802C0F6C;
         field_800B7598[1] = (*(int *)&actor->pad8[4] >> 8)
             - ((actor_bottom_fixed(actor) >> 8) - (actor->y >> 8)) + (u32)field_802C0F70;
         field_800B7598[2] = (actor->field40 >> 8) + (u32)field_802C0F74;
-        func_80024754((byte *)&view_matrix, field_800B7598, &transform.x);
-        func_80071088(&transform);
+        transform_rotate_words((byte *)&view_matrix, field_800B7598, &transform.x);
+        transform_install_translation(&transform);
         bounds = actor->bounds;
         offset = actor->height;
         POS(3, -(u16)bounds->dx, offset - (u16)bounds->dy)
@@ -87,6 +87,6 @@ void func_8001AAE8(Actor *actor, int unused)
             sprite.color[i][2] = actor->channels[2][i];
         }
         sprite.key = actor->fieldEC + (u16)actor->layer * 32;
-        func_8001DC00(&sprite);
+        draw_project_sprite_bands(&sprite);
     }
 }

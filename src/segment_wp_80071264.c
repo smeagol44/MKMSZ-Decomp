@@ -1,14 +1,13 @@
-typedef struct {
-    short m[3][3];
-} Matrix;
+#include "matrix_ops.h"
 
-Matrix *func_80071264(Matrix *m, int *v)
+/* Apply a per-axis Q12 scale. Translation is left intact. */
+Transform *transform_scale_columns(Transform *matrix, int *scale)
 {
     int i;
     for (i = 0; i < 3; i++) {
-        m->m[i][0] = (m->m[i][0] * v[0]) >> 12;
-        m->m[i][1] = (m->m[i][1] * v[1]) >> 12;
-        m->m[i][2] = (m->m[i][2] * v[2]) >> 12;
+        matrix->m[i][0] = (matrix->m[i][0] * scale[0]) >> Q12_SHIFT;
+        matrix->m[i][1] = (matrix->m[i][1] * scale[1]) >> Q12_SHIFT;
+        matrix->m[i][2] = (matrix->m[i][2] * scale[2]) >> Q12_SHIFT;
     }
-    return m;
+    return matrix;
 }

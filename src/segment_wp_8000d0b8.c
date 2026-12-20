@@ -9,7 +9,7 @@ extern int field_800C11E0;
 extern byte *D_8009ABDC[];
 extern byte D_800AA148[];
 extern void presentation_setup(int x, int y, int arg);
-extern void func_8001D520(int, int);
+extern void glyph_draw_at_cursor(int, int);
 extern void controller_wait(int ticks);
 extern void stock_inventory_sanitizer(void);
 extern void stock_default_inventory_loader(void);
@@ -43,16 +43,16 @@ void func_8000D0B8(void)
             sel = 0;
         field_800C11E0 = sel;
         presentation_setup(0x50, 0x14, 1);
-        func_8001D1BC(D_800AA148);
+        glyph_draw_fixed_text(D_800AA148);
         y = 0x38;
         p = D_8009ABDC;
         for (i = 0; *p; i++, y += 14) {
             text = *p++;
             presentation_setup(0x40, y, 1);
-            func_8001D1BC(text);
+            glyph_draw_fixed_text(text);
             if (i == sel) {
                 presentation_setup(0x2A, y - 3, 1);
-                func_8001D520(phase + 0x352, 0x1C2);
+                glyph_draw_at_cursor(phase + 0x352, 0x1C2);
             }
         }
         frame++;

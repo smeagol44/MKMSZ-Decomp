@@ -21,7 +21,7 @@ extern int field_800EEC1C;
 extern byte field_802C1870[];
 extern short field_802F5E38;
 extern void func_80037CA0(void);
-extern int func_800382DC(int, int), func_80038488(int, int);
+extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void func_8006A9C8(void);
@@ -49,7 +49,7 @@ void earth_run_encounter_gate(void)
         __asm__("" : "=r"(previous));
         frame = previous;
         RESET();
-        func_800382DC(0x40A, 0x390);
+        scene_advance_from_source(0x40A, 0x390);
         do {
             controller_wait(4);
         } while (field_802F5E38);
@@ -59,7 +59,7 @@ void earth_run_encounter_gate(void)
         i = 1;
         func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x40A].frame[5]));
         for (; i < field_80111FF8[0x390].count - 1; i++) {
-            frame = func_800382DC(0x40A, 0x390);
+            frame = scene_advance_from_source(0x40A, 0x390);
             if (frame < 18)
                 field_802E729C[32].field0 += 5;
             if (frame == 18) {
@@ -77,7 +77,7 @@ void earth_run_encounter_gate(void)
         install_action(g_player_controller, pickup_action);
         func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x40A].frame[5]));
         while (frame >= 2) {
-            frame = func_80038488(0x40A, 0x390);
+            frame = scene_reverse_from_source(0x40A, 0x390);
             controller_wait(2);
         }
         g_current_controller->args[6] = 1;

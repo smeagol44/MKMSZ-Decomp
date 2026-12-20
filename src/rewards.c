@@ -70,7 +70,7 @@ void pickup_strength(void)
 
 extern byte pickup_palette[];
 extern int palette_acquire(byte *, short, short);
-extern void palette_release(short), func_8001D520(int, int);
+extern void palette_release(short), glyph_draw_at_cursor(int, int);
 extern int field_800ED930, field_802ECD98, field_802C0FEC;
 
 void presentation_setup(int x, int y, int arg)
@@ -88,7 +88,7 @@ void pickup_presentation_spawn(void)
     if (id < 0) func_80028564();
     for (i = 0; i < 60; i++) {
         presentation_setup(160, 16, 2);
-        func_8001D520(0x398, id);
+        glyph_draw_at_cursor(0x398, id);
         controller_wait(2);
     }
     palette_release(id);

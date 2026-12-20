@@ -11,14 +11,14 @@ extern void func_80014308(void), func_8007FCBC(signed char), func_8007FA70(signe
     func_8007FF14(signed char);
 extern void func_8007BB08(void), func_8007F548(void), func_800014B8(void), func_8007BC44(void),
     func_80078C40(void);
-extern void func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800AED98[], field_800AEDB4[], field_800AEDC0[], field_800AEDD8[],
     field_800AEDF0[];
 extern byte field_800AEE08[], field_800AEE24[], field_800AEE3C[], field_800AEE54[],
     field_800AEE68[];
 extern byte field_800AEE80[], field_800AEE98[], field_800AEEA8[], field_800B2724[];
 /* Repeated calls retain the per-line addresses and individual Y positions. */
-#define LINE(text, y) func_8001CA88(text, 160, y, 1, field_800B2724, 10, 1)
+#define LINE(text, y) glyph_draw_aligned_text(text, 160, y, 1, field_800B2724, 10, 1)
 void func_80079510(void)
 {
     int frame;

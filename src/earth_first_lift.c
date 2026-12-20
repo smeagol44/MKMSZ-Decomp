@@ -7,7 +7,7 @@ extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[], field_800C2458[];
 extern short field_802F5C2C[], field_802F5C58[];
 extern void func_80035578(void), func_80036964(void), func_80037CA0(void);
-extern int func_8003823C(int);
+extern int scene_advance_frame(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void func_80081148(int);
@@ -62,7 +62,7 @@ void earth_run_first_lift(void)
 {
     int i, top, floor, gap, delta;
     field_80111FF8[0x390].index = 0;
-    func_8003823C(0x390);
+    scene_advance_frame(0x390);
     if ((short)g_stage_selector >= 3) {
         scene_trigger[1].active = 1;
         field_802E729C[14].x = 0x370;

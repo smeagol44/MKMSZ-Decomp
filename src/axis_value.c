@@ -1,6 +1,6 @@
 #include "actors.h"
 
-int func_80027E60(int *base, int *scale, int x)
+int project_y_from_x(int *base, int *scale, int x)
 {
     int p;
     x = (u32)x - base[0];

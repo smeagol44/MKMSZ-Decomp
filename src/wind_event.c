@@ -39,7 +39,7 @@ extern int field_80111E44[3];
 extern int field_802F60A4, field_802F60A8;
 extern void func_80035F38(void);
 extern void func_800649F8(void);
-extern void func_800710F0(void *);
+extern void transform_install_rotation(void *);
 extern void func_80080A88(int, int, int);
 extern void func_802F0700(void), func_802F08EC(void), wind_activate_trigger_37_with_sound(void);
 extern void pickup_presentation_spawn(void);
@@ -83,8 +83,8 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 3:
         angles[0] = angles[1] = angles[2] = 0;
-        func_80070C44(angles, &view_matrix);
-        func_800710F0(&view_matrix);
+        transform_rotation_xyz(angles, &view_matrix);
+        transform_install_rotation(&view_matrix);
         field_8009A914 = 2;
         view_scale = 0x320;
         view_divisor = 0x190;
@@ -184,8 +184,8 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 20:
         angles[0] = angles[1] = angles[2] = 0;
-        func_80070C44(angles, &view_matrix);
-        func_800710F0(&view_matrix);
+        transform_rotation_xyz(angles, &view_matrix);
+        transform_install_rotation(&view_matrix);
         view_divisor = 0xC8;
         field_8009FC00 = 0xC8;
         field_8009A914 = 2;
@@ -203,8 +203,8 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 21:
         angles[0] = angles[1] = angles[2] = 0;
-        func_80070C44(angles, &view_matrix);
-        func_800710F0(&view_matrix);
+        transform_rotation_xyz(angles, &view_matrix);
+        transform_install_rotation(&view_matrix);
         scale = p->field20;
         field_80111E44[0] = g_player_controller->actor->x = g_player_controller->actor->field38 =
             (u32)scene_trigger[p->field1C].x << 8;

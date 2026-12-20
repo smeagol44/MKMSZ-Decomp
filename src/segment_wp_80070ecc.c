@@ -1,7 +1,7 @@
 #include "matrix_ops.h"
 
 /* Callers set a2 as well, but this implementation never reads it. */
-void func_80070ECC(short *in, int *out, int *unused)
+void transform_current_point(short *in, int *out, int *unused)
 {
     float x = in[0];
     float y = in[1];
