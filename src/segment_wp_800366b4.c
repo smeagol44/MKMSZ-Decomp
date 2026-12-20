@@ -1,7 +1,7 @@
 #include "resource_calls.h"
 #include "moving_record.h"
 
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void func_80036964(void);
 
@@ -12,7 +12,7 @@ void func_800366B4(void)
     if (D_80291C04 > 0) {
         byte *base = field_80291C10;
         int *p = (int *)(base + *(int *)(base + 0xF88));
-        int v = func_8000322C(base + *p++);
+        int v = embedded_image_decode_dispatch(base + *p++);
         func_8001BF70(v, (short)((((u16 *)p)[0] + 3) & ~3), ((short *)p)[1], 0x10);
     }
     for (i = 0; i < D_80291C04; i++) {

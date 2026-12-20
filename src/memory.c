@@ -39,14 +39,14 @@ void func_800892E8(Link *entry)
     list->head = entry;
 }
 
-int func_8008E830(const char *s)
+int string_byte_length(const char *s)
 {
     const char *p = s;
     while (*p) p++;
     return p - s;
 }
 
-byte *func_8008E854(byte *dst, const byte *src, u32 count)
+byte *copy_bytes_forward(byte *dst, const byte *src, u32 count)
 {
     byte *out = dst;
     while (count) {

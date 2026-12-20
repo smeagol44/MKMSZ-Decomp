@@ -116,16 +116,16 @@ void func_80011070(void)
     arena_cursor_reset();
     arena_cursor_reset();
     func_8001C98C();
-    table = (byte *)arena_bump_alloc(func_80065CE0(0x40));
+    table = (byte *)arena_bump_alloc(file_unpacked_size(0x40));
     raw_file_load(0x40, table);
     func_80002DC8(table);
     arena_rewind((u32)table);
-    table = (byte *)arena_bump_alloc(func_80065CE0(0x5D));
+    table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
     raw_file_load(0x5D, table);
     func_80002DC8(table);
     arena_cursor_reset();
     {
-        byte *text = (byte *)arena_bump_alloc(func_80065CE0(0x3F));
+        byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x3F));
         raw_file_load(0x3F, text);
         func_80002DA8(text);
     }
@@ -134,15 +134,15 @@ void func_80011070(void)
     func_8007FA70(field_800A5FA4 * 127 / 100);
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
-    field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+    field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
     raw_file_load(0x87, field_80291C10);
-    first = (byte *)arena_bump_alloc(func_80065CE0(0x3D));
+    first = (byte *)arena_bump_alloc(file_unpacked_size(0x3D));
     raw_file_load(0x3D, first);
-    field_802E82B4 = (byte *)arena_bump_alloc(func_80065CE0(0x3E));
+    field_802E82B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x3E));
     raw_file_load(0x3E, field_802E82B4);
-    second = (byte *)arena_bump_alloc(func_80065CE0(0x41));
+    second = (byte *)arena_bump_alloc(file_unpacked_size(0x41));
     raw_file_load(0x41, second);
-    field_80111EA8 = (byte *)arena_bump_alloc(func_80065CE0(0x3B));
+    field_80111EA8 = (byte *)arena_bump_alloc(file_unpacked_size(0x3B));
     raw_file_load(0x3B, field_80111EA8);
     func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
     func_8001B928();
@@ -259,20 +259,20 @@ void func_80011780(void)
         func_80070710(field_802F2200, 0, size);
         arena_cursor_reset();
         func_8001C98C();
-        table = (byte *)arena_bump_alloc(func_80065CE0(0x2B));
+        table = (byte *)arena_bump_alloc(file_unpacked_size(0x2B));
         raw_file_load(0x2B, table);
         func_80002DC8(table);
         arena_rewind((u32)table);
-        table = (byte *)arena_bump_alloc(func_80065CE0(0x5D));
+        table = (byte *)arena_bump_alloc(file_unpacked_size(0x5D));
         raw_file_load(0x5D, table);
         func_80002DC8(table);
         arena_cursor_reset();
         {
-            byte *text = (byte *)arena_bump_alloc(func_80065CE0(0x2A));
+            byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x2A));
             raw_file_load(0x2A, text);
             func_80002DA8(text);
         }
-        field_80291C10 = (byte *)arena_bump_alloc(func_80065CE0(0x87));
+        field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();
         field_802E822C = arena_next_payload_peek();
@@ -282,16 +282,16 @@ void func_80011780(void)
     func_8007FCBC(field_800A5FA6 * 127 / 100);
     func_8007FA70(field_800A5FA4 * 127 / 100);
     func_800649F8();
-    first = (byte *)arena_bump_alloc(func_80065CE0(0x28));
+    first = (byte *)arena_bump_alloc(file_unpacked_size(0x28));
     raw_file_load(0x28, first);
-    field_802E82B4 = (byte *)arena_bump_alloc(func_80065CE0(0x29));
+    field_802E82B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x29));
     raw_file_load(0x29, field_802E82B4);
-    second = (byte *)arena_bump_alloc(func_80065CE0(0x2C));
+    second = (byte *)arena_bump_alloc(file_unpacked_size(0x2C));
     raw_file_load(0x2C, second);
-    field_80111EA8 = (byte *)arena_bump_alloc(func_80065CE0(0x26));
+    field_80111EA8 = (byte *)arena_bump_alloc(file_unpacked_size(0x26));
     raw_file_load(0x26, field_80111EA8);
     if (field_8009AFF6) {
-        field_802909AC = (byte *)arena_bump_alloc(func_80065CE0(0x9A));
+        field_802909AC = (byte *)arena_bump_alloc(file_unpacked_size(0x9A));
         raw_file_load(0x9A, field_802909AC);
     }
     func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
@@ -331,9 +331,9 @@ void func_80011780(void)
     controller_clone_alloc(0x15, func_80063E90);
     controller_clone_alloc(0x15, func_80064788);
     saved = field_8009A630;
-    first = (byte *)arena_bump_alloc(func_80065CE0(0x59));
+    first = (byte *)arena_bump_alloc(file_unpacked_size(0x59));
     raw_file_load(0x59, first);
-    field_800C271C = (byte *)arena_bump_alloc(func_80065CE0(0x5A));
+    field_800C271C = (byte *)arena_bump_alloc(file_unpacked_size(0x5A));
     raw_file_load(0x5A, field_800C271C);
     func_80002588(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
     field_802C0DA0 = actor_alloc();
@@ -353,9 +353,9 @@ void func_80011780(void)
     field_802C1900 = field_802C0DA0;
     field_8009A630 = saved;
     if (!(bridge_802F2224 & 8)) {
-        first = (byte *)arena_bump_alloc(func_80065CE0(0x2E));
+        first = (byte *)arena_bump_alloc(file_unpacked_size(0x2E));
         raw_file_load(0x2E, first);
-        field_800C25C4 = (byte *)arena_bump_alloc(func_80065CE0(0x2F));
+        field_800C25C4 = (byte *)arena_bump_alloc(file_unpacked_size(0x2F));
         raw_file_load(0x2F, field_800C25C4);
         func_80002588(first, 0, &field_801AE460, field_801AE680, field_802C1144);
         field_802C0DA0 = actor_alloc();

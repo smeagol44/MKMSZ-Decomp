@@ -10,12 +10,12 @@ extern IoMesg *field_800BA480;
 extern void **field_800BA484;
 extern unsigned char field_800BA3F4[];
 extern int func_80088DF0(int, int, void *, int, int);
-extern void func_8007CBD0(unsigned char *, unsigned char, unsigned);
+extern void fill_bytes(unsigned char *, unsigned char, unsigned);
 extern void func_8008ECA0(Queue *, void **, int);
 extern void func_80088D00(void *, SynthConfig *);
 
 #define ALLOCATE(type, bytes) ((type *)func_80088DF0(0, 0, synth->heap, 1, (bytes)))
-#define CLEAR(ptr, bytes) func_8007CBD0((unsigned char *)(ptr), 0, (bytes))
+#define CLEAR(ptr, bytes) fill_bytes((unsigned char *)(ptr), 0, (bytes))
 
 void func_8007CEE0(SynthConfig *synth, AudioConfig *config)
 {

@@ -103,7 +103,7 @@ void func_802EFDA8(void)
                 arena_rewind((u32)field_802E7DC4);
                 func_80064ABC(0x1B);
                 func_80064AA4(ROOM.field14, field_802E7270);
-                *asset = arena_bump_alloc(func_80065CE0(ROOM.file));
+                *asset = arena_bump_alloc(file_unpacked_size(ROOM.file));
                 raw_file_load(ROOM.file, (void *)*asset);
                 func_80081148(1);
                 func_80080A88(i != 2 ? 0x23F : 0x240, 1, (int)field_802C1870);
@@ -181,9 +181,9 @@ void func_802EFDA8(void)
             arena_rewind(*asset);
             func_80064ABC(ROOM.field14);
             func_80064AA4(0x1B, field_802E7270);
-            field_802E7DC4 = (byte *)arena_bump_alloc(func_80065CE0(0x22));
+            field_802E7DC4 = (byte *)arena_bump_alloc(file_unpacked_size(0x22));
             raw_file_load(0x22, field_802E7DC4);
-            field_802E83E4 = (byte *)arena_bump_alloc(func_80065CE0(0x23));
+            field_802E83E4 = (byte *)arena_bump_alloc(file_unpacked_size(0x23));
             raw_file_load(0x23, field_802E83E4);
             field_802C1B64 = 0;
             field_800C255A = 0;

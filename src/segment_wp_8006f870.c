@@ -16,9 +16,9 @@ void func_8006F870(void)
     byte *first;
     int saved;
     saved = field_8009A630;
-    first = (byte *)arena_bump_alloc(func_80065CE0(0x56));
+    first = (byte *)arena_bump_alloc(file_unpacked_size(0x56));
     raw_file_load(0x56, first);
-    field_800C271C = (byte *)arena_bump_alloc(func_80065CE0(0x57));
+    field_800C271C = (byte *)arena_bump_alloc(file_unpacked_size(0x57));
     raw_file_load(0x57, field_800C271C);
     func_80002588(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
     field_802C0DA0 = actor_alloc();

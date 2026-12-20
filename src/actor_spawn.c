@@ -23,7 +23,7 @@ void func_8002F00C(void)
     u32 x = g_current_controller->args[6];
     u32 y = g_current_controller->args[7];
     int z = g_current_controller->arg0;
-    byte *buffer = (byte *)arena_bump_alloc(func_80065CE0(0x99));
+    byte *buffer = (byte *)arena_bump_alloc(file_unpacked_size(0x99));
     raw_file_load(0x99, buffer);
     func_80070710(&g_current_controller->input, 0, 0xA0);
     func_80015F80(600);

@@ -17,7 +17,7 @@ start	end	unit	name	status	compiler	scope
 80002230	800022B0	deque	deque_push_front	match	gcc	global
 800022B0	80002330	deque	deque_push_back	match	gcc	global
 80002330	800023D8	deque	deque_remove	match	gcc	global
-800023D8	80002430	deque	func_800023D8	match	gcc	global
+800023D8	80002430	deque	deque_pop_front	match	gcc	global
 80002430	80002488	deque	deque_pop_back	match	gcc	global
 80002488	80002534	deque	deque_init	match	gcc	global
 80002540	80002588	queue_setup	func_80002540	match	gcc	global
@@ -336,9 +336,9 @@ start	end	unit	name	status	compiler	scope
 8007B2CC	8007B410	message_panels	func_8007B2CC	match	gcc	global
 8007C44C	8007C50C	timed_panels	func_8007C44C	match	gcc	global
 8007C50C	8007C5CC	timed_panels	func_8007C50C	match	gcc	global
-8007C5D0	8007C620	files	func_8007C5D0	match	gcc	global
+8007C5D0	8007C620	files	load_compressed_package	match	gcc	global
 8007C9EC	8007CA60	files	file_read_chunk	match	gcc	global
-8007CBD0	8007CC04	byte_fill	func_8007CBD0	match	ido	global
+8007CBD0	8007CC04	byte_fill	fill_bytes	match	ido	global
 8007CCA0	8007CCEC	audio_rate	func_8007CCA0	match	ido	global
 8007DA34	8007DA54	audio_callback	audio_wess_player_callback	match	ido	global
 8007DC28	8007DCD8	audio_defaults	func_8007DC28	match	ido	global
@@ -373,8 +373,8 @@ start	end	unit	name	status	compiler	scope
 80088DB0	80088DE4	memory	func_80088DB0	match	gcc	global
 800892BC	800892E8	memory	func_800892BC	match	gcc	global
 800892E8	80089300	memory	func_800892E8	match	gcc	global
-8008E830	8008E854	memory	func_8008E830	match	gcc	global
-8008E854	8008E87C	memory	func_8008E854	match	gcc	global
+8008E830	8008E854	memory	string_byte_length	match	gcc	global
+8008E854	8008E87C	memory	copy_bytes_forward	match	gcc	global
 8008ECA0	8008ECC4	queue_setup	func_8008ECA0	match	gcc	global
 80091D00	80091D1C	memory	func_80091D00	match	gcc	global
 800924F0	80092504	memory	func_800924F0	match	gcc	global
@@ -590,9 +590,9 @@ start	end	unit	name	status	compiler	scope
 8000CF1C	8000CF44	decision_calls	func_8000CF1C	match	gcc	global
 8000CF44	8000CF6C	decision_calls	func_8000CF44	match	gcc	global
 8000CF6C	8000CF94	decision_calls	func_8000CF6C	match	gcc	global
-8007C8C0	8007C938	dictionary	func_8007C8C0	match	gcc	global
-8007C938	8007C998	dictionary	func_8007C938	match	gcc	global
-8007C998	8007C9EC	dictionary	func_8007C998	match	gcc	global
+8007C8C0	8007C938	dictionary	init_package_dictionary	match	gcc	global
+8007C938	8007C998	dictionary	add_package_phrase	match	gcc	global
+8007C998	8007C9EC	dictionary	emit_package_phrase	match	gcc	global
 8003FD30	8003FDD0	clone_effect	func_8003FD30	match	gcc	global
 8002F00C	8002F264	actor_spawn	func_8002F00C	match	gcc	global
 8005B208	8005B2CC	combat_followups	func_8005B208	match	gcc	global
@@ -705,7 +705,7 @@ start	end	unit	name	status	compiler	scope
 802F0004	802F0018	earth_segment	func_802F0004	match	gcc	overlay_earth
 802F1FDC	802F2038	earth_segment	func_802F1FDC	match	gcc	overlay_earth
 802F0D40	802F0DD8	fortress_segment	func_802F0D40	match	gcc	overlay_fortress
-80000590	8000060C	segment_8000	func_80000590	match	gcc	global
+80000590	8000060C	segment_8000	start_pi_worker_and_init	match	gcc	global
 800012CC	800012EC	segment_8000	func_800012CC	match	gcc	global
 80004D44	80004DF4	segment_8000	func_80004D44	match	gcc	global
 80006074	8000609C	segment_8000	func_80006074	match	gcc	global
@@ -859,7 +859,7 @@ start	end	unit	name	status	compiler	scope
 802F0018	802F029C	stage_triggers	func_802F0018	match	gcc	overlay_earth
 802F1E44	802F20D0	stage_triggers	func_802F1E44	match	gcc	overlay_prison
 802F0978	802F0C24	stage_triggers	func_802F0978	match	gcc	overlay_fortress
-8007C620	8007C8C0	package_decoder	func_8007C620	match	gcc	global
+8007C620	8007C8C0	package_decoder	decode_package_codes	match	gcc	global
 802ED658	802ED7B8	prison_segment	func_802ED658	match	gcc	overlay_prison
 800039AC	80003A3C	segment_8000_c	func_800039AC	match	gcc	global
 80003A3C	80003ACC	segment_8000_c	func_80003A3C	match	gcc	global
@@ -999,7 +999,7 @@ start	end	unit	name	status	compiler	scope
 80071F58	80071F60	segment_8007	func_80071F58	match	gcc	global
 802F4194	802F432C	wind_segment_b	overlay_wind_func_802F4194	match	gcc	overlay_wind
 802F432C	802F448C	wind_segment_b	overlay_wind_func_802F432C	match	gcc	overlay_wind
-80001618	800016F0	segment_wp_80001618	func_80001618	match	gcc	global
+80001618	800016F0	segment_wp_80001618	pi_submit_transfer	match	gcc	global
 80001C00	80001C90	segment_wp_80001c00	func_80001C00	match	gcc	global
 80030178	80030208	segment_wp_80030178	func_80030178	match	gcc	global
 80030208	80030298	segment_wp_80030208	func_80030208	match	gcc	global
@@ -1204,7 +1204,7 @@ start	end	unit	name	status	compiler	scope
 8004903C	800490CC	segment_wp_8004903c	func_8004903C	match	gcc	global
 800650EC	80065200	segment_wp_800650ec	func_800650EC	match	gcc	global
 80064FA4	800650EC	segment_wp_80064fa4	func_80064FA4	match	gcc	global
-80065CE0	80065D64	segment_wp_80065ce0	func_80065CE0	match	gcc	global
+80065CE0	80065D64	segment_wp_80065ce0	file_unpacked_size	match	gcc	global
 80006BA4	80006D9C	segment_wp_80006ba4	func_80006BA4	match	gcc	global
 80005ABC	80005B50	segment_wp_80005abc	func_80005ABC	match	gcc	global
 80005B50	80005BE4	segment_wp_80005b50	func_80005B50	match	gcc	global
@@ -1361,8 +1361,8 @@ start	end	unit	name	status	compiler	scope
 8000609C	80006110	segment_wp_8000609c	func_8000609C	match	gcc	global
 800012EC	800014B8	segment_wp_800012ec	func_800012EC	match	gcc	global
 80008690	800086B4	segment_wp_80008690	func_80008690	match	gcc	global
-80001794	8000188C	segment_wp_80001794	func_80001794	match	gcc	global
-800016F0	80001794	segment_wp_800016f0	func_800016F0	match	gcc	global
+80001794	8000188C	segment_wp_80001794	pi_start_transfer	match	gcc	global
+800016F0	80001794	segment_wp_800016f0	pi_completion_thread	match	gcc	global
 80001890	800018C0	segment_wp_80001890	func_80001890	match	gcc	global
 8005BC8C	8005BE14	segment_wp_8005bc8c	func_8005BC8C	match	gcc	global
 80031D00	80031DDC	segment_wp_80031d00	func_80031D00	match	gcc	global
@@ -1460,7 +1460,7 @@ start	end	unit	name	status	compiler	scope
 802F3B94	802F3CBC	wind_wp_802f3b94	func_802F3B94	match	gcc	overlay_wind
 80008740	8000877C	segment_wp_80008740	func_80008740	match	gcc	global
 8000A8BC	8000A8F8	segment_wp_8000a8bc	func_8000A8BC	match	gcc	global
-80001530	80001618	segment_wp_80001530	func_80001530	match	gcc	global
+80001530	80001618	segment_wp_80001530	pi_transfer_wait	match	gcc	global
 80065318	80065388	segment_wp_80065318	func_80065318	match	gcc	global
 800741EC	800742B8	segment_wp_800741ec	func_800741EC	match	gcc	global
 802F1A40	802F1AD0	prison_wp_802f1a40	func_802F1A40	match	gcc	overlay_prison
@@ -1542,7 +1542,7 @@ start	end	unit	name	status	compiler	scope
 80028000	80028084	segment_wp_80028000	func_80028000	match	gcc	global
 80075488	8007550C	segment_wp_80075488	func_80075488	match	gcc	global
 8002FE90	8002FF18	segment_wp_8002fe90	func_8002FE90	match	gcc	global
-800202CC	80020384	segment_wp_800202cc	func_800202CC	match	gcc	global
+800202CC	80020384	segment_wp_800202cc	copy_aligned_or_bytes	match	gcc	global
 8006DC18	8006DCD4	segment_wp_8006dc18	func_8006DC18	match	gcc	global
 800062E8	800063A8	segment_wp_800062e8	func_800062E8	match	gcc	global
 80034F80	80035050	segment_wp_80034f80	func_80034F80	match	gcc	global
@@ -1604,7 +1604,7 @@ start	end	unit	name	status	compiler	scope
 80040380	80040520	segment_wp_80040380	func_80040380	match	gcc	global
 8001D520	8001D6EC	segment_wp_8001d520	func_8001D520	match	gcc	global
 8002E104	8002E1FC	segment_wp_8002e104	func_8002E104	match	gcc	global
-8000339C	80003428	segment_wp_8000339c	func_8000339C	match	gcc	global
+8000339C	80003428	segment_wp_8000339c	decode_image_type2	match	gcc	global
 80062E08	80062FF0	segment_wp_80062e08	func_80062E08	match	gcc	global
 8005662C	800566AC	segment_wp_8005662c	func_8005662C	match	gcc	global
 802F174C	802F1814	temple_wp_802f174c	func_802F174C	match	gcc	overlay_temple
@@ -1930,7 +1930,7 @@ start	end	unit	name	status	compiler	scope
 80086074	800860A4	audio_80086074	func_80086074	match	ido	global
 80086188	800862C4	audio_80086188	func_80086188	match	ido	global
 800860B0	80086188	audio_800860B0	func_800860B0	match	ido	global
-80065E00	8006635C	fighter_decoder	func_80065E00	match	gcc	global
+80065E00	8006635C	fighter_decoder	decode_fighter_image_blocks	match	gcc	global
 80088E40	8008910C	audio_80088E40	func_80088E40	match	gcc	global
 8008910C	800892BC	audio_8008910C	func_8008910C	match	gcc	global
 80089428	800894D0	audio_80089428	func_80089428	match	gcc	global
@@ -1980,8 +1980,8 @@ start	end	unit	name	status	compiler	scope
 8005DDC4	8005DDF8	follow_actor	func_8005DDC4	match	gcc	global
 8005DDF8	8005DEF4	follow_actor	func_8005DDF8	match	gcc	global
 8000060C	800008D4	display_setup	func_8000060C	match	gcc	global
-80000450	800004AC	thread_start	func_80000450	match	gcc	global
-800004AC	80000590	thread_start	func_800004AC	match	gcc	global
+80000450	800004AC	thread_start	start_bootstrap_thread	match	gcc	global
+800004AC	80000590	thread_start	bootstrap_video_and_pi	match	gcc	global
 8001B928	8001BC18	draw_start	func_8001B928	match	gcc	global
 8002732C	80027878	stage_search	func_8002732C	match	gcc	global
 802F0F58	802F10C8	fire_camera	func_802F0F58	match	gcc	overlay_fire
@@ -1990,9 +1990,9 @@ start	end	unit	name	status	compiler	scope
 80019C24	8001A3B0	scene_tree	func_80019C24	match	gcc	global
 800228B8	80022C58	scroll_panels	func_800228B8	match	gcc	global
 80023A98	800240F0	panel_book	func_80023A98	match	gcc	global
-80003428	8000353C	stream_type4	func_80003428	match	gcc	global
+80003428	8000353C	stream_type4	embedded_image_type4_decode	match	gcc	global
 800009AC	80000A48	display_submit	func_800009AC	match	gcc	global
-8000322C	8000339C	image_dispatch	func_8000322C	match	gcc	global
+8000322C	8000339C	image_dispatch	embedded_image_decode_dispatch	match	gcc	global
 802F0A84	802F1214	water_motion	func_802F0A84	match	gcc	overlay_water
 80087380	800874B8	audio_80087380	func_80087380	match	ido	global
 80064970	800649A0	audio_sequence_params	func_80064970	match	gcc	global

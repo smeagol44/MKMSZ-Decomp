@@ -51,7 +51,7 @@ void func_80014308(void)
     D_8009FBEC = 1;
     arena_cursor_reset();
     func_8001C98C();
-    table = (byte *)arena_bump_alloc(func_80065CE0(0x5E));
+    table = (byte *)arena_bump_alloc(file_unpacked_size(0x5E));
     raw_file_load(0x5E, table);
     func_80002DC8(table);
     arena_cursor_reset();

@@ -73,10 +73,10 @@ void func_800701D8(void)
     }
     controller_clone_alloc(0x15, func_8000D8DC);
     controller_wait(4);
-    file = arena_bump_alloc(func_80065CE0(0x54));
+    file = arena_bump_alloc(file_unpacked_size(0x54));
     field_802C1AB8 = file;
     raw_file_load(0x54, (void *)file);
-    file = arena_bump_alloc(func_80065CE0(0x55));
+    file = arena_bump_alloc(file_unpacked_size(0x55));
     field_802E6E50 = (byte *)file;
     raw_file_load(0x55, (void *)file);
     g_current_controller->actor = field_802C1900;

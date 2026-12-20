@@ -1,10 +1,10 @@
 #include "fighter_image.h"
 
 extern byte *field_800EEB8C;
-extern void func_8000339C(byte *, byte **);
-extern void func_80003428(byte *, byte **);
+extern void decode_image_type2(byte *, byte **);
+extern void embedded_image_type4_decode(byte *, byte **);
 
-int func_8000322C(byte *src)
+int embedded_image_decode_dispatch(byte *src)
 {
     byte *out;
     register byte *tmp __asm__("$2");
@@ -23,8 +23,9 @@ int func_8000322C(byte *src)
     case 2:
         tmp = field_800EEB8C;
         start = (u32)(out = tmp);
-        func_8000339C(src, &out);
+        decode_image_type2(src, &out);
         goto align;
+    /* These tags only align the current cursor. */
     case 1:
     case 3:
         tmp = field_800EEB8C;
@@ -35,24 +36,25 @@ int func_8000322C(byte *src)
     case 4:
         tmp = field_800EEB8C;
         start = (u32)(out = tmp);
-        func_80003428(src, &out);
+        embedded_image_type4_decode(src, &out);
 align:
         field_800EEB8C = (byte *)(((u32)out + 3) & ~3);
         __asm__("" : : : "memory");
         break;
     case 5: {
-        u32 *header = (u32 *)src;
-        u32 size;
-        int w;
-        u32 h;
+        u32 *fighter_header = (u32 *)src;
+        u32 dimensions;
+        int groups;
+        u32 rows;
         start = (u32)field_800EEB8C;
-        func_80065E00((Table *)(src + header[1]), header + 3, header[2], (u32 *)start);
-        size = header[2];
-        w = size & 0xFFFF;
-        h = size >> 16;
-        w = (w + 3) >> 2;
-        h = (h + 1) & ~1;
-        field_800EEB8C = (byte *)((u32)field_800EEB8C + ((w * h) << 2));
+        decode_fighter_image_blocks((Table *)(src + fighter_header[1]), fighter_header + 3, fighter_header[2], (u32 *)start);
+        dimensions = fighter_header[2];
+        groups = dimensions & 0xFFFF;
+        rows = dimensions >> 16;
+        /* Four-pixel groups and paired rows govern cursor growth. */
+        groups = (groups + 3) >> 2;
+        rows = (rows + 1) & ~1;
+        field_800EEB8C = (byte *)((u32)field_800EEB8C + ((groups * rows) << 2));
         break;
     }
     }

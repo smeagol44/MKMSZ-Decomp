@@ -1,19 +1,16 @@
 #include "resource_calls.h"
 #include "stage_storage.h"
 #include "actors.h"
-typedef struct {
-    u32 f0;
-    u32 f4;
-    int f8;
-} Rec;
-extern Rec field_800A4410[];
-extern void func_80001530(u32, u32 *, int, int);
+#include "file_package.h"
+#include "pi_transfer.h"
 
-int func_80065CE0(int i)
+/* Compressed sizes come from the first word, after a fixed-size read
+ * into shared stage scratch. Raw entries need no device access. */
+int file_unpacked_size(int file_id)
 {
-    if (field_800A4410[i].f8 == 1) {
-        func_80001530(field_800A4410[i].f0, (u32 *)field_80112014, 0x400, 2);
+    if (file_table[file_id].flag == FILE_COMPRESSED) {
+        pi_transfer_wait(file_table[file_id].start, field_80112014, 0x400, PI_CACHE_OP);
         return *(u32 *)field_80112014;
     }
-    return field_800A4410[i].f4 - field_800A4410[i].f0;
+    return file_table[file_id].end - file_table[file_id].start;
 }

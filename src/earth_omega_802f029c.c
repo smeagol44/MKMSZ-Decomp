@@ -64,7 +64,7 @@ void func_802F029C(void)
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
         arena_rewind((u32)field_801AE470);
-        field_802E72C4 = arena_bump_alloc(func_80065CE0(0x24));
+        field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
         raw_file_load(0x24, (void *)field_802E72C4);
         field_802F5C98.field30 = 0x7FF0FFFF;
         field_800C255A = 0;
@@ -89,7 +89,7 @@ void func_802F029C(void)
         controller_clone_alloc(0x15, func_8000D8DC);
         controller_wait(4);
         arena_rewind(field_802E72C4);
-        field_801AE470 = (byte *)arena_bump_alloc(func_80065CE0(0x88));
+        field_801AE470 = (byte *)arena_bump_alloc(file_unpacked_size(0x88));
         raw_file_load(0x88, field_801AE470);
         field_800C255A = 0;
         *(short *)field_802F5E20 = 1;

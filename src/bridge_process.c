@@ -14,10 +14,10 @@ void bridge_802ED554(void)
     controller_wait(30);
     controller_clone_alloc(0x70, func_80071500);
     controller_clone_alloc(0x6F, func_80063C3C);
-    buffer = (void *)arena_bump_alloc(func_80065CE0(0x8E));
+    buffer = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
     field_80111528 = buffer;
     raw_file_load(0x8E, buffer);
-    buffer = (void *)arena_bump_alloc(func_80065CE0(0x91));
+    buffer = (void *)arena_bump_alloc(file_unpacked_size(0x91));
     field_80111ED0 = buffer;
     raw_file_load(0x91, buffer);
     func_80028564();

@@ -35,7 +35,7 @@ extern byte *field_80291C10;
 extern int *field_802C1790;
 extern byte field_802C1870[];
 extern short field_802C1A04;
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 extern void func_80036964(void);
 extern void func_80037CD0(int);
 extern void func_800380EC(void);
@@ -79,9 +79,9 @@ void func_80065668(void)
             register int idx __asm__("$4");
             register u32 offset __asm__("$3");
 
-            first = func_80065CE0(0xAC);
-            second = func_80065CE0(TEST.size_file);
-            value = arena_bump_alloc(first + second + func_80065CE0(0xBE));
+            first = file_unpacked_size(0xAC);
+            second = file_unpacked_size(TEST.size_file);
+            value = arena_bump_alloc(first + second + file_unpacked_size(0xBE));
             /* Both stubs only return. The arena word survives in v0
              * throughout this sequence, including the repeated ID
              * lookups. This depends on the actual stub bodies. */
@@ -101,12 +101,12 @@ void func_80065668(void)
         }
 
         slot = TEST.dest;
-        payload = arena_bump_alloc(func_80065CE0(TEST.file));
+        payload = arena_bump_alloc(file_unpacked_size(TEST.file));
         *slot = payload;
         raw_file_load(TEST.file, (void *)payload);
         if (TEST.extra) {
             slot = TEST.extra;
-            payload = arena_bump_alloc(func_80065CE0(TEST.extra_file));
+            payload = arena_bump_alloc(file_unpacked_size(TEST.extra_file));
             *slot = payload;
             raw_file_load(TEST.extra_file, (void *)payload);
         }
@@ -125,7 +125,7 @@ void func_80065668(void)
     } else {
         field_800EEB74 = 0;
         field_802C1A04 = 0;
-        pickup_resources = (byte *)arena_bump_alloc(func_80065CE0(0x3C));
+        pickup_resources = (byte *)arena_bump_alloc(file_unpacked_size(0x3C));
         raw_file_load(0x3C, pickup_resources);
         RESET_FLAGS();
         for (i = 0; i < field_8009A630; i++) {
@@ -137,7 +137,7 @@ void func_80065668(void)
         if (D_80291C04 > 0) {
             byte *base = field_80291C10;
             int *p = (int *)(base + *(int *)(base + 0xF88));
-            int v = func_8000322C(base + *p++);
+            int v = embedded_image_decode_dispatch(base + *p++);
             int *q;
             func_8001BF70(v, (((short *)p)[0] + 3) & ~3, ((short *)p)[1], 0x10);
             q = (int *)(field_80291C10 + p[2]);

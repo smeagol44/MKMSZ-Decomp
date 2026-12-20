@@ -109,7 +109,7 @@ void func_8006B824(void)
     arena_rewind((u32)field_802E829C);
     func_80064ABC(9);
     func_80064AA4(8, field_802E7270);
-    field_801AE470 = (byte *)arena_bump_alloc(func_80065CE0(0x88));
+    field_801AE470 = (byte *)arena_bump_alloc(file_unpacked_size(0x88));
     raw_file_load(0x88, field_801AE470);
     field_80112014 = field_802C1C00;
     field_800C255A = 0;

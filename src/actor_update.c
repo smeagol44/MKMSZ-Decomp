@@ -18,7 +18,7 @@ extern int stage_id;
 extern Transform field_802C0C88, field_802C0F58, field_802C17C8, field_802C1908, view_matrix;
 extern int field_8009F6F4[];
 extern byte field_8009F704[];
-extern int func_8000322C(byte *p);
+extern int embedded_image_decode_dispatch(byte *p);
 extern void func_80019114(Actor *);
 extern void func_8001D6EC(int kind, byte *source, int slot, int count, int arg);
 extern void func_8001EC20(void);
@@ -191,7 +191,7 @@ void func_80017F80(void *unused, Actor **link)
                 bounds = a->bounds;
                 if (HALF(0xFA) && !(a->render & 0x2000)) {
                     a->fieldFA = 0;
-                    bounds->pixels = (byte *)func_8000322C(bounds->pixels);
+                    bounds->pixels = (byte *)embedded_image_decode_dispatch(bounds->pixels);
                     TEXTURE.draw_w = ((u16)bounds->size.pair.width + 3) & 0xFFFC;
                     TEXTURE.draw_h = bounds->size.pair.height;
                     func_8001D6EC(1, bounds->pixels, (short)a->texture_copy, TEXTURE.draw_w, TEXTURE.draw_h);
