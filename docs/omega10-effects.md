@@ -356,3 +356,30 @@ python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
 All four outputs match. The probe checks the flanking returns, wait
 arguments, cleared locals, loop targets, spin and both successor paths.
 It bypasses PS1 drawing between setup and the final wait in each loop.
+
+## Uncredited leads
+
+* **800604CC–8006085C** matched 912/912 bytes in a local GCC trial.
+  Recreate from [the Water emitter](../src/splash_effect.c) with signed
+  spans instead of magnitudes, [debris colors](../src/debris_motion.c),
+  selector 0xF8C at 80291C10 and a two-tick wait before release. Keep
+  `request + 57` in an unsigned temporary before subtracting the sum of
+  live and requested counts. At live + request + 1 ≥ 59 this still
+  forces at least one attempt. A successful 65th controller can thus
+  enter with no free record. If also last, the first failed child leaves
+  no target for the +6F4 store at 800607A0. Neither the
+  [8004F164 launch](../src/hit_reactions.c) nor the
+  [two launches at 800566AC](../src/segment_wp_800566ac.c) supplies
+  Water's persistent successor proof. Exclude this combination or prove
+  backing before admission. This is a conditional hazard, with no
+  demonstration that gameplay reaches it.
+* **80057D24–80057D64** contains eight bare returns, as does PS1
+  80062B40–80062B80. Pointers at N64 800A1224 and 800A12E8 and PS1
+  800AE2A4 and 800AE368 identify the flanking reaction handlers. Both
+  predecessors pass the same airborne parameters and both successors
+  clone class 0x100 and store 5. No individual call contract was found
+  for the intervening returns.
+* **80061700, 80060E68 and 80061220** store to actor +98 and +8C
+  even on failure. The +8C store occupies the branch delay slot. A
+  compiler match or emulated write to a low address would still leave
+  the actor supply question open.
