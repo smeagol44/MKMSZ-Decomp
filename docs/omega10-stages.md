@@ -288,3 +288,30 @@ python3 tools/trial.py "$ROM" fire_omega_802ece30 fire_camera fire_event fire \
     stage_start stage_dispatch controller rising_strike
 python3 tools/register_constraints.py
 ```
+
+## Open Earth successor contract
+
+Keep 802EDCB8 (664 bytes) in assembly. At 802EDE1C the stock store
+sets **the list successor's** wait to 12. Across 802EDD9C–802EDE1C
+there is no yield. For a well-formed list the base can be zero only
+if the monk is last, no free record remains for 802EDC34, and no
+class 55 hex exists anywhere to recycle. A failed final clone alone
+does not establish this.
+
+The same [stage probe](../tools/stage_peers.py) runs from 802EDCB8
+using the actual file 24 variant-1 streams, animation VM, clone and
+masked removal. It models sound and records waits without dispatching
+other processes. The 30 waits include 24 at delay two and six at one.
+With one through four free records, the delay reaches 802EDB14,
+802EDBB0, 802EDC34 and 802ECFE4 respectively. With none, a prior
+class 55 is recycled or an existing class 15 successor is delayed.
+With neither, the probe stops **before** the store with a zero base.
+
+[Both](../src/earth_b.c) [launchers](../src/earth_omega_802f029c.c)
+place two 80039564 processes after the new monk by reverse insertion.
+They initially have to succeed for that monk to exist. The countdown
+at 8003A284 is finite even with the starting value 7FF0FFFF hex.
+The probe checks the decrement and timeout exit separately. The
+single-monk route via player action 802F2F94 therefore still needs
+a later occupancy or list-order invariant. No stock exhaustion or
+actual null store is claimed.

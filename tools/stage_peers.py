@@ -10,10 +10,14 @@ from pathlib import Path
 import sys
 
 from unicorn import UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_SP, UC_MIPS_REG_V0
+from unicorn.mips_const import (
+    UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_S1, UC_MIPS_REG_SP,
+    UC_MIPS_REG_V0, UC_MIPS_REG_V1,
+)
 
 from behavior import Machine
-from engine_contracts import ARGS, Probe, RETURN, STACK, phys
+from engine_contracts import ARGS, CURRENT, FREE_CONTROLLER, Probe, RETURN, STACK, STRIDE, phys
+from trace_geometry_sound import payload
 from layout import layout, read_rom, require
 
 GHIDRA = Path(__file__).resolve().parents[1] / "ps1" / "ghidra"
@@ -220,6 +224,55 @@ def monk_cycle(rom, inputs, variant, hit):
     require(args == (table, int(hit == 2), 0x140, 0x141), ("death arguments", args))
 
 
+def monk_successors(rom):
+    """Challenge the unchecked +6DA store. No claim of reachability."""
+    # Accelerate the particle process timeout by entering at its loop test.
+    for remaining, end in ((0, 0x80028564), (1, 0x800398E0), (0x7FF0FFFF, 0x800398E0)):
+        p = Probe(rom)
+        p.reg(UC_MIPS_REG_S1, 0x802F5D18)
+        p.put(0x802F5D48, remaining)
+        p.put(STACK + 0x7C, ACTOR)
+        p.run(0x8003A284, end)
+        require(p.get(0x802F5D48) == (remaining - 1) & 0xFFFFFFFF, "particle countdown")
+
+    data = payload(rom, "24")
+    fade, tag, burst, delayed = 0x802EDB14, 0x802EDBB0, 0x802EDC34, 0x802ECFE4
+    for prior, spare, expected in (
+        (0, 0, None), (0x15, 0, 0x80039564), (0x55, 0, delayed),
+        (0, 1, fade), (0, 2, tag), (0, 3, burst), (0, 4, delayed),
+    ):
+        p = Probe(rom, "overlay_earth")
+        p.run(0x80028280, 0x800282F4)
+        if prior:
+            p.run(0x8002830C, args=(prior, 0x80039564 if prior != 0x55 else delayed))
+        current = p.run(0x8002830C, args=(0x50, 0x802EDF50))[0]
+        p.put(CURRENT, current)
+        p.put(current + 0x6E0, ACTOR)
+        if spare:
+            p.put(current + STRIDE * spare, 0)
+        else:
+            p.put(FREE_CONTROLLER, 0)
+        p.cpu.mem_write(phys(RESOURCE), data)
+        p.put(0x802E72C4, RESOURCE)
+        p.put(ACTOR + 0x98, RESOURCE)
+        p.put(ACTOR + 0x7C, ACTOR + 0x108)
+        waits = []
+
+        def collect(cpu, pc, *_):
+            waits.append(p.reg(ARGS[0]))
+
+        p.cpu.hook_add(UC_HOOK_CODE, collect, begin=0x80028794, end=0x80028794)
+        p.run(0x802EDCB8, 0x802EDE1C, (RESOURCE + 20, 0, 0x140, 0x141),
+              stubs=dict.fromkeys((0x80028794, 0x80081148, 0x80064FA4, 0x80064C18), 0), count=100000)
+        node = p.get(current)
+        require(waits == [2] * 24 + [1] * 6, "fade waits")
+        require(p.reg(UC_MIPS_REG_V1) == node and p.reg(UC_MIPS_REG_V0) == 12, "delay destination")
+        require((p.get(node + 8) if node else None) == expected, "successor")
+        if node:
+            p.run(0x802EDE1C, 0x802EDE20)
+            require(p.get(node + 0x6DA, 2) == 12, "delay write")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
@@ -247,10 +300,12 @@ def main():
             fortress(inputs, ps, flip)
     cycle(inputs, False, 1, (0, 0))
     monk_failures(rom)
+    monk_successors(rom)
     for variant in (0, 1):
         for hit in (2, 3):
             monk_cycle(rom, inputs, variant, hit)
     print("N64 monk allocation cleanup, attack timing, clone failure and death entries verified")
+    print("N64 monk delay destinations verified, including a synthetic zero base")
     print("Earth class scan, Earth palette cycle and both Fortress leaves verified on both images")
     print("N64 palette exhaustion and zero-handle translation verified separately")
 
