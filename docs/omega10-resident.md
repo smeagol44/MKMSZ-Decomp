@@ -180,3 +180,37 @@ All three use the existing isolated GCC debug profile. Moving the
 second product accumulation to a new source line while keeping the
 third beside it restored one missing scheduling stall in each of
 six blocks. Pinning just the first projected X is enough for winding.
+
+## Tagged fighter wait at 80003700
+
+Both [80071B20](../src/character_spawn.c) and
+[8002F264](../src/actor_spawn.c) install this restart on bit 15 of
++69C. The latter exits its process first. The former captures the
+inherited stream at +6E4 before clearing working storage. All five
+identified producers of 80071B20 write **zero** there, including
+the Wind clone delay slot. There is no claim of live use. This
+is a conditional restart with two independent code references,
+a full frame and a return ending at the next called routine.
+
+With a tagged input, use the low 15 bits to select a valid Table C
+[rope record](omega10-combat.md). The routine sets bit 14 of +14,
+then keeps setting it and ORs in the index after each two-tick wait.
+The normal successor at 80003B54 clears that bit and the controller
+index. The purpose of the stored low bits is uncertain. The early
+restart at 80007C48 precedes all rope writes.
+
+The distance comparison requires the active player and fighter for
+the entire wait. The branch on the player pointer at 80003900 comes
+**after** the actor and position loads. The fallback value 100000
+cannot protect them. The [player setup](../src/segment_wp_8002ecf4.c)
+publishes both pointers and [teardown](../src/segment_wp_80035fc0.c)
+removes other processes before clearing them. As with the opponent
+camera, this does not make an injected process safe during a reset.
+
+Run `python3 tools/trace_rope_wait.py "$ROM"`. The setup observes
+the ordinary zero and injects a tag before entering the stock constructor.
+The 42 synthetic cases cover both restart targets, the floor cutoff,
+exactly 128 units, one step outside and both zero and negative wrapped
+sums. They stub actor creation, rendering, preparation, the early test,
+animation and waits. Controller restarts are stop points. The [probe](../tools/trace_rope_wait.py)
+does not assume this is a playable state.

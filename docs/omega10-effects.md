@@ -242,3 +242,87 @@ into the existing motion node at occupancy 65 for requests 12 and 7.
 Six child slices cover actor failure and the complete successful wait
 sequence. Two synthetic isolate, rejoin and removal tests exercise list
 mechanics. These are bounded cases, not measured gameplay occupancy.
+
+## Global 80064010–80064788
+
+The [layer flash process](../src/wind_flash.c) has one identified
+launch, the class 0x15 clone at Wind 802ED510. The branch back to
+80064080 at 8006474C and its delay slot end the 1,860 reachable bytes.
+The next 52 bytes restore the saved registers, undo the 0x48 frame and
+return immediately before 80064788. The stock tail scan found no interior
+reference. The linked function matches all 1,912 bytes.
+
+**The allocation belongs to the first dispatch.** This is an unchecked
+call to actor_alloc. The evidence for space is specific to Wind startup.
+
+1. After loading bank 80 the [Wind startup](../src/stage_start.c) at
+   8000F53C calls 8000D080, which reaches [80024520](../src/segment_wp_80024520.c).
+   It installs the free head at 8010BD20 and writes 79 links with
+   0x118 stride. Only the first four records matter here. The first two
+   allocations are at 8000F584 and 8000F59C. The call at 8000F5F4 leads
+   through player_create_controller and [fighter creation](../src/actor_spawn.c)
+   to the third via actor_from_selector. The normal player kind at
+   [startup](../src/stage_view_init.c) is 4. The probe runs the actual
+   primary animation start against bank 87.
+2. The [overlay setup](../src/wind_c.c) at 802ECE30 runs synchronously
+   at 8000F684. The optional [texture groups](../src/texture_groups.c)
+   and scene processes are cloned **before** 802ED510. They therefore
+   follow this process in dispatch order. No actor allocation or yield
+   occurs in setup. A full controller pool can suppress the launch.
+3. After insertion the only processes ahead of the effect in this
+   dispatch are later successful clones from these same two routines.
+   The stage launcher exits to its predecessor. With room for all of them,
+   first dispatch runs 80017024 or 8001710C, then 80063C3C and 80071500
+   except on selector 9, then 80061678, 80072800, 8004DBF0, 8005BFB0,
+   8006363C, 800385A0, 8003BAF0 and 80064788. None allocates actors or
+   launches children before its first wait. In particular, the enemy
+   manager waits even when its startup counter is zero, the player phase
+   is zero at 800385A0, and HUD initialization acquires textures.
+   Later clone failures shorten that prefix. No earlier process can be
+   inserted between this group and the effect by initial list order.
+4. The process allocates once at 80064038, taking 8010C068 under these
+   conditions. There is no allocation after it yields. This gives no
+   space guarantee for effects launched during play.
+
+**Shared records.** Actor render bit 0x200 selects the
+[layer drawer](../src/scene_layers.c) in [actor update](../src/actor_update.c).
+Bank 80 begins with 17 offsets. The first, 0x44, selects a 16-byte
+header and six 24-byte pieces followed by a stop record. The drawer
+reads X and Y at +4 and +8, subtracts the piece and layer origins
+and adds the actor's channel values to the first three color bytes.
+The flash process writes those same fields. Both now share the
+[checked layout](../src/scene_layers.h). See also
+[Omega VIII](omega8-scene.md) for texture and selector constraints.
+
+* Rolls 6–16 select a single piece, index 0 or 1. After a delay of
+  64 or 128 ticks it starts at RGB 80. Over 41–60 two-tick steps its
+  components fall by one. The occasional 512-unit X switch alternates
+  direction, with slots 100/101 on tag 13.
+* Rolls 3–5 use index 3 and auxiliary indices 1, 0, 4 and 5 from
+  800A16A0. They play slot 99 and enqueue one white quad with corners
+  at ±160, ±120. Rolls 1–2 use index 2 with a single neighbor. The
+  stock random range plus 10 is 11–18, so the retained less-than-nine
+  test chooses neighbor 0. This version uses slot 104.
+* Both grouped variants dim the primary by eight and its companions
+  by two over 26–30 steps. All affected pieces end with the primary's
+  original RGB. The sound block at 802F6990 is in Wind RAM and is
+  also updated by [the event process](../src/wind_event.c).
+
+```sh
+python3 tools/trial.py "$ROM" wind_flash wind_c scene_layers stage_start
+python3 tools/trace_wind_layers.py "$ROM"
+python3 tools/trace_scene_draw.py "$ROM"
+python3 tools/register_constraints.py
+```
+
+Fourteen exact outputs. The [startup probe](../tools/trace_wind_layers.py)
+covers the [nine selectors](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Wind.md)
+and both final launcher choices. Twenty more cases fill the controller
+list to vary the number of later clones. It executes startup from the
+actor reset, the actual overlay, exit through unlink, and each scheduled
+prefix to its first wait. The scheduler cursor is advanced manually.
+The fixture uses empty scene groups, synthetic scene and trigger data
+and stubs for loading, display, texture/palette and sound services.
+A second slice forces valid random results and checks 18 cycles for
+timing, sound calls, node contents, colors and positions. These checks
+do not emulate rendering or establish the intended weather effect.

@@ -6,7 +6,7 @@ extern void *fill_bytes_signed_count(void *, int, int);
 extern int func_80015F80(int), func_800343E8(void);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
 extern void func_8002FE20(Actor *), animation_start_primary(short), func_80031C10(void);
-extern void func_800039AC(void), func_80003700(void);
+extern void func_800039AC(void), fighter_wait_by_rope(void);
 extern byte *field_800C25B4;
 extern int field_802C0FF0, field_8009F748[];
 
@@ -114,7 +114,7 @@ void func_8002F264(void)
     if ((kind == 2) | (kind == 5)) actor->render |= 0x100;
     if ((u16)func_800343E8() == 0x4000) func_80031C10();
     if (g_current_controller->field69C & 0x8000) {
-        RESUME_WITH_TARGET(func_80003700);
+        RESUME_WITH_TARGET(fighter_wait_by_rope);
     }
     RESUME_WITH_TARGET(func_800039AC);
 }

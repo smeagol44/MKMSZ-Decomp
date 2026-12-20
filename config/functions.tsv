@@ -2154,3 +2154,5 @@ start	end	unit	name	status	compiler	scope
 80092140	800924F0	audio_80092140	synth_pull_delay	match	gcc	global
 80092504	800926F4	audio_80092504	synth_set_delay_parameter	match	gcc	global
 800918F0	800919D0	audio_800918F0	synth_split_exponent	match	gcc	global
+80064010	80064788	wind_flash	wind_flash_layer_pieces	match	gcc	global
+80003700	800039AC	rope_wait	fighter_wait_by_rope	match	gcc	global

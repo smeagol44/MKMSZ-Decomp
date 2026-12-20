@@ -4,7 +4,7 @@
 extern void *fill_bytes_signed_count(void *, int, int);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
 extern void func_8002FE20(Actor *), animation_start_primary(short);
-extern void func_800039AC(void), func_80003700(void);
+extern void func_800039AC(void), fighter_wait_by_rope(void);
 extern int field_802C0FF0, field_8009F748[];
 extern Controller *field_801AE548;
 extern u16 field_800A5F54[];
@@ -16,7 +16,6 @@ extern struct Pickup *field_800B9BDC;
 extern Actor *field_802C1BB8[];
 extern Controller *field_801114A8[], *field_802ECD90;
 extern Actor *actor_802E83DC;
-extern void func_80003700(void);
 
 void func_80071B20(void)
 {
@@ -74,7 +73,7 @@ void func_80071B20(void)
     type = actor->field78;
     if ((type == 2) | (type == 5) || type == 15) actor->render |= 0x100;
     animation_start_primary(0);
-    if (g_current_controller->field69C & 0x8000) RESUME_WITH_TARGET(func_80003700);
+    if (g_current_controller->field69C & 0x8000) RESUME_WITH_TARGET(fighter_wait_by_rope);
     field_802ECD90 = g_current_controller;
     actor_802E83DC = g_current_controller->actor;
     RESUME_WITH_TARGET(func_800039AC);
