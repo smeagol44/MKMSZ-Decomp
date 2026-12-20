@@ -15,6 +15,7 @@ This must be a small part of normal PR workflow, not a separate assignment or pe
 - Matching: config/functions.tsv and reviewed mapped layout (config/layout.tsv, config/files.tsv, config/overlays.tsv; tools/layout.py).
 - Known SDK/context: config/sdk.tsv, config/sdk_external.tsv, config/context.tsv; deduplicate aliases and never double-credit the local matched SDK queue.
 - Milestones: docs/progress-history.tsv and tools/progress_dashboard.py. Keep historical rows, actual PR numbers and denominator semantics. Do not create a parallel history ledger.
+- [Semantic reviews](semantics.md) use config/semantics, config/contracts and config/semantic-renames.tsv. Naming is independent of classification. Semantic checkpoints have no matching credit.
 - Census: config/census.json and existing census generation; distinct candidate roots, reviewed extents, evidence categories and remaining gaps.
 - Verification, quality, PS1, PC and research: existing reports/ledgers/receipts. Record measurement method, target and verified revision. Historical reports are not current tests.
 - Tracker-specific versioned records only for missing structured data. Do not duplicate authoritative data manually.
@@ -23,6 +24,7 @@ This must be a small part of normal PR workflow, not a separate assignment or pe
 
 | Change | Required action |
 |---|---|
+| Matching manifest, semantic review, scoped rename or shared contract | Follow [the review standard](semantics.md). After manifest, classification or migration changes run `python3 tools/semantics.py --record "LABEL"` once per checkpoint and verify the tracker. Regenerate README tooltips after renames. |
 | Exact C promoted, removed, extent changed or status changed | Update verified manifest under project rules, reconcile census and prior digests; run normal build checks; update verified milestone according to existing process; regenerate dashboard/treemap and validate tracker. Report net function/byte change. |
 | Layout, overlay or denominator | Require evidence, validate partition, document denominator/ownership change and historical comparability. Preserve scoped identities. |
 | SDK/context catalogue or alias | Update actual catalogue/evidence and composition; no external SDK matching credit. |

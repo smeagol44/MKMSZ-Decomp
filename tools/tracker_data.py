@@ -15,6 +15,7 @@ import urllib.request
 
 import progress_dashboard as dashboard
 import progress_treemap as treemap
+import semantics
 from layout import SIZE, layout, require, rows
 
 REPO = "smeagol44/MKMSZ-Decomp"
@@ -356,8 +357,9 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.0", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.1", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
+                semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
                 coverage=dict(count=current[0], size=current[1], total=current[2], maintained=len(manifest)),
                 history=history(rows(dashboard.HISTORY), current), inventory=inventory(manifest),
