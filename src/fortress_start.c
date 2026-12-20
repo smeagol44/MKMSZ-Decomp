@@ -16,7 +16,7 @@ extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
-extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void);
+extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), gameplay_hud(void);
 extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
@@ -239,7 +239,7 @@ common:
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     display_wait_for_swap_idle(0);
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;

@@ -2134,3 +2134,5 @@ start	end	unit	name	status	compiler	scope
 80090B90	80090D3C	audio_80090B90	synth_sample_parameter	match	gcc	global
 80017180	800175D0	draw_nodes	bind_texture	match	gcc	global
 800175D0	8001780C	draw_nodes	draw_state	match	gcc	global
+8005BFB0	8005D9EC	gameplay_hud	gameplay_hud	match	gcc	global
+8005D9EC	8005DA5C	scale_triples	scale_single_byte_triple	match	gcc	global

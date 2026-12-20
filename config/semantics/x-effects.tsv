@@ -1,2 +1,4 @@
 scope	start	class	subsystem	evidence	contract	limits
 global	80053028	partial	Combat reactions	docs/omega10-effects.md	Performs victim setup by mode, dispatches the actor and subtype callbacks, conditionally resets palette state and runs the airborne and final hooks.	Subtype 4 is passed by several callers but valid dispatch for kind 0x1D is unproved. Runtime table population and exact roles of the six cleared words are unresolved.
+global	8005BFB0	established	Gameplay HUD	docs/omega10-effects.md	Initializes six frame textures, recharges player Ice every five passes and updates the sliding display, drawing health and Ice bars, lives and the optional opponent meter when visible.	-
+global	8005D9EC	established	Byte scaling	docs/omega10-effects.md	Scales unsigned bytes 4 through 6 in place using the signed low product word divided by 128 with truncation toward zero.	No N64 caller or larger record layout inferred.

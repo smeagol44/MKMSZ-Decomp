@@ -23,7 +23,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), func_8005BFB0(void),
+extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), gameplay_hud(void),
     actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
 extern void func_800615D8(int), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void wess_play_tagged_event_with_params(int, int, int);
@@ -165,7 +165,7 @@ void func_8000E0E0(void)
     controller_clone_alloc(0x15, func_80063C3C);
     controller_clone_alloc(0x15, overlay_target_802EEF28);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
@@ -316,7 +316,7 @@ void func_8000E800(void)
     field_800A1694 = 1;
     controller_clone_alloc(0x15, func_80063C3C);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
@@ -479,7 +479,7 @@ void func_8000F004(void)
     display_wait_for_swap_idle(0);
     controller_clone_alloc(0x15, func_8006363C);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
@@ -619,7 +619,7 @@ void func_8000F7D0(void)
     field_801AE548 = 0;
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     if (g_stage_selector != 6)
         overlay_target_802ED0F8();
     else
@@ -773,7 +773,7 @@ void func_8000FF28(void)
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     display_wait_for_swap_idle(0);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
@@ -960,7 +960,7 @@ void func_800108FC(void)
         overlay_target_802ECE30();
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;

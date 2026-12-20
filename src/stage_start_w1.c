@@ -14,7 +14,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_8005BFB0(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
+extern void gameplay_hud(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
@@ -207,7 +207,7 @@ void func_80011070(void)
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     display_wait_for_swap_idle(0);
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
@@ -376,7 +376,7 @@ void func_80011780(void)
     }
     overlay_target_802ECE78();
     field_801AE548 = 0;
-    controller_clone_alloc(0x15, func_8005BFB0);
+    controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_800C255A = 0;

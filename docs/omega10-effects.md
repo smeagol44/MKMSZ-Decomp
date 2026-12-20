@@ -40,3 +40,87 @@ This checks dispatch in synthetic states, without gameplay claims.
 The isolated 364-byte trial at 80058A3C matches but writes +680 and +684
 through an unchecked result of the class 0x100 clone. No count is credited.
 The [clone-store review](omega2-clone-stores.md) still applies.
+
+## Global 8005BFB0–8005D9EC
+
+[Gameplay HUD](../src/gameplay_hud.c) is the descriptive
+[Wiki identification](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md).
+Nine class 0x15 clone sites in the three stage-start units pass this
+entry. It writes its own class to 0x12. The [stage comparison](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
+distinguishes scheduling from visibility. No new gameplay test is claimed.
+
+The old incoming-fp objection has a local answer. At 8005C4DC the
+comparison reads fp before any assignment in this process. Its delay
+slot updates the remembered health on **both** outcomes. Equality
+stores 1 to sp+6C and copies sp+64 to sp+5C. On the first pass those
+values already match, from 8005C2A0 and 8005C37C. At 8005C594 the
+signed 8-bit shift replaces fp with the new integer Y. Subsequent
+comparisons use the preceding Y. The [empty output](register-constraints.md)
+retains the incoming register and leaves its initial value unspecified.
+Keep the ordinary local copy. Binding the entire live Y variable directly
+to fp let GCC 2.7.2 overlap it with an opacity constant.
+
+The stock bank at file 87 provides six frame headers via three byte
+offsets each. The sliding frame starts eight pixels above zero.
+The display waits four ticks, then sleeps two ticks per pass. Each
+fifth pass increments the actual Ice meter at player +656 up to 166,
+independently of visibility. The displayed Ice value follows by one.
+Displayed player and opponent health fall by at most three per pass
+for ordinary meter values and snap up on increases. The word at
+801AE548 gates the opponent display. The first 30 signed maxima at
+800A5F54 for opponent actor kinds are positive, 41 to 498. The
+unmodified division assumes a valid kind. The reverse clamp for
+motion −1 exists in the machine code but has no observed local setter.
+
+The final backedge at 8005D9B0, including its delay slot, ends 6,664
+reachable bytes. The next 52 bytes restore the ten saved registers,
+reverse the 0xB0 frame and return. The stock tail scan found no
+reference into that interval. The complete 6,716 bytes matched with
+the single-function GCC debug profile. Source boundaries between
+loading the frame dimensions and multiplying the segment index retain
+four hazard nops. Conversely the meter ratio and scaling belong together.
+
+```sh
+python3 tools/trial.py "$ROM" gameplay_hud stage_start stage_start_w1 fortress_start
+python3 tools/register_constraints.py
+python3 tools/trace_gameplay_hud.py "$ROM"
+PYTHONPATH=tools python3 - <<'PY'
+import os
+from layout import read_rom
+from workpkg import tail_references
+print(tail_references(read_rom(os.environ["ROM"]), "global", 0x8005D9B8, 0x8005D9EC))
+PY
+```
+
+The trial above checks nine existing functions plus the HUD. The
+[bounded probe](../tools/trace_gameplay_hud.py) compares stub calls,
+submitted node bytes and final RAM outside this stack frame across
+five incoming fp values, including the equality case. With and without
+the opponent, all twelve passes agreed. It also tests the hidden
+threshold separately. These synthetic checks isolate the process and
+make no assumptions about a scheduler's initial fp.
+
+## Global 8005D9EC–8005DA5C
+
+The [previous hold](held-boundaries.md) had neither a closed predecessor
+nor a successor anchor. The HUD now supplies the complete preceding
+epilogue and [Omega VII](omega7-scaling.md) established both following
+scaling routines. A new cross-build check independently corroborates the
+entry. In the SLUS-00476 resident image verified by
+[ports.load_ps](../tools/ports.py), 8007A818–8007A880 immediately precedes
+both known scaling counterparts in the same order. Calls at 80029BF0,
+80029E88, 8002A0E4, 8002A374 and 8002A5A0 supply an unsigned halfword in
+a1 and move the destination into a0 in their delay slots.
+
+Both implementations scale just the three bytes at offsets 4, 5 and 6
+using signed low-word products divided toward zero by 128. The same
+conditional bias and final delay-slot store survive different load
+scheduling and N64 branch-likely use. No N64 incoming call, full record
+type or halfword bound on the N64 multiplier is claimed. The Task 8A
+review found no interior transfer and the 112-byte leaf has no open edge.
+
+Run `python3 tools/trial.py "$ROM" scale_triples` for the three N64
+functions in [this unit](../src/scale_triples.c). A local bounded test
+repeated the 48-byte Omega VII buffer check for this N64/PS1 pair with
+all 256 offsets and the same factors plus −0x1234567, passing all 2,816
+cases on each machine.

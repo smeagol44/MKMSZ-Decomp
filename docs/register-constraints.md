@@ -72,6 +72,7 @@ remain separate checks.
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [func_8004CBC4](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
+| global/8005BFB0 | [gameplay_hud](../src/gameplay_hud.c) | `incoming=$30 :"=r"(incoming)` | State. Before the first update the pixel Y test reads fp. The equality path redundantly writes the initial motion and velocity. Later passes compare the previous pixel Y. |
 | global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
 | global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |
 | global/800625DC | [func_800625DC](../src/segment_wp_800625dc.c) | `offset=$4` | Allocation. Palette offset 0x8738 before texture acquisition. |
