@@ -60,3 +60,26 @@ class GrowthTests(unittest.TestCase):
                         growth([before], [dict(after, **edit)])
                     with self.assertRaises(ValueError):
                         check_intake([dict(before, **edit)], [spec], lines)
+
+
+class RenameTests(unittest.TestCase):
+    def test_name_only_transition(self):
+        from unittest.mock import patch
+        from verify_growth import check_intake
+        old = dict(entry("overlay_fire"), name="func_802ECE30", sha256="a"*64, unit="fire", compiler="gcc")
+        new = dict(old, name="fire_start")
+        change = dict(new, previous=old["name"])
+        spec = {k: new[k] for k in ("scope", "start", "end", "unit", "compiler", "name", "status")}
+        lines = [new["sha256"] + " overlay_fire/fire_start"]
+        with patch("verify_growth.migrations", return_value={("overlay_fire", old["start"]): change}):
+            self.assertEqual(growth([old], [new]), ({}, {}))
+            self.assertEqual(growth([new], [new]), ({}, {}))
+            check_intake([old], [spec], lines)
+            for a, b in ((new, old), (old, dict(new, unit="other")), (old, dict(new, compiler="ido")),
+                         (old, dict(new, name="fire_stop")), (old, dict(new, sha256="b"*64)),
+                         (dict(old, scope="overlay_wind"), dict(new, scope="overlay_wind")),
+                         (dict(old, sha256="b"*64), dict(new, sha256="b"*64))):
+                with self.assertRaises(ValueError):
+                    growth([a], [b])
+            with self.assertRaises(ValueError):
+                check_intake([old], [dict(spec, name="fire_stop")], lines)

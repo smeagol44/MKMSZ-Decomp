@@ -9,6 +9,7 @@ import stat
 from layout import OUT, digest, layout, read_rom, require
 from native import records
 from progress import report
+from semantics import identity, migrations
 
 
 # c4710c7, functions-O2.json from both mixed and external builds.
@@ -103,15 +104,29 @@ def promoted(row):
                 first_difference=None, sha256=new)
 
 
+def renamed(row, target, changes):
+    """Allow only a reviewed, digest-pinned one-way change to the name field."""
+    if row["name"] == target:
+        return row
+    change = changes.get(identity(row))
+    require(change and row["exact"] and row["name"] == change["previous"]
+            and change["name"] == target and row.get("sha256") == change["sha256"],
+            f"earlier report changed at {identity(row)}")
+    return dict(row, name=target)
+
+
 def growth(previous, current):
-    """Preserve all prior outputs except the two pinned fallback promotions."""
+    """Preserve every previous output, distinguishing renames from promotions."""
+    changes = migrations()
     require(previous and len(current) >= len(previous), "earlier report changed")
     validate_rows(previous)
     additions = current[len(previous):]
     for before, after in zip(previous, current):
-        if before != after:
-            require(after is not None and after == promoted(before), "earlier report changed")
+        if not before["exact"] and after["exact"]:
+            before = promoted(before)
+            require(before is not None, "earlier report changed")
             additions.append(after)
+        require(renamed(before, after["name"], changes) == after, "earlier report changed")
     validate_rows(current)
     counts, sizes = Counter(), Counter()
     for row in additions:
@@ -139,11 +154,13 @@ def check_intake(previous, manifest, digests):
     """Reject incompatible input cheaply. Full compiled report comparison still follows."""
     validate_rows(previous)
     require(len(previous) <= len(manifest), "previous report longer than manifest")
+    changes = migrations()
     expected = []
     for row, spec in zip(previous, manifest):
         if row["status"] == "nonmatch" and spec.get("status") == "match":
             row = promoted(row)
             require(row is not None, "unrecognized fallback promotion")
+        row = renamed(row, spec["name"], changes)
         expected.append(row)
         require(all(row.get(k) == value for k, value in spec.items()),
                 f"earlier manifest entry changed: {row['scope']}/{row['name']}")
