@@ -1,6 +1,6 @@
 #include "audio_events.h"
 
-void func_800855F0(SequenceTrack *track)
+void wess_sequence_return(SequenceTrack *track)
 {
     static short count;
     static unsigned char left, *index;
@@ -8,16 +8,16 @@ void func_800855F0(SequenceTrack *track)
     static SequenceSlot *slot;
 
     slot = track->slotIndex + field_800A818C;
-    count = *(short *)(field_800A8190->table->entries + slot->sequence * 16);
+    count = field_800A8190->table->entries[slot->sequence].count;
     left = slot->trackCount;
     index = slot->indices;
     while (count--) {
-        if (*index != 0xFF) {
+        if (*index != WESS_NO_TRACK) {
             current = *index + field_800A8188;
-            current->cursor--;
-            current->command = (unsigned char *)*current->cursor;
+            current->stackTop--;
+            current->command = (unsigned char *)*current->stackTop;
             current->delta = 0;
-            current->bit1 = 1;
+            current->skipAdvance = 1;
             if (!--left) break;
         }
         index++;

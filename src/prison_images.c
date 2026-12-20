@@ -8,7 +8,7 @@ extern Actor *field_802C1900;
 extern void queue_texture_frame(byte *);
 extern void index_texture_frames(struct Img **);
 extern signed char func_80065200(int);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 
 void func_8006C0D0(void)
 {
@@ -39,8 +39,8 @@ void func_8006C0D0(void)
             controller_wait(2);
         }
         sound.params.field5 = func_80065200(field_802C1900->x);
-        func_80080D40(0x31, &sound);
+        wess_queue_tag_update(0x31, &sound);
     }
-    func_80081148(0x31);
+    wess_stop_tag(0x31);
     controller_exit_current();
 }

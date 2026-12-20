@@ -9,15 +9,15 @@ extern AudioBlock *field_800BA44C;
 extern IoMesg *field_800BA480;
 extern void **field_800BA484;
 extern unsigned char field_800BA3F4[];
-extern int func_80088DF0(int, int, void *, int, int);
+extern int audio_arena_allocate(int, int, void *, int, int);
 extern void fill_bytes(unsigned char *, unsigned char, unsigned);
 extern void func_8008ECA0(Queue *, void **, int);
-extern void func_80088D00(void *, SynthConfig *);
+extern void synth_install(void *, SynthConfig *);
 
-#define ALLOCATE(type, bytes) ((type *)func_80088DF0(0, 0, synth->heap, 1, (bytes)))
+#define ALLOCATE(type, bytes) ((type *)audio_arena_allocate(0, 0, synth->heap, 1, (bytes)))
 #define CLEAR(ptr, bytes) fill_bytes((unsigned char *)(ptr), 0, (bytes))
 
-void func_8007CEE0(SynthConfig *synth, AudioConfig *config)
+void audio_allocate_buffers(SynthConfig *synth, AudioConfig *config)
 {
     float samples;
     unsigned i;
@@ -38,7 +38,7 @@ void func_8007CEE0(SynthConfig *synth, AudioConfig *config)
     field_800BA44C->prev = 0;
     field_800BA44C->next = 0;
     for (i = 0; i < field_800A7FF8 - 1; i++) {
-        func_80088D5C(&field_800BA44C[i + 1], &field_800BA44C[i]);
+        audio_insert_after(&field_800BA44C[i + 1], &field_800BA44C[i]);
         field_800BA44C[i].data = ALLOCATE(unsigned char, field_800A8000);
         CLEAR(field_800BA44C[i].data, field_800A8000);
     }
@@ -61,5 +61,5 @@ void func_8007CEE0(SynthConfig *synth, AudioConfig *config)
     field_800BA484 = ALLOCATE(void *, field_800A7FFC * sizeof(void *));
     CLEAR(field_800BA484, field_800A7FFC * sizeof(void *));
     func_8008ECA0(&field_800BA468, field_800BA484, field_800A7FFC);
-    func_80088D00(field_800BA3F4, synth);
+    synth_install(field_800BA3F4, synth);
 }

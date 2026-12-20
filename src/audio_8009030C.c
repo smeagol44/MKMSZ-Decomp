@@ -1,9 +1,9 @@
 #include "audio_filter.h"
 
-void func_8009030C(void *storage, void *inputs, int count)
+void synth_init_main_bus(void *storage, void *inputs, int count)
 {
     SynthBus *bus = storage;
-    func_80091D00(&bus->filter, func_80091D20, func_80091E60, 7);
+    synth_init_filter(&bus->filter, synth_pull_main_bus, synth_add_main_input, 7);
     bus->count = 0;
     bus->capacity = count;
     bus->inputs = inputs;

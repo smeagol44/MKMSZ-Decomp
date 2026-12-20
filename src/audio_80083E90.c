@@ -1,6 +1,7 @@
-#include "actors.h"
+#include "audio_bank_stream.h"
 
-int func_80083E90(void *arg0)
+/* The adjacent seek writes this cursor. No direct caller is known. */
+int wess_stream_cursor(AudioStream *stream)
 {
-    return (*(int *)((byte *)arg0 + 0x4));
+    return (int)stream->cursor;
 }

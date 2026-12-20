@@ -3,7 +3,7 @@
 extern u32 stage_awards;
 extern u16 field_800C2406;
 extern int field_801AF414;
-extern void func_8007EF30(int id);
+extern void wess_play_event(int id);
 
 int use_fire_keys(void)
 {
@@ -17,7 +17,7 @@ int use_fire_keys(void)
                 count++;
         }
         if (count == 3) {
-            func_8007EF30(field_801AF414);
+            wess_play_event(field_801AF414);
             stage_awards = 7;
         }
     }

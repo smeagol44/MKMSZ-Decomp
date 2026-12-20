@@ -7,9 +7,9 @@ extern void func_8007C44C(void), func_8007C50C(void);
 extern short field_800A5FA4, field_800A5FA6, field_800BF2EE;
 extern signed char field_800A5FAF;
 extern int field_8009A9D0;
-extern void func_80014308(void), func_8007FCBC(signed char), func_8007FA70(signed char),
-    func_8007FF14(signed char);
-extern void func_8007BB08(void), func_8007F548(void), func_800014B8(void), func_8007BC44(void),
+extern void func_80014308(void), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char),
+    wess_set_pan_mode(signed char);
+extern void func_8007BB08(void), wess_stop_all(void), func_800014B8(void), func_8007BC44(void),
     func_80078C40(void);
 extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800AED98[], field_800AEDB4[], field_800AEDC0[], field_800AEDD8[],
@@ -23,13 +23,13 @@ void func_80079510(void)
 {
     int frame;
     func_80014308();
-    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    wess_queue_music_level(field_800A5FA6 * 127 / 100);
     frame = 0;
-    func_8007FA70(field_800A5FA4 * 127 / 100);
-    func_8007FF14(field_800A5FAF);
+    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+    wess_set_pan_mode(field_800A5FAF);
     field_8009A9D0 = 1;
     func_8007BB08();
-    func_8007F548();
+    wess_stop_all();
     do {
         LINE(field_800AED98, 40);
         LINE(field_800AEDB4, 52);

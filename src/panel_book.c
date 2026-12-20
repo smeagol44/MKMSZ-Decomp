@@ -15,8 +15,8 @@ extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
 extern void func_800615D8(short v);
 extern int file_unpacked_size(int i);
-extern void func_8007F548(void);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_stop_all(void);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern int raw_file_load(int id, void *dst);
 extern void func_80020410(Book *, Entry *, int);
 extern void func_80020A14(Book *, Entry *, int);
@@ -83,7 +83,7 @@ void func_80023A98(short id)
             entries[index].palette = palette_acquire(
                 (byte *)(entries[index].base + book->pages[index].palette + 4), 0x100, 0);
 
-        func_80080A88(book->field0, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(book->field0, 1, (int)field_802C1870);
         for (index = 0; index < book->count; index++) {
             time = book->pages[index].time;
             /* Negative durations select panel routines. Normal pages
@@ -129,7 +129,7 @@ void func_80023A98(short id)
             }
         }
 
-        func_8007F548();
+        wess_stop_all();
         controller_wait(3);
         for (index = 0; index < book->count; index++) {
             arena_rewind(entries[index].base);

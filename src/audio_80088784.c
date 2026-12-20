@@ -1,8 +1,8 @@
-extern void func_80088098(void);
+extern void wess_release_event_stream(void);
 extern int field_800BCE20;
 
-void func_80088784(void)
+void wess_close_event_loader(void)
 {
-    func_80088098();
+    wess_release_event_stream();
     field_800BCE20 = 0;
 }

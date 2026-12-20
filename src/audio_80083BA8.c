@@ -1,6 +1,6 @@
 #include "audio_decode.h"
 
-void func_80083BA8(AudioDecode callback)
+void wess_set_decoder(AudioDecode callback)
 {
     field_800BA594 = callback;
 }

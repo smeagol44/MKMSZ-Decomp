@@ -53,7 +53,7 @@ void fire_cycle_trigger_effects(void)
             func_80064EC8(0x144, 10, 0, &sound.params);
             active = 1;
             sound.params.field5 = func_800650EC(field_802F11C8.x);
-            func_80080D40(10, &sound);
+            wess_queue_tag_update(10, &sound);
             START(field_802F1248, 2);
         } else if (ENABLED) {
             if (++ticks >= 9) {
@@ -82,7 +82,7 @@ void fire_cycle_trigger_effects(void)
                 MOVE(field_802F1248, 2);
                 func_80064C18(0x142, 0, func_800650EC(field_802F11C8.x));
                 sound.params.field5 = func_800650EC(field_802F11C8.x);
-                func_80080D40(10, &sound);
+                wess_queue_tag_update(10, &sound);
             }
         }
         if ((ENABLED == 0) & (active != 0)) {

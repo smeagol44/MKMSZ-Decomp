@@ -25,7 +25,7 @@ extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern void func_800762BC(void);
-extern void func_8007FA70(signed char), func_8007FCBC(signed char), func_8007FF14(signed char);
+extern void wess_queue_sfx_level(signed char), wess_queue_music_level(signed char), wess_set_pan_mode(signed char);
 extern void func_80077BB8(int, int, int, int);
 extern void func_8008E880(char *, char *, int);
 extern void func_80077850(short *);
@@ -33,7 +33,7 @@ extern void func_80077958(short *, int);
 extern void func_80077A28(int, int, int, int);
 
 extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
-extern void func_8007F548(void);
+extern void wess_stop_all(void);
 extern int stage_id;
 extern u16 g_stage_selector;
 extern int field_800A0318, field_8011200C, field_802E72C8;
@@ -303,9 +303,9 @@ void func_80076D74(Controller *self)
     editing = 0;
     prev = -1;
     while ((PAD & 0x800) != 1) {
-        func_8007FCBC(field_800A5FA6 * 127 / 100);
-        func_8007FA70(field_800A5FA4 * 127 / 100);
-        func_8007FF14(field_800A5FAF);
+        wess_queue_music_level(field_800A5FA6 * 127 / 100);
+        wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+        wess_set_pan_mode(field_800A5FAF);
         func_800762BC();
         if (PRESSED(0x4000)) {
             if (sel < 3) {
@@ -664,7 +664,7 @@ void func_8007816C(Controller *self)
 /* Restores run state from save record `slot` of field_800B9BE0: stage_id
    (+0x4), field_800A5FAA (+0x8), lives (+0x74), field_8011200C (+0xC),
    g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
-   shorts (+0x58..+0x6C; +0x64 is also passed to func_8007FF14) and
+   shorts (+0x58..+0x6C; +0x64 is also passed to wess_set_pan_mode) and
    field_801AE45C (+0x78); then clears run fields and starts func_80016080.
    Called by func_8007816C. */
 void func_80078A18(int slot)
@@ -686,12 +686,12 @@ void func_80078A18(int slot)
     field_800A5FA4 = field_800B9BE0.fields.records[slot].f5C;
     field_800A5FA6 = field_800B9BE0.fields.records[slot].f60;
     field_800A5FAE = value = field_800B9BE0.fields.records[slot].f64;
-    func_8007FF14(value);
+    wess_set_pan_mode(value);
     field_8009A8CC = field_800B9BE0.fields.records[slot].f68;
     field_800A5FAC = field_800B9BE0.fields.records[slot].f6C;
     field_801AE45C = field_800B9BE0.fields.records[slot].f78;
     controller_remove_masked(0, 0);
-    func_8007F548();
+    wess_stop_all();
     func_80064AF4();
     func_80064AC4();
     field_802E72C8 = 0;
@@ -765,11 +765,11 @@ void func_80078C40(void)
     field_800A632C[3] = ' ';
     field_800A632C[4] = '0';
     difficulty = field_800A5FA8;
-    func_8007FCBC(field_800A5FA6 * 127 / 100);
+    wess_queue_music_level(field_800A5FA6 * 127 / 100);
     timer = 900;
     prev = -1;
-    func_8007FA70(field_800A5FA4 * 127 / 100);
-    func_8007FF14(field_800A5FAF);
+    wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
+    wess_set_pan_mode(field_800A5FAF);
     func_800762BC();
     for (;;) {
         if (PRESSED(0x4000)) {
@@ -853,7 +853,7 @@ void func_80078C40(void)
             }
         }
         if (timer-- < 0) {
-            func_8007F548();
+            wess_stop_all();
             func_80064AF4();
             func_80064AC4();
             controller_remove_masked(0, 0);

@@ -1,7 +1,7 @@
 #include "sequence.h"
 #include "audio_message.h"
 
-void func_800800D8(int id, int mode)
+void wess_apply_event_pause(int id, int mode)
 {
     int count, active;
     SequenceSlot *slot;
@@ -9,24 +9,24 @@ void func_800800D8(int id, int mode)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DDAC(id)) {
-        func_80083C3C();
+    if (wess_has_event(id)) {
+        wess_enter_critical();
         count = field_800A8014;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
                 if (slot->active) {
-                    if (id == slot->sequence && slot->bit5) {
-                        slot->bit5 = 0;
+                    if (id == slot->sequence && slot->pausePending) {
+                        slot->pausePending = 0;
                         tracks = slot->trackCount;
                         remaining = sequence_state->indexCount;
                         index = slot->indices;
                         while (remaining--) {
-                            if (*index != 0xFF) {
+                            if (*index != WESS_NO_TRACK) {
                                 track = sequence_state->tracks + *index;
-                                func_8007FF80(track, slot);
-                                if (mode == 1) field_800A7FD0[track->driver]->pause(track);
+                                wess_pause_track(track, slot);
+                                if (mode == 1) field_800A7FD0[track->driver]->muteVoices(track);
                                 if (!--tracks) break;
                             }
                             index++;
@@ -37,6 +37,6 @@ void func_800800D8(int id, int mode)
                 slot++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

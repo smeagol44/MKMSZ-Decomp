@@ -44,7 +44,7 @@ extern void func_80064AA4(int, int);
 extern void func_80064AD4(int, u32);
 extern void func_80065C38(void);
 extern void func_80071B20(void);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_802EDCE0(void);
 extern void func_802EE34C(void);
 extern byte *pickup_resources;
@@ -162,7 +162,7 @@ void func_80065668(void)
     func_800649F8();
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
-    func_80080A88(0x22E, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x22E, 1, (int)field_802C1870);
     field_800C2564 = 1;
     g_current_controller->arg0 = (int)field_800A43EC;
     controller_clone_alloc(0x15, func_802EDCE0);

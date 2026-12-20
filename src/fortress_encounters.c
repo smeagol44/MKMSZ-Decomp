@@ -23,9 +23,9 @@ extern void func_80064ABC(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void func_80071500(void);
-extern void func_8007F548(void);
-extern void func_80080A88(int, int, int);
-extern void func_80081148(int);
+extern void wess_stop_all(void);
+extern void wess_play_tagged_event_with_params(int, int, int);
+extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern void palette_release(short);
 extern void pickup_action(void);
@@ -92,7 +92,7 @@ void fortress_run_three_encounters(void)
                     controller_wait(2);
                 }
                 func_80064C18(0x1F2, 0, SOUND_ARG);
-                func_8007F548();
+                wess_stop_all();
                 field_802C1B64 = 1;
                 func_80063BB4();
                 field_802C1140 = 0;
@@ -105,8 +105,8 @@ void fortress_run_three_encounters(void)
                 func_80064AA4(ROOM.field14, field_802E7270);
                 *asset = arena_bump_alloc(file_unpacked_size(ROOM.file));
                 raw_file_load(ROOM.file, (void *)*asset);
-                func_80081148(1);
-                func_80080A88(i != 2 ? 0x23F : 0x240, 1, (int)field_802C1870);
+                wess_stop_tag(1);
+                wess_play_tagged_event_with_params(i != 2 ? 0x23F : 0x240, 1, (int)field_802C1870);
                 field_800C255A = 0;
                 controller_clone_alloc(0x70, func_80071500);
                 field_800EEC1C = 0;
@@ -143,8 +143,8 @@ void fortress_run_three_encounters(void)
                 while (field_800C11B2)
                     controller_wait(2);
             } else {
-                func_80081148(1);
-                func_80080A88(0x23E, 1, (int)field_802C1870);
+                wess_stop_tag(1);
+                wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
             }
 
             field_802C1140 = 0;
@@ -172,7 +172,7 @@ void fortress_run_three_encounters(void)
             while (controller_find_masked(0x800, 0xFFFF))
                 controller_wait(2);
 
-            func_8007F548();
+            wess_stop_all();
             func_80063BB4();
             field_802C1140 = 0;
             controller_remove_masked(0x70, 0xFFFF);
@@ -188,8 +188,8 @@ void fortress_run_three_encounters(void)
             field_802C1B64 = 0;
             field_800C255A = 0;
             controller_clone_alloc(0x70, func_80071500);
-            func_80081148(1);
-            func_80080A88(0x23E, 1, (int)field_802C1870);
+            wess_stop_tag(1);
+            wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
             field_802C1140 = 8;
             field_800EEC1C = 0;
             field_800C2458[ROOM.trigger] = 0;

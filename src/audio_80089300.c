@@ -1,10 +1,10 @@
 #include "audio_synth.h"
 
-void func_80089300(Synth *synth)
+void synth_collect_pending(Synth *synth)
 {
     PairLink *node;
     while ((node = synth->pending.next) != 0) {
-        func_80088D7C(node);
-        func_80088D5C(node, &synth->available);
+        audio_unlink_node(node);
+        audio_insert_after(node, &synth->available);
     }
 }

@@ -16,14 +16,14 @@ extern int field_800BCE08, field_800BCE0C;
 extern AudioStream *field_800BCE18;
 extern unsigned field_800BCE1C;
 extern int field_800BCE20, field_800A8028;
-extern int func_80087FFC(int);
-extern void func_80087FA0(int);
-extern int func_80088028(void);
-extern void func_80088098(void);
-extern void func_80083E9C(int);
-extern int func_800880EC(int, int);
-extern int func_800887A8(int), func_80088864(int, int);
-extern int func_800888F0(int);
+extern int wess_in_event_range(int);
+extern void wess_report_event_error(int);
+extern int wess_acquire_event_stream(void);
+extern void wess_release_event_stream(void);
+extern void wess_close_stream_stub(int);
+extern int wess_read_event(int, int);
+extern int wess_measure_event(int), wess_load_event(int, int);
+extern int wess_forget_event(int);
 
-#define MODULE_ENTRY(index) (((SequenceEntry *)field_800BCE00->table->entries) + (index))
+#define MODULE_ENTRY(index) (field_800BCE00->table->entries + (index))
 #define ALIGN_EVENT(x) do { (x) += (x) & 1; (x) += (x) & 2; (x) += (x) & 4; } while (0)

@@ -9,7 +9,7 @@ extern SequenceState field_800BA528;
 extern SequenceTable field_800BA4E0;
 extern SequenceBank field_800BA508;
 extern volatile unsigned wess_elapsed;
-extern void func_8007DCE0(int);
-extern void func_80083E9C(int);
+extern void wess_report_bank_error(int);
+extern void wess_close_stream_stub(int);
 
 #define ALIGN_WORD(value) do { (value) += (value) & 1; (value) += (value) & 2; } while (0)

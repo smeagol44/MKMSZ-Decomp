@@ -29,8 +29,8 @@ extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern int func_80075488(char *s, int i, int d);
 extern void func_80076088(void);
-extern void func_8007F548(void);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_stop_all(void);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern u16 g_stage_selector;
 extern int stage_id;
 extern void stock_default_inventory_loader(void);
@@ -182,10 +182,10 @@ void func_8007550C(Controller *self)
         func_80064C18(0x142, 0, 0x3F);
     }
     if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
-        func_8007F548();
+        wess_stop_all();
         func_8000E000(2);
         func_80017F70(320);
-        func_80080A88(0x22D, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     }
     if (CODE('T', 'D', 'F', 'C', 'L', 'T')) {
         D_8009F740 = 1;

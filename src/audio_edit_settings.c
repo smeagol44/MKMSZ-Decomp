@@ -1,19 +1,19 @@
 #include "audio_edit.h"
 
-int func_80083650(void)
+int wess_edit_buffer(void)
 {
     return field_800A7FC4;
 }
 
-int func_80083660(void)
+int wess_edit_size(void)
 {
     return field_800A7FC8;
 }
 
-void func_80083670(int words, int first, int second, int last)
+void wess_set_edit_limits(int labelCapacity, int firstCount, int secondCount, int thirdCount)
 {
-    field_800A7FB0 = words;
-    field_800A7FB4 = first;
-    field_800A7FB8 = second;
-    field_800A7FBC = last;
+    field_800A7FB0 = labelCapacity;
+    field_800A7FB4 = firstCount;
+    field_800A7FB8 = secondCount;
+    field_800A7FBC = thirdCount;
 }

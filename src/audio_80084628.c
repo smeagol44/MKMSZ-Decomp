@@ -1,12 +1,13 @@
 #include "audio_stream.h"
 
-void func_80084628(void *source, int bytes)
+void wess_append_payload(void *source, int bytes)
 {
     if (!audio_queue_full) {
-        if (audio_payload - audio_write + 0x2000 >= bytes) {
-            func_800845A0(audio_write, source, bytes);
+        if (audio_payload - audio_write + AUDIO_PAYLOAD_BYTES >= bytes) {
+            wess_copy_payload_bytes(audio_write, source, bytes);
             audio_write += bytes;
         } else {
+            /* Drop only the opcode. Earlier payload fragments stay written. */
             if (audio_queue_count > 0) audio_queue_count--;
             audio_queue_full = 1;
         }

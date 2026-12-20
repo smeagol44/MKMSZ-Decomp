@@ -9,17 +9,17 @@ extern byte D_00947C80[];
 extern byte D_00976D40[];
 extern byte D_009B0650[];
 extern void func_800012CC(byte *, int, int);
-extern void func_80088DB0(void *arena, u32 address, u32 length);
-extern void func_80083B70(void (*callback)(byte *, int, int));
-extern void func_8007DC28(int *dest);
-extern void func_8007DA60(int *config);
-extern void func_8007CCEC(AudioConfig *config);
-extern int func_8007E050(void *);
-extern int func_80088DF0(int, int, void *, int, int);
-extern int func_8007E31C(void *, int, int);
-extern int func_80088500(void *, void *);
-extern int func_800885C4(void *, void *, int, int, int);
-extern void func_8007F548(void);
+extern void audio_arena_init(void *arena, u32 address, u32 length);
+extern void audio_set_diagnostic(void (*callback)(byte *, int, int));
+extern void audio_read_settings(int *dest);
+extern void audio_apply_settings(int *config);
+extern void audio_initialize(AudioConfig *config);
+extern int wess_measure_bank(void *);
+extern int audio_arena_allocate(int, int, void *, int, int);
+extern int wess_load_bank(void *, int, int);
+extern int wess_measure_event_table(void *, void *);
+extern int wess_load_event_table(void *, void *, int, int, int);
+extern void wess_stop_all(void);
 
 void func_800012EC(void)
 {
@@ -27,9 +27,9 @@ void func_800012EC(void)
     int synth[15];
     int size, count, table;
 
-    func_80088DB0(field_802ECCB0, (u32)D_80112020, 0x9C400);
-    func_80083B70(func_800012CC);
-    func_8007DC28(synth);
+    audio_arena_init(field_802ECCB0, (u32)D_80112020, 0x9C400);
+    audio_set_diagnostic(func_800012CC);
+    audio_read_settings(synth);
     synth[4] = 0x140;
     synth[0] = 0x16B;
     synth[1] += 0x18;
@@ -37,7 +37,7 @@ void func_800012EC(void)
     synth[7] += 0x18;
     synth[9] += 0xF;
     synth[6] += 8;
-    func_8007DA60(synth);
+    audio_apply_settings(synth);
     if (D_80000300 == 0) config.rate = 50.0f;
     else config.rate = 60.0f;
     config.outputRate = 0x5622;
@@ -46,11 +46,11 @@ void func_800012EC(void)
     config.samples = D_009B0650;
     config.f14 = 0;
     config.f18 = 0;
-    func_8007CCEC(&config);
-    size = func_8007E050(D_00947C80);
-    func_8007E31C(D_00947C80, func_80088DF0(0, 0, field_802ECCB0, 1, size), size);
-    count = func_80088500(func_8007DD54(), D_00976D40);
-    table = func_80088DF0(0, 0, field_802ECCB0, 1, count);
-    func_800885C4(func_8007DD54(), D_00976D40, 0, table, count);
-    func_8007F548();
+    audio_initialize(&config);
+    size = wess_measure_bank(D_00947C80);
+    wess_load_bank(D_00947C80, audio_arena_allocate(0, 0, field_802ECCB0, 1, size), size);
+    count = wess_measure_event_table(wess_state(), D_00976D40);
+    table = audio_arena_allocate(0, 0, field_802ECCB0, 1, count);
+    wess_load_event_table(wess_state(), D_00976D40, 0, table, count);
+    wess_stop_all();
 }

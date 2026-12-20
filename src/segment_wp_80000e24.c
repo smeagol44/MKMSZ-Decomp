@@ -1,7 +1,7 @@
 #include "display_task.h"
 extern void display_schedule_sp_tasks(void);
 extern void display_request_schedule(void);
-extern int func_8007D3FC(void);
+extern int audio_next_task(void);
 extern int func_8008A850(void);
 extern int D_80000300;
 extern int field_8009A530;
@@ -36,7 +36,7 @@ void display_handle_frame_tick(void)
         display_request_schedule();
     }
     if (field_8009A530 != 0)
-        D_8009A534 = func_8007D3FC();
+        D_8009A534 = audio_next_task();
     if (D_80000300 != 0 && field_800B43C0 != 0)
         field_800B43C0();
 }

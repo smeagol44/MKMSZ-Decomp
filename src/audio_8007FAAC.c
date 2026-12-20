@@ -1,10 +1,10 @@
 #include "audio_read.h"
-extern void func_8007FADC(byte);
+extern void wess_apply_sfx_level(byte);
 
-void func_8007FAAC(void)
+void wess_receive_sfx_level(void)
 {
     byte value;
 
-    func_800846D4(&value, 1);
-    func_8007FADC(value);
+    wess_read_payload(&value, 1);
+    wess_apply_sfx_level(value);
 }

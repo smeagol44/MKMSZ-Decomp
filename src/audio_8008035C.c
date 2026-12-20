@@ -1,10 +1,10 @@
 #include "audio_read.h"
-extern void func_8008038C(int);
+extern void wess_apply_event_resume(int);
 
-void func_8008035C(void)
+void wess_receive_event_resume(void)
 {
-    int value;
+    int id;
 
-    func_800846D4(&value, 4);
-    func_8008038C(value);
+    wess_read_payload(&id, 4);
+    wess_apply_event_resume(id);
 }

@@ -19,7 +19,7 @@ extern volatile u16 field_800BF2EE;
 extern byte field_802C1870[];
 extern void draw_begin_frame(void), func_80024138(void), func_800241B4(void);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern void func_800615D8(short), func_8007F548(void), func_80080A88(int, int, int);
+extern void func_800615D8(short), wess_stop_all(void), wess_play_tagged_event_with_params(int, int, int);
 extern void controller_isolate(void), controller_rejoin(void);
 
 /* Reload the table on each stack argument as in the scrolling panels. */
@@ -40,7 +40,7 @@ void func_80024234(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800615D8(0);
-    func_80080A88(sequence->sound, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(sequence->sound, 1, (int)field_802C1870);
     for (page = 0; page < sequence->count; page++) {
         volatile u16 *input = &field_800BF2EE;
         controller_clone_alloc(0x101, func_800241B4);
@@ -57,7 +57,7 @@ void func_80024234(void)
             controller_wait(2);
         }
     }
-    func_8007F548();
+    wess_stop_all();
     controller_wait(3);
     func_800615D8(128);
     field_8009F6C0 = 0;

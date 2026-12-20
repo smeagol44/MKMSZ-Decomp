@@ -1,7 +1,7 @@
 #include "track_params.h"
 #include "audio_message.h"
 
-void func_80080DC8(int handle, TrackParams *params)
+void wess_apply_tag_update(int tag, TrackParams *params)
 {
     unsigned char count, active;
     SequenceSlot *slot;
@@ -10,20 +10,20 @@ void func_80080DC8(int handle, TrackParams *params)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
         count = field_800A8017;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
                 if (slot->active) {
-                    if (handle == slot->handle) {
+                    if (tag == slot->tag) {
                         tracks = slot->trackCount;
                         remaining = sequence_state->indexCount;
                         index = slot->indices;
                         while (remaining--) {
-                            if (*index != 0xFF) {
+                            if (*index != WESS_NO_TRACK) {
                                 track = sequence_state->tracks + *index;
                                 if (params) func_80080ADC(track, params);
                                 if (!--tracks) break;
@@ -36,6 +36,6 @@ void func_80080DC8(int handle, TrackParams *params)
                 slot++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

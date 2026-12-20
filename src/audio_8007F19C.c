@@ -1,6 +1,6 @@
-extern void func_8007F08C(int, int, int);
+extern void wess_queue_event_stop(int, int, int);
 
-void func_8007F19C(int id)
+void wess_stop_sequence(int id)
 {
-    func_8007F08C(id, 0, 0);
+    wess_queue_event_stop(id, 0, 0);
 }

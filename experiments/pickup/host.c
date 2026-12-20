@@ -160,7 +160,7 @@ int palette_acquire(byte *p, short n, short z)
 
 void texture_release(int id) { observe("texture", id - 100, 0, 0); }
 void palette_release(short id) { observe("palette", id - 200, 0, 0); }
-void func_8007EF30(int id)
+void wess_play_event(int id)
 {
     if (id != 900 + stage_id) abort();
     observe("full", stage_id, 0, 0);

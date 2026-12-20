@@ -25,7 +25,7 @@ extern void func_80064D78(int);
         d = 127 - d; \
         sound.params.field4 = d; \
         sound.params.field5 = func_800650EC(regions[559].x); \
-        func_80080D40(0x13, &sound); \
+        wess_queue_tag_update(0x13, &sound); \
         field_80111FF8[724].y += step; \
         field_80111FF8[559].y += step; \
         PLATFORM.y += step; \

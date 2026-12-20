@@ -2,7 +2,7 @@
 extern unsigned field_800BC9B0;
 extern unsigned char field_800BC9B4;
 
-unsigned char *func_80084860(unsigned char *stream, unsigned *delta)
+unsigned char *wess_decode_delta(unsigned char *stream, unsigned *delta)
 {
     unsigned value = *stream++;
     unsigned char part;

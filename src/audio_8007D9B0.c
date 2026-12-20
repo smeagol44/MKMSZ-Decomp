@@ -1,8 +1,8 @@
 extern unsigned char field_800BA3F4[];
-extern void func_8007DEE8(int), func_80088D2C(int *);
+extern void wess_shutdown_system(int), synth_detach(int *);
 
-void func_8007D9B0(void)
+void audio_shutdown(void)
 {
-    func_8007DEE8(1);
-    func_80088D2C((int *)field_800BA3F4);
+    wess_shutdown_system(1);
+    synth_detach((int *)field_800BA3F4);
 }

@@ -1,10 +1,10 @@
 #include "audio_read.h"
-extern void func_800808AC(int);
+extern void wess_apply_global_resume(int);
 
-void func_8008087C(void)
+void wess_receive_global_resume(void)
 {
-    int value;
+    int restartVoices;
 
-    func_800846D4(&value, 4);
-    func_800808AC(value);
+    wess_read_payload(&restartVoices, 4);
+    wess_apply_global_resume(restartVoices);
 }

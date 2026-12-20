@@ -1,14 +1,14 @@
 #include "audio_events.h"
 
-void func_80085AA4(SequenceTrack *track)
+void wess_track_jump(SequenceTrack *track)
 {
     unsigned target;
     short label = EVENT_SHORT(track->command, 1);
-    if (label >= 0 && label < track->field18) {
-        target = track->field38[label];
-        target += (unsigned)track->field30;
+    if (label >= 0 && label < track->labelCount) {
+        target = track->labels[label];
+        target += (unsigned)track->stream;
         track->command = (unsigned char *)target;
         track->delta = 0;
-        track->bit1 = 1;
+        track->skipAdvance = 1;
     }
 }

@@ -1,13 +1,13 @@
 #include "track_params.h"
 
-int func_800818B8(int id)
+int wess_reserved_slot_status(int handle)
 {
     SequenceSlot *slot;
     int result;
 
-    if (!func_8007DD88()) return 0;
+    if (!wess_bank_loaded()) return 0;
     result = 0;
-    slot = func_80081760(id);
+    slot = wess_find_reserved_slot(handle);
     if (slot) {
         if (!slot->status) result = 1;
         else if (slot->status == 1) result = 2;

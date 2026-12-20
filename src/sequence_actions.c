@@ -2,13 +2,13 @@
 
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
-extern int func_80015F80(int), func_80016008(int), func_8007EFA0(int);
+extern int func_80015F80(int), func_80016008(int), wess_event_status(int);
 extern void func_80064D08(int, int, int, signed char);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16), animation_select_second_phase(int), animation_skip_phase(void);
 extern int animation_advance(byte *);
 extern void func_800471C0(u32, u32, int), func_80048A5C(u32, u32);
-extern void func_8007F19C(int), func_8007F548(void);
+extern void wess_stop_sequence(int), wess_stop_all(void);
 
 void func_80028D10(void)
 {
@@ -32,11 +32,11 @@ void func_8003E2B4(void)
 int func_800400E4(void)
 {
     /* All five calls execute even if an earlier one returned 3. */
-    int found = func_8007EFA0(0x164) == 3;
-    if (func_8007EFA0(0x165) == 3) found = 1;
-    if (func_8007EFA0(0x166) == 3) found = 1;
-    if (func_8007EFA0(0x167) == 3) found = 1;
-    if (func_8007EFA0(0x168) == 3) found = 1;
+    int found = wess_event_status(0x164) == 3;
+    if (wess_event_status(0x165) == 3) found = 1;
+    if (wess_event_status(0x166) == 3) found = 1;
+    if (wess_event_status(0x167) == 3) found = 1;
+    if (wess_event_status(0x168) == 3) found = 1;
     return found;
 }
 
@@ -88,8 +88,8 @@ void func_80057AD0(void)
     gameplay_sfx_wrapper(0x49, 0, func_80064FA4());
 }
 
-void func_800649D8(int id) { func_8007F19C(id); }
-void func_800649F8(void) { func_8007F548(); }
+void func_800649D8(int id) { wess_stop_sequence(id); }
+void func_800649F8(void) { wess_stop_all(); }
 
 typedef struct {
     u16 sequence;
@@ -105,7 +105,7 @@ extern SoundRow field_800A1730[];
  * bridge 802F0FB0, fire 802EF4B4 / 802EF4F4. */
 int func_80064E90(int slot)
 {
-    return func_8007EFA0(field_800A1730[slot].sequence);
+    return wess_event_status(field_800A1730[slot].sequence);
 }
 
 int func_80065388(int slot)

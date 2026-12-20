@@ -12,11 +12,11 @@ typedef struct {
 } AudioConfig;
 
 typedef struct {
-    int count0, count4, count8, padC;
+    int count0, voiceUnits, updateSlots, padC;
     AudioDma (*createDma)(void *);
     void *heap;
     int outputRate;
     unsigned char mode;
     int *params;
 } SynthConfig;
-extern void func_8007CEE0(SynthConfig *, AudioConfig *);
+extern void audio_allocate_buffers(SynthConfig *, AudioConfig *);

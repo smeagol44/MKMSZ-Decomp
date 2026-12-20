@@ -323,7 +323,7 @@ def attempt(job):
         if "field_800AF340[" in body:
             decls = [d for d in decls if "field_800AF340" not in d]
         if "sequence_state->" in body:
-            decls = [d for d in decls if "func_8007EC4C" not in d]
+            decls = [d for d in decls if "wess_claim_slot" not in d]
         (folder / mode / "review.c").write_text(compose(decls, body))
         decls = unknown_prototypes(decls, body)
         if decls is None or re.search(r"\bM2C_|\?|\bunk-?[0-9A-F]+\b|\bunksp|\bsp[0-9A-F]+\b|saved_reg|//|/\*", body):

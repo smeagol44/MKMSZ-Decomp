@@ -22,12 +22,12 @@ extern void func_800766BC(Controller *self);
 extern void func_80076D74(Controller *self);
 extern void func_8007739C(Controller *self);
 extern void func_8007816C(Controller *self);
-extern void func_8007F548(void);
-extern void func_8007FA70(signed char value);
-extern void func_8007FCBC(signed char value);
-extern void func_8007FF14(signed char value);
-extern void func_80080A88(int id, int arg, int extra);
-extern void func_80081148(int);
+extern void wess_stop_all(void);
+extern void wess_queue_sfx_level(signed char value);
+extern void wess_queue_music_level(signed char value);
+extern void wess_set_pan_mode(signed char value);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
+extern void wess_stop_tag(int);
 extern void func_8007550C(Controller *);
 extern byte field_800AEA68[];
 extern byte field_800AEA98[];
@@ -37,15 +37,15 @@ void func_800762C4(Controller *self)
     int prev;
     int choice;
 
-    func_8007FCBC((signed char) ((field_800A5FA6 * 0x7F) / 100));
+    wess_queue_music_level((signed char) ((field_800A5FA6 * 0x7F) / 100));
     choice = 0;
     prev = -1;
-    func_8007FA70((signed char) ((field_800A5FA4 * 0x7F) / 100));
-    func_8007FF14(field_800A5FAF);
-    func_80081148(1);
+    wess_queue_sfx_level((signed char) ((field_800A5FA4 * 0x7F) / 100));
+    wess_set_pan_mode(field_800A5FAF);
+    wess_stop_tag(1);
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
-    func_80080A88(0x22D, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     func_800762BC();
     for (;;) {
         if ((field_800BF2EE[0] & 0x4000) && !(prev & 0x4000)) {
@@ -85,7 +85,7 @@ void func_800762C4(Controller *self)
                 prev = -1;
                 break;
             default:
-                func_8007F548();
+                wess_stop_all();
                 return;
             }
         }

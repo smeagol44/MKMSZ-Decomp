@@ -13,7 +13,7 @@ extern void fall_clamp_player_to_trigger(void);
 extern void camera_shake_unit_amplitude(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern int stage_id;
 
@@ -68,7 +68,7 @@ void player_fall_transition(void)
     actor_clear_motion(player_actor);
     player_actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : player_actor->y;
     pad_schedule_pulses(10, 30, 30, 3, 0, 6, 5, 6);
-    func_80081148(2);
+    wess_stop_tag(2);
     func_80064C18(16, 0, func_80064FA4());
 
     dir = player_actor->render & 0x10 ? 1 : -1;

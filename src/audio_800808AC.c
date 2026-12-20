@@ -1,8 +1,8 @@
 #include "sequence.h"
 #include "audio_message.h"
-extern void func_800860B0(short, unsigned char, SequenceTrack *);
+extern void wess_replay_captured_notes(short, unsigned char, SequenceTrack *);
 
-void func_800808AC(int notify)
+void wess_apply_global_resume(int restartVoices)
 {
     int count, active;
     SequenceSlot *slot;
@@ -10,23 +10,23 @@ void func_800808AC(int notify)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
         count = field_800A8014;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
-                if (slot->active && slot->bit4) {
-                    slot->bit4 = 0;
+                if (slot->active && slot->resumePending) {
+                    slot->resumePending = 0;
                     tracks = slot->trackCount;
                     remaining = sequence_state->indexCount;
                     index = slot->indices;
                     while (remaining--) {
-                        if (*index != 0xFF) {
+                        if (*index != WESS_NO_TRACK) {
                             track = sequence_state->tracks + *index;
-                            func_8007FF30(track, slot);
-                            if (notify) func_800860B0(slot->sequence, *index, track);
+                            wess_resume_track(track, slot);
+                            if (restartVoices) wess_replay_captured_notes(slot->sequence, *index, track);
                             if (!--tracks) break;
                         }
                         index++;
@@ -36,6 +36,6 @@ void func_800808AC(int notify)
                 slot++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

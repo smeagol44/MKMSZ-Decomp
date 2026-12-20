@@ -111,7 +111,7 @@ extern int raw_file_load(int, void *);
 extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), inventory_remove_all(int), launch_texture_groups(int);
 extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
-extern void func_80080A88(int id, int arg, int extra);
+extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
 extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
@@ -245,7 +245,7 @@ void wind_setup_stage_processes(void)
         if (g_stage_selector >= 2) {
             *(int *)field_802C1870 = 0x100;
             field_802C187B = 1;
-            func_80080A88(0x216, 1, (int)field_802C1870);
+            wess_play_tagged_event_with_params(0x216, 1, (int)field_802C1870);
         }
     } else {
         controller_clone_alloc(0x15, func_802ED7A0);
@@ -512,7 +512,7 @@ extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
-extern void func_80081148(int), func_80035FC0(void), func_802ED5E8(void);
+extern void wess_stop_tag(int), func_80035FC0(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
@@ -654,11 +654,11 @@ void func_802F2DA8(void)
     field_802F65A4.field44 = 0;
     field_802F62A4.field44 = 0;
     if ((D_802C11B0 != 0) | ((condition_met ^ 1) != 0)) {
-        func_80081148(1);
+        wess_stop_tag(1);
         controller_wait(2);
         *(int *)field_802C1870 = 0x100;
         field_802C187B = 1;
-        func_80080A88(0x219, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(0x219, 1, (int)field_802C1870);
         controller_remove_masked(0x103, 0xFFFF);
         g_current_controller->arg0 = 0x12C;
         g_current_controller->records = (struct Pickup *)a->x;

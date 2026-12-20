@@ -1,17 +1,18 @@
 #include "audio_module.h"
 
-int func_80088B8C(int first, int count, int buffer)
+int wess_load_event_range(int first, int count, int buffer)
 {
     int index, total = 0;
     if (field_800BCE20) {
-        if (!func_80088028()) return 0;
+        if (!wess_acquire_event_stream()) return 0;
         index = first;
+        /* An empty range returns with the open count still raised. */
         if (!count) return 0;
         while (count--) {
-            total += func_80088864(index, buffer + total);
+            total += wess_load_event(index, buffer + total);
             index++;
         }
-        func_80088098();
+        wess_release_event_stream();
     }
     return total;
 }

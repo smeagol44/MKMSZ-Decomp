@@ -2,7 +2,7 @@
 extern char field_800B4100[], field_800B4104[];
 extern void func_8008FB70(char *, char *, int);
 
-AudioCommand *func_80092D20(void *storage, short *offset, int frames, unsigned sample,
+AudioCommand *synth_pull_output(void *storage, short *offset, int frames, unsigned sample,
                            AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;

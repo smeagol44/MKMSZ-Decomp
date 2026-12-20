@@ -1,7 +1,7 @@
 #include "audio_dma.h"
 extern void func_8008E980(void *, unsigned);
 
-unsigned func_8007CC04(unsigned address, void *dest, unsigned size)
+unsigned audio_read_rom_blocking(unsigned address, void *dest, unsigned size)
 {
     IoMesg request;
     void *message;

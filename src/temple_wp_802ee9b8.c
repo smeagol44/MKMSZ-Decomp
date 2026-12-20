@@ -5,7 +5,7 @@
 extern int field_80111E44[3];
 extern int field_80111E48;
 extern signed char func_80065200(int x);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern Trigger *scene_trigger;
 /* Persistent overlay storage. */
@@ -22,8 +22,8 @@ void temple_update_map_area_audio(void)
         if (field_80111E48 < 300000) return;
     } else if (!ACTIVE && field_802F1A88.params.field5 != 127) {
         field_802F1A88.params.field5 = 127;
-        func_80081148(8);
-        func_80081148(9);
+        wess_stop_tag(8);
+        wess_stop_tag(9);
         temple_802F1AB4 = -1;
     }
     if (temple_802F1AB4 == -1) {
@@ -37,18 +37,18 @@ void temple_update_map_area_audio(void)
         temple_802F1AB4 = 1;
     } else if (temple_802F1AB4 == 1) {
         if (field_80111E44[0] > -0x1AFC00) {
-            func_80081148(8);
-            func_80081148(9);
+            wess_stop_tag(8);
+            wess_stop_tag(9);
             temple_802F1AB4 = 0;
             return;
         }
         if (ACTIVE) {
             field_802F1A88.params.field5 = func_80065200(g_current_controller->actor->x);
             field_802F1A88.params.field4 = LEVEL;
-            func_80080D40(8, &field_802F1A88);
+            wess_queue_tag_update(8, &field_802F1A88);
         }
         field_802F1AA0.params.field5 = 0;
         field_802F1AA0.params.field4 = LEVEL;
-        func_80080D40(9, &field_802F1AA0);
+        wess_queue_tag_update(9, &field_802F1AA0);
     }
 }

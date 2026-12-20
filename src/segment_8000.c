@@ -53,7 +53,7 @@ extern int field_8009A9D0;
 extern short field_800C11F8;
 extern void func_80014308(void);
 extern void func_80035578(void);
-extern void func_8007F548(void);
+extern void wess_stop_all(void);
 extern unsigned int lives;
 extern void func_8000E000(int);
 extern short field_801AE45C;
@@ -393,7 +393,7 @@ void func_8000CD90(void)
 void func_8000E06C(void)
 {
     field_800C11F8 = 0;
-    func_8007F548();
+    wess_stop_all();
     arena_hard_reset();
     func_80014308();
     func_8000E000(0xD);

@@ -1,17 +1,17 @@
 #include "track_params.h"
-extern void func_80083588(int, int, int, TrackChange);
+extern void wess_apply_track_change(int, int, int, TrackChange);
 #include "audio_read.h"
 
-void func_80083528(void)
+void wess_receive_track_change(void)
 {
-    int value1;
-    int value2;
-    int value3;
+    int handle;
+    int index;
+    int value;
     TrackChange apply;
 
-    func_800846D4(&value1, 4);
-    func_800846D4(&value2, 4);
-    func_800846D4(&value3, 4);
-    func_800846D4(&apply, 4);
-    func_80083588(value1, value2, value3, apply);
+    wess_read_payload(&handle, 4);
+    wess_read_payload(&index, 4);
+    wess_read_payload(&value, 4);
+    wess_read_payload(&apply, 4);
+    wess_apply_track_change(handle, index, value, apply);
 }

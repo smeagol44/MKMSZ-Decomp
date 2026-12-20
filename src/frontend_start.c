@@ -25,7 +25,7 @@ extern void func_80064AC4(void);
 extern void func_80064AF4(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
-extern void func_8007F548(void);
+extern void wess_stop_all(void);
 extern int raw_file_load(int id, void *dst);
 extern int stage_id;
 extern void func_80016B10(void);
@@ -39,7 +39,7 @@ void func_8000D260(void)
     register byte *table __asm__("$17");
 
     field_800C11F8 = 0;
-    func_8007F548();
+    wess_stop_all();
     func_80064AF4();
     func_80064AC4();
     arena_cursor_reset();

@@ -15,5 +15,5 @@ typedef struct {
 typedef union { SoundParams params; byte message[20]; } StageSound;
 
 extern void func_80064EC8(int, int, int, SoundParams *);
-extern void func_80080D40(int, void *);
+extern void wess_queue_tag_update(int, void *);
 #endif

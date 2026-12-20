@@ -1,10 +1,10 @@
 #include "sequence.h"
 #include "audio_message.h"
 
-extern void func_80086074(int);
-extern void func_800860A4(void);
+extern void wess_begin_note_capture(int);
+extern void wess_end_note_capture(void);
 
-void func_800805EC(int mode, int value)
+void wess_apply_global_pause(int mode, int rememberMask)
 {
     int count, active;
     SequenceSlot *slot;
@@ -12,24 +12,24 @@ void func_800805EC(int mode, int value)
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
-        if (mode == 1) func_80086074(value);
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
+        if (mode == 1) wess_begin_note_capture(rememberMask);
         count = field_800A8014;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
-                if (slot->active && slot->bit5) {
-                    slot->bit5 = 0;
+                if (slot->active && slot->pausePending) {
+                    slot->pausePending = 0;
                     tracks = slot->trackCount;
                     remaining = sequence_state->indexCount;
                     index = slot->indices;
                     while (remaining--) {
-                        if (*index != 0xFF) {
+                        if (*index != WESS_NO_TRACK) {
                             track = sequence_state->tracks + *index;
-                            if (mode == 1) field_800A7FD0[track->driver]->pause(track);
-                            func_8007FF80(track, slot);
+                            if (mode == 1) field_800A7FD0[track->driver]->muteVoices(track);
+                            wess_pause_track(track, slot);
                             if (!--tracks) break;
                         }
                         index++;
@@ -39,7 +39,7 @@ void func_800805EC(int mode, int value)
                 slot++;
             }
         }
-        if (mode == 1) func_800860A4();
-        func_80083C7C();
+        if (mode == 1) wess_end_note_capture();
+        wess_leave_critical();
     }
 }

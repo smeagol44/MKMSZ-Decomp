@@ -1,21 +1,21 @@
 #include "audio_synth.h"
 
-void func_800899C0(void *storage, SynthVoice *voice, short value, int usec)
+void synth_ramp_voice_level(void *storage, SynthVoice *voice, short value, int usec)
 {
     Synth *synth = storage;
-    Link *update;
+    SynthUpdate *update;
     SynthFilter *filter;
 
     if (voice->unit) {
-        update = func_800892BC();
+        update = synth_take_update();
         if (update) {
             update->sample = synth->nextSample + voice->unit->delay;
-            update->type = 11;
+            update->type = SYNTH_RAMP_LEVEL;
             update->value.integer = value;
-            update->data.duration = func_800893DC(synth, usec);
+            update->data.duration = synth_aligned_samples_for_usec(synth, usec);
             update->next = 0;
             filter = voice->unit->filter;
-            filter->param(filter, 3, update);
+            filter->param(filter, SYNTH_QUEUE_UPDATE, update);
         }
     }
 }

@@ -2,7 +2,7 @@
 extern unsigned char field_800B3D10[];
 extern IoMesg *field_800BA480;
 
-unsigned func_8007D658(unsigned address, int length, void *context)
+unsigned audio_cache_sample(unsigned address, int length, void *context)
 {
     void *data;
     unsigned odd;
@@ -23,13 +23,14 @@ unsigned func_8007D658(unsigned address, int length, void *context)
 
     block = field_800BA440.free;
     if (!block) {
-        func_80083B7C(field_800B3D10, 0, 0);
+        audio_report_diagnostic(field_800B3D10, 0, 0);
+        /* The fallback converts the list node itself to a physical address. */
         return func_8008FAC0(field_800BA440.active);
     }
     field_800BA440.free = block->next;
-    func_80088D7C(block);
+    audio_unlink_node(block);
     if (prev) {
-        func_80088D5C(block, prev);
+        audio_insert_after(block, prev);
     } else if ((head = field_800BA440.active) != 0) {
         field_800BA440.active = block;
         block->next = head;

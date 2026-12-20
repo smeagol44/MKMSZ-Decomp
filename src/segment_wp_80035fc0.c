@@ -9,7 +9,7 @@ void func_8000D080(void);
 void func_80064AC4(void);
 void func_80064AF4(void);
 void stock_inventory_sanitizer(void);
-void func_8007F548(void);
+void wess_stop_all(void);
 void func_80035FC0(void)
 {
     field_802ECE18 = 0x1a;
@@ -33,7 +33,7 @@ void func_80035FC0(void)
     field_802E72C8 = 0;
     g_stage_selector = 0;
     field_800C11E0 = stage_id;
-    func_8007F548();
+    wess_stop_all();
     func_80064AF4();
     func_80064AC4();
     func_80016080();

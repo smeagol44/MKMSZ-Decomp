@@ -4,14 +4,14 @@ extern AudioPlayer field_800BA4C0;
 extern unsigned field_800BA4D4;
 extern void *field_800A8210;
 extern int audio_wess_player_callback(void *context);
-extern void func_800894E0(void *, AudioPlayer *);
+extern void synth_register_player(void *, AudioPlayer *);
 
-void func_8007D9E0(void)
+void audio_install_wess_player(void)
 {
     field_800BA4C0.next = 0;
     field_800BA4C0.callback = audio_wess_player_callback;
     field_800BA4C0.field4 = field_800BA4D4;
     field_800BA4C0.context = 0;
     field_800BA4C0.sample = 0;
-    func_800894E0(field_800A8210, &field_800BA4C0);
+    synth_register_player(field_800A8210, &field_800BA4C0);
 }

@@ -1,29 +1,29 @@
 #include "track_params.h"
 #include "audio_message.h"
 
-void func_80081E24(int id)
+void wess_stop_handle(int handle)
 {
     SequenceSlot *slot;
     int remaining, tracks;
     unsigned char *index;
     SequenceTrack *track;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
-        slot = func_80081760(id);
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
+        slot = wess_find_reserved_slot(handle);
         if (slot) {
             tracks = slot->trackCount;
             remaining = sequence_state->indexCount;
             index = slot->indices;
             while (remaining--) {
-                if (*index != 0xFF) {
+                if (*index != WESS_NO_TRACK) {
                     track = sequence_state->tracks + *index;
-                    field_800A7FD0[track->driver]->dispatch(track);
+                    field_800A7FD0[track->driver]->stopTrack(track);
                     if (!--tracks) break;
                 }
                 index++;
             }
         }
-        func_80083C7C();
+        wess_leave_critical();
     }
 }

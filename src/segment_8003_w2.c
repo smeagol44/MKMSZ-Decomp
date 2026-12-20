@@ -8,7 +8,7 @@ extern int func_80015F80(int);
 extern void func_80040C84(void), func_8003C070(void), func_8003E448(void);
 extern void func_80062448(void), func_800625DC(void);
 extern void func_80064D08(int, int, int, signed char);
-extern void func_80080A88(int, int, int), func_80081148(int);
+extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern int texture_acquire(short, short);
 
 #define SFX(id) gameplay_sfx_wrapper(id, 0, func_80064FA4())
@@ -79,7 +79,7 @@ void func_8003E5F8(void)
     u32 saved;
     int i, tex, frame, dx, dy;
     controller_clone_alloc(0x15, func_80040C84);
-    func_80081148(1);
+    wess_stop_tag(1);
     controller_remove_masked(0x51, 0xFFFF);
     g_current_controller->arg0 = 0x3E8;
     g_current_controller->args[0] = 0xFFFE0000;
@@ -88,7 +88,7 @@ void func_8003E5F8(void)
     controller_clone_alloc(0x15, func_8003C070);
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
-    func_80080A88(0x229, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x229, 1, (int)field_802C1870);
     frame = 0;
     if (g_current_controller->actor->flags & 0x20) {
         g_current_controller->actor->flags &= ~0x20;

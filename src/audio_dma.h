@@ -5,7 +5,7 @@ extern Queue field_800BA488;
 extern int field_800A7F74;
 extern int func_8008E0E0(IoMesg *, int, int, unsigned, void *, unsigned, Queue *);
 extern int osRecvMesg(void *, void *, int);
-extern void func_80083B7C(unsigned char *message, int arg1, int arg2);
+extern void audio_report_diagnostic(unsigned char *message, int arg1, int arg2);
 extern unsigned func_8008FAC0(void *address);
 
 typedef struct AudioBlock {
@@ -21,8 +21,8 @@ extern struct {
 extern Queue field_800BA468;
 extern unsigned field_800A7F64, D_800A7F60;
 extern int field_800A8000;
-extern void func_80088D7C(void *);
-extern void func_80088D5C(void *, void *);
+extern void audio_unlink_node(void *);
+extern void audio_insert_after(void *, void *);
 typedef unsigned (*AudioDma)(unsigned, int, void *);
-extern unsigned func_8007D658(unsigned, int, void *);
-extern AudioDma func_8007D82C(void *context);
+extern unsigned audio_cache_sample(unsigned, int, void *);
+extern AudioDma audio_create_sample_dma(void *context);

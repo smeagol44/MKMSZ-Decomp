@@ -12,7 +12,7 @@ extern void func_800627B0(int, int, int, int, int);
 extern void func_800649F8(void);
 extern void func_80064C18(int, int, int), func_80064D78(int);
 extern signed char func_800650EC(int), func_80065200(int);
-extern void func_80080A88(int, int, int);
+extern void wess_play_tagged_event_with_params(int, int, int);
 
 #define FIRST field_802F1148
 #define SECOND field_802F11C8
@@ -32,7 +32,7 @@ extern void func_80080A88(int, int, int);
     if (distance > 127) distance = 127; \
     distance = 127 - distance; \
     sound.params.field4 = distance; \
-    func_80080D40(9, &sound); \
+    wess_queue_tag_update(9, &sound); \
 } while (0)
 
 void fire_run_paired_effect_sequence(void)
@@ -50,7 +50,7 @@ void fire_run_paired_effect_sequence(void)
     func_800649F8();
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
-    func_80080A88(0x22D, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     sequence = 0;
     for (;;) {
         if (!fire_802F18C4) {

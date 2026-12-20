@@ -22,8 +22,8 @@ extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int,
 extern signed char func_80065200(int);
 extern int func_800672B0(void);
 extern void func_80067C34(void), func_80067CD0(byte *, int), func_8006D388(void);
-extern int func_8007EFA0(int);
-extern void func_80080A88(int, int, int), func_80081148(int);
+extern int wess_event_status(int);
+extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern void overlay_target_802EF0AC(void);
 extern int raw_file_load(int, void *);
 extern int view_scale;
@@ -37,8 +37,8 @@ void finish_earth_encounter(void)
     int repeats = 2;
     int frame;
     u32 *stream, word;
-    func_80081148(1);
-    func_80080A88(0x220, 1, (int)field_802C1870);
+    wess_stop_tag(1);
+    wess_play_tagged_event_with_params(0x220, 1, (int)field_802C1870);
     field_800EEC1C = 1;
     actor_set_input_map(player_actor, (int)field_8009F988);
     field_800C11CC->action = 0x503;
@@ -99,11 +99,11 @@ void finish_earth_encounter(void)
     field_8009FBE8 = 0;
     field_80111E18[0] = 0;
     field_80111E08[0] = 0;
-    while (func_8007EFA0(0x1D7) == 3)
+    while (wess_event_status(0x1D7) == 3)
         controller_wait(2);
     field_8009F714 = 4;
-    func_80081148(1);
-    func_80080A88(0x21E, 1, (int)field_802C1870);
+    wess_stop_tag(1);
+    wess_play_tagged_event_with_params(0x21E, 1, (int)field_802C1870);
     controller_clone_alloc(0x15, func_8000D8DC);
     controller_wait(4);
     arena_rewind((u32)field_802E829C);

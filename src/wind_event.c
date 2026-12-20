@@ -40,7 +40,7 @@ extern int field_802F60A4, field_802F60A8;
 extern void func_80035F38(void);
 extern void func_800649F8(void);
 extern void transform_install_rotation(void *);
-extern void func_80080A88(int, int, int);
+extern void wess_play_tagged_event_with_params(int, int, int);
 extern void func_802F0700(void), func_802F08EC(void), wind_activate_trigger_37_with_sound(void);
 extern void pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
@@ -92,7 +92,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         func_800649F8();
         msg.mask = 0x100;
         msg.fieldB = 1;
-        func_80080A88(0x217, 1, (int)&msg);
+        wess_play_tagged_event_with_params(0x217, 1, (int)&msg);
         g_player_controller->actor->fieldE0 = 0x22000;
         g_player_controller->actor->fieldE4 = 0x22000;
         g_player_controller->actor->x = g_player_controller->actor->field38 =
@@ -193,7 +193,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         func_800649F8();
         msg.mask = 0x100;
         msg.fieldB = 1;
-        func_80080A88(0x216, 1, (int)&msg);
+        wess_play_tagged_event_with_params(0x216, 1, (int)&msg);
         g_player_controller->actor->x = g_player_controller->actor->field38 =
             (u32)scene_trigger[p->field1C].x << 8;
         g_player_controller->actor->y = g_player_controller->actor->field3C =
@@ -219,13 +219,13 @@ void wind_dispatch_trigger_event(Trigger *p)
         volume = (u32)amount << 8;
         field_802F69A8[4] = ((u32)(volume / p->width) * 45) >> 7;
         field_802F6990[4] = ((u32)(volume / p->width) * 15) >> 5;
-        func_80080D40(12, field_802F69A8);
-        func_80080D40(13, field_802F6990);
+        wess_queue_tag_update(12, field_802F69A8);
+        wess_queue_tag_update(13, field_802F6990);
         break;
     case 23:
         amount = p->width - ABS(p->x - (player_actor->x >> 8));
         field_802F69C8[4] = ((u32)((int)((u32)amount << 8) / p->width) * 45) >> 7;
-        func_80080D40(14, field_802F69C8);
+        wess_queue_tag_update(14, field_802F69C8);
         break;
     case 24:
         /* Assign the selector from the trigger in each accepted arm. */

@@ -29,7 +29,7 @@ extern int scene_reverse_from_source(int id, int other);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
 extern signed char func_80065200(int x);
-extern void func_80081148(int);
+extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern void pickup_action(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
@@ -83,7 +83,7 @@ void temple_run_final_gate(void)
             step = scene_reverse_from_source(GATE.id, GATE.other);
             controller_wait(2);
         }
-        func_80081148(10);
+        wess_stop_tag(10);
         field_800C2458[GATE.flag] = 1;
         if (!(player_actor->render & 0x10)) {
             offset = ((u32 *)field_80291C10)[3];
@@ -151,7 +151,7 @@ void temple_run_final_gate(void)
         step = scene_advance_from_source(GATE.id, GATE.other);
         controller_wait(2);
     }
-    func_80081148(10);
+    wess_stop_tag(10);
     field_800C2458[GATE.flag] = 0;
     field_800EEC1C = 0;
     field_800A1620 = 0;
@@ -203,7 +203,7 @@ void temple_monitor_gates(void)
                         step = scene_advance_from_source(ENTRY(i).id, ENTRY(i).other);
                         controller_wait(2);
                     }
-                    func_80081148(10);
+                    wess_stop_tag(10);
                     field_800C2458[ENTRY(i).flag] = 0;
                     field_800EEC1C = 0;
                     if (i == 3) {

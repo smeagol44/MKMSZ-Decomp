@@ -1,16 +1,16 @@
 #include "sequence.h"
 
 extern int field_800A7F88;
-extern void func_8007F548(void), func_80083C20(void), func_8007DF84(void);
+extern void wess_stop_all(void), wess_disable_playback(void), wess_release_owned_bank(void);
 
-void func_8007DFD4(void)
+void wess_unload_bank(void)
 {
     if (field_800A7F88) {
-        func_8007F548();
-        func_80083C20();
+        wess_stop_all();
+        wess_disable_playback();
         field_800A7FD0[0]->shutdown(sequence_state);
-        field_800A7FD0[1]->shutdown(sequence_state);
-        func_8007DF84();
+        field_800A7FD0[WESS_DRIVER_N64]->shutdown(sequence_state);
+        wess_release_owned_bank();
         field_800A7F88 = 0;
     }
 }

@@ -14,7 +14,7 @@ extern PredictorBook *field_800BCAA8;
 
 #define ALIGN8(ptr) ((void *)(((unsigned)(ptr) + 7) & ~7))
 
-void func_80086688(SequenceState *state)
+void wess_initialize_voice_driver(SequenceState *state)
 {
     static int i;
 
@@ -42,20 +42,20 @@ void func_80086688(SequenceState *state)
     for (i = 0; i < field_800BCA84->waveformCount; i++) {
         field_800BCA94[i].address += field_800BCCF8;
         field_800BCA94[i].field9 = 1;
-        field_800BCA94[i].field14 = field_800BCA94[i].fieldC;
+        field_800BCA94[i].tuningCents = field_800BCA94[i].tuningOrLoop;
         if (field_800BCA94[i].kind == 1) {
-            if (field_800BCA94[i].field10 != -1) {
-                field_800BCA94[i].fieldC = (unsigned)&field_800BCAA0[field_800BCA94[i].field10];
+            if (field_800BCA94[i].loopOrBook != -1) {
+                field_800BCA94[i].tuningOrLoop = (unsigned)&field_800BCAA0[field_800BCA94[i].loopOrBook];
             } else {
-                field_800BCA94[i].fieldC = (unsigned)&field_800BCAB0;
+                field_800BCA94[i].tuningOrLoop = (unsigned)&field_800BCAB0;
             }
         } else {
-            if (field_800BCA94[i].field10 != -1) {
-                field_800BCA94[i].fieldC = (unsigned)&field_800BCAA4[field_800BCA94[i].field10];
+            if (field_800BCA94[i].loopOrBook != -1) {
+                field_800BCA94[i].tuningOrLoop = (unsigned)&field_800BCAA4[field_800BCA94[i].loopOrBook];
             } else {
-                field_800BCA94[i].fieldC = (unsigned)&field_800BCAC0;
+                field_800BCA94[i].tuningOrLoop = (unsigned)&field_800BCAC0;
             }
-            field_800BCA94[i].field10 = (int)&field_800BCAA8[i];
+            field_800BCA94[i].loopOrBook = (int)&field_800BCAA8[i];
         }
     }
 }

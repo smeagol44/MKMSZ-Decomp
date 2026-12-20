@@ -1,6 +1,6 @@
 #include "audio_delay.h"
 
-AudioCommand *func_80092A7C(DelayBuffer *buffer, unsigned address, int source, int frames,
+AudioCommand *synth_save_delay_ring(DelayBuffer *buffer, unsigned address, int source, int frames,
                            AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;

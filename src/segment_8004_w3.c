@@ -24,8 +24,8 @@ extern void func_8004B82C(void), func_8004BB64(void);
 extern void func_8004CBC4(Process);
 extern void func_8004D1BC(int, int, int, Actor *);
 extern void func_80064EC8(int, int, signed char, void *);
-extern void func_8007F19C(int);
-extern int func_80080F4C(int);
+extern void wess_stop_sequence(int);
+extern int wess_tag_status(int);
 
 /* Per-character word tables (indexed by actor field78). */
 extern int *field_800AF340[];
@@ -349,8 +349,8 @@ void func_8004AB84(void)
         field_802E7E08 = 0x55F0;
         break;
     }
-    if (func_80080F4C(7) == 3)
-        func_8007F19C(7);
+    if (wess_tag_status(7) == 3)
+        wess_stop_sequence(7);
     func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
     saved_arg = g_current_controller->args[6];
     saved_stream = g_current_controller->stream;

@@ -1,6 +1,6 @@
 #include "audio_decode.h"
 
-int func_80083BB4(unsigned char encoding, void *file, unsigned offset,
+int wess_decode_block(unsigned char encoding, void *file, unsigned offset,
                   void *dest, unsigned size)
 {
     if (field_800BA594)

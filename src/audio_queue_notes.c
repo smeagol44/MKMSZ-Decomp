@@ -1,18 +1,18 @@
 #include "audio_message.h"
 #include "track_params.h"
 
-void func_80082F50(int id, int index, unsigned short value)
+void wess_queue_patch(int handle, int index, unsigned short value)
 {
-    func_800834BC(id, index, value, func_800829C0);
+    wess_queue_track_change(handle, index, value, wess_apply_patch_command);
 }
 
-void func_80082F7C(int id, int index, unsigned char key, unsigned char velocity)
+void wess_queue_note_on(int handle, int index, unsigned char key, unsigned char velocity)
 {
-    func_80083C3C();
-    func_800845D0(5);
-    func_80084628(&id, 4);
-    func_80084628(&index, 4);
-    func_80084628(&key, 1);
-    func_80084628(&velocity, 1);
-    func_80083C7C();
+    wess_enter_critical();
+    wess_append_opcode(WESS_MSG_NOTE_ON);
+    wess_append_payload(&handle, 4);
+    wess_append_payload(&index, 4);
+    wess_append_payload(&key, 1);
+    wess_append_payload(&velocity, 1);
+    wess_leave_critical();
 }

@@ -1,7 +1,7 @@
 #include "audio_synth.h"
 
-void func_80089354(Synth *synth, VoiceUnit *unit)
+void synth_defer_unit(Synth *synth, VoiceUnit *unit)
 {
-    func_80088D7C(unit);
-    func_80088D5C(unit, &synth->pending);
+    audio_unlink_node(unit);
+    audio_insert_after(unit, &synth->pending);
 }

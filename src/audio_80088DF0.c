@@ -1,6 +1,6 @@
 #include "audio_synth.h"
 
-int func_80088DF0(int unused0, int unused1, void *storage, int count, int size)
+int audio_arena_allocate(int unused0, int unused1, void *storage, int count, int size)
 {
     Arena *arena = storage;
     unsigned bytes = (count * size + 15) & -16;

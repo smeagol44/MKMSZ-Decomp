@@ -1,9 +1,9 @@
 #include "audio_bank_stream.h"
-extern unsigned func_8007CC04(unsigned, void *, unsigned);
+extern unsigned audio_read_rom_blocking(unsigned, void *, unsigned);
 
-unsigned func_80083E00(void *dest, unsigned length, AudioStream *stream)
+unsigned wess_read_rom_stream(void *dest, unsigned length, AudioStream *stream)
 {
-    func_8007CC04(stream->cursor, dest, length);
+    audio_read_rom_blocking(stream->cursor, dest, length);
     stream->cursor += length;
     return length;
 }

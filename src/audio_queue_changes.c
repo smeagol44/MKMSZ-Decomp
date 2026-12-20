@@ -1,88 +1,88 @@
 #include "track_params.h"
 
-void func_8008311C(SequenceTrack *track, int value)
+void wess_apply_note_off(SequenceTrack *track, int value)
 {
-    track->command[0] = 18;
+    track->command[0] = WESS_NOTE_OFF;
     track->command[1] = value;
-    field_800A7FD0[track->driver]->command18(track);
+    field_800A7FD0[track->driver]->noteOff(track);
 }
 
-void func_80083174(int id, int index, unsigned char value)
+void wess_queue_note_off(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_8008311C);
+    wess_queue_track_change(handle, index, value, wess_apply_note_off);
 }
 
-void func_800831A0(int id, int index, short value)
+void wess_queue_pitch_bend(int handle, int index, short value)
 {
-    func_800834BC(id, index, value, func_80082A24);
+    wess_queue_track_change(handle, index, value, wess_apply_bend_command);
 }
 
-void func_800831D0(SequenceTrack *track, int value)
+void wess_apply_command_10(SequenceTrack *track, int value)
 {
     track->command[0] = 10;
     track->command[1] = value;
     field_800A7FD0[track->driver]->command10(track);
 }
 
-void func_80083228(int id, int index, unsigned char value)
+void wess_queue_command_10(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_800831D0);
+    wess_queue_track_change(handle, index, value, wess_apply_command_10);
 }
 
-void func_80083254(SequenceTrack *track, int value)
+void wess_apply_command_11(SequenceTrack *track, int value)
 {
     track->command[0] = 11;
     track->command[1] = value;
     field_800A7FD0[track->driver]->command11(track);
 }
 
-void func_800832AC(int id, int index, unsigned char value)
+void wess_queue_command_11(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_80083254);
+    wess_queue_track_change(handle, index, value, wess_apply_command_11);
 }
 
-void func_800832D8(int id, int index, unsigned char value)
+void wess_queue_track_level(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_80082A88);
+    wess_queue_track_change(handle, index, value, wess_apply_level_command);
 }
 
-void func_80083304(int id, int index, unsigned char value)
+void wess_queue_track_pan(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_80082AE0);
+    wess_queue_track_change(handle, index, value, wess_apply_pan_command);
 }
 
-void func_80083330(SequenceTrack *track, int value)
+void wess_apply_sustain(SequenceTrack *track, int value)
 {
-    track->command[0] = 14;
+    track->command[0] = WESS_SUSTAIN;
     track->command[1] = value;
-    field_800A7FD0[track->driver]->command14(track);
+    field_800A7FD0[track->driver]->setSustain(track);
 }
 
-void func_80083388(int id, int index, unsigned char value)
+void wess_queue_sustain(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_80083330);
+    wess_queue_track_change(handle, index, value, wess_apply_sustain);
 }
 
-void func_800833B4(SequenceTrack *track, int value)
+void wess_apply_command_15(SequenceTrack *track, int value)
 {
     track->command[0] = 15;
     track->command[1] = value;
     field_800A7FD0[track->driver]->command15(track);
 }
 
-void func_8008340C(int id, int index, unsigned char value)
+void wess_queue_command_15(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_800833B4);
+    wess_queue_track_change(handle, index, value, wess_apply_command_15);
 }
 
-void func_80083438(SequenceTrack *track, int value)
+void wess_apply_command_16(SequenceTrack *track, int value)
 {
     track->command[0] = 16;
     track->command[1] = value;
     field_800A7FD0[track->driver]->command16(track);
 }
 
-void func_80083490(int id, int index, unsigned char value)
+void wess_queue_command_16(int handle, int index, unsigned char value)
 {
-    func_800834BC(id, index, value, func_80083438);
+    wess_queue_track_change(handle, index, value, wess_apply_command_16);
 }

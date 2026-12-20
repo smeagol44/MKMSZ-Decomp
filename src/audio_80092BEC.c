@@ -1,6 +1,6 @@
 #include "audio_delay.h"
 
-AudioCommand *func_80092BEC(DelayCoefficients *coeff, int address, int frames, AudioCommand *cursor)
+AudioCommand *synth_filter_delay(DelayCoefficients *coeff, int address, int frames, AudioCommand *cursor)
 {
     AudioCommand *commands = cursor;
     PUT_COMMAND(commands, 0x08000000 | (address & 0xFFFF),

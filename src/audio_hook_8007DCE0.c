@@ -1,7 +1,7 @@
 extern void (*field_800A7FA0)(int, int);
 extern int field_800A7FA4;
 
-void func_8007DCE0(int value)
+void wess_report_bank_error(int error)
 {
-    if (field_800A7FA0) field_800A7FA0(field_800A7FA4, value);
+    if (field_800A7FA0) field_800A7FA0(field_800A7FA4, error);
 }

@@ -30,7 +30,7 @@ extern byte field_800C2458[];
 extern void func_8000D8DC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
-extern void func_8007F19C(int);
+extern void wess_stop_sequence(int);
 extern short g_stage_selector;
 extern void pickup_presentation_spawn(void);
 extern int raw_file_load(int id, void *dst);
@@ -128,7 +128,7 @@ void prison_run_passage_sequence(void)
         distance += step;
         controller_wait(2);
     } while (distance != 218);
-    func_8007F19C(0x6B);
+    wess_stop_sequence(0x6B);
     if (id == 0xE) {
         ARG(0) = 0xE1;
         ARG(1) = 0x11;
@@ -153,7 +153,7 @@ void prison_run_passage_sequence(void)
             distance += step;
             controller_wait(2);
         } while (distance != 218);
-        func_8007F19C(0x6B);
+        wess_stop_sequence(0x6B);
         field_802C1140 = 4;
         ARG(0) = 0x4C;
         ARG(1) = 0x12;

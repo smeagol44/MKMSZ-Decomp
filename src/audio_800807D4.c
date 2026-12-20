@@ -1,27 +1,27 @@
 #include "sequence.h"
 #include "audio_message.h"
 
-void func_800807D4(int mode)
+void wess_queue_global_resume(int restartVoices)
 {
     int count, active;
     SequenceSlot *slot;
 
-    if (func_8007DD88()) {
-        func_80083C3C();
+    if (wess_bank_loaded()) {
+        wess_enter_critical();
         count = field_800A8014;
-        active = sequence_state->active;
+        active = sequence_state->activeSlots;
         slot = sequence_state->slots;
         if (active) {
             while (count--) {
                 if (slot->active) {
-                    slot->bit4 = 1;
+                    slot->resumePending = 1;
                     if (!--active) break;
                 }
                 slot++;
             }
         }
-        func_800845D0(9);
-        func_80084628(&mode, 4);
-        func_80083C7C();
+        wess_append_opcode(WESS_MSG_RESUME_ALL);
+        wess_append_payload(&restartVoices, 4);
+        wess_leave_critical();
     }
 }

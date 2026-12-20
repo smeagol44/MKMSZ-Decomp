@@ -1,23 +1,23 @@
 #include "audio_events.h"
 
-void func_80085B6C(SequenceTrack *track)
+void wess_end_track(SequenceTrack *track)
 {
-    if (!track->bit5) {
-        if (track->bit2 && track->position >= 16) {
-            track->bit1 = 1;
-            track->command = track->field30;
-            track->command = func_80084860(track->command, &track->delta);
+    if (!track->reserved) {
+        if (track->loop && track->position >= 16) {
+            track->skipAdvance = 1;
+            track->command = track->stream;
+            track->command = wess_decode_delta(track->command, &track->delta);
         } else {
-            field_800A7FD0[track->driver]->dispatch(track);
+            field_800A7FD0[track->driver]->stopTrack(track);
         }
     } else {
-        if (track->bit2 && track->position >= 16) {
-            track->bit1 = 1;
-            track->command = track->field30;
-            track->command = func_80084860(track->command, &track->delta);
+        if (track->loop && track->position >= 16) {
+            track->skipAdvance = 1;
+            track->command = track->stream;
+            track->command = wess_decode_delta(track->command, &track->delta);
         } else {
-            field_800A7FD0[track->driver]->dispatch(track);
-            track->bit1 = 1;
+            field_800A7FD0[track->driver]->stopTrack(track);
+            track->skipAdvance = 1;
         }
     }
 }

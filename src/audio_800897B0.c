@@ -1,19 +1,19 @@
 #include "audio_synth.h"
 
-void func_800897B0(void *storage, SynthVoice *voice)
+void synth_stop_voice(void *storage, SynthVoice *voice)
 {
     Synth *synth = storage;
-    Link *update;
+    SynthUpdate *update;
     SynthFilter *filter;
 
     if (voice->unit) {
-        update = func_800892BC();
+        update = synth_take_update();
         if (update) {
             update->sample = synth->nextSample + voice->unit->delay;
-            update->type = 15;
+            update->type = SYNTH_STOP_VOICE;
             update->next = 0;
             filter = voice->unit->filter;
-            filter->param(filter, 3, update);
+            filter->param(filter, SYNTH_QUEUE_UPDATE, update);
         }
     }
 }

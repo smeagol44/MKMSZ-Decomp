@@ -1,16 +1,16 @@
 #include "audio_read.h"
-extern void func_80083048(int, int, byte, byte);
+extern void wess_apply_note_on(int, int, byte, byte);
 
-void func_80082FE8(void)
+void wess_receive_note_on(void)
 {
-    int value1;
-    int value2;
-    byte value3;
-    byte value4;
+    int handle;
+    int index;
+    byte key;
+    byte velocity;
 
-    func_800846D4(&value1, 4);
-    func_800846D4(&value2, 4);
-    func_800846D4(&value3, 1);
-    func_800846D4(&value4, 1);
-    func_80083048(value1, value2, value3, value4);
+    wess_read_payload(&handle, 4);
+    wess_read_payload(&index, 4);
+    wess_read_payload(&key, 1);
+    wess_read_payload(&velocity, 1);
+    wess_apply_note_on(handle, index, key, velocity);
 }
