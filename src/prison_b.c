@@ -33,7 +33,7 @@ extern void func_80035578(void), func_80037C80(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern void func_8005AA00(void);
 extern signed char func_800650EC(int);
-extern int func_800382DC(int, int);
+extern int scene_advance_from_source(int, int);
 
 #define DIST(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
 #define REC field_80111FF8[id]
@@ -54,7 +54,7 @@ static inline void push_back(Controller *pc, int x)
 
 /* Process (overlay_prison). args[6] is a slot: record id from field_802F2448,
    trigger index from field_802F2454, busy flag in field_802F26E8. Each frame
-   r = func_800382DC(id, 0x34) (hypothesis: an animation/state step of the
+   r = scene_advance_from_source(id, 0x34) (hypothesis: an animation/state step of the
    record). While r == 0x10 the record's x +-0x4C column removes enemy
    controllers 2..3 inside it (effect clone func_800604CC) or pushes them back
    (func_8004E904), and does the same to the player, who on a hit gets effect
@@ -79,7 +79,7 @@ void func_802EEF04(void)
     field_802F26E8[slot] = 1;
     field_800C2458[k] = 0;
     for (;;) {
-        r = func_800382DC(id, 0x34);
+        r = scene_advance_from_source(id, 0x34);
         if (r == 0x10) {
             for (n = 0; n < 2; n++) {
                 c = controller_find_masked(n + 2, 0xFFFF);
@@ -185,7 +185,7 @@ void func_802EEF04(void)
                 player_actor->phase = 0;
         }
         if (r >= 0x32) {
-            func_800382DC(id, 0x34);
+            scene_advance_from_source(id, 0x34);
             field_802F26E8[slot] = 0;
             func_80028564();
         }

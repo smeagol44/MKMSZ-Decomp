@@ -33,8 +33,8 @@ typedef struct {
     short field48, field4A, field4C, field4E;
     int field50;
 } Prim;
-extern Prim *func_8002018C(void);
-extern void func_8001EAE4(int);
+extern Prim *draw_peek_node(void);
+extern void draw_submit_by_texture(int);
 extern int func_80074FBC(int);
 extern int field_800C1248, field_802C1BA4, field_800BF304;
 extern int field_800A5FB0[];
@@ -262,7 +262,7 @@ void func_80073E74(byte *text, int x, int y, int spacing, byte *sheet)
 }
 
 /* Sets field_800C1248 = min(func_80074FBC(arg0), 9). When field_802C1BA4 is
-   nonzero, queues a four-vertex primitive (func_8002018C / func_8001EAE4(0),
+   nonzero, queues a four-vertex primitive (draw_peek_node / draw_submit_by_texture(0),
    as in scroll_panels.c) from (x - 160, y - 120) to (x - 160 + w, y - 114),
    w = min(field_802C1BA4 - field_800EEC22, 190), black on the first two
    vertices and (0x5A, 0xAA, 0x82) on the others, alpha 0xC0: a bar
@@ -284,7 +284,7 @@ void func_800750F0(int arg0, int x, int y)
     }
     if (field_802C1BA4 != 0) {
         z = field_800BF304;
-        p = func_8002018C();
+        p = draw_peek_node();
         p->field48 = 1;
         p->field4E = 2;
         p->field4 = 0;
@@ -305,7 +305,7 @@ void func_800750F0(int arg0, int x, int y)
         VERTEX(1, x1, y0);
         VERTEX(2, x1, y1);
         VERTEX(3, x0, y1);
-        func_8001EAE4(0);
+        draw_submit_by_texture(0);
     }
     for (i = 0; i < field_800C1248; i++) {
         offset = field_800EEC22 - 0x78;

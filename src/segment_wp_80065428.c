@@ -5,7 +5,7 @@ extern Controller *controller_clone_alloc(int type, Process entry);
 extern int raw_file_load(int id, void *dst);
 extern u32 arena_bump_alloc(u32 size);
 extern void func_80037CD0(int);
-extern void func_800380EC(void);
+extern void scene_play_frames_loop(void);
 extern void func_802EE34C(void);
 extern void func_800653B0(void);
 extern void func_802EDCE0(void);
@@ -52,7 +52,7 @@ void func_80065428(void)
     for (i = 0; i < field_8009A630; i++) {
         if (field_80111FF8[i].field3A > 0) {
             g_current_controller->args[6] = i;
-            controller_clone_alloc(0x15, func_800380EC);
+            controller_clone_alloc(0x15, scene_play_frames_loop);
         }
     }
     controller_clone_alloc(0x1E, func_802EE34C);

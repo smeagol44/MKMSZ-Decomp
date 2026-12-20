@@ -4,22 +4,22 @@
 /* Task 8B W1. Stage setup processes next to stage_start.c: they reset the
  * arena, load resources with raw_file_load and create the stage's first
  * actors and processes. Struct views are local observations. */
-extern void func_8001B928(void), func_8001C98C(void), func_80064930(void);
+extern void draw_begin_frame(void), func_8001C98C(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_80002DC8(byte *), func_80002DA8(byte *);
-extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
+extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
-extern void func_80063E70(int), func_80063E90(void);
-extern int func_80000A48(int);
+extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
+extern int display_wait_for_swap_idle(int);
 extern void func_8005BFB0(void), func_8004DBF0(void), func_80072800(void), func_80061678(void);
 extern void func_8007FCBC(signed char), func_8007FA70(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
-extern void func_80064788(void), func_80065668(void);
-extern void func_800710F0(void *);
-extern void func_80071088(void *);
+extern void scene_update_layer_origins(void), func_80065668(void);
+extern void transform_install_rotation(void *);
+extern void transform_install_translation(void *);
 extern short g_stage_selector, field_800C11F8;
 extern short field_800A5FA4, field_800A5FA6;
 extern u16 field_800EED78, field_800A5FA8, field_802ECE18;
@@ -82,7 +82,7 @@ typedef struct {
 } ActorScale;
 /* Observed: stage setup that sets stage_id 7, resets the arena, loads
  * resource files 0x40, 0x5D, 0x3F, 0x87, 0x3D, 0x3E, 0x41 and 0x3B, builds
- * the model table with func_80002588, creates the root and one scenery
+ * the model table with scene_link_tables, creates the root and one scenery
  * actor and starts the usual processes. The store order of the first block
  * is the one that reproduces the ROM schedule (see docs/task8b/W1.md). */
 void func_80011070(void)
@@ -108,8 +108,8 @@ void func_80011070(void)
     stage_id = 7;
     field_8009A914 = 2;
     field_8009A9C8 = 3;
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     field_802E6E44 = 0;
     texture_mode = 0;
     arena_hard_reset();
@@ -144,9 +144,9 @@ void func_80011070(void)
     raw_file_load(0x41, second);
     field_80111EA8 = (byte *)arena_bump_alloc(file_unpacked_size(0x3B));
     raw_file_load(0x3B, field_80111EA8);
-    func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
-    func_8001B928();
-    func_8001B928();
+    scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    draw_begin_frame();
+    draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     func_8000D080();
     probe = sizeof(Controller);
@@ -171,10 +171,10 @@ void func_80011070(void)
     func_800707FC(field_802C1798, 0);
     func_800707FC(field_800C2570, 0);
     field_800EEC20 = 0;
-    func_80070BA8(&view_matrix, field_8009A5F4);
-    func_80070D88(field_8009A604, &view_matrix);
-    func_800710F0(&view_matrix);
-    func_80071088(&view_matrix);
+    transform_set_translation(&view_matrix, field_8009A5F4);
+    transform_rotation_yxz(field_8009A604, &view_matrix);
+    transform_install_rotation(&view_matrix);
+    transform_install_translation(&view_matrix);
     field_802C1A04 = 1;
     for (i = 0; i < 32; i++) {
         g_current_controller->args[5] = (i / 2) << 5;
@@ -195,9 +195,9 @@ void func_80011070(void)
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = field_80111FF8;
     func_8002EC78();
-    func_80063E70(0);
-    controller_clone_alloc(0x15, func_80063E90);
-    controller_clone_alloc(0x15, func_80064788);
+    scene_publish_layer_offsets(0);
+    controller_clone_alloc(0x15, scene_animate_layer_actor);
+    controller_clone_alloc(0x15, scene_update_layer_origins);
     func_80065668();
     field_800EED78 = 4;
     field_802E6E4C = 0x40;
@@ -205,7 +205,7 @@ void func_80011070(void)
     field_802ECE18 = 2;
     palette_upload(field_800B182C, 0x100, 0x8A, 0);
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
-    func_80000A48(0);
+    display_wait_for_swap_idle(0);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, func_8005BFB0);
     controller_clone_alloc(0x17, func_8004DBF0);
@@ -244,8 +244,8 @@ void func_80011780(void)
     stage_id = 8;
     view_scale = 0x258;
     field_8009A9C8 = 0x1E;
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_8001C8D0();
     if (!field_802E72C8) {
         arena_hard_reset();
@@ -294,9 +294,9 @@ void func_80011780(void)
         field_802909AC = (byte *)arena_bump_alloc(file_unpacked_size(0x9A));
         raw_file_load(0x9A, field_802909AC);
     }
-    func_80002588(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
-    func_8001B928();
-    func_8001B928();
+    scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    draw_begin_frame();
+    draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     func_8000D080();
     field_800C11D8 = 0;
@@ -327,15 +327,15 @@ void func_80011780(void)
     field_80111E44[0] = player_actor->x - field_80111DF0[2] - (field_80111DF0[0] << 7);
     field_80111E44[1] = player_actor->y - field_8009A8E4 - field_80111DF0[3] - (field_80111DF0[1] << 7);
     field_80111E44[2] = player_actor->z - (view_scale << 8);
-    func_80063E70(0);
-    controller_clone_alloc(0x15, func_80063E90);
-    controller_clone_alloc(0x15, func_80064788);
+    scene_publish_layer_offsets(0);
+    controller_clone_alloc(0x15, scene_animate_layer_actor);
+    controller_clone_alloc(0x15, scene_update_layer_origins);
     saved = field_8009A630;
     first = (byte *)arena_bump_alloc(file_unpacked_size(0x59));
     raw_file_load(0x59, first);
     field_800C271C = (byte *)arena_bump_alloc(file_unpacked_size(0x5A));
     raw_file_load(0x5A, field_800C271C);
-    func_80002588(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
+    scene_link_tables(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, list);
     field_802C0DA0->render = 0x80;
@@ -357,7 +357,7 @@ void func_80011780(void)
         raw_file_load(0x2E, first);
         field_800C25C4 = (byte *)arena_bump_alloc(file_unpacked_size(0x2F));
         raw_file_load(0x2F, field_800C25C4);
-        func_80002588(first, 0, &field_801AE460, field_801AE680, field_802C1144);
+        scene_link_tables(first, 0, &field_801AE460, field_801AE680, field_802C1144);
         field_802C0DA0 = actor_alloc();
         actor_list_insert(field_802C0DA0, list);
         field_8009A630 = saved;

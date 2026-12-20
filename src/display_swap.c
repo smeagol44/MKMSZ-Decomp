@@ -1,7 +1,6 @@
-#include "actors.h"
+#include "display_task.h"
 
-typedef struct { int id; int flag; } PakSlot;
-extern PakSlot field_80111FE0[];
+extern FramebufferSlot field_80111FE0[];
 extern int D_80000300;
 extern int D_800A826C;
 extern int D_800A8270;
@@ -18,7 +17,7 @@ extern volatile int D_802E7298;
 extern volatile int D_802E7DAC;
 extern int field_8009A9D0;
 extern int field_800C1140;
-extern void func_800011C4(void);
+extern void display_request_schedule(void);
 extern void func_8008B120(int);
 extern void func_8008AC70(u32);
 extern void func_8008ADE0(void *);
@@ -26,7 +25,7 @@ extern int field_8009A540;
 extern int field_8009F6F0;
 extern int field_802909CC;
 
-void func_80000C5C(void)
+void display_swap_framebuffer(void)
 {
     int saved_ntsc, saved_mpal;
     int h_start, changed;
@@ -35,7 +34,7 @@ void func_80000C5C(void)
     int saved_y_scale;
     int saved_v_start;
     int slot;
-    PakSlot *buffer;
+    FramebufferSlot *buffer;
 
     slot = D_802E7DAC;
     D_802E7DAC = -1;
@@ -78,7 +77,7 @@ void func_80000C5C(void)
         func_8008B120(0);
     }
     /* Preserve the unchecked O32 slot arithmetic on the incoming index. */
-    buffer = (PakSlot *)((u32)field_80111FE0 + (u32)slot * sizeof(PakSlot));
-    func_8008ADE0((void *)buffer->id);
-    func_800011C4();
+    buffer = (FramebufferSlot *)((u32)field_80111FE0 + (u32)slot * sizeof(FramebufferSlot));
+    func_8008ADE0((void *)buffer->address);
+    display_request_schedule();
 }

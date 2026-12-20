@@ -1,39 +1,39 @@
-#include "actors.h"
-typedef struct { int id; int flag; } PakSlot;
-extern void func_80000F4C(void);
-extern void func_800011C4(void);
+#include "display_task.h"
+extern void display_schedule_sp_tasks(void);
+extern void display_request_schedule(void);
 extern int func_8007D3FC(void);
 extern int func_8008A850(void);
 extern int D_80000300;
 extern int field_8009A530;
 extern int D_8009A534;
-extern int D_8009A538;
+extern void *D_8009A538;
 extern void (*field_800B43C0)(void);
-extern PakSlot field_80111FE0[];
+extern FramebufferSlot field_80111FE0[];
 extern int D_802E7298;
 extern volatile int D_802ECCC0;
 
-void func_80000E24(void)
+void display_handle_frame_tick(void)
 {
-    int id;
+    u32 address;
     int slot;
 
     if (D_8009A534 != 0) {
-        D_8009A538 = D_8009A534;
+        D_8009A538 = (void *)(u32)D_8009A534;
         D_8009A534 = 0;
-        func_80000F4C();
+        display_schedule_sp_tasks();
     }
-    id = func_8008A850();
-    if (id == field_80111FE0[0].id)
+    /* An unknown framebuffer maps to -1. Release only on a change. */
+    address = func_8008A850();
+    if (address == field_80111FE0[0].address)
         slot = 0;
     else
-        slot = (id != field_80111FE0[1].id) ? -1 : 1;
+        slot = (address != field_80111FE0[1].address) ? -1 : 1;
     if (slot != D_802ECCC0) {
         if (D_802ECCC0 >= 0)
-            field_80111FE0[D_802ECCC0].flag = 1;
+            field_80111FE0[D_802ECCC0].available = 1;
         D_802ECCC0 = slot;
         D_802E7298 = -1;
-        func_800011C4();
+        display_request_schedule();
     }
     if (field_8009A530 != 0)
         D_8009A534 = func_8007D3FC();

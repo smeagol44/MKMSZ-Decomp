@@ -1,7 +1,7 @@
 #include "actors.h"
 #include "scene_trigger.h"
 extern void controller_wait(int);
-extern void func_8003823C(int);
+extern void scene_advance_frame(int);
 extern void func_80064D78(int);
 extern void func_80064EC8(int, int, int, void *);
 extern void func_80080D40(int value, void *record);
@@ -48,7 +48,7 @@ void wind_update_trigger_sound(void)
             if (counter++ >= 0x10)
                 counter = 1;
             for (i = 0; D_802F6074[i] != -1; i++)
-                func_8003823C(D_802F6074[i]);
+                scene_advance_frame(D_802F6074[i]);
         }
         controller_wait(2);
         if (wind_802F60A0) {

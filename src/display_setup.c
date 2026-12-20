@@ -1,19 +1,14 @@
+#include "display_task.h"
 #include "draw_queue.h"
 #include "thread_setup.h"
+#include "message_queue.h"
 
 typedef unsigned long long Ticks;
-typedef struct { int id; int flag; } PakSlot;
-typedef struct {
-    Thread *readers, *writers;
-    int valid, first, capacity;
-    void **messages;
-} Queue;
 extern int D_80000300;
 extern volatile int D_800EEC24, D_8010BD0C, D_80291C00, D_802E7298, D_802E7DAC, D_802ECCC0;
 extern byte *field_80112014;
 extern byte field_801AE420[], field_802C1970[], field_801AE688[];
-extern void func_80000A70(void *), func_80000B20(void *), func_800012EC(void), func_800018C0(void *);
-extern void func_8008ECA0(Queue *, void **, int);
+extern void display_event_thread(void *), display_timer_thread(void *), func_800012EC(void), func_800018C0(void *);
 extern void func_8008ABC0(Queue *, void *, u32);
 extern void func_8008F450(int, Queue *, void *);
 extern int func_8008F5C0(void *, Ticks, Ticks, Queue *, void *);
@@ -26,19 +21,19 @@ extern int field_80111DC4;
 extern byte initial_frame_4[16], initial_frame_8[16];
 extern void *field_80112018[], *field_801AE4C8[];
 extern byte field_80291C20[], field_802C19A0[], field_80300000[];
-extern PakSlot field_80111FE0[];
+extern FramebufferSlot field_80111FE0[];
 
-void func_8000060C(void)
+void display_setup_tasks(void)
 {
     int i;
-    for (i = 0; i < 2; i++) {
-        field_802C1B38[i].dl = (Gfx *)(field_80291C20 + i * 0x17800);
+    for (i = 0; i < DISPLAY_LIST_SLOTS; i++) {
+        field_802C1B38[i].dl = (Gfx *)(field_80291C20 + i * DISPLAY_LIST_STRIDE);
         field_802C1B38[i].f4 = (int)field_80112014;
-        field_802C1B38[i].active = 1;
+        field_802C1B38[i].available = 1;
     }
-    for (i = 0; i < 2; i++) {
-        field_80111FE0[i].id = (int)(field_80300000 + i * 0x25800);
-        field_80111FE0[i].flag = 1;
+    for (i = 0; i < FRAMEBUFFER_SLOTS; i++) {
+        field_80111FE0[i].address = (u32)(field_80300000 + i * FRAMEBUFFER_STRIDE);
+        field_80111FE0[i].available = 1;
     }
 
     D_80291C00 = -1;
@@ -51,15 +46,15 @@ void func_8000060C(void)
 
     func_800018C0(field_801AE688);
     func_8008ECA0((Queue *)field_802C1970, field_801AE4C8, 32);
-    func_8008F450(14, (Queue *)field_802C1970, (void *)5);
-    func_8008F450(4, (Queue *)field_802C1970, (void *)1);
-    func_8008F450(9, (Queue *)field_802C1970, (void *)2);
-    func_8008ABC0((Queue *)field_802C1970, (void *)3, 1);
+    func_8008F450(DISPLAY_EVENT_PRE_NMI, (Queue *)field_802C1970, (void *)DISPLAY_MSG_PRE_NMI);
+    func_8008F450(DISPLAY_EVENT_SP, (Queue *)field_802C1970, (void *)DISPLAY_MSG_SP_DONE);
+    func_8008F450(DISPLAY_EVENT_DP, (Queue *)field_802C1970, (void *)DISPLAY_MSG_DP_SYNC);
+    func_8008ABC0((Queue *)field_802C1970, (void *)DISPLAY_MSG_FRAME, 1);
 
-    func_8008ECD0(&field_800B6048, 4, func_80000A70, 0, initial_frame_4 + sizeof(initial_frame_4), 90);
+    func_8008ECD0(&field_800B6048, 4, display_event_thread, 0, initial_frame_4 + sizeof(initial_frame_4), 90);
     func_8008F660(&field_800B6048);
     if (D_80000300 == 0) {
-        func_8008ECD0(&field_800B7200, 8, func_80000B20, 0, initial_frame_8 + sizeof(initial_frame_8), 85);
+        func_8008ECD0(&field_800B7200, 8, display_timer_thread, 0, initial_frame_8 + sizeof(initial_frame_8), 85);
         func_8008F660(&field_800B7200);
         func_8008ECA0((Queue *)field_801AE420, field_80112018, 2);
         func_8008F5C0(field_802C19A0, 0, func_80098210(field_800A8FC0 * 16666, 1000000),

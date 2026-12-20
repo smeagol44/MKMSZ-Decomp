@@ -10,7 +10,7 @@ extern short field_8009FBE8, field_800BF286, field_801114EC;
 extern int field_800EEC1C;
 extern int field_80111E44[2];
 extern void func_80035FC0(void), func_80037CA0(void);
-extern int func_8003823C(int), func_80038488(int, int);
+extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void func_80081148(int), pickup_action(void);
@@ -66,7 +66,7 @@ void earth_run_later_lift_sequence(void)
         field_80111FF8[0x40A].initialX = field_80111FF8[0x40A].x;
         field_80111FF8[0x40A].initialY = field_80111FF8[0x40A].y;
         field_80111FF8[0x40A].initialZ = field_80111FF8[0x40A].z;
-        func_80038488(0x40A, 0x390);
+        scene_reverse_from_source(0x40A, 0x390);
         field_802E729C[32].y = 0xDE1;
         scene_trigger[12].active = 1;
         raised = (signed char)earth_802F5520;
@@ -79,7 +79,7 @@ void earth_run_later_lift_sequence(void)
         START_PAIR();
         for (i = 0; i < 15; i++) {
             for (j = 0; j < 4; j++)
-                func_8003823C(field_802F5974[j]);
+                scene_advance_frame(field_802F5974[j]);
         }
         scene_trigger[11].active = 1;
         field_800C2458[0x13] = 0;
@@ -116,7 +116,7 @@ void earth_run_later_lift_sequence(void)
         func_80064C18(0xCB, 0, 0x3F);
         for (i = 0; i < 15; i++) {
             for (j = 0; j < 4; j++)
-                func_8003823C(field_802F5974[j]);
+                scene_advance_frame(field_802F5974[j]);
             controller_wait(4);
         }
         controller_wait(60);

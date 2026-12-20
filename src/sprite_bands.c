@@ -5,11 +5,11 @@
 #include "sprite.h"
 
 extern int field_8009F714;
-extern void func_8002019C(byte (*)[4]), func_8001EBB8(int), func_8001EAE4(int);
-extern u32 func_8002018C(void);
+extern void draw_brighten_quad_rgb(byte (*)[4]), draw_prepend_node(int), draw_submit_by_texture(int);
+extern u32 draw_peek_node(void);
 
 #define START(which) { \
-    node = (DrawNode *)func_8002018C(); \
+    node = (DrawNode *)draw_peek_node(); \
     node->kind = which; \
     node->tiles = 0; \
     node->texture = p->texture; \
@@ -28,7 +28,7 @@ extern u32 func_8002018C(void);
 #define PROJECT(i, vx, vy, vs, vt) { \
     in[0] = vx; in[1] = vy; \
     if ((i) == 0) in[2] = p->pos[0][2]; \
-    func_80070ECC(in, out, &unused); \
+    transform_current_point(in, out, &unused); \
     depth = out[2]; \
     node->vertices[i].x = out[0]; \
     node->vertices[i].y = out[1]; \
@@ -38,17 +38,17 @@ extern u32 func_8002018C(void);
     COLOR(i, i) \
 }
 #define STRIP() { \
-    START(0) \
+    START(DRAW_TEXTURED_QUAD) \
     PROJECT(0, x, y, s, t) \
     PROJECT(1, x2, y, s2, t) \
     PROJECT(2, x2, y2, s2, t2) \
     PROJECT(3, x, y2, s, t2) \
-    func_8001EAE4(p->key + ((depth / 4) >> field_8009F714)); \
+    draw_submit_by_texture(p->key + ((depth / 4) >> field_8009F714)); \
 }
 
 /* Project each quad with the first corner's z. Only the last transformed
  * depth feeds the queue key. The third transform argument is unused. */
-void func_8001DC00(Sprite *p)
+void draw_project_sprite_bands(Sprite *p)
 {
     short in[4];
     int out[4], unused;
@@ -59,7 +59,7 @@ void func_8001DC00(Sprite *p)
     short width;
     int occupied;
 
-    func_8002019C(p->color);
+    draw_brighten_quad_rgb(p->color);
     tex = &textures[p->texture];
     width = tex->draw_w;
     span = p->pos[3][1] - p->pos[0][1];
@@ -129,7 +129,7 @@ void func_8001DC00(Sprite *p)
     COLOR(i, 0) \
 }
 #define RECTANGLE() { \
-    START(2) \
+    START(DRAW_TEXTURED_RECT) \
     if (s < s2) { min_s = s; max_s = s2; } \
     else { min_s = s2; max_s = s; } \
     if (t < t2) { min_t = t; max_t = t2; } \
@@ -138,10 +138,10 @@ void func_8001DC00(Sprite *p)
     SET(1, x2, y2, max_s, max_t) \
     SET(2, 0, 0, s, t) \
     SET(3, 0, 0, ds, dt) \
-    func_8001EBB8(p->key); \
+    draw_prepend_node(p->key); \
 }
 
-void func_8001E578(Sprite *p)
+void draw_sprite_rect_bands(Sprite *p)
 {
     DrawNode *node;
     int i, limit, bands, step, height, width;
@@ -149,7 +149,7 @@ void func_8001E578(Sprite *p)
     Texture *tex;
     short min_s, max_s, min_t, max_t;
 
-    func_8002019C(p->color);
+    draw_brighten_quad_rgb(p->color);
     tex = &textures[p->texture];
     if (tex->draw_w == 256) width = 256;
     else if (tex->width == 256 || !(width = (tex->width >> 8) & 255)) width = tex->draw_w;

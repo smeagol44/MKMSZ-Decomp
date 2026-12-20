@@ -1,7 +1,7 @@
 /* Resident signed division helper, two o32 register pairs. */
 extern long long func_800980A0(long long numerator, long long denominator);
 
-int func_80037944(int square)
+int vector_length_estimate(int square)
 {
     long long estimate = 1;
     /* The initial subtraction is a word operation before sign extension. */

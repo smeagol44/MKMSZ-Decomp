@@ -25,14 +25,14 @@ extern int field_802E6E44;
 extern int field_802E82AC;
 extern void func_80002DC8(byte *);
 extern void func_8000D080(void);
-extern void func_8001B928(void);
+extern void draw_begin_frame(void);
 extern void func_8001C98C(void);
 extern void func_800649F8(void);
 extern int file_unpacked_size(int i);
 extern void func_800707CC(int x, int y, int size);
 extern void func_800707EC(void *info);
-extern void func_80071088(void *);
-extern void func_800710F0(void *arg);
+extern void transform_install_translation(void *);
+extern void transform_install_rotation(void *arg);
 extern void palette_upload(byte *source, int countWord, short id, short mode);
 extern int raw_file_load(int id, void *dst);
 extern int stage_id;
@@ -43,7 +43,7 @@ extern Transform view_matrix;
 
 extern int D_800C1F64;
 extern volatile u16 field_800BF2EE;
-extern void func_8001D520(int index, int layer);
+extern void glyph_draw_at_cursor(int index, int layer);
 extern void presentation_setup(int x, int y, int arg);
 extern byte *field_8009AEC8[], *field_8009AF30, field_800AA158[];
 extern byte field_802E7DC9;
@@ -81,7 +81,7 @@ void func_8000D468(void)
         if (selection > 24) selection = 0;
         D_800C1F64 = selection;
         presentation_setup(80, 20, 1);
-        func_8001D1BC(field_800AA158);
+        glyph_draw_fixed_text(field_800AA158);
         next = field_8009AEC8;
         y = 40;
         x = 24;
@@ -89,10 +89,10 @@ void func_8000D468(void)
         while (*next) {
             label = *next++;
             presentation_setup(x, y, 1);
-            func_8001D1BC(label);
+            glyph_draw_fixed_text(label);
             if (i == selection) {
                 presentation_setup(x - 22, y - 3, 1);
-                func_8001D520(frame + 0x352, 0x1C2);
+                glyph_draw_at_cursor(frame + 0x352, 0x1C2);
             }
             i++;
             y += 12;
@@ -122,8 +122,8 @@ void func_8000D6B0(void)
     field_8009A914 = 2;
     field_8009A9D0 = 0;
     field_8009A9C8 = 0x1E;
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     field_802E6E44 = 0;
     texture_mode = 0;
     arena_cursor_reset();
@@ -138,16 +138,16 @@ void func_8000D6B0(void)
     /* Preserve the stock 32-bit address sum, including wraparound. */
     offset = (u32)field_800B15D8;
     palette_upload((byte *)((u32)field_80291C10 + offset), 0x100, 0x1C2, 0);
-    func_8001B928();
-    func_8001B928();
+    draw_begin_frame();
+    draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
     func_8000D080();
     field_800EEB8C = field_80112014;
     func_800707EC(info);
-    func_80070BA8(&view_matrix, field_8009A5F4);
-    func_80070D88(field_8009A604, &view_matrix);
-    func_800710F0(&view_matrix);
-    func_80071088(&view_matrix);
+    transform_set_translation(&view_matrix, field_8009A5F4);
+    transform_rotation_yxz(field_8009A604, &view_matrix);
+    transform_install_rotation(&view_matrix);
+    transform_install_translation(&view_matrix);
     field_802C1A04 = 1;
     active_actors = field_802C0DA0 = actor_alloc();
     field_802E82AC = 0;

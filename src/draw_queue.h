@@ -4,7 +4,14 @@
 #include "actors.h"
 
 typedef struct { u32 w0, w1; } Gfx;
-typedef struct { Gfx *dl; int f4, f8, active, f10; } DrawBuffer;
+typedef struct {
+    Gfx *dl;
+    int f4;
+    int command_bytes;
+    int available;
+    int f10;
+} DrawBuffer;
+typedef char check_draw_buffer[sizeof(void *) != 4 || sizeof(DrawBuffer) == 0x14 ? 1 : -1];
 extern DrawBuffer field_802C1B38[];
 extern Gfx *D_802C18F0;
 
@@ -12,6 +19,22 @@ typedef struct {
     short x, y, z, pad, s, t;
     byte r, g, b, a;
 } DrawVertex;
+
+/* The cursor points at writable storage even when submission is full.
+ * Producers can populate the last slot but never link it into a bucket. */
+enum {
+    DRAW_NODES_PER_SLOT = 1000,
+    DRAW_SUBMIT_LIMIT = DRAW_NODES_PER_SLOT - 1,
+    DRAW_BUCKET_MASK = 0x3FF,
+    DRAW_RGB_UNITY = 128
+};
+
+/* Indices into the dispatch table at 8009F708. */
+enum {
+    DRAW_TEXTURED_QUAD = 0,
+    DRAW_UNTEXTURED_QUAD = 1,
+    DRAW_TEXTURED_RECT = 2
+};
 
 typedef struct DrawNode {
     struct DrawNode *next;
@@ -24,6 +47,10 @@ typedef struct DrawNode {
 
 typedef char check_draw_node[sizeof(DrawNode) == 0x58 ? 1 : -1];
 extern DrawNode field_802D0E40[];
+extern DrawNode *field_802C1BB8;
+extern int field_802E8234;
+
+void draw_scale_node_rgb(DrawNode *node);
 extern void (*field_8009F708[])(DrawNode *);
 
 #endif

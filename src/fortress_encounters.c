@@ -16,7 +16,7 @@ extern byte field_802C1B64;
 extern short field_802E6E54;
 extern byte *field_802E7DC4, *field_802E83E4;
 extern void func_8000D8DC(void);
-extern int func_800382DC(int, int), func_80038488(int, int);
+extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern void func_80063BB4(void);
 extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
@@ -87,8 +87,8 @@ void fortress_run_three_encounters(void)
                 install_action(g_player_controller, pickup_action);
                 func_80064C18(0x1F1, 0, SOUND_ARG);
                 for (frame = 1; frame < LIMIT; frame++) {
-                    func_80038488(ROOM.first, ROOM.first_source);
-                    func_80038488(ROOM.second, ROOM.second_source);
+                    scene_reverse_from_source(ROOM.first, ROOM.first_source);
+                    scene_reverse_from_source(ROOM.second, ROOM.second_source);
                     controller_wait(2);
                 }
                 func_80064C18(0x1F2, 0, SOUND_ARG);
@@ -111,8 +111,8 @@ void fortress_run_three_encounters(void)
                 controller_clone_alloc(0x70, func_80071500);
                 field_800EEC1C = 0;
             } else {
-                func_800382DC(ROOM.first, ROOM.first_source);
-                func_800382DC(ROOM.second, ROOM.second_source);
+                scene_advance_from_source(ROOM.first, ROOM.first_source);
+                scene_advance_from_source(ROOM.second, ROOM.second_source);
             }
 
             g_stage_selector = i + 2;
@@ -196,8 +196,8 @@ void fortress_run_three_encounters(void)
             func_80064C18(0x1F0, 0, SOUND_ARG);
             func_80064C18(0x1F1, 0, SOUND_ARG);
             for (frame = 1; frame < LIMIT; frame++) {
-                func_800382DC(ROOM.first, ROOM.first_source);
-                func_800382DC(ROOM.second, ROOM.second_source);
+                scene_advance_from_source(ROOM.first, ROOM.first_source);
+                scene_advance_from_source(ROOM.second, ROOM.second_source);
                 controller_wait(2);
             }
         }

@@ -38,7 +38,7 @@ extern short field_802C1A04;
 extern int embedded_image_decode_dispatch(byte *p);
 extern void func_80036964(void);
 extern void func_80037CD0(int);
-extern void func_800380EC(void);
+extern void scene_play_frames_loop(void);
 extern void func_800649F8(void);
 extern void func_80064AA4(int, int);
 extern void func_80064AD4(int, u32);
@@ -131,7 +131,7 @@ void func_80065668(void)
         for (i = 0; i < field_8009A630; i++) {
             if (field_80111FF8[i].field3A > 0) {
                 g_current_controller->args[6] = i;
-                controller_clone_alloc(0x15, func_800380EC);
+                controller_clone_alloc(0x15, scene_play_frames_loop);
             }
         }
         if (D_80291C04 > 0) {

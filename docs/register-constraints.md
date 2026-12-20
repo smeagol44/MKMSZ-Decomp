@@ -34,9 +34,9 @@ remain separate checks.
 
 | Entry | Source | Bindings and operands | Reason |
 |---|---|---|---|
-| global/800009AC | [func_800009AC](../src/display_submit.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
-| global/80000C5C | [func_80000C5C](../src/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
-| global/80002588 | [func_80002588](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
+| global/800009AC | [display_submit_list](../src/display_submit.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
+| global/80000C5C | [display_swap_framebuffer](../src/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
+| global/80002588 | [scene_link_tables](../src/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
 | global/80002DC8 | [func_80002DC8](../src/texture_table.c) | `cursor=$16 size=$3 :"=r"(cursor) mid=$3 ::"r"(low) slotWidth=$17 extra=$7 :"=r"(slotWidth):"0"(slotWidth)` | State. The first image overwrites s0 in every stock table. Reuse v1 across flag and size calculations. Keep the low field early, the width across the branch and the fourth slot argument in a3. |
 | global/8000322C | [embedded_image_decode_dispatch](../src/image_dispatch.c) | `tmp=$2 start=$17 :"=r"(start) :::"memory" :::"memory"` | State. Capture s1 before the tag check. Only an unsupported tag returns it. Use v0 for the cursor load. Keep the two alignment stores on separate paths. |
 | global/80003428 | [embedded_image_type4_decode](../src/stream_type4.c) | `flags=$11 :"=r"(data):"0"(data) :"=r"(flags):"0"(flags)` | Lifetime. Keep separate initialized payload and flag cursors before parsing. |
@@ -47,12 +47,12 @@ remain separate checks.
 | global/800155C0 | [func_800155C0](../src/input_history.c) | `other=$3 actor=$2 requests=$4 volatile:::"memory" stamp=$4` | Lifetime. Reuse v0 for the two actors. Keep the other controller, request base and timestamp destination in the selected registers. Order the input store before the mode test. |
 | global/80015950 | [func_80015950](../src/retrace_input.c) | `previous=$9 arg=$4 now=$6 hi=$3 sample=$2 ::"r"(arg) ::"r"(sample) ::"r"(now)` | Lifetime. Keep the poll argument live across division and preserve separate pad samples. |
 | global/80017F80 | [func_80017F80](../src/actor_update.c) | `scaled=$2 shift=$5 dy=$19 :"=m"(floor) ::"r"(screen) ::"r"(screen)` | State. Preserve sp+98 when the helper skips the Y write. Keep both packed screen pairs live. |
-| global/80019C24 | [func_80019C24](../src/scene_tree.c) | `payload=$18 :"=r"(payload) :::"memory"` | State. Keep incoming s2 through tree descent and preserve it until projection. Order both halfword stores before reloading flags. |
-| global/8001A3B0 | [func_8001A3B0](../src/scene_vertices.c) | `:"=r"(t):"0"(t) ::"r"(i),"r"(iz)` | Lifetime. Keep the translation base intact and retain the loop index and truncated depth together before the three stores. |
-| global/8001A60C | [func_8001A60C](../src/scene_layers.c) | `i=$21 incoming=$19 one=$30 :"=r"(incoming):"r"(i),"r"(one):"memory" :"=r"(q):"0"(q) col=$2 col=$2 col=$2` | State. Capture incoming s3 before the first selector. Keep the layer index and constant early, separate the piece cursor from its header, and reload each color in v0. |
-| global/8001ACF4 | [func_8001ACF4](../src/scene_clipped.c) | `::"r"(points),"r"(a),"m"(a->x),"m"(a->y),"m"(a->z) ::"r"(xmin),"m"(f->corners[1].value) ::"r"(xmin) :::"memory" :::"memory" :::"memory" :::"memory" ::"r"(za)` | Lifetime. Keep the projection and partial horizontal bounds through the header stores. Order the second alpha store after blue and retain the first depth pair. |
-| global/8001D1BC | [func_8001D1BC](../src/glyph_text.c) | `w=$16 next=$2` | Allocation. Keep the unsigned glyph width in the index register and share the cursor write across both paths. |
-| global/8002019C | [func_8002019C](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
+| global/80019C24 | [scene_draw_camera_leaf](../src/scene_tree.c) | `payload=$18 :"=r"(payload) :::"memory"` | State. Keep incoming s2 through tree descent and preserve it until projection. Order both halfword stores before reloading flags. |
+| global/8001A3B0 | [scene_project_vertices](../src/scene_vertices.c) | `:"=r"(t):"0"(t) ::"r"(i),"r"(iz)` | Lifetime. Keep the translation base intact and retain the loop index and truncated depth together before the three stores. |
+| global/8001A60C | [scene_draw_layer_sprites](../src/scene_layers.c) | `i=$21 incoming=$19 one=$30 :"=r"(incoming):"r"(i),"r"(one):"memory" :"=r"(q):"0"(q) col=$2 col=$2 col=$2` | State. Capture incoming s3 before the first selector. Keep the layer index and constant early, separate the piece cursor from its header, and reload each color in v0. |
+| global/8001ACF4 | [scene_emit_clipped_faces](../src/scene_clipped.c) | `::"r"(points),"r"(a),"m"(a->x),"m"(a->y),"m"(a->z) ::"r"(xmin),"m"(f->corners[1].value) ::"r"(xmin) :::"memory" :::"memory" :::"memory" :::"memory" ::"r"(za)` | Lifetime. Keep the projection and partial horizontal bounds through the header stores. Order the second alpha store after blue and retain the first depth pair. |
+| global/8001D1BC | [glyph_draw_fixed_text](../src/glyph_text.c) | `w=$16 next=$2` | Allocation. Keep the unsigned glyph width in the index register and share the cursor write across both paths. |
+| global/8002019C | [draw_brighten_quad_rgb](../src/color_scale.c) | `scale=$6 full=$8 p=$5` | Allocation. Color cursor, scale and full-scale constant. |
 | global/800228B8 | [func_800228B8](../src/scroll_panels.c) | `flags=$3` | Allocation. Materialize the draw mode in v1 for the call to 80020384. No incoming value or cross-call lifetime. |
 | global/80024650 | [actor_list_insert](../src/actors.c) | `volatile:::"memory"` | Lifetime. Keep both layer loads in the nonempty loop body. No fixed register, emitted instruction or incoming state. |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
@@ -73,7 +73,7 @@ remain separate checks.
 | global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
 | global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |
 | global/800625DC | [func_800625DC](../src/segment_wp_800625dc.c) | `offset=$4` | Allocation. Palette offset 0x8738 before texture acquisition. |
-| global/80063E70 | [func_80063E70](../src/segment_wp_80063e70.c) | `s=$4` | Allocation. Destination for the volatile stage read even though its result is discarded. |
+| global/80063E70 | [scene_publish_layer_offsets](../src/segment_wp_80063e70.c) | `s=$4` | Allocation. Destination for the volatile stage read even though its result is discarded. |
 | global/80065668 | [func_80065668](../src/debug_opponent.c) | `payload=$2 idx=$4 offset=$3` | Allocation. Keep entry index, byte offset and payload distinct. |
 | global/80065E00 | [decode_fighter_image_blocks](../src/fighter_decoder.c) | `temp=$2` | Allocation. Reuse v0 for block count and stride arithmetic. |
 | global/800665D0 | [func_800665D0](../src/encounter_overlap.c) | `other=$4 offset=$2` | Allocation. Other actor and signed X offset for box endpoints. |

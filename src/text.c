@@ -1,12 +1,10 @@
-typedef unsigned char byte;
-typedef struct { unsigned short width; byte pad[14]; } Glyph;
+#include "glyph_text.h"
 extern unsigned short width_space;
 extern unsigned short width_comma;
 extern unsigned short width_dash;
 extern unsigned short width_dot;
 extern unsigned short width_apostrophe;
 extern unsigned short width_question;
-extern Glyph glyphs[];
 
 /* High byte of the texture width. Space alone uses an unsigned width
  * and omits the inter-character adjustment. GCC swaps the character
@@ -27,7 +25,7 @@ int text_width(signed char *text, int spacing)
         else {
             if (c >= '0' && c <= '9') i = c + 0x3BC;
             else i = c + 0x391;
-            total += (signed char)(glyphs[i].width >> 8) + spacing;
+            total += (signed char)(glyphs[i].packed_width >> 8) + spacing;
         }
     }
     return total;

@@ -1,20 +1,20 @@
 #include "draw_queue.h"
 extern u16 field_800C1F80[];
-extern void func_8001D754(void *);
 
-void func_8001EC20(void)
+void draw_emit_buckets(void)
 {
-    DrawNode *p;
-    int i;
+    DrawNode *node;
+    int bucket;
 
-    if (field_800C1F80[0] != 0x80) {
-        for (i = 0x3FF; i >= 0; i--) {
-            for (p = field_802D0E40[i].next; p != 0; p = p->next)
-                func_8001D754(p);
+    /* Complete the optional brightness pass before any commands are emitted. */
+    if (field_800C1F80[0] != DRAW_RGB_UNITY) {
+        for (bucket = DRAW_BUCKET_MASK; bucket >= 0; bucket--) {
+            for (node = field_802D0E40[bucket].next; node != 0; node = node->next)
+                draw_scale_node_rgb(node);
         }
     }
-    for (i = 0x3FF; i >= 0; i--) {
-        for (p = field_802D0E40[i].next; p != 0; p = p->next)
-            field_8009F708[p->kind](p);
+    for (bucket = DRAW_BUCKET_MASK; bucket >= 0; bucket--) {
+        for (node = field_802D0E40[bucket].next; node != 0; node = node->next)
+            field_8009F708[node->kind](node);
     }
 }

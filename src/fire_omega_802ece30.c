@@ -17,7 +17,7 @@ extern int embedded_image_decode_dispatch(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
-extern void func_80037CD0(int), func_8003BAF0(void);
+extern void func_80037CD0(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
 extern void func_802EDCE0(void), func_802EE210(void), fire_scan_scene_triggers(void);
 extern void func_802EF930(void), func_802EEF98(void), func_802EF538(void);
@@ -136,7 +136,7 @@ void fire_setup_stage_processes(void)
     g_current_controller->arg0 = (int)field_802F1768;
     controller_clone_alloc(0x1E, func_802EE210);
     controller_clone_alloc(0x1F, fire_scan_scene_triggers);
-    controller_clone_alloc(0x20, func_8003BAF0);
+    controller_clone_alloc(0x20, view_blend_process);
     controller_clone_alloc(0x21, func_802EF930);
     controller_clone_alloc(0x22, func_802EEF98);
     controller_clone_alloc(0x23, func_802EF538);

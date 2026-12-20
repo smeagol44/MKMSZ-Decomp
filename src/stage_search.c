@@ -1,6 +1,6 @@
 #include "path_spline.h"
 
-extern int func_80071498(unsigned int);
+extern int sqrt_unsigned_via_float(unsigned int);
 
 #define SQR(x) ((u32)(x) * (x))
 
@@ -38,7 +38,7 @@ int func_8002732C(Path *path, Actor *actor, Controller *c, int id)
 
         left = SQR((u32)(actor->x >> 8) - startX) + SQR((u32)(actor->z >> 8) - startZ);
         right = SQR((u32)(actor->x >> 8) - endX) + SQR((u32)(actor->z >> 8) - endZ);
-        if (func_80071498(left) < func_80071498(right))
+        if (sqrt_unsigned_via_float(left) < sqrt_unsigned_via_float(right))
             high = (int)((u32)high + low) >> 1;
         else
             low = (int)((u32)high + low) >> 1;

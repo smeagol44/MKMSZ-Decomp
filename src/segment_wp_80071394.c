@@ -1,14 +1,16 @@
 extern int field_800A4E30[];
 
-int func_80071394(int x)
+/* Search positive Q12 tangent thresholds. At and beyond the last
+ * threshold, even a negative slope returns the positive quarter turn. */
+int angle_from_q12_slope(int slope)
 {
-    int a;
+    int magnitude;
     int i;
 
-    a = x < 0 ? -x : x;
+    magnitude = slope < 0 ? -slope : slope;
     for (i = 1; i < 0x400; i++) {
-        if (a < field_800A4E30[i]) {
-            if (x >= 0)
+        if (magnitude < field_800A4E30[i]) {
+            if (slope >= 0)
                 return i - 1;
             return 1 - i;
         }

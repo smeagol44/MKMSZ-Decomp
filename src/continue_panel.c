@@ -19,14 +19,14 @@ extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
 extern void func_80001F0C(void), func_8000D080(void), func_800144E8(void), func_80016080(void);
-extern void func_8001D3F0(int, int), func_8001D520(int, int);
+extern void func_8001D3F0(int, int), glyph_draw_at_cursor(int, int);
 extern void func_800615D8(short), func_800615FC(void), func_8007F548(void);
 extern int palette_acquire(byte *, short, short);
 extern void presentation_setup(int, int, int);
 
 #define LINE(x, y, data) \
     presentation_setup(x, y, 2); \
-    func_8001D1BC(data)
+    glyph_draw_fixed_text(data)
 
 void func_80035578(void)
 {
@@ -80,7 +80,7 @@ void func_80035578(void)
                 if ((previous & 0x1000) && (changed & 0x1000))
                     selected ^= 1;
                 LINE(0x64, 0x60, field_800AD4A4);
-                func_8001D520(0x346, 0x1C1);
+                glyph_draw_at_cursor(0x346, 0x1C1);
                 presentation_setup(0xE8, 0x60, 2);
                 func_8001D3F0(countdown, 1);
                 LINE(0x90, 0x72, field_800AD4B0);
@@ -91,7 +91,7 @@ void func_80035578(void)
                     presentation_setup(0x7E - offsets.x[frame >> 1], 0x70, 2);
                 else
                     presentation_setup(0x7E - offsets.x[frame >> 1], 0x82, 2);
-                func_8001D520((frame >> 1) + 0x30C, palette);
+                glyph_draw_at_cursor((frame >> 1) + 0x30C, palette);
                 if ((++frame >> 1) >= 9)
                     frame = 0;
                 if (frames++ >= 30) {

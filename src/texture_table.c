@@ -2,7 +2,7 @@
 #include "texture_table.h"
 #include "resource_calls.h"
 
-extern int func_80000A48(int unused);
+extern int display_wait_for_swap_idle(int unused);
 extern short g_stage_selector;
 extern int palette_mode;
 extern int stage_id;
@@ -127,7 +127,7 @@ void func_80002DC8(byte *table)
         else
             func_8001C0AC((short)slotWidth, slotHeight, slot, extra, middle, high);
     }
-    func_80000A48(0);
+    display_wait_for_swap_idle(0);
     palette_mode = 0;
     texture_mode = saved;
 }

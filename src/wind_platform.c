@@ -19,8 +19,8 @@ extern RegionPair field_802F5F24[], field_802F5F38[], field_802F5F4C[], field_80
 extern RegionPair field_802F5F74[], field_802F5F88[], field_802F5F9C[], field_802F5FB0[];
 extern RegionPair field_802F5FC4[], field_802F5FD8[];
 extern int func_80015FD8(int limit);
-extern int func_8003823C(int id);
-extern int func_800382DC(int id, int other);
+extern int scene_advance_frame(int id);
+extern int scene_advance_from_source(int id, int other);
 extern void func_80064C18(int slot, int arg, int value);
 
 #define REGION(j) field_80111FF8[pairs[j].index]
@@ -104,7 +104,7 @@ void func_802EFEC8(void)
     if (g_current_controller->args[6] == 0) {
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
-                func_8003823C(pairs[j].index);
+                scene_advance_frame(pairs[j].index);
             field_800C2568[platform].field4 += step;
             step += 42;
             controller_wait(2);
@@ -112,7 +112,7 @@ void func_802EFEC8(void)
     } else {
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
-                func_800382DC(pairs[j].index, pairs[j].arg);
+                scene_advance_from_source(pairs[j].index, pairs[j].arg);
             field_800C2568[platform].field4 += step;
             step += 42;
             controller_wait(2);

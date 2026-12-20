@@ -2,8 +2,6 @@
 #include "draw_queue.h"
 #include "upload_queue.h"
 
-extern DrawNode *field_802C1BB8;
-extern int field_802E8234;
 extern int field_8009F6F4[];
 extern byte field_8009F704[];
 
@@ -27,7 +25,7 @@ extern byte field_8009F704[];
     OUT(i).a = alpha;                               \
 } while (0)
 
-void func_8001ACF4(SceneObject *o, int shift, byte *tiles, u32 payload)
+void scene_emit_clipped_faces(SceneObject *o, int shift, byte *tiles, u32 payload)
 {
     Projected *points = (Projected *)payload;
     SceneFace *f = o->faces;
@@ -56,7 +54,7 @@ void func_8001ACF4(SceneObject *o, int shift, byte *tiles, u32 payload)
          * while comparing the partial horizontal bounds. */
         __asm__("" : : "r"(points), "r"(a), "m"(a->x), "m"(a->y), "m"(a->z));
         __asm__("" : : "r"(xmin), "m"(f->corners[1].value));
-        node->kind = 0;
+        node->kind = DRAW_TEXTURED_QUAD;
         if (b->sx < xmin) xmin = b->sx;
         if (b->sx > xmax) xmax = b->sx;
         dx2 = c->sx - a->sx;
@@ -104,8 +102,8 @@ void func_8001ACF4(SceneObject *o, int shift, byte *tiles, u32 payload)
         /* The walker passes one or the stock shift at 8009F718. */
         key = layer + ((za + zc + zd) >> 4 >> shift);
         /* The free node is already filled, even at the queue limit. */
-        if (field_802E8234 < 999) {
-            key &= 0x3FF;
+        if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+            key &= DRAW_BUCKET_MASK;
             p = &field_802D0E40[key];
             while (p->next) {
                 if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {

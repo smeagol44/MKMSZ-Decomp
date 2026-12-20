@@ -13,7 +13,7 @@ void func_8000D8DC(void)
     field_800C255A = 1;
     do {
         presentation_setup(220, 20, 1);
-        func_8001D1BC((byte *)field_8009AF38);
+        glyph_draw_fixed_text((byte *)field_8009AF38);
         controller_wait(2);
     } while (field_800C255A);
     func_80028564();
@@ -24,10 +24,10 @@ void func_800144E8(void)
     field_8009A9D0 = 1;
     func_800615D8(128);
     presentation_setup(115, 110, 1);
-    func_8001D1BC((byte *)field_8009AF38);
+    glyph_draw_fixed_text((byte *)field_8009AF38);
     controller_wait(2);
     presentation_setup(115, 110, 1);
-    func_8001D1BC((byte *)field_8009AF38);
+    glyph_draw_fixed_text((byte *)field_8009AF38);
     controller_wait(2);
     func_8001C98C();
     func_80014308();

@@ -1,9 +1,9 @@
 #include "draw_queue.h"
 extern volatile int D_8010BD0C, D_80291C00;
-extern void func_800011C4(void);
+extern void display_request_schedule(void);
 extern u32 field_802C19D0;
 
-void func_800009AC(void)
+void display_submit_list(void)
 {
     int source_index;
     register int size_index __asm__("$5");
@@ -19,6 +19,6 @@ void func_800009AC(void)
     size = (u32)D_802C18F0 - (u32)start->dl;
     D_8010BD0C = D_80291C00;
     D_80291C00 = -1;
-    field_802C1B38[size_index].f8 = size;
-    func_800011C4();
+    field_802C1B38[size_index].command_bytes = size;
+    display_request_schedule();
 }

@@ -7,7 +7,7 @@ extern int stage_id;
 extern Actor *active_actors;
 extern byte *field_801AF418;
 
-void func_80063E90(void)
+void scene_animate_layer_actor(void)
 {
     Actor *a;
     byte *base;

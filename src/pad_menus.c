@@ -4,7 +4,7 @@
 /* Task 8B W4: pad-driven menu screens in the resident segment around
    80075000-80077400. Each screen loops on controller_wait, reads the pad word
    field_800BF2EE (rising edges against the previous frame), draws a backdrop
-   of four func_80073CEC tiles and text lines through func_8001CA88, and
+   of four func_80073CEC tiles and text lines through glyph_draw_aligned_text, and
    reports the cursor to its controller (fields 0x6F4-0x6FC). What the screens
    are (options, code entry) is a hypothesis from their behaviour. */
 
@@ -22,7 +22,7 @@ extern byte field_800B24E0[], field_800AEBD8[];
 extern byte *field_800AEBB4[9];
 extern byte field_800AE9B8[], field_800AEA84[], field_800AEB34[], field_800AEB44[];
 extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
-extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void func_80073CEC(byte *, int, int, int, int);
 extern void func_800762BC(void);
 extern void func_8007FA70(signed char), func_8007FCBC(signed char), func_8007FF14(signed char);
@@ -87,7 +87,7 @@ typedef struct {
 } NameTable16;
 
 extern int palette_acquire(byte *, short, short);
-extern void presentation_setup(int, int, int), func_8001D520(int, int);
+extern void presentation_setup(int, int, int), glyph_draw_at_cursor(int, int);
 extern byte field_800B26E8[];
 
 typedef struct { short xy[6][2]; } Spots6;
@@ -129,13 +129,13 @@ void func_80076088(void)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
-        func_8001CA88(field_800AEA08, 160, 50, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEA1C, 160, 65, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEA2C, 160, 80, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEA38, 160, 95, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEA4C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE948, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AEA08, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEA1C, 160, 65, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEA2C, 160, 80, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEA38, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEA4C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         if (PRESSED(1)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             return;
@@ -251,29 +251,29 @@ void func_800766BC(Controller *self)
                 return;
             }
         }
-        func_8001CA88(field_800AEAA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AEAA8, 160, 20, 1, field_800B22B8, 0x320, 1);
         if (sel == 0 && editing) {
-            func_8001CA88(field_800AEB10, 160, 70, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB10, 160, 70, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB10, 160, 70, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB10, 160, 70, 1, field_800B15B0, 0x3DF, 1);
         }
         if (sel == 1 && editing) {
-            func_8001CA88(field_800AEB1C, 160, 110, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB1C, 160, 110, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB1C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB1C, 160, 110, 1, field_800B15B0, 0x3DF, 1);
         }
         if (sel == 2 && editing) {
-            func_8001CA88(field_800AEB24, 160, 150, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB24, 160, 150, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB24, 160, 150, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB24, 160, 150, 1, field_800B15B0, 0x3DF, 1);
         }
-        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         name = names.e[field_800A5FA8];
-        func_8001CA88(name, 160, 85, 1, field_800B2724, 10, 1);
+        glyph_draw_aligned_text(name, 160, 85, 1, field_800B2724, 10, 1);
         func_8008E880(buf, field_800AEB30, field_800A5FAA);
-        func_8001CA88((byte *)buf, 160, 125, 1, field_800B2724, 10, 1);
+        glyph_draw_aligned_text((byte *)buf, 160, 125, 1, field_800B2724, 10, 1);
         func_8008E880(buf, field_800AEB30, field_800A5FAC);
-        func_8001CA88((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
+        glyph_draw_aligned_text((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
         self->arg0 = sel;
         self->records = (struct Pickup *)2;
         self->args[0] = 1;
@@ -377,28 +377,28 @@ void func_80076D74(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AEA84, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AEA84, 160, 20, 1, field_800B22B8, 0x320, 1);
         if (sel == 0 && editing) {
-            func_8001CA88(field_800AEB34, 160, 50, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB34, 160, 50, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB34, 160, 50, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB34, 160, 50, 1, field_800B15B0, 0x3DF, 1);
         }
         if (sel == 1 && editing) {
-            func_8001CA88(field_800AEB44, 160, 95, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB44, 160, 95, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB44, 160, 95, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB44, 160, 95, 1, field_800B15B0, 0x3DF, 1);
         }
         if (sel == 2 && editing) {
-            func_8001CA88(field_800AEB54, 160, 150, 1, field_800B273C, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB54, 160, 150, 1, field_800B273C, 0x3DF, 1);
         } else {
-            func_8001CA88(field_800AEB54, 160, 150, 1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEB54, 160, 150, 1, field_800B15B0, 0x3DF, 1);
         }
         text = field_800AEB68;
         if ((short)field_800A5FAE == 1) {
             text = field_800AEB60;
         }
-        func_8001CA88(text, 160, 170, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(text, 160, 170, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         func_80077BB8(111, 71, field_800A5FA4, 4);
         func_80077BB8(111, 126, field_800A5FA6, 4);
         self->arg0 = sel;
@@ -441,11 +441,11 @@ void func_8007739C(Controller *self)
         func_80073CEC(field_800B24E0, 0x3BD, 0, 120, 0);
         func_80073CEC(field_800B24E0, 0x3BE, 120, 120, 0);
         func_80073CEC(field_800B24E0, 0x3BF, 220, 120, 0);
-        func_8001CA88(field_800AEBD8, 160, 18, 1, field_800B22B8, 0x320, 1);
-        width = func_8001CA88(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEBD8, 160, 18, 1, field_800B22B8, 0x320, 1);
+        width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         func_80077850(keys);
         for (i = 0, y = 37; i < 8; i++) {
-            widths[i] = func_8001CA88(names.e[keys[i]], 48, y, 1, field_800B15B0, 0x3DF, 0);
+            widths[i] = glyph_draw_aligned_text(names.e[keys[i]], 48, y, 1, field_800B15B0, 0x3DF, 0);
             y += 22;
         }
         if (sel < 4) {
@@ -535,11 +535,11 @@ void func_80077D48(void)
                 spots = screens[(int)g_current_controller->records];
                                 presentation_setup(spots[g_current_controller->arg0][0] - off.dx[frame / 2],
                                    spots[g_current_controller->arg0][1] - 2, 1);
-                func_8001D520(frame / 2 + 0x3CC, pal);
+                glyph_draw_at_cursor(frame / 2 + 0x3CC, pal);
                 if (g_current_controller->args[0] == 1) {
                     presentation_setup(320 - (spots[g_current_controller->arg0][0] + off.dx[frame / 2]),
                                        spots[g_current_controller->arg0][1] - 2, 1);
-                    func_8001D520(frame / 2 + 0x3CC, pal);
+                    glyph_draw_at_cursor(frame / 2 + 0x3CC, pal);
                 }
             }
             controller_wait(1);
@@ -585,8 +585,8 @@ void func_8007816C(Controller *self)
             func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
             func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
             func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-            func_8001CA88(field_800AEC94, 160, 75, 0, field_800B15B0, 0x3DF, 1);
-            func_8001CA88(field_800AECA8, 160, 90, 0, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEC94, 160, 75, 0, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AECA8, 160, 90, 0, field_800B15B0, 0x3DF, 1);
             controller_wait(1);
             remaining--;
         } while (remaining != -1);
@@ -626,10 +626,10 @@ void func_8007816C(Controller *self)
                 func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
                 func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
                 func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-                func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-                func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
-                func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-                func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                glyph_draw_aligned_text(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                glyph_draw_aligned_text(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                glyph_draw_aligned_text(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                glyph_draw_aligned_text(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
                 prev = PAD;
                 controller_wait(2);
             }
@@ -642,9 +642,9 @@ void func_8007816C(Controller *self)
         func_80073CEC(field_800B22DC, 0x3C3, 0, 120, 0);
         func_80073CEC(field_800B22DC, 0x3C4, 120, 120, 0);
         func_80073CEC(field_800B22DC, 0x3C5, 220, 120, 0);
-        func_8001CA88(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
         count = func_800786C0(w, x, y, ids);
-        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
+        width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
         if (sel > count) {
             sel = 0;
         }
@@ -793,8 +793,8 @@ void func_80078C40(void)
         func_80073CEC(field_800B2760, 0x3C9, 0, 120, 0);
         func_80073CEC(field_800B2760, 0x3CA, 120, 120, 0);
         func_80073CEC(field_800B2760, 0x3CB, 220, 120, 0);
-        func_8001CA88(field_800AED1C, 160, 160, 1, field_800B22B8, 0x320, 1);
-        func_8001CA88(field_800AEA60, 160, 180, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AED1C, 160, 160, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AEA60, 160, 180, 1, field_800B22B8, 0x320, 1);
         if (PRESSED(2) || PRESSED(0x800)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             switch (sel) {
@@ -816,11 +816,11 @@ void func_80078C40(void)
                         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
                         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
                         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-                        func_8001CA88(field_800AED24, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-                        func_8001CA88(field_800AED40, 160, 90, 1, field_800B15B0, 0x3DF, 1);
-                        func_8001CA88(field_800AED58, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-                        func_8001CA88(field_800AED6C, 160, 120, 1, field_800B15B0, 0x3DF, 1);
-                        func_8001CA88(field_800AED84, 160, 135, 1, field_800B15B0, 0x3DF, 1);
+                        glyph_draw_aligned_text(field_800AED24, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                        glyph_draw_aligned_text(field_800AED40, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                        glyph_draw_aligned_text(field_800AED58, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                        glyph_draw_aligned_text(field_800AED6C, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                        glyph_draw_aligned_text(field_800AED84, 160, 135, 1, field_800B15B0, 0x3DF, 1);
                         prev = PAD;
                         controller_wait(2);
                     }
@@ -836,10 +836,10 @@ void func_80078C40(void)
                     func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
                     func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
                     func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-                    func_8001CA88(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-                    func_8001CA88(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
-                    func_8001CA88(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-                    func_8001CA88(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AE9C0, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AE9D4, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AE9E4, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AE9F8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
                     prev = PAD;
                     controller_wait(2);
                 }
@@ -908,13 +908,13 @@ int func_80079A00(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AEED8, 160, 60, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEEE8, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEEF8, 160, 100, 1, field_800B15B0, 0x3DF, 0);
-        func_8001CA88(field_800AEEFC, 160, 120, 1, field_800B15B0, 0x3DF, 0);
-        func_8001CA88(field_800AEF00, 160, 180, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEF18, 160, 195, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AE9F8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEED8, 160, 60, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEEE8, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEEF8, 160, 100, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AEEFC, 160, 120, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AEF00, 160, 180, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEF18, 160, 195, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AE9F8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         prev = PAD;
         controller_wait(1);
     }
@@ -950,10 +950,10 @@ int func_80079F3C(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AEF64, 160, 75, -1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEF7C, 160, 90, -1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEF88, 160, 105, -1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEFA0, 160, 120, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEF64, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEF7C, 160, 90, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEF88, 160, 105, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEFA0, 160, 120, -1, field_800B15B0, 0x3DF, 1);
         controller_wait(1);
     }
     prev = -1;
@@ -1003,18 +1003,18 @@ int func_80079F3C(Controller *self)
         func_80073CEC(field_800B22DC, 0x3C3, 0, 120, 0);
         func_80073CEC(field_800B22DC, 0x3C4, 120, 120, 0);
         func_80073CEC(field_800B22DC, 0x3C5, 220, 120, 0);
-        func_8001CA88(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
+        glyph_draw_aligned_text(field_800AECA8, 160, 20, 1, field_800B22B8, 0x320, 1);
         count = func_800786C0(w, x, y, ids);
-        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
+        width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B15B0, 0x3DF, 1);
         if (sel == count) {
             func_80077A28(160 - (width + 4) / 2, 208, width + 4, 13);
         } else {
             func_80077A28(x[sel] - 2, y[sel] - 2, w[sel] + 4, 13);
         }
         if (confirm) {
-            func_8001CA88(field_800AEFB0, 160, 80, -1, field_800B15B0, 0x3DF, 1);
-            yes = func_8001CA88(field_800AEEF8, 160, 95, -1, field_800B15B0, 0x3DF, 1);
-            width = func_8001CA88(field_800AEEFC, 160, 110, -1, field_800B15B0, 0x3DF, 1);
+            glyph_draw_aligned_text(field_800AEFB0, 160, 80, -1, field_800B15B0, 0x3DF, 1);
+            yes = glyph_draw_aligned_text(field_800AEEF8, 160, 95, -1, field_800B15B0, 0x3DF, 1);
+            width = glyph_draw_aligned_text(field_800AEEFC, 160, 110, -1, field_800B15B0, 0x3DF, 1);
             if (choice == 0) {
                 func_80077A28(160 - (yes + 4) / 2, 93, yes + 4, 13);
             } else {
@@ -1060,12 +1060,12 @@ int func_8007AF38(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AF088, 160, 75, -1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF0A0, 160, 90, -1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEED8, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF0B8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
-        func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AF088, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF0A0, 160, 90, -1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEED8, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF0B8, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
         prev = PAD;
         controller_wait(1);
     }
@@ -1086,12 +1086,12 @@ int func_8007B410(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AF088, 160, 75, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF124, 160, 90, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF140, 160, 105, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF158, 160, 120, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
-        func_8001CA88(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AF088, 160, 75, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF124, 160, 90, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF140, 160, 105, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF158, 160, 120, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
         self->records = (struct Pickup *)5;
         if (PRESSED(0x1000)) {
@@ -1136,16 +1136,16 @@ int func_8007B690(Controller *self)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AF16C, 160, 55, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF180, 160, 70, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF19C, 160, 85, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF1B8, 160, 100, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF1D0, 160, 115, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF1E4, 160, 130, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF1F4, 160, 145, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF210, 160, 160, 1, field_800B15B0, 0x3DF, 1);
-        func_8001CA88(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
-        func_8001CA88(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AF16C, 160, 55, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF180, 160, 70, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF19C, 160, 85, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF1B8, 160, 100, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF1D0, 160, 115, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF1E4, 160, 130, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF1F4, 160, 145, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF210, 160, 160, 1, field_800B15B0, 0x3DF, 1);
+        glyph_draw_aligned_text(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
+        glyph_draw_aligned_text(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
         self->records = (struct Pickup *)7;
         if (PRESSED(0x1000)) {
@@ -1167,7 +1167,7 @@ int func_8007B690(Controller *self)
                     func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
                     func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
                     func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-                    func_8001CA88(field_800AF238, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AF238, 160, 75, -1, field_800B15B0, 0x3DF, 1);
                     controller_wait(1);
                 }
             } else {
@@ -1183,7 +1183,7 @@ int func_8007B690(Controller *self)
                     func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
                     func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
                     func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-                    func_8001CA88(field_800AF24C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
+                    glyph_draw_aligned_text(field_800AF24C, 160, 75, -1, field_800B15B0, 0x3DF, 1);
                     controller_wait(1);
                 }
             }
@@ -1282,19 +1282,19 @@ void func_8007BC44(void)
         func_80073CEC(field_800B20B4, 0x3B7, 160, 0, 0);
         func_80073CEC(field_800B20B4, 0x3B8, 0, 120, 0);
         func_80073CEC(field_800B20B4, 0x3B9, 160, 120, 0);
-        func_8001CA88(field_800AF2D8, 25, 20, 1, field_800B2724, 10, 0);
-        func_8001CA88(field_800AF2E4, 250, 20, 1, field_800B2724, 10, 0);
+        glyph_draw_aligned_text(field_800AF2D8, 25, 20, 1, field_800B2724, 10, 0);
+        glyph_draw_aligned_text(field_800AF2E4, 250, 20, 1, field_800B2724, 10, 0);
         func_8007C180(field_800A6D34, names.e, count, w, x, y);
-        width = func_8001CA88(field_800AE9B8, 160, 210, 0, field_800B2724, 10, 1);
+        width = glyph_draw_aligned_text(field_800AE9B8, 160, 210, 0, field_800B2724, 10, 1);
         if (sel == 16) {
             func_80077A28(160 - (width + 4) / 2, 209, width + 4, 11);
         } else {
             func_80077A28(x[sel] - 2, y[sel] - 1, w[sel] + 3, 11);
         }
         if (confirm) {
-            func_8001CA88(field_800AF2EC, 25, 200, 1, field_800B2724, 10, 0);
-            yes = func_8001CA88(field_800AEEF8, 35, 210, 1, field_800B2724, 10, 1);
-            width = func_8001CA88(field_800AEEFC, 75, 210, 1, field_800B2724, 10, 1) + 4;
+            glyph_draw_aligned_text(field_800AF2EC, 25, 200, 1, field_800B2724, 10, 0);
+            yes = glyph_draw_aligned_text(field_800AEEF8, 35, 210, 1, field_800B2724, 10, 1);
+            width = glyph_draw_aligned_text(field_800AEEFC, 75, 210, 1, field_800B2724, 10, 1) + 4;
             if (choice == 0) {
                 func_80077A28(35 - (yes + 4) / 2, 209, yes + 4, 11);
             } else {

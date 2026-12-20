@@ -1,12 +1,11 @@
 #include "draw_queue.h"
 #include "upload_queue.h"
 
-extern int func_800008E4(void);
-extern int field_802E8234;
+extern int display_acquire_list(void);
 extern int field_8009F6C8, field_8009F6D0[], field_8009F6CC, field_8009F6DC[];
 extern int field_802C1AB4, field_800C1F70, field_8010BD18, field_802E82A4;
 extern volatile int D_80291C00;
-extern DrawNode *field_802C1BB8, field_800C2950[][1000];
+extern DrawNode field_800C2950[][DRAW_NODES_PER_SLOT];
 extern int field_800BF304;
 extern byte *field_802E6E40;
 extern Gfx field_800A5E40[], field_800A5F10[];
@@ -20,12 +19,13 @@ extern void func_8008A130(u32 *);
 /* Adding the KSEG0 bit wraps the 32-bit address back to its physical offset. */
 #define PHYS(addr) ((u32)(addr) + 0x80000000)
 
-void func_8001B928(void)
+void draw_begin_frame(void)
 {
-    DrawNode *p;
-    while (func_800008E4()) {}
+    DrawNode *head;
+    while (display_acquire_list()) {}
     upload_index = -1;
     field_802C1BB8 = field_800C2950[D_80291C00];
+    /* Invalidate the tile, palette, mode and combine caches. */
     field_802C1AB4 = -1;
     field_800C1F70 = -1;
     field_8010BD18 = -1;
@@ -49,8 +49,8 @@ void func_8001B928(void)
     func_8008A130(field_800C1160);
     EMIT(0x01020040, PHYS(field_800C1160));
     /* Clear the bucket heads only. The next global marks the exclusive end. */
-    for (p = field_802D0E40; (u32)p < (u32)&field_802E6E40; p++) {
-        p->next = 0;
-        p->texture = 0xFFFF;
+    for (head = field_802D0E40; (u32)head < (u32)&field_802E6E40; head++) {
+        head->next = 0;
+        head->texture = 0xFFFF;
     }
 }

@@ -1,16 +1,16 @@
-#include "actors.h"
+#include "scene_geometry.h"
 extern int D_80290998, D_80291C04, D_802C0D58;
 extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630;
 extern byte *field_800C2568;
 extern int *field_802C0FA8;
 extern byte *field_802E6E40;
-extern int func_80000A48(int), func_80003138(unsigned char *message);
+extern int display_wait_for_swap_idle(int), func_80003138(unsigned char *message);
 extern int func_8001CA60(void);
-extern void func_800240F0(int slot);
+extern void draw_clear_palette_first_color(int slot);
 extern int *scene_trigger;
 extern int scene_trigger_count;
-extern void func_8002019C(byte (*)[4]);
+extern void draw_brighten_quad_rgb(byte (*)[4]);
 extern byte field_800A9FA8;
 extern void *field_80111FF0;
 extern int field_801AE6F0;
@@ -18,17 +18,10 @@ extern int field_802E7238;
 extern byte *field_802E729C;
 extern void *field_802E7DA4;
 
-/* Views used by the vertex deduplicator at 8000353C. */
-typedef struct { short x, y, z; } Vec3;
-typedef struct { short x, y, z; u16 w; } Vtx8;
-typedef struct { Vtx8 v[4]; u16 uv2, uv3; } Quad;
-extern Vec3 *func_8000353C(Quad *quads, int n, int *out_count);
-
-typedef byte Extra[4][4];
 typedef struct {
     int count;
-    union { int index; Quad *data; } faces;
-    Extra *extra;
+    union { int index; RawFace *data; } faces;
+    SceneExtra *extra;
     byte padC[0x2E];
     short animation_count;
     byte *frames;
@@ -49,7 +42,7 @@ typedef struct { u32 magic; int count, faces; int fieldC[3]; } Scene;
 } while (0)
 
 #define HEADER ((Scene *)scene)
-#define VERTICES ((Vec3 ***)out_vertices)
+#define VERTICES ((SceneVertex ***)out_vertices)
 #define COUNTS ((int **)out_counts)
 
 #define ANIMATE(stride) do { \
@@ -59,23 +52,23 @@ typedef struct { u32 magic; int count, faces; int fieldC[3]; } Scene;
             frame_index += objects[i].animation_count; \
         } \
     } \
-    faces = (Quad *)(frames + frame_index * (stride)); \
+    faces = (RawFace *)(frames + frame_index * (stride)); \
 } while (0)
 
-void func_80002588(byte *scene, byte *geometry, Bounds **out_objects, void *out_vertices, void *out_counts)
+void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *out_vertices, void *out_counts)
 {
     volatile int i;
     byte pad14[0x20];
     int face_index, frame_index, cursor, index, magic;
     register Object *objects __asm__("$17");
     byte *frames, *tree;
-    Quad *faces;
-    Extra *extras;
+    RawFace *faces;
+    SceneExtra *extras;
 
     face_index = 0;
     if (HEADER->magic == 0xAABBCCDD || HEADER->magic == 0xAABBCCDE) {
         field_8009A630 = HEADER->count;
-        *VERTICES = (Vec3 **)arena_bump_alloc(HEADER->count * sizeof(Vec3 *));
+        *VERTICES = (SceneVertex **)arena_bump_alloc(HEADER->count * sizeof(SceneVertex *));
         *COUNTS = (int *)arena_bump_alloc(HEADER->count * sizeof(int));
         /* Reuse this word as the extra-record index after locating frames. */
         cursor = (int)scene;
@@ -87,11 +80,11 @@ void func_80002588(byte *scene, byte *geometry, Bounds **out_objects, void *out_
         frame_index = 0;
         if (HEADER->magic == 0xAABBCCDE) ANIMATE(18);
         else ANIMATE(32);
-        extras = (Extra *)&faces[HEADER->faces];
+        extras = (SceneExtra *)&faces[HEADER->faces];
         tree = (byte *)&extras[face_index];
         /* Keep the color table base live here for register allocation. */
         __asm__("" : : "r"(extras));
-        for (i = 0; i < face_index; ++i) func_8002019C(extras[i]);
+        for (i = 0; i < face_index; ++i) draw_brighten_quad_rgb(extras[i]);
         field_802E6E40 = tree;
         face_index = 0;
         cursor = 0;
@@ -99,8 +92,8 @@ void func_80002588(byte *scene, byte *geometry, Bounds **out_objects, void *out_
             if (objects[i].count) {
                 if (objects[i].faces.index == -1) {
                     objects[i].faces.data = &faces[face_index];
-                    (*VERTICES)[i] = func_8000353C(objects[i].faces.data, objects[i].count,
-                                                       &(*COUNTS)[i]);
+                    (*VERTICES)[i] = scene_index_face_vertices(objects[i].faces.data, objects[i].count,
+                                                   &(*COUNTS)[i]);
                     face_index += objects[i].count;
                 } else {
                     (*VERTICES)[i] = (*VERTICES)[objects[i].faces.index];
@@ -113,7 +106,7 @@ void func_80002588(byte *scene, byte *geometry, Bounds **out_objects, void *out_
                 }
             }
         }
-        func_80000A48(0);
+        display_wait_for_swap_idle(0);
         __asm__("" : : "r"(objects));
     }
     /* 80002A90 joins with s1 holding the table on valid inputs.
@@ -135,7 +128,7 @@ void func_80002588(byte *scene, byte *geometry, Bounds **out_objects, void *out_
     for (i = 0; i < HEADER->count; ++i) {
         for (index = 0; index < objects[i].count; ++index)
             if (objects[i].extra[index][0][3] & 2)
-                func_800240F0((short)objects[i].faces.data[index].v[1].w);
+                draw_clear_palette_first_color((short)objects[i].faces.data[index].corners[1].value);
     }
     *out_objects = (Bounds *)objects;
     if (geometry) {

@@ -2,7 +2,7 @@
 #include "action_calls.h"
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void func_80002588(byte *, byte *, Bounds **, void *, void *);
+extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern Actor *actor_alloc(void);
 extern short g_stage_selector;
 extern int field_8009A630;
@@ -11,7 +11,7 @@ extern Bounds *field_802ECD70;
 extern byte field_802C1A00[], field_802E82A0[];
 extern Actor *field_802C0DA0, *field_802C1900;
 typedef struct { byte pad[0x88]; short sx, sy; } ActorScale;
-void func_8006F870(void)
+void scene_load_auxiliary_model(void)
 {
     byte *first;
     int saved;
@@ -20,7 +20,7 @@ void func_8006F870(void)
     raw_file_load(0x56, first);
     field_800C271C = (byte *)arena_bump_alloc(file_unpacked_size(0x57));
     raw_file_load(0x57, field_800C271C);
-    func_80002588(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
+    scene_link_tables(first, 0, &field_802ECD70, field_802C1A00, field_802E82A0);
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, &active_actors);
     field_802C0DA0->render = 0x80;

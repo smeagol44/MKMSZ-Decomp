@@ -1,6 +1,6 @@
 #include "transform.h"
 
-void func_800711F0(Transform *out)
+void transform_copy_current(Transform *out)
 {
     int i, j;
     for (i = 0; i < 3; i++)

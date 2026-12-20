@@ -17,7 +17,7 @@ extern int palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern int embedded_image_decode_dispatch(byte *);
 extern void func_8001D6EC(int, byte *, int, int, int);
-extern int func_8001CA88(byte *, int, int, int, byte *, int, int);
+extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 /* o32 argument words. 80020384 consumes the low halves of x, y, key
  * and the low byte of alpha. Stock passes -1 in the full alpha word. */
 extern void func_80020384(int, int, int, int, int, int, int);
@@ -25,7 +25,7 @@ extern void func_80020384(int, int, int, int, int, int, int);
 #define PANEL_IMAGE(address) ((byte *)embedded_image_decode_dispatch((byte *)(address)))
 #define DRAW_LINES()                                                                          \
     for (i = 0; i < book->pages[index].count; i++)                                            \
-        func_8001CA88(book->pages[index].lines[i].field14, book->pages[index].lines[i].field0, \
+        glyph_draw_aligned_text(book->pages[index].lines[i].field14, book->pages[index].lines[i].field0, \
                       book->pages[index].lines[i].field4, 0,                                  \
                       book->pages[index].lines[i].field10, book->pages[index].lines[i].fieldC, \
                       book->pages[index].lines[i].field8)

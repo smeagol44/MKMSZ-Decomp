@@ -11,7 +11,7 @@ typedef struct {
     Corner corner[4];
 } Quad;
 
-void func_80028084(Quad *q, int u, int v, int width, int height)
+void quad_write_corner_uv(Quad *q, int u, int v, int width, int height)
 {
     int dx = q->corner[3].x - q->corner[0].x;
     int dy = q->corner[3].y - q->corner[0].y;

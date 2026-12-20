@@ -6,7 +6,7 @@ typedef unsigned int Word;
 #define DOT(row, a, b, c) \
     ((int)((Word)((short)(a) * (row)[0]) + (short)(b) * (row)[1] + (short)(c) * (row)[2]) >> 12)
 
-void func_80024878(Transform *t, int *input, int *output)
+void transform_split_words(Transform *t, int *input, int *output)
 {
     int x = input[0];
     short xh = x / 65536;

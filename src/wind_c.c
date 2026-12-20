@@ -71,7 +71,7 @@ extern u32 stage_awards;
 extern u16 field_8009F71C;
 extern short field_802F5FEC[];
 extern RegionPair field_802F6088[], field_802F6090[];
-extern void func_800382DC(int, int);
+extern void scene_advance_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern short field_802F5C58[], field_802F5C60[];
 extern byte field_802F69A8[];
@@ -115,7 +115,7 @@ extern void func_80080A88(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
 extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
-extern void func_80064010(void), func_80064788(void), func_8003BAF0(void), func_800385A0(void);
+extern void func_80064010(void), scene_update_layer_origins(void), view_blend_process(void), func_800385A0(void);
 extern void wind_scan_scene_triggers(void), func_802F24D0(void);
 
 #define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
@@ -252,8 +252,8 @@ void wind_setup_stage_processes(void)
     }
     controller_clone_alloc(0x15, wind_scan_scene_triggers);
     controller_clone_alloc(0x15, func_80064010);
-    controller_clone_alloc(0x15, func_80064788);
-    controller_clone_alloc(0x4D, func_8003BAF0);
+    controller_clone_alloc(0x15, scene_update_layer_origins);
+    controller_clone_alloc(0x4D, view_blend_process);
     controller_clone_alloc(0x15, func_800385A0);
     if (g_stage_selector == 9) {
         field_8009F71C = 4;
@@ -481,7 +481,7 @@ void func_802F24D0(void)
                     field_802E729C[19].field4 -= 0x11F;
                 }
                 for (j = 0; field_802F6088[j].index != -1; j++)
-                    func_800382DC(field_802F6088[j].index, field_802F6088[j].arg);
+                    scene_advance_from_source(field_802F6088[j].index, field_802F6088[j].arg);
                 controller_wait(4);
             }
         }
@@ -496,7 +496,7 @@ void func_802F24D0(void)
                     field_802E729C[20].field4 -= 0x11F;
                 }
                 for (j = 0; field_802F6090[j].index != -1; j++)
-                    func_800382DC(field_802F6090[j].index, field_802F6090[j].arg);
+                    scene_advance_from_source(field_802F6090[j].index, field_802F6090[j].arg);
                 controller_wait(4);
             }
         }

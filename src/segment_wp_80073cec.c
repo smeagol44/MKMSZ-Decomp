@@ -33,5 +33,5 @@ void func_80073CEC(byte *a0, int a1, int x, int y, int flags)
     p.key = 2;
     p.alpha = 0xFF;
     p.mode = 0x0C087008;
-    func_8001E578(&p);
+    draw_sprite_rect_bands(&p);
 }

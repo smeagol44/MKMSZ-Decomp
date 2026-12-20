@@ -19,7 +19,7 @@ extern void func_802F4194(void), func_802F432C(void), func_802F448C(void);
 /* ---- func_802F0E7C ---- */
 extern void func_80064D78(int);
 extern void func_80064EC8(int, int, signed char, void *);
-extern void func_8003823C(int, int), func_800382DC(int, int), func_80038488(int, int);
+extern void scene_advance_frame(int, int), scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern signed char func_800650EC(int);
 
 /* 0x48-byte records addressed through field_80111FF8. */
@@ -59,11 +59,11 @@ extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58
  * or 0x2E, copies +2C/+30/+34 into +C/+10/+14), then loops every two frames.
  * While field_8009A8F8 is 0 it occasionally (func_80015F80) sets it to a
  * random signed multiple of 0x1000 and field_800C25CC to 0x14A. Above 0x600 it
- * calls func_800382DC on the field_802F5CF4 entries, below -0x600
- * func_80038488, stopping at the first record past the threshold, and plays
+ * calls scene_advance_from_source on the field_802F5CF4 entries, below -0x600
+ * scene_reverse_from_source, stopping at the first record past the threshold, and plays
  * func_80064EC8 cues by the last record's state. It sets field_8009A8FC while
  * |field_8009A8F8| > 0x4000 and decays field_8009A8F8 by 0x400 steps. The
- * other lists are stepped with func_800382DC/func_8003823C, and seven
+ * other lists are stepped with scene_advance_from_source/scene_advance_frame, and seven
  * positions are copied from 0x48-byte records into 0xB8-byte records.
  * Hypothesis only: field_8009A8F8 behaves like a wind strength. */
 void func_802F0E7C(void)
@@ -151,7 +151,7 @@ void func_802F0E7C(void)
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
                 if (REC(field_802F5CF4[i]).field44 >= lim)
                     break;
-                func_800382DC(field_802F5CF4[i].id, field_802F5CF4[i].arg);
+                scene_advance_from_source(field_802F5CF4[i].id, field_802F5CF4[i].arg);
             }
             k = i - 1;
             if (REC(field_802F5CF4[k]).field44 == 4)
@@ -163,7 +163,7 @@ void func_802F0E7C(void)
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
                 if (REC(field_802F5CF4[i]).field44 <= lim)
                     break;
-                func_80038488(field_802F5CF4[i].id, field_802F5CF4[i].arg);
+                scene_reverse_from_source(field_802F5CF4[i].id, field_802F5CF4[i].arg);
             }
             k = i - 1;
             if (REC(field_802F5CF4[k]).field44 == 0x13)
@@ -196,9 +196,9 @@ void func_802F0E7C(void)
         }
         for (i = 0; field_802F5E58[i].id != -1; i++) {
             if (field_802F5E58[i].id == field_802F5E58[i].arg)
-                func_8003823C(field_802F5E58[i].arg, field_802F5E58[i].arg);
+                scene_advance_frame(field_802F5E58[i].arg, field_802F5E58[i].arg);
             else
-                func_800382DC(field_802F5E58[i].id, field_802F5E58[i].arg);
+                scene_advance_from_source(field_802F5E58[i].id, field_802F5E58[i].arg);
             if (REC(field_802F5E58[i]).field44 == 5 && i % 5 == 0 && field_802F60A8 != 0)
                 gameplay_sfx_wrapper(0x73, 0, func_800650EC(REC(field_802F5E58[i]).field2C));
         }
@@ -212,10 +212,10 @@ void func_802F0E7C(void)
             count = 0;
         }
         for (; field_802F5D38[i].id != -1; i++)
-            func_800382DC(field_802F5D38[i].id, field_802F5D38[i].arg);
+            scene_advance_from_source(field_802F5D38[i].id, field_802F5D38[i].arg);
         if (frames++ & 1)
             for (i = 0; field_802F5E1C[i].id != -1; i++)
-                func_800382DC(field_802F5E1C[i].id, field_802F5E1C[i].arg);
+                scene_advance_from_source(field_802F5E1C[i].id, field_802F5E1C[i].arg);
         SYNC(37, 613);
         SYNC(38, 614);
         SYNC(39, 615);

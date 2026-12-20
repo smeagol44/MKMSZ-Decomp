@@ -5,7 +5,7 @@ extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_80111E08;
 extern byte *field_80291C10;
-extern int func_8003823C(int id), func_800383E8(int id);
+extern int scene_advance_frame(int id), scene_reverse_frame(int id);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
 extern void func_80071500(void);
@@ -47,7 +47,7 @@ void earth_open_first_award_gate(void)
     int offset, i, frame, saved4;
 
     field_80111FF8[0x390].index = 0;
-    func_8003823C(0x390);
+    scene_advance_frame(0x390);
     while (!(stage_awards & 1))
         controller_wait(2);
     field_800EEC1C = 1;
@@ -62,7 +62,7 @@ void earth_open_first_award_gate(void)
     i = 1;
     func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x390].frame[5]));
     for (; i < field_80111FF8[0x390].count - 1; i++) {
-        frame = func_8003823C(0x390);
+        frame = scene_advance_frame(0x390);
         if (frame < 21)
             field_802E729C[14].field0 += 10;
         if (frame == 21) {
@@ -94,7 +94,7 @@ void earth_open_first_award_gate(void)
     field_80111FF8[0x54].field38 = field_80111FF8[0x391].field38 + 1;
     func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x390].frame[5]));
     for (i = 1; i < field_80111FF8[0x390].count - 1; i++) {
-        func_800383E8(0x390);
+        scene_reverse_frame(0x390);
         controller_wait(4);
     }
     field_800BF308 = 0;

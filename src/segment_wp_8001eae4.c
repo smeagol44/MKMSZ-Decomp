@@ -1,24 +1,23 @@
 #include "draw_queue.h"
-extern DrawNode *field_802C1BB8;
-extern int field_802E8234;
 
-void func_8001EAE4(int key)
+void draw_submit_by_texture(int key)
 {
-    DrawNode *p;
+    DrawNode *before;
     int found = 0;
-    if (field_802E8234 < 999) {
-        key &= 0x3FF;
-        p = &field_802D0E40[key];
-        while (p->next) {
-            if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
+    if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+        key &= DRAW_BUCKET_MASK;
+        before = &field_802D0E40[key];
+        /* Insert before the first matching texture, otherwise at the head. */
+        while (before->next) {
+            if (before->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {
                 found = 1;
                 break;
             }
-            p = p->next;
+            before = before->next;
         }
-        if (!found) p = &field_802D0E40[key];
-        field_802C1BB8->next = p->next;
-        p->next = field_802C1BB8;
+        if (!found) before = &field_802D0E40[key];
+        field_802C1BB8->next = before->next;
+        before->next = field_802C1BB8;
         field_802C1BB8++;
         field_802E8234++;
     }

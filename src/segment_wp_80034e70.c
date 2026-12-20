@@ -1,6 +1,6 @@
 #include "matrix_ops.h"
 #include "actors.h"
-void func_80034E70(int *a, int *b, int *c, short *out)
+void normal_from_three_points(int *a, int *b, int *c, short *out)
 {
     int v[3];
     int u[3];
@@ -15,5 +15,5 @@ void func_80034E70(int *a, int *b, int *c, short *out)
     n[0] = v[1] * u[2] - v[2] * u[1];
     n[1] = v[2] * u[0] - v[0] * u[2];
     n[2] = v[0] * u[1] - v[1] * u[0];
-    func_80070828(n, out);
+    vector_normalize_q12_short(n, out);
 }

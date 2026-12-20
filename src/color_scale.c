@@ -4,7 +4,7 @@ typedef byte Color[4];
 /* Double RGB unless that would exceed 255, then rescale by the
  * largest original channel. Preserve the separate reads for that path
  * and the byte at +3. The three bindings reproduce GCC allocation. */
-void func_8002019C(Color *colors)
+void draw_brighten_quad_rgb(Color *colors)
 {
     int r, g, b;
     register int scale __asm__("$6");

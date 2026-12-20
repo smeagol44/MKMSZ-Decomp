@@ -10,8 +10,8 @@ extern int field_802F2E94;
 extern int field_802F2EA0;
 extern int field_802F2EA4;
 extern void func_80035D34(int);
-extern int func_800712E4(int a);
-extern int func_80071440(int a);
+extern int angle_sine_q12(int a);
+extern int angle_cosine_q12_alt(int a);
 extern void func_802F2348(void);
 
 /* Signed comparisons of 32-bit coordinate differences. */
@@ -54,8 +54,8 @@ static inline void orbit(void)
         if (y < target)
             y += 4;
         player_actor->y = (u32)y << 8;
-        player_actor->x = ((int)((u32)func_80071440(angle) * radius) >> 4) + (u32)center;
-        player_actor->z = (int)((u32)func_800712E4(angle) * radius) >> 4;
+        player_actor->x = ((int)((u32)angle_cosine_q12_alt(angle) * radius) >> 4) + (u32)center;
+        player_actor->z = (int)((u32)angle_sine_q12(angle) * radius) >> 4;
         angle += 0x80;
 
         if (radius < 0x1AC)

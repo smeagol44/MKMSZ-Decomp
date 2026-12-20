@@ -1,30 +1,30 @@
-typedef struct Region {
-    int pad0[3];
-    int x, y, z;
-    int frame[8];
-    short pad38;
-    short count;
-    int *frames;
-    int pad40;
-    int index;
-} Region;
-extern Region *field_80111FF8;
-int func_800382DC(int id, int other) {
-    Region *base; Region *r; Region *s; int i; int *src, *dst;
+#include "scene_playback.h"
+
+int scene_advance_from_source(int target_id, int source_id)
+{
+    ScenePlayback *base, *target, *source;
+    int i;
+    int *src, *dst;
+
     base = field_80111FF8;
-    r = (Region *)((unsigned)(id * sizeof(Region)) + (unsigned)base);
-    i = r->index;
-    s = (Region *)((unsigned)(other * sizeof(Region)) + (unsigned)base);
+    target = (ScenePlayback *)((unsigned)(target_id * sizeof(ScenePlayback)) + (unsigned)base);
+    i = target->frame_index;
+    source = (ScenePlayback *)((unsigned)(source_id * sizeof(ScenePlayback)) + (unsigned)base);
     i++;
-    if (i >= s->count) i = 1;
-    r->index = i;
-    src = s->frames + i * 8;
-    dst = r->frame;
-    *dst++ = *src++; *dst++ = *src++; *dst++ = *src++; *dst++ = *src++; *dst++ = *src++;
-    if (id != other) {
-        *dst++ = *src++ - (s->frames[13] - r->x);
-        *dst++ = *src - (s->frames[14] - r->y);
-        *dst = src[1] - (s->frames[15] - r->z);
+    if (i >= source->frame_count) i = 1;
+    target->frame_index = i;
+    src = source->frames + i * SCENE_FRAME_WORDS;
+    dst = target->transform;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    *dst++ = *src++;
+    /* Transfer displacement from the source's frame 1 to this origin. */
+    if (target_id != source_id) {
+        *dst++ = *src++ - (source->frames[FIRST_FRAME_X] - target->origin_x);
+        *dst++ = *src - (source->frames[FIRST_FRAME_Y] - target->origin_y);
+        *dst = src[1] - (source->frames[FIRST_FRAME_Z] - target->origin_z);
     } else {
         *dst++ = *src++;
         *dst++ = *src;

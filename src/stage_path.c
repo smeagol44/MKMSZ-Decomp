@@ -58,7 +58,7 @@ int func_80026D40(Path *arg, Actor *actor, Controller *c, int id)
     return 0;
 }
 
-extern int func_80003158(int, int);
+extern int angle_from_inverted_y(int, int);
 
 #define AXIS_AND_TANGENT(axis) \
     POINTS(index - 1, axis); \
@@ -133,7 +133,7 @@ int func_80027878(int id, int pos, int speed, u32 *out,
         tangent->z = dz;
     }
     actor->fieldAC = dx;
-    actor->fieldAE = func_80003158(dz, dx) + 0x400;
+    actor->fieldAE = angle_from_inverted_y(dz, dx) + 0x400;
     actor->fieldB0 = dz;
 
     x += path->x;

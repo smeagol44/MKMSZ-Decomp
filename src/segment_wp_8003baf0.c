@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "trigger_switch.h"
 
-extern int func_8007133C(int);
+extern int angle_sine_q12_alt(int);
 extern int view_divisor, field_8009FC00;
 
 /* The independent transitions run in order every two ticks. Each saves
@@ -9,7 +9,7 @@ extern int view_divisor, field_8009FC00;
 #define BLEND(view, start, target, angle, increment) { \
     angle += increment; \
     if (angle > 0x400) angle = 0x400; \
-    fraction = func_8007133C(angle) + 0x1000; \
+    fraction = angle_sine_q12_alt(angle) + 0x1000; \
     fraction >>= 1; \
     view = ((start * (0x1000 - fraction)) >> 12) + ((target * fraction) >> 12); \
 }
@@ -36,7 +36,7 @@ extern int view_divisor, field_8009FC00;
     } \
 }
 
-void func_8003BAF0(void)
+void view_blend_process(void)
 {
     int stateA = 0, stateB = 0;
     int fraction;

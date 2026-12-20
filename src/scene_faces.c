@@ -1,8 +1,6 @@
 #include "scene_geometry.h"
 #include "draw_queue.h"
 
-extern DrawNode *field_802C1BB8;
-extern int field_802E8234;
 extern u16 field_8009F71C;
 
 /* GCC schedules the preceding corner's depth load with the next X.
@@ -23,7 +21,7 @@ extern u16 field_8009F71C;
     OUT(i).a = alpha;                    \
 } while (0)
 
-void func_8001B1CC(SceneObject *o, int shift, byte *tiles, u32 payload)
+void scene_emit_alpha_faces(SceneObject *o, int shift, byte *tiles, u32 payload)
 {
     Projected *points = (Projected *)payload;
     int layer = ((byte *)&o->flags)[1] << 5;
@@ -44,7 +42,7 @@ void func_8001B1CC(SceneObject *o, int shift, byte *tiles, u32 payload)
         c = &points[f->corners[2].index];
         d = &points[f->corners[3].index];
         dx1 = b->sx - a->sx;
-        node->kind = 0;
+        node->kind = DRAW_TEXTURED_QUAD;
         dx2 = c->sx - a->sx;
         node->tiles = tiles;
         dy1 = b->sy - a->sy;
@@ -65,8 +63,8 @@ void func_8001B1CC(SceneObject *o, int shift, byte *tiles, u32 payload)
         /* The sole caller loads 8009F718, set to 2 or 4. */
         key = layer + ((za + zb + zc + zd) >> 4 >> shift);
         /* The free node is already filled, even at the queue limit. */
-        if (field_802E8234 < 999) {
-            key &= 0x3FF;
+        if (field_802E8234 < DRAW_SUBMIT_LIMIT) {
+            key &= DRAW_BUCKET_MASK;
             p = &field_802D0E40[key];
             while (p->next) {
                 if (p->next->texture == ((volatile DrawNode *)field_802C1BB8)->texture) {

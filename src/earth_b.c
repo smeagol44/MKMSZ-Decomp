@@ -15,7 +15,7 @@ extern void func_80001F8C(short, short, short, short, u16, u16, u16, u16);
 extern void func_8000D8DC(void), func_80037CA0(void), func_8004E904(void), func_80039564(void);
 extern void func_8002E1FC(Controller *, short *);
 extern int func_8002FE90(Controller *, int, int, int);
-extern int func_800382DC(int, int);
+extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
 extern void func_802EDF50(void), earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
 extern void func_802F1FDC(void), func_802F2F94(void);
@@ -115,7 +115,7 @@ void func_802F2038(void)
             q = &field_802F5A84[3];
             do {
                 field_80111FF8[*p].field44 = t;
-                result = func_800382DC(*p++, *q++);
+                result = scene_advance_from_source(*p++, *q++);
             } while (*p != 0);
         }
         i = result;
@@ -198,7 +198,7 @@ void func_802F2038(void)
                 p = &r[i];
                 q = (int *)(i * 4 + (int)tbl);
                 do {
-                    result = func_800382DC(*p++, *q++);
+                    result = scene_advance_from_source(*p++, *q++);
                 } while (*p != 0);
             }
         } else {
@@ -206,7 +206,7 @@ void func_802F2038(void)
             do {
                 i += (i == 4);
                 n = r[i];
-                result = func_800382DC(n, i != nine ? tbl[i] : field_802F5AB8);
+                result = scene_advance_from_source(n, i != nine ? tbl[i] : field_802F5AB8);
                 i++;
             test:;
             } while (r[i] != 0);

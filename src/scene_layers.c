@@ -18,7 +18,7 @@ typedef struct {
 extern byte *field_80111EA8;
 extern int field_8009F6F4[];
 extern byte field_8009F704[];
-extern void func_800240F0(int);
+extern void draw_clear_palette_first_color(int);
 
 /* Reload each component for all four vertices. */
 #define SHADE(c, f) do {                                  \
@@ -29,7 +29,7 @@ extern void func_800240F0(int);
     col = q->f; p.color[3][c] = col + a->channels[c][0]; \
 } while (0)
 
-void func_8001A60C(Actor *a)
+void scene_draw_layer_sprites(Actor *a)
 {
     Sprite p;
     register int i __asm__("$21");
@@ -72,7 +72,7 @@ void func_8001A60C(Actor *a)
             p.key = 1000;
             if (q->flags & 15) {
                 int selector;
-                func_800240F0(p.palette);
+                draw_clear_palette_first_color(p.palette);
                 selector = q->flags & 15;
                 /* Other nibbles retain the previous index. See the six
                  * source files checked by tools/trace_scene_draw.py. */
@@ -88,7 +88,7 @@ void func_8001A60C(Actor *a)
                 p.alpha = 255;
                 p.mode = 0x0C087008;
             }
-            func_8001E578(&p);
+            draw_sprite_rect_bands(&p);
         }
     }
 }

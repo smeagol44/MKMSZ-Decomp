@@ -102,7 +102,7 @@ static __inline__ int draw_state(int mode, int combine, int synced)
     return synced;
 }
 
-void func_8001ED00(DrawNode *p)
+void draw_emit_textured_quad(DrawNode *p)
 {
     short t0, s0, t1, s1;
     int i, slot, loaded;
@@ -138,7 +138,7 @@ void func_8001ED00(DrawNode *p)
     QUAD(p);
 }
 
-void func_8001F4B8(DrawNode *p)
+void draw_emit_untextured_quad(DrawNode *p)
 {
     draw_state(p->mode, p->combine, 0);
     EMIT(0xBB000000, -1);
@@ -158,7 +158,7 @@ void func_8001F4B8(DrawNode *p)
 #define S_OFFSET(p) OFFSET((p)->vertices[0].x, (p)->vertices[3].s, (short)((u16)(p)->vertices[0].x * 4))
 #define T_OFFSET(p) OFFSET((p)->vertices[0].y, (p)->vertices[3].t, (p)->vertices[0].y * 4)
 
-void func_8001F7A8(DrawNode *p)
+void draw_emit_texture_rect(DrawNode *p)
 {
     int synced;
     int loaded = bind_texture(p->texture, p->vertices[0].t, p->vertices[0].s,
