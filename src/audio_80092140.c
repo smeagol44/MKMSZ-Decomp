@@ -1,6 +1,6 @@
 #include "audio_delay.h"
+#include "library_diagnostic.h"
 extern char field_800B40A0[], field_800B40A4[];
-extern void func_8008FB70(char *, char *, int);
 
 #define MIX(gain, a, b) PUT_COMMAND(commands, 0x0C000000 | ((gain) & 0xFFFF), \
                                   ((unsigned)(a) << 16) | ((b) & 0xFFFF))
@@ -20,7 +20,7 @@ AudioCommand *synth_pull_delay(void *storage, short *offset, int frames, unsigne
 
     output = 0x800;
     if (!input)
-        func_8008FB70(field_800B40A0, field_800B40A4, 0x4C);
+        library_diagnostic_stub(field_800B40A0, field_800B40A4, 0x4C);
     commands = input->pull(input, offset, frames, sample, commands);
     src = 0;
     index = 0;

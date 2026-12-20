@@ -1,4 +1,4 @@
-# Omega X · Resident audio and projection math
+# Omega X · Resident audio, projection math and device transfers
 
 Independent C reconstructed from USA Rev 0 resident text. Names describe
 behavior. These are library candidates under the same convention as
@@ -327,3 +327,70 @@ uses the absolute value and shifts the reduction by pi/2. At magnitude
 2^28 or greater both return the zero constant. For unordered inputs
 they load the word at 800B4110. The matrix probe also checks finite
 samples, cutoff, NaN result bits and both pairs of Q12 wrappers.
+
+## Empty diagnostic and device access
+
+The [held return](task8a.md) at 8008FB70 follows the last alignment
+word after the SDK catalog interval ending at 8008FB68. Its own
+return and delay slot end at 8008FB78. The eight padding bytes
+before 8008FB80 are excluded. All fifteen references identified
+by `workpkg.tail_references` are direct calls. Every one sets up a
+two-character string in a0, a second string ending in .c in a1 and a
+positive immediate in a2. The immediate varies within a file just as
+a diagnostic line number would. Six calls are in the reconstructed
+audio units. The nine others are in the device helpers below.
+All eleven callers now compile exactly with the same three-argument
+void declaration and discard v0. This resolves the previous signature
+hold without attributing a vendor name or library version to eight
+undistinguished bytes.
+
+All six device helpers have direct callers, independent complete
+returns and zero shared bytes. The [probe](../tools/trace_resident_io.py)
+checks all seven extents against every `config/sdk*.tsv` catalog.
+They are independent local library candidates. Existing external
+SDK helpers remain separate. The only evidence used for the new
+bodies is the stock code and data, including the following sites.
+
+* 8008A758 and 8008A788 pass direction one, an SP address, a buffer
+  and a byte count to 80092F20. The caller retries on minus one.
+  On success the SP address store precedes address conversion. The
+  trigger writes size minus one to +C for zero or +8 otherwise.
+* 8008EE8C and 8008EEA8 pair 80093140 and 800931D0, retrying the
+  uncached read and write of 1FC007FC with bit three set on write.
+  At 8008B1B4 and 8008B1D4 the driver supplies the same buffer to
+  80093240, first with one and then zero. Preserve the 64-byte
+  cache calls before direction one and after direction zero.
+* 8008EF80 passes offset four and sp+14 to 80095100. 8008DDB0
+  passes a device pointer, offset 05000508 and sp+24 to 80095290.
+  The volatile PI status loop has no timeout. Combine the offset,
+  the base and A0000000 by OR. Only the device base field is known.
+
+Run `python3 tools/trace_resident_io.py baserom.z64`. This runs
+stock helpers with private RAM in place of the registers, checking
+busy exits, access order, cache arguments, read-back and PI polling.
+The cache routines are stubbed. At the SP address store in a JAL
+delay slot a Unicorn memory hook replayed the callee prologue.
+The probe instead observes that one word at entry to the conversion
+routine. No real device or DMA is exercised. Failed alignment or
+null checks call the empty diagnostic and continue. The callers
+must supply valid aligned storage.
+
+## Related access and notification helpers
+
+The same probe checks five further non-overlapping library candidates.
+
+* 80095330 is the write counterpart of 80095290, with the same
+  volatile wait and +C base field. Calls at 8008DD28, 8008DD80,
+  8008DD98 and 8008DDE0 supply the device, offset and data word.
+* The SI access queue at 802ECE00 has one slot, at 800BF270.
+  Initialization at 80093300 is called from 8008B5B4. Acquire at
+  80093354 first checks the ready word at 800A9330. Keep a0 separate
+  across the two calls in its lazy initialization path. Release at
+  800933C0 posts the zero token without waiting. See the surrounding
+  calls at 8008B18C and 8008B1E4, bracketing the two transfers above.
+  The probe executes the queue constructor and stubs send and receive
+  to check their actual arguments. It does not exercise scheduling.
+* The 80093130 getter returns the pointer at 800A9320. The VI
+  manager calls it at 8008AA48 and 8008AAD4 to read the retrace
+  interval at +2 and, when set, the notification queue and message
+  at +10 and +14. The probe checks the initial context pointer.

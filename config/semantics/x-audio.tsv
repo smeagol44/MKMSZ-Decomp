@@ -22,3 +22,15 @@ global	8008A0E0	established	Transform math	docs/omega10-audio.md	Fill a 4×4 flo
 global	8008A130	established	Transform math	docs/omega10-audio.md	Write a packed identity matrix using the same construction and conversion loops as the floating-point path.	-
 global	80089BD0	established	Transform math	docs/omega10-audio.md	Approximate cosine of a float in radians via a shifted, reduced sine polynomial.	The out-of-range and NaN results are stock constants.
 global	8008A220	established	Transform math	docs/omega10-audio.md	Approximate sine of a float in radians with a small-input path and split-pi range reduction.	The out-of-range and NaN results are stock constants.
+global	8008FB70	established	Library diagnostics	docs/omega10-audio.md	Return immediately after a failed condition supplies a message string, file string and line number.	All fifteen callers discard the result. Original symbol and library version unknown.
+global	80092F20	established	Device transfers	docs/omega10-audio.md	Check SP busy state and program memory address, physical buffer address and the direction-specific length minus one.	The caller supplies aligned addresses and a valid transfer size.
+global	80093140	established	Device transfers	docs/omega10-audio.md	Read one uncached device word into the destination when SI is idle or return minus one on busy.	The destination and aligned address must be valid.
+global	800931D0	established	Device transfers	docs/omega10-audio.md	Write one uncached device word when SI is idle or return minus one on busy.	The aligned address must be valid.
+global	80093240	established	Device transfers	docs/omega10-audio.md	Begin an SI transfer of 64 bytes with direction-specific cache handling and a fixed PIF address.	The buffer must be valid and aligned.
+global	80095100	established	Device transfers	docs/omega10-audio.md	Wait for both PI status bits to clear and read an uncached word using the base at 80000308.	The output and target address must be valid.
+global	80095290	established	Device transfers	docs/omega10-audio.md	Wait for PI and read an uncached word using the device base at offset 12.	The device, output and target address must be valid.
+global	80093130	established	Display scheduling	docs/omega10-audio.md	Return the VI context pointer whose retrace count and optional notification queue are read by the manager.	No current-versus-pending buffer designation is assumed.
+global	80093300	established	Message queues	docs/omega10-audio.md	Mark SI access initialized, create a one-slot queue and post one zero token without blocking.	-
+global	80093354	established	Message queues	docs/omega10-audio.md	Initialize the SI access queue if needed and block to receive its token.	-
+global	800933C0	established	Message queues	docs/omega10-audio.md	Release SI access by sending one zero token without blocking.	The send result is discarded.
+global	80095330	established	Device transfers	docs/omega10-audio.md	Wait for PI and write one uncached word using the device base at offset 12.	The device and target address must be valid.

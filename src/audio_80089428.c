@@ -1,7 +1,7 @@
 #include "audio_synth.h"
+#include "library_diagnostic.h"
 
 extern char field_800B3D90[], field_800B3D94[];
-extern void func_8008FB70(char *, char *, int);
 
 unsigned synth_next_player(Synth *synth, AudioPlayer **current)
 {
@@ -9,7 +9,7 @@ unsigned synth_next_player(Synth *synth, AudioPlayer **current)
     int minimum = 0x7FFFFFFF;
 
     if (!synth->players)
-        func_8008FB70(field_800B3D90, field_800B3D94, 0x133);
+        library_diagnostic_stub(field_800B3D90, field_800B3D94, 0x133);
     *current = 0;
     for (player = synth->players; player; player = player->next) {
         if ((int)(player->sample - synth->sample) < minimum) {

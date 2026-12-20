@@ -26,3 +26,5 @@ field	DelaySection.endToStart	src/audio_delay.h	docs/omega10-audio.md	The +A mix
 field	DelaySection.endToOutput	src/audio_delay.h	docs/omega10-audio.md	The +C mix gain feeds the accumulated output at 0x800.
 signature	matrix_frustum_f32	src/math_80089D20.c	docs/omega10-audio.md	The draw setup passes the destination in a0, three floats in a1 through a3 and four more on the stack.
 signature	matrix_pack_fixed	src/math_80089FA0.c	docs/omega10-audio.md	The draw setup passes a 4×4 float matrix and a writable array of sixteen words.
+signature	library_diagnostic_stub	src/io_8008FB70.c	docs/omega10-audio.md	Fifteen direct callers pass two strings in a0 and a1 and a positive immediate in a2. All ignore v0.
+field	PiDevicePrefix.base	src/io_80095290.c	docs/omega10-audio.md	The word at +0xC is ORed with the requested offset and the uncached address prefix.

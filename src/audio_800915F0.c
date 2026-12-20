@@ -1,8 +1,8 @@
 #include "audio_filter.h"
+#include "library_diagnostic.h"
 
 extern char field_800B3F70[], field_800B3F74[];
 extern short synth_pan_gain[];
-extern void func_8008FB70(char *, char *, int);
 extern short func_800919F4(double, double, int, short *);
 
 AudioCommand *synth_mix_voice(void *storage, short *source, short *offset,
@@ -15,7 +15,7 @@ AudioCommand *synth_mix_voice(void *storage, short *source, short *offset,
         return commands;
     /* Graph construction binds the input before this voice joins the bus. */
     if (!input)
-        func_8008FB70(field_800B3F70, field_800B3F74, 0x170);
+        library_diagnostic_stub(field_800B3F70, field_800B3F74, 0x170);
     commands = input->pull(input, source, frames, sample, commands);
 
     PUT_COMMAND(commands, 0x08000000 | (*source & 0xFFFF),

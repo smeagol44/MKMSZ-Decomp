@@ -2170,3 +2170,15 @@ start	end	unit	name	status	compiler	scope
 80061FA8	80061FB0	effect_waits	func_80061FA8	match	gcc	global
 80019228	80019C24	model_quads	scene_emit_model_quads	match	gcc	global
 80045EFC	8004611C	pulse_reaction	player_react_to_pulse	match	gcc	global
+8008FB70	8008FB78	io_8008FB70	library_diagnostic_stub	match	gcc	global
+80092F20	80093018	io_80092F20	sp_begin_transfer	match	gcc	global
+80093140	800931D0	io_80093140	si_read_word	match	gcc	global
+800931D0	8009323C	io_800931D0	si_write_word	match	gcc	global
+80093240	800932F8	io_80093240	si_begin_transfer	match	gcc	global
+80095100	80095194	io_80095100	pi_read_word	match	gcc	global
+80095290	8009532C	io_80095290	pi_read_device_word	match	gcc	global
+80093130	8009313C	io_80093130	vi_get_context	match	gcc	global
+80093300	80093354	io_80093300	si_init_access_queue	match	gcc	global
+80093354	800933C0	io_80093354	si_acquire_access	match	gcc	global
+800933C0	800933E8	io_800933C0	si_release_access	match	gcc	global
+80095330	80095378	io_80095330	pi_write_device_word	match	gcc	global

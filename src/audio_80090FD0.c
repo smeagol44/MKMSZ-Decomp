@@ -1,8 +1,8 @@
 #include "audio_filter.h"
+#include "library_diagnostic.h"
 
 extern char field_800B3F70[], field_800B3F74[];
 extern short synth_pan_gain[];
-extern void func_8008FB70(char *, char *, int);
 extern void synth_return_update(SynthUpdate *);
 extern AudioCommand *synth_mix_voice(void *, short *, short *, int, unsigned, AudioCommand *);
 extern float synth_advance_level(float, int, int, int);
@@ -32,9 +32,9 @@ AudioCommand *synth_pull_voice(void *storage, short *offset, int frames, unsigne
         if (span > frames)
             break;
         if (span < 0)
-            func_8008FB70(field_800B3F70, field_800B3F74, 0x69);
+            library_diagnostic_stub(field_800B3F70, field_800B3F74, 0x69);
         if (span > 160)
-            func_8008FB70(field_800B3F70, field_800B3F74, 0x6A);
+            library_diagnostic_stub(field_800B3F70, field_800B3F74, 0x6A);
         switch (filter->head->type) {
         case SYNTH_START_VOICE:
             owner = &filter->base;
