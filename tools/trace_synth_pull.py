@@ -12,13 +12,19 @@ WAVE, LOOP, BOOK, TRACK = 0x80300400, 0x80300500, 0x80300600, 0x80300700
 OFFSET, SLOT, EVENT, OUTPUT = 0x80300800, 0x80300900, 0x80300A00, 0x80310000
 
 
-def setup(p, kind=0, rate=0x3F800000, bypass=0, repeat=0, length=38):
+def graph(p, mode=0):
     p.fill(SYNTH, 0x11000, 0)
     p.put(0x800A8210, 0)
     p.run(0x80088DB0, args=(HEAP, SYNTH + 0x1000, 0xD000))
     for offset, value in ((4, 1), (8, 8), (16, 0x8007D82C), (20, HEAP), (24, 32000)):
         p.put(CONFIG + offset, value)
-    p.run(0x80088D00, args=(SYNTH, CONFIG))
+    p.put(CONFIG + 28, mode, 1)
+    p.put(CONFIG + 32, 0x800A9010)  # For mode 6, point to the mode 1 preset.
+    p.run(0x80088D00, args=(SYNTH, CONFIG), count=180000)
+
+
+def setup(p, kind=0, rate=0x3F800000, bypass=0, repeat=0, length=38):
+    graph(p)
     # Bind one synthetic voice to the initialized unit, bypassing allocation.
     unit = p.get(SYNTH + 4)
     filt = p.get(unit + 12)
@@ -65,7 +71,45 @@ def pull(p, filt, frames, sample=0):
     return [(p.get(pc), p.get(pc + 4)) for pc in range(OUTPUT, end, 8)]
 
 
+def check_delay(p):
+    # Artificial nonzero modes. Stock startup bypasses this optional path.
+    for mode, count, length, packets in ((1, 3, 4000, 57), (2, 4, 4000, 72), (3, 1, 800, 26),
+                                          (4, 1, 800, 24), (5, 1, 8000, 26), (6, 3, 4000, 57)):
+        graph(p, mode)
+        main, aux = p.get(SYNTH + 0x30), p.get(SYNTH + 0x34)
+        effect = aux + 0x20
+        require(p.get(p.get(main + 0x1C)) == effect and p.get(effect) == aux and
+                p.get(effect + 4) == 0x80092140 and p.get(effect + 8) == 0x800924F0 and
+                p.get(effect + 0x28) == 0x80092504, "delay hook")
+        ring, sections = p.get(effect + 0x14), p.get(effect + 0x20)
+        require(p.get(effect + 0x18) == ring and p.get(effect + 0x1C) == length and
+                p.get(effect + 0x24, 1) == count, "delay dimensions")
+        coeff = p.get(sections + 0x28 * (count - 1) + 0x20)
+        rate = p.get(sections + 0x24)
+        require(bool(coeff) == (mode in (1, 2, 6)) and bool(rate) == (mode in (3, 4)), "options")
+        if coeff:
+            require(p.get(coeff + 2, 2) == 6144 and p.get(coeff + 8, 16) == 0 and
+                    p.get(coeff + 24, 2) == 10240 and p.get(coeff + 38, 2) == 381, "preset tap")
+            # Invoke the installed setter explicitly. No in-game caller is assumed.
+            p.put(EVENT, 16384)
+            p.run(p.get(effect + 0x28), args=(effect, 9 + 8 * (count - 1), EVENT))
+            require(p.get(coeff + 2, 2) == 8192 and p.get(coeff + 0x2C) == 1 and
+                    [p.get(coeff + 24 + 2 * i, 2) for i in range(8)] ==
+                    [8192 >> i for i in range(8)], "changed coefficient")
+        p.put(STACK + 16, OUTPUT)
+        end = p.run(p.get(main + 4), args=(main, OFFSET, 16, 0))[0]
+        require(end == OUTPUT + 8 * packets and p.get(effect + 0x18) == ring + 32, "delay cursor")
+        out = [p.get(pc) for pc in range(OUTPUT, end, 8)]
+        require(out[5:7] == [0x0C00DA83, 0x0C005A82] and out[-4] == 0x0A000800, "delay mix")
+        if coeff:
+            require(0x0E012000 in out and not p.get(coeff + 0x2C), "coefficient command")
+        if rate:
+            require(out[17] == (0x05017FFF if mode == 3 else 0x05018000) and
+                    not p.get(rate + 0x24), "delay rate")
+
+
 def check(p):
+    check_delay(p)
     filt, source = setup(p)
     head = p.get(filt + 0x3C)
     out = pull(p, filt, 16)
@@ -121,4 +165,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     check(Probe(read_rom(parser.parse_args().rom)))
-    print("Stock voice queue, source pulls, loop, tail, resampling and bypass passed")
+    print("Stock voice queue, source pulls, loop, tail, resampling, bypass and optional delay passed")

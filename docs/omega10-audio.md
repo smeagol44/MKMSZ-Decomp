@@ -190,3 +190,39 @@ stubs only sample DMA. It exercises start, command 15, delayed and
 boundary consumption, stop and reset, ADPCM loop, silent tail,
 synthetic PCM, fractional rate and bypass. It checks command generation
 and queue state without running the RSP or testing audible output.
+
+## Optional delay graph
+
+The [prior five ring and filter helpers](omega2-synth-delay.md)
+now have a typed owner. The delay occupies the last 0x2C bytes of
+the 0x4C auxiliary object. The attachment at 80089B20 supplies the
+auxiliary object as input via 800924F0, then registers the embedded
+filter as the main input. The initializer at 8008FC24 installs
+80092140 at +4 and the separate setter 80092504 at +28.
+
+The preset vector at 800B3F38 dispatches modes 1–5 to records at
+800A9010, 800A9078, 800A9128, 800A9150 and 800A9100 respectively.
+Mode 6 reads the pointer at configuration +20. After the section
+count and ring length come eight words per section. The first
+two set the start and end delays. The next three control mixing.
+A nonzero sixth enables rate variation, with depth relative to the
+span from the seventh. A nonzero eighth enables a separate coefficient
+table and eight bytes of state. The preset lengths fit the unsigned
+16-bit clearing index and rate-enabled spans are positive.
+
+The last section of presets 1 and 2 has a coefficient of 20480.
+The installer and 8008FB80 both shift this signed input right by one,
+zero the first eight entries and populate the other eight by scaling
+successive powers of the shifted input divided by 16384. The two
+copies of 16384.0 live at 800B3F50 and 800B3F30. The shared calculation
+uses a macro so each isolated unit still contains one entry at -O0.
+800926DC calls the standalone copy on a live table update.
+
+The stock probe above additionally forces each nonzero mode, using
+preset 1 as caller data for mode 6. It checks the actual graph,
+dimensions, option combinations and generated packets on a sixteen
+sample main-bus pull. Explicitly setting the last coefficient to
+16384 through the installed callback produces powers from 8192 down
+to 64 and one command with initialization and gain 8192. These tests
+exercise synthetic configurations. Stock startup uses mode zero
+and no in-game caller of the separate setter has been identified.

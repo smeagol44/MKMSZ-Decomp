@@ -2146,3 +2146,5 @@ start	end	unit	name	status	compiler	scope
 800258FC	80025E48	rope_contact	actor_check_rope_contact	match	gcc	global
 802ED990	802EDBAC	prison_intro	prison_play_intro	match	gcc	overlay_prison
 80060100	800604CC	splash_effect	water_spawn_splash_burst	match	gcc	global
+8008FB80	8008FC24	audio_8008FB80	synth_init_coefficients	match	gcc	global
+8008FC24	800900BC	audio_8008FC24	synth_init_delay	match	gcc	global

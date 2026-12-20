@@ -29,9 +29,18 @@ typedef struct {
     SynthFilter **inputs;
 } SynthBus;
 
+typedef struct DelayBuffer {
+    SynthFilter base;
+    unsigned start, cursor;
+    int length;
+    struct DelaySection *sections;
+    unsigned char count, pad25[3];
+    int (*setParameter)(struct DelayBuffer *, int, int *);
+} DelayBuffer;
+
 typedef struct {
     SynthBus bus;
-    unsigned data[11];
+    DelayBuffer delay;
 } SynthAux;
 
 typedef struct VoiceUnit {
@@ -106,7 +115,7 @@ extern void synth_defer_unit(Synth *, VoiceUnit *);
 extern int synth_samples_for_usec(Synth *, int);
 extern int synth_aligned_samples_for_usec(Synth *, int);
 extern unsigned synth_next_player(Synth *, AudioPlayer **);
-extern unsigned *synth_attach_effect(Synth *, short, SynthConfig *, void *);
+extern DelayBuffer *synth_attach_effect(Synth *, short, SynthConfig *, void *);
 extern int synth_add_main_input(void *, int, void *);
 extern int audio_arena_allocate(int, int, void *, int, int);
 

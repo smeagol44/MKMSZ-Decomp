@@ -9,3 +9,5 @@ global	800903B0	established	Audio	docs/omega10-audio.md	Load predictor coefficie
 global	800907F4	established	Audio	docs/omega10-audio.md	Load two-byte samples, align wrapped DMA spans and clear the out-of-wave tail.	Selected by kind one, absent from the stock bank.
 global	80090B90	established	Audio	docs/omega10-audio.md	Select a sample pull and resolve its loop state from an initialized wave on mode 5, or rewind on mode 4.	Callers discard the callback result.
 global	80090FD0	established	Audio	docs/omega10-audio.md	Process queued voice updates through the requested sample boundary, mix spans, return consumed records and clamp elapsed time.	Kinds 14 and 16 have defined dispatch arms but no identified producer on this graph.
+global	8008FB80	established	Audio	docs/omega10-audio.md	Rebuild the delay coefficient table from one signed halfword, update the command gain and request filter initialization.	-
+global	8008FC24	established	Audio	docs/omega10-audio.md	Install the delay callbacks, initialize ring storage and parse eight settings per section from a preset or caller data.	Stock startup bypasses the delay.

@@ -16,3 +16,8 @@ field	SynthUpdate.bypass	src/audio_synth.h	docs/omega10-audio.md	When the halfwo
 field	VoiceFilter.mixA	src/audio_filter.h	docs/omega10-audio.md	Start control byte +0x13 indexes the first mix gain at +0x20.
 field	VoiceFilter.mixB	src/audio_filter.h	docs/omega10-audio.md	The complementary control byte index supplies the second gain at +0x22.
 signature	synth_pull_voice	src/audio_80090FD0.c	docs/omega10-audio.md	The auxiliary bus calls the installed five-argument pull with sample in a3 and command cursor on the stack.
+field	SynthAux.delay	src/audio_synth.h	docs/omega10-audio.md	An optional filter at +0x20 has the auxiliary bus itself as input.
+field	DelayBuffer.setParameter	src/audio_synth.h	docs/omega10-audio.md	The setting callback at +0x28 selects a section and one of eight fields.
+field	DelayCoefficients.coefficient	src/audio_delay.h	docs/omega10-audio.md	The signed input at +0 supplies the geometric series after an arithmetic shift by one.
+field	DelayCoefficients.commandGain	src/audio_delay.h	docs/omega10-audio.md	The halfword at +2 holds 0x4000 minus the shifted input for command 0x0E.
+signature	synth_effect_parameter	src/memory.c	docs/omega10-audio.md	The delay installer supplies this callback to the filter initializer and the attachment path passes the auxiliary pointer in a2.
