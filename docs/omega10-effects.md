@@ -254,6 +254,8 @@ reference. The linked function matches all 1,912 bytes.
 
 **The allocation belongs to the first dispatch.** This is an unchecked
 call to actor_alloc. The evidence for space is specific to Wind startup.
+First-dispatch order assumes wait-one clones expire on that pass
+(`scheduler_extra <= 0x8000` at each test), as in the Water analysis.
 
 1. After loading bank 80 the [Wind startup](../src/stage_start.c) at
    8000F53C calls 8000D080, which reaches [80024520](../src/segment_wp_80024520.c).
