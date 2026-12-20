@@ -1,0 +1,245 @@
+# Omega handoff for the next campaign lead
+
+If you're taking over Absolute Zero as the next Astra Pro instance, start
+here. You can recover the working context without the previous chat or
+private build directory. You lead investigation, integration and verification. Mark reviews independently.
+The owner decides what to merge. Follow the [project direction](current-approach.md)
+and the current assignment. Old targets and staffing notes belong to their campaigns.
+
+## Permanent maintenance rule
+
+**Update this document at the end of every Omega campaign**, including
+research-only work and early stops. Keep it compact and current. Aim for
+**2,000–3,000 words** and exceed that only when genuinely necessary for
+continuity. Update, consolidate or replace existing sections instead of
+appending a new campaign diary. Remove obsolete information, resolved
+blockers and redundant explanations. Link historical campaign reports for
+evidence, detailed procedures and results. Keep an old example only while
+it teaches a decision the next lead will still face.
+
+## Resume from a known tree
+
+1. Fetch `origin/main`, record its SHA and inspect open PRs, their bases and
+   reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
+   and the [scoped notes](../tools/gap_audit.py) before assigning work.
+   A stale work-package exclusion or an idle branch alone cannot settle ownership.
+2. Run the read-only checks below from the repository root. Substitute the
+   bank and **start** of interest. The same address can be the previous
+   function's exclusive end, or identify different code in another bank.
+3. For matching work, rebuild the [intake](targets.md) before editing.
+   Keep its complete compiler report outside every build directory, keyed
+   by SHA. Also keep the last accepted batch report. Comparing with both
+   catches a lost intermediate match that the initial baseline cannot see.
+   For source work, reserve time to compare the assembly, mixed and
+   external SDK ROMs to the clean image. Media-free CI cannot do this.
+
+```sh
+python3 tools/progress_dashboard.py --check
+python3 tools/semantics.py
+awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
+git log --oneline -S'8001A60C' -- config/functions.tsv
+```
+
+### Last handoff · Omega IX
+
+At `a5d6f21`, merged `main` included reviews through
+[#143](https://github.com/smeagol44/MKMSZ-Decomp/pull/143). The
+[IX report at the tested proposal](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/docs/omega9.md)
+also covers the inventory, actor and audio branches through
+[#147](https://github.com/smeagol44/MKMSZ-Decomp/pull/147). Check which have
+landed before touching shared headers. Both snapshots have identical
+matching coverage but different names, reviews and compiler report keys.
+Use the [semantic checkpoints](../tracker/records/semantic-history.tsv)
+to identify which work has arrived. After a squash, compare content as well
+as ancestry.
+
+If the next assignment includes large gameplay functions, my first choice
+would be the two [collision clone sites](omega2-clone-stores.md) at
+`8002DC54` and `8002DF84`. Compare how the two paths reach allocation,
+including exact depletion by chip damage. The useful result is a condition
+that guarantees a free controller on each path or a reachable failure.
+A repeat of forced exhaustion alone would leave the decision unchanged.
+For a semantic pass, trace the producer of the item countdown read by
+global `800728B0` before upgrading the panel's partial classification.
+
+If the default branch lacks a referenced research tool, fetch just the
+proposed head and inspect it before deciding whether its results apply.
+For example, [#136](https://github.com/smeagol44/MKMSZ-Decomp/pull/136)
+carried the player-dispatch study separately from production.
+
+```sh
+git fetch origin refs/pull/136/head
+git rev-parse FETCH_HEAD
+git show FETCH_HEAD:docs/omega8-dispatch.md
+```
+
+Compare the printed revision with the linked one before relying on an
+old test result. A PR head can move. Use the report's own revision for
+reproduction and today's manifest for deciding what remains. A new
+checkout may lack the historical objects, the private inputs or the
+compiler cache. Recover the [build prerequisites](../README.md#build)
+first. A failed private setup still leaves source review, call-site
+inspection and media-free tests available.
+
+## Choose a tractable batch
+
+Before dividing the work, write one line per candidate with its scope,
+exclusive interval, supporting caller or independent boundary, nearest
+existing experiment, first unresolved question and the observation that
+would settle it. Use this to spot two patterns that change the order of work.
+
+* Adjacent candidates can all depend on the same unproven allocator,
+  selector or dispatch table. Count the dependency once in planning.
+  Assign someone to that question before starting several compiler searches.
+  Pair it with a small independent function whose callers and output are
+  already understood. A failed proof should still leave a deliverable.
+* Matching a caller can give several callees independent entry evidence. Look for an edge that makes a previously hypothetical caller
+  concrete. Follow the call that *uses* the result, including a restart
+  or table installation. Two mutually recursive drafts cannot establish
+  each other's entry. The [actor-to-scene sequence](omega7-scene-tree.md)
+  is a useful example of taking a group in dependency order.
+
+For semantic work, start with a shared decision that appears in several
+units. Good choices include who owns an image slot, what clears a wait,
+or whether an item disappears after use. Define the smallest field view
+that answers the question. If two access widths overlap, check the actual
+big-endian byte lanes and the producer before making a common field.
+An attractive full struct can force a false agreement across unrelated
+views. Leave opaque bytes explicit. Keep the [canonical Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/tree/main/wiki)
+and [Ghidra export](https://github.com/smeagol44/MKMSZ-Ghidra/blob/main/analysis/functions.tsv)
+nearby for search terms and cross-references. Check each against stock
+code. A safeguard added by the randomizer can hide exactly the failure
+the decompilation needs to preserve.
+
+## How to test a hypothesis
+
+* **Choose the next missing observation.** Refresh the [gap audit](omega6.md)
+  for binary work. Filter `build/remaining.tsv` by scope and entry. For semantic
+  work start with exact rows lacking a review or with a specific open limit.
+  The old note on global `8001A60C` is a good sanity check. The incoming s3
+  question survived in the notes after [stock layer records](omega8-scene.md)
+  explained it and the function matched. An old trial can also be useful
+  after its PR goes quiet. [#122](https://github.com/smeagol44/MKMSZ-Decomp/pull/122)
+  supplied the starting point for the later clipped-face match.
+* **Follow a value through a decision.** Start at the writer, find the
+  consumer that branches on the value, then vary the input across that
+  boundary. Include assembly callers. Two apparently void pad wrappers
+  survived C-only audits because the caller consuming v0 was still assembly
+  ([IX input evidence](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/docs/omega9-actors.md)).
+  For a replay, deliberately break the hypothesized dependency once.
+  If the trace still agrees, the harness may be supplying the answer.
+  See the [pickup control](omega4.md) and [pose-dependent contact](omega5.md).
+* **Use disagreement to design a small test.** For [equal-Y insertion](omega8-actor.md),
+  Windows agreed with MKMSZ where Trilogy differed. At a [touching screen edge](omega8-scene.md#layer-sprites)
+  both donors disagreed with MKMSZ. Try equality, zero and a one-unit change on each
+  side before transferring any rule. A failed instruction comparison can
+  still lead to a useful [call sequence](omega8-audio.md#voice-start).
+  For archive selection see the [cross-engine findings](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md).
+  The PlayStation archive provides Psy-Q and samples. For actual PS1 game
+  code use the [existing analysis setup](../ps1/ghidra/README.md).
+* **Diagnose the first wrong block before tuning.** A different call target,
+  branch sense or load width deserves a contract check. For the same work
+  with different registers, inspect live ranges at the first split or join.
+  An unused-looking frame can come from residual spills. Padding would have
+  obscured the real problem in [actor insertion](omega8-actor.md). Keep the
+  smallest losing variant and the first change it causes. Stop permuting
+  once every remaining candidate depends on the same unproved assumption.
+
+## When the compiler is the remaining obstacle
+
+Reproduce the last losing trial unchanged once. Record the source revision,
+compiler and assembler profile, translation unit, linked start, emitted
+length, first divergent instruction **and what it does**. If those differ
+from the old report, first find the change in context. An isolated edit
+count and a linked word difference measure different things.
+
+| Symptom | What to try before another sweep |
+|---|---|
+| IDO reloads a pointer across one direct call | Inspect callee visibility and private storage. At `80085C8C` and `80086B34`, exposing the real helper body changed allocation where more expression edits had stalled. Check the helper's independent digest as well as the group. See [interpreter and mute](omega8-audio.md) and [private statics](ido-bss.md). |
+| GCC produces plausible code but switch destinations move | Compare case order, shared tails, vector ownership and placement, then the debug and assembler profiles of neighboring units. For `8000322C`, the unknown-tag path preserves incoming s1. Initializing it to a convenient default would invent behavior. See [Omega VII, batch 6](omega7.md). |
+| Only two words trade places | Identify which path actually consumes each value. Try moving the definition to its narrowest valid lifetime. If a binding is justified, remove it in a disposable copy and record precisely what changes. Compare the initialized v0 in the [Earth restart](omega8-earth.md) with the incoming s1 above. The obligations differ. |
+| A local match breaks its neighbors | Check for a changed prototype, signedness, header macro, literal pool, joint object or BSS assignment before splitting the unit. Compare all peers under their original flags. An isolated exact candidate is worth preserving even when the enclosing unit still fails. |
+
+A register name is a poor reason to add a parameter. Follow the value
+back past the call delay slot, check a second caller and vary the incoming
+bits when a probe is authorized. Distinguish a value the caller supplies
+from one the callee actually consumes. Preserve unused stack words if
+the original call emitted them. For a worked example see the texture upload calls
+in [Omega VII, batch 10](omega7.md). Document any required constraint in the
+[register inventory](register-constraints.md).
+
+## What would justify revisiting a stalled lead?
+
+These are leads, with no production credit. Addresses below are global N64
+USA Rev. 0. Recheck the manifest first. Research PRs can contain tools absent
+from main. Inspect them in separate worktrees and keep private inputs and
+derived dumps out of Git. Reconstruct C independently from target evidence.
+Never copy historical source into a trial or production implementation.
+
+| Question | Evidence that could change the decision |
+|---|---|
+| Can `80028F3C` index outside the player vector? | The [direct-write study](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/omega8-dispatch.md) already covered the immediate producers. Watch controller +0x6DC and both map pointers through replacement and restart. Follow any out-of-range write to the indexed jump. Only a value outside 0–24 reaching that jump refutes the dispatch bound. Check partial copies and stale requests. The missing direct producer for decimal 19 does not make that case dead. |
+| Are the allocation sites safe across yields? | At `8002BADC` and the auxiliary actor stores in `800304C0`, pair each allocation with the pool, free count, returned pointer and first use. Track releases and reuse across waits. A failure on a valid path refutes the guarantee. Successful samples alone cannot prove capacity. Keep the [clone holds](task13.md). The indirect call at `80030700` also needs [callback operand bounds](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md#animation-dispatcher-and-timing). |
+| Is another large Midway scan worthwhile? | The [scanner results](https://github.com/smeagol44/MKMSZ-Decomp/blob/1eedccdd1d2ef4de44d5379984386ff4dcc2bd3f/docs/midway-archive.md) leave four strong WESS placements blocked on [selector bounds](omega2-parameters.md), [two capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md). Look for a producer or caller that changes one of those conclusions before repeating the scan. |
+| Is a compiler change helping? | Try the [two small projection leads](omega8-projection.md#remaining-short-leads-outside-coverage) before a large leaf. For `80019228`, establish the raw mesh and direct texture path first. The deduplicated scene corpus cannot justify the null tile-table path. |
+
+For a timing or lifetime investigation, log the process identity and
+count how many times the slot has been allocated. A pool address can
+name a different object after a yield. Capture the last known good state, the first changed word and who
+wrote it. Sampling only at the end of the frame can hide allocation and
+release in the same tick. Separate requested waits, scheduler visits and
+video retraces. When a trace stops at a stub, list which later conclusions
+depend on the stub's return. Follow the [runtime protocol](runtime.md)
+for any authorized full-system observations.
+
+## Integration traps from the last waves
+
+* Split parallel work by owned translation units. Give one integrator the
+  shared headers, manifest, digests and generated views. Compile every
+  consumer after a header change. Use separate worktrees for concurrent
+  builds, census runs and tests. For an authorized comparison in Bash,
+  assign the private ZIP path to `PS1_ZIP` and pass it explicitly
+  (`make behavior PS1="$PS1_ZIP" ROM="$ROM"`). A noninteractive child
+  shell can clear its special `PS1` variable.
+* For a large rename, compile body edits under the old names first.
+  [Unit trials](unit-trials.md) compare complete rows literally with
+  `--against`. A spelling change alone fails that comparison. Use
+  [reviewed migrations](semantics.md) and the [full validator](../tools/verify_growth.py)
+  across the rename. Keep historical hashes intact. Search old names in
+  host harnesses, experiment inputs, IDO placement tables and tests as
+  well as C callers. IX passed ROM comparisons while stale fixtures failed CI.
+* A resident caller sometimes needs a bank-neutral label even when a
+  stage implementation has a good name. See the [two retained imports](omega9-stages.md).
+  Avoid repository-wide string replacement. Search the old spelling and
+  classify each hit as active reference, tooling, frozen fixture or historical
+  prose. A historic report referring to the old symbol can remain accurate.
+* Capture separate snapshots around semantic changes when also adding
+  matches. The [IX comparison](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/tools/semantic_diff.py)
+  deliberately requires the same set of exact functions. Take the before
+  snapshot after any matching batch, or do the semantic pass first.
+  Count the union of renamed and edited definitions once. Rewriting
+  references in hundreds of callers can turn a small contract change into
+  a large diff. Point Mark to the few bodies where behavior is at stake.
+* Keep review-only experiments outside production ancestry. On a stacked
+  PR, inspect the actual base and diff after every parent merge. If a squash
+  reintroduces earlier changes into the diff, recover the child-only range
+  from the original parent and head before replaying it. Verify the new tree.
+  The [tracker workflow](../.github/workflows/tracker.yml) targets main, so
+  run the [local checklist](tracker.md) on intermediate branches too.
+* When parallel branches both add checkpoints, retain the merged history
+  and regenerate the new checkpoint from the reconciled inputs. Adding
+  two rows of cumulative totals or choosing one generated SVG during a
+  conflict loses the other branch's work. Compare the resulting tree to
+  the one that was tested. Distinguish a new commit with identical contents
+  from a change to compiler inputs. Tie each claim to the revision or
+  specific inputs actually checked.
+
+## Close every campaign here
+
+Replace the last handoff with the campaign, tested revision, report link and
+any difference from merged main. Retire resolved leads. Keep a failed approach
+only if you can say what observation would justify retrying it. Leave the
+next person one concrete first check, its decision criterion and any remaining
+review dependency. For a stopped investigation, link the last reproducible
+trial and state what was never verified. Keep totals and test receipts in
+their existing ledgers. Include this update in the closing PR.

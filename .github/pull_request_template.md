@@ -1,5 +1,7 @@
 ## Changes
 
+<!-- Closing an Omega campaign? Update docs/omega-handoff.md and link the handoff here. -->
+
 ## Verification
 
 ## Tracker
