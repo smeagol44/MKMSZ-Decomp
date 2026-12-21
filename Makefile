@@ -256,8 +256,10 @@ portability:
 	$(PYTHON) tools/portability.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
 
 # Delta IV host diagnostics. Media-free. layout-probe also needs make setup.
-.PHONY: host-diagnostics portability-audit layout-probe portability-experiments
-host-diagnostics: portability-audit layout-probe portability-experiments
+# delta6-experiments runs after portability-audit so its production ladder can
+# read the audit receipts. RANDOMIZER=<checkout> adds the MKMSZR comparison.
+.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments
+host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments
 
 portability-audit: portability
 	$(PYTHON) tools/portability_audit.py --objects $(if $(HOST_GCC),--cc "$(HOST_GCC)")
@@ -267,6 +269,9 @@ layout-probe:
 
 portability-experiments:
 	$(PYTHON) tools/portability_experiments.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+delta6-experiments: | portability-audit
+	$(PYTHON) tools/delta6.py $(if $(RANDOMIZER),--randomizer "$(RANDOMIZER)")
 
 # Native synthetic fixtures only. Keep the reserved pc goal separate.
 PICKUP_CC ?= gcc

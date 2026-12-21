@@ -173,6 +173,7 @@ function baseline() {
 }
 const pc = `<p class="warn">Linux and Windows · research only</p>
   <p>Native gameplay remains reserved. The pickup experiment tested two stages with synthetic fixtures and a modeled player response.</p>
+  <p>Delta VI ran synthetic fixtures and five unmodified production units on Linux x86-64 and i386 against independent oracles. That covers isolated contracts only.</p>
   <p>Open work includes host pointer widths, media ownership, scheduling, timing and device integration. Windows ABI behavior is unmeasured.</p>
   <p>${source("docs/architecture.md","Dependencies")} · ${source("docs/current-approach.md","Target policy")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
