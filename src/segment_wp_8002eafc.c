@@ -1,6 +1,8 @@
-#include "actors.h"
+#include "player_input.h"
 extern u16 field_800BF2EC[];
-int func_8002EAFC(void)
+/* The four direct run checks pass the actor. This code selects the input
+ * from the controller type alone. */
+int func_8002EAFC(Actor *unused)
 {
     u16 *input = field_800BF2EC;
     if (g_current_controller->type == 1)

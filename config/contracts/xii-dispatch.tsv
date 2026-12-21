@@ -1,0 +1,5 @@
+kind	identifier	source	evidence	contract
+signature	func_8002B0F8	src/segment_wp_8002b0f8.c	docs/omega12-dispatch.md	Unsigned low-half index in a0. Returns the index or -1 as a signed halfword to both 80029EDC and 8002B970.
+signature	func_8002B948	src/segment_wp_8002b948.c	docs/omega12-dispatch.md	Receives a 16-bit poll count and signed index. Four player move callers test the low half of the returned 0x4000 or 0x8000 word.
+signature	func_8002B9D4	src/history.c	docs/omega12-dispatch.md	No incoming argument used. Returns a full history word, stored at +688 by four player calls and compared by 8002B948.
+signature	func_8002EAFC	src/segment_wp_8002eafc.c	docs/omega12-dispatch.md	All four direct calls pass the actor. The predicate ignores it and returns 0x4000 or 0x8000 based on the selected input.

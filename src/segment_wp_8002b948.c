@@ -1,16 +1,19 @@
-#include "actors.h"
+#include "player_input.h"
 extern void controller_wait(int ticks);
-extern int func_8002B0F8(u16);
-extern int func_8002B9D4(void);
-int func_8002B948(u16 count, int x)
+
+/* Compare each sample with the dispatcher's entry sample at +688.
+ * A negative index suppresses further checks, but sampling continues. */
+int func_8002B948(u16 count, int index)
 {
-    int r;
+    int sample;
     do {
         controller_wait(1);
-        if (x >= 0) x = (short)func_8002B0F8(x);
-        r = func_8002B9D4();
-        g_current_controller->arg0 = r;
-        if (r != g_current_controller->field688) return 0x8000;
+        if (index >= 0)
+            index = func_8002B0F8(index);
+        sample = func_8002B9D4();
+        g_current_controller->arg0 = sample;
+        if (sample != g_current_controller->field688)
+            return 0x8000;
     } while (--count);
     return 0x4000;
 }
