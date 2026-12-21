@@ -196,3 +196,48 @@ pointers does not establish that a particular switch was reached or
 that the game accessed those pointers. The mode-6 case again failed
 both the movement and pause tests. A fresh boot started with the full
 partition in every control. No in-game recovery was observed.
+
+## Resident contracts
+
+The eleven descriptive names are project assignments. The [Ghidra
+metadata](https://github.com/smeagol44/MKMSZ-Ghidra/blob/main/analysis/functions.tsv)
+supplies pause_stage_event_dispatch and enemy_command_interpret. The
+[enemy research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+also distinguishes ordinary enemy commands from scripted encounters.
+
+* Input table 8009A9D4 gives 80014FC0, 80015088 and 80015428 for
+  indices 40, 43 and 11. The [inventory gate](../src/segment_wp_80014fc0.c)
+  reads the current Start bit even when the event is older. The [Start
+  jobs](../src/segment_8001.c) can request class 400 at 80016300 from
+  mode 2 or class 15 at 80016080 from mode 18 hex. Release checks
+  scheduler mode 1 alone before restoring input. These and the title
+  and stage launchers described above run as zero-argument process
+  entries. Controller exit returns to dispatch. The 80014308 setup
+  instead returns to its caller after mutating global state.
+* 800385A0 tests the signed phase at player actor +18 every two ticks.
+  Above 180000 hex it requests the [fall transition](../src/fall_transition.c)
+  unless the Wind-specific gate is set. It never uses the player's Y
+  coordinate to make this test.
+* 80071500 [interprets the stage command stream](../src/enemy_commands.c)
+  published at 800C11E4. It waits out the initial counter, computes
+  nested view bounds and updates spawn quotas and delays on a successful
+  800719F0 call. Command 6 consumes an index even when masked out.
+  Skipping command 9 does not. Neither necessarily spawns a fighter.
+* 8006363C [selects](../src/segment_wp_8006363c.c) among the first
+  controllers of classes 2, 3 and 4 in that order, ignoring class 5.
+  It sets +6AC before exclusion tests, then clears it for the first
+  eligible minimum absolute X distance. A nonzero value selects the
+  fallback decision table at 800061E0 and suppresses the shortened delay
+  at 80005D74 in [decisions.c](../src/decisions.c). A constructor also
+  sets it for kind 12 hex. The selector alone does not establish a
+  global one-attacker rule. The companion visitor 80063C3C applies
+  [culling](omega2-actor-culling.md) to the three classes independently
+  of that flag.
+
+Run `python3 tools/trace_stage_lifetime_contracts.py "$ROM"` for the
+[isolated tests](../tools/trace_stage_lifetime_contracts.py). Synthetic
+sleepers exercise the class 101 and positive countdown barriers to
+80017024 separately, its successful exit, and a failed final clone
+with 65 occupied slots. The opponent tests keep dispatch and lookups
+live and intercept only 80063748. They cover a tie, all three exclusion
+tests, a missing slot, absent player and untouched class 5.

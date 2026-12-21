@@ -17,7 +17,7 @@ extern void set_texture_render_mode(int slot, u32 mode);
 extern u32 func_80024508(short index, u32 base);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
-extern void func_800385A0(void), func_8003BE94(void), func_800649F8(void), func_80071B20(void);
+extern void watch_player_fall(void), func_8003BE94(void), func_800649F8(void), func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void water_scan_scene_triggers(void);
 extern short g_stage_selector;
@@ -100,6 +100,6 @@ void water_setup_selector_six(void)
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
     wess_play_tagged_event_with_params(0x228, 1, (int)field_802C1870);
-    controller_clone_alloc(0x15, func_800385A0);
+    controller_clone_alloc(0x15, watch_player_fall);
     controller_clone_alloc(0x50, func_8003BE94);
 }

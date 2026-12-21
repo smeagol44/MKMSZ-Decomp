@@ -5,7 +5,7 @@ extern byte field_800B1E20[];
 extern volatile u16 field_800BF2EE[];
 extern u16 field_802ECE18;
 extern short field_800C11AA, scheduler_mode;
-extern void pad_cancel_pulses(void), func_8000D080(void), func_800144E8(void);
+extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
 extern void func_80077A28(int x, int y, int w, int h);
@@ -27,7 +27,7 @@ extern byte field_800AA394[], field_800AA39C[], field_800AA3A0[];
     } \
 } while (0)
 
-void func_80016300(void)
+void pause_menu_process(void)
 {
     int choice, page, saved;
     int previous;
@@ -73,9 +73,10 @@ void func_80016300(void)
                 func_80064C18(0x1FD, 0, 63);
                 if (choice == 0) {
                     field_802ECE18 = 6;
+                    /* Only the current active chain participates in this sweep. */
                     controller_remove_masked(0, 0);
                     func_8000D080();
-                    controller_clone_alloc(0x15, func_800144E8);
+                    controller_clone_alloc(0x15, return_to_title_menu);
                     scheduler_mode = 0;
                     controller_exit_current();
                 } else {

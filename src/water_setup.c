@@ -8,7 +8,7 @@
 
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void func_80036964(void), launch_texture_groups(int), func_800385A0(void), func_80039564(void);
+extern void func_80036964(void), launch_texture_groups(int), watch_player_fall(void), func_80039564(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), func_802EF784(void), func_802EE920(void), func_802EFD78(void);
 extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
@@ -149,5 +149,5 @@ void water_setup_stage_processes(void)
     field_802E7268 = (byte *)arena_bump_alloc(file_unpacked_size(0x8D));
     raw_file_load(0x8D, field_802E7268);
     D_800A5F50 = 1;
-    controller_clone_alloc(0x15, func_800385A0);
+    controller_clone_alloc(0x15, watch_player_fall);
 }

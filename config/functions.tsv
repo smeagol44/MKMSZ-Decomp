@@ -403,7 +403,7 @@ start	end	unit	name	status	compiler	scope
 802F3B20	802F3B94	wind_actions	func_802F3B20	match	gcc	overlay_wind
 802F4128	802F4194	wind_actions	func_802F4128	match	gcc	overlay_wind
 8000D8DC	8000D940	process_panels	func_8000D8DC	match	gcc	global
-800144E8	8001459C	process_panels	func_800144E8	match	gcc	global
+800144E8	8001459C	process_panels	return_to_title_menu	match	gcc	global
 8001459C	800145D8	process_panels	func_8001459C	match	gcc	global
 800158DC	80015950	process_panels	func_800158DC	match	gcc	global
 80016768	800167D8	process_panels	func_80016768	match	gcc	global
@@ -736,8 +736,8 @@ start	end	unit	name	status	compiler	scope
 80008394	80008408	segment_8000_b	func_80008394	match	gcc	global
 800095BC	800095F4	segment_8000_b	func_800095BC	match	gcc	global
 80009B44	80009B84	segment_8000_b	func_80009B44	match	gcc	global
-80015088	80015114	segment_8001	func_80015088	match	gcc	global
-80015428	8001547C	segment_8001	func_80015428	match	gcc	global
+80015088	80015114	segment_8001	pause_stage_event_dispatch	match	gcc	global
+80015428	8001547C	segment_8001	pause_start_release	match	gcc	global
 8001547C	800154B4	segment_8001	func_8001547C	match	gcc	global
 80017F68	80017F70	segment_8001	func_80017F68	match	gcc	global
 80025230	80025370	segment_8002	func_80025230	match	gcc	global
@@ -1088,7 +1088,7 @@ start	end	unit	name	status	compiler	scope
 80069434	800695AC	segment_wp_80069434	func_80069434	match	gcc	global
 800566AC	80056780	segment_wp_800566ac	func_800566AC	match	gcc	global
 80059690	80059750	segment_wp_80059690	func_80059690	match	gcc	global
-80014308	800144E8	segment_wp_80014308	func_80014308	match	gcc	global
+80014308	800144E8	segment_wp_80014308	reset_frontend_state	match	gcc	global
 80032D28	80032E9C	segment_wp_80032d28	func_80032D28	match	gcc	global
 8003E170	8003E2B4	segment_wp_8003e170	func_8003E170	match	gcc	global
 802F360C	802F3698	wind_wp_802f360c	func_802F360C	match	gcc	overlay_wind
@@ -1109,10 +1109,10 @@ start	end	unit	name	status	compiler	scope
 800303D8	80030400	segment_wp_800303d8	animation_skip_phase	match	gcc	global
 8002ECF4	8002EE60	segment_wp_8002ecf4	player_create_controller	match	gcc	global
 8002EE60	8002EF34	segment_wp_8002ee60	func_8002EE60	match	gcc	global
-80017024	8001710C	segment_wp_80017024	func_80017024	match	gcc	global
+80017024	8001710C	segment_wp_80017024	stage_enable_gameplay	match	gcc	global
 80017E80	80017F54	segment_wp_80017e80	draw_insert_by_texture	match	gcc	global
 80062FF0	80063074	segment_wp_80062ff0	show_new_power	match	gcc	global
-8006363C	80063748	segment_wp_8006363c	func_8006363C	match	gcc	global
+8006363C	80063748	segment_wp_8006363c	mark_nearest_enemy_by_x	match	gcc	global
 8001D474	8001D520	segment_wp_8001d474	func_8001D474	match	gcc	global
 8006352C	8006363C	segment_wp_8006352c	func_8006352C	match	gcc	global
 8001D3F0	8001D474	segment_wp_8001d3f0	func_8001D3F0	match	gcc	global
@@ -1138,7 +1138,7 @@ start	end	unit	name	status	compiler	scope
 80033E48	80033FC8	segment_wp_80033e48	func_80033E48	match	gcc	global
 8002B74C	8002B874	segment_wp_8002b74c	func_8002B74C	match	gcc	global
 8002B874	8002B948	segment_wp_8002b874	func_8002B874	match	gcc	global
-80063C3C	80063CC4	segment_wp_80063c3c	func_80063C3C	match	gcc	global
+80063C3C	80063CC4	segment_wp_80063c3c	cull_offscreen_enemies	match	gcc	global
 8001CA38	8001CA60	segment_wp_8001ca38	reset_image_arena	match	gcc	global
 8001C1FC	8001C250	segment_wp_8001c1fc	install_texture_4bpp	match	gcc	global
 8001C8D0	8001C98C	segment_wp_8001c8d0	release_transient_image_slots	match	gcc	global
@@ -1292,7 +1292,7 @@ start	end	unit	name	status	compiler	scope
 80014E18	80014E88	segment_wp_80014e18	func_80014E18	match	gcc	global
 80014EE0	80014F50	segment_wp_80014ee0	func_80014EE0	match	gcc	global
 80014F50	80014FC0	segment_wp_80014f50	func_80014F50	match	gcc	global
-80014FC0	80015088	segment_wp_80014fc0	func_80014FC0	match	gcc	global
+80014FC0	80015088	segment_wp_80014fc0	inventory_press_handler	match	gcc	global
 80015504	80015530	segment_wp_80015504	func_80015504	match	gcc	global
 80036824	80036964	segment_wp_80036824	func_80036824	match	gcc	global
 8003C070	8003C1BC	segment_wp_8003c070	func_8003C070	match	gcc	global
@@ -1806,7 +1806,7 @@ start	end	unit	name	status	compiler	scope
 80083048	8008311C	audio_80083048	wess_apply_note_on	match	ido	global
 8001205C	80012E04	fortress_start	func_8001205C	match	gcc	global
 80034458	80034498	segment_wp_80034458	func_80034458	match	gcc	global
-800385A0	8003868C	segment_wp_800385a0	func_800385A0	match	gcc	global
+800385A0	8003868C	segment_wp_800385a0	watch_player_fall	match	gcc	global
 8003BAF0	8003BE94	segment_wp_8003baf0	view_blend_process	match	gcc	global
 802F1B00	802F1D70	bridge_contact	func_802F1B00	match	gcc	overlay_bridge
 800749E8	80074D90	panel_bar	draw_inventory_health_bar	match	gcc	global
@@ -1827,7 +1827,7 @@ start	end	unit	name	status	compiler	scope
 80026D40	8002732C	stage_path	func_80026D40	match	gcc	global
 80027878	80027D50	stage_path	func_80027878	match	gcc	global
 802ED550	802ED6FC	fortress_limit	func_802ED550	match	gcc	overlay_fortress
-80071500	800719C0	enemy_commands	func_80071500	match	gcc	global
+80071500	800719C0	enemy_commands	enemy_command_interpret	match	gcc	global
 80083DEC	80083E00	audio_80083DEC	wess_open_rom_stream	match	ido	global
 80083E00	80083E54	audio_80083E00	wess_read_rom_stream	match	ido	global
 80083E54	80083E90	audio_80083E54	wess_seek_rom_stream	match	ido	global
@@ -1861,7 +1861,7 @@ start	end	unit	name	status	compiler	scope
 800885C4	80088784	audio_800885C4	wess_load_event_table	match	ido	global
 800887A8	80088864	audio_800887A8	wess_measure_event	match	ido	global
 800880EC	80088500	audio_800880EC	wess_read_event	match	ido	global
-80016300	80016768	pause_menu	func_80016300	match	gcc	global
+80016300	80016768	pause_menu	pause_menu_process	match	gcc	global
 80031208	80031394	local_position	func_80031208	match	gcc	global
 8006EB8C	8006EEEC	bridge_encounter_attacks	func_8006EB8C	match	gcc	global
 8006EEEC	8006F1CC	bridge_encounter_attacks	func_8006EEEC	match	gcc	global

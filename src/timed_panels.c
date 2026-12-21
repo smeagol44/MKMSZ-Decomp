@@ -7,7 +7,7 @@ extern void func_8007C44C(void), func_8007C50C(void);
 extern short field_800A5FA4, field_800A5FA6, field_800BF2EE;
 extern signed char field_800A5FAF;
 extern int field_8009A9D0;
-extern void func_80014308(void), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char),
+extern void reset_frontend_state(void), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char),
     wess_set_pan_mode(signed char);
 extern void func_8007BB08(void), wess_stop_all(void), func_800014B8(void), func_8007BC44(void),
     func_80078C40(void);
@@ -22,7 +22,7 @@ extern byte field_800AEE80[], field_800AEE98[], field_800AEEA8[], field_800B2724
 void func_80079510(void)
 {
     int frame;
-    func_80014308();
+    reset_frontend_state();
     wess_queue_music_level(field_800A5FA6 * 127 / 100);
     frame = 0;
     wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
