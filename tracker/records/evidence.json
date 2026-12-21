@@ -79,7 +79,8 @@
     ["Movement and waits", "N64 ↔ PS1", "400 motion cases, 240 fixed or following camera cases, jump arcs and wait distances agree. Curved camera sections differ by up to 82 px while turning. Full gameplay equivalence unverified.", "Bounded MIPS · Prism II", "docs/prism2.md"],
     ["Slowdown sensitivity", "N64", "One demo tape at three assumed CPU costs gave three different outcomes. No costs are calibrated, so no console slowdown is claimed.", "Headless emulator · Prism II", "docs/prism2.md"],
     ["Enemy data", "N64 ↔ PS1", "9 of 10 enemy streams agree command for command; PS1 Wind has one extra spawn. 561 decision slots agree and pair 108 routines, whose bodies were mostly not executed.", "Static and bounded · Prism II", "docs/prism2.md"],
-    ["Stage textures", "PS1", "14 TXD and 14 TSQ files read to their last byte. All 15,069 stage faces name a valid texture, palette and coordinates. No image was rendered.", "Static format check · Prism II", "docs/prism2.md"]
+    ["Stage textures", "PS1", "14 TXD and 14 TSQ files read to their last byte. All 15,069 stage faces name a valid texture, palette and coordinates. No image was rendered.", "Static format check · Prism II", "docs/prism2.md"],
+    ["Host contracts", "Native (Linux)", "5 unmodified src/ units (7 functions) and 4 synthetic fixtures matched independent oracles in 11 x86-64 and i386 configurations. Floating point differed under x87 and FMA. Windows and big-endian hosts not run.", "Host execution · Delta VI", "docs/delta6.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],

@@ -283,7 +283,11 @@ intended poses. Nothing in this campaign attempts it.
 **For Delta VI.** The useful seams are a dispatcher that takes its charge as
 an argument, an integration function apart from drawing, and a retrace
 service that owns the clock, pad edges and demo tape. We did not add native
-code.
+code. [Delta VI](delta6.md) merged while this report was in review. Its host
+timing fixture uses the same policy: 30 steps per second, interpolation in
+presentation only, and a cut at each teleport. New for it here are the
+measured movement rule and the fact that the original moves actors while
+drawing.
 
 ## 6. Implications for Randomizer compatibility
 
