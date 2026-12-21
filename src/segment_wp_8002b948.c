@@ -10,7 +10,7 @@ int func_8002B948(u16 count, int x)
         if (x >= 0) x = (short)func_8002B0F8(x);
         r = func_8002B9D4();
         g_current_controller->arg0 = r;
-        if (r != *(int *)&g_current_controller->pad688) return 0x8000;
+        if (r != g_current_controller->field688) return 0x8000;
     } while (--count);
     return 0x4000;
 }

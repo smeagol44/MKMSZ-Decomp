@@ -1,28 +1,30 @@
 /*
  * Operation Delta research trial for the player dispatch at 80028F3C
  * (symbol alias pickup_action). NOT a production unit: it has no manifest
- * row and is never linked into a ROM. See docs/delta-dispatch.md.
+ * row and is never linked into a ROM. See docs/delta-dispatch.md and
+ * docs/delta3.md.
  *
  * Check: python3 tools/label_dispatch.py ROM experiments/delta/player_dispatch.c \
- *            --ld experiments/delta/links.ld
- * Status when committed: same entry form and vector, 8432/8480 bytes,
- * 242 instruction edits (1684 words differ, mostly a 48-byte shift).
+ *            --ld experiments/delta/links.ld --dir build/label_dispatch
+ *        python3 tools/norm_diff.py ROM build/label_dispatch/trial.elf
+ * Status when committed (Delta III): same entry form and vector, exact
+ * length 8480/8480 bytes, 44 normalized instruction edits (95 raw edits;
+ * 23 of 25 vector slots shifted by one word, none unaligned).
  *
  * The entry uses a computed goto through a static label vector. GCC 2.7.2
  * emits that vector in .data without a bounds test, which is the stock
  * form at 8009FA18. A C switch always adds `sltu; beq default` and a .rodata
  * vector. Labels a0..a24 are the vector slots; several are also internal
- * re-entry points. Field macros below are offset views taken from the
- * target code; they are not recovered names or types.
+ * re-entry points. Field macros and offset-named fields are views taken
+ * from the target code; they are not recovered names or types.
  */
 #include "action_calls.h"
 #include "restart.h"
 
 /* Local field views for this trial. Offsets come from the target code. */
-#define F678(c) (*(int *)((byte *)(c) + 0x678))
-#define F67C(c) (*(int **)((byte *)(c) + 0x67C))
-#define F688(c) (*(int *)((byte *)(c) + 0x688))
-#define F6C0(c) (*(u16 *)((byte *)(c) + 0x6C0))
+#define F678(c) ((c)->field678)
+#define F688(c) ((c)->field688)
+#define F6C0(c) ((c)->field6C0)
 #define STREAM_LO(c) (*(short *)((byte *)(c) + 0x6E6))
 #define ARG0_HI(c) (*(u16 *)((byte *)(c) + 0x6F4))
 #define ARG0_LO(c) (*(u16 *)((byte *)(c) + 0x6F6))
@@ -30,7 +32,7 @@
 #define Y_HI(a) (*(short *)((byte *)(a) + 0x30))
 #define CUR g_current_controller
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define SAVE_DISTANCE() { int d_ = F67C(CUR) - (int *)CUR->stream; if (d_ < 0) d_ = -d_; CUR->arg0 = d_; }
+#define SAVE_DISTANCE() { int d_ = (int *)CUR->field67C - (int *)CUR->stream; CUR->arg0 = ABS(d_); }
 #define CHECK_LUNGE() { int r_ = func_8002B1F8(); if (r_ == 1) goto lunge_back; if (r_ == 2) goto lunge_forward; }
 
 typedef struct { byte pad[0x14]; u32 flags; byte rest[0xB8 - 0x18]; } Record;
@@ -89,7 +91,7 @@ void func_80028F3C(void)
     };
     Actor *actor;
     int toggle, t, phase, f;
-    u16 request;
+    u16 request, lo;
     int in, r, d, i;
     int held, held2;
     u32 dir;
@@ -168,18 +170,18 @@ back:
         CUR->actor->fieldEC = 0;
         CUR->actor->layer = field_802C0FF0;
     }
-    other = CUR;
-    other->field68C = (Controller *)0x8000;
-    other->args[2] = (actor->render & 0x10) ^ 0x10;
+    { Controller *k = CUR;
+    k->field68C = (Controller *)0x8000;
+    k->args[2] = (actor->render & 0x10) ^ 0x10; }
     goto walk;
 forward:
     if (CUR->actor == player_actor && field_8009A8DC == 0 && field_8009A8D8 == 0) {
         CUR->actor->fieldEC = 0;
         CUR->actor->layer = field_802C0FF0;
     }
-    other = CUR;
-    other->field68C = (Controller *)0x2000;
-    other->args[2] = actor->render & 0x10;
+    { Controller *k = CUR;
+    k->field68C = (Controller *)0x2000;
+    k->args[2] = actor->render & 0x10; }
 walk:
     CUR->action = 0;
     if (CUR->field6B0 != 0) {
@@ -211,7 +213,7 @@ walk:
     animation_rate_init(ARG0_LO(CUR));
     player_set_horizontal_velocity(actor, (u32)CUR->records);
     CUR->field680 = (u32)CUR->stream;
-    F67C(CUR) = (int *)animation_select_stream(0, STREAM_LO(CUR));
+    CUR->field67C = animation_select_stream(0, STREAM_LO(CUR));
     do {
         if (field_802ECCC8 >= 13 || field_800C11B4 >= 13)
             goto dash;
@@ -241,22 +243,16 @@ dash:
         other = func_80031D00();
         if (other == 0)
             break;
-        d = other->actor->x - g_player_controller->actor->x;
-        if (d < 0)
-            d = g_player_controller->actor->x - other->actor->x;
-        if (d > 0x6400)
+        if (ABS(other->actor->x - g_player_controller->actor->x) > 0x6400)
             break;
-        d = other->actor->y - g_player_controller->actor->y;
-        if (d < 0)
-            d = g_player_controller->actor->y - other->actor->y;
-        if (d > 0x1E00)
+        if (ABS(other->actor->y - g_player_controller->actor->y) > 0x1E00)
             break;
         if (!((int)CUR->field68C & *CUR->input))
             break;
     } while (field_802ECCC8 >= 13 || field_800C11B4 >= 13);
+    CUR->arg0 = ABS((int *)CUR->field67C - (int *)CUR->stream);
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    CUR->arg0 = ABS(F67C(CUR) - (int *)CUR->stream);
     actor_clear_motion(actor);
     goto end;
 run:
@@ -287,7 +283,7 @@ a16:
         animation_rate_init(4);
         player_set_horizontal_velocity(actor, 0);
         CUR->field680 = (u32)CUR->stream;
-        F67C(CUR) = (int *)animation_select_stream(0, STREAM_LO(CUR));
+        CUR->field67C = animation_select_stream(0, STREAM_LO(CUR));
         CUR->field68C = (Controller *)0x1000;
         do {
             actor->phase = 0;
@@ -596,8 +592,14 @@ stumble:
     goto end;
 a7:
     func_80032F3C();
+    /* A u16 copy taken before the action store reproduces the stock
+     * lhu/andi pair and its a0 placement; the ternary form did not. */
+    lo = CUR->arg0;
     CUR->action = 0x60B;
-    controller_wait((CUR->arg0 & 0xFFFF) == 0x8000 ? 16 : 8);
+    if (lo == 0x8000)
+        controller_wait(16);
+    else
+        controller_wait(8);
     func_800338E8(0, 4);
     F6C0(CUR) += 0x26;
     if (*CUR->input & 0x4000)
@@ -640,7 +642,7 @@ held_mode:
         CUR->field680 = (u32)CUR->stream;
         p = (int *)animation_select_stream(0, STREAM_LO(CUR));
         c = CUR;
-        F67C(c) = p;
+        c->field67C = (byte *)p;
         while (*((int **)&c->stream)[0]++)
             ;
         animation_advance((byte *)CUR->actor);
@@ -684,11 +686,13 @@ held_mode:
             if (!(in & 0x1000))
                 continue;
         }
-        in = *CUR->input & 0xF000;
-        if (in == 0x2000)
-            goto lunge_back;
-        if (in == 0x8000)
-            goto lunge_forward;
+        {
+            int m_ = *CUR->input & 0xF000;
+            if (m_ == 0x2000)
+                goto lunge_back;
+            if (m_ == 0x8000)
+                goto lunge_forward;
+        }
         if (field_80111FF0[CUR->field644->field680].flags & 0x8000)
             continue;
     flip:
@@ -724,32 +728,29 @@ held_mode:
                 CUR->field644->field668 -= 8;
                 animation_advance((byte *)CUR->actor);
                 controller_wait(1);
-                in = *CUR->input;
-                if ((u16)in == 0x2000)
+                if ((u16)*CUR->input == 0x2000)
                     goto lunge_back;
-                if ((u16)in == 0x8000)
+                if ((u16)*CUR->input == 0x8000)
                     goto lunge_forward;
-                if (held2 == 0 && (in & 1))
+                if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
                 CUR->field644->field66C = CUR->field644->field668;
                 CUR->field644->field668 -= 8;
                 controller_wait(1);
-                in = *CUR->input;
-                if ((u16)in == 0x2000)
+                if ((u16)*CUR->input == 0x2000)
                     goto lunge_back;
-                if ((u16)in == 0x8000)
+                if ((u16)*CUR->input == 0x8000)
                     goto lunge_forward;
-                if (held2 == 0 && (in & 1))
+                if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
                 CUR->field644->field66C = CUR->field644->field668;
                 CUR->field644->field668 -= 8;
                 controller_wait(1);
-                in = *CUR->input;
-                if ((u16)in == 0x2000)
+                if ((u16)*CUR->input == 0x2000)
                     goto lunge_back;
-                if ((u16)in == 0x8000)
+                if ((u16)*CUR->input == 0x8000)
                     goto lunge_forward;
-                if (held2 == 0 && (in & 1))
+                if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
                 CUR->field644->field66C = CUR->field644->field668;
                 CUR->field644->field668 -= 8;
@@ -777,32 +778,29 @@ held_mode:
             CUR->field644->field668 += 10;
             func_80035528(start);
             controller_wait(1);
-            in = *CUR->input;
-            if ((u16)in == 0x2000)
+            if ((u16)*CUR->input == 0x2000)
                 goto lunge_back;
-            if ((u16)in == 0x8000)
+            if ((u16)*CUR->input == 0x8000)
                 goto lunge_forward;
-            if (held2 == 0 && (in & 1))
+            if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
             CUR->field644->field66C = CUR->field644->field668;
             CUR->field644->field668 += 10;
             controller_wait(1);
-            in = *CUR->input;
-            if ((u16)in == 0x2000)
+            if ((u16)*CUR->input == 0x2000)
                 goto lunge_back;
-            if ((u16)in == 0x8000)
+            if ((u16)*CUR->input == 0x8000)
                 goto lunge_forward;
-            if (held2 == 0 && (in & 1))
+            if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
             CUR->field644->field66C = CUR->field644->field668;
             CUR->field644->field668 += 10;
             controller_wait(1);
-            in = *CUR->input;
-            if ((u16)in == 0x2000)
+            if ((u16)*CUR->input == 0x2000)
                 goto lunge_back;
-            if ((u16)in == 0x8000)
+            if ((u16)*CUR->input == 0x8000)
                 goto lunge_forward;
-            if (held2 == 0 && (in & 1))
+            if (held2 == 0 && (*CUR->input & 1))
                 goto flip;
             CUR->field644->field66C = CUR->field644->field668;
             CUR->field644->field668 += 10;
@@ -851,6 +849,12 @@ fall_loop:
         actor_run_airborne_motion(CUR->actor, 0xD, 0, 0x7851, 4, 0x16);
         func_800328FC(CUR->actor);
     }
+    /* Dead store, deleted by flow. Inferred, not recovered: it keeps the
+     * 0x4000 skip label in use during jump1, so jump.c's "if (foo) bar;
+     * else break;" range swap does not move the 0x1000 arm out of the
+     * loop. Without it the arm and fall_left are relocated and cross-jumped
+     * (see docs/delta3.md and tests/test_delta3.py). */
+    in = 0;
     goto fall_loop;
 landed:
     CUR->actor->fieldE8 = 0;

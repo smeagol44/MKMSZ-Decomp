@@ -88,10 +88,11 @@ typedef struct Controller {
     int field65C, field660, field664;
     int field668, field66C;
     int field670, field674;
-    byte pad678[8];
+    int field678;
+    byte *field67C;
     u32 field680;
     struct Controller *field684;
-    byte pad688[4];
+    int field688;
     struct Controller *field68C;
     byte pad690[4];
     u32 field694;
@@ -105,7 +106,7 @@ typedef struct Controller {
     int floor_y, field6B8;
     u16 field6BC;
     u16 field6BE;
-    byte pad6C0[2];
+    u16 field6C0;
     short field6C2;
     u16 field6C4;
     byte pad6C6[2];
