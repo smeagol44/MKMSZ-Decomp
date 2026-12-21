@@ -86,3 +86,26 @@ operation. Neither is suitable as a general allocation API. There is no
 null-member expression, fallback allocation or promise that the
 instruction completes. A portable implementation would need to model
 the guest access explicitly.
+
+## Recheck every admitted unit
+
+```sh
+make target-access ROM="$ROM" PS1="$PS1_ZIP"
+```
+
+Use the project toolchains and research dependencies. The
+[inventory](../config/target_access.tsv) lists the scope, unit,
+number of each source form, site probe and supporting evidence.
+A macro or inline helper can have several machine-code sites.
+A read-modify-write expression can have two operations. Do not use
+these counts as functions, executions, or a separate byte partition.
+Some entries also have [register constraints](register-constraints.md).
+
+The media-free test checks inventory drift. The private command
+recompiles every member of every listed unit, checks placement,
+relocations and full instruction equality, then runs the corresponding
+site probes against the identical original bytes. The particle test
+also consumes the private PS1 archive. The probes document their own
+stopping points. Include this check when changing any listed body,
+caller contract, compiler or target access rule. A new expression needs
+a separate site review even in an already listed unit.

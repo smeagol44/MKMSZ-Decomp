@@ -1,0 +1,67 @@
+"""Check the scoped inventory and replay allocation-dependent N64 accesses."""
+import argparse
+from collections import Counter
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+from layout import read_rom, require, rows
+
+CATALOG = Path("config/target_access.tsv")
+ACCESS = re.compile(r"\bTARGET_(DELAY_SLOT_)?AT\s*\(")
+
+
+def inventory(manifest, catalog, source=Path("src")):
+    """Count source expressions, not dynamic executions or matching credit."""
+    by_unit = {}
+    for row in manifest:
+        by_unit.setdefault(row["unit"], []).append(row)
+    found = {}
+    for path in source.glob("*.c"):
+        counts = Counter(ACCESS.findall(path.read_text()))
+        if counts:
+            found[path.stem] = counts[""], counts["DELAY_SLOT_"]
+    expected = {}
+    probes = set()
+    for r in catalog:
+        unit = r["unit"]
+        require(unit in by_unit and unit not in expected, ("unknown or duplicate unit", unit))
+        require(all(x["scope"] == r["scope"] and x["status"] == "match" and
+                    x["compiler"] == "gcc" for x in by_unit[unit]), ("scope or profile", unit))
+        expected[unit] = int(r["volatile"]), int(r["delay"])
+        require(re.fullmatch(r"\w+", r["probe"]) and
+                Path("tools", r["probe"] + ".py").is_file(), ("missing probe", unit))
+        require(re.fullmatch(r"docs/[\w-]+\.md", r["evidence"]) and
+                Path(r["evidence"]).is_file(), ("missing evidence", unit))
+        probes.add(r["probe"])
+    require(expected and found == expected,
+            ("review changed target accesses", sorted(found.items() ^ expected.items())))
+    return sorted(expected), sorted(probes)
+
+
+def replay(rom, ps1):
+    from trial import compile_selected
+    from workbench import goal
+
+    data = read_rom(rom)
+    units, probes = inventory(rows("config/functions.tsv"), rows(CATALOG))
+    for r, body in compile_selected(data, units):
+        start, end = (int(r[k], 16) for k in ("start", "end"))
+        require(r.get("linked_start", r["start"]) == r["start"] and
+                body == goal(data, r["scope"], start, end),
+                ("target access body differs", r["scope"], r["start"]))
+    # Every loaded instruction in each linked body has just been compared.
+    # Use the authenticated image as the common input to the stock probes.
+    for tool in ["trace_low_access", *probes]:
+        extra = {"trace_particle_emitter": [ps1], "clone_stores": ["--compare"]}.get(tool, [])
+        subprocess.run([sys.executable, f"tools/{tool}.py", rom, *extra], check=True)
+    print(f"Exact target access units: {len(units)}. Site probes: {len(probes)}.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom")
+    parser.add_argument("ps1_zip")
+    args = parser.parse_args()
+    replay(args.rom, args.ps1_zip)
