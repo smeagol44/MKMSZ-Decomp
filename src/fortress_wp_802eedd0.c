@@ -4,7 +4,7 @@ extern void launch_texture_groups(int);
 extern void inventory_remove_all(int);
 extern void func_802ECEA4(void);
 extern void func_802F11F4(void);
-extern void func_802EE990(void);
+extern void fortress_run_mirrored_effects(void);
 extern void fortress_scan_scene_triggers(void);
 extern short g_stage_selector;
 extern short field_8009A8A0;
@@ -34,7 +34,7 @@ void fortress_setup_late_processes(void)
         controller_clone_alloc(0x15, func_802F11F4);
     if (g_stage_selector == 9) {
         inventory_remove_all(0x23);
-        controller_clone_alloc(0x15, func_802EE990);
+        controller_clone_alloc(0x15, fortress_run_mirrored_effects);
     }
     controller_clone_alloc(0x15, fortress_scan_scene_triggers);
 }

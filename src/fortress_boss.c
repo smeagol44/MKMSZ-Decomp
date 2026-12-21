@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "triples.h"
 #include "trigger_switch.h"
 #include "stage_sound.h"
 
@@ -35,13 +36,7 @@ extern short field_800A5F8E[];
 extern signed char field_80111C6C;
 extern byte field_802F1330;
 
-/* Consecutive 0x80-byte records. Only the word at +44 is reset. */
-typedef struct {
-    byte pad0[0x44];
-    int field44;
-    byte pad48[0x38];
-} Record80;
-extern Record80 field_802F1600, field_802F1680;
+extern ParticleEmitter field_802F1600, field_802F1680;
 extern int field_802F1700[], field_802F1718[];
 extern byte *field_802F1774;
 extern short field_802F177A;
@@ -91,8 +86,8 @@ void fortress_run_amulet_boss(void)
     hit = 0;
     controller_remove_masked(0x70, 0xFFFF);
     SELF->type = 0x57;
-    field_802F1680.field44 = 0;
-    field_802F1600.field44 = 0;
+    field_802F1680.threshold = 0;
+    field_802F1600.threshold = 0;
     WINDOW.x_mode = 1;
     WINDOW.min_x = WINDOW.max_x = SELF->actor->x;
     D_802F1778 = 1;
