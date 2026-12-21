@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
-    "pr": 156,
-    "observed": "2026-12-21T11:31:15Z",
-    "method": "make n64-check · USA Rev. 0 · identical production inputs",
+    "revision": "99764acac710488db302cd752513f1f55fc60a03",
+    "pr": 163,
+    "observed": "2026-12-21T22:25:08Z",
+    "method": "make n64-check · USA Rev. 0 · Atlas I with retained 3483f6a report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "All 2,233 intake rows from 58437a9 and pinned c4710c7 preserved"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "2,253 intake rows preserved, including 78 digest-pinned unit changes"]
   },
   "suite": {
-    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
-    "observed": "2026-12-21T11:28:00Z",
-    "run": 50789732348,
+    "revision": "92174d336bd9fb24bd1618015e4ddabdc41603b9",
+    "observed": "2026-12-21T22:21:22Z",
+    "run": 50912218296,
     "method": "make test · media-free · Python unittest",
-    "passed": 291,
+    "passed": 377,
     "failed": 0,
     "skipped": 0,
     "errors": 0
@@ -27,13 +27,13 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
-    "report": "docs/campaigns/omega/13/omega13.md",
+    "revision": "924f7a7ef0ad8fc20e8267cc4fbb532e5d95b4c8",
+    "report": "docs/campaigns/atlas/atlas1.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1288,
+    "units": 1238,
     "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 54, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [18, 979],
+      "Rejected units": [18, 942],
       "Pointer to integer": [0, 879],
       "Integer to pointer": [0, 881],
       "Strict alignment": [457, 483],

@@ -1,10 +1,8 @@
 # Omega handoff for the next campaign lead
 
-If you're taking over Absolute Zero as the next Astra Pro instance, start
-here. You can recover the working context without the previous chat or
-private build directory. You lead investigation, integration and verification. Mark reviews independently.
-The owner decides what to merge. Follow the [project direction](current-approach.md)
-and the current assignment. Old targets and staffing notes belong to their campaigns.
+Start from merged main and the [current assignment](current-approach.md).
+The campaign lead investigates, integrates and verifies. Mark reviews
+independently. The owner decides what to merge.
 
 ## Permanent maintenance rule
 
@@ -43,23 +41,27 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Last handoff · Sigma, after Omega XIII
+### Atlas I · source organization
 
-[Sigma](campaigns/sigma/sigma.md) (#158) was semantic only. It classified all 266
-functions of the resident enemy decision engine (`80003B54`–`8000D080`) and
-the shared random generator. Its probes are in `tools/sigma_engine.py`.
-[XIII](campaigns/omega/13/omega13.md) remains the last matching campaign. Its production
-checkpoint is `2027556`. Review #155 accepted XII's N64 access sites
-individually. Read Mark's decision for each new site before treating it as a precedent.
+[Atlas I](campaigns/atlas/atlas1.md) is PR #163 against `3483f6a`. Check
+whether it has merged before using these paths. It retains 2,253 exact
+functions and 721,472 of 811,908 bytes. [XIII](campaigns/omega/13/omega13.md)
+remains the latest matching campaign. [Sigma](campaigns/sigma/sigma.md)
+classified the resident enemy decisions and shared random generator.
 
-**PS1 research.** [Prism I](campaigns/prism/prism1.md) and [Prism II](campaigns/prism/prism2.md) changed
-no N64 input. Both executables share scheduler arithmetic, movement, jumps,
-camera steps and the enemy decision tables, so check an N64 timing claim on
-PS1 with `tools/prism_timing.py` or `tools/prism_motion.py` instead of
-assuming it. Slowdown changes outcomes: waits scale with retraces, movement
-does not. Restart point: run [the owner tests](campaigns/prism/prism2-runtime.md), because
-there is no PS1 or console cadence yet, then pair contact (`8002BA04`).
-Headless emulator use was allowed for Prism II only.
+Start at [source ownership](architecture.md). Resolve scope and start in
+the manifest, then the unique unit stem under `src/n64`. Use
+`source_tree.source`, including for older roots. The 78 regrouped rows
+have [one-way migrations](../config/unit-migrations.tsv). Keep a fresh
+post-merge baseline for future additions. Use [the probe catalog](../tools/traces/README.md)
+and [report index](README.md) to translate old commands. Review #155
+accepted XII's access sites individually. Continue reviewing every new site.
+
+[Prism I](campaigns/prism/prism1.md) and [II](campaigns/prism/prism2.md) established
+shared arithmetic and tables. Waits scale with retraces, movement does
+not. Check timing claims on each platform. [Cadence](campaigns/prism/prism2-runtime.md)
+still needs independent PS1 and console observations. Prism II's emulator
+permission was campaign-specific.
 
 **Sigma inputs for XIV.** `8002BADC` has only two direct callers, both
 in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact
@@ -134,33 +136,18 @@ clears. See [XI's rosters](campaigns/omega/11/omega11-lifetime.md) for sleeper a
 
 ## Choose a tractable batch
 
-Before dividing the work, write one line per candidate with its scope,
-exclusive interval, supporting caller or independent boundary, nearest
-existing experiment, first unresolved question and the observation that
-would settle it. Use this to spot two patterns that change the order of work.
+For each candidate record scope, exclusive interval, boundary evidence,
+nearest experiment, first unresolved question and the observation that
+would settle it. Resolve shared blockers once. Pair hard investigations
+with an independent, well-understood target. A caller can establish a
+callee through its use of the result or a restart, but two recursive
+drafts cannot establish each other. See [actor to scene](campaigns/omega/07/omega7-scene-tree.md).
 
-* Adjacent candidates can all depend on the same unproven allocator,
-  selector or dispatch table. Count the dependency once in planning.
-  Assign someone to that question before starting several compiler searches.
-  Pair it with a small independent function whose callers and output are
-  already understood. A failed proof should still leave a deliverable.
-* Matching a caller can give several callees independent entry evidence. Look for an edge that makes a previously hypothetical caller
-  concrete. Follow the call that *uses* the result, including a restart
-  or table installation. Two mutually recursive drafts cannot establish
-  each other's entry. The [actor-to-scene sequence](campaigns/omega/07/omega7-scene-tree.md)
-  is a useful example of taking a group in dependency order.
-
-For semantic work, start with a shared decision that appears in several
-units. Good choices include who owns an image slot, what clears a wait,
-or whether an item disappears after use. Define the smallest field view
-that answers the question. If two access widths overlap, check the actual
-big-endian byte lanes and the producer before making a common field.
-An attractive full struct can force a false agreement across unrelated
-views. Leave opaque bytes explicit. Keep the [canonical Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/tree/main/wiki)
+For shared fields check the producer, width and big-endian lanes. Leave
+opaque bytes explicit. Use the [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/tree/main/wiki)
 and [Ghidra export](https://github.com/smeagol44/MKMSZ-Ghidra/blob/main/analysis/functions.tsv)
-nearby for search terms and cross-references. Check each against stock
-code. A safeguard added by the randomizer can hide exactly the failure
-the decompilation needs to preserve.
+as leads. Verify against stock code because randomizer safeguards can
+hide the original failure.
 
 ## How to test a hypothesis
 
@@ -283,26 +270,15 @@ for any authorized full-system observations.
   Avoid repository-wide string replacement. Search the old spelling and
   classify each hit as active reference, tooling, frozen fixture or historical
   prose. A historic report referring to the old symbol can remain accurate.
-* Capture separate snapshots around semantic changes when also adding
-  matches. The [IX comparison](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/tools/semantic_diff.py)
-  deliberately requires the same set of exact functions. Take the before
-  snapshot after any matching batch, or do the semantic pass first.
-  Count the union of renamed and edited definitions once. Rewriting
-  references in hundreds of callers can turn a small contract change into
-  a large diff. Point Mark to the few bodies where behavior is at stake.
-* Keep review-only experiments outside production ancestry. On a stacked
-  PR, inspect the actual base and diff after every parent merge. If a squash
-  reintroduces earlier changes into the diff, recover the child-only range
-  from the original parent and head before replaying it. Verify the new tree.
-  The [tracker workflow](../.github/workflows/tracker.yml) targets main, so
-  run the [local checklist](tracker.md) on intermediate branches too.
-* When parallel branches both add checkpoints, retain the merged history
-  and regenerate the new checkpoint from the reconciled inputs. Adding
-  two rows of cumulative totals or choosing one generated SVG during a
-  conflict loses the other branch's work. Compare the resulting tree to
-  the one that was tested. Distinguish a new commit with identical contents
-  from a change to compiler inputs. Tie each claim to the revision or
-  specific inputs actually checked.
+* Capture separate snapshots around semantic changes. The
+  [definition comparison](../tools/semantic_diff.py) requires identical
+  scoped sets. Take the before snapshot after any matching batch or run
+  the semantic pass first. Count renamed and edited definitions once.
+* Keep experiments outside production ancestry. After a parent merge
+  check the actual base and replay only the child range when needed.
+  Preserve merged history and regenerate reconciled checkpoints and
+  graphics. Run the [tracker checklist](tracker.md) on intermediate
+  branches. Identify each tested tree or input set precisely.
 
 ## Close every campaign here
 

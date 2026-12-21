@@ -2,7 +2,7 @@
 
 [actor_list_insert](../../../../src/n64/resident/mixed/actors.c) at global 80024650–800246D4
 (exclusive) now matches all 132 bytes under GCC 2.7.2 -O2. This closes
-the [earlier fallback](../../tasks/task8b/W7.md#actor_list_insert-srcactorsc).
+the [earlier fallback](../../tasks/task8b/W7.md#actor_list_insert-srcn64residentmixedactorsc).
 The 00d9549 census records 75 distinct scoped direct call sites, including
 80038D30 in the pickup manager and 8002F148 in actor setup. Both pass
 an actor in a0 and the address of a list head in a1. The routine links

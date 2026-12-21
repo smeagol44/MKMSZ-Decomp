@@ -39,11 +39,19 @@ Avoid assuming older metrics, PR statuses or model capabilities are current. The
 
 ## Current strategic direction
 
-Omega IX shifted the emphasis toward semantic recovery because a large majority of maintained matching functions still had address-derived names. At this review, its final integration was still in progress. Consult its report and merged tracker for the actual results instead of carrying forward preliminary counts.
+Use the [roadmap](roadmap.md) and [technical handoff](omega-handoff.md)
+for the next decision. [Omega XIII](campaigns/omega/13/omega13.md) advanced
+matching and [Sigma](campaigns/sigma/sigma.md) recovered enemy decisions.
+[Atlas I](campaigns/atlas/atlas1.md) proposes the new source and evidence
+layout in #163. Check its merge state. A smaller number of translation
+units changes host diagnostic counts without establishing portability or
+adding any matching bytes.
 
-The next planned assignment is **Omega X**, returning to matching coverage while exploiting the contracts and evidence recovered during Omega IX. The proposed goal is to reach 80% matching coverage, with 85% as a stretch direction if evidence and available effort justify it. Confirm the merged starting point and outstanding work before dispatch. Prioritize substantial verified gains and reusable improvements rather than artificially reaching a percentage. Reassess the task if the technical evidence presents a better route.
-
-A subsequent semantic consolidation wave and a portability-readiness assessment are possible follow-ups, not commitments. Alternate matching and semantic work according to the actual bottleneck; do not pursue either metric in isolation indefinitely.
+Keep matching work focused on verified stock behavior. [Prism II](campaigns/prism/prism2.md)
+distinguishes elapsed retraces from movement steps, and [Delta VI](campaigns/delta/delta6.md)
+tests bounded host contracts. Seek independent timing and ownership
+evidence before recommending shared code or a native target. These
+investigations leave the next campaign to the owner.
 
 ## Campaign execution and review logistics
 
