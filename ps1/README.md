@@ -118,3 +118,15 @@ After review, share only evidence schemas, pure comparison utilities and validat
 ## Task 3 — whole-function correspondence acceleration
 
 See the [ranked evidence, expanded panel and reproducible validation](task3/README.md). This follow-up is comparative research only; existing panel rows and N64 implementation status remain unchanged.
+
+## Prism I — research foundations
+
+[Prism I](../docs/prism1.md) consolidates this research and adds:
+
+* timing correspondence ([prism_timing.py](../tools/prism_timing.py));
+* resource-family comparisons ([prism_assets.py](../tools/prism_assets.py));
+* a scoped [pairing ledger](prism1/correspondences.tsv) of 80 rows covering
+  timing, RNG seeding, character banks, stage files and pickup callbacks.
+
+Both tools read the same private inputs as Task 1 and print counts only.
+They do not change the panel, the Task 3 rows or the N64 status.
