@@ -87,8 +87,8 @@ a0: ...
 [tools/label_dispatch.py](../tools/label_dispatch.py) compiles a trial, links
 `.text` at 80028F3C and `.data` at 8009FA18, checks that every vector slot is
 an `R_MIPS_32` relocation to local text, and compares both against the ROM.
-`workbench.py check` refuses the trial because it has no placement rule for
-a `.data` vector.
+Since [Operation Delta II](delta2.md) both it and `workbench.py check` use the
+reviewed `.data` placement rule in `config/label_vectors.tsv`.
 
 ## Selector contract
 
@@ -184,11 +184,10 @@ producer doesn't make a slot dead.
 
 ## Remaining blockers
 
-**Build support.** Production needs a placement rule for a `.data` label
-vector: the unit's `.data` must link at 8009FA18 and its 25 words must equal
-the stock words, inside resident data that is otherwise taken from the
-binary. `config/switches.tsv` and `tools/switch_data.py` handle only
-`.rodata` vectors. label_dispatch.py has the checks such a rule would need.
+**Build support (resolved by [Operation Delta II](delta2.md)).** The
+reviewed rule in `config/label_vectors.tsv` and `tools/label_vectors.py`
+links the unit's `.data` at 8009FA18, verifies the 25 words against the
+stock digest and rebuilds them as relocated data inside resident `.data`.
 
 **Compiler residue (242 edits).** Main causes, measured on the trial:
 
@@ -224,8 +223,8 @@ GCC behaviour that helped, useful for other large GCC routines:
 
 ## Next steps
 
-1. Add a reviewed `.data` label-vector placement rule. It is independent of
-   the remaining edits and needed by any match.
+1. ~~Add a reviewed `.data` label-vector placement rule.~~ Done in
+   [Operation Delta II](delta2.md).
 2. Split the trial at the vector labels and work slot bodies separately with
    `tools/order_search.py`, starting with the fall loop and the distance test.
 3. For semantics, watch +0x6DC and both map pointers in a running image

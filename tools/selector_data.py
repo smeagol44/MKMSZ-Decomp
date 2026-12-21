@@ -4,6 +4,7 @@ import struct
 from layout import require
 
 BASE = 0x8009FB08
+SIZE = 25 * 4
 # Observed range through the largest constant selector, inclusive. Some
 # slots are initially empty. The runtime may change these pointers.
 TARGETS = {
@@ -21,7 +22,7 @@ TARGETS = {
 
 def relocate(region, payload, resident):
     offset = BASE - region.vma
-    data = bytearray(25 * 4)
+    data = bytearray(SIZE)
     require(0 <= offset <= len(payload) - len(data), "selector data location")
     for slot, address in TARGETS.items():
         require(

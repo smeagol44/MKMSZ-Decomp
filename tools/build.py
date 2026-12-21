@@ -102,6 +102,14 @@ def generate(r, data, matched, names):
     return path
 
 
+def claim_data(claims, region, offset, size, what):
+    """Every rebuilt data interval must be owned by exactly one rule."""
+    require(size > 0 and offset >= 0, f"empty or negative claim for {what} in {region}")
+    for lo, hi, other in claims.setdefault(region, []):
+        require(offset + size <= lo or hi <= offset, f"{what} overlaps {other} in {region}")
+    claims[region].append((offset, offset + size, what))
+
+
 def assemble(regions, rom, matched, metadata):
     objects = []
     script = ["ENTRY(entry)", "bss_start = 0x800B43C0;", "bss_size = 0x802ECE30 - bss_start;",
@@ -138,8 +146,14 @@ def build(rom, mode, metadata, ultra=None):
     vectors = []
     matched = c_report(rom, vectors=vectors) if mode != "asm" else {}
     replacements = {}
+    claims = {}
+
+    def claim(region, offset, size, what):
+        claim_data(claims, region, offset, size, what)
+
     for table_spec, data in vectors:
         name, offset = table_spec.location()
+        claim(name, offset, len(data), f"{getattr(table_spec, 'kind', 'gcc data')} {table_spec.site:08X}")
         replacements.setdefault(name, []).append((offset, data))
     sdk = {}
     if mode == "external":
@@ -169,8 +183,9 @@ def build(rom, mode, metadata, ultra=None):
             require(r.role in ("binary", "unknown"), r.name)
             block = rom[r.start:r.end]
             if r.name == "resident_data_1" and mode != "asm":
-                from selector_data import relocate
+                from selector_data import BASE as SELECTOR, relocate
                 block, size_data = relocate(r, block, next(t for t in regions if t.name == "global"))
+                claim(r.name, SELECTOR - r.vma, size_data, "selector slots")
                 counts["binary"] -= size_data
                 counts["relocated_data"] += size_data
             for offset, data in replacements.get(r.name, ()):
@@ -180,6 +195,7 @@ def build(rom, mode, metadata, ultra=None):
             if r.name in gfx:
                 offset, generated = gfx[r.name]
                 n = len(generated)
+                claim(r.name, offset, n, "rsp data")
                 require(offset + n <= len(block), "RSP data outside region")
                 block = block[:offset] + generated + block[offset+n:]
                 counts["binary"] -= n
