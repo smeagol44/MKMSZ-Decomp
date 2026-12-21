@@ -11,7 +11,7 @@ void func_8003F228(void)
 {
     int texture, dx, dy;
     Controller *owner = (Controller *)g_current_controller->field680;
-    func_80047160(g_current_controller->actor->field78, 5, 75, 160, 40, &texture, 0x35E44);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 5, 75, 160, 40, &texture, 0x35E44);
     if (!g_current_controller->field684) {
         g_current_controller->actor->field50 = 0;
         g_current_controller->actor->field54 = 0;
@@ -44,7 +44,7 @@ void func_8003F228(void)
 void run_kind12_offset_effect(void)
 {
     int texture;
-    func_80047160(12, 15, 0, 140, 110, &texture, 0x57A30);
+    spawn_effect_from_actor(12, 15, 0, 140, 110, &texture, 0x57A30);
     g_current_controller->actor->y += g_current_controller->field680;
     animation_select_stream(1, 15);
     animation_play_phase(11);
@@ -57,7 +57,7 @@ void func_80041B70(void)
 {
     int texture;
     Actor *actor = g_current_controller->actor;
-    func_80047160(actor->field78, 1, actor->fieldD8, 100, 100, &texture, 0x3F988);
+    spawn_effect_from_actor(actor->field78, 1, actor->fieldD8, 100, 100, &texture, 0x3F988);
     animation_select_stream(1, 1);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(20);
@@ -108,7 +108,7 @@ void func_80042BCC(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
-    func_80047160(g_current_controller->actor->field78, 2, 108, 130, 60, &texture, 0x3AE84);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 2, 108, 130, 60, &texture, 0x3AE84);
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
@@ -121,7 +121,7 @@ void func_80044F8C(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
-    func_80047160(g_current_controller->actor->field78, 3, 108, 80, 80, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 3, 108, 80, 80, &texture, 0x4EBD0);
     g_current_controller->actor->y -= 0x1C00;
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
@@ -135,7 +135,7 @@ void prepare_detachable_projectile(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
-    func_80047160(g_current_controller->actor->field78, 5, 108, 60, 60, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 5, 108, 60, 60, &texture, 0x4EBD0);
     owner->field648 = g_current_controller->actor;
     g_current_controller->actor->field4 = g_current_controller;
     g_current_controller->actor->texture102 = texture;
@@ -147,7 +147,7 @@ void prepare_detachable_projectile(void)
 void spawn_projectile_trail(void)
 {
     int texture;
-    func_80047160(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
     actor_clear_motion(g_current_controller->actor);
     animation_select_stream(1, 6);
     animation_play_phase(1);
@@ -160,7 +160,7 @@ void func_8004889C(void)
 {
     int texture;
     Actor *original = g_current_controller->actor;
-    func_80047160(original->field78, 5, 126, 40, 100, &texture, 0x2E66C);
+    spawn_effect_from_actor(original->field78, 5, 126, 40, 100, &texture, 0x2E66C);
     g_current_controller->field654 = 0xA6;
     g_current_controller->field6B2 = 1;
     g_current_controller->actor->tag = 0x40;

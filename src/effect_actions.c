@@ -100,7 +100,7 @@ void func_80047318(void)
 {
     int texture;
     Actor *a;
-    func_80047160(g_current_controller->actor->field78, 6, 0x7e, 40, 40, &texture, 0x2e66c);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 0x7e, 40, 40, &texture, 0x2e66c);
     a = g_current_controller->actor;
     a->y = (u32)a->y + 0x5400;
     animation_select_stream(1, 4);

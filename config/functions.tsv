@@ -1192,7 +1192,7 @@ start	end	unit	name	status	compiler	scope
 8004CA70	8004CB94	segment_wp_8004ca70	func_8004CA70	match	gcc	global
 8004621C	80046318	segment_wp_8004621c	func_8004621C	match	gcc	global
 800465E0	800466C0	segment_wp_800465e0	func_800465E0	match	gcc	global
-80046F74	80047160	segment_wp_80046f74	func_80046F74	match	gcc	global
+80046F74	80047160	segment_wp_80046f74	spawn_effect_from_args	match	gcc	global
 800592D8	8005938C	segment_wp_800592d8	func_800592D8	match	gcc	global
 80050390	800504C4	segment_wp_80050390	func_80050390	match	gcc	global
 80058660	80058754	segment_wp_80058660	func_80058660	match	gcc	global
@@ -1398,7 +1398,7 @@ start	end	unit	name	status	compiler	scope
 800471C0	800472DC	segment_wp_800471c0	func_800471C0	match	gcc	global
 8004B71C	8004B82C	segment_wp_8004b71c	find_floor_by_span	match	gcc	global
 80047D20	80047E10	segment_wp_80047d20	func_80047D20	match	gcc	global
-80047160	800471C0	segment_wp_80047160	func_80047160	match	gcc	global
+80047160	800471C0	segment_wp_80047160	spawn_effect_from_actor	match	gcc	global
 8004C920	8004C974	segment_wp_8004c920	func_8004C920	match	gcc	global
 8004C974	8004C9C8	segment_wp_8004c974	func_8004C974	match	gcc	global
 8007ACCC	8007AD00	segment_wp_8007accc	inventory_remove_all	match	gcc	global

@@ -1,5 +1,5 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
-extern void func_80047160(u16, int, int, int, int, int *, int);
 extern void texture_release(int);
 extern void actor_prioritize_current_draw(void);
 extern int func_8004CF3C(Actor *, int);
@@ -12,7 +12,7 @@ void func_80041CA4(void)
     int i;
     int result = 0x4000;
     int dx;
-    func_80047160(g_current_controller->actor->field78, 1, 70, 30, 30, &texture, 0x33EDC);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 1, 70, 30, 30, &texture, 0x33EDC);
     actor_prioritize_current_draw();
     if (g_current_controller->args[1] == 0x10) {
         g_current_controller->actor->x -= 0x5C00;

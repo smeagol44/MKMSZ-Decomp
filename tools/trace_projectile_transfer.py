@@ -6,7 +6,7 @@ from unicorn import (UC_ERR_READ_PROT, UC_ERR_WRITE_PROT, UC_HOOK_CODE,
 from unicorn.mips_const import UC_MIPS_REG_0, UC_MIPS_REG_PC, UC_MIPS_REG_RA
 
 from engine_contracts import (ARGS, CONTROLLER_COUNT, CURRENT, FREE_ACTOR, FREE_CONTROLLER,
-                              OBJECT, PARENT, POOL, ROW, STRIDE, phys)
+                              OBJECT, PARENT, POOL, ROW, STACK, STRIDE, phys)
 from layout import read_rom, require
 from trace_effect_ownership import ACTIVE, BUSY, CLONE, DISPATCH, FLOOR, PAL_ACTIVE, REFS, TOP, fixture
 from trace_partner_reload import CHILD, LINK, PARTNER
@@ -216,11 +216,74 @@ def scarcity(rom):
             require(not p.get(POOL + 0x6E0), "no source after failed pop")
 
 
+def constructors(rom):
+    for entry in (0x80046F74, 0x80047160):
+        for width, height in ((0, 0), (0, 20), (30, 0), (30, 20)):
+            p, _ = setup(rom, TRAIL, True)
+            # Contradict the inherited slot's position, including a Z
+            # whose decrement wraps, and guard the optional output.
+            slot = STACK + 0x30
+            p.put(POOL + 0x6F4, 0x1234)
+            p.put(POOL + 0x6F8, 0x2345)
+            p.put(POOL + 0x6FC, 0)
+            p.put(STACK + 0x10, height)
+            p.put(STACK + 0x14, slot)
+            p.put(STACK + 0x18, 0x2E66C)
+            p.put(slot, 0xAAABBBCC)
+            _, _, writes = p.run(entry, args=(29, 6, 126, width), count=150000, watch=(slot, slot+4))
+            expected = (0x1234, 0x2345, 0xFFFFFFFF) if entry == 0x80046F74 else (0x50000, 0x40000, 0x1FF)
+            require(tuple(p.get(PARTNER + i) for i in (0x2C, 0x30, 0x34)) == expected and
+                    p.get(PARTNER + 0x8C, 2) == 0x50, "position and inherited facing")
+            if width and height:
+                require(writes == list(range(4)) and p.get(slot) == 0x200 and
+                        p.get(PARTNER + 0x9C, 2) == 0x200 and p.get(BUSY, 2), "texture output")
+            else:
+                require(not writes and p.get(slot) == 0xAAABBBCC and
+                        p.get(PARTNER + 0x9C, 2) == 0x23 and not p.get(BUSY, 2), "default texture")
+
+
+def no_partner(rom):
+    stubs = {0x80064C18: 0, 0x80065200: 31, 0x80064FA4: 31,
+             0x80064D08: 0, 0x80064D78: 0, 0x80064B98: 0}
+    for mode in ("controller", "actor", "texture"):
+        for protected in (False, True):
+            p, _ = setup(rom, DETACHED, False)
+            if mode == "controller":
+                p.put(FREE_CONTROLLER, 0)
+            elif mode == "actor":
+                p.put(FREE_ACTOR, 0)
+            else:
+                p.put(FLOOR, p.get(TOP) - 0x200)
+            p.run(DISPATCH, stubs=stubs, count=200000)
+            require(not p.get(LINK), ("unexpected publication", mode))
+            if mode == "controller":
+                require(p.get(0x680) == POOL, "failed clone store")
+            if protected:
+                p.cpu.mem_protect(0, 0x1000, UC_PROT_EXEC)
+            else:
+                # A controlled second indirection through the low page.
+                p.put(4, 0)
+                p.put(0x6E0, 0)
+                p.put(0x98, RESOURCE)
+            p.run(DISPATCH, stubs=stubs, count=200000)
+            try:
+                p.run(DISPATCH, 0x80044B7C, stubs=stubs, count=200000)
+            except UcError as exc:
+                require(protected and exc.errno == UC_ERR_READ_PROT and
+                        p.reg(UC_MIPS_REG_PC) == 0x80045ABC, ("partner owner load", mode))
+            else:
+                require(not protected and not p.get(CURRENT) and
+                        p.get(0x6E4) == RESOURCE + p.get(RESOURCE + 0x118),
+                        ("null controller at second animation", mode))
+
+
 def main():
     args = ArgumentParser(description=__doc__)
     args.add_argument("rom")
     rom = read_rom(args.parse_args().rom)
     scarcity(rom)
+    constructors(rom)
+    no_partner(rom)
     for entry in CASES:
         for mirror in (False, True):
             for supply in ("full", "empty", "protected"):

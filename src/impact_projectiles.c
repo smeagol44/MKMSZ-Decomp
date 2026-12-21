@@ -90,7 +90,7 @@ void run_player_alignment_strike(void)
     int contact;
     Actor *a;
 
-    func_80047160(g_current_controller->actor->field78, 7, 108, 40, 120, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 7, 108, 40, 120, &texture, 0x4EBD0);
     a = g_current_controller->actor;
     contact = 0x4000;
     if (a->render & 0x10)
@@ -151,7 +151,7 @@ void run_descending_projectile(void)
     floor = find_floor_by_span(48, g_current_controller->actor->x >> 8,
                          g_current_controller->actor->y >> 8);
     floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
-    func_80047160(g_current_controller->actor->field78, 2, 126, 40, 40, &texture, 0x2E66C);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 2, 126, 40, 40, &texture, 0x2E66C);
     a = g_current_controller->actor;
     if (a->render & 0x10) {
         a->x += 0x200;
@@ -199,7 +199,7 @@ void run_trailing_projectile(void)
     Controller *impact;
     int contact, ticks, x, y, z;
 
-    func_80047160(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);
     g_current_controller->actor->y += 0x5400;
     animation_select_stream(1, 4);
     animation_advance((byte *)g_current_controller->actor);

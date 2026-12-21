@@ -1,3 +1,4 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
@@ -5,7 +6,6 @@ extern signed char field_800A0320;
 extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802C0FA4;
 extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
 extern int func_80035088(Actor *a, int margin);
-extern void func_80047160(int kind, int index, int a2, int w, int h, int *texture, int offset);
 extern u16 func_8004CF3C(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 extern void func_80064C18(int slot, int arg, int value);
@@ -84,7 +84,7 @@ void func_80043EB0(void)
     g_current_controller->args[4] = b;
     controller_clone_alloc(0x15, model_run_xy_quads);
 
-    func_80047160(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
+    spawn_effect_from_actor(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
     ACTOR->y = ((ACTOR->y >> 8) + SHOT->y) << 8;
     ACTOR->field54 = SHOT->field54;
     ACTOR->layer = field_802C0FF0;

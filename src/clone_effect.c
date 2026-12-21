@@ -6,7 +6,7 @@ extern void player_set_horizontal_velocity(byte *, u32), texture_release(int);
 void run_scattered_particle(void)
 {
     int texture;
-    func_80046F74(12, 16, 60, 50, 58, &texture, 0x57AB4);
+    spawn_effect_from_args(12, 16, 60, 50, 58, &texture, 0x57AB4);
     switch (func_80015F80(4) - 1) {
     case 0: animation_select_stream(1, 16); break;
     case 1: animation_select_stream(1, 17); break;

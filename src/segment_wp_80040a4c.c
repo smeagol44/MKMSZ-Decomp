@@ -8,7 +8,7 @@ void run_kind12_fragment(void)
 {
     int texture;
     int vx, vy;
-    func_80047160(12, 19, 0, 48, 48, &texture, 0x57A30);
+    spawn_effect_from_actor(12, 19, 0, 48, 48, &texture, 0x57A30);
     g_current_controller->args[4] = (u32)func_8005DEF4;
     g_current_controller->field684 = (Controller *)(g_current_controller->actor->y + 0x5A00);
     if (g_current_controller->field680 == -1)

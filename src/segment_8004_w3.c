@@ -1,9 +1,9 @@
+#include "effect_spawn.h"
 #include "stage_sound.h"
 /* Task 8B W3: hand reconstructions in global code 0x80040000-0x8004FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
 extern void actor_prioritize_current_draw(void);
-extern void func_80047160(u16, int, int, int, int, int *, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void texture_release(int);
 extern int func_80035088(Actor *, int);
@@ -61,7 +61,7 @@ extern void player_set_horizontal_velocity(byte *, int);
         goto fall;                                                          \
     }
 
-/* Observed: spawns an effect actor (func_80047160), sets horizontal velocity
+/* Observed: spawns an effect actor (spawn_effect_from_actor), sets horizontal velocity
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
  * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
@@ -77,7 +77,7 @@ void func_800413DC(void)
     Actor *mover;
     int hit, sel, off, vel, d;
 
-    func_80047160(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
+    spawn_effect_from_actor(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
     hit = 0x4000;
     actor_prioritize_current_draw();
     g_current_controller->actor->flags |= 0x40;
@@ -156,7 +156,7 @@ done:
     controller_exit_current();
 }
 
-/* Observed: spawns an effect actor (func_80047160, texture slot returned via
+/* Observed: spawns an effect actor (spawn_effect_from_actor, texture slot returned via
  * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
  * until func_80035088(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
  * Every 8th frame plays cue 0x182; func_8004CF3C is polled until it reports
@@ -169,7 +169,7 @@ void func_80041E54(void)
     int texture;
     int i, tick, hit, dx, dphase;
 
-    func_80047160(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
     actor_prioritize_current_draw();
     tick = 0;
     hit = 0x4000;

@@ -134,7 +134,14 @@ or hardware reachability claim.
   on pass 30. The new child entry is independently bounded by the
   preceding constructor return and the next called entry 80045A0C.
   80045A0C itself still needs the child publication after a wait, like
-  [the two Omega XII holds](omega12-contacts.md).
+  [the two Omega XII holds](omega12-contacts.md). On a forced controller,
+  actor **or** texture shortage, +648 remains zero. Protecting the low
+  page after pass zero gives a read fault at 80045ABC on pass two for
+  all three. In a separate writable control, place zero at 04 and 6E0
+  and a valid resource base at 98. Selection via a zero current
+  controller writes the phase cursor at 6E4. The later paired update
+  reaches 80044B7C with a zero current controller again. These are
+  constructed memory contents, not a player reproduction.
 - **Timing.** The other entries are process requests at 80045EC0,
   80047A58 and 800485AC, ending at the separately matched launchers
   80045E88, 8004796C and 8004851C. On forty forced misses 80045C10
@@ -155,6 +162,15 @@ or hardware reachability claim.
   Y comes from the selected floor. A tick later 80061220 gets the
   original Y. Three misses before a hit instead produce an additional
   trail with a separate actor on pass 15.
+- **Constructor choice.** The [two shared declarations](../src/effect_spawn.h)
+  now cover every maintained caller. The register at 80046F84 is used
+  full-width at 80046FB8, even when a caller starts with a halfword.
+  Eight probes give the same actor a different controller snapshot.
+  `spawn_effect_from_actor` uses the slot coordinates, while
+  `spawn_effect_from_args` uses the snapshot, including zero Z becoming
+  0xFFFFFFFF. Both inherit facing. Either zero dimension leaves the
+  output untouched and selects 0x23. See [Ice Clone](omega13-ice.md)
+  for actual reuse of the source actor before a later call.
 - **Reference ownership.** In 80047160 → 80046F74 the palette is
   acquired before the actor. With kind 29 and file 96, both actor
   exhaustion and a negative texture result leave one cache reference

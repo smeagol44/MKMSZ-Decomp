@@ -1,12 +1,12 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
-extern void func_80047160(u16, int, int, int, int, int *, int);
 void func_800465E0(void)
 {
     int texture;
     Controller *c;
     Actor *a;
     Controller *owner = (Controller *)g_current_controller->field680;
-    func_80047160(g_current_controller->actor->field78, 10, 108, 110, 40, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 10, 108, 110, 40, &texture, 0x4EBD0);
     c = g_current_controller;
     owner->field648 = c->actor;
     c->actor->field4 = c;
