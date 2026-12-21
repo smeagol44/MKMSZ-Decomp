@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "earth_regions.h"
 #include "target_access.h"
 #include "trigger_switch.h"
 extern int D_802F5E30, D_802F5E34;
@@ -22,14 +23,6 @@ extern void func_800320A4(void), func_800604CC(void);
 extern short g_stage_selector;
 extern void overlay_earth_func_802F1ED8(void), pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
-
-typedef struct {
-    byte pad0[0x2C];
-    int x;
-    byte pad30[0x18];
-} Region;
-typedef char check_region[sizeof(Region) == 0x48 ? 1 : -1];
-extern Region *field_80111FF8;
 
 #define SELF g_current_controller
 #define PAIR (record == field_802F5BBC || record == field_802F5BF4)

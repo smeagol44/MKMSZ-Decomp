@@ -2222,3 +2222,4 @@ start	end	unit	name	status	compiler	scope
 802EFD54	802F02C0	prison_urn	prison_run_urn_sequence	match	gcc	overlay_prison
 802F0D84	802F111C	prison_capture	prison_stage_capture	match	gcc	overlay_prison
 802EFA80	802EFD54	prison_urn_burst	prison_urn_burst	match	gcc	overlay_prison
+802F071C	802F0B7C	earth_wall_spikes	earth_cycle_wall_spikes	match	gcc	overlay_earth

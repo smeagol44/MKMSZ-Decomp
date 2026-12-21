@@ -11,7 +11,7 @@ extern int scene_advance_frame(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern void wess_stop_tag(int);
-extern void func_802F071C(void), earth_run_later_lift_sequence(void), func_802F1F00(void), earth_open_first_award_gate(void);
+extern void earth_cycle_wall_spikes(void), earth_run_later_lift_sequence(void), func_802F1F00(void), earth_open_first_award_gate(void);
 extern u16 g_stage_selector;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -91,10 +91,10 @@ void earth_run_first_lift(void)
 
     g_current_controller->args[6] = (u32)field_802F5C2C;
     g_current_controller->args[7] = 0;
-    controller_clone_alloc(0x53, func_802F071C);
+    controller_clone_alloc(0x53, earth_cycle_wall_spikes);
     g_current_controller->args[6] = (u32)field_802F5C58;
     g_current_controller->args[7] = 60;
-    controller_clone_alloc(0x53, func_802F071C);
+    controller_clone_alloc(0x53, earth_cycle_wall_spikes);
     controller_clone_alloc(0x15, earth_open_first_award_gate);
     field_80111EB8.params.kind = 0;
     func_80064EC8(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.params);

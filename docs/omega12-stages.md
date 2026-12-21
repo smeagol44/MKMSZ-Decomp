@@ -118,3 +118,48 @@ python3 tools/trial.py "$ROM" earth_platform earth_b earth_wait
 python3 tools/trace_earth_actions.py "$ROM"
 python3 tools/register_constraints.py
 ```
+
+## Wall spikes at 802F071C
+
+The [first lift](../src/earth_first_lift.c), [later lift](../src/earth_omega_802f1368.c)
+and [restart](../src/earth_omega_802f4010.c) all request class 53
+hex with the same two region lists. At 802F5C2C and 802F5C58 these
+have 20 and 11 entries respectively before a zero halfword. The
+second request passes a 60-tick initial delay. The 1,068-byte cycle
+ends in a jump back to 802F0800. The 52 bytes at 802F0B48 restore
+the exact register set and 48 hex frame saved here. There is no
+interior transfer or reference to this detached return and compiling
+the infinite loop reproduces all 1,120 bytes through 802F0B7C exclusive.
+
+The [Earth stage catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md)
+reports a difficulty gate for horizontal climbing-wall spikes from
+a 2 versus 4 comparison. The [process](../src/earth_wall_spikes.c)
+sets the first indexed vertex's X to 42 even on the exit below 3.
+The [scene probe](../tools/trace_earth_spikes.py) uses the [partial
+linked scene](../tools/trace_earth_rope.py) with both real lists,
+a synthetic player, immediate waits and sound stubs. It confirms
+that 2 exits and 3 extends by three increments of 48. With +6B0
+zero the process scans for 60 ticks then retracts in nine steps
+of 16 and waits 150. This test does not show the rendered effect.
+
+A hit requires +6B0, adjusted actor bottom 22 through 226 below
+the region Y numerically, separation strictly between 0 and 500
+pixels and the render bit 10 hex corresponding to that side.
+The first qualifying hit ends the scan. The probe places the player
+one pixel to either side, matching the render bit, at vertical
+offset 22. At difficulty 3 the unsuppressed damage is 16. Health
+100 selects 802F05F4 and allows retraction after one exposure wait.
+Health 16 selects 800361E4 and exits the spike process.
+
+On both health paths the clone at 802F0A40 is followed by just one
+use of its result, a word store of the player at +6E0 at 802F0A58.
+Both lists and both health inputs run with one free slot, no free
+slot and writable low memory, and no free slot with a protected low
+page. Protection stops the store after damage but before either
+player action. No other process runs and [target access limits](omega12-low-access.md)
+apply. The probe stops at the exit call or at the cycle back edge.
+
+```sh
+python3 tools/trial.py "$ROM" earth_wall_spikes earth_platform earth_first_lift earth_omega_802f1368 earth_omega_802f4010
+python3 tools/trace_earth_spikes.py "$ROM"
+```
