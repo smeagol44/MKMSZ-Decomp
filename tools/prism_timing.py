@@ -265,7 +265,7 @@ def dispatch_checks(guests):
         for g in guests:
             got = run_dispatch(g, waits, classes, reload, extras, mode)
             require(got == want, (g.p.name, name, got, want))
-            executions += len(extras)
+        executions += len(extras)  # per platform; each guest ran every dispatch
         print(f"  {name}: {len(extras)} dispatches, {sum(len(w) for w, _ in want)} wakes agree")
     return executions
 
@@ -282,7 +282,7 @@ def phase_checks(guests):
             waits = [v for k, v in g.events if k == "wait"]
             # A shown frame (low bits 1, high 4000) waits; 8001 and 4002 do not.
             require(waits == [model_phase_ticks(ticks)] * 2, (g.p.name, ticks, g.events))
-            checked += 1
+        checked += 1  # one case, run on every guest
     return checked
 
 
@@ -307,7 +307,7 @@ def rate_checks(guests):
                 advances = sum(1 for k, _ in g.events if k == "advance")
                 require(advances == model_rate_advances(period, 24) and
                         all(v for k, v in g.events if k == "advance"), (g.p.name, period, extra))
-                checked += 1
+            checked += 1  # one case, run on every guest
     return checked
 
 
@@ -388,9 +388,9 @@ def main():
     guests = [Guest(N64, images[0][1]), Guest(PS1, images[1][1])]
     print("dispatch scenarios (both platforms equal the model):")
     executions = dispatch_checks(guests)
-    print("dispatch executions per platform:", executions)
-    print("phase tick roundings agree:", phase_checks(guests))
-    print("rate advance cases agree:", rate_checks(guests))
+    print(f"dispatches per platform: {executions} ({executions * len(guests)} executions in all)")
+    print(f"phase tick cases, each agreeing on all {len(guests)} platforms:", phase_checks(guests))
+    print(f"rate advance cases, each agreeing on all {len(guests)} platforms:", rate_checks(guests))
     census = wait_census(images)
     for kind in ("wait", "phase"):
         n, p = census[("N64", kind)], census[("PS1", kind)]

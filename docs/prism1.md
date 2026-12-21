@@ -262,10 +262,11 @@ controller lists:
 * two restricted-class cases;
 * restricted mode 5.
 
-That makes 144 dispatches per platform. Every wake set and every stored
-wait equals one pure model. The phase player's tick rounding agrees in 48
-cases: odd tick counts above 1 play one tick shorter. The rate timer
-agrees in 48 cases: it starts at 1, reloads its period on reaching 0, and
+That makes 72 dispatches per platform, 144 executions in all. Every wake
+set and every stored wait equals one pure model. The phase player's tick
+rounding agrees in 24 paired cases (48 executions): odd tick counts above
+1 play one tick shorter. The rate timer agrees in 24 paired cases (48
+executions): it starts at 1, reloads its period on reaching 0, and
 a period of 0xFFF never advances.
 
 Call-site censuses of the resident code agree closely:
@@ -451,7 +452,7 @@ with the N64 mana callback.
 
 | Check | Result |
 |---|---|
-| `tools/prism_timing.py` | 29 pins, 144 dispatches per platform equal to the model, 48 phase and 48 rate cases agree |
+| `tools/prism_timing.py` | 29 pins; 72 dispatches per platform (144 executions) equal the model; 24 paired phase and 24 paired rate cases agree |
 | `tools/prism_assets.py` | Output as quoted in §2 and §4; every `require` passed |
 | `tests/test_prism.py` | 10 media-free tests pass |
 | Tracker checks | See the PR |
