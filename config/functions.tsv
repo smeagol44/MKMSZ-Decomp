@@ -2234,3 +2234,7 @@ start	end	unit	name	status	compiler	scope
 80061220	800615D8	model_effects	model_run_xy_quads	match	gcc	global
 802EF538	802EF930	fire_wall_contact	fire_scan_opponent_walls	match	gcc	overlay_fire
 800604CC	8006085C	contact_burst	spawn_contact_burst	match	gcc	global
+8008B430	8008B600	io_8008B430	pad_probe_once	match	gcc	global
+8008CFD0	8008D160	io_8008CFD0	pad_stop_pulse	match	gcc	global
+8008D160	8008D2F0	io_8008D160	pad_start_pulse	match	gcc	global
+8008D2F0	8008D704	io_8008D2F0	pad_prepare_pulses	match	gcc	global

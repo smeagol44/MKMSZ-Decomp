@@ -14,5 +14,5 @@ extern Queue field_802E72A8;
 extern int pad_begin_read(Queue *queue);
 extern PadQuery field_800C1150[];
 extern int pad_query_card_flag_clear(void *unused);
-extern int func_8008D2F0(void *, void *, int);
+extern int pad_probe_once(Queue *queue, unsigned char *present, PadQuery *ports);
 #endif

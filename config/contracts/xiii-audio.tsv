@@ -1,0 +1,14 @@
+kind	identifier	source	evidence	contract
+type	PadDevice	src/pad_motor.h	docs/omega13-audio.md	Prefix common to setup and pulse requests at 802C1888. Extent beyond byte 0x65 is unknown.
+field	PadDevice.queue	src/pad_motor.h	docs/omega13-audio.md	Setup writes the caller queue at offset four. Both transfer waits reload it.
+field	PadDevice.channel	src/pad_motor.h	docs/omega13-audio.md	The word at offset eight selects a 64-byte command and the byte displacement into the reply. All observed game setups supply zero.
+field	PadDevice.bank	src/pad_motor.h	docs/omega13-audio.md	Setup records 0x80 at byte 0x65 before sending the same repeated value to block 0x400.
+type	PulsePacket	src/pad_motor.h	docs/omega13-audio.md	Forty-byte pack and unpack copy with one byte of trailing padding outside the wire payload.
+field	PulsePacket.address	src/pad_motor.h	docs/omega13-audio.md	The big-endian halfword at offset four joins 0xC000 with the stock address CRC for block 0x600.
+field	PulsePacket.incoming	src/pad_motor.h	docs/omega13-audio.md	The request asks for one reply byte. Bits seven and six of the response length byte take precedence over the CRC.
+field	PulsePacket.bytes	src/pad_motor.h	docs/omega13-audio.md	The 32 bytes from offset six carry repeated 01 or 00 for the two worker phases.
+field	PulsePacket.crc	src/pad_motor.h	docs/omega13-audio.md	The byte at offset 38 starts at FF and must read back EB on start or zero on stop.
+signature	pad_probe_once	src/io_8008B430.c	docs/omega13-audio.md	Queue, response mask and four port records. Returns the read transfer result on first use and zero thereafter.
+signature	pad_prepare_pulses	src/io_8008D2F0.c	docs/omega13-audio.md	Queue, device prefix and channel yield the status forwarded by the temporary-stack probe.
+signature	pad_start_pulse	src/io_8008D160.c	docs/omega13-audio.md	The worker passes a device pointer and ignores the returned port or CRC status.
+signature	pad_stop_pulse	src/io_8008CFD0.c	docs/omega13-audio.md	Cancellation and the worker pass a device pointer and ignore the returned port or CRC status.

@@ -1,0 +1,5 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	8008B430	established	Controller input	docs/omega13-audio.md	Latch the first probe, delay until half the clock count if necessary, query four ports and initialize the SI access and auxiliary queues.	-
+global	8008CFD0	established	Controller input	docs/omega13-audio.md	Send a prepared pulse packet containing 32 zero bytes for the selected channel and check the port error before the zero CRC.	-
+global	8008D160	established	Controller input	docs/omega13-audio.md	Send a prepared pulse packet containing 32 bytes of value one for the selected channel and check the port error before the EB CRC.	-
+global	8008D2F0	established	Controller input	docs/omega13-audio.md	Publish the queue and channel before probing block 0x400. Build both command buffers only on successful readback of the final byte.	-
