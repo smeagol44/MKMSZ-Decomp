@@ -1,10 +1,14 @@
 """Delta VI: synthetic native fixtures, their oracles and the configuration runner."""
 
+import json
 import shutil
 import struct
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 import delta6
 import delta6_oracles as o
@@ -104,7 +108,68 @@ class RunnerTests(unittest.TestCase):
         rows = delta6.misuse(self.tmp)
         gcc = {k: v for k, v in rows.items() if k.startswith("gcc:")}
         self.assertEqual(len(gcc), len(delta6.MISUSE_CASES))
-        self.assertTrue(all(not v["struct_compiles"] and v["plain_compiles"] for v in gcc.values()))
+        self.assertTrue(all(v["status"] == "rejected" for v in gcc.values()))
+
+    def cli(self, *argv):
+        out = self.tmp / "report.json"
+        with redirect_stdout(StringIO()):
+            status = delta6.main([*argv, "--out", str(out)])
+        return status, json.loads(out.read_text())
+
+    def test_broken_misuse_control_fails_the_cli(self):
+        real = delta6.run
+
+        def fake(cmd, timeout=120):
+            if not any("addr_misuse.c" in part for part in cmd):
+                return real(cmd, timeout)
+            if "-DDELTA6_PLAIN" in cmd:
+                return 1, "", "error: control broken"     # the control itself fails
+            return None, "", "timeout"                     # and the struct build times out
+
+        with patch.object(delta6, "run", side_effect=fake):
+            status, report = self.cli("--config", "gcc-m64-O2")
+        self.assertEqual(status, delta6.EXIT_FAILED)
+        self.assertTrue(report["misuse"])
+        self.assertTrue(all(r["status"] == "invalid-control" for r in report["misuse"].values()))
+        self.assertTrue(any("invalid-control" in f for f in report["failures"]))
+
+
+class MisuseClassificationTests(unittest.TestCase):
+    def classify(self, struct_result, plain_result):
+        def fake(cmd, timeout=120):
+            return plain_result if "-DDELTA6_PLAIN" in cmd else struct_result
+        with tempfile.TemporaryDirectory() as td, patch.object(delta6.shutil, "which", return_value="/bin/cc"), \
+                patch.object(delta6, "run", side_effect=fake):
+            rows = delta6.misuse(Path(td))
+        return {r["status"] for r in rows.values()}
+
+    def test_statuses(self):
+        ok, diag, crash, timeout = (0, "", ""), (1, "", "x.c:3: error: bad"), (1, "", "internal fault"), (None, "", "")
+        self.assertEqual(self.classify(diag, ok), {"rejected"})
+        self.assertEqual(self.classify(ok, ok), {"accepted"})
+        self.assertEqual(self.classify(diag, diag), {"invalid-control"})
+        self.assertEqual(self.classify(timeout, ok), {"inconclusive"})
+        self.assertEqual(self.classify(crash, ok), {"inconclusive"})
+
+
+class NoRunnableHostTests(unittest.TestCase):
+    def test_report_is_written_and_controls_are_not_run(self):
+        missing = {"absent": ("delta6-no-such-compiler", ["-O2"], [], "a compiler this host lacks")}
+        with tempfile.TemporaryDirectory() as td, patch.object(delta6, "CONFIGS", missing), \
+                redirect_stdout(StringIO()) as printed:
+            out = Path(td) / "report.json"
+            status = delta6.main(["--out", str(out)])
+            report = json.loads(out.read_text())
+        self.assertEqual(status, delta6.EXIT_NO_CONFIG)
+        self.assertEqual(report["exit_status"], delta6.EXIT_NO_CONFIG)
+        self.assertFalse(report["configs"]["absent"]["available"])
+        self.assertTrue(all(r == {"unavailable": True}
+                            for f in report["fixtures"].values() for r in f["results"].values()))
+        self.assertTrue(report["mutants"] and all(m["caught"] is None and m["config"] is None
+                                                  for m in report["mutants"]))
+        self.assertEqual(report["misuse"], {})
+        self.assertEqual(report["failures"], [])
+        self.assertIn("nothing was verified", printed.getvalue())
 
 
 if __name__ == "__main__":

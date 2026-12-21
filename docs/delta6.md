@@ -305,6 +305,11 @@ Findings:
   IEEE columns. The tick count depends on the rate, the precision and the
   compiler.
 
+Identical traces show determinism, not responsiveness. The fixture does not
+measure how soon an abrupt input becomes visible, or when the first full new
+state is drawn, against a baseline that always draws the latest state. That
+needs an abrupt-action trace and belongs to the next presentation experiment.
+
 Not covered: real display timing, vsync, device input, audio clocks and any
 original presentation. Prism I's live cadence and gameplay equivalence remain
 unverified, and nothing here assumes them.
@@ -449,9 +454,18 @@ Other changes:
 
 * `make delta6-experiments`, included in `make host-diagnostics` after the
   audit. `RANDOMIZER=<checkout>` adds the MKMSZR comparison.
-* [tests/test_delta6.py](../tests/test_delta6.py): 14 tests covering the
-  oracles, the established-model loader, mutants and misuse. The runner tests
-  skip without GCC.
+* [tests/test_delta6.py](../tests/test_delta6.py): 17 tests covering the
+  oracles, the established-model loader, mutants, misuse classification and
+  two command-line paths: a host with no runnable configuration, and a
+  misuse control that fails. The runner tests skip without GCC.
+* Exit statuses: 0 when every check ran and passed, 1 when a check failed or
+  a control was not established, 2 when no configuration could build. With
+  status 2 the report is still written, every level is marked unavailable and
+  the mutants and misuse checks are recorded as not run.
+* A misuse case counts as rejected only when its plain-typedef control
+  compiles and the struct build stops with a compiler diagnostic. A failing
+  control, a timeout or a compiler failure is recorded as `invalid-control`
+  or `inconclusive` and fails the run.
 * Tracker: one behavioral evidence row ("Host contracts · Native (Linux)") in
   the [receipts](../tracker/records/evidence.json) and two sentences in the
   native PC panel. The portability ledger gets no row, because `097d355`
@@ -490,6 +504,9 @@ not for a native engine pilot. The pilot would:
    unit that depends on them.
 4. Add Windows (MSVC and clang-cl) and a big-endian emulated host to the
    configuration matrix, and pin floating-point flags.
+5. For presentation, measure responsiveness on the same fixture: the first
+   visible response and the first full new state after an abrupt input,
+   against a draw-latest-state baseline.
 
 Exit criteria for the pilot: every probed unit unmodified, every
 configuration recorded, independent oracles, mutants caught, and the
@@ -501,8 +518,8 @@ three ROM builds unchanged.
 |---|---|---|
 | Host probe and object audit | 18 / 979 rejected, 113 / 982 objects | identical |
 | Delta IV fixtures | pass | pass |
-| `tools/delta6.py` | — | 11 of 11 configurations available. 4 synthetic fixtures and the production probe pass in all 11. float_probe differs in 3 configurations as described. 8 of 8 mutants caught, 10 of 10 misuse builds rejected, MKMSZR 12 of 12 |
-| `tests.test_delta6` | — | 14 passed |
+| `tools/delta6.py` | — | 11 of 11 configurations available. 4 synthetic fixtures and the production probe pass in all 11. float_probe differs in 3 configurations as described. 8 of 8 mutants caught, 10 of 10 misuse cases rejected with a working plain-typedef control, MKMSZR 12 of 12 |
+| `tests.test_delta6` | — | 17 passed |
 | `tests.test_portability_audit`, `test_tracker*` | — | 8 passed and 1 skipped (needs `make setup`); 18 tracker tests passed |
 | `make test` (media-free) | not rerun | 116 run: 80 passed, 1 skipped, 35 failed to import `elftools`, `rabbitizer`, `rapidfuzz` or `unicorn`, which are not installed here. No failure is in code this branch touches |
 | Tracker | — | `progress_dashboard.py --check` and `tracker_data.py --check` pass |

@@ -33,6 +33,10 @@ import delta6_oracles as oracles  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "experiments/delta6"
 OUT = ROOT / "build/delta6.json"
+# Exit statuses: every check ran and passed; a check failed or a control was
+# not established; no configuration could build on this host (the report is
+# still written, with every level recorded as unavailable or not run).
+EXIT_OK, EXIT_FAILED, EXIT_NO_CONFIG = 0, 1, 2
 WARN = ["-Wall", "-Wextra", "-Werror", "-Wconversion", "-Wno-sign-conversion", "-Wno-float-conversion"]
 FREE = ["-m32", "-DDELTA6_FREESTANDING", "-ffreestanding", "-nostdlib", "-static", "-fno-pie"]
 
@@ -176,7 +180,12 @@ def build_and_run(fixture, cfg, tmp, defines=()):
 
 
 def misuse(tmp):
-    """Every case must be rejected with distinct struct types and accepted with plain typedefs."""
+    """Each case must be rejected with struct types while its plain-typedef control compiles.
+
+    A row is "rejected" only when the control builds and the struct build stops
+    with a compiler diagnostic. A failing control, a timeout or a compiler that
+    could not run leaves the case unestablished, never counted as a rejection.
+    """
     results = {}
     for cc in ("gcc", "clang"):
         if not shutil.which(cc):
@@ -188,8 +197,19 @@ def misuse(tmp):
                        "-o", str(tmp / "misuse.o")]
                 if plain:
                     cmd.insert(2, "-DDELTA6_PLAIN")
-                code, _, _ = run(cmd)
-                row["plain_compiles" if plain else "struct_compiles"] = code == 0
+                code, _, err = run(cmd)
+                key = "plain" if plain else "struct"
+                row[f"{key}_compiles"] = code == 0
+                row[f"{key}_outcome"] = ("timeout" if code is None else "compiled" if code == 0
+                                         else "diagnostic" if "error" in err else "compiler-failure")
+            if row["struct_outcome"] == "compiled":
+                row["status"] = "accepted"
+            elif row["plain_outcome"] != "compiled":
+                row["status"] = "invalid-control"
+            elif row["struct_outcome"] != "diagnostic":
+                row["status"] = "inconclusive"
+            else:
+                row["status"] = "rejected"
             results[f"{cc}:{case}"] = row
     return results
 
@@ -216,11 +236,12 @@ def ladder(report):
     return out
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--randomizer", help="MKMSZ-Randomizer checkout for the candidate-generator comparison")
-    ap.add_argument("--config", action="append", help="limit to these configurations")
-    args = ap.parse_args()
+    ap.add_argument("--config", action="append", choices=sorted(CONFIGS), help="limit to these configurations")
+    ap.add_argument("--out", default=str(OUT), help="report path (default build/delta6.json)")
+    args = ap.parse_args(argv)
 
     report = {"method": "delta6-v1", "host": {"machine": platform.machine(), "system": platform.system(),
                                               "release": platform.release(), "python": platform.python_version(),
@@ -246,16 +267,21 @@ def main():
                     failures.append(f"{fixture} under {name}")
         reference = next((n for n in ("gcc-m64-O2", *names) if report["configs"].get(n, {}).get("available")), None)
         for fixture, define, what in MUTANTS:
+            if reference is None:
+                # Nothing can build here: record the control as not run, not as caught or missed.
+                report["mutants"].append({"fixture": fixture, "define": define, "what": what, "config": None,
+                                          "caught": None, "mismatched": None})
+                continue
             rec, _ = build_and_run(fixture, reference, tmp, (define,))
             caught = rec["behavior"] is False
             report["mutants"].append({"fixture": fixture, "define": define, "what": what, "config": reference,
                                       "caught": caught, "mismatched": rec.get("mismatched")})
             if not caught:
                 failures.append(f"mutant {define} not caught")
-        report["misuse"] = misuse(tmp)
+        report["misuse"] = misuse(tmp) if reference is not None else {}
         for key, row in report["misuse"].items():
-            if row["struct_compiles"]:
-                failures.append(f"misuse {key} compiled")
+            if row["status"] != "rejected":
+                failures.append(f"misuse {key} {row['status']}")
     timing_ref = {line.split()[2]: line for line in oracles.timing_hazards()}
     for name, rec in report["fixtures"]["timing"]["results"].items():
         for line in rec.get("hazards", []):
@@ -272,11 +298,14 @@ def main():
             failures.append("randomizer candidate comparison")
     report["ladder"] = ladder(report)
     report["failures"] = failures
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(report, indent=1) + "\n")
+    runnable = any(c["available"] for c in report["configs"].values())
+    report["exit_status"] = EXIT_FAILED if failures else EXIT_OK if runnable else EXIT_NO_CONFIG
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=1) + "\n")
     print(summary(report))
-    print(OUT.relative_to(ROOT))
-    return 1 if failures else 0
+    print(out)
+    return report["exit_status"]
 
 
 def summary(report):
@@ -297,16 +326,25 @@ def summary(report):
             else:
                 row.append("not run")
         lines.append(f"{fixture:12s} " + ", ".join(f"{n}={v}" for n, v in zip(avail, row)))
-    caught = sum(m["caught"] for m in report["mutants"])
-    lines.append(f"mutants caught: {caught} of {len(report['mutants'])}")
-    rejected = sum(not r["struct_compiles"] for r in report["misuse"].values())
-    plain = sum(r["plain_compiles"] for r in report["misuse"].values())
-    lines.append(f"address misuse: {rejected} of {len(report['misuse'])} rejected with struct types, "
-                 f"{plain} accepted with plain typedefs")
+    ran = [m for m in report["mutants"] if m["caught"] is not None]
+    if ran:
+        lines.append(f"mutants caught: {sum(m['caught'] for m in ran)} of {len(ran)}")
+    else:
+        lines.append(f"mutants: not run ({len(report['mutants'])} defined, no runnable configuration)")
+    if report["misuse"]:
+        statuses = [r["status"] for r in report["misuse"].values()]
+        lines.append(f"address misuse: {statuses.count('rejected')} of {len(statuses)} rejected with a working "
+                     "plain-typedef control" + "".join(f", {statuses.count(k)} {k}" for k in
+                                                         ("accepted", "invalid-control", "inconclusive")
+                                                         if k in statuses))
+    else:
+        lines.append("address misuse: not run")
     if report["compat"]:
         c = report["compat"]
         lines.append(f"MKMSZR candidate generator: {c['equal']} of {c['compared']} permutations equal")
     lines.append("failures: " + (", ".join(report["failures"]) or "none"))
+    if not avail:
+        lines.append("no configuration could build on this host: nothing was verified")
     return "\n".join(lines)
 
 
