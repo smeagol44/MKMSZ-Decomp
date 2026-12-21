@@ -1,3 +1,3 @@
 kind	identifier	source	evidence	contract
-signature	bridge_scan_contact_zones	src/n64/overlays/bridge/bridge_zones.c	docs/omega12-contacts.md	Bridge setup supplies the entry as a class 0x15 process. The ten-zone loop takes no explicit arguments and waits two ticks between scans.
-signature	bridge_scan_frame_hazards	src/n64/overlays/bridge/bridge_frame_hazards.c	docs/omega12-contacts.md	Bridge setup separately installs this no-argument process to scan the three animated regions.
+signature	bridge_scan_contact_zones	src/n64/overlays/bridge/bridge_zones.c	docs/campaigns/omega/12/omega12-contacts.md	Bridge setup supplies the entry as a class 0x15 process. The ten-zone loop takes no explicit arguments and waits two ticks between scans.
+signature	bridge_scan_frame_hazards	src/n64/overlays/bridge/bridge_frame_hazards.c	docs/campaigns/omega/12/omega12-contacts.md	Bridge setup separately installs this no-argument process to scan the three animated regions.

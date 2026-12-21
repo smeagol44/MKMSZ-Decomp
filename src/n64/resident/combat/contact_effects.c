@@ -24,7 +24,7 @@ static inline void create_contact_effect(Actor *source)
 
 /* No caller established. Both sites attempt the two velocity stores
  * even if the constructor left the actor slot empty. Restore the live
- * source before continuing. See docs/omega13-contact-effects.md. */
+ * source before continuing. See docs/campaigns/omega/13/omega13-contact-effects.md. */
 void reaction_emit_contact_effects(void)
 {
     Actor *source = CURRENT->actor;

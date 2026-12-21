@@ -1,17 +1,17 @@
 kind	identifier	source	evidence	contract
-signature	run_particle_emitter	src/n64/resident/actors/particle_emitter.c	docs/omega12-particles.md	No argument registers consumed. Loads the emitter from the current controller's +6F4 after waiting four ticks. Calls controller exit after actor removal.
-field	ParticleEmitter.vertices	src/n64/include/triples.h	docs/omega12-particles.md	Pointer at +04 receives the first 36-byte RawFace after all capacity times 44 bytes of nodes.
-field	ParticleEmitter.colors	src/n64/include/triples.h	docs/omega12-particles.md	Pointer at +08 receives the first 16-byte quad color record after the nodes and faces.
-field	ParticleEmitter.palette	src/n64/include/triples.h	docs/omega12-particles.md	Snapshot the word at +0C minus 128 before the actor allocation and use the low half for the second corner value.
-field	ParticleEmitter.frames	src/n64/include/triples.h	docs/omega12-particles.md	Pointer at +10 to a word count followed by texture IDs. Null is replaced in the record with 8009FC64.
-field	ParticleEmitter.color_tag_selector	src/n64/include/triples.h	docs/omega12-particles.md	Word +14 equal to 0x5A5A5A5A selects 60 at color byte three, otherwise 62.
-field	ParticleEmitter.delay	src/n64/include/triples.h	docs/omega12-particles.md	Copy +38 to the local counter at setup and after an attempt group. Emit only when the value before decrement is negative.
-field	ParticleEmitter.key_count	src/n64/include/triples.h	docs/omega12-particles.md	Signed halfword +58 minus one scales the stepped age before fixed-point division by lifetime.
-field	ParticleEmitter.rgb	src/n64/include/triples.h	docs/omega12-particles.md	Four keys at +5A with four-byte stride. Interpolate the first three bytes per key before brightening.
-field	ParticleEmitter.extent	src/n64/include/triples.h	docs/omega12-particles.md	Four signed halfwords at +6A. Interpolate one side length for both X and Y of each face.
-signature	effect_create_actor	src/n64/resident/actors/effect_actor.c	docs/omega12-effects.md	Six words supply resource index, palette base, X, Y, layer and random flip mask. Existing actor selects the template path. No status result needed by the direct sites.
-signature	bridge_emit_attack_effects	src/n64/resident/world/encounter_effects.c	docs/omega12-effects.md	No argument registers consumed. A class 0x15 child of the Bridge attack uses global anchor and counter state before exiting.
-signature	run_encounter_effect_sequence	src/n64/resident/world/encounter_effects.c	docs/omega12-effects.md	No argument registers consumed. Reads a row pointer at current controller +6F4 and decrements the shared byte at 800C2402 after each wait.
+signature	run_particle_emitter	src/n64/resident/actors/particle_emitter.c	docs/campaigns/omega/12/omega12-particles.md	No argument registers consumed. Loads the emitter from the current controller's +6F4 after waiting four ticks. Calls controller exit after actor removal.
+field	ParticleEmitter.vertices	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Pointer at +04 receives the first 36-byte RawFace after all capacity times 44 bytes of nodes.
+field	ParticleEmitter.colors	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Pointer at +08 receives the first 16-byte quad color record after the nodes and faces.
+field	ParticleEmitter.palette	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Snapshot the word at +0C minus 128 before the actor allocation and use the low half for the second corner value.
+field	ParticleEmitter.frames	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Pointer at +10 to a word count followed by texture IDs. Null is replaced in the record with 8009FC64.
+field	ParticleEmitter.color_tag_selector	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Word +14 equal to 0x5A5A5A5A selects 60 at color byte three, otherwise 62.
+field	ParticleEmitter.delay	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Copy +38 to the local counter at setup and after an attempt group. Emit only when the value before decrement is negative.
+field	ParticleEmitter.key_count	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Signed halfword +58 minus one scales the stepped age before fixed-point division by lifetime.
+field	ParticleEmitter.rgb	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Four keys at +5A with four-byte stride. Interpolate the first three bytes per key before brightening.
+field	ParticleEmitter.extent	src/n64/include/triples.h	docs/campaigns/omega/12/omega12-particles.md	Four signed halfwords at +6A. Interpolate one side length for both X and Y of each face.
+signature	effect_create_actor	src/n64/resident/actors/effect_actor.c	docs/campaigns/omega/12/omega12-effects.md	Six words supply resource index, palette base, X, Y, layer and random flip mask. Existing actor selects the template path. No status result needed by the direct sites.
+signature	bridge_emit_attack_effects	src/n64/resident/world/encounter_effects.c	docs/campaigns/omega/12/omega12-effects.md	No argument registers consumed. A class 0x15 child of the Bridge attack uses global anchor and counter state before exiting.
+signature	run_encounter_effect_sequence	src/n64/resident/world/encounter_effects.c	docs/campaigns/omega/12/omega12-effects.md	No argument registers consumed. Reads a row pointer at current controller +6F4 and decrements the shared byte at 800C2402 after each wait.
 type	BurstOffset	src/n64/resident/world/encounter_effects.c	tools/traces/combat/trace_encounter_effects.py	Six-byte row for the 13-entry Earth and 12-entry Prison and Bridge exit sequences.
 field	BurstOffset.x	src/n64/resident/world/encounter_effects.c	tools/traces/combat/trace_encounter_effects.py	Signed halfword at +0 scaled by 256 and added when anchor render bit 0x10 is set, otherwise subtracted.
 field	BurstOffset.y	src/n64/resident/world/encounter_effects.c	tools/traces/combat/trace_encounter_effects.py	Signed halfword at +2 scaled by 256 and added to the anchor Y before the constructor adds 0xD800.

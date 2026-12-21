@@ -1,8 +1,8 @@
 /*
  * Operation Delta research trial for the player dispatch at 80028F3C
  * (symbol alias pickup_action). NOT a production unit: it has no manifest
- * row and is never linked into a ROM. See docs/delta-dispatch.md and
- * docs/delta3.md.
+ * row and is never linked into a ROM. See docs/campaigns/delta/delta-dispatch.md and
+ * docs/campaigns/delta/delta3.md.
  *
  * Check: python3 tools/label_dispatch.py ROM experiments/delta/player_dispatch.c \
  *            --ld experiments/delta/links.ld --dir build/label_dispatch
@@ -853,7 +853,7 @@ fall_loop:
      * 0x4000 skip label in use during jump1, so jump.c's "if (foo) bar;
      * else break;" range swap does not move the 0x1000 arm out of the
      * loop. Without it the arm and fall_left are relocated and cross-jumped
-     * (see docs/delta3.md and tests/research/test_delta3.py). */
+     * (see docs/campaigns/delta/delta3.md and tests/research/test_delta3.py). */
     in = 0;
     goto fall_loop;
 landed:

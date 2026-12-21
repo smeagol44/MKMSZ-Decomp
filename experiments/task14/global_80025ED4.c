@@ -1,7 +1,7 @@
 /* Task 14 research reconstruction of global 80025ED4 (3,228 bytes). NOT MATCHING:
  * exact length, 81 of 807 words differ (82 workbench edits, built with -g).
  * Control flow, accesses and call order follow the stock N64 code; PS1 resident
- * 80035C4C (SLUS-00476) was used only as a structural lead. See docs/task14.md.
+ * 80035C4C (SLUS-00476) was used only as a structural lead. See docs/campaigns/tasks/task14.md.
  *
  * Check: python3 tools/workbench.py check global 80025ED4 80026B70 \
  *            experiments/task14/global_80025ED4.c --debug --ld experiments/task14/links.ld

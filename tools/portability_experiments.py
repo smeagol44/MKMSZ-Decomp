@@ -2,7 +2,7 @@
 
 The fixture (experiments/portability) reads a synthetic big-endian image
 written here. This script decodes the same image in Python, under the target
-rules stated in docs/delta4.md, and compares every reported line. Hazard
+rules stated in docs/campaigns/delta/delta4.md, and compares every reported line. Hazard
 variants are built with UBSan and must fail in the documented way. No game
 code, ROM or private media is involved.
 """

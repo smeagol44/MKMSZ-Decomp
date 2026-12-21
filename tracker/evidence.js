@@ -59,7 +59,7 @@ function portabilityPanel() {
   if (!rows) return unknown;
   const last = rows[rows.length-1];
   const shown = rows.slice(-6).reverse();
-  return `<p>${source("docs/delta4.md","Delta IV")} measured ${rows.length} milestones with one method (${esc(last.method)} · ${esc(last.compiler)}).
+  return `<p>${source("docs/campaigns/delta/delta4.md","Delta IV")} measured ${rows.length} milestones with one method (${esc(last.method)} · ${esc(last.compiler)}).
     Each value is a count of rejected units, distinct sites or layout types. These are compiler diagnostics only.
     No native build, link or runtime test is implied.</p>` +
     tableOf(["Milestone","Units","-m64 rejected","Layout only","-m32 objects","Register bindings","Types differing at -m64"],
@@ -82,7 +82,7 @@ function holdPanel() {
   if (data.holds === null) return unknown;
   const holds = data.holds.slice().sort((a,b)=>(b.size || 0)-(a.size || 0));
   const row = h => {
-    const ref = h.report === "PR89" ? pr(89) : source("docs/"+h.report+".md",h.report);
+    const ref = h.report === "PR89" ? pr(89) : source(h.path,h.report);
     return [`${esc(title(h.scope))} <code>${esc(h.address)}</code>`,esc(reasons[h.reason] || h.reason),
       h.size == null ? "—" : fmt(h.size),ref];
   };
@@ -91,9 +91,9 @@ function holdPanel() {
     This list includes reservations and excludes promoted entries. A missing size means no reviewed figure here.</p>` +
     tableOf(columns,holds.slice(0,6).map(row)) +
     (holds.length>6 ? fold("Other review notes ("+(holds.length-6)+")",tableOf(columns,holds.slice(6).map(row))) : "") +
-    `<p>${source("docs/omega6.md","Omega VI trials")} reproduced three isolated matches with unresolved contracts.
-    The 802EEF98 range omits a detached 24-byte tail. ${source("docs/omega2-parameters.md","The selector review")} documented two further exclusions.
-    ${source("docs/omega10.md","Omega X")} reports exclusive flow sizes here, including two Fire trials with 36 more emitted bytes apiece.
+    `<p>${source("docs/campaigns/omega/06/omega6.md","Omega VI trials")} reproduced three isolated matches with unresolved contracts.
+    The 802EEF98 range omits a detached 24-byte tail. ${source("docs/campaigns/omega/02/omega2-parameters.md","The selector review")} documented two further exclusions.
+    ${source("docs/campaigns/omega/10/omega10.md","Omega X")} reports exclusive flow sizes here, including two Fire trials with 36 more emitted bytes apiece.
     Holds receive no matching credit.</p>`;
 }
 
@@ -118,7 +118,7 @@ function subsystem() {
   const p = data.pickup, s = data.switches;
   return (p ? `<h4>Pickup entry panel</h4>${stat(p.count+" / "+p.total,"exact")}
     ${meter(p.size,p.bytes,matchColor)}
-    <p>${fmt(p.size)} / ${fmt(p.bytes)} B · ${source("docs/task5.md","Panel definition")}. Includes the record callbacks and six related entries. Transitive dependencies are excluded.</p>` : unknown) +
+    <p>${fmt(p.size)} / ${fmt(p.bytes)} B · ${source("docs/campaigns/tasks/task5.md","Panel definition")}. Includes the record callbacks and six related entries. Transitive dependencies are excluded.</p>` : unknown) +
     (s ? `<h4>Data ownership</h4>${metrics([["File directory IDs",fmt(s.files)],["Switch vectors",fmt(s.tables)],["Vector bytes",fmt(s.size)]])}
       <p>${source("config/switches.tsv","Reviewed vectors")} and the ${source("config/files.tsv","file directory")} sit outside the matching numerator.</p>` : unknown);
 }

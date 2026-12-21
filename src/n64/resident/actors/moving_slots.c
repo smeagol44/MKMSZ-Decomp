@@ -27,7 +27,7 @@ void controller_poll_moving_slots(void)
     u32 index = g_current_controller->args[6];
     /* The stock loop never initializes s4 before its first scan. A full
      * scan with no positive distance reuses its incoming or previous value.
-     * See docs/omega11-actors.md for the class-4 reachability limit. */
+     * See docs/campaigns/omega/11/omega11-actors.md for the class-4 reachability limit. */
     __asm__ __volatile__("" : "=r"(seed));
     victim = seed;
     D_801AE450 = 1;

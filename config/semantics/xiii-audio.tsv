@@ -1,18 +1,18 @@
 scope	start	class	subsystem	evidence	contract	limits
-global	8008B430	established	Controller input	docs/omega13-audio.md	Latch the first probe, delay until half the clock count if necessary, query four ports and initialize the SI access and auxiliary queues.	-
-global	8008CFD0	established	Controller input	docs/omega13-audio.md	Send a prepared pulse packet containing 32 zero bytes for the selected channel and check the port error before the zero CRC.	-
-global	8008D160	established	Controller input	docs/omega13-audio.md	Send a prepared pulse packet containing 32 bytes of value one for the selected channel and check the port error before the EB CRC.	-
-global	8008D2F0	established	Controller input	docs/omega13-audio.md	Publish the queue and channel before probing block 0x400. Build both command buffers only on successful readback of the final byte.	-
-overlay_fire	802EEF98	established	Stage mechanisms	docs/omega13-audio.md	Test seven walls against cached player bounds, gate block resolution during a hit and update tag 17 from the closest left edge.	Incoming sound bytes are retained if setup is skipped. First-pass active status and allocation failure in play remain unproven.
-global	80064C18	established	Audio	docs/omega13-audio.md	Build a level, pan and bend trigger at 802C1188 from a descriptor and submit its sequence and caller tag.	-
-global	80064D78	established	Audio	docs/omega13-audio.md	Stop by the descriptor's sequence ID. The target may remain active until the queued command runs.	-
-global	80064DD0	established	Audio	docs/omega13-audio.md	Use the caller level instead of the descriptor level while preserving the descriptor's bend variation.	-
-global	80064E90	established	Audio	docs/omega13-audio.md	Return event status for the sequence in a ten-byte descriptor, independently of tag.	-
-global	80064EC8	established	Audio	docs/omega13-audio.md	Replace the caller record's mask with 0x0B, set level, pan and bend, then play the descriptor's sequence with the caller tag.	-
-global	80065318	established	Audio	docs/omega13-audio.md	Reduce a descriptor level by up to 63 outside translated coordinates -63 through 64 and return the signed low byte.	-
-global	80065388	established	Audio	docs/omega13-audio.md	Return the sign-extended level byte from the indexed sound descriptor.	-
-global	8008CB60	established	Controller input	docs/omega13-audio.md	Check accessory status and an inherited ID, recover or repair the ID as needed, publish media layout and return filesystem status.	No valid prior ID, media response or scratch capacity is assumed.
-global	8008CED0	established	Controller input	docs/omega13-audio.md	Send a status query and test status bits zero and one before the port error, even if the parser preserved a previous status byte.	-
-global	80001D08	established	Save storage	docs/omega13-audio.md	Read a 2,048-byte save image from offset zero using the caller's file number and return the transfer status.	-
-global	80001ED8	established	Save storage	docs/omega13-audio.md	Write a 2,048-byte save image from offset zero and request publication of the directory flag after the data transfers.	-
-global	8008C260	established	Save storage	docs/omega13-audio.md	Validate a Pak entry, follow its banked inode chain and transfer 32-byte blocks, setting the directory flag only after a successful first write.	Requires an intact device record and enough caller storage. The chain may repeat.
+global	8008B430	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Latch the first probe, delay until half the clock count if necessary, query four ports and initialize the SI access and auxiliary queues.	-
+global	8008CFD0	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Send a prepared pulse packet containing 32 zero bytes for the selected channel and check the port error before the zero CRC.	-
+global	8008D160	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Send a prepared pulse packet containing 32 bytes of value one for the selected channel and check the port error before the EB CRC.	-
+global	8008D2F0	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Publish the queue and channel before probing block 0x400. Build both command buffers only on successful readback of the final byte.	-
+overlay_fire	802EEF98	established	Stage mechanisms	docs/campaigns/omega/13/omega13-audio.md	Test seven walls against cached player bounds, gate block resolution during a hit and update tag 17 from the closest left edge.	Incoming sound bytes are retained if setup is skipped. First-pass active status and allocation failure in play remain unproven.
+global	80064C18	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Build a level, pan and bend trigger at 802C1188 from a descriptor and submit its sequence and caller tag.	-
+global	80064D78	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Stop by the descriptor's sequence ID. The target may remain active until the queued command runs.	-
+global	80064DD0	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Use the caller level instead of the descriptor level while preserving the descriptor's bend variation.	-
+global	80064E90	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Return event status for the sequence in a ten-byte descriptor, independently of tag.	-
+global	80064EC8	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Replace the caller record's mask with 0x0B, set level, pan and bend, then play the descriptor's sequence with the caller tag.	-
+global	80065318	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Reduce a descriptor level by up to 63 outside translated coordinates -63 through 64 and return the signed low byte.	-
+global	80065388	established	Audio	docs/campaigns/omega/13/omega13-audio.md	Return the sign-extended level byte from the indexed sound descriptor.	-
+global	8008CB60	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Check accessory status and an inherited ID, recover or repair the ID as needed, publish media layout and return filesystem status.	No valid prior ID, media response or scratch capacity is assumed.
+global	8008CED0	established	Controller input	docs/campaigns/omega/13/omega13-audio.md	Send a status query and test status bits zero and one before the port error, even if the parser preserved a previous status byte.	-
+global	80001D08	established	Save storage	docs/campaigns/omega/13/omega13-audio.md	Read a 2,048-byte save image from offset zero using the caller's file number and return the transfer status.	-
+global	80001ED8	established	Save storage	docs/campaigns/omega/13/omega13-audio.md	Write a 2,048-byte save image from offset zero and request publication of the directory flag after the data transfers.	-
+global	8008C260	established	Save storage	docs/campaigns/omega/13/omega13-audio.md	Validate a Pak entry, follow its banked inode chain and transfer 32-byte blocks, setting the directory flag only after a successful first write.	Requires an intact device record and enough caller storage. The chain may repeat.

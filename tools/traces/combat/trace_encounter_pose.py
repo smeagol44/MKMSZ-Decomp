@@ -1,4 +1,4 @@
-"""Bounded stock turn and region tests. See docs/omega13-collision.md.
+"""Bounded stock turn and region tests. See docs/campaigns/omega/13/omega13-collision.md.
 
 Use stock pose streams, controller dispatch, facing, movement and pose
 decoding. Inject an actor pair and an initial horizontal running speed.

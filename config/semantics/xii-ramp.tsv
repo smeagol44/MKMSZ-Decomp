@@ -1,2 +1,2 @@
 scope	start	class	subsystem	evidence	contract	limits
-global	800919F4	established	Audio	docs/omega12-ramp.md	Build the high and low halves of an eight-sample mixer ramp from the two levels and aligned duration.	-
+global	800919F4	established	Audio	docs/campaigns/omega/12/omega12-ramp.md	Build the high and low halves of an eight-sample mixer ramp from the two levels and aligned duration.	-

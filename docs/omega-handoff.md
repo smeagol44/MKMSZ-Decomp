@@ -23,7 +23,7 @@ it teaches a decision the next lead will still face.
    reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
    and the [scoped notes](../tools/gap_audit.py) before assigning work.
    A stale work-package exclusion or an idle branch alone cannot settle ownership.
-   [Delta V](delta5.md) folded the open Omega VII and VIII research PRs
+   [Delta V](campaigns/delta/delta5.md) folded the open Omega VII and VIII research PRs
    (#118, #122, #135, #136) into `main`. Their live leads are gap-audit
    notes now, not branches.
 2. Run the read-only checks below from the repository root. Substitute the
@@ -45,19 +45,19 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 
 ### Last handoff · Sigma, after Omega XIII
 
-[Sigma](sigma.md) (#158) was semantic only. It classified all 266
+[Sigma](campaigns/sigma/sigma.md) (#158) was semantic only. It classified all 266
 functions of the resident enemy decision engine (`80003B54`–`8000D080`) and
 the shared random generator. Its probes are in `tools/sigma_engine.py`.
-[XIII](omega13.md) remains the last matching campaign. Its production
+[XIII](campaigns/omega/13/omega13.md) remains the last matching campaign. Its production
 checkpoint is `2027556`. Review #155 accepted XII's N64 access sites
 individually. Read Mark's decision for each new site before treating it as a precedent.
 
-**PS1 research.** [Prism I](prism1.md) and [Prism II](prism2.md) changed
+**PS1 research.** [Prism I](campaigns/prism/prism1.md) and [Prism II](campaigns/prism/prism2.md) changed
 no N64 input. Both executables share scheduler arithmetic, movement, jumps,
 camera steps and the enemy decision tables, so check an N64 timing claim on
 PS1 with `tools/prism_timing.py` or `tools/prism_motion.py` instead of
 assuming it. Slowdown changes outcomes: waits scale with retraces, movement
-does not. Restart point: run [the owner tests](prism2-runtime.md), because
+does not. Restart point: run [the owner tests](campaigns/prism/prism2-runtime.md), because
 there is no PS1 or console cadence yet, then pair contact (`8002BA04`).
 Headless emulator use was allowed for Prism II only.
 
@@ -68,7 +68,7 @@ in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact
 controller. A collision change must preserve both modes. The AI probes
 (`--part engine`) can serve as a behavioral regression for them.
 
-**First check for XIV.** Reproduce the [collision trial](omega13-collision.md#reproduction).
+**First check for XIV.** Reproduce the [collision trial](campaigns/omega/13/omega13-collision.md#reproduction).
 Keep the raw diff and the pinned compiler's private `-dL` loop dump together.
 The useful question is why the forward three-target loop hoists vertex
 addresses 0–6 while leaving 7 local. Compare the lifetime of the translation
@@ -81,11 +81,11 @@ store where its counterpart has an ordinary store.
 **Choose independent controls.** For an interrupted effect log the saved
 controller generation, current actor slot, active/free membership, texture
 busy bit, palette active word and cache count. A cleared cache can coexist
-with live backing slots at [Temple handoff](omega13-stages.md). The
-[conditional nested quit](omega13-companions.md#isolating-a-live-resource-owner)
+with live backing slots at [Temple handoff](campaigns/omega/13/omega13-stages.md). The
+[conditional nested quit](campaigns/omega/13/omega13-companions.md#isolating-a-live-resource-owner)
 gives the opposite ordering. Trace through the next owner before inferring
-a leak. Use the [model grid](omega13-model.md) as a positive control for
-late owner reloads and [Ice Clone](omega13-ice.md) for snapshot coordinates
+a leak. Use the [model grid](campaigns/omega/13/omega13-model.md) as a positive control for
+late owner reloads and [Ice Clone](campaigns/omega/13/omega13-ice.md) for snapshot coordinates
 with a surviving actor link. Never cache either pointer at launch without
 checking the reload site.
 
@@ -93,10 +93,10 @@ checking the reload site.
 to a fixed offset from a zero result can be measured even when the
 hardware outcome is unknown. A later access through an ordinary pointer,
 a required successor or a saved owner across a wait needs independent
-evidence. Follow the consumer beyond its next wait. [Two exact actions](omega12-contacts.md)
+evidence. Follow the consumer beyond its next wait. [Two exact actions](campaigns/omega/12/omega12-contacts.md)
 failed that review even with a free controller.
 In Earth the old successor can survive a failed allocation. In a
-[staggered release](omega12-effects.md) a valid pool address can already
+[staggered release](campaigns/omega/12/omega12-effects.md) a valid pool address can already
 belong to someone else. Track the live list, free list and allocation
 generation separately from the scheduler count.
 
@@ -114,23 +114,23 @@ evidence or a return to assembly.
 After `make n64-check`, regenerate listings with `make asm ROM="$ROM"`
 before running the selector tools. The external SDK build leaves gaps
 in the listings, so the all-word check will fail even on the right ROM.
-For [player dispatch](omega12-dispatch.md) use the actual linked label
+For [player dispatch](campaigns/omega/12/omega12-dispatch.md) use the actual linked label
 vector and compare normalized and raw edits. The GNU label projection
-in the source audit is for parsing only. Check [pending requests](omega12-selector.md)
+in the source audit is for parsing only. Check [pending requests](campaigns/omega/12/omega12-selector.md)
 through release, pop and installation. Replacing an entry can leave
 the halfword intact. A gated pass preserves it. A later indexed entry can consume it. The live
 trace is particularly useful for checking aliases and DMA destinations.
 Its eight boots do not cover every writer. A nonzero inherited request
 or a side-1 read before assignment would be a useful new observation.
 
-The [BizHawk control](omega11-bizhawk.md) still needs a real input
+The [BizHawk control](campaigns/omega/11/omega11-bizhawk.md) still needs a real input
 callback between `80013198` and `80014FE8`. Record the interrupted PC,
 SI publication, queue cursor and scheduler on a replayable movie.
 End-of-frame samples cannot establish that ordering. Follow a loss
 through the next stage before another inventory can overwrite the roots.
 Sixty-four initializer links produce 65 records. In isolation saved
 roots can overlap the live list. Treat saved_next as historical after saved_head
-clears. See [XI's rosters](omega11-lifetime.md) for sleeper attribution.
+clears. See [XI's rosters](campaigns/omega/11/omega11-lifetime.md) for sleeper attribution.
 
 ## Choose a tractable batch
 
@@ -147,7 +147,7 @@ would settle it. Use this to spot two patterns that change the order of work.
 * Matching a caller can give several callees independent entry evidence. Look for an edge that makes a previously hypothetical caller
   concrete. Follow the call that *uses* the result, including a restart
   or table installation. Two mutually recursive drafts cannot establish
-  each other's entry. The [actor-to-scene sequence](omega7-scene-tree.md)
+  each other's entry. The [actor-to-scene sequence](campaigns/omega/07/omega7-scene-tree.md)
   is a useful example of taking a group in dependency order.
 
 For semantic work, start with a shared decision that appears in several
@@ -164,11 +164,11 @@ the decompilation needs to preserve.
 
 ## How to test a hypothesis
 
-* **Choose the next missing observation.** Refresh the [gap audit](omega6.md)
+* **Choose the next missing observation.** Refresh the [gap audit](campaigns/omega/06/omega6.md)
   with `python3 tools/gap_audit.py "$ROM" --goal 90`. Filter `build/remaining.tsv` by scope and entry. For semantic
   work start with exact rows lacking a review or with a specific open limit.
   The old note on global `8001A60C` is a good sanity check. The incoming s3
-  question survived in the notes after [stock layer records](omega8-scene.md)
+  question survived in the notes after [stock layer records](campaigns/omega/08/omega8-scene.md)
   explained it and the function matched. An old trial can also be useful
   after its PR goes quiet. [#122](https://github.com/smeagol44/MKMSZ-Decomp/pull/122)
   supplied the starting point for the later clipped-face match.
@@ -179,21 +179,21 @@ the decompilation needs to preserve.
   ([IX input evidence](https://github.com/smeagol44/MKMSZ-Decomp/blob/eb4c6d6be8bef6dd92e0a92e2729103cc4bcd678/docs/omega9-actors.md)).
   For a replay, deliberately break the hypothesized dependency once.
   If the trace still agrees, the harness may be supplying the answer.
-  See the [pickup control](omega4.md) and [pose-dependent contact](omega5.md).
-* **Use disagreement to design a small test.** For [equal-Y insertion](omega8-actor.md),
-  Windows agreed with MKMSZ where Trilogy differed. At a [touching screen edge](omega8-scene.md#layer-sprites)
+  See the [pickup control](campaigns/omega/04/omega4.md) and [pose-dependent contact](campaigns/omega/05/omega5.md).
+* **Use disagreement to design a small test.** For [equal-Y insertion](campaigns/omega/08/omega8-actor.md),
+  Windows agreed with MKMSZ where Trilogy differed. At a [touching screen edge](campaigns/omega/08/omega8-scene.md#layer-sprites)
   both donors disagreed with MKMSZ. Try equality, zero and a one-unit change on each
   side before transferring any rule. A failed instruction comparison can
-  still lead to a useful [call sequence](omega8-audio.md#voice-start).
-  For archive selection see the [cross-engine findings](midway-contracts.md)
-  and the [Trilogy scanner](midway-archive.md).
+  still lead to a useful [call sequence](campaigns/omega/08/omega8-audio.md#voice-start).
+  For archive selection see the [cross-engine findings](research/midway-contracts.md)
+  and the [Trilogy scanner](research/midway-archive.md).
   The PlayStation archive provides Psy-Q and samples. For actual PS1 game
   code use the [existing analysis setup](../ps1/ghidra/README.md).
 * **Diagnose the first wrong block before tuning.** A different call target,
   branch sense or load width deserves a contract check. For the same work
   with different registers, inspect live ranges at the first split or join.
   An unused-looking frame can come from residual spills. Padding would have
-  obscured the real problem in [actor insertion](omega8-actor.md). Keep the
+  obscured the real problem in [actor insertion](campaigns/omega/08/omega8-actor.md). Keep the
   smallest losing variant and the first change it causes. Stop permuting
   once every remaining candidate depends on the same unproved assumption.
 
@@ -207,20 +207,20 @@ count and a linked word difference measure different things.
 
 | Symptom | What to try before another sweep |
 |---|---|
-| IDO reloads a pointer across one direct call | Inspect callee visibility and private storage. At `80085C8C` and `80086B34`, exposing the real helper body changed allocation where more expression edits had stalled. Check the helper's independent digest as well as the group. See [interpreter and mute](omega8-audio.md) and [private statics](ido-bss.md). |
-| GCC produces plausible code but switch destinations move | Compare case order, shared tails, vector ownership and placement, then the debug and assembler profiles of neighboring units. For `8000322C`, the unknown-tag path preserves incoming s1. Initializing it to a convenient default would invent behavior. See [Omega VII, batch 6](omega7.md). |
-| Only two words trade places | Identify which path actually consumes each value. Try moving the definition to its narrowest valid lifetime. If a binding is justified, remove it in a disposable copy and record precisely what changes. Compare the initialized v0 in the [Earth restart](omega8-earth.md) with the incoming s1 above. The obligations differ. |
+| IDO reloads a pointer across one direct call | Inspect callee visibility and private storage. At `80085C8C` and `80086B34`, exposing the real helper body changed allocation where more expression edits had stalled. Check the helper's independent digest as well as the group. See [interpreter and mute](campaigns/omega/08/omega8-audio.md) and [private statics](engineering/ido-bss.md). |
+| GCC produces plausible code but switch destinations move | Compare case order, shared tails, vector ownership and placement, then the debug and assembler profiles of neighboring units. For `8000322C`, the unknown-tag path preserves incoming s1. Initializing it to a convenient default would invent behavior. See [Omega VII, batch 6](campaigns/omega/07/omega7.md). |
+| Only two words trade places | Identify which path actually consumes each value. Try moving the definition to its narrowest valid lifetime. If a binding is justified, remove it in a disposable copy and record precisely what changes. Compare the initialized v0 in the [Earth restart](campaigns/omega/08/omega8-earth.md) with the incoming s1 above. The obligations differ. |
 | A local match breaks its neighbors | Check for a changed prototype, signedness, header macro, literal pool, joint object or BSS assignment before splitting the unit. Compare all peers under their original flags. An isolated exact candidate is worth preserving even when the enclosing unit still fails. |
-| GCC moves a guarded arm out of a loop and cross-jumps its tail | jump.c's `if (foo) bar; else break;` range swap. Any statement before the back edge that flow later deletes keeps the skip label alive and the arm inline. Compare the [Delta III](delta3.md) experiment with the [production paths](omega12-dispatch.md) before keeping a dead assignment. |
-| A compare puts the value and the constant in each other's registers | Local-alloc first serves quantities with a hard-register suggestion. A value computed from a dying call result gets `$v0`, a loaded value doesn't. Check where the value comes from before reordering statements. See [Delta III](delta3.md#call-result-against-a-constant-12-edits). |
+| GCC moves a guarded arm out of a loop and cross-jumps its tail | jump.c's `if (foo) bar; else break;` range swap. Any statement before the back edge that flow later deletes keeps the skip label alive and the arm inline. Compare the [Delta III](campaigns/delta/delta3.md) experiment with the [production paths](campaigns/omega/12/omega12-dispatch.md) before keeping a dead assignment. |
+| A compare puts the value and the constant in each other's registers | Local-alloc first serves quantities with a hard-register suggestion. A value computed from a dying call result gets `$v0`, a loaded value doesn't. Check where the value comes from before reordering statements. See [Delta III](campaigns/delta/delta3.md#call-result-against-a-constant-12-edits). |
 
 When GCC emits a standalone copy of a helper that the caller also
 inlines, try an external inline definition and compare the copy and
-all callers in one build. [The draw helpers](omega10-resident.md)
+all callers in one build. [The draw helpers](campaigns/omega/10/omega10-resident.md)
 needed independent boundaries and changes to the same state, even
 without a direct external call. For long debug-profile routines
 count changed delay slots before reformatting. One line break can
-affect several basic blocks. With the [swap profile](omega10-audio.md#delay-slot-swapping-and-switch-verification)
+affect several basic blocks. With the [swap profile](campaigns/omega/10/omega10-audio.md#delay-slot-swapping-and-switch-verification)
 try one reviewed switch only. A placed vector still earns zero bytes.
 
 A register name is a poor reason to add a parameter. Follow the value
@@ -228,7 +228,7 @@ back past the call delay slot, check a second caller and vary the incoming
 bits when a probe is authorized. Distinguish a value the caller supplies
 from one the callee actually consumes. Preserve unused stack words if
 the original call emitted them. For a worked example see the texture upload calls
-in [Omega VII, batch 10](omega7.md). Document any required constraint in the
+in [Omega VII, batch 10](campaigns/omega/07/omega7.md). Document any required constraint in the
 [register inventory](register-constraints.md).
 
 ## What would justify revisiting a stalled lead?
@@ -241,10 +241,10 @@ Never copy historical source into a trial or production implementation.
 
 | Question | Evidence that could change the decision |
 |---|---|
-| Can [Ice Clone](omega12-contact.md) use a3 at 80059EB8? | Compare GCC local register allocation before and after the saved-register spills. Even a block-local a3 binding moved both earlier MFHI results. See [the control](omega13-ice.md#bottom-reload). |
-| Can [800304C0](omega13-animation.md) be admitted? | Track live actors up to tokens 11 and 16 under interruption. A failed request can flow into copying, insertion and a later player-companion lookup. A first-store probe cannot settle this. |
-| Can released resources be reused on an actual stage route? | Start at the [Earth slot 6 gate](omega13-stages.md). Count actor generations through the delayed encounter including abandoned slots. A startup free count is insufficient. |
-| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](omega2-parameters.md), [capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
+| Can [Ice Clone](campaigns/omega/12/omega12-contact.md) use a3 at 80059EB8? | Compare GCC local register allocation before and after the saved-register spills. Even a block-local a3 binding moved both earlier MFHI results. See [the control](campaigns/omega/13/omega13-ice.md#bottom-reload). |
+| Can [800304C0](campaigns/omega/13/omega13-animation.md) be admitted? | Track live actors up to tokens 11 and 16 under interruption. A failed request can flow into copying, insertion and a later player-companion lookup. A first-store probe cannot settle this. |
+| Can released resources be reused on an actual stage route? | Start at the [Earth slot 6 gate](campaigns/omega/13/omega13-stages.md). Count actor generations through the delayed encounter including abandoned slots. A startup free count is insufficient. |
+| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](campaigns/omega/02/omega2-parameters.md), [capacity failures](campaigns/omega/08/omega8-edit-space.md) or [marker activation](campaigns/omega/08/omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
 
 For a timing or lifetime investigation, log the process identity and
 count how many times the slot has been allocated. A pool address can
@@ -252,7 +252,7 @@ name a different object after a yield. Capture the last known good state, the fi
 wrote it. Sampling only at the end of the frame can hide allocation and
 release in the same tick. Separate requested waits, scheduler visits and
 video retraces. When a trace stops at a stub, list which later conclusions
-depend on the stub's return. Follow the [runtime protocol](runtime.md)
+depend on the stub's return. Follow the [runtime protocol](research/runtime.md)
 for any authorized full-system observations.
 
 ## Integration traps from the last waves
@@ -267,19 +267,19 @@ for any authorized full-system observations.
 * Run `make quality AUDIT_BASE=...` against intake before freezing a
   large batch. In X the exact frame loop disagreed with eight storage
   declarations. In XIII a scalar/array disagreement for 800A4C80 led to
-  [a six-word region](omega13-collision.md#one-region-four-projection-paths).
+  [a six-word region](campaigns/omega/13/omega13-collision.md#one-region-four-projection-paths).
   Inspect all aliases by numeric address before changing a declaration.
   Register new units in [the subsystem map](../tools/coverage_map.py).
   A green treemap alone can still leave an unassigned group.
 * For a large rename, compile body edits under the old names first.
-  [Unit trials](unit-trials.md) compare complete rows literally with
+  [Unit trials](engineering/unit-trials.md) compare complete rows literally with
   `--against`. A spelling change alone fails that comparison. Use
   [reviewed migrations](semantics.md) and the [full validator](../tools/verify_growth.py)
   across the rename. Keep historical hashes intact. Search old names in
   host harnesses, experiment inputs, IDO placement tables and tests as
   well as C callers. IX passed ROM comparisons while stale fixtures failed CI.
 * A resident caller sometimes needs a bank-neutral label even when a
-  stage implementation has a good name. See the [two retained imports](omega9-stages.md).
+  stage implementation has a good name. See the [two retained imports](campaigns/omega/09/omega9-stages.md).
   Avoid repository-wide string replacement. Search the old spelling and
   classify each hit as active reference, tooling, frozen fixture or historical
   prose. A historic report referring to the old symbol can remain accurate.

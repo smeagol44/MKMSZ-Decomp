@@ -5,18 +5,18 @@ field	PiTransfer.device	src/n64/include/pi_transfer.h	tools/traces/platform/trac
 field	PiTransfer.dram	src/n64/include/pi_transfer.h	tools/traces/platform/trace_pi_transfer.py	RDRAM address at +12 advances in step with the device address.
 field	PiTransfer.bytes	src/n64/include/pi_transfer.h	tools/traces/platform/trace_pi_transfer.py	Word at +16 holds the size of this chunk.
 field	PiTransfer.flags	src/n64/include/pi_transfer.h	tools/traces/platform/trace_pi_transfer.py	Volatile completion bit 15 at +20 and separate queue and ordering bits.
-type	Deque	src/n64/include/pi_transfer.h	docs/omega9-resources.md	First and last intrusive links form an eight-byte O32 queue.
+type	Deque	src/n64/include/pi_transfer.h	docs/campaigns/omega/09/omega9-resources.md	First and last intrusive links form an eight-byte O32 queue.
 field	Deque.first	src/n64/include/pi_transfer.h	tools/traces/platform/trace_pi_transfer.py	Head consumed first by the worker.
 field	Deque.last	src/n64/include/pi_transfer.h	tools/traces/platform/trace_pi_transfer.py	Tail updated on both append and last removal.
-type	FileEntry	src/n64/include/file_package.h	docs/omega9-resources.md	Two device offsets followed by a flag word, stride 12.
-field	FileEntry.start	src/n64/include/file_package.h	docs/omega9-resources.md	Device offset used for both header and full reads.
-field	FileEntry.end	src/n64/include/file_package.h	docs/omega9-resources.md	Exclusive end used for the stored length.
-field	FileEntry.flag	src/n64/include/file_package.h	docs/omega9-resources.md	Only value one selects compressed handling.
+type	FileEntry	src/n64/include/file_package.h	docs/campaigns/omega/09/omega9-resources.md	Two device offsets followed by a flag word, stride 12.
+field	FileEntry.start	src/n64/include/file_package.h	docs/campaigns/omega/09/omega9-resources.md	Device offset used for both header and full reads.
+field	FileEntry.end	src/n64/include/file_package.h	docs/campaigns/omega/09/omega9-resources.md	Exclusive end used for the stored length.
+field	FileEntry.flag	src/n64/include/file_package.h	docs/campaigns/omega/09/omega9-resources.md	Only value one selects compressed handling.
 type	PackagePhrase	src/n64/include/file_package.h	tools/traces/platform/trace_pi_transfer.py	Length and borrowed data address in eight bytes.
 field	PackagePhrase.length	src/n64/include/file_package.h	tools/traces/platform/trace_pi_transfer.py	Byte count at offset zero.
 field	PackagePhrase.data	src/n64/include/file_package.h	tools/traces/platform/trace_pi_transfer.py	Address of literal storage or the emitted prefix at +4.
 signature	pi_transfer_wait	src/n64/resident/platform/pi_transfer.c	tools/traces/platform/trace_pi_transfer.py	Four argument words for device, DRAM, signed chunking length and flags. File callers consume no result.
 signature	pi_submit_transfer	src/n64/resident/platform/pi_transfer.c	tools/traces/platform/trace_pi_transfer.py	Accepts the producer node pointer and returns it after insertion or start.
 signature	deque_pop_front	src/n64/resident/runtime/deque.c	tools/traces/platform/trace_pi_transfer.py	One deque pointer, returns a detached head or null.
-signature	decode_package_codes	src/n64/resident/resources/package_decoder.c	docs/omega9-resources.md	Device start, size, byte output. Returns a word count which the loader discards.
-signature	file_unpacked_size	src/n64/resident/resources/segment_wp_80065ce0.c	docs/omega9-resources.md	One file ID. Returns a full word from the header or difference of table offsets.
+signature	decode_package_codes	src/n64/resident/resources/package_decoder.c	docs/campaigns/omega/09/omega9-resources.md	Device start, size, byte output. Returns a word count which the loader discards.
+signature	file_unpacked_size	src/n64/resident/resources/segment_wp_80065ce0.c	docs/campaigns/omega/09/omega9-resources.md	One file ID. Returns a full word from the header or difference of table offsets.

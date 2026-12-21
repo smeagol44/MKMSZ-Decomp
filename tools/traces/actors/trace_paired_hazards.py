@@ -1,7 +1,7 @@
 """Run the two stock ID lists with controlled geometry and stock frame advancement.
 
 No full stage or input simulation. The sound and RNG returns are modeled.
-See docs/omega13-hazards.md for the scoped origins and ownership limits.
+See docs/campaigns/omega/13/omega13-hazards.md for the scoped origins and ownership limits.
 """
 from argparse import ArgumentParser
 from struct import unpack_from

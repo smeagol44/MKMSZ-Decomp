@@ -1,5 +1,5 @@
 /* Excluded trial. Failed selector construction does not prevent the
- * resource reads at exit. See docs/omega13-stages.md. */
+ * resource reads at exit. See docs/campaigns/omega/13/omega13-stages.md. */
 #include "action_calls.h"
 
 extern byte *field_802E72C4;

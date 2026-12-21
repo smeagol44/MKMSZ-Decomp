@@ -1,2 +1,2 @@
 kind	identifier	source	evidence	contract
-signature	temple_play_intro	src/n64/overlays/temple/temple_intro.c	docs/omega11-temple.md	Class 0x15 process with no C arguments. The selector publishes its actor in the current controller. Exits through controller_exit_current.
+signature	temple_play_intro	src/n64/overlays/temple/temple_intro.c	docs/campaigns/omega/11/omega11-temple.md	Class 0x15 process with no C arguments. The selector publishes its actor in the current controller. Exits through controller_exit_current.

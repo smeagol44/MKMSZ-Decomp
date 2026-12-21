@@ -1,7 +1,7 @@
 /* Delta VI seeded placement fixture: a platform-independent model of a
  * randomizer's placement rules, with no game data and no patching.
  *
- * Shape (the same as the MKMSZR global generator, see docs/delta6.md s4):
+ * Shape (the same as the MKMSZR global generator, see docs/campaigns/delta/delta6.md s4):
  *   candidate  Fisher-Yates over item indices; swap index = first 8 bytes of
  *              SHA-256(domain | seed UTF-8 | 0 | attempt be32 | counter be32),
  *              read big-endian, modulo (i + 1);

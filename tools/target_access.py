@@ -36,7 +36,7 @@ def inventory(manifest, catalog, source=Path("src")):
         require(re.fullmatch(r"\w+", probe) and
                 (probe[6:] in traces if probe.startswith("trace_") else
                  Path("tools", probe + ".py").is_file()), ("missing probe", unit))
-        require(re.fullmatch(r"docs/[\w-]+\.md", r["evidence"]) and
+        require(re.fullmatch(r"docs/(?:[\w-]+/)*[\w-]+\.md", r["evidence"]) and
                 Path(r["evidence"]).is_file(), ("missing evidence", unit))
         probes.add(r["probe"])
     require(expected and found == expected,

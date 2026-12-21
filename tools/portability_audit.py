@@ -9,7 +9,7 @@ their error roots and scans the source for explicit target dependencies.
 
 Categories describe what blocks host compilation or what a host build would
 have to model. They are not defects, and their counts must not be combined
-into a portability percentage. See docs/delta4.md.
+into a portability percentage. See docs/campaigns/delta/delta4.md.
 """
 
 import argparse

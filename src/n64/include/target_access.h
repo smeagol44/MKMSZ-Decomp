@@ -4,7 +4,7 @@
 /* N64 only. A failed allocation can supply a zero base. Form the guest
  * address in unsigned arithmetic, then attempt the access even in that
  * case. This does not promise backing storage or define portable behavior.
- * See docs/omega12-low-access.md for the per-site verification requirement.
+ * See docs/campaigns/omega/12/omega12-low-access.md for the per-site verification requirement.
  * Use pointer typedefs or unqualified pointer types so the slot is volatile. */
 #define TARGET_AT(type, base, offset) \
     (*(type volatile *)((unsigned)(base) + (unsigned)(offset)))

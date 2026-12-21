@@ -19,7 +19,7 @@ void prison_play_intro(void)
     palette = palette_acquire(field_802C1BFC + palette_offset, 256, 0);
     entry = (u32 *)field_802C1BFC;
     /* Fresh Prison intro only. See the first-dispatch actor bound in
-     * docs/omega10-prison.md. The selector writes +6E0. */
+     * docs/campaigns/omega/10/omega10-prison.md. The selector writes +6E0. */
     actor_from_selector(entry, 0, (byte *)entry, 1);
     /* Reuse this word for the relative offset, as in pickup_manager. */
     entry = (u32 *)*entry;

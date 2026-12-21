@@ -23,7 +23,7 @@ Write in English unless requested otherwise. Prefer concise, focused answers dur
 
 1. Read the latest merged main branch, especially the [README](../README.md), [roadmap](roadmap.md), [current approach](current-approach.md), [targets](targets.md), [semantic policy](semantics.md) and applicable campaign reports.
 2. Check open PRs, their bases and latest review/check status. Distinguish merged progress from candidate results or a campaign's cumulative forecast. Do not add overlapping PR gains together.
-3. Read Omega's current handoff when technical implementation history is relevant. Use the [source ledger](sources.md), [progress history](progress-history.tsv) and [live tracker](https://smeagol44.github.io/MKMSZ-Decomp/) as navigation aids; reconcile discrepancies against the verified repository state.
+3. Read Omega's current handoff when technical implementation history is relevant. Use the [source ledger](research/sources.md), [progress history](progress-history.tsv) and [live tracker](https://smeagol44.github.io/MKMSZ-Decomp/) as navigation aids; reconcile discrepancies against the verified repository state.
 4. Consult the [canonical Randomizer research](https://github.com/smeagol44/MKMSZ-Randomizer/tree/main/wiki), [Ghidra metadata](https://github.com/smeagol44/MKMSZ-Ghidra) and existing PS1 correspondence research before suggesting repeat investigations.
 
 Avoid assuming older metrics, PR statuses or model capabilities are current. The owner monitors actual available usage; ask only when the remaining allowance materially affects the choice of assignment.

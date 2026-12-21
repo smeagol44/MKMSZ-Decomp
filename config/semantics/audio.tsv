@@ -1,326 +1,326 @@
 scope	start	class	subsystem	evidence	contract	limits
-global	80064970	established	Audio	docs/omega9-audio.md	Supply level and pan overrides on a zero-tag trigger without reading other fields.	-
-global	800649A0	partial	Audio	docs/omega9-audio.md	Supply level, pan and control 15 set to 127 on a zero-tag trigger.	The final audible effect of control 15 is unresolved.
-global	8007CC04	established	Audio	docs/omega2-audio-boot.md	Invalidate the requested range, submit a PI read and wait for one completion when audio and size are nonzero.	-
-global	8007CCA0	established	Audio	docs/omega2-audio-boot.md	Convert milliseconds at the supplied rate to samples and drop the low three bits for mode 6.	-
-global	8007CCEC	established	Audio	docs/omega2-audio-boot.md	Set up DMA, scale mode 6 parameters, create the synth and WESS player and enable the frame producer.	-
-global	8007CEE0	established	Audio	docs/omega2-audio-boot.md	Round output frames up to 16 samples and allocate the voices, DMA cache, two command lists and three PCM buffers.	-
-global	8007D3FC	established	Audio	docs/omega2-audio-boot.md	Rotate three frames when initialized and toggle the command buffer only for a nonzero task.	-
-global	8007D4A8	established	Audio	docs/omega2-audio-boot.md	Submit previous PCM without checking FIFO acceptance, size the next buffer from AI length and build its RSP task.	-
-global	8007D658	established	Audio	docs/omega2-audio-boot.md	Return a physical cache hit or schedule an even-address DMA and restore the odd byte offset on return.	-
-global	8007D82C	established	Audio	docs/omega2-audio-boot.md	Set up the shared free list on first use and return the sample cache callback.	-
-global	8007D860	established	Audio	docs/omega2-audio-boot.md	Poll each outstanding request without blocking and recycle blocks strictly older than the retention threshold.	-
-global	8007D9B0	established	Audio	docs/omega8-api.md	Stop the sequence system and detach the synthesizer using the same storage installed at startup.	-
-global	8007D9E0	established	Audio	docs/omega2-audio-boot.md	Install a player with the WESS callback, zero context and initial sample set by synth registration.	-
-global	8007DA34	established	Audio	docs/omega9-audio.md	Run one WESS service and return a fixed 8333 microseconds to the sample scheduler.	-
-global	8007DA60	established	Audio	docs/omega2-audio-boot.md	Apply the fourteen selected settings, rereading the bit mask before every store.	-
-global	8007DC28	established	Audio	docs/omega9-audio.md	Copy the fourteen live audio limits and sizes to words 1 through 14 and clear the override mask.	-
-global	8007DCE0	partial	Audio	docs/omega9-audio.md	Invoke the installed bank diagnostic with stored context and the supplied code.	No nonnull stock handler is established.
-global	8007DD18	established	Audio	docs/omega9-audio.md	Fill the requested number of bytes with zero before building resident bank views.	-
-global	8007DD40	partial	Audio	docs/omega9-audio.md	Set the callback and context used by the bank diagnostic path.	A live installer has not been identified.
-global	8007DD54	established	Audio	docs/omega9-audio.md	Return the current shared state pointer, including the provisional state used while sizing.	-
-global	8007DD64	established	Audio	docs/omega9-audio.md	Normalize the sequence system initialization word to zero or one.	-
-global	8007DD88	established	Audio	docs/omega9-audio.md	Normalize the bank-loaded word independently of system initialization.	-
-global	8007DDAC	established	Audio	docs/omega9-audio.md	Reject negative or out-of-range event numbers and require a nonnull track array on the selected row.	-
-global	8007DE20	partial	Audio	docs/omega9-audio.md	Set the word at 800A7F8C once when zero.	No consumer establishing an exit callback or other purpose was found.
-global	8007DE44	partial	Audio	docs/omega9-audio.md	Run the initialization path that disables service and sets the timer flag.	No hardware timer installation is visible in this wrapper.
-global	8007DE64	partial	Audio	docs/omega9-audio.md	Clear the timer flag through the shutdown helper.	Hardware timer restoration is unproven.
-global	8007DE84	established	Audio	docs/omega9-audio.md	Initialize once, optionally prepare the timer state and report whether initialization occurred.	-
-global	8007DEE8	established	Audio	docs/omega8-api.md	Unload any loaded bank, clear initialization and conditionally clear the timer flag using bitwise OR.	-
-global	8007DF64	established	Audio	docs/omega8-api.md	Return the workspace start pointer chosen by the SN64 loader.	-
-global	8007DF74	established	Audio	docs/omega8-api.md	Return the aligned end cursor recorded after successful driver initialization.	-
-global	8007DF84	established	Audio	docs/omega9-audio.md	Pass only owned nonnull storage to the release stub, then clear the ownership state.	-
-global	8007DFD4	established	Audio	docs/omega9-audio.md	Request a stop, disable playback, shut down both drivers and release only owned storage.	-
-global	8007E050	established	Audio	docs/omega2-audio-boot.md	Read and validate the control headers and compute aligned offsets for bank, slots, tracks, voices and private arrays.	-
-global	8007E31C	established	Audio	docs/omega2-audio-boot.md	Install the SN64 payload and workspace, initialize both drivers and enable ticks after successful setup.	-
-global	8007E90C	established	Audio	docs/omega2-audio-boot.md	Initialize playback state and select overrides by flag, using a valid shift count for the selector.	-
-global	8007EBD8	established	Audio	docs/omega2-audio-boot.md	Attach labels and stream to the track and decode the leading delta before the first command.	-
-global	8007EC4C	established	Audio	docs/omega2-audio-boot.md	Allocate available tracks to the first free slot and return its one-based index even on partial assignment.	-
-global	8007EF30	established	Audio	docs/omega9-audio.md	Trigger the selected event with zero tag and no parameter overrides.	-
-global	8007EF50	established	Audio	docs/omega9-audio.md	Pass the selected event row and parameter address to slot assignment with zero tag.	-
-global	8007EFA0	established	Audio	docs/omega9-audio.md	Return zero for an invalid event, one if idle or the last recognized stopped or running state plus two.	-
-global	8007F08C	established	Audio	docs/omega9-audio.md	Mark event instances for stop, cancel pending pause and resume, then queue opcode 1 or 13.	-
-global	8007F19C	established	Audio	docs/omega9-audio.md	Request an event stop without overriding the voice release time.	-
-global	8007F1C0	established	Audio	docs/omega8-api.md	Request a stop by event number with an explicit release time before the ID in the payload.	-
-global	8007F1E4	established	Audio	docs/omega9-audio.md	Read a four-byte event number for the ordinary stop handler.	-
-global	8007F218	established	Audio	docs/omega9-audio.md	Read release milliseconds before the event number and enable the stop override.	-
-global	8007F258	established	Audio	docs/omega2-tracks.md	Consume matching pending stops, temporarily overriding the release duration when requested.	-
-global	8007F458	established	Audio	docs/omega9-audio.md	Mark every active slot for stop and emit opcode zero or a timed opcode 12.	-
-global	8007F548	established	Audio	docs/omega9-audio.md	Submit a global stop without a duration payload.	-
-global	8007F56C	established	Audio	docs/omega9-audio.md	Request a global stop with an explicit release duration.	-
-global	8007F590	established	Audio	docs/omega9-audio.md	Dispatch a pending global stop with no payload consumption.	-
-global	8007F5B4	established	Audio	docs/omega9-audio.md	Read the duration word before dispatching a timed global stop.	-
-global	8007F5E4	established	Audio	docs/omega2-tracks.md	Dispatch stops only for active marked slots, then restore any temporary release duration.	-
-global	8007F7D0	partial	Audio	docs/omega8-api.md	Store the key and opaque target in an inactive record and increment the count without activating it.	No stock producer of active records or callable target is established.
-global	8007F8D0	partial	Audio	docs/omega8-api.md	Clear the first active record matching the byte key and decrement the count.	Actual activation is unproven and repeated registration can overwrite the same inactive record.
-global	8007FA00	established	Audio	docs/omega9-audio.md	Read the effects master level when a bank is loaded and return zero otherwise.	-
-global	8007FA38	established	Audio	docs/omega9-audio.md	Read the music master level when a bank is loaded and return zero otherwise.	-
-global	8007FA70	established	Audio	docs/omega9-audio.md	Append opcode 2 and exactly one byte for the effects master level.	-
-global	8007FAAC	established	Audio	docs/omega9-audio.md	Read a single unsigned byte for the effects master-level handler.	-
-global	8007FADC	established	Audio	docs/omega2-tracks.md	Set the first master byte and replay command 12 on active kind-zero tracks via a temporary command.	-
-global	8007FCBC	established	Audio	docs/omega9-audio.md	Append opcode 3 and one byte for the music master level.	-
-global	8007FCF8	established	Audio	docs/omega9-audio.md	Read one unsigned byte and forward it to the music master-level handler.	-
-global	8007FD28	established	Audio	docs/omega2-tracks.md	Set the second master byte and replay command 12 on active kind-one tracks via a temporary command.	-
-global	8007FF04	established	Audio	docs/omega8-api.md	Return the unsigned byte that gates pan calculation and per-voice pan updates.	-
-global	8007FF14	established	Audio	docs/omega9-audio.md	Write the byte controlling centered versus computed pan in the N64 voice driver.	-
-global	8007FF30	established	Audio	docs/omega2-tracks.md	Clear the stopped and deferred-cleanup flags and increment the running count only for a stopped track.	-
-global	8007FF80	established	Audio	docs/omega2-tracks.md	Mark a running track stopped with cleanup deferred and set slot status to zero when the count reaches zero.	-
-global	8007FFD0	established	Audio	docs/omega2-tracks.md	Mark slots for the given event and queue its ID followed by the mute mode.	-
-global	80080098	established	Audio	docs/omega9-audio.md	Read the event number then mute mode for opcode 6.	-
-global	800800D8	established	Audio	docs/omega2-tracks.md	Consume the matching slot flag, pause tracks and then mute their voices for mode one.	-
-global	800802A4	established	Audio	docs/omega2-tracks.md	Mark matching slots for restart and queue the event number.	-
-global	8008035C	established	Audio	docs/omega9-audio.md	Read the event number for opcode 7 and resume matching slots.	-
-global	8008038C	established	Audio	docs/omega2-tracks.md	Clear pending restart on matching slots and resume tracks through nonempty indices.	-
-global	800804F4	established	Audio	docs/omega2-tracks.md	Mark all active slots and enqueue mute mode followed by a voice capture mask.	-
-global	800805AC	established	Audio	docs/omega9-audio.md	Read mode and voice capture mask in queue order for opcode 8.	-
-global	800805EC	established	Audio	docs/omega2-tracks.md	In mode one start capture and mute each track before pausing, then end capture after the scan.	-
-global	800807D4	established	Audio	docs/omega2-tracks.md	Mark all active slots for restart and enqueue the voice replay option.	-
-global	8008087C	established	Audio	docs/omega9-audio.md	Forward the word controlling replay of captured voices for opcode 9.	-
-global	800808AC	established	Audio	docs/omega2-tracks.md	Resume marked slots and optionally replay captured voices for each sequence and track.	-
-global	80080A40	established	Audio	docs/omega9-audio.md	Trigger a running slot with the supplied caller tag and no overrides.	-
-global	80080A88	established	Audio	docs/omega9-audio.md	Pass a tagged event row and parameter address into the nonreserved launch path.	-
-global	80080D40	established	Audio	docs/omega9-audio.md	Append opcode 11, a tag word and all twenty bytes of the supplied parameter record.	-
-global	80080D8C	established	Audio	docs/omega2-parameters.md	Read the four-byte tag and entire override record before applying updates.	-
-global	80080DC8	partial	Audio	docs/omega2-parameters.md	Send a nonnull parameter record to every selected track of matching active tags.	The assembly update path retains an unresolved selector shift bound.
-global	80080F4C	established	Audio	docs/omega9-audio.md	Return one when unavailable or idle, otherwise the last matching recognized status plus two.	-
-global	80081038	established	Audio	docs/omega9-audio.md	Cancel pending pause and resume on active matching tags and enqueue opcode 10 or 14.	-
-global	80081148	established	Audio	docs/omega9-audio.md	Request a tagged stop using the current release time.	-
-global	8008116C	established	Audio	docs/omega8-api.md	Request a stop by caller tag with an explicit voice release duration.	-
-global	80081190	established	Audio	docs/omega9-audio.md	Consume the tag word and dispatch an untimed stop.	-
-global	800811C4	established	Audio	docs/omega9-audio.md	Consume release milliseconds before the tag and dispatch a timed stop.	-
-global	80081204	established	Audio	docs/omega2-tracks.md	Consume pending stops by 32-bit tag with optional temporary release duration.	-
-global	80081410	established	Audio	docs/omega8-active.md	Count active slots matching a validated event number.	-
-global	800814C8	established	Audio	docs/omega8-active.md	Append distinct signed event numbers in first-active-slot order to the caller buffer.	-
-global	800815B4	established	Audio	docs/omega8-active.md	Count active slots with the supplied full-width caller tag.	-
-global	8008166C	established	Audio	docs/omega8-active.md	Return the distinct active tag words in scan order with no output capacity check.	-
-global	80081760	established	Audio	docs/omega2-parameters.md	Check the positive one-based handle against the word limit and require the slot reservation bit.	-
-global	800817C0	established	Audio	docs/omega2-parameters.md	Require a reserved slot, nonempty index and a reserved track, assuming an in-range subindex.	-
-global	80081860	established	Audio	docs/omega9-audio.md	Validate the event and return a one-based handle to a stopped reservation or zero on failure.	-
-global	800818B8	established	Audio	docs/omega8-api.md	Translate a reserved slot status of zero or one to one or two respectively, returning zero if unavailable.	-
-global	80081928	established	Audio	docs/omega8-api.md	Clear each track reservation before driver stop, then clear the slot reservation.	-
-global	80081A60	partial	Audio	docs/omega2-parameters.md	Resume selected tracks, pass overrides to setup and set the slot running.	Non-null overrides must respect the assembly selector shift contract.
-global	80081B78	established	Audio	docs/omega8-api.md	Start all tracks on a reserved slot via the parameterized path with a null record.	-
-global	80081B98	partial	Audio	docs/omega2-parameters.md	Resume one reserved track and pass its optional parameter record to setup.	The full non-null selector domain is unverified.
-global	80081C24	established	Audio	docs/omega8-api.md	Start one selected track via the parameterized path with a null record.	-
-global	80081C44	established	Audio	docs/omega8-api.md	Visit live indices in order and reuse the same output record for successive track reads.	-
-global	80081D34	partial	Audio	docs/omega8-api.md	Apply the same parameter pointer to each nonempty track index.	The unmodified assembly setter has an unresolved shift bound for the selector.
-global	80081E24	established	Audio	docs/omega8-api.md	Dispatch track stops without clearing reservation flags, unlike handle release.	-
-global	80081F38	established	Audio	docs/omega8-api.md	Copy the signed rate to every selected track, reusing the first nonzero step across different time bases.	-
-global	80082068	partial	Audio	docs/omega9-audio.md	Call the loaded-state test and perform no further action.	Three incoming words are unused and there is no observed fade.
-global	80082090	established	Audio	docs/omega8-positions.md	Mute selected tracks, clear fraction and position, reread the first delta and always return zero.	-
-global	800821D0	established	Audio	docs/omega8-positions.md	Skip notes while scanning forward and publish the replacement command pointer on a taken branch.	-
-global	80082404	established	Audio	docs/omega8-positions.md	Decode the leading delta and scan to the requested position while retaining the last delta cursor across branches.	-
-global	80082638	established	Audio	docs/omega8-positions.md	Mute and seek each selected track by its current position plus distance, then query the maximum.	-
-global	80082798	established	Audio	docs/omega8-positions.md	Mute and seek each selected track from its stream start to a shared target position.	-
-global	800828F0	established	Audio	docs/omega8-positions.md	Return the maximum position among nonempty indices on the selected reservation.	-
-global	800829C0	established	Audio	docs/omega2-parameters.md	Encode command 7 and its low-byte-first patch word before driver dispatch.	-
-global	80082A24	established	Audio	docs/omega2-parameters.md	Encode the low two bytes of the bend argument for driver command 9.	-
-global	80082A88	established	Audio	docs/omega2-parameters.md	Send the low byte of the level via driver command 12.	-
-global	80082AE0	established	Audio	docs/omega2-parameters.md	Send the low byte of pan via driver command 13.	-
-global	80082B38	established	Audio	docs/omega2-parameters.md	Temporarily substitute the shared command buffer, run the supplied action and restore the stream pointer.	-
-global	80082DE8	established	Audio	docs/omega2-parameters.md	Copy selected fields, report the mask for a selector request and clear unavailable limit and loop bits.	-
-global	80082F50	established	Audio	docs/omega8-queue.md	Pass a zero-extended patch halfword and command 7 callback to opcode 4.	-
-global	80082F7C	established	Audio	docs/omega8-queue.md	Under exclusion append handle and index words followed by key and velocity bytes to opcode 5.	-
-global	80082FE8	established	Audio	docs/omega8-queue.md	Read two words and two bytes and dispatch a note on the selected reserved track.	-
-global	80083048	established	Audio	docs/omega2-parameters.md	Resolve a reserved track under interrupt exclusion and submit the key and velocity in a temporary command.	-
-global	8008311C	established	Audio	docs/omega8-queue.md	Encode a key byte in command 18 and invoke the selected driver.	-
-global	80083174	established	Audio	docs/omega8-queue.md	Append a zero-extended key word through the command 18 callback.	-
-global	800831A0	established	Audio	docs/omega8-queue.md	Sign-extend a bend halfword for the queued command 9 callback.	-
-global	800831D0	partial	Audio	docs/omega8-queue.md	Encode a one-byte value for driver slot 10.	Both stock handlers are empty and the intended modulation is unknown.
-global	80083228	partial	Audio	docs/omega8-queue.md	Queue a zero-extended byte and the command 10 callback.	Neither driver consumes the parameter.
-global	80083254	partial	Audio	docs/omega8-queue.md	Write the command 11 byte and operand before invoking the driver.	The two stock targets ignore the command.
-global	800832AC	partial	Audio	docs/omega8-queue.md	Submit a byte value for the command 11 callback via opcode 4.	The driver handlers have no observed effect.
-global	800832D8	established	Audio	docs/omega8-queue.md	Send the level byte through the opcode 4 command 12 callback.	-
-global	80083304	established	Audio	docs/omega8-queue.md	Send the pan byte through the opcode 4 command 13 callback.	-
-global	80083330	established	Audio	docs/omega8-queue.md	Encode the sustain value as command 14 and dispatch to the track driver.	-
-global	80083388	established	Audio	docs/omega8-queue.md	Send a sustain byte through the command 14 action.	-
-global	800833B4	partial	Audio	docs/omega8-queue.md	Encode one byte for command 15 and dispatch to the driver.	The final effect of the byte is uncertain because it shares an update type with pan.
-global	8008340C	partial	Audio	docs/omega8-queue.md	Send a byte through the command 15 action.	Archive terminology alone cannot identify the stock audible effect.
-global	80083438	partial	Audio	docs/omega8-queue.md	Encode a byte for slot 16 and invoke the selected driver.	Both targets are empty despite the presence of this encoder.
-global	80083490	partial	Audio	docs/omega8-queue.md	Package the byte and callback for driver command 16.	The downstream handlers do not use the value.
-global	800834BC	established	Audio	docs/omega8-queue.md	Serialize handle, index, value and callback as four words under exclusion.	-
-global	80083528	established	Audio	docs/omega8-queue.md	Consume the callback after three argument words and dispatch through the reserved-track lookup.	-
-global	80083588	established	Audio	docs/omega8-queue.md	Resolve the reserved track under exclusion and apply the supplied action using temporary command storage.	-
-global	80083600	established	Audio	docs/omega8-edit-space.md	Call the release stub for owned nonzero edit storage and clear its pointer and ownership flag.	-
-global	80083650	established	Audio	docs/omega8-edit-space.md	Return the buffer word consumed by edit setup.	-
-global	80083660	established	Audio	docs/omega8-edit-space.md	Read the size word paired with the edit buffer.	-
-global	80083670	established	Audio	docs/omega8-edit-space.md	Store a label capacity and three track counts without checking the available slot index space.	-
-global	80083B70	established	Audio	docs/omega9-audio.md	Install the diagnostic callback used by the frame and sample DMA paths.	-
-global	80083B7C	established	Audio	docs/omega9-audio.md	Pass the diagnostic pointer and two argument words through the optional callback.	-
-global	80083BA8	established	Audio	docs/omega8-data.md	Store the optional five-argument decoder callback, including a null value.	-
-global	80083BB4	partial	Audio	docs/omega8-data.md	Pass encoding, file, offset, destination and byte count to the optional decoder or return minus one.	No stock decoder target or encoded bank was established.
-global	80083BFC	partial	Audio	docs/omega9-audio.md	Return immediately during system initialization.	No platform action is identifiable from the stub.
-global	80083C04	partial	Audio	docs/omega9-audio.md	Return immediately before system state is cleared.	No shutdown side effect is visible.
-global	80083C0C	partial	Audio	docs/omega9-audio.md	Return zero on requests for internally allocated workspace.	The unused argument is only observed as a requested size.
-global	80083C18	partial	Audio	docs/omega9-audio.md	Accept the owned bank or edit buffer word without reclaiming memory.	The target has no allocator body to inspect.
-global	80083C20	established	Audio	docs/omega9-audio.md	Clear the service gate while leaving elapsed clock accumulation intact.	-
-global	80083C2C	established	Audio	docs/omega9-audio.md	Enable queue drainage and sequence advancement on subsequent ticks.	-
-global	80083C3C	established	Audio	docs/omega9-audio.md	Increment the exclusion depth and save interrupt state only on the outermost entry.	-
-global	80083C7C	established	Audio	docs/omega9-audio.md	Decrement the depth and restore the saved state only on the transition to zero.	-
-global	80083CBC	established	Audio	docs/omega9-audio.md	Return 120 as the fixed service rate for computing track steps.	-
-global	80083CC4	established	Audio	docs/omega2-parameters.md	Compute a 16.16 pulse increment from three signed halfwords using unsigned 64-bit products and divisions.	-
-global	80083D38	established	Audio	docs/omega9-audio.md	Advance fractional milliseconds even while disabled, then drain the queue before advancing active playback.	-
-global	80083DBC	established	Audio	docs/omega9-audio.md	Disable playback and set the flag tested at system initialization and shutdown.	-
-global	80083DD4	established	Audio	docs/omega9-audio.md	Clear the initialization flag without changing the playback gate.	-
-global	80083DE0	partial	Audio	docs/omega9-audio.md	Return one for any supplied argument.	Its pre-open role has no demonstrated live caller.
-global	80083DEC	established	Audio	docs/omega2-audio-boot.md	Set the base and cursor of the shared stream to the supplied ROM address.	-
-global	80083E00	established	Audio	docs/omega2-audio-boot.md	Read at the cursor and advance by the requested size even if the blocking DMA helper returns zero.	-
-global	80083E54	established	Audio	docs/omega2-audio-boot.md	Use origin zero for base or one for current, leave other origins unchanged and always return zero.	-
-global	80083E90	partial	Audio	docs/omega9-audio.md	Read the word at offset four of the shared ROM stream view.	Placement and cursor updates support the interpretation, with no independent live caller.
-global	80083E9C	partial	Audio	docs/omega9-audio.md	Receive the stream address after reads without modifying shared state.	No resource release occurs on this target.
-global	80083EA4	partial	Audio	docs/omega8-data.md	Ignore one input word and return one.	The argument and use of the result are unknown in this build.
-global	80083EB0	partial	Audio	docs/omega8-data.md	Ignore the incoming word and return 800BA588.	There is no established object extent or active caller.
-global	80083EC0	partial	Audio	docs/omega8-data.md	Spill four incoming words and return zero without a read.	No stock data source or buffer contract is known.
-global	80083ED8	partial	Audio	docs/omega8-data.md	Ignore the spilled word and return without a defined result.	No resource contract follows from this stub.
-global	80083EE0	established	Audio	docs/omega8-status.md	Return up to 127 slot activity digits or the previous buffer if state is absent.	-
-global	80084080	established	Audio	docs/omega8-status.md	Write one ASCII digit per allocated track up to the 127-character limit when state exists.	-
-global	8008421C	established	Audio	docs/omega8-status.md	Read the indexed track level without checking the index, returning minus one if no state exists.	-
-global	80084268	established	Audio	docs/omega8-status.md	Return active flags as ASCII digits in the dedicated voice status buffer.	-
-global	80084404	established	Audio	docs/omega8-status.md	Snapshot the releasing bit of each voice without requiring it to be active.	-
-global	800845A0	established	Audio	docs/omega2-parameters.md	Copy the specified queue payload bytes in forward order.	-
-global	800845D0	established	Audio	docs/omega9-audio.md	Append one byte unless the queue is full and set the full flag at the 512-entry limit.	-
-global	80084628	established	Audio	docs/omega2-parameters.md	Copy bytes when space remains or drop one opcode and set the full flag without rolling back earlier fragments.	-
-global	800846D4	established	Audio	docs/omega2-parameters.md	Copy the next payload bytes to the destination and advance the read pointer.	-
-global	80084718	established	Audio	docs/omega2-parameters.md	Dispatch opcodes in order against a live count, then reset the count and write cursor under exclusion.	-
-global	800847E0	partial	Audio	docs/omega8-audio.md	Validate one event and ignore the other two words.	There is no implemented fade or established return contract.
-global	80084804	partial	Audio	docs/omega8-audio.md	Check the loaded flag without consuming either argument.	No master fade is observable.
-global	80084828	partial	Audio	docs/omega8-audio.md	Check a second event only if the first is valid.	The third argument is unused and no transition is implemented.
-global	80084860	established	Audio	docs/omega2-audio-boot.md	Decode high-group-first seven-bit chunks into an unsigned word and return the first byte after the quantity.	-
-global	800848B4	established	Audio	docs/omega8-audio.md	Reverse seven-bit groups to emit a high-group-first variable length integer and return the end pointer.	-
-global	80084924	established	Audio	docs/omega8-audio.md	Stage the variable-length encoding locally and return its byte count.	-
-global	800849A4	established	Audio	docs/omega2-events.md	Cache the sequence state, track and slot bases and the low byte of the track limit.	-
-global	800849DC	established	Audio	docs/omega9-audio.md	Return without touching the sequence state supplied to the first driver shutdown slot.	-
-global	800849E4	established	Audio	docs/omega9-audio.md	Accept the first track pointer on the event driver poll and leave state untouched.	-
-global	800849EC	partial	Audio	docs/omega9-audio.md	Return from slot 3 of the first driver without modifying state.	No dispatch site establishes an input contract for this slot.
-global	800849F4	partial	Audio	docs/omega9-audio.md	Return from slot 4 of the first driver without modifying state.	No operation is evident beyond the unused argument spill.
-global	800849FC	established	Audio	docs/omega2-events.md	Stop once, remove unreserved tracks from the slot and retire an empty slot before clearing the limit.	-
-global	80084B78	established	Audio	docs/omega9-audio.md	Leave the supplied track untouched for driver zero mute requests.	-
-global	80084B80	established	Audio	docs/omega2-events.md	Read a little-endian patch operand, truncate to the low byte and mirror it in the first driver.	-
-global	80084BA8	partial	Audio	docs/omega9-audio.md	Ignore command 8 on driver zero.	No effect or operand semantics are established.
-global	80084BB0	established	Audio	docs/omega2-events.md	Save the low-byte-first pitch halfword on the track and in the driver mirror.	-
-global	80084BD4	partial	Audio	docs/omega9-audio.md	Ignore command 10 on driver zero.	The callback has no live operand read.
-global	80084BDC	partial	Audio	docs/omega9-audio.md	Ignore command 11 on driver zero.	The callback has no side effects identifying modulation behavior.
-global	80084BE4	established	Audio	docs/omega9-audio.md	Copy command byte one to the track level and the event driver mirror.	-
-global	80084C00	established	Audio	docs/omega9-audio.md	Copy command byte one to track pan and the separate pan mirror.	-
-global	80084C1C	established	Audio	docs/omega9-audio.md	Accept the sustain command on driver zero without changing the track.	-
-global	80084C24	partial	Audio	docs/omega9-audio.md	Ignore command 15 on the event driver.	No mix operation is visible.
-global	80084C2C	partial	Audio	docs/omega9-audio.md	Ignore command 16 on the event driver.	The command meaning remains open.
-global	80084C34	established	Audio	docs/omega9-audio.md	Accept command 17 on driver zero without allocating a voice.	-
-global	80084C3C	established	Audio	docs/omega9-audio.md	Accept command 18 on driver zero without releasing a voice.	-
-global	80084D68	established	Audio	docs/omega7-audio.md	Branch on the old nonzero gate byte and initialize FF gates from the command before label validation.	-
-global	80084E48	established	Audio	docs/omega7-audio.md	Initialize or decrement a nonzero counter and branch on its old value even if decrement reaches zero.	-
-global	80084F34	established	Audio	docs/omega7-sequence.md	Set a gate to FF or fill the low-byte count of gates when the index is FF.	-
-global	80085000	established	Audio	docs/omega7-sequence.md	Set a counter to FF or reset the low-byte count of counters for index FF.	-
-global	800850CC	established	Audio	docs/omega7-audio.md	Store the supplied byte at the given index, treating FF as an ordinary index here.	-
-global	8008510C	established	Audio	docs/omega2-events.md	Update the rate and recompute the step independently for each selected track.	-
-global	800852A8	established	Audio	docs/omega2-events.md	Validate the label against the invoking track, push each selected return cursor and branch within its stream.	-
-global	80085460	established	Audio	docs/omega2-events.md	Branch selected tracks to their own offsets for one label without pushing return cursors.	-
-global	800855F0	established	Audio	docs/omega2-events.md	Pop each selected track cursor, zero its delay and suppress the ordinary command advance.	-
-global	80085728	established	Audio	docs/omega2-events.md	Dispatch stops across the slot, suppressing advance for a reserved invoking track.	-
-global	800859B8	established	Audio	docs/omega2-events.md	Read one rate operand and recompute the track step using its own factor.	-
-global	80085A1C	established	Audio	docs/omega2-events.md	Push the cursor plus the sequence-call width before branching to a valid track label.	-
-global	80085AA4	established	Audio	docs/omega2-events.md	Validate the signed label and redirect the command pointer without a stack push.	-
-global	80085B10	established	Audio	docs/omega2-events.md	Pop a saved cursor and consume its delta bytes before forcing zero delay.	-
-global	80085B6C	established	Audio	docs/omega2-events.md	Restart a looping track once position reaches 16 or dispatch stop, retaining the reserved-track advance rule.	-
-global	80085C84	established	Audio	docs/omega9-audio.md	Accept the track at event 35 and return without modifying playback state.	-
-global	80085C8C	established	Audio	docs/omega8-audio.md	Advance active tracks by fixed-point steps, dispatch due commands, then poll the first track driver even on idle ticks.	-
-global	80086030	established	Audio	docs/omega9-audio.md	Divide the fixed 22050 Hz reference by the supplied sample rate for the cents converter.	-
-global	80086068	established	Audio	docs/omega9-audio.md	Store the sample ROM base used to rebase waveform addresses.	-
-global	80086074	established	Audio	docs/omega9-audio.md	Select the shared pause record, clear its count and install the kind mask.	-
-global	800860A4	established	Audio	docs/omega9-audio.md	Disable capture by clearing the current destination while retaining saved notes.	-
-global	800860B0	established	Audio	docs/omega9-audio.md	Replay matching sequence and track entries with a nonnull patch and clear each consumed patch pointer.	-
-global	80086188	established	Audio	docs/omega9-audio.md	Append key, velocity, patch, wave and identity to the 32-entry buffer only for enabled track kinds.	-
-global	800862C4	established	Audio	docs/omega9-audio.md	Store the release duration used when muting active voices.	-
-global	800862D0	established	Audio	docs/omega9-audio.md	Read the duration saved before a timed stop overrides the global release setting.	-
-global	800862E0	established	Audio	docs/omega8-audio.md	Convert signed cents to a ratio by repeated squaring and multiply by the output-rate factor.	-
-global	80086344	established	Audio	docs/omega8-audio.md	Clamp priority and pan, calculate attack parameters, request a synth voice and submit its start regardless of allocation result.	-
-global	80086688	established	Audio	docs/omega2-voice.md	Cache state arrays, align bank sections and replace stored waveform fields with loop and predictor references.	-
-global	8008694C	established	Audio	docs/omega9-audio.md	Accept the shared sequence state at driver one shutdown without modifying it.	-
-global	80086954	established	Audio	docs/omega2-voice.md	Retire releases or begin the next envelope stage only when the relevant deadline is strictly earlier than the clock.	-
-global	80086A8C	partial	Audio	docs/omega9-audio.md	Return immediately in voice driver slot 3.	No input contract beyond the unused spill is established.
-global	80086A94	partial	Audio	docs/omega9-audio.md	Return immediately in voice driver slot 4.	No side effect identifies this operation.
-global	80086A9C	established	Audio	docs/omega2-voice.md	Mute voices, defer cleanup while any remain and otherwise enter the common track stop.	-
-global	80086B34	established	Audio	docs/omega8-audio.md	Optionally record eligible notes and apply the mute release to every counted active voice on this track.	-
-global	80086CD8	established	Audio	docs/omega2-voice.md	Decode the full little-endian patch halfword for subsequent note allocation.	-
-global	80086CFC	partial	Audio	docs/omega9-audio.md	Ignore command 8 on the voice driver.	Its operand semantics are unresolved.
-global	80086D04	established	Audio	docs/omega8-audio.md	Interpret the changed signed bend word and retune matching active voices with the directional depth.	-
-global	80086FA8	partial	Audio	docs/omega9-audio.md	Ignore command 10 on the voice driver.	No audible effect can be inferred from the sender.
-global	80086FB0	partial	Audio	docs/omega9-audio.md	Ignore command 11 on the voice driver.	The application of this modulation is unresolved.
-global	80086FB8	established	Audio	docs/omega2-voice.md	Update a changed track level and issue one-millisecond ramps for its active voices.	-
-global	800871DC	established	Audio	docs/omega2-voice.md	Save a changed pan byte and, when enabled, clamp the combined subpatch and track pan for each active voice.	-
-global	80087380	established	Audio	docs/omega2-voice.md	Disable immediate key release for a nonzero operand or release matching marked voices when cleared.	-
-global	800874B8	established	Audio	docs/omega10-audio.md	Store changed command 15 data on the track and enqueue a type-12 pan update for its active voices.	No separate audible effect is inferred.
-global	8008760C	partial	Audio	docs/omega9-audio.md	Ignore command 16 on the voice driver.	A sender exists but no effect is implemented.
-global	80087614	established	Audio	docs/omega2-voice.md	Store note and patch references, set the attack time and increment both counts before requesting voice start.	-
-global	800876C4	established	Audio	docs/omega2-voice.md	Stop and release the synth binding, decrement counts and finish deferred track cleanup when allowed.	-
-global	800877D8	established	Audio	docs/omega2-voice.md	Lower priority, ramp to zero over the specified milliseconds and switch the timestamp to a release deadline.	-
-global	8008789C	established	Audio	docs/omega2-voice.md	Start a zero-level ramp and timestamp the deadline using the subpatch release duration.	-
-global	80087964	established	Audio	docs/omega2-voice.md	Compute the second envelope target, conditionally queue it and clear the attack flag.	-
-global	80087AD8	established	Audio	docs/omega2-voice.md	Take a free voice first or retire and rebind a candidate chosen by priority, release state and timestamp.	-
-global	80087D14	established	Audio	docs/omega2-voice.md	Try every subpatch of the current patch whose inclusive key range matches the incoming note.	-
-global	80087E94	established	Audio	docs/omega7-audio.md	Release matching active keys on this track or mark them pending when release is deferred.	-
-global	80087FA0	partial	Audio	docs/omega9-audio.md	Send the stored context and loader error code to the optional event handler.	A nonnull stock event callback was not identified.
-global	80087FD8	partial	Audio	docs/omega9-audio.md	Install the callback and context for event loader failures.	A production installer is unconfirmed.
-global	80087FEC	established	Audio	docs/omega9-audio.md	Return the event definition count recorded from the SSEQ header.	-
-global	80087FFC	established	Audio	docs/omega9-audio.md	Reject negative indices and indices at or beyond the event count, without testing residency.	-
-global	80088028	established	Audio	docs/omega9-audio.md	Open the shared ROM stream at depth zero and increment the open count on success.	-
-global	80088098	established	Audio	docs/omega9-audio.md	Call close at depth one and decrement only positive counts.	-
-global	800880EC	established	Audio	docs/omega9-audio.md	Reserve a descriptor array before I/O, read or decode aligned data and bind each header, label table and stream.	-
-global	80088500	established	Audio	docs/omega9-audio.md	Read the SSEQ header from the shared stream and return its decoded definition size.	-
-global	800885C4	established	Audio	docs/omega9-audio.md	Install the event count and table, derive the track data base from encoded or plain size and optionally keep the stream open.	-
-global	80088784	established	Audio	docs/omega9-audio.md	Release one stream reference and clear loader readiness.	-
-global	800887A8	established	Audio	docs/omega9-audio.md	Return aligned descriptor bytes plus event length for an eligible unloaded event.	-
-global	80088864	established	Audio	docs/omega9-audio.md	Load an in-range event only if its row has no track array, returning consumed bytes.	-
-global	800888F0	established	Audio	docs/omega8-audio.md	Clear a valid loaded event pointer and return one without freeing the backing bytes.	-
-global	80088970	established	Audio	docs/omega8-audio.md	Sum per-entry workspace sizes until a signed minus-one sentinel.	-
-global	800889E8	established	Audio	docs/omega8-audio.md	Load successive events into contiguous storage, balancing the stream even for an empty list.	-
-global	80088A94	established	Audio	docs/omega8-audio.md	Attempt each listed clear and report whether any element was visited regardless of success.	-
-global	80088B10	established	Audio	docs/omega9-audio.md	Sum the per-event sizes for a nonnegative consecutive count.	-
-global	80088B8C	established	Audio	docs/omega9-audio.md	Append each loaded event at the running buffer offset, retaining the open reference for count zero.	-
-global	80088C3C	established	Audio	docs/omega8-audio.md	Clear successive event rows and report whether the enabled loop ran, assuming a nonnegative count.	-
-global	80088D00	established	Audio	docs/omega2-synth.md	Bind global storage and initialize the synthesizer only when no instance is installed.	-
-global	80088D2C	established	Audio	docs/omega2-synth.md	Clear the supplied first word and reset the global binding if an instance was installed.	-
-global	80088D5C	established	Audio	docs/omega2-synth.md	Insert a doubly linked node after a supplied predecessor and repair the successor link.	-
-global	80088D7C	established	Audio	docs/omega2-synth.md	Reconnect both neighbors without clearing the removed node's own links.	-
-global	80088DB0	established	Audio	docs/omega2-synth.md	Align the arena start up to 16 bytes, preserve the supplied length and reset the cursor.	-
-global	80088DF0	established	Audio	docs/omega2-synth.md	Advance by the 16-byte-rounded request only when the unsigned end fits, returning the old cursor or zero.	-
-global	80088E40	established	Audio	docs/omega2-synth-frame.md	Allocate filters, buses, physical voice units and updates and connect them using the configured mode.	-
-global	8008910C	established	Audio	docs/omega2-synth-frame.md	Service players due before frame end, emit commands in bounded chunks and advance the sample clock.	-
-global	800892BC	established	Audio	docs/omega2-synth.md	Remove the head of the free update list, clear its link and return null on exhaustion.	-
-global	800892E8	established	Audio	docs/omega2-synth.md	Prepend an update record to the installed synthesizer's free list.	-
-global	80089300	established	Audio	docs/omega2-synth.md	Move all pending voice units to the available list after frame generation.	-
-global	80089354	established	Audio	docs/omega2-synth.md	Unlink one unit and add it to the pending list for later recycling.	-
-global	80089394	established	Audio	docs/omega2-synth.md	Convert callback microseconds to a rounded sample count at the output rate.	-
-global	800893DC	established	Audio	docs/omega2-synth.md	Round microseconds to samples, then clear the four low bits for update timing.	-
-global	80089428	established	Audio	docs/omega2-synth-frame.md	Select the player with the least signed sample distance and return its absolute sample, requiring a valid list.	-
-global	800894D0	established	Audio	docs/omega2-synth.md	Write zero to the first word of the supplied synth storage on detach.	-
-global	800894E0	established	Audio	docs/omega2-synth.md	Prepend a player at the current sample while saving and restoring the interrupt mask.	-
-global	80089530	established	Audio	docs/omega2-synth-updates.md	Queue a delayed unit release when possible or recycle immediately, retaining a delayed binding on allocation failure.	-
-global	800896F8	established	Audio	docs/omega2-synth-updates.md	Prefer pending then available units, otherwise nominate a replaceable active unit using signed priorities.	-
-global	800897B0	established	Audio	docs/omega2-synth-updates.md	Queue a type-15 stop at the next sample plus delay when both binding and update storage exist.	-
-global	80089830	established	Audio	docs/omega2-synth-updates.md	Queue a type-13 start with rate, level, pan, control byte, aligned duration and waveform.	-
-global	80089930	established	Audio	docs/omega2-synth-updates.md	Queue the supplied float as a type-7 change for a bound voice.	-
-global	800899C0	established	Audio	docs/omega2-synth-updates.md	Queue a signed target level and aligned sample duration as a type-11 update.	-
-global	80089A80	established	Audio	docs/omega10-audio.md	Queue an unsigned byte at the voice-adjusted sample for the type-12 pan setter.	-
-global	80089B10	established	Audio	docs/omega2-synth-updates.md	Store the low halfword of the supplied priority directly on the synth voice.	-
-global	80089B20	established	Audio	docs/omega10-audio.md	Install the embedded delay at auxiliary offset +0x20 between the auxiliary and main buses.	The stock startup configuration bypasses the delay.
-global	800900BC	established	Audio	docs/omega2-synth-filters.md	Install voice callbacks and initialize the update queue and work area, retaining the repeated halfword stores.	-
-global	80090174	established	Audio	docs/omega2-synth-filters.md	Allocate two work areas and invoke the DMA factory with the filter context slot.	-
-global	80090224	established	Audio	docs/omega2-synth-filters.md	Install resampling callbacks, allocate state and initialize unity rate and zero fractional carry.	-
-global	800902B0	established	Audio	docs/omega2-synth-filters.md	Initialize a type-6 input bus with a supplied capacity and no attached filters.	-
-global	8009030C	established	Audio	docs/omega2-synth-filters.md	Initialize the type-7 mixing bus with an empty input list and the supplied pointer array.	-
-global	80090368	established	Audio	docs/omega2-synth-filters.md	Install the output pull and parameter callbacks and clear the destination address.	-
-global	80090EC0	established	Audio	docs/omega2-synth-filters.md	Clear two sample buffers then pull each connected voice input in order.	-
-global	80090F9C	established	Audio	docs/omega2-synth-filters.md	Append an auxiliary input only for mode two without checking capacity.	-
-global	8009151C	established	Audio	docs/omega2-synth-filters.md	Set the upstream filter, append queued updates in order or forward the selected parameter to the input.	-
-global	80091D00	established	Audio	docs/omega2-synth-filters.md	Install pull, parameter and type fields, clearing the input and two halfword fields.	-
-global	80091D20	established	Audio	docs/omega2-synth-filters.md	Clear the stereo mix buffers and emit a pair of mix commands after each input pull.	-
-global	80091E60	established	Audio	docs/omega2-synth-filters.md	Append the supplied filter to the main bus for mode two, leaving all other modes unchanged.	-
-global	800924F0	established	Audio	docs/omega10-audio.md	Bind the delay filter input for mode one and return zero for all modes.	Stock startup bypasses the delay.
-global	800926F4	established	Audio	docs/omega2-synth-delay.md	Load delayed samples with optional rate conversion, fractional carry and position correction.	-
-global	8009290C	established	Audio	docs/omega2-synth-delay.md	Load one or two sample spans around the ring boundary and restore the requested byte count.	-
-global	80092A7C	established	Audio	docs/omega2-synth-delay.md	Save a single or split ring span and restore the byte count only after a split.	-
-global	80092BEC	established	Audio	docs/omega2-synth-delay.md	Emit buffer, coefficient and filter commands in place, then clear the coefficient flags.	-
-global	80092C88	established	Audio	docs/omega2-synth-delay.md	Advance the modulation phase, wrap once above two and return the depth-scaled triangular value.	-
-global	80092D20	established	Audio	docs/omega2-synth-filters.md	Pull upstream audio, interleave the two buffers and emit a stereo save to the configured address.	-
-global	80092E20	established	Audio	docs/omega2-synth-filters.md	Install the upstream filter for mode one or the output destination for mode six.	-
+global	80064970	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Supply level and pan overrides on a zero-tag trigger without reading other fields.	-
+global	800649A0	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Supply level, pan and control 15 set to 127 on a zero-tag trigger.	The final audible effect of control 15 is unresolved.
+global	8007CC04	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Invalidate the requested range, submit a PI read and wait for one completion when audio and size are nonzero.	-
+global	8007CCA0	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Convert milliseconds at the supplied rate to samples and drop the low three bits for mode 6.	-
+global	8007CCEC	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Set up DMA, scale mode 6 parameters, create the synth and WESS player and enable the frame producer.	-
+global	8007CEE0	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Round output frames up to 16 samples and allocate the voices, DMA cache, two command lists and three PCM buffers.	-
+global	8007D3FC	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Rotate three frames when initialized and toggle the command buffer only for a nonzero task.	-
+global	8007D4A8	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Submit previous PCM without checking FIFO acceptance, size the next buffer from AI length and build its RSP task.	-
+global	8007D658	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Return a physical cache hit or schedule an even-address DMA and restore the odd byte offset on return.	-
+global	8007D82C	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Set up the shared free list on first use and return the sample cache callback.	-
+global	8007D860	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Poll each outstanding request without blocking and recycle blocks strictly older than the retention threshold.	-
+global	8007D9B0	established	Audio	docs/campaigns/omega/08/omega8-api.md	Stop the sequence system and detach the synthesizer using the same storage installed at startup.	-
+global	8007D9E0	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Install a player with the WESS callback, zero context and initial sample set by synth registration.	-
+global	8007DA34	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Run one WESS service and return a fixed 8333 microseconds to the sample scheduler.	-
+global	8007DA60	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Apply the fourteen selected settings, rereading the bit mask before every store.	-
+global	8007DC28	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Copy the fourteen live audio limits and sizes to words 1 through 14 and clear the override mask.	-
+global	8007DCE0	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Invoke the installed bank diagnostic with stored context and the supplied code.	No nonnull stock handler is established.
+global	8007DD18	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Fill the requested number of bytes with zero before building resident bank views.	-
+global	8007DD40	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Set the callback and context used by the bank diagnostic path.	A live installer has not been identified.
+global	8007DD54	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return the current shared state pointer, including the provisional state used while sizing.	-
+global	8007DD64	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Normalize the sequence system initialization word to zero or one.	-
+global	8007DD88	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Normalize the bank-loaded word independently of system initialization.	-
+global	8007DDAC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Reject negative or out-of-range event numbers and require a nonnull track array on the selected row.	-
+global	8007DE20	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Set the word at 800A7F8C once when zero.	No consumer establishing an exit callback or other purpose was found.
+global	8007DE44	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Run the initialization path that disables service and sets the timer flag.	No hardware timer installation is visible in this wrapper.
+global	8007DE64	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Clear the timer flag through the shutdown helper.	Hardware timer restoration is unproven.
+global	8007DE84	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Initialize once, optionally prepare the timer state and report whether initialization occurred.	-
+global	8007DEE8	established	Audio	docs/campaigns/omega/08/omega8-api.md	Unload any loaded bank, clear initialization and conditionally clear the timer flag using bitwise OR.	-
+global	8007DF64	established	Audio	docs/campaigns/omega/08/omega8-api.md	Return the workspace start pointer chosen by the SN64 loader.	-
+global	8007DF74	established	Audio	docs/campaigns/omega/08/omega8-api.md	Return the aligned end cursor recorded after successful driver initialization.	-
+global	8007DF84	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Pass only owned nonnull storage to the release stub, then clear the ownership state.	-
+global	8007DFD4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Request a stop, disable playback, shut down both drivers and release only owned storage.	-
+global	8007E050	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Read and validate the control headers and compute aligned offsets for bank, slots, tracks, voices and private arrays.	-
+global	8007E31C	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Install the SN64 payload and workspace, initialize both drivers and enable ticks after successful setup.	-
+global	8007E90C	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Initialize playback state and select overrides by flag, using a valid shift count for the selector.	-
+global	8007EBD8	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Attach labels and stream to the track and decode the leading delta before the first command.	-
+global	8007EC4C	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Allocate available tracks to the first free slot and return its one-based index even on partial assignment.	-
+global	8007EF30	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Trigger the selected event with zero tag and no parameter overrides.	-
+global	8007EF50	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Pass the selected event row and parameter address to slot assignment with zero tag.	-
+global	8007EFA0	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return zero for an invalid event, one if idle or the last recognized stopped or running state plus two.	-
+global	8007F08C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Mark event instances for stop, cancel pending pause and resume, then queue opcode 1 or 13.	-
+global	8007F19C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Request an event stop without overriding the voice release time.	-
+global	8007F1C0	established	Audio	docs/campaigns/omega/08/omega8-api.md	Request a stop by event number with an explicit release time before the ID in the payload.	-
+global	8007F1E4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read a four-byte event number for the ordinary stop handler.	-
+global	8007F218	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read release milliseconds before the event number and enable the stop override.	-
+global	8007F258	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Consume matching pending stops, temporarily overriding the release duration when requested.	-
+global	8007F458	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Mark every active slot for stop and emit opcode zero or a timed opcode 12.	-
+global	8007F548	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Submit a global stop without a duration payload.	-
+global	8007F56C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Request a global stop with an explicit release duration.	-
+global	8007F590	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Dispatch a pending global stop with no payload consumption.	-
+global	8007F5B4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the duration word before dispatching a timed global stop.	-
+global	8007F5E4	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Dispatch stops only for active marked slots, then restore any temporary release duration.	-
+global	8007F7D0	partial	Audio	docs/campaigns/omega/08/omega8-api.md	Store the key and opaque target in an inactive record and increment the count without activating it.	No stock producer of active records or callable target is established.
+global	8007F8D0	partial	Audio	docs/campaigns/omega/08/omega8-api.md	Clear the first active record matching the byte key and decrement the count.	Actual activation is unproven and repeated registration can overwrite the same inactive record.
+global	8007FA00	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the effects master level when a bank is loaded and return zero otherwise.	-
+global	8007FA38	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the music master level when a bank is loaded and return zero otherwise.	-
+global	8007FA70	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append opcode 2 and exactly one byte for the effects master level.	-
+global	8007FAAC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read a single unsigned byte for the effects master-level handler.	-
+global	8007FADC	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Set the first master byte and replay command 12 on active kind-zero tracks via a temporary command.	-
+global	8007FCBC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append opcode 3 and one byte for the music master level.	-
+global	8007FCF8	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read one unsigned byte and forward it to the music master-level handler.	-
+global	8007FD28	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Set the second master byte and replay command 12 on active kind-one tracks via a temporary command.	-
+global	8007FF04	established	Audio	docs/campaigns/omega/08/omega8-api.md	Return the unsigned byte that gates pan calculation and per-voice pan updates.	-
+global	8007FF14	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Write the byte controlling centered versus computed pan in the N64 voice driver.	-
+global	8007FF30	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Clear the stopped and deferred-cleanup flags and increment the running count only for a stopped track.	-
+global	8007FF80	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Mark a running track stopped with cleanup deferred and set slot status to zero when the count reaches zero.	-
+global	8007FFD0	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Mark slots for the given event and queue its ID followed by the mute mode.	-
+global	80080098	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the event number then mute mode for opcode 6.	-
+global	800800D8	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Consume the matching slot flag, pause tracks and then mute their voices for mode one.	-
+global	800802A4	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Mark matching slots for restart and queue the event number.	-
+global	8008035C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the event number for opcode 7 and resume matching slots.	-
+global	8008038C	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Clear pending restart on matching slots and resume tracks through nonempty indices.	-
+global	800804F4	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Mark all active slots and enqueue mute mode followed by a voice capture mask.	-
+global	800805AC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read mode and voice capture mask in queue order for opcode 8.	-
+global	800805EC	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	In mode one start capture and mute each track before pausing, then end capture after the scan.	-
+global	800807D4	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Mark all active slots for restart and enqueue the voice replay option.	-
+global	8008087C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Forward the word controlling replay of captured voices for opcode 9.	-
+global	800808AC	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Resume marked slots and optionally replay captured voices for each sequence and track.	-
+global	80080A40	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Trigger a running slot with the supplied caller tag and no overrides.	-
+global	80080A88	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Pass a tagged event row and parameter address into the nonreserved launch path.	-
+global	80080D40	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append opcode 11, a tag word and all twenty bytes of the supplied parameter record.	-
+global	80080D8C	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Read the four-byte tag and entire override record before applying updates.	-
+global	80080DC8	partial	Audio	docs/campaigns/omega/02/omega2-parameters.md	Send a nonnull parameter record to every selected track of matching active tags.	The assembly update path retains an unresolved selector shift bound.
+global	80080F4C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return one when unavailable or idle, otherwise the last matching recognized status plus two.	-
+global	80081038	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Cancel pending pause and resume on active matching tags and enqueue opcode 10 or 14.	-
+global	80081148	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Request a tagged stop using the current release time.	-
+global	8008116C	established	Audio	docs/campaigns/omega/08/omega8-api.md	Request a stop by caller tag with an explicit voice release duration.	-
+global	80081190	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Consume the tag word and dispatch an untimed stop.	-
+global	800811C4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Consume release milliseconds before the tag and dispatch a timed stop.	-
+global	80081204	established	Audio	docs/campaigns/omega/02/omega2-tracks.md	Consume pending stops by 32-bit tag with optional temporary release duration.	-
+global	80081410	established	Audio	docs/campaigns/omega/08/omega8-active.md	Count active slots matching a validated event number.	-
+global	800814C8	established	Audio	docs/campaigns/omega/08/omega8-active.md	Append distinct signed event numbers in first-active-slot order to the caller buffer.	-
+global	800815B4	established	Audio	docs/campaigns/omega/08/omega8-active.md	Count active slots with the supplied full-width caller tag.	-
+global	8008166C	established	Audio	docs/campaigns/omega/08/omega8-active.md	Return the distinct active tag words in scan order with no output capacity check.	-
+global	80081760	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Check the positive one-based handle against the word limit and require the slot reservation bit.	-
+global	800817C0	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Require a reserved slot, nonempty index and a reserved track, assuming an in-range subindex.	-
+global	80081860	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Validate the event and return a one-based handle to a stopped reservation or zero on failure.	-
+global	800818B8	established	Audio	docs/campaigns/omega/08/omega8-api.md	Translate a reserved slot status of zero or one to one or two respectively, returning zero if unavailable.	-
+global	80081928	established	Audio	docs/campaigns/omega/08/omega8-api.md	Clear each track reservation before driver stop, then clear the slot reservation.	-
+global	80081A60	partial	Audio	docs/campaigns/omega/02/omega2-parameters.md	Resume selected tracks, pass overrides to setup and set the slot running.	Non-null overrides must respect the assembly selector shift contract.
+global	80081B78	established	Audio	docs/campaigns/omega/08/omega8-api.md	Start all tracks on a reserved slot via the parameterized path with a null record.	-
+global	80081B98	partial	Audio	docs/campaigns/omega/02/omega2-parameters.md	Resume one reserved track and pass its optional parameter record to setup.	The full non-null selector domain is unverified.
+global	80081C24	established	Audio	docs/campaigns/omega/08/omega8-api.md	Start one selected track via the parameterized path with a null record.	-
+global	80081C44	established	Audio	docs/campaigns/omega/08/omega8-api.md	Visit live indices in order and reuse the same output record for successive track reads.	-
+global	80081D34	partial	Audio	docs/campaigns/omega/08/omega8-api.md	Apply the same parameter pointer to each nonempty track index.	The unmodified assembly setter has an unresolved shift bound for the selector.
+global	80081E24	established	Audio	docs/campaigns/omega/08/omega8-api.md	Dispatch track stops without clearing reservation flags, unlike handle release.	-
+global	80081F38	established	Audio	docs/campaigns/omega/08/omega8-api.md	Copy the signed rate to every selected track, reusing the first nonzero step across different time bases.	-
+global	80082068	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Call the loaded-state test and perform no further action.	Three incoming words are unused and there is no observed fade.
+global	80082090	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Mute selected tracks, clear fraction and position, reread the first delta and always return zero.	-
+global	800821D0	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Skip notes while scanning forward and publish the replacement command pointer on a taken branch.	-
+global	80082404	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Decode the leading delta and scan to the requested position while retaining the last delta cursor across branches.	-
+global	80082638	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Mute and seek each selected track by its current position plus distance, then query the maximum.	-
+global	80082798	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Mute and seek each selected track from its stream start to a shared target position.	-
+global	800828F0	established	Audio	docs/campaigns/omega/08/omega8-positions.md	Return the maximum position among nonempty indices on the selected reservation.	-
+global	800829C0	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Encode command 7 and its low-byte-first patch word before driver dispatch.	-
+global	80082A24	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Encode the low two bytes of the bend argument for driver command 9.	-
+global	80082A88	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Send the low byte of the level via driver command 12.	-
+global	80082AE0	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Send the low byte of pan via driver command 13.	-
+global	80082B38	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Temporarily substitute the shared command buffer, run the supplied action and restore the stream pointer.	-
+global	80082DE8	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Copy selected fields, report the mask for a selector request and clear unavailable limit and loop bits.	-
+global	80082F50	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Pass a zero-extended patch halfword and command 7 callback to opcode 4.	-
+global	80082F7C	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Under exclusion append handle and index words followed by key and velocity bytes to opcode 5.	-
+global	80082FE8	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Read two words and two bytes and dispatch a note on the selected reserved track.	-
+global	80083048	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Resolve a reserved track under interrupt exclusion and submit the key and velocity in a temporary command.	-
+global	8008311C	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Encode a key byte in command 18 and invoke the selected driver.	-
+global	80083174	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Append a zero-extended key word through the command 18 callback.	-
+global	800831A0	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Sign-extend a bend halfword for the queued command 9 callback.	-
+global	800831D0	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Encode a one-byte value for driver slot 10.	Both stock handlers are empty and the intended modulation is unknown.
+global	80083228	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Queue a zero-extended byte and the command 10 callback.	Neither driver consumes the parameter.
+global	80083254	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Write the command 11 byte and operand before invoking the driver.	The two stock targets ignore the command.
+global	800832AC	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Submit a byte value for the command 11 callback via opcode 4.	The driver handlers have no observed effect.
+global	800832D8	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Send the level byte through the opcode 4 command 12 callback.	-
+global	80083304	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Send the pan byte through the opcode 4 command 13 callback.	-
+global	80083330	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Encode the sustain value as command 14 and dispatch to the track driver.	-
+global	80083388	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Send a sustain byte through the command 14 action.	-
+global	800833B4	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Encode one byte for command 15 and dispatch to the driver.	The final effect of the byte is uncertain because it shares an update type with pan.
+global	8008340C	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Send a byte through the command 15 action.	Archive terminology alone cannot identify the stock audible effect.
+global	80083438	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Encode a byte for slot 16 and invoke the selected driver.	Both targets are empty despite the presence of this encoder.
+global	80083490	partial	Audio	docs/campaigns/omega/08/omega8-queue.md	Package the byte and callback for driver command 16.	The downstream handlers do not use the value.
+global	800834BC	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Serialize handle, index, value and callback as four words under exclusion.	-
+global	80083528	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Consume the callback after three argument words and dispatch through the reserved-track lookup.	-
+global	80083588	established	Audio	docs/campaigns/omega/08/omega8-queue.md	Resolve the reserved track under exclusion and apply the supplied action using temporary command storage.	-
+global	80083600	established	Audio	docs/campaigns/omega/08/omega8-edit-space.md	Call the release stub for owned nonzero edit storage and clear its pointer and ownership flag.	-
+global	80083650	established	Audio	docs/campaigns/omega/08/omega8-edit-space.md	Return the buffer word consumed by edit setup.	-
+global	80083660	established	Audio	docs/campaigns/omega/08/omega8-edit-space.md	Read the size word paired with the edit buffer.	-
+global	80083670	established	Audio	docs/campaigns/omega/08/omega8-edit-space.md	Store a label capacity and three track counts without checking the available slot index space.	-
+global	80083B70	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Install the diagnostic callback used by the frame and sample DMA paths.	-
+global	80083B7C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Pass the diagnostic pointer and two argument words through the optional callback.	-
+global	80083BA8	established	Audio	docs/campaigns/omega/08/omega8-data.md	Store the optional five-argument decoder callback, including a null value.	-
+global	80083BB4	partial	Audio	docs/campaigns/omega/08/omega8-data.md	Pass encoding, file, offset, destination and byte count to the optional decoder or return minus one.	No stock decoder target or encoded bank was established.
+global	80083BFC	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return immediately during system initialization.	No platform action is identifiable from the stub.
+global	80083C04	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return immediately before system state is cleared.	No shutdown side effect is visible.
+global	80083C0C	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return zero on requests for internally allocated workspace.	The unused argument is only observed as a requested size.
+global	80083C18	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept the owned bank or edit buffer word without reclaiming memory.	The target has no allocator body to inspect.
+global	80083C20	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Clear the service gate while leaving elapsed clock accumulation intact.	-
+global	80083C2C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Enable queue drainage and sequence advancement on subsequent ticks.	-
+global	80083C3C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Increment the exclusion depth and save interrupt state only on the outermost entry.	-
+global	80083C7C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Decrement the depth and restore the saved state only on the transition to zero.	-
+global	80083CBC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return 120 as the fixed service rate for computing track steps.	-
+global	80083CC4	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Compute a 16.16 pulse increment from three signed halfwords using unsigned 64-bit products and divisions.	-
+global	80083D38	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Advance fractional milliseconds even while disabled, then drain the queue before advancing active playback.	-
+global	80083DBC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Disable playback and set the flag tested at system initialization and shutdown.	-
+global	80083DD4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Clear the initialization flag without changing the playback gate.	-
+global	80083DE0	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return one for any supplied argument.	Its pre-open role has no demonstrated live caller.
+global	80083DEC	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Set the base and cursor of the shared stream to the supplied ROM address.	-
+global	80083E00	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Read at the cursor and advance by the requested size even if the blocking DMA helper returns zero.	-
+global	80083E54	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Use origin zero for base or one for current, leave other origins unchanged and always return zero.	-
+global	80083E90	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the word at offset four of the shared ROM stream view.	Placement and cursor updates support the interpretation, with no independent live caller.
+global	80083E9C	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Receive the stream address after reads without modifying shared state.	No resource release occurs on this target.
+global	80083EA4	partial	Audio	docs/campaigns/omega/08/omega8-data.md	Ignore one input word and return one.	The argument and use of the result are unknown in this build.
+global	80083EB0	partial	Audio	docs/campaigns/omega/08/omega8-data.md	Ignore the incoming word and return 800BA588.	There is no established object extent or active caller.
+global	80083EC0	partial	Audio	docs/campaigns/omega/08/omega8-data.md	Spill four incoming words and return zero without a read.	No stock data source or buffer contract is known.
+global	80083ED8	partial	Audio	docs/campaigns/omega/08/omega8-data.md	Ignore the spilled word and return without a defined result.	No resource contract follows from this stub.
+global	80083EE0	established	Audio	docs/campaigns/omega/08/omega8-status.md	Return up to 127 slot activity digits or the previous buffer if state is absent.	-
+global	80084080	established	Audio	docs/campaigns/omega/08/omega8-status.md	Write one ASCII digit per allocated track up to the 127-character limit when state exists.	-
+global	8008421C	established	Audio	docs/campaigns/omega/08/omega8-status.md	Read the indexed track level without checking the index, returning minus one if no state exists.	-
+global	80084268	established	Audio	docs/campaigns/omega/08/omega8-status.md	Return active flags as ASCII digits in the dedicated voice status buffer.	-
+global	80084404	established	Audio	docs/campaigns/omega/08/omega8-status.md	Snapshot the releasing bit of each voice without requiring it to be active.	-
+global	800845A0	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Copy the specified queue payload bytes in forward order.	-
+global	800845D0	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append one byte unless the queue is full and set the full flag at the 512-entry limit.	-
+global	80084628	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Copy bytes when space remains or drop one opcode and set the full flag without rolling back earlier fragments.	-
+global	800846D4	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Copy the next payload bytes to the destination and advance the read pointer.	-
+global	80084718	established	Audio	docs/campaigns/omega/02/omega2-parameters.md	Dispatch opcodes in order against a live count, then reset the count and write cursor under exclusion.	-
+global	800847E0	partial	Audio	docs/campaigns/omega/08/omega8-audio.md	Validate one event and ignore the other two words.	There is no implemented fade or established return contract.
+global	80084804	partial	Audio	docs/campaigns/omega/08/omega8-audio.md	Check the loaded flag without consuming either argument.	No master fade is observable.
+global	80084828	partial	Audio	docs/campaigns/omega/08/omega8-audio.md	Check a second event only if the first is valid.	The third argument is unused and no transition is implemented.
+global	80084860	established	Audio	docs/campaigns/omega/02/omega2-audio-boot.md	Decode high-group-first seven-bit chunks into an unsigned word and return the first byte after the quantity.	-
+global	800848B4	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Reverse seven-bit groups to emit a high-group-first variable length integer and return the end pointer.	-
+global	80084924	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Stage the variable-length encoding locally and return its byte count.	-
+global	800849A4	established	Audio	docs/campaigns/omega/02/omega2-events.md	Cache the sequence state, track and slot bases and the low byte of the track limit.	-
+global	800849DC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return without touching the sequence state supplied to the first driver shutdown slot.	-
+global	800849E4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept the first track pointer on the event driver poll and leave state untouched.	-
+global	800849EC	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return from slot 3 of the first driver without modifying state.	No dispatch site establishes an input contract for this slot.
+global	800849F4	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return from slot 4 of the first driver without modifying state.	No operation is evident beyond the unused argument spill.
+global	800849FC	established	Audio	docs/campaigns/omega/02/omega2-events.md	Stop once, remove unreserved tracks from the slot and retire an empty slot before clearing the limit.	-
+global	80084B78	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Leave the supplied track untouched for driver zero mute requests.	-
+global	80084B80	established	Audio	docs/campaigns/omega/02/omega2-events.md	Read a little-endian patch operand, truncate to the low byte and mirror it in the first driver.	-
+global	80084BA8	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 8 on driver zero.	No effect or operand semantics are established.
+global	80084BB0	established	Audio	docs/campaigns/omega/02/omega2-events.md	Save the low-byte-first pitch halfword on the track and in the driver mirror.	-
+global	80084BD4	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 10 on driver zero.	The callback has no live operand read.
+global	80084BDC	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 11 on driver zero.	The callback has no side effects identifying modulation behavior.
+global	80084BE4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Copy command byte one to the track level and the event driver mirror.	-
+global	80084C00	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Copy command byte one to track pan and the separate pan mirror.	-
+global	80084C1C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept the sustain command on driver zero without changing the track.	-
+global	80084C24	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 15 on the event driver.	No mix operation is visible.
+global	80084C2C	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 16 on the event driver.	The command meaning remains open.
+global	80084C34	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept command 17 on driver zero without allocating a voice.	-
+global	80084C3C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept command 18 on driver zero without releasing a voice.	-
+global	80084D68	established	Audio	docs/campaigns/omega/07/omega7-audio.md	Branch on the old nonzero gate byte and initialize FF gates from the command before label validation.	-
+global	80084E48	established	Audio	docs/campaigns/omega/07/omega7-audio.md	Initialize or decrement a nonzero counter and branch on its old value even if decrement reaches zero.	-
+global	80084F34	established	Audio	docs/campaigns/omega/07/omega7-sequence.md	Set a gate to FF or fill the low-byte count of gates when the index is FF.	-
+global	80085000	established	Audio	docs/campaigns/omega/07/omega7-sequence.md	Set a counter to FF or reset the low-byte count of counters for index FF.	-
+global	800850CC	established	Audio	docs/campaigns/omega/07/omega7-audio.md	Store the supplied byte at the given index, treating FF as an ordinary index here.	-
+global	8008510C	established	Audio	docs/campaigns/omega/02/omega2-events.md	Update the rate and recompute the step independently for each selected track.	-
+global	800852A8	established	Audio	docs/campaigns/omega/02/omega2-events.md	Validate the label against the invoking track, push each selected return cursor and branch within its stream.	-
+global	80085460	established	Audio	docs/campaigns/omega/02/omega2-events.md	Branch selected tracks to their own offsets for one label without pushing return cursors.	-
+global	800855F0	established	Audio	docs/campaigns/omega/02/omega2-events.md	Pop each selected track cursor, zero its delay and suppress the ordinary command advance.	-
+global	80085728	established	Audio	docs/campaigns/omega/02/omega2-events.md	Dispatch stops across the slot, suppressing advance for a reserved invoking track.	-
+global	800859B8	established	Audio	docs/campaigns/omega/02/omega2-events.md	Read one rate operand and recompute the track step using its own factor.	-
+global	80085A1C	established	Audio	docs/campaigns/omega/02/omega2-events.md	Push the cursor plus the sequence-call width before branching to a valid track label.	-
+global	80085AA4	established	Audio	docs/campaigns/omega/02/omega2-events.md	Validate the signed label and redirect the command pointer without a stack push.	-
+global	80085B10	established	Audio	docs/campaigns/omega/02/omega2-events.md	Pop a saved cursor and consume its delta bytes before forcing zero delay.	-
+global	80085B6C	established	Audio	docs/campaigns/omega/02/omega2-events.md	Restart a looping track once position reaches 16 or dispatch stop, retaining the reserved-track advance rule.	-
+global	80085C84	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept the track at event 35 and return without modifying playback state.	-
+global	80085C8C	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Advance active tracks by fixed-point steps, dispatch due commands, then poll the first track driver even on idle ticks.	-
+global	80086030	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Divide the fixed 22050 Hz reference by the supplied sample rate for the cents converter.	-
+global	80086068	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Store the sample ROM base used to rebase waveform addresses.	-
+global	80086074	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Select the shared pause record, clear its count and install the kind mask.	-
+global	800860A4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Disable capture by clearing the current destination while retaining saved notes.	-
+global	800860B0	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Replay matching sequence and track entries with a nonnull patch and clear each consumed patch pointer.	-
+global	80086188	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append key, velocity, patch, wave and identity to the 32-entry buffer only for enabled track kinds.	-
+global	800862C4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Store the release duration used when muting active voices.	-
+global	800862D0	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the duration saved before a timed stop overrides the global release setting.	-
+global	800862E0	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Convert signed cents to a ratio by repeated squaring and multiply by the output-rate factor.	-
+global	80086344	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Clamp priority and pan, calculate attack parameters, request a synth voice and submit its start regardless of allocation result.	-
+global	80086688	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Cache state arrays, align bank sections and replace stored waveform fields with loop and predictor references.	-
+global	8008694C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Accept the shared sequence state at driver one shutdown without modifying it.	-
+global	80086954	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Retire releases or begin the next envelope stage only when the relevant deadline is strictly earlier than the clock.	-
+global	80086A8C	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return immediately in voice driver slot 3.	No input contract beyond the unused spill is established.
+global	80086A94	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Return immediately in voice driver slot 4.	No side effect identifies this operation.
+global	80086A9C	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Mute voices, defer cleanup while any remain and otherwise enter the common track stop.	-
+global	80086B34	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Optionally record eligible notes and apply the mute release to every counted active voice on this track.	-
+global	80086CD8	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Decode the full little-endian patch halfword for subsequent note allocation.	-
+global	80086CFC	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 8 on the voice driver.	Its operand semantics are unresolved.
+global	80086D04	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Interpret the changed signed bend word and retune matching active voices with the directional depth.	-
+global	80086FA8	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 10 on the voice driver.	No audible effect can be inferred from the sender.
+global	80086FB0	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 11 on the voice driver.	The application of this modulation is unresolved.
+global	80086FB8	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Update a changed track level and issue one-millisecond ramps for its active voices.	-
+global	800871DC	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Save a changed pan byte and, when enabled, clamp the combined subpatch and track pan for each active voice.	-
+global	80087380	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Disable immediate key release for a nonzero operand or release matching marked voices when cleared.	-
+global	800874B8	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Store changed command 15 data on the track and enqueue a type-12 pan update for its active voices.	No separate audible effect is inferred.
+global	8008760C	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Ignore command 16 on the voice driver.	A sender exists but no effect is implemented.
+global	80087614	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Store note and patch references, set the attack time and increment both counts before requesting voice start.	-
+global	800876C4	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Stop and release the synth binding, decrement counts and finish deferred track cleanup when allowed.	-
+global	800877D8	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Lower priority, ramp to zero over the specified milliseconds and switch the timestamp to a release deadline.	-
+global	8008789C	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Start a zero-level ramp and timestamp the deadline using the subpatch release duration.	-
+global	80087964	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Compute the second envelope target, conditionally queue it and clear the attack flag.	-
+global	80087AD8	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Take a free voice first or retire and rebind a candidate chosen by priority, release state and timestamp.	-
+global	80087D14	established	Audio	docs/campaigns/omega/02/omega2-voice.md	Try every subpatch of the current patch whose inclusive key range matches the incoming note.	-
+global	80087E94	established	Audio	docs/campaigns/omega/07/omega7-audio.md	Release matching active keys on this track or mark them pending when release is deferred.	-
+global	80087FA0	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Send the stored context and loader error code to the optional event handler.	A nonnull stock event callback was not identified.
+global	80087FD8	partial	Audio	docs/campaigns/omega/09/omega9-audio.md	Install the callback and context for event loader failures.	A production installer is unconfirmed.
+global	80087FEC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return the event definition count recorded from the SSEQ header.	-
+global	80087FFC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Reject negative indices and indices at or beyond the event count, without testing residency.	-
+global	80088028	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Open the shared ROM stream at depth zero and increment the open count on success.	-
+global	80088098	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Call close at depth one and decrement only positive counts.	-
+global	800880EC	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Reserve a descriptor array before I/O, read or decode aligned data and bind each header, label table and stream.	-
+global	80088500	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Read the SSEQ header from the shared stream and return its decoded definition size.	-
+global	800885C4	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Install the event count and table, derive the track data base from encoded or plain size and optionally keep the stream open.	-
+global	80088784	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Release one stream reference and clear loader readiness.	-
+global	800887A8	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Return aligned descriptor bytes plus event length for an eligible unloaded event.	-
+global	80088864	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Load an in-range event only if its row has no track array, returning consumed bytes.	-
+global	800888F0	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Clear a valid loaded event pointer and return one without freeing the backing bytes.	-
+global	80088970	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Sum per-entry workspace sizes until a signed minus-one sentinel.	-
+global	800889E8	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Load successive events into contiguous storage, balancing the stream even for an empty list.	-
+global	80088A94	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Attempt each listed clear and report whether any element was visited regardless of success.	-
+global	80088B10	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Sum the per-event sizes for a nonnegative consecutive count.	-
+global	80088B8C	established	Audio	docs/campaigns/omega/09/omega9-audio.md	Append each loaded event at the running buffer offset, retaining the open reference for count zero.	-
+global	80088C3C	established	Audio	docs/campaigns/omega/08/omega8-audio.md	Clear successive event rows and report whether the enabled loop ran, assuming a nonnegative count.	-
+global	80088D00	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Bind global storage and initialize the synthesizer only when no instance is installed.	-
+global	80088D2C	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Clear the supplied first word and reset the global binding if an instance was installed.	-
+global	80088D5C	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Insert a doubly linked node after a supplied predecessor and repair the successor link.	-
+global	80088D7C	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Reconnect both neighbors without clearing the removed node's own links.	-
+global	80088DB0	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Align the arena start up to 16 bytes, preserve the supplied length and reset the cursor.	-
+global	80088DF0	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Advance by the 16-byte-rounded request only when the unsigned end fits, returning the old cursor or zero.	-
+global	80088E40	established	Audio	docs/campaigns/omega/02/omega2-synth-frame.md	Allocate filters, buses, physical voice units and updates and connect them using the configured mode.	-
+global	8008910C	established	Audio	docs/campaigns/omega/02/omega2-synth-frame.md	Service players due before frame end, emit commands in bounded chunks and advance the sample clock.	-
+global	800892BC	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Remove the head of the free update list, clear its link and return null on exhaustion.	-
+global	800892E8	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Prepend an update record to the installed synthesizer's free list.	-
+global	80089300	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Move all pending voice units to the available list after frame generation.	-
+global	80089354	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Unlink one unit and add it to the pending list for later recycling.	-
+global	80089394	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Convert callback microseconds to a rounded sample count at the output rate.	-
+global	800893DC	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Round microseconds to samples, then clear the four low bits for update timing.	-
+global	80089428	established	Audio	docs/campaigns/omega/02/omega2-synth-frame.md	Select the player with the least signed sample distance and return its absolute sample, requiring a valid list.	-
+global	800894D0	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Write zero to the first word of the supplied synth storage on detach.	-
+global	800894E0	established	Audio	docs/campaigns/omega/02/omega2-synth.md	Prepend a player at the current sample while saving and restoring the interrupt mask.	-
+global	80089530	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Queue a delayed unit release when possible or recycle immediately, retaining a delayed binding on allocation failure.	-
+global	800896F8	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Prefer pending then available units, otherwise nominate a replaceable active unit using signed priorities.	-
+global	800897B0	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Queue a type-15 stop at the next sample plus delay when both binding and update storage exist.	-
+global	80089830	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Queue a type-13 start with rate, level, pan, control byte, aligned duration and waveform.	-
+global	80089930	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Queue the supplied float as a type-7 change for a bound voice.	-
+global	800899C0	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Queue a signed target level and aligned sample duration as a type-11 update.	-
+global	80089A80	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Queue an unsigned byte at the voice-adjusted sample for the type-12 pan setter.	-
+global	80089B10	established	Audio	docs/campaigns/omega/02/omega2-synth-updates.md	Store the low halfword of the supplied priority directly on the synth voice.	-
+global	80089B20	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Install the embedded delay at auxiliary offset +0x20 between the auxiliary and main buses.	The stock startup configuration bypasses the delay.
+global	800900BC	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Install voice callbacks and initialize the update queue and work area, retaining the repeated halfword stores.	-
+global	80090174	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Allocate two work areas and invoke the DMA factory with the filter context slot.	-
+global	80090224	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Install resampling callbacks, allocate state and initialize unity rate and zero fractional carry.	-
+global	800902B0	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Initialize a type-6 input bus with a supplied capacity and no attached filters.	-
+global	8009030C	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Initialize the type-7 mixing bus with an empty input list and the supplied pointer array.	-
+global	80090368	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Install the output pull and parameter callbacks and clear the destination address.	-
+global	80090EC0	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Clear two sample buffers then pull each connected voice input in order.	-
+global	80090F9C	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Append an auxiliary input only for mode two without checking capacity.	-
+global	8009151C	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Set the upstream filter, append queued updates in order or forward the selected parameter to the input.	-
+global	80091D00	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Install pull, parameter and type fields, clearing the input and two halfword fields.	-
+global	80091D20	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Clear the stereo mix buffers and emit a pair of mix commands after each input pull.	-
+global	80091E60	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Append the supplied filter to the main bus for mode two, leaving all other modes unchanged.	-
+global	800924F0	established	Audio	docs/campaigns/omega/10/omega10-audio.md	Bind the delay filter input for mode one and return zero for all modes.	Stock startup bypasses the delay.
+global	800926F4	established	Audio	docs/campaigns/omega/02/omega2-synth-delay.md	Load delayed samples with optional rate conversion, fractional carry and position correction.	-
+global	8009290C	established	Audio	docs/campaigns/omega/02/omega2-synth-delay.md	Load one or two sample spans around the ring boundary and restore the requested byte count.	-
+global	80092A7C	established	Audio	docs/campaigns/omega/02/omega2-synth-delay.md	Save a single or split ring span and restore the byte count only after a split.	-
+global	80092BEC	established	Audio	docs/campaigns/omega/02/omega2-synth-delay.md	Emit buffer, coefficient and filter commands in place, then clear the coefficient flags.	-
+global	80092C88	established	Audio	docs/campaigns/omega/02/omega2-synth-delay.md	Advance the modulation phase, wrap once above two and return the depth-scaled triangular value.	-
+global	80092D20	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Pull upstream audio, interleave the two buffers and emit a stereo save to the configured address.	-
+global	80092E20	established	Audio	docs/campaigns/omega/02/omega2-synth-filters.md	Install the upstream filter for mode one or the output destination for mode six.	-

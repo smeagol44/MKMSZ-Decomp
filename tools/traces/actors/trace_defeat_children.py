@@ -1,7 +1,7 @@
 """Check all unchecked child stores in the kind-12 defeat and alternating spawner.
 
 Real controller allocator, synthetic pool. Only the two issuing controllers
-are run. See docs/omega13-ice.md for the separate scheduler experiment.
+are run. See docs/campaigns/omega/13/omega13-ice.md for the separate scheduler experiment.
 """
 from argparse import ArgumentParser
 

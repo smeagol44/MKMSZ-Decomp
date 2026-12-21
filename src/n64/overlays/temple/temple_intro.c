@@ -30,7 +30,7 @@ void temple_play_intro(void)
     palette_offset = 0x458D0;
     palette = palette_acquire(field_80291C10 + palette_offset, 256, 0);
     /* This selector publishes the actor at controller +6E0. See the
-     * input lock and stage census in docs/omega11-temple.md. Reuse
+     * input lock and stage census in docs/campaigns/omega/11/omega11-temple.md. Reuse
      * the address temporary for the bank-relative stream offset. */
     offset = (u32)field_80291C10;
     actor_from_selector((u32 *)offset, 0, field_80291C10, 1);

@@ -19,7 +19,7 @@ extern void controller_wait(int), controller_exit_current(void);
  * Position comes from the three consecutive inherited words at +6F4.
  * The frame remains live across waits while the actor is on the list.
  * The two target stores precede the allocation test even on failure.
- * See docs/omega12-models.md for the attempted accesses and limits. */
+ * See docs/campaigns/omega/12/omega12-models.md for the attempted accesses and limits. */
 
 void model_run_xz_quads(void)
 {

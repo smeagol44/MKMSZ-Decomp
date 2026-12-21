@@ -1,19 +1,19 @@
 kind	identifier	source	evidence	contract
-type	Pickup	src/n64/include/pickup.h	docs/task2.md	0x30-byte N64 table record with 12 words, verified across stock stage tables. This is an ABI view.
-field	Pickup.kind	src/n64/include/pickup.h	docs/task2.md	+0x10 gates consumption and capacity. The manager reloads the word after callback dispatch.
-field	Pickup.parameter	src/n64/include/pickup.h	docs/omega4.md	+0x14 contains the award parameter and the 0x8000 hide bit. Dispatch strips the hide bit.
-field	Pickup.award	src/n64/include/pickup.h	docs/task2.md	+0x18 indirect target receives kind and unhidden parameter in the first two argument registers. Some callees ignore both.
-field	Pickup.selector	src/n64/include/pickup.h	docs/task2.md	+0x24 is a bank word index whose entry gives the animation stream byte offset.
-field	Pickup.presentation	src/n64/include/pickup.h	docs/task2.md	+0x28 supplies the palette source at the pointed address plus four.
-field	Pickup.collected	src/n64/include/pickup.h	docs/omega4.md	+0x2C suppresses later setup and scans. The consumed flag is written after the callback.
+type	Pickup	src/n64/include/pickup.h	docs/campaigns/tasks/task2.md	0x30-byte N64 table record with 12 words, verified across stock stage tables. This is an ABI view.
+field	Pickup.kind	src/n64/include/pickup.h	docs/campaigns/tasks/task2.md	+0x10 gates consumption and capacity. The manager reloads the word after callback dispatch.
+field	Pickup.parameter	src/n64/include/pickup.h	docs/campaigns/omega/04/omega4.md	+0x14 contains the award parameter and the 0x8000 hide bit. Dispatch strips the hide bit.
+field	Pickup.award	src/n64/include/pickup.h	docs/campaigns/tasks/task2.md	+0x18 indirect target receives kind and unhidden parameter in the first two argument registers. Some callees ignore both.
+field	Pickup.selector	src/n64/include/pickup.h	docs/campaigns/tasks/task2.md	+0x24 is a bank word index whose entry gives the animation stream byte offset.
+field	Pickup.presentation	src/n64/include/pickup.h	docs/campaigns/tasks/task2.md	+0x28 supplies the palette source at the pointed address plus four.
+field	Pickup.collected	src/n64/include/pickup.h	docs/campaigns/omega/04/omega4.md	+0x2C suppresses later setup and scans. The consumed flag is written after the callback.
 field	Controller.field654	src/n64/include/actors.h	tools/traces/inventory/trace_inventory_use.py	+0x654 player health halfword read by the health bar, written by healing items polled by formula expiry and reduced by 8002E1FC before a signed halfword test.
-field	Controller.field656	src/n64/include/actors.h	docs/omega9-pickups.md	+0x656 player mana halfword written by the mana pickup and read by the menu mana bar.
+field	Controller.field656	src/n64/include/actors.h	docs/campaigns/omega/09/omega9-pickups.md	+0x656 player mana halfword written by the mana pickup and read by the menu mana bar.
 field	Controller.field6BC	src/n64/include/actors.h	tools/traces/inventory/trace_inventory_use.py	+0x6BC player flags include eye, formula and shield at masks 0x1000, 0x2000 and 0x4000. On enemies enemy_apply_kind_traits ORs the per-kind word at 8009A644 into it; the decision engine tests bits 0x8, 0x10, 0x20, 0x40, 0x80 and 0x400 (Sigma, tools/sigma_engine.py). Bit meanings are known only through the branches that test them.
 type	TextureHeader	src/n64/include/texture_table.h	tools/traces/render/trace_texture_table.py	12-byte prefix before pixel data. The shared Img tag also appears in Earth and Prison pointer-array callers.
-field	TextureHeader.flags	src/n64/include/texture_table.h	docs/omega9-pickups.md	+0 controls row packing. Package and frame readers test different bit sets.
+field	TextureHeader.flags	src/n64/include/texture_table.h	docs/campaigns/omega/09/omega9-pickups.md	+0 controls row packing. Package and frame readers test different bit sets.
 field	TextureHeader.width	src/n64/include/texture_table.h	tools/traces/render/trace_texture_table.py	+4 signed width. The package loader derives row width from its low byte, mapping zero to 256.
 field	TextureHeader.height	src/n64/include/texture_table.h	tools/traces/render/trace_texture_table.py	+6 signed row count enters the payload size calculation.
-field	TextureHeader.slot	src/n64/include/texture_table.h	docs/omega9-pickups.md	+8 selects the texture record and groups consecutive frames targeting one slot.
+field	TextureHeader.slot	src/n64/include/texture_table.h	docs/campaigns/omega/09/omega9-pickups.md	+8 selects the texture record and groups consecutive frames targeting one slot.
 type	Texture	src/n64/include/upload_queue.h	tools/traces/render/trace_resource_slots.py	16-byte metadata at 802E83F0 indexed by texture ID. Backing addresses use a separate word array.
 field	Texture.width	src/n64/include/upload_queue.h	tools/traces/render/trace_resource_slots.py	+4 stored width used for fit checks. Fresh dynamic widths are rounded up to 32.
 field	Texture.height	src/n64/include/upload_queue.h	tools/traces/render/trace_resource_slots.py	+6 stored height used for fit checks.
@@ -37,9 +37,9 @@ type	PaletteCacheEntry	src/n64/include/palette_slots.h	tools/traces/render/trace
 field	PaletteCacheEntry.source	src/n64/include/palette_slots.h	tools/traces/render/trace_resource_slots.py	+0 identity key compared by address if the parallel size entry is nonzero.
 field	PaletteCacheEntry.refs	src/n64/include/palette_slots.h	tools/traces/render/trace_resource_slots.py	+4 reference halfword decremented on release. Reaching zero frees the handle.
 field	PaletteCacheEntry.handle	src/n64/include/palette_slots.h	tools/traces/render/trace_resource_slots.py	+6 original CPU handle returned on a cache hit.
-signature	inventory_item_count	src/n64/resident/inventory/inventory.c	docs/ports.md	No arguments. Return occupied word count in v0 across all 1024 occupancy masks.
-signature	inventory_find_first	src/n64/resident/inventory/inventory.c	docs/ports.md	a0 points to the physical slot output. An empty list leaves it untouched.
-signature	inventory_insert	src/n64/resident/inventory/inventory.c	docs/ports.md	a0 supplies one item word. Return one in v0 for insertion and zero when full.
+signature	inventory_item_count	src/n64/resident/inventory/inventory.c	docs/research/ports.md	No arguments. Return occupied word count in v0 across all 1024 occupancy masks.
+signature	inventory_find_first	src/n64/resident/inventory/inventory.c	docs/research/ports.md	a0 points to the physical slot output. An empty list leaves it untouched.
+signature	inventory_insert	src/n64/resident/inventory/inventory.c	docs/research/ports.md	a0 supplies one item word. Return one in v0 for insertion and zero when full.
 signature	inventory_select_next	src/n64/resident/inventory/inventory_selection.c	tools/traces/inventory/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the last occupied slot.
 signature	inventory_select_previous	src/n64/resident/inventory/inventory_selection.c	tools/traces/inventory/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the first occupied slot.
 signature	evaluate_power_tier	src/n64/resident/inventory/segment_wp_80074fbc.c	tools/traces/inventory/trace_inventory_use.py	a0 supplies the candidate XP word. Return the resulting tier in v0, with a distinct global cap side effect.

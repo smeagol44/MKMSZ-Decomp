@@ -17,7 +17,7 @@ The interval beneath the stack is **not certified free**. The Wiki also
 distinguishes its PS1 conclusions as static unless otherwise noted; this
 must not be converted to runtime proof simply because Ghidra produces C.
 
-The [Task 1 ports study](../../docs/ports.md) already establishes the eight
+The [Task 1 ports study](../../docs/research/ports.md) already establishes the eight
 stage loader paths and checks the PS1 size table at 0x80013264. It also
 records cross-platform pickup callback tests. Task 1's 100-pair panel
 already includes two Wiki oracle locations (inventory insertion and text

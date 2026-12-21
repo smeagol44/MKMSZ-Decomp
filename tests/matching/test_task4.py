@@ -3,6 +3,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from source_tree import source as unit_source
 
 from benchmark import recover, split
 from census import clone_setup
@@ -118,7 +119,7 @@ class MatchingTests(unittest.TestCase):
                     "-O2",
                     "-Wall",
                     "-Werror",
-                    "-Isrc/n64/include", "-Isrc",
+                    "-Isrc/n64/include", "-I", str(unit_source("deque").parent),
                     "tests/matching/deque_host.c",
                     "-o",
                     exe,

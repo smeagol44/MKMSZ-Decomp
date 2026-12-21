@@ -1,4 +1,4 @@
-/* Excluded trial. See docs/omega12-contact.md for evidence and mismatches. */
+/* Excluded trial. See docs/campaigns/omega/12/omega12-contact.md for evidence and mismatches. */
 #include "action_calls.h"
 #include "target_access.h"
 extern u16 field_802ECD88;

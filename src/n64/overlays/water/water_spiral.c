@@ -97,7 +97,7 @@ void water_draw_spiral(void)
         faces[i].corners[1].value = palette - 128;
     }
     /* This allocation occurs during the startup gate. The later null
-     * branch does not protect these stores. See docs/omega11-water.md. */
+     * branch does not protect these stores. See docs/campaigns/omega/11/omega11-water.md. */
     actor = actor_alloc();
     actor->bounds = &actor->local;
     g_current_controller->actor = actor;

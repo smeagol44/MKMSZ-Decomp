@@ -5,7 +5,7 @@ print. Where an earlier campaign already wrote a pure model, the oracle runs
 that model's own source text: `established()` extracts the named definitions
 from the tool with `ast` and executes only them, so the Unicorn and ROM
 imports of those tools are never needed. Everything else is written here from
-the contract stated in docs/delta6.md. No game code, ROM or media is read.
+the contract stated in docs/campaigns/delta/delta6.md. No game code, ROM or media is read.
 """
 
 import ast

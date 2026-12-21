@@ -7,7 +7,7 @@
 
 /* Main thread after arena, display and brightness setup. The view modes below
  * share globals with the stage overlays. Individual linker labels and the
- * wider views describe the same storage. See docs/omega10-frame-loop.md. */
+ * wider views describe the same storage. See docs/campaigns/omega/10/omega10-frame-loop.md. */
 extern int D_8009A904;
 extern int D_8009A908;
 extern void actor_update_stage_contacts(Actor *actor, int arg1, int arg2);

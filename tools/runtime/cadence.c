@@ -1,4 +1,4 @@
-/* Headless cadence logger for the mupen64plus core. See docs/prism2.md.
+/* Headless cadence logger for the mupen64plus core. See docs/campaigns/prism/prism2.md.
  *
  * One file serves as front end, video plugin and input plugin. The video
  * plugin draws nothing. At every vertical interrupt it copies a few words of

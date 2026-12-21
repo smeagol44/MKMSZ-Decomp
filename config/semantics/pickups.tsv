@@ -1,51 +1,51 @@
 scope	start	class	subsystem	evidence	contract	limits
 global	80002DC8	established	Texture and palette	tools/traces/render/trace_texture_table.py	Walk fixed image headers, palette records and seven-halfword reserves. Use stage-specific upload modes and restore the saved texture mode.	Requires positive image count, as in all fifteen stock packages. Transfer calls are stubbed in this probe.
 global	8000B864	established	Pickups	src/n64/multi_scope/special.c	Return 0x8000 if the player is above the stored floor and 0x4000 otherwise, including the missing-controller path.	-
-global	8001BC4C	established	Texture and palette	docs/omega9-pickups.md	Queue the payload after a 12-byte frame header using its slot and the current draw dimensions.	-
-global	8001BC98	established	Texture and palette	docs/omega9-pickups.md	Loop over the controller frame group, queue each image, advance by its packed extent and wait the supplied interval.	Requires a positive count and correctly padded frames.
+global	8001BC4C	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Queue the payload after a 12-byte frame header using its slot and the current draw dimensions.	-
+global	8001BC98	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Loop over the controller frame group, queue each image, advance by its packed extent and wait the supplied interval.	Requires a positive count and correctly padded frames.
 global	8001BF70	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Allocate one byte per pixel upward from the resource floor. Immediately upload when a source is supplied.	-
-global	8001C058	established	Texture and palette	docs/omega9-pickups.md	Forward the package slot and signed low-half width to the full-byte initializer and mark fixed storage kind 2.	-
+global	8001C058	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Forward the package slot and signed low-half width to the full-byte initializer and mark fixed storage kind 2.	-
 global	8001C0AC	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Reserve full-byte storage without a source and clear busy for later reuse.	-
 global	8001C110	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Allocate half the low-byte draw width per row, with zero width denoting 256 pixels. Drain the optional transfer immediately.	-
-global	8001C1FC	established	Texture and palette	docs/omega9-pickups.md	Initialize the packed package image and mark fixed storage kind 1.	-
+global	8001C1FC	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Initialize the packed package image and mark fixed storage kind 1.	-
 global	8001C250	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Reserve packed storage without uploading and clear busy for reuse.	-
 global	8001C2B4	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Prefer fitting free slots with storage. Otherwise allocate downward with width rounded to 32 and reject a floor crossing or a full pool.	Reusing a slot leaves its draw dimensions unchanged.
 global	8001C424	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Clear busy and recover stack space only when releasing the lowest live address. Skip holes to the next allocation or memory limit.	-
-global	8001C4E8	established	Texture and palette	docs/omega9-pickups.md	Zero the 576 cache records independently of handle and backing allocation.	-
+global	8001C4E8	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Zero the 576 cache records independently of handle and backing allocation.	-
 global	8001C528	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Reuse a live cache entry by source address alone, increment its reference count or acquire and record a new handle.	-
 global	8001C64C	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Decrement the reference count at the handle index and free the handle only on transition to zero.	Expects a valid cached handle.
 global	8001C6D0	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Map a CPU handle to a draw selector, reserve backing once and synchronously convert at most 256 palette entries.	The global mode controls the count override. No capacity recheck occurs on a later larger transfer.
-global	8001C81C	established	Texture and palette	docs/omega9-pickups.md	Find the first free handle in [0x140,0x240), upload and return it. Forward the error routine result on exhaustion.	The error routine return policy is outside this review.
+global	8001C81C	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Find the first free handle in [0x140,0x240), upload and return it. Forward the error routine result on exhaustion.	The error routine return policy is outside this review.
 global	8001C898	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Set the active marker to -1 and clear the indexed size while retaining the backing pointer.	-
 global	8001C8D0	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Release nonfixed pool slots and clear palette activity and size entries except those marked 512.	-
 global	8001C98C	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Reset the arena, mark texture slots idle and clear selector activity, size and backing pointers. Set texture mode to one.	-
 global	8001CA38	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Reset the ascending resource floor to 8034B000 and descending texture top to 80400000.	-
-global	8001CA68	partial	Pickups	docs/omega9-pickups.md	Store the two coordinates and third presentation word consumed by subsequent draw operations.	The general meaning of the third word is unknown.
+global	8001CA68	partial	Pickups	docs/campaigns/omega/09/omega9-pickups.md	Store the two coordinates and third presentation word consumed by subsequent draw operations.	The general meaning of the third word is unknown.
 global	8001D6EC	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Preincrement the queue index and store source, kind, destination slot, width or color count, and texture height.	The caller must supply space.
 global	8001D7F0	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Drain newest first. Copy bytes or swap packed pixel nibbles for textures and convert colors to RGBA5551 for palettes.	Single mode skips suppression and stops after the top entry.
 global	8001DA98	established	Texture and palette	tools/traces/render/trace_resource_slots.py	Mark earlier transfers to the same backing address as superseded even if the upload kinds differ.	-
-global	80024108	established	Texture and palette	docs/omega9-pickups.md	Clear flag bits 5 and 6, then OR in the supplied mode shifted left five.	Higher mode bits are not masked by the routine.
-global	8002E104	established	Experience	docs/omega12-stages.md	Scale the reward by actor type, apply a minimum of one to global XP and launch the popup when the tier rises.	The controller tally skips the minimum. The unsigned halfword amount requires a valid actor weight. An empty popup pool issues a store at guest 680 hex.
-global	80037CD0	partial	Texture and palette	docs/omega9-pickups.md	Group consecutive frames by slot and start a stage-selected controller for each run. Stage 2 passes one fewer frame.	The purpose of each overlay row and the stage 2 exception remains open.
-global	80038048	established	Texture and palette	docs/omega9-pickups.md	Write pointers to successive frame headers from the controller group, stepping by encoded row size and padding.	The first pointer is written unconditionally.
+global	80024108	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Clear flag bits 5 and 6, then OR in the supplied mode shifted left five.	Higher mode bits are not masked by the routine.
+global	8002E104	established	Experience	docs/campaigns/omega/12/omega12-stages.md	Scale the reward by actor type, apply a minimum of one to global XP and launch the popup when the tier rises.	The controller tally skips the minimum. The unsigned halfword amount requires a valid actor weight. An empty popup pool issues a store at guest 680 hex.
+global	80037CD0	partial	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Group consecutive frames by slot and start a stage-selected controller for each run. Stage 2 passes one fewer frame.	The purpose of each overlay row and the stage 2 exception remains open.
+global	80038048	established	Texture and palette	docs/campaigns/omega/09/omega9-pickups.md	Write pointers to successive frame headers from the controller group, stepping by encoded row size and padding.	The first pointer is written unconditionally.
 global	8003868C	partial	Pickups	src/n64/resident/inventory/rewards.c	Issue two calls with argument four separated by a 60-tick wait, then exit the process.	The intended effect and stock reachability of this fallback remain open.
-global	800386C4	established	Pickups	docs/task2.md	For a clear script bit copy the index to the current controller and launch one of three Fire processes or the default.	Valid stock script indices are assumed.
-global	80038770	established	Pickups	docs/task2.md	For mode zero apply stage-specific award IDs, selector changes, presentation and award bits, then request the pickup sound.	Only the stock record parameters are covered.
-global	800388FC	established	Pickups	docs/ports.md	Attempt to insert the potion (ID 1), ignore insertion status and request the pickup sound.	-
-global	8003892C	established	Pickups	docs/ports.md	Attempt to insert the shield (ID 6), ignore insertion status and request the pickup sound.	-
-global	8003895C	established	Pickups	docs/ports.md	Attempt to insert the eye (ID 3), ignore insertion status and request the pickup sound.	-
-global	8003898C	established	Pickups	docs/ports.md	Attempt to insert the formula (ID 2), ignore insertion status and request the pickup sound.	-
-global	800389BC	established	Pickups	docs/ports.md	Attempt to insert the herbs (ID 4), ignore insertion status and request the pickup sound.	-
-global	800389EC	established	Pickups	docs/ports.md	Attempt to insert the health urn (ID 5), ignore insertion status and request the pickup sound.	-
-global	80038A1C	established	Pickups	docs/task2.md	Increase lives directly and request the pickup sound without inserting an inventory item.	-
-global	80038A58	established	Pickups	docs/task2.md	Set the player mana halfword to 166 and request the pickup sound without using an inventory slot.	-
-global	80038A90	established	Pickups	docs/omega9-pickups.md	Attempt to insert strength urn ID 11, set presentation selector 11 and start the pickup popup.	-
-global	80038ACC	established	Pickups	docs/omega4.md	Manage the pickup batch across waits, including reveal, contact, handoff, capacity exceptions, release, callback and collected-state ordering.	The replay supplies player acknowledgement and successful provisions. Frame timing is outside its scope.
-global	8004903C	established	Pickups	docs/omega-fortress-boss.md	Play the amulet continuation, zero horizontal velocity while awaiting animation completion and transfer to the Fortress overlay.	-
+global	800386C4	established	Pickups	docs/campaigns/tasks/task2.md	For a clear script bit copy the index to the current controller and launch one of three Fire processes or the default.	Valid stock script indices are assumed.
+global	80038770	established	Pickups	docs/campaigns/tasks/task2.md	For mode zero apply stage-specific award IDs, selector changes, presentation and award bits, then request the pickup sound.	Only the stock record parameters are covered.
+global	800388FC	established	Pickups	docs/research/ports.md	Attempt to insert the potion (ID 1), ignore insertion status and request the pickup sound.	-
+global	8003892C	established	Pickups	docs/research/ports.md	Attempt to insert the shield (ID 6), ignore insertion status and request the pickup sound.	-
+global	8003895C	established	Pickups	docs/research/ports.md	Attempt to insert the eye (ID 3), ignore insertion status and request the pickup sound.	-
+global	8003898C	established	Pickups	docs/research/ports.md	Attempt to insert the formula (ID 2), ignore insertion status and request the pickup sound.	-
+global	800389BC	established	Pickups	docs/research/ports.md	Attempt to insert the herbs (ID 4), ignore insertion status and request the pickup sound.	-
+global	800389EC	established	Pickups	docs/research/ports.md	Attempt to insert the health urn (ID 5), ignore insertion status and request the pickup sound.	-
+global	80038A1C	established	Pickups	docs/campaigns/tasks/task2.md	Increase lives directly and request the pickup sound without inserting an inventory item.	-
+global	80038A58	established	Pickups	docs/campaigns/tasks/task2.md	Set the player mana halfword to 166 and request the pickup sound without using an inventory slot.	-
+global	80038A90	established	Pickups	docs/campaigns/omega/09/omega9-pickups.md	Attempt to insert strength urn ID 11, set presentation selector 11 and start the pickup popup.	-
+global	80038ACC	established	Pickups	docs/campaigns/omega/04/omega4.md	Manage the pickup batch across waits, including reveal, contact, handoff, capacity exceptions, release, callback and collected-state ordering.	The replay supplies player acknowledgement and successful provisions. Frame timing is outside its scope.
+global	8004903C	established	Pickups	docs/campaigns/omega/01/omega-fortress-boss.md	Play the amulet continuation, zero horizontal velocity while awaiting animation completion and transfer to the Fortress overlay.	-
 global	800490CC	established	Pickups	tools/traces/inventory/trace_special.py	Poll for grounded input within the difficulty window and distance threshold, attempt amulet insertion and install the continuation.	The direct path can continue with a full inventory.
 global	80053520	partial	Inventory	src/n64/resident/mixed/player_status.c	Cancel active eye appearance and status during an actor transition that clears motion and restarts animation.	The overall transition purpose and actor-specific side effects are unresolved.
 global	80062D60	established	Pickups	src/n64/resident/inventory/rewards.c	Request pickup audio, acquire the palette, draw slot 0x398 for 60 iterations two ticks apart, release and exit.	The failure path calls process exit before drawing.
-global	80062FF0	established	Experience	docs/omega9-pickups.md	Draw the icon for the supplied one-based power tier for 80 one-tick intervals and exit.	-
+global	80062FF0	established	Experience	docs/campaigns/omega/09/omega9-pickups.md	Draw the icon for the supplied one-based power tier for 80 one-tick intervals and exit.	-
 global	80071F50	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Return zero without changing state. The menu retains the map, Prison keys and amulet.	-
 global	80071F58	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Return one without further effect. The caller removes the selected item and requests the use sound.	-
 global	80071F60	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Add 83 to health with halfword truncation before capping at 166. Request consumption.	-
@@ -74,26 +74,26 @@ global	800726D0	established	Inventory	tools/traces/inventory/trace_inventory_use
 global	80072714	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Wait one tick at a time until health reaches zero, then clear the formula status and icon.	-
 global	80072770	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Set the pending and visible shield bits and player mask 0x4000, then request consumption.	-
 global	800727B4	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Wait 1800 ticks, clear the visible and player shield flags and exit.	-
-global	80072800	established	Inventory display	docs/omega9-pickups.md	Scan eight effect bits each tick and draw enabled icons left to right at 30-pixel intervals.	The identities of bits 4 through 7 remain open.
-global	800728B0	partial	Inventory display	docs/omega9-pickups.md	Compose the inventory menu, player meters, lives digit and power strip. Choose item or power descriptions using the page argument.	The exact source and duration of the item display countdown remain open.
-global	80073CEC	established	Inventory display	docs/omega9-pickups.md	Acquire a palette from sheet +4 and submit a textured sprite with flags from the low two input bits.	Assumes palette acquisition succeeds.
-global	80073DE0	established	Inventory display	docs/omega9-pickups.md	Submit a textured sprite from a supplied palette handle and texture ID. Ignore the third argument.	-
-global	80073E74	established	Inventory display	docs/omega9-pickups.md	Draw a terminated string, adjusting punctuation baselines and advancing by glyph metrics. Space omits extra spacing.	Digit glyph indexing differs from the measurement routine.
-global	800741B4	established	Inventory	docs/ports.md	Count all ten physical slots whose word differs from the empty sentinel.	-
-global	800741EC	established	Inventory display	docs/omega9-pickups.md	Draw item names in physical slot order with no vertical gap for empty slots.	-
-global	800742B8	established	Inventory display	docs/omega9-pickups.md	Center a list selected by live item ID or direct power index. A sentinel pointer of one adds a vertical gap.	-
-global	800743A8	established	Inventory display	docs/omega9-pickups.md	Submit the blue item selection quad at the visible row, using an eleven-pixel stride.	-
-global	80074520	established	Inventory display	docs/omega9-pickups.md	Submit the green item selection quad using the stored row of the alternate selection.	-
-global	80074698	established	Inventory display	docs/omega9-pickups.md	Submit the blue power-icon selection quad with a horizontal stride of 32 pixels.	-
-global	80074800	established	Inventory display	docs/omega9-pickups.md	Scale the bar width by the player mana value over 166 and submit one gradient quad when nonempty.	-
-global	800749E8	established	Inventory display	docs/omega9-pickups.md	Scale width and gradient by health over 166 and submit two opposing gradient quads when nonempty.	-
-global	80074D90	established	Experience	docs/omega9-pickups.md	Draw right-aligned current XP and stage cap before invoking the power strip, which can clamp XP.	-
+global	80072800	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Scan eight effect bits each tick and draw enabled icons left to right at 30-pixel intervals.	The identities of bits 4 through 7 remain open.
+global	800728B0	partial	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Compose the inventory menu, player meters, lives digit and power strip. Choose item or power descriptions using the page argument.	The exact source and duration of the item display countdown remain open.
+global	80073CEC	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Acquire a palette from sheet +4 and submit a textured sprite with flags from the low two input bits.	Assumes palette acquisition succeeds.
+global	80073DE0	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Submit a textured sprite from a supplied palette handle and texture ID. Ignore the third argument.	-
+global	80073E74	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Draw a terminated string, adjusting punctuation baselines and advancing by glyph metrics. Space omits extra spacing.	Digit glyph indexing differs from the measurement routine.
+global	800741B4	established	Inventory	docs/research/ports.md	Count all ten physical slots whose word differs from the empty sentinel.	-
+global	800741EC	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Draw item names in physical slot order with no vertical gap for empty slots.	-
+global	800742B8	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Center a list selected by live item ID or direct power index. A sentinel pointer of one adds a vertical gap.	-
+global	800743A8	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Submit the blue item selection quad at the visible row, using an eleven-pixel stride.	-
+global	80074520	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Submit the green item selection quad using the stored row of the alternate selection.	-
+global	80074698	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Submit the blue power-icon selection quad with a horizontal stride of 32 pixels.	-
+global	80074800	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Scale the bar width by the player mana value over 166 and submit one gradient quad when nonempty.	-
+global	800749E8	established	Inventory display	docs/campaigns/omega/09/omega9-pickups.md	Scale width and gradient by health over 166 and submit two opposing gradient quads when nonempty.	-
+global	80074D90	established	Experience	docs/campaigns/omega/09/omega9-pickups.md	Draw right-aligned current XP and stage cap before invoking the power strip, which can clamp XP.	-
 global	80074FBC	established	Experience	tools/traces/inventory/trace_inventory_use.py	Clamp global XP to the stage cap where applicable. Compute the strip width and a tier from zero to nine.	The calculation uses its argument unless a clamp replaces it.
-global	800750F0	established	Experience	docs/omega9-pickups.md	Evaluate the tier, store the displayed count and submit the scrolling bar and corresponding unlocked icons.	-
-global	80075320	established	Inventory	docs/ports.md	Write the first occupied physical slot through the output pointer or leave it untouched on empty.	-
+global	800750F0	established	Experience	docs/campaigns/omega/09/omega9-pickups.md	Evaluate the tier, store the displayed count and submit the scrolling bar and corresponding unlocked icons.	-
+global	80075320	established	Inventory	docs/research/ports.md	Write the first occupied physical slot through the output pointer or leave it untouched on empty.	-
 global	80075370	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Advance to the next occupied physical slot and increment the visible row. Return 0x4000 without wrapping at the edge.	-
 global	800753E0	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Move to the previous occupied physical slot and decrement the visible row. Return 0x4000 at the edge.	-
-global	80075448	established	Inventory	docs/ports.md	Write the item into the first empty slot and return one. Return zero and preserve the array when full.	-
+global	80075448	established	Inventory	docs/research/ports.md	Write the item into the first empty slot and return one. Return zero and preserve the array when full.	-
 global	8007ACCC	established	Inventory	tools/traces/inventory/trace_inventory_use.py	Replace every matching item in the ten live slots with -1 without compacting the array.	-
-global	8007AD00	established	Inventory	docs/ports.md	Clear item 11 and the inclusive range 13–46 in the live slots. Preserve all other word values.	-
-global	8007AD4C	established	Inventory	docs/ports.md	Copy ten words from the default template over the entire live inventory.	-
+global	8007AD00	established	Inventory	docs/research/ports.md	Clear item 11 and the inclusive range 13–46 in the live slots. Preserve all other word values.	-
+global	8007AD4C	established	Inventory	docs/research/ports.md	Copy ten words from the default template over the entire live inventory.	-

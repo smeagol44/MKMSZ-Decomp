@@ -107,7 +107,7 @@ void prison_run_lift(void)
             controller_wait(2);
             /* A negative texture reuses a sign. Copy exactly the
              * 64-byte presentation slice, including embedded pointers.
-             * See docs/omega11-lifts.md for the retained owner case. */
+             * See docs/campaigns/omega/11/omega11-lifts.md for the retained owner case. */
             g_current_controller->records = (struct Pickup *)OWNER;
             COPY(ACTOR) = COPY(g_current_controller->records);
         }

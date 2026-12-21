@@ -85,7 +85,7 @@ typedef struct {
  * resource files 0x40, 0x5D, 0x3F, 0x87, 0x3D, 0x3E, 0x41 and 0x3B, builds
  * the model table with scene_link_tables, creates the root and one scenery
  * actor and starts the usual processes. The store order of the first block
- * is the one that reproduces the ROM schedule (see docs/task8b/W1.md). */
+ * is the one that reproduces the ROM schedule (see docs/campaigns/tasks/task8b/W1.md). */
 void func_80011070(void)
 {
     volatile int probe; /* stack slot written with constants below; purpose unknown */

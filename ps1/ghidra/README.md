@@ -34,8 +34,8 @@ Sources:
   [PyGhidra API (bundled README)](https://github.com/NationalSecurityAgency/ghidra/tree/Ghidra_12.1.2_build/Ghidra/Features/PyGhidra/pypkg).
 - [PSX loader release](https://github.com/lab313ru/ghidra_psx_ldr/releases/tag/2026.11.29).
 - [Task 1](../README.md), [PR #57](https://github.com/smeagol44/MKMSZ-Decomp/pull/57),
-  [cross-platform panel](../panel.tsv), [existing evidence ledger](../../docs/sources.md)
-  and [ports study](../../docs/ports.md).
+  [cross-platform panel](../panel.tsv), [existing evidence ledger](../../docs/research/sources.md)
+  and [ports study](../../docs/research/ports.md).
 - [MKMSZ-Ghidra](https://github.com/smeagol44/MKMSZ-Ghidra): verified N64
   metadata practices (digest guards, explicit scope, local databases, no
   inferred symbol transfer).

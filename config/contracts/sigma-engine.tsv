@@ -6,7 +6,7 @@ field	Controller.field6D0	src/n64/include/actors.h	tools/sigma_engine.py	Signed 
 field	Controller.field6A4	src/n64/include/actors.h	tools/sigma_engine.py	Last player action that enemy_poll_reactions dispatched through the reaction matrix. A matrix entry runs at most once per change of the player action. Cleared by 80008408, the decision root and 8000B0E4 beyond 200 pixels.
 field	Controller.field698	src/n64/include/actors.h	tools/sigma_engine.py	enemy_poll_reactions copies args[6] here before calling a reaction entry. Reaction entries that decline copy it back.
 field	Controller.field694	src/n64/include/actors.h	tools/sigma_engine.py	enemy_poll_reactions copies args[7] here before calling a reaction entry. Reaction entries that decline copy it back.
-field	Controller.field6D2	src/n64/include/actors.h	docs/sigma.md	Floor segment index. enemy_floor_ahead reads the 0xB8-byte segment at 800C2568 + 0xB8 * index. With trait 0x400 the decision engine idles and skips reactions while the enemy and player indices differ.
+field	Controller.field6D2	src/n64/include/actors.h	docs/campaigns/sigma/sigma.md	Floor segment index. enemy_floor_ahead reads the 0xB8-byte segment at 800C2568 + 0xB8 * index. With trait 0x400 the decision engine idles and skips reactions while the enemy and player indices differ.
 field	Controller.field6C2	src/n64/include/actors.h	tools/sigma_engine.py	Index of the player's strike record that decision_query_player_strike queries without contact (8002BA04 with a1 = 1).
 field	Controller.saved_entry	src/n64/include/actors.h	tools/sigma_engine.py	Restart bookkeeping word. enemy_poll_reactions ORs bit 30 into it on every poll and the wait loops record their own entry here.
 signature	random_seed	src/n64/resident/math/engine_math.c	tools/sigma_engine.py	Two signed halfword seeds. No result. Model-checked against the PS1 counterpart 80032B78.
@@ -22,9 +22,9 @@ signature	enemy_react_by_repetition	src/n64/resident/ai/segment_wp_8000b630.c	to
 signature	enemy_count_repeated_action	src/n64/resident/ai/segment_wp_8000b71c.c	tools/sigma_engine.py	Player action halfword. Leaves the count in args[1] and returns 2 for no match or 1 otherwise.
 signature	enemy_restart_if_strike_connects	src/n64/resident/ai/segment_wp_80008174.c	tools/sigma_engine.py	Strike record index and restart entry. Returns only when the query yields 0x4000.
 signature	decision_query_player_strike	src/n64/resident/ai/decision_queries.c	tools/sigma_engine.py	No argument. Returns the query word of 8002BA04 for the player's +6C2 record.
-signature	enemy_idle_for	src/n64/resident/ai/enemy_polling.c	docs/sigma.md	Unsigned tick count. Returns after the count unless facing loss restarts the controller.
-signature	enemy_advance_until_near	src/n64/resident/ai/enemy_approach.c	docs/sigma.md	Pointer to an unsigned tick count decremented in place and a signed pixel limit. Returns 2.
-signature	enemy_run_until_near	src/n64/resident/ai/enemy_approach.c	docs/sigma.md	Unsigned tick count and signed pixel limit. Returns 2 unless the pursuit flag ends the action.
-signature	enemy_retreat_until_far	src/n64/resident/ai/segment_wp_80004ba0.c	docs/sigma.md	Unsigned tick count and signed pixel limit. Returns 2.
-signature	enemy_floor_ahead	src/n64/resident/ai/floor_margin.c	docs/sigma.md	Unused first argument and a pixel margin. Returns 1 while floor remains ahead, otherwise 0.
-signature	action_exit	src/n64/resident/combat/segment_wp_800328fc.c	docs/sigma.md	Current actor. Never returns: every path restarts the controller.
+signature	enemy_idle_for	src/n64/resident/ai/enemy_polling.c	docs/campaigns/sigma/sigma.md	Unsigned tick count. Returns after the count unless facing loss restarts the controller.
+signature	enemy_advance_until_near	src/n64/resident/ai/enemy_approach.c	docs/campaigns/sigma/sigma.md	Pointer to an unsigned tick count decremented in place and a signed pixel limit. Returns 2.
+signature	enemy_run_until_near	src/n64/resident/ai/enemy_approach.c	docs/campaigns/sigma/sigma.md	Unsigned tick count and signed pixel limit. Returns 2 unless the pursuit flag ends the action.
+signature	enemy_retreat_until_far	src/n64/resident/ai/segment_wp_80004ba0.c	docs/campaigns/sigma/sigma.md	Unsigned tick count and signed pixel limit. Returns 2.
+signature	enemy_floor_ahead	src/n64/resident/ai/floor_margin.c	docs/campaigns/sigma/sigma.md	Unused first argument and a pixel margin. Returns 1 while floor remains ahead, otherwise 0.
+signature	action_exit	src/n64/resident/combat/segment_wp_800328fc.c	docs/campaigns/sigma/sigma.md	Current actor. Never returns: every path restarts the controller.

@@ -2,7 +2,7 @@
 
 The allocator is real. Pool heads and actors are synthetic. Animation,
 waits, motion, and external services are modeled. No child executes.
-See docs/omega12-low-access.md for the limits of the guest memory model.
+See docs/campaigns/omega/12/omega12-low-access.md for the limits of the guest memory model.
 """
 from argparse import ArgumentParser
 

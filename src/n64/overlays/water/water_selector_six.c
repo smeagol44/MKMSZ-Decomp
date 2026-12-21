@@ -65,7 +65,7 @@ void water_setup_selector_six(void)
     g_current_controller->args[6] = 0x14000;
     g_current_controller->args[7] = 0xC000;
     /* This is the first setup request. The selector transition bounds
-     * prior occupancy here only. See docs/omega10-water.md. */
+     * prior occupancy here only. See docs/campaigns/omega/10/omega10-water.md. */
     controller = controller_clone_alloc(0x71, func_80071B20);
     field_801AE548 = controller;
     controller->field6D0 = 1;

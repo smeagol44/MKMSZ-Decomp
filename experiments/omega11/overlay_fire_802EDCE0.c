@@ -1,5 +1,5 @@
 /* Held trial. A shortened pool can leave an unguarded camera target
- * empty. See docs/omega11-fire.md. */
+ * empty. See docs/campaigns/omega/11/omega11-fire.md. */
 #include "action_calls.h"
 #include "trigger_switch.h"
 #include "stage_sound.h"

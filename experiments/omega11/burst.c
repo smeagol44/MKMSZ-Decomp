@@ -1,5 +1,5 @@
 /* Exact isolated trial only. The unchecked write at 800607A0 still
- * needs a live list successor. See docs/omega11-process.md. */
+ * needs a live list successor. See docs/campaigns/omega/11/omega11-process.md. */
 #include "action_calls.h"
 
 extern int field_802C0FF0;

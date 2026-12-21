@@ -1,2 +1,2 @@
 scope	start	class	subsystem	evidence	contract	limits
-overlay_water	802EF784	established	Stage mechanisms	docs/omega11-water.md	After a startup wait, animate 40 spiral quads around the selected Water trigger. Keep the model on the controller stack, reserve the arrays in the arena and reset particles at the height-dependent boundary.	-
+overlay_water	802EF784	established	Stage mechanisms	docs/campaigns/omega/11/omega11-water.md	After a startup wait, animate 40 spiral quads around the selected Water trigger. Keep the model on the controller stack, reserve the arrays in the arena and reset particles at the height-dependent boundary.	-

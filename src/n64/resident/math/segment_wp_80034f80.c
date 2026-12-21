@@ -11,7 +11,7 @@ int contact_hull_contains_xy(int *pos, ContactHull *hull)
      * The normalizer writes nothing on zero XY. The first test can read
      * caller SP-0x20 from face construction or a previous point test.
      * Later faces inherit the last direction in the same frame.
-     * See docs/omega13-collision.md before changing either frame. */
+     * See docs/campaigns/omega/13/omega13-collision.md before changing either frame. */
     for (face = 0; face < 6; face++) {
         __asm__("" : "=m"(direction));
         delta[0] = pos[0] - hull->point[face][0];

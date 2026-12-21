@@ -1,5 +1,5 @@
 /* Excluded trial. The slot 6 actor is required by the stock insertion
- * and animation paths. See docs/omega13-stages.md. */
+ * and animation paths. See docs/campaigns/omega/13/omega13-stages.md. */
 #include "action_calls.h"
 #include "scene_block.h"
 #include "earth_regions.h"

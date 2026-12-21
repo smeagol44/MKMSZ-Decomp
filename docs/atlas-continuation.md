@@ -22,9 +22,13 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    domain. All 111 probe modules import. 374 tests discovered. 23 focused
    checks, partner reload and both projection panels passed. Full parsed
    comparison with 3483f6a now passed with zero changes.
-5. Next, organize campaign documentation. Update navigation, evidence,
-   tracker, project guidance and handoff. Run final verification and publish
-   the campaign report before marking this PR ready.
+5. **Archive and references migrated.** See [documentation index](README.md).
+   2,745 local Markdown destinations pass. Tracker generation validates
+   nested reports. The first complete suite on the placement checkpoint
+   exposed a stale host deque include. Its targeted test passes here.
+6. Next, check the final suite, private builds, audits and CI. Finish the
+   architecture guidance, handoff and report. Keep this PR in draft until
+   the closing verification record supersedes the intermediate results.
 
 Resume with a separate clean worktree at the base. Run `make n64-check`
 there with private ROM and pinned ULTRA as in [targets](targets.md). Keep

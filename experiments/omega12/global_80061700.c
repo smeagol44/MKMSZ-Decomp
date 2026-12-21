@@ -1,4 +1,4 @@
-/* Research only. See docs/omega12-models.md for the ownership and
+/* Research only. See docs/campaigns/omega/12/omega12-models.md for the ownership and
  * compiler holds. All register bindings have local input values. */
 #include "scene_model.h"
 #include "target_access.h"

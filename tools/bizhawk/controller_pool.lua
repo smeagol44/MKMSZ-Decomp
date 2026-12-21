@@ -1,5 +1,5 @@
 -- Absolute Zero | MKMSZ N64 USA Rev 0 | BizHawk Lua Console
--- Read-only, one observation per emulated frame. See docs/omega11-bizhawk.md.
+-- Read-only, one observation per emulated frame. See docs/campaigns/omega/11/omega11-bizhawk.md.
 local SHOW_HUD = true
 local LOG_ROSTER = true
 local TRACE_FRAMES = false  -- verbose, for short timing experiments only

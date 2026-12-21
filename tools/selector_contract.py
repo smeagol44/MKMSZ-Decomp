@@ -1,7 +1,7 @@
 """Check direct selector producers and replay stock dispatcher transitions.
 
 Run after make asm or make, with the local verified ROM. No files written.
-The finite control-flow check follows direct edges only. See docs/omega12-selector.md
+The finite control-flow check follows direct edges only. See docs/campaigns/omega/12/omega12-selector.md
 for the storage and calling assumptions and the complementary live traces.
 """
 import argparse

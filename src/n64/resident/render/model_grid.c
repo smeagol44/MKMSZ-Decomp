@@ -145,7 +145,7 @@ void model_run_fragment_grid(void)
     }
     actor = actor_alloc();
     /* Both stores are attempted on exhaustion, the second in the
-     * zero-test delay slot. See docs/omega13-model.md. */
+     * zero-test delay slot. See docs/campaigns/omega/13/omega13-model.md. */
     TARGET_AT(byte *, actor, 0x98) = (byte *)&model;
     TARGET_DELAY_SLOT_AT(u16, actor, 0x8C) = 0x80;
     if (actor) {

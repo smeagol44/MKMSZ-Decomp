@@ -48,7 +48,7 @@ The CUE describes one MODE2/2352 track at index 01, 00:00:00. The BIN is 538,586
 | BIN SHA-256 | 71d0e9785d7326e14b3b3745c739a355c79ddb8b64922b520571b59e465b7054 |
 | SLUS_004.76 SHA-256 | 45a937ac7785af328ae90cba37924b7b7c423ef01c28c116f193e1c1c0d0f1cd |
 
-The ISO 9660 walk from LBA 16 finds 211 files. All 183 actual disc files in the unpacked ZIP from [the previous study](../docs/ports.md) compare equal. MOVIES/filelist.txt is external metadata. The missing 28 movies prevent reconstruction from that ZIP alone. SYSTEM.CNF selects SLUS_004.76 at LBA 23, 401 sectors including the header.
+The ISO 9660 walk from LBA 16 finds 211 files. All 183 actual disc files in the unpacked ZIP from [the previous study](../docs/research/ports.md) compare equal. MOVIES/filelist.txt is external metadata. The missing 28 movies prevent reconstruction from that ZIP alone. SYSTEM.CNF selects SLUS_004.76 at LBA 23, 401 sectors including the header.
 
 [assemble.py](assemble.py) generates a flat source in ignored build/ps1/boot.s. LLVM's MIPS I assembler emits one little-endian text section with no outstanding text relocations. All 821,248 bytes match, including the 2,048-byte header. To reassemble edits without extracting again run `python ps1/assemble.py build/ps1/boot.s`. Rerunning baseline regenerates the source. Keep edits separate. Branch operands are byte displacements and jump operands encode the low 28 address bits. Layout changes require relocation work.
 
@@ -103,7 +103,7 @@ but replaced 15 other pairs. It writes a fresh **research** sample to
 
 ## Immediate N64 evidence
 
-[task11.py](task11.py) exercises original instruction slices on synthetic state. See the [open N64 questions](../docs/task11.md).
+[task11.py](task11.py) exercises original instruction slices on synthetic state. See the [open N64 questions](../docs/campaigns/tasks/task11.md).
 
 1. N64 800786C0 and PS1 8004F8D8 retain incoming s3 for IDs 6 and 7 and the tested out-of-range values. Both dispatchers pass it through a2. Two sentinels and 12 IDs gave 24 paired checks. Trace the first accepted save record and prior s3 before proposing initialization. A default label would change these paths.
 2. The analogous controller allocation sites at 8005F2A0 and 8007CAD4 call 8002830C and 8003846C. With zero free heads the real allocators return zero. PS1 stores 1 at address 408 hex in the jump delay slot at 8007CAFC. N64 reloads the result after cleanup and stores 1 at 708 hex at 8005F2EC when cleanup is modeled as preserving the result global. The N64 test skips 80024B00 and resumes at its return address. The test maps low memory and begins at the calls. It cannot prove real exhaustion, cleanup side effects or hardware behavior. Keep the N64 assembly pending caller and pool invariants.
@@ -121,7 +121,7 @@ See the [ranked evidence, expanded panel and reproducible validation](task3/READ
 
 ## Prism I — research foundations
 
-[Prism I](../docs/prism1.md) consolidates this research and adds:
+[Prism I](../docs/campaigns/prism/prism1.md) consolidates this research and adds:
 
 * timing correspondence ([prism_timing.py](../tools/prism_timing.py));
 * resource-family comparisons ([prism_assets.py](../tools/prism_assets.py));
@@ -133,7 +133,7 @@ They do not change the panel, the Task 3 rows or the N64 status.
 
 ## Prism II — time and motion
 
-[Prism II](../docs/prism2.md) adds, with the same private inputs:
+[Prism II](../docs/campaigns/prism/prism2.md) adds, with the same private inputs:
 
 * motion, camera, pacing and input probes on both executables
   ([prism_motion.py](../tools/prism_motion.py), with a software geometry unit
@@ -144,4 +144,4 @@ They do not change the panel, the Task 3 rows or the N64 status.
 * TXD, TSQ, mesh face and fighter palette formats
   ([prism_textures.py](../tools/prism_textures.py));
 * a [pairing ledger](prism2/correspondences.tsv) of 139 rows, and
-  [runtime tests](../docs/prism2-runtime.md) that still need the owner.
+  [runtime tests](../docs/campaigns/prism/prism2-runtime.md) that still need the owner.

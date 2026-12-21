@@ -1,6 +1,6 @@
 """Run a bounded stock Fire encounter with injected positions and move entry.
 
-See docs/omega11-collision.md and docs/omega12-collision.md.
+See docs/campaigns/omega/11/omega11-collision.md and docs/campaigns/omega/12/omega12-collision.md.
 The setup injects scene state without a full boot or input replay.
 The pressure experiment stops at a failed child allocation, before its first use.
 """

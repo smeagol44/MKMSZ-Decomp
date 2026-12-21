@@ -10,7 +10,7 @@ extern int field_800A0318;
  * the adjusted top in t0 until the handoff and order memory across it.
  * Only the two verified wrappers below may run on this stack. Their
  * 0x18-byte frames leave the parked pointer at entry SP + 8 untouched.
- * See docs/omega11-process.md before changing either callee. */
+ * See docs/campaigns/omega/11/omega11-process.md before changing either callee. */
 #define BORROW_STACK() {                                           \
     __asm__ __volatile__("" : "=r"(sp));                               \
     scratch = top;                                                 \

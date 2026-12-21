@@ -234,6 +234,12 @@ def holds(remaining):
     notes = ast.literal_eval(assignment.value)
     details = json.loads((SITE / "records/trials.json").read_text())
     result = []
+    reports = {}
+    for path in Path("docs/campaigns").rglob("*.md"):
+        if path.name == "README.md":
+            continue
+        require(path.stem not in reports, f"ambiguous campaign report {path.stem}")
+        reports[path.stem] = path.as_posix()
     for (scope, addr), note in notes.items():
         reason, report = note.split(":")
         require(re.fullmatch(r"[\w+-]+", reason) and re.fullmatch(r"[\w-]+", report), "invalid note")
@@ -243,7 +249,9 @@ def holds(remaining):
             if size is not None:
                 require(size > 0 and any(lo <= a and a + size <= hi for lo, hi in remaining[scope]),
                         "trial overlaps reviewed range")
-            result.append(dict(scope=scope, address=addr, reason=reason, report=report, size=size))
+            require(report in reports or report == "PR89", f"missing campaign report {report}")
+            result.append(dict(scope=scope, address=addr, reason=reason, report=report,
+                               path=reports.get(report), size=size))
     return result
 
 
@@ -350,7 +358,7 @@ def receipts():
         for row in data[name]:
             require(len(row) == length and all(isinstance(x, str) for x in row), "research record")
             paths.append(row[-1])
-    require(all(re.fullmatch(r"(docs|ps1)/[\w-]+\.md", p) and Path(p).is_file() for p in paths),
+    require(all(re.fullmatch(r"(docs|ps1)/(?:[\w-]+/)*[\w-]+\.md", p) and Path(p).is_file() for p in paths),
             "unknown evidence link")
     return data
 

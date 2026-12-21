@@ -1,6 +1,6 @@
 # Absolute Zero engineering review
 
-[Targets](targets.md) · [Register inventory](register-constraints.md) · [Architecture and PC feasibility](architecture.md) · [Validation](omega3-validation.md)
+[Targets](targets.md) · [Register inventory](register-constraints.md) · [Architecture and PC feasibility](architecture.md) · [Validation](campaigns/omega/03/omega3-validation.md)
 
 **Recommendation for review.** Keep the matching tree stable. The first
 source work should resolve a small family of conflicting declarations.
@@ -119,7 +119,7 @@ before changing a shared declaration.
   and [8007EF50](../src/n64/resident/audio/audio_trigger.c) forward a word. Its subsequent
   [conversion to a pointer](../src/n64/resident/audio/8007e/audio_8007EC4C.c) and the selector range
   need review. Counts at least 32 are undefined in this C expression.
-  The [#80 evidence](omega2-parameters.md#selector-shifts-retained-in-assembly)
+  The [#80 evidence](campaigns/omega/02/omega2-parameters.md#selector-shifts-retained-in-assembly)
   concerns *other* consumers. It proves neither reachability nor a bound
   for setup. Keep the baseline intact while tracing the two producers.
   [The dictionary](../src/n64/resident/resources/dictionary.c) tests the width limit after a
@@ -177,7 +177,7 @@ address truncation. Neither host mode builds the game.
   existing coverage set. It does not follow indirect or nested helper calls
   or prove incoming register state. This is part of the media-free test suite.
   Historical GCC debug units, assembler branch swapping and the
-  [IDO private-storage check](ido-bss.md) remain separate constraints.
+  [IDO private-storage check](engineering/ido-bss.md) remain separate constraints.
   Never drop these flags or turn an empty output into an invented value
   to make a host diagnostic disappear.
 * The root Makefile historically shared build filenames and the PS1
@@ -185,7 +185,7 @@ address truncation. Neither host mode builds the game.
   now compare the two N64 reports before reuse and separate historical
   PS1 replay from live ranking. Worktrees still isolate concurrent jobs.
   Evidence and other reports are dated snapshots. Start at the current
-  dashboard and [ledger](omega2.md) before using historical claims.
+  dashboard and [ledger](campaigns/omega/02/omega2.md) before using historical claims.
 * The existing test suite covers synthetic compiler/linker behavior,
   contiguous placement and many research invariants. Private comparisons
   also exercise bounded execution. Neither layer proves a full session.
@@ -201,7 +201,7 @@ address truncation. Neither host mode builds the game.
 | Priority | Component and failure | Dependency | Resolution and acceptance |
 |---|---|---|---|
 | P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | Trace both forwarded records and prove bounds or find a defined exact representation. Escalate to Mark if unprovable. Keep 80080ADC and 80082B7C in assembly. |
-| P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](task13.md), [clone probes](omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
+| P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](campaigns/tasks/task13.md), [clone probes](campaigns/omega/02/omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
 | P1 | Cross-unit call contracts and implicit declarations | Complete caller and callback evidence | Pilot 80001BA0, then 8000322C. Resolve one family per review. Require unchanged prior reports, no new signature differences and all builds. |
 | P1 | Scheduler states and incoming registers | [Inventory](register-constraints.md) and context save/restore | Document initial state on each path before considering a host implementation. Exercise yield and resume with synthetic sentinel values. |
 | P1 | Guest addresses, overlay reuse, size and byte order | Layout and lifetime contracts | Demonstrate checked decode and round trips on synthetic buffers, including stale handles, before moving any resource reader. |

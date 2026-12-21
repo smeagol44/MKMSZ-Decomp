@@ -2,7 +2,7 @@
 
 Forced actions, parked opponent, no complete stage simulation. The original
 scheduler runs the actor and controller allocators, constructors and releases.
-See docs/omega13-ice.md for interventions and scope.
+See docs/campaigns/omega/13/omega13-ice.md for interventions and scope.
 """
 from argparse import ArgumentParser
 from collections import defaultdict

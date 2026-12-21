@@ -199,7 +199,7 @@ n64-inputs:
 	$(PYTHON) tools/verify_growth.py --preflight "$(ROM)" $(GROWTH_MODE) $(if $(PREVIOUS),"$(PREVIOUS)")
 
 # Validate every .data label-vector catalog row against the ROM and list all
-# indexed jumps (build/label_vectors.tsv). See docs/delta2.md.
+# indexed jumps (build/label_vectors.tsv). See docs/campaigns/delta/delta2.md.
 .PHONY: label-vectors
 label-vectors:
 	$(PYTHON) tools/label_vectors.py check "$(ROM)"
@@ -283,7 +283,7 @@ pickup-predict:
 pickup-replay:
 	$(PYTHON) tools/pickup_reference.py "$(ROM)" --cc "$(PICKUP_CC)"
 
-# Private N64 site replays and paired particle data. See docs/omega12-low-access.md.
+# Private N64 site replays and paired particle data. See docs/campaigns/omega/12/omega12-low-access.md.
 .PHONY: target-access
 target-access:
 	$(PYTHON) tools/target_access.py "$(ROM)" "$(PS1)"

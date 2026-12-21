@@ -145,7 +145,7 @@ class Side:
         return {0x80000000 | (w & 0x3FFFFFF) << 2 for w in words if w >> 26 == 3}
 
     # Actor and controller setup. The field offsets are used by both stock
-    # executables; prism_timing.py and docs/prism1.md give their provenance.
+    # executables; prism_timing.py and docs/campaigns/prism/prism1.md give their provenance.
     def actor_put(self, actor, **fields):
         layout = dict(step=0x10, vx=0x14, vy=0x18, rx=0x20, ry=0x24, rz=0x28, x=0x2C, y=0x30,
                       z=0x34, sx=0x38, sy=0x3C, sz=0x40, ax=0x44, ay=0x48, az=0x4C, path=0xDC,

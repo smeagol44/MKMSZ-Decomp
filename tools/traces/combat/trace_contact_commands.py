@@ -3,7 +3,7 @@
 The environment, XP and pad samples are inputs. No writes to the command
 history after initialization or forced actions. Only the separate reaction
 test uses injected positions and a direct strike call.
-See docs/omega12-contact.md for the omitted stage and hardware services.
+See docs/campaigns/omega/12/omega12-contact.md for the omitted stage and hardware services.
 """
 from argparse import ArgumentParser
 

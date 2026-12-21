@@ -62,7 +62,7 @@ void scene_draw_layer_sprites(Actor *a)
                 draw_clear_palette_first_color(p.palette);
                 selector = q->flags & 15;
                 /* Other nibbles retain the previous index. See the six
-                 * source files checked by tools/trace_scene_draw.py. */
+                 * source files checked by tools/traces/render/trace_scene_draw.py. */
                 switch (selector) {
                 case 1: mode = 1; break;
                 case 2: mode = 0; break;

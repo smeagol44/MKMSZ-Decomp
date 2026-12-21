@@ -182,7 +182,7 @@ void draw_inventory_panel(int item_slot, int power_index, int power_page)
    advances by width_space >> 8 only; ',' '-' '.' are drawn 6/3/6 lower;
    '\'' and '?' have their own glyphs; '0' is glyph 0x3F5, '1'..'9' are
    c + 0x3BB and other characters c + 0x391 (widths from glyphs[]). The
-   same character map as text_width (src/text.c) except for the digits. */
+   same character map as text_width (src/n64/resident/render/text.c) except for the digits. */
 void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet)
 {
     int space = width_space >> 8;

@@ -12,7 +12,7 @@ The comparison covers sizes, alignment and the offsets of named members.
 It cannot see bit-field allocation or byte order, which differ between the
 big-endian target and little-endian hosts regardless of offsets. Layout
 assertions are neutralized only in a temporary copy so that host probes
-can be compiled. Production sources are never modified. See docs/delta4.md.
+can be compiled. Production sources are never modified. See docs/campaigns/delta/delta4.md.
 """
 
 import argparse

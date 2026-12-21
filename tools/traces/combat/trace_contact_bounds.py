@@ -1,4 +1,4 @@
-"""Stock strike and encounter probes. See docs/omega13-collision.md.
+"""Stock strike and encounter probes. See docs/campaigns/omega/13/omega13-collision.md.
 
 All positions, actions, inputs and strike records are synthetic. Keep the
 stock Fire setup from trace_fire_freeze. No full boot or input route.

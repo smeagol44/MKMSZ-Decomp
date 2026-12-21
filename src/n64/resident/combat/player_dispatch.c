@@ -1,5 +1,5 @@
 /*
- * Main player process, global 80028F3C. See docs/omega12-dispatch.md.
+ * Main player process, global 80028F3C. See docs/campaigns/omega/12/omega12-dispatch.md.
  * Names describe recovered behavior. The 25 slots at 8009FA18 include
  * re-entry points in longer paths. In particular, only the ungated
  * non-attached entry consumes and clears request. Like stock, this
@@ -891,7 +891,7 @@ wait_30F:
     }
     /* Inferred dead store. It keeps the DOWN skip label alive during
      * jump1 so the UP arm stays in this loop. GCC deletes the store
-     * during flow. See docs/delta3.md and tests/test_delta3.py. */
+     * during flow. See docs/campaigns/delta/delta3.md and tests/test_delta3.py. */
     input_bits = 0;
     goto wait_30F;
 launch_from_30F:

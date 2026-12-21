@@ -1,4 +1,4 @@
-"""Bounded slice tests for the two open questions in docs/task11.md."""
+"""Bounded slice tests for the two open questions in docs/campaigns/tasks/task11.md."""
 
 import sys
 from pathlib import Path

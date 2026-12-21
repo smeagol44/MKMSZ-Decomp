@@ -2,7 +2,7 @@
 
 Synthetic only, plus one probe that compiles five unmodified `src/` units on a
 host. Nothing here is included by `src/`, linked into an N64 build or used by
-the matching pipeline. See [Delta VI](../../docs/delta6.md).
+the matching pipeline. See [Delta VI](../../docs/campaigns/delta/delta6.md).
 
 | File | What it checks | Oracle |
 |---|---|---|

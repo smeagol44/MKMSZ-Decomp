@@ -122,7 +122,7 @@ fixed-point rounding, transparency seams and upscale policy. The PS1
 command format and texture addressing require separate evidence.
 
 **Audio.** Separate the sequence clock, queue ordering, voice state,
-sample decoding and the output device. The [N64 boot and DMA evidence](omega2-audio-boot.md)
+sample decoding and the output device. The [N64 boot and DMA evidence](campaigns/omega/02/omega2-audio-boot.md)
 describes asynchronous buffers. A synchronous host file read inside
 the audio callback can change timing. Test synthetic event logs and
 offline PCM with different buffer sizes, underruns, voice exhaustion
@@ -177,7 +177,7 @@ not execute console code, exercise MSVC or certify any native target.
 the replay and live panel outputs. The two paths now write separate
 tables. They still share analysis scratch files, so parallel jobs need
 isolated worktrees. The review also clarified the Python requirement,
-the [baseline comparison](omega3-validation.md) and the limits of the
+the [baseline comparison](campaigns/omega/03/omega3-validation.md) and the limits of the
 [signature and register checks](engineering.md). None of those checks
 is sufficient to approve a cross-platform extraction.
 
