@@ -1,14 +1,14 @@
 #include "action_calls.h"
+#include "earth_regions.h"
 #include "earth_anchor.h"
 #include "stage_sound.h"
 #include "restart.h"
 
-extern Pose *field_80111FF8;
 extern Controller *field_800C11CC;
 extern byte *field_802E829C;
 extern short D_800C114E, D_800C25A2;
 extern byte field_802C1193[];
-extern int func_800343E8(void), func_800672B0(void), overlay_target_802EF288(void);
+extern int func_800343E8(void), overlay_target_802EF288(void);
 extern signed char func_80065200(int);
 extern void func_80067CD0(byte *, int);
 extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
@@ -60,7 +60,7 @@ void func_80067DF0(void)
             ANCHOR_DISTANCE(distance, step);
             if (frame == 60)
                 field_800C11CC->args[1]++;
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if ((frame == 24) | (frame == 55)) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;
@@ -106,7 +106,7 @@ void func_80067DF0(void)
             field_8010BCA0->frame = 0;
             stream = (u32 *)g_current_controller->stream;
             do {
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
                 field_802C1900->x += step;
                 controller_wait(2);
                 word = stream[1];

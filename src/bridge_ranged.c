@@ -1,5 +1,6 @@
-#include "action_calls.h"
 #include "damage.h"
+#include "action_calls.h"
+#include "encounter_pose.h"
 extern int D_802F2204;
 extern int bridge_802F2214;
 extern Controller *bridge_802F2228;
@@ -8,21 +9,11 @@ extern void func_80053410(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern int sfx_descriptor_status(int slot);
-extern int func_800672B0(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_802F0D08(void);
-extern int func_802F1664(int *rec, short flag);
 extern void pickup_action(void);
-extern int field_802F2150[];
+extern EncounterRegion field_802F2150[];
 extern short field_802F2168[];
-
-typedef struct {
-    byte pad[0x2C];
-    int x, y;
-    byte pad34[0x10];
-    int field44;
-} BridgeRecord;
-extern BridgeRecord *field_801AE460;
 
 /* Same record passed by Bridge setup to the class 0x16 process. */
 extern struct {
@@ -79,13 +70,13 @@ void func_802F0E84(void)
     g_current_controller->action = 0;
     func_80067CD0((byte *)bridge_802F2214, 2);
     stream = (u32 *)g_current_controller->stream;
-    field_801AE460->field44 = 0;
+    field_801AE460->frame = 0;
     do {
         tick++;
         px = &field_802F1E28.x;
         set_display_x(px);
         field_802F1E28.y = (int)((u32)OFFSET(field_801AE460[2].y) + field_802C19C8->y) >> 8;
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (frame == 12) {
             if (sfx_descriptor_status(0x21C) != 3)
                 func_80064C18(0x21C, 0, 0x40);
@@ -103,7 +94,7 @@ void func_802F0E84(void)
             field_802F1E28.field6C = 128;
             field_802F1E28.field3C = 4;
         }
-        if (((frame >= 14) & (tick >= 21)) && func_802F1664(field_802F2150, 0) == 0x8000 &&
+        if (((frame >= 14) & (tick >= 21)) && bridge_test_pose_region(field_802F2150, 0) == 0x8000 &&
             g_player_controller->field654 && !(contacts++ & 1)) {
             PROJECT_X(x);
             x += field_802C19C8->render & 0x10 ? -0x8A00U : 0x8A00U;

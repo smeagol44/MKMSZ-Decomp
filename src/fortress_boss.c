@@ -1,5 +1,6 @@
-#include "action_calls.h"
 #include "damage.h"
+#include "action_calls.h"
+#include "encounter_pose.h"
 #include "triples.h"
 #include "trigger_switch.h"
 #include "stage_sound.h"
@@ -18,11 +19,10 @@ extern void func_80035578(void), func_80035FC0(void), camera_shake_unit_amplitud
 extern void func_8004F034(void), func_80062E08(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern int func_800672B0(void), func_80067754(void);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern void func_802ED39C(void);
-extern int fortress_test_boss_hit(int *);
+extern int fortress_test_boss_hit(EncounterRegion *);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern byte *pickup_resources;
@@ -30,13 +30,13 @@ extern void player_set_horizontal_velocity(byte *, u32);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern void func_802ECF7C(void), func_802ED550(void);
-extern struct { byte pad[0x44]; int index; } *D_8011152C;
+extern EncounterPose *D_8011152C;
 extern short field_800A5F8E[];
 extern signed char field_80111C6C;
 extern byte field_802F1330;
 
 extern ParticleEmitter field_802F1600, field_802F1680;
-extern int field_802F1700[], field_802F1718[];
+extern EncounterRegion field_802F1700[], field_802F1718[];
 extern byte *field_802F1774;
 extern short field_802F177A;
 
@@ -55,7 +55,7 @@ static __inline__ int before_last(u32 *p, short frame)
 }
 #define SET_END_FRAME() { \
     int count = SWAP32(STREAM[1]); \
-    D_8011152C->index = count; \
+    D_8011152C->frame = count; \
 }
 
 #define PLAY_SOUND(id) { \
@@ -125,22 +125,22 @@ void fortress_run_amulet_boss(void)
     controller_clone_alloc(0x15, func_802ED39C);
 
     func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
-    D_8011152C->index = 0x12;
+    D_8011152C->frame = 0x12;
     func_80067CD0(field_802F1774, 1);
     func_80067C34();
     func_80067CD0(field_802F1774, 5);
     stream = STREAM;
     if ((func_800343E8() & 0xFFFF) == 0x4000)
-        D_8011152C->index = 0;
+        D_8011152C->frame = 0;
     else {
         BOSS->fieldAE = 0;
         SET_END_FRAME();
     }
     do {
         if ((short)BOSS->fieldAE == 0x400)
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
         else
-            frame = func_80067754();
+            frame = encounter_pose_step_reverse();
         if ((frame == 10) | (frame == 24))
             PLAY_SOUND(0xBB);
         controller_wait(2);
@@ -153,17 +153,17 @@ void fortress_run_amulet_boss(void)
     controller_clone_alloc(0x15, func_802ECF7C);
     while (field_8009FBE8)
         controller_wait(2);
-    D_8011152C->index = 0;
+    D_8011152C->frame = 0;
     func_80067CD0(field_802F1774, 0);
     func_80067C34();
     field_800EEC1C = 0;
     D_8009A8E0 = 1;
     field_802F1330 = 0;
-    D_8011152C->index = 0;
+    D_8011152C->frame = 0;
     func_80067CD0(field_802F1774, 3);
     stream = STREAM;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (frame == 20) {
             PLAY_SOUND(0xBA);
             /* Class 0x15 child receives a word sentinel in the actor slot. */
@@ -179,7 +179,7 @@ void fortress_run_amulet_boss(void)
         controller_wait(2);
     } while (before_last(stream, frame));
 
-    D_8011152C->index = 0;
+    D_8011152C->frame = 0;
     func_80067CD0(field_802F1774, 4);
     if (BOSS->render & 0x10) {
         target = -0x4BAF0;
@@ -193,7 +193,7 @@ void fortress_run_amulet_boss(void)
     player_actor->fieldEC = 25;
     while ((short)SELF->field654 > 0 && PLAYER->field654 && !field_802F177A &&
            ((target < 0 && BOSS->x > target) || (target > 0 && BOSS->x < target))) {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if ((frame == 17) | (frame == 37))
             PLAY_SOUND(0xBB);
         if ((frame == 20) | (frame == 40)) {
@@ -227,10 +227,10 @@ void fortress_run_amulet_boss(void)
             func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
             field_802F1330 = 0;
             func_80067CD0(field_802F1774, 6);
-            D_8011152C->index = 0;
+            D_8011152C->frame = 0;
             stream = STREAM;
             do {
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
                 if ((frame == 10) | (frame == 17))
                     PLAY_SOUND(0xBB);
                 if (frame < 17)
@@ -241,17 +241,17 @@ void fortress_run_amulet_boss(void)
             WINDOW.x_mode = 0;
             WINDOW.field0 = 0;
             field_800EEC1C = 0;
-            D_8011152C->index = 0;
+            D_8011152C->frame = 0;
             func_80067CD0(field_802F1774, 3);
             stream = STREAM;
             do {
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
                 if ((!field_802F177A & !hit) && (frame == 19 || frame == 20) &&
                     fortress_test_boss_hit(field_802F1700) == 0x8000)
                     STRIKE(1);
                 controller_wait(2);
             } while (before_last(stream, frame));
-            D_8011152C->index = 0;
+            D_8011152C->frame = 0;
             func_80067CD0(field_802F1774, 4);
         } else {
             BOSS->x += step;
@@ -279,16 +279,16 @@ void fortress_run_amulet_boss(void)
         }
         stream = STREAM;
         if (BOSS->render & 0x10)
-            D_8011152C->index = 0;
+            D_8011152C->frame = 0;
         else {
             BOSS->fieldAE = 0x400;
             SET_END_FRAME();
         }
         do {
             if ((short)BOSS->fieldAE != 0x400)
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
             else
-                frame = func_80067754();
+                frame = encounter_pose_step_reverse();
             if (frame == 10 || (frame == 24 && PLAYER->field654) ||
                 (frame == 28 && !PLAYER->field654))
                 PLAY_SOUND(0xBB);
@@ -302,7 +302,7 @@ void fortress_run_amulet_boss(void)
         field_801AE548 = 0;
         BOSS->fieldAE = 0;
         func_80064C18(0x22E, 0, func_80065200(BOSS->x));
-        D_8011152C->index = 0;
+        D_8011152C->frame = 0;
         func_80067CD0(field_802F1774, 8);
         func_80067C34();
         field_8009FBE8 = 0;
@@ -321,7 +321,7 @@ void fortress_run_amulet_boss(void)
         controller_exit_current();
     }
     func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
-    D_8011152C->index = 0;
+    D_8011152C->frame = 0;
     func_80067CD0(field_802F1774, 1);
     func_80067C34();
     SELF->arg0 = 1;

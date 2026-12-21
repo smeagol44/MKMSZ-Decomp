@@ -1,12 +1,11 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 #include "experience.h"
 #include "trigger_switch.h"
 #include "resource_calls.h"
 #include "stage_sound.h"
 #include "stage_storage.h"
 
-typedef struct { byte pad[0x44]; int frame; } Pose;
-extern Pose *field_8010BCA0;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int field_8009A8D8, field_8009A8E4, field_8009F714;
@@ -21,7 +20,6 @@ extern int field_802E7270;
 extern void func_8000D8DC(void), camera_shake_single_tick(void);
 extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern int func_800672B0(void);
 extern void func_80067C34(void), func_80067CD0(byte *, int), func_8006D388(void);
 extern int wess_event_status(int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
@@ -64,7 +62,7 @@ void finish_earth_encounter(void)
         field_80111E08[0] = 0;
     }
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (frame == 38 && --repeats)
             field_8010BCA0->frame = 10;
         if ((frame == 66) | (frame == 69)) {

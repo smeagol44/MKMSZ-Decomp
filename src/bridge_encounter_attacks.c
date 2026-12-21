@@ -1,12 +1,12 @@
-#include "action_calls.h"
 #include "damage.h"
+#include "action_calls.h"
+#include "encounter_pose.h"
 
-typedef struct { byte pad[0x2C]; int x, y; byte pad34[0x10]; int frame; } Pose;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
-extern Pose *field_802ECD70;
 extern byte *field_802C1AB8;
-extern int field_800A4DF8[], field_800A4E10[], field_802C1010;
+extern EncounterRegion field_800A4DF8[], field_800A4E10[];
+extern int field_802C1010;
 /* The 0x20 and 0x21 routes in 8006F1CC select Bridge. */
 extern int bridge_802F2204;
 extern struct {
@@ -22,7 +22,6 @@ extern int sfx_descriptor_status(int);
 extern int func_80015F80(unsigned int);
 extern void func_8004FD64(void), func_80053410(void);
 extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
-extern int func_800672B0(void), func_8006C954(int *, short);
 extern void func_80067CD0(byte *, int);
 extern void pickup_action(void);
 extern void bridge_802F0D08(void), bridge_802F0DF8(void);
@@ -116,8 +115,8 @@ void func_8006EB8C(void)
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->frame = 0;
     do {
-        frame = func_800672B0();
-        if (((frame == 9) | (frame == 11)) && func_8006C954(field_800A4DF8, 1) == 0x8000) {
+        frame = encounter_pose_step_forward();
+        if (((frame == 9) | (frame == 11)) && encounter_test_pose_region(field_800A4DF8, 1) == 0x8000) {
             if (g_player_controller->field654 && !(hits++ & 3)) {
                 HEIGHT(g_player_controller->args[7]);
                 if ((g_player_controller->action & ~1) == 0x700)
@@ -170,8 +169,8 @@ void func_8006EEEC(void)
     field_802ECD70->frame = 0;
     do {
         count++;
-        frame = func_800672B0();
-        if (((frame == 9) & (count > 16)) && func_8006C954(field_800A4E10, 0) == 0x8000) {
+        frame = encounter_pose_step_forward();
+        if (((frame == 9) & (count > 16)) && encounter_test_pose_region(field_800A4E10, 0) == 0x8000) {
             if (g_player_controller->field654 && !(hits++ & 1)) {
                 HEIGHT(bridge_802F2204);
                 damage = (g_player_controller->action & 0xFFFE) == 0x700 ? 3 : 5;

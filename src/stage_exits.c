@@ -1,4 +1,5 @@
 #include "resource_calls.h"
+#include "encounter_pose.h"
 #include "action_calls.h"
 #include "experience.h"
 #include "pickup.h"
@@ -25,14 +26,9 @@ extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
 extern void func_8000D8DC(void), camera_shake_single_tick(void);
-extern int func_800672B0(void), raw_file_load(int, void *);
+extern int raw_file_load(int, void *);
 extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
 extern void sfx_stop_descriptor(int), func_80067C34(void), func_8006D388(void);
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} Record44;
-extern Record44 *field_802ECD70;
 
 void func_8006D694(void)
 {
@@ -63,7 +59,7 @@ void func_8006D694(void)
     controller_clone_alloc(0x15, camera_shake_single_tick);
     gameplay_sfx_wrapper(0x229, 0, 0x3F);
     func_80067CD0(field_802C1AB8, 7);
-    field_802ECD70->field44 = 0;
+    field_802ECD70->frame = 0;
     func_80067C34();
     field_8009FBE8 = 0;
     field_80111E18[0] = 0;
@@ -105,8 +101,8 @@ void func_8006D694(void)
     field_802C1900->flags |= 0x20;
     if (stage_id == 4) actor_list_remove(field_802C1900, &active_actors);
     func_80067CD0(field_802C1AB8, 0);
-    field_802ECD70->field44 = 0;
-    func_800672B0();
+    field_802ECD70->frame = 0;
+    encounter_pose_step_forward();
     field_801AE548 = 0;
     controller_wait(4);
     controller_wait(60);

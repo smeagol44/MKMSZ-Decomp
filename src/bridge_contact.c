@@ -1,4 +1,6 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
+#include "contact_bounds.h"
 extern byte D_802F220C;
 extern int bridge_802F1E64;
 extern Controller *bridge_802F2228;
@@ -9,18 +11,10 @@ extern void sfx_stop_descriptor(int slot);
 extern signed char func_80065200(int x);
 extern void func_802F1768(void);
 extern void func_802F18E0(void);
-extern int func_800665D0(short *, int, int, int, int);
-
-typedef struct {
-    byte pad[0x2C];
-    int x, y;
-    byte pad34[0x14];
-} BridgeRecord;
-extern BridgeRecord *field_801AE460;
 
 #define SCALE(v) ((int)((u32)(v) << 7) >> 9)
 
-int func_802F1B00(short *box)
+int bridge_process_pose_strike(short *box)
 {
     Actor *saved;
     int result, second, sound;
@@ -32,13 +26,13 @@ int func_802F1B00(short *box)
     second = 0;
     saved = field_802C1900;
     field_802C1900 = field_802C19C8;
-    result = func_800665D0(box, SCALE(field_801AE460[2].x) - 20,
+    result = strike_overlaps_encounter_region(box, SCALE(field_801AE460[2].x) - 20,
                            SCALE(field_801AE460[1].x) - 30, SCALE(field_801AE460[1].y), 0);
     field_802C1900 = saved;
     if (result == 0x4000) {
         second = 1;
         field_802C1900 = field_802C19C8;
-        result = func_800665D0(box, SCALE(field_801AE460[0].x) + 40,
+        result = strike_overlaps_encounter_region(box, SCALE(field_801AE460[0].x) + 40,
                                SCALE(field_801AE460[0].x), SCALE(field_801AE460[0].y), 0);
         field_802C1900 = saved;
         if (result == 0x4000)

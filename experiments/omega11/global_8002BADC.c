@@ -40,7 +40,8 @@ extern int field_802E83D8, field_802C1BA0;
 extern u16 field_802ECD88;
 extern int func_8002E1FC(Controller *, u16 *);
 extern void emit_particles_at_snapshot(void), func_8004E3F0(void);
-extern int func_80066A84(short *), func_8006C370(short *), func_802F1B00(short *);
+/* Only the Bridge member of this overlay address has been reviewed. */
+extern int overlay_target_802F1B00(short *);
 extern void normal_from_three_points(int *, int *, int *, short *);
 extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
@@ -283,9 +284,9 @@ int func_8002BADC(Strike *hit, u16 query)
         }
         return 0x8000;
     }
-    if (field_8009A8D8 && func_80066A84((short *)hit) == 0x8000) return 0x8000;
-    if (field_8009A8DC && func_8006C370((short *)hit) == 0x8000) return 0x8000;
-    if (field_802C0C80 && func_802F1B00((short *)hit) == 0x8000) return 0x8000;
+    if (field_8009A8D8 && earth_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (field_8009A8DC && encounter_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (field_802C0C80 && overlay_target_802F1B00((short *)hit) == 0x8000) return 0x8000;
     for (i = 0; i < 3; i++) {
         target = controller_find_masked(i + 2, 0xFFFF);
         if (!target) {

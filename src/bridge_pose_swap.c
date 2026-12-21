@@ -1,11 +1,10 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 
-typedef struct { int words[18]; } Pose;
 extern byte *field_80112014;
 extern int *field_802C1A00[], *field_802E82A0[];
-extern Pose *field_802ECD70;
 
-void func_8006FFC8(void)
+void bridge_swap_encounter_parts(void)
 {
     /* Keep the two distinct temporaries in the original copy-out registers. */
     register int tmp __asm__("$5");
@@ -13,9 +12,9 @@ void func_8006FFC8(void)
     byte *scratch = field_80112014;
     int *first, *second;
 
-    __builtin_memcpy(scratch, &field_802ECD70[9], sizeof(Pose));
-    __builtin_memcpy(&field_802ECD70[9], &field_802ECD70[31], sizeof(Pose));
-    __builtin_memcpy(&field_802ECD70[31], scratch, sizeof(Pose));
+    __builtin_memcpy(scratch, &field_802ECD70[9], sizeof(EncounterPose));
+    __builtin_memcpy(&field_802ECD70[9], &field_802ECD70[31], sizeof(EncounterPose));
+    __builtin_memcpy(&field_802ECD70[31], scratch, sizeof(EncounterPose));
     first = field_802C1A00[0];
     second = field_802E82A0[0];
     tmp = first[9];

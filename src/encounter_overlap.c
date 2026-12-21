@@ -1,11 +1,12 @@
 #include "encounter_boxes.h"
+#include "contact_bounds.h"
 
 /* The 802E727A view starts at box +2. The other alias preserves the
  * second load of the actor pointer before the final facing test. */
 extern short field_802E727A[];
 extern Actor *encounter_actor_reload;
 
-int func_800665D0(short *rect, int x1, int x2, int y, int height)
+int strike_overlaps_encounter_region(short *rect, int x1, int x2, int y, int height)
 {
     Corner low, high;
     Corner other_low, other_high;

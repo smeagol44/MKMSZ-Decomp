@@ -1,16 +1,11 @@
-#include "action_calls.h"
 #include "damage.h"
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} ThrowView;
-extern ThrowView *field_8010BCA0;
+#include "action_calls.h"
+#include "encounter_pose.h"
 extern Actor *field_802C1900;
 extern Controller *field_800C11CC;
 extern int field_802E829C;
-extern int D_800A4C38;
+extern EncounterRegion D_800A4C38;
 extern void func_8004EF08(void);
-extern int func_800672B0(void), func_80066EB0(int *);
 extern void func_80067CD0(int, int);
 void func_8006A1F4(void)
 {
@@ -20,11 +15,11 @@ void func_8006A1F4(void)
     damage = 0x19;
     func_80067CD0(field_802E829C, 0xA);
     stream = (u32 *)g_current_controller->stream;
-    field_8010BCA0->field44 = 0;
+    field_8010BCA0->frame = 0;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 13)) && frame < 17 &&
-            func_80066EB0(&D_800A4C38) == 0x8000) {
+            earth_test_pose_region(&D_800A4C38) == 0x8000) {
             controller_apply_damage(g_player_controller, &damage);
             x = field_802C1900->x;
             g_player_controller->saved_entry = func_8004EF08;

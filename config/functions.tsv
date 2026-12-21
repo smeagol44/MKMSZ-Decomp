@@ -1092,7 +1092,7 @@ start	end	unit	name	status	compiler	scope
 80032D28	80032E9C	segment_wp_80032d28	func_80032D28	match	gcc	global
 8003E170	8003E2B4	segment_wp_8003e170	func_8003E170	match	gcc	global
 802F360C	802F3698	wind_wp_802f360c	func_802F360C	match	gcc	overlay_wind
-80066EB0	80066F94	segment_wp_80066eb0	func_80066EB0	match	gcc	global
+80066EB0	80066F94	segment_wp_80066eb0	earth_test_pose_region	match	gcc	global
 800316AC	80031724	segment_wp_800316ac	animation_advance_counted	match	gcc	global
 8002B08C	8002B0D4	segment_wp_8002b08c	func_8002B08C	match	gcc	global
 8002B194	8002B1C0	segment_wp_8002b194	linked_block_input_test	match	gcc	global
@@ -1116,7 +1116,7 @@ start	end	unit	name	status	compiler	scope
 8001D474	8001D520	segment_wp_8001d474	func_8001D474	match	gcc	global
 8006352C	8006363C	segment_wp_8006352c	func_8006352C	match	gcc	global
 8001D3F0	8001D474	segment_wp_8001d3f0	func_8001D3F0	match	gcc	global
-802F1664	802F1768	bridge_wp_802f1664	func_802F1664	match	gcc	overlay_bridge
+802F1664	802F1768	bridge_wp_802f1664	bridge_test_pose_region	match	gcc	overlay_bridge
 802F13BC	802F1538	bridge_wp_802f13bc	func_802F13BC	match	gcc	overlay_bridge
 802F1D70	802F1E00	bridge_wp_802f1d70	func_802F1D70	match	gcc	overlay_bridge
 802F1538	802F1664	bridge_wp_802f1538	func_802F1538	match	gcc	overlay_bridge
@@ -1178,7 +1178,7 @@ start	end	unit	name	status	compiler	scope
 80067C34	80067CD0	segment_wp_80067c34	func_80067C34	match	gcc	global
 8006CBAC	8006CD24	segment_wp_8006cbac	func_8006CBAC	match	gcc	global
 8006CA38	8006CBAC	segment_wp_8006ca38	func_8006CA38	match	gcc	global
-8006C954	8006CA38	segment_wp_8006c954	func_8006C954	match	gcc	global
+8006C954	8006CA38	segment_wp_8006c954	encounter_test_pose_region	match	gcc	global
 80044874	80044964	segment_wp_80044874	func_80044874	match	gcc	global
 80072584	80072644	segment_wp_80072584	use_eye	match	gcc	global
 80044964	80044AF8	segment_wp_80044964	model_request_floor_and_xy_quads	match	gcc	global
@@ -1407,7 +1407,7 @@ start	end	unit	name	status	compiler	scope
 80046834	800469B0	segment_wp_80046834	func_80046834	match	gcc	global
 8004BB64	8004BD28	segment_wp_8004bb64	func_8004BB64	match	gcc	global
 80028A24	80028BF4	segment_wp_80028a24	animation_run_variant_effect	match	gcc	global
-8006A354	8006A548	segment_wp_8006a354	func_8006A354	match	gcc	global
+8006A354	8006A548	segment_wp_8006a354	encounter_play_turn	match	gcc	global
 80030400	8003044C	segment_wp_80030400	func_80030400	match	gcc	global
 80040224	80040380	segment_wp_80040224	func_80040224	match	gcc	global
 8000BC54	8000BE08	segment_wp_8000bc54	func_8000BC54	match	gcc	global
@@ -1808,7 +1808,7 @@ start	end	unit	name	status	compiler	scope
 80034458	80034498	segment_wp_80034458	func_80034458	match	gcc	global
 800385A0	8003868C	segment_wp_800385a0	watch_player_fall	match	gcc	global
 8003BAF0	8003BE94	segment_wp_8003baf0	view_blend_process	match	gcc	global
-802F1B00	802F1D70	bridge_contact	func_802F1B00	match	gcc	overlay_bridge
+802F1B00	802F1D70	bridge_contact	bridge_process_pose_strike	match	gcc	overlay_bridge
 800749E8	80074D90	panel_bar	draw_inventory_health_bar	match	gcc	global
 8007DA60	8007DC28	audio_8007DA60	audio_apply_settings	match	ido	global
 8007CC04	8007CCA0	audio_8007CC04	audio_read_rom_blocking	match	ido	global
@@ -1882,9 +1882,9 @@ start	end	unit	name	status	compiler	scope
 80087AD8	80087D14	audio_80087AD8	wess_select_voice	match	ido	global
 80087D14	80087E94	audio_80087D14	wess_note_on	match	ido	global
 802EECF8	802EF0AC	earth_encounter_gate	earth_run_encounter_gate	match	gcc	overlay_earth
-80066A84	80066EB0	earth_contact	func_80066A84	match	gcc	global
-8006FFC8	800701D8	bridge_pose_swap	func_8006FFC8	match	gcc	global
-8006C370	8006C954	encounter_contact	func_8006C370	match	gcc	global
+80066A84	80066EB0	earth_contact	earth_process_pose_strike	match	gcc	global
+8006FFC8	800701D8	bridge_pose_swap	bridge_swap_encounter_parts	match	gcc	global
+8006C370	8006C954	encounter_contact	encounter_process_pose_strike	match	gcc	global
 80063748	80063A5C	actor_culling	actor_cull_outside_view	match	gcc	global
 80086688	8008694C	audio_80086688	wess_initialize_voice_driver	match	ido	global
 80085B10	80085B6C	audio_80085B10	wess_track_return	match	ido	global
@@ -1952,9 +1952,9 @@ start	end	unit	name	status	compiler	scope
 80092D20	80092E20	audio_80092D20	synth_pull_output	match	gcc	global
 802F111C	802F1A40	prison_gates	prison_update_gate_panels	match	gcc	overlay_prison
 8001CA88	8001D1BC	glyph_text	glyph_draw_aligned_text	match	gcc	global
-800672B0	80067754	encounter_pose	func_800672B0	match	gcc	global
-80067754	80067BF4	encounter_pose	func_80067754	match	gcc	global
-800665D0	80066A84	encounter_overlap	func_800665D0	match	gcc	global
+800672B0	80067754	encounter_pose	encounter_pose_step_forward	match	gcc	global
+80067754	80067BF4	encounter_pose	encounter_pose_step_reverse	match	gcc	global
+800665D0	80066A84	encounter_overlap	strike_overlaps_encounter_region	match	gcc	global
 8009290C	80092A7C	audio_8009290C	synth_load_delay_ring	match	gcc	global
 80092A7C	80092BEC	audio_80092A7C	synth_save_delay_ring	match	gcc	global
 80092BEC	80092C88	audio_80092BEC	synth_filter_delay	match	gcc	global

@@ -98,9 +98,9 @@ remain separate checks.
 | global/80063E70 | [scene_publish_layer_offsets](../src/segment_wp_80063e70.c) | `s=$4` | Allocation. Destination for the volatile stage read even though its result is discarded. |
 | global/80065668 | [func_80065668](../src/debug_opponent.c) | `payload=$2 idx=$4 offset=$3` | Allocation. Keep entry index, byte offset and payload distinct. |
 | global/80065E00 | [decode_fighter_image_blocks](../src/fighter_decoder.c) | `temp=$2` | Allocation. Reuse v0 for block count and stride arithmetic. |
-| global/800665D0 | [func_800665D0](../src/encounter_overlap.c) | `other=$4 offset=$2` | Allocation. Other actor and signed X offset for box endpoints. |
-| global/800672B0 | [func_800672B0](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Forward step. Retain stream pointers and count across pose decoding. |
-| global/80067754 | [func_80067754](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Reverse step. Preserve the same header, mask and output register reuse. |
+| global/800665D0 | [strike_overlaps_encounter_region](../src/encounter_overlap.c) | `other=$4 offset=$2` | Allocation. Other actor and signed X offset for box endpoints. |
+| global/800672B0 | [encounter_pose_step_forward](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Forward step. Retain stream pointers and count across pose decoding. |
+| global/80067754 | [encounter_pose_step_reverse](../src/encounter_pose.c) | `step_pose×1 ctl=$3 header=$7 mask=$9 actor=$8 second=$4 data=$7 count_reg=$6 bit=$8 out=$9 volatile::"r"(header) volatile::"r"(base) volatile::"r"(count_reg) volatile::"r"(p)` | Lifetime. Reverse step. Preserve the same header, mask and output register reuse. |
 | global/80067DF0 | [func_80067DF0](../src/earth_approach.c) | `approach=$2 previous=$16 :"=r"(previous)` | State. 80068174 can compare s0 before the first step. |
 | global/80069A20 | [func_80069A20](../src/earth_grab.c) | `reverse=$17` | Allocation. Reverse flag in both loop delay slots. |
 | global/8006A594 | [func_8006A594](../src/scene_pushes.c) | `action=$2` | Allocation. Load the action constant into v0 in the facing branch delay slot. No incoming state. |
@@ -108,7 +108,7 @@ remain separate checks.
 | global/8006DCD4 | [func_8006DCD4](../src/encounter_walk.c) | `previous=$17 :"=r"(previous)` | State. 8006DE5C and 8006DE78 can test s1 before stepping. |
 | global/8006EB8C | [func_8006EB8C](../src/bridge_encounter_attacks.c) | `seed1=$17 seed4=$20 volatile:"=r"(seed1),"=r"(seed4)` | State. Pulse and tick inherit s1 and s4 after 80067CD0. |
 | global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |
-| global/8006FFC8 | [func_8006FFC8](../src/bridge_pose_swap.c) | `tmp=$5 other=$4` | Allocation. Two distinct copy-out temporaries for swaps of entries 9 and 31. |
+| global/8006FFC8 | [bridge_swap_encounter_parts](../src/bridge_pose_swap.c) | `tmp=$5 other=$4` | Allocation. Two distinct copy-out temporaries for swaps of entries 9 and 31. |
 | global/80074084 | [text_width](../src/text.c) | `c=$7` | Allocation. Prevent the character and total exchanging registers. |
 | global/800786C0 | [save_draw_list](../src/save_list.c) | `name=$19 saved=$22 :"=r"(name):"r"(saved):"memory"` | State. Retain s3 on an unknown first stage. The ID vector in s6 and memory clobber keep the caller saves in order. |
 | global/8007A430 | [func_8007A430](../src/stage_save.c) | `name=$18 :"=r"(name)` | State. Paths outside normal stage cases retain the dispatcher's s2 as name. |

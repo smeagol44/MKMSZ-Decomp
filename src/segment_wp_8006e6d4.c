@@ -1,15 +1,10 @@
-#include "action_calls.h"
 #include "damage.h"
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} Record44;
-extern Record44 *field_802ECD70;
+#include "action_calls.h"
+#include "encounter_pose.h"
 extern Actor *field_802C1900;
 extern int field_802C1AB8;
-extern byte D_800A4D80[];
+extern EncounterRegion D_800A4D80[];
 extern void D_8004F280(void);
-extern int func_800672B0(void), func_8006C954(byte *, int);
 extern void func_80067CD0(int, int);
 void func_8006E6D4(void)
 {
@@ -19,11 +14,11 @@ void func_8006E6D4(void)
     damage = 16;
     func_80067CD0(field_802C1AB8, 8);
     stream = (u32 *)g_current_controller->stream;
-    field_802ECD70->field44 = 0;
+    field_802ECD70->frame = 0;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 14)) && frame < 17 &&
-            func_8006C954(D_800A4D80, 0) == 0x8000) {
+            encounter_test_pose_region(D_800A4D80, 0) == 0x8000) {
             controller_apply_damage(g_player_controller, &damage);
             triggered = 1;
             g_player_controller->args[6] = field_802C1900->x;

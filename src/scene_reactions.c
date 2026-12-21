@@ -1,14 +1,9 @@
-#include "action_calls.h"
 #include "damage.h"
-
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} Record44;
+#include "action_calls.h"
+#include "encounter_pose.h"
 
 extern int field_800BF358, field_802C1928, field_802C1AB8;
 extern Actor *field_802C1900;
-extern Record44 *field_802ECD70;
 
 extern int func_80015F80(unsigned int n);
 extern int func_800343E8(void);
@@ -19,9 +14,8 @@ extern void func_80067CD0(byte *, int);
 extern void func_8006E2E0(void), func_8006E42C(void), func_8006E578(void), func_8006E6D4(void);
 extern void func_8006E82C(void), func_8006EA34(void), func_8006EB8C(void), func_8006EEEC(void);
 
-extern int field_800A4D98[];
+extern EncounterRegion field_800A4D98[];
 extern void D_8004F468(void), func_8004F7F8(void);
-extern int func_800672B0(void), func_80067754(void), func_8006C954(int *, short);
 
 /* Phase 2 selects the alternate frame step. The repeated frame check is in stock. */
 void func_8006E82C(void)
@@ -33,19 +27,19 @@ void func_8006E82C(void)
 
     func_80067CD0((byte *)field_802C1AB8, 11);
     stream = (u32 *)g_current_controller->stream;
-    field_802ECD70->field44 = 0;
+    field_802ECD70->frame = 0;
     do {
         if (phase == 2) {
-            frame = func_80067754();
+            frame = encounter_pose_step_reverse();
             if (frame == 13) phase = 0;
         } else {
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if ((phase == 1) & (frame == 18)) phase = 2;
         }
         if (((!triggered) & (frame >= 13)) && frame < 19) {
-            int *index = field_800A4D98;
-            if (!(field_802C1900->render & 0x10)) index += 6;
-            if (func_8006C954(index, 1) == 0x8000) {
+            EncounterRegion *region = field_800A4D98;
+            if (!(field_802C1900->render & 0x10)) region++;
+            if (encounter_test_pose_region(region, 1) == 0x8000) {
                 g_player_controller->args[6] = field_802C1900->x;
                 if (g_player_controller->field6B2) {
                     damage = 16;
@@ -100,7 +94,7 @@ void func_8006F1CC(void)
 
     if (g_current_controller->action == 0x305 && (u16)func_800343E8() == 0x8000) {
         func_80067CD0((byte *)field_802C1AB8, 2);
-        field_802ECD70->field44 = 6;
+        field_802ECD70->frame = 6;
         func_80067BF4();
     }
     g_current_controller->action = 0x100;

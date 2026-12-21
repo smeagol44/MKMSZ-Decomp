@@ -1,13 +1,9 @@
-#include "action_calls.h"
 #include "damage.h"
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} BridgeView;
-extern BridgeView *field_801AE460;
+#include "action_calls.h"
+#include "encounter_pose.h"
 extern byte field_800A132A;
-extern int bridge_802F2214, bridge_802F2138;
-extern int func_800672B0(void), func_802F1664(int *, int);
+extern int bridge_802F2214;
+extern EncounterRegion bridge_802F2138;
 extern void func_80067CD0(int, int), reaction_uppercut_launch(void);
 void func_802F1270(void)
 {
@@ -17,11 +13,11 @@ void func_802F1270(void)
     damage = 16;
     func_80067CD0(bridge_802F2214, 5);
     stream = (u32 *)g_current_controller->stream;
-    field_801AE460->field44 = 0;
+    field_801AE460->frame = 0;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 5)) && frame < 9 &&
-            func_802F1664(&bridge_802F2138, 0) == 0x8000) {
+            bridge_test_pose_region(&bridge_802F2138, 0) == 0x8000) {
             controller_apply_damage(g_player_controller, &damage);
             field_800A132A = 1;
             triggered = 1;

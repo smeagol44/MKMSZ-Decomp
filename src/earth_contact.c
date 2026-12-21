@@ -1,19 +1,12 @@
 #include "action_calls.h"
-
-typedef struct {
-    byte pad0[0x2C];
-    int x, y;
-    byte pad34[0x10];
-    int frame;
-} Pose;
+#include "contact_bounds.h"
+#include "encounter_pose.h"
 
 extern short field_800ED938;
 extern Controller *field_800C11CC, *earth_controller_reload;
-extern Pose *field_8010BCA0;
 extern Actor *field_802C1900;
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern int func_800665D0(short *, int, int, int, int);
 extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
 extern void earth_check_throw_window(void), func_8006B45C(void);
 
@@ -44,13 +37,13 @@ extern void earth_check_throw_window(void), func_8006B45C(void);
     } \
     install_action(field_800C11CC, entry)
 
-int func_80066A84(short *rect)
+int earth_process_pose_strike(short *rect)
 {
     int sound, second;
 
     g_player_controller->field63C = player_actor;
     g_player_controller->field640 = g_current_controller;
-    if (func_800665D0(rect, -10, -10, (int)((u32)field_8010BCA0[1].y * 0xE0) >> 9, 20) == 0x4000)
+    if (strike_overlaps_encounter_region(rect, -10, -10, (int)((u32)field_8010BCA0[1].y * 0xE0) >> 9, 20) == 0x4000)
         return 0x4000;
     if (field_800ED938 && ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215)))
         return 0x4000;

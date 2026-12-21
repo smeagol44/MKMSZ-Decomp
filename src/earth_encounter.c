@@ -1,10 +1,10 @@
 #include "resource_calls.h"
+#include "encounter_pose.h"
 #include "action_calls.h"
 #include "restart.h"
 
 /* Local halfword views for the Earth encounter. The stock stores to actor
  * +88 and +8A are separate. Player +EC receives a signed -3. */
-typedef struct { byte pad[0x44]; int frame; } Pose;
 typedef struct { byte pad[0x88]; short sx, sy; } ActorScale;
 typedef struct { byte pad[0xEC]; short fieldEC; } ActorEC;
 extern short D_800C25A2;
@@ -15,7 +15,6 @@ extern int field_8009A8D8;
 extern int field_8009F714;
 extern Controller *field_800C11CC;
 extern short field_800C255A;
-extern Pose *field_8010BCA0;
 extern byte *field_801114F0;
 extern Controller *field_801AE548;
 extern short field_802C184C;

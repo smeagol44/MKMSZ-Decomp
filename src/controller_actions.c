@@ -1,5 +1,6 @@
-#include "actors.h"
 #include "paired_animation.h"
+#include "actors.h"
+#include "encounter_pose.h"
 
 extern void controller_wait(int), animation_play_phase(u16), animation_select_second_phase(int);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
@@ -9,7 +10,7 @@ extern void func_80032734(Controller *, Actor *, int), func_80053A4C(int, int);
 extern void func_80054038(void), func_8005480C(u16, u16);
 extern void animation_step_secondary_at_word(u16, short), func_800328FC(Actor *);
 extern void func_800320A4(void);
-extern int func_80055FBC(void), func_80067754(void);
+extern int func_80055FBC(void);
 extern u32 field_802E7230, field_802C0CE8;
 
 void func_80051EB0(void)
@@ -97,7 +98,7 @@ void func_80067BF4(void)
 {
     int value;
     do {
-        value = func_80067754();
+        value = encounter_pose_step_reverse();
         controller_wait(2);
     } while (value >= 2);
 }

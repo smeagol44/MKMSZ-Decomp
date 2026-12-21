@@ -1,8 +1,8 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 #include "restart.h"
 #include "resource_calls.h"
 
-typedef struct { byte pad[0x44]; int frame; } Pose;
 typedef struct { byte pad[0x88]; short sx, sy; } ActorScale;
 
 extern int D_800BF280;
@@ -25,7 +25,6 @@ extern short field_802C1AB0;
 extern byte *field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
-extern Pose *field_802ECD70;
 extern void func_80002DA8(int *p);
 extern void func_8000D8DC(void);
 extern int func_800343E8(void);
@@ -33,7 +32,6 @@ extern void launch_texture_groups(int);
 extern void func_80063BB4(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
-extern int func_800672B0(void);
 extern void func_80067BF4(void);
 extern void func_80067C34(void);
 extern void func_80067CD0(byte *base, int index);
@@ -105,19 +103,19 @@ void func_8006F9EC(void)
         field_802C1900->fieldAE = 0x400;
         field_802ECD70->frame = 0;
         func_80067CD0(field_802C1AB8, 4);
-        func_800672B0();
+        encounter_pose_step_forward();
         func_80067C34();
         field_802ECD70->frame = 0;
         func_80067CD0(field_802C1AB8, 0);
         func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
         for (i = 0; i < 15; i++) {
-            func_800672B0();
+            encounter_pose_step_forward();
             controller_wait(4);
         }
         field_802ECD70->frame = 0;
         func_80067CD0(field_802C1AB8, 2);
         while ((field_802C1900->z > 1) | (frame != 37)) {
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if ((frame == 17) | (frame == 33)) {
                 func_80064C18(0x208, 0, func_80065200(field_802C1900->x));
                 func_80064C18(0x22D, 0, func_80065200(field_802C1900->x));

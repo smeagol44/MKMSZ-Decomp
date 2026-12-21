@@ -100,12 +100,12 @@ static __inline__ int step_pose(int reverse)
     return frame;
 }
 
-int func_800672B0(void)
+int encounter_pose_step_forward(void)
 {
     return step_pose(0);
 }
 
-int func_80067754(void)
+int encounter_pose_step_reverse(void)
 {
     return step_pose(1);
 }

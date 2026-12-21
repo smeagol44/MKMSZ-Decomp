@@ -1,10 +1,8 @@
 #ifndef EARTH_ANCHOR_H
 #define EARTH_ANCHOR_H
+#include "encounter_pose.h"
 #include "actors.h"
 
-typedef struct { byte pad[0x2C]; int x, y; byte pad34[0x10]; int frame; } Pose;
-
-extern Pose *field_8010BCA0;
 extern Actor *field_802C1900;
 
 static __inline__ int anchor_delta(int direction)

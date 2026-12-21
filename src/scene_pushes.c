@@ -1,21 +1,14 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 #include "restart.h"
 extern short field_800C11BE, field_802C1AB0, field_802E8298;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
-extern int func_800343E8(void), func_800672B0(void);
+extern int func_800343E8(void);
 extern signed char func_80065200(int);
 extern void func_80067CD0(int, int), func_8006C27C(int);
 extern void func_8006E15C(short), func_8006F528(void), func_8006F588(void);
 extern int field_800BF358, field_802C1928, field_802C1AB8;
-/* Only these words of the two scene records are touched here. */
-typedef struct {
-    byte pad[0x44];
-    int field44;
-    byte pad48[0x30];
-    int field78;
-} Record44;
-extern Record44 *field_802ECD70;
 
 /* Stream words here are little-endian. */
 #define SWAP32(x)                                                                             \
@@ -48,10 +41,10 @@ void func_8006CD58(void)
         gameplay_sfx_wrapper(0x14, 0, func_80065200(field_802C1900->x));
         gameplay_sfx_wrapper(0x209, 0, func_80065200(field_802C1900->x));
         func_80067CD0(field_802C1AB8, 6);
-        field_802ECD70->field44 = 0;
+        field_802ECD70->frame = 0;
         stream = g_current_controller->stream;
         do {
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if (frame < 11) {
                 int x = field_802C1900->x + step;
                 if (field_800BF358 - 0xDC00 < x && x < field_802C1928 + 0xDC00)
@@ -67,8 +60,7 @@ void func_8006CD58(void)
 extern Controller *field_800C11CC;
 extern u16 field_800A5F54[];
 extern short field_802C184C;
-extern int field_802E829C, func_8006A354(void);
-extern Record44 *field_8010BCA0;
+extern int field_802E829C;
 extern void func_8006A548(void), func_80067D18(void), func_80067DF0(void), func_8006881C(void);
 
 void func_8006A594(void)
@@ -78,14 +70,14 @@ void func_8006A594(void)
         register int action __asm__("$2") = 0x300;
         g_current_controller->action = action;
         func_80067CD0(field_802E829C, 3);
-        field_8010BCA0->field44 = 0;
+        field_8010BCA0->frame = 0;
         if ((short)field_800A5F54[field_802C1900->field78] >> 1 < (short)field_800C11CC->field654)
             field_802C184C = 0;
-        if (!func_8006A354()) func_8006A548();
+        if (!encounter_play_turn()) func_8006A548();
         RESUME_WITH_TARGET(func_8006A594);
     }
     while (field_800C11CC->args[0] || g_player_controller->action == 0x502) {
-        func_800672B0();
+        encounter_pose_step_forward();
         field_800C11CC->args[0]--;
         controller_wait(4);
     }
@@ -97,7 +89,7 @@ void func_8006A594(void)
 extern int field_8009A8D8;
 extern int actor_bottom_fixed(Actor *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define SCENE_FLOOR() ((((field_8010BCA0->field78 * 0xE0 >> 8 << 8) + field_802C1900->y) >> 8) + 0xC4)
+#define SCENE_FLOOR() ((((field_8010BCA0[1].y * 0xE0 >> 8 << 8) + field_802C1900->y) >> 8) + 0xC4)
 
 void func_8006A798(void)
 {

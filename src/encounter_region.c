@@ -17,7 +17,7 @@ extern int actor_top_pixels(Actor *a);
         contact_inset_horizontal(&left, &right, width, STRIKE_INSET_X); \
     }
 
-int player_overlaps_encounter_region(int *region, int x, int y)
+int player_overlaps_encounter_region(EncounterRegion *region, int x, int y)
 {
     ContactPointYX left, right;
     int width;
@@ -47,18 +47,18 @@ int player_overlaps_encounter_region(int *region, int x, int y)
 
     field_802C1758.x = x;
     if (!(field_802C1900->render & 0x10))
-        field_802C1758.x += (u32)region[5];
+        field_802C1758.x += (u32)region->x_when_unflipped;
     field_802C1758.y = y;
     field_802C1758.z = field_802C1900->z >> 8;
-    low.p.x = field_802C1758.x + (u32)region[1] * 2;
-    low.p.y = field_802C1758.y + (u32)region[2] * 2 + 0xD8;
-    high.p.x = field_802C1758.x + (u32)region[3] * 2;
-    high.p.y = field_802C1758.y + (u32)region[4] * 2 + 0xD8;
-    field_80111DD0.x0 = region[1];
-    field_80111DD0.y0 = (u32)region[2] + 0x6C;
+    low.p.x = field_802C1758.x + (u32)region->x0 * 2;
+    low.p.y = field_802C1758.y + (u32)region->y0 * 2 + 0xD8;
+    high.p.x = field_802C1758.x + (u32)region->x1 * 2;
+    high.p.y = field_802C1758.y + (u32)region->y1 * 2 + 0xD8;
+    field_80111DD0.x0 = region->x0;
+    field_80111DD0.y0 = (u32)region->y0 + 0x6C;
     field_80111DD0.z0 = 0;
-    field_80111DD0.x1 = region[3];
-    field_80111DD0.y1 = (u32)region[4] + 0x6C;
+    field_80111DD0.x1 = region->x1;
+    field_80111DD0.y1 = (u32)region->y1 + 0x6C;
     field_80111DD0.z1 = 0;
     if ((int)right.x < low.p.x || (int)right.y < low.p.y ||
         (int)left.x > high.p.x || (int)left.y > high.p.y)

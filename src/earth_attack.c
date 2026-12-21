@@ -1,16 +1,14 @@
-#include "action_calls.h"
 #include "damage.h"
+#include "action_calls.h"
+#include "encounter_pose.h"
 #include "stage_sound.h"
 
-typedef struct { byte pad[0x44]; int frame; } Pose;
-extern Pose *field_8010BCA0;
 extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
 extern void camera_shake_single_tick(void);
 extern void func_8004E6A8(void);
 extern signed char func_80065200(int x);
-extern int func_800672B0(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_8006BCD0(void);
 /* The resident call selects the Earth overlay's proximity test on the
@@ -103,7 +101,7 @@ void func_80069164(void)
     field_800ED938 = 1;
     field_8010BCA0->frame = 0;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (frame == 28) {
             /* 80037CA0 uses this word as a sentinel. Restore the scene
              * actor before taking the next animation step. */

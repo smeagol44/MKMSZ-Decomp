@@ -118,6 +118,94 @@ Actions 0x210 and 0x215 skip both insets, widening this to −40 through
 48. One-unit outside controls miss on each side. The first pass
 publishes pixel-space offsets while the second drives the overlap test.
 
+## From encounter streams to contact
+
+The [scene object layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
+and [Earth analysis](omega2-earth.md) can be connected through an active
+object table. In this mode actor +7C points at 0x48-byte objects. See
+[src/encounter_pose.h](../src/encounter_pose.h) for the partial view.
+Follow the assignments in stage_start.c, stage_start_w1.c,
+bridge_action_start.c and fortress_start.c. The various routes have distinct
+active table slots. A read at table +78 in scene_pushes.c is part 1's Y.
+Resident 8006FFC8 swaps **whole objects** 9 and 31 in the shared table
+along with two corresponding companion words. A double swap restores all
+three arrays in the probe. The companion words remain opaque.
+
+The controller retains a different pointer at +6E4. Selector 80067CD0
+reads a little-endian offset from the file and publishes the resulting
+stream there. Its callers still mix pointer and integer declarations.
+The first two little-endian words give the part count and frame limit N.
+Each record at `stream + 8 + 18 * (part * N + frame)` carries nine
+10-bit sign-magnitude coefficients followed at +12 by three signed
+little-endian halfwords. The two decoders 800672B0 and 80067754 write
+coefficients times 16 to object +18 and expanded XYZ to +2C through +34.
+Only object zero supplies and receives the frame at +44. The probe
+independently decodes each record, checks all parts, and guards +2A,
++38 and subsequent +44 words. Keep this format separate from the
+32-byte records in scene_playback.h.
+
+### Reversal across a wait
+
+The fixed-direction loops 80067C34 and 80067BF4 wait two ticks after each
+update, finishing at frame >= N−1 forward or < 2 backward. The turn routine
+8006A354 checks facing again after a wait. If it reverses at frame 1,
+the decrement produces zero and **the decoder substitutes N**. For all
+but the last part that selects the next part's frame zero. The last part
+consumes 18 bytes past the nominal stream, still inside the same file in
+all three cases. The following offset table entry establishes how much
+of that read belongs to the next stream, including its header.
+
+| Turn caller | File | Selector | Parts | N | Gap in bytes | Bytes in next stream |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| global 8006A594 | 50 | 3 | 15 | 58 | 0 | 18 |
+| global 8006F588 | 54 | 3 | 15 | 35 | 2 | 16 |
+| overlay_bridge 802F059C | 2D | 10 | 19 | 33 | 2 | 16 |
+
+The test runs stock dispatch 80028610 with one encounter controller,
+zero extra ticks, injected actor state and the shared path's sound
+services replaced. With encounter X zero and facing bit 0x10 clear,
+start player X at −55, −54 or −53 in units of X shifted right by eight.
+Give the player the 0x90000 velocity used by actor_start_run through
+8002B1EC. Two stock movement slices advance X by 27 each. At −1 the
+five dispatches produce frames 1, 1, 2, 2, 3. At equality or +1 they
+produce 1, 1, N, N, N−1. The memory watch sees exactly the 18 additional
+bytes read on the third dispatch and no writes there. Setting controller
++6BC bit zero makes 800343E8 compare signed actor +E0 instead. With
+−1 versus zero there, crossing in X alone keeps the forward sequence.
+
+This demonstrates a scheduler and stream interaction under supplied
+conditions. Stage positioning, player dispatch, separation, barriers,
+actual +6BC mode and visible effects still require a gameplay trace.
+Preserve the backing file extent and wrap behavior. Splitting these
+streams into separately bounded arrays or clamping the index can change
+the pose on an original execution path.
+
+### Two contact directions
+
+Four wrappers of 80066F94 select the part from region word zero, scale
+its translation, round down before applying facing to X and add it to
+the actor position. The probe captures their arguments at the overlap
+boundary for both facings and an asymmetric negative Y offset.
+
+| Wrapper | Scale over 256 | Action 0x503 |
+| --- | --- | --- |
+| global 80066EB0 | 0xE0 | Skip |
+| global 8006C954 | 0x70 | Skip unless forced |
+| overlay_bridge 802F1664 | 0x80 | Skip unless forced |
+| overlay_fortress 802ED478 | Signed actor halfword +88 | No gate |
+
+Bridge temporarily replaces 802C1900 with the actor from 802C19C8 and
+restores it even on a skip. In the opposite direction 80066A84, 8006C370
+and Bridge 802F1B00 use 800665D0 to check a strike against encounter
+regions. The shared route gates geometry on zero Z. All three publish
+player controller +63C = player actor and +640 = current controller
+even on a miss. Tests distinguish the current and encounter controllers
+and exercise a miss and a zero-health hit with service substitutions.
+The full response matrix remains open. Preserve the arithmetic order
+in 800665D0. It doubles terms before scaling and subtracts height once.
+Doubling the bounds published by the other path can give different
+edges.
+
 ## Excluded strike reconstruction
 
 | Workbench comparison | Omega XII | Omega XIII | Stock |
@@ -167,6 +255,7 @@ Run from the repository root after setting the native compiler environment.
 ```sh
 python3 tools/trace_contact_bounds.py "$ROM" --compare
 python3 tools/trace_fire_freeze.py "$ROM" --compare
+python3 tools/trace_encounter_pose.py "$ROM"
 python3 tools/trial.py "$ROM" combat decisions encounter_region segment_wp_8002b194 \
     segment_wp_80034888 segment_wp_80034f80 bridge_wp_802f1664 fortress_wp_802ed478 \
     segment_wp_80066eb0 segment_wp_8006c954
@@ -184,3 +273,22 @@ It uses the stock Fire setup and service substitutions described by
 [the existing harness](../tools/trace_fire_freeze.py). The new cases run
 without stubbing collision, transformations, face tests or block helpers.
 No original bytes, assets or extracted tables are needed in the repository.
+
+## One region, four projection paths
+
+The source audit found that 80069DBC and 8006B2BC in the resident
+program saw 800A4C80 as a scalar and an array respectively. Follow the
+record through 80066EB0. The first word chooses a 0x48-byte pose part.
+[The shared test](../src/encounter_region.c) consumes **five more words**
+via the same pointer. Its two corners use double the local offsets and
+a Y bias of 216. It adds the last word to projected X only with render
+bit 0x10 clear. Earth, the shared encounter, Bridge and Fortress use
+different pose tables and scales but pass this same layout.
+
+Two independent consumers fix the stride at 24. 8006EA34 advances from
+800A4DC8 by that distance on the non-12 selection. 8006E82C advances
+from 800A4D98 when render bit 0x10 is clear. [EncounterRegion](../src/contact_bounds.h)
+keeps these as single-record steps. The 0x18 input, 0x48 pose destination
+and the four signed halfwords accepted by the strike test are separate
+formats. This establishes the local reader contract without asserting
+that every table in a scene is live or interchangeable.
