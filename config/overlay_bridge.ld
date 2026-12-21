@@ -1,7 +1,7 @@
 bridge_records = 0x802F1EA8;
 bridge_802F2138 = 0x802F2138;
 bridge_802F2214 = 0x802F2214;
-func_802F1664 = 0x802F1664;
+bridge_test_pose_region = 0x802F1664;
 bridge_802F2228 = 0x802F2228;
 D_802C19C8 = 0x802C19C8;
 D_802E729C = 0x802E729C;
@@ -38,7 +38,7 @@ field_802F20A4 = 0x802F20A4;
 field_802F220E = 0x802F220E;
 field_802F2218 = 0x802F2218;
 field_802F1E28 = 0x802F1E28;
-func_800665D0 = 0x800665D0;
+strike_overlaps_encounter_region = 0x800665D0;
 field_802F2150 = 0x802F2150;
 field_802F2168 = 0x802F2168;
 field_802F20EC = 0x802F20EC;

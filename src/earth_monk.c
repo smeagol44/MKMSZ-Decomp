@@ -125,14 +125,14 @@ void earth_run_flying_monk(void)
                     if (sounding <= 0) {
                         int slot;
                         signed char pan;
-                        sound.params.kind = 0;
+                        sound.trigger.flags = 0;
                         pan = func_80064FA4();
                         slot = variant + 0xB4;
-                        func_80064EC8(sounding + slot, variant + 3,
-                                      pan, &sound.params);
+                        sfx_play_tagged(sounding + slot, variant + 3,
+                                      pan, &sound.trigger);
                         sounding++;
                     } else {
-                        sound.params.field5 = func_80064FA4();
+                        sound.trigger.pan = func_80064FA4();
                         wess_queue_tag_update(variant + 3, &sound);
                     }
                 } else if (sounding) {

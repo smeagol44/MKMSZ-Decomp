@@ -1,13 +1,14 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
 #include "action_view.h"
-extern void func_80047160(u16, int, int, int, int, int *, int), texture_release(int);
+extern void texture_release(int);
 extern u16 func_8002BA04(int, u16);
 void func_80040224(void)
 {
     int texture;
     int i;
     int state;
-    func_80047160(g_current_controller->actor->field78, 13, 0x72, 0x8C, 0x78, &texture, 0x57A30);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 13, 0x72, 0x8C, 0x78, &texture, 0x57A30);
     state = 0x4000;
     if (g_current_controller->args[1] == 0x10)
         g_current_controller->actor->x -= 0x5000;

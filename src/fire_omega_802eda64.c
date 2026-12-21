@@ -48,8 +48,8 @@ void func_802EDA64(void)
     record = g_current_controller->args[2];
     slot = g_current_controller->args[3];
     controller_wait(12);
-    func_80064EC8(0x17B, slot + 0x20, 0, &sound.params);
-    sound.params.field4 = 0;
+    sfx_play_tagged(0x17B, slot + 0x20, 0, &sound.trigger);
+    sound.trigger.level = 0;
     wess_queue_tag_update(slot + 0x20, &sound);
     phase = *offset;
     step = g_current_controller->args[1];
@@ -72,8 +72,8 @@ void func_802EDA64(void)
         if (distance > 127)
             distance = 127;
         distance = 127 - distance;
-        sound.params.field5 = func_800650EC(x);
-        sound.params.field4 = distance;
+        sound.trigger.pan = func_800650EC(x);
+        sound.trigger.level = distance;
         wess_queue_tag_update(slot + 0x20, &sound);
         FLOOR.y = phase + baseY;
         field_802E729C[record].y = FLOOR.y + 0x3F;

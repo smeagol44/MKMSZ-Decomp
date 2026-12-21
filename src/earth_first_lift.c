@@ -1,6 +1,8 @@
 #include "action_calls.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
+#include "earth_regions.h"
+#include "scene_block.h"
 
 extern int actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
@@ -21,23 +23,10 @@ extern Actor *earth_player_reload;
 extern StageSound field_80111EB8;
 
 typedef struct {
-    byte pad0[0x2C];
-    int x, y, z;
-    u16 field38;
-    byte pad3A[0xA];
-    int index;
-} Region;
-typedef struct {
-    int x, y;
-    byte pad8[0x34];
-} Record3C;
-typedef struct {
     byte pad0[0x42];
     u16 field42;
     byte pad44[0x74];
 } ViewB8;
-extern Region *field_80111FF8;
-extern Record3C *field_802E729C;
 extern ViewB8 *field_80111FF0, D_80111530[];
 
 #define PLATFORM field_80111FF8[0x54]
@@ -61,7 +50,7 @@ extern ViewB8 *field_80111FF0, D_80111530[];
 void earth_run_first_lift(void)
 {
     int i, top, floor, gap, delta;
-    field_80111FF8[0x390].index = 0;
+    field_80111FF8[0x390].frame = 0;
     scene_advance_frame(0x390);
     if ((short)g_stage_selector >= 3) {
         scene_trigger[1].active = 1;
@@ -96,11 +85,11 @@ void earth_run_first_lift(void)
     g_current_controller->args[7] = 60;
     controller_clone_alloc(0x53, earth_cycle_wall_spikes);
     controller_clone_alloc(0x15, earth_open_first_award_gate);
-    field_80111EB8.params.kind = 0;
-    func_80064EC8(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.params);
+    field_80111EB8.trigger.flags = 0;
+    sfx_play_tagged(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.trigger);
     for (i = 0; i < 0x433 && !(stage_awards & 1); i++) {
         MOVE_PAIR(5);
-        field_80111EB8.params.field5 = func_800650EC(PLATFORM.x);
+        field_80111EB8.trigger.pan = func_800650EC(PLATFORM.x);
         wess_queue_tag_update(10, &field_80111EB8);
         if (!g_player_controller->field6B0 && OVERLAP) {
             top = PLAYER_TOP;

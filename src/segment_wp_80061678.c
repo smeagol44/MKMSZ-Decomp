@@ -1,16 +1,15 @@
+#include "draw_brightness.h"
 #include "actors.h"
 void controller_exit_current(void);
 void controller_wait(int ticks);
-void func_800615D8(short v);
-extern u16 field_800C1F80[];
-void func_80061678(void)
+void stage_fade_in(void)
 {
     int i;
-    func_800615D8(0);
+    draw_set_brightness(0);
     for (;;) {
-        for (i = 0; i < 0x241; i++) {
-            if (field_800C1F80[i] < 0x80)
-                field_800C1F80[i] += 8;
+        for (i = 0; i < BRIGHTNESS_COUNT; i++) {
+            if (field_800C1F80[i] < BRIGHTNESS_FULL)
+                field_800C1F80[i] += BRIGHTNESS_STEP;
             else
                 controller_exit_current();
         }

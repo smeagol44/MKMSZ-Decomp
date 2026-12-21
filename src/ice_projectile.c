@@ -1,9 +1,9 @@
+#include "floor_search.h"
 #include "action_calls.h"
 #include "restart.h"
 
 extern short field_80111F98;
 extern byte *field_80291C10;
-extern int func_8004B71C(int width, int x, int y);
 extern void func_8004BB64(void);
 extern int func_8004CC50(Actor *actor, u16 arg);
 extern void projectile_remove_actor_and_exit(Actor *actor);
@@ -37,7 +37,7 @@ void func_8004B82C(void)
                 target = x - 290;
             else
                 target = x + 290;
-            floor = func_8004B71C(48, target, g_current_controller->actor->y >> 8);
+            floor = find_floor_by_span(48, target, g_current_controller->actor->y >> 8);
             if (floor != -1) {
                 g_current_controller->arg0 = floor;
                 controller_clone_alloc(0x15, func_8005F6D0);

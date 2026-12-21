@@ -1,0 +1,49 @@
+kind	identifier	source	evidence	contract
+type	PadDevice	src/pad_device.h	docs/omega13-audio.md	Prefix common to setup and pulse requests at 802C1888. Extent beyond byte 0x65 is unknown.
+field	PadDevice.queue	src/pad_device.h	docs/omega13-audio.md	Setup writes the caller queue at offset four. Both transfer waits reload it.
+field	PadDevice.channel	src/pad_device.h	docs/omega13-audio.md	The word at offset eight selects a 64-byte command and the byte displacement into the reply. All observed game setups supply zero.
+field	PadDevice.bank	src/pad_device.h	docs/omega13-audio.md	Setup records 0x80 at byte 0x65 before sending the same repeated value to block 0x400.
+type	PulsePacket	src/pad_motor.h	docs/omega13-audio.md	Forty-byte pack and unpack copy with one byte of trailing padding outside the wire payload.
+field	PulsePacket.address	src/pad_motor.h	docs/omega13-audio.md	The big-endian halfword at offset four joins 0xC000 with the stock address CRC for block 0x600.
+field	PulsePacket.incoming	src/pad_motor.h	docs/omega13-audio.md	The request asks for one reply byte. Bits seven and six of the response length byte take precedence over the CRC.
+field	PulsePacket.bytes	src/pad_motor.h	docs/omega13-audio.md	The 32 bytes from offset six carry repeated 01 or 00 for the two worker phases.
+field	PulsePacket.crc	src/pad_motor.h	docs/omega13-audio.md	The byte at offset 38 starts at FF and must read back EB on start or zero on stop.
+signature	pad_probe_once	src/io_8008B430.c	docs/omega13-audio.md	Queue, response mask and four port records. Returns the read transfer result on first use and zero thereafter.
+signature	pad_prepare_pulses	src/io_8008D2F0.c	docs/omega13-audio.md	Queue, device prefix and channel yield the status forwarded by the temporary-stack probe.
+signature	pad_start_pulse	src/io_8008D160.c	docs/omega13-audio.md	The worker passes a device pointer and ignores the returned port or CRC status.
+signature	pad_stop_pulse	src/io_8008CFD0.c	docs/omega13-audio.md	Cancellation and the worker pass a device pointer and ignore the returned port or CRC status.
+type	SoundDescriptor	src/stage_sound.h	docs/omega13-audio.md	Ten-byte table entry used by the constructors, stop, status and level helpers.
+field	SoundDescriptor.sequence	src/stage_sound.h	docs/omega13-audio.md	The first halfword indexes the event table and identifies the sequence for status and stop.
+field	SoundDescriptor.primary	src/stage_sound.h	docs/omega13-audio.md	The attenuator reads a halfword at +2 and uses its signed low result byte. The constructors read only the level at +3.
+field	SoundDescriptor.levelRange	src/stage_sound.h	docs/omega13-audio.md	The first variation limit at +4 is zero in all 564 stock rows.
+field	SoundDescriptor.baseBend	src/stage_sound.h	docs/omega13-audio.md	The +6 halfword is added to the second variation and stored at trigger +8.
+field	SoundDescriptor.bendRange	src/stage_sound.h	docs/omega13-audio.md	The +8 halfword supplies the pitch bend variation limit.
+type	SoundTrigger	src/stage_sound.h	docs/omega13-audio.md	Twelve-byte trigger prefix through control 15, allowing the stage view to distinguish setup from transport.
+type	StageSound	src/stage_sound.h	docs/omega13-audio.md	The full twenty bytes are copied on a tag update even if the setup helper wrote only eight.
+field	SoundTrigger.flags	src/stage_sound.h	docs/omega13-audio.md	The descriptor constructors write a new mask selecting only level, pan and bend.
+field	SoundTrigger.level	src/stage_sound.h	docs/omega13-audio.md	The constructor's computed byte at +4 is also the value replaced by Fire distance updates.
+field	SoundTrigger.pan	src/stage_sound.h	docs/omega13-audio.md	The third argument is stored as a byte at +5 and copied to track pan on setup.
+field	SoundTrigger.pitchBend	src/stage_sound.h	docs/omega13-audio.md	The signed halfword at +8 is selected by the same flag in descriptor construction and track setup.
+field	SoundTrigger.control15	src/stage_sound.h	docs/omega13-audio.md	The +11 byte survives construction but loses its override when the prior 0x100 mask becomes 0x0B.
+signature	sfx_play_tagged	src/segment_wp_80064ec8.c	docs/omega13-audio.md	Descriptor index, tag, pan and a writable record. The same address goes to WESS through the fourth constructor argument and fifth slot-claim argument.
+signature	sfx_play_at_level	src/segment_wp_80064dd0.c	docs/omega13-audio.md	The fourth word here is a level value. The trigger resides at the shared address.
+signature	sfx_attenuate_level	src/segment_wp_80065318.c	docs/omega13-audio.md	The caller sign-extends the low byte and passes it as the explicit level at 80036C6C.
+signature	sfx_descriptor_level	src/sequence_actions.c	docs/omega13-audio.md	The signed byte result is used in scaled comparisons at 8003B6B8 and later calls.
+type	PadId	src/pad_device.h	docs/omega13-audio.md	The two stack candidates are 32-byte records. The first 28 bytes participate in both checksums.
+field	PadId.flags	src/pad_device.h	docs/omega13-audio.md	Bit zero of the halfword at +24 selects whether repair is necessary. Its absence after repair returns 11.
+field	PadId.banks	src/pad_device.h	docs/omega13-audio.md	The byte at offset 26 feeds both the page and block calculations.
+field	PadDevice.id	src/pad_device.h	docs/omega13-audio.md	The selected 32-byte record is copied to device offset 12 before the block-seven request.
+field	PadDevice.label	src/pad_device.h	docs/omega13-audio.md	The block-seven read writes to device offset 44.
+field	PadDevice.firstPage	src/pad_device.h	docs/omega13-audio.md	The first usable page at +0x60 is three plus twice the bank count.
+field	PadDevice.directoryBlock	src/pad_device.h	docs/omega13-audio.md	The first directory block is eight plus sixteen times the bank count.
+signature	pad_open_pak	src/io_8008CB60.c	docs/omega13-audio.md	Queue, device and channel are supplied by the first borrowed-stack wrapper. Result 2 triggers a recursive retry there.
+signature	pad_probe_port	src/io_8008CED0.c	docs/omega13-audio.md	Queue and zero-based port select one of four status records. The caller owns SI access.
+type	PakPage	src/io_8008C260.c	docs/omega13-audio.md	The big-endian page halfword is compared as a unit and split into high bank and low page index.
+type	PakEntry	src/io_8008C260.c	docs/omega13-audio.md	The directory read and optional publication use the same 32-byte entry.
+type	PakInode	src/io_8008C260.c	docs/omega13-audio.md	One 256-byte table of successor halfwords per bank is cached locally.
+field	PakEntry.first	src/io_8008C260.c	docs/omega13-audio.md	The page at byte six must pass both combined and component bounds before the first transfer.
+field	PakEntry.flags	src/io_8008C260.c	docs/omega13-audio.md	Bit one at byte eight permits reads and is set in the directory after a first successful mode-one write.
+field	PadDevice.mirrorBlock	src/pad_device.h	docs/omega13-audio.md	The resident inode read refreshes the mirror at this block plus eight times the inode bank.
+signature	pad_transfer_file	src/io_8008C260.c	docs/omega13-audio.md	The four register arguments supply device, file index, mode byte and byte offset. Size and the data pointer are the next two o32 words.
+signature	pak_read_save_image	src/segment_wp_80001d08.c	docs/omega13-audio.md	The second pointer supplies the file number. Mode zero reads 64 blocks into the third argument.
+signature	pak_write_save_image	src/segment_wp_80001ed8.c	docs/omega13-audio.md	The second pointer supplies the file number. Mode one writes 64 blocks from the third argument.

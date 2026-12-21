@@ -1,6 +1,7 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
+#include "paired_animation.h"
 #include "experience.h"
 extern void func_80052700(int threshold);
 extern void func_800541D4(void);
@@ -29,7 +30,7 @@ extern void func_80052E40(void);
 extern u16 field_802E82B0;
 extern void animation_seek_before_terminator(void);
 extern void func_800532F8(void);
-extern void func_800316AC(int, int);
+
 extern void func_80055E34(void);
 extern int func_80031DDC(Controller *);
 extern void func_8005ED88(void);
@@ -40,12 +41,9 @@ extern void func_800525E4(void);
 extern void func_800320A4(void);
 extern void func_8005ABD0(void);
 extern void actor_flip_facing(byte *actor);
-extern void func_8002B874(void);
-extern void func_800318E4(void);
+extern void actor_prioritize_current_draw(void);
+
 extern void func_8005B6BC(void);
-extern void func_8005BB30(int value);
-extern void func_8005BC54(u16 ticks);
-extern void func_8005BC8C(Actor *);
 
 void func_80050198(void)
 {
@@ -108,7 +106,7 @@ void func_800513AC(void)
     func_800328FC(g_current_controller->actor);
 }
 
-void func_80051450(void)
+void reaction_airborne_launch(void)
 {
     func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);
@@ -378,11 +376,11 @@ void func_80055730(void)
     func_800328FC(g_current_controller->actor);
 }
 
-void func_8005578C(void)
+void action_play_counted_sequence(void)
 {
     g_current_controller->action = 0x620;
     animation_select_stream(0U, 0x25);
-    func_800316AC(5, 0x10);
+    animation_advance_counted(5, 0x10);
     func_800328FC(g_current_controller->actor);
 }
 
@@ -703,24 +701,24 @@ void func_8005AE80(void)
     func_80057478(g_current_controller->actor);
     g_current_controller = controller;
     controller->actor = temp_s2;
-    func_8005BC8C(temp_s1);
+    throw_prepare_ground_pair(temp_s1);
     temp_v1 = field_802C194C->actor;
     temp_v1->flags |= 0x8000;
-    func_8005BC54(3U);
+    animation_play_throw_start(3U);
     controller_wait(3);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(8);
     temp_a0_2 = field_802C194C->actor;
     temp_a0_2->flags &= 0xFFFF7FFF;
-    func_8002B874();
-    func_800318E4();
+    actor_prioritize_current_draw();
+    animation_step_pair();
     controller_wait(4);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(4);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(4);
-    func_800318E4();
-    func_8005BB30((int) func_8005B6BC);
+    animation_step_pair();
+    throw_release_partner(func_8005B6BC);
     controller_wait(2);
     animation_advance((byte *) temp_s1);
     controller_wait(4);

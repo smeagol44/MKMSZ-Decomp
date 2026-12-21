@@ -1,28 +1,21 @@
 #include "action_calls.h"
-
-typedef struct {
-    byte pad0[0x2C];
-    int x, y;
-    byte pad34[0x10];
-    int frame;
-} Pose;
+#include "contact_bounds.h"
+#include "encounter_pose.h"
 
 extern short field_800ED938;
 extern Controller *field_800C11CC, *earth_controller_reload;
-extern Pose *field_8010BCA0;
 extern Actor *field_802C1900;
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern int func_800665D0(short *, int, int, int, int);
-extern void func_8006AC7C(int), func_8006AE4C(void), func_8006B118(void);
-extern void func_8006B2BC(void), func_8006B45C(void);
+extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
+extern void earth_check_throw_window(void), func_8006B45C(void);
 
 #define SOUND() \
     sound = func_80016008(500) == 0x8000 ? 3 : 4; \
     func_80064C18(sound, 0, func_80065200(field_802C1900->x))
 
 #define DIRECT() \
-    func_8006AC7C(1); \
+    earth_boss_apply_damage(1); \
     SOUND(); \
     second = 0xB0; \
     if (func_80016008(500) == 0x8000) second = 0xAF; \
@@ -33,7 +26,7 @@ extern void func_8006B2BC(void), func_8006B45C(void);
     if (field_800C11CC->action == 0x700) { \
         SOUND(); \
         if (field_8010BCA0->frame == 5) \
-            install_action(field_800C11CC, func_8006B2BC); \
+            install_action(field_800C11CC, earth_check_throw_window); \
         break; \
     }
 
@@ -44,13 +37,13 @@ extern void func_8006B2BC(void), func_8006B45C(void);
     } \
     install_action(field_800C11CC, entry)
 
-int func_80066A84(short *rect)
+int earth_process_pose_strike(short *rect)
 {
     int sound, second;
 
     g_player_controller->field63C = player_actor;
     g_player_controller->field640 = g_current_controller;
-    if (func_800665D0(rect, -10, -10, (int)((u32)field_8010BCA0[1].y * 0xE0) >> 9, 20) == 0x4000)
+    if (strike_overlaps_encounter_region(rect, -10, -10, (int)((u32)field_8010BCA0[1].y * 0xE0) >> 9, 20) == 0x4000)
         return 0x4000;
     if (field_800ED938 && ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215)))
         return 0x4000;
@@ -93,7 +86,7 @@ int func_80066A84(short *rect)
     case 0x10D:
     case 0x101:
         SOUND();
-        func_8006AC7C(1);
+        earth_boss_apply_damage(1);
         break;
     default:
         return 0x4000;

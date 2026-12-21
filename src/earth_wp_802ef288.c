@@ -1,9 +1,10 @@
-#include "actors.h"
-extern byte *field_800C2568;
+#include "trigger_switch.h"
 
-int func_802EF288(void)
+/* Shared with the resident Earth boss decisions. The slot 6 mechanism
+ * moves this floor with the four regions and three solid blocks. */
+int earth_player_near_lift_y(void)
 {
     int y = player_actor->y >> 8;
-    int t = *(int *)(field_800C2568 + 0x7EC);
-    return ((y - t) < 0 ? (t - y) : (y - t)) < 100;
+    int floor_y = field_800C2568[11].field4;
+    return (y - floor_y < 0 ? floor_y - y : y - floor_y) < 100;
 }

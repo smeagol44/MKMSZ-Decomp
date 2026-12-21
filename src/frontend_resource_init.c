@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "action_calls.h"
 extern int D_8009FBEC;
 extern int D_800BF2E0;
@@ -13,7 +14,6 @@ extern int field_8009A9D0;
 extern int field_8009F714;
 extern int field_8009F718;
 extern int field_8009FBF0;
-extern int field_800A1620;
 extern u16 field_800A5FA0;
 extern short field_800A5FAA;
 extern short field_800A5FAC;
@@ -91,7 +91,7 @@ void func_80016B10(void)
     field_802E72C8 = 0;
     field_800EEC1C = 0;
     field_800C11B2 = 0;
-    field_800A1620 = 0;
+    model_grid_gate = 0;
     field_800EEC1C = 0;
     field_802C1A04 = 0;
     field_8009FBF0 = 0;

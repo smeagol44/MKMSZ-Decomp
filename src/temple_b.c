@@ -1,3 +1,5 @@
+#include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "scene_trigger.h"
 /* Temple overlay functions. Struct views below cover only the observed
@@ -119,13 +121,11 @@ extern WallBox *field_802E729C;
 extern Record *field_80111FF0;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
-extern Controller *field_800A1620;
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), func_8004E904(void);
-extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern signed char func_80065200(int), func_800650EC(int);
 extern void temple_launch_five_effects(int);
 
@@ -162,7 +162,7 @@ static inline void push_back(Controller *pc, int x)
  * delay. Behaviour description is a hypothesis from the observed calls. */
 void func_802EFCC4(void)
 {
-    short ticks = (difficulty + 2) * 4;
+    u16 damage = (difficulty + 2) * 4;
     u32 delay;
     int hits = 0;
     int id = g_current_controller->args[6];
@@ -214,7 +214,7 @@ void func_802EFCC4(void)
             }
             for (n = 0; n < 4; n++) {
                 c = controller_find_masked(n + 2, 0xFFFF);
-                if (!c || field_800A1620 == c) continue;
+                if (!c || model_grid_gate == (u32)c) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (c->field69C) {
@@ -228,14 +228,14 @@ void func_802EFCC4(void)
                     ARG(1) = actor_right_fixed(c->actor);
                     ARG(2) = actor_top_fixed(c->actor);
                     ARG(3) = actor_bottom_fixed(c->actor);
-                    controller_clone_alloc(0x15, func_800604CC)->actor = c->actor;
+                    controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
                     gameplay_sfx_wrapper(0x1A, 0, func_80065200(c->actor->x));
                     field_801AE724[c->actor->fieldF8].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
                     mask |= 1 << n;
-                    func_8002E1FC(c, &ticks);
+                    controller_apply_damage(c, &damage);
                     PUSH_BACK(c);
                 }
             }
@@ -252,7 +252,7 @@ void func_802EFCC4(void)
                     ARG(1) = actor_right_fixed(player_actor);
                     ARG(2) = actor_top_fixed(player_actor);
                     ARG(3) = actor_bottom_fixed(player_actor);
-                    controller_clone_alloc(0x15, func_800604CC)->actor = player_actor;
+                    controller_clone_alloc(0x15, spawn_contact_burst)->actor = player_actor;
                     sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
                     half = sum >> 1;
                     field_800C11A0 = g_player_controller->floor_y;
@@ -276,7 +276,7 @@ void func_802EFCC4(void)
                     install_action(g_player_controller, func_80036824);
                     pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 } else if (!grabbed) {
-                    func_8002E1FC(g_player_controller, &ticks);
+                    controller_apply_damage(g_player_controller, &damage);
                     grabbed = 1;
                     PUSH_BACK(g_player_controller);
                 }

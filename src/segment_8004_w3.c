@@ -1,8 +1,9 @@
+#include "effect_spawn.h"
+#include "stage_sound.h"
 /* Task 8B W3: hand reconstructions in global code 0x80040000-0x8004FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
-extern void func_8002B874(void);
-extern void func_80047160(u16, int, int, int, int, int *, int);
+extern void actor_prioritize_current_draw(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void texture_release(int);
 extern int func_80035088(Actor *, int);
@@ -11,19 +12,18 @@ extern u16 field_802ECD88;
 
 extern short field_80111F98;
 extern int field_80111DB8, field_802E7E08, field_802C0FA4;
-extern int field_800A1600, field_800A1604;
+extern int mirror_frame_ticks, field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern int func_8002BA04(int, int);
 extern void animation_play_primary(u16, short);
-extern void func_80031208(byte *, int, int);
-extern void func_8004AB0C(void), func_80060A3C(void);
+extern void actor_apply_local_displacement(byte *, int, int);
+extern void model_launch_short_ice_quads(void), func_80060A3C(void);
 extern void func_8004B524(void);
 extern void func_8004B584(int, int, int, int);
 extern void func_8004B82C(void), func_8004BB64(void);
 extern void launch_staged_projectile(Process);
 extern void func_8004D1BC(int, int, int, Actor *);
-extern void func_80064EC8(int, int, signed char, void *);
 extern void wess_stop_sequence(int);
 extern int wess_tag_status(int);
 
@@ -61,7 +61,7 @@ extern void player_set_horizontal_velocity(byte *, int);
         goto fall;                                                          \
     }
 
-/* Observed: spawns an effect actor (func_80047160), sets horizontal velocity
+/* Observed: spawns an effect actor (spawn_effect_from_actor), sets horizontal velocity
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
  * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
@@ -77,9 +77,9 @@ void func_800413DC(void)
     Actor *mover;
     int hit, sel, off, vel, d;
 
-    func_80047160(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
+    spawn_effect_from_actor(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
     hit = 0x4000;
-    func_8002B874();
+    actor_prioritize_current_draw();
     g_current_controller->actor->flags |= 0x40;
     mover = g_current_controller->actor;
     if (mover->render & 0x10) {
@@ -156,7 +156,7 @@ done:
     controller_exit_current();
 }
 
-/* Observed: spawns an effect actor (func_80047160, texture slot returned via
+/* Observed: spawns an effect actor (spawn_effect_from_actor, texture slot returned via
  * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
  * until func_80035088(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
  * Every 8th frame plays cue 0x182; func_8004CF3C is polled until it reports
@@ -169,8 +169,8 @@ void func_80041E54(void)
     int texture;
     int i, tick, hit, dx, dphase;
 
-    func_80047160(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
-    func_8002B874();
+    spawn_effect_from_actor(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
+    actor_prioritize_current_draw();
     tick = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
@@ -292,7 +292,7 @@ done:
 
 /* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
  * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
- * others reset to 0) sets offsets, spawns func_80060A3C and func_8004AB0C
+ * others reset to 0) sets offsets, spawns func_80060A3C and model_launch_short_ice_quads
  * clones at the computed position, sets up the field648 actor, and runs a
  * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
@@ -351,14 +351,14 @@ void func_8004AB84(void)
     }
     if (wess_tag_status(7) == 3)
         wess_stop_sequence(7);
-    func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
+    sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
     saved_arg = g_current_controller->args[6];
     saved_stream = g_current_controller->stream;
     g_current_controller->stream = (byte *)0xF88;
     g_current_controller->args[6] = (u32)field_80291C10;
     g_current_controller->args[7] = 6;
     field_800A1604 = 0;
-    field_800A1600 = 2;
+    mirror_frame_ticks = 2;
     if (self->render & 0x10)
         field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - field_80111DB8;
     else
@@ -370,7 +370,7 @@ void func_8004AB84(void)
     ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
     controller_clone_alloc(0x100, func_80060A3C);
     g_current_controller->stream = saved_stream;
-    c = controller_clone_alloc(0x100, func_8004AB0C);
+    c = controller_clone_alloc(0x100, model_launch_short_ice_quads);
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;
@@ -408,7 +408,7 @@ void func_8004AB84(void)
         }
         break;
     }
-    func_80031208((byte *)g_current_controller->field648, dx, dy);
+    actor_apply_local_displacement((byte *)g_current_controller->field648, dx, dy);
     if (field_80111F98 == 0) {
         func_8004B584(7, 0x12, -0x48, 0x2D);
     } else {

@@ -24,3 +24,6 @@ extern int func_80004744(void);
 extern void func_80031FB4(u32), func_80049F90(Actor *), func_800533C8(void);
 extern void func_800534BC(void), func_80054158(void);
 extern void func_80005B50(void), func_80005ABC(void), func_8000B830(void);
+/* Reads +6F4..+708 as x1, x2, y1, y2, z, requested count.
+ * The optional record in +6E0 is sampled only for its halfword at +78. */
+extern void spawn_contact_burst(void);

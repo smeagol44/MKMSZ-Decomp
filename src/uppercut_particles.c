@@ -5,7 +5,7 @@ extern int D_8009FBEC;
 extern byte field_800B1808[];
 extern short field_800C11B2;
 extern int field_802C0FF0;
-extern void run_particle_emitter(void), func_800566AC(void), func_80056420(void);
+extern void run_particle_emitter(void), launch_uppercut_bursts(void), func_80056420(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern void wess_stop_tag(int);
@@ -34,7 +34,7 @@ void func_80056780(void)
         animation_select_stream(1, 7);
     }
     animation_advance((byte *)actor);
-    controller_clone_alloc(0x15, func_800566AC);
+    controller_clone_alloc(0x15, launch_uppercut_bursts);
     D_8009FBEC = 0;
     if (stage_id == 0) {
         x = actor->x >> 8;

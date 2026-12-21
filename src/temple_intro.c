@@ -62,7 +62,7 @@ void temple_play_intro(void)
         animation_rate_advance();
         controller_wait(2);
     }
-    func_80064EC8(0x43, 3, func_80064FA4(), &temple_intro_sound.params);
+    sfx_play_tagged(0x43, 3, func_80064FA4(), &temple_intro_sound.trigger);
     offset = *(u32 *)(field_80291C10 + 0xC);
     g_current_controller->stream = field_80291C10 + offset;
     animation_play_phase(2);

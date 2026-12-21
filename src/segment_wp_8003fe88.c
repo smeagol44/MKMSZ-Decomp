@@ -1,5 +1,5 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
-extern void func_80046F74(int, int, int, int, int, int *, int);
 extern int func_80015F80(int);
 extern void texture_release(int);
 
@@ -10,7 +10,7 @@ void func_8003FE88(void)
     c->arg0 = c->actor->x;
     c->records = (struct Pickup *)c->actor->y;
     c->args[0] = c->actor->z;
-    func_80046F74(12, 16, 20, 50, 58, &texture, 0x57AB4);
+    spawn_effect_from_args(12, 16, 20, 50, 58, &texture, 0x57AB4);
     switch (func_80015F80(4) - 1) {
     case 0: animation_select_stream(1, 16); break;
     case 1: animation_select_stream(1, 17); break;

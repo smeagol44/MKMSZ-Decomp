@@ -1,16 +1,5 @@
 #include "sequence.h"
-
-enum {
-    TRACK_PARAM_LEVEL = 0x001,
-    TRACK_PARAM_PAN = 0x002,
-    TRACK_PARAM_PATCH = 0x004,
-    TRACK_PARAM_BEND = 0x008,
-    TRACK_PARAM_SELECTOR = 0x010,
-    TRACK_PARAM_TEMPO = 0x020,
-    TRACK_PARAM_LIMIT = 0x040,
-    TRACK_PARAM_LOOP = 0x080,
-    TRACK_PARAM_CONTROL15 = 0x100
-};
+#include "track_flags.h"
 
 /* The same 20-byte payload as StageSound. The selector controls
  * field access here, not how many bytes the queue copies. */

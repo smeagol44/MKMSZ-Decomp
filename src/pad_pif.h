@@ -19,6 +19,7 @@ typedef struct {
 
 typedef union {
     unsigned words[16];
+    PadByte bytes[64];
     PadRead reads[8];
     PadStatus queries[8];
 } PadPif;

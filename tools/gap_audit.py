@@ -18,15 +18,17 @@ from restarts import report as restart_report
 NOTES = {
     ("global", "80025ED4"): "reserved:task14",
     ("global", "80056A8C"): "reserved:omega2",
-    ("global", "8002BADC"): "clone:omega12-collision",
-    ("global", "80059D6C"): "compiler:omega12-contact",
+    ("global", "8002BADC"): "compiler+clone:omega13-collision",
+    ("global", "80059D6C"): "compiler+owner:omega13-ice",
     ("global", "80044CB4"): "partner:omega12-contacts",
     ("global", "80047E10"): "partner:omega12-contacts",
     ("global", "80036964"): "replacement-actor:omega10-combat",
-    ("overlay_fire", "802EEF98"): "clone+sound:task13",
+    ("global", "800304C0"): "allocation:omega13-animation",
+    ("global", "80045A0C"): "partner:omega13-lifetime",
+    ("global", "80060A3C"): "allocation:omega13-companions",
+    ("overlay_earth", "802EF3F0"): "allocation:omega13-stages",
+    ("overlay_temple", "802EF6DC"): "allocation:omega13-stages",
     ("global", "8005A198"): "allocation:omega11-collision",
-    ("global", "800604CC"): "successor:omega11-process",
-    ("global", "80061700"): "compiler+owner:omega12-models",
     ("overlay_prison", "802F0754"): "allocation:omega10-prison",
     ("global", "80073588"): "shift:omega10-resident",
     ("global", "80080ADC"): "shift:omega2-parameters",
@@ -35,16 +37,17 @@ NOTES = {
     ("overlay_water", "802EFD78"): "allocation:omega11-water",
     ("overlay_wind", "802EFB68"): "division+clone:omega11-holds",
     ("global", "8006BE3C"): "allocation:omega11-holds",
-    ("overlay_earth", "802ED05C"): "allocation:omega",
-    ("overlay_earth", "802ED364"): "allocation:omega",
+    ("overlay_earth", "802ED05C"): "allocation:omega13-stages",
+    ("overlay_earth", "802ED364"): "allocation:omega13-stages",
 }
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",
              "80080D40": "sound"}
 
 
-def target_gap(total, exact):
+def target_gap(total, exact, goal=80):
+    require(isinstance(goal, int) and 1 <= goal <= 100, "invalid percentage")
     require(total % 4 == exact % 4 == 0 and 0 <= exact <= total, "invalid byte counts")
-    target = ((total * 80 + 399) // 400) * 4
+    target = ((total * goal + 399) // 400) * 4
     return target, max(0, target - exact)
 
 
@@ -165,7 +168,7 @@ def second_step(primary, sources):
             for key, kind in primary.items() if kind == "entry-review"}
 
 
-def audit(rom):
+def audit(rom, goal=80):
     snapshot = census(rom)
     require(snapshot == json.loads(Path("config/census.json").read_text()), "census drift")
     manifest = records()
@@ -229,9 +232,9 @@ def audit(rom):
     require(total == 811908, "denominator drift")
     require(fixed["exact"] == sum(int(r["end"], 16) - int(r["start"], 16)
                                   for r in manifest if r["status"] == "match"), "manifest drift")
-    target, delta = target_gap(total, fixed["exact"])
+    target, delta = target_gap(total, fixed["exact"], goal)
     print("Disjoint mapped bytes", dict(sorted(fixed.items())))
-    print(f"Manifest {fixed['exact']}/{total}, 80% threshold {target}, gap {delta}")
+    print(f"Manifest {fixed['exact']}/{total}, {goal}% threshold {target}, gap {delta}")
     first = fixed["anchored"] + fixed["contract-review"]
     print("First two review groups", first, "conditional step", fixed["conditional"],
           "combined", first + fixed["conditional"])
@@ -241,4 +244,6 @@ def audit(rom):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
-    audit(read_rom(parser.parse_args().rom))
+    parser.add_argument("--goal", type=int, default=80, help="whole percent, rounded up to an instruction")
+    args = parser.parse_args()
+    audit(read_rom(args.rom), args.goal)

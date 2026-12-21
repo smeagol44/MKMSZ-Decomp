@@ -20,11 +20,17 @@ typedef struct {
 } Path;
 typedef char check_path[sizeof(Path) == 0x270 ? 1 : -1];
 
+/* Attachment numbers at Actor +DC start at one. The byte at +E1 is
+ * the low byte of the integer part of the big-endian 16.16 parameter.
+ * Apply the bias after unsigned address arithmetic in the offset helper. */
+#define PATH_SEGMENT(a) (((byte *)(a))[0xE1])
+#define PATH_SCALE_BIAS (sizeof(Path) - 0x194)
+
 extern Path *field_802C0FA8;
-extern int func_80026D40(Path *, Actor *, Controller *, int);
-extern int func_8002732C(Path *, Actor *, Controller *, int);
+extern int path_try_attach_actor(Path *, Actor *, Controller *, int);
+extern int path_refine_actor_parameter(Path *, Actor *, Controller *, int);
 /* The frame loop retains the previous Y slot across inactive paths. */
-extern int func_80027878(int id, int pos, int speed, u32 *out,
+extern int path_evaluate_motion(int id, int pos, int speed, u32 *out,
                          int *outX, volatile int *outY, int *outZ, Actor *actor, PathTangent *tangent);
 
 #endif

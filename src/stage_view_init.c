@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "frame_camera.h"
 #include "matrix_ops.h"
 #include "action_calls.h"
@@ -15,7 +16,6 @@ extern int field_8009A9D0;
 extern int field_8009F718;
 extern short field_8009FBE8;
 extern signed char field_800A0320;
-extern int field_800A1620;
 extern u16 field_800A1694;
 extern u16 field_800A5FA0;
 extern byte field_800BF2E4;
@@ -74,7 +74,7 @@ void func_80016D1C(void)
     field_8009FC54 = 0;
     field_800BF308 = 0;
     field_800EEC1C = 0;
-    field_800A1620 = 0;
+    model_grid_gate = 0;
     field_800A1690 = 1;
     scheduler_mode = 0;
     field_8009A9D0 = 1;

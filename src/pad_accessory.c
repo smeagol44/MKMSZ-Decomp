@@ -1,8 +1,8 @@
 #include "pad_accessory.h"
+#include "pad_motor.h"
 #include "save_io.h"
 
 extern u32 arena_next_payload_peek(void);
-extern byte field_802C1888[];
 extern int field_800A0318;
 
 /* The pinned target uses SP itself, first in the controller's stack
@@ -46,7 +46,7 @@ int pad_probe_accessory(void)
         int pulse_status;
 
         BORROW_STACK();
-        pulse_status = pad_initialize_pulse_device(field_802C1888);
+        pulse_status = pad_initialize_pulse_device(&field_802C1888);
         RESTORE_STACK();
         if (!pulse_status) {
             field_800A0318 = 1;

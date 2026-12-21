@@ -1,9 +1,12 @@
 /* Excluded comparison draft. This is a model of the two branches of
- * 8002BADC. Field meanings, geometry and ABI remain under review.
- * In particular neither COLD_EFFECT allocation is proved non-null.
- * See docs/omega12-collision.md for the differential checks and limits. */
+ * 8002BADC. Field meanings, geometry and caller contracts remain under
+ * review. The two COLD_EFFECT requests can yield zero. Model the guest
+ * store attempts, including the first path's final branch delay slot.
+ * See docs/omega13-collision.md for differential checks and limits. */
 #include "action_calls.h"
 #include "matrix_ops.h"
+#include "target_access.h"
+#include "contact_bounds.h"
 
 typedef struct {
     short x, y, width, height;
@@ -12,13 +15,10 @@ typedef struct {
 typedef struct {
     int y, x;
 } Point;
-typedef struct {
-    u32 field0, field4;
-} PairView;
 /* On this big-endian target halves[3] is the low half of x. */
 typedef union {
     Point p;
-    PairView fields;
+    ContactPointYX fields;
     u16 halves[4];
 } BoundsPoint;
 /* Force a two-word local for GCC 2.7.2. Only the point member is used. */
@@ -26,10 +26,6 @@ typedef union {
     Point p;
     long long pair;
 } LocalPoint;
-typedef struct {
-    short normal[6][4];
-    int point[6][4];
-} Hull;
 typedef short Corner[4];
 typedef int Vertex[4];
 
@@ -42,19 +38,15 @@ extern short field_8010BCE8;
 extern byte field_802C0C80;
 extern int field_802E83D8, field_802C1BA0;
 extern u16 field_802ECD88;
-extern int func_8002E1FC(Controller *, u16 *), func_80034888(short *, int);
-/* Trial models the third argument loaded by 8002DD30. The maintained
- * callee in combat.c consumes only the first two arguments. */
-extern int func_80034964(Controller *, short *, u16);
+extern int func_8002E1FC(Controller *, u16 *);
 extern void emit_particles_at_snapshot(void), func_8004E3F0(void);
-extern int func_80066A84(short *), func_8006C370(short *), func_802F1B00(short *);
+/* Only the Bridge member of this overlay address has been reviewed. */
+extern int overlay_target_802F1B00(short *);
 extern void normal_from_three_points(int *, int *, int *, short *);
 extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void actor_clear_20(void), actor_clear_2000(void);
-extern void func_8002E2C0(PairView *, PairView *, short, u32);
-extern int func_80034F80(int *, Hull *);
 extern Transform field_800B8CC0;
 extern int field_802E71E8[3], field_802C1758[3];
 extern Corner field_802E7278[2], field_80111DD0[2];
@@ -63,7 +55,7 @@ extern Vertex field_800EEC30[9], field_800C1270[9];
 /* Slot 9 models the three translation stores after the eight corners
  * and their mean. The fourth word has no established role here. */
 extern Vertex field_802C1078[10], field_800EECD8[10];
-extern Hull field_80111F08, field_802C16C8;
+extern ContactHull field_80111F08, field_802C16C8;
 extern Controller *field_802909B4;
 extern Process field_800A1190[], field_800A1290[];
 extern Strike **field_800AF340[];
@@ -83,7 +75,8 @@ extern Strike **field_800AF340[];
     (h).point[i][1] = (v)[a][1];                                                                       \
     (h).point[i][2] = (v)[a][2]
 /* Empty input constraints below influence live ranges and reloads.
- * They consume initialized C values and emit no instructions. */
+ * They consume initialized C values and emit no instructions. GCC 2.7.2
+ * reloads both spilled Y values for unsigned doubling by shift. */
 #define ROTATE(c, v, i, publish)                                                                       \
     transform_current_point((c)[i], (v)[i], (publish) ? scratch_ptr : &scratch)
 #define VOLUME(actor, c, v, h, span, r, publish)                                                       \
@@ -100,22 +93,22 @@ extern Strike **field_800AF340[];
     if (extent < 0) extent = span##Hi.p.x - span##Lo.p.x;                                              \
     extent >>= 1;                                                                                      \
     if (publish) r = extent;                                                                           \
-    (c)[0][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[3][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[4][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[7][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[1][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[2][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[5][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[6][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[0][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[1][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[4][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[5][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[2][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[3][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[6][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[7][1] = span##Hi.p.y * 2;                                                                      \
+    (c)[0][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[3][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[4][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[7][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[1][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[2][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[5][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[6][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[0][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[1][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[4][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[5][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[2][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[3][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[6][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[7][1] = (u32)span##Hi.p.y << 1;                                                                \
     (c)[0][2] = -extent;                                                                               \
     (c)[1][2] = -extent;                                                                               \
     (c)[2][2] = -extent;                                                                               \
@@ -164,7 +157,7 @@ extern Strike **field_800AF340[];
         if (width < 0) width = firstPoint.p.x - lastPoint.p.x;                                         \
         if ((target)->actor->field78 == 0) width *= 2;                                                 \
     }                                                                                                  \
-    func_8002E2C0(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                           \
+    contact_inset_horizontal(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                \
     BODY_CENTER[0] = (target)->actor->x >> 8;                                                          \
     BODY_CENTER[1] = (target)->actor->y >> 8;                                                          \
     BODY_CENTER[2] = (target)->actor->z >> 8;                                                          \
@@ -180,7 +173,7 @@ extern Strike **field_800AF340[];
     bodyHi.p.y = BODY[1][1];                                                                           \
     {                                                                                                  \
         int x = source->x >> 8;                                                                        \
-        __asm__("" : : "r"(bodyLo.p.y), "r"(bodyHi.p.y) : "memory");                                   \
+        __asm__("" : : "r"(bodyLo.p.x), "r"(bodyHi.p.y) : "memory");                                   \
         BLOW_CENTER[0] = x;                                                                            \
     }                                                                                                  \
     BLOW_CENTER[1] = source->y >> 8;                                                                   \
@@ -204,12 +197,12 @@ extern Strike **field_800AF340[];
     CENTER(defense, 0);                                                                                \
     CENTER(defense, 1);                                                                                \
     CENTER(defense, 2)
-#define COLD_EFFECT(count)                                                                             \
+#define COLD_EFFECT(count, last_store)                                                                 \
     field_8010BCE8 = 0x145;                                                                            \
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);                                  \
-    child->field680 = count;                                                                           \
-    child->field684 = target;                                                                          \
-    child->field688 = -0x3C00
+    TARGET_AT(u32, child, 0x680) = count;                                                              \
+    TARGET_AT(Controller *, child, 0x684) = target;                                                    \
+    last_store(int, child, 0x688) = -0x3C00
 
 int func_8002BADC(Strike *hit, u16 query)
 {
@@ -246,12 +239,12 @@ int func_8002BADC(Strike *hit, u16 query)
         GEOMETRY(PLAYER, 0, field_800EEC30, field_800C1270);
         contact = 0;
         for (i = 0; i < 9; i++)
-            if (func_80034F80(field_800EEC30[i], &TH)) {
+            if (contact_hull_contains_xy(field_800EEC30[i], &TH)) {
                 contact = 1;
                 break;
             }
         for (i = 0; i < 9; i++)
-            if (func_80034F80(field_800C1270[i], &BH)) {
+            if (contact_hull_contains_xy(field_800C1270[i], &BH)) {
                 contact = 1;
                 break;
             }
@@ -266,7 +259,7 @@ int func_8002BADC(Strike *hit, u16 query)
         CURRENT->field63C = PLAYER->actor;
         CURRENT->field640 = PLAYER;
         PLAYER->field6C4 = CURRENT->action;
-        if ((u16)func_80034888(&variant, hit->flags) == 0x8000) {
+        if ((u16)strike_test_input_block(&variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
             field_802ECD88 = 1;
             if ((short)PLAYER->field654 - damage > 0) {
@@ -291,10 +284,9 @@ int func_8002BADC(Strike *hit, u16 query)
         }
         return 0x8000;
     }
-    if (field_8009A8D8 && func_80066A84((short *)hit) == 0x8000) return 0x8000;
-    if (field_8009A8DC && func_8006C370((short *)hit) == 0x8000) return 0x8000;
-    if (field_802C0C80 && func_802F1B00((short *)hit) == 0x8000) return 0x8000;
-    scratch_ptr = &scratch;
+    if (field_8009A8D8 && earth_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (field_8009A8DC && encounter_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
+    if (field_802C0C80 && overlay_target_802F1B00((short *)hit) == 0x8000) return 0x8000;
     for (i = 0; i < 3; i++) {
         target = controller_find_masked(i + 2, 0xFFFF);
         if (!target) {
@@ -311,6 +303,7 @@ int func_8002BADC(Strike *hit, u16 query)
                                          : player_actor->x < target->actor->x)
             continue;
         __asm__("" : : "r"(source) : "memory");
+        scratch_ptr = &scratch;
         GEOMETRY(target, 1, field_802C1078, field_800EECD8);
         contact = 0;
         dx = field_802C1078[8][0] - field_800EECD8[8][0];
@@ -320,12 +313,12 @@ int func_8002BADC(Strike *hit, u16 query)
         if (distance < 0x300000 && sqrt_unsigned_via_float(distance) < attack_radius + body_radius)
             contact = 1;
         for (j = 0; (j < 9) & !contact; j++)
-            if (func_80034F80(field_802C1078[j], &TH)) {
+            if (contact_hull_contains_xy(field_802C1078[j], &TH)) {
                 contact = 1;
                 break;
             }
         for (j = 0; (j < 9) & !contact; j++)
-            if (func_80034F80(field_800EECD8[j], &BH)) {
+            if (contact_hull_contains_xy(field_800EECD8[j], &BH)) {
                 contact = 1;
                 break;
             }
@@ -335,7 +328,7 @@ int func_8002BADC(Strike *hit, u16 query)
             continue;
         if (target->action == 0x610 && PLAYER->action == 0x1E) continue;
         if (target->actor->field78 == 12 && PLAYER->action == 0x1E) {
-            COLD_EFFECT(5);
+            COLD_EFFECT(5, TARGET_DELAY_SLOT_AT);
             continue;
         }
         if (target->action == 0x50B && PLAYER->action == 0x215) continue;
@@ -350,7 +343,7 @@ int func_8002BADC(Strike *hit, u16 query)
         target->field63C = PLAYER->actor;
         target->field640 = PLAYER;
         target->field6C4 = CURRENT->action;
-        if ((u16)func_80034964(target, &variant, hit->flags) == 0x8000) {
+        if ((u16)strike_test_action_block(target, &variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
             field_802ECD88 = 1;
             if (target->type == i + 0x50) {
@@ -371,19 +364,21 @@ int func_8002BADC(Strike *hit, u16 query)
             hits++;
         } else {
             damage = hit->damage >> 8;
-            if (!(target->actor->field78 == 29 && source->tag == 0x700 &&
-                  ((target->action != 0x21) & (target->action != 0x610)) &&
-                  (((int)source->field14 > 0 && target->actor->render & 16) ||
-                   ((int)source->field14 < 0 && !(target->actor->render & 16)))) &&
-                !(target->actor->field78 == 8 && target->action == 0x117) &&
+            if (target->actor->field78 == 29 && source->tag == 0x700 &&
+                ((target->action != 0x21) & (target->action != 0x610)) &&
+                (((int)source->field14 > 0 && target->actor->render & 16) ||
+                 ((int)source->field14 < 0 && !(target->actor->render & 16))))
+                goto skip_reaction;
+            if (!(target->actor->field78 == 8 && target->action == 0x117) &&
                 !(target->actor->field78 == 12 && source->tag == 0x700) &&
                 !(target->actor->field78 == 29 && target->actor->tag == 0x40)) {
                 actor_install_reaction((int)field_800A1190[hit->reaction >> 8], target);
                 func_8002E1FC(target, &damage);
                 award_scaled_experience(target, hit->xp >> 8);
             }
+skip_reaction:
             if (target->actor->field78 == 12 && source->tag == 0x700) {
-                COLD_EFFECT(8);
+                COLD_EFFECT(8, TARGET_AT);
             }
             hits++;
         }

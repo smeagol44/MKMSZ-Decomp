@@ -8,13 +8,15 @@ extern short D_800C25A2;
 extern void install_action(Controller *p, Process entry);
 extern void finish_earth_encounter(void);
 
-void func_8006AC7C(int amount)
+/* The action and facing-dependent X limit can preserve one hit point.
+ * Use the current controller to choose restart versus replacement. */
+void earth_boss_apply_damage(int amount)
 {
-    int d = amount * (6 - D_802E7DC8) >> 2;
+    int scaled = amount * (6 - D_802E7DC8) >> 2;
     u16 remaining;
     short limit;
-    if (d <= 0) d = 1;
-    remaining = field_800C11CC->field654 - d;
+    if (scaled <= 0) scaled = 1;
+    remaining = field_800C11CC->field654 - scaled;
     field_800C11CC->field654 = remaining;
     limit = (short)field_800A5F54[field_802C1900->field78] / 3;
     if ((short)remaining < limit) D_800C25A2 = 1;

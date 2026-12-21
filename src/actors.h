@@ -19,7 +19,7 @@ typedef struct Actor {
     struct Controller *field4;
     short draw_kind;
     byte padA[2];
-    int sprite_y; /* secondary sprite translation input only */
+    int sprite_y; /* floor sample for secondary sprite translation */
     u32 step, field14, phase; /* +14 is live X velocity in motion paths */
     byte pad1C[16];
     int x, y, z;
@@ -54,11 +54,13 @@ typedef struct Actor {
     short fieldB0;
     byte padB2[0x26];
     int fieldD8;
-    struct Pickup *fieldDC;
-    u32 fieldE0, fieldE4;
+    struct Pickup *fieldDC; /* one-based path number during spline motion */
+    u32 fieldE0, fieldE4; /* current and copied path parameters in that role */
     u32 fieldE8;
     u16 fieldEC;
-    byte padEE[10];
+    byte padEE[2];
+    u32 relative_placement; /* +F0 inhibits the path step-zero snap */
+    byte padF4[4];
     short fieldF8;
     u16 fieldFA;
     short fieldFC, fieldFE, field100;
@@ -81,7 +83,7 @@ typedef struct Controller {
     struct Controller *field640;
     struct Controller *field644;
     Actor *field648, *field64C;
-    void *field650;
+    Actor *companion; /* +650, paired frame and Eye effect */
     u16 field654;
     u16 field656, field658;
     byte pad65A[2];

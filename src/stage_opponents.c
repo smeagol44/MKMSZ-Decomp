@@ -1,16 +1,9 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 #include "restart.h"
 #include "resource_calls.h"
 
 typedef struct { u16 high, low; } Scale;
-typedef struct {
-    byte pad[0x30];
-    int field30;
-    byte pad34[4];
-    short field38;
-    byte pad3A[10];
-    int frame;
-} Part;
 
 extern u16 field_800A5F54[];
 extern int D_800BF280;
@@ -33,7 +26,6 @@ extern short field_802C1AB0;
 extern int field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
-extern Part *field_802ECD70;
 extern void func_8000D8DC(void);
 extern void func_80063BB4(void);
 extern void func_8006F588(void);
@@ -57,7 +49,7 @@ void func_800701D8(void)
     field_800EEB84 = field_802C0CE8;
     field_8009A8DC = 1;
     field_8009F714 = 4;
-    field_802ECD70[31].field30 += 0x4E20U;
+    field_802ECD70[31].y += 0x4E20U;
     field_800BF358 = field_802C1900->x - 0x10000U;
     field_802C1928 = field_802C1900->x + 0x10000U;
     if (controller_find_masked(0x18U, 0xFFFFU) == 0) {
@@ -99,7 +91,6 @@ void func_800701D8(void)
     RESUME_WITH_TARGET(func_8006F588);
 }
 
-extern int func_800672B0(void);
 extern void func_80067CD0(byte *, int);
 extern int field_802C0FF0;
 
@@ -139,14 +130,14 @@ void func_80070488(void)
     field_802ECD70->frame = 0;
     func_80067CD0((byte *)field_802C1AB8, 1);
     stream = (u32 *)g_current_controller->stream;
-    func_800672B0();
+    encounter_pose_step_forward();
     while (player_actor->x < 0x419CE0)
         controller_wait(2);
 
     i = 0;
     do {
         ++i;
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (i == 12)
             parent->arg0 = 0;
         controller_wait(2);
@@ -155,7 +146,7 @@ void func_80070488(void)
     g_current_controller->action = 0x303;
     func_80067CD0((byte *)field_802C1AB8, 0);
     for (;;) {
-        func_800672B0();
+        encounter_pose_step_forward();
         controller_wait(4);
     }
 }

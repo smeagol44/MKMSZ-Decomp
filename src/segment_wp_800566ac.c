@@ -1,11 +1,8 @@
-#include "actors.h"
-extern Controller *controller_clone_alloc(int type, Process entry);
-extern void controller_exit_current(void);
-extern void controller_wait(int ticks);
-extern void func_800604CC(void);
+#include "action_calls.h"
 extern short field_800A1614;
 
-void func_800566AC(void)
+/* The second burst samples the render bit before this process clears it. */
+void launch_uppercut_bursts(void)
 {
     Controller *c = g_current_controller;
     Actor *actor = c->actor;
@@ -23,10 +20,10 @@ void func_800566AC(void)
         c->arg0 = x;
     }
     g_current_controller->args[0] = g_current_controller->args[1] = actor->y + 0x5000;
-    controller_clone_alloc(0x15, func_800604CC);
+    controller_clone_alloc(0x15, spawn_contact_burst);
     controller_wait(2);
     field_800A1614 = 0x10;
-    controller_clone_alloc(0x15, func_800604CC);
+    controller_clone_alloc(0x15, spawn_contact_burst);
     controller_wait(2);
     field_800A1614 = 0;
     controller_exit_current();

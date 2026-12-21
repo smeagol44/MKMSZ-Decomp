@@ -2,7 +2,7 @@
 extern void func_80025230(void), animation_play_primary(u16, short), func_80053028(int, int, int, int);
 extern void func_800572C4(Actor *), func_80057478(Actor *), func_80057884(void),
     func_800579D4(void);
-extern void func_8005ED88(void), func_800546E8(void), func_800604CC(void);
+extern void func_8005ED88(void), func_800546E8(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int stage_id;
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
@@ -118,7 +118,7 @@ void func_8004F034(void)
     quarter >>= 2;
     g_current_controller->args[0] = actor_top_fixed(player_actor) + quarter;
     g_current_controller->args[1] = actor_bottom_fixed(player_actor) - quarter;
-    controller_clone_alloc(0x15, func_800604CC);
+    controller_clone_alloc(0x15, spawn_contact_burst);
     animation_select_stream(0, 0x1E);
     g_current_controller->stream += 12;
     animation_rate_init(1);

@@ -1,4 +1,5 @@
 #include "triples.h"
+#include "damage.h"
 #include "resource_calls.h"
 #include "earth_monk.h"
 
@@ -14,7 +15,6 @@ extern byte field_801AE580[];
 extern u16 g_stage_selector;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8000D8DC(void), camera_shake_single_tick(void), func_8004E904(void), run_particle_emitter(void);
-extern void func_8002E1FC(Controller *, short *);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
@@ -69,7 +69,7 @@ extern short field_802F5DD8[];
 
 void func_802F2038(void)
 {
-    short sp20;
+    u16 damage;
     int sp2C;
     int *tbl;
     int *r;
@@ -82,7 +82,7 @@ void func_802F2038(void)
 
     sp2C = 0;
     r = (int *)g_current_controller->args[6];
-    sp20 = (difficulty + 2) * 4;
+    damage = (difficulty + 2) * 4;
     if (r == field_802F5BBC || r == field_802F5BF4)
         controller_wait(0x3C);
     i = 3;
@@ -280,7 +280,7 @@ void func_802F2038(void)
                             }
                         } else {
                             g_player_controller->field6B2 = 1;
-                            func_8002E1FC(g_player_controller, &sp20);
+                            controller_apply_damage(g_player_controller, &damage);
                             g_player_controller->args[6] = field_800C2568[r[1]].field0 << 8;
                             dropped = 1;
                             g_player_controller->saved_entry = func_8004E904;

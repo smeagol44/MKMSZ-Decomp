@@ -1,0 +1,2 @@
+field_802F5D98 = 0x802F5D98;
+field_802F5D9C = 0x802F5D9C;

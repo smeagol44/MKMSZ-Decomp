@@ -9,7 +9,7 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
 extern byte *field_800C25B4;
 
-void func_80028A24(void)
+void animation_run_variant_effect(void)
 {
     int pal;
     int sel;

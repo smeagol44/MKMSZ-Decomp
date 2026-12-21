@@ -8,7 +8,7 @@ extern int func_80035088(Actor *a, int margin);
 extern void func_80045048(void);
 extern void func_80045104(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void texture_release(int id);
 
@@ -38,7 +38,7 @@ void func_800451B0(void)
             RESUME_WITH_TARGET(func_80045104);
         }
     }
-    func_80064D78(0x1CD);
+    sfx_stop_descriptor(0x1CD);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->texture102);
     controller_exit_current();

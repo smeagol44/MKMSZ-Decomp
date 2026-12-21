@@ -1,13 +1,6 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 
-typedef struct {
-    byte pad[0x2C];
-    int x, y;
-    byte pad34[0x10];
-    int frame;
-} Pose;
-
-extern Pose *field_8010BCA0;
 extern Controller *field_800C11CC;
 extern Actor *field_802C1900;
 extern byte *field_802E829C;
@@ -15,13 +8,10 @@ extern byte field_8009F988[];
 extern int field_802C0CE8;
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
-extern int func_80066EB0(int *region);
-extern int func_800672B0(void);
-extern int func_80067754(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_80069408(void);
-extern void func_80069730(void);
-extern int field_800A4C50[];
+extern void earth_player_throw_reaction(void);
+extern EncounterRegion field_800A4C50[];
 extern short field_802C1ACA;
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
@@ -41,13 +31,13 @@ void func_80069A20(void)
     field_8010BCA0->frame = 0;
     do {
         if (!reverse)
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
         else
-            frame = func_80067754();
+            frame = encounter_pose_step_reverse();
         if ((!caught) & (frame == 19))
             reverse = 1;
         if (((!caught) & (frame >= 15)) && frame < 19 &&
-            func_80066EB0(field_800A4C50) == 0x8000) {
+            earth_test_pose_region(field_800A4C50) == 0x8000) {
             reverse = 0;
             actor_set_input_map(player_actor, (int)field_8009F988);
             field_800BF308 = 1;
@@ -71,7 +61,7 @@ void func_80069A20(void)
         }
         if ((caught != 0) & (frame < 45)) {
             u32 offset, x;
-            /* Pose 14 supplies the same scaled anchor as the collision test.
+            /* EncounterPose 14 supplies the same scaled anchor as the collision test.
              * The throw stores both copies of each position. */
             player_actor->x = player_actor->field38 =
                 (offset = SCALED(field_8010BCA0[14].x), x = field_802C1900->x,
@@ -83,8 +73,8 @@ void func_80069A20(void)
                 player_actor->field4C += MIRRORED() ? -0x2AA : 0x2AA;
             if (frame == 44) {
                 g_player_controller->args[6] = 1;
-                g_player_controller->saved_entry = func_80069730;
-                actor_install_reaction((int)func_80069730, g_player_controller);
+                g_player_controller->saved_entry = earth_player_throw_reaction;
+                actor_install_reaction((int)earth_player_throw_reaction, g_player_controller);
             }
         }
         controller_wait(2);

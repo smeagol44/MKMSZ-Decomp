@@ -1,6 +1,6 @@
 #include "actors.h"
+#include "motion_status.h"
 extern void controller_exit_current(void);
-extern int func_8002B690(Actor *);
 extern void install_action(Controller *p, Process entry);
 void func_80049D14(u16 mode, Process entry)
 {
@@ -10,7 +10,7 @@ void func_80049D14(u16 mode, Process entry)
     case 0:
         c = g_current_controller;
         g_current_controller = c->field68C;
-        r = func_8002B690(g_current_controller->actor);
+        r = controller_motion_status(g_current_controller->actor);
         if (g_current_controller->actor == player_actor)
             { int m; r = g_player_controller->field6B2; r |= g_player_controller->field6B0; m = -((g_player_controller->field69C & 0x100) == 0); r &= m; }
         g_current_controller = c;

@@ -1,10 +1,10 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
 #include "event_region.h"
 extern int field_8009A8DC;
 extern byte field_802C0C80;
-extern int func_8002E1FC(Controller *, u16 *);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -25,9 +25,9 @@ void func_802EF1AC(void)
     short *modes, *regions, *ids;
     short active = 0;
 
-    func_80064EC8(0x116, g_current_controller->args[1] + 0x30, 0, &sound.params);
-    sound.params.field4 = 0;
-    sound.params.field5 = 0;
+    sfx_play_tagged(0x116, g_current_controller->args[1] + 0x30, 0, &sound.trigger);
+    sound.trigger.level = 0;
+    sound.trigger.pan = 0;
     wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
     modes = (short *)g_current_controller->arg0;
     state[0] = modes[0];
@@ -69,16 +69,16 @@ void func_802EF1AC(void)
         }
         distance >>= 2;
         if (state[nearest] == 2) {
-            sound.params.field4 = 0;
-            sound.params.field5 = 0;
+            sound.trigger.level = 0;
+            sound.trigger.pan = 0;
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         } else {
             if (distance > 127) distance = 127;
             distance = 127 - distance;
             if (ABS(field_80111FF8[regions[nearest]].y - (player_actor->y >> 8)) > 300)
-                sound.params.field4 = 0;
-            else sound.params.field4 = distance;
-            sound.params.field5 = func_800650EC(field_80111FF8[regions[nearest]].x);
+                sound.trigger.level = 0;
+            else sound.trigger.level = distance;
+            sound.trigger.pan = func_800650EC(field_80111FF8[regions[nearest]].x);
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         }
         for (i = 0; i < 2; i++) {
@@ -88,7 +88,7 @@ void func_802EF1AC(void)
                 if (!active) {
                     active = i + 1;
                     func_80064C18(0x117, 0, func_800650EC(REGION.x));
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     if (field_8009A8DC || field_802C0C80) {
                         if (!i) g_player_controller->args[6] = (field_80111FF8[regions[0]].x * 256) - 0x6400;
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;

@@ -1,6 +1,7 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
+#include "motion_status.h"
 #include "thread_setup.h"
 extern int func_80002540(void);
 #include "message_queue.h"
@@ -43,7 +44,6 @@ extern u32 field_802C0CE8;
 extern void func_8003E2B4(void);
 extern u32 field_8009A640;
 extern void func_8003FA08(Actor *);
-extern int func_8002B690(Actor *);
 extern void func_802F5A98(void);
 extern void func_802F4BF8(void);
 extern void func_800469B0(int);
@@ -360,7 +360,7 @@ void func_8000BF38(void)
 
 void func_8000C408(void)
 {
-    if (func_8002B690(g_current_controller->actor) == 0x4000)
+    if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_CLEAR)
 {
         func_802F5A98();
     }

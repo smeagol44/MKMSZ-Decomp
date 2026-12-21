@@ -1,16 +1,17 @@
+#include "model_grid.h"
 #include "action_calls.h"
 #include "actor_slots.h"
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
-extern int field_800A1620, field_80111DB8, field_8011200C, field_802C0FA4, field_802E7E08;
+extern int field_80111DB8, field_8011200C, field_802C0FA4, field_802E7E08;
 extern byte field_800A130C[], field_800A132A, *field_80291C10;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80028958(void), func_80034658(void), func_80052E88(void);
+extern void actor_shift_x_with_kind_11_wrap(void), func_80034658(void), func_80052E88(void);
 extern int func_80031DDC(Controller *), evaluate_power_tier(int);
 extern void func_80053028(int, int, int, int), func_800541D4(void), func_800556A4(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_8005FB60(void), func_80060A3C(void), model_run_xy_quads(void);
-extern void func_80061700(void), func_80061FB0(void);
+extern void func_80061FB0(void);
 extern void func_80064B98(int, u32, int, int, int), func_80064C18(int, int, int);
 extern void func_80064D08(int, u32, int, int);
 
@@ -22,12 +23,14 @@ static inline void launch_effects(int uppercut)
     byte *stream;
     u32 saved;
 
-    if (g_current_controller->action == 0x610 && !field_800A1620 &&
+    if (g_current_controller->action == 0x610 && !model_grid_gate &&
         g_current_controller != g_player_controller && field_800A130C[ACTOR->field78] == 1) {
         if ((evaluate_power_tier(field_8011200C) >= 6 && g_current_controller->field6B8 > 0) ||
             ACTOR->field78 == 11) {
+            /* The grid inherits this exact controller address. The
+             * next request replaces only the parent's argument. */
             ARG(6) = (u32)g_current_controller;
-            controller_clone_alloc(0x15, func_80061700);
+            controller_clone_alloc(0x15, model_run_fragment_grid);
             field_801AE720[ACTOR->fieldF8].count--;
             stream = g_current_controller->stream;
             g_current_controller->stream = (byte *)0xF88;
@@ -63,7 +66,9 @@ static inline void launch_effects(int uppercut)
                 ARG(4) = saved;
             if (ACTOR->field78 == 11) {
                 func_80034658();
-                func_80028958();
+                actor_shift_x_with_kind_11_wrap();
+                /* A single 150-tick wait can expire before the grid's
+                 * 60 separate two-tick waits. See omega13-model.md. */
                 controller_wait(150);
                 func_800328FC(ACTOR);
             } else {
@@ -74,7 +79,7 @@ static inline void launch_effects(int uppercut)
     }
 }
 
-void func_80052898(void)
+void reaction_grid_launch(void)
 {
     if (g_current_controller == g_player_controller)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
@@ -95,7 +100,7 @@ void func_80052898(void)
     func_800541D4();
 }
 
-void func_800507D0(void)
+void reaction_uppercut_launch(void)
 {
     if (g_current_controller == g_player_controller)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);

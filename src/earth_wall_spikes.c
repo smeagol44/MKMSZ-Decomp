@@ -1,10 +1,10 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "target_access.h"
 #include "earth_regions.h"
 
 extern int actor_bottom_fixed(Actor *);
 extern void earth_rope_hit_reaction(void);
-extern int func_8002E1FC(Controller *, u16 *);
 extern void func_80032AF8(Controller *);
 extern void func_8005ED88(void);
 extern void player_fall_transition(void);
@@ -56,7 +56,7 @@ void earth_cycle_wall_spikes(void)
                         DISTANCE(REGION.x, X) < 500 &&
                         ((REGION.x < X && !(player_actor->render & 0x10)) ||
                          (REGION.x > X && (player_actor->render & 0x10)))) {
-                        func_8002E1FC(g_player_controller, (u16 *)&damage);
+                        controller_apply_damage(g_player_controller, (u16 *)&damage);
                         damage = 0;
                         gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
                         SELF->stream = (byte *)((player_actor->render & 0x10) ? 0x4000 : 0x8000);

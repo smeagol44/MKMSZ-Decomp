@@ -1,17 +1,19 @@
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int);
+extern void reaction_preamble(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
 extern void func_800572C4(Actor *);
 extern int stage_id;
-void func_80051280(void)
+/* May divert via 800533C8 before the wait. On resumption read the
+ * render direction after any intervening changes. */
+void reaction_delayed_stumble(void)
 {
     if (stage_id == 8)
         func_80064B00(16, 0, func_80064FA4(), g_current_controller->actor->field78);
     else
         func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80053028(0, (int)func_800533C8, 0, 0);
+    reaction_preamble(0, (int)func_800533C8, 0, 0);
     controller_wait(8);
     if (g_current_controller->actor->render & 0x10)
         g_current_controller->arg0 = 0x56666;

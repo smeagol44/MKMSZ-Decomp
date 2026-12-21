@@ -11,7 +11,7 @@ extern u32 field_800C1334;
 extern u32 field_802C0DA0;
 extern u32 field_802C16C4;
 extern void func_80028000(u32 *);
-extern void func_80028A24();
+extern void animation_run_variant_effect(void);
 
 void func_80025230(void)
 {
@@ -43,7 +43,7 @@ void func_80027FB8(void)
     func_80028000(&field_802C16C4);
 }
 
-void func_800289FC(void)
+void animation_spawn_variant_effect(void)
 {
-    controller_clone_alloc(0x100, func_80028A24);
+    controller_clone_alloc(0x100, animation_run_variant_effect);
 }

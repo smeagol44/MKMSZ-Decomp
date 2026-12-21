@@ -41,7 +41,7 @@ extern short field_80111FB8;
 extern int pickup_y_max;
 extern int pickup_y_min;
 
-void func_80016080(void)
+void dispatch_stage_loader(void)
 {
     func_80017F78(0, 255, 0);
     field_80112014 = field_802C1C00;

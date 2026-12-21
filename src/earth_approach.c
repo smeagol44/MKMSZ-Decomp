@@ -1,15 +1,14 @@
 #include "action_calls.h"
+#include "earth_regions.h"
 #include "earth_anchor.h"
 #include "stage_sound.h"
 #include "restart.h"
 
-extern Pose *field_80111FF8;
 extern Controller *field_800C11CC;
 extern byte *field_802E829C;
 extern short D_800C114E, D_800C25A2;
-extern StageSound D_802C1188;
 extern byte field_802C1193[];
-extern int func_800343E8(void), func_800672B0(void), overlay_target_802EF288(void);
+extern int func_800343E8(void), overlay_target_802EF288(void);
 extern signed char func_80065200(int);
 extern void func_80067CD0(byte *, int);
 extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
@@ -61,14 +60,14 @@ void func_80067DF0(void)
             ANCHOR_DISTANCE(distance, step);
             if (frame == 60)
                 field_800C11CC->args[1]++;
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if ((frame == 24) | (frame == 55)) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;
                 controller_clone_alloc(0x15, camera_shake_unit_amplitude);
-                D_802C1188.params.kind = 0x100;
-                D_802C1188.message[11] = 1;
-                func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+                D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
+                D_802C1188.trigger.control15 = 1;
+                sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
                 if (frame == 24)
                     g_current_controller->args[6] = 6;
                 else
@@ -107,7 +106,7 @@ void func_80067DF0(void)
             field_8010BCA0->frame = 0;
             stream = (u32 *)g_current_controller->stream;
             do {
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
                 field_802C1900->x += step;
                 controller_wait(2);
                 word = stream[1];
@@ -118,9 +117,9 @@ void func_80067DF0(void)
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
             controller_clone_alloc(0x15, camera_shake_unit_amplitude);
-            D_802C1188.params.kind = 0x100;
+            D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             field_802C1193[0] = 1;
-            func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+            sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
             g_current_controller->args[6] = 11;
             controller_clone_alloc(0x15, func_8006BCD0);
             g_current_controller->actor = field_802C1900;

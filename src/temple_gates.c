@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "action_calls.h"
 #include "scene_trigger.h"
 
@@ -17,7 +18,6 @@ typedef struct {
 
 /* This path writes 1 and 0, even though other callers compare the
  * same word with controller addresses. */
-extern int field_800A1620;
 extern short field_800C11B2;
 extern int field_800EEC1C;
 extern int field_80111E08[];
@@ -130,7 +130,7 @@ void temple_run_final_gate(void)
     func_80064C18(0x3F, 0, 0x3F);
     controller_wait(60);
     g_stage_selector = 3;
-    field_800A1620 = 1;
+    model_grid_gate = MODEL_GRID_INHIBIT;
     field_800EEC1C = 0;
     scene_trigger[28].active = 0;
     field_80111E08[0] = 0;
@@ -154,7 +154,7 @@ void temple_run_final_gate(void)
     wess_stop_tag(10);
     field_800C2458[GATE.flag] = 0;
     field_800EEC1C = 0;
-    field_800A1620 = 0;
+    model_grid_gate = 0;
     controller_exit_current();
 }
 

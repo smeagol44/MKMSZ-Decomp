@@ -1,15 +1,15 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
 extern signed char field_800A0320;
-extern int field_800A1600, field_800A1604, field_80111DB8, field_802C0FA4;
+extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802C0FA4;
 extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
 extern int func_80035088(Actor *a, int margin);
-extern void func_80047160(int kind, int index, int a2, int w, int h, int *texture, int offset);
 extern u16 func_8004CF3C(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern void texture_release(int id);
 
 /* In the class-0x806 child the parent supplies eight words at +0x680.
@@ -42,7 +42,7 @@ void func_80043EB0(void)
     if (source->render & 0x10)
         field_80111DB8 = -field_80111DB8;
     field_800A1604 = 0;
-    field_800A1600 = 2;
+    mirror_frame_ticks = 2;
     D_802C0FF4 = 4;
     D_800C244C = -8;
     D_802909E8 = 0x80;
@@ -84,7 +84,7 @@ void func_80043EB0(void)
     g_current_controller->args[4] = b;
     controller_clone_alloc(0x15, model_run_xy_quads);
 
-    func_80047160(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
+    spawn_effect_from_actor(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
     ACTOR->y = ((ACTOR->y >> 8) + SHOT->y) << 8;
     ACTOR->field54 = SHOT->field54;
     ACTOR->layer = field_802C0FF0;
@@ -116,7 +116,7 @@ void func_80043EB0(void)
 
 impact:
     if (kind == 0x16)
-        func_80064D78(0x127);
+        sfx_stop_descriptor(0x127);
     if (kind == 0x18)
         func_80064C18(1, 0, func_80064FA4());
     else

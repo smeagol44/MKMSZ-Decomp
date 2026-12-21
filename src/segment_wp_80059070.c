@@ -1,19 +1,15 @@
+#include "target_access.h"
+#include "floor_search.h"
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int), func_80053D28(void);
-extern int func_8004B71C(int, int, int);
-typedef struct {
-    int field0;
-    int field4;
-    byte pad8[0xB0];
-} Region;
-extern Region *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 
 void func_80059070(void)
 {
     Actor *actor = g_current_controller->actor;
-    int y = func_8004B71C(0x30, actor->x >> 8, actor->y >> 8);
+    int y = find_floor_by_span(0x30, actor->x >> 8, actor->y >> 8);
     int n, i, v;
-    y = field_800C2568[y].field4 << 8;
+    y = TARGET_AT(u32, field_800C2568, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
     n = 0;
     func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);

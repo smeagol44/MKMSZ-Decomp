@@ -27,7 +27,7 @@ int func_8003C2E8(SaveBuffer *data)
             }
             break;
         case 1:
-            status = func_80001D08(field_801AE688, &file_no, data);
+            status = pak_read_save_image(field_801AE688, &file_no, data);
             switch (status) {
             case 0:
                 sum = func_8003C748(data->words);

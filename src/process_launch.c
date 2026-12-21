@@ -4,7 +4,7 @@
 extern void func_8000B8A0(void), pickup_action(void), func_8003FE88(void);
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
 extern void func_8005EAD4(void), texture_release(int), palette_release(short);
-extern void actor_flip_facing(byte *), func_80031208(byte *, int, int);
+extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
 extern Actor *actor_alloc(void);
 extern byte field_802C1870[], *field_801AF418;
 extern int field_800A1610;
@@ -50,7 +50,7 @@ void func_8003FF70(void)
 void actor_flip_and_offset(byte *actor, short x, short y)
 {
     actor_flip_facing(actor);
-    func_80031208(actor, x, y);
+    actor_apply_local_displacement(actor, x, y);
 }
 
 void func_8005ED88(void)

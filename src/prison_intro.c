@@ -1,7 +1,7 @@
+#include "floor_search.h"
 #include "action_calls.h"
 extern int field_800EEC1C;
 extern byte *field_802C1BFC;
-extern void func_80027D50(void *);
 extern void func_80044CB4(void), enemy_command_interpret(void);
 extern void func_802ED658(void), func_802ED7B8(void);
 extern short g_stage_selector;
@@ -34,7 +34,7 @@ void prison_play_intro(void)
     g_current_controller->floor_y = 0xC000;
     g_current_controller->actor->layer = 0;
     g_current_controller->actor->fieldD8 = 0x6C;
-    func_80027D50(g_current_controller->actor);
+    actor_sample_floor_y(g_current_controller->actor);
     actor_list_insert(g_current_controller->actor, &active_actors);
     animation_rate_init(3);
     controller_clone_alloc(0x15, func_802ED7B8);

@@ -13,12 +13,12 @@ int use_eye(void)
     c->actor->field100 = 0x20;
     field_802ECCC6 |= ITEM_USE_EYE;
     field_800A5FA0 |= ITEM_USE_EYE;
-    if (c->field650) {
-        ((Actor *)c->field650)->render |= 0x4000;
-        ((Actor *)c->field650)->flags |= 0x2000;
-        ((Actor *)c->field650)->fieldFC = 0x20;
-        ((Actor *)c->field650)->fieldFE = 0x20;
-        ((Actor *)c->field650)->field100 = 0x20;
+    if (c->companion) {
+        c->companion->render |= 0x4000;
+        c->companion->flags |= 0x2000;
+        c->companion->fieldFC = 0x20;
+        c->companion->fieldFE = 0x20;
+        c->companion->field100 = 0x20;
     }
     return CONSUME_ITEM;
 }

@@ -10,7 +10,7 @@ extern short field_802F17B0[], field_802F17C4[], field_802F17F8[];
 extern Trigger *scene_trigger;
 extern void func_800627B0(int, int, int, int, int);
 extern void func_800649F8(void);
-extern void func_80064C18(int, int, int), func_80064D78(int);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern signed char func_800650EC(int), func_80065200(int);
 extern void wess_play_tagged_event_with_params(int, int, int);
 
@@ -25,13 +25,13 @@ extern void wess_play_tagged_event_with_params(int, int, int);
     (p).field3C = 6
 #define UPDATE_SOUND() do { \
     short distance; \
-    sound.params.field5 = func_80065200(position); \
+    sound.trigger.pan = func_80065200(position); \
     distance = (position >> 8) - (player_actor->x >> 8) < 0 ? \
         (player_actor->x >> 8) - (position >> 8) : (position >> 8) - (player_actor->x >> 8); \
     distance = (short)distance >> 3; \
     if (distance > 127) distance = 127; \
     distance = 127 - distance; \
-    sound.params.field4 = distance; \
+    sound.trigger.level = distance; \
     wess_queue_tag_update(9, &sound); \
 } while (0)
 
@@ -59,7 +59,7 @@ void fire_run_paired_effect_sequence(void)
             more = 0;
             if (playing) {
                 playing = 0;
-                func_80064D78(0x144);
+                sfx_stop_descriptor(0x144);
             }
             if (!*(short *)field_802F18C0) {
                 if (FIRST.field3C)
@@ -120,12 +120,12 @@ void fire_run_paired_effect_sequence(void)
             position *= 256;
             if ((field_802F18C2 != 0) & !playing) {
                 playing = 1;
-                func_80064EC8(0x144, 9, 0, &sound.params);
+                sfx_play_tagged(0x144, 9, 0, &sound.trigger);
             } else if (field_802F18C2) {
                 UPDATE_SOUND();
             } else if (playing) {
                 playing = 0;
-                func_80064D78(0x144);
+                sfx_stop_descriptor(0x144);
             }
             if (FIRST.field3C > 6)
                 BURST(FIRST);

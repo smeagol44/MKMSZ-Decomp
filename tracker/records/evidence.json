@@ -1,16 +1,16 @@
 {
   "build": {
-    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
-    "pr": 155,
-    "observed": "2026-12-21T08:13:15Z",
+    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
+    "pr": 156,
+    "observed": "2026-12-21T11:31:15Z",
     "method": "make n64-check · USA Rev. 0 · identical production inputs",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "All 2,203 intake rows from 5f16fbc and pinned c4710c7 preserved"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "All 2,233 intake rows from 58437a9 and pinned c4710c7 preserved"]
   },
   "suite": {
-    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
-    "observed": "2026-12-21T08:09:47Z",
-    "run": 50756903492,
+    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
+    "observed": "2026-12-21T11:28:00Z",
+    "run": 50789732348,
     "method": "make test · media-free · Python unittest",
     "passed": 291,
     "failed": 0,
@@ -27,19 +27,19 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
-    "report": "docs/omega12.md",
+    "revision": "20275565e116cedceb79bdb331a1b2aa0a2e9ab4",
+    "report": "docs/omega13.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1271,
-    "findings": {"Coarse signature conflicts": 112, "Unspecified argument lists in conflicts": 14, "Object shape conflicts": 56, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
+    "units": 1288,
+    "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 54, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [18, 970],
-      "Pointer to integer": [0, 827],
-      "Integer to pointer": [0, 822],
-      "Strict alignment": [428, 454],
+      "Rejected units": [18, 979],
+      "Pointer to integer": [0, 879],
+      "Integer to pointer": [0, 881],
+      "Strict alignment": [457, 483],
       "Implicit declarations": [18, 18],
       "Incompatible pointers": [6, 6],
-      "Old-style prototypes": [16, 16]
+      "Old-style prototypes": [15, 15]
     }
   },
   "behavior": [
@@ -66,7 +66,14 @@
     ["Player dispatch", "N64", "Eight boots yielded 128 indexed entries and 13 gated passes. No nonzero bypass was observed. Inherited requests were exercised separately.", "Instrumented emulator · Omega XII", "docs/omega12-selector.md"],
     ["Post-wait partner", "N64", "26 controlled cases. Missing publication after a successful clone can follow actor or texture failure. Two exact trials withheld.", "Synthetic shortages · Omega XII", "docs/omega12-contacts.md"],
     ["Particle emitter", "N64 ↔ PS1", "20 paired lifecycles include skipped updates and final key timing. Allocation pressure was checked independently on N64.", "Paired probes · Omega XII", "docs/omega12-particles.md"],
-    ["Contact geometry", "N64", "140 new forward queries check both hull translations. Four argument cases stop at the strike callee. No matching credit.", "Excluded comparison · Omega XII", "docs/omega12-collision.md"]
+    ["Contact geometry", "N64", "140 new forward queries check both hull translations. Four argument cases stop at the strike callee. No matching credit.", "Excluded comparison · Omega XII", "docs/omega12-collision.md"],
+    ["Damage and reaction", "N64", "768 cases, four retained calls and 24 Earth hits. The adjusted halfword chooses the reaction with +6B2 clear.", "Synthetic targets · Omega XIII", "docs/omega13-damage.md"],
+    ["Paired animation", "N64", "Changing scheduler order shifted the first victim dispatch and release by one pass. The 2,520-byte interpreter stays excluded.", "Stock scripts and synthetic links · Omega XIII", "docs/omega13-animation.md"],
+    ["Owner replacement", "N64", "All 128 grid draw nodes checked. Under forced reuse cleanup can remove the replacement. A kind 11 replacement survives.", "Bounded MIPS · Omega XIII", "docs/omega13-model.md"],
+    ["Resource handoff", "N64", "Eight transitions stop at the next loader. Temple clears the cache with the actor listed and both slots busy.", "Scheduled fixtures · Omega XIII", "docs/omega13-stages.md"],
+    ["Waiting companion", "N64", "Normal rejoin releases the texture. A supplied late release strands the effect. Title resets slots separately. Ordinary timing remains unverified.", "Conditional quit · Omega XIII", "docs/omega13-companions.md"],
+    ["Reaction bounds", "N64 ↔ PS1", "Three adjacent call profiles, four paired executions and 32 N64 pressure cases. No live caller established for the middle entry.", "Comparative and synthetic · Omega XIII", "docs/omega13-contact-effects.md"],
+    ["Pak transfers", "N64", "A 64-block read attempted 24 mirror writes using supplied device responses. No hardware fault frequency inferred.", "Synthetic device · Omega XIII", "docs/omega13-audio.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],

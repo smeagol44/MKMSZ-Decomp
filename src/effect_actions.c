@@ -1,18 +1,19 @@
 #include "action_calls.h"
+#include "effect_spawn.h"
 #include "action_view.h"
 extern byte field_8009F988[];
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
 extern int func_800400E4(void), func_8002BA04(int, int);
 extern void func_80040224(void), func_80041B70(void), func_800412A0(void), func_80041E54(void),
-    func_80045C10(void);
-extern void func_800475D4(void), func_800476C0(void), func_80048228(void), func_8004BB64(void),
-    func_8004CA70(void);
+    run_player_alignment_strike(void);
+extern void func_800475D4(void), run_descending_projectile(void), run_trailing_projectile(void),
+    func_8004BB64(void), func_8004CA70(void);
 extern void func_800471C0(int, int, int), func_80044B34(int, int), actor_remove_attachments(void),
     func_8002B74C(void);
 extern void actor_flip_facing(byte *), launch_staged_projectile(Process),
     func_8004D1BC(int, int, int, Actor *);
 extern void animation_play_secondary(u16, short), actor_setup_1(u16, short);
-extern void func_80047160(u16, int, int, int, int, int *, int), texture_release(int);
+extern void texture_release(int);
 
 void func_80040164(void)
 {
@@ -90,7 +91,7 @@ void func_80045E88(void)
     func_80032880(g_current_controller->actor);
     animation_select_stream(1, 6);
     animation_play_phase(4);
-    controller_clone_alloc(0x800, func_80045C10)->field680 = (u32)g_current_controller;
+    controller_clone_alloc(0x800, run_player_alignment_strike)->field680 = (u32)g_current_controller;
     animation_play_phase(4);
     controller_wait(80);
     animation_play_phase(4);
@@ -99,7 +100,7 @@ void func_80047318(void)
 {
     int texture;
     Actor *a;
-    func_80047160(g_current_controller->actor->field78, 6, 0x7e, 40, 40, &texture, 0x2e66c);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 0x7e, 40, 40, &texture, 0x2e66c);
     a = g_current_controller->actor;
     a->y = (u32)a->y + 0x5400;
     animation_select_stream(1, 4);
@@ -142,7 +143,7 @@ void func_8004796C(void)
         func_80044B34(-512, 512);
         controller_wait(2);
     } while (++i < 7);
-    controller_clone_alloc(0x800, func_800476C0)->field680 = (u32)g_current_controller;
+    controller_clone_alloc(0x800, run_descending_projectile)->field680 = (u32)g_current_controller;
     func_80044B34(-512, 512);
     g_current_controller->action = 0;
     controller_wait(24);
@@ -165,7 +166,7 @@ void func_8004851C(void)
     } while (++i < 4);
     animation_advance((byte *)a);
     gameplay_sfx_wrapper(0x1e3, 0, func_80064FA4());
-    controller_clone_alloc(0x800, func_80048228);
+    controller_clone_alloc(0x800, run_trailing_projectile);
     controller_wait(40);
     g_current_controller->action = 0;
     controller_wait(40);

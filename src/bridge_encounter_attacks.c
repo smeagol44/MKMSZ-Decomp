@@ -1,11 +1,12 @@
+#include "damage.h"
 #include "action_calls.h"
+#include "encounter_pose.h"
 
-typedef struct { byte pad[0x2C]; int x, y; byte pad34[0x10]; int frame; } Pose;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
-extern Pose *field_802ECD70;
 extern byte *field_802C1AB8;
-extern int field_800A4DF8[], field_800A4E10[], field_802C1010;
+extern EncounterRegion field_800A4DF8[], field_800A4E10[];
+extern int field_802C1010;
 /* The 0x20 and 0x21 routes in 8006F1CC select Bridge. */
 extern int bridge_802F2204;
 extern struct {
@@ -17,12 +18,10 @@ extern struct {
     byte pad40[0x12];
     short field52[2];
 } bridge_802F1E40;
-extern int func_80064E90(int);
-extern int func_8002E1FC(Controller *, u16 *);
+extern int sfx_descriptor_status(int);
 extern int func_80015F80(unsigned int);
 extern void func_8004FD64(void), func_80053410(void);
-extern void func_80064C18(int, int, int), func_80064D78(int);
-extern int func_800672B0(void), func_8006C954(int *, short);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern void func_80067CD0(byte *, int);
 extern void pickup_action(void);
 extern void bridge_802F0D08(void), bridge_802F0DF8(void);
@@ -70,7 +69,7 @@ void func_8006D204(void)
 {
     int shift;
 
-    if (func_80064E90(0x211) != 3)
+    if (sfx_descriptor_status(0x211) != 3)
         func_80064C18(0x211, 0, 0);
     bridge_802F1E40.field0[0] = -190;
     bridge_802F1E40.field0[1] = 90;
@@ -116,15 +115,15 @@ void func_8006EB8C(void)
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->frame = 0;
     do {
-        frame = func_800672B0();
-        if (((frame == 9) | (frame == 11)) && func_8006C954(field_800A4DF8, 1) == 0x8000) {
+        frame = encounter_pose_step_forward();
+        if (((frame == 9) | (frame == 11)) && encounter_test_pose_region(field_800A4DF8, 1) == 0x8000) {
             if (g_player_controller->field654 && !(hits++ & 3)) {
                 HEIGHT(g_player_controller->args[7]);
                 if ((g_player_controller->action & ~1) == 0x700)
                     damage = 3;
                 else
                     damage = 5;
-                func_8002E1FC(g_player_controller, &damage);
+                controller_apply_damage(g_player_controller, &damage);
                 if (field_802C1900->x > player_actor->x)
                     g_player_controller->args[6] = -2;
                 else
@@ -170,12 +169,12 @@ void func_8006EEEC(void)
     field_802ECD70->frame = 0;
     do {
         count++;
-        frame = func_800672B0();
-        if (((frame == 9) & (count > 16)) && func_8006C954(field_800A4E10, 0) == 0x8000) {
+        frame = encounter_pose_step_forward();
+        if (((frame == 9) & (count > 16)) && encounter_test_pose_region(field_800A4E10, 0) == 0x8000) {
             if (g_player_controller->field654 && !(hits++ & 1)) {
                 HEIGHT(bridge_802F2204);
                 damage = (g_player_controller->action & 0xFFFE) == 0x700 ? 3 : 5;
-                if ((func_8002E1FC(g_player_controller, &damage) & 0xFFFF) == 0x8000)
+                if ((controller_apply_damage(g_player_controller, &damage) & 0xFFFF) == 0x8000)
                     install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action);
                 controller_clone_alloc(0x15, bridge_802F0D08);
             }
@@ -191,6 +190,6 @@ void func_8006EEEC(void)
         controller_wait(2);
     } while (frame < swap_word(stream[1]) - 1);
     bridge_802F1E40.field24 = 0;
-    func_80064D78(0x211);
+    sfx_stop_descriptor(0x211);
     field_800C11DC->args[0] = 30;
 }

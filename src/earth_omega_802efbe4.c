@@ -1,5 +1,7 @@
 #include "action_calls.h"
-#include "scene_trigger.h"
+#include "earth_regions.h"
+#include "scene_block.h"
+#include "trigger_switch.h"
 #include "pickup.h"
 
 extern byte field_802F5E20[];
@@ -15,31 +17,14 @@ extern int field_802F5A84[], field_802F5AC4[], field_802F5AFC[], field_802F5B3C[
 extern Trigger *scene_trigger;
 extern Pickup earth_records[];
 extern void launch_texture_groups(int), func_800366B4(void);
-extern void earth_scan_scene_triggers(void), func_8003B340(void), earth_run_first_lift(void);
+extern void earth_scan_scene_triggers(void), run_model_contact_hazards(void), earth_run_first_lift(void);
 extern void func_802F2038(void), earth_run_encounter_gate(void), pickup_manager(void);
 
 typedef struct {
     short value;
     byte pad[6];
 } SlotView;
-typedef struct {
-    byte pad0[0x30];
-    int field30;
-    byte pad34[0x10];
-    int index;
-} Record48;
-typedef struct {
-    int field0, field4;
-    byte pad8[0xB0];
-} RecordB8;
-typedef struct {
-    int field0, field4;
-    byte pad8[0x34];
-} Record3C;
 extern SlotView field_801AE720[];
-extern Record48 *field_80111FF8;
-extern RecordB8 *field_800C2568;
-extern Record3C *field_802E729C;
 
 /* The clone inherits args[6] before the next launch overwrites it. */
 #define LAUNCH(record) \
@@ -77,25 +62,27 @@ void earth_setup_stage_processes(void)
     field_801AE580[0x29] = 0;
     func_800366B4();
     for (i = 0; i < 4; i++)
-        field_80111FF8[field_802F5974[i]].index = 0;
+        field_80111FF8[field_802F5974[i]].frame = 0;
     field_802F5E40 = 1;
-    field_802F5E28 = field_80111FF8[0xDD].field30;
+    /* Slot 6 restores these eight Y coordinates together. Save the
+     * unshifted origin before applying the 800-unit offset. */
+    field_802F5E28 = field_80111FF8[0xDD].y;
     raised = (signed char)earth_802F5520;
     if (!raised) {
-        field_80111FF8[0xDE].field30 -= 800;
-        field_80111FF8[0xDF].field30 -= 800;
-        field_80111FF8[0xE0].field30 -= 800;
-        field_80111FF8[0xDD].field30 -= 800;
+        field_80111FF8[0xDE].y -= 800;
+        field_80111FF8[0xDF].y -= 800;
+        field_80111FF8[0xE0].y -= 800;
+        field_80111FF8[0xDD].y -= 800;
         field_800C2568[11].field4 -= 800;
-        field_802E729C[0x2E].field4 -= 800;
-        field_802E729C[0x21].field4 -= 800;
-        field_802E729C[0x2F].field4 -= 800;
+        field_802E729C[0x2E].y -= 800;
+        field_802E729C[0x21].y -= 800;
+        field_802E729C[0x2F].y -= 800;
     }
     scene_trigger[12].active = 0;
     controller_clone_alloc(0x15, earth_scan_scene_triggers);
     g_current_controller->args[6] = (u32)field_802F5C70;
     g_current_controller->args[7] = 0;
-    controller_clone_alloc(0x15, func_8003B340);
+    controller_clone_alloc(0x15, run_model_contact_hazards);
     controller_clone_alloc(0x15, earth_run_first_lift);
     LAUNCH(field_802F59CC);
     LAUNCH(field_802F5A0C);

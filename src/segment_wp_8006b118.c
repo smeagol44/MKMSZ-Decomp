@@ -7,7 +7,7 @@ extern Actor *field_802C1900;
 extern u16 field_800A5F54[];
 extern int func_800343E8(void);
 extern signed char func_80065200(int);
-extern void func_80067CD0(int, int), func_80067C34(void), func_8006AC7C(int), func_8006A548(void);
+extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damage(int), func_8006A548(void);
 extern void func_80068BB4(void);
 typedef struct {
     byte pad[0x44];
@@ -26,7 +26,7 @@ void func_8006B118(void)
     } else {
         field_802C184C = n + 1;
         if ((u16)func_800343E8() == 0x4000) func_8006A548();
-        func_8006AC7C(5);
+        earth_boss_apply_damage(5);
         field_800C11CC->action = 0x503;
         gameplay_sfx_wrapper(0x14, 0, func_80065200(field_802C1900->x));
         gameplay_sfx_wrapper(0xAE, 6, func_80065200(field_802C1900->x));

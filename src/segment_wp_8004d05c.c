@@ -1,6 +1,6 @@
 #include "actors.h"
 extern int field_802C0FF0;
-extern void func_80031394(Actor *, Actor *);
+extern void actor_align_animation_helper(Actor *, Actor *);
 Actor *func_8004D05C(Actor *a, int arg1, int arg2, Controller *owner)
 {
     Controller *g = g_current_controller;
@@ -14,7 +14,7 @@ Actor *func_8004D05C(Actor *a, int arg1, int arg2, Controller *owner)
     g->field648 = old;
     old->layer = field_802C0FF0 + 1;
     if (a->tag == 1) old->tag = 0x700; else old->tag = 0x800;
-    func_80031394(a, old);
+    actor_align_animation_helper(a, old);
     g_current_controller->args[6] = (u32)old;
     return old;
 }

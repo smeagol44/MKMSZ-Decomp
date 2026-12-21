@@ -1,7 +1,8 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
-extern void func_80031208(byte *, int, int);
+#include "paired_animation.h"
+extern void actor_apply_local_displacement(byte *, int, int);
 extern int func_8002E978(int, int, int, int, int, int);
 extern void func_800338E8(u16 action, u16 ticks);
 extern void func_80064B98(int, int, int, int, int);
@@ -15,39 +16,39 @@ extern void animation_step_secondary_at_word(u16 words, short index);
 extern void func_80032EFC(void);
 extern void func_8003DE58(void);
 
-void func_800302E8(void)
+void animation_offset_staged_actor(void)
 {
-    func_80031208((byte *) g_current_controller->args[6], -0x1A, -0x25);
+    actor_apply_local_displacement((byte *) g_current_controller->args[6], -0x1A, -0x25);
 }
 
-void func_80031008(short arg0)
+void animation_step_linked_stream(short index)
 {
     Controller *controller;
 
     controller = g_current_controller;
     g_current_controller = controller->field640;
-    if (arg0 >= 0) {
-        animation_select_stream(0U, arg0);
+    if (index >= 0) {
+        animation_select_stream(0U, index);
     }
     animation_advance((byte *) g_current_controller->actor);
     g_current_controller = controller;
 }
 
-void func_8003115C(int arg0)
+void animation_play_borrowed_phase(int delay)
 {
-    Actor *temp_s0;
-    byte *temp_s1;
-    byte *temp_v1;
+    Actor *saved_actor;
+    byte *saved_stream;
+    byte *next_cursor;
 
-    temp_s0 = g_current_controller->actor;
-    temp_s1 = g_current_controller->stream;
-    g_current_controller->stream = (byte *) g_current_controller->args[7];
+    saved_actor = g_current_controller->actor;
+    saved_stream = g_current_controller->stream;
+    g_current_controller->stream = PAIR_CURSOR(g_current_controller);
     g_current_controller->actor = g_current_controller->field63C;
-    animation_play_phase(arg0 & 0xFFFF);
-    temp_v1 = g_current_controller->stream;
-    g_current_controller->actor = temp_s0;
-    g_current_controller->stream = temp_s1;
-    g_current_controller->args[7] = (u32) temp_v1;
+    animation_play_phase(delay & 0xFFFF);
+    next_cursor = g_current_controller->stream;
+    g_current_controller->actor = saved_actor;
+    g_current_controller->stream = saved_stream;
+    g_current_controller->args[7] = (u32) next_cursor;
 }
 
 void func_80033010(void)

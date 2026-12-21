@@ -1,15 +1,14 @@
 #include "action_calls.h"
+#include "contact_bounds.h"
+#include "encounter_pose.h"
 
-typedef struct { byte pad[0x2C]; int x, y; byte pad34[0x14]; } Pose;
 extern int D_800BF280, field_800EEB84, field_802C0CE8;
 extern int stage_id, bridge_802F1E64;
 extern short field_800C11BE, field_802C1AB0, field_802E8298;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
-extern Pose *field_802ECD70;
-extern void func_80064C18(int, int, int), func_80064D78(int);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern signed char func_80065200(int);
-extern int func_800665D0(short *, int, int, int, int);
 extern void func_8006C27C(int);
 extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
 
@@ -45,7 +44,7 @@ extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
         install_action(field_800C11DC, func_8006CD58); \
     }
 
-int func_8006C370(short *rect)
+int encounter_process_pose_strike(short *rect)
 {
     int sound, second;
     short reset;
@@ -54,7 +53,7 @@ int func_8006C370(short *rect)
     g_player_controller->field640 = g_current_controller;
     reset = 0;
     if (field_802C1900->z == 0) {
-        if (func_800665D0(rect, SCALE(field_802ECD70[12].x), SCALE(field_802ECD70[6].x),
+        if (strike_overlaps_encounter_region(rect, SCALE(field_802ECD70[12].x), SCALE(field_802ECD70[6].x),
                           SCALE(field_802ECD70[1].y), 0) == 0x4000)
             goto failed;
         if ((short)field_800C11DC->field654 <= 0)
@@ -137,7 +136,7 @@ failed:
     if (stage_id == 8) {
         if (reset) {
             bridge_802F1E64 = 0;
-            func_80064D78(0x211);
+            sfx_stop_descriptor(0x211);
         }
     }
     return 0x8000;

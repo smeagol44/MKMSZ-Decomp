@@ -1,29 +1,27 @@
+#include "damage.h"
 #include "action_calls.h"
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} BridgeView;
-extern BridgeView *field_801AE460;
+#include "encounter_pose.h"
 extern Actor *D_802C19C8;
-extern int bridge_802F2214, bridge_802F2138;
+extern int bridge_802F2214;
+extern EncounterRegion bridge_802F2138;
 extern void func_8004F280(void);
-extern int func_800672B0(void), func_802F1664(int *, int), func_80065200(int);
-extern void func_80067CD0(int, int), func_8002E1FC(Controller *, short *);
+extern int func_80065200(int);
+extern void func_80067CD0(int, int);
 void func_802F13BC(void)
 {
-    short value;
+    u16 damage;
     int triggered = 0, frame;
     u32 *stream, word;
-    value = 16;
+    damage = 16;
     gameplay_sfx_wrapper(0x227, 0, (signed char)func_80065200(D_802C19C8->x));
     func_80067CD0(bridge_802F2214, 6);
     stream = (u32 *)g_current_controller->stream;
-    field_801AE460->field44 = 0;
+    field_801AE460->frame = 0;
     do {
-        frame = func_800672B0();
+        frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 5)) && frame < 9 &&
-            func_802F1664(&bridge_802F2138, 0) == 0x8000) {
-            func_8002E1FC(g_player_controller, &value);
+            bridge_test_pose_region(&bridge_802F2138, 0) == 0x8000) {
+            controller_apply_damage(g_player_controller, &damage);
             triggered = 1;
             g_player_controller->args[6] = D_802C19C8->x;
             g_player_controller->saved_entry = func_8004F280;

@@ -1,9 +1,10 @@
 #include "actors.h"
+#include "paired_animation.h"
 extern void actor_set_input_map(Actor *a, int value);
 extern void actor_clear_motion(Actor *a);
 extern byte field_8009F988[];
 extern short field_802E83E0;
-void func_8005BEA0(u16 mode, Process entry)
+void actor_restart_linked_action(u16 mode, Process entry)
 {
     Controller *c;
     if (mode == 1) field_802E83E0 = 0x40;

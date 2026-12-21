@@ -1,5 +1,5 @@
 kind	identifier	source	evidence	contract
-type	EffectModel	src/model_effects.c	docs/omega12-models.md	Producer view of a 0x48-byte stack block with face count and pointers at +0, +4 and +8 and a transform at +18 hex.
-field	EffectModel.layer	src/model_effects.c	docs/omega12-models.md	Halfword at +38 hex copied from player actor +5C. The renderer consumes its low byte at +39.
+type	EffectModel	src/model_effects.h	docs/omega12-models.md	Producer view of a 0x48-byte stack block with face count and pointers at +0, +4 and +8 and a transform at +18 hex.
+field	EffectModel.layer	src/model_effects.h	docs/omega12-models.md	Halfword at +38 hex copied from player actor +5C. The renderer consumes its low byte at +39.
 signature	model_run_xz_quads	src/model_effects.c	docs/omega12-models.md	Class 0x15 controller entry with no explicit arguments. Reads XYZ and RGB from the current controller and exits through the scheduler.
 signature	model_run_xy_quads	src/model_effects.c	docs/omega12-models.md	Controller entry and direct Earth target. Reads Y from controller +6F8 and uses no input argument register.

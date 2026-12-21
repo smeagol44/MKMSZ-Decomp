@@ -1,15 +1,25 @@
 # Next assignments
 
-## After Omega XII
+## After Omega XIII
 
-Read the [campaign report](omega12.md) and [current handoff](omega-handoff.md).
-Check the review of the [N64 access contract](omega12-low-access.md)
-before extending it. Prioritize the paired stack reloads in
-[8002BADC](omega12-collision.md) and the [80061700 owner lifetime](omega12-models.md).
-Keep [Ice Clone contact](omega12-contact.md) as an independent compiler
-and response-lifetime case. Use instruction-level input timing for the
-[conditional controller loss](omega11-bizhawk.md). Rebuild the gap
-inventory after integrating any concurrent work.
+Start from the [handoff](omega-handoff.md), [campaign evidence](omega13.md)
+and the disposition of the [individual target accesses](omega12-low-access.md).
+Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
+The goal is rounded to an instruction. It changes no review rule.
+
+1. **Paired collision loops.** Reproduce [8002BADC](omega13-collision.md).
+   Investigate the lifetime of the translation base and the fourth through
+   seventh vertex addresses before register allocation. Preserve both
+   directions, the 108 calls and the two distinct failure schedules.
+2. **Live actor demand.** Connect the [script interpreter](omega13-animation.md)
+   to [Earth and Temple creation](omega13-stages.md), the [attachment
+   waits](omega13-lifetime.md) and [resource handoff](omega13-companions.md).
+   Measure generation changes at the allocation site and at every later use.
+   Investigate ordinary stock reachability before lifting a hold.
+3. **Independent observations.** Check [reverse pose wrap](omega13-collision.md)
+   with naturally produced velocities. For [nested pause](omega11-bizhawk.md)
+   capture the actual interrupt and input queue order. Keep the forced
+   timing and slot-reuse controls separate.
 
 Older assignments and counts below describe their respective snapshots.
 

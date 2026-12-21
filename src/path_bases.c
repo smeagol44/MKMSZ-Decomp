@@ -1,5 +1,5 @@
-/* Coefficients in the same row order as func_80026C28. */
-void func_80026B70(int *m)
+/* Coefficients in the same row order as path_load_catmull_rom_numerator_q13. */
+void path_load_bezier_basis_q8(int *m)
 {
     m[0] = -0x100;
     m[1] = 0x300;
@@ -19,7 +19,7 @@ void func_80026B70(int *m)
     m[15] = 0;
 }
 
-void func_80026BC8(int *m)
+void path_load_bspline_numerator_q13(int *m)
 {
     m[0] = -0x2000;
     m[1] = 0x6000;

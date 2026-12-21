@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void texture_release(int);
-extern void func_80042B90(void);
+extern void model_launch_dark_blue_quads(void);
 extern int field_80111DB8;
 extern int field_802E7E08;
 extern int D_802C0FA4;
@@ -16,7 +16,7 @@ void func_80042C78(void)
     field_80111DB8 = g_current_controller->actor->x;
     field_802E7E08 = g_current_controller->actor->y - 0xD000;
     D_802C0FA4 = g_current_controller->actor->z;
-    c = controller_clone_alloc(0x100, func_80042B90);
+    c = controller_clone_alloc(0x100, model_launch_dark_blue_quads);
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;

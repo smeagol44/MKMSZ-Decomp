@@ -5,7 +5,7 @@
 #define NEXT ((actor->x + ((int)actor->field14 >> 6)) >> 8)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-int func_80026D40(Path *arg, Actor *actor, Controller *c, int id)
+int path_try_attach_actor(Path *arg, Actor *actor, Controller *c, int id)
 {
     /* The derivative slots used by 80027878 are untouched here. */
     int powers[4], unused1[4], coords[4], weights[4], unused2[4];
@@ -23,15 +23,15 @@ int func_80026D40(Path *arg, Actor *actor, Controller *c, int id)
     if ((int)actor->fieldDC - 1 == id)
         return 1;
 
-    func_80026C28(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
     FILL(powers, 0, 0, 0, 0x2000);
-    func_80026C90(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
     HALVE(weights);
     POSITION(-1, start);
 
-    func_80026C28(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
     FILL(powers, 0x2000, 0x2000, 0x2000, 0x2000);
-    func_80026C90(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
     HALVE(weights);
     POSITION(path->count - 2, end);
 
@@ -44,9 +44,9 @@ int func_80026D40(Path *arg, Actor *actor, Controller *c, int id)
         /* Both choices start the same search. Keep the comparison so
          * GCC retains the otherwise unused endpoint differences. */
         if (ABS(X - startX) < ABS(X - endX))
-            func_8002732C(arg, actor, c, id);
+            path_refine_actor_parameter(arg, actor, c, id);
         else
-            func_8002732C(arg, actor, c, id);
+            path_refine_actor_parameter(arg, actor, c, id);
         if ((int)actor->fieldE0 < path->minimum)
             return 0;
         if ((actor->y >> 8) > endY + 64)
@@ -62,10 +62,10 @@ extern int angle_from_inverted_y(int, int);
 
 #define AXIS_AND_TANGENT(axis) \
     POINTS(index - 1, axis); \
-    func_80026CFC(weights, coords, &axis); \
-    func_80026CFC(slopes, coords, &d##axis)
+    path_dot_q13(weights, coords, &axis); \
+    path_dot_q13(slopes, coords, &d##axis)
 
-int func_80027878(int id, int pos, int speed, u32 *out,
+int path_evaluate_motion(int id, int pos, int speed, u32 *out,
                   int *outX, volatile int *outY, int *outZ, Actor *actor, PathTangent *tangent)
 {
     int powers[4], deriv[4], coords[4], weights[4], slopes[4];
@@ -108,17 +108,17 @@ int func_80027878(int id, int pos, int speed, u32 *out,
     }
 
     t >>= 3;
-    func_80026C28(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
     square = (int)((u32)t * t) >> 13;
     FILL(powers, (int)((u32)square * t) >> 13, square, t, 0x2000);
-    func_80026C90(powers, field_800B8C80.matrix, weights);
+    path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
     HALVE(weights);
 
     deriv[0] = 3u * square;
     deriv[1] = 2 * t;
     deriv[2] = 0x2000;
     deriv[3] = 0;
-    func_80026C90(deriv, field_800B8C80.matrix, slopes);
+    path_weight_columns_q13(deriv, field_800B8C80.matrix, slopes);
     slopes[0] /= 2;
     slopes[1] /= 2;
     slopes[2] /= 2;

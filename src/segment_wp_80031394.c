@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void actor_flip_facing(byte *actor);
 
-void func_80031394(Actor *src, Actor *dst)
+void actor_align_animation_helper(Actor *src, Actor *dst)
 {
     Bounds *b;
     dst->x = src->x;

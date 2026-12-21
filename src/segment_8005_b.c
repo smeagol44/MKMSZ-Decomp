@@ -3,7 +3,7 @@
 #include "action_calls.h"
 #include "restart.h"
 extern void func_800504C4(void);
-extern void func_800507D0(void);
+extern void reaction_uppercut_launch(void);
 extern void func_800572C4(Actor *);
 extern void func_80057478(Actor *);
 extern void func_80064B98(int, int, int, int, int);
@@ -30,7 +30,7 @@ void func_800506A0(void)
     func_80057478(g_current_controller->actor);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 0x800;
-    RESUME_WITH_TARGET(func_800507D0);
+    RESUME_WITH_TARGET(reaction_uppercut_launch);
 }
 
 void func_80054C44(void)

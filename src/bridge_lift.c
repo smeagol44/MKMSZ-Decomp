@@ -6,7 +6,6 @@
 extern Trigger *scene_trigger;
 extern short field_802F221C;
 extern signed char func_800650EC(int);
-extern void func_80064D78(int);
 
 #define X (player_actor->x >> 8)
 #define Y (player_actor->y >> 8)
@@ -23,8 +22,8 @@ extern void func_80064D78(int);
         d >>= 2; \
         if (d > 127) d = 127; \
         d = 127 - d; \
-        sound.params.field4 = d; \
-        sound.params.field5 = func_800650EC(regions[559].x); \
+        sound.trigger.level = d; \
+        sound.trigger.pan = func_800650EC(regions[559].x); \
         wess_queue_tag_update(0x13, &sound); \
         field_80111FF8[724].y += step; \
         field_80111FF8[559].y += step; \
@@ -55,7 +54,7 @@ void bridge_run_lift_cycle(void)
             continue;
         }
         controller_wait(12);
-        func_80064EC8(0x225, 0x13, 0, &sound.params);
+        sfx_play_tagged(0x225, 0x13, 0, &sound.trigger);
         MOVE(0x20000);
         controller_wait(240);
         step = -step;
@@ -64,6 +63,6 @@ void bridge_run_lift_cycle(void)
         field_802F221C = 0;
         PLATFORM.step = 0;
         scene_trigger[23].active = 1;
-        func_80064D78(0x225);
+        sfx_stop_descriptor(0x225);
     }
 }

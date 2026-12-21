@@ -11,6 +11,10 @@ from layout import Region
 class InventoryTests(unittest.TestCase):
     def test_goal_rounds_to_an_instruction(self):
         self.assertEqual(target_gap(811908, 567004), (649528, 82524))
+        self.assertEqual(target_gap(811908, 721472, 90), (730720, 9248))
+        for goal in (0, 101, 88.5):
+            with self.assertRaises(ValueError):
+                target_gap(811908, 721472, goal)
         self.assertEqual(target_gap(20, 20), (16, 0))
         with self.assertRaises(ValueError):
             target_gap(40, 11)

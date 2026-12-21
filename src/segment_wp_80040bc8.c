@@ -1,17 +1,24 @@
 #include "action_calls.h"
-extern void func_80040A4C(void);
-void func_80040BC8(void)
+#include "target_access.h"
+extern void run_kind12_fragment(void);
+
+/* +680 is a signed direction here. Re-read the parent after each
+ * allocation, then publish its actor in the delay slot of the wait. */
+void emit_kind12_fragments(void)
 {
     int i;
-    Controller *c;
+    register Controller *child __asm__("$5");
+    Controller *owner;
     for (i = 0; i < 10; i++) {
-        c = controller_clone_alloc(21, func_80040A4C);
-        c->field680 = -1;
-        c->actor = g_current_controller->actor;
+        child = controller_clone_alloc(0x15, run_kind12_fragment);
+        owner = g_current_controller;
+        TARGET_AT(int, child, 0x680) = -1;
+        TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = owner->actor;
         controller_wait(2);
-        c = controller_clone_alloc(21, func_80040A4C);
-        c->field680 = 1;
-        c->actor = g_current_controller->actor;
+        child = controller_clone_alloc(0x15, run_kind12_fragment);
+        owner = g_current_controller;
+        TARGET_AT(int, child, 0x680) = 1;
+        TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = owner->actor;
         controller_wait(2);
     }
     controller_exit_current();

@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "trigger_switch.h"
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
@@ -6,7 +7,6 @@ extern byte field_802F18C0[];
 extern short field_802F18C2, field_802F18CE, field_802F16E4[][3];
 extern short fire_802F18C4, fire_802F18C6[4];
 extern int func_80015F80(unsigned int);
-extern int func_8002E1FC(Controller *, u16 *);
 extern void func_80053410(void), func_80055B18(void), pickup_action(void);
 extern void func_800627B0(int, int, int, int, int);
 extern void func_80064C18(int, int, int);
@@ -61,13 +61,13 @@ extern Trigger *scene_trigger;
         if (TOUCHING(g_player_controller)) { \
             if (!(++hits & 7)) \
                 PLAYER_BURST(4); \
-            if ((u16)func_8002E1FC(g_player_controller, &jetDamage) == fatal) \
+            if ((u16)controller_apply_damage(g_player_controller, &jetDamage) == fatal) \
                 PLAYER_EXIT(); \
         } \
     } \
 } while (0)
 
-void func_802EFB68(void)
+void fire_scan_player_jets(void)
 {
     volatile int box_left, box_right, box_top, box_bottom;
     volatile int zone_left, zone_right, zone_top, zone_bottom;
@@ -88,7 +88,7 @@ void func_802EFB68(void)
         if (enabled) {
             CENTER_BOX();
             if (TOUCHING(g_player_controller)) {
-                if ((u16)func_8002E1FC(g_player_controller, &centerDamage) == fatal) {
+                if ((u16)controller_apply_damage(g_player_controller, &centerDamage) == fatal) {
                     PLAYER_EXIT();
                 } else {
                     controller_wait(8);
@@ -121,12 +121,12 @@ void func_802EFB68(void)
                 BURST(amount); \
             if (other->action == 0x610) \
                 actor_install_reaction((int)func_80055B18, other); \
-            func_8002E1FC(other, &jetDamage); \
+            controller_apply_damage(other, &jetDamage); \
         } \
     } \
 } while (0)
 
-void func_802F02A8(void)
+void fire_scan_opponent_jets(void)
 {
     volatile int box_left, box_right, box_top, box_bottom;
     volatile int zone_left, zone_right, zone_top, zone_bottom;
@@ -149,7 +149,7 @@ void func_802F02A8(void)
             if (enabled) {
                 CENTER_BOX();
                 if (TOUCHING(other)) {
-                    func_8002E1FC(other, &centerDamage);
+                    controller_apply_damage(other, &centerDamage);
                     controller_wait(8);
                     left = box_left;
                     right = box_right;

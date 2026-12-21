@@ -1,3 +1,5 @@
+#include "target_access.h"
+#include "floor_search.h"
 /* Task 8B W3: hand reconstructions in global code 0x80050000-0x8005FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
@@ -187,27 +189,27 @@ void func_8005601C(void)
     controller_exit_current();
 }
 
-/* View of the Controller words at 0x680-0x693 (actors.h keeps 0x688-0x693 as padding). */
-typedef struct {
-    byte pad[0x680];
-    u32 field680;
-    void *field684;
-    int field688, field68C, field690;
-} ControllerView680;
 extern byte *field_80111528, *field_80112008, *field_802C0FA0, *field_80111ED0, *field_802E7DC4;
 extern byte *field_802E823C, *field_802E83E4;
-extern byte *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 extern int field_8009A644[];
-extern int func_8004B71C(int, int, int);
 extern void func_8005E1FC(void);
 
-/* Observed: chooses a new animation base by a->field78 (0x15-0x18 and 0xF),
- * clones a 0x207 process running func_8005E1FC and seeds its words 0x680-0x690.
- * The four similar cases are written out in full; GCC cross-jumps their tails. */
+/* The base fighter replaces the armed actor's package. The class
+ * 0x207 child gets the detached part, with a separate selector for
+ * kind 15. The first four paths share the last four stores. All
+ * five can attempt stores through a failed pop. */
 void func_80057478(Actor *a)
 {
     u16 id = a->field78;
-    ControllerView680 *c;
+    register Controller *child __asm__("$6");
+    u32 floor;
+    register u32 palette __asm__("$4");
+    register u32 bias __asm__("$2");
+    Controller *owner;
+    register byte *resource __asm__("$2");
+    byte *grunt_package;
+    u32 grunt_palette;
     int y;
 
     if (id == 0x15) {
@@ -217,15 +219,14 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        c = (ControllerView680 *)controller_clone_alloc(0x207, func_8005E1FC);
-        c->field680 = g_current_controller->floor_y + 0xAC00;
-        c->field684 = field_80112008;
-        c->field688 = 0x1B7DC;
-        c->field68C = 0;
-        c->field690 = 0;
-        a->render &= ~0x100;
-        g_current_controller->field6BC &= 1;
-        g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
+        child = controller_clone_alloc(0x207, func_8005E1FC);
+        owner = g_current_controller;
+        resource = field_80112008;
+        floor = owner->floor_y;
+        palette = 0x1B7DC;
+        TARGET_AT(byte *, child, 0x684) = resource;
+        bias = 0xAC00;
+        goto publish;
     } else if (id == 0x16) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
@@ -233,15 +234,14 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        c = (ControllerView680 *)controller_clone_alloc(0x207, func_8005E1FC);
-        c->field680 = g_current_controller->floor_y + 0xBE00;
-        c->field684 = field_802C0FA0;
-        c->field688 = 0x1C418;
-        c->field68C = 0;
-        c->field690 = 0;
-        a->render &= ~0x100;
-        g_current_controller->field6BC &= 1;
-        g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
+        child = controller_clone_alloc(0x207, func_8005E1FC);
+        owner = g_current_controller;
+        resource = field_802C0FA0;
+        floor = owner->floor_y;
+        palette = 0x1C418;
+        TARGET_AT(byte *, child, 0x684) = resource;
+        bias = 0xBE00;
+        goto publish;
     } else if (id == 0x17) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
@@ -249,15 +249,14 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        c = (ControllerView680 *)controller_clone_alloc(0x207, func_8005E1FC);
-        c->field680 = g_current_controller->floor_y + 0xC800;
-        c->field684 = field_80111ED0;
-        c->field688 = 0x1306C;
-        c->field68C = 0;
-        c->field690 = 0;
-        a->render &= ~0x100;
-        g_current_controller->field6BC &= 1;
-        g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
+        child = controller_clone_alloc(0x207, func_8005E1FC);
+        owner = g_current_controller;
+        resource = field_80111ED0;
+        floor = owner->floor_y;
+        palette = 0x1306C;
+        TARGET_AT(byte *, child, 0x684) = resource;
+        bias = 0xC800;
+        goto publish;
     } else if (id == 0x18) {
         a->base = field_80111528;
         g_current_controller->actor->field78 = 0x14;
@@ -265,30 +264,41 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        c = (ControllerView680 *)controller_clone_alloc(0x207, func_8005E1FC);
-        c->field680 = g_current_controller->floor_y + 0xB900;
-        c->field684 = field_802E823C;
-        c->field688 = 0x19134;
-        c->field68C = 0;
-        c->field690 = 0;
+        child = controller_clone_alloc(0x207, func_8005E1FC);
+        owner = g_current_controller;
+        resource = field_802E823C;
+        floor = owner->floor_y;
+        palette = 0x19134;
+        TARGET_AT(byte *, child, 0x684) = resource;
+        bias = 0xB900;
+publish:
+        TARGET_AT(u32, child, 0x688) = palette;
+        TARGET_AT(u32, child, 0x68C) = 0;
+        TARGET_AT(u32, child, 0x690) = 0;
+        /* Keep the floor addition after the two zero stores. */
+        __asm__ __volatile__("" ::: "memory");
+        floor += bias;
+        TARGET_AT(u32, child, 0x680) = floor;
         a->render &= ~0x100;
-        g_current_controller->field6BC &= 1;
-        g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
+        owner->field6BC &= 1;
+        owner->field6BC |= field_8009A644[owner->actor->field78];
     } else if (id == 0xF) {
-        y = func_8004B71C(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
-        y = *(int *)(field_800C2568 + y * 0xB8 + 4) << 8;
+        y = find_floor_by_span(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
+        y = TARGET_AT(u32, field_800C2568, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
         a->base = field_802E7DC4;
         g_current_controller->actor->field78 = 0xE;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        c = (ControllerView680 *)controller_clone_alloc(0x207, func_8005E1FC);
-        c->field680 = y + 0xAC00;
-        c->field688 = 0x1C6AC;
-        c->field68C = 1;
-        c->field690 = 0;
-        c->field684 = field_802E83E4;
+        child = controller_clone_alloc(0x207, func_8005E1FC);
+        grunt_palette = 0x1C6AC;
+        grunt_package = field_802E83E4;
+        TARGET_AT(u32, child, 0x680) = (u32)y + 0xAC00;
+        TARGET_AT(u32, child, 0x688) = grunt_palette;
+        TARGET_AT(u32, child, 0x68C) = 1;
+        TARGET_AT(u32, child, 0x690) = 0;
+        TARGET_AT(byte *, child, 0x684) = grunt_package;
         a->render &= ~0x100;
         g_current_controller->field6BC &= 1;
         g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];

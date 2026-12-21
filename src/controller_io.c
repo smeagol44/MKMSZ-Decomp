@@ -1,15 +1,13 @@
 #include "pad_accessory.h"
 #include "pad_pulse.h"
-#include "pad_query.h"
+#include "pad_motor.h"
 
 /* The status buffer is shared with the four-port query. These two
  * readers check different bytes of its first result. */
-extern byte field_802C1970[], field_802C1888[];
+extern byte field_802C1970[];
 extern int osContStartQuery(void *), osRecvMesg(void *, void *, int);
 extern int osSendMesg(void *, int, int);
 extern void osContGetQuery(void *);
-extern void func_8008CFD0(void *);
-extern int func_8008CB60(void *, void *, int);
 extern void controller_remove_masked(u16, u16), pad_run_pulses(void);
 extern Controller *controller_clone_alloc(int, Process);
 extern int field_800A0318;
@@ -44,8 +42,8 @@ int pad_query_card_flag_clear(void *unused)
 }
 
 /* 8003C5CC tests the first result against 10 and the second against zero. */
-int pad_check_pak(void *state) { return func_8008CB60(&field_802E72A8, state, 0); }
-int pad_initialize_pulse_device(void *state) { return func_8008D2F0(&field_802E72A8, state, 0); }
+int pad_check_pak(void *state) { return pad_open_pak(&field_802E72A8, state, 0); }
+int pad_initialize_pulse_device(struct PadDevice *state) { return pad_prepare_pulses(&field_802E72A8, state, 0); }
 
 void pad_cancel_pulses(void)
 {
@@ -53,8 +51,8 @@ void pad_cancel_pulses(void)
         PULSE_ACTIVE = 0;
         return;
     }
-    func_8008D2F0(&field_802E72A8, field_802C1888, 0);
-    func_8008CFD0(field_802C1888);
+    pad_prepare_pulses(&field_802E72A8, &field_802C1888, 0);
+    pad_stop_pulse(&field_802C1888);
     PULSE_ACTIVE = 0;
     PULSE_PRIORITY = -1;
     controller_remove_masked(PULSE_PROCESS, 0xFFFF);

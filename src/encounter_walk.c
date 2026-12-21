@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
 #include "restart.h"
 
 extern int field_800BF358;
@@ -6,11 +7,9 @@ extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
 extern int field_802C1928;
 extern byte *field_802C1AB8;
-extern struct { byte pad0[0x44]; int frame; } *field_802ECD70;
 extern int func_800343E8(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
-extern int func_800672B0(void);
 extern void func_80067CD0(byte *base, int index);
 /* At 8006E060 there is no argument setup. 8006E15C replaces a0 at
  * 8006E160 without reading it. */
@@ -50,7 +49,7 @@ void func_8006DCD4(void)
                 func_80064C18(0x208, 0, func_80065200(field_802C1900->x));
                 func_80064C18(0x22D, 0, func_80065200(field_802C1900->x));
             }
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if (frame == 37)
                 field_802ECD70->frame = 5;
             if ((u32)(frame - 6) < 11 || (u32)(frame - 22) < 11) {

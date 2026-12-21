@@ -1,0 +1,30 @@
+#include "pad_device.h"
+
+extern PadPif pad_response;
+extern void __osPfsRequestData(PadByte command);
+extern void __osPfsGetInitData(PadByte *mask, PadQuery *ports);
+
+int pad_probe_port(Queue *queue, int channel)
+{
+    PadQuery ports[4];
+    void *message;
+    PadByte mask;
+    int result;
+
+    __osPfsRequestData(0);
+    si_begin_transfer(1, pad_response.bytes);
+    osRecvMesg(queue, &message, 1);
+    result = si_begin_transfer(0, pad_response.bytes);
+    osRecvMesg(queue, &message, 1);
+    /* The parser writes the error byte on failure but leaves status
+     * untouched. The status pair is tested before that error. */
+    __asm__ __volatile__("" : "=m"(ports));
+    __osPfsGetInitData(&mask, ports);
+    if ((ports[channel].status & 1) && (ports[channel].status & 2))
+        return 2;
+    if (ports[channel].error || !(ports[channel].status & 1))
+        return 1;
+    if (ports[channel].status & 4)
+        return 4;
+    return result;
+}

@@ -19,7 +19,7 @@ extern int field_800BF298[2], field_80111E44[3];
 extern int field_802C0FF0;
 extern int field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5E40;
-extern void func_800320A4(void), func_800604CC(void);
+extern void func_800320A4(void);
 extern short g_stage_selector;
 extern void overlay_earth_func_802F1ED8(void), pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
@@ -132,7 +132,7 @@ void earth_player_platform_launch(void)
             SELF->records = (struct Pickup *)actor_right_fixed(player_actor);
             SELF->args[0] = actor_top_fixed(player_actor);
             SELF->args[1] = SELF->args[0] + (HEIGHT >> 2);
-            child = controller_clone_alloc(0x15, func_800604CC);
+            child = controller_clone_alloc(0x15, spawn_contact_burst);
             controller = g_player_controller;
             player = player_actor;
             /* 802F3598 is the install_action call delay slot. A zero

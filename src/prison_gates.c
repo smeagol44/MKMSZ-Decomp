@@ -1,3 +1,5 @@
+#include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
@@ -5,13 +7,11 @@
 #include "event_region.h"
 
 struct Img;
-extern Controller *field_800A1620;
 extern Trigger *field_802E729C;
 extern short field_802C1140;
 extern short field_802F26A0[2], field_802F26A4[2];
 extern short field_802F2712[2], field_802F2714, field_802F2716;
 extern void queue_texture_frame(byte *);
-extern int func_8002E1FC(Controller *, u16 *);
 extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
@@ -41,14 +41,14 @@ void prison_update_gate_panels(void)
     int nearest, distance, best;
     Controller *c;
 
-    sound.params.kind = 0;
+    sound.trigger.flags = 0;
     damage = (difficulty + 2) * 4;
-    func_80064EC8(0x116, 0x30, 0, &sound.params);
+    sfx_play_tagged(0x116, 0x30, 0, &sound.trigger);
     frame = -1;
     phase = 0;
     advance = 1;
-    sound.params.field4 = 0;
-    sound.params.field5 = 0;
+    sound.trigger.level = 0;
+    sound.trigger.pan = 0;
     wess_queue_tag_update(0x30, &sound);
     field_802E729C[27].x += 216;
     field_802E729C[28].x -= 40;
@@ -59,9 +59,9 @@ void prison_update_gate_panels(void)
     initialY = PANEL(0).y;
     for (;;) {
         while (ABS(PX - (CENTER + 500)) > 1500) {
-            if (sound.params.field4) {
-                sound.params.field4 = 0;
-                sound.params.field5 = 0;
+            if (sound.trigger.level) {
+                sound.trigger.level = 0;
+                sound.trigger.pan = 0;
                 wess_queue_tag_update(0x30, &sound);
             }
             controller_wait(2);
@@ -77,14 +77,14 @@ void prison_update_gate_panels(void)
         }
         best >>= 2;
         if (PANEL(nearest).y != initialY) {
-            sound.params.field4 = 0;
-            sound.params.field5 = 0;
+            sound.trigger.level = 0;
+            sound.trigger.pan = 0;
             wess_queue_tag_update(0x30, &sound);
         } else {
             if (best > 127) best = 127;
             best = 127 - best;
-            sound.params.field4 = best;
-            sound.params.field5 = func_800650EC(PANEL(nearest).x);
+            sound.trigger.level = best;
+            sound.trigger.pan = func_800650EC(PANEL(nearest).x);
             wess_queue_tag_update(0x30, &sound);
         }
         if (advance) {
@@ -131,7 +131,7 @@ void prison_update_gate_panels(void)
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 c = controller_find_masked(j + 2, 0xFFFF);
-                if (!c || field_800A1620 == c || ((c->action == 0x504) | (c->action == 0x502)))
+                if (!c || model_grid_gate == (u32)c || ((c->action == 0x504) | (c->action == 0x502)))
                     continue;
                 if (PANEL(i).y == initialY &&
                     FIXED(GATE(i).x) <= actor_right_fixed(c->actor) &&
@@ -139,7 +139,7 @@ void prison_update_gate_panels(void)
                     if (!touching[j]) {
                         touching[j] = i + 1;
                         func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
-                        func_8002E1FC(c, &damage);
+                        controller_apply_damage(c, &damage);
                         /* Stock adds 1000 to the fixed value before shifting again. */
                         if (phase != 1)
                             c->args[6] = ((u32)c->actor->x + 1000) << 8;
@@ -159,7 +159,7 @@ void prison_update_gate_panels(void)
                 if (!playerContact) {
                     func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
                     playerContact = i + 1;
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     if (phase != 1)
                         g_player_controller->args[6] = FIXED(GATE(i).x);
                     else

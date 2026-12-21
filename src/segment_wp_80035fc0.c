@@ -1,16 +1,19 @@
+#include "draw_brightness.h"
 #include "actors.h"
 extern short field_802ECE18, field_800BF2EE, scheduler_mode;
 extern unsigned short g_stage_selector;
 extern int stage_id, field_802E72C8, field_800C11E0;
 extern byte field_8009FBC8[];
-extern void func_800615FC(void), func_80016080(void);
+extern void dispatch_stage_loader(void);
 void pad_cancel_pulses(void);
 void func_8000D080(void);
 void func_80064AC4(void);
 void func_80064AF4(void);
 void stock_inventory_sanitizer(void);
 void wess_stop_all(void);
-void func_80035FC0(void)
+/* The table contains stage IDs. 80016080 normalizes the negative value
+ * only after preparing the next loader. arg0 requests a class 0x101 fade. */
+void transition_to_mapped_stage(void)
 {
     field_802ECE18 = 0x1a;
     controller_remove_masked(0x12, 0xffff);
@@ -21,7 +24,7 @@ void func_80035FC0(void)
     player_actor = 0;
     if (g_current_controller->arg0) {
         controller_wait(0x1e);
-        controller_clone_alloc(0x101, func_800615FC);
+        controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xffff))
             controller_wait(2);
     }
@@ -36,5 +39,5 @@ void func_80035FC0(void)
     wess_stop_all();
     func_80064AF4();
     func_80064AC4();
-    func_80016080();
+    dispatch_stage_loader();
 }

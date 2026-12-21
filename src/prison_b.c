@@ -1,3 +1,5 @@
+#include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 typedef struct {
     byte pad[0x2C];
@@ -20,7 +22,6 @@ extern Block *field_80111FF8;
 extern Trigger *field_802E729C;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
-extern Controller *field_800A1620;
 extern int field_800C11A0;
 extern int field_802C0FF0;
 extern int field_800EEC1C;
@@ -28,9 +29,8 @@ extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), camera_shake_unit_amplitude(void), func_8004E904(void);
-extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
 extern signed char func_800650EC(int);
 extern int scene_advance_from_source(int, int);
@@ -56,13 +56,13 @@ static inline void push_back(Controller *pc, int x)
    trigger index from field_802F2454, busy flag in field_802F26E8. Each frame
    r = scene_advance_from_source(id, 0x34) (hypothesis: an animation/state step of the
    record). While r == 0x10 the record's x +-0x4C column removes enemy
-   controllers 2..3 inside it (effect clone func_800604CC) or pushes them back
+   controllers 2..3 inside it (effect clone spawn_contact_burst) or pushes them back
    (func_8004E904), and does the same to the player, who on a hit gets effect
    clones, action 0x502 and the action func_8005AA00. Other r values move the
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
 void func_802EEF04(void)
 {
-    short ticks;
+    u16 damage;
     u32 slot;
     int grabbed = 0;
     u16 hit = 0;
@@ -73,7 +73,7 @@ void func_802EEF04(void)
     Controller *c;
 
     slot = g_current_controller->args[6];
-    ticks = (difficulty + 2) * 4;
+    damage = (difficulty + 2) * 4;
     id = field_802F2448[slot];
     k = field_802F2454[slot];
     field_802F26E8[slot] = 1;
@@ -83,7 +83,7 @@ void func_802EEF04(void)
         if (r == 0x10) {
             for (n = 0; n < 2; n++) {
                 c = controller_find_masked(n + 2, 0xFFFF);
-                if (!c || field_800A1620 == c) continue;
+                if (!c || model_grid_gate == (u32)c) continue;
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (INSIDE(c->actor)) {
@@ -94,13 +94,13 @@ void func_802EEF04(void)
                     ARG(1) = actor_right_fixed(c->actor);
                     ARG(2) = actor_top_fixed(c->actor);
                     ARG(3) = actor_bottom_fixed(c->actor);
-                    controller_clone_alloc(0x15, func_800604CC)->actor = c->actor;
+                    controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
                     field_801AE724[c->actor->fieldF8].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
                     mask |= 1 << n;
-                    func_8002E1FC(c, &ticks);
+                    controller_apply_damage(c, &damage);
                     push_back(c, REC.field2C << 8);
                 }
             }
@@ -118,7 +118,7 @@ void func_802EEF04(void)
                 ARG(1) = actor_right_fixed(player_actor);
                 ARG(2) = actor_top_fixed(player_actor);
                 ARG(3) = actor_bottom_fixed(player_actor);
-                controller_clone_alloc(0x15, func_800604CC)->actor = player_actor;
+                controller_clone_alloc(0x15, spawn_contact_burst)->actor = player_actor;
                 sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
                 half = sum >> 1;
                 field_800C11A0 = g_player_controller->floor_y;
@@ -146,7 +146,7 @@ void func_802EEF04(void)
                 hit = 1;
                 install_action(g_player_controller, func_8005AA00);
             } else if (!grabbed) {
-                func_8002E1FC(g_player_controller, &ticks);
+                controller_apply_damage(g_player_controller, &damage);
                 grabbed = 1;
                 push_back(g_player_controller, REC.field2C << 8);
             }

@@ -1,8 +1,8 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
 
 extern u16 field_802ECD88;
 extern int func_80035088(Actor *a, int margin);
-extern void func_80047160(int kind, int index, int a2, int w, int h, int *texture, int offset);
 extern u16 func_8004CF3C(Actor *a, u16 index);
 extern void func_80064C18(int slot, int arg, int value);
 extern void texture_release(int id);
@@ -14,7 +14,7 @@ void func_800432E0(void)
     int texture;
     int tick, reversed, hit;
 
-    func_80047160(g_current_controller->actor->field78, 2, 0x46, 40, 40, &texture, 0x25454);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 2, 0x46, 40, 40, &texture, 0x25454);
     reversed = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
@@ -56,7 +56,7 @@ void func_80049668(void)
     int tick, reversed, hit;
 
     func_80064C18(0x12, 0, func_80064FA4());
-    func_80047160(g_current_controller->actor->field78, 3, 0x46, 40, 40, &texture, 0x372F8);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 3, 0x46, 40, 40, &texture, 0x372F8);
     reversed = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {

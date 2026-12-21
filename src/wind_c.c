@@ -1,4 +1,7 @@
+#include "stage_sound.h"
+#include "damage.h"
 #include "resource_calls.h"
+#include "stage_path.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
 #include "action_calls.h"
 #include "scene_trigger.h"
@@ -77,14 +80,11 @@ extern short field_802F5C58[], field_802F5C60[];
 extern byte field_802F69A8[];
 extern byte field_800A132A;
 extern short g_stage_selector;
-extern int *field_802C0FA8;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int func_80015F80(int);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80034B6C(Actor *, Box *);
-extern void func_80064EC8(int, int, int, byte *);
-extern void func_800507D0(void), func_80052898(void);
+extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
 extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
 extern int field_8009FC0C, field_8009FC10, view_divisor, field_802E72C8;
@@ -174,7 +174,7 @@ void wind_setup_stage_processes(void)
         field_8009FC10 = 0x28A;
         field_800C2568[14].field4 -= 0x9858;
         scene_trigger[22].active = 0;
-        field_802C0FA8[0x4B8 / 4] = 0;
+        field_802C0FA8[1].active = 0;
     }
     if (g_stage_selector < 9) {
         if (D_80291C04 > 0) {
@@ -376,10 +376,10 @@ void func_802F08EC(void)
         REGION(field_802F5C60[i]).field10 = REGION(field_802F5C60[i]).y;
         REGION(field_802F5C60[i]).field14 = REGION(field_802F5C60[i]).z;
     }
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     func_80064C18(0x6A, 0, 0x40);
     n = 0;
     box->x -= 0xAC;
@@ -430,15 +430,15 @@ void func_802F08EC(void)
             arena_rewind((u32)ticks);
             controller_exit_current();
         }
-        field_802C0FA8[0x74C / 4] += 0x3C0;
+        field_802C0FA8[2].minimum += 0x3C0;
         box->fieldC = 0x40;
         box->field10 = 0x40;
         box->x += 0xE;
         if (g_stage_selector < 5 && func_80034B6C(player_actor, box) && box->x < limit) {
-            func_8002E1FC(g_player_controller, &damage);
+            controller_apply_damage(g_player_controller, &damage);
             field_800A132A = 1;
-            g_player_controller->saved_entry = func_80052898;
-            actor_install_reaction((int)func_800507D0, g_player_controller);
+            g_player_controller->saved_entry = reaction_grid_launch;
+            actor_install_reaction((int)reaction_uppercut_launch, g_player_controller);
         }
     }
 }
@@ -511,8 +511,8 @@ extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
-extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
-extern void wess_stop_tag(int), func_80035FC0(void), func_802ED5E8(void);
+extern void func_8005E530(void), func_8005E7F4(void);
+extern void wess_stop_tag(int), transition_to_mapped_stage(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
@@ -675,7 +675,7 @@ void func_802F2DA8(void)
         g_current_controller->records = (struct Pickup *)actor_right_fixed(a);
         g_current_controller->args[0] = actor_top_fixed(a);
         g_current_controller->args[1] = actor_bottom_fixed(a);
-        controller_clone_alloc(0x15, func_800604CC)->actor = a;
+        controller_clone_alloc(0x15, spawn_contact_burst)->actor = a;
         fixed = actor_top_fixed(a) + actor_bottom_fixed(a);
         half = fixed >> 1;
         g_current_controller->arg0 = 0;
@@ -697,7 +697,7 @@ void func_802F2DA8(void)
         controller_wait(0xB4);
         controller_wait(0x12C);
         g_current_controller->arg0 = 1;
-        controller_clone_alloc(0x15, func_80035FC0);
+        controller_clone_alloc(0x15, transition_to_mapped_stage);
         controller_exit_current();
     }
     for (;;) {

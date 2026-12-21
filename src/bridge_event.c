@@ -1,4 +1,5 @@
 #include "trigger_switch.h"
+#include "encounter_pose.h"
 #include "bridge_state.h"
 extern Controller *controller_clone_alloc(int, Process);
 extern byte bridge_802F221E;
@@ -8,12 +9,11 @@ extern int field_8009FBF0;
 extern u16 field_800C2406;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
-extern void func_80035FC0(void);
+extern void transition_to_mapped_stage(void);
 extern void func_802F00C8(void);
 extern void func_802F1D70(void);
 extern short g_stage_selector;
 extern u32 stage_awards;
-extern void func_8006FFC8(void);
 extern void func_800701D8(void);
 extern void func_802F088C(void);
 /* Only halfword accesses at these bases are established. Array lengths are unknown. */
@@ -68,7 +68,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
             field_802F2208[0] = 2;
             field_802F220A[0] = 2;
             p->active = 0;
-            func_8006FFC8();
+            bridge_swap_encounter_parts();
             field_802C1900->x = 0x2E18C6;
             field_802C1900->y = 0x400;
         }
@@ -87,7 +87,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
         break;
     case 6:
         if ((field_8009A8DC == 0) && (bridge_802F2224 & 2)) {
-            func_8006FFC8();
+            bridge_swap_encounter_parts();
             field_802C1900->x = 0x40CB36;
             field_802C1900->y = 0x3B900;
             field_802F2220[0] = 2;
@@ -132,7 +132,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
     case 11:
         field_802C19C8->flags |= 0x20;
         g_current_controller->arg0 = 1;
-        func_80035FC0();
+        transition_to_mapped_stage();
         break;
     case 12:
         g_stage_selector = 9;

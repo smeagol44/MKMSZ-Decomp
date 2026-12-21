@@ -1,4 +1,5 @@
 #include "frame_camera.h"
+#include "encounter_pose.h"
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "bridge_floor.h"
@@ -20,7 +21,7 @@ extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void
 extern void launch_texture_groups(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void func_8006FFC8(void), bridge_reset_pickups(void), bridge_802ED554(void);
+extern void bridge_reset_pickups(void), bridge_802ED554(void);
 extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), bridge_scan_contact_zones(void);
 extern void bridge_scan_frame_hazards(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
 
@@ -73,7 +74,7 @@ void bridge_setup_stage_processes(void)
     field_802F2218[0] = 0;
     field_802F221A[0] = 2;
     if (g_stage_selector < 5 || g_stage_selector > 6)
-        func_8006FFC8();
+        bridge_swap_encounter_parts();
 
     view_scale = 0x285;
     field_8009FC10 = 0x285;

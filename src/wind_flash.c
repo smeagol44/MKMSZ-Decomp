@@ -16,7 +16,7 @@ extern int field_800A16A0[4];
 #define RESTORE(n) { pieces[n].r = red; pieces[n].g = green; pieces[n].b = blue; }
 #define FILL(n, value) { pieces[n].r = value; pieces[n].g = value; pieces[n].b = value; }
 #define FADE(n, amount) { pieces[n].r -= amount; pieces[n].g -= amount; pieces[n].b -= amount; }
-#define SOUND(event) func_80064EC8(event, 13, 0, &wind_sound_802F6990.params)
+#define SOUND(event) sfx_play_tagged(event, 13, 0, &wind_sound_802F6990.trigger)
 #define CORNER(n, xx, yy) { \
     p->vertices.fields[n].x = xx; \
     p->vertices.fields[n].y = yy; \

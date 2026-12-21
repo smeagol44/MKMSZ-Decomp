@@ -1,11 +1,6 @@
 #include "action_calls.h"
-typedef struct {
-    byte pad[0x44];
-    int field44;
-} Record44;
-extern Record44 *field_8010BCA0;
+#include "encounter_pose.h"
 extern int field_802E829C;
-extern int func_800672B0(void), func_80067754(void);
 extern void func_80067CD0(int, int);
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
@@ -20,15 +15,15 @@ void func_80068BB4(void)
     done = 0;
     count = 0;
     stream = (u32 *)g_current_controller->stream;
-    field_8010BCA0->field44 = 0;
+    field_8010BCA0->frame = 0;
     do {
         if (!done) {
             if (frame < 5)
-                frame = func_800672B0();
+                frame = encounter_pose_step_forward();
             else
                 count++;
         } else
-            frame = func_80067754();
+            frame = encounter_pose_step_reverse();
         if (count >= 31 || !g_player_controller->field6B2)
             done = 1;
         if (done && g_player_controller->field6B2) {

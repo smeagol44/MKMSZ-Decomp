@@ -1,4 +1,4 @@
-#include "scene_model.h"
+#include "model_effects.h"
 #include "target_access.h"
 
 extern int D_800C244C, D_802909E8, D_802C0FF4, D_802E8224;
@@ -9,20 +9,6 @@ extern Actor *actor_alloc(void);
 extern int palette_acquire(byte *, short, short);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void controller_wait(int), controller_exit_current(void);
-
-/* Producer view of the stack allocation. The raw model consumer reads
- * the low byte of layer. The producer writes a halfword. */
-typedef SceneExtra FaceColors;
-typedef struct {
-    int count;
-    RawFace *faces;
-    FaceColors *colors;
-    byte padC[12];
-    Transform transform;
-    u16 layer;
-    byte pad3A[14];
-} EffectModel;
-typedef char check_effect_model[sizeof(EffectModel) == 0x48 ? 1 : -1];
 
 /* Only corner zero gets byte 3. Preserve the separate channel stores
  * and the placement of the control reads for GCC 2.7.2. */

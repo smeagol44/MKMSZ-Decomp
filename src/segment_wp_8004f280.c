@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void func_800579D4(void);
-extern void func_8005ED88(void), func_800695AC(void), func_800604CC(void);
+extern void func_8005ED88(void), func_800695AC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int field_8009A8D8;
 extern int stage_id;
@@ -27,7 +27,7 @@ void func_8004F280(void)
         g_current_controller->records = (struct Pickup *)actor_right_fixed(actor);
         g_current_controller->args[0] = actor_top_fixed(actor);
         g_current_controller->args[1] = actor_bottom_fixed(actor);
-        controller_clone_alloc(0x15, func_800604CC);
+        controller_clone_alloc(0x15, spawn_contact_burst);
     } else {
         g_current_controller->stream = (byte *)g_current_controller->actor->field14;
         g_current_controller->args[6] = actor->x;

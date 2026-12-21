@@ -1,4 +1,4 @@
-void func_80026C28(int *m)
+void path_load_catmull_rom_numerator_q13(int *m)
 {
     m[0] = -0x2000;
     m[1] = 0x6000;

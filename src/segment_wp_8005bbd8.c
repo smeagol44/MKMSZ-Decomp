@@ -1,7 +1,8 @@
 #include "action_calls.h"
-void func_8005BBD8(void)
+#include "paired_animation.h"
+void throw_wait_for_action_change(void)
 {
-    g_current_controller->action = 0x504;
+    g_current_controller->action = ACTION_HELD;
     do {
         controller_wait(1);
     } while (g_current_controller->args[7] == g_current_controller->field640->action);

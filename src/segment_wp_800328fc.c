@@ -1,10 +1,10 @@
 #include "actors.h"
+#include "motion_status.h"
 #include "restart.h"
 void actor_clear_motion(Actor *a);
 void func_80032AF8(Controller *c);
 void func_80053D28(void);
 void func_80057098(void);
-extern int func_8002B690(Actor *);
 extern void func_80032D28(void);
 extern void func_80056A8C(void);
 extern void pickup_action(void);
@@ -14,7 +14,7 @@ extern int field_800EEC1C;
 
 void func_800328FC(Actor *actor)
 {
-    if ((func_8002B690(actor) & 0xFFFF) == 0x8000) {
+    if ((controller_motion_status(actor) & 0xFFFF) == MOTION_STATUS_ACTIVE) {
         func_80053D28();
     }
     actor_clear_motion(actor);

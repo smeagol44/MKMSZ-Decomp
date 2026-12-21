@@ -1,4 +1,5 @@
 #include "target_access.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 
@@ -6,12 +7,10 @@ extern Trigger *scene_trigger;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
-extern int func_8002E1FC(Controller *c, u16 *damage);
-extern void func_80051280(void);
-extern void func_800604CC(void);
+extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
-extern void func_80052898(void);
+extern void reaction_grid_launch(void);
 
 #define ZONE scene_trigger[field_802F20D8[i]]
 
@@ -52,16 +51,16 @@ void bridge_scan_contact_zones(void)
             __asm__("" : "=r"(result) : "0"(result));
             if (!result) {
                 player_actor->render &= 0xFFEF;
-                func_8002E1FC(g_player_controller, &damage);
+                controller_apply_damage(g_player_controller, &damage);
                 actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
-                actor_install_reaction((int)func_80051280, g_player_controller);
+                actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
                 g_current_controller->arg0 = (u32)x0 << 8;
                 g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
                 g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                 g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
-                child = (u32)controller_clone_alloc(0x15, func_800604CC);
+                child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
                 /* This first site supplies the controller word itself.
                  * The second site below supplies the other actor. */
                 TARGET_DELAY_SLOT_AT(u32, child, 0x6E0) = (u32)g_player_controller;
@@ -90,16 +89,16 @@ void bridge_scan_contact_zones(void)
                 __asm__("" : "=r"(result) : "0"(result));
                 if (!result) {
                     target->actor->render &= 0xFFEF;
-                    func_8002E1FC(target, &damage);
+                    controller_apply_damage(target, &damage);
                     actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
-                    actor_install_reaction((int)func_80052898, target);
+                    actor_install_reaction((int)reaction_grid_launch, target);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;
                     g_current_controller->arg0 = (u32)x0 << 8;
                     g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
                     g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                     g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
-                    child = (u32)controller_clone_alloc(0x15, func_800604CC);
+                    child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
                     TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = target->actor;
                     controller_wait(60);
                 }

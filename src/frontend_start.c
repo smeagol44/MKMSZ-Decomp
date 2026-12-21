@@ -18,7 +18,7 @@ extern u32 field_802E822C;
 extern int field_802E82AC;
 extern void load_image_package(byte *);
 extern void func_8000D080(void);
-extern void func_80016080(void);
+extern void dispatch_stage_loader(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
 extern void func_80064AC4(void);
@@ -75,7 +75,7 @@ void func_8000D260(void)
         field_80291C0C = 1;
     }
     field_8009A91C = 1;
-    controller_clone_alloc(0x15, func_80016080);
+    controller_clone_alloc(0x15, dispatch_stage_loader);
     controller_exit_current();
     field_8009A91C = 0;
     field_8009A9D0 = 1;

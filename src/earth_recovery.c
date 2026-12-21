@@ -1,26 +1,19 @@
 #include "action_calls.h"
+#include "encounter_pose.h"
+#include "earth_regions.h"
 #include "restart.h"
-
-typedef struct {
-    byte pad0[0x2C];
-    int x, y;
-    byte pad34[0x10];
-    int frame;
-} Pose;
 
 extern short D_800C114E, field_802C184C;
 extern Controller *field_800C11CC;
-extern Pose *field_8010BCA0, *field_80111FF8;
 extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern int func_800343E8(void);
 extern void camera_shake_unit_amplitude(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
-extern int func_800672B0(void);
 extern void func_80067CD0(byte *, int);
 extern void func_80068BB4(void), func_8006A548(void), func_8006A594(void);
-extern void func_8006AC7C(int), func_8006BCD0(void);
+extern void earth_boss_apply_damage(int), func_8006BCD0(void);
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -43,7 +36,7 @@ void func_8006B45C(void)
         field_802C184C++;
         if ((func_800343E8() & 0xFFFF) == 0x4000)
             func_8006A548();
-        func_8006AC7C(5);
+        earth_boss_apply_damage(5);
         field_800C11CC->action = 0x503;
         if (field_800C11CC->arg0 > 0)
             step = -0x6AA;
@@ -53,7 +46,7 @@ void func_8006B45C(void)
         field_8010BCA0->frame = 0;
         stream = (u32 *)g_current_controller->stream;
         do {
-            frame = func_800672B0();
+            frame = encounter_pose_step_forward();
             if ((frame == 15) | (frame == 35)) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;

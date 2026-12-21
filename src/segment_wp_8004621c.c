@@ -1,12 +1,12 @@
+#include "effect_spawn.h"
 #include "action_calls.h"
-extern void func_80047160(u16, int, int, int, int, int *, int);
 extern void texture_release(int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 void func_8004621C(void)
 {
     int texture;
     Controller *c;
-    func_80047160(g_current_controller->actor->field78, 12, 108, 20, 90, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->field78, 12, 108, 20, 90, &texture, 0x4EBD0);
     c = g_current_controller;
     if (c->actor->render & 0x10) {
         c->actor->x -= 0x6400;
