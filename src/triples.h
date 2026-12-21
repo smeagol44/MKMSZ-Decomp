@@ -21,14 +21,17 @@ typedef struct ParticleEmitter {
     ParticleNode *pool;
     byte *vertices, *colors;
     int palette;
-    byte pad10[8];
+    int *frames; /* count followed by texture IDs */
+    u32 color_tag_selector;
     short limits[3], bounce_y, values[4], mode[3];
     byte pad2E[2];
     int countdown, lifetime, delay, attempts, spread;
     u32 threshold;
     int capacity;
     int x, y, z;
-    byte pad58[0x1C];
+    short key_count;
+    byte rgb[4][4];
+    short extent[4], pad72;
     int (*expired)(ParticleNode *, struct ParticleEmitter *);
     void (*step)(ParticleNode *, struct ParticleEmitter *);
     void (*initialize)(ParticleNode *, struct ParticleEmitter *);

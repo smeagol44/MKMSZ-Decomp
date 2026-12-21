@@ -5,7 +5,7 @@ extern int D_8009FBEC;
 extern byte field_800B1808[];
 extern short field_800C11B2;
 extern int field_802C0FF0;
-extern void func_80039564(void), func_800566AC(void), func_80056420(void);
+extern void run_particle_emitter(void), func_800566AC(void), func_80056420(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern void wess_stop_tag(int);
@@ -50,7 +50,7 @@ void func_80056780(void)
     field_800A1458.threshold = 10;
     field_800A1458.countdown = 0x7FF0FFFF;
     g_current_controller->arg0 = (int)&field_800A1458;
-    controller_clone_alloc(0x15, func_80039564);
+    controller_clone_alloc(0x15, run_particle_emitter);
     controller_wait(2);
     func_80064C18(0x46, 3, func_80065200(actor->x));
     controller_wait(300);

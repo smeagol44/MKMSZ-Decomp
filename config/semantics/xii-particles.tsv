@@ -1,0 +1,2 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80039564	established	Particle effects	docs/omega12-particles.md	Builds a free chain and parallel face and color arrays. Publishes one model actor, attempts births, recycles expired nodes, updates live quads every two ticks and removes the actor at termination.	Three actor writes precede the null branch. The first can fault at 0x7C. Requires a valid shared descriptor, callbacks, arena and textures. Concurrent reuse and gameplay exhaustion remain unresolved.

@@ -2,7 +2,7 @@
 #include "restart.h"
 extern byte field_8009F988[];
 extern void func_8002B574(void);
-extern void func_80039564(void);
+extern void run_particle_emitter(void);
 extern void temple_play_intro(void);
 extern void func_8003BA64(void);
 extern void pickup_action(void);
@@ -16,7 +16,7 @@ void func_802EDDAC(void)
     g_current_controller->args[7] = 5;
     D_802F19DC[12] = 0x20;
     g_current_controller->arg0 = (u32)D_802F19DC;
-    controller_clone_alloc(0x15, func_80039564);
+    controller_clone_alloc(0x15, run_particle_emitter);
     gameplay_sfx_wrapper(0x34, 0, func_80064FA4());
     actor_run_airborne_motion(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
     func_8003BA64();

@@ -70,6 +70,7 @@ remain separate checks.
 | global/80033914 | [func_80033914](../src/reaction_choice.c) | `result=$3 :"=r"(result):"r"(actor),"r"(g_current_controller)` | State. Choices outside 0 and 1 consume low v1. Preserve actor and controller loads. |
 | global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [launch_texture_groups](../src/texture_groups.c) | `next_frame×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
+| global/80039564 | [run_particle_emitter](../src/particle_emitter.c) | `cap=$2` | Allocation. Use v0 for the common capacity behind the three arena size products. |
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003A990 | [func_8003A990](../src/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
 | global/8003AEE8 | [trigger_lock_window_to_floor](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |

@@ -8,7 +8,7 @@
 
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void func_80036964(void), launch_texture_groups(int), watch_player_fall(void), func_80039564(void);
+extern void func_80036964(void), launch_texture_groups(int), watch_player_fall(void), run_particle_emitter(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), water_draw_spiral(void), func_802EE920(void), func_802EFD78(void);
 extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
@@ -127,7 +127,7 @@ void water_setup_stage_processes(void)
 
     palette = palette_acquire(pickup_resources + 0x4208, 256, 0);
     g_current_controller->arg0 = (int)field_802F2B3C;
-    controller_clone_alloc(0x49, func_80039564);
+    controller_clone_alloc(0x49, run_particle_emitter);
     field_802F2B80 = 0;
     field_802F2B48 = palette;
     texture = texture_acquire(0x75, 0x26);

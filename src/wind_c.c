@@ -37,7 +37,7 @@ typedef struct {
     int f18[8];
     byte pad38[0xB8 - 0x38];
 } Rec;
-/* 0x80-byte records whose addresses are passed to func_80039564; +0xC takes
+/* 0x80-byte records whose addresses are passed to run_particle_emitter; +0xC takes
  * a palette id. */
 typedef struct {
     byte pad0[0xC];
@@ -112,7 +112,7 @@ extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), inve
 extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
-extern void func_80036964(void), func_80039564(void), pickup_manager(void);
+extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
 extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
 extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
 extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
@@ -226,19 +226,19 @@ void wind_setup_stage_processes(void)
         field_802F62A4.field18 = 0x12C;
         D_8009FBEC = 2;
         g_current_controller->arg0 = (int)&field_802F6324;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F63A4;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F6424;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F64A4;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F6524;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F65A4;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         g_current_controller->arg0 = (int)&field_802F62A4;
-        controller_clone_alloc(0x49, func_80039564);
+        controller_clone_alloc(0x49, run_particle_emitter);
         field_802F62E8 = 0;
         field_802E7DF0 = arena_bump_alloc(file_unpacked_size(0x8B));
         raw_file_load(0x8B, (void *)field_802E7DF0);
