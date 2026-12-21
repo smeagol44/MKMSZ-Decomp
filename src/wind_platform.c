@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "stage_path.h"
 #include "trigger_switch.h"
 
 typedef struct {
@@ -14,7 +15,6 @@ typedef struct {
 } RegionPair;
 
 extern WindRegion *field_80111FF8;
-extern int *field_802C0FA8;
 extern RegionPair field_802F5F24[], field_802F5F38[], field_802F5F4C[], field_802F5F60[];
 extern RegionPair field_802F5F74[], field_802F5F88[], field_802F5F9C[], field_802F5FB0[];
 extern RegionPair field_802F5FC4[], field_802F5FD8[];
@@ -82,7 +82,7 @@ void func_802EFEC8(void)
                 SHAKE_REGIONS()
                 controller_wait(4);
             } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field18 + 32);
-            field_802C0FA8[0x4B8 / 4] = 0;
+            field_802C0FA8[1].active = 0;
         } else {
             do {
                 if ((player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field10 - 32) {

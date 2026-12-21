@@ -7,7 +7,7 @@ extern int sqrt_unsigned_via_float(unsigned int);
 /* Compare XZ distance at the two ends of a 16.16 interval. Each
  * refinement replaces the farther endpoint, with ties advancing low.
  * The two unused rows mirror the derivative workspace in 80027878. */
-int func_8002732C(Path *path, Actor *actor, Controller *c, int id)
+int path_refine_actor_parameter(Path *path, Actor *actor, Controller *c, int id)
 {
     int powers[4], unused1[4], coords[4], weights[4], unused2[4];
     volatile int scratch;
@@ -15,7 +15,7 @@ int func_8002732C(Path *path, Actor *actor, Controller *c, int id)
     int i, low, high, t, index;
     u32 left, right;
 
-    func_80026C28(field_800B8C80.flat);
+    path_load_catmull_rom_numerator_q13(field_800B8C80.flat);
     low = 0;
     high = (((u32)path->count - 1) << 16) | 0xFFFF;
     i = 16;
@@ -24,7 +24,7 @@ int func_8002732C(Path *path, Actor *actor, Controller *c, int id)
         t >>= 3;
         FILL(powers, ((t * t >> 13) * t) >> 13, t * t >> 13, t, 0x2000);
         index = ((int)((u32)low - 0x10000) >> 16) + 1;
-        func_80026C90(powers, field_800B8C80.matrix, weights);
+        path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
         HALVE(weights);
         POSITION(index - 1, start);
 
@@ -32,7 +32,7 @@ int func_8002732C(Path *path, Actor *actor, Controller *c, int id)
         t >>= 3;
         FILL(powers, ((t * t >> 13) * t) >> 13, t * t >> 13, t, 0x2000);
         index = ((int)((u32)high - 0x10000) >> 16) + 1;
-        func_80026C90(powers, field_800B8C80.matrix, weights);
+        path_weight_columns_q13(powers, field_800B8C80.matrix, weights);
         HALVE(weights);
         POSITION(index - 1, end);
 

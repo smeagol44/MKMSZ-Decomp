@@ -1,4 +1,5 @@
 #include "resource_calls.h"
+#include "stage_path.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
 #include "action_calls.h"
 #include "scene_trigger.h"
@@ -77,7 +78,6 @@ extern short field_802F5C58[], field_802F5C60[];
 extern byte field_802F69A8[];
 extern byte field_800A132A;
 extern short g_stage_selector;
-extern int *field_802C0FA8;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int func_80015F80(int);
@@ -174,7 +174,7 @@ void wind_setup_stage_processes(void)
         field_8009FC10 = 0x28A;
         field_800C2568[14].field4 -= 0x9858;
         scene_trigger[22].active = 0;
-        field_802C0FA8[0x4B8 / 4] = 0;
+        field_802C0FA8[1].active = 0;
     }
     if (g_stage_selector < 9) {
         if (D_80291C04 > 0) {
@@ -430,7 +430,7 @@ void func_802F08EC(void)
             arena_rewind((u32)ticks);
             controller_exit_current();
         }
-        field_802C0FA8[0x74C / 4] += 0x3C0;
+        field_802C0FA8[2].minimum += 0x3C0;
         box->fieldC = 0x40;
         box->field10 = 0x40;
         box->x += 0xE;

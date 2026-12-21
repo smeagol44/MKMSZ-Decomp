@@ -1,7 +1,7 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
-extern void func_80031208(byte *, int, int);
+extern void actor_apply_local_displacement(byte *, int, int);
 extern int func_8002E978(int, int, int, int, int, int);
 extern void func_800338E8(u16 action, u16 ticks);
 extern void func_80064B98(int, int, int, int, int);
@@ -17,7 +17,7 @@ extern void func_8003DE58(void);
 
 void func_800302E8(void)
 {
-    func_80031208((byte *) g_current_controller->args[6], -0x1A, -0x25);
+    actor_apply_local_displacement((byte *) g_current_controller->args[6], -0x1A, -0x25);
 }
 
 void func_80031008(short arg0)

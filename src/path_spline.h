@@ -5,9 +5,9 @@
 
 extern union { int flat[16], matrix[4][4]; } field_800B8C80;
 extern short field_8009F738;
-extern void func_80026C28(int *m);
-extern void func_80026C90(int *a, int b[4][4], int *out);
-extern void func_80026CFC(int *a, int *b, int *out);
+extern void path_load_catmull_rom_numerator_q13(int *m);
+extern void path_weight_columns_q13(int *a, int b[4][4], int *out);
+extern void path_dot_q13(int *a, int *b, int *out);
 
 /* Stock duplicates every assignment to the same word at sp+0x60,
  * except when setting up the derivative. */
@@ -24,11 +24,11 @@ extern void func_80026CFC(int *a, int *b, int *out);
 
 #define POSITION(n, out) \
     POINTS(n, x); \
-    func_80026CFC(weights, coords, &out##X); \
+    path_dot_q13(weights, coords, &out##X); \
     POINTS(n, y); \
-    func_80026CFC(weights, coords, &out##Y); \
+    path_dot_q13(weights, coords, &out##Y); \
     POINTS(n, z); \
-    func_80026CFC(weights, coords, &out##Z); \
+    path_dot_q13(weights, coords, &out##Z); \
     out##X += path->x; \
     out##Y += path->y; \
     out##Z += path->z

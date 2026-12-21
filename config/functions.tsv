@@ -1005,8 +1005,8 @@ start	end	unit	name	status	compiler	scope
 80030208	80030298	segment_wp_80030208	actor_prepare_backward_step	match	gcc	global
 8003278C	80032810	segment_wp_8003278c	func_8003278C	match	gcc	global
 80032B48	80032C2C	segment_wp_80032b48	func_80032B48	match	gcc	global
-80026C28	80026C8C	segment_wp_80026c28	func_80026C28	match	gcc	global
-80026CFC	80026D40	segment_wp_80026cfc	func_80026CFC	match	gcc	global
+80026C28	80026C8C	segment_wp_80026c28	path_load_catmull_rom_numerator_q13	match	gcc	global
+80026CFC	80026D40	segment_wp_80026cfc	path_dot_q13	match	gcc	global
 8000B7A8	8000B7E8	segment_wp_8000b7a8	func_8000B7A8	match	gcc	global
 8000E000	8000E06C	segment_wp_8000e000	func_8000E000	match	gcc	global
 80037848	80037944	segment_wp_80037848	func_80037848	match	gcc	global
@@ -1534,7 +1534,7 @@ start	end	unit	name	status	compiler	scope
 8003AE20	8003AE70	segment_wp_8003ae20	trigger_lock_window_x	match	gcc	global
 80007914	80007970	segment_wp_80007914	func_80007914	match	gcc	global
 80015D90	80015DF4	segment_wp_80015d90	func_80015D90	match	gcc	global
-80026C90	80026CF8	segment_wp_80026c90	func_80026C90	match	gcc	global
+80026C90	80026CF8	segment_wp_80026c90	path_weight_columns_q13	match	gcc	global
 8005499C	80054A08	segment_wp_8005499c	func_8005499C	match	gcc	global
 8002B0F8	8002B16C	segment_wp_8002b0f8	func_8002B0F8	match	gcc	global
 8000789C	80007914	segment_wp_8000789c	func_8000789C	match	gcc	global
@@ -1824,8 +1824,8 @@ start	end	unit	name	status	compiler	scope
 800321D0	80032580	reaction_motion	actor_run_airborne_motion	match	gcc	global
 80032580	80032734	reaction_motion	actor_run_timed_motion	match	gcc	global
 8006881C	80068BB4	earth_decision	func_8006881C	match	gcc	global
-80026D40	8002732C	stage_path	func_80026D40	match	gcc	global
-80027878	80027D50	stage_path	func_80027878	match	gcc	global
+80026D40	8002732C	stage_path	path_try_attach_actor	match	gcc	global
+80027878	80027D50	stage_path	path_evaluate_motion	match	gcc	global
 802ED550	802ED6FC	fortress_limit	func_802ED550	match	gcc	overlay_fortress
 80071500	800719C0	enemy_commands	enemy_command_interpret	match	gcc	global
 80083DEC	80083E00	audio_80083DEC	wess_open_rom_stream	match	ido	global
@@ -1862,7 +1862,7 @@ start	end	unit	name	status	compiler	scope
 800887A8	80088864	audio_800887A8	wess_measure_event	match	ido	global
 800880EC	80088500	audio_800880EC	wess_read_event	match	ido	global
 80016300	80016768	pause_menu	pause_menu_process	match	gcc	global
-80031208	80031394	local_position	func_80031208	match	gcc	global
+80031208	80031394	local_position	actor_apply_local_displacement	match	gcc	global
 8006EB8C	8006EEEC	bridge_encounter_attacks	func_8006EB8C	match	gcc	global
 8006EEEC	8006F1CC	bridge_encounter_attacks	func_8006EEEC	match	gcc	global
 8006D204	8006D388	bridge_encounter_attacks	func_8006D204	match	gcc	global
@@ -1983,7 +1983,7 @@ start	end	unit	name	status	compiler	scope
 80000450	800004AC	thread_start	start_bootstrap_thread	match	gcc	global
 800004AC	80000590	thread_start	bootstrap_video_and_pi	match	gcc	global
 8001B928	8001BC18	draw_start	draw_begin_frame	match	gcc	global
-8002732C	80027878	stage_search	func_8002732C	match	gcc	global
+8002732C	80027878	stage_search	path_refine_actor_parameter	match	gcc	global
 802F0F58	802F10C8	fire_camera	fire_hold_camera_window	match	gcc	overlay_fire
 802F1ED8	802F1F00	earth_wait	overlay_earth_func_802F1ED8	match	gcc	overlay_earth
 80000C5C	80000E24	display_swap	display_swap_framebuffer	match	gcc	global
@@ -2055,8 +2055,8 @@ start	end	unit	name	status	compiler	scope
 800302D4	800302E8	animation_leaves	func_800302D4	match	gcc	global
 8002B0D4	8002B0F8	player_tests	func_8002B0D4	match	gcc	global
 8002B234	8002B2B0	player_tests	func_8002B234	match	gcc	global
-80026B70	80026BC8	path_bases	func_80026B70	match	gcc	global
-80026BC8	80026C28	path_bases	func_80026BC8	match	gcc	global
+80026B70	80026BC8	path_bases	path_load_bezier_basis_q8	match	gcc	global
+80026BC8	80026C28	path_bases	path_load_bspline_numerator_q13	match	gcc	global
 80034BD0	80034C00	trigger_limits	func_80034BD0	match	gcc	global
 80034C60	80034C8C	trigger_limits	func_80034C60	match	gcc	global
 80034D80	80034E40	trigger_limits	func_80034D80	match	gcc	global

@@ -1,0 +1,13 @@
+kind	identifier	source	evidence	contract
+type	PathPoint	src/stage_path.h	tools/trace_stage_paths.py	Stride eight with three signed sample halfwords and an unused fourth lane in the solver.
+field	Path.count	src/stage_path.h	tools/trace_stage_paths.py	Segment count at +4. Each segment samples four consecutive points.
+field	Path.points	src/stage_path.h	tools/trace_stage_paths.py	Four-point windows at +14, with the second sample at parameter fraction zero.
+field	Path.scale	src/stage_path.h	tools/trace_stage_paths.py	Segment factors at +194 used by the solver, local displacement and relative placement with different rounding.
+field	Path.minimum	src/stage_path.h	tools/trace_stage_paths.py	Signed lower bound at +26C. Wind advances record two's bound by 960. Strictly lower parameters cause detachment in the active solver.
+field	Actor.fieldDC	src/actors.h	tools/trace_stage_paths.py	One-based index during path attachment, zero for free motion. The same word can instead hold a pickup pointer.
+field	Actor.fieldE0	src/actors.h	tools/trace_stage_paths.py	16.16 segment parameter during attachment. Offset helpers select scale with byte +E1.
+field	Actor.fieldE4	src/actors.h	tools/trace_stage_paths.py	Refinement writes both +E0 and +E4 even before the final acceptance checks. A positive solver result also causes the actor update to copy +E0 here.
+field	Actor.relative_placement	src/actors.h	tools/trace_script_contracts.py	Word +F0, reset on entry to the script interpreter and set by token 10. Inhibits one branch of path floor snapping.
+signature	path_try_attach_actor	src/stage_path.c	tools/trace_stage_paths.py	Path, actor, controller and zero-based path id from stage collision. Integer acceptance result.
+signature	path_refine_actor_parameter	src/stage_search.c	tools/trace_stage_paths.py	Forwards four attachment arguments. Uses the path and actor. Both call forms ignore the constant one result.
+signature	actor_apply_local_displacement	src/local_position.c	tools/trace_script_contracts.py	Actor address, signed local X and Y. Updates the actor in place. Interpreter commands 3 and 4 scale the inputs first.

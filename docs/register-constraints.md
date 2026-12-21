@@ -65,7 +65,7 @@ remain separate checks.
 | global/80028F3C | [player_process](../src/player_dispatch.c) | `turn_test=$2 walker=$4 runner=$2 moving_actor=$4 ::"r"(moving_actor) ::"r"(actor) ::"r"(turn_test)` | Lifetime. Keep the turn copy for eight incoming branches, preserve the two controller registers and stage a0 for the separate motion exits. All empty inputs use defined C values. See [single-change checks](omega12-dispatch.md). |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
 | global/8002EBE0 | [actor_set_stride](../src/actor_stride.c) | `first=$2 forward=$16 mask=$2 :"=r"(forward):"0"(forward)` | Lifetime. Reuse v0 for the actor and mask, s0 for the fast constant and positive argument. |
-| global/80031208 | [func_80031208](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
+| global/80031208 | [actor_apply_local_displacement](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
 | global/800321D0 | [actor_run_airborne_motion](../src/reaction_motion.c) | `limit=$19` | Allocation. Hold the magnitude bound in s3. |
 | global/80032580 | [actor_run_timed_motion](../src/reaction_motion.c) | `i=$16 limit=$21 ::"r"(limit)` | Lifetime. Retain the magnitude bound alongside the loop counter. |
 | global/80033914 | [func_80033914](../src/reaction_choice.c) | `result=$3 :"=r"(result):"r"(actor),"r"(g_current_controller)` | State. Choices outside 0 and 1 consume low v1. Preserve actor and controller loads. |
@@ -110,6 +110,7 @@ remain separate checks.
 | global/8007AD84 | [func_8007AD84](../src/save_status.c) | `result=$2` | Allocation. Return the initial range check directly on failure. |
 | global/80089BD0 | [cosine_f32](../src/math_80089BD0.c) | `::"m"(angle):"memory"` | Lifetime. Materialize the float argument in its own slot for the bit test while retaining the value in f12. |
 | global/8008A220 | [sine_f32](../src/math_8008A220.c) | `::"m"(angle):"memory"` | Lifetime. Materialize the float argument in its own slot for the bit test while retaining the value in f12. |
+| global/8008B430 | [pad_probe_once](../src/io_8008B430.c) | `remaining=$2 repeat=$8 :"=r"(repeat):"0"(repeat) :"=r"(base):"0"(base) ::"r"(remaining)` | Lifetime. Form the zero interval and timer address before subtracting in v0:v1 and copying the delay to a2:a3. |
 | global/80090FD0 | [synth_pull_voice](../src/audio_80090FD0.c) | `filter=$16 release=$2 owner=$20 previous=$3 :"=r"(previous):"0"(previous),"r"(pending):"memory"` | Lifetime. Keep the previous sample and pending head live before the timestamp load. Preserve the voice and separate input owner across callbacks and use v0 for the release record. |
 | global/8009151C | [synth_voice_parameter](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
 | global/80091E90 | [synth_pull_rate](../src/audio_80091E90.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Keep the returned command cursor together across the rate reload. |

@@ -54,11 +54,13 @@ typedef struct Actor {
     short fieldB0;
     byte padB2[0x26];
     int fieldD8;
-    struct Pickup *fieldDC;
-    u32 fieldE0, fieldE4;
+    struct Pickup *fieldDC; /* one-based path number during spline motion */
+    u32 fieldE0, fieldE4; /* current and copied path parameters in that role */
     u32 fieldE8;
     u16 fieldEC;
-    byte padEE[10];
+    byte padEE[2];
+    u32 relative_placement; /* +F0 inhibits the path step-zero snap */
+    byte padF4[4];
     short fieldF8;
     u16 fieldFA;
     short fieldFC, fieldFE, field100;

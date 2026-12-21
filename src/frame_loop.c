@@ -421,7 +421,7 @@ void game_frame_loop(void)
                 if (!path_state.locked) {
                     register int entry __asm__("$4") = path_state.index;
                     int position = path_state.pos;
-                    status = func_80027878(entry, position, speed,
+                    status = path_evaluate_motion(entry, position, speed,
                         &ps->pos, &camera.x, &path_y, &camera.z, &field_800C2728, &ps->tangent);
                     if (!status) {
                         SELECT_PATH(1);

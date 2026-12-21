@@ -28,6 +28,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "pad_probe_once",
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
     "view_winding_test",
@@ -66,7 +67,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "actor_update_and_draw_list",
     "camera_track_opponent",
     "glyph_draw_fixed_text",
-    "func_80031208", "func_8006EB8C", "bridge_emit_attack_effects",
+    "actor_apply_local_displacement", "func_8006EB8C", "bridge_emit_attack_effects",
     "func_8007AD84", "func_80035578",
     "player_process", "func_8002E538", "func_80033914", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
     "func_8006F9EC",

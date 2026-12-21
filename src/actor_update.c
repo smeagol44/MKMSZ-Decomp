@@ -136,11 +136,11 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                     a->field3C = a->y;
                     a->field40 = a->z;
                     a->y += (u32)(((int)a->phase >> 8) + ((int)a->phase >> 7));
-                    path_result = func_80027878((u32)a->fieldDC - 1, a->fieldE0, a->field14,
+                    path_result = path_evaluate_motion((u32)a->fieldDC - 1, a->fieldE0, a->field14,
                         &a->fieldE0, &a->x, &floor, &a->z, a, 0);
                     if (path_result > 0) {
                         a->fieldE4 = a->fieldE0;
-                        if (a->y > floor || (((a->step == 0) & (path_result == 1)) && !WORD(0xF0))) {
+                        if (a->y > floor || (((a->step == 0) & (path_result == 1)) && !a->relative_placement)) {
                             a->y = floor;
                             if (a == player_actor) g_player_controller->field6B2 = 0;
                         }

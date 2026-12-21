@@ -27,7 +27,7 @@ field	Controller.field670	src/actors.h	tools/trace_rope_contact.py	Horizontal pr
 field	Controller.field674	src/actors.h	tools/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
 signature	actor_check_rope_contact	src/rope_contact.c	docs/omega10-combat.md	Accepts a rope record, actor, rope index and player controller. Returns a zero or one result tested by 80024CB4. Caller also places the index in s0.
 signature	game_frame_loop	src/frame_loop.c	docs/omega10-frame-loop.md	Caller 80002570 supplies no consumed arguments. Initializes persistent frame state and does not return.
-signature	func_80027878	src/stage_path.c	docs/omega10-frame-loop.md	Path index, parameter, speed, output parameter, X, Y, Z destinations, actor and optional tangent. Both callers supply nine arguments.
+signature	path_evaluate_motion	src/stage_path.c	docs/omega10-frame-loop.md	Path index, parameter, speed, output parameter, X, Y, Z destinations, actor and optional tangent. Both callers supply nine arguments.
 type	FrameAction	src/frame_loop.c	docs/omega10-frame-loop.md	64 records at 8009A9D4. A stacked halfword ID selects an eight-byte record.
 field	FrameAction.type	src/frame_loop.c	tools/trace_frame_loop.py	Unsigned halfword at +0 supplied as the controller type for a live entry.
 field	FrameAction.entry	src/frame_loop.c	tools/trace_frame_loop.py	Nullable controller entry address at +4. Null consumes the pending ID without allocating.

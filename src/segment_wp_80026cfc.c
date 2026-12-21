@@ -1,9 +1,9 @@
-void func_80026CFC(int *a, int *b, int *out)
+void path_dot_q13(int *weights, int *samples, int *out)
 {
     int sum = 0;
     int i;
     for (i = 0; i < 4; i++) {
-        sum += (*a++ * *b++) >> 13;
+        sum += (*weights++ * *samples++) >> 13;
     }
     *out = sum;
 }

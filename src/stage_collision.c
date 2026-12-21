@@ -76,7 +76,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         } else {
             if (!c->field6B0) {
                 for (i = 0; i < field_801AE6F0; i++) {
-                    found = func_80026D40(&field_802C0FA8[i], actor, c, i);
+                    found = path_try_attach_actor(&field_802C0FA8[i], actor, c, i);
                     if (found)
                         break;
                 }

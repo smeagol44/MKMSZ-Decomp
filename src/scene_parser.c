@@ -1,9 +1,9 @@
 #include "scene_geometry.h"
+#include "stage_path.h"
 extern int D_80290998, D_80291C04, D_802C0D58;
 extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630;
 extern byte *field_800C2568;
-extern int *field_802C0FA8;
 extern byte *field_802E6E40;
 extern int display_wait_for_swap_idle(int), func_80003138(unsigned char *message);
 extern int func_8001CA60(void);
@@ -144,7 +144,7 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
             LINK_RECORDS(field_802E7238, field_802E7DA4, 24);
             last = *(int *)geometry;
             geometry += 4;
-            field_802C0FA8 = (int *)geometry;
+            field_802C0FA8 = (Path *)geometry;
             field_801AE6F0 = last;
         }
         func_8001CA60();

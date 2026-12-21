@@ -16,7 +16,7 @@ extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern int func_8002BA04(int, int);
 extern void animation_play_primary(u16, short);
-extern void func_80031208(byte *, int, int);
+extern void actor_apply_local_displacement(byte *, int, int);
 extern void func_8004AB0C(void), func_80060A3C(void);
 extern void func_8004B524(void);
 extern void func_8004B584(int, int, int, int);
@@ -408,7 +408,7 @@ void func_8004AB84(void)
         }
         break;
     }
-    func_80031208((byte *)g_current_controller->field648, dx, dy);
+    actor_apply_local_displacement((byte *)g_current_controller->field648, dx, dy);
     if (field_80111F98 == 0) {
         func_8004B584(7, 0x12, -0x48, 0x2D);
     } else {

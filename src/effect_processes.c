@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "restart.h"
-extern void animation_skip_phase(void), animation_play_secondary(u16, short), func_80031208(byte *, int, int);
+extern void animation_skip_phase(void), animation_play_secondary(u16, short), actor_apply_local_displacement(byte *, int, int);
 extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Actor *);
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
@@ -40,7 +40,7 @@ void func_8004B1D0(void)
     g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x2D00);
     g_current_controller->args[0] = g_current_controller->actor->z;
     controller_clone_alloc(0x100, func_8004BA4C);
-    func_80031208((byte *)g_current_controller->field648, 0xC0, 0x38);
+    actor_apply_local_displacement((byte *)g_current_controller->field648, 0xC0, 0x38);
     saved = g_current_controller->actor;
     g_current_controller->actor = (Actor *)g_current_controller->args[6];
     animation_advance((byte *)g_current_controller->actor);
@@ -103,7 +103,7 @@ void func_800598BC(void)
     controller_clone_alloc(0x100, func_8004BA4C);
     g_current_controller->args[6] = 10;
     do {
-        func_80031208((byte *)copy, -3, 0);
+        actor_apply_local_displacement((byte *)copy, -3, 0);
         controller_wait(1);
     } while (--g_current_controller->args[6]);
     i = 0x2A;

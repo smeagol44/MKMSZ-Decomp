@@ -10,7 +10,6 @@ extern u16 field_802C0C7C;
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define X(a) ((a)->x >> 8)
 #define Y(a) ((a)->y >> 8)
-#define SEGMENT(a) (((byte *)(a))[0xE1])
 
 int func_8002E538(Actor *actor, int input)
 {
@@ -63,7 +62,7 @@ int func_8002E538(Actor *actor, int input)
              * one-based record indices differ. */
             distance = ABS((int)(g_current_controller->actor->fieldE0 - other->fieldE0));
             distance = ((int)((u32)distance << 8) /
-                field_802C0FA8[(int)actor->fieldDC - 1].scale[SEGMENT(actor)]) >> 4;
+                field_802C0FA8[(int)actor->fieldDC - 1].scale[PATH_SEGMENT(actor)]) >> 4;
         } else {
             distance = ABS(X(g_current_controller->actor) - X(other));
         }

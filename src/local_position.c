@@ -1,11 +1,11 @@
 #include "action_calls.h"
+#include "stage_path.h"
 #include "matrix_ops.h"
 
 extern Transform field_800B8CC0;
-extern int *field_802C0FA8;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 
-void func_80031208(byte *base, int dx, int dy)
+void actor_apply_local_displacement(byte *base, int dx, int dy)
 {
     Actor *actor = (Actor *)base;
     short local[4];
@@ -24,13 +24,13 @@ void func_80031208(byte *base, int dx, int dy)
 
     /* In this branch +0xDC supplies a path number, +0xE1 its segment. */
     if (actor->fieldDC) {
-        int *table = field_802C0FA8;
-        u32 offset = (u32)actor->fieldDC * 0x270;
+        Path *table = field_802C0FA8;
+        u32 offset = (u32)actor->fieldDC * sizeof(Path);
         register u32 step __asm__("$5");
         int scale;
         offset += (u32)table;
-        offset += base[0xE1] * 4;
-        scale = *(int *)(offset - 0xDC);
+        offset += PATH_SEGMENT(actor) * sizeof(int);
+        scale = *(int *)(offset - PATH_SCALE_BIAS);
         step = (u32)dx << 4;
         /* Keep the low product word before the logical right shift. */
         step = (long long)(int)step * scale;
