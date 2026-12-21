@@ -43,6 +43,15 @@ def destination(unit, scopes, root=Path(".")):
     return root / "src/n64" / folder / (unit + ".c")
 
 
+def create_unit(unit, scopes, text, root=Path(".")):
+    """Create a source file and make it visible to subsequent readers."""
+    path = destination(unit, scopes, root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as out:
+        out.write(text)
+    _units.cache_clear()
+
+
 def owner(scopes):
     """Physical placement follows the linker banks, including existing shared units."""
     require(scopes and all(s == "global" or s.startswith("overlay_") and s.isidentifier()

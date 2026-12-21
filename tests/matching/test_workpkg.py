@@ -3,11 +3,40 @@ import os
 import subprocess
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
 import workpkg
 from layout import SHA, require
+
+
+class NestedPackageTest(unittest.TestCase):
+    def test_read_then_integrate_in_one_checkout(self):
+        # Keep the real declaration reader, but use a minimal manifest in
+        # place of the production compiler-profile and ROM layout checks.
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp):
+            tree = Path(tmp)
+            Path("src/n64").mkdir(parents=True)
+            Path("config").mkdir()
+            manifest = Path("config/functions.tsv")
+            manifest.write_text("start\tend\tunit\tname\tstatus\tcompiler\tscope\n")
+            Path("config/symbols.ld").touch()
+            for scope, unit, owner in [("global", "first", "resident/unclassified"),
+                                       ("overlay_fire", "second", "overlays/fire")]:
+                start = 0x80001000 if scope == "global" else 0x802ECE40
+                meta = dict(start=f"{start:08X}", end=f"{start + 8:08X}", unit=unit, name=unit, scope=scope,
+                            profile="gcc2", compiler="gcc", package_sha256="a" * 64)
+                package = dict(sha256=meta["package_sha256"], callees=[], data=[])
+                self.assertIsNone(workpkg.compatible(tree, workpkg.rows(manifest), meta, package))
+                workpkg.add_function(tree, package, meta, f"int {unit}(void) {{ return 0; }}")
+                expected = tree / "src/n64" / owner / (unit + ".c")
+                self.assertEqual(workpkg.unit_source(unit, tree), expected)
+                self.assertFalse(Path("src", unit + ".c").exists())
+                self.assertIn("already exists", workpkg.compatible(tree, [], meta, package))
+                with patch.object(workpkg.native, "records", return_value=workpkg.rows(manifest)):
+                    self.assertEqual(workpkg.declarations()[scope, meta["start"]],
+                                     (unit, f"int {unit}(void);"))
 
 
 class WorkPackageTest(unittest.TestCase):

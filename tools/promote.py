@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
-from source_tree import destination, has_unit
+from source_tree import create_unit, has_unit
 
 sys.path.insert(0, str(Path(__file__).parent))
 import extent
@@ -474,17 +474,13 @@ def write(results):
     added = []
     symbols = {}
     for unit, items in sorted(units.items()):
-        path = destination(unit, {x["scope"] for x in items})
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if path.exists():
-            raise SystemExit(f"{path} exists; refusing to overwrite")
         decls = list(dict.fromkeys(d for x in items for d in x["decls"]))
         text = ("/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.\n"
                 " * Prototypes for unnamed callees record observed argument use only. */\n"
                 + "".join(f'#include "{h}"\n' for h in dict.fromkeys(h for x in items for h in x["includes"]))
                 + "".join(d + "\n" for d in decls) + "\n"
                 + "\n".join(x["body"] for x in items))
-        path.write_text(text)
+        create_unit(unit, {x["scope"] for x in items}, text)
         for x in items:
             start = int(x["entry"], 16)
             added.append(dict(start=x["entry"], end=f"{start + x['bytes']:08X}", unit=unit,

@@ -35,7 +35,7 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 
-from source_tree import destination, has_unit, source as unit_source
+from source_tree import create_unit, has_unit, source as unit_source
 
 import rabbitizer as rz
 
@@ -1241,9 +1241,7 @@ def add_function(tree, info, meta, source):
     if meta["profile"] == GCC_DEBUG:
         with (tree / native.DEBUG_UNITS).open("a") as fh:
             fh.write(meta["unit"] + "\n")
-    path = destination(meta["unit"], {scope}, tree)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(source if source.endswith("\n") else source + "\n")
+    create_unit(meta["unit"], {scope}, source if source.endswith("\n") else source + "\n", tree)
     with (tree / "config/functions.tsv").open("a") as fh:
         fh.write("\t".join([meta["start"], meta["end"], meta["unit"], meta["name"], "match",
                             meta["compiler"], scope]) + "\n")
