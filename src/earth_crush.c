@@ -6,7 +6,6 @@ extern byte field_8009F988[];
 extern int actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int func_8004B71C(int width, int x, int y);
-extern void func_800604CC(void);
 extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
 extern void func_80035578(void);
 
@@ -26,7 +25,7 @@ void earth_player_crush_debris(void)
     /* The platform action receives a floor height in +700. */
     SELF->args[0] = SELF->args[1] + 0xB900;
     SELF->args[1] += 0xE100;
-    child = controller_clone_alloc(0x15, func_800604CC);
+    child = controller_clone_alloc(0x15, spawn_contact_burst);
     player = player_actor;
     self = SELF;
     /* Keep this before the first player-state change after the clone. */

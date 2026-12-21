@@ -11,7 +11,6 @@ extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
 extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_80051280(void);
-extern void func_800604CC(void);
 
 #define CURRENT_TRIGGER scene_trigger[field_802F20EC[i]]
 #define REGION_WORD field_80111FF8[field_802F20F4[i]].frame_index
@@ -57,7 +56,7 @@ void bridge_scan_frame_hazards(void)
                     g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
                     g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                     g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
-                    child = (u32)controller_clone_alloc(0x15, func_800604CC);
+                    child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
                     /* N64-only. The store in the wait call delay slot attempts
                      * address 0x6E0 even when the free list was empty. */
                     TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = player_actor;

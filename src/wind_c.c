@@ -511,7 +511,7 @@ extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
-extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_8005E530(void), func_8005E7F4(void);
 extern void wess_stop_tag(int), func_80035FC0(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
@@ -675,7 +675,7 @@ void func_802F2DA8(void)
         g_current_controller->records = (struct Pickup *)actor_right_fixed(a);
         g_current_controller->args[0] = actor_top_fixed(a);
         g_current_controller->args[1] = actor_bottom_fixed(a);
-        controller_clone_alloc(0x15, func_800604CC)->actor = a;
+        controller_clone_alloc(0x15, spawn_contact_burst)->actor = a;
         fixed = actor_top_fixed(a) + actor_bottom_fixed(a);
         half = fixed >> 1;
         g_current_controller->arg0 = 0;

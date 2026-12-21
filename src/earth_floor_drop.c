@@ -6,7 +6,7 @@ extern int actor_bottom_fixed(Actor *);
 extern int actor_top_fixed(Actor *);
 extern int field_8009A8E4, field_802C0FF0;
 extern int field_80111E44[3];
-extern void func_80035578(void), func_800604CC(void);
+extern void func_80035578(void);
 extern int palette_acquire(byte *, short, short);
 extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
@@ -92,7 +92,7 @@ void earth_player_floor_drop(void)
                 SELF->args[2] = player_actor->z;
                 SELF->args[0] = actor_top_fixed(player_actor);
                 SELF->args[1] = actor_bottom_fixed(player_actor);
-                child = controller_clone_alloc(0x15, func_800604CC);
+                child = controller_clone_alloc(0x15, spawn_contact_burst);
                 /* Preserve the unchecked write, including a zero clone result. */
                 TARGET_AT(Actor *, child, 0x6E0) = player_actor;
             }

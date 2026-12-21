@@ -2,7 +2,6 @@
 #include "restart.h"
 
 extern void func_80053028(int, int, int, int), func_800579D4(void), func_80064C18(int, int, int);
-extern void func_800604CC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
@@ -102,7 +101,7 @@ void func_8004F7F8(void)
         g_current_controller->records = (struct Pickup *)actor_right_fixed(player_actor);
         g_current_controller->args[0] = actor_top_fixed(player_actor);
         g_current_controller->args[1] = actor_bottom_fixed(player_actor);
-        controller_clone_alloc(0x15, func_800604CC);
+        controller_clone_alloc(0x15, spawn_contact_burst);
         RESUME_WITH_TARGET(func_8003B150);
     }
     if (frame >= 13) {

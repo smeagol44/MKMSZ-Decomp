@@ -1086,7 +1086,7 @@ start	end	unit	name	status	compiler	scope
 802ED7B8	802ED990	prison_wp_802ed7b8	func_802ED7B8	match	gcc	overlay_prison
 800695AC	80069730	segment_wp_800695ac	func_800695AC	match	gcc	global
 80069434	800695AC	segment_wp_80069434	func_80069434	match	gcc	global
-800566AC	80056780	segment_wp_800566ac	func_800566AC	match	gcc	global
+800566AC	80056780	segment_wp_800566ac	launch_uppercut_bursts	match	gcc	global
 80059690	80059750	segment_wp_80059690	func_80059690	match	gcc	global
 80014308	800144E8	segment_wp_80014308	reset_frontend_state	match	gcc	global
 80032D28	80032E9C	segment_wp_80032d28	func_80032D28	match	gcc	global
@@ -2233,3 +2233,4 @@ start	end	unit	name	status	compiler	scope
 80060E68	80061220	model_effects	model_run_xz_quads	match	gcc	global
 80061220	800615D8	model_effects	model_run_xy_quads	match	gcc	global
 802EF538	802EF930	fire_wall_contact	fire_scan_opponent_walls	match	gcc	overlay_fire
+800604CC	8006085C	contact_burst	spawn_contact_burst	match	gcc	global

@@ -8,7 +8,6 @@ extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
 extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_80051280(void);
-extern void func_800604CC(void);
 
 extern short field_802F20D8[];
 extern void func_80052898(void);
@@ -61,7 +60,7 @@ void bridge_scan_contact_zones(void)
                 g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
                 g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                 g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
-                child = (u32)controller_clone_alloc(0x15, func_800604CC);
+                child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
                 /* This first site supplies the controller word itself.
                  * The second site below supplies the other actor. */
                 TARGET_DELAY_SLOT_AT(u32, child, 0x6E0) = (u32)g_player_controller;
@@ -99,7 +98,7 @@ void bridge_scan_contact_zones(void)
                     g_current_controller->records = (struct Pickup *)((u32)x1 << 8);
                     g_current_controller->args[0] = ((u32)y0 << 8) + 0xD800;
                     g_current_controller->args[1] = ((u32)y1 << 8) + 0xD800;
-                    child = (u32)controller_clone_alloc(0x15, func_800604CC);
+                    child = (u32)controller_clone_alloc(0x15, spawn_contact_burst);
                     TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = target->actor;
                     controller_wait(60);
                 }

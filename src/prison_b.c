@@ -30,7 +30,7 @@ extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), camera_shake_unit_amplitude(void), func_8004E904(void);
-extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
+extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
 extern signed char func_800650EC(int);
 extern int scene_advance_from_source(int, int);
@@ -56,7 +56,7 @@ static inline void push_back(Controller *pc, int x)
    trigger index from field_802F2454, busy flag in field_802F26E8. Each frame
    r = scene_advance_from_source(id, 0x34) (hypothesis: an animation/state step of the
    record). While r == 0x10 the record's x +-0x4C column removes enemy
-   controllers 2..3 inside it (effect clone func_800604CC) or pushes them back
+   controllers 2..3 inside it (effect clone spawn_contact_burst) or pushes them back
    (func_8004E904), and does the same to the player, who on a hit gets effect
    clones, action 0x502 and the action func_8005AA00. Other r values move the
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
@@ -94,7 +94,7 @@ void func_802EEF04(void)
                     ARG(1) = actor_right_fixed(c->actor);
                     ARG(2) = actor_top_fixed(c->actor);
                     ARG(3) = actor_bottom_fixed(c->actor);
-                    controller_clone_alloc(0x15, func_800604CC)->actor = c->actor;
+                    controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
                     field_801AE724[c->actor->fieldF8].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
@@ -118,7 +118,7 @@ void func_802EEF04(void)
                 ARG(1) = actor_right_fixed(player_actor);
                 ARG(2) = actor_top_fixed(player_actor);
                 ARG(3) = actor_bottom_fixed(player_actor);
-                controller_clone_alloc(0x15, func_800604CC)->actor = player_actor;
+                controller_clone_alloc(0x15, spawn_contact_burst)->actor = player_actor;
                 sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
                 half = sum >> 1;
                 field_800C11A0 = g_player_controller->floor_y;
