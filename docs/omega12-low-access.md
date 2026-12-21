@@ -65,3 +65,24 @@ result again. A test of the issued store cannot justify a later read
 through a missing actor, a stale owner, or a successor inferred solely
 from the allocator result. This research alone changes no coverage or
 previous hold.
+
+## Production review rule
+
+This campaign proposes individual exceptions under the conditions in
+[Mark's review of the Bridge pilot](https://github.com/smeagol44/MKMSZ-Decomp/pull/89#issuecomment-7837754888).
+That review did not approve production inclusion. Each site below needs
+independent review, including its own failure path. Credit is conditional
+on retaining the exact N64 implementation. If the target, pinned compiler,
+profile or relevant code changes, reverify the linked body and both
+allocator outcomes or restore the original assembly.
+
+[The access header](../src/target_access.h) forms effective addresses
+modulo 2³². Use the volatile lvalue wherever it preserves scheduling.
+For particular stores GCC 2.7.2 refuses to place a volatile access in
+the original branch or call delay slot. The second form permits that
+scheduling. It is **only** for the individually tested delay slots.
+Both forms depend on this compiler generating the intended memory
+operation. Neither is suitable as a general allocation API. There is no
+null-member expression, fallback allocation or promise that the
+instruction completes. A portable implementation would need to model
+the guest access explicitly.
