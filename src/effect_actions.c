@@ -9,7 +9,7 @@ extern void func_800475D4(void), func_800476C0(void), func_80048228(void), func_
     func_8004CA70(void);
 extern void func_800471C0(int, int, int), func_80044B34(int, int), actor_remove_attachments(void),
     func_8002B74C(void);
-extern void actor_flip_facing(byte *), func_8004CBC4(Process),
+extern void actor_flip_facing(byte *), launch_staged_projectile(Process),
     func_8004D1BC(int, int, int, Actor *);
 extern void animation_play_secondary(u16, short), actor_setup_1(u16, short);
 extern void func_80047160(u16, int, int, int, int, int *, int), texture_release(int);
@@ -207,7 +207,7 @@ void func_8004B584(void)
     g_current_controller->actor = updated;
     updated->flags |= 0x20;
     g_current_controller->actor = saved;
-    func_8004CBC4(func_8004BB64);
+    launch_staged_projectile(func_8004BB64);
     animation_advance((byte *)g_current_controller->actor);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(2);
@@ -229,7 +229,7 @@ void func_8004C9F0(void)
     func_8004D1BC(1, 6, 0, a);
     animation_play_secondary(3, 0);
     animation_play_phase(2);
-    func_8004CBC4(func_8004CA70);
+    launch_staged_projectile(func_8004CA70);
     animation_play_phase(3);
     actor_setup_1(3, 0);
     func_800328FC(a);

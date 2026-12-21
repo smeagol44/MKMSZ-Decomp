@@ -3,7 +3,7 @@ extern void func_80046F74(int, int, int, int, int, int *, int);
 extern int func_80015F80(int);
 extern void player_set_horizontal_velocity(byte *, u32), texture_release(int);
 
-void func_8003FC04(void)
+void run_scattered_particle(void)
 {
     int texture;
     func_80046F74(12, 16, 60, 50, 58, &texture, 0x57AB4);
@@ -24,12 +24,12 @@ void func_8003FC04(void)
 }
 
 /* The controller reference survives every wait. The count is reloaded. */
-void func_8003FD30(void)
+void emit_particles_at_owner(void)
 {
     Controller *owner = g_current_controller->field684;
     u32 i;
     for (i = 0; i < g_current_controller->field680; i++) {
-        Controller *child = controller_clone_alloc(0x28, func_8003FC04);
+        Controller *child = controller_clone_alloc(0x28, run_scattered_particle);
         child->arg0 = owner->actor->x;
         child->records = (struct Pickup *)owner->actor->y;
         child->args[0] = owner->actor->z;

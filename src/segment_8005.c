@@ -32,7 +32,7 @@ extern void func_800316AC(int, int);
 extern void func_80055E34(void);
 extern int func_80031DDC(Controller *);
 extern void func_8005ED88(void);
-extern void func_8003FD30(void);
+extern void emit_particles_at_owner(void);
 extern void func_80054218(int);
 extern void func_80052D54(void);
 extern void func_800525E4(void);
@@ -470,7 +470,7 @@ void func_80057DFC(void)
     int var_s0;
 
     temp_s1 = g_current_controller->actor;
-    controller = controller_clone_alloc(0x100, func_8003FD30);
+    controller = controller_clone_alloc(0x100, emit_particles_at_owner);
     var_s0 = 0;
     controller->field680 = 0xA;
     controller->field684 = g_player_controller;

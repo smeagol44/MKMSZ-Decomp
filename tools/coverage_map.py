@@ -67,7 +67,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",
     "func_8006DCD4", "func_8004F468", "func_802EFB68", "func_802F02A8",
     "func_8000D260", "func_80069A20", "func_8006A594",
-    "func_80028A24", "func_8004CBC4", "func_80062294", "func_800625DC",
+    "func_80028A24", "launch_staged_projectile", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
     "prison_play_intro",
     "water_scan_scene_triggers", "water_update_level_and_platforms", "water_patrol_contact_hazard",
