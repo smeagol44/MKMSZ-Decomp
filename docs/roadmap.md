@@ -1,14 +1,15 @@
 # Next assignments
 
-## After Omega XI
+## After Omega XII
 
-Read the [campaign report](omega11.md) and [current handoff](omega-handoff.md).
-Extend the [collision comparison](omega11-collision.md) with move-gated
-routes and lifetime accounting at each emission. Check stock callback
-timing with the [BizHawk control](omega11-bizhawk.md) and instruction-level
-observations before treating the conditional loss as playable. Recheck
-ownership of the player-dispatch study with Opus. Rebuild the scoped
-gap audit before choosing another large stage function.
+Read the [campaign report](omega12.md) and [current handoff](omega-handoff.md).
+Check the review of the [N64 access contract](omega12-low-access.md)
+before extending it. Prioritize the paired stack reloads in
+[8002BADC](omega12-collision.md) and the [80061700 owner lifetime](omega12-models.md).
+Keep [Ice Clone contact](omega12-contact.md) as an independent compiler
+and response-lifetime case. Use instruction-level input timing for the
+[conditional controller loss](omega11-bizhawk.md). Rebuild the gap
+inventory after integrating any concurrent work.
 
 Older assignments and counts below describe their respective snapshots.
 

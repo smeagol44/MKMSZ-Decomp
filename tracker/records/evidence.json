@@ -1,18 +1,18 @@
 {
   "build": {
-    "revision": "0e845e47d68b89c5f501b095eaf42e88b9cb54a8",
-    "pr": 151,
-    "observed": "2026-12-21T01:35:57Z",
+    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
+    "pr": 155,
+    "observed": "2026-12-21T08:13:15Z",
     "method": "make n64-check · USA Rev. 0 · identical production inputs",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "All 2,184 intake rows from 3c0686b and pinned c4710c7 preserved"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "All 2,203 intake rows from 5f16fbc and pinned c4710c7 preserved"]
   },
   "suite": {
-    "revision": "0e845e47d68b89c5f501b095eaf42e88b9cb54a8",
-    "observed": "2026-12-21T01:30:20Z",
-    "run": 50707380801,
+    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
+    "observed": "2026-12-21T08:09:47Z",
+    "run": 50756903492,
     "method": "make test · media-free · Python unittest",
-    "passed": 237,
+    "passed": 291,
     "failed": 0,
     "skipped": 0,
     "errors": 0
@@ -27,16 +27,16 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "0e845e47d68b89c5f501b095eaf42e88b9cb54a8",
-    "report": "docs/omega11.md",
+    "revision": "0fa2708ab91caf22cd1d45d2a8fff20313eb68e0",
+    "report": "docs/omega12.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1244,
-    "findings": {"Coarse signature conflicts": 115, "Unspecified argument lists in conflicts": 14, "Object shape conflicts": 56, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 122, "Bit fields": 18, "Possible KSEG constants": 95},
+    "units": 1271,
+    "findings": {"Coarse signature conflicts": 112, "Unspecified argument lists in conflicts": 14, "Object shape conflicts": 56, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [18, 949],
-      "Pointer to integer": [0, 696],
-      "Integer to pointer": [0, 743],
-      "Strict alignment": [402, 428],
+      "Rejected units": [18, 970],
+      "Pointer to integer": [0, 827],
+      "Integer to pointer": [0, 822],
+      "Strict alignment": [428, 454],
       "Implicit declarations": [18, 18],
       "Incompatible pointers": [6, 6],
       "Old-style prototypes": [16, 16]
@@ -62,7 +62,11 @@
     ["Stage restart", "N64", "A supplied pending release stranded up to 47 jobs. Water stayed in mode 06. Fire could enter play missing platform children.", "Conditional full system · Omega XI", "docs/omega11-lifetime.md"],
     ["Collision model", "N64", "Compared two collision directions, including five Ice Blast placements and 260 synthetic opponent queries. Damage paths and capacity remain open.", "Excluded comparison · Omega XI", "docs/omega11-collision.md"],
     ["Prison lifts", "N64", "Six launch prefixes, five texture pressure cases and eleven movements checked. A retained sign address need not be its current owner.", "Bounded MIPS · Omega XI", "docs/omega11-lifts.md"],
-    ["Controller decisions", "N64 ↔ PS1", "Eleven paired operations support the entry boundaries. The phase magnitude test samples twice on N64 and once on PS1.", "Paired probes · Omega XI", "docs/omega11-decisions.md"]
+    ["Controller decisions", "N64 ↔ PS1", "Eleven paired operations support the entry boundaries. The phase magnitude test samples twice on N64 and once on PS1.", "Paired probes · Omega XI", "docs/omega11-decisions.md"],
+    ["Player dispatch", "N64", "Eight boots yielded 128 indexed entries and 13 gated passes. No nonzero bypass was observed. Inherited requests were exercised separately.", "Instrumented emulator · Omega XII", "docs/omega12-selector.md"],
+    ["Post-wait partner", "N64", "26 controlled cases. Missing publication after a successful clone can follow actor or texture failure. Two exact trials withheld.", "Synthetic shortages · Omega XII", "docs/omega12-contacts.md"],
+    ["Particle emitter", "N64 ↔ PS1", "20 paired lifecycles include skipped updates and final key timing. Allocation pressure was checked independently on N64.", "Paired probes · Omega XII", "docs/omega12-particles.md"],
+    ["Contact geometry", "N64", "140 new forward queries check both hull translations. Four argument cases stop at the strike callee. No matching credit.", "Excluded comparison · Omega XII", "docs/omega12-collision.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],
