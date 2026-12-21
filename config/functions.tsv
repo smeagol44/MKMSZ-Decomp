@@ -2211,3 +2211,4 @@ start	end	unit	name	status	compiler	scope
 802F4478	802F49D4	earth_floor_drop	earth_player_floor_drop	match	gcc	overlay_earth
 80039564	8003A2E4	particle_emitter	run_particle_emitter	match	gcc	global
 80043B18	80043DD4	armed_shot	grunt_fire_shot	match	gcc	global
+8008A500	8008A598	io_8008A500	ai_pcm_enqueue	match	gcc	global

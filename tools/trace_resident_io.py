@@ -18,7 +18,7 @@ DIAGNOSTIC = 0x8008FB70
 
 
 def check_contract(rom):
-    entries = {DIAGNOSTIC, 0x80092F20, 0x80093140, 0x800931D0, 0x80093240, 0x80095100, 0x80095290}
+    entries = {DIAGNOSTIC, 0x8008A500, 0x80092F20, 0x80093140, 0x800931D0, 0x80093240, 0x80095100, 0x80095290}
     entries.update((0x80093130, 0x80093300, 0x80093354, 0x800933C0, 0x80095330))
     sdk = [(int(r["start"], 16), int(r["size"])) for file in Path("config").glob("sdk*.tsv")
            for r in rows(file)]
@@ -72,6 +72,43 @@ def check_queue(p):
     acquire = (receive, queue, STACK - 16, 1)
     require(calls == [release, release, acquire, acquire, release], "SI queue calls")
     require(p.run(0x80093130)[0] == p.get(0x800A9320) == 0x800A92C0, "VI context")
+
+
+def check_audio(p):
+    # AI registers are RAM. A full FIFO must still update the carry byte.
+    ai, flag = 0x04500000, 0x800A8220
+    p.cpu.mem_map(ai, 4096)
+    events = []
+
+    def access(cpu, kind, addr, size, value, _):
+        if kind == UC_MEM_READ:
+            events.append(("read", addr, size))
+        else:
+            events.append(("write", addr, size, value))
+
+    p.cpu.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, access, begin=ai, end=ai + 15)
+    # A write hook on the carry store in the jump delay slot at
+    # 8008A544 disrupts the next JAL in Unicorn. Sample at busy entry.
+    p.cpu.hook_add(UC_HOOK_CODE, lambda *_: events.append(("carry", p.get(flag, 1))),
+                   begin=0x80092E90, end=0x80092E90)
+    p.cpu.hook_add(UC_HOOK_CODE, lambda *_: events.append(("translate", p.reg(UC_MIPS_REG_A0))),
+                   begin=0x8008FAC0, end=0x8008FAC0)
+    require(p.get(flag, 1) == 0, "initial AI carry")
+    # Each group leaves the flag clear for the next one. The first sample
+    # address and length end on the boundary. The last one just misses it.
+    for full in (0, 1):
+        for address, size, old, new in ((BUFFER, 8192, 0, 1), (BUFFER + 0x4000, 8192, 1, 1),
+                                        (BUFFER, 8184, 1, 0), (BUFFER, 8200, 0, 0)):
+            events.clear()
+            p.put(ai + 12, (full << 31) | 0x40000000)
+            result = p.run(0x8008A500, args=(address, size))[0]
+            expected = [("carry", new), ("read", ai + 12, 4)]
+            if not full:
+                adjusted = address - old * 8192
+                expected.extend([("translate", adjusted), ("write", ai, 4, phys(adjusted)),
+                                 ("write", ai + 4, 4, size)])
+            require(events == expected and result == full * 0xFFFFFFFF and p.get(flag, 1) == new,
+                    ("AI transfer", full, address, size, events))
 
 
 def check_io(p):
@@ -146,5 +183,6 @@ if __name__ == "__main__":
     rom = read_rom(parser.parse_args().rom)
     check_contract(rom)
     check_queue(Probe(rom))
+    check_audio(Probe(rom))
     check_io(Probe(rom))
     print("Stock diagnostic references, busy exits, cache calls and volatile I/O order passed")

@@ -8,7 +8,7 @@ extern char field_80098340[];
 extern char D_80098270[], D_80098340[], field_800A94D0[];
 extern unsigned char field_800B3D04[];
 extern void audio_recycle_dma(void);
-extern int func_8008A500(void *, unsigned);
+extern int ai_pcm_enqueue(void *, unsigned);
 extern unsigned func_8008A3C0(void);
 extern AudioCommand *synth_render_frame(AudioCommand *, unsigned *, unsigned, int);
 
@@ -24,7 +24,7 @@ int audio_build_task(AudioFrame *frame)
     output = func_8008FAC0(frame->samples);
     if (field_800A7F70) {
         /* The original ignores a full AI FIFO. */
-        func_8008A500(field_800A7F70->samples, field_800A7F70->length * 4);
+        ai_pcm_enqueue(field_800A7F70->samples, field_800A7F70->length * 4);
     }
     /* AI reports bytes remaining. Each PCM frame uses four bytes. */
     frame->length = ((field_800BA454 - (func_8008A3C0() >> 2) + field_800A8004) & 0xFFF0) + 16;

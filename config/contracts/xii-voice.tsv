@@ -1,0 +1,2 @@
+kind	identifier	source	evidence	contract
+signature	ai_pcm_enqueue	src/io_8008A500.c	docs/omega12-voice.md	The frame builder passes the previous sample pointer and byte count. A full FIFO returns −1, otherwise the routine returns zero.
