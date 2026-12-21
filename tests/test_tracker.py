@@ -123,6 +123,20 @@ class TrackerTests(unittest.TestCase):
         with patch.object(Path, "read_text", return_value=json.dumps(example)):
             self.assertIsNone(tracker.optional("invalid receipt", tracker.receipts))
 
+    def test_portability_history_is_validated(self):
+        rows = tracker.portability()
+        self.assertTrue(rows and all(r["layout_only_64"] <= r["rejected_64"] <= r["units"] for r in rows))
+        original = tracker.rows
+        for field, value in (("milestone", "Unknown"), ("method", "delta 4"), ("rejected_64", "-1"),
+                             ("revision", "18f88d0")):
+            def edited(path, field=field, value=value):
+                result = original(path)
+                if Path(path) == tracker.PORTABILITY:
+                    result[0] = dict(result[0], **{field: value})
+                return result
+            with patch.object(tracker, "rows", side_effect=edited):
+                self.assertIsNone(tracker.optional("broken portability", tracker.portability), field)
+
     def test_public_metadata_is_limited_to_this_revision(self):
         expected = self.data["sha"]
         runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},
