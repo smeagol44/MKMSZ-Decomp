@@ -10,7 +10,7 @@ extern int D_80111E1C;
 extern int field_80111E20;
 extern int field_80111E24;
 extern int field_80111E48;
-extern void D_802EFD54(void);
+extern void prison_run_urn_sequence(void);
 
 void func_802F02C0(void)
 {
@@ -18,7 +18,7 @@ void func_802F02C0(void)
         int *p;
         player_set_horizontal_velocity((byte *)player_actor, 0);
         player_actor->phase = 0;
-        controller_clone_alloc(0x15, D_802EFD54);
+        controller_clone_alloc(0x15, prison_run_urn_sequence);
         field_8009FBE8 = 1;
         field_80111E24 = 1;
         field_800EEC1C = 1;

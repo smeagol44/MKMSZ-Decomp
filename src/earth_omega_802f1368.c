@@ -17,7 +17,7 @@ extern void wess_stop_tag(int), pickup_action(void);
 extern u16 g_stage_selector, pickup_state;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
-extern void func_802EF3F0(void), func_802F071C(void);
+extern void func_802EF3F0(void), earth_cycle_wall_spikes(void);
 extern StageSound field_80111EB8;
 extern short field_802F5974[], field_802F5C2C[], field_802F5C58[];
 extern int field_802F5E40;
@@ -40,10 +40,10 @@ extern Record3C *field_802E729C;
 #define START_PAIR() \
     g_current_controller->args[6] = (u32)field_802F5C2C; \
     g_current_controller->args[7] = 0; \
-    controller_clone_alloc(0x53, func_802F071C); \
+    controller_clone_alloc(0x53, earth_cycle_wall_spikes); \
     g_current_controller->args[6] = (u32)field_802F5C58; \
     g_current_controller->args[7] = 60; \
-    controller_clone_alloc(0x53, func_802F071C)
+    controller_clone_alloc(0x53, earth_cycle_wall_spikes)
 #define START_SOUND(n) \
     field_80111EB8.params.kind = 0; \
     func_80064EC8(0xA7, 10, func_800650EC(field_80111FF8[n].x), &field_80111EB8.params)

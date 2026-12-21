@@ -1,6 +1,7 @@
 /* Rewritten from verified exact drafts by tools/promote.py, then reviewed.
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
+#include "experience.h"
 extern void func_80052700(int threshold);
 extern void func_800541D4(void);
 extern void func_80064B98(int, int, int, int, int);
@@ -45,7 +46,6 @@ extern void func_8005B6BC(void);
 extern void func_8005BB30(int value);
 extern void func_8005BC54(u16 ticks);
 extern void func_8005BC8C(Actor *);
-extern void award_scaled_experience(Controller *, int);
 
 void func_80050198(void)
 {

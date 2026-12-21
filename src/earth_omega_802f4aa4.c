@@ -19,7 +19,7 @@ extern void queue_texture_frame(byte *), camera_shake_single_tick(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
 extern int func_802F49D4(void);
-extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), func_802F42A0(void), func_802F4478(void);
+extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), func_802F42A0(void), earth_player_floor_drop(void);
 
 #define SHAKE() \
     g_current_controller->args[6] = 3; \
@@ -103,7 +103,7 @@ void earth_cycle_floor_transition_frames(void)
                         controller_wait(30);
                         i = 240;
                     } else {
-                        install_action(g_player_controller, func_802F4478);
+                        install_action(g_player_controller, earth_player_floor_drop);
                         controller_exit_current();
                     }
                 }

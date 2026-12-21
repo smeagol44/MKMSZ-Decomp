@@ -16,13 +16,13 @@ typedef struct {
 
 extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
-extern void func_80036964(void), func_80039564(void), pickup_manager(void);
+extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void func_8006FFC8(void), bridge_reset_pickups(void), bridge_802ED554(void);
-extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), func_802EE0DC(void);
-extern void func_802EE638(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
+extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), bridge_scan_contact_zones(void);
+extern void bridge_scan_frame_hazards(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
 
 extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC;
 extern int *field_802C1790, D_80291C04, D_8009FBEC;
@@ -158,8 +158,8 @@ void bridge_setup_stage_processes(void)
 
     controller_clone_alloc(0x15, bridge_start_delayed_track);
     controller_clone_alloc(0x15, bridge_scan_scene_triggers);
-    controller_clone_alloc(0x15, func_802EE0DC);
-    controller_clone_alloc(0x15, func_802EE638);
+    controller_clone_alloc(0x15, bridge_scan_contact_zones);
+    controller_clone_alloc(0x15, bridge_scan_frame_hazards);
     controller_clone_alloc(0x15, bridge_animate_region_groups);
     g_current_controller->arg0 = 10;
     g_current_controller->records = bridge_records;
@@ -174,7 +174,7 @@ void bridge_setup_stage_processes(void)
     D_8009FBEC = 2;
     field_802F1E28.palette = palette;
     g_current_controller->arg0 = (int)&field_802F1E28;
-    controller_clone_alloc(0x16, func_80039564);
+    controller_clone_alloc(0x16, run_particle_emitter);
     controller_clone_alloc(0x15, bridge_run_lift_cycle);
     controller_clone_alloc(0x50, bridge_802ED554);
     controller_clone_alloc(0x4D, view_blend_process);

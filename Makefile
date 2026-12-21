@@ -264,3 +264,8 @@ pickup-predict:
 .PHONY: pickup-replay
 pickup-replay:
 	$(PYTHON) tools/pickup_reference.py "$(ROM)" --cc "$(PICKUP_CC)"
+
+# Private N64 site replays and paired particle data. See docs/omega12-low-access.md.
+.PHONY: target-access
+target-access:
+	$(PYTHON) tools/target_access.py "$(ROM)" "$(PS1)"

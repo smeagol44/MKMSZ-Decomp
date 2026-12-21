@@ -1,17 +1,17 @@
 /* The word tables and the six-halfword shift register each have two
  * storage locations selected by the current controller's actor. */
-#include "actors.h"
+#include "player_input.h"
 
 extern u32 field_802C0CF8[], field_801AF3B0[], field_800EEBC0[], field_802C0C20[];
 extern u16 field_802C198A[], field_80111C60[];
 u32 func_80032C5C(u32 **);
 u32 func_80032C2C(u32 *, u32 *);
 
-void func_8002B9D4(void)
+int func_8002B9D4(void)
 {
     u32 *table;
     u32 index = func_80032C5C(&table);
-    func_80032C2C(&index, table);
+    return (int)func_80032C2C(&index, table);
 }
 
 u32 func_80032C2C(u32 *index, u32 *table)

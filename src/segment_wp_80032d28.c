@@ -1,7 +1,7 @@
-#include "actors.h"
+#include "experience.h"
+#include "target_access.h"
 Controller *controller_clone_alloc(int type, Process entry);
 void controller_remove_masked(u16 type, u16 mask);
-extern void award_scaled_experience(Controller *, u16);
 extern void D_80062908(void);
 extern int stage_id;
 extern int field_8011200C;
@@ -27,12 +27,14 @@ void func_80032D28(void)
             award_scaled_experience(g_current_controller, g_current_controller->field6CC * 2);
             if (field_8011200C < field_800A63FC[stage_id]) {
                 child = controller_clone_alloc(0x4E, D_80062908);
-                child->args[7] = g_current_controller->field6CC;
-                child->args[6] = *(u16 *)((byte *)g_current_controller + 0x6C6);
+                /* The XP popup can take the last free slot. Stock still
+                 * publishes the combo hits, then the local XP tally. */
+                TARGET_AT(u32, child, 0x718) = g_current_controller->field6CC;
+                TARGET_AT(u32, child, 0x714) = g_current_controller->xp_tally;
             }
         }
         g_current_controller->field6CC = 0;
-        *(u16 *)((byte *)g_current_controller + 0x6C6) = 0;
+        g_current_controller->xp_tally = 0;
         g_current_controller->field6CA = 0;
         g_current_controller->field6C8 = 0;
         action = g_current_controller->action;

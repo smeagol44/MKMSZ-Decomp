@@ -6,7 +6,7 @@ extern void func_800320A4(void);
 extern void func_80034658(void);
 extern void func_800572C4(Actor *);
 extern void func_80057478(Actor *);
-extern int field_8009FA00;
+extern byte field_8009FA00[];
 extern u32 field_800C1334;
 extern u32 field_802C0DA0;
 extern u32 field_802C16C4;
@@ -16,7 +16,7 @@ extern void func_80028A24();
 void func_80025230(void)
 {
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
-    actor_set_input_map(g_current_controller->actor, (int) &field_8009FA00);
+    actor_set_input_map(g_current_controller->actor, (int)field_8009FA00);
     g_current_controller->action = 0x30A;
     g_current_controller->args[4] = 0;
     func_80034658();

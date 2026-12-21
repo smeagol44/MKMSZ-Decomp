@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	8008A500	established	Audio	docs/omega12-voice.md	Apply the previous AI address adjustment, update the end-address carry even on rejection and submit address then length if space remains.	-
+global	800895D0	established	Audio	docs/omega12-voice.md	Initialize a voice slot and bind a physical unit when selected. WESS retires its own victim first. A generic synth steal needs a first update for the fade.	-

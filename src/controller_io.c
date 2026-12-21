@@ -8,7 +8,7 @@ extern byte field_802C1970[], field_802C1888[];
 extern int osContStartQuery(void *), osRecvMesg(void *, void *, int);
 extern int osSendMesg(void *, int, int);
 extern void osContGetQuery(void *);
-extern void func_8008B220(void *), func_8008CFD0(void *);
+extern void func_8008CFD0(void *);
 extern int func_8008CB60(void *, void *, int);
 extern void controller_remove_masked(u16, u16), pad_run_pulses(void);
 extern Controller *controller_clone_alloc(int, Process);
@@ -28,9 +28,9 @@ int pad_query_first_port_ok(void)
     return field_800C1150[0].error == 0;
 }
 
-void func_800019C8(void)
+void pad_request_sample(void)
 {
-    func_8008B220(&field_802E72A8);
+    pad_begin_read(&field_802E72A8);
 }
 
 /* The only observed caller supplies a pointer. The query replaces a0

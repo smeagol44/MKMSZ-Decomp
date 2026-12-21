@@ -17,8 +17,8 @@ FLOOR, TOP = 0x801AE478, 0x800BF2FC
 PAL_ACTIVE, REFS, BUSY = 0x80291002, 0x800B8054, 0x802EA3FE
 
 
-def fixture(rom, temple=False):
-    p = Probe(rom, "overlay_temple" if temple else "global")
+def fixture(rom, temple=False, *, scope="global"):
+    p = Probe(rom, "overlay_temple" if temple else scope)
     p.run(0x80028280)
     p.run(0x80024520)
     p.put(0x802ECE2C, 0, 2)

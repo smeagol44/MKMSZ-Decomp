@@ -13,13 +13,13 @@ extern byte *field_801AE470;
 extern byte field_801AE580[];
 extern u16 g_stage_selector;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8000D8DC(void), camera_shake_single_tick(void), func_8004E904(void), func_80039564(void);
+extern void func_8000D8DC(void), camera_shake_single_tick(void), func_8004E904(void), run_particle_emitter(void);
 extern void func_8002E1FC(Controller *, short *);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
-extern void earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
-extern void func_802F1FDC(void), func_802F2F94(void);
+extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), func_802F1F00(void);
+extern void func_802F1FDC(void), earth_player_platform_launch(void);
 
 /* 0x48-byte records addressed through field_80111FF8. */
 typedef struct {
@@ -154,11 +154,11 @@ void func_802F2038(void)
             field_800C255A = 0;
             field_802F5C98.threshold = 0;
             g_current_controller->arg0 = (int)&field_802F5C98;
-            controller_clone_alloc(0x15, func_80039564);
+            controller_clone_alloc(0x15, run_particle_emitter);
             field_802F5D18.countdown = 0x7FF0FFFF;
             field_802F5D18.threshold = 0;
             g_current_controller->arg0 = (int)&field_802F5D18;
-            controller_clone_alloc(0x15, func_80039564);
+            controller_clone_alloc(0x15, run_particle_emitter);
             g_current_controller->arg0 = 0;
             g_current_controller->records = (struct Pickup *)0x120E00;
             g_current_controller->args[0] = 0xF00;
@@ -232,8 +232,8 @@ void func_802F2038(void)
                 field_800BF308 = 1;
                 actor_clear_motion(player_actor);
                 g_player_controller->args[6] = (u32)r;
-                g_player_controller->saved_entry = func_802F2F94;
-                install_action(g_player_controller, func_802F2F94);
+                g_player_controller->saved_entry = earth_player_platform_launch;
+                install_action(g_player_controller, earth_player_platform_launch);
                 if (r == field_802F5BBC || r == field_802F5BF4)
                     sp2C = 1;
                 if (r[11] != 0) {
@@ -275,7 +275,7 @@ void func_802F2038(void)
                             }
                             if (result == 0x1F) {
                                 g_player_controller->args[1] = field_800C2568[r[1]].field4 << 8;
-                                install_action(g_player_controller, func_802F1BF4);
+                                install_action(g_player_controller, earth_player_crush_debris);
                                 controller_exit_current();
                             }
                         } else {

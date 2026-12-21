@@ -14,7 +14,7 @@ extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 extern void wess_stop_tag(int tag);
 extern void func_802ED05C(void);
-extern void func_802EDCB8(u32 *, int, int, int);
+extern void earth_finish_flying_monk(u32 *, int, int, int);
 extern int field_802E83D8;
 
 #define MONK (g_current_controller->actor)
@@ -206,12 +206,12 @@ void earth_run_flying_monk(void)
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < fade_frames * 2; i++) {
             if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
-                func_802EDCB8(table, 1, palette, fade_palette);
+                earth_finish_flying_monk(table, 1, palette, fade_palette);
             animation_rate_advance();
             controller_wait(2);
         }
         if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
-            func_802EDCB8(table, 1, palette, fade_palette);
+            earth_finish_flying_monk(table, 1, palette, fade_palette);
         MONK->flags |= 0x20;
         g_current_controller->action = 0x502;
         /* Keep the single wait in its own loop block for GCC 2.7.2. */
@@ -232,7 +232,7 @@ void earth_run_flying_monk(void)
             controller_wait(2);
         }
         if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
-            func_802EDCB8(table, 0, palette, fade_palette);
+            earth_finish_flying_monk(table, 0, palette, fade_palette);
 
         MONK->palette = palette - PALETTE_BIAS;
         MONK->flags &= ~0x2000;

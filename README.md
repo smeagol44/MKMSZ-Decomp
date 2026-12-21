@@ -10,19 +10,19 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 Green is verified matching C; blue-gray is catalogued SDK/context assembly; amber is maintained C fallback; dark gray is unresolved or other mapped bytes. Block area represents bytes, not an estimated function count.
 
-**2,203 of 2,203 maintained C functions match, covering 672,716 of 811,908 mapped CPU bytes (82.86%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega XI](docs/omega11.md) adds 19 exact functions and 7,564 bytes, with a [BizHawk controller pool guide](docs/omega11-bizhawk.md). [Omega X](docs/omega10.md) adds 76 exact functions and 52,812 bytes. The [semantic ledger](docs/semantics.md) tracks understanding separately, following [Omega IX](docs/omega9.md). [Omega VIII](docs/omega8.md) builds on [Omega VII](docs/omega7.md), [Omega II](docs/omega2.md) and the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
+**2,233 of 2,233 maintained C functions match, covering 705,036 of 811,908 mapped CPU bytes (86.84%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega XII](docs/omega12.md) adds 30 exact functions and 32,320 bytes, including the [player dispatcher](docs/omega12-dispatch.md) and [target-specific allocation accesses](docs/omega12-low-access.md). [Omega XI](docs/omega11.md) adds 19 exact functions and 7,564 bytes, with a [BizHawk controller pool guide](docs/omega11-bizhawk.md). [Omega X](docs/omega10.md) adds 76 exact functions and 52,812 bytes. The [semantic ledger](docs/semantics.md) tracks understanding separately, following [Omega IX](docs/omega9.md). [Omega VIII](docs/omega8.md) builds on [Omega VII](docs/omega7.md), [Omega II](docs/omega2.md) and the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 579,560 |
-| Matching C with fixed registers | 93,120 |
+| Matching C without fixed registers, excluding the SDK queue | 593,080 |
+| Matching C with fixed registers | 111,920 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 0 |
-| Other locally generated MIPS assembly | 138,768 |
-| Reconstructed file table, action pointers, graphics task data and switch vectors | 4,132 |
+| Other locally generated MIPS assembly | 106,448 |
+| Reconstructed file table, action pointers, graphics task data, switch and label vectors | 4,292 |
 | Generated trailing FF fill | 1,086,624 |
-| Binary passthrough, including boot, RSP, data and packages | 14,874,528 |
+| Binary passthrough, including boot, RSP, data and packages | 14,874,368 |
 | Unclassified post-RSP gap passed through | 24 |
 | **Total** | **16,777,216** |
 

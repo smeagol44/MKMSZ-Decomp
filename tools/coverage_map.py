@@ -8,16 +8,16 @@ from frontier import write
 from native import records
 
 GROUPS = {
-    "motion_combat": "geometry_height trigger_height trigger_limits projectile_tests player_tests approach_loops motion airborne_pair combat reaction_preamble combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses pulse_reaction combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser nearest_facing approach_reaction aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision rope_contact rope_wait encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling uppercut_particles debug_opponent encounter_region floor_margin encounter_overlap encounter_pose capture_offsets triple_limits stage_search",
+    "motion_combat": "geometry_height trigger_height trigger_limits projectile_tests player_tests approach_loops motion airborne_pair combat reaction_preamble combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses pulse_reaction combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser nearest_facing approach_reaction aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision rope_contact rope_wait encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling uppercut_particles debug_opponent encounter_region floor_margin encounter_overlap encounter_pose capture_offsets triple_limits stage_search armed_shot cold_actions reaction_kinds",
     "decisions": "decisions decision_calls decision_checks decision_ranges decision_tables decision_resume grunt_aim controller_decisions",
-    "animation_actions": "animation animation_leaves actions action_sequences control_actions sequence_actions timed_action check_input_records streams action_dispatch action_selectors",
+    "animation_actions": "player_dispatch animation animation_leaves actions action_sequences control_actions sequence_actions timed_action check_input_records streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle actor_stride controller controller_park controller_actions actor_spawn actor_pair step_controller actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes effect_waits scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process opponent_camera stage_opponents fortress_start enemy_commands actor_update follow_actor slot_probe moving_slots",
-    "graphics_resources": "texture_table resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model model_quads upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples wind_flash draw_start display_setup display_swap scene_tree scene_vertices quad_offsets scene_faces scene_layers scene_clipped view_triangle view_point view_winding display_submit",
+    "graphics_resources": "texture_table resources texture_groups text effect_actions files descriptor actor_effects clone_effect effect_actor encounter_effects particle_emitter scene_model model_quads model_effects upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples wind_flash draw_start display_setup display_swap scene_tree scene_vertices quad_offsets scene_faces scene_layers scene_clipped view_triangle view_point view_winding display_submit",
     "math": "engine_math split_vector axis_tests axis_value path_bases matrix_ops vector_root view_vector random_threshold",
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write pad_accessory scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start frame_loop panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
-    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330",
+    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008A500 io_8008A850 io_8008B220 io_8008B36C io_8008B600 io_8008B6B4 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
 SEGMENT_GROUP = "unclassified_segments"
@@ -28,10 +28,15 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
+    "prison_stage_capture", "prison_urn_burst",
+    "bridge_scan_contact_zones",
     "view_winding_test",
     "actor_check_rope_contact",
     "controller_poll_moving_slots",
     "player_react_to_pulse",
+    "grunt_fire_shot",
+    "player_ice_clone",
+    "func_800572C4",
     "game_frame_loop",
     "actor_list_insert",
     "func_800155C0",
@@ -57,12 +62,13 @@ FIXED_REGISTERS = CONSTRAINED | {
     "gameplay_hud",
     "func_8005499C", "func_80054A08",
     "func_8006FFC8", "earth_run_encounter_gate",
+    "earth_player_platform_launch",
     "actor_update_and_draw_list",
     "camera_track_opponent",
     "glyph_draw_fixed_text",
-    "func_80031208", "func_8006EB8C",
+    "func_80031208", "func_8006EB8C", "bridge_emit_attack_effects",
     "func_8007AD84", "func_80035578",
-    "func_8002E538", "func_80033914", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
+    "player_process", "func_8002E538", "func_80033914", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
     "func_8006F9EC",
     "draw_brighten_quad_rgb", "func_80067DF0",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",
@@ -72,7 +78,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_80028A24", "launch_staged_projectile", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
     "prison_play_intro", "prison_run_lift",
-    "pad_probe_accessory",
+    "pad_probe_accessory", "run_particle_emitter",
     "water_scan_scene_triggers", "water_update_level_and_platforms", "water_draw_spiral", "water_patrol_contact_hazard",
 }
 

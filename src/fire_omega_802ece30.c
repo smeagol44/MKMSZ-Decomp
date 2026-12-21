@@ -16,7 +16,7 @@ typedef struct {
 extern int embedded_image_decode_dispatch(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
 extern int palette_acquire(byte *, short, short);
-extern void func_80036964(void), func_80039564(void), pickup_manager(void);
+extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
 extern void func_802EDCE0(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
@@ -120,11 +120,11 @@ void fire_setup_stage_processes(void)
     field_802F1148.palette = palette;
     D_8009FBEC = 2;
     g_current_controller->arg0 = (int)&field_802F1148;
-    controller_clone_alloc(0x16, func_80039564);
+    controller_clone_alloc(0x16, run_particle_emitter);
     g_current_controller->arg0 = (int)&field_802F11C8;
-    controller_clone_alloc(0x17, func_80039564);
+    controller_clone_alloc(0x17, run_particle_emitter);
     g_current_controller->arg0 = (int)&field_802F1248;
-    controller_clone_alloc(0x18, func_80039564);
+    controller_clone_alloc(0x18, run_particle_emitter);
     g_current_controller->arg0 = 19;
     g_current_controller->records = fire_records;
     controller_clone_alloc(0x19, pickup_manager);

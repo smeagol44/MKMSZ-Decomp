@@ -6,7 +6,7 @@ typedef struct {
 extern Record *field_800C2568;
 extern int func_8004B71C(int, int, int);
 extern int D_802909E8, D_802C0FF4, D_800C244C, D_802E8224, D_802909F0;
-extern void func_80060E68(void), func_80061220(void);
+extern void model_run_xz_quads(void), model_run_xy_quads(void);
 
 void func_80044964(int a, int b, int d, int e, int f)
 {
@@ -26,7 +26,7 @@ void func_80044964(int a, int b, int d, int e, int f)
         g_current_controller->args[2] = a;
         g_current_controller->args[3] = b;
         g_current_controller->args[4] = d;
-        controller_clone_alloc(0x15, func_80060E68);
+        controller_clone_alloc(0x15, model_run_xz_quads);
     }
     controller_wait(1);
     D_802C0FF4 = 2;
@@ -39,5 +39,5 @@ void func_80044964(int a, int b, int d, int e, int f)
     g_current_controller->args[2] = a;
     g_current_controller->args[3] = b;
     g_current_controller->args[4] = d;
-    controller_clone_alloc(0x15, func_80061220);
+    controller_clone_alloc(0x15, model_run_xy_quads);
 }

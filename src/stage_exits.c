@@ -1,5 +1,6 @@
 #include "resource_calls.h"
 #include "action_calls.h"
+#include "experience.h"
 #include "pickup.h"
 /* Global code that touches overlay data only for the overlay of the current
  * stage: stage 4 is Prison and stage 8 is Bridge (config/pickups.tsv). */
@@ -23,7 +24,7 @@ extern signed char field_800A0320;
 extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
-extern void func_8000D8DC(void), award_scaled_experience(Controller *, int), camera_shake_single_tick(void);
+extern void func_8000D8DC(void), camera_shake_single_tick(void);
 extern int func_800672B0(void), raw_file_load(int, void *);
 extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
 extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);

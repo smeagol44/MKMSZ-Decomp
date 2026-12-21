@@ -62,6 +62,7 @@ remain separate checks.
 | global/800258FC | [actor_check_rope_contact](../src/rope_contact.c) | `i=$4 offset=$16 incoming=$16 :"=r"(incoming) dx=$3 :"=m"(unit) dx=$2 prior_x=$5 :"=m"(axis) product=$2` | State. The caller also carries the rope index in s0. Zero-length edges leave the vector output untouched. Preserve the exact point loads and low product placement. See [rope contracts](omega10-combat.md). |
 | global/8002830C | [controller_clone_alloc](../src/controller.c) | `child=$2` | Allocation. Child pointer stays in the return register on both paths. |
 | global/80028A24 | [func_80028A24](../src/segment_wp_80028a24.c) | `off=$4` | Allocation. Palette address uses offset 0x57A34. |
+| global/80028F3C | [player_process](../src/player_dispatch.c) | `turn_test=$2 walker=$4 runner=$2 moving_actor=$4 ::"r"(moving_actor) ::"r"(actor) ::"r"(turn_test)` | Lifetime. Keep the turn copy for eight incoming branches, preserve the two controller registers and stage a0 for the separate motion exits. All empty inputs use defined C values. See [single-change checks](omega12-dispatch.md). |
 | global/8002E538 | [func_8002E538](../src/path_target.c) | `limit=$16 max=$19` | Allocation. Keep raw input and masked distance bound separate across calls. |
 | global/8002EBE0 | [actor_set_stride](../src/actor_stride.c) | `first=$2 forward=$16 mask=$2 :"=r"(forward):"0"(forward)` | Lifetime. Reuse v0 for the actor and mask, s0 for the fast constant and positive argument. |
 | global/80031208 | [func_80031208](../src/local_position.c) | `step=$5` | Allocation. Reuse a1 through shift, product and logical shift. |
@@ -70,16 +71,20 @@ remain separate checks.
 | global/80033914 | [func_80033914](../src/reaction_choice.c) | `result=$3 :"=r"(result):"r"(actor),"r"(g_current_controller)` | State. Choices outside 0 and 1 consume low v1. Preserve actor and controller loads. |
 | global/80035578 | [func_80035578](../src/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [launch_texture_groups](../src/texture_groups.c) | `next_frame×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
+| global/80039564 | [run_particle_emitter](../src/particle_emitter.c) | `cap=$2` | Allocation. Use v0 for the common capacity behind the three arena size products. |
 | global/8003A694 | [func_8003A694](../src/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003A990 | [func_8003A990](../src/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
 | global/8003AEE8 | [trigger_lock_window_to_floor](../src/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/8003C5CC | [pad_probe_accessory](../src/pad_accessory.c) | `sp=$29 scratch=$8 volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory" volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory"` | State. SP changes to arena space for each accessory service. t0 holds the adjusted stack top. See [the ABI limits](omega11-process.md). |
+| global/80043B18 | [grunt_fire_shot](../src/armed_shot.c) | `owner=$5` | Allocation. Reload the parent after the second clone in a1. Without this binding GCC swaps a0 and a1 in ten words. |
 | global/80045EFC | [player_react_to_pulse](../src/pulse_reaction.c) | `gap=$6 distance=$2 ::"r"(rate) close=$2` | State. Preserve the final live a0 from context restore. Bind the two magnitude results and reuse v0 for the exit test. Keep the shifted rate ahead of the call setup. |
 | global/800490CC | [shinnok_amulet](../src/special.c) | `taken=$17 player=$6 ax=$4 px=$5` | Allocation. Pickup decision across waits and X-distance operands. |
 | global/8004CBC4 | [launch_staged_projectile](../src/segment_wp_8004cbc4.c) | `g=$4` | Allocation. Parent pointer during clone field copies. |
 | global/8004F468 | [func_8004F468](../src/contact_reactions.c) | `controller=$2` | Allocation. Controller at the branch join before the motion call. |
 | global/8005499C | [func_8005499C](../src/segment_wp_8005499c.c) | `incoming=$20 :"=r"(incoming)` | State. Four stores require writable words at incoming s4 + 0x690 through + 0x69C. The caller forwards s4 without defining it locally. |
 | global/80054A08 | [func_80054A08](../src/segment_wp_80054a08.c) | `incoming=$3 side=$2 :"=r"(incoming):"r"(a)` | State. The low half of incoming v1 is signed for the placement test in v0. The actor input preserves the preceding load. |
+| global/800572C4 | [func_800572C4](../src/reaction_kinds.c) | `owner=$5 base=$3` | Allocation. Keep a1 as the reloaded controller for the common tail and v1 as the distinct effect package on the kind-5 path. |
+| global/80059750 | [player_ice_clone](../src/cold_actions.c) | `mover=$4 velocity=$5 ::"r"(mover),"r"(velocity)` | Lifetime. Prepare the actor and preserve-speed argument before the current-controller reload. Omitting the empty inputs changes four words. |
 | global/8005BFB0 | [gameplay_hud](../src/gameplay_hud.c) | `incoming=$30 :"=r"(incoming)` | State. Before the first update the pixel Y test reads fp. The equality path redundantly writes the initial motion and velocity. Later passes compare the previous pixel Y. |
 | global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
 | global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |
@@ -94,6 +99,7 @@ remain separate checks.
 | global/80067DF0 | [func_80067DF0](../src/earth_approach.c) | `approach=$2 previous=$16 :"=r"(previous)` | State. 80068174 can compare s0 before the first step. |
 | global/80069A20 | [func_80069A20](../src/earth_grab.c) | `reverse=$17` | Allocation. Reverse flag in both loop delay slots. |
 | global/8006A594 | [func_8006A594](../src/scene_pushes.c) | `action=$2` | Allocation. Load the action constant into v0 in the facing branch delay slot. No incoming state. |
+| global/8006D004 | [bridge_emit_attack_effects](../src/encounter_effects.c) | `::"r"(position):"memory" ::"r"(position):"memory"` | Lifetime. Complete the anchor X argument before reloading both object bases for Y. |
 | global/8006DCD4 | [func_8006DCD4](../src/encounter_walk.c) | `previous=$17 :"=r"(previous)` | State. 8006DE5C and 8006DE78 can test s1 before stepping. |
 | global/8006EB8C | [func_8006EB8C](../src/bridge_encounter_attacks.c) | `seed1=$17 seed4=$20 volatile:"=r"(seed1),"=r"(seed4)` | State. Pulse and tick inherit s1 and s4 after 80067CD0. |
 | global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |
@@ -112,8 +118,10 @@ remain separate checks.
 | global/80092504 | [synth_set_delay_parameter](../src/audio_80092504.c) | `::"r"(selector) ::"r"(field),"r"(selector) :"=r"(index):"0"(index),"r"(selector) ::"r"(field),"r"(selector)` | Lifetime. Preserve the signed selector through division, index capture and remainder formation without merging the first two results. |
 | global/80092D20 | [synth_pull_output](../src/audio_80092D20.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Tie the returned cursor to itself before advancing. No numbered binding. |
 | global/80093354 | [si_acquire_access](../src/io_80093354.c) | `queue=$4` | Allocation. Reload the SI queue into a0 before each call during lazy initialization. |
+| overlay_bridge/802EE0DC | [bridge_scan_contact_zones](../src/bridge_zones.c) | `miss=$16 result=$2 :"=r"(result):"0"(result) :"=r"(result):"0"(result)` | Allocation. The defined overlap flag in s0 feeds both tied v0 tests without folding later zero stores. |
 | overlay_bridge/802F0E84 | [func_802F0E84](../src/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
 | overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
+| overlay_earth/802F2F94 | [earth_player_platform_launch](../src/earth_platform.c) | `delta=$4` | Allocation. Keep the two signed steering increments in a0 inside their respective input branches. |
 | overlay_fire/802EE210 | [fire_launch_award_motion](../src/fire_geometry.c) | `:"=r"(lists):"0"(lists)` | Lifetime. Tie the triple cursor to avoid a second induction variable for its last two words. |
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
@@ -121,6 +129,8 @@ remain separate checks.
 | overlay_fortress/802EFD2C | [fortress_place_trigger_23](../src/fortress_death_trigger.c) | `triggers=$3` | Allocation. Keep the trigger base in v1 while a0 carries the actor X coordinate. |
 | overlay_prison/802ED990 | [prison_play_intro](../src/prison_intro.c) | `palette_offset=$4` | Allocation. Keep the offset in a0 and load the resource base into v0 for the first palette call. |
 | overlay_prison/802EE320 | [prison_run_lift](../src/prison_lifts.c) | `word=$4 coordinate=$3 a=$3 ::"r"(mask)` | Allocation. Reuse a0 through the selector offsets, retain the mesh coordinate and sign actor in v1, and extend the award mask through motion. |
+| overlay_prison/802EFA80 | [prison_urn_burst](../src/prison_urn_burst.c) | `spawn_urn_effect×4 scale=$2` | Allocation. Keep scale in v0 across each inlined pair of halfword stores. Without it the last loop prepares its random delay too early. |
+| overlay_prison/802F0D84 | [prison_stage_capture](../src/prison_capture.c) | `index=$7 volatile:::"memory" volatile:::"memory" waiting_for_action×1 volatile:::"memory"` | Allocation. Keep stream offsets in a3 and preserve the three reload boundaries for player action, launch latch and camera state. |
 | overlay_temple/802ECE5C | [func_802ECE5C](../src/temple_wp_802ece5c.c) | `s=$3` | Allocation. Stage data base for field updates. |
 | overlay_temple/802EDA3C | [temple_play_intro](../src/temple_intro.c) | `palette_offset=$4 volume=$16` | Allocation. Load the offset in a0 and schedule the volume address in s0 after the loop index reset. |
 | overlay_water/802ED7A8 | [water_scan_scene_triggers](../src/water_trigger_scan.c) | `offset=$16 previousX=$23 previousY=$22 :"=r"(previousX),"=r"(previousY) :::"memory" flags=$4 ::"r"(x),"r"(y):"memory","$3"` | State. Locked passes retain s7 and s6. The scan fixes the byte offset and flag load, then separates the actor and trigger reads. |

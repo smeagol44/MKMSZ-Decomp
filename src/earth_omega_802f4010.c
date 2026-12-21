@@ -5,7 +5,7 @@ extern int field_8009A8E4, field_80111E44[2];
 extern int D_802F5E30;
 extern int D_802F5E34;
 extern void func_800320A4(void);
-extern void func_802F2038(void), func_802F071C(void);
+extern void func_802F2038(void), earth_cycle_wall_spikes(void);
 extern void controller_remove_masked(u16, u16);
 extern short field_802F5C2C[], field_802F5C58[];
 extern int field_802F5BF4[];
@@ -28,10 +28,10 @@ void earth_reposition_and_restart_platforms(void)
         controller_remove_masked(0x53, 0xFFFF);
         g_current_controller->args[6] = (u32)field_802F5C2C;
         g_current_controller->args[7] = 0;
-        controller_clone_alloc(0x53, func_802F071C);
+        controller_clone_alloc(0x53, earth_cycle_wall_spikes);
         g_current_controller->args[6] = (u32)field_802F5C58;
         g_current_controller->args[7] = 60;
-        controller_clone_alloc(0x53, func_802F071C);
+        controller_clone_alloc(0x53, earth_cycle_wall_spikes);
     } else {
         player_actor->x = -0x228000;
     }

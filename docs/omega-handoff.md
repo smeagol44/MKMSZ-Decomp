@@ -40,65 +40,72 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Last handoff · Omega XI
+### Last handoff · Omega XII
 
-Read [XI](omega11.md) and check the disposition of [the integration
-PR](https://github.com/smeagol44/MKMSZ-Decomp/pull/151). The verification
-section identifies the tested production inputs. Intake was `3c0686b` through
-#150. Compare both [histories](progress-history.tsv) and the [semantic
-series](../tracker/records/semantic-history.tsv) to merged main before
-budgeting the next wave. A squash can preserve all content without keeping
-the same commit IDs. The player dispatch at `80028F3C` was reserved for
-Opus during XI. Establish its current owner before touching it. Operation Delta's
-[dispatch report](delta-dispatch.md) is research only: the unguarded jump is
-a GCC computed goto through a `.data` label vector, so a match needs a `.data`
-vector placement rule rather than a range proof. That removes a compiler-form
-obstacle only. The selector's computed stores, aliasing and stale state across
-controller replacement and restart remain open. [Operation Delta II](delta2.md) added that rule
-(`config/label_vectors.tsv`); the trial now places through the production
-path with 242 instruction edits and every vector slot structurally right.
+Check [#155](https://github.com/smeagol44/MKMSZ-Decomp/pull/155) before
+treating this work as merged. [XII](omega12.md) started at `5f16fbc`
+through Delta III. The tested production checkpoint is `0fa2708`.
+Compare both [matching](progress-history.tsv) and [semantic](../tracker/records/semantic-history.tsv)
+histories after a squash. Check the review disposition of each
+[target-specific access](omega12-low-access.md) before using it as a
+precedent. A proposal in the campaign branch carries no prior approval.
 
-Start by running `python3 tools/trace_fire_freeze.py "$ROM" --compare`.
-Keep the [collision comparison](omega11-collision.md) linked with its own
-symbols and separate the two call sites. On the regular Ice Blast route
-the player temporarily marks its own actor. A tag alone cannot identify a
-projectile. For a new route, log the move gate, stage cap, actual emitter
-class and allocation ordinal before changing AI, cadence or placement.
-The decisive result is a naturally reachable request with no child, or
-a bound on simultaneous jobs that covers **each** allocation. A matching
-call sequence across the whole routine is useful for aligning basic
-blocks. It says little about the first load, branch sense or signed shift
-inside each block. Preserve the five controls while extending coverage.
+**Start with the collision reloads.** Run the two commands in
+[the comparison](omega12-collision.md#reproduction) before editing.
+The stock frame, all direct calls and both translation directions now
+agree in the tested slices. The first differing branch mostly reflects a
+later size change. Trace the live vertex coordinates across the first
+transform call, especially the two missing stack reloads that repeat in
+the opposite direction. Require an improvement in both halves. A forced
+register that fixes the first mismatch can displace the address registers
+hundreds of instructions later. Compare against the 201 aligned edits,
+then replay both Fire and the [command sequences](omega12-contact.md).
+Keep the two clone sites separate. Match the request to its source
+controller and allocation generation. A temporarily marked player can
+look like the projectile.
 
-For pool work, count reachable slots separately from the scheduler's
-count. Sixty-four initializer links produce 65 records. Across inventory
-the two saved roots can overlap the live list. Ignore saved_next once
-saved_head clears. [XI's rosters](omega11-lifetime.md) distinguish jobs
-at their entry from sleepers with the same resume PC. Recover the latter's
-immediate caller only for the checked wait frame and keep the bank. A raw
-+6E0 word can be inherited or point to an actor that has since changed
-hands. Check the allocation generation, even if the address looks perfect.
+**Split allocation questions at the first use.** An attempted store
+to a fixed offset from a zero result can be measured even when the
+hardware outcome is unknown. A later access through an ordinary pointer,
+a required successor or a saved owner across a wait needs independent
+evidence. Follow the consumer beyond its next wait. [Two exact actions](omega12-contacts.md)
+failed that review even with a free controller.
+In Earth the old successor can survive a failed allocation. In a
+[staggered release](omega12-effects.md) a valid pool address can already
+belong to someone else. Track the live list, free list and allocation
+generation separately from the scheduler count.
 
-The [BizHawk procedure](omega11-bizhawk.md) provides an ordinary split
-and rejoin control. Avoid another blind sweep of the same Start/Z intervals.
-The missing observation is an input callback between the [two loads](omega11-lifetime.md#where-the-release-changes-the-result)
-at `80013198` and `80014FE8`. Record the interrupted main PC,
-SI publication, queue cursor, scheduler and pad, ideally on a replayable
-input movie. Seeing both events at the end of a video frame is insufficient.
-Start the next stage too. A later inventory can overwrite the roots that
-explain a loss. An artificially queued release establishes consequences
-only. It did show that a title round trip cannot be assumed to refill
-the pool. A cold boot gives an independent control.
+For any proposed exception run
+`make target-access ROM="$ROM" PS1="$PS1_ZIP"`. Audit the effective
+address, operand width, issuing PC and order for success, writable
+failure and protected failure. GCC 2.7.2 keeps volatile writes out of
+delay slots. Restrict the alternate form to individually checked delay
+stores. Verify each [catalog](../config/target_access.tsv) row against
+its test. Counts alone cannot catch a changed offset or the wrong probe.
+Do not infer a mapping, hang or ordinary capacity guarantee from either
+synthetic page mode. A different compiler or target requires renewed
+evidence or a return to assembly.
 
-For stage processes ask what had to succeed for the parent to run and
-which releases necessarily precede its **first** unguarded use. Trace the
-launch prefix, reverse execution order, any intervening waits, loader exit
-and the first task that can consume the returned slot. This admitted the
-[Fire award motion](omega11-fire.md) while keeping the neighboring
-three-target launch out. For [Water](omega11-water.md), the relevant
-window ends at the first spiral actor. Its result cannot be extended
-across a later wait. Track actor, controller, palette and texture lifetimes
-separately. Each has different reset and failure behavior.
+After `make n64-check`, regenerate listings with `make asm ROM="$ROM"`
+before running the selector tools. The external SDK build leaves gaps
+in the listings, so the all-word check will fail even on the right ROM.
+For [player dispatch](omega12-dispatch.md) use the actual linked label
+vector and compare normalized and raw edits. The GNU label projection
+in the source audit is for parsing only. Check [pending requests](omega12-selector.md)
+through release, pop and installation. Replacing an entry can leave
+the halfword intact. A gated pass preserves it. A later indexed entry can consume it. The live
+trace is particularly useful for checking aliases and DMA destinations.
+Its eight boots do not cover every writer. A nonzero inherited request
+or a side-1 read before assignment would be a useful new observation.
+
+The [BizHawk control](omega11-bizhawk.md) still needs a real input
+callback between `80013198` and `80014FE8`. Record the interrupted PC,
+SI publication, queue cursor and scheduler on a replayable movie.
+End-of-frame samples cannot establish that ordering. Follow a loss
+through the next stage before another inventory can overwrite the roots.
+Sixty-four initializer links produce 65 records. In isolation saved
+roots can overlap the live list. Ignore saved_next after saved_head
+clears. See [XI's rosters](omega11-lifetime.md) for sleeper attribution.
 
 ## Choose a tractable batch
 
@@ -178,7 +185,7 @@ count and a linked word difference measure different things.
 | GCC produces plausible code but switch destinations move | Compare case order, shared tails, vector ownership and placement, then the debug and assembler profiles of neighboring units. For `8000322C`, the unknown-tag path preserves incoming s1. Initializing it to a convenient default would invent behavior. See [Omega VII, batch 6](omega7.md). |
 | Only two words trade places | Identify which path actually consumes each value. Try moving the definition to its narrowest valid lifetime. If a binding is justified, remove it in a disposable copy and record precisely what changes. Compare the initialized v0 in the [Earth restart](omega8-earth.md) with the incoming s1 above. The obligations differ. |
 | A local match breaks its neighbors | Check for a changed prototype, signedness, header macro, literal pool, joint object or BSS assignment before splitting the unit. Compare all peers under their original flags. An isolated exact candidate is worth preserving even when the enclosing unit still fails. |
-| GCC moves a guarded arm out of a loop and cross-jumps its tail | jump.c's `if (foo) bar; else break;` range swap. Any statement before the back edge that flow later deletes keeps the skip label alive and the arm inline. For `80028F3C` this took 114 edits to 53. Mark such a statement as inferred. See [Delta III](delta3.md). |
+| GCC moves a guarded arm out of a loop and cross-jumps its tail | jump.c's `if (foo) bar; else break;` range swap. Any statement before the back edge that flow later deletes keeps the skip label alive and the arm inline. Compare the [Delta III](delta3.md) experiment with the [production paths](omega12-dispatch.md) before keeping a dead assignment. |
 | A compare puts the value and the constant in each other's registers | Local-alloc first serves quantities with a hard-register suggestion. A value computed from a dying call result gets `$v0`, a loaded value doesn't. Check where the value comes from before reordering statements. See [Delta III](delta3.md#call-result-against-a-constant-12-edits). |
 
 When GCC emits a standalone copy of a helper that the caller also
@@ -208,11 +215,11 @@ Never copy historical source into a trial or production implementation.
 
 | Question | Evidence that could change the decision |
 |---|---|
-| Which collision sites can run under pressure? | Follow the [two contact routes](omega11-collision.md) above. At `800304C0` the auxiliary actor stores need an independent lifetime argument. The indirect call at `80030700` also needs [callback operand bounds](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md#animation-dispatcher-and-timing). |
-| Are effect constructors interchangeable? | [Actor traces](omega11-actors.md) show why a guarded caller cannot establish a reserve for the unguarded users of `8005EF5C`. Bound overlapping effects across a full release cycle, including the temporary extra actor used in replacement. |
-| Is another large Midway scan worthwhile? | The [scanner results](https://github.com/smeagol44/MKMSZ-Decomp/blob/1eedccdd1d2ef4de44d5379984386ff4dcc2bd3f/docs/midway-archive.md) leave four strong WESS placements blocked on [selector bounds](omega2-parameters.md), [two capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md). Look for a producer or caller that changes one of those conclusions before repeating the scan. |
-| Can a burst finish with no child? | [The exact trial](omega11-process.md) distinguishes a missing successor from a pre-existing one. Follow a stock launch through the count update, including whether another job can occupy the successor and whether the child exits before decrementing. A count cap alone still permits a final request. |
-| Can the inventory shift be written safely? | [The combination probe](omega10-resident.md) distinguishes the five-bit hardware shift count from the full ID used in the next comparison. Test a defined shift on the three held selectors before scaling a compiler search. Masking the entire ID changes the result. |
+| Can the [grid](omega12-models.md) use its saved owner after 60 waits? | Trace the original parent from launch to cleanup and force an interruption with immediate reuse. Distinguish the saved pointer, current generation and kind check. The same-length UV loop still needs register and scheduling work. |
+| Can the [Ice Clone contact](omega12-contact.md) bottom reload use a3? | Shorten the lifetime of v1 locally, then check both earlier multiply-high sequences. Pinning a3 for the function exchanged one discrepancy for two. Follow the kind-12 response through owner release. |
+| Can a burst finish with no child? | [The successor trial](omega11-process.md) needs a stock launch through the count update, including whether another job can occupy the successor and whether the child exits before decrementing. A count cap alone still permits a final request. |
+| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](omega2-parameters.md), [capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md) first. An explicit five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
+| Can the other collision helper move? | At `800304C0` the auxiliary actor stores need independent lifetime evidence. Check the indirect call at `80030700` against [callback operand bounds](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md#animation-dispatcher-and-timing). |
 
 For a timing or lifetime investigation, log the process identity and
 count how many times the slot has been allocated. A pool address can

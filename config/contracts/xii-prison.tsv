@@ -1,0 +1,4 @@
+kind	identifier	source	evidence	contract
+signature	prison_stage_capture	src/prison_capture.c	docs/omega12-prison.md	No explicit arguments. Class 0x15 entry requested by 802F1554. The parent address passed to 80070488 is the first argument word on the current controller.
+signature	prison_run_urn_sequence	src/prison_urn.c	docs/omega12-prison.md	802F032C supplies a class 0x15 entry with no explicit parameters. It reads the live Strength Urn count after a wait.
+signature	prison_urn_burst	src/prison_urn_burst.c	docs/omega12-prison.md	The sequence calls the allocator with the burst entry at iteration 31. All four groups initialize their positions locally.

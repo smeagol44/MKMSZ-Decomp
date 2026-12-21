@@ -2,7 +2,7 @@
 extern void display_schedule_sp_tasks(void);
 extern void display_request_schedule(void);
 extern int audio_next_task(void);
-extern int func_8008A850(void);
+extern unsigned vi_current_framebuffer(void);
 extern int D_80000300;
 extern int field_8009A530;
 extern int D_8009A534;
@@ -23,7 +23,7 @@ void display_handle_frame_tick(void)
         display_schedule_sp_tasks();
     }
     /* An unknown framebuffer maps to -1. Release only on a change. */
-    address = func_8008A850();
+    address = vi_current_framebuffer();
     if (address == field_80111FE0[0].address)
         slot = 0;
     else

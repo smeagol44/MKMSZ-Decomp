@@ -29,7 +29,7 @@ global	800931D0	established	Device transfers	docs/omega10-audio.md	Write one unc
 global	80093240	established	Device transfers	docs/omega10-audio.md	Begin an SI transfer of 64 bytes with direction-specific cache handling and a fixed PIF address.	The buffer must be valid and aligned.
 global	80095100	established	Device transfers	docs/omega10-audio.md	Wait for both PI status bits to clear and read an uncached word using the base at 80000308.	The output and target address must be valid.
 global	80095290	established	Device transfers	docs/omega10-audio.md	Wait for PI and read an uncached word using the device base at offset 12.	The device, output and target address must be valid.
-global	80093130	established	Display scheduling	docs/omega10-audio.md	Return the VI context pointer whose retrace count and optional notification queue are read by the manager.	No current-versus-pending buffer designation is assumed.
+global	80093130	established	Display scheduling	docs/omega12-pad.md	Return the current VI context pointer used by the retrace manager. The buffer address lives at offset four.	-
 global	80093300	established	Message queues	docs/omega10-audio.md	Mark SI access initialized, create a one-slot queue and post one zero token without blocking.	-
 global	80093354	established	Message queues	docs/omega10-audio.md	Initialize the SI access queue if needed and block to receive its token.	-
 global	800933C0	established	Message queues	docs/omega10-audio.md	Release SI access by sending one zero token without blocking.	The send result is discarded.

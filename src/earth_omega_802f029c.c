@@ -12,7 +12,7 @@ extern int field_800EEC1C;
 extern byte *field_801AE470;
 extern u32 field_802E72C4;
 extern byte field_802F5E20[];
-extern void func_8000D8DC(void), func_80039564(void);
+extern void func_8000D8DC(void), run_particle_emitter(void);
 extern int raw_file_load(int, void *);
 extern Trigger *scene_trigger;
 
@@ -65,11 +65,11 @@ void earth_start_flying_monk_encounter(void)
         field_800C255A = 0;
         field_802F5C98.threshold = 0;
         g_current_controller->arg0 = (int)&field_802F5C98;
-        controller_clone_alloc(0x15, func_80039564);
+        controller_clone_alloc(0x15, run_particle_emitter);
         field_802F5D18.countdown = 0x7FF0FFFF;
         field_802F5D18.threshold = 0;
         g_current_controller->arg0 = (int)&field_802F5D18;
-        controller_clone_alloc(0x15, func_80039564);
+        controller_clone_alloc(0x15, run_particle_emitter);
         /* +0x6F8 carries an argument word here, not a pickup pointer. */
         g_current_controller->arg0 = 1;
         g_current_controller->args[0] = -0x600;
