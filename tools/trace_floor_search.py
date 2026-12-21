@@ -37,7 +37,7 @@ def stages(rom):
         p.cpu.mem_write(phys(ROW), bytes(data))
         # Enable all rows regardless of the runtime stage script.
         p.fill(ENABLED, count, 1)
-        rows = []
+        rows, spans = [], []
         for i in range(count):
             base = i*STRIDE
             x, y, _, n = unpack_from(">iiiI", data, base)
@@ -45,15 +45,27 @@ def stages(rom):
             require(2 <= n <= 4, ("point count", name, i, n))
             left = x + unpack_from(">h", data, base + 16)[0]
             right = x + unpack_from(">h", data, base + 16 + (n-1)*8)[0]
+            post = unpack_from(">hh", data, base + 16 + n*8)
+            require(post == (0, 0) and right > x, ("unused slot", name, i))
             rows.append((left, right, y))
+            points = [unpack_from(">hh", data, base + 16 + 8*j) for j in range(n)]
+            for (lo, _), (hi, dy) in zip(points, points[1:]):
+                require(hi > lo, ("strict X", name, i, points))
+                spans.append((x + lo, x + hi, y + dy))
         for left, right, y in rows:
             for width, x in ((0, left), (0, right), (2, right), (48, (left + right)//2)):
                 candidates = [(base_y, i) for i, (lo, hi, base_y) in enumerate(rows)
                               if base_y >= y and lo + width//2 <= x <= hi - width//2]
                 expected = min(candidates)[1] if candidates else -1
                 require(query(p, width, x, y) == expected, (name, width, x, y, expected))
+                sample = min((sy for lo, hi, sy in spans if lo <= x < hi and y <= sy < y + 16000),
+                             default=32000)
+                p.put(OBJECT + 0x2C, (x << 8) & 0xFFFFFFFF)
+                p.put(OBJECT + 0x30, (y << 8) & 0xFFFFFFFF)
+                p.run(0x80027D50, args=(OBJECT,))
+                require(p.get(OBJECT + 12) == (sample << 8) & 0xFFFFFFFF, (name, x, y, sample))
                 queries += 1
-    print(f"{len(FILES)} geometry packages, {counts} point counts, {queries} endpoint searches")
+    print(f"{len(FILES)} geometry packages, {counts} point counts, {queries} paired floor searches")
 
 
 def synthetic(rom):
@@ -77,6 +89,53 @@ def synthetic(rom):
     require(query(p, 48, 200, 100) == 2, "disabled first tie")
     require(query(p, 48, 200, 101) == 0, "below tied rows")
     require(query(p, 0, 200, 121) == -1, "no base below")
+
+    # The per-actor sampler shares the layout, but bypasses the enable
+    # mask and consumes the signed Y of the first point strictly to the right.
+    p.put(COUNT, 1)
+    p.put(ENABLED, 0, 1)
+    p.put(OBJECT + 0x2C, 200 << 8)
+    require(query(p, 0, 200, 110) == -1, "disabled only row")
+    for dy, y, expected in ((7, 110, 127), (-6, 110, 114), (-6, 115, 32000),
+                            (16000, 120, 32000), (15999, 120, 16119)):
+        p.put(ROW + 26, dy & 0xFFFF, 2)
+        p.put(OBJECT + 0x30, y << 8)
+        p.run(0x80027D50, args=(OBJECT,))
+        require(p.get(OBJECT + 12) == expected << 8, ("sample", dy, y, expected))
+    # With exactly the interior point's X the next point wins. Past
+    # the last X, even the slot just outside the counted prefix is read.
+    for x, expected in ((204, 120), (224, 32000), (225, 32000)):
+        p.put(OBJECT + 0x2C, x << 8)
+        _, reads, _ = p.run(0x80027D50, args=(OBJECT,), watch=(ROW + 40, ROW + 42))
+        require(p.get(OBJECT + 12) == expected << 8 and bool(reads) == (x >= 224),
+                ("edge", x, reads))
+
+
+def to_render(rom):
+    # Carry the same actor through sampling and each quad path. Stop at
+    # rotation with the exact input; no rendering or GPU emulation.
+    for entry, correction in ((0x8001A8E0, 0), (0x8001AAE8, 14)):
+        for x, sample in ((101, -5), (113, 32000)):
+            p = Probe(rom)
+            p.put(TABLE, ROW)
+            p.put(COUNT, 1)
+            p.put(ROW, 100)
+            p.put(ROW + 4, 5)
+            p.put(ROW + 12, 2)
+            p.put(ROW + 24, 13, 2)
+            p.put(ROW + 26, 0xFFF6, 2)
+            p.put(OBJECT + 0x2C, x << 8)
+            p.put(OBJECT + 0x30, (-40 << 8) & 0xFFFFFFFF)
+            p.put(OBJECT + 0x64, 0x10)
+            bounds = OBJECT + 0x108
+            p.put(OBJECT + 0x7C, bounds)
+            p.put(bounds + 6, 10, 2)
+            p.put(bounds + 14, 3, 2)
+            p.put(0x802C0F70, 9)
+            p.run(0x80027D50, args=(OBJECT,))
+            p.run(entry, 0x80024754, args=(OBJECT, 0))
+            require(p.get(0x800B759C) == (sample + 9 - correction) & 0xFFFFFFFF,
+                    ("render Y", hex(entry), x, sample))
 
 
 def caller_reads(rom):
@@ -127,4 +186,5 @@ if __name__ == "__main__":
     image = read_rom(parser.parse_args().rom)
     stages(image)
     synthetic(image)
+    to_render(image)
     caller_reads(image)

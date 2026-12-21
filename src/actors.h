@@ -19,7 +19,7 @@ typedef struct Actor {
     struct Controller *field4;
     short draw_kind;
     byte padA[2];
-    int sprite_y; /* secondary sprite translation input only */
+    int sprite_y; /* floor sample for secondary sprite translation */
     u32 step, field14, phase; /* +14 is live X velocity in motion paths */
     byte pad1C[16];
     int x, y, z;

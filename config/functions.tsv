@@ -1467,7 +1467,7 @@ start	end	unit	name	status	compiler	scope
 8003CD50	8003CD84	segment_wp_8003cd50	func_8003CD50	match	gcc	global
 8002B690	8002B6B0	segment_wp_8002b690	controller_motion_status	match	gcc	global
 80053410	800534BC	segment_wp_80053410	func_80053410	match	gcc	global
-80027D50	80027E60	segment_wp_80027d50	func_80027D50	match	gcc	global
+80027D50	80027E60	segment_wp_80027d50	actor_sample_floor_y	match	gcc	global
 800241B4	80024234	segment_wp_800241b4	func_800241B4	match	gcc	global
 80063E90	80063FC4	segment_wp_80063e90	scene_animate_layer_actor	match	gcc	global
 802EF5E4	802EF6DC	temple_wp_802ef5e4	temple_player_overlaps_trigger	match	gcc	overlay_temple

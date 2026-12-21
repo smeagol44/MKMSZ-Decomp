@@ -18,7 +18,7 @@ field	FrameView.anchor_y	src/animation_frames.h	tools/trace_actor_contracts.py	V
 type	Actor	src/actors.h	docs/task13.md	Partial typed view of the 0x118-byte pool record. Allocation clears and copying duplicates that entire range.
 field	Actor.next	src/actors.h	tools/trace_actor_insert.py	Word zero links actors, including stable ties in the signed layer and Y ordering.
 field	Actor.draw_kind	src/actors.h	docs/omega7-strip.md	A value of two at +8 routes the actor to the strip renderer before other draw tests.
-field	Actor.sprite_y	src/actors.h	docs/omega2-resident.md	The two secondary quads use signed +C as a vertical translation input. Its producer is unknown.
+field	Actor.sprite_y	src/actors.h	docs/omega13-lifetime.md	The two secondary quads use signed +C as a vertical translation input. The per-actor floor sampler sets it from floor heights or a 32000 pixel default.
 field	Actor.saved_velocity_x	src/actors.h	docs/omega-separation.md	Word +58 retains the velocity supplied before the separation pass can override +14.
 field	Actor.frame_pixels	src/actors.h	tools/trace_actor_contracts.py	Alternate frame installation copies the pixel pointer to +94.
 field	Actor.channels	src/actors.h	src/actor_update.c	Three rows of four signed bytes supply the four per-vertex RGB triples.

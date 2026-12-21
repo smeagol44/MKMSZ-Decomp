@@ -277,3 +277,57 @@ python3 tools/trial.py "$ROM" segment_8005_w3
 python3 tools/trace_disarm.py "$ROM"
 python3 tools/register_constraints.py
 ```
+
+## Floor geometry supplies the secondary sprite Y
+
+Global 80027D50 ties together what looked like separate actor views.
+The final stage contact call at 80024F08 and direct Prison calls at
+802EDA70 and 802F08C0 all compute +C from actor X/Y and floor table F.
+Fortress also calls it at 802F0F80. In the two secondary sprite paths
+[previously traced](omega2-resident.md), loads at 8001A92C and 8001AB3C
+consume this signed fixed-point word. The synthetic replay passes the
+same actor from the sampler to each original quad routine, stopping at
+the call to 80024754. Both use the sampled Y plus the translation,
+including on a miss. The inverted quad also subtracts the bottom extent,
+14 pixels in this fixture. This identifies a producer without implying
+that every draw is preceded by a fresh sample or that a default value
+is visible.
+
+The endpoint search and actor sampler share a row layout, but disagree
+even on ordinary boundaries. On the 325 original rows, X increases
+strictly within each polyline. The sampler uses half-open intervals,
+taking the **right** point's signed Y offset within the interval. There
+is no interpolation, enable mask, width or Z check. It chooses the
+nearest height at or below the actor with a gap strictly less than
+16,000 pixels. Default is 32,000 pixels. An exhausted X scan reads the
+next dx beyond the counted points. All 325 rows have zero dx there and
+a strictly positive last dx, so X at or beyond the last endpoint fails.
+This is a property of the checked packages before any runtime editing.
+The independent comparison covers 1,300 paired queries, with additional
+synthetic cases including an explicitly disabled row.
+
+## Insertion can cut a suffix
+
+The child failure in 8005E1FC generalizes beyond effects. The ten
+synthetic controls in `trace_null_insert.py` give Earth rope setup
+(global 80036964, package 35) and Prison (overlay 802F0754, package 8F)
+one existing actor at layer -1. Supply enough actors, force immediate
+exhaustion, or exhaust after Prison's first success. With the first
+page protected the first failing access is the layer read at 800246A4
+for Earth or the texture store at 802F0818 for Prison. With writable
+low memory the given layout makes insertion of the zero result write
+the old actor to address zero and sever its incoming link. This can
+leave a nonempty active list. Prison's second failure preserves the
+first new actor at the head but loses the old tail. The failed path
+has already stored the floor miss default at 0C and still supplies
+zero at the 800304C0 call. Earth writes the rope backpointer at 98.
+Thus a direct target access at the first unchecked store alone would
+not establish either caller. These are bounded shortage tests, distinct
+from the proven fresh [Prison intro](omega10-prison.md) allocation
+bound. Neither shortage has been demonstrated during play.
+
+```sh
+python3 tools/trial.py "$ROM" segment_wp_80027d50 stage_collision prison_intro
+python3 tools/trace_floor_search.py "$ROM"
+python3 tools/trace_null_insert.py "$ROM"
+```

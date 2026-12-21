@@ -1,3 +1,4 @@
+#include "floor_search.h"
 #include "action_calls.h"
 #include "stage_path.h"
 #include "moving_record.h"
@@ -17,7 +18,6 @@ extern void func_80025230(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
 extern int func_80025ED4(Floor *, Actor *, Controller *, int);
-extern void func_80027D50(void *);
 
 #define FLOOR_FLAGS(i) (*(u32 *)((u32)field_800C2568 + (i) * sizeof(Floor) + 0x94))
 #define WORD_AT(p, n) (*(int *)((byte *)(p) + (n)))
@@ -96,7 +96,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
                 break;
         }
     }
-    func_80027D50(actor);
+    actor_sample_floor_y(actor);
     if (!c->field6B0) {
         if (actor->render & 0x800)
             actor->phase += (int)actor->step >> 1;
