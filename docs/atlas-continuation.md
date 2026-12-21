@@ -39,10 +39,15 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    agent instructions and roadmap describe placement, historical replay
    and domain tests. One stale test reference inside the player dispatch
    comment was corrected with identical preprocessed output.
-8. **Remaining.** Assembly and mixed comparisons on both sides pass.
-   Record external SDK results, the reproducible host inventory check,
-   tracker receipts, both handoffs and the campaign report. Keep the
-   branch in draft until the full closing checks pass.
+8. **Inventory passed.** Reproduce from an Atlas checkout with
+   `python3 experiments/atlas/inventory.py /path/to/clean-main`. Both
+   worktrees need setup and separate scratch builds. The host and layout
+   inputs reconcile across 78 rows, with all 110 headers, 168 type layouts
+   and 2,236 package declarations preserved. Scope and compiler assignments
+   are unchanged. See the 71 reporting-category moves in the output.
+9. **Remaining.** Assembly and mixed comparisons on both sides pass.
+   Record external SDK results, tracker receipts, both handoffs and
+   the campaign report. Keep the branch in draft until checks pass.
 
 Resume with a separate clean worktree at the base. Run `make n64-check`
 there with private ROM and pinned ULTRA as in [targets](targets.md).
