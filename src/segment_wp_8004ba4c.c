@@ -30,7 +30,7 @@ void func_8004BA4C(void)
     c->stream = (byte *)0xF88;
     c->args[7] = 7;
     c->args[6] = field_80291C10;
-    *(int *)c->pad688 = 0xF0;
+    c->field688 = 0xF0;
     field_80111DB8 = a;
     field_802E7E08 = b;
     field_802C0FA4 = c->args[0];

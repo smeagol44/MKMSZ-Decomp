@@ -7,7 +7,7 @@ void emit_particles_at_snapshot(void)
 {
     Actor *a = g_current_controller->field684->actor;
     int x = a->x;
-    int y = a->y + *(int *)g_current_controller->pad688;
+    int y = a->y + g_current_controller->field688;
     int z = a->z;
     u32 i;
     for (i = 0; i < g_current_controller->field680; i++) {
