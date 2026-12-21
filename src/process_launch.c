@@ -68,7 +68,9 @@ void func_8005EDD4(void)
     func_8005EAD4();
 }
 
-void func_8005EDF4(void)
+/* 8005EF5C sets +708 before scheduling. The duplicate children read this
+ * latch and borrow both handles. Leave six ticks after dropping the latch. */
+void effect_run_owner(void)
 {
     g_current_controller->args[3] = 1;
     animation_play_phase(4);

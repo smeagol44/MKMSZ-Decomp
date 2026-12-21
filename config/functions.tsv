@@ -415,7 +415,7 @@ start	end	unit	name	status	compiler	scope
 8004D134	8004D18C	process_launch	actor_flip_and_offset	match	gcc	global
 8005ED88	8005EDD4	process_launch	func_8005ED88	match	gcc	global
 8005EDD4	8005EDF4	process_launch	func_8005EDD4	match	gcc	global
-8005EDF4	8005EE94	process_launch	func_8005EDF4	match	gcc	global
+8005EDF4	8005EE94	process_launch	effect_run_owner	match	gcc	global
 80063FC4	80064010	process_launch	func_80063FC4	match	gcc	global
 80031EF0	80031F70	facing	func_80031EF0	match	gcc	global
 8003F228	8003F3A4	actor_effects	func_8003F228	match	gcc	global
@@ -1062,7 +1062,7 @@ start	end	unit	name	status	compiler	scope
 80040BC8	80040C84	segment_wp_80040bc8	func_80040BC8	match	gcc	global
 80040970	80040A4C	segment_wp_80040970	func_80040970	match	gcc	global
 80054038	80054158	segment_wp_80054038	func_80054038	match	gcc	global
-802F0918	802F0AD0	temple_wp_802f0918	func_802F0918	match	gcc	overlay_temple
+802F0918	802F0AD0	temple_wp_802f0918	temple_launch_five_effects	match	gcc	overlay_temple
 802F1630	802F174C	temple_wp_802f1630	temple_check_fall_trigger	match	gcc	overlay_temple
 802EF890	802EF9BC	temple_wp_802ef890	temple_watch_exit_triggers	match	gcc	overlay_temple
 80069DBC	80069F5C	segment_wp_80069dbc	func_80069DBC	match	gcc	global
@@ -1253,7 +1253,7 @@ start	end	unit	name	status	compiler	scope
 8004FD64	8004FF60	segment_wp_8004fd64	func_8004FD64	match	gcc	global
 8004F6A0	8004F7F8	segment_wp_8004f6a0	func_8004F6A0	match	gcc	global
 800615D8	800615FC	segment_wp_800615d8	func_800615D8	match	gcc	global
-8005EE94	8005EF5C	segment_wp_8005ee94	func_8005EE94	match	gcc	global
+8005EE94	8005EF5C	segment_wp_8005ee94	effect_follow_owner	match	gcc	global
 80062294	80062448	segment_wp_80062294	func_80062294	match	gcc	global
 8005F368	8005F54C	segment_wp_8005f368	func_8005F368	match	gcc	global
 80061FB0	80062010	segment_wp_80061fb0	func_80061FB0	match	gcc	global
@@ -1355,7 +1355,7 @@ start	end	unit	name	status	compiler	scope
 8005248C	800525E4	segment_wp_8005248c	func_8005248C	match	gcc	global
 800525E4	80052700	segment_wp_800525e4	func_800525E4	match	gcc	global
 800492DC	80049434	segment_wp_800492dc	func_800492DC	match	gcc	global
-80024520	800245A4	segment_wp_80024520	func_80024520	match	gcc	global
+80024520	800245A4	segment_wp_80024520	actor_pool_reset	match	gcc	global
 8000AB48	8000AC44	segment_wp_8000ab48	func_8000AB48	match	gcc	global
 8000AFA8	8000B0A4	segment_wp_8000afa8	func_8000AFA8	match	gcc	global
 8000609C	80006110	segment_wp_8000609c	func_8000609C	match	gcc	global
@@ -1446,7 +1446,7 @@ start	end	unit	name	status	compiler	scope
 80009D64	80009DAC	segment_wp_80009d64	func_80009D64	match	gcc	global
 800664C0	800665D0	segment_wp_800664c0	func_800664C0	match	gcc	global
 802F2818	802F2924	water_wp_802f2818	func_802F2818	match	gcc	overlay_water
-802EF344	802EF3F0	earth_wp_802ef344	func_802EF344	match	gcc	overlay_earth
+802EF344	802EF3F0	earth_wp_802ef344	earth_oscillate_slot6_velocity	match	gcc	overlay_earth
 8003C1D0	8003C2A0	segment_wp_8003c1d0	func_8003C1D0	match	gcc	global
 8001C110	8001C1FC	segment_wp_8001c110	init_texture_4bpp	match	gcc	global
 80034C00	80034C2C	segment_wp_80034c00	func_80034C00	match	gcc	global

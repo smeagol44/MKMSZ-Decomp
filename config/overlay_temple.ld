@@ -13,7 +13,7 @@ func_800361E4 = 0x800361E4;
 func_802EF5E4 = 0x802EF5E4;
 func_802EF6DC = 0x802EF6DC;
 /* Task 8B W6 */
-func_802F0918 = 0x802F0918;
+temple_launch_five_effects = 0x802F0918;
 D_802F19DC = 0x802F19DC;
 temple_intro_sound = 0x802F1AC0;
 D_801AE583 = 0x801AE583;
