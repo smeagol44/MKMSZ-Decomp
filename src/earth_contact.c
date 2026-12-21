@@ -11,14 +11,14 @@ extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(voi
 extern void earth_check_throw_window(void), func_8006B45C(void);
 
 #define SOUND() \
-    sound = func_80016008(500) == 0x8000 ? 3 : 4; \
+    sound = random_permille(500) == 0x8000 ? 3 : 4; \
     func_80064C18(sound, 0, func_80065200(field_802C1900->x))
 
 #define DIRECT() \
     earth_boss_apply_damage(1); \
     SOUND(); \
     second = 0xB0; \
-    if (func_80016008(500) == 0x8000) second = 0xAF; \
+    if (random_permille(500) == 0x8000) second = 0xAF; \
     func_80064C18(second, 6, func_80065200(field_802C1900->x))
 
 /* Both switch helpers break out of the case when they handle the action. */

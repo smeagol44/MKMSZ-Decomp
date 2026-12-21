@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller controller_sentinel;
-Controller *func_80009D64(void)
+Controller *find_projectile_controller(void)
 {
     Controller *c;
     g_current_controller->records = (struct Pickup *)0x700;

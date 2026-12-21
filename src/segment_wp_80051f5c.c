@@ -19,5 +19,5 @@ void func_80051F5C(void)
     g_current_controller->arg0 = g_current_controller->actor->z;
     func_80061FB0();
     animation_play_primary(4, 0x1C);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

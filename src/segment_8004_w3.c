@@ -309,16 +309,16 @@ void func_8004AB84(void)
     int y;
 
     if (controller_find_masked(0x700, 0xFFFF) != 0)
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
     if (g_current_controller->action == 0x1A)
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
     if (field_80111F98 == 2) {
         if (g_current_controller->field656 < 0x60)
-            func_800328FC(g_current_controller->actor);
+            action_exit(g_current_controller->actor);
         g_current_controller->field656 -= 0x60;
     } else {
         if (g_current_controller->field656 < 0x20)
-            func_800328FC(g_current_controller->actor);
+            action_exit(g_current_controller->actor);
         g_current_controller->field656 -= 0x20;
     }
     if (field_80111F98 == 2)

@@ -1,7 +1,7 @@
 #include "actors.h"
 extern int func_8002BA04(int id, int mode);
 extern int *field_800AF340[];
-int func_8000889C(void)
+int decision_query_player_strike(void)
 {
     Controller *saved = g_current_controller;
     Actor *actor = saved->actor;

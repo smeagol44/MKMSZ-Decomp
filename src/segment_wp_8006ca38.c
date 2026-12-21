@@ -12,9 +12,9 @@ void func_8006CA38(void)
     field_800C11DC->action = 0x701;
     if ((u16)func_800343E8() == 0x4000) func_8006F528();
     func_8006C27C(1);
-    gameplay_sfx_wrapper(func_80016008(500) == 0x8000 ? 3 : 4, 0, func_80065200(field_802C1900->x));
-    gameplay_sfx_wrapper(func_80016008(500) == 0x8000 ? 0x20D : 0x20E, 0, func_80065200(field_802C1900->x));
-    if (func_80016008(500) == 0x8000)
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 3 : 4, 0, func_80065200(field_802C1900->x));
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x20D : 0x20E, 0, func_80065200(field_802C1900->x));
+    if (random_permille(500) == 0x8000)
         func_8006E2E0();
     else
         func_8006E42C();

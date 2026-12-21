@@ -82,7 +82,7 @@ extern byte field_800A132A;
 extern short g_stage_selector;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern int func_80034B6C(Actor *, Box *);
 extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
@@ -413,7 +413,7 @@ void func_802F08EC(void)
         if (g_stage_selector < 5)
             controller_wait(2);
         ticks[n] = 1;
-        i = func_80015F80(0x10);
+        i = random_uniform(0x10);
         i = i & 3;
         if (i >= 3)
             i = 2;
@@ -608,7 +608,7 @@ void func_802F2DA8(void)
     pad_schedule_pulses(0x19, 0xF0, 0xA, 4, 0, 0, 0xA, 0xA);
     do {
         if (!(counter++ & 0xF)) {
-            int n = func_80015F80(2);
+            int n = random_uniform(2);
             gameplay_sfx_wrapper(n + 0x6F, 0, func_800650EC(REGION(field_802F664C[0]).x));
         }
         field_8009F71C += 4;

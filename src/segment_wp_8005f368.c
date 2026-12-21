@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_80016008(int);
+extern int random_permille(int);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern int palette_acquire(byte *, short, short);
@@ -29,8 +29,8 @@ int func_8005F368(int index, byte *source, int x, int y, int layer, int flags)
     g_current_controller->actor->texture_copy = texture;
     g_current_controller->actor->palette = palette - 0x80;
     g_current_controller->actor->render = 0x1040;
-    if ((flags & 0x10) && func_80016008(500) == 0x8000) g_current_controller->actor->render += 0x10;
-    if ((flags & 0x20) && func_80016008(500) == 0x8000) g_current_controller->actor->render += 0x20;
+    if ((flags & 0x10) && random_permille(500) == 0x8000) g_current_controller->actor->render += 0x10;
+    if ((flags & 0x20) && random_permille(500) == 0x8000) g_current_controller->actor->render += 0x20;
     g_current_controller->actor->x = x;
     g_current_controller->actor->y = y;
     g_current_controller->actor->layer = layer;

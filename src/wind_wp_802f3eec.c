@@ -6,7 +6,7 @@ extern void func_802F3B20(int, int);
 extern void func_802F3CBC(int *, int);
 extern void func_802F38E8(int, int);
 extern void func_802F3B94(int count, int vel, int target);
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 void func_802F3EEC(int count, int a, int b)
@@ -28,7 +28,7 @@ void func_802F3EEC(int count, int a, int b)
             return;
         }
         if (ABS(actor->x - g_player_controller->actor->x) > 0x17C00) {
-            func_802F3B94(func_80015F80(20) + 10, a, b);
+            func_802F3B94(random_uniform(20) + 10, a, b);
             return;
         }
     }

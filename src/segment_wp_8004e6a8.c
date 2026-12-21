@@ -11,5 +11,5 @@ void func_8004E6A8(void)
     else
         player_set_horizontal_velocity((byte *)a, -0x4F333);
     animation_play_primary(6, 32);
-    func_800328FC(a);
+    action_exit(a);
 }

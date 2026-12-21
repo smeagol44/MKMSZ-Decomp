@@ -3,7 +3,7 @@
 #include "restart.h"
 
 extern void *fill_bytes_signed_count(void *, int, int);
-extern int func_80015F80(int), func_800343E8(void);
+extern int random_uniform(int), func_800343E8(void);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
 extern void func_8002FE20(Actor *), animation_start_primary(short), func_80031C10(void);
 extern void func_800039AC(void), fighter_wait_by_rope(void);
@@ -26,7 +26,7 @@ void func_8002F00C(void)
     byte *buffer = (byte *)arena_bump_alloc(file_unpacked_size(0x99));
     raw_file_load(0x99, buffer);
     fill_bytes_signed_count(&g_current_controller->input, 0, 0xA0);
-    func_80015F80(600);
+    random_uniform(600);
     palette_free(0x84);
     palette_free(0x86);
     palette_upload(buffer + 0x35580, 256, 0x84, 0);
@@ -75,7 +75,7 @@ void func_8002F264(void)
     fill_bytes_signed_count(&g_current_controller->input, 0, 0xA0);
     g_current_controller->field69C = (int)stream;
     g_current_controller->field6A0 = g_current_controller->records;
-    func_80015F80(600);
+    random_uniform(600);
     actor = fighter_create_from_selector(12, 1, 0, field_800C25B4, 0);
     g_current_controller->actor = actor;
     g_current_controller->floor_y = y;

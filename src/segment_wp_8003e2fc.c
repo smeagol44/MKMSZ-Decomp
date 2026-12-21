@@ -1,7 +1,7 @@
 #include "actors.h"
-extern void func_80008B48(void);
-extern void func_8000B830(void);
-extern int func_80015F80(int);
+extern void enemy_poll_reactions(void);
+extern void enemy_end_action(void);
+extern int random_uniform(int);
 extern void controller_wait(int ticks);
 extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
@@ -11,7 +11,7 @@ extern signed char func_80064FA4(void);
 
 void func_8003E2FC(void)
 {
-    int dist = func_80015F80(300) + 100;
+    int dist = random_uniform(300) + 100;
     int i;
     func_80031EF0(g_current_controller->actor);
     dist <<= 8;
@@ -29,7 +29,7 @@ void func_8003E2FC(void)
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);
         if (i >= 6)
-            func_80008B48();
+            enemy_poll_reactions();
     }
-    func_8000B830();
+    enemy_end_action();
 }

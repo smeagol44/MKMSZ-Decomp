@@ -20,7 +20,7 @@ void func_8006B118(void)
     short n = field_802C184C;
     int sfx;
     if (n) {
-        if (func_80016008(500) == 0x8000) sfx = 3; else sfx = 4;
+        if (random_permille(500) == 0x8000) sfx = 3; else sfx = 4;
         gameplay_sfx_wrapper(sfx, 0, func_80065200(field_802C1900->x));
         func_80068BB4();
     } else {

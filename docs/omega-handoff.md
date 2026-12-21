@@ -40,14 +40,24 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Last handoff · Omega XIII
+### Last handoff · Sigma, after Omega XIII
 
-Check [#156](https://github.com/smeagol44/MKMSZ-Decomp/pull/156) against
-`main` before continuing. [XIII](omega13.md) started at `58437a9`. The
-production checkpoint is `2027556`. After a squash compare both
-[matching](progress-history.tsv) and [semantic](../tracker/records/semantic-history.tsv)
-histories. Review #155 accepted XII's N64 access sites individually. Read
-Mark's decision for each new site before treating it as a precedent.
+[Sigma](sigma.md) was semantic only. It started at `18f88d0` (after #156)
+and added no bytes. It classified all 266 functions of the resident enemy
+decision engine (`80003B54`–`8000D080`) and the shared random generator.
+Its ledger has 257 new rows and 52 renames. Its probes are in
+`tools/sigma_engine.py`. Check its PR against `main` and compare
+[semantic history](../tracker/records/semantic-history.tsv) after a squash.
+[XIII](omega13.md) remains the last matching campaign. Its production
+checkpoint is `2027556`. Review #155 accepted XII's N64 access sites
+individually. Read Mark's decision for each new site before treating it as a precedent.
+
+**Sigma inputs for XIV.** `8002BADC` has only two direct callers, both
+in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact
+(a1 = 0). The 3 queries (a1 = 1) are AI decisions at `80008174`,
+`8000889C` and `8000B34C`. `8000889C` swaps the player in as the current
+controller. A collision change must preserve both modes. The AI probes
+(`--part engine`) can serve as a behavioral regression for them.
 
 **First check for XIV.** Reproduce the [collision trial](omega13-collision.md#reproduction).
 Keep the raw diff and the pinned compiler's private `-dL` loop dump together.

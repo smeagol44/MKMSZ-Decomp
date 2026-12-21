@@ -29,5 +29,5 @@ void func_8004E530(void)
         { int v = a->field14; func_80032734(g_current_controller, a, abs(v) - (ABS(v) >> 6)); }
     } while (--g_current_controller->args[6]);
     actor_clear_motion(a);
-    func_800328FC(a);
+    action_exit(a);
 }

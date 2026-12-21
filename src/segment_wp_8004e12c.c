@@ -4,7 +4,7 @@ extern void controller_wait(int ticks);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void animation_play_primary(u16 ticks, short index);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
-extern void func_800328FC(Actor *);
+extern void action_exit(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void func_80054158(void);
 extern void gameplay_sfx_wrapper(int, int, int);
@@ -37,5 +37,5 @@ void func_8004E12C(void)
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
         func_80054158();
     }
-    func_800328FC(a);
+    action_exit(a);
 }

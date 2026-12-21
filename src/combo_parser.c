@@ -91,7 +91,7 @@ recovery:
         RESUME_WITH_TARGET(func_80052EA8);
     }
     animation_play_phase(4);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 u16 func_8004D764(int *cursor)

@@ -2,7 +2,7 @@
 #include "restart.h"
 extern short difficulty;
 extern void func_8000BBEC(void);
-extern void func_80007914(u32);
+extern void enemy_run_random_action(u32);
 extern void func_8003E2FC(void);
 extern byte D_8009A88C[];
 
@@ -14,6 +14,6 @@ void func_8000BB00(void)
     } else if (a->field78 == 11 && (a->flags & 0x20)) {
         a->flags &= ~0x20;
         if (difficulty < 3) RESUME(func_8003E2FC);
-        func_80007914((u32)D_8009A88C);
+        enemy_run_random_action((u32)D_8009A88C);
     }
 }

@@ -1,8 +1,8 @@
 #include "actors.h"
 #include "restart.h"
 extern short field_802E7DE8, difficulty;
-extern void controller_wait(int), func_8000B830(void);
-extern void func_80004E9C(void), func_80005104(void);
+extern void controller_wait(int), enemy_end_action(void);
+extern void func_80004E9C(void), enemy_pursue_and_choose(void);
 
 #define RESUME_FROM(c, target)                                                                \
     {                                                                                         \
@@ -16,16 +16,16 @@ extern void func_80004E9C(void), func_80005104(void);
         func_8007CB84(&g_current_controller->entry, target);                                  \
     }
 
-void func_80004FE0(void)
+void enemy_pursue(void)
 {
     Controller *c;
     if (field_802E7DE8) {
         controller_wait(1);
-        func_8000B830();
+        enemy_end_action();
     }
     c = g_current_controller;
     if (difficulty + c->field6D0 < 4 && !(c->field6BC & 0x10))
         RESUME_FROM(c, func_80004E9C)
     else
-        RESUME_FROM(c, func_80005104)
+        RESUME_FROM(c, enemy_pursue_and_choose)
 }

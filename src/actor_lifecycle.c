@@ -187,7 +187,7 @@ void func_80035528(int start)
     animation_advance((byte *)g_current_controller->actor);
 }
 
-extern void func_80062294(void), func_8003E170(void), func_8000B830(void);
+extern void func_80062294(void), func_8003E170(void), enemy_end_action(void);
 void func_8003DE58(void)
 {
     int id = texture_acquire(76, 64);
@@ -215,7 +215,7 @@ void func_8003E0DC(void)
     animation_play_phase(3);
     animation_step_secondary_at_word(8, 2);
     controller_wait(30);
-    func_8000B830();
+    enemy_end_action();
 }
 
 extern int func_8002E978(int, int, int, int, int, int);

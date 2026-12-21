@@ -3,7 +3,7 @@ extern Actor *D_802C19C8;
 extern Controller *bridge_802F2228;
 extern byte D_802F2172;
 extern byte D_802F220C;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern void func_802F02F8(void), func_802F0E84(void), func_802F1270(void), func_802F13BC(void);
 void func_802F1538(void)
 {
@@ -14,7 +14,7 @@ void func_802F1538(void)
     if (d < 0)
         d = D_802C19C8->x - player_actor->x;
     dist = d >> 8;
-    r = func_80015F80(1000);
+    r = random_uniform(1000);
     if (dist > 0x50 && (short)bridge_802F2228->field654 < 25 && ++D_802F2172 >= 4) {
         D_802F2172 = 0;
         bridge_802F2228->args[2] = 1;

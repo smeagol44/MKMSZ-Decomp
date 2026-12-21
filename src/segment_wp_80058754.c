@@ -22,5 +22,5 @@ void func_80058754(void)
     else
         player_set_horizontal_velocity((byte *)actor, 0x48000);
     animation_play_primary(6, 0x20);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

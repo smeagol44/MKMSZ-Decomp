@@ -4,8 +4,8 @@
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
 #include "restart.h"
-extern void func_80003B54(void);
-extern void func_80008B48(void);
+extern void enemy_decide(void);
+extern void enemy_poll_reactions(void);
 extern void animation_seek_before_terminator(void);
 extern void func_80032D28(void);
 extern int func_80055FBC(void);
@@ -35,7 +35,7 @@ void func_80054218(int arg0)
     g_current_controller->args[7] = (u32)&field_800A141C;
     if (g_current_controller == g_player_controller && g_current_controller->field654 == 0) {
         g_current_controller->action = 0x509;
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
     }
     id = g_current_controller->actor->field78;
     if ((id != 0x12) & (id != 0x1C) && g_current_controller->field654 == 0) {
@@ -53,10 +53,10 @@ void func_80054218(int arg0)
             if (*(int *)g_current_controller->stream == 0) {
                 func_80056A8C();
                 controller_wait(2);
-                RESUME(func_80003B54);
+                RESUME(enemy_decide);
             }
             if (g_current_controller->actor->field78 != 0x1D)
-                func_80008B48();
+                enemy_poll_reactions();
             animation_rate_advance();
             controller_wait(1);
         }
@@ -76,7 +76,7 @@ void func_80054218(int arg0)
         animation_rate_advance();
         if (*(int *)g_current_controller->stream == 0) {
             controller_wait(2);
-            func_800328FC(g_current_controller->actor);
+            action_exit(g_current_controller->actor);
         }
         if ((u16)arg0 != 0x22) {
             if (*g_current_controller->input & 0x4000) {

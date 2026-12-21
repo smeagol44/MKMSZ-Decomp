@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern int texture_acquire(short, short);
 extern Controller *controller_clone_alloc(int, Process);
 extern void func_80062448(void), func_800625DC(void);
@@ -13,8 +13,8 @@ void func_8003E448(void)
     int tex = texture_acquire(0x24, 0x20);
     if (tex > 0) {
         saved = g_current_controller->args[4];
-        g_current_controller->arg0 = g_current_controller->actor->x + ((func_80015F80(0x1E) - 0xF) << 8);
-        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y - (func_80015F80(0x60) << 8) - 0x4600);
+        g_current_controller->arg0 = g_current_controller->actor->x + ((random_uniform(0x1E) - 0xF) << 8);
+        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y - (random_uniform(0x60) << 8) - 0x4600);
         g_current_controller->args[0] = g_current_controller->actor->z;
         g_current_controller->args[1] = 0;
         g_current_controller->args[2] = 4;
@@ -25,12 +25,12 @@ void func_8003E448(void)
         func_80064D08(0xF8, 2, 0, func_80064FA4());
     }
     for (i = 0; i < 4;) {
-        g_current_controller->arg0 = g_current_controller->actor->x + ((func_80015F80(0x1E) - 0xF) << 8);
-        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y - (func_80015F80(0x60) << 8) - 0x5A00);
+        g_current_controller->arg0 = g_current_controller->actor->x + ((random_uniform(0x1E) - 0xF) << 8);
+        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y - (random_uniform(0x60) << 8) - 0x5A00);
         i++;
         g_current_controller->args[0] = g_current_controller->actor->z;
-        g_current_controller->args[1] = (func_80015F80(0x1000) - 0x800) << 8;
-        g_current_controller->args[2] = (func_80015F80(0x800) - 0x400) << 8;
+        g_current_controller->args[1] = (random_uniform(0x1000) - 0x800) << 8;
+        g_current_controller->args[2] = (random_uniform(0x800) - 0x400) << 8;
         controller_clone_alloc(0x100, func_800625DC);
     }
 }

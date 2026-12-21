@@ -42,7 +42,7 @@ void func_80041094(void)
         controller_wait((u16)ARG(6));
         ARG(4) = 0;
         actor_run_airborne_motion(actor, 0, 0xF0A3, ARG(7), 30, -1);
-        func_800328FC(actor);
+        action_exit(actor);
     }
 }
 

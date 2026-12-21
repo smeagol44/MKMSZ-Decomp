@@ -89,7 +89,7 @@ void func_80051218(void)
     controller_wait(4);
     func_800572C4(g_current_controller->actor);
     animation_play_primary(6U, 0x20);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_800513AC(void)
@@ -103,7 +103,7 @@ void func_800513AC(void)
     controller_wait(4);
     animation_advance((byte *) g_current_controller->actor);
     controller_wait(0x2EE0);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void reaction_airborne_launch(void)
@@ -122,7 +122,7 @@ void func_800514F0(void)
     temp_s0 = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);
     g_current_controller->action = 0x502;
-    func_800328FC(temp_s0);
+    action_exit(temp_s0);
 }
 
 void func_80051548(void)
@@ -150,7 +150,7 @@ void func_800516B4(void)
     temp_v1->flags |= 4;
     func_80032734(g_current_controller, g_current_controller->actor, 0x1CCCC);
     animation_play_primary(4U, 0x1C);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_80051DA0(void)
@@ -305,7 +305,7 @@ void func_80054B20(void)
     controller_wait(3);
     g_current_controller->stream = (byte *) g_current_controller->args[6];
     animation_play_phase(4U);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_80054FE8(void)
@@ -318,7 +318,7 @@ void func_80054FE8(void)
     controller_wait(3);
     g_current_controller->stream = (byte *) g_current_controller->args[6];
     animation_play_phase(4U);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_800552FC(void)
@@ -373,7 +373,7 @@ void func_80055730(void)
     g_current_controller->stream += 4;
     animation_play_phase(4U);
     controller_wait(8);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void action_play_counted_sequence(void)
@@ -381,7 +381,7 @@ void action_play_counted_sequence(void)
     g_current_controller->action = 0x620;
     animation_select_stream(0U, 0x25);
     animation_advance_counted(5, 0x10);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_80055C60(void)
@@ -482,7 +482,7 @@ void func_80057DFC(void)
         var_s0 += 1;
     } while (var_s0 < 0xC);
     actor_clear_motion(temp_s1);
-    func_800328FC(temp_s1);
+    action_exit(temp_s1);
 }
 
 void func_80057EDC(void)
@@ -580,7 +580,7 @@ void func_80058884(void)
     func_80053028(0, (int) func_800533C8, 1, 0);
     func_80032734(g_current_controller, g_current_controller->actor, 0x28000);
     animation_play_primary(4U, 0x20);
-    func_800328FC(temp_s0);
+    action_exit(temp_s0);
 }
 
 void func_80058930(void)
@@ -634,7 +634,7 @@ void func_80058D88(void)
     controller_clone_alloc(0x15, func_8005ED88);
     func_80032734(g_current_controller, g_current_controller->actor, 0x2B333);
     animation_play_primary(4U, 0x1D);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_80058EB0(void)
@@ -667,7 +667,7 @@ void func_8005AB38(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, 0x168F5, 0x7851, 0xFFF, -1);
     func_800320A4();
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_8005AC2C(void)
@@ -726,5 +726,5 @@ void func_8005AE80(void)
     controller_wait(0x1E);
     animation_play_phase(4U);
     actor_flip_facing((byte *) temp_s1);
-    func_800328FC(temp_s1);
+    action_exit(temp_s1);
 }

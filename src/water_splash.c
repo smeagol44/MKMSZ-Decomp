@@ -4,8 +4,8 @@
 extern int actor_bottom_fixed(Actor *);
 extern int actor_top_fixed(Actor *);
 extern int field_802F2E8C;
-extern int func_80015F80(unsigned int n);
-extern int func_80015FD8(int limit);
+extern int random_uniform(unsigned int n);
+extern int random_spread(int limit);
 extern int func_80034B6C(Actor *, int *);
 extern int func_80034C00(int, Trigger *);
 extern void func_80064C18(int slot, int arg, int value);
@@ -115,8 +115,8 @@ void water_watch_actor_splashes(void)
                     for (i = 0; i < 4; i++) {
                         SPLASH((u32)x + dx, (((u32)surface << 8) + dy), 6, 0x14);
                         /* Both draws still occur after the fourth clone. */
-                        dy = -(((u32)func_80015F80(30) + 16) << 8);
-                        dx = (u32)func_80015FD8(70) << 8;
+                        dy = -(((u32)random_uniform(30) + 16) << 8);
+                        dx = (u32)random_spread(70) << 8;
                     }
                 }
                 controller_wait(2);

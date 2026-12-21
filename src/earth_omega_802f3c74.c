@@ -35,7 +35,7 @@ void earth_reposition_from_floor_pair(void)
         if (player_actor->y < field_800C2568[51].field4 + 100000) {
             func_800320A4();
             D_802F5E30 = 0;
-            func_800328FC(player_actor);
+            action_exit(player_actor);
             return;
         }
     }
@@ -49,5 +49,5 @@ void earth_reposition_from_floor_pair(void)
     D_802F5E30 = 0;
     field_8009FBE8 = 0;
     field_802F5E2C = 0;
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }

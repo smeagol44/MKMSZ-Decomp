@@ -1,7 +1,7 @@
 #include "actors.h"
 extern u16 field_802C19CE;
 extern int field_8009A644[];
-void func_80008B00(void)
+void enemy_apply_kind_traits(void)
 {
     g_current_controller->field6BE &= ~1;
     field_802C19CE = 2;

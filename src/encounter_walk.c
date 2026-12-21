@@ -21,7 +21,7 @@ extern void func_8006F588(void);
 #define CAN_RESTART() (ABS(distance) < 0x168F8 && g_player_controller->field6B2 && \
     (((int)player_actor->field14 > 0 && (field_802C1900->render & 0x10)) || \
      ((int)player_actor->field14 < 0 && !(field_802C1900->render & 0x10))) && \
-    func_80016008((1000 - (short)field_800C11DC->field654 * 10) >> 1) == 0x8000)
+    random_permille((1000 - (short)field_800C11DC->field654 * 10) >> 1) == 0x8000)
 
 void func_8006DCD4(void)
 {

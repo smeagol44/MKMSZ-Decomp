@@ -52,7 +52,7 @@ void func_8004E904(void)
     else
         player_set_horizontal_velocity((byte *)actor, -0x4F333);
     animation_play_primary(6, 32);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8004EB70(void)
@@ -96,7 +96,7 @@ void func_8004EB70(void)
     else
         player_set_horizontal_velocity((byte *)actor, -0x2B333);
     animation_play_primary(6, 32);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8004F034(void)

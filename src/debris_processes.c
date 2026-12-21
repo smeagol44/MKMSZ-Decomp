@@ -3,7 +3,7 @@
  * Offsets inside the package are observed selector records. The negated
  * offset only reproduces GCC's operand order; the value is base + offset. */
 extern int field_802C0FF0, field_800C11A0;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern int texture_acquire(short, short);
@@ -33,7 +33,7 @@ void func_8005DF48(void)
         g_current_controller->floor_y = field_800C11A0 + 0xE000;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->render = 0x1040;
-        speed = func_80015F80(0x40000) + 0x10000;
+        speed = random_uniform(0x40000) + 0x10000;
         dx = -speed;
         if (g_current_controller->args[6] < (u32)player_actor->x) {
             dx = speed;
@@ -43,10 +43,10 @@ void func_8005DF48(void)
         g_current_controller->actor->fieldD8 = 0x6C;
         g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xF90);
         actor_list_insert(g_current_controller->actor, &active_actors);
-        for (i = func_80015F80(10); i < 11; i++)
+        for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
         g_current_controller->args[4] = (u32)func_8005DEF4;
-        dy = -0x40000 - func_80015F80(0x80000);
+        dy = -0x40000 - random_uniform(0x80000);
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;
@@ -58,7 +58,7 @@ void func_8005DF48(void)
     controller_exit_current();
 }
 
-extern int func_80016008(int);
+extern int random_permille(int);
 extern byte field_800B1704[];
 
 void func_8005E530(void)
@@ -81,8 +81,8 @@ void func_8005E530(void)
         g_current_controller->actor->layer = field_802C0FF0 - 1;
         g_current_controller->floor_y = field_800C11A0 + 0xE000;
         g_current_controller->actor->render = 0x1040;
-        if (func_80016008(500) == 0x8000) g_current_controller->actor->render += 0x10;
-        if (func_80016008(500) == 0x8000) g_current_controller->actor->render += 0x20;
+        if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x10;
+        if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x20;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->fieldD8 = 0x6C;
@@ -90,9 +90,9 @@ void func_8005E530(void)
         actor_list_insert(g_current_controller->actor, &active_actors);
         animation_advance((byte *)g_current_controller->actor);
         g_current_controller->args[4] = (u32)func_8005DEF4;
-        dy = -0x30000 - func_80015F80(0x70000);
-        dx = func_80015F80(0x40000) + 0x10000;
-        if (func_80016008(500) == 0x8000) dx = -dx;
+        dy = -0x30000 - random_uniform(0x70000);
+        dx = random_uniform(0x40000) + 0x10000;
+        if (random_permille(500) == 0x8000) dx = -dx;
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;
@@ -125,21 +125,21 @@ void func_8005E7F4(void)
         g_current_controller->floor_y = field_800C11A0 + 0xE000;
         g_current_controller->actor->palette = palette - 0x80;
         g_current_controller->actor->render = 0x1040;
-        speed = func_80015F80(0x40000) + 0x10000;
+        speed = random_uniform(0x40000) + 0x10000;
         dx = -speed;
         if (g_current_controller->args[6] < (u32)player_actor->x) {
             dx = speed;
             g_current_controller->actor->render += 0x10;
         }
-        if (func_80016008(500) == 0x8000) g_current_controller->actor->render += 0x20;
+        if (random_permille(500) == 0x8000) g_current_controller->actor->render += 0x20;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->fieldD8 = 0x6C;
         g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xF98);
         actor_list_insert(g_current_controller->actor, &active_actors);
-        for (i = func_80015F80(10); i < 11; i++)
+        for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
         g_current_controller->args[4] = (u32)func_8005DEF4;
-        dy = -0x30000 - func_80015F80(0x80000);
+        dy = -0x30000 - random_uniform(0x80000);
         g_current_controller->actor->field14 = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
         g_current_controller->floor_y = field_800C11A0 + 0x14400;

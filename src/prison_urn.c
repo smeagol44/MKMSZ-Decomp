@@ -11,7 +11,7 @@ extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int scene_advance_frame(int);
 extern void camera_shake_single_tick(void), prison_urn_burst(void), func_802EF918(void);
 extern signed char func_80065200(int);
-extern int func_80015FD8(int);
+extern int random_spread(int);
 
 static __inline__ void start_impact(void)
 {
@@ -29,7 +29,7 @@ void prison_run_urn_sequence(void)
         field_80111FF8[i].frame_index = 0;
     controller_wait(10);
     if (!field_801AE47C) {
-        sound = func_80016008(500) == 0x8000 ? 3 : 4;
+        sound = random_permille(500) == 0x8000 ? 3 : 4;
         gameplay_sfx_wrapper(sound, 0, func_80065200(player_actor->x));
         start_impact();
         delay = 16;
@@ -55,8 +55,8 @@ void prison_run_urn_sequence(void)
         gameplay_sfx_wrapper(0x1E, 0, func_80065200(player_actor->x));
         for (i = 0; i < 6; ++i) {
             start_impact();
-            TARGET_DELAY_SLOT_AT(u32, g_current_controller->actor, 0x14) = func_80015FD8(100000);
-            TARGET_DELAY_SLOT_AT(u32, g_current_controller->actor, 0x18) = func_80015FD8(100000);
+            TARGET_DELAY_SLOT_AT(u32, g_current_controller->actor, 0x14) = random_spread(100000);
+            TARGET_DELAY_SLOT_AT(u32, g_current_controller->actor, 0x18) = random_spread(100000);
         }
         delay = 16;
         for (i = 20; i < 55; ++i) {

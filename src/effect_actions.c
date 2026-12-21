@@ -57,7 +57,7 @@ void func_80041ABC(void)
     controller_clone_alloc(0x800, func_80041B70);
     g_current_controller->args[4] = (u32)func_800412A0;
     actor_run_airborne_motion(a, 0x90000, -0x4b333, 0x4b33, 3, 0x41);
-    func_800328FC(a);
+    action_exit(a);
 }
 void func_80042590(void)
 {
@@ -186,7 +186,7 @@ void func_80049F90(Actor *a)
 void func_8004B524(void)
 {
     field_800BF308 = 0;
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 void func_8004B584(void)
 {
@@ -233,5 +233,5 @@ void func_8004C9F0(void)
     launch_staged_projectile(func_8004CA70);
     animation_play_phase(3);
     actor_setup_1(3, 0);
-    func_800328FC(a);
+    action_exit(a);
 }

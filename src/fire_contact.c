@@ -6,7 +6,7 @@ extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern byte field_802F18C0[];
 extern short field_802F18C2, field_802F18CE, field_802F16E4[][3];
 extern short fire_802F18C4, fire_802F18C6[4];
-extern int func_80015F80(unsigned int);
+extern int random_uniform(unsigned int);
 extern void func_80053410(void), func_80055B18(void), pickup_action(void);
 extern void func_800627B0(int, int, int, int, int);
 extern void func_80064C18(int, int, int);
@@ -49,7 +49,7 @@ extern Trigger *scene_trigger;
                                (box_top + 16) * 256, (box_bottom - 16) * 256, n)
 #define PLAYER_BURST(n) do { \
     BURST(n); \
-    func_80064C18(0x146 + func_80015F80(3), 0, 64); \
+    func_80064C18(0x146 + random_uniform(3), 0, 64); \
 } while (0)
 #define PLAYER_EXIT() do { \
     install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action); \
@@ -98,7 +98,7 @@ void fire_scan_player_jets(void)
                     bottomEdge = box_bottom;
                     func_800627B0((left + 16) * 256, (right - 16) * 256,
                                   (top + 16) * 256, (bottomEdge - 16) * 256, 12);
-                    func_80064C18(0x146 + func_80015F80(3), 0, 64);
+                    func_80064C18(0x146 + random_uniform(3), 0, 64);
                 }
                 controller_wait(10);
             }

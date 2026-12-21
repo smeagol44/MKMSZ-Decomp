@@ -6,7 +6,7 @@ extern byte field_800B12DC[];
 extern byte field_800B1318[];
 extern byte field_801AE580[];
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern int animation_find_cursor_word(Controller *c, u16 flag, short index, short count);
 extern void func_80035578(void);
 extern void fall_clamp_player_to_trigger(void);
@@ -74,12 +74,12 @@ void player_fall_transition(void)
     dir = player_actor->render & 0x10 ? 1 : -1;
     effect = g_current_controller->args[6] == (u32)FALL_ALTERNATE_MODE ? field_800B1318 : field_800B12DC;
     g_current_controller->actor = 0;
-    func_8005EF5C(3, effect, player_actor->x + dir * 0x4600 + ((u32)func_80015FD8(15) << 8),
-                  player_actor->y + ((u32)func_80015FD8(15) << 8), 0, 0x30);
+    func_8005EF5C(3, effect, player_actor->x + dir * 0x4600 + ((u32)random_spread(15) << 8),
+                  player_actor->y + ((u32)random_spread(15) << 8), 0, 0x30);
     g_current_controller->args[6] = (u32)g_current_controller->next;
     for (i = 0; i <= 0x7800; i += 0x3C00) {
-        func_8005EF5C(3, effect, player_actor->x - i * dir + ((u32)func_80015FD8(15) << 8),
-                      player_actor->y + ((u32)func_80015FD8(15) << 8), 0, 0);
+        func_8005EF5C(3, effect, player_actor->x - i * dir + ((u32)random_spread(15) << 8),
+                      player_actor->y + ((u32)random_spread(15) << 8), 0, 0);
     }
     controller_swap((Controller *)g_current_controller->args[6], g_current_controller->next);
 

@@ -29,7 +29,7 @@ void func_802F18E0(void)
     if (bridge_802F2228->arg0 > 0)
         step = -0x83A;
 
-    sound = func_80016008(500) == 0x8000 ? 3 : 4;
+    sound = random_permille(500) == 0x8000 ? 3 : 4;
     func_80064C18(sound, 0, func_80065200(field_802C19C8->x));
     func_80064C18(0x220, 0, func_80065200(field_802C19C8->x));
     func_80067CD0((byte *)bridge_802F2214, 7);

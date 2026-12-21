@@ -19,7 +19,7 @@ extern struct {
     short field52[2];
 } bridge_802F1E40;
 extern int sfx_descriptor_status(int);
-extern int func_80015F80(unsigned int);
+extern int random_uniform(unsigned int);
 extern void func_8004FD64(void), func_80053410(void);
 extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern void func_80067CD0(byte *, int);
@@ -138,7 +138,7 @@ void func_8006EB8C(void)
             if (!(pulse++ & 1))
                 func_80064C18(0x216, 0, 0);
             if (!(pulse & 3))
-                func_80064C18(func_80015F80(3) + 0x218, 0, 0);
+                func_80064C18(random_uniform(3) + 0x218, 0, 0);
             field_802C1010 = 1;
             controller_clone_alloc(0x15, func_8006D004);
         }

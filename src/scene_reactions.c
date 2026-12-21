@@ -5,7 +5,7 @@
 extern int field_800BF358, field_802C1928, field_802C1AB8;
 extern Actor *field_802C1900;
 
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern int func_800343E8(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
@@ -77,7 +77,7 @@ void func_8006F1CC(void)
 
     if (g_player_controller->action == 0x502) return;
 
-    cue = func_80015F80(3) + 0x209;
+    cue = random_uniform(3) + 0x209;
     func_80064C18(cue, 0, func_80065200(field_802C1900->x));
     x = field_802C1900->x;
     distance = (int)((u32)x - player_actor->x);
@@ -109,9 +109,9 @@ void func_8006F1CC(void)
         int current_x;
         if (react && (current_x = field_802C1900->x) > field_800BF358 && current_x < field_802C1928)
             func_8006E2E0();
-        else if (func_80016008(500) == 0x8000)
+        else if (random_permille(500) == 0x8000)
             func_8006E42C();
-        else if (func_80016008(250) == 0x8000)
+        else if (random_permille(250) == 0x8000)
             func_8006E578();
         else if (field_802C1900->field78 != 0x1F)
             func_8006E578();
@@ -125,7 +125,7 @@ void func_8006F1CC(void)
         else
             func_8006E82C();
     } else {
-        roll = func_80015F80(100);
+        roll = random_uniform(100);
         if (roll < 33)
             func_8006E6D4();
         else if (roll < 66)

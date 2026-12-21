@@ -1,6 +1,6 @@
 #include "actors.h"
 #include "action_view.h"
-extern void func_8000B830(void);
+extern void enemy_end_action(void);
 extern void controller_wait(int ticks);
 extern void animation_start_primary(short index);
 extern void animation_play_phase(u16 ticks);
@@ -10,7 +10,7 @@ extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern int func_8002BA04(int, int);
-extern void func_80005DF4(int);
+extern void enemy_idle_for(int);
 void func_80006BA4(void)
 {
     Actor *a = g_current_controller->actor;
@@ -48,6 +48,6 @@ void func_80006BA4(void)
         }
     }
     animation_play_phase(4);
-    if (done) func_80005DF4(0xF0);
-    func_8000B830();
+    if (done) enemy_idle_for(0xF0);
+    enemy_end_action();
 }

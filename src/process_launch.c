@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void func_8000B8A0(void), pickup_action(void), func_8003FE88(void);
+extern void enemy_start_kind_cameras(void), pickup_action(void), func_8003FE88(void);
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
 extern void func_8005EAD4(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
@@ -11,7 +11,7 @@ extern int field_800A1610;
 
 void fighter_start_dispatch(void)
 {
-    func_8000B8A0();
+    enemy_start_kind_cameras();
     g_current_controller->request = 0;
     RESUME(pickup_action);
 }

@@ -19,8 +19,8 @@ extern int field_8009FC54;
 extern short field_800ED938;
 
 extern int actor_top_fixed(Actor *a);
-extern int func_80015F80(unsigned int n);
-extern int func_80015FD8(int limit);
+extern int random_uniform(unsigned int n);
+extern int random_spread(int limit);
 extern void func_80053988(void);
 extern void func_80057980(void);
 extern int func_8005F368(int index, byte *source, int x, int y, int layer, int flags);
@@ -36,15 +36,15 @@ void earth_falling_fragment(void)
     short hit = 0;
     int sound;
 
-    controller_wait((func_80015F80(15) * 4) & 0xFFFC);
+    controller_wait((random_uniform(15) * 4) & 0xFFFC);
     /* 8005F368 binds the new actor on success. The failure path exits
      * the current process via the non-returning scheduler handoff. */
     if (!func_8005F368(11, pickup_resources + 0x1B48,
-                        player_actor->x + func_80015FD8(50) * 0xA00,
+                        player_actor->x + random_spread(50) * 0xA00,
                         player_actor->y - 0x1B800, 0, 0))
         controller_exit_current();
 
-    g_current_controller->actor->field4C = func_80015F80(0x1000) - 1;
+    g_current_controller->actor->field4C = random_uniform(0x1000) - 1;
     g_current_controller->actor->field50 = 0;
     g_current_controller->actor->field54 = 0;
     g_current_controller->actor->phase = 100000;
@@ -81,7 +81,7 @@ void earth_falling_fragment(void)
     }
     g_current_controller->actor->phase = 0;
     if (!hit) g_current_controller->actor->y = 0xF0000;
-    sound = func_80015F80(4) + 0xBB;
+    sound = random_uniform(4) + 0xBB;
     func_80064C18(sound, 0, func_80064FA4());
     g_current_controller->stream = pickup_resources + ((u32 *)pickup_resources)[12];
     animation_play_phase(4);

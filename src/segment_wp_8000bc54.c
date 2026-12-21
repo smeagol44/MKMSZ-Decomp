@@ -1,10 +1,10 @@
 #include "actors.h"
-extern void func_80008B48(void);
-extern void func_8000B830(void);
+extern void enemy_poll_reactions(void);
+extern void enemy_end_action(void);
 extern void func_8000B898(void);
-extern int func_8000BA60(int a, int b);
-extern int func_80015F80(unsigned int n);
-extern int func_80016008(int n);
+extern int enemy_floor_ahead(int a, int b);
+extern int random_uniform(unsigned int n);
+extern int random_permille(int n);
 extern void controller_wait(int ticks);
 extern void actor_clear_motion(Actor *a);
 extern void actor_start_run(void);
@@ -25,18 +25,18 @@ void func_8000BC54(void)
         animation_rate_init(1);
         do {
             controller_wait(1);
-            func_80008B48();
+            enemy_poll_reactions();
             animation_rate_advance();
         } while (*(int *)g_current_controller->stream);
     }
-    dist = func_80015F80(600) + 0xC7;
+    dist = random_uniform(600) + 0xC7;
     actor_start_run();
     for (;;) {
         controller_wait(1);
         func_8000B898();
         animation_rate_advance();
-        func_80008B48();
-        if (!func_8000BA60(-(int)g_current_controller->field6A0, 0x60))
+        enemy_poll_reactions();
+        if (!enemy_floor_ahead(-(int)g_current_controller->field6A0, 0x60))
             break;
         a = g_current_controller->actor->x >> 8;
         b = g_player_controller->actor->x >> 8;
@@ -44,12 +44,12 @@ void func_8000BC54(void)
             break;
     }
     if (actor_outside_padded_view(g_current_controller->actor)) {
-        if (func_80016008(500) == 0x8000) {
+        if (random_permille(500) == 0x8000) {
             if (g_player_controller->actor->x > g_current_controller->actor->x)
                 g_current_controller->actor->x = g_player_controller->actor->x + 0x1C200;
             else
                 g_current_controller->actor->x = g_player_controller->actor->x - 0x1C200;
         }
     }
-    func_8000B830();
+    enemy_end_action();
 }

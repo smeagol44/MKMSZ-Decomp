@@ -53,7 +53,7 @@ void earth_player_throw_reaction(void)
         animation_select_stream(0, 0x1E);
         g_current_controller->stream += 0x1C;
         animation_advance((byte *)player_actor);
-        func_800328FC(player_actor);
+        action_exit(player_actor);
     }
     field_800BF308 = 0;
     func_80054218(0x21);

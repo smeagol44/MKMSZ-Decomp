@@ -144,5 +144,5 @@ void func_8003F180(void)
     func_8003DE58();
     gameplay_sfx_wrapper(0xF7, 0, (int) func_80064FA4());
     func_80032EFC();
-    func_8000B830();
+    enemy_end_action();
 }

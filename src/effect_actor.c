@@ -91,9 +91,9 @@ void effect_create_actor(int index, byte *palette, int x, int y, int layer, int 
         ACTOR->texture_copy = texture;
         ACTOR->palette = handle - 128;
         ACTOR->render = 0x1040;
-        if ((flips & 0x10) && func_80016008(500) == 0x8000)
+        if ((flips & 0x10) && random_permille(500) == 0x8000)
             ACTOR->render |= 0x10;
-        if ((flips & 0x20) && func_80016008(500) == 0x8000)
+        if ((flips & 0x20) && random_permille(500) == 0x8000)
             ACTOR->render |= 0x20;
     } else {
         source = ACTOR;

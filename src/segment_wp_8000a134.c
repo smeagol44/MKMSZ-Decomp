@@ -1,9 +1,9 @@
 #include "actors.h"
-extern Controller *func_80009D64(void);
+extern Controller *find_projectile_controller(void);
 
-int func_8000A134(void)
+int projectile_predicted_x(void)
 {
-    Controller *c = func_80009D64();
+    Controller *c = find_projectile_controller();
     Actor *a;
     u16 *in;
     if (!c) return 10000;

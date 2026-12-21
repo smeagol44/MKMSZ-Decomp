@@ -30,5 +30,5 @@ void func_800594A8(void)
         g_current_controller->actor->x = other->actor->x;
         controller_wait(1);
     } while (g_current_controller->field640->action == 0x11A);
-    func_800328FC(actor);
+    action_exit(actor);
 }

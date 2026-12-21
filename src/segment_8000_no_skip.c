@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80004E4C(void);
+extern void enemy_approach(void);
 extern void func_80006178(void);
 
 void func_80004E9C(void)
@@ -30,10 +30,10 @@ void func_80004E9C(void)
         }
     } else {
 outside:
-        func_80004E4C();
+        enemy_approach();
     }
     func_80005ABC();
     g_current_controller->args[4] = (u32) func_80006178;
     func_800057E8();
-    func_8000B830();
+    enemy_end_action();
 }

@@ -54,15 +54,15 @@ void func_8006881C(void)
     if (distance < 0x4650 || ACTION_210_OR_215()) {
         if (react)
             func_80069F5C();
-        else if (func_80016008(750) == 0x8000)
+        else if (random_permille(750) == 0x8000)
             func_8006A0A8();
         else
             func_80069DBC();
-    } else if (react || func_80016008(500) == 0x8000) {
+    } else if (react || random_permille(500) == 0x8000) {
         func_80069DBC();
-    } else if (func_80016008(250) == 0x8000 || distance < 0x7148) {
+    } else if (random_permille(250) == 0x8000 || distance < 0x7148) {
         func_8006A1F4();
-    } else if (func_80016008(750) == 0x8000) {
+    } else if (random_permille(750) == 0x8000) {
         func_80069A20();
     } else {
         func_80069164();

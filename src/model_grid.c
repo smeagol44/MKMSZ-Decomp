@@ -12,7 +12,7 @@ extern FaceColors model_grid_colors[64];
 extern SceneVertex model_grid_velocity[64];
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void controller_remove(Controller *);
-extern int func_80015F80(unsigned), func_80015FD8(int);
+extern int random_uniform(unsigned), random_spread(int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80065200(int);
 extern Transform view_matrix;
@@ -75,9 +75,9 @@ void model_run_fragment_grid(void)
         COLOR(3)[0] = COLOR(3)[1] = COLOR(3)[2] = 0x80;
     }
     for (i = 0; i < 64; i++) {
-        model_grid_velocity[i].x = func_80015FD8(0x800);
-        model_grid_velocity[i].y = -func_80015F80(0x2100) - 0x2400;
-        model_grid_velocity[i].z = func_80015FD8(0x200);
+        model_grid_velocity[i].x = random_spread(0x800);
+        model_grid_velocity[i].y = -random_uniform(0x2100) - 0x2400;
+        model_grid_velocity[i].z = random_spread(0x200);
     }
     if (owner->actor->render & 0x10) {
         origin = (-bounds->dx + owner->actor->width) * 2;

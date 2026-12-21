@@ -1,6 +1,6 @@
 #include "actors.h"
 
-int func_8000609C(u16 count, int (*test)(void))
+int enemy_wait_until_yes(u16 count, int (*test)(void))
 {
     do {
         controller_wait(1);

@@ -2,7 +2,7 @@
 
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
-extern int func_80015F80(int), func_80016008(int), wess_event_status(int);
+extern int random_uniform(int), random_permille(int), wess_event_status(int);
 extern void func_80064D08(int, int, int, signed char);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16), animation_select_second_phase(int), animation_skip_phase(void);
@@ -12,13 +12,13 @@ extern void wess_stop_sequence(int), wess_stop_all(void);
 
 void func_80028D10(void)
 {
-    int id = func_80015F80(3) + 44;
+    int id = random_uniform(3) + 44;
     gameplay_sfx_wrapper(id, 0, func_80064FA4());
 }
 
 void func_80028D54(void)
 {
-    int id = (-(func_80016008(500) != 0x8000) & 0x21) | 0x20;
+    int id = (-(random_permille(500) != 0x8000) & 0x21) | 0x20;
     gameplay_sfx_wrapper(id, 0, func_80064FA4());
 }
 

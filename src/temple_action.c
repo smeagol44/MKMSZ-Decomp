@@ -30,7 +30,7 @@ void temple_run_trigger_13_action(void)
     field_800BF308 = 1;
     field_801AE581 = 1;
     g_current_controller->action = 0x304;
-    sound = func_80016008(500) != 0x8000 ? 0x37 : 0x36;
+    sound = random_permille(500) != 0x8000 ? 0x37 : 0x36;
     gameplay_sfx_wrapper(sound, 0, func_80064FA4());
     g_current_controller->action = 0x30D;
     g_player_controller->field6B2 = 0;
@@ -97,7 +97,7 @@ void temple_run_trigger_13_action(void)
                 scene_trigger[19].active = 0;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
                 field_801AE728 = 0;
-                func_800328FC(player_actor);
+                action_exit(player_actor);
             }
             controller_wait(1);
         } while (*(u32 *)g_current_controller->stream != 0);

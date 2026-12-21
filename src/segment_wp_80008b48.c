@@ -5,7 +5,7 @@ extern byte field_800BF2E4;
 extern u16 field_802E82B0;
 extern Process *field_800A4364[];
 
-void func_80008B48(void)
+void enemy_poll_reactions(void)
 {
     Controller *c = g_current_controller;
     int flag;

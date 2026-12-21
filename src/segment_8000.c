@@ -13,8 +13,8 @@ extern void pi_completion_thread(void *);
 extern int func_80017F68(unsigned char *);
 extern void func_80004DF4(void);
 extern int func_80008740(void);
-extern void func_80005FB8(int, int (*)());
-extern void func_80005F1C(int, Process);
+extern void enemy_poll_until_no(int, int (*)());
+extern void enemy_poll_until_yes(int, Process);
 extern void func_80009B84();
 extern void func_80033E48(void);
 extern void func_80033CC8(void);
@@ -22,20 +22,20 @@ extern void func_80033914(int);
 extern void func_80006A84(void);
 extern void func_80007F0C(void);
 extern void func_80006B7C(void);
-extern void func_80008174(int, Process);
+extern void enemy_restart_if_strike_connects(int, Process);
 extern void func_80007A4C(int);
 extern void func_80032810(void);
 extern void func_80007AAC(int);
 extern int func_800343E8(void);
-extern int func_80008AC4(int (*)());
+extern int decision_invert(int (*)());
 extern void func_8004AA4C(int);
 extern void func_80005430(void);
 extern void func_800080A4(void);
 extern int func_8000A3E8();
-extern void func_80007914(u32);
+extern void enemy_run_random_action(u32);
 extern int field_8009A7CC;
-extern int func_8000889C(void);
-extern void func_8000B630(u16, u32 *);
+extern int decision_query_player_strike(void);
+extern void enemy_react_by_repetition(u16, u32 *);
 extern u32 field_8009A7E8;
 extern u32 field_8009A7F0;
 extern void func_8000AFA8(Controller *);
@@ -96,13 +96,13 @@ block_4:
         goto block_6;
     }
 block_6:
-    func_80005FB8(0x60, func_80008740);
-    func_8000B830();
+    enemy_poll_until_no(0x60, func_80008740);
+    enemy_end_action();
 }
 
 void func_80006074(void)
 {
-    func_80005F1C(0x50, func_80009B84);
+    enemy_poll_until_yes(0x50, func_80009B84);
 }
 
 void func_80006110(void)
@@ -120,7 +120,7 @@ void func_80006110(void)
     }
     if (var_v0 < 0x74) {
         func_80033E48();
-        func_8000B830();
+        enemy_end_action();
     }
 }
 
@@ -139,7 +139,7 @@ void func_80006178(void)
     }
     if (var_v0 < 0xA1) {
         func_80033CC8();
-        func_8000B830();
+        enemy_end_action();
     }
 }
 
@@ -160,7 +160,7 @@ void func_80006934(void)
     } else if ((temp_v1 - temp_a0) < 0x12C) {
 block_4:
         func_80033CC8();
-        func_8000B830();
+        enemy_end_action();
     }
 }
 
@@ -191,14 +191,14 @@ void func_80006AFC(void)
 {
         func_80006A84();
     } else if (!(temp_v1 & 8)) {
-        func_80008248();
+        enemy_block();
     }
     func_80007F0C();
 }
 
 void func_8000807C(void)
 {
-    func_80008174(0, func_80006B7C);
+    enemy_restart_if_strike_connects(0, func_80006B7C);
 }
 
 void func_800082B4(void)
@@ -206,12 +206,12 @@ void func_800082B4(void)
     if (g_current_controller->field6BC & 0x80)
 {
         func_80007A4C(0x80);
-        func_8000B830();
+        enemy_end_action();
     }
     func_80031EF0(g_current_controller->actor);
     func_80032810();
     func_80007AAC(0x100);
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_80008320(void)
@@ -222,18 +222,18 @@ void func_80008320(void)
     g_current_controller->action = 0x701;
     animation_play_phase(3U);
     func_80007A4C(0x80);
-    func_8000B830();
+    enemy_end_action();
 }
 
 int func_80008668(void)
 {
-    return func_80008AC4(func_800343E8) & 0xFFFF;
+    return decision_invert(func_800343E8) & 0xFFFF;
 }
 
 void func_80008E9C(int arg0)
 {
     func_8004AA4C(arg0 & 0xFFFF);
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000A1DC(void)
@@ -263,7 +263,7 @@ void func_8000A1DC(void)
 block_6:
         func_80005430();
     }
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000A29C(void)
@@ -276,18 +276,18 @@ void func_8000A29C(void)
     }
     func_8000814C();
     func_800080A4();
-    func_80007914((u32) &field_8009A7CC);
+    enemy_run_random_action((u32) &field_8009A7CC);
 }
 
 void func_8000A8F8(void)
 {
-    if ((func_8000889C() & 0xFFFF) == 0x4000)
+    if ((decision_query_player_strike() & 0xFFFF) == 0x4000)
 {
         g_current_controller->args[6] = (u32) g_current_controller->field698;
         g_current_controller->args[7] = g_current_controller->field694;
         return;
     }
-    func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7E8);
+    enemy_react_by_repetition(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7E8);
 }
 
 void func_8000AA54(void)
@@ -306,7 +306,7 @@ void func_8000AA54(void)
         }
     } else if ((temp_v1 - temp_a0) < 0x57) {
 block_4:
-        func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7F0);
+        enemy_react_by_repetition(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7F0);
     }
     g_current_controller->args[6] = (u32) g_current_controller->field698;
     g_current_controller->args[7] = g_current_controller->field694;
@@ -314,13 +314,13 @@ block_4:
 
 void func_8000AAF4(void)
 {
-    if ((func_8000889C() & 0xFFFF) == 0x4000)
+    if ((decision_query_player_strike() & 0xFFFF) == 0x4000)
 {
         g_current_controller->args[6] = (u32) g_current_controller->field698;
         g_current_controller->args[7] = g_current_controller->field694;
         return;
     }
-    func_80008248();
+    enemy_block();
 }
 
 void func_8000AEF8(void)
@@ -334,8 +334,8 @@ void func_8000AEF8(void)
             func_8000AFA8(g_current_controller);
         }
     }
-    if ((func_8000889C() & 0xFFFF) == 0x8000) {
-        func_8000B630(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A824);
+    if ((decision_query_player_strike() & 0xFFFF) == 0x8000) {
+        enemy_react_by_repetition(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A824);
     }
     g_current_controller->args[6] = (u32) g_current_controller->field698;
     g_current_controller->args[7] = g_current_controller->field694;
@@ -345,7 +345,7 @@ void func_8000BED8(void)
 {
     field_8009A640 = field_802C0CE8;
     func_8003E2B4();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000BF38(void)
@@ -355,7 +355,7 @@ void func_8000BF38(void)
     temp_a0 = g_current_controller->actor;
     temp_a0->flags &= ~0x20;
     func_8003FA08(temp_a0);
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C408(void)
@@ -364,13 +364,13 @@ void func_8000C408(void)
 {
         func_802F5A98();
     }
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C450(void)
 {
     func_802F4BF8();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000CD3C(void)
@@ -387,7 +387,7 @@ void func_8000CD3C(void)
 void func_8000CD90(void)
 {
     func_80031FB4((u32) &func_8000CD3C);
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000E06C(void)

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern int func_80015F80(u32), func_80035088(Actor *, int);
+extern int random_uniform(u32), func_80035088(Actor *, int);
 extern void func_80062448(void), func_800625DC(void), func_80064C18(int, int, int);
 extern u16 func_8004CF3C(Actor *, u16);
 extern int texture_acquire(short, short);
@@ -39,8 +39,8 @@ void func_8003F3A4(void)
             g_current_controller->arg0 = g_player_controller->actor->x - 0xF00u;
         g_current_controller->records = (struct Pickup *)(ACTOR->y - 0x9600u);
         ARG(0) = ACTOR->z;
-        ARG(1) = (func_80015F80(0x2000) - 0x1000u) << 8;
-        ARG(2) = (func_80015F80(0x1000) - 0x800u) << 8;
+        ARG(1) = (random_uniform(0x2000) - 0x1000u) << 8;
+        ARG(2) = (random_uniform(0x1000) - 0x800u) << 8;
         controller_clone_alloc(0x100, func_800625DC);
     }
     func_80064C18(0xFD, 0, func_80064FA4());

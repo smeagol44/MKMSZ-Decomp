@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern Actor *actor_alloc(void);
 extern void func_80024650(Actor *, Actor **);
 extern void controller_wait(int ticks);
@@ -36,7 +36,7 @@ void scene_animate_layer_actor(void)
             *p1 = v;
         } else {
             if (stage_id == 5 || stage_id == 7) {
-                r = func_80015F80(12) - 0x30;
+                r = random_uniform(12) - 0x30;
                 a->channels[1][0] = r;
                 a->channels[0][0] = r;
                 a->channels[2][0] = -0x30;

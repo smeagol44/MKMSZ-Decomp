@@ -33,7 +33,7 @@ void func_80025230(void)
         actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
         func_800320A4();
     }
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_80027FB8(void)

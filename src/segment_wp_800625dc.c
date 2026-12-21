@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
@@ -19,7 +19,7 @@ void func_800625DC(void)
     g_current_controller->actor->x = g_current_controller->arg0;
     g_current_controller->actor->y = (int)g_current_controller->records;
     g_current_controller->actor->z = g_current_controller->args[0];
-    g_current_controller->floor_y = g_player_controller->floor_y + ((func_80015F80(20) << 8) - 0xA00);
+    g_current_controller->floor_y = g_player_controller->floor_y + ((random_uniform(20) << 8) - 0xA00);
     g_current_controller->actor->fieldDC = 0;
     g_current_controller->actor->render = 0x1040;
     g_current_controller->actor->flags = 2;

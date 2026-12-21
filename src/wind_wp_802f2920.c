@@ -2,7 +2,7 @@
 #include "scene_trigger.h"
 extern Trigger *scene_trigger;
 extern short field_8009F71C;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern signed char func_800650EC(int);
 
 void wind_activate_trigger_37_with_sound(void)
@@ -14,14 +14,14 @@ void wind_activate_trigger_37_with_sound(void)
         if (i == 40)
             scene_trigger[37].active = 1;
         if (!(i & 0xF))
-            gameplay_sfx_wrapper(func_80015F80(2) + 0x6F, 0, 0x40);
+            gameplay_sfx_wrapper(random_uniform(2) + 0x6F, 0, 0x40);
         controller_wait(4);
     }
     for (;;) {
         if (((player_actor->x >> 8) - scene_trigger[37].x < 0 ?
              scene_trigger[37].x - (player_actor->x >> 8) :
              (player_actor->x >> 8) - scene_trigger[37].x) < 0x5DC) {
-            r = func_80015F80(2);
+            r = random_uniform(2);
             gameplay_sfx_wrapper(r + 0x6F, 0, func_800650EC(scene_trigger[37].x));
         }
         controller_wait(30);

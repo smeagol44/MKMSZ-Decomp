@@ -9,7 +9,7 @@ void func_8004FD64(void)
 {
     Actor *actor = g_current_controller->actor;
     if (!g_current_controller->field654)
-        func_800328FC(actor);
+        action_exit(actor);
     func_80053028(2, 0, 0, 0);
     func_800579D4();
     if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_ACTIVE) {
@@ -45,5 +45,5 @@ void func_8004FD64(void)
         controller_clone_alloc(0x15, func_8005EDD4);
         animation_play_primary(4, 32);
     }
-    func_800328FC(actor);
+    action_exit(actor);
 }

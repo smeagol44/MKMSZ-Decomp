@@ -8,7 +8,7 @@ typedef struct {
     int field44;
 } Region;
 extern Region *field_80111FF8;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern short D_802F2448[];
 extern int D_802F26E8[];
 extern void D_802EEF04(void);
@@ -30,7 +30,7 @@ void func_802EED58(void)
     }
     for (;;) {
         controller_wait(6);
-        i = func_80015F80(6) - 1;
+        i = random_uniform(6) - 1;
         g_current_controller->args[6] = i;
         if (D_802F26E8[i]) continue;
         if (ABS(field_80111FF8[D_802F2448[i]].x - (player_actor->x >> 8)) < 1000) {

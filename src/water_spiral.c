@@ -8,7 +8,7 @@ extern int angle_from_inverted_y(int x, int y);
 extern void animation_start_primary(short index);
 extern u32 arena_bump_alloc(u32 payload_bytes);
 extern void *fill_bytes_signed_count(void *, int, int);
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern void palette_free(short id);
 extern int palette_new(byte *source, short count, short mode);
 extern byte *pickup_resources;
@@ -32,8 +32,8 @@ enum { PARTICLES = 40, DORMANT = 3000, SIZE = 9 };
 
 /* Keep the first sample in s1 across the second call at both sites. */
 #define RESET(pos) { \
-    register int x __asm__("$17") = func_80015FD8(512); \
-    int z = func_80015FD8(512); \
+    register int x __asm__("$17") = random_spread(512); \
+    int z = random_spread(512); \
     (pos)->x = x; (pos)->y = DORMANT; (pos)->z = z; \
 }
 

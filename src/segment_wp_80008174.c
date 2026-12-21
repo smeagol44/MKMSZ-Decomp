@@ -2,7 +2,7 @@
 #include "restart.h"
 extern int func_8002BA04(int id, int mode);
 extern int *field_800AF340[];
-void func_80008174(u16 index, Process entry)
+void enemy_restart_if_strike_connects(u16 index, Process entry)
 {
     if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][index], 1) != 0x4000) {
         byte *stack;

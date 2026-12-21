@@ -45,5 +45,5 @@ void player_freeze_on_contact(void)
             c->arg0 = 0;
     }
     func_80034658();
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

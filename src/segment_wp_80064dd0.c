@@ -2,7 +2,7 @@
 
 extern void func_800008D4(void);
 extern void func_800008DC(void);
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 
 void sfx_play_at_level(int slot, int tag, int pan, int level)
@@ -12,7 +12,7 @@ void sfx_play_at_level(int slot, int tag, int pan, int level)
     params->flags = SFX_LEVEL_PAN_BEND;
     params->level = level;
     params->pan = pan;
-    params->pitchBend = field_800A1730[slot].baseBend + func_80015FD8(field_800A1730[slot].bendRange);
+    params->pitchBend = field_800A1730[slot].baseBend + random_spread(field_800A1730[slot].bendRange);
     func_800008D4();
     func_800008DC();
     wess_play_tagged_event_with_params(field_800A1730[slot].sequence, tag, (int)params);

@@ -14,8 +14,8 @@ void func_8004B1D0(void)
 {
     Actor *actor = g_current_controller->actor;
     Actor *saved;
-    if (controller_find_masked(0x700, 0xFFFF)) func_800328FC(g_current_controller->actor);
-    if (g_current_controller->action == 0x20) func_800328FC(g_current_controller->actor);
+    if (controller_find_masked(0x700, 0xFFFF)) action_exit(g_current_controller->actor);
+    if (g_current_controller->action == 0x20) action_exit(g_current_controller->actor);
     if (g_current_controller->field656 < 0x20) {
         field_800BF308 = 0;
         actor_set_input_map(actor, (int)field_8009FA00);
