@@ -10,7 +10,7 @@ extern int fortress_mirror_x;
 extern byte field_8009F988[], field_8009F9E8[];
 extern void run_particle_emitter(void), func_802EE968(void), pickup_action(void);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_8005EF5C(int, byte *, int, int, int, int);
+extern void effect_create_actor(int, byte *, int, int, int, int);
 extern signed char func_80065200(int);
 
 /* A failed request leaves +6E0 zero. Both calls still read and write
@@ -19,7 +19,7 @@ extern signed char func_80065200(int);
     saved = pickup_resources; \
     pickup_resources = resource; \
     g_current_controller->actor = 0; \
-    func_8005EF5C(2, palette, (at), -0xF358, 0, 0); \
+    effect_create_actor(2, palette, (at), -0xF358, 0, 0); \
     TARGET_AT(u16, g_current_controller->actor, 0x8C) &= ~0x1000; \
     sound_x = TARGET_AT(int, g_current_controller->actor, 0x2C); \
     pickup_resources = saved; \

@@ -2216,3 +2216,4 @@ start	end	unit	name	status	compiler	scope
 802EE990	802EEDD0	fortress_mirror	fortress_run_mirrored_effects	match	gcc	overlay_fortress
 800895D0	800896F8	audio_800895D0	synth_allocate_voice	match	gcc	global
 802F2F94	802F36C0	earth_platform	earth_player_platform_launch	match	gcc	overlay_earth
+8005EF5C	8005F368	effect_actor	effect_create_actor	match	gcc	global

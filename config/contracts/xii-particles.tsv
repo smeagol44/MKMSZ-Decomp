@@ -9,3 +9,4 @@ field	ParticleEmitter.delay	src/triples.h	docs/omega12-particles.md	Copy +38 to 
 field	ParticleEmitter.key_count	src/triples.h	docs/omega12-particles.md	Signed halfword +58 minus one scales the stepped age before fixed-point division by lifetime.
 field	ParticleEmitter.rgb	src/triples.h	docs/omega12-particles.md	Four keys at +5A with four-byte stride. Interpolate the first three bytes per key before brightening.
 field	ParticleEmitter.extent	src/triples.h	docs/omega12-particles.md	Four signed halfwords at +6A. Interpolate one side length for both X and Y of each face.
+signature	effect_create_actor	src/effect_actor.c	docs/omega12-effects.md	Six words supply resource index, palette base, X, Y, layer and random flip mask. Existing actor selects the template path. No status result needed by the direct sites.

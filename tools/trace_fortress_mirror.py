@@ -28,6 +28,7 @@ def fixture(rom, selector, free):
     p.put(CURRENT, p.run(CLONE, args=(0x15, RETURN))[0])
     require(p.get(CURRENT) == SELF, "parent")
     p.put(0x802C18F8, selector, 2)
+    p.put(0x8009A910, 9)
     p.cpu.mem_write(phys(RESOURCE), bytes(payload(rom, "93" if selector == 8 else "6A")))
     p.put(RESOURCES, 0x80300000 if selector == 8 else RESOURCE)
     p.put(0x802C1BFC, RESOURCE)
@@ -69,6 +70,10 @@ def mirror(rom, selector, free, page, forced=False):
         expected.append((site+16, 0x23, actor+0x2C, 0))  # lw
 
     def visit(cpu, pc, size, data):
+        if pc == 0x800281A0:
+            offset = 0x13C if selector == 8 else 8
+            require(p.reg(UC_MIPS_REG_A0) == RESOURCE+offset, "Fortress selector-2 remap")
+            return
         if pc == WAIT:
             delay = p.reg(UC_MIPS_REG_A0)
             waits.append((delay, p.get(ACTOR+0x2C), p.get(ACTOR+0x64), p.get(PLAYER+8)))
@@ -94,7 +99,7 @@ def mirror(rom, selector, free, page, forced=False):
             value = p.reg(UC_MIPS_REG_0 + (word >> 16 & 31))
             attempted.append((pc, opcode, base + (word & 65535), value & 65535 if opcode == 0x29 else 0))
 
-    for site in (WAIT, PAN, 0x802EEBF8, 0x802EEC00, 0x802EEC08, 0x802EECB8, 0x802EECC0, 0x802EECC8):
+    for site in (0x800281A0, WAIT, PAN, 0x802EEBF8, 0x802EEC00, 0x802EEC08, 0x802EECB8, 0x802EECC0, 0x802EECC8):
         p.cpu.hook_add(UC_HOOK_CODE, visit, begin=site, end=site)
     try:
         # Intercept waits, sound and pan. Cloning, both selector-2 requests,
