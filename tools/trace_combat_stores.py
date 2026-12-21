@@ -9,10 +9,10 @@ from argparse import ArgumentParser
 from unicorn import (
     UC_ERR_WRITE_PROT, UC_HOOK_CODE, UC_HOOK_MEM_WRITE, UC_PROT_EXEC, UC_PROT_READ, UcError,
 )
-from unicorn.mips_const import UC_MIPS_REG_PC
+from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_V0
 
 from engine_contracts import (
-    ARGS, CURRENT, FREE_CONTROLLER, OBJECT, PARENT, POOL, STATE, STRIDE, Probe, phys,
+    ARGS, CURRENT, FREE_CONTROLLER, OBJECT, PARENT, POOL, SENTINEL, STATE, STRIDE, Probe, phys,
 )
 from layout import read_rom, require
 
@@ -214,7 +214,64 @@ def change_kind(rom, kind, slots=0, protected=False):
             p.get(OBJECT + 0x8C, 2) == (0x140 if protected else 0x40), "kind flags")
 
 
+def clone_contact(rom, kind, hit, slots=1, protected=False, *, x=0, y=0, hp=100, action=0, index=2):
+    p = world(rom, slots)
+    target, actor, bounds = PARENT + 0x800, OBJECT + 0x200, OBJECT + 0x400
+    p.put(SENTINEL, PARENT)
+    p.put(PARENT, target)
+    p.put(PARENT + 0x6D8, 0x204, 2)
+    p.put(PARENT + 0x63C, OBJECT + 0x600)
+    p.put(target + 0x6D8, index, 2)
+    p.put(target + 0x6AA, action, 2)
+    p.put(target + 0x654, hp, 2)
+    p.put(target + 0x6E0, actor)
+    p.put(actor + 0x78, kind, 2)
+    p.put(actor + 0x2C, x & MASK)
+    p.put(actor + 0x30, y & MASK)
+    p.put(bounds + 4, 0x00090009)
+    for obj in (OBJECT, actor):
+        p.put(obj + 0x7C, bounds)
+    base = POOL if slots else 0
+    stubs = {0x80064FA4: 64, 0x80064C18: 0, 0x8002B05C: 0, 0x8002E078: 0}
+    calls = []
+
+    def observe(_, pc, *_args):
+        calls.append((pc, p.reg(ARGS[0]), p.reg(ARGS[1])))
+
+    for pc in (0x8002B05C, 0x8002E078, 0x80064C18):
+        p.cpu.hook_add(UC_HOOK_CODE, observe, begin=pc, end=pc)
+    requests, stores, services = [], [], []
+    if hit and kind == 12:
+        services = [(0x80064C18, 0x145, 0)]
+        requests = [(0x28, 0x8003FDD0, base)]
+        stores = [(0x80059F8C, base + 0x680, 8), (0x80059F94, base + 0x688, MASK - 0x9FF),
+                  (0x80059F98, base + 0x684, PARENT)]
+    elif hit and kind != 29:
+        services = [(0x8002B05C, OBJECT + 0x600, 0x8009F988), (0x8002E078, 0x800557E0, target)]
+    check(p, 0x80059D6C, stubs, requests, stores, protected)
+    require(calls == services, ("clone response", calls, services))
+    expected = (actor, target) if hit and kind not in (12, 29) else (0, 0)
+    require((p.get(STATE + 0x63C), p.get(STATE + 0x640)) == expected, "clone target")
+    if not protected:
+        require(p.reg(UC_MIPS_REG_V0) == (0x8000 if hit else 0x4000), "clone result")
+
+
+def check_contacts(rom):
+    for slots, protected in CASES:
+        clone_contact(rom, 12, True, slots, protected)
+    clone_contact(rom, 29, True)
+    clone_contact(rom, 2, True, index=5)
+    clone_contact(rom, 12, False, action=0x502)
+    clone_contact(rom, 12, False, hp=0)
+    clone_contact(rom, 12, False, index=6)
+    for axis, edge, step in (("x", -13, -1), ("x", 12, 1), ("y", -9, -1), ("y", 18, 1)):
+        clone_contact(rom, 12, True, **{axis: edge * 512})
+        clone_contact(rom, 12, False, **{axis: edge * 512 + step})
+    print("PASS: 16 Ice Clone contact fixtures, asymmetric inclusive bounds and responses")
+
+
 def verify(rom):
+    check_contacts(rom)
     for kind in range(30):
         if kind in (2, 5):
             for slots, protected in CASES:

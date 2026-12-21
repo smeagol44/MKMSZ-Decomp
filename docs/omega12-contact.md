@@ -57,3 +57,43 @@ timing, every moving effect, a whole stage population or the original
 menu flow. It establishes neither a controller reserve nor a playable
 exhaustion scenario. The isolated XI stress case is still useful for
 checking the first failed access.
+
+## A separate contact test for Ice Clone
+
+[The player move](omega12-combat-stores.md) publishes class 0x204.
+[800598BC](../src/effect_processes.c) waits ten times, then checks for
+contact after each of 42 waits. The [later oscillation](../src/segment_wp_80059c80.c)
+also checks after every wait. Both use 80059D6C, independently of
+8002BADC. The tests query classes 2 through 5, skip action 0x502 and
+zero +654, and compare inclusive fixed bounds. Holding left and top
+initially fixed, the clone doubles height, extends right by one third of
+the width, then extends left by one third of the **new** width.
+
+Run `python3 tools/trace_combat_stores.py "$ROM"`. Sixteen synthetic
+fixtures run the stock checks and allocator. For width and height 9,
+origin zero and no descriptor offsets, the effective X bounds are −4
+through 12 and Y bounds 0 through 18 in 512-unit steps. Contacts
+exactly on each edge return 0x8000, separation by one fixed unit
+returns 0x4000. The kind-2 case publishes the target links on the
+player and requests 800557E0. Kind 29 reports contact without that
+request. Kind 12 instead requests 8003FDD0, with count 8, offset
+−0xA00 and **the clone itself** as owner. The store at 80059F8C
+is first even with no free controller. Audio, map selection and
+reaction installation are modeled. No response child runs.
+[80059BEC](../src/combat_transitions.c) requests an additional effect
+and waits six before releasing the actor. This leaves an opportunity
+for the snapshot, without proving owner lifetime under interruption.
+
+The [excluded trial](../experiments/omega12/global_80059D6C.c) has the
+correct 644-byte extent and seven differing words at 80059EB8–D8.
+Run the following command to inspect the compiler differences.
+
+```sh
+python3 tools/workbench.py --rom "$ROM" check global 80059D6C 80059FF0 experiments/omega12/global_80059D6C.c --diff
+```
+
+The target reloads the bottom into a3, uses v0 for comparisons and
+runs all three increment delay slots unconditionally. Keeping both
+other bounds live through the final test moves differences into the
+kind comparison. Pinning a3 earlier changes the division registers.
+The trial receives no coverage or semantic credit.
