@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern void func_80008B48(void);
+extern void enemy_poll_reactions(void);
 extern int func_80008650(void);
 
 /* This action records its own entry. The rate comes from the table in
@@ -17,10 +17,10 @@ void decision_play_timed_stream(void)
     animation_rate_init(ticks);
     do {
         controller_wait(1);
-        func_80008B48();
+        enemy_poll_reactions();
         animation_rate_advance();
     } while (*(u32 *)g_current_controller->stream);
-    func_8000B830();
+    enemy_end_action();
 }
 
 u32 func_800085F0(void) { return g_current_controller->args[3]; }

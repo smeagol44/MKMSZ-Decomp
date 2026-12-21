@@ -78,5 +78,5 @@ void player_ice_clone(void)
     animation_select_stream(0, 26);
     animation_advance((byte *)actor);
     controller_wait(3);
-    func_800328FC(actor);
+    action_exit(actor);
 }

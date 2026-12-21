@@ -36,5 +36,5 @@ void func_802F1FDC(void)
     } else {
         func_800320A4();
     }
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }

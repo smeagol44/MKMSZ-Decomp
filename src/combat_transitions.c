@@ -28,7 +28,7 @@ void func_8005163C(void)
     g_current_controller->actor->flags |= 4;
     func_80032734(g_current_controller, g_current_controller->actor, 0x1cccc);
     animation_play_primary(4, 28);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 void func_80052700(int threshold)
 {
@@ -75,7 +75,7 @@ void func_800534BC(void)
     func_80032734(g_current_controller, g_current_controller->actor,
                   g_current_controller->arg0);
     animation_play_primary(6, 32);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 void func_800536B0(void)
 {
@@ -121,7 +121,7 @@ void func_80054158(void)
     controller_wait(3);
     if (g_current_controller == g_player_controller && !g_current_controller->field654) {
         g_current_controller->action = 0x509;
-        func_800328FC(player_actor);
+        action_exit(player_actor);
     }
     func_80054038();
     func_80054218(0x21);
@@ -132,7 +132,7 @@ void func_80055B18(void)
     g_current_controller->field6B8 = 0;
     func_80034658();
     if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_CLEAR) {
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
         return;
     }
     g_current_controller->action = 0x503;
@@ -206,7 +206,7 @@ void func_8005B000(void)
     animation_advance((byte *)a);
     controller_wait(5);
     actor_flip_facing((byte *)a);
-    func_800328FC(a);
+    action_exit(a);
 }
 void throw_hold_partner(short action)
 {
@@ -296,7 +296,7 @@ void func_80057D64(void)
 extern void func_8004E2D4(void), func_8004E3F0(void), func_80051B10(void);
 extern void func_80064D08(int, int, int, signed char);
 extern int texture_acquire(short, short);
-extern void func_80008B48(void);
+extern void enemy_poll_reactions(void);
 extern void func_80062448(void);
 
 void func_800518AC(void)
@@ -342,13 +342,13 @@ void func_80051B10(void)
         g_current_controller->field6A4 = 0;
         if (g_current_controller->actor->field78 == 11) {
             animation_play_phase(3);
-            func_800328FC(g_current_controller->actor);
+            action_exit(g_current_controller->actor);
         }
-        func_80008B48();
+        enemy_poll_reactions();
         controller_wait(1);
-        func_80008B48();
+        enemy_poll_reactions();
         controller_wait(1);
-        func_80008B48();
+        enemy_poll_reactions();
         controller_wait(1);
     } else {
         animation_play_phase(4);

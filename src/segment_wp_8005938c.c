@@ -28,5 +28,5 @@ void func_8005938C(void)
             func_80032734(g_current_controller, actor, ABS(speed) - (ABS(speed) >> 6));
         }
     } while (--g_current_controller->args[6]);
-    func_800328FC(actor);
+    action_exit(actor);
 }

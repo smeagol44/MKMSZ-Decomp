@@ -1,8 +1,8 @@
 #include "action_calls.h"
 
 extern int field_802C0FF0;
-extern int func_80015F80(unsigned int n);
-extern int func_80015FD8(int limit);
+extern int random_uniform(unsigned int n);
+extern int random_spread(int limit);
 extern void burst_particle(void);
 extern u16 controller_count;
 extern int palette_acquire(byte *source, short count, short mode);
@@ -119,13 +119,13 @@ void water_spawn_splash_burst(void)
     animation_advance((byte *)g_current_controller->actor);
     for (i = 0; i < count; i++) {
         if ((int)(x2 - x1) > (int)(y2 - y1)) {
-            g_current_controller->args[6] = x1 + func_80015F80(DIST(x1, x2)) + 0xF00;
+            g_current_controller->args[6] = x1 + random_uniform(DIST(x1, x2)) + 0xF00;
             g_current_controller->args[7] = ((int)(y1 + y2) >> 1)
-                                          + (u32)func_80015FD8((int)DIST(y1, y2) >> 2);
+                                          + (u32)random_spread((int)DIST(y1, y2) >> 2);
         } else {
             g_current_controller->args[6] = ((int)(x1 + x2) >> 1)
-                                          + (u32)func_80015FD8((int)DIST(x1, x2) >> 2) + 0xF00;
-            g_current_controller->args[7] = y1 + func_80015F80(DIST(y1, y2));
+                                          + (u32)random_spread((int)DIST(x1, x2) >> 2) + 0xF00;
+            g_current_controller->args[7] = y1 + random_uniform(DIST(y1, y2));
         }
         controller_clone_alloc(0x15, burst_particle);
         /* Requires a live successor on failure. Water setup puts the

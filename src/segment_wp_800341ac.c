@@ -21,7 +21,7 @@ void func_800341AC(Actor *actor)
             actor_set_input_map(g_current_controller->actor, (int)D_8009F9A0);
             actor_run_airborne_motion(g_current_controller->actor, 13, 13, 13, 2, -1);
             func_800320A4();
-            func_800328FC(g_current_controller->actor);
+            action_exit(g_current_controller->actor);
         }
     } while (actor->y < g_current_controller->floor_y && g_current_controller->field6B2 && !g_current_controller->field6B0);
     g_current_controller->field6B2 = 0;

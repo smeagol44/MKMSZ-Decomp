@@ -7,7 +7,7 @@ extern signed char func_80064FA4(void);
 extern void camera_track_opponent(void);
 extern void func_8004889C(void);
 
-void func_8000B8A0(void)
+void enemy_start_kind_cameras(void)
 {
     Controller *c;
     int i;

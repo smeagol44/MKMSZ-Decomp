@@ -23,5 +23,5 @@ void func_8005248C(void)
         animation_play_primary(3, 7);
     else
         animation_play_primary(4, 0x1D);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

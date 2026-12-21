@@ -44,7 +44,7 @@ int bridge_process_pose_strike(short *box)
     case 0x101:
         D_802F220C = 1;
     play:
-        sound = func_80016008(500) == 0x8000 ? 3 : 4;
+        sound = random_permille(500) == 0x8000 ? 3 : 4;
         func_80064C18(sound, 0, func_80065200(field_802C19C8->x));
         break;
     case 0x105:

@@ -7,7 +7,7 @@ extern void func_80032734(Controller *, Actor *, int);
 extern int func_80034A20(void);
 extern void animation_play_primary(u16 ticks, short index);
 extern void actor_clear_motion(Actor *a);
-extern void func_800328FC(Actor *);
+extern void action_exit(Actor *);
 extern int func_80055FBC(void);
 extern void func_80050198(void);
 extern void func_80052E88(void);
@@ -24,8 +24,8 @@ void func_80050050(void)
         animation_play_primary(3, 0x1D);
     }
     actor_clear_motion(g_current_controller->actor);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
     if ((func_80055FBC() & 0xFFFF) == 0x8000) {
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
     }
 }

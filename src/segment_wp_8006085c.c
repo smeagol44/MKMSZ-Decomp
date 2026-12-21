@@ -1,8 +1,8 @@
 #include "action_calls.h"
 
 extern int field_800C11A0;
-extern int func_80015F80(unsigned int n);
-extern int func_80015FD8(int limit);
+extern int random_uniform(unsigned int n);
+extern int random_spread(int limit);
 extern Actor *actor_alloc(void);
 
 /* Both burst producers store their own address in the successor's
@@ -20,8 +20,8 @@ void burst_particle(void)
     y = c->args[7];
     z = c->args[2];
     parent = (Controller *)c->arg0;
-    velocity_y = 0x40000 - func_80015F80(0xE0000);
-    velocity_x = func_80015FD8(0x40000);
+    velocity_y = 0x40000 - random_uniform(0xE0000);
+    velocity_x = random_spread(0x40000);
     source = g_current_controller->actor;
     particle = actor_alloc();
     /* Stock exits without decrementing the parent's outstanding count. */

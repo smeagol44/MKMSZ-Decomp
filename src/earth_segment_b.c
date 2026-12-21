@@ -1,15 +1,15 @@
 #include "action_calls.h"
 #include "triples.h"
 #include "restart.h"
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern void pickup_action(void);
 extern void func_80057980(void);
 
 void earth_init_particle_velocity(ParticleNode *out, ParticleEmitter *spec)
 {
-    out->velocity[0] = func_80015FD8((int) spec->limits[0]);
-    out->velocity[1] = func_80015FD8((int) spec->limits[1]);
-    out->velocity[2] = func_80015FD8((int) spec->limits[2]);
+    out->velocity[0] = random_spread((int) spec->limits[0]);
+    out->velocity[1] = random_spread((int) spec->limits[1]);
+    out->velocity[2] = random_spread((int) spec->limits[2]);
     particle_set_acceleration(out, spec);
 }
 

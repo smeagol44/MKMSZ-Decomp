@@ -1,8 +1,8 @@
-extern int func_80015F28(void);
+extern int random_word(void);
 
-int func_80016008(int n)
+int random_permille(int n)
 {
-    unsigned int sample = (unsigned int)func_80015F28() >> 7;
+    unsigned int sample = (unsigned int)random_word() >> 7;
     if (sample % 1000 < (unsigned short)n)
         return 0x8000;
     return 0x4000;

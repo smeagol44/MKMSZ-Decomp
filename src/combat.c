@@ -5,7 +5,7 @@ extern u16 field_800EED78, field_8009FA90[], field_802E6E58, field_802909A4;
 extern short field_800EEC20, field_8009FACC[];
 extern void player_create_controller(void), func_80034658(void);
 extern u16 field_800C0938;
-extern int func_80015FD8(int);
+extern int random_spread(int);
 
 void actor_install_reaction(int value, Controller *c)
 {
@@ -79,10 +79,10 @@ int strike_test_action_block(Controller *target, short *variant, u16 flags)
 
 void particle_set_acceleration(ParticleNode *out, ParticleEmitter *spec)
 {
-    if (spec->mode[0] < 0) out->acceleration[0] = func_80015FD8(spec->values[0]);
+    if (spec->mode[0] < 0) out->acceleration[0] = random_spread(spec->values[0]);
     else out->acceleration[0] = spec->values[0];
-    if (spec->mode[1] < 0) out->acceleration[1] = func_80015FD8(spec->values[1]);
+    if (spec->mode[1] < 0) out->acceleration[1] = random_spread(spec->values[1]);
     else out->acceleration[1] = spec->values[1];
-    if (spec->mode[2] < 0) out->acceleration[2] = func_80015FD8(spec->values[2]);
+    if (spec->mode[2] < 0) out->acceleration[2] = random_spread(spec->values[2]);
     else out->acceleration[2] = spec->values[2];
 }

@@ -2,7 +2,7 @@
 
 /* Floor records and signed endpoint offsets also appear in 8004B71C.
  * Keep address arithmetic in guest words, including the count - 1 case. */
-int func_8000BA60(int unused, int margin)
+int enemy_floor_ahead(int unused, int margin)
 {
     register int offset __asm__("$7") = margin;
     register Controller *c __asm__("$4") = g_current_controller;

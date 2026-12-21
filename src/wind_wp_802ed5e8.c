@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern void controller_exit_current(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void func_80064C18(int slot, int arg, int value);
@@ -24,7 +24,7 @@ void func_802ED5E8(void)
     do {
         if (field_8009F71C > 0) {
             if (!(i++ & 0xF) && field_8009F71C >= 25) {
-                r = func_80015F80(2);
+                r = random_uniform(2);
                 func_80064C18(r + 0x6F, 0, func_800650EC((u32)g_current_controller->records >> 8));
             }
             field_8009F71C--;

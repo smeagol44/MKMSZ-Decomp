@@ -22,7 +22,7 @@ void func_8003D908(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0x70000, 0x7851, 4, -1);
     temp_v1 = difficulty + g_current_controller->field6D0;
-    if ((temp_v1 >= 4) && ((temp_v1 >= 7) || (func_80016008(0x1F4) != 0x4000)) && (func_80016008(0x2BC) != 0x4000)) {
+    if ((temp_v1 >= 4) && ((temp_v1 >= 7) || (random_permille(0x1F4) != 0x4000)) && (random_permille(0x2BC) != 0x4000)) {
         if ((func_800343E8() & 0xFFFF) == 0x4000) {
             actor_flip_facing((byte *) g_current_controller->actor);
         }

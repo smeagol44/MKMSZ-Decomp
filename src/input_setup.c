@@ -5,7 +5,7 @@ extern u16 field_800BF338[], field_800C1250[];
 extern void func_800008D4(void);
 extern void func_800008DC(void);
 extern void display_set_frame_callback(u32 value);
-extern void func_80015E44(short a, short b);
+extern void random_seed(short a, short b);
 extern void palette_cache_reset(void);
 extern u32 func_8008E910(void);
 extern short field_800C1310[];
@@ -46,6 +46,6 @@ void func_800145D8(void)
 
     /* Read CP0 Count twice. The two samples can differ. */
     first = (short) func_8008E910();
-    func_80015E44(first, (short) ((int) (func_8008E910() << 0xB) >> 0x10));
+    random_seed(first, (short) ((int) (func_8008E910() << 0xB) >> 0x10));
     palette_cache_reset();
 }

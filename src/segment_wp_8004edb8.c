@@ -29,5 +29,5 @@ void func_8004EDB8(void)
         return;
     }
     animation_play_primary(6, 32);
-    func_800328FC(actor);
+    action_exit(actor);
 }

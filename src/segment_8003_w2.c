@@ -4,7 +4,7 @@
 extern void controller_remove_masked(u16, u16);
 extern byte field_802C1870[];
 extern signed char field_802C187B;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern void wait_for_pickup_handoff(void), track_actor_x_window(void), func_8003E448(void);
 extern void func_80062448(void), func_800625DC(void);
 extern void func_80064D08(int, int, int, signed char);
@@ -68,8 +68,8 @@ extern int texture_acquire(short, short);
         g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
         i++;                                                                                \
         g_current_controller->args[0] = g_current_controller->actor->z;                     \
-        g_current_controller->args[1] = (func_80015F80(0x2000) - 0x1000) << 8;              \
-        g_current_controller->args[2] = (func_80015F80(0x1000) - 0x800) << 8;               \
+        g_current_controller->args[1] = (random_uniform(0x2000) - 0x1000) << 8;              \
+        g_current_controller->args[2] = (random_uniform(0x1000) - 0x800) << 8;               \
         controller_clone_alloc(0x100, func_800625DC);                                       \
     }
 
@@ -130,7 +130,7 @@ void func_8003E5F8(void)
             SFX(0x101);
             SFX(0xF1);
             for (i = 0, dy = 0x3000; i < 3; i++, dy += 0x3000) {
-                SPAWN_TEXTURED(0x44, 0x40, (func_80015F80(0x1E) - 0xF) << 8, -dy);
+                SPAWN_TEXTURED(0x44, 0x40, (random_uniform(0x1E) - 0xF) << 8, -dy);
             }
             SPAWN_DEBRIS(-0x3C00);
             SPAWN_DEBRIS(-0xBE00);

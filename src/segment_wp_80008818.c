@@ -1,6 +1,6 @@
 #include "actors.h"
 extern int func_80031DDC(Controller *);
-int func_80008818(void)
+int decision_test_player_approaching(void)
 {
     int v = *(int *)((byte *)g_player_controller->actor + 0x58);
     if (v == 0) return 0x4000;

@@ -1,5 +1,5 @@
 #include "actors.h"
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 extern int palette_acquire(byte *source, short count, short mode);
@@ -21,7 +21,7 @@ void animation_run_variant_effect(void)
     g_current_controller->args[0] = g_current_controller->actor->z;
     off = 0x57A34;
     pal = palette_acquire(field_800C25B4 + off, 0x100, 0);
-    sel = (-((u32)func_80015F80(1000) >= 500) & 9) | 8;
+    sel = (-((u32)random_uniform(1000) >= 500) & 9) | 8;
     actor_from_selector((u32 *)(field_800C25B4 + (sel * 4 + 0x104)), 0, field_800C25B4, 1);
     tex = texture_acquire(0x2C, 0x5A);
     if (tex < 0)

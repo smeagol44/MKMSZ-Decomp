@@ -4,7 +4,7 @@
 
 extern FloorSearchRow *field_800C2568;
 extern u16 field_800A1028[];
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern void func_800471C0(int *speed, int target, int count);
 extern void func_80047414(int a, int b);
 extern void func_80047480(u32 a, u32 b);
@@ -43,12 +43,12 @@ void func_80048D90(void)
         animation_advance((byte *)actor);
         func_800471C0(&speed, target, 3);
         if (g_current_controller->field684 == (Controller *)1) {
-            if ((u32)func_80015F80(1000) < 500)
+            if ((u32)random_uniform(1000) < 500)
                 func_80047480((u32)&speed, target);
             g_current_controller->field684 = 0;
         }
 
-        switch (func_80015F80(9)) {
+        switch (random_uniform(9)) {
         case 1:
         case 2:
         case 3:
@@ -71,7 +71,7 @@ void func_80048D90(void)
             }
             break;
         case 8:
-            if ((u32)func_80015F80(1000) < 400)
+            if ((u32)random_uniform(1000) < 400)
                 func_80048CF0((u32)&speed, target);
             break;
         default:

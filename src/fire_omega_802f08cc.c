@@ -6,7 +6,7 @@
 extern short field_802F16E4[][3], field_802F18CE;
 extern byte field_802F18C0[], field_800B12A0[];
 extern Trigger *scene_trigger;
-extern int func_80015F80(unsigned int);
+extern int random_uniform(unsigned int);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern signed char func_800650EC(int);
@@ -46,7 +46,7 @@ void fire_cycle_trigger_effects(void)
     field_802F18CE = 0;
     for (;;) {
         if ((ENABLED != 0) & (active == 0)) {
-            skip = (u32)func_80015F80(32) < 17;
+            skip = (u32)random_uniform(32) < 17;
             START(field_802F1148, 0);
             START(field_802F11C8, 1);
             func_80064C18(0x142, 0, func_800650EC(field_802F11C8.x));

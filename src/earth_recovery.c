@@ -26,7 +26,7 @@ void func_8006B45C(void)
     u32 *stream, word;
 
     if (field_802C184C) {
-        if (func_80016008(500) == 0x8000)
+        if (random_permille(500) == 0x8000)
             sound = 3;
         else
             sound = 4;

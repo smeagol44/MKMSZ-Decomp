@@ -5,7 +5,7 @@
 extern u32 draw_peek_node(void);
 extern void draw_submit_by_texture(int key);
 extern int field_800BF304;
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern Actor *actor_alloc(void);
 extern void controller_wait(int);
 extern byte *field_80111EA8, *field_801AF418;
@@ -47,7 +47,7 @@ void wind_flash_layer_pieces(void)
     for (;;) {
         /* Rolls 1 and 2 select the pair. On the other 1..5 rolls the
          * initial 3 survives. Keep the two comparisons separate for GCC. */
-        ticks = func_80015F80(16);
+        ticks = random_uniform(16);
         if (ticks >= 6)
             slot = -1;
         else if (ticks == 1 || (slot = 3, ticks == 2))
@@ -55,19 +55,19 @@ void wind_flash_layer_pieces(void)
         if (slot < 0) {
             /* Shift a single piece out and back on consecutive sound
              * events. A cycle ending on the outbound shift keeps it. */
-            slot = (u32)func_80015F80(10) < 6;
+            slot = (u32)random_uniform(10) < 6;
             SAVE(slot);
-            controller_wait((u16)(func_80015F80(2) * 64u));
+            controller_wait((u16)(random_uniform(2) * 64u));
             FILL(slot, 80);
-            ticks = func_80015F80(380) - 32;
+            ticks = random_uniform(380) - 32;
             pieces[slot].x = ticks;
-            ticks = func_80015F80(32) + 56;
+            ticks = random_uniform(32) + 56;
             pieces[slot].y = ticks;
-            ticks = func_80015F80(20) + 40;
+            ticks = random_uniform(20) + 40;
             dx = 512;
             while (ticks--) {
-                if ((u32)func_80015F80(16) >= 15 || dx < 0) {
-                    SOUND(100 | (func_80015F80(15) & 1));
+                if ((u32)random_uniform(16) >= 15 || dx < 0) {
+                    SOUND(100 | (random_uniform(15) & 1));
                     pieces[slot].x += dx;
                     dx = -dx;
                 }
@@ -78,12 +78,12 @@ void wind_flash_layer_pieces(void)
             pieces[slot].x += 512;
         } else if (slot == 3) {
             SAVE(slot);
-            controller_wait((u16)(func_80015F80(2) * 64u));
-            ticks = func_80015F80(380) - 32;
+            controller_wait((u16)(random_uniform(2) * 64u));
+            ticks = random_uniform(380) - 32;
             pieces[slot].x = ticks;
-            ticks = func_80015F80(32) + 56;
+            ticks = random_uniform(32) + 56;
             pieces[slot].y = ticks;
-            ticks = func_80015F80(8) + 10;
+            ticks = random_uniform(8) + 10;
             /* A white quad, one bright piece and four dimmer neighbors.
              * Everyone gets the primary piece's original RGB at the end. */
             neighbor = field_800A16A0[0];
@@ -111,7 +111,7 @@ void wind_flash_layer_pieces(void)
             draw_submit_by_texture(0);
             controller_wait((u16)ticks);
             FILL(slot, 255);
-            ticks = func_80015F80(5) + 25;
+            ticks = random_uniform(5) + 25;
             while (ticks--) {
                 FADE(slot, 8);
                 for (i = 0; i < 4; i++) {
@@ -129,12 +129,12 @@ void wind_flash_layer_pieces(void)
             RESTORE(slot);
         } else {
             SAVE(slot);
-            controller_wait((u16)(func_80015F80(2) * 64u));
-            ticks = func_80015F80(380) - 32;
+            controller_wait((u16)(random_uniform(2) * 64u));
+            ticks = random_uniform(380) - 32;
             pieces[slot].x = ticks;
-            ticks = func_80015F80(32) + 32;
+            ticks = random_uniform(32) + 32;
             pieces[slot].y = ticks;
-            ticks = func_80015F80(8) + 10;
+            ticks = random_uniform(8) + 10;
             /* The stock draw above gives 11..18. Preserve the test. */
             neighbor = ticks < 9;
             pieces[neighbor].x = pieces[slot].x - 32;
@@ -142,7 +142,7 @@ void wind_flash_layer_pieces(void)
             controller_wait((u16)ticks);
             SOUND(104);
             FILL(slot, 255);
-            ticks = func_80015F80(5) + 25;
+            ticks = random_uniform(5) + 25;
             while (ticks--) {
                 FADE(slot, 8);
                 FADE(neighbor, 2);

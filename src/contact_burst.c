@@ -5,8 +5,8 @@ extern int field_802C0FF0;
 extern short field_800A1614;
 extern byte *field_80291C10;
 extern byte field_800B194C[], field_800B1990[];
-extern int func_80015F80(unsigned int n);
-extern int func_80015FD8(int limit);
+extern int random_uniform(unsigned int n);
+extern int random_spread(int limit);
 extern void burst_particle(void);
 extern u16 controller_count;
 extern int palette_acquire(byte *source, short count, short mode);
@@ -70,13 +70,13 @@ void spawn_contact_burst(void)
         animation_advance((byte *)g_current_controller->actor);
         for (i = 0; i < count; i++) {
             if ((int)(x2 - x1) > (int)(y2 - y1)) {
-                g_current_controller->args[6] = x1 + func_80015F80(x2 - x1) + 0xF00;
+                g_current_controller->args[6] = x1 + random_uniform(x2 - x1) + 0xF00;
                 g_current_controller->args[7] = ((int)(y1 + y2) >> 1)
-                                              + (u32)func_80015FD8((int)(y2 - y1) >> 2);
+                                              + (u32)random_spread((int)(y2 - y1) >> 2);
             } else {
                 g_current_controller->args[6] = ((int)(x1 + x2) >> 1)
-                                              + (u32)func_80015FD8((int)(x2 - x1) >> 2) + 0xF00;
-                g_current_controller->args[7] = y1 + func_80015F80(y2 - y1);
+                                              + (u32)random_spread((int)(x2 - x1) >> 2) + 0xF00;
+                g_current_controller->args[7] = y1 + random_uniform(y2 - y1);
             }
             controller_clone_alloc(0x15, burst_particle);
             /* Stock writes through the actual successor, even after an

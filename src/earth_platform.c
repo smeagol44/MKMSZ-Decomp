@@ -159,5 +159,5 @@ void earth_player_platform_launch(void)
             controller_clone_alloc(0x15, pickup_presentation_spawn);
         }
     }
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }

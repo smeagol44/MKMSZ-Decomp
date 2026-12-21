@@ -70,7 +70,7 @@ static inline void launch_effects(int uppercut)
                 /* A single 150-tick wait can expire before the grid's
                  * 60 separate two-tick waits. See omega13-model.md. */
                 controller_wait(150);
-                func_800328FC(ACTOR);
+                action_exit(ACTOR);
             } else {
                 field_801AE720[ACTOR->fieldF8].count--;
                 controller_wait(10000);

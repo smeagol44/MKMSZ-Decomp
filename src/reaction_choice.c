@@ -56,5 +56,5 @@ void func_80033914(int choice)
         }
     }
     func_800320A4();
-    func_800328FC(actor);
+    action_exit(actor);
 }

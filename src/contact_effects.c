@@ -3,7 +3,7 @@
 #include "target_access.h"
 
 extern void effect_create_actor(int, byte *, int, int, int, int);
-extern int func_80015FD8(int);
+extern int random_spread(int);
 extern void func_800541D4(void), func_800579D4(void);
 extern signed char func_80065200(int);
 extern byte *pickup_resources;
@@ -34,12 +34,12 @@ void reaction_emit_contact_effects(void)
     byte *stream;
 
     if (!CURRENT->field654)
-        func_800328FC(source);
+        action_exit(source);
     reaction_preamble(2, 0, 0, 0);
     func_800579D4();
     if (controller_motion_status(CURRENT->actor) == MOTION_STATUS_ACTIVE) {
         create_contact_effect(source);
-        TARGET_AT(u32, CURRENT->actor, 0x14) = func_80015FD8(0x12000);
+        TARGET_AT(u32, CURRENT->actor, 0x14) = random_spread(0x12000);
         TARGET_AT(u32, CURRENT->actor, 0x18) = -0x22000;
         CURRENT->actor = source;
         CURRENT->args[4] = 0;
@@ -63,7 +63,7 @@ void reaction_emit_contact_effects(void)
                 stream = CURRENT->stream;
                 if (!(step++ & 1)) {
                     create_contact_effect(source);
-                    TARGET_AT(u32, CURRENT->actor, 0x14) = func_80015FD8(0x12000);
+                    TARGET_AT(u32, CURRENT->actor, 0x14) = random_spread(0x12000);
                     TARGET_AT(u32, CURRENT->actor, 0x18) = -0x32000;
                     CURRENT->actor = source;
                 }
@@ -71,5 +71,5 @@ void reaction_emit_contact_effects(void)
             }
         }
     }
-    func_800328FC(source);
+    action_exit(source);
 }

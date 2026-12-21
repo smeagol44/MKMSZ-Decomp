@@ -1,16 +1,16 @@
 #include "actors.h"
 #include "triples.h"
 
-extern int func_80015F80(unsigned int);
-extern int func_80015FD8(int);
+extern int random_uniform(unsigned int);
+extern int random_spread(int);
 
 #define LIMIT(i) ((short)(spec->limits[i] & ~1))
 #define MAG(i) (LIMIT(i) < 0 ? -LIMIT(i) : LIMIT(i))
 #define ASSIGN_DELTA(i, source, target) { \
     if (source->limits[i] & 1) \
-        target->velocity[0] = func_80015FD8(MAG(i)); \
+        target->velocity[0] = random_spread(MAG(i)); \
     else { \
-        int sample = func_80015F80(MAG(i)); \
+        int sample = random_uniform(MAG(i)); \
         out->velocity[0] = spec->limits[i] > 0 ? sample : spec->limits[i] < 0 ? -sample : 0; \
     } \
 }

@@ -46,5 +46,5 @@ void earth_reposition_and_restart_platforms(void)
     field_8009FBE8 = 0;
     g_current_controller->args[6] = (u32)field_802F5BF4;
     controller_clone_alloc(0x15, func_802F2038);
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }

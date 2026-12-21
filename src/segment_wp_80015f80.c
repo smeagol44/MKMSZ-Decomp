@@ -1,8 +1,8 @@
-extern int func_80015F28(void);
+extern int random_word(void);
 
-int func_80015F80(unsigned int n)
+int random_uniform(unsigned int n)
 {
     if (n == 0)
         return 0;
-    return (unsigned int)func_80015F28() % n + 1;
+    return (unsigned int)random_word() % n + 1;
 }

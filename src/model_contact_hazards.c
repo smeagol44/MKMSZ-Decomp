@@ -6,7 +6,7 @@
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern void func_8003B150(void), func_8004EB70(void);
 extern signed char func_800650EC(int x);
 extern int sfx_descriptor_level(int slot);
@@ -36,7 +36,7 @@ void run_model_contact_hazards(void)
     int i, id, frame, distance, level;
 
     for (i = 1; i <= ids[0]; i++) {
-        MODEL(ids[i]).frame_index = func_80015F80(MODEL(ids[1]).frame_count - 1);
+        MODEL(ids[i]).frame_index = random_uniform(MODEL(ids[1]).frame_count - 1);
         SAVE_ORIGIN(ids[i]);
         if (peers) {
             MODEL(peers[i]).frame_index = MODEL(ids[i]).frame_index;

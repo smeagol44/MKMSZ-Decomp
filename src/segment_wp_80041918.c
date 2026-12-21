@@ -10,7 +10,7 @@ extern int animation_advance(byte *);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern void func_800413DC(void);
-extern void func_80003E68(void);
+extern void enemy_select_band(void);
 
 void func_80041918(void)
 {
@@ -42,5 +42,5 @@ void func_80041918(void)
     }
     c->action = 0;
     g_current_controller->action = 0;
-    if (c->field680 == 2) RESUME(func_80003E68);
+    if (c->field680 == 2) RESUME(enemy_select_band);
 }

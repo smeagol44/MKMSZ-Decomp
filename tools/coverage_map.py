@@ -46,7 +46,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "contact_hull_contains_xy",
     "actor_list_insert",
     "func_800155C0",
-    "func_8000BA60",
+    "enemy_floor_ahead",
     "func_802F0A84",
     "load_image_package", "embedded_image_decode_dispatch",
     "display_submit_list",

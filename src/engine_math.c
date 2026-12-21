@@ -3,27 +3,27 @@
 
 extern short field_802E823A, field_800B7574, field_800B7576;
 extern int field_800C11A4;
-extern short func_80015EA4(void);
-extern int func_80015F80(int);
+extern short random_step(void);
+extern int random_uniform(int);
 
-void func_80015E44(short a, short b)
+void random_seed(short a, short b)
 {
     field_802E823A = a;
     field_800B7574 = b;
     field_800B7576 = a * b / 3;
 }
 
-int func_80015F28(void)
+int random_word(void)
 {
-    short first = func_80015EA4();
-    int product = first * func_80015EA4();
+    short first = random_step();
+    int product = first * random_step();
     field_800C11A4 = product;
     return product;
 }
 
-int func_80015FD8(int limit)
+int random_spread(int limit)
 {
-    return (unsigned)func_80015F80((unsigned)limit * 2) - limit;
+    return (unsigned)random_uniform((unsigned)limit * 2) - limit;
 }
 
 extern int field_8009A5A0, field_800BF304;

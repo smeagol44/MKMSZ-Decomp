@@ -7,7 +7,7 @@ extern void func_80031EF0(Actor *);
 extern void actor_restore_normal_input(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
-extern int func_80016008(int);
+extern int random_permille(int);
 extern short D_802ECD80;
 
 void func_80032B48(void)
@@ -19,7 +19,7 @@ void func_80032B48(void)
     if (c && (c->field6BC & 0x200)) func_80031EF0(g_current_controller->actor);
     if (D_802ECD80) gameplay_sfx_wrapper(0xE9, 0, func_80064FA4());
     else {
-        sound = (-(func_80016008(500) != 0x8000) & 0x37) | 0x36;
+        sound = (-(random_permille(500) != 0x8000) & 0x37) | 0x36;
         gameplay_sfx_wrapper(sound, 0, func_80064FA4());
     }
     animation_select_stream(0, 0x1A);

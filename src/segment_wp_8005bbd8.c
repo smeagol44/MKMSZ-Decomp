@@ -7,5 +7,5 @@ void throw_wait_for_action_change(void)
         controller_wait(1);
     } while (g_current_controller->args[7] == g_current_controller->field640->action);
     g_current_controller->actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : g_current_controller->actor->y;
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

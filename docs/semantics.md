@@ -61,6 +61,10 @@ one descriptive name. The retained report comparison still checks every
 other field and gives zero growth for the transition. Never reassign
 the old identity or rewrite historical reports. Recheck the register
 inventory and regenerate the README graphics when tooltips change.
+`python3 tools/rename_function.py TABLE.tsv` (columns scope, start, name)
+plans a batch, and `--apply` performs the mechanical part. It refuses
+anything but an exact numeric label and an unused name. It only lists
+mentions in tools, tests, experiments and docs for manual review.
 
 ## Shared contracts
 

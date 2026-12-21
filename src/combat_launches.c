@@ -12,7 +12,7 @@ void func_80052064(void)
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6CA++;
     func_80053028(0, (int)func_800525E4, 1, (int)func_80052D30);
-    gameplay_sfx_wrapper(func_80016008(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
     if (g_current_controller != g_player_controller)
         func_8005792C();
     else
@@ -44,7 +44,7 @@ void func_80052064(void)
     animation_select_stream(0, 0x1C);
     g_current_controller->stream += 4;
     animation_play_phase(4);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_80052278(void)
@@ -52,7 +52,7 @@ void func_80052278(void)
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6CA++;
     func_80053028(0, (int)func_800525E4, 1, (int)func_80052D30);
-    gameplay_sfx_wrapper(func_80016008(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, func_80064FA4());
     if (g_current_controller != g_player_controller)
         func_8005792C();
     else
@@ -84,5 +84,5 @@ void func_80052278(void)
     animation_select_stream(0, 0x1C);
     g_current_controller->stream += 4;
     animation_play_phase(4);
-    func_800328FC(actor);
+    action_exit(actor);
 }

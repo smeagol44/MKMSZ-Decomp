@@ -3,7 +3,7 @@
 
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
-extern void func_80003E68(void);
+extern void enemy_select_band(void);
 extern u16 func_8002BA04(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void player_react_to_pulse(void);
@@ -63,6 +63,6 @@ void func_80046318(void)
     animation_skip_phase();
     animation_play_phase(4);
     if (hit == 0x8000 && field_802ECD88 == 0) {
-        RESUME_WITH_TARGET(func_80003E68);
+        RESUME_WITH_TARGET(enemy_select_band);
     }
 }

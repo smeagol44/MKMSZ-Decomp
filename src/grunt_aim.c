@@ -33,5 +33,5 @@ void grunt_select_ranged_aim(void)
         RESUME_WITH_TARGET(func_8000C600);
     }
 done:
-    func_8000B830();
+    enemy_end_action();
 }

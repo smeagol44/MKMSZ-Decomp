@@ -20,10 +20,10 @@ void func_802F1768(void)
     if ((u16)func_800343E8() == 0x4000)
         func_802F053C();
     bridge_802F0174(1);
-    a = func_80016008(500) == 0x8000 ? 3 : 4;
+    a = random_permille(500) == 0x8000 ? 3 : 4;
     b = 0x21E;
     gameplay_sfx_wrapper(a, 0, (signed char)func_80065200(D_802C19C8->x));
-    if (func_80016008(500) == 0x8000)
+    if (random_permille(500) == 0x8000)
         b = 0x21D;
     gameplay_sfx_wrapper(b, 0, (signed char)func_80065200(D_802C19C8->x));
     func_80067CD0(bridge_802F2214, 4);

@@ -10,7 +10,7 @@
 #include "moving_record.h"
 #include "restart.h"
 
-extern void controller_wait(int), actor_clear_motion(Actor *), func_800328FC(Actor *);
+extern void controller_wait(int), actor_clear_motion(Actor *), action_exit(Actor *);
 extern void actor_set_input_map(Actor *, int);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern byte *animation_select_stream(u16, short);
@@ -354,7 +354,7 @@ slot16:
     actor_set_input_map(actor, (int)field_8009FA00);
     CUR->args[6] = field_800EEC20 - (short)(actor->y >> 16);
     func_80031FB4(0);
-    func_800328FC(actor);
+    action_exit(actor);
     animation_select_stream(0, 4);
     CUR->stream += 8;
     animation_advance((byte *)actor);
@@ -887,7 +887,7 @@ wait_30F:
         CUR->actor->field3C += 0xC00U;
         CUR->args[4] = 0;
         actor_run_airborne_motion(CUR->actor, 0xD, 0, 0x7851, 4, 0x16);
-        func_800328FC(CUR->actor);
+        action_exit(CUR->actor);
     }
     /* Inferred dead store. It keeps the DOWN skip label alive during
      * jump1 so the UP arm stays in this loop. GCC deletes the store
@@ -905,7 +905,7 @@ launch_from_30F:
     field_800BF308 = 0;
     actor_run_airborne_motion(CUR->actor, 0xD, 0xFFF0F5C3, 0x7851, 2, -1);
     func_800320A4();
-    func_800328FC(CUR->actor);
+    action_exit(CUR->actor);
 end:
-    func_800328FC(actor);
+    action_exit(actor);
 }

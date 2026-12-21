@@ -14,7 +14,7 @@ extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
 
 #define SCALE(value) ((int)((u32)(value) * 0x70) >> 9)
 #define SOUND() \
-    sound = func_80016008(500) == 0x8000 ? 3 : 4; \
+    sound = random_permille(500) == 0x8000 ? 3 : 4; \
     func_80064C18(sound, 0, func_80065200(field_802C1900->x))
 
 #define TIMED_RESPONSE() \
@@ -37,7 +37,7 @@ extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
         func_8006C27C(1); \
         SOUND(); \
         second = 0xB0; \
-        if (func_80016008(500) == 0x8000) second = 0xAF; \
+        if (random_permille(500) == 0x8000) second = 0xAF; \
         func_80064C18(second, 6, func_80065200(field_802C1900->x)); \
     } else { \
         reset = 1; \

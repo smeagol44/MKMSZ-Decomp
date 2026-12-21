@@ -3,7 +3,7 @@
 void controller_wait(int ticks);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void func_80032734(Controller *, Actor *, int);
-extern void func_800328FC(Actor *);
+extern void action_exit(Actor *);
 void func_80052FD8(void);
 void func_800541D4(void);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -28,5 +28,5 @@ void func_80052EA8(void)
         func_80032734(g_current_controller, a, ABS((int)a->field14 >> 1));
     } while (ABS((int)a->field14 >> 1) > 0x1000);
     func_80052FD8();
-    func_800328FC(a);
+    action_exit(a);
 }

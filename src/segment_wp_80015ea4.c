@@ -1,6 +1,6 @@
 extern short field_802E823A, field_800B7574, field_800B7576;
 
-short func_80015EA4(void)
+short random_step(void)
 {
     unsigned short c, b, r;
     c = field_800B7576;

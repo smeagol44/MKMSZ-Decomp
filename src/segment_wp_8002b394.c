@@ -5,7 +5,7 @@ extern void actor_clear_motion(Actor *);
 extern byte *animation_select_stream(u16, short);
 extern void animation_seek_before_terminator(void);
 extern int func_80031DDC(Controller *);
-extern void func_800328FC(Actor *);
+extern void action_exit(Actor *);
 extern void func_80032B48(void);
 extern void func_80064B00(int, int, int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
@@ -42,5 +42,5 @@ void func_8002B394(u16 front, u16 back, int speed, int alt)
     g_current_controller->args[7] = 5;
     actor_run_airborne_motion(actor, speed, -0xB47AE, 0x7851, 2, duration);
     func_80032B48();
-    func_800328FC(actor);
+    action_exit(actor);
 }

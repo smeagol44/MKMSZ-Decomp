@@ -8,52 +8,52 @@ extern void func_80049940(void), func_80049AA8(void);
 
 void func_8000B7E8(void)
 {
-    if (g_current_controller->field6BC & 0x10) func_8000B830();
+    if (g_current_controller->field6BC & 0x10) enemy_end_action();
     func_80033CC8();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C058(void)
 {
-    if (func_80052810(g_current_controller, 300, 0) == 0x8000) func_8000B830();
+    if (func_80052810(g_current_controller, 300, 0) == 0x8000) enemy_end_action();
     if (player_floor_test() == 0x4000) func_800405CC();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C5B8(void)
 {
     if (func_80052810(g_current_controller, 260, 0) == 0x4000) func_8003CFF4();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C958(void)
 {
     if (player_floor_test() == 0x4000) func_80043A20();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000CCFC(void)
 {
     if ((u16)func_80008740() == 0x4000) func_80046318();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000CF94(void)
 {
     int state = (u16)func_800349C0();
     if (state == 0x4000 && player_floor_test() == state) func_80049434();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000CFE8(void)
 {
     if (player_floor_test() == 0x4000) func_80049940();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000D024(void)
 {
     int state = (u16)func_800349C0();
     if (state == 0x4000 && player_floor_test() == state) func_80049AA8();
-    func_8000B830();
+    enemy_end_action();
 }

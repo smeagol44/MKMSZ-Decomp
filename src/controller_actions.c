@@ -8,7 +8,7 @@ extern void func_800546E8(void), func_80054218(int), func_80053520(void);
 extern void func_80031EF0(Actor *), func_80053028(int, int, int, int);
 extern void func_80032734(Controller *, Actor *, int), func_80053A4C(int, int);
 extern void func_80054038(void), func_8005480C(u16, u16);
-extern void animation_step_secondary_at_word(u16, short), func_800328FC(Actor *);
+extern void animation_step_secondary_at_word(u16, short), action_exit(Actor *);
 extern void func_800320A4(void);
 extern int func_80055FBC(void);
 extern u32 field_802E7230, field_802C0CE8;
@@ -71,7 +71,7 @@ void func_8005A750(Actor *actor)
     animation_step_secondary_at_word(0, 2);
     controller_wait(4);
     field_802E7230 = field_802C0CE8;
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005AAE4(void)

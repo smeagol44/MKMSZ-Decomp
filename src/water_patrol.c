@@ -6,7 +6,7 @@
 extern void animation_start_primary(short);
 extern byte field_8009F988[];
 extern int field_802C0FF0;
-extern int func_80015F80(unsigned int);
+extern int random_uniform(unsigned int);
 extern int func_80034B6C(Actor *, int *);
 extern void func_800510D8(void);
 extern void func_80064C18(int, int, int);
@@ -132,7 +132,7 @@ void water_patrol_contact_hazard(void)
             controller_apply_damage(g_player_controller, &damage);
             actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
             func_80064C18(0xE7, 0, 0x3F);
-            sound = func_80015F80(2) + 0x10D;
+            sound = random_uniform(2) + 0x10D;
             func_80064C18(sound, 0, func_80065200(player_actor->x));
             actor_install_reaction((int)func_800510D8, g_player_controller);
             g_current_controller->arg0 = 6;
@@ -147,7 +147,7 @@ void water_patrol_contact_hazard(void)
             engaged = 0;
             controller_apply_damage(other, &damage);
             func_80064C18(0xE7, 0, 0x3F);
-            sound = func_80015F80(2) + 0x10D;
+            sound = random_uniform(2) + 0x10D;
             func_80064C18(sound, 0, func_80065200(other->actor->x));
             actor_install_reaction((int)func_800510D8, other);
             duration = 0;

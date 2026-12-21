@@ -39,12 +39,12 @@ void func_80028DEC(void)
 }
 void func_8002E884(Controller *c)
 {
-    if ((c->field6BC & 0x100) && func_80016008(field_8009FA7C[difficulty]) != 0x4000 &&
+    if ((c->field6BC & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
         c->action != 0x610 && func_80052788(c, 200, 1) != 0x8000) {
         field_802C194C = g_player_controller;
         actor_install_reaction((int)func_8002E944, c);
         controller_wait(8);
-        func_800328FC(g_current_controller->actor);
+        action_exit(g_current_controller->actor);
     }
 }
 void func_8002FC24(void)
@@ -70,7 +70,7 @@ void func_80031FB4(u32 entry)
     g_current_controller->args[4] = entry;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0xb47ae, 0x7851, 4, -1);
     func_800320A4();
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 void func_80035F38(void)
 {
@@ -88,7 +88,7 @@ void func_8003BA64(void)
 {
     int sound;
     g_current_controller->action = 0x304;
-    sound = (-(func_80016008(500) != 0x8000) & 0x37) | 0x36;
+    sound = (-(random_permille(500) != 0x8000) & 0x37) | 0x36;
     gameplay_sfx_wrapper(sound, 0, func_80064FA4());
     animation_select_stream(0, 0x1a);
     animation_advance((byte *)g_current_controller->actor);

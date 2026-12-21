@@ -4,12 +4,12 @@
 extern void actor_clear_motion(Actor *), actor_setup_0(u16, short);
 extern Controller *controller_find_masked(u16, u16);
 extern void controller_wait(int), controller_exit_current(void), animation_play_phase(u16);
-extern void func_80004BA0(int, int), func_80004E4C(void), func_8000549C(void);
-extern int func_800054F4(void);
+extern void enemy_retreat_until_far(int, int), enemy_approach(void), func_8000549C(void);
+extern int enemy_level_at_least_two(void);
 extern void func_80005B50(void), func_80005768(void), func_800057E8(void);
 extern void func_800062E8(void), func_800068A4(void), func_80007484(int, int, int);
-extern void func_80007C70(void), func_80007FF4(void), func_80043E00(void);
-extern void func_800328FC(Actor *), func_80032FBC(int), func_8003DA84(void);
+extern void enemy_turn_to_player(void), func_80007FF4(void), func_80043E00(void);
+extern void action_exit(Actor *), func_80032FBC(int), func_8003DA84(void);
 extern int func_8002E978(int, int, int, int, int, int);
 extern void func_80063B74(Controller *);
 extern void func_800538A0(int);
@@ -17,11 +17,11 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 
 void func_80005740(void);
-void func_8000B830(void);
+void enemy_end_action(void);
 void func_80032EFC(void);
 void func_800338E8(u16, u16);
 
-int func_80004D18(void)
+int enemy_stop_motion(void)
 {
     actor_clear_motion(g_current_controller->actor);
     return 2;
@@ -29,19 +29,19 @@ int func_80004D18(void)
 
 void func_80004DF4(void)
 {
-    func_80004BA0(0x40, 0x73);
-    func_8000B830();
+    enemy_retreat_until_far(0x40, 0x73);
+    enemy_end_action();
 }
 
-void func_80005410(void) { func_80004E4C(); }
+void func_80005410(void) { enemy_approach(); }
 
 void func_80005430(void)
 {
     if (g_current_controller->actor->render & 0x100) {
         controller_wait(1);
-        func_8000B830();
+        enemy_end_action();
     }
-    if ((u16)func_800054F4() == 0x4000) func_80005410();
+    if ((u16)enemy_level_at_least_two() == 0x4000) func_80005410();
     func_8000549C();
 }
 
@@ -66,54 +66,54 @@ void func_800057C0(void)
 void func_800062C0(void)
 {
     func_800062E8();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_80006854(void)
 {
     if (g_current_controller->field6BC & 0x10) {
         controller_wait(2);
-        func_8000B830();
+        enemy_end_action();
     }
     func_800068A4();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_80006B54(void)
 {
     func_80032EFC();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_80006DC4(void)
 {
     func_80007484(3, 2, 14);
-    func_8000B830();
+    enemy_end_action();
 }
 
-void func_80007C48(void)
+void enemy_turn_then_end(void)
 {
-    func_80007C70();
-    func_8000B830();
+    enemy_turn_to_player();
+    enemy_end_action();
 }
 
-void func_8000B830(void)
+void enemy_end_action(void)
 {
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }
 
 void func_8000BE30(void)
 {
     if (!controller_find_masked(0x800, 0xFFFF)) func_8003DA84();
     else controller_wait(1);
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_8000C628(void)
 {
     func_80007FF4();
     func_80043E00();
-    func_8000B830();
+    enemy_end_action();
 }
 
 void func_80014840(int index, void *base) { controller_exit_current(); }

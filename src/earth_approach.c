@@ -21,7 +21,7 @@ extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
 #define REACT() (ABS(delta) < 0x168F8 && g_player_controller->field6B2 && \
     (((int)player_actor->field14 > 0 && MIRRORED()) || \
      ((int)player_actor->field14 < 0 && !MIRRORED())) && \
-    func_80016008((1000 - (short)field_800C11CC->field654 * 10) * 3 / 10) == 0x8000)
+    random_permille((1000 - (short)field_800C11CC->field654 * 10) * 3 / 10) == 0x8000)
 
 void func_80067DF0(void)
 {
@@ -79,7 +79,7 @@ void func_80067DF0(void)
                 if (ABS(((field_802C1900->x + step) >> 8) - field_80111FF8[D_800C114E].x) < 166 &&
                     field_80111FF8[D_800C114E].y >
                     ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
-                    if (func_80016008(500) == 0x8000) {
+                    if (random_permille(500) == 0x8000) {
                         func_80069164();
                         RESUME(func_8006A594);
                         return;

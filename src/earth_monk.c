@@ -5,7 +5,7 @@
 extern int field_802C0FF0;
 extern u32 field_802E72C4;
 extern short field_802F5E38;
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern void func_80064C18(int slot, int arg, int value);
 extern short g_stage_selector;
 extern int palette_acquire(byte *source, short count, short mode);
@@ -155,7 +155,7 @@ void earth_run_flying_monk(void)
                     motion = 1;
                 }
 
-                if (func_80016008((difficulty + 2) * 125) == 0x8000 &&
+                if (random_permille((difficulty + 2) * 125) == 0x8000 &&
                     ((i == attack_frame * 2 - 1 && dx > 0 && dx < 64000) ||
                      (i == 9 && dx < 0 && dx > -64000)) &&
                     (u32)dy + 70000 <= 80000) {
@@ -183,7 +183,7 @@ void earth_run_flying_monk(void)
                 previous = motion;
             previous = motion;
         } while ((ABS(dx) > radius && g_stage_selector < 7) ||
-                 !motion || func_80016008(500) == 0x8000);
+                 !motion || random_permille(500) == 0x8000);
 
         MONK->field14 = 0;
         offset = table[1];
@@ -220,7 +220,7 @@ void earth_run_flying_monk(void)
         } while (0);
         MONK->flags &= ~0x20;
         g_current_controller->action = 0x700;
-        MONK->x = (u32)origin + func_80015FD8(radius);
+        MONK->x = (u32)origin + random_spread(radius);
         MONK->y = g_current_controller->args[0] << 8;
         if (NEAR_PLAYER)
             func_80064C18(0xB3, variant + 3, func_80064FA4());

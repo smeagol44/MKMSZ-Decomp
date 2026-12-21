@@ -11,5 +11,5 @@ void func_80068D14(void)
     gameplay_sfx_wrapper(0x11, 0, func_80064FA4());
     func_80057980();
     animation_play_primary(4, 0x1C);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

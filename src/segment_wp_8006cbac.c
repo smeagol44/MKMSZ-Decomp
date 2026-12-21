@@ -20,8 +20,8 @@ void func_8006CBAC(void)
     if ((u16)func_800343E8() == 0x4000) func_8006F528();
     func_8006C27C(2);
     field_800C11DC->action = 0x503;
-    gameplay_sfx_wrapper(func_80016008(500) == 0x8000 ? 3 : 4, 0, func_80065200(field_802C1900->x));
-    sound = (-(func_80016008(500) != 0x8000) & 0x20F) | 0x20E;
+    gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 3 : 4, 0, func_80065200(field_802C1900->x));
+    sound = (-(random_permille(500) != 0x8000) & 0x20F) | 0x20E;
     gameplay_sfx_wrapper(sound, 0, func_80065200(field_802C1900->x));
     func_80067CD0(field_802C1AB8, 5);
     field_802ECD70->field44 = 0;

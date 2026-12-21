@@ -1,8 +1,8 @@
 #include "actors.h"
-extern Controller *func_80009D64(void);
+extern Controller *find_projectile_controller(void);
 
 int func_8000A05C(void)
 {
-    if (!func_80009D64()) return 0x4000;
+    if (!find_projectile_controller()) return 0x4000;
     return 0x8000;
 }

@@ -28,7 +28,7 @@ void throw_pause_after_first_pose(void)
     animation_advance((byte *)actor);
     controller_wait(5);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B2CC(void)
@@ -43,7 +43,7 @@ void func_8005B2CC(void)
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B350(void)
@@ -65,7 +65,7 @@ void func_8005B350(void)
     controller_wait(0x1E);
     animation_play_phase(3U);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B424(void)
@@ -83,7 +83,7 @@ void func_8005B424(void)
     throw_release_partner(func_8005B8FC);
     animation_advance((byte *)actor);
     controller_wait(5);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B4D8(void)
@@ -100,7 +100,7 @@ void func_8005B4D8(void)
     throw_release_partner(func_8005B6BC);
     animation_play_phase(4);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B584(void)
@@ -117,7 +117,7 @@ void func_8005B584(void)
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B618(void)
@@ -133,7 +133,7 @@ void func_8005B618(void)
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
-    func_800328FC(actor);
+    action_exit(actor);
 }
 
 void func_8005B6BC(void)

@@ -8,11 +8,11 @@ void func_80057098(void);
 extern void func_80032D28(void);
 extern void func_80056A8C(void);
 extern void pickup_action(void);
-extern void func_80003B54(void);
+extern void enemy_decide(void);
 extern u16 field_800BF308;
 extern int field_800EEC1C;
 
-void func_800328FC(Actor *actor)
+void action_exit(Actor *actor)
 {
     if ((controller_motion_status(actor) & 0xFFFF) == MOTION_STATUS_ACTIVE) {
         func_80053D28();
@@ -33,7 +33,7 @@ void func_800328FC(Actor *actor)
         if (g_current_controller->field654 == 0) {
             func_80057098();
         } else {
-            RESUME(func_80003B54);
+            RESUME(enemy_decide);
         }
     }
 }

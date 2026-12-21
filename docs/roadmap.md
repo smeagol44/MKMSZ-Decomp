@@ -1,9 +1,10 @@
 # Next assignments
 
-## After Omega XIII
+## After Omega XIII and Sigma
 
-Start from the [handoff](omega-handoff.md), [campaign evidence](omega13.md)
-and the disposition of the [individual target accesses](omega12-low-access.md).
+Start from the [handoff](omega-handoff.md), [campaign evidence](omega13.md),
+[Sigma's decision-engine findings](sigma.md) and the disposition of the
+[individual target accesses](omega12-low-access.md).
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
@@ -11,6 +12,8 @@ The goal is rounded to an instruction. It changes no review rule.
    Investigate the lifetime of the translation base and the fourth through
    seventh vertex addresses before register allocation. Preserve both
    directions, the 108 calls and the two distinct failure schedules.
+   Sigma found only two direct callers, both in the `8002BA04` wrapper.
+   Test the 3 query sites (a1 = 1) as well as the 70 contact sites.
 2. **Live actor demand.** Connect the [script interpreter](omega13-animation.md)
    to [Earth and Temple creation](omega13-stages.md), the [attachment
    waits](omega13-lifetime.md) and [resource handoff](omega13-companions.md).
@@ -20,6 +23,9 @@ The goal is rounded to an instruction. It changes no review rule.
    with naturally produced velocities. For [nested pause](omega11-bizhawk.md)
    capture the actual interrupt and input queue order. Keep the forced
    timing and slot-reuse controls separate.
+4. **Semantic follow-ups.** Pair the PS1 decision engine from the
+   [random routines](sigma.md#shared-random-generator-engine-math). Identify
+   move table 8009FB08 and the callees behind Sigma's 80 partial rows.
 
 Older assignments and counts below describe their respective snapshots.
 

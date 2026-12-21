@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void controller_wait(int);
-extern Controller *func_80009D64(void);
+extern Controller *find_projectile_controller(void);
 
 void func_80009C50(void)
 {
@@ -8,7 +8,7 @@ void func_80009C50(void)
     Actor *actor;
     do {
         controller_wait(1);
-        other = func_80009D64();
+        other = find_projectile_controller();
         if (!other) return;
         actor = other->actor;
         g_current_controller->arg0 = (int)other->input;

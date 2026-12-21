@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_8000B830(void);
+extern void enemy_end_action(void);
 extern void func_80033CC8(void);
 void func_800067D4(void)
 {
@@ -12,5 +12,5 @@ void func_800067D4(void)
         if (g_current_controller->args[0] < (u32)g_current_controller->records) return;
     }
     func_80033CC8();
-    func_8000B830();
+    enemy_end_action();
 }

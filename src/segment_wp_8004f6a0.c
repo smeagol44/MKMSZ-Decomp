@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern int func_80015F80(int), func_80015FD8(int);
+extern int random_uniform(int), random_spread(int);
 extern void func_8005EDD4(void);
 typedef struct { byte pad[0x44]; int field44; } Record44;
 extern Record44 *field_802ECD70;
@@ -14,8 +14,8 @@ void func_8004F6A0(void)
         g_current_controller->args[6] = actor->x + (actor->render & 0x10 ? -0xA00 : 0xA00);
         g_current_controller->args[7] = actor->y;
         g_current_controller->arg0 = actor->z;
-        g_current_controller->records = (struct Pickup *)(func_80015F80(7) << 16);
-        g_current_controller->args[0] = func_80015FD8(5) << 16;
+        g_current_controller->records = (struct Pickup *)(random_uniform(7) << 16);
+        g_current_controller->args[0] = random_spread(5) << 16;
         controller_clone_alloc(0x15, func_8005EDD4);
         if (delay) {
             if (field_802ECD70->field44 == 0x13)

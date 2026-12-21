@@ -8,7 +8,7 @@ extern int field_802C0FF0;
 extern void animation_play_primary(u16, short), func_8003B150(void), func_8004F6A0(void);
 
 extern void func_8005ED88(void), func_8005EDD4(void);
-extern int func_80015F80(unsigned int), func_80015FD8(int);
+extern int random_uniform(unsigned int), random_spread(int);
 
 void func_8004F468(void)
 {
@@ -50,8 +50,8 @@ void func_8004F468(void)
             g_current_controller->args[6] = actor->x;
             g_current_controller->args[7] = actor->y;
             g_current_controller->arg0 = actor->z;
-            g_current_controller->records = (struct Pickup *)((u32)func_80015F80(7) << 16);
-            g_current_controller->args[0] = (u32)func_80015FD8(5) << 16;
+            g_current_controller->records = (struct Pickup *)((u32)random_uniform(7) << 16);
+            g_current_controller->args[0] = (u32)random_spread(5) << 16;
             controller_clone_alloc(0x15, func_8005EDD4);
         }
     }
@@ -111,5 +111,5 @@ void func_8004F7F8(void)
             player_set_horizontal_velocity((byte *)actor, -0x39999);
         animation_play_primary(6, 32);
     }
-    func_800328FC(actor);
+    action_exit(actor);
 }

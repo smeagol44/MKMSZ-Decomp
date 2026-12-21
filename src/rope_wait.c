@@ -2,9 +2,9 @@
 #include "restart.h"
 #include "moving_record.h"
 
-extern void func_8000B8A0(void), func_80008B00(void), func_80008408(void);
+extern void enemy_start_kind_cameras(void), enemy_apply_kind_traits(void), func_80008408(void);
 extern int func_800343E8(void);
-extern void func_80007C48(void), func_80003B54(void), animation_start_primary(short);
+extern void enemy_turn_then_end(void), enemy_decide(void), animation_start_primary(short);
 
 #define INDEX (g_current_controller->field69C & 0x7FFF)
 
@@ -14,10 +14,10 @@ void fighter_wait_by_rope(void)
 {
     int distance;
     u32 dx, dy;
-    func_8000B8A0();
-    func_80008B00();
+    enemy_start_kind_cameras();
+    enemy_apply_kind_traits();
     func_80008408();
-    if ((u16)func_800343E8() == 0x4000) RESUME_WITH_TARGET(func_80007C48);
+    if ((u16)func_800343E8() == 0x4000) RESUME_WITH_TARGET(enemy_turn_then_end);
     actor_clear_motion(g_current_controller->actor);
     g_current_controller->actor->y = g_current_controller->floor_y < 30000 ?
         g_current_controller->floor_y : g_current_controller->actor->y;
@@ -36,5 +36,5 @@ void fighter_wait_by_rope(void)
     } while (distance > 0x4000);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(6);
-    RESUME_WITH_TARGET(func_80003B54);
+    RESUME_WITH_TARGET(enemy_decide);
 }

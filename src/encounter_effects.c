@@ -9,7 +9,7 @@ extern byte field_800B9BB0, field_800C2402;
 extern int stage_id;
 extern byte *field_802E6E50, *field_801114F0, *pickup_resources;
 extern void effect_create_actor(int, byte *, int, int, int, int);
-extern int func_80015FD8(int);
+extern int random_spread(int);
 extern signed char func_80065200(int);
 extern void camera_shake_single_tick(void);
 
@@ -60,7 +60,7 @@ void bridge_emit_attack_effects(void)
         effect_create_actor(3, palette, position, ANCHOR_Y, 0, 0);
         /* Unlike Bridge 802F0D08, attempt both velocity stores even if
          * the result slot was cleared by the constructor. */
-        TARGET_AT(u32, SELF->actor, 0x14) = func_80015FD8(0x12000);
+        TARGET_AT(u32, SELF->actor, 0x14) = random_spread(0x12000);
         TARGET_AT(u32, SELF->actor, 0x18) = -0x22000;
     }
     controller_exit_current();

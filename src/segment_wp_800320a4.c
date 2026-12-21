@@ -13,7 +13,7 @@ void func_800320A4(void)
     if (D_802ECD80)
         gameplay_sfx_wrapper(0xE9, 0, func_80064FA4());
     else
-        gameplay_sfx_wrapper((-(func_80016008(500) != 0x8000) & 0x37) | 0x36, 0, func_80064FA4());
+        gameplay_sfx_wrapper((-(random_permille(500) != 0x8000) & 0x37) | 0x36, 0, func_80064FA4());
     animation_select_stream(0, 0x16);
     g_current_controller->args[6] = (u32)g_current_controller->stream;
     animation_advance((byte *)g_current_controller->actor);

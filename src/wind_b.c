@@ -3,7 +3,7 @@
 #include "wind_facing.h"
 extern short field_802E83E0;
 extern u16 field_802ECD88;
-extern int func_80015F80(int);
+extern int random_uniform(int);
 extern void func_8002B74C(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
@@ -56,7 +56,7 @@ extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58
 
 /* Observed: marks the records named by four id/arg lists (field44 = 1, 0x1E
  * or 0x2E, copies +2C/+30/+34 into +C/+10/+14), then loops every two frames.
- * While field_8009A8F8 is 0 it occasionally (func_80015F80) sets it to a
+ * While field_8009A8F8 is 0 it occasionally (random_uniform) sets it to a
  * random signed multiple of 0x1000 and field_800C25CC to 0x14A. Above 0x600 it
  * calls scene_advance_from_source on the field_802F5CF4 entries, below -0x600
  * scene_reverse_from_source, stopping at the first record past the threshold, and plays
@@ -133,12 +133,12 @@ void func_802F0E7C(void)
                 sfx_stop_descriptor(0x57);
                 playing = 0;
             }
-            if (field_800C25CC-- < 0 && (u32)func_80015F80(0x400) > 0x145) {
-                if ((u32)func_80015F80(0xA) > 5) {
-                    field_8009A8F8 = func_80015F80(0x30) << 12;
+            if (field_800C25CC-- < 0 && (u32)random_uniform(0x400) > 0x145) {
+                if ((u32)random_uniform(0xA) > 5) {
+                    field_8009A8F8 = random_uniform(0x30) << 12;
                     field_800C25CC = 0x14A;
                 } else {
-                    field_8009A8F8 = -func_80015F80(0x30) << 12;
+                    field_8009A8F8 = -random_uniform(0x30) << 12;
                     field_800C25CC = 0x14A;
                 }
                 if ((field_8009A8F8 < 0 ? -field_8009A8F8 : field_8009A8F8) > 0x20)
@@ -176,7 +176,7 @@ void func_802F0E7C(void)
         }
         if ((field_8009A8F8 < 0 ? -field_8009A8F8 : field_8009A8F8) > 0x4000 && field_800C25CC > 0) {
             if (sfx_timer-- < 0 && field_800C25CC > 0x3C) {
-                sfx_play_tagged(func_80015F80(3) + 0x4E, 0xC, 0, field_802F69A8);
+                sfx_play_tagged(random_uniform(3) + 0x4E, 0xC, 0, field_802F69A8);
                 sfx_timer = 0x43;
             }
             field_8009A8FC = 1;
@@ -230,7 +230,7 @@ void func_802F0E7C(void)
  * and 0x1E00 above it, two frames per animation step, until both velocity
  * terms are within 0x4000 or func_8004CF3C returns 0x8000. Unless the result
  * was 0x4000 (or field_802ECD88 == 1) it then drives a scripted sequence on
- * both controllers, picks one of two branches with func_80015F80(1000) < 500,
+ * both controllers, picks one of two branches with random_uniform(1000) < 500,
  * and finally descends until y reaches the second argument - 0x1000.
  * a0 is never read; a1 is the floor bound. */
 void func_802F4578(int unused, int floor)
@@ -315,7 +315,7 @@ done:
     g_player_controller->field6B2 = 1;
     a->step = 1;
     g_player_controller->actor->step = 1;
-    if ((u32)func_80015F80(1000) < 500) {
+    if ((u32)random_uniform(1000) < 500) {
         func_80064D08(0x9A, 2, 0, func_80064FA4());
         animation_select_stream(1, 0xA);
         g_current_controller = g_player_controller;

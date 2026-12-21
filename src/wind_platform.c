@@ -18,7 +18,7 @@ extern WindRegion *field_80111FF8;
 extern RegionPair field_802F5F24[], field_802F5F38[], field_802F5F4C[], field_802F5F60[];
 extern RegionPair field_802F5F74[], field_802F5F88[], field_802F5F9C[], field_802F5FB0[];
 extern RegionPair field_802F5FC4[], field_802F5FD8[];
-extern int func_80015FD8(int limit);
+extern int random_spread(int limit);
 extern int scene_advance_frame(int id);
 extern int scene_advance_from_source(int id, int other);
 extern void func_80064C18(int slot, int arg, int value);
@@ -26,9 +26,9 @@ extern void func_80064C18(int slot, int arg, int value);
 #define REGION(j) field_80111FF8[pairs[j].index]
 #define SHAKE_REGIONS()                                                        \
     for (j = 0; pairs[j].index != -1; j++) {                                   \
-        REGION(j).x = REGION(j).base_x + func_80015FD8(2);                    \
-        REGION(j).y = REGION(j).base_y + func_80015FD8(2);                    \
-        REGION(j).z = REGION(j).base_z + func_80015FD8(2);                    \
+        REGION(j).x = REGION(j).base_x + random_spread(2);                    \
+        REGION(j).y = REGION(j).base_y + random_spread(2);                    \
+        REGION(j).z = REGION(j).base_z + random_spread(2);                    \
     }
 
 void func_802EFEC8(void)

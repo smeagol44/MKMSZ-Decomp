@@ -8,7 +8,7 @@ field	Pickup.presentation	src/pickup.h	docs/task2.md	+0x28 supplies the palette 
 field	Pickup.collected	src/pickup.h	docs/omega4.md	+0x2C suppresses later setup and scans. The consumed flag is written after the callback.
 field	Controller.field654	src/actors.h	tools/trace_inventory_use.py	+0x654 player health halfword read by the health bar, written by healing items polled by formula expiry and reduced by 8002E1FC before a signed halfword test.
 field	Controller.field656	src/actors.h	docs/omega9-pickups.md	+0x656 player mana halfword written by the mana pickup and read by the menu mana bar.
-field	Controller.field6BC	src/actors.h	tools/trace_inventory_use.py	+0x6BC player flags include eye, formula and shield at masks 0x1000, 0x2000 and 0x4000. Other bits are outside this review.
+field	Controller.field6BC	src/actors.h	tools/trace_inventory_use.py	+0x6BC player flags include eye, formula and shield at masks 0x1000, 0x2000 and 0x4000. On enemies enemy_apply_kind_traits ORs the per-kind word at 8009A644 into it; the decision engine tests bits 0x8, 0x10, 0x20, 0x40, 0x80 and 0x400 (Sigma, tools/sigma_engine.py). Bit meanings are known only through the branches that test them.
 type	TextureHeader	src/texture_table.h	tools/trace_texture_table.py	12-byte prefix before pixel data. The shared Img tag also appears in Earth and Prison pointer-array callers.
 field	TextureHeader.flags	src/texture_table.h	docs/omega9-pickups.md	+0 controls row packing. Package and frame readers test different bit sets.
 field	TextureHeader.width	src/texture_table.h	tools/trace_texture_table.py	+4 signed width. The package loader derives row width from its low byte, mapping zero to 256.

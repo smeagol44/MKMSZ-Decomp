@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "effect_spawn.h"
-extern int func_80015F80(unsigned int n);
+extern int random_uniform(unsigned int n);
 extern void texture_release(int id);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void func_8005DEF4(void);
@@ -15,8 +15,8 @@ void run_kind12_fragment(void)
         g_current_controller->actor->render |= 0x10;
     else
         g_current_controller->actor->render &= ~0x10;
-    vx = (func_80015F80(0x30000) + 0x8000) * (int)g_current_controller->field680;
-    vy = -0x70000 - func_80015F80(0x70000);
+    vx = (random_uniform(0x30000) + 0x8000) * (int)g_current_controller->field680;
+    vy = -0x70000 - random_uniform(0x70000);
     animation_select_stream(1, 19);
     animation_advance((byte *)g_current_controller->actor);
     g_current_controller->field6B2 = 1;

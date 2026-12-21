@@ -33,7 +33,7 @@ void func_802F3CBC(int *velocity, int target)
         if (MAGNITUDE(actor->x - g_player_controller->actor->x) < 0x14000 &&
             MAGNITUDE(actor->x - g_player_controller->actor->x) > 0x6400 &&
             actor->y > target - 0x1200 && actor->y < target + 0x1200 &&
-            func_80016008(field_802F6638[difficulty]) != 0x4000) {
+            random_permille(field_802F6638[difficulty]) != 0x4000) {
             func_802F5534(velocity, target);
             return;
         }

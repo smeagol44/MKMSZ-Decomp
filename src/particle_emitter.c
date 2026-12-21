@@ -7,8 +7,8 @@ extern Actor *actor_alloc(void);
 extern u32 arena_bump_alloc(u32);
 extern void controller_wait(int);
 extern void controller_exit_current(void);
-extern int func_80015FD8(int);
-extern int func_80015F80(unsigned);
+extern int random_spread(int);
+extern int random_uniform(unsigned);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern Transform view_matrix;
@@ -154,7 +154,7 @@ void run_particle_emitter(void)
                 if (delay-- < 0) {
                     delay = e->attempts;
                     while (--delay != -1) {
-                        if ((u32)func_80015F80(10) > e->threshold)
+                        if ((u32)random_uniform(10) > e->threshold)
                             continue;
                         node = free;
                         if (!node) break;
@@ -162,9 +162,9 @@ void run_particle_emitter(void)
                         node->next = live;
                         live = node;
                         node->ticks = 0;
-                        node->base[0] = func_80015FD8(e->spread);
-                        node->base[1] = func_80015F80(e->spread >> 1);
-                        node->base[2] = func_80015FD8(e->spread);
+                        node->base[0] = random_spread(e->spread);
+                        node->base[1] = random_uniform(e->spread >> 1);
+                        node->base[2] = random_spread(e->spread);
                         node->position[0] = node->base[0];
                         node->position[1] = node->base[1];
                         node->position[2] = node->base[2];

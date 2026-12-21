@@ -73,7 +73,7 @@ void func_80049BE8(void)
 {
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     func_8003354C();
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }
 
 void func_80049C34(void)
@@ -181,5 +181,5 @@ void func_8004FF60(void)
         animation_play_primary(4U, 7);
     }
     animation_play_primary(4U, 0x1D);
-    func_800328FC(g_current_controller->actor);
+    action_exit(g_current_controller->actor);
 }

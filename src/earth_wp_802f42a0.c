@@ -36,5 +36,5 @@ void func_802F42A0(void)
     func_800320A4();
     g_current_controller->args[6] = (u32)D_802F5BBC;
     controller_clone_alloc(0x15, func_802F2038);
-    func_800328FC(player_actor);
+    action_exit(player_actor);
 }
