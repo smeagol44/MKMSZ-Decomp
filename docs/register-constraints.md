@@ -115,6 +115,8 @@ remain separate checks.
 | global/80089BD0 | [cosine_f32](../src/math_80089BD0.c) | `::"m"(angle):"memory"` | Lifetime. Materialize the float argument in its own slot for the bit test while retaining the value in f12. |
 | global/8008A220 | [sine_f32](../src/math_8008A220.c) | `::"m"(angle):"memory"` | Lifetime. Materialize the float argument in its own slot for the bit test while retaining the value in f12. |
 | global/8008B430 | [pad_probe_once](../src/io_8008B430.c) | `remaining=$2 repeat=$8 :"=r"(repeat):"0"(repeat) :"=r"(base):"0"(base) ::"r"(remaining)` | Lifetime. Form the zero interval and timer address before subtracting in v0:v1 and copying the delay to a2:a3. |
+| global/8008CB60 | [pad_open_pak](../src/io_8008CB60.c) | `volatile:"=m"(original)` | State. Retain the 32-byte candidate ID at sp+10 for the initial checksum before any ID read. |
+| global/8008CED0 | [pad_probe_port](../src/io_8008CED0.c) | `volatile:"=m"(ports)` | State. Keep incoming port bytes. The reply parser does not overwrite status on error. |
 | global/80090FD0 | [synth_pull_voice](../src/audio_80090FD0.c) | `filter=$16 release=$2 owner=$20 previous=$3 :"=r"(previous):"0"(previous),"r"(pending):"memory"` | Lifetime. Keep the previous sample and pending head live before the timestamp load. Preserve the voice and separate input owner across callbacks and use v0 for the release record. |
 | global/8009151C | [synth_voice_parameter](../src/audio_8009151C.c) | `queue=$3 input=$3` | Allocation. Reuse v1 for queue owner in mode 3 and input in modes 4 and 9. |
 | global/80091E90 | [synth_pull_rate](../src/audio_80091E90.c) | `:"=r"(commands):"0"(commands)` | Lifetime. Keep the returned command cursor together across the rate reload. |

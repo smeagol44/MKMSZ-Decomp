@@ -11,3 +11,5 @@ global	80064E90	established	Audio	docs/omega13-audio.md	Return event status for 
 global	80064EC8	established	Audio	docs/omega13-audio.md	Replace the caller record's mask with 0x0B, set level, pan and bend, then play the descriptor's sequence with the caller tag.	-
 global	80065318	established	Audio	docs/omega13-audio.md	Reduce a descriptor level by up to 63 outside translated coordinates -63 through 64 and return the signed low byte.	-
 global	80065388	established	Audio	docs/omega13-audio.md	Return the sign-extended level byte from the indexed sound descriptor.	-
+global	8008CB60	established	Controller input	docs/omega13-audio.md	Check accessory status and an inherited ID, recover or repair the ID as needed, publish media layout and return filesystem status.	No valid prior ID, media response or scratch capacity is assumed.
+global	8008CED0	established	Controller input	docs/omega13-audio.md	Send a status query and test status bits zero and one before the port error, even if the parser preserved a previous status byte.	-

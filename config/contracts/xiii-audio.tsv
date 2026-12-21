@@ -1,8 +1,8 @@
 kind	identifier	source	evidence	contract
-type	PadDevice	src/pad_motor.h	docs/omega13-audio.md	Prefix common to setup and pulse requests at 802C1888. Extent beyond byte 0x65 is unknown.
-field	PadDevice.queue	src/pad_motor.h	docs/omega13-audio.md	Setup writes the caller queue at offset four. Both transfer waits reload it.
-field	PadDevice.channel	src/pad_motor.h	docs/omega13-audio.md	The word at offset eight selects a 64-byte command and the byte displacement into the reply. All observed game setups supply zero.
-field	PadDevice.bank	src/pad_motor.h	docs/omega13-audio.md	Setup records 0x80 at byte 0x65 before sending the same repeated value to block 0x400.
+type	PadDevice	src/pad_device.h	docs/omega13-audio.md	Prefix common to setup and pulse requests at 802C1888. Extent beyond byte 0x65 is unknown.
+field	PadDevice.queue	src/pad_device.h	docs/omega13-audio.md	Setup writes the caller queue at offset four. Both transfer waits reload it.
+field	PadDevice.channel	src/pad_device.h	docs/omega13-audio.md	The word at offset eight selects a 64-byte command and the byte displacement into the reply. All observed game setups supply zero.
+field	PadDevice.bank	src/pad_device.h	docs/omega13-audio.md	Setup records 0x80 at byte 0x65 before sending the same repeated value to block 0x400.
 type	PulsePacket	src/pad_motor.h	docs/omega13-audio.md	Forty-byte pack and unpack copy with one byte of trailing padding outside the wire payload.
 field	PulsePacket.address	src/pad_motor.h	docs/omega13-audio.md	The big-endian halfword at offset four joins 0xC000 with the stock address CRC for block 0x600.
 field	PulsePacket.incoming	src/pad_motor.h	docs/omega13-audio.md	The request asks for one reply byte. Bits seven and six of the response length byte take precedence over the CRC.
@@ -29,3 +29,12 @@ signature	sfx_play_tagged	src/segment_wp_80064ec8.c	docs/omega13-audio.md	Descri
 signature	sfx_play_at_level	src/segment_wp_80064dd0.c	docs/omega13-audio.md	The fourth word here is a level value. The trigger resides at the shared address.
 signature	sfx_attenuate_level	src/segment_wp_80065318.c	docs/omega13-audio.md	The caller sign-extends the low byte and passes it as the explicit level at 80036C6C.
 signature	sfx_descriptor_level	src/sequence_actions.c	docs/omega13-audio.md	The signed byte result is used in scaled comparisons at 8003B6B8 and later calls.
+type	PadId	src/pad_device.h	docs/omega13-audio.md	The two stack candidates are 32-byte records. The first 28 bytes participate in both checksums.
+field	PadId.flags	src/pad_device.h	docs/omega13-audio.md	Bit zero of the halfword at +24 selects whether repair is necessary. Its absence after repair returns 11.
+field	PadId.banks	src/pad_device.h	docs/omega13-audio.md	The byte at offset 26 feeds both the page and block calculations.
+field	PadDevice.id	src/pad_device.h	docs/omega13-audio.md	The selected 32-byte record is copied to device offset 12 before the block-seven request.
+field	PadDevice.label	src/pad_device.h	docs/omega13-audio.md	The block-seven read writes to device offset 44.
+field	PadDevice.firstPage	src/pad_device.h	docs/omega13-audio.md	The first usable page at +0x60 is three plus twice the bank count.
+field	PadDevice.directoryBlock	src/pad_device.h	docs/omega13-audio.md	The first directory block is eight plus sixteen times the bank count.
+signature	pad_open_pak	src/io_8008CB60.c	docs/omega13-audio.md	Queue, device and channel are supplied by the first borrowed-stack wrapper. Result 2 triggers a recursive retry there.
+signature	pad_probe_port	src/io_8008CED0.c	docs/omega13-audio.md	Queue and zero-based port select one of four status records. The caller owns SI access.

@@ -1,14 +1,6 @@
 #ifndef MKMSZ_PAD_MOTOR_H
 #define MKMSZ_PAD_MOTOR_H
-#include "pad_pif.h"
-
-/* Prefix view through byte 0x65 only. The allocation extent is unknown. */
-typedef struct PadDevice {
-    int state;
-    Queue *queue;
-    int channel;
-    PadByte unknown[0x65 - 12], bank;
-} PadDevice;
+#include "pad_device.h"
 
 typedef struct {
     PadByte lead, outgoing, incoming, command;

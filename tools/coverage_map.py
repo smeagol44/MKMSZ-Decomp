@@ -17,7 +17,7 @@ GROUPS = {
     "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write pad_accessory scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start frame_loop panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
-    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008A500 io_8008A850 io_8008B220 io_8008B36C io_8008B600 io_8008B6B4 io_8008B430 io_8008CFD0 io_8008D160 io_8008D2F0 io_800936D4 io_80093AA0 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330",
+    "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008A500 io_8008A850 io_8008B220 io_8008B36C io_8008B600 io_8008B6B4 io_8008B430 io_8008CFD0 io_8008D160 io_8008D2F0 io_8008CB60 io_8008CED0 io_800936D4 io_80093AA0 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330",
 }
 # Task 7 rewrites keep address-range units until a subsystem is established.
 SEGMENT_GROUP = "unclassified_segments"
@@ -29,6 +29,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 FIXED_REGISTERS = CONSTRAINED | {
     "pad_probe_once", "fire_scan_player_walls",
+    "pad_open_pak", "pad_probe_port",
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
     "view_winding_test",

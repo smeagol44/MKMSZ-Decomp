@@ -32,7 +32,7 @@ The next call returns zero without probing. The game ignores the result
 and selects one channel.
 
 The [temporary stack probe](omega11-process.md) forwards the setup
-result through 80001CBC. The new [device view](../src/pad_motor.h)
+result through 80001CBC. The new [device view](../src/pad_device.h)
 covers observed fields only. Setup stores queue, channel, zero at +0
 and 0x80 at +0x65 **before** testing RAM block 0x400. It retries write
 status 2 once. Other failures propagate, except read status 2 becomes 4.
@@ -221,3 +221,53 @@ The final 130 attenuation checks include modified private descriptor
 bytes and signed boundary cases. These are software contracts. They
 establish neither audible output nor ordinary reachability of the
 synthetic inputs.
+
+## Borrowed stack reuse can extend an accessory retry
+
+The two additional library candidates are disjoint from the SDK
+catalogues. 80001CA4 calls 8008CB60 (432 bytes). Its call at 8008CB8C
+and both verified RAM helpers at 80093644 and 80093A44 identify
+8008CED0 (244 bytes). The [new probe](../tools/trace_pak_probe.py)
+extends the [Omega XI stack experiment](omega11-process.md) through
+both services. Two distinct retained regions matter.
+
+* **Port status.** 8008CED0 submits both transfers and waits for each.
+  The verified parser at 80095040 drops the error byte into each
+  four-byte output but writes status only on success. The caller tests
+  whether both low status bits are set **first**. That pair returns 2
+  even on a failed reply. Otherwise an error or absent low bit returns
+  1, bit two returns 4, and the remaining path returns the SI read
+  submission result.
+* **Candidate ID.** After successful status and a bank-zero write,
+  8008CB60 calls the checksum helper on 32 bytes already at sp+0x10.
+  A match on both halfwords skips 80093FBC. A mismatch invokes that
+  helper, which checks copies in blocks 1, 3, 4 and 6. Missing flag
+  bit zero leads to a second candidate through 80093CDC. The selected
+  record supplies version and bank count. With B banks, the layout
+  has 16 directory slots, inode block 8, mirror block 8(B+1),
+  directory block 8(2B+1) and first page 2B+3. After a successful
+  block-seven read the caller sets state bit zero even if the checker
+  returns an error. The checker itself calls 80094300, so passing an
+  inherited checksum alone cannot establish final media acceptance.
+
+The stock recursive caller parks its original stack pointer at the
+borrowed top. The candidate ID starts at top−0x80 and the channel-zero
+status at top−0xBE. With the arena cursor unchanged, the retry uses the
+same bytes although its process frame is 32 bytes deeper. The probe
+feeds one successful status 3, five error replies and a final clean
+absent response. The five errors all take the recursive branch. Seven
+entries reuse the same borrowed address before unwinding. This gives
+a specific condition under which errors can prolong a retry chain.
+It does not demonstrate this device response sequence, infinite
+recursion or stack exhaustion in gameplay.
+
+```sh
+python3 tools/trial.py "$ROM" io_8008CB60 io_8008CED0 controller_io io_8008CFD0 io_8008D160 io_8008D2F0
+python3 tools/trace_pak_probe.py "$ROM"
+```
+
+The probe checks 256 combinations of retained and fresh status bits
+and port errors, three retry chains and seven ID paths. Response data,
+SI transfers, waits, lock calls, storage operations, ID recovery,
+repair and checker results are synthetic. The request builder, parser,
+checksum, bank selector and borrowed-stack transitions run stock code.
