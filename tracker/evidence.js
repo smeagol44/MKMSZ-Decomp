@@ -54,6 +54,21 @@ function auditPanel() {
     `<p>Diagnostic sites are deduplicated. ${link("blob/"+a.revision+"/tools/portability.py","Probe flags")} · No linking or runtime test.</p>`;
 }
 
+function portabilityPanel() {
+  const rows = data.portability;
+  if (!rows) return unknown;
+  const last = rows[rows.length-1];
+  const shown = rows.slice(-6).reverse();
+  return `<p>${source("docs/delta4.md","Delta IV")} measured ${rows.length} milestones with one method (${esc(last.method)} · ${esc(last.compiler)}).
+    Each value is a count of rejected units, distinct sites or layout types. These are compiler diagnostics only.
+    No native build, link or runtime test is implied.</p>` +
+    tableOf(["Milestone","Units","-m64 rejected","Layout only","-m32 objects","Register bindings","Types differing at -m64"],
+      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,fmt(r.units),fmt(r.rejected_64),fmt(r.layout_only_64),
+        fmt(r.objects_rejected_32),fmt(r.register_binding_units),`${fmt(r.layout_m64_different)} of ${fmt(r.layout_types)}`])) +
+    `<p>Layout only: units whose every error is a struct layout assertion. -m32 objects: units that fail when compiled to a host object.
+    Layouts are compared with the pinned GCC 2.7.2 target compiler. Every type that differs at -m64 contains a pointer. ${source("tracker/records/portability-history.tsv","Ledger")}</p>`;
+}
+
 const reasons = {
   clone:"Unchecked controller clone store", "clone+sound":"Clone store and first sound message",
   capacity:"Controller capacity after isolation", successor:"List successor after a failed clone",
@@ -171,7 +186,8 @@ $("platforms").innerHTML =
   panel("Cross-platform candidates",backlog(),"eight") +
   panel("Midway comparisons",midway) +
   panel("Behavioral evidence",behavior,"six") +
-  panel("ABI and host portability",auditPanel(),"six");
+  panel("ABI and host portability",auditPanel(),"six") +
+  panel("Host portability diagnostics",portabilityPanel(),"six");
 
 function campaigns() {
   const groups = new Map();
@@ -200,7 +216,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.
@@ -208,7 +224,7 @@ $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <p>Only production matches count toward mapped CPU bytes. Assembly, fallback C and unresolved ranges remain uncredited.
   Overlay addresses repeat across stages. The same address belongs to a different interval in each scope.
   Historical tests apply only to their documented inputs. An unknown value or dash does not imply zero.</p>
-  <p>Full-system parity, a complete data denominator, comparable audit trends and research attribution remain unmeasured.
+  <p>Full-system parity, a complete data denominator and research attribution remain unmeasured. Only host portability diagnostics have a repeated same-method series.
   This snapshot contains no effort estimates or combined platform score.</p>
   <div class="keyline">${[
     ["config/functions.tsv","C manifest"],["config/layout.tsv","ROM layout"],["config/overlays.tsv","Overlays"],

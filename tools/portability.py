@@ -13,11 +13,30 @@ FLAGS = [
     "-Wpointer-arith", "-Wshift-negative-value", "-Wcast-function-type",
     "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wreturn-type",
 ]
+# GCC 14 rejects these C99 violations by default. Older GCC only warns, so the
+# rejected-unit count depended on the compiler release. Request them explicitly
+# when supported. On GCC 14 this changes nothing. Delta IV, docs/delta4.md.
+STRICT_C = [
+    "-Werror=implicit-function-declaration", "-Werror=int-conversion",
+    "-Werror=incompatible-pointer-types", "-Werror=implicit-int",
+    "-Werror=return-mismatch", "-Werror=declaration-missing-parameter-type",
+]
 
 
-def check(cc, bits, path):
+def strict_flags(cc):
+    """The GCC 14 default errors that this compiler understands."""
+    ok = []
+    for flag in STRICT_C:
+        p = subprocess.run([cc, flag, "-fsyntax-only", "-x", "c", "-"], input="int x;",
+                           capture_output=True, text=True)
+        if p.returncode == 0 and not p.stderr:
+            ok.append(flag)
+    return ok
+
+
+def check(cc, bits, path, extra=()):
     # Preserve the including unit as well as a header's own location.
-    cmd = [cc, f"-m{bits}", *FLAGS, str(path)]
+    cmd = [cc, f"-m{bits}", *FLAGS, *extra, str(path)]
     p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, LC_ALL="C"))
     try:
         data = json.loads(p.stderr)
@@ -32,22 +51,25 @@ def check(cc, bits, path):
         site = entry["locations"][0]["caret"]
         events.append(dict(unit=str(path), file=site["file"], line=site["line"],
                            column=site.get("column"), level=entry["kind"],
-                           option=entry.get("option", "unclassified"), message=entry["message"]))
+                           option=entry.get("option", "unclassified").replace("-Werror=", "-W"),
+                           message=entry["message"]))
     if p.returncode != int(any(e["level"] == "error" for e in events)):
         raise RuntimeError(f"unexplained compiler exit {p.returncode}: {cmd}")
     return events
 
 
-def profile(cc, bits, paths):
+def profile(cc, bits, paths, extra=None):
     # Fail on broken or absent multilib support, even if there are source errors.
     preflight = f"_Static_assert(sizeof(void*)*8 == {bits}, \"pointer width\");"
     subprocess.run([cc, f"-m{bits}", "-fsyntax-only", "-x", "c", "-"],
                    input=preflight, text=True, check=True)
-    events = [e for path in paths for e in check(cc, bits, path)]
+    if extra is None:
+        extra = strict_flags(cc)
+    events = [e for path in paths for e in check(cc, bits, path, extra)]
     errors = sorted({e["unit"] for e in events if e["level"] == "error"})
     distinct = {(e["file"], e["line"], e["column"], e["level"], e["option"]) for e in events}
     return dict(units=len(paths), rejected=errors, per_location=Counter(k[-1] for k in distinct),
-                events=events)
+                events=events, strict=list(extra))
 
 
 def main():
@@ -58,7 +80,7 @@ def main():
     if not paths:
         parser.error("run at the repository root")
     version = subprocess.check_output([args.cc, "--version"], text=True).splitlines()[0]
-    result = dict(compiler=version, flags=FLAGS)
+    result = dict(compiler=version, flags=FLAGS + strict_flags(args.cc))
     for bits in (32, 64):
         data = profile(args.cc, bits, paths)
         print(bits, "bits:", len(data["rejected"]), "rejected units of", len(paths),

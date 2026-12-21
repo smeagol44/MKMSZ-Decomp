@@ -1,0 +1,8 @@
+milestone	pr	revision	method	compiler	units	rejected_32	rejected_64	error_roots_64	layout_only_64	objects_rejected_32	register_binding_units	cast_align_32	pointer_to_int_64	int_to_pointer_64	layout_types	layout_m64_different	layout_m32_different	assertion_sites
+Task 7	9	4ef42ec085af7e43e77c2af56a02a813991cfa9d	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	130	78	78	18	74	79	1	69	153	134	7	7	1	4
+Omega VII 9	120	a413cc969d9c3ba08dec0e6450e4b20ea5cb9937	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1118	19	879	45	860	75	56	451	648	627	100	47	2	17
+Omega VIII 9	131	bca98d6ebe7f42a13817ba5b56602a15c5a759ab	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1168	19	890	45	871	78	59	460	660	633	104	48	2	17
+Omega X	150	3c0686b951f0873363d59ccb4d2fbaae0c2ce81a	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1236	18	941	48	923	94	76	393	690	723	140	61	2	45
+Omega XI	151	f7788e4e3f63cd104c3eb47dd1939e528f8579df	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1244	18	949	52	931	99	81	402	696	743	144	65	2	50
+Omega XII	155	58437a9aad0a67f63048abaf2215ee307a144664	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1271	18	970	55	952	108	90	428	827	822	154	68	2	57
+Omega XIII	156	18f88d0df96d3e43b3b75b53b729f2278ef28ebc	delta4-v1	gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0	1288	18	979	55	961	113	95	457	879	881	168	69	2	67

@@ -255,6 +255,19 @@ source-audit:
 portability:
 	$(PYTHON) tools/portability.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
 
+# Delta IV host diagnostics. Media-free. layout-probe also needs make setup.
+.PHONY: host-diagnostics portability-audit layout-probe portability-experiments
+host-diagnostics: portability-audit layout-probe portability-experiments
+
+portability-audit: portability
+	$(PYTHON) tools/portability_audit.py --objects $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+layout-probe:
+	$(PYTHON) tools/layout_probe.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+portability-experiments:
+	$(PYTHON) tools/portability_experiments.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
 # Native synthetic fixtures only. Keep the reserved pc goal separate.
 PICKUP_CC ?= gcc
 .PHONY: pickup-predict

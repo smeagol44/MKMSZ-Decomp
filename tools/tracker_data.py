@@ -282,6 +282,34 @@ def switches():
                 files=len(rows("config/files.tsv")))
 
 
+PORTABILITY = SITE / "records/portability-history.tsv"
+PORTABILITY_COUNTS = ("units", "rejected_32", "rejected_64", "error_roots_64", "layout_only_64",
+                      "objects_rejected_32", "register_binding_units", "cast_align_32",
+                      "pointer_to_int_64", "int_to_pointer_64", "layout_types", "layout_m64_different",
+                      "layout_m32_different", "assertion_sites")
+
+
+def portability():
+    """Repeated host diagnostics from tools/portability_history.py, one method per row."""
+    milestones = {r["milestone"]: r["pr"] for r in rows(dashboard.HISTORY)}
+    result, seen = [], set()
+    for r in rows(PORTABILITY):
+        require(set(r) == {"milestone", "pr", "revision", "method", "compiler", *PORTABILITY_COUNTS},
+                "portability fields")
+        require(milestones.get(r["milestone"]) == r["pr"] and re.fullmatch("[a-f0-9]{40}", r["revision"]) and
+                re.fullmatch(r"[\w.-]{1,32}", r["method"]) and r["compiler"] and
+                (r["revision"], r["method"]) not in seen, "portability provenance")
+        seen.add((r["revision"], r["method"]))
+        counts = {k: int(r[k]) for k in PORTABILITY_COUNTS}
+        require(all(v >= 0 for v in counts.values()) and counts["rejected_64"] <= counts["units"] and
+                counts["layout_only_64"] <= counts["rejected_64"] and
+                counts["layout_m64_different"] <= counts["layout_types"], "portability counts")
+        result.append(dict(milestone=r["milestone"], pr=int(r["pr"]), revision=r["revision"],
+                           method=r["method"], compiler=r["compiler"], **counts))
+    require(result, "empty portability history")
+    return result
+
+
 def receipts():
     data = json.loads((SITE / "records/evidence.json").read_text())
     require(set(data) == {"build", "suite", "regression", "audit", "behavior", "midway"}, "receipt groups")
@@ -357,7 +385,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.1", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.2", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
@@ -366,7 +394,8 @@ def snapshot(published=False, enrich=False):
                 constraints=optional("constraints", lambda: constraints(index)),
                 pickup=optional("pickup", lambda: pickup(manifest)), switches=optional("switches", switches),
                 holds=optional("holds", lambda: holds(remaining)), pairs=optional("pairs", lambda: pairs(remaining)),
-                receipts=optional("receipts", receipts), activity=optional("GitHub", lambda: github(sha)) if enrich else None)
+                receipts=optional("receipts", receipts), portability=optional("portability", portability),
+                activity=optional("GitHub", lambda: github(sha)) if enrich else None)
 
 
 def serialize(data):
