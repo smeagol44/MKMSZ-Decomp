@@ -2183,3 +2183,15 @@ start	end	unit	name	status	compiler	scope
 800933C0	800933E8	io_800933C0	si_release_access	match	gcc	global
 80095330	80095378	io_80095330	pi_write_device_word	match	gcc	global
 80012E04	80014308	frame_loop	game_frame_loop	match	gcc	global
+8000C6D8	8000C958	grunt_aim	grunt_select_ranged_aim	match	gcc	global
+80007D08	80007DAC	controller_decisions	decision_play_timed_stream	match	gcc	global
+800085F0	80008604	controller_decisions	func_800085F0	match	gcc	global
+80008604	80008618	controller_decisions	func_80008604	match	gcc	global
+80008618	80008650	controller_decisions	func_80008618	match	gcc	global
+800086BC	800086C4	controller_decisions	func_800086BC	match	gcc	global
+80008738	80008740	controller_decisions	func_80008738	match	gcc	global
+8000877C	800087A4	controller_decisions	func_8000877C	match	gcc	global
+800087F0	80008818	controller_decisions	decision_test_actor_kind	match	gcc	global
+80008A8C	80008AC4	controller_decisions	decision_test_zero_player_action	match	gcc	global
+80008E74	80008E7C	controller_decisions	func_80008E74	match	gcc	global
+80009420	80009490	controller_decisions	decision_test_phase_magnitude	match	gcc	global
