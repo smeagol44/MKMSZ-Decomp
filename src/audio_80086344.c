@@ -1,12 +1,7 @@
 #include "audio_voice.h"
 
-typedef struct {
-    short priority, field2;
-    unsigned char field4;
-} VoiceConfig;
 extern const double field_800B3D50, field_800B3D58;
 extern float wess_pitch_ratio(int);
-extern int func_800895D0(void *, SynthVoice *, VoiceConfig *);
 extern void synth_start_voice(void *, SynthVoice *, void *, float,
                           unsigned short, unsigned char, unsigned char, int);
 
@@ -51,7 +46,7 @@ void wess_start_voice(SequenceVoice *voice)
         config.priority = 127;
     config.field2 = 0;
     config.field4 = 0;
-    func_800895D0(field_800A8210, voice->index + field_800BA460, &config);
+    synth_allocate_voice(field_800A8210, voice->index + field_800BA460, &config);
 
     ratio = wess_pitch_ratio(voice->wave->tuningCents + adjust +
                           (voice->key - voice->subpatch->key) * 100 - voice->subpatch->fine);

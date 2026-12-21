@@ -2214,3 +2214,4 @@ start	end	unit	name	status	compiler	scope
 8008A500	8008A598	io_8008A500	ai_pcm_enqueue	match	gcc	global
 80028F3C	8002B05C	player_dispatch	player_process	match	gcc	global
 802EE990	802EEDD0	fortress_mirror	fortress_run_mirrored_effects	match	gcc	overlay_fortress
+800895D0	800896F8	audio_800895D0	synth_allocate_voice	match	gcc	global

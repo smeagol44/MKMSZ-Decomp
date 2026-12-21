@@ -110,6 +110,7 @@ typedef char check_synth[(sizeof(Synth) == 0x4C && sizeof(SynthVoice) == 0x1C &&
 
 extern void *field_800A8210;
 extern SynthUpdate *synth_take_update(void);
+extern int synth_select_unit(Synth *, VoiceUnit **, short);
 extern void synth_collect_pending(Synth *);
 extern void synth_defer_unit(Synth *, VoiceUnit *);
 extern int synth_samples_for_usec(Synth *, int);
