@@ -13,12 +13,6 @@ extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern void effect_run_owner(void), effect_follow_owner(void);
 
-/* The clone copy starts after the link and includes the back-pointer
- * and bounds pointer. It does not rebase an inline bounds address. */
-typedef struct {
-    u32 words[(sizeof(Actor) - 4) / 4];
-} ActorPayload;
-
 #define CURRENT g_current_controller
 #define ACTOR CURRENT->actor
 
@@ -105,7 +99,9 @@ void effect_create_actor(int index, byte *palette, int x, int y, int layer, int 
         source = ACTOR;
         ACTOR = actor_alloc();
         if (!ACTOR) return;
-        *(ActorPayload *)&ACTOR->field4 = *(ActorPayload *)&source->field4;
+        /* Copy the payload after the link. The back-pointer and any
+         * pointer into the template's inline bounds stay unchanged. */
+        __builtin_memcpy((byte *)ACTOR + 4, (byte *)source + 4, sizeof(Actor) - 4);
     }
 
     ACTOR->x = x;
