@@ -17,7 +17,7 @@ extern int field_802F5A84[], field_802F5AC4[], field_802F5AFC[], field_802F5B3C[
 extern Trigger *scene_trigger;
 extern Pickup earth_records[];
 extern void launch_texture_groups(int), func_800366B4(void);
-extern void earth_scan_scene_triggers(void), func_8003B340(void), earth_run_first_lift(void);
+extern void earth_scan_scene_triggers(void), run_model_contact_hazards(void), earth_run_first_lift(void);
 extern void func_802F2038(void), earth_run_encounter_gate(void), pickup_manager(void);
 
 typedef struct {
@@ -82,7 +82,7 @@ void earth_setup_stage_processes(void)
     controller_clone_alloc(0x15, earth_scan_scene_triggers);
     g_current_controller->args[6] = (u32)field_802F5C70;
     g_current_controller->args[7] = 0;
-    controller_clone_alloc(0x15, func_8003B340);
+    controller_clone_alloc(0x15, run_model_contact_hazards);
     controller_clone_alloc(0x15, earth_run_first_lift);
     LAUNCH(field_802F59CC);
     LAUNCH(field_802F5A0C);

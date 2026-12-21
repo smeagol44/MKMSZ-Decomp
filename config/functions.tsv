@@ -2248,3 +2248,4 @@ start	end	unit	name	status	compiler	scope
 800936D4	8009387C	io_800936D4	pad_pack_block_read	match	gcc	global
 80093AA0	80093C58	io_80093AA0	pad_pack_block_write	match	gcc	global
 8004FA74	8004FD64	contact_effects	reaction_emit_contact_effects	match	gcc	global
+8003B340	8003BA64	model_contact_hazards	run_model_contact_hazards	match	gcc	global

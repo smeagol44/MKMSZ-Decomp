@@ -4,7 +4,7 @@
 
 extern void launch_texture_groups(int);
 extern int scene_reverse_from_source(int, int);
-extern void fortress_update_lifts(void), func_8003B340(void), fortress_scan_scene_triggers(void);
+extern void fortress_update_lifts(void), run_model_contact_hazards(void), fortress_scan_scene_triggers(void);
 extern void fortress_run_three_encounters(void), fortress_process_award_changes(void), pickup_manager(void);
 extern int field_8009FBF0;
 extern Controller *field_801AE548;
@@ -57,7 +57,7 @@ void fortress_setup_stage_processes(void)
     controller_clone_alloc(0x15, fortress_update_lifts);
     g_current_controller->args[6] = (u32)field_802F155C;
     g_current_controller->args[7] = (u32)field_802F1584;
-    controller_clone_alloc(0x15, func_8003B340);
+    controller_clone_alloc(0x15, run_model_contact_hazards);
     controller_clone_alloc(0x15, fortress_scan_scene_triggers);
     controller_clone_alloc(0x15, fortress_run_three_encounters);
     controller_clone_alloc(0x15, fortress_process_award_changes);
