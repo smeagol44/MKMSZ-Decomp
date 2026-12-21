@@ -22,7 +22,7 @@ extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
-extern void func_80071500(void);
+extern void enemy_command_interpret(void);
 extern void wess_stop_all(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern void wess_stop_tag(int);
@@ -108,7 +108,7 @@ void fortress_run_three_encounters(void)
                 wess_stop_tag(1);
                 wess_play_tagged_event_with_params(i != 2 ? 0x23F : 0x240, 1, (int)field_802C1870);
                 field_800C255A = 0;
-                controller_clone_alloc(0x70, func_80071500);
+                controller_clone_alloc(0x70, enemy_command_interpret);
                 field_800EEC1C = 0;
             } else {
                 scene_advance_from_source(ROOM.first, ROOM.first_source);
@@ -187,7 +187,7 @@ void fortress_run_three_encounters(void)
             raw_file_load(0x23, field_802E83E4);
             field_802C1B64 = 0;
             field_800C255A = 0;
-            controller_clone_alloc(0x70, func_80071500);
+            controller_clone_alloc(0x70, enemy_command_interpret);
             wess_stop_tag(1);
             wess_play_tagged_event_with_params(0x23E, 1, (int)field_802C1870);
             field_802C1140 = 8;

@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "action_calls.h"
 
 extern byte field_800AE9C0[], field_800AE9D4[], field_800AE9E4[], field_800AE9F8[];
@@ -7,7 +8,6 @@ extern byte field_800AF01C[], field_800AF024[], field_800AF02C[], field_800AF034
 extern volatile u16 field_800BF2EE[];
 extern int stage_id;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern int func_8003C5CC(void);
 extern void draw_ui_texture(byte *, int, int, int, int);
 
 void func_8007AA44(Controller *self)
@@ -40,7 +40,7 @@ void func_8007AA44(Controller *self)
         glyph_draw_aligned_text(field_800AE9E4, 160, 130, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AE9F8, 160, 145, 1, field_800B15B0, 0x3DF, 1);
         if ((field_800BF2EE[0] & 2) && !(previous & 2)) {
-            func_8003C5CC();
+            pad_probe_accessory();
             return;
         }
         previous = field_800BF2EE[0];

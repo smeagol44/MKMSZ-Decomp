@@ -1,12 +1,18 @@
 #include "actors.h"
+
+enum { VELOCITY_STEP = 0x1400, VELOCITY_LIMIT = 0xC800, UPDATE_TICKS = 2 };
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-void func_802EF344(void) {
+
+/* Earth 802EF3F0 passes its file 30 slot 6 actor in the inherited
+ * +6E0 word. The parent stops this child when releasing the actor. */
+void earth_oscillate_slot6_velocity(void)
+{
     g_current_controller->actor->phase = 0;
-    g_current_controller->actor->step = 0x1400;
+    g_current_controller->actor->step = VELOCITY_STEP;
     for (;;) {
         g_current_controller->actor->phase += g_current_controller->actor->step;
-        if (ABS((int)g_current_controller->actor->phase) == 0xC800)
+        if (ABS((int)g_current_controller->actor->phase) == VELOCITY_LIMIT)
             g_current_controller->actor->step = -g_current_controller->actor->step;
-        controller_wait(2);
+        controller_wait(UPDATE_TICKS);
     }
 }

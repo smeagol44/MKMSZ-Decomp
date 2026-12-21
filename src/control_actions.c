@@ -7,7 +7,7 @@ extern void func_80004800(short *, int), func_8004AA4C(int);
 extern void func_80032F7C(void), func_80007914(u32), func_80032D28(void);
 extern int func_80008740(void);
 extern void func_800063A8(int), func_8000BC54(Controller *, u16);
-extern void func_8007077C(int), func_80024520(void);
+extern void func_8007077C(int), actor_pool_reset(void);
 
 void func_80004E4C(void)
 {
@@ -78,7 +78,7 @@ void func_8000BBEC(void)
 void func_8000D080(void)
 {
     func_8007077C(0);
-    func_80024520();
+    actor_pool_reset();
     field_8009FBF0 = 0;
     field_802C1968.word = 0;
 }

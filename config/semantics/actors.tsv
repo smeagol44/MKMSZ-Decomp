@@ -148,7 +148,7 @@ global	8004E058	established	Collision	docs/omega-separation.md	Writes absolute Y
 global	8005480C	partial	Animation	src/motion.c	Replays the saved phase of primary slot 30 in a countdown loop.	The source of the repeat count and the zero-count case need caller review.
 global	8005BC54	partial	Animation	src/streams.c	Plays primary slot 35 using the supplied delay.	Slot-specific action identity remains uncertain.
 global	8005BE14	partial	Actor lifecycle	src/actor_pair.c	Saves a paired animation pointer, selects a secondary stream and sets the separation delay to 48.	The complete interaction and paired controller preconditions need further review.
-global	8005EDF4	partial	Process scheduling	src/process_launch.c	Plays a phase, unlinks its actor, releases texture and palette references, waits six and exits.	The caller and resource lifetime assumptions need review.
+global	8005EDF4	established	Process scheduling	docs/omega11-actors.md	Owns the effect animation and both handles. Removes its actor, releases texture and palette, clears +708 for followers and delays exit six ticks.	Requires the linked actor and owned resource handles supplied by a successful fresh request.
 global	800625BC	established	Actor motion	src/actor_fields.c	Adds the step word to the current actor's vertical phase with unsigned wrap.	-
 global	80062B7C	established	Actor rendering	src/actor_fields.c	Scales the four signed values of each channel by its own factor, dividing each product by 128.	-
 global	80063748	established	Actor lifecycle	docs/omega2-actor-culling.md	Applies separate distance and expanded view tests. Both may update the same spawn slot even after removal.	-

@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
 
@@ -39,7 +40,6 @@ extern u16 g_stage_selector;
 extern int field_800A0318, field_8011200C, field_802E72C8;
 extern void stock_default_inventory_loader(void);
 extern void func_8000D260(void);
-extern int func_8003C5CC(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define PRESSED(bit) ((PAD & (bit)) && !(prev & (bit)))
@@ -547,7 +547,7 @@ void func_80077D48(void)
 }
 
 /* Save-slot list. Returns through func_8007AD84 when pad_check_card_flag_clear or
-   func_8003C5CC report a status; shows a three-frame message, then
+   pad_probe_accessory report a status; shows a three-frame message, then
    func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
    nonzero). The list is laid out by save_draw_list(w, x, y, ids), which
    returns the entry count; the extra last row leaves. Button 2 on an entry
@@ -571,7 +571,7 @@ void func_8007816C(Controller *self)
     self->records = (struct Pickup *)-1;
     status = pad_check_card_flag_clear();
     if (status == 0) {
-        status = func_8003C5CC();
+        status = pad_probe_accessory();
     }
     if (status != 0) {
         func_8007AD84(status, self);
@@ -616,7 +616,7 @@ void func_8007816C(Controller *self)
                 return;
             }
             prev = PAD;
-            func_8003C5CC();
+            pad_probe_accessory();
             while (field_800A0318 == 0) {
                 if (PRESSED(2)) {
                     break;
@@ -632,7 +632,7 @@ void func_8007816C(Controller *self)
                 prev = PAD;
                 controller_wait(2);
             }
-            func_8003C5CC();
+            pad_probe_accessory();
             func_80078A18(ids[sel]);
         }
         draw_ui_texture(field_800B22DC, 0x3C0, 0, 0, 0);
@@ -707,7 +707,7 @@ void func_80078A18(int slot)
 }
 
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
-   polls func_8003C5CC / func_8007AD84, then (pad_check_card_flag_clear and
+   polls pad_probe_accessory / func_8007AD84, then (pad_check_card_flag_clear and
    func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
    occupied record with the largest sequence number: field_800A5FA8/difficulty,
    field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
@@ -732,7 +732,7 @@ void func_80078C40(void)
     c = controller_clone_alloc(0x100, func_80077D48);
     if (field_802C0F94 == 1) {
         do {
-            status = func_8003C5CC();
+            status = pad_probe_accessory();
         } while (status >= 2 && func_8007AD84(status, c) == 0);
         if (pad_check_card_flag_clear() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
             best = -1;
@@ -805,7 +805,7 @@ void func_80078C40(void)
                 g_stage_selector = 0;
                 stage_id = 0;
                 prev = PAD;
-                func_8003C5CC();
+                pad_probe_accessory();
                 if (func_8003C1D0() != 0) {
                     for (;;) {
                         if (PRESSED(2) || PRESSED(0x800)) {
@@ -825,10 +825,10 @@ void func_80078C40(void)
                     }
                 }
                 prev = PAD;
-                func_8003C5CC();
+                pad_probe_accessory();
                 while (field_800A0318 == 0) {
                     if (PRESSED(2) || PRESSED(0x800)) {
-                        func_8003C5CC();
+                        pad_probe_accessory();
                         break;
                     }
                     draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
@@ -1072,7 +1072,7 @@ int func_8007AF38(Controller *self)
 
 /* Two-choice prompt (as func_8007AF38, marker table 5, no 0x6FC write) over
    a six-line page. Button 2 returns 0 for choice 0; for choice 1 it returns
-   1 unless func_8003C5CC() == 2, in which case it returns func_8007B690(self). */
+   1 unless pad_probe_accessory() == 2, in which case it returns func_8007B690(self). */
 int func_8007B410(Controller *self)
 {
     int sel;
@@ -1106,7 +1106,7 @@ int func_8007B410(Controller *self)
             if (sel == 0) {
                 return 0;
             }
-            if (func_8003C5CC() != 2) {
+            if (pad_probe_accessory() != 2) {
                 return 1;
             }
             return func_8007B690(self);
@@ -1118,8 +1118,8 @@ int func_8007B410(Controller *self)
 
 /* Two-choice prompt (0x1000/0x4000 edges toggle sel) over a ten-line text
    page; writes sel and 7 to controller fields 0x6F4/0x6F8. Button 2 on
-   choice 0 returns 0 unless func_8003C5CC() == 2; on choice 1 it returns 0
-   when func_8003C6D8() == 1, or when it is 0 and func_8003C5CC() != 2.
+   choice 0 returns 0 unless pad_probe_accessory() == 2; on choice 1 it returns 0
+   when func_8003C6D8() == 1, or when it is 0 and pad_probe_accessory() != 2.
    Otherwise a 150-frame message is shown and the prompt continues. */
 int func_8007B690(Controller *self)
 {
@@ -1158,7 +1158,7 @@ int func_8007B690(Controller *self)
         if (PRESSED(2)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             if (sel == 0) {
-                if (func_8003C5CC() != 2) {
+                if (pad_probe_accessory() != 2) {
                     return 0;
                 }
                 for (n = 149; n != -1; n--) {
@@ -1174,7 +1174,7 @@ int func_8007B690(Controller *self)
                 if (status == 1) {
                     return 0;
                 }
-                if (status == 0 && func_8003C5CC() != 2) {
+                if (status == 0 && pad_probe_accessory() != 2) {
                     return 0;
                 }
                 for (n = 149; n != -1; n--) {
@@ -1192,7 +1192,7 @@ int func_8007B690(Controller *self)
     }
 }
 
-/* Returns at once when pad_check_card_flag_clear() is nonzero, or when func_8003C5CC()
+/* Returns at once when pad_check_card_flag_clear() is nonzero, or when pad_probe_accessory()
    reports 1 (also after func_8007AD84 for statuses >= 2 returning 0).
    Otherwise lists entries through func_80001C00(field_801AE688,
    field_800A6D34, names, &count) / func_8007C128 (cursor step) /
@@ -1228,7 +1228,7 @@ void func_8007BC44(void)
     prev = -1;
     g_current_controller->records = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, func_80077D48);
-    status = func_8003C5CC();
+    status = pad_probe_accessory();
     if ((status < 2 || func_8007AD84(status, c) == 0) && status == 1) {
         return;
     }

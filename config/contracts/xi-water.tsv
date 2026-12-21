@@ -1,0 +1,3 @@
+kind	identifier	source	evidence	contract
+type	WaterSpiralModel	src/water_spiral.c	docs/omega11-water.md	The Water spiral uses a 72-byte stack model at sp+18. Its raw corner arrays and colors reside in the arena. The halfword 4 at +38 supplies layer 4 at +39.
+signature	water_draw_spiral	src/water_spiral.c	docs/omega11-water.md	Class 0x15 process launched at 802ED44C. No argument words are consumed. The area is selected via 802F2E78 and no result returns to the caller.

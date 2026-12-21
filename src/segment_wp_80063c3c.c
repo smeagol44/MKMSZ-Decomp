@@ -1,10 +1,10 @@
 #include "actors.h"
-Controller *controller_find_masked(u16 type, u16 mask);
-void controller_wait(int ticks);
+extern Controller *controller_find_masked(u16 type, u16 mask);
+extern void controller_wait(int ticks);
 extern void actor_cull_outside_view(Controller *c);
 extern Controller *g_player_controller;
 
-void func_80063C3C(void)
+void cull_offscreen_enemies(void)
 {
     Controller *c;
     for (;;) {

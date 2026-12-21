@@ -2,7 +2,7 @@
 extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void);
 extern void func_8002B874(void), func_80031108(int), func_8005BB30(int);
 extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
-extern void func_8002E1FC(Controller *, short *), func_8003FD30(void);
+extern void func_8002E1FC(Controller *, short *), emit_particles_at_owner(void);
 extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern short field_802E83E0;
@@ -52,7 +52,7 @@ void func_8005B350(void)
     func_80064D08(0x14B, 2, 0, func_80064FA4());
     func_8005BC54(3U);
     controller_wait(3);
-    child = controller_clone_alloc(0x100, func_8003FD30);
+    child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 8;
     child->field684 = g_player_controller;
     func_800318E4();

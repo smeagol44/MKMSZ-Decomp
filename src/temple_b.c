@@ -127,7 +127,7 @@ extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern signed char func_80065200(int), func_800650EC(int);
-extern void func_802F0918(int);
+extern void temple_launch_five_effects(int);
 
 #define ABS(v) ((v) < 0 ? -(v) : (v))
 #define DIST(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
@@ -285,7 +285,7 @@ void func_802EFCC4(void)
             step += 0x10;
         } while (REC.field30 < top);
         pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
-        func_802F0918(id);
+        temple_launch_five_effects(id);
         g_current_controller->actor = (Actor *)1;
         g_current_controller->args[6] = 1;
         gameplay_sfx_wrapper(0x16, 0, func_800650EC(REC.field2C));

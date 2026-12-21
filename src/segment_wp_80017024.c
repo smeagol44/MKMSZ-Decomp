@@ -12,7 +12,9 @@ extern short field_802C1A8C;
 extern short field_802ECE18;
 extern short scheduler_mode;
 
-void func_80017024(void)
+/* A separate class 0x75 clone owns this transition. A loader may have
+ * finished allocating the player and HUD without ever reaching mode 7. */
+void stage_enable_gameplay(void)
 {
     field_802ECE18 = 7;
     controller_wait(8);

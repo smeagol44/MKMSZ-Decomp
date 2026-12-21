@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
 extern void animation_skip_phase(void), animation_play_secondary(u16, short), func_80031208(byte *, int, int);
-extern void func_8004CBC4(Process), func_8004D1BC(int, int, int, Actor *);
+extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Actor *);
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
 extern int wess_tag_status(int);
@@ -45,7 +45,7 @@ void func_8004B1D0(void)
     animation_advance((byte *)g_current_controller->actor);
     field_80111F98 = 0;
     g_current_controller->actor = saved;
-    func_8004CBC4(func_8004B82C);
+    launch_staged_projectile(func_8004B82C);
     animation_select_stream(1, 12);
     animation_skip_phase();
     animation_skip_phase();

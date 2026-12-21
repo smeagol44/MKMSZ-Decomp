@@ -12,7 +12,7 @@ extern int func_800719F0(short index, short kind);
 extern int view_divisor, view_scale, view_offset, field_8009A948;
 extern signed char field_802F60A0;
 
-void func_80071500(void)
+void enemy_command_interpret(void)
 {
     SlotView *slot;
     int *p;

@@ -229,7 +229,7 @@ GCC behaviour that helped, useful for other large GCC routines:
 2. Split the trial at the vector labels and work slot bodies separately with
    `tools/order_search.py`, starting with the fall loop and the distance test.
 3. For semantics, watch +0x6DC and both map pointers in a running image
-   across controller replacement and restart, as the handoff proposes. That
+   across controller replacement and restart, as PR 136 proposed. That
    is what can rule out computed stores, aliasing and stale state. The
    static census above says which values to expect at each point.
 

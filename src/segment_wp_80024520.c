@@ -4,11 +4,12 @@ extern void func_80024704(void);
 extern Actor field_8010BD20[];
 extern int D_802C0CF0;
 extern int D_801AF40C;
+/* Alias of field_8010BD20[79].next, the terminal link. */
 extern int D_80111388;
 extern short field_80111EA0;
 extern Actor *free_actors;
 
-void func_80024520(void)
+void actor_pool_reset(void)
 {
     int i;
     func_800246D4();

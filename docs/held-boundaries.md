@@ -1,8 +1,10 @@
 # Three historical global boundary holds
 
 [Omega VIII](omega8-gameplay.md) adds independent PS1 evidence for
-80026B70 and its successor. The other two entries remain held. The
-following diagnostic records the original review.
+80026B70 and its successor. [Omega X](omega10-effects.md#global-8005d9ec8005da5c)
+corroborates 8005D9EC. [Omega XI](omega11-process.md#particle-contracts-and-the-last-held-global-boundary)
+adds the paired neighborhoods and descriptor evidence for 8003A2E4.
+The following diagnostic records the original review.
 
 ## Mark’s stock-ROM diagnostic
 

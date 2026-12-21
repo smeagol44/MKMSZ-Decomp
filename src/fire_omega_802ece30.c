@@ -19,7 +19,7 @@ extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
-extern void func_802EDCE0(void), func_802EE210(void), fire_scan_scene_triggers(void);
+extern void func_802EDCE0(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
 extern void func_802EF930(void), func_802EEF98(void), func_802EF538(void);
 extern void func_802EFB68(void), func_802F02A8(void), fire_cycle_trigger_effects(void);
 extern u32 arena_bump_alloc(u32);
@@ -134,7 +134,7 @@ void fire_setup_stage_processes(void)
     g_current_controller->arg0 = (int)field_802F1738;
     controller_clone_alloc(0x1D, func_802EDCE0);
     g_current_controller->arg0 = (int)field_802F1768;
-    controller_clone_alloc(0x1E, func_802EE210);
+    controller_clone_alloc(0x1E, fire_launch_award_motion);
     controller_clone_alloc(0x1F, fire_scan_scene_triggers);
     controller_clone_alloc(0x20, view_blend_process);
     controller_clone_alloc(0x21, func_802EF930);

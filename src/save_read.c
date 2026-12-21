@@ -8,7 +8,7 @@ int func_8003C2E8(SaveBuffer *data)
     u32 sum;
 
     if (!D_800A0314) {
-        status = func_8003C5CC();
+        status = pad_probe_accessory();
         if (status) return status;
     }
     for (;;) {
