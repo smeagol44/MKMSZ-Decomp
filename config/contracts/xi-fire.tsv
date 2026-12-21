@@ -1,0 +1,6 @@
+kind	identifier	source	evidence	contract
+type	GeometryLists	src/fire_geometry.c	docs/omega11-fire.md	Fire supplies 12-byte triples of o32 list addresses. A zero first word terminates the table.
+field	GeometryLists.regions	src/fire_geometry.c	docs/omega11-fire.md	Word +0 becomes controller +700. Signed halfword indices select 0x48-byte scene objects until −1.
+field	GeometryLists.floors	src/fire_geometry.c	docs/omega11-fire.md	Word +4 becomes controller +704. Signed halfword indices select 0xB8-byte floors until −1. The award child has an empty list.
+field	GeometryLists.walls	src/fire_geometry.c	docs/omega11-fire.md	Word +8 becomes controller +708. Signed halfword indices select 0x3C-byte walls until −1.
+signature	fire_launch_award_motion	src/fire_geometry.c	docs/omega11-fire.md	Fire class 0x1E process with no C parameters or result. Setup passes the list table in current controller +6F4.

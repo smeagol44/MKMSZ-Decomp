@@ -2197,3 +2197,4 @@ start	end	unit	name	status	compiler	scope
 80009420	80009490	controller_decisions	decision_test_phase_magnitude	match	gcc	global
 8003C5CC	8003C6D8	pad_accessory	pad_probe_accessory	match	gcc	global
 8003A2E4	8003A2F0	segment_8003_b	func_8003A2E4	match	gcc	global
+802EE210	802EE34C	fire_geometry	fire_launch_award_motion	match	gcc	overlay_fire
