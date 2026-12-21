@@ -192,7 +192,7 @@ def attempt(job):
             ("spill", "", ["--no-stack-spill", "--no-unk-inference"]),
             (
                 "fields",
-                context(symbolic, labels, "src/actors.h"),
+                context(symbolic, labels, "src/n64/include/actors.h"),
                 ["--no-stack-spill", "--no-switches"],
             ),
         ]:

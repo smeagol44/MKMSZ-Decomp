@@ -1,5 +1,20 @@
 # Absolute Zero
 
+## Repository changes
+
+Read [source ownership](docs/architecture.md) and the [documentation index](docs/README.md).
+Resolve N64 code through `config/functions.tsv` by scope and start, then
+`tools/source_tree.py` by unique unit stem. Follow the resident, overlay,
+multi-scope and include layout under `src/n64/`. Keep path moves separate
+from grouping. Preserve profiles and digests, verify every peer and check
+host tools, evidence links and fixtures. Run `python3 tools/source_tree.py`.
+Use [the build checks](docs/targets.md) with a retained baseline for source changes.
+
+Use [domain probes](tools/traces/README.md), the corresponding test package
+and the [campaign archive](docs/README.md#campaign-archive). Keep original
+media, derived assets and generated builds out of Git. Preserve the separate
+PS1 and host workflows. Submit changes for independent review.
+
 ## Omega campaigns
 
 Read [the Omega handoff](docs/omega-handoff.md) at intake. At the conclusion of every Omega campaign, update it in the closing PR, including research-only campaigns and early stops. Link the report, record what changed the next decision and leave a concrete restart point. Keep proposed work distinct from merged `main`.

@@ -1,4 +1,4 @@
 kind	identifier	source	evidence	contract
-signature	can_freeze_on_contact	src/segment_wp_8005a9ac.c	tools/trace_fire_freeze.py	HP descriptor condition at 800B1088 takes its input from the player and XP globals and returns a decision code.
-signature	can_launch_ice_blast	src/segment_wp_8004a304.c	tools/trace_fire_freeze.py	LP descriptor condition at 800B0F40 uses current state and returns a decision code without consumed arguments.
-signature	launch_staged_projectile	src/segment_wp_8004cbc4.c	tools/trace_fire_freeze.py	Receives the projectile process entry. Publishes the actor and target references on the child with no consumed return value.
+signature	can_freeze_on_contact	src/n64/resident/combat/freeze_contact.c	tools/traces/stages/trace_fire_freeze.py	HP descriptor condition at 800B1088 takes its input from the player and XP globals and returns a decision code.
+signature	can_launch_ice_blast	src/n64/resident/combat/segment_wp_8004a304.c	tools/traces/stages/trace_fire_freeze.py	LP descriptor condition at 800B0F40 uses current state and returns a decision code without consumed arguments.
+signature	launch_staged_projectile	src/n64/resident/combat/segment_wp_8004cbc4.c	tools/traces/stages/trace_fire_freeze.py	Receives the projectile process entry. Publishes the actor and target references on the child with no consumed return value.

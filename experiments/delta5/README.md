@@ -6,13 +6,13 @@ root with the research dependencies and the clean USA Rev. 0 ROM in
 [#118](https://github.com/smeagol44/MKMSZ-Decomp/pull/118) and
 [#122](https://github.com/smeagol44/MKMSZ-Decomp/pull/122) that still
 carry evidence absent from `main`. Every other candidate in those PRs is
-now maintained C. See the [disposition report](../../docs/delta5.md).
+now maintained C. See the [disposition report](../../docs/campaigns/delta/delta5.md).
 
 ## Water signed wait
 
 [water_wait.py](water_wait.py) is #118's `experiments/omega7-water/check.py`
 unchanged apart from its docstring. It is the counterexample cited by
-[the Water selector-six match](../../docs/omega10-water.md#why-the-first-clone-has-a-slot).
+[the Water selector-six match](../../docs/campaigns/omega/10/omega10-water.md#why-the-first-clone-has-a-slot).
 
 ```sh
 PYTHONPATH=tools python3 experiments/delta5/water_wait.py "$ROM"
@@ -51,7 +51,7 @@ process-local static layout at 800BC9C8 and compares all 292 bytes. It
 changes no manifest or IDO placement table. A byte read of the record
 key at +1 settles the equality operand order.
 
-**Keep it in assembly.** [Registration](../../docs/omega8-api.md)
+**Keep it in assembly.** [Registration](../../docs/campaigns/omega/08/omega8-api.md)
 stores the target word but leaves the record inactive, and no producer
 of an active record with a compatible callable target is known. The
 isolated match proves neither the record view nor the signature. The

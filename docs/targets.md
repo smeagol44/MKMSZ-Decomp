@@ -28,7 +28,7 @@ For comparisons across revisions copy the earlier verified
 as `PREVIOUS` to `make n64-check`. Without it the final comparison uses
 the same-run mixed snapshot. A zero delta in this mode checks within-run
 consistency only. Use `make test` separately for the media-free regression
-suite. See [the reproduction protocol](omega2.md#checks).
+suite. See [the reproduction protocol](campaigns/omega/02/omega2.md#checks).
 
 ## Retained reports and Omega VI
 
@@ -43,6 +43,9 @@ current manifest prefix and its exact digests. Later additions are allowed.
 It detects changed scopes, lengths, compiler assignments and digests
 before compilation. It cannot establish that the saved
 prefix is complete without an independent record of the starting point.
+A prior unit key can advance only through a [reviewed migration](architecture.md#add-or-move-an-n64-unit)
+with the same scoped start and linked digest. New reports keep the actual
+current keys. Use identical inputs for the two within-tree comparisons.
 
 For a comparison against merged Omega V, retain an unmodified copy of
 `build/functions-O2.json` from the verified c4710c7 checkout. Both builds

@@ -1,5 +1,5 @@
 -- Absolute Zero | MKMSZ N64 USA Rev 0 and PS1 SLUS-00476 | BizHawk Lua Console
--- Read-only cadence log, one CSV line per emulated frame. See docs/prism2-runtime.md.
+-- Read-only cadence log, one CSV line per emulated frame. See docs/campaigns/prism/prism2-runtime.md.
 -- Never writes memory, presses buttons, loads states or changes speed.
 local FRAMES = 6000        -- lines to record, then stop
 local OUTPUT = "cadence"   -- file name stem, created beside EmuHawk

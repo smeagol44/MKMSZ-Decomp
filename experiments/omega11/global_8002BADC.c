@@ -2,7 +2,7 @@
  * 8002BADC. Field meanings, geometry and caller contracts remain under
  * review. The two COLD_EFFECT requests can yield zero. Model the guest
  * store attempts, including the first path's final branch delay slot.
- * See docs/omega13-collision.md for differential checks and limits. */
+ * See docs/campaigns/omega/13/omega13-collision.md for differential checks and limits. */
 #include "action_calls.h"
 #include "matrix_ops.h"
 #include "target_access.h"

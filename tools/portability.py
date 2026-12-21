@@ -8,14 +8,14 @@ from pathlib import Path
 import subprocess
 
 FLAGS = [
-    "-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc", "-fsyntax-only",
+    "-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc/n64/include", "-Isrc", "-fsyntax-only",
     "-fdiagnostics-format=json", "-Wcast-align=strict", "-Wstrict-prototypes",
     "-Wpointer-arith", "-Wshift-negative-value", "-Wcast-function-type",
     "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wreturn-type",
 ]
 # GCC 14 rejects these C99 violations by default. Older GCC only warns, so the
 # rejected-unit count depended on the compiler release. Request them explicitly
-# when supported. On GCC 14 this changes nothing. Delta IV, docs/delta4.md.
+# when supported. On GCC 14 this changes nothing. Delta IV, docs/campaigns/delta/delta4.md.
 STRICT_C = [
     "-Werror=implicit-function-declaration", "-Werror=int-conversion",
     "-Werror=incompatible-pointer-types", "-Werror=implicit-int",

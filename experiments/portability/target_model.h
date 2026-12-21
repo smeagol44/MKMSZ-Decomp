@@ -5,7 +5,7 @@
  * a host pointer, so a stored word keeps its exact value on 32- and 64-bit
  * hosts. Every access is bounds-checked. An address outside the modeled
  * segment is reported, never dereferenced, because no host behavior can stand
- * in for an unestablished target outcome. See docs/delta4.md. */
+ * in for an unestablished target outcome. See docs/campaigns/delta/delta4.md. */
 #ifndef DELTA4_TARGET_MODEL_H
 #define DELTA4_TARGET_MODEL_H
 

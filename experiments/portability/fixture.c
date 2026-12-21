@@ -5,7 +5,7 @@
  * word that stores a target pointer, one that stores a target function
  * address, a packed flag word and an odd-aligned byte stream. Each scenario
  * prints `key value` lines. The runner decodes the same image independently
- * in Python and compares every line. See docs/delta4.md. */
+ * in Python and compares every line. See docs/campaigns/delta/delta4.md. */
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>

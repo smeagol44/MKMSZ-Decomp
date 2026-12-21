@@ -13,6 +13,8 @@ import subprocess
 import sys
 import urllib.request
 
+from source_tree import validate as validate_sources
+
 import progress_dashboard as dashboard
 import progress_treemap as treemap
 import semantics
@@ -201,7 +203,7 @@ def constraints(index):
 def inventory(manifest):
     files = set(git("ls-files", "--", "src").splitlines())
     units = Counter(r["unit"] for r in manifest)
-    require(all(f"src/{unit}.c" in files for unit in units), "missing source path")
+    validate_sources(manifest, (Path(p) for p in files if p.endswith(".c")))
     names = sum(bool(re.fullmatch(r"func_[0-9a-fA-F]{8}", r["name"])) for r in manifest)
     return dict(files=sum(p.endswith(".c") for p in files), headers=sum(p.endswith(".h") for p in files),
                 units=len(units), single=sum(n == 1 for n in units.values()), address=names)
@@ -232,6 +234,12 @@ def holds(remaining):
     notes = ast.literal_eval(assignment.value)
     details = json.loads((SITE / "records/trials.json").read_text())
     result = []
+    reports = {}
+    for path in Path("docs/campaigns").rglob("*.md"):
+        if path.name == "README.md":
+            continue
+        require(path.stem not in reports, f"ambiguous campaign report {path.stem}")
+        reports[path.stem] = path.as_posix()
     for (scope, addr), note in notes.items():
         reason, report = note.split(":")
         require(re.fullmatch(r"[\w+-]+", reason) and re.fullmatch(r"[\w-]+", report), "invalid note")
@@ -241,7 +249,9 @@ def holds(remaining):
             if size is not None:
                 require(size > 0 and any(lo <= a and a + size <= hi for lo, hi in remaining[scope]),
                         "trial overlaps reviewed range")
-            result.append(dict(scope=scope, address=addr, reason=reason, report=report, size=size))
+            require(report in reports or report == "PR89", f"missing campaign report {report}")
+            result.append(dict(scope=scope, address=addr, reason=reason, report=report,
+                               path=reports.get(report), size=size))
     return result
 
 
@@ -348,7 +358,7 @@ def receipts():
         for row in data[name]:
             require(len(row) == length and all(isinstance(x, str) for x in row), "research record")
             paths.append(row[-1])
-    require(all(re.fullmatch(r"(docs|ps1)/[\w-]+\.md", p) and Path(p).is_file() for p in paths),
+    require(all(re.fullmatch(r"(docs|ps1)/(?:[\w-]+/)*[\w-]+\.md", p) and Path(p).is_file() for p in paths),
             "unknown evidence link")
     return data
 

@@ -1,7 +1,7 @@
 /* Task 14 research reconstruction of global 80025ED4 (3,228 bytes). NOT MATCHING:
  * exact length, 81 of 807 words differ (82 workbench edits, built with -g).
  * Control flow, accesses and call order follow the stock N64 code; PS1 resident
- * 80035C4C (SLUS-00476) was used only as a structural lead. See docs/task14.md.
+ * 80035C4C (SLUS-00476) was used only as a structural lead. See docs/campaigns/tasks/task14.md.
  *
  * Check: python3 tools/workbench.py check global 80025ED4 80026B70 \
  *            experiments/task14/global_80025ED4.c --debug --ld experiments/task14/links.ld
@@ -14,7 +14,7 @@ extern int stage_id;
 extern int field_802C1884, field_802909EC, field_80111E20;
 extern void func_80025E48(void);
 
-/* Element of the 0xB8-byte array at D_800C2568 (see src/segment_wp_80027d50.c).
+/* Element of the 0xB8-byte array at D_800C2568 (see src/n64/resident/world/segment_wp_80027d50.c).
  * Only the observed fields are named; the point count bound is not known. */
 typedef struct { short dx, dy; int pad; } FloorPoint;
 typedef struct {

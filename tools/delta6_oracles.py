@@ -5,7 +5,7 @@ print. Where an earlier campaign already wrote a pure model, the oracle runs
 that model's own source text: `established()` extracts the named definitions
 from the tool with `ast` and executes only them, so the Unicorn and ROM
 imports of those tools are never needed. Everything else is written here from
-the contract stated in docs/delta6.md. No game code, ROM or media is read.
+the contract stated in docs/campaigns/delta/delta6.md. No game code, ROM or media is read.
 """
 
 import ast
@@ -616,8 +616,8 @@ def float_probe(pointer_bits):
 # ---------------------------------------------------------------------------
 # production_probe.c (unmodified src/ units on a host)
 
-PRODUCTION_UNITS = ("src/engine_math.c", "src/segment_wp_80015ea4.c", "src/segment_wp_80015f80.c",
-                    "src/random_threshold.c", "src/vector_root.c")
+PRODUCTION_UNITS = ("src/n64/resident/math/engine_math.c", "src/n64/resident/math/segment_wp_80015ea4.c", "src/n64/resident/math/segment_wp_80015f80.c",
+                    "src/n64/resident/math/random_threshold.c", "src/n64/resident/math/vector_root.c")
 PRODUCTION_FUNCTIONS = ("random_seed", "random_word", "random_spread", "random_step", "random_uniform",
                         "random_permille", "vector_length_estimate")
 

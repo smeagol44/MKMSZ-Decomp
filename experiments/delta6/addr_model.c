@@ -13,7 +13,7 @@
  *       depend on where the host put the objects, so the runner records
  *       them as hazard lines and does not compare them with the oracle.
  *
- * The contract (docs/delta6.md section 1): a reference must name the start
+ * The contract (docs/campaigns/delta/delta6.md section 1): a reference must name the start
  * of a live object, inside the segment, 4-byte aligned. Anything else is a
  * counted fault and is never dereferenced. Stored words survive a round trip
  * unchanged, including words that do not resolve. No game data is used.

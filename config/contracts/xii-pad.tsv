@@ -1,10 +1,10 @@
 kind	identifier	source	evidence	contract
-type	PadPif	src/pad_pif.h	docs/omega12-pad.md	The same 64-byte transfer buffer is cleared as sixteen words and traversed as eight-byte channel records.
-type	PadRead	src/pad_pif.h	docs/omega12-pad.md	Poll record with a four-byte command prefix followed by four bytes for buttons and stick axes.
-type	PadStatus	src/pad_pif.h	docs/omega12-pad.md	Status record with a four-byte command prefix followed by two type bytes, status and a spare byte.
-field	PadQuery.type	src/pad_query.h	docs/omega12-pad.md	The parser assembles the low reply byte first and leaves this halfword untouched on a port error.
-field	PadStatus.incoming	src/pad_pif.h	docs/omega12-pad.md	Byte two carries the requested response length and its high two bits supply the port error in a reply.
-field	PadRead.buttons	src/pad_pif.h	docs/omega12-pad.md	The poll initializes this halfword to all ones. The pad data reader copies it from offset four on success.
-field	ViPrefix.address	src/io_8008A850.c	docs/omega12-pad.md	Swap submission writes the pending address at offset four and the frame tick reads the corresponding field of the current context.
-signature	pad_begin_read	src/io_8008B220.c	docs/omega12-pad.md	Both callers pass the shared input queue. The signed SI read result survives release, though neither caller consumes it.
-signature	pad_unpack_status	src/io_8008B600.c	docs/omega12-pad.md	Write a response mask through the first argument and four-byte records through the second.
+type	PadPif	src/n64/include/pad_pif.h	docs/campaigns/omega/12/omega12-pad.md	The same 64-byte transfer buffer is cleared as sixteen words and traversed as eight-byte channel records.
+type	PadRead	src/n64/include/pad_pif.h	docs/campaigns/omega/12/omega12-pad.md	Poll record with a four-byte command prefix followed by four bytes for buttons and stick axes.
+type	PadStatus	src/n64/include/pad_pif.h	docs/campaigns/omega/12/omega12-pad.md	Status record with a four-byte command prefix followed by two type bytes, status and a spare byte.
+field	PadQuery.type	src/n64/include/pad_query.h	docs/campaigns/omega/12/omega12-pad.md	The parser assembles the low reply byte first and leaves this halfword untouched on a port error.
+field	PadStatus.incoming	src/n64/include/pad_pif.h	docs/campaigns/omega/12/omega12-pad.md	Byte two carries the requested response length and its high two bits supply the port error in a reply.
+field	PadRead.buttons	src/n64/include/pad_pif.h	docs/campaigns/omega/12/omega12-pad.md	The poll initializes this halfword to all ones. The pad data reader copies it from offset four on success.
+field	ViPrefix.address	src/n64/resident/platform/io_8008A850.c	docs/campaigns/omega/12/omega12-pad.md	Swap submission writes the pending address at offset four and the frame tick reads the corresponding field of the current context.
+signature	pad_begin_read	src/n64/resident/platform/io_8008B220.c	docs/campaigns/omega/12/omega12-pad.md	Both callers pass the shared input queue. The signed SI read result survives release, though neither caller consumes it.
+signature	pad_unpack_status	src/n64/resident/platform/io_8008B600.c	docs/campaigns/omega/12/omega12-pad.md	Write a response mask through the first argument and four-byte records through the second.

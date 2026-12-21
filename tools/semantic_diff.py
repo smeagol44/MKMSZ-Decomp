@@ -9,6 +9,8 @@ from contextlib import chdir
 from pathlib import Path
 import re
 
+from source_tree import regrouped, source as unit_source, unit_migrations
+
 from pycparser import c_ast as ast, c_generator, c_parser
 
 from layout import require, rows
@@ -30,7 +32,7 @@ def definitions(root):
                 group[r["name"]] = r
         parser, generator = c_parser.CParser(), c_generator.CGenerator()
         for unit, pending in sorted(units.items()):
-            for node in parse(Path("src", unit+".c"), parser).ext:
+            for node in parse(unit_source(unit), parser).ext:
                 if not isinstance(node, ast.FuncDef) or node.decl.name not in pending:
                     continue
                 r = pending.pop(node.decl.name)
@@ -43,6 +45,7 @@ def definitions(root):
 
 def compare(before, after, changes):
     """Count each definition once, even across several rounds of edits."""
+    units = unit_migrations()
     require(before.keys() == after.keys(), "the set of exact functions changed")
     # Reconcile identifiers, never literals. A declaration or call site
     # that merely follows a renamed function does not earn body credit.
@@ -58,6 +61,7 @@ def compare(before, after, changes):
     result = {}
     for key, (old, expected, original) in before.items():
         current, actual, text = after[key]
+        old = regrouped(old, current, expected, units)
         changed = old["name"] != current["name"]
         if changed:
             require(key in changes, f"missing migration {key}")

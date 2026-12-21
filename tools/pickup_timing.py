@@ -14,7 +14,7 @@ from unicorn.mips_const import (
 from behavior import Machine, RETURN
 from layout import digest, read_rom, require, rows
 from ports import load_ps
-from trace_pickups import ACTOR, BANK, CTRL, HERO, INPUT, PLAYER, RECORD
+from traces.inventory.trace_pickups import ACTOR, BANK, CTRL, HERO, INPUT, PLAYER, RECORD
 
 
 @dataclass(frozen=True)

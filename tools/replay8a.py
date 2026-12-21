@@ -77,7 +77,7 @@ def replay(root, args):
 
     old = measure("tools/promote.py")
     for h in ("actors.h", "action_view.h", "sequence.h"):
-        shutil.copyfile(Path("src") / h, root / "src" / h)
+        shutil.copyfile(Path("src/n64/include") / h, root / "src" / h)
     new = measure(Path("tools/promote.py").resolve())
     dest = OUT / REVIEW.name
     ledger(plan, old, new, dest)

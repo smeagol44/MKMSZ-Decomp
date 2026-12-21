@@ -16,6 +16,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from source_tree import source as unit_source
+
 sys.path.insert(0, str(Path(__file__).parent))
 from layout import layout, read_rom  # noqa: E402
 from native import CROSS, records, symbols_for  # noqa: E402
@@ -73,8 +75,8 @@ def main():
         ld=CROSS + "ld", objcopy=CROSS + "objcopy", script=script, wrap=out / "wrap.py",
         size=end - start, unit_flags=" ".join(UNIT_FLAGS.get(row["unit"], ()))))
     os.chmod(out / "compile.sh", 0o755)
-    src = Path(a.src or f"src/{row['unit']}.c")
-    base = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc", str(src)],
+    src = Path(a.src) if a.src else unit_source(row["unit"])
+    base = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", str(src)],
                           check=True, capture_output=True, text=True).stdout
     (out / "base.c").write_text(base)
     (out / "settings.toml").write_text(f'func_name = "{a.name}"\ncompiler_type = "gcc"\n')

@@ -3,9 +3,9 @@
  * against independent Python oracles (tools/delta6.py).
  *
  *   mips   fixed-width MIPS arithmetic (wrap, shift masks, mult/div HI and LO)
- *   rng    the shared random generator (Sigma, docs/sigma.md)
+ *   rng    the shared random generator (Sigma, docs/campaigns/sigma/sigma.md)
  *   wait   dispatcher waits, phase rounding, rate timer, latency (Prism I)
- *   root   vector_length_estimate (Omega, docs/omega-vector-root.md)
+ *   root   vector_length_estimate (Omega, docs/campaigns/omega/01/omega-vector-root.md)
  *   endian byte-assembled big-endian access and an explicit record codec
  *   pool   synthetic object lifetime: handles, generations, allocation order
  *

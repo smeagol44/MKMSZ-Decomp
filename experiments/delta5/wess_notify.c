@@ -1,6 +1,6 @@
 /* Trial only, preserved from PR #122. Producer and callback signature
    unproven. Not a production implementation. See README.md. */
-#include "../../src/audio_events.h"
+#include "../../src/n64/include/audio_events.h"
 
 typedef struct {
     unsigned char active, key;

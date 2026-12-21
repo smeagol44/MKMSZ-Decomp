@@ -6,6 +6,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from source_tree import source as unit_source
+
 from elftools.elf.elffile import ELFFile
 
 import native
@@ -42,7 +44,7 @@ def panel(rom):
         results = {}
         for compiler, source in [
             ("gcc", dict(native.compile_unit(unit, "-O2"))[name]),
-            ("ido", Path("src") / (unit + ".c")),
+            ("ido", unit_source(unit)),
         ]:
             if compiler == "ido" and len(group) > 1:
                 code = native.ido_unit(group, rows, "-O2")[name]

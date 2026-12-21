@@ -17,7 +17,7 @@ from unicorn.mips_const import (
 
 from behavior import Machine
 from engine_contracts import ARGS, CURRENT, FREE_CONTROLLER, Probe, RETURN, STACK, STRIDE, phys
-from trace_geometry_sound import payload
+from traces.audio.trace_geometry_sound import payload
 from layout import layout, read_rom, require
 
 GHIDRA = Path(__file__).resolve().parents[1] / "ps1" / "ghidra"

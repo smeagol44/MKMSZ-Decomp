@@ -1,45 +1,55 @@
 # Next assignments
 
+## Maintaining the Atlas layout
+
+Use [source ownership](architecture.md) when selecting a unit. First resolve
+a new candidate through its scoped peers and compiler profile. Group further
+only when that removes a real maintenance problem. Keep the six multi-scope
+units intact until each bank can be independently relinked. Follow the
+[Delta VI](campaigns/delta/delta6.md) host fixtures and
+[Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
+shared implementation. The matching priorities below remain open.
+
 ## After Omega XIII and Sigma
 
-Start from the [handoff](omega-handoff.md), [campaign evidence](omega13.md),
-[Sigma's decision-engine findings](sigma.md) and the disposition of the
-[individual target accesses](omega12-low-access.md).
+Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/13/omega13.md),
+[Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
+[individual target accesses](campaigns/omega/12/omega12-low-access.md).
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
-1. **Paired collision loops.** Reproduce [8002BADC](omega13-collision.md).
+1. **Paired collision loops.** Reproduce [8002BADC](campaigns/omega/13/omega13-collision.md).
    Investigate the lifetime of the translation base and the fourth through
    seventh vertex addresses before register allocation. Preserve both
    directions, the 108 calls and the two distinct failure schedules.
    Sigma found only two direct callers, both in the `8002BA04` wrapper.
    Test the 3 query sites (a1 = 1) as well as the 70 contact sites.
-2. **Live actor demand.** Connect the [script interpreter](omega13-animation.md)
-   to [Earth and Temple creation](omega13-stages.md), the [attachment
-   waits](omega13-lifetime.md) and [resource handoff](omega13-companions.md).
+2. **Live actor demand.** Connect the [script interpreter](campaigns/omega/13/omega13-animation.md)
+   to [Earth and Temple creation](campaigns/omega/13/omega13-stages.md), the [attachment
+   waits](campaigns/omega/13/omega13-lifetime.md) and [resource handoff](campaigns/omega/13/omega13-companions.md).
    Measure generation changes at the allocation site and at every later use.
    Investigate ordinary stock reachability before lifting a hold.
-3. **Independent observations.** Check [reverse pose wrap](omega13-collision.md)
-   with naturally produced velocities. For [nested pause](omega11-bizhawk.md)
+3. **Independent observations.** Check [reverse pose wrap](campaigns/omega/13/omega13-collision.md)
+   with naturally produced velocities. For [nested pause](campaigns/omega/11/omega11-bizhawk.md)
    capture the actual interrupt and input queue order. Keep the forced
    timing and slot-reuse controls separate.
 4. **Semantic follow-ups.** Pair the PS1 decision engine from the
-   [random routines](sigma.md#shared-random-generator-engine-math). Identify
+   [random routines](campaigns/sigma/sigma.md#shared-random-generator-engine-math). Identify
    move table 8009FB08 and the callees behind Sigma's 80 partial rows.
 
 Older assignments and counts below describe their respective snapshots.
 
 ## After Omega V
 
-Use the [Omega VI gap audit](omega6.md) to select N64 work from the current census. Keep prior holds and reservations in force.
+Use the [Omega VI gap audit](campaigns/omega/06/omega6.md) to select N64 work from the current census. Keep prior holds and reservations in force.
 
 ## After Task 10
 
-Preserve 1,615 digests and all three builds. See [switch recovery](task10-switches.md) and [Wind scheduling](task10-wind.md). Start with Bridge 802ED888 and Water 802EDC0C, then verify the multi-vector cases. Keep the unbounded 80028FA4 dispatch separate.
+Preserve 1,615 digests and all three builds. See [switch recovery](campaigns/tasks/task10-switches.md) and [Wind scheduling](campaigns/tasks/task10-wind.md). Start with Bridge 802ED888 and Water 802EDC0C, then verify the multi-vector cases. Keep the unbounded 80028FA4 dispatch separate.
 
 ## Historical assignments through Task 8
 
-Start with [Task 8A](task8a.md). Preserve all 989 digests and all three builds. The earlier assignments below remain as historical context.
+Start with [Task 8A](campaigns/tasks/task8a.md). Preserve all 989 digests and all three builds. The earlier assignments below remain as historical context.
 
 * Review the [85 held rewrites](../experiments/task8a_review.tsv) with new independent evidence. Focus on 80026B70, 8003A2E4 and 8005D9EC, then the unreferenced IDO leaves. Keep the SDK hold at 8008FB70 until its call contract is understood.
 * Extend the [144-case diagnostics](../experiments/task8a_unlinked.tsv) with register liveness across merges, ambiguous stack widths and placement of read-only jump tables. Keep these trials separate from maintained coverage.
@@ -61,23 +71,23 @@ Work on stack location recovery and switch parsing in the 144 unlinked frozen ca
 
 ## 4. Improve ownership and data
 
-Trace writers to the action slots and audio hook, then extend the other indirect call sites. Investigate unresolved SDK relocations across object boundaries and explain the post-RSP gap. Verify package contents against independent readers. Respect overlapping bank VMAs, the Fortress interior labels and the shared 380-byte tail. Follow the [manual protocol](runtime.md) for any authorized runtime work.
+Trace writers to the action slots and audio hook, then extend the other indirect call sites. Investigate unresolved SDK relocations across object boundaries and explain the post-RSP gap. Verify package contents against independent readers. Respect overlapping bank VMAs, the Fortress interior labels and the shared 380-byte tail. Follow the [manual protocol](research/runtime.md) for any authorized runtime work.
 
 ## Workflow for one function
 
 1. Verify the clean baseline and identify scope, start and exclusive end from independent evidence. Check the local Ghidra report for context. Use `python tools/draft.py "$ROM" ../m2c global 0x80075320 0x50` to inspect a current example. Treat generated types as guesses. The scratch assembly is regenerated from original words.
-2. Write reviewable C under src/. Add a row in config/functions.tsv. Begin with status nonmatch, a unique C label, and a compiler. Add only necessary linkage labels to config/symbols.ld or config/overlay_STAGE.ld. All functions in a GCC unit use the same flags. Use one function per exploratory IDO unit. Contiguous exact IDO functions can share a source file when their linked symbol boundaries agree at O2. The ELF uses the first symbol name. New data-emitting translation units need explicit placement support.
+2. Write reviewable C in the owning `src/n64/` directory. Add a row in config/functions.tsv. Begin with status nonmatch, a unique C label, and a compiler. Add only necessary linkage labels to config/symbols.ld or config/overlay_STAGE.ld. All functions in a GCC unit use the same flags. Use one function per exploratory IDO unit. Contiguous exact IDO functions can share a source file when their linked symbol boundaries agree at O2. The ELF uses the first symbol name. New data-emitting translation units need explicit placement support.
 3. Run `make matrix`. Check emitted length, first differing word offset, ELF relocations and control flow. Inspect build/c/NAME.elf immediately after the chosen optimization build. The matrix ends at O3. Run `make mixed` to return to O2.
 4. After exact comparison change the status to match. Confirm the linked hash against the original slice, then add the SHA-256 and scope/name to config/matches.sha256. Run `make census` and inspect changes to build/census.json against config/census.json. Update the snapshot only after explaining the differences. Run `make test verify`, `python tools/units.py` and `python tools/progress.py --census` and update the measurements. Reserve `make audit` and `make traces` for authorized emulation. CI compares compiled hashes with these reviewed records. Only a local build with the original ROM can establish full identity.
 5. Commit code, tooling and evidence only. Review the staged file list before opening the PR. Keep generated assets and private metadata external.
 
 ## Midway follow-up
 
-Preserve the [697 matches](midway.md). Start with the seven constant restarts in global 80008EC4. Recover the conditional saved-entry writes before factoring each restart. Compare linked words and frame size. Expand recognition of register-held targets only with predecessor and delay-slot checks. Keep the historical Task 6 reports frozen.
+Preserve the [697 matches](research/midway.md). Start with the seven constant restarts in global 80008EC4. Recover the conditional saved-entry writes before factoring each restart. Compare linked words and frame size. Expand recognition of register-held targets only with predecessor and delay-slot checks. Keep the historical Task 6 reports frozen.
 
 ## After Task 7
 
-Read [Task 7](task7.md) and keep all 887 digests. Next steps:
+Read [Task 7](campaigns/tasks/task7.md) and keep all 887 digests. Next steps:
 
 * Retry the 43 drafts that did not rewrite with promote.py, then the 59 IDO drafts.
 * Confirm boundaries for the 86 weak or open-review rewrites.
@@ -87,9 +97,9 @@ Read [Task 7](task7.md) and keep all 887 digests. Next steps:
 
 ## Proposed Task 8B follow-up
 
-This is a proposal for continuing Task 8B. It does not change project-wide scheduling or assignments. Read [Task 8B](task8b/README.md) and keep all 1,053 digests. Follow-up rounds of this task would use at most two concurrent workers. Proposed next steps:
+This is a proposal for continuing Task 8B. It does not change project-wide scheduling or assignments. Read [Task 8B](campaigns/tasks/task8b/README.md) and keep all 1,053 digests. Follow-up rounds of this task would use at most two concurrent workers. Proposed next steps:
 
-* Finish fortress 802ED6FC (110 edits). Wind 802F2DA8 is now [exact](task10-wind.md).
+* Finish fortress 802ED6FC (110 edits). Wind 802F2DA8 is now [exact](campaigns/tasks/task10-wind.md).
 * The remaining wind roots of 1 to 4 KiB (802EE9FC, 802EFEC8) and the 1,012-byte handler 802EF774 use jump tables. They wait for rodata placement.
 * Take the largest untouched roots next: 8002BADC, 80028F3C, 80012E04, 8005BFB0, 80036964 and 8001205C, then the fire, bridge and water overlays.
 * Add rodata placement for jump tables. The 23 large roots that use one become candidates. Rodata placement alone does not guarantee they match.

@@ -37,18 +37,14 @@ from pathlib import Path
 
 import rabbitizer as rz
 
-# draft.export's text depends on these global settings. Pin rabbitizer's defaults so that
-# export and verify regenerate identical text whatever else a process imported.
-rz.config.regNames_namedRegisters = True
-rz.config.pseudos_enablePseudos = True
-
-import native  # noqa: E402
-from benchmark import POINTERS, SIGNATURES, recover  # noqa: E402
-from draft import export as export_asm  # noqa: E402
-from frontier import shape  # noqa: E402
-from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows  # noqa: E402
-from tune import distance, frame_size  # noqa: E402
-from verify_growth import check_digests, protect_input, validate_rows  # noqa: E402
+import draft
+import native
+from benchmark import POINTERS, SIGNATURES, recover
+from frontier import shape
+from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows
+from source_tree import create_unit, has_unit, source as unit_source
+from tune import distance, frame_size
+from verify_growth import check_digests, protect_input, validate_rows
 
 FORMAT = 2
 GCC_DEBUG = "gcc2 -g"
@@ -56,7 +52,7 @@ MAINTAINED = {"gcc2": "gcc", GCC_DEBUG: "gcc", "ido2": "ido"}
 LIBRARY = (0x8007CBD0, BASE)  # scale.py: IDO first inside the resident library area
 LARGE = 512                   # larger functions are assigned elsewhere (Task 6/7 large-function work)
 EXCLUSIONS = Path("experiments/workpkg_exclusions.tsv")
-ROM_SNAPSHOT_TESTS = ("test_census.ManifestTests.test_scope_partition",)
+ROM_SNAPSHOT_TESTS = ("matching.test_census.ManifestTests.test_scope_partition",)
 CENSUS_ONLY = {"config/census.json"}  # the one file a local census-refresh commit may change
 STALE_CLAIM = 6 * 3600
 REQUIRED_OUTPUTS = ("asm.z64", "mixed.z64")  # every receipt: both `make verify` builds
@@ -95,13 +91,27 @@ def lookup(table, scope, addr):
     return table.get(scope, {}).get(addr) or table.get("global", {}).get(addr)
 
 
+def export_asm(rom, scope, pc, size, label):
+    # Other tools disassemble with numeric registers or without pseudos.
+    # Use the package format during both export and verification, regardless
+    # of import order, then restore the caller's Rabbitizer configuration.
+    names, pseudos = rz.config.regNames_namedRegisters, rz.config.pseudos_enablePseudos
+    try:
+        rz.config.regNames_namedRegisters = True
+        rz.config.pseudos_enablePseudos = True
+        return draft.export(rom, scope, pc, size, label)
+    finally:
+        rz.config.regNames_namedRegisters = names
+        rz.config.pseudos_enablePseudos = pseudos
+
+
 def declarations():
     """Prototypes of maintained exact functions, with their scope, as written in src/."""
     found = {}
     for r in native.records():
         if r["status"] != "match":
             continue
-        text = Path("src", r["unit"] + ".c").read_text()
+        text = unit_source(r["unit"]).read_text()
         m = re.search(r"^([\w *]+\b" + re.escape(r["name"]) + r"\([^()]*\))\s*\{", text, re.M)
         if m:
             found[r["scope"], r["start"]] = (r["name"], " ".join(m[1].split()) + ";")
@@ -139,7 +149,7 @@ def parses(decl):
             src.write_text('#include "actors.h"\n' + decl + "\n")
             args = [native.GCC / "cc1", "-quiet", "-fsyntax-only", pp]
             try:
-                subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp],
+                subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", src, "-o", pp],
                                check=True, capture_output=True)
                 try:
                     ok = subprocess.run(args, capture_output=True).returncode == 0
@@ -1227,8 +1237,7 @@ def compatible(tree, functions, meta, f):
             return f"range now maintained as {r['name']} ({r['status']})"
         if r["name"] == meta["name"]:
             return f"name {meta['name']} already used at {r['scope']} {r['start']}"
-    unit = tree / "src" / (meta["unit"] + ".c")
-    if unit.exists():
+    if has_unit(meta["unit"], tree):
         return f"unit {meta['unit']} already exists"
     if meta.get("package_sha256") != f["sha256"]:
         return "match was scored against a different package target"
@@ -1240,7 +1249,7 @@ def add_function(tree, info, meta, source):
     if meta["profile"] == GCC_DEBUG:
         with (tree / native.DEBUG_UNITS).open("a") as fh:
             fh.write(meta["unit"] + "\n")
-    (tree / "src" / (meta["unit"] + ".c")).write_text(source if source.endswith("\n") else source + "\n")
+    create_unit(meta["unit"], {scope}, source if source.endswith("\n") else source + "\n", tree)
     with (tree / "config/functions.tsv").open("a") as fh:
         fh.write("\t".join([meta["start"], meta["end"], meta["unit"], meta["name"], "match",
                             meta["compiler"], scope]) + "\n")
@@ -1421,7 +1430,7 @@ def selftest():
         for n in picks:
             r, _ = built[n]
             key = f"{r['scope']}_{r['start']}"
-            rec = attempt(package, key, Path("src", r["unit"] + ".c"), name=n,
+            rec = attempt(package, key, unit_source(r["unit"]), name=n,
                           profile="ido2" if r["compiler"] == "ido" else "gcc2", state=state, owner="selftest",
                           quiet=True)
             require(rec["exact"], f"{n}: maintained C did not match its package target: {rec}")

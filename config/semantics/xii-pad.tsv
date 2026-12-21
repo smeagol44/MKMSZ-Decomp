@@ -1,6 +1,6 @@
 scope	start	class	subsystem	evidence	contract	limits
-global	8008A850	established	Display scheduling	docs/omega12-pad.md	Read the current VI framebuffer address with interrupts disabled and restore the previous interrupt state.	-
-global	8008B220	established	Controller input	docs/omega12-pad.md	Serialize SI access, submit and wait for a poll command when changing command, then initiate a read and return the read transfer result.	-
-global	8008B36C	established	Controller input	docs/omega12-pad.md	Clear the PIF buffer and pack a poll for each configured channel followed by a terminator.	-
-global	8008B600	established	Controller input	docs/omega12-pad.md	Extract port errors, publish type and status only on success and return the responding ports through a byte mask.	-
-global	8008B6B4	established	Controller input	docs/omega12-pad.md	Clear the PIF buffer and pack a status request for each configured channel followed by a terminator.	-
+global	8008A850	established	Display scheduling	docs/campaigns/omega/12/omega12-pad.md	Read the current VI framebuffer address with interrupts disabled and restore the previous interrupt state.	-
+global	8008B220	established	Controller input	docs/campaigns/omega/12/omega12-pad.md	Serialize SI access, submit and wait for a poll command when changing command, then initiate a read and return the read transfer result.	-
+global	8008B36C	established	Controller input	docs/campaigns/omega/12/omega12-pad.md	Clear the PIF buffer and pack a poll for each configured channel followed by a terminator.	-
+global	8008B600	established	Controller input	docs/campaigns/omega/12/omega12-pad.md	Extract port errors, publish type and status only on success and return the responding ports through a byte mask.	-
+global	8008B6B4	established	Controller input	docs/campaigns/omega/12/omega12-pad.md	Clear the PIF buffer and pack a status request for each configured channel followed by a terminator.	-

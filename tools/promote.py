@@ -21,6 +21,8 @@ from collections import Counter, defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
+from source_tree import create_unit, has_unit
+
 sys.path.insert(0, str(Path(__file__).parent))
 import extent
 import rewrite
@@ -60,7 +62,7 @@ def symbol_map(scope):
 
 
 def preprocess(path):
-    return subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc", str(path)],
+    return subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", str(path)],
                           check=True, capture_output=True, text=True).stdout
 
 
@@ -75,9 +77,9 @@ def vocabulary():
     gen = c_generator.CGenerator()
     seen = defaultdict(Counter)
     defined = {}
-    header = preprocess(Path("src/action_calls.h"))
+    header = preprocess(Path("src/n64/include/action_calls.h"))
     base = set(re.findall(r"\b(\w+)\s*(?:\(|;|,|\[)", header))
-    for src in sorted(Path("src").glob("*.c")):
+    for src in sorted(Path("src").rglob("*.c")):
         text = preprocess(src)
         try:
             ast = c_parser.CParser().parse(text, str(src))
@@ -113,7 +115,7 @@ def vocabulary():
 
 
 def context_text(vocab, base, used):
-    parts = [preprocess(Path("src/action_calls.h"))]
+    parts = [preprocess(Path("src/n64/include/action_calls.h"))]
     parts += [vocab[n] for n in sorted(used) if n in vocab and n not in base]
     return "\n".join(parts) + "\n"
 
@@ -264,7 +266,7 @@ def check(job):
     # IDO resolves quoted headers relative to the source, unlike compile_unit.
     if compiler == "ido":
         code = re.sub(r'^#include "(\w+\.h)"', lambda m: '#include "' + str(
-            (Path("src") / m[1]).resolve()) + '"', code, flags=re.M)
+            (Path("src/n64/include") / m[1]).resolve()) + '"', code, flags=re.M)
     path.write_text(code)
     try:
         body = path if compiler == "ido" else dict(native.compile_unit("trial", "-O2", path, native.FLAGS + flags))[name]
@@ -458,7 +460,7 @@ def write(results):
             x["body"] = re.sub(r"\b" + label + r"\b", x["scope"] + "_" + label, x["body"])
         for n in range(20):
             unit = base_unit + ("" if n == 0 else "_" + "bcdefghijklmnopqrstu"[n - 1])
-            if (Path("src") / (unit + ".c")).exists():
+            if has_unit(unit):
                 continue
             if x["flags"] != native.UNIT_FLAGS.get(unit, []):
                 continue
@@ -472,16 +474,13 @@ def write(results):
     added = []
     symbols = {}
     for unit, items in sorted(units.items()):
-        path = Path("src") / (unit + ".c")
-        if path.exists():
-            raise SystemExit(f"{path} exists; refusing to overwrite")
         decls = list(dict.fromkeys(d for x in items for d in x["decls"]))
         text = ("/* Rewritten from verified exact drafts by tools/promote.py, then reviewed.\n"
                 " * Prototypes for unnamed callees record observed argument use only. */\n"
                 + "".join(f'#include "{h}"\n' for h in dict.fromkeys(h for x in items for h in x["includes"]))
                 + "".join(d + "\n" for d in decls) + "\n"
                 + "\n".join(x["body"] for x in items))
-        path.write_text(text)
+        create_unit(unit, {x["scope"] for x in items}, text)
         for x in items:
             start = int(x["entry"], 16)
             added.append(dict(start=x["entry"], end=f"{start + x['bytes']:08X}", unit=unit,

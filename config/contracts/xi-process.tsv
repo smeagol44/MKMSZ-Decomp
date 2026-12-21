@@ -1,23 +1,23 @@
 kind	identifier	source	evidence	contract
-signature	pad_probe_accessory	src/pad_accessory.c	docs/omega11-process.md	No argument registers consumed. Returns word 0, 1, 2 or 6 on completion. Pause ignores the value while save paths use it.
-type	ParticleNode	src/triples.h	docs/omega11-process.md	0x2C-byte live or free node. Pool construction uses 44-byte steps and a shared link at +28.
-field	ParticleNode.base	src/triples.h	docs/omega11-process.md	Three signed halfwords at +00. The orbit callback updates the center independently of the displayed coordinates.
-field	ParticleNode.position	src/triples.h	docs/omega11-process.md	Three halfwords at +08 seeded from the base vector before initialization.
-field	ParticleNode.velocity	src/triples.h	docs/omega11-process.md	Three halfwords at +10. Ordinary motion adds acceleration to each velocity before applying it to position.
-field	ParticleNode.acceleration	src/triples.h	docs/omega11-process.md	Three halfwords at +18 populated by the initializer and read by the motion callbacks.
-field	ParticleNode.ticks	src/triples.h	docs/omega11-process.md	Halfword at +20, cleared on activation, advanced per step and interpreted as signed for expiry.
-field	ParticleNode.frame	src/triples.h	docs/omega11-process.md	Halfword at +22, zeroed at creation, checked against the last texture index at 80039B0C.
-field	ParticleNode.next	src/triples.h	docs/omega11-process.md	Link at +28 transfers a node between the emitter free and live lists.
-type	ParticleEmitter	src/triples.h	docs/omega11-process.md	0x80-byte descriptor passed through controller +6F4. Earth and Wind use adjacent entries at this stride.
-field	ParticleEmitter.pool	src/triples.h	docs/omega11-process.md	First word receives the bumped array base. The last node has a null link.
-field	ParticleEmitter.bounce_y	src/triples.h	docs/omega11-process.md	Halfword at +1E. Uppercut supplies the actor Y shifted right by eight for comparison relative to the emitter origin.
-field	ParticleEmitter.countdown	src/triples.h	docs/omega11-process.md	Word at +30. The process decrements and tests the old value on entry to the loop and after a two-tick wait.
-field	ParticleEmitter.lifetime	src/triples.h	docs/omega11-process.md	Word at +34. The strict age limit also supplies the divisor for the Wind orbit.
-field	ParticleEmitter.attempts	src/triples.h	docs/omega11-process.md	Word at +3C bounds the emission loop, which can end early if no free node remains.
-field	ParticleEmitter.threshold	src/triples.h	docs/omega11-process.md	Word at +44. Reject a trial when this unsigned threshold is smaller than the 1–10 draw.
-field	ParticleEmitter.capacity	src/triples.h	docs/omega11-process.md	Word at +48 scales the storage request and bounds free-list construction.
-field	ParticleEmitter.expired	src/triples.h	docs/omega11-process.md	Function pointer at +74. Nonzero result causes transfer to the free list.
-field	ParticleEmitter.step	src/triples.h	docs/omega11-process.md	Function pointer at +78. Called for each node that passes the lifetime test, including new nodes.
-field	ParticleEmitter.initialize	src/triples.h	docs/omega11-process.md	Function pointer at +7C. Called once per activated node before its initial lifetime test.
-signature	motion_step_three_components	src/motion.c	docs/omega11-process.md	Receives the live particle and an unused emitter pointer at both direct calls and via +78. No result consumed.
-signature	particle_lifetime_expired	src/segment_8003_b.c	docs/omega11-process.md	Receives the particle and emitter. The dispatch at 80039A78 tests its Boolean word result.
+signature	pad_probe_accessory	src/n64/resident/platform/pad_accessory.c	docs/campaigns/omega/11/omega11-process.md	No argument registers consumed. Returns word 0, 1, 2 or 6 on completion. Pause ignores the value while save paths use it.
+type	ParticleNode	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	0x2C-byte live or free node. Pool construction uses 44-byte steps and a shared link at +28.
+field	ParticleNode.base	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Three signed halfwords at +00. The orbit callback updates the center independently of the displayed coordinates.
+field	ParticleNode.position	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Three halfwords at +08 seeded from the base vector before initialization.
+field	ParticleNode.velocity	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Three halfwords at +10. Ordinary motion adds acceleration to each velocity before applying it to position.
+field	ParticleNode.acceleration	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Three halfwords at +18 populated by the initializer and read by the motion callbacks.
+field	ParticleNode.ticks	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Halfword at +20, cleared on activation, advanced per step and interpreted as signed for expiry.
+field	ParticleNode.frame	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Halfword at +22, zeroed at creation, checked against the last texture index at 80039B0C.
+field	ParticleNode.next	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Link at +28 transfers a node between the emitter free and live lists.
+type	ParticleEmitter	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	0x80-byte descriptor passed through controller +6F4. Earth and Wind use adjacent entries at this stride.
+field	ParticleEmitter.pool	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	First word receives the bumped array base. The last node has a null link.
+field	ParticleEmitter.bounce_y	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Halfword at +1E. Uppercut supplies the actor Y shifted right by eight for comparison relative to the emitter origin.
+field	ParticleEmitter.countdown	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Word at +30. The process decrements and tests the old value on entry to the loop and after a two-tick wait.
+field	ParticleEmitter.lifetime	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Word at +34. The strict age limit also supplies the divisor for the Wind orbit.
+field	ParticleEmitter.attempts	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Word at +3C bounds the emission loop, which can end early if no free node remains.
+field	ParticleEmitter.threshold	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Word at +44. Reject a trial when this unsigned threshold is smaller than the 1–10 draw.
+field	ParticleEmitter.capacity	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Word at +48 scales the storage request and bounds free-list construction.
+field	ParticleEmitter.expired	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Function pointer at +74. Nonzero result causes transfer to the free list.
+field	ParticleEmitter.step	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Function pointer at +78. Called for each node that passes the lifetime test, including new nodes.
+field	ParticleEmitter.initialize	src/n64/include/triples.h	docs/campaigns/omega/11/omega11-process.md	Function pointer at +7C. Called once per activated node before its initial lifetime test.
+signature	motion_step_three_components	src/n64/resident/actors/motion.c	docs/campaigns/omega/11/omega11-process.md	Receives the live particle and an unused emitter pointer at both direct calls and via +78. No result consumed.
+signature	particle_lifetime_expired	src/n64/resident/mixed/segment_8003_b.c	docs/campaigns/omega/11/omega11-process.md	Receives the particle and emitter. The dispatch at 80039A78 tests its Boolean word result.

@@ -1,7 +1,7 @@
 # Delta IV portability fixtures
 
 Synthetic only. No game code, game data or ROM. Nothing here is included by
-`src/` or linked into any N64 build. See [Delta IV](../../docs/delta4.md).
+`src/` or linked into any N64 build. See [Delta IV](../../docs/campaigns/delta/delta4.md).
 
 * [target_model.h](target_model.h): an explicit model of target storage. A
   32-bit target address is a number, never a host pointer. Reads assemble

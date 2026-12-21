@@ -1,110 +1,110 @@
 kind	identifier	source	evidence	contract
-type	SequenceEntry	src/sequence.h	docs/omega2-audio-boot.md	The loader uses a 16-byte event row with a signed track count and a runtime pointer at offset 0x0C.
-field	SequenceEntry.tracks	src/sequence.h	docs/omega9-audio.md	At +0x0C the loader publishes a per-event TrackEntry array before I/O. Validation tests this pointer and unloading clears it.
-field	SequenceTable.entries	src/sequence.h	docs/omega9-audio.md	Table +0x20 selects 16-byte event rows. A row's track pointer and count are read by independent handlers.
-type	TrackEntry	src/sequence.h	docs/omega2-audio-boot.md	Three pointers spaced by four bytes identify the track header, label offsets and event stream in one loaded record.
-field	TrackEntry.labels	src/sequence.h	docs/omega9-audio.md	Descriptor +4 points to stream-relative command offsets immediately after the decoded 20-byte header.
-field	TrackEntry.stream	src/sequence.h	docs/omega9-audio.md	Descriptor +8 points past the label table to the first variable-length delta.
-type	TrackHeader	src/sequence.h	docs/omega9-audio.md	Each 20-byte track header determines the following label-table and stream spans across all 882 stock tracks.
-field	TrackHeader.kind	src/sequence.h	docs/omega9-audio.md	Header byte zero routes the track to the effects or music master level during voice start and later level changes.
-field	TrackHeader.patch	src/sequence.h	docs/omega9-audio.md	The halfword at +2 becomes the initial patch index unless overridden. Event 524 selects patch 681 on the stock path.
-field	TrackHeader.labelCount	src/sequence.h	docs/omega9-audio.md	The signed halfword at +0x0E supplies both the loader's word count and the branch upper bound.
-type	SequenceState	src/sequence.h	docs/omega2-tracks.md	State +0x18 and +0x1C address distinct slot and track arrays, with counts preceding the table pointers.
-field	SequenceState.activeSlots	src/sequence.h	docs/omega8-active.md	Byte +4 counts allocated slots and limits the number of active entries examined by event and tag queries.
-field	SequenceState.markers	src/sequence.h	docs/omega8-api.md	State +0x10 points to the marker records placed after the voice array.
-field	SequenceState.markerCount	src/sequence.h	docs/omega8-api.md	State byte 9 counts registrations. It need not equal the number of active marker records.
-type	AudioMarker	src/sequence.h	docs/omega8-api.md	Eight bytes hold activation, key, a signed value and an opaque target. Notification remains in assembly.
-field	AudioMarker.active	src/sequence.h	docs/omega8-api.md	Byte zero selects a free record on registration and gates deletion, but registration never sets it.
-field	AudioMarker.target	src/sequence.h	docs/omega8-api.md	Registration writes the supplied word at +4 without calling or validating it.
-type	SequenceSlot	src/sequence.h	docs/omega8-active.md	The 24-byte slot has separate event and caller keys and is scanned independently of its track array.
-field	SequenceSlot.sequence	src/sequence.h	docs/omega8-active.md	The signed halfword at +2 is compared by event queries and indexes the event table in sequence-wide commands.
-field	SequenceSlot.tag	src/sequence.h	docs/omega8-active.md	The 32-bit value at +8 groups active slots and may repeat. It is independent of the one-based reservation handle.
-field	SequenceSlot.reserved	src/sequence.h	docs/omega8-api.md	Bit 6 enables one-based lookup. Releasing the handle clears this bit after stopping its tracks.
-field	SequenceSlot.pausePending	src/sequence.h	docs/omega9-audio.md	Bit 5 is set for pause, consumed by the matching pause handler and cleared by stop requests.
-field	SequenceSlot.resumePending	src/sequence.h	docs/omega9-audio.md	Bit 4 is set before enqueuing resume and cleared on application or a subsequent stop request.
-field	SequenceSlot.stopPending	src/sequence.h	docs/omega9-audio.md	Bit 3 marks slots for the event, tag and global stop handlers independently of any ramp duration.
-field	SequenceSlot.running	src/sequence.h	docs/omega2-tracks.md	Byte +5 counts running tracks, wrapping before the zero test that updates the slot status.
-field	SequenceSlot.indices	src/sequence.h	docs/omega2-tracks.md	The pointer at +0x0C selects a byte array. FF entries skip holes without consuming the live track count.
-field	SequenceSlot.gates	src/sequence.h	docs/omega7-audio.md	Slot +0x10 points to gate bytes updated by commands 20 and 22.
-field	SequenceSlot.counters	src/sequence.h	docs/omega7-audio.md	Slot +0x14 points to the independent counter array read by command 21 and written by commands 23 and 24.
-type	SequenceTrack	src/sequence.h	docs/omega2-tracks.md	A byte index selects an 80-byte track with driver byte +0x10 and current command pointer +0x34.
-field	SequenceTrack.active	src/sequence.h	docs/omega8-audio.md	Bit 7 makes a track eligible for the tick scan, including stopped active records.
-field	SequenceTrack.deferCleanup	src/sequence.h	docs/omega9-audio.md	Bit 6 suppresses last-voice cleanup of a stopped track. Pause and selector-based setup can both set it.
-field	SequenceTrack.reserved	src/sequence.h	docs/omega8-api.md	Bit 5 protects track ownership across stops until handle release clears it before dispatch.
-field	SequenceTrack.stopped	src/sequence.h	docs/omega2-tracks.md	Bit 4 skips playback without releasing the track, and guards changes to the running count.
-field	SequenceTrack.hasLimit	src/sequence.h	docs/omega8-audio.md	Bit 3 gates the absolute position check before due command processing.
-field	SequenceTrack.loop	src/sequence.h	docs/omega2-events.md	Bit 2 permits command 34 to rewind only when the track position is at least 16.
-field	SequenceTrack.skipAdvance	src/sequence.h	docs/omega2-events.md	Bit 1 suppresses normal post-handler cursor advance for a redirected or reserved stopped track.
-field	SequenceTrack.releaseOnKeyUp	src/sequence.h	docs/omega7-audio.md	Bit zero selects immediate release on a matching note-off. A clear bit defers the release instead.
-field	SequenceTrack.patch	src/sequence.h	docs/omega2-voice.md	The halfword at +4 indexes the patch table on note-on, independently of the sequence number.
-field	SequenceTrack.pitchBend	src/sequence.h	docs/omega8-audio.md	The signed halfword at +6 selects positive or negative subpatch depth for cents adjustment.
-field	SequenceTrack.control15	src/sequence.h	docs/omega9-audio.md	Track byte +0x0C is the seventh start argument and is overwritten by command 15, which uses the same byte updater as pan.
-field	SequenceTrack.pan	src/sequence.h	docs/omega2-voice.md	Byte +0x0E combines with signed subpatch pan and a center offset of 64 before clamping.
-field	SequenceTrack.voiceCount	src/sequence.h	docs/omega9-audio.md	Byte +0x11 increments on note binding and decrements on retirement. Voice scans use it as a per-track bound.
-field	SequenceTrack.labelCount	src/sequence.h	docs/omega7-audio.md	Halfword +0x18 bounds a signed branch operand before indexing the offsets at +0x38.
-field	SequenceTrack.step	src/sequence.h	docs/omega8-audio.md	The word at +0x1C adds a 16.16 pulse increment each running tick.
-field	SequenceTrack.fraction	src/sequence.h	docs/omega8-audio.md	The accumulator at +0x20 carries whole pulses into position and elapsed, keeping only the low half afterward.
-field	SequenceTrack.elapsed	src/sequence.h	docs/omega8-audio.md	Word +0x24 loses the current delta for each due command, independently of the absolute position.
-field	SequenceTrack.stream	src/sequence.h	docs/omega2-events.md	Pointer +0x30 is the base for label offsets and the source of the first delta when a loop restarts.
-field	SequenceTrack.labels	src/sequence.h	docs/omega9-audio.md	Pointer +0x38 supplies unsigned word offsets from the stream start to command bytes.
-field	SequenceTrack.stackTop	src/sequence.h	docs/omega2-events.md	Calls save a return pointer then increment the word cursor at +0x40. Returns decrement it before reading.
-type	TrackDriver	src/sequence.h	docs/omega2-events.md	Two resident tables share the first nineteen word slots. Only the first table extends to the sequence commands.
-field	TrackDriver.shutdown	src/sequence.h	docs/omega9-audio.md	Both shutdown targets receive the same state pointer from the bank unloader through table offset +4.
-field	TrackDriver.stopTrack	src/sequence.h	docs/omega2-tracks.md	Offset +0x14 selects the common or voice-aware track stop according to the driver byte.
-field	TrackDriver.muteVoices	src/sequence.h	docs/omega2-tracks.md	Offset +0x18 is the optional pause callback. Driver one mutes voices and driver zero does nothing.
-field	TrackDriver.setLevel	src/sequence.h	docs/omega2-tracks.md	Offset +0x30 receives command 12, including the replay used to propagate a master level change.
-field	TrackDriver.noteOn	src/sequence.h	docs/omega8-queue.md	Slot 17 accepts a track carrying key and velocity in consecutive command bytes.
-field	TrackDriver.noteOff	src/sequence.h	docs/omega7-audio.md	Slot 18 uses command byte one as a key on the voice driver and ignores it on driver zero.
-type	VoiceSubpatch	src/sequence.h	docs/omega8-audio.md	The 20-byte subpatch record selects pitch, level and timing parameters as well as the waveform index.
-field	VoiceSubpatch.bendDown	src/sequence.h	docs/omega8-audio.md	Signed byte +8 scales negative pitch bends before truncation of the cents adjustment.
-field	VoiceSubpatch.bendUp	src/sequence.h	docs/omega8-audio.md	Signed byte +9 scales positive pitch bends independently of the negative depth.
-field	VoiceSubpatch.attackMs	src/sequence.h	docs/omega9-audio.md	Halfword +0x0C controls the initial attack duration in milliseconds and the deadline for changing level.
-field	VoiceSubpatch.decayMs	src/sequence.h	docs/omega9-audio.md	Halfword +0x0E is multiplied by 1000 for the second envelope ramp.
-field	VoiceSubpatch.releaseMs	src/sequence.h	docs/omega9-audio.md	Halfword +0x10 supplies the ordinary release deadline and the corresponding zero-level ramp duration.
-field	VoiceSubpatch.attackLevel	src/sequence.h	docs/omega8-audio.md	Byte +0x12 scales the initial voice level before a seven-bit right shift.
-field	VoiceSubpatch.decayLevel	src/sequence.h	docs/omega9-audio.md	Byte +0x13 scales the second target level after the initial attack deadline.
-type	VoiceWave	src/sequence.h	docs/omega2-voice.md	The 24-byte waveform record changes in place during driver initialization before any voice references it.
-field	VoiceWave.tuningOrLoop	src/sequence.h	docs/omega2-voice.md	Waveform +0x0C starts as a tuning word and becomes a resolved loop pointer after the word is saved.
-field	VoiceWave.loopOrBook	src/sequence.h	docs/omega2-voice.md	Word +0x10 holds the signed loop index, then a predictor book pointer on the long-loop path.
-field	VoiceWave.tuningCents	src/sequence.h	docs/omega8-audio.md	The copy at +0x14 supplies the signed tuning contribution through target 32-bit word arithmetic.
-type	SequenceVoice	src/sequence.h	docs/omega7-audio.md	The 20-byte logical voice binds a track, note, patch and wave to a separate 28-byte synthesizer slot.
-field	SequenceVoice.attacking	src/sequence.h	docs/omega9-audio.md	Bit 5 remains set until the initial envelope transitions to decay or a release intervenes.
-field	SequenceVoice.pendingRelease	src/sequence.h	docs/omega7-audio.md	Byte 7 marks a deferred key release and prevents that voice from being captured for restart.
-field	SequenceVoice.time	src/sequence.h	docs/omega9-audio.md	The word at +0x10 changes from attack start to absolute release deadline when releasing is set.
-type	TrackParams	src/track_params.h	docs/omega2-parameters.md	Opcode 11 transports a full 20-byte record regardless of which override bits are set.
-field	TrackParams.pan	src/track_params.h	docs/omega9-audio.md	Byte +5 overrides track pan for flag 2. Command 13 updates this same track byte.
-field	TrackParams.patch	src/track_params.h	docs/omega9-audio.md	Signed halfword +6 supplies the initial patch for flag 4. Runtime update does not necessarily apply that flag.
-field	TrackParams.pitchBend	src/track_params.h	docs/omega9-audio.md	Signed halfword +8 supplies the directional pitch input for flag 8.
-field	TrackParams.selector	src/track_params.h	docs/omega2-parameters.md	Setup treats byte +0x0A as a shift count while the getter returns a mask there.
-field	TrackParams.offset	src/track_params.h	docs/omega2-parameters.md	Word +0x10 is added to the current position on setup and returned as remaining distance on readback.
-type	SynthUpdate	src/audio_synth.h	docs/omega2-synth-updates.md	The same 28-byte record stores a queued parameter or a free list link. The type selects the overlapping payload layout.
-field	SynthUpdate.sample	src/audio_synth.h	docs/omega2-synth-updates.md	The update timestamp at +4 adds the bound unit delay to the next scheduled sample.
-field	SynthUpdate.type	src/audio_synth.h	docs/omega2-synth-updates.md	A halfword at +8 distinguishes start, stop, rate, level, byte and deferred release updates.
-field	SynthUpdate.attackSamples	src/audio_synth.h	docs/omega9-audio.md	Type 13 stores its duration at +0x14 in samples with the low four bits cleared.
-field	SynthUpdate.wave	src/audio_synth.h	docs/omega9-audio.md	Type 13 stores the waveform pointer supplied by the start caller at +0x18.
-type	VoiceUnit	src/audio_synth.h	docs/omega2-synth-frame.md	Each 0xDC-byte physical voice record embeds three filter storage areas and belongs to a synth list.
-field	VoiceUnit.sampleFilter	src/audio_synth.h	docs/omega2-synth-filters.md	Storage at +0x10 holds the source filter and DMA callback.
-field	VoiceUnit.rateFilter	src/audio_synth.h	docs/omega2-synth-filters.md	Storage at +0x58 receives the sample filter as input and feeds the final voice filter.
-field	VoiceUnit.voiceFilter	src/audio_synth.h	docs/omega2-synth-updates.md	The object at +0x8C receives the update queue and is also addressed by the pointer at +0x0C.
-field	VoiceUnit.delay	src/audio_synth.h	docs/omega2-synth-updates.md	Word +0xD8 postpones updates and also excludes the unit from the priority replacement scan.
-field	Synth.freeUpdates	src/audio_synth.h	docs/omega2-synth.md	Free update records are popped from and prepended to the pointer at +0x2C.
-field	Synth.mainBus	src/audio_synth.h	docs/omega2-synth-frame.md	The bus pointer at +0x30 supplies the output filter input, with the selected auxiliary path upstream.
-field	SynthConfig.voiceUnits	src/audio_config.h	docs/omega2-synth-frame.md	Configuration +4 sets the number of voice units and capacity of both input pointer arrays.
-field	SynthConfig.updateSlots	src/audio_config.h	docs/omega2-synth-frame.md	Configuration +8 sets the number of 28-byte updates on the initial free list.
-field	RateFilter.resampleState	src/audio_filter.h	docs/omega2-synth-delay.md	Pointer +0x14 supplies the physical state address to the resampling command.
-field	RateFilter.fraction	src/audio_filter.h	docs/omega2-synth-delay.md	Float +0x20 carries the fractional sample remainder across delay section pulls.
-field	RateFilter.resampleFlags	src/audio_filter.h	docs/omega2-synth-delay.md	The low byte of word +0x24 enters the rate command flags before the word is cleared.
-signature	audio_cache_sample	src/audio_8007D658.c	docs/omega2-audio-boot.md	The installed sample callback takes a ROM address, byte count and unused context and returns a physical address.
-signature	wess_claim_slot	src/audio_8007EC4C.c	docs/omega9-audio.md	The launcher takes the selected row, ID, caller tag, reservation mode and stacked parameter address. It returns a one-based slot or zero.
-signature	wess_play_tagged_event_with_params	src/audio_sequence.c	docs/omega9-audio.md	Three words select the event row, shared tag and parameter address. The launcher discards the slot result.
-signature	wess_find_reserved_track	src/audio_800817C0.c	docs/omega2-parameters.md	One-based reservation and zero-based index select a track pointer or null.
-signature	wess_queue_track_change	src/audio_message_4.c	docs/omega8-queue.md	Four payload words carry the handle, index, value and callback taking a track pointer and integer.
-signature	wess_decode_block	src/audio_80083BB4.c	docs/omega8-data.md	The decoder wrapper forwards a byte, file, offset, destination and stacked byte count, propagating the returned integer.
-signature	wess_compute_track_step	src/audio_80083CC4.c	docs/omega2-parameters.md	The rate calculation sign-extends three halfwords before unsigned wide arithmetic and returns the low word.
-signature	wess_decode_delta	src/audio_80084860.c	docs/omega2-audio-boot.md	The first argument supplies a stream, the second points to the decoded delta, and callers consume the returned next-byte pointer.
-signature	wess_event_shutdown_stub	src/audio_800849DC.c	docs/omega9-audio.md	The bank unloader passes the shared SequenceState pointer to shutdown slot 1 of the first table, with no result consumed.
-signature	wess_voice_shutdown_stub	src/audio_8008694C.c	docs/omega9-audio.md	The second shutdown slot receives the same SequenceState pointer and does not inspect it.
-signature	wess_bind_voice	src/audio_80087614.c	docs/omega9-audio.md	The voice binder takes four pointers and reads key and velocity from the low bytes of the next two O32 words.
-signature	synth_render_frame	src/audio_8008910C.c	docs/omega2-synth-frame.md	The caller supplies the command base, count destination, physical output and frame length and uses the returned command cursor.
-signature	synth_select_unit	src/audio_800896F8.c	docs/omega2-synth-updates.md	The selection output pointer supplies a chosen unit independently of the integer return indicating replacement.
-signature	synth_start_voice	src/audio_80089830.c	docs/omega2-synth-updates.md	The fourth argument carries float rate in a3 and the four stacked words yield level, pan, control and microseconds.
+type	SequenceEntry	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-audio-boot.md	The loader uses a 16-byte event row with a signed track count and a runtime pointer at offset 0x0C.
+field	SequenceEntry.tracks	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	At +0x0C the loader publishes a per-event TrackEntry array before I/O. Validation tests this pointer and unloading clears it.
+field	SequenceTable.entries	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Table +0x20 selects 16-byte event rows. A row's track pointer and count are read by independent handlers.
+type	TrackEntry	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-audio-boot.md	Three pointers spaced by four bytes identify the track header, label offsets and event stream in one loaded record.
+field	TrackEntry.labels	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Descriptor +4 points to stream-relative command offsets immediately after the decoded 20-byte header.
+field	TrackEntry.stream	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Descriptor +8 points past the label table to the first variable-length delta.
+type	TrackHeader	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Each 20-byte track header determines the following label-table and stream spans across all 882 stock tracks.
+field	TrackHeader.kind	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Header byte zero routes the track to the effects or music master level during voice start and later level changes.
+field	TrackHeader.patch	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	The halfword at +2 becomes the initial patch index unless overridden. Event 524 selects patch 681 on the stock path.
+field	TrackHeader.labelCount	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	The signed halfword at +0x0E supplies both the loader's word count and the branch upper bound.
+type	SequenceState	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	State +0x18 and +0x1C address distinct slot and track arrays, with counts preceding the table pointers.
+field	SequenceState.activeSlots	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-active.md	Byte +4 counts allocated slots and limits the number of active entries examined by event and tag queries.
+field	SequenceState.markers	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	State +0x10 points to the marker records placed after the voice array.
+field	SequenceState.markerCount	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	State byte 9 counts registrations. It need not equal the number of active marker records.
+type	AudioMarker	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	Eight bytes hold activation, key, a signed value and an opaque target. Notification remains in assembly.
+field	AudioMarker.active	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	Byte zero selects a free record on registration and gates deletion, but registration never sets it.
+field	AudioMarker.target	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	Registration writes the supplied word at +4 without calling or validating it.
+type	SequenceSlot	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-active.md	The 24-byte slot has separate event and caller keys and is scanned independently of its track array.
+field	SequenceSlot.sequence	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-active.md	The signed halfword at +2 is compared by event queries and indexes the event table in sequence-wide commands.
+field	SequenceSlot.tag	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-active.md	The 32-bit value at +8 groups active slots and may repeat. It is independent of the one-based reservation handle.
+field	SequenceSlot.reserved	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	Bit 6 enables one-based lookup. Releasing the handle clears this bit after stopping its tracks.
+field	SequenceSlot.pausePending	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Bit 5 is set for pause, consumed by the matching pause handler and cleared by stop requests.
+field	SequenceSlot.resumePending	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Bit 4 is set before enqueuing resume and cleared on application or a subsequent stop request.
+field	SequenceSlot.stopPending	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Bit 3 marks slots for the event, tag and global stop handlers independently of any ramp duration.
+field	SequenceSlot.running	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	Byte +5 counts running tracks, wrapping before the zero test that updates the slot status.
+field	SequenceSlot.indices	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	The pointer at +0x0C selects a byte array. FF entries skip holes without consuming the live track count.
+field	SequenceSlot.gates	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Slot +0x10 points to gate bytes updated by commands 20 and 22.
+field	SequenceSlot.counters	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Slot +0x14 points to the independent counter array read by command 21 and written by commands 23 and 24.
+type	SequenceTrack	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	A byte index selects an 80-byte track with driver byte +0x10 and current command pointer +0x34.
+field	SequenceTrack.active	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Bit 7 makes a track eligible for the tick scan, including stopped active records.
+field	SequenceTrack.deferCleanup	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Bit 6 suppresses last-voice cleanup of a stopped track. Pause and selector-based setup can both set it.
+field	SequenceTrack.reserved	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-api.md	Bit 5 protects track ownership across stops until handle release clears it before dispatch.
+field	SequenceTrack.stopped	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	Bit 4 skips playback without releasing the track, and guards changes to the running count.
+field	SequenceTrack.hasLimit	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Bit 3 gates the absolute position check before due command processing.
+field	SequenceTrack.loop	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-events.md	Bit 2 permits command 34 to rewind only when the track position is at least 16.
+field	SequenceTrack.skipAdvance	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-events.md	Bit 1 suppresses normal post-handler cursor advance for a redirected or reserved stopped track.
+field	SequenceTrack.releaseOnKeyUp	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Bit zero selects immediate release on a matching note-off. A clear bit defers the release instead.
+field	SequenceTrack.patch	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-voice.md	The halfword at +4 indexes the patch table on note-on, independently of the sequence number.
+field	SequenceTrack.pitchBend	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	The signed halfword at +6 selects positive or negative subpatch depth for cents adjustment.
+field	SequenceTrack.control15	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Track byte +0x0C is the seventh start argument and is overwritten by command 15, which uses the same byte updater as pan.
+field	SequenceTrack.pan	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-voice.md	Byte +0x0E combines with signed subpatch pan and a center offset of 64 before clamping.
+field	SequenceTrack.voiceCount	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Byte +0x11 increments on note binding and decrements on retirement. Voice scans use it as a per-track bound.
+field	SequenceTrack.labelCount	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Halfword +0x18 bounds a signed branch operand before indexing the offsets at +0x38.
+field	SequenceTrack.step	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	The word at +0x1C adds a 16.16 pulse increment each running tick.
+field	SequenceTrack.fraction	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	The accumulator at +0x20 carries whole pulses into position and elapsed, keeping only the low half afterward.
+field	SequenceTrack.elapsed	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Word +0x24 loses the current delta for each due command, independently of the absolute position.
+field	SequenceTrack.stream	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-events.md	Pointer +0x30 is the base for label offsets and the source of the first delta when a loop restarts.
+field	SequenceTrack.labels	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Pointer +0x38 supplies unsigned word offsets from the stream start to command bytes.
+field	SequenceTrack.stackTop	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-events.md	Calls save a return pointer then increment the word cursor at +0x40. Returns decrement it before reading.
+type	TrackDriver	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-events.md	Two resident tables share the first nineteen word slots. Only the first table extends to the sequence commands.
+field	TrackDriver.shutdown	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Both shutdown targets receive the same state pointer from the bank unloader through table offset +4.
+field	TrackDriver.stopTrack	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	Offset +0x14 selects the common or voice-aware track stop according to the driver byte.
+field	TrackDriver.muteVoices	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	Offset +0x18 is the optional pause callback. Driver one mutes voices and driver zero does nothing.
+field	TrackDriver.setLevel	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-tracks.md	Offset +0x30 receives command 12, including the replay used to propagate a master level change.
+field	TrackDriver.noteOn	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-queue.md	Slot 17 accepts a track carrying key and velocity in consecutive command bytes.
+field	TrackDriver.noteOff	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Slot 18 uses command byte one as a key on the voice driver and ignores it on driver zero.
+type	VoiceSubpatch	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	The 20-byte subpatch record selects pitch, level and timing parameters as well as the waveform index.
+field	VoiceSubpatch.bendDown	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Signed byte +8 scales negative pitch bends before truncation of the cents adjustment.
+field	VoiceSubpatch.bendUp	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Signed byte +9 scales positive pitch bends independently of the negative depth.
+field	VoiceSubpatch.attackMs	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Halfword +0x0C controls the initial attack duration in milliseconds and the deadline for changing level.
+field	VoiceSubpatch.decayMs	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Halfword +0x0E is multiplied by 1000 for the second envelope ramp.
+field	VoiceSubpatch.releaseMs	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Halfword +0x10 supplies the ordinary release deadline and the corresponding zero-level ramp duration.
+field	VoiceSubpatch.attackLevel	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	Byte +0x12 scales the initial voice level before a seven-bit right shift.
+field	VoiceSubpatch.decayLevel	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Byte +0x13 scales the second target level after the initial attack deadline.
+type	VoiceWave	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-voice.md	The 24-byte waveform record changes in place during driver initialization before any voice references it.
+field	VoiceWave.tuningOrLoop	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-voice.md	Waveform +0x0C starts as a tuning word and becomes a resolved loop pointer after the word is saved.
+field	VoiceWave.loopOrBook	src/n64/include/sequence.h	docs/campaigns/omega/02/omega2-voice.md	Word +0x10 holds the signed loop index, then a predictor book pointer on the long-loop path.
+field	VoiceWave.tuningCents	src/n64/include/sequence.h	docs/campaigns/omega/08/omega8-audio.md	The copy at +0x14 supplies the signed tuning contribution through target 32-bit word arithmetic.
+type	SequenceVoice	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	The 20-byte logical voice binds a track, note, patch and wave to a separate 28-byte synthesizer slot.
+field	SequenceVoice.attacking	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	Bit 5 remains set until the initial envelope transitions to decay or a release intervenes.
+field	SequenceVoice.pendingRelease	src/n64/include/sequence.h	docs/campaigns/omega/07/omega7-audio.md	Byte 7 marks a deferred key release and prevents that voice from being captured for restart.
+field	SequenceVoice.time	src/n64/include/sequence.h	docs/campaigns/omega/09/omega9-audio.md	The word at +0x10 changes from attack start to absolute release deadline when releasing is set.
+type	TrackParams	src/n64/include/track_params.h	docs/campaigns/omega/02/omega2-parameters.md	Opcode 11 transports a full 20-byte record regardless of which override bits are set.
+field	TrackParams.pan	src/n64/include/track_params.h	docs/campaigns/omega/09/omega9-audio.md	Byte +5 overrides track pan for flag 2. Command 13 updates this same track byte.
+field	TrackParams.patch	src/n64/include/track_params.h	docs/campaigns/omega/09/omega9-audio.md	Signed halfword +6 supplies the initial patch for flag 4. Runtime update does not necessarily apply that flag.
+field	TrackParams.pitchBend	src/n64/include/track_params.h	docs/campaigns/omega/09/omega9-audio.md	Signed halfword +8 supplies the directional pitch input for flag 8.
+field	TrackParams.selector	src/n64/include/track_params.h	docs/campaigns/omega/02/omega2-parameters.md	Setup treats byte +0x0A as a shift count while the getter returns a mask there.
+field	TrackParams.offset	src/n64/include/track_params.h	docs/campaigns/omega/02/omega2-parameters.md	Word +0x10 is added to the current position on setup and returned as remaining distance on readback.
+type	SynthUpdate	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-updates.md	The same 28-byte record stores a queued parameter or a free list link. The type selects the overlapping payload layout.
+field	SynthUpdate.sample	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-updates.md	The update timestamp at +4 adds the bound unit delay to the next scheduled sample.
+field	SynthUpdate.type	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-updates.md	A halfword at +8 distinguishes start, stop, rate, level, byte and deferred release updates.
+field	SynthUpdate.attackSamples	src/n64/include/audio_synth.h	docs/campaigns/omega/09/omega9-audio.md	Type 13 stores its duration at +0x14 in samples with the low four bits cleared.
+field	SynthUpdate.wave	src/n64/include/audio_synth.h	docs/campaigns/omega/09/omega9-audio.md	Type 13 stores the waveform pointer supplied by the start caller at +0x18.
+type	VoiceUnit	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-frame.md	Each 0xDC-byte physical voice record embeds three filter storage areas and belongs to a synth list.
+field	VoiceUnit.sampleFilter	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-filters.md	Storage at +0x10 holds the source filter and DMA callback.
+field	VoiceUnit.rateFilter	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-filters.md	Storage at +0x58 receives the sample filter as input and feeds the final voice filter.
+field	VoiceUnit.voiceFilter	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-updates.md	The object at +0x8C receives the update queue and is also addressed by the pointer at +0x0C.
+field	VoiceUnit.delay	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-updates.md	Word +0xD8 postpones updates and also excludes the unit from the priority replacement scan.
+field	Synth.freeUpdates	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth.md	Free update records are popped from and prepended to the pointer at +0x2C.
+field	Synth.mainBus	src/n64/include/audio_synth.h	docs/campaigns/omega/02/omega2-synth-frame.md	The bus pointer at +0x30 supplies the output filter input, with the selected auxiliary path upstream.
+field	SynthConfig.voiceUnits	src/n64/include/audio_config.h	docs/campaigns/omega/02/omega2-synth-frame.md	Configuration +4 sets the number of voice units and capacity of both input pointer arrays.
+field	SynthConfig.updateSlots	src/n64/include/audio_config.h	docs/campaigns/omega/02/omega2-synth-frame.md	Configuration +8 sets the number of 28-byte updates on the initial free list.
+field	RateFilter.resampleState	src/n64/include/audio_filter.h	docs/campaigns/omega/02/omega2-synth-delay.md	Pointer +0x14 supplies the physical state address to the resampling command.
+field	RateFilter.fraction	src/n64/include/audio_filter.h	docs/campaigns/omega/02/omega2-synth-delay.md	Float +0x20 carries the fractional sample remainder across delay section pulls.
+field	RateFilter.resampleFlags	src/n64/include/audio_filter.h	docs/campaigns/omega/02/omega2-synth-delay.md	The low byte of word +0x24 enters the rate command flags before the word is cleared.
+signature	audio_cache_sample	src/n64/resident/audio/8007d/audio_8007D658.c	docs/campaigns/omega/02/omega2-audio-boot.md	The installed sample callback takes a ROM address, byte count and unused context and returns a physical address.
+signature	wess_claim_slot	src/n64/resident/audio/8007e/audio_8007EC4C.c	docs/campaigns/omega/09/omega9-audio.md	The launcher takes the selected row, ID, caller tag, reservation mode and stacked parameter address. It returns a one-based slot or zero.
+signature	wess_play_tagged_event_with_params	src/n64/resident/audio/audio_sequence.c	docs/campaigns/omega/09/omega9-audio.md	Three words select the event row, shared tag and parameter address. The launcher discards the slot result.
+signature	wess_find_reserved_track	src/n64/resident/audio/80081/audio_800817C0.c	docs/campaigns/omega/02/omega2-parameters.md	One-based reservation and zero-based index select a track pointer or null.
+signature	wess_queue_track_change	src/n64/resident/audio/audio_message_4.c	docs/campaigns/omega/08/omega8-queue.md	Four payload words carry the handle, index, value and callback taking a track pointer and integer.
+signature	wess_decode_block	src/n64/resident/audio/80083/audio_80083BB4.c	docs/campaigns/omega/08/omega8-data.md	The decoder wrapper forwards a byte, file, offset, destination and stacked byte count, propagating the returned integer.
+signature	wess_compute_track_step	src/n64/resident/audio/80083/audio_80083CC4.c	docs/campaigns/omega/02/omega2-parameters.md	The rate calculation sign-extends three halfwords before unsigned wide arithmetic and returns the low word.
+signature	wess_decode_delta	src/n64/resident/audio/80084/audio_80084860.c	docs/campaigns/omega/02/omega2-audio-boot.md	The first argument supplies a stream, the second points to the decoded delta, and callers consume the returned next-byte pointer.
+signature	wess_event_shutdown_stub	src/n64/resident/audio/80084/audio_800849DC.c	docs/campaigns/omega/09/omega9-audio.md	The bank unloader passes the shared SequenceState pointer to shutdown slot 1 of the first table, with no result consumed.
+signature	wess_voice_shutdown_stub	src/n64/resident/audio/80086/audio_8008694C.c	docs/campaigns/omega/09/omega9-audio.md	The second shutdown slot receives the same SequenceState pointer and does not inspect it.
+signature	wess_bind_voice	src/n64/resident/audio/80087/audio_80087614.c	docs/campaigns/omega/09/omega9-audio.md	The voice binder takes four pointers and reads key and velocity from the low bytes of the next two O32 words.
+signature	synth_render_frame	src/n64/resident/audio/80089/audio_8008910C.c	docs/campaigns/omega/02/omega2-synth-frame.md	The caller supplies the command base, count destination, physical output and frame length and uses the returned command cursor.
+signature	synth_select_unit	src/n64/resident/audio/80089/audio_800896F8.c	docs/campaigns/omega/02/omega2-synth-updates.md	The selection output pointer supplies a chosen unit independently of the integer return indicating replacement.
+signature	synth_start_voice	src/n64/resident/audio/80089/audio_80089830.c	docs/campaigns/omega/02/omega2-synth-updates.md	The fourth argument carries float rate in a3 and the four stacked words yield level, pan, control and microseconds.

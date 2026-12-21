@@ -1,45 +1,45 @@
 kind	identifier	source	evidence	contract
-type	Queue	src/message_queue.h	docs/task6.md	Six-word N64 message queue with two sentinel-linked wait lists, three signed counters and a storage pointer.
-field	Queue.readers	src/message_queue.h	src/queue_setup.c	Word zero receives the waiting-thread sentinel when the queue is initialized.
-field	Queue.writers	src/message_queue.h	src/queue_setup.c	Word one receives the same sentinel as the reader list.
-field	Queue.valid	src/message_queue.h	src/queue_setup.c	Initialization resets the queued message count at +8.
-field	Queue.first	src/message_queue.h	src/queue_setup.c	Initialization resets the first message index at +C.
-field	Queue.capacity	src/message_queue.h	src/queue_setup.c	Signed word at +10 receives the capacity passed as argument three.
-field	Queue.messages	src/message_queue.h	src/queue_setup.c	Word +14 receives the caller's storage pointer, distinct from the queue itself.
-type	PadQuery	src/pad_query.h	docs/omega9-actors.md	One four-byte response per controller port with independent status and error bytes.
-field	PadQuery.status	src/pad_query.h	tools/trace_actor_contracts.py	The query at 80001BA0 reads only byte two and inverts bit zero.
-field	PadQuery.error	src/pad_query.h	tools/trace_actor_contracts.py	The independent success query at 8000196C tests only byte three.
-type	Locomotion	src/locomotion.h	docs/omega9-actors.md	Two signed halfwords per fighter kind in each directional movement table.
-field	Locomotion.period	src/locomotion.h	docs/omega9-actors.md	The first halfword is staged at controller +6F4 and passed from its low half to 80031724.
-field	Locomotion.speed	src/locomotion.h	tools/trace_actor_contracts.py	The second halfword supplies the speed multiplied by 16 and signed by direction and facing.
-type	FrameView	src/animation_frames.h	docs/omega9-actors.md	Twelve-byte alternate animation record with pixel pointer, signed dimensions and two signed anchors.
-field	FrameView.anchor_x	src/animation_frames.h	tools/trace_actor_contracts.py	Horizontal anchor at +8 mirrors about width minus one before position compensation.
-field	FrameView.anchor_y	src/animation_frames.h	tools/trace_actor_contracts.py	Vertical anchor at +A mirrors about height minus one before position compensation.
-type	Actor	src/actors.h	docs/task13.md	Partial typed view of the 0x118-byte pool record. Allocation clears and copying duplicates that entire range.
-field	Actor.next	src/actors.h	tools/trace_actor_insert.py	Word zero links actors, including stable ties in the signed layer and Y ordering.
-field	Actor.draw_kind	src/actors.h	docs/omega7-strip.md	A value of two at +8 routes the actor to the strip renderer before other draw tests.
-field	Actor.sprite_y	src/actors.h	docs/omega13-lifetime.md	The two secondary quads use signed +C as a vertical translation input. The per-actor floor sampler sets it from floor heights or a 32000 pixel default.
-field	Actor.saved_velocity_x	src/actors.h	docs/omega-separation.md	Word +58 retains the velocity supplied before the separation pass can override +14.
-field	Actor.frame_pixels	src/actors.h	tools/trace_actor_contracts.py	Alternate frame installation copies the pixel pointer to +94.
-field	Actor.channels	src/actors.h	src/actor_update.c	Three rows of four signed bytes supply the four per-vertex RGB triples.
-type	Controller	src/actors.h	docs/task13.md	Partial view of each 0x720-byte process record with selected inherited words and large retained storage.
-field	Controller.entry	src/actors.h	docs/midway.md	The saved context begins at +8. A new process receives its entry address here.
-field	Controller.sp	src/actors.h	docs/midway.md	The stack pointer at +C starts at controller plus 0x628 for clones and plus 0x620 for restarts.
-field	Controller.saved	src/actors.h	docs/midway.md	The frame slot at +10 receives the same initial address as the stack pointer.
-field	Controller.timer	src/actors.h	tools/trace_actor_contracts.py	Animation predecrements this unsigned halfword at +6A8 and reloads it before checking the stream.
-field	Controller.side_contact	src/actors.h	src/stage_collision.c	Block side correction sets +6AE, which the actor separation loop tests to suppress a push.
-field	Controller.type	src/actors.h	tools/trace_actor_contracts.py	The class at +6D8 participates in masked lookup and the restricted dispatch filter.
-field	Controller.wait_ticks	src/actors.h	tools/trace_actor_contracts.py	Dispatch updates +6DA with mode-dependent signed expiration or exact-zero semantics.
-field	Controller.stream	src/actors.h	docs/omega5.md	Animation cursor at +6E4. Other processes reuse this inherited word, including for a selector.
-field	Controller.companion_texture	src/actors.h	docs/omega9-actors.md	Player setup stores a texture ID at +6E8 and the companion frame case consumes its low half.
-signature	pad_query_card_flag_clear	src/controller_io.c	docs/omega9-actors.md	One ignored pointer argument and a word return restricted to zero or one.
-signature	pad_check_pak	src/controller_io.c	docs/omega9-actors.md	The caller supplies a state pointer and compares the forwarded service result with ten.
-signature	pad_initialize_pulse_device	src/controller_io.c	docs/omega9-actors.md	The caller supplies a state pointer and tests the forwarded service result for zero.
-signature	actor_prepare_forward_step	src/segment_wp_80030178.c	docs/omega9-actors.md	No inputs in argument registers. Returns forward selector one to the player dispatcher.
-signature	actor_prepare_backward_step	src/segment_wp_80030208.c	docs/omega9-actors.md	No inputs in argument registers. Returns backward selector two to the player dispatcher.
-signature	animation_step_bounds_stream	src/segment_wp_800317c8.c	docs/omega9-actors.md	Actor pointer in a0, status word in v0. The timed caller consumes its low half.
-signature	animation_store_frame_anchor	src/segment_wp_8003196c.c	docs/omega9-actors.md	Frame pointer and render halfword. Returns offsets through controller argument slots four and five.
-signature	animation_bind_bounds_frame	src/segment_wp_80031b00.c	docs/omega9-actors.md	Mode, bounds pointer and render halfword. Neither observed caller uses a return value.
-signature	controller_clone_alloc	src/controller.c	docs/task13.md	Accepts class and process entry. Returns a linked child pointer or null on exhaustion.
-signature	actor_list_insert	src/actors.c	docs/omega8-actor.md	Actor and address of the list head in a0 and a1. The result is published through the links.
-signature	fighter_create_from_selector	src/actor_spawn.c	docs/task6.md	The fighter selector takes five slots including the unused third and the actor base in a3.
+type	Queue	src/n64/include/message_queue.h	docs/campaigns/tasks/task6.md	Six-word N64 message queue with two sentinel-linked wait lists, three signed counters and a storage pointer.
+field	Queue.readers	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word zero receives the waiting-thread sentinel when the queue is initialized.
+field	Queue.writers	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word one receives the same sentinel as the reader list.
+field	Queue.valid	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Initialization resets the queued message count at +8.
+field	Queue.first	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Initialization resets the first message index at +C.
+field	Queue.capacity	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Signed word at +10 receives the capacity passed as argument three.
+field	Queue.messages	src/n64/include/message_queue.h	src/n64/resident/mixed/queue_setup.c	Word +14 receives the caller's storage pointer, distinct from the queue itself.
+type	PadQuery	src/n64/include/pad_query.h	docs/campaigns/omega/09/omega9-actors.md	One four-byte response per controller port with independent status and error bytes.
+field	PadQuery.status	src/n64/include/pad_query.h	tools/traces/actors/trace_actor_contracts.py	The query at 80001BA0 reads only byte two and inverts bit zero.
+field	PadQuery.error	src/n64/include/pad_query.h	tools/traces/actors/trace_actor_contracts.py	The independent success query at 8000196C tests only byte three.
+type	Locomotion	src/n64/include/locomotion.h	docs/campaigns/omega/09/omega9-actors.md	Two signed halfwords per fighter kind in each directional movement table.
+field	Locomotion.period	src/n64/include/locomotion.h	docs/campaigns/omega/09/omega9-actors.md	The first halfword is staged at controller +6F4 and passed from its low half to 80031724.
+field	Locomotion.speed	src/n64/include/locomotion.h	tools/traces/actors/trace_actor_contracts.py	The second halfword supplies the speed multiplied by 16 and signed by direction and facing.
+type	FrameView	src/n64/include/animation_frames.h	docs/campaigns/omega/09/omega9-actors.md	Twelve-byte alternate animation record with pixel pointer, signed dimensions and two signed anchors.
+field	FrameView.anchor_x	src/n64/include/animation_frames.h	tools/traces/actors/trace_actor_contracts.py	Horizontal anchor at +8 mirrors about width minus one before position compensation.
+field	FrameView.anchor_y	src/n64/include/animation_frames.h	tools/traces/actors/trace_actor_contracts.py	Vertical anchor at +A mirrors about height minus one before position compensation.
+type	Actor	src/n64/include/actors.h	docs/campaigns/tasks/task13.md	Partial typed view of the 0x118-byte pool record. Allocation clears and copying duplicates that entire range.
+field	Actor.next	src/n64/include/actors.h	tools/traces/actors/trace_actor_insert.py	Word zero links actors, including stable ties in the signed layer and Y ordering.
+field	Actor.draw_kind	src/n64/include/actors.h	docs/campaigns/omega/07/omega7-strip.md	A value of two at +8 routes the actor to the strip renderer before other draw tests.
+field	Actor.sprite_y	src/n64/include/actors.h	docs/campaigns/omega/13/omega13-lifetime.md	The two secondary quads use signed +C as a vertical translation input. The per-actor floor sampler sets it from floor heights or a 32000 pixel default.
+field	Actor.saved_velocity_x	src/n64/include/actors.h	docs/campaigns/omega/01/omega-separation.md	Word +58 retains the velocity supplied before the separation pass can override +14.
+field	Actor.frame_pixels	src/n64/include/actors.h	tools/traces/actors/trace_actor_contracts.py	Alternate frame installation copies the pixel pointer to +94.
+field	Actor.channels	src/n64/include/actors.h	src/n64/resident/render/actor_update.c	Three rows of four signed bytes supply the four per-vertex RGB triples.
+type	Controller	src/n64/include/actors.h	docs/campaigns/tasks/task13.md	Partial view of each 0x720-byte process record with selected inherited words and large retained storage.
+field	Controller.entry	src/n64/include/actors.h	docs/research/midway.md	The saved context begins at +8. A new process receives its entry address here.
+field	Controller.sp	src/n64/include/actors.h	docs/research/midway.md	The stack pointer at +C starts at controller plus 0x628 for clones and plus 0x620 for restarts.
+field	Controller.saved	src/n64/include/actors.h	docs/research/midway.md	The frame slot at +10 receives the same initial address as the stack pointer.
+field	Controller.timer	src/n64/include/actors.h	tools/traces/actors/trace_actor_contracts.py	Animation predecrements this unsigned halfword at +6A8 and reloads it before checking the stream.
+field	Controller.side_contact	src/n64/include/actors.h	src/n64/resident/combat/stage_collision.c	Block side correction sets +6AE, which the actor separation loop tests to suppress a push.
+field	Controller.type	src/n64/include/actors.h	tools/traces/actors/trace_actor_contracts.py	The class at +6D8 participates in masked lookup and the restricted dispatch filter.
+field	Controller.wait_ticks	src/n64/include/actors.h	tools/traces/actors/trace_actor_contracts.py	Dispatch updates +6DA with mode-dependent signed expiration or exact-zero semantics.
+field	Controller.stream	src/n64/include/actors.h	docs/campaigns/omega/05/omega5.md	Animation cursor at +6E4. Other processes reuse this inherited word, including for a selector.
+field	Controller.companion_texture	src/n64/include/actors.h	docs/campaigns/omega/09/omega9-actors.md	Player setup stores a texture ID at +6E8 and the companion frame case consumes its low half.
+signature	pad_query_card_flag_clear	src/n64/resident/mixed/controller_io.c	docs/campaigns/omega/09/omega9-actors.md	One ignored pointer argument and a word return restricted to zero or one.
+signature	pad_check_pak	src/n64/resident/mixed/controller_io.c	docs/campaigns/omega/09/omega9-actors.md	The caller supplies a state pointer and compares the forwarded service result with ten.
+signature	pad_initialize_pulse_device	src/n64/resident/mixed/controller_io.c	docs/campaigns/omega/09/omega9-actors.md	The caller supplies a state pointer and tests the forwarded service result for zero.
+signature	actor_prepare_forward_step	src/n64/resident/actors/actor_steps.c	docs/campaigns/omega/09/omega9-actors.md	No inputs in argument registers. Returns forward selector one to the player dispatcher.
+signature	actor_prepare_backward_step	src/n64/resident/actors/actor_steps.c	docs/campaigns/omega/09/omega9-actors.md	No inputs in argument registers. Returns backward selector two to the player dispatcher.
+signature	animation_step_bounds_stream	src/n64/resident/actors/segment_wp_800317c8.c	docs/campaigns/omega/09/omega9-actors.md	Actor pointer in a0, status word in v0. The timed caller consumes its low half.
+signature	animation_store_frame_anchor	src/n64/resident/actors/segment_wp_8003196c.c	docs/campaigns/omega/09/omega9-actors.md	Frame pointer and render halfword. Returns offsets through controller argument slots four and five.
+signature	animation_bind_bounds_frame	src/n64/resident/actors/segment_wp_80031b00.c	docs/campaigns/omega/09/omega9-actors.md	Mode, bounds pointer and render halfword. Neither observed caller uses a return value.
+signature	controller_clone_alloc	src/n64/resident/mixed/controller.c	docs/campaigns/tasks/task13.md	Accepts class and process entry. Returns a linked child pointer or null on exhaustion.
+signature	actor_list_insert	src/n64/resident/mixed/actors.c	docs/campaigns/omega/08/omega8-actor.md	Actor and address of the list head in a0 and a1. The result is published through the links.
+signature	fighter_create_from_selector	src/n64/resident/actors/actor_spawn.c	docs/campaigns/tasks/task6.md	The fighter selector takes five slots including the unused third and the actor base in a3.

@@ -2,7 +2,7 @@ kind	scope	n64	ps1	n64_label	method	limits
 motion	global	80017F80	8002178C	actor_update_and_draw_list	bounded execution (tools/prism_motion.py)	Actor draw pass. Adds velocity once per pass, any retrace count. Rotated axes differ by at most 6/256 pixel
 motion	global	80012F70	8002FDFC	-	bounded execution (tools/prism_motion.py)	Address inside the frame loop, start of one iteration, not a function entry
 motion	global	80024BA8	80034850	actor_update_stage_contacts	bounded execution (tools/prism_motion.py)	Contact pass, entered with empty lists only
-motion	global	8007133C	80099A6C	angle_sine_q12_alt	bounded execution (tools/prism_motion.py)	Sine used by the frame loop and the view blend. Values differ, see docs/prism2.md
+motion	global	8007133C	80099A6C	angle_sine_q12_alt	bounded execution (tools/prism_motion.py)	Sine used by the frame loop and the view blend. Values differ, see docs/campaigns/prism/prism2.md
 motion	global	80003158	80020E68	angle_from_inverted_y	bounded execution (tools/prism_motion.py)	Heading from two deltas. Values differ by at most 4.4/4096 of a turn
 motion	global	80070C44	8009A678	transform_rotation_xyz	bounded execution (tools/prism_motion.py)	Rotation matrix from three angles. Elements differ
 motion	global	80027878	800376A0	path_evaluate_motion	bounded execution (tools/prism_motion.py)	Path evaluator. Live in the camera cases, not compared alone

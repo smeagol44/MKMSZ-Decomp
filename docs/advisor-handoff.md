@@ -23,7 +23,7 @@ Write in English unless requested otherwise. Prefer concise, focused answers dur
 
 1. Read the latest merged main branch, especially the [README](../README.md), [roadmap](roadmap.md), [current approach](current-approach.md), [targets](targets.md), [semantic policy](semantics.md) and applicable campaign reports.
 2. Check open PRs, their bases and latest review/check status. Distinguish merged progress from candidate results or a campaign's cumulative forecast. Do not add overlapping PR gains together.
-3. Read Omega's current handoff when technical implementation history is relevant. Use the [source ledger](sources.md), [progress history](progress-history.tsv) and [live tracker](https://smeagol44.github.io/MKMSZ-Decomp/) as navigation aids; reconcile discrepancies against the verified repository state.
+3. Read Omega's current handoff when technical implementation history is relevant. Use the [source ledger](research/sources.md), [progress history](progress-history.tsv) and [live tracker](https://smeagol44.github.io/MKMSZ-Decomp/) as navigation aids; reconcile discrepancies against the verified repository state.
 4. Consult the [canonical Randomizer research](https://github.com/smeagol44/MKMSZ-Randomizer/tree/main/wiki), [Ghidra metadata](https://github.com/smeagol44/MKMSZ-Ghidra) and existing PS1 correspondence research before suggesting repeat investigations.
 
 Avoid assuming older metrics, PR statuses or model capabilities are current. The owner monitors actual available usage; ask only when the remaining allowance materially affects the choice of assignment.
@@ -39,11 +39,19 @@ Avoid assuming older metrics, PR statuses or model capabilities are current. The
 
 ## Current strategic direction
 
-Omega IX shifted the emphasis toward semantic recovery because a large majority of maintained matching functions still had address-derived names. At this review, its final integration was still in progress. Consult its report and merged tracker for the actual results instead of carrying forward preliminary counts.
+Use the [roadmap](roadmap.md) and [technical handoff](omega-handoff.md)
+for the next decision. [Omega XIII](campaigns/omega/13/omega13.md) advanced
+matching and [Sigma](campaigns/sigma/sigma.md) recovered enemy decisions.
+[Atlas I](campaigns/atlas/atlas1.md) proposes the new source and evidence
+layout in #163. Check its merge state. A smaller number of translation
+units changes host diagnostic counts without establishing portability or
+adding any matching bytes.
 
-The next planned assignment is **Omega X**, returning to matching coverage while exploiting the contracts and evidence recovered during Omega IX. The proposed goal is to reach 80% matching coverage, with 85% as a stretch direction if evidence and available effort justify it. Confirm the merged starting point and outstanding work before dispatch. Prioritize substantial verified gains and reusable improvements rather than artificially reaching a percentage. Reassess the task if the technical evidence presents a better route.
-
-A subsequent semantic consolidation wave and a portability-readiness assessment are possible follow-ups, not commitments. Alternate matching and semantic work according to the actual bottleneck; do not pursue either metric in isolation indefinitely.
+Keep matching work focused on verified stock behavior. [Prism II](campaigns/prism/prism2.md)
+distinguishes elapsed retraces from movement steps, and [Delta VI](campaigns/delta/delta6.md)
+tests bounded host contracts. Seek independent timing and ownership
+evidence before recommending shared code or a native target. These
+investigations leave the next campaign to the owner.
 
 ## Campaign execution and review logistics
 

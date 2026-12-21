@@ -1,11 +1,11 @@
 kind	identifier	source	evidence	contract
-type	DrawQuad	src/draw_queue.h	docs/omega10-scene.md	Four consecutive 16-byte vertices starting at node +8. Color and position each have a word view as well as individual components.
-type	DrawPackedVertex	src/draw_queue.h	src/model_quads.c	Aligned position and color word stores share the same vertex layout as the individual field stores.
-field	DrawPackedVertex.xy	src/draw_queue.h	src/model_quads.c	High and low halfwords carry signed X and Y. Z follows at +4.
-field	DrawPackedVertex.rgba	src/draw_queue.h	src/model_quads.c	The color word at +12 receives a complete RGBA copy, then a low-byte alpha override.
-type	SceneModel	src/scene_model.h	docs/omega10-scene.md	Raw actor model header with a face count, parallel face and color arrays, transform and layer. Tail size unknown.
-field	SceneModel.faces	src/scene_model.h	src/model_quads.c	Pointer at +4 advances through 36-byte unindexed raw faces.
-field	SceneModel.colors	src/scene_model.h	src/model_quads.c	Pointer at +8 advances by four big-endian color words per face including rejected faces.
-field	SceneModel.transform	src/scene_model.h	src/scene_model.c	Q12 matrix and word translation at +0x18 used by the range gate and transform installation.
-field	SceneModel.layer	src/scene_model.h	src/model_quads.c	Byte +0x39 contributes its unsigned value times 32 to the depth bucket before masking.
-signature	scene_emit_model_quads	src/model_quads.c	docs/omega10-scene.md	Model, depth shift and optional tile table. The caller supplies six and a null table and consumes no result.
+type	DrawQuad	src/n64/include/draw_queue.h	docs/campaigns/omega/10/omega10-scene.md	Four consecutive 16-byte vertices starting at node +8. Color and position each have a word view as well as individual components.
+type	DrawPackedVertex	src/n64/include/draw_queue.h	src/n64/resident/render/model_quads.c	Aligned position and color word stores share the same vertex layout as the individual field stores.
+field	DrawPackedVertex.xy	src/n64/include/draw_queue.h	src/n64/resident/render/model_quads.c	High and low halfwords carry signed X and Y. Z follows at +4.
+field	DrawPackedVertex.rgba	src/n64/include/draw_queue.h	src/n64/resident/render/model_quads.c	The color word at +12 receives a complete RGBA copy, then a low-byte alpha override.
+type	SceneModel	src/n64/include/scene_model.h	docs/campaigns/omega/10/omega10-scene.md	Raw actor model header with a face count, parallel face and color arrays, transform and layer. Tail size unknown.
+field	SceneModel.faces	src/n64/include/scene_model.h	src/n64/resident/render/model_quads.c	Pointer at +4 advances through 36-byte unindexed raw faces.
+field	SceneModel.colors	src/n64/include/scene_model.h	src/n64/resident/render/model_quads.c	Pointer at +8 advances by four big-endian color words per face including rejected faces.
+field	SceneModel.transform	src/n64/include/scene_model.h	src/n64/resident/render/scene_model.c	Q12 matrix and word translation at +0x18 used by the range gate and transform installation.
+field	SceneModel.layer	src/n64/include/scene_model.h	src/n64/resident/render/model_quads.c	Byte +0x39 contributes its unsigned value times 32 to the depth bucket before masking.
+signature	scene_emit_model_quads	src/n64/resident/render/model_quads.c	docs/campaigns/omega/10/omega10-scene.md	Model, depth shift and optional tile table. The caller supplies six and a null table and consumes no result.

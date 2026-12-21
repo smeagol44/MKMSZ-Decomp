@@ -201,7 +201,7 @@ def main():
         sys.exit(run_check(args, rom))
 
 
-# Exit statuses shared with label_dispatch.py (docs/delta2.md).
+# Exit statuses shared with label_dispatch.py (docs/campaigns/delta/delta2.md).
 EXACT, RESIDUE, INFRASTRUCTURE, TRIAL = 0, 1, 2, 3
 
 

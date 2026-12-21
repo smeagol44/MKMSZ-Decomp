@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from io import BytesIO
 from pathlib import Path
 
+from source_tree import source as unit_source
+
 from elftools.elf.constants import SH_FLAGS
 from elftools.elf.elffile import ELFFile
 import ido_bss
@@ -153,7 +155,7 @@ def fix_info(obj, debug=False, *, tables=(), swap=False):
 
 
 def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None):
-    src = src or Path("src") / (unit + ".c")
+    src = src or unit_source(unit)
     pp = OUT / (unit + ".i")
     asm = OUT / (unit + ".s")
     if unit_flags is None:
@@ -168,7 +170,7 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
             raise ValueError(f"{unit}: swap profile requires non-debug text with at most one switch")
         for t in tables:
             t.location()
-    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
+    run("cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
         run(*args)
@@ -229,13 +231,13 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
             raise ValueError(f"{name}: invalid IDO context")
         # Give IDO visibility of the real callee without cloning its source.
         context = OUT / (name + ".context.c")
-        callee = Path("src") / (peer["unit"] + ".c")
+        callee = unit_source(peer["unit"])
         context.write_text(f'#include "{body.resolve()}"\n#include "{callee.resolve()}"\n')
         body = context
     if isinstance(body, Path):
         cc = Path(os.getenv("IDO", ".toolchain/ido/cc")).resolve()
         asm_flags = ["-Wab,-r4300_mul"] if mul else []
-        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, *asm_flags, "-nostdinc", body, "-o", obj)
+        run(cc, "-c", "-G", "0", "-non_shared", "-mips1", opt, *asm_flags, "-nostdinc", "-Isrc/n64/include", body, "-o", obj)
     else:
         text = body.text if swap else body
         asm.write_text(body.text if debug else ".text\n" + text)
@@ -314,7 +316,7 @@ def ido_unit(group, rows, opt, *, src=None):
             or any(a["end"] != b["start"] for a,b in zip(group,group[1:]))):
         raise ValueError("joint IDO linking requires contiguous matching functions in one scope")
     symbols = symbols_for(first, [r for r in rows if r not in group])
-    return link(first["name"], src or Path("src") / (first["unit"] + ".c"),
+    return link(first["name"], src or unit_source(first["unit"]),
                 int(first["start"], 16), symbols, opt, group)
 
 
@@ -337,7 +339,7 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
                 functions.update(ido_unit(group, rows, opt, src=src))
                 continue
             entry, = group
-            functions[entry["name"]] = src or Path("src") / (unit + ".c")
+            functions[entry["name"]] = src or unit_source(unit)
             continue
         tables = tuple(t for r in group for t in planned[r["name"]])
         if tables and len(group) != 1:

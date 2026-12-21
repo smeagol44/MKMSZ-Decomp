@@ -20,7 +20,7 @@ FUNCTIONS = Path("config/functions.tsv")
 DIGESTS = Path("config/matches.sha256")
 MIGRATIONS = Path("config/semantic-renames.tsv")
 LINKER = [Path("config/symbols.ld"), *sorted(Path("config").glob("overlay_*.ld"))]
-SOURCES = sorted(Path("src").glob("*.[ch]"))
+SOURCES = sorted(Path("src").rglob("*.[ch]"))
 REPORTED = ("tools", "tests", "experiments", "docs", "tracker", "ps1")
 
 

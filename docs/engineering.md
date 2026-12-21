@@ -1,6 +1,6 @@
 # Absolute Zero engineering review
 
-[Targets](targets.md) · [Register inventory](register-constraints.md) · [Architecture and PC feasibility](architecture.md) · [Validation](omega3-validation.md)
+[Targets](targets.md) · [Register inventory](register-constraints.md) · [Architecture and PC feasibility](architecture.md) · [Validation](campaigns/omega/03/omega3-validation.md)
 
 **Recommendation for review.** Keep the matching tree stable. The first
 source work should resolve a small family of conflicting declarations.
@@ -76,9 +76,9 @@ print(report["object_review"]["global/800A81F4"])
 PYTHON
 ```
 
-For example, [the setter unit](../src/audio_value.c) declares
-`field_800A81F4` as signed char and [the voice header](../src/audio_voice.h)
-declares it as unsigned char. [One consumer](../src/audio_800871DC.c)
+For example, [the setter unit](../src/n64/resident/audio/audio_value.c) declares
+`field_800A81F4` as signed char and [the voice header](../src/n64/include/audio_voice.h)
+declares it as unsigned char. [One consumer](../src/n64/resident/audio/80087/audio_800871DC.c)
 tests for zero. That test cannot decide the signedness, nor can the
 setter argument alone. Check the load widths and uses across callers
 before changing a shared declaration.
@@ -105,28 +105,28 @@ before changing a shared declaration.
 
 ### Source findings
 
-* **Calling conventions.** [The controller definition](../src/controller_io.c)
-  defines 80001BA0 with no parameters. [A caller](../src/segment_wp_8003c2a0.c)
+* **Calling conventions.** [The controller definition](../src/n64/resident/mixed/controller_io.c)
+  defines 80001BA0 with no parameters. [A caller](../src/n64/resident/platform/segment_wp_8003c2a0.c)
   declares a pointer argument and supplies D_801AE688. The extra register
   may be ignored on the target. The C declarations still disagree. For
-  8000322C, compare [scroll_panels](../src/scroll_panels.c) with
-  [actor_update](../src/actor_update.c). The pointer and word roles reverse.
+  8000322C, compare [scroll_panels](../src/n64/resident/ui/scroll_panels.c) with
+  [actor_update](../src/n64/resident/render/actor_update.c). The pointer and word roles reverse.
   A 64-bit compiler cannot treat this as harmless. Inspect live arguments,
   return consumers, address-taken uses and stock relocations before editing.
-* **Control and arithmetic.** [Track setup](../src/audio_8007E90C.c)
+* **Control and arithmetic.** [Track setup](../src/n64/resident/audio/8007e/audio_8007E90C.c)
   shifts 1U by a byte at line 35 on mask 0x10. Two of the calls into
-  8007EC4C pass zero for the parameter record. [80080A88](../src/audio_sequence.c)
-  and [8007EF50](../src/audio_trigger.c) forward a word. Its subsequent
-  [conversion to a pointer](../src/audio_8007EC4C.c) and the selector range
+  8007EC4C pass zero for the parameter record. [80080A88](../src/n64/resident/audio/audio_sequence.c)
+  and [8007EF50](../src/n64/resident/audio/audio_trigger.c) forward a word. Its subsequent
+  [conversion to a pointer](../src/n64/resident/audio/8007e/audio_8007EC4C.c) and the selector range
   need review. Counts at least 32 are undefined in this C expression.
-  The [#80 evidence](omega2-parameters.md#selector-shifts-retained-in-assembly)
+  The [#80 evidence](campaigns/omega/02/omega2-parameters.md#selector-shifts-retained-in-assembly)
   concerns *other* consumers. It proves neither reachability nor a bound
   for setup. Keep the baseline intact while tracing the two producers.
-  [The dictionary](../src/dictionary.c) tests the width limit after a
+  [The dictionary](../src/n64/resident/resources/dictionary.c) tests the width limit after a
   signed shift. Establish its initial width and update invariant separately.
-* **Target layout.** [Actor and Controller](../src/actors.h) explicitly
-  check 0x118 and 0x720 bytes. [Arena cursors](../src/arena.c) narrow
-  pointers to target words. [Pad sampling](../src/retrace_input.c) overlaps
+* **Target layout.** [Actor and Controller](../src/n64/include/actors.h) explicitly
+  check 0x118 and 0x720 bytes. [Arena cursors](../src/n64/resident/world/arena.c) narrow
+  pointers to target words. [Pad sampling](../src/n64/resident/runtime/retrace_input.c) overlaps
   two halfwords with a big-endian word. Bit-field allocation order, signed
   right shift of negative values and integer-to-pointer conversion depend on
   the implementation. Unaligned loads, incompatible effective types and
@@ -134,7 +134,7 @@ before changing a shared declaration.
   cannot settle those questions. See [C11 draft](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf)
   §§6.2.7, 6.3.2.3, 6.5, 6.5.7 and 6.7.2.1.
 * **Readability and duplication.** Shared domain headers such as
-  [draw_queue.h](../src/draw_queue.h) make offsets and consumers discoverable.
+  [draw_queue.h](../src/n64/include/draw_queue.h) make offsets and consumers discoverable.
   In contrast, unrelated segment files repeat local declarations. Preserve
   numeric labels as stable keys and add descriptions of verified effects,
   units and ownership near a shared declaration. For example 8005662C and
@@ -177,7 +177,7 @@ address truncation. Neither host mode builds the game.
   existing coverage set. It does not follow indirect or nested helper calls
   or prove incoming register state. This is part of the media-free test suite.
   Historical GCC debug units, assembler branch swapping and the
-  [IDO private-storage check](ido-bss.md) remain separate constraints.
+  [IDO private-storage check](engineering/ido-bss.md) remain separate constraints.
   Never drop these flags or turn an empty output into an invented value
   to make a host diagnostic disappear.
 * The root Makefile historically shared build filenames and the PS1
@@ -185,7 +185,7 @@ address truncation. Neither host mode builds the game.
   now compare the two N64 reports before reuse and separate historical
   PS1 replay from live ranking. Worktrees still isolate concurrent jobs.
   Evidence and other reports are dated snapshots. Start at the current
-  dashboard and [ledger](omega2.md) before using historical claims.
+  dashboard and [ledger](campaigns/omega/02/omega2.md) before using historical claims.
 * The existing test suite covers synthetic compiler/linker behavior,
   contiguous placement and many research invariants. Private comparisons
   also exercise bounded execution. Neither layer proves a full session.
@@ -201,7 +201,7 @@ address truncation. Neither host mode builds the game.
 | Priority | Component and failure | Dependency | Resolution and acceptance |
 |---|---|---|---|
 | P0 before reuse | Setup selector at 8007E90C and shifts held in #80 | Producer masks and all reachable counts | Trace both forwarded records and prove bounds or find a defined exact representation. Escalate to Mark if unprovable. Keep 80080ADC and 80082B7C in assembly. |
-| P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](task13.md), [clone probes](omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
+| P0 before reuse | Pool exhaustion and partly initialized sound sends | [Task 13](campaigns/tasks/task13.md), [clone probes](campaigns/omega/02/omega2-clone-stores.md) and review of actual exception paths | Keep the #89 pilot outside coverage. Require site-specific evidence, success/failure checks and exact linked code. No guard inserted into matching code. |
 | P1 | Cross-unit call contracts and implicit declarations | Complete caller and callback evidence | Pilot 80001BA0, then 8000322C. Resolve one family per review. Require unchanged prior reports, no new signature differences and all builds. |
 | P1 | Scheduler states and incoming registers | [Inventory](register-constraints.md) and context save/restore | Document initial state on each path before considering a host implementation. Exercise yield and resume with synthetic sentinel values. |
 | P1 | Guest addresses, overlay reuse, size and byte order | Layout and lifetime contracts | Demonstrate checked decode and round trips on synthetic buffers, including stale handles, before moving any resource reader. |

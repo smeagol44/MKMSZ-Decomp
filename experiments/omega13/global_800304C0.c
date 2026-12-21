@@ -1,6 +1,6 @@
 /* Isolated exact reconstruction. Not a safe production implementation.
  * Commands 11 and 16 can allocate a null actor and keep using it.
- * See docs/omega13-animation.md for the private checks and limits. */
+ * See docs/campaigns/omega/13/omega13-animation.md for the private checks and limits. */
 #include "stage_path.h"
 #include "action_calls.h"
 #include "animation_frames.h"

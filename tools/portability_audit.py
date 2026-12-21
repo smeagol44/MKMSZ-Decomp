@@ -9,7 +9,7 @@ their error roots and scans the source for explicit target dependencies.
 
 Categories describe what blocks host compilation or what a host build would
 have to model. They are not defects, and their counts must not be combined
-into a portability percentage. See docs/delta4.md.
+into a portability percentage. See docs/campaigns/delta/delta4.md.
 """
 
 import argparse
@@ -357,7 +357,7 @@ def tiers(probe, unit_deps, root):
                 extents[r["unit"]][0] += 1
                 extents[r["unit"]][1] += int(r["end"], 16) - int(r["start"], 16)
     groups = defaultdict(list)
-    for path in sorted((root / "src").glob("*.c")) if (root / "src").is_dir() else []:
+    for path in sorted((root / "src").rglob("*.c")) if (root / "src").is_dir() else []:
         unit = str(path.relative_to(root))
         blocked = unit_deps.get(unit, set()) - {"volatile", "gnu-attribute"}
         if blocked or seen["32"][unit]:
@@ -403,7 +403,7 @@ def dependencies(root, manifest):
                     exact_functions=len(v["exact"])) for k, v in per.items()}, by_unit
 
 
-OBJECT_FLAGS = ["-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc", "-O0", "-c",
+OBJECT_FLAGS = ["-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc/n64/include", "-Isrc", "-O0", "-c",
                 "-fdiagnostics-format=json", "-o", os.devnull]
 
 

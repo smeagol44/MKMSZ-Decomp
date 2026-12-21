@@ -4,7 +4,7 @@ Decision record, 18 December 2026. Owner, Decomp Helper, Mark and Omega reached
 agreement after Omega IV and the Omega V planning discussion. This is the
 current strategic direction, not authorization for an implementation campaign.
 Use it alongside [architecture](architecture.md), [engineering review](engineering.md)
-and [regression evidence](omega3-validation.md). Where older proposals differ,
+and [regression evidence](campaigns/omega/03/omega3-validation.md). Where older proposals differ,
 this record takes precedence for strategy; established verification rules remain intact.
 
 ## Direction

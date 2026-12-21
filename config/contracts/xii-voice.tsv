@@ -1,9 +1,9 @@
 kind	identifier	source	evidence	contract
-signature	ai_pcm_enqueue	src/io_8008A500.c	docs/omega12-voice.md	The frame builder passes the previous sample pointer and byte count. A full FIFO returns −1, otherwise the routine returns zero.
-signature	synth_allocate_voice	src/audio_800895D0.c	docs/omega12-voice.md	800865A0 passes the synth, indexed slot and configuration. The result records whether a unit was selected, independently of the replacement flag.
-type	VoiceConfig	src/audio_frame.h	docs/omega12-voice.md	The start path supplies two halfwords and a byte at offsets 0, 2 and 4. The allocator copies these and passes the signed first halfword to selection.
-field	VoiceConfig.priority	src/audio_frame.h	docs/omega12-voice.md	The WESS caller clamps the subpatch priority to 127 and the allocator copies this halfword to slot +0x16.
-type	SynthVoice	src/audio_frame.h	docs/omega12-voice.md	The 28-byte logical slot array has the same boot count as the WESS voices and the physical units.
-field	SynthVoice.unit	src/audio_frame.h	docs/omega12-voice.md	The allocator publishes the physical unit at +8. Zero-delay release clears this pointer after moving the unit to pending.
-field	VoiceUnit.voice	src/audio_synth.h	docs/omega12-voice.md	Active units point back to their bound slot at +8. Released units can retain this pointer while pending or available.
-field	VoiceUnit.filter	src/audio_synth.h	docs/omega12-voice.md	Unit +0x0C points to the final filter at +0x8C. Its callback at +8 appends updates in mode 3.
+signature	ai_pcm_enqueue	src/n64/resident/platform/io_8008A500.c	docs/campaigns/omega/12/omega12-voice.md	The frame builder passes the previous sample pointer and byte count. A full FIFO returns −1, otherwise the routine returns zero.
+signature	synth_allocate_voice	src/n64/resident/audio/80089/audio_800895D0.c	docs/campaigns/omega/12/omega12-voice.md	800865A0 passes the synth, indexed slot and configuration. The result records whether a unit was selected, independently of the replacement flag.
+type	VoiceConfig	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The start path supplies two halfwords and a byte at offsets 0, 2 and 4. The allocator copies these and passes the signed first halfword to selection.
+field	VoiceConfig.priority	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The WESS caller clamps the subpatch priority to 127 and the allocator copies this halfword to slot +0x16.
+type	SynthVoice	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The 28-byte logical slot array has the same boot count as the WESS voices and the physical units.
+field	SynthVoice.unit	src/n64/include/audio_frame.h	docs/campaigns/omega/12/omega12-voice.md	The allocator publishes the physical unit at +8. Zero-delay release clears this pointer after moving the unit to pending.
+field	VoiceUnit.voice	src/n64/include/audio_synth.h	docs/campaigns/omega/12/omega12-voice.md	Active units point back to their bound slot at +8. Released units can retain this pointer while pending or available.
+field	VoiceUnit.filter	src/n64/include/audio_synth.h	docs/campaigns/omega/12/omega12-voice.md	Unit +0x0C points to the final filter at +0x8C. Its callback at +8 appends updates in mode 3.

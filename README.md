@@ -10,7 +10,7 @@ An assembly-first reconstruction of **Mortal Kombat Mythologies: Sub-Zero** for 
 
 Green is verified matching C; blue-gray is catalogued SDK/context assembly; amber is maintained C fallback; dark gray is unresolved or other mapped bytes. Block area represents bytes, not an estimated function count.
 
-**2,253 of 2,253 maintained C functions match, covering 721,472 of 811,908 mapped CPU bytes (88.86%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega XIII](docs/omega13.md) adds 20 exact functions and 16,436 bytes across model, collision, effects and controller I/O. [Omega XII](docs/omega12.md) adds 30 exact functions and 32,320 bytes, including the [player dispatcher](docs/omega12-dispatch.md) and [target-specific allocation accesses](docs/omega12-low-access.md). [Omega XI](docs/omega11.md) adds 19 exact functions and 7,564 bytes, with a [BizHawk controller pool guide](docs/omega11-bizhawk.md). [Omega X](docs/omega10.md) adds 76 exact functions and 52,812 bytes. The [semantic ledger](docs/semantics.md) tracks understanding separately, following [Omega IX](docs/omega9.md). [Operation Sigma](docs/sigma.md) classifies the whole resident enemy decision engine and the shared random generator. [Omega VIII](docs/omega8.md) builds on [Omega VII](docs/omega7.md), [Omega II](docs/omega2.md) and the [first campaign](docs/omega.md). [Task 8B](docs/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
+**2,253 of 2,253 maintained C functions match, covering 721,472 of 811,908 mapped CPU bytes (88.86%).** All three builds (assembly, mixed and external SDK) reproduce the original 16 MiB ROM. [Omega XIII](docs/campaigns/omega/13/omega13.md) adds 20 exact functions and 16,436 bytes across model, collision, effects and controller I/O. [Omega XII](docs/campaigns/omega/12/omega12.md) adds 30 exact functions and 32,320 bytes, including the [player dispatcher](docs/campaigns/omega/12/omega12-dispatch.md) and [target-specific allocation accesses](docs/campaigns/omega/12/omega12-low-access.md). [Omega XI](docs/campaigns/omega/11/omega11.md) adds 19 exact functions and 7,564 bytes, with a [BizHawk controller pool guide](docs/campaigns/omega/11/omega11-bizhawk.md). [Omega X](docs/campaigns/omega/10/omega10.md) adds 76 exact functions and 52,812 bytes. The [semantic ledger](docs/semantics.md) tracks understanding separately, following [Omega IX](docs/campaigns/omega/09/omega9.md). [Operation Sigma](docs/campaigns/sigma/sigma.md) classifies the whole resident enemy decision engine and the shared random generator. [Omega VIII](docs/campaigns/omega/08/omega8.md) builds on [Omega VII](docs/campaigns/omega/07/omega7.md), [Omega II](docs/campaigns/omega/02/omega2.md) and the [first campaign](docs/campaigns/omega/01/omega.md). [Task 8B](docs/campaigns/tasks/task8b/README.md) adds 42 exact functions and 64,740 bytes, including 33 larger than 1 KiB; its single-worker round 2 adds 5 Wind functions and 6,940 bytes. [Task 8A](docs/campaigns/tasks/task8a.md) adds 102 exact functions and 8,108 bytes. Task 8C and 8D work packages (batches 1 to 30) add 581 exact small and medium functions and 130,820 bytes, including 5 built with the per-unit GCC `-g` profile. [Task 10](docs/campaigns/tasks/task10-wind.md) adds 2,148 bytes in Wind and [seven switches](docs/campaigns/tasks/task10-switches.md) add 5,176 more. Two resident save routines with five switch tables add another 740 bytes. The total number of game functions remains unknown.
 
 | Mixed build source | Bytes |
 |---|---:|
@@ -75,7 +75,7 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 | `make large-live` | Regenerate the live queue, search it and try additional large-function repairs |
 | `make packages` | Decode flag-1 streams in memory and check their declared lengths |
 | `make actor-pair PS1=/path/to/ps1.zip` | Compare the documented actor allocation pair statically |
-| [Selected unit trials](docs/unit-trials.md) | Compare all peers, including grouped IDO and GCC data units, against stock and a prior report |
+| [Selected unit trials](docs/engineering/unit-trials.md) | Compare all peers, including grouped IDO and GCC data units, against stock and a prior report |
 | `make divergence` | Recompile and align differing basic blocks, stack references and live registers |
 | `make record-pairs` | Align stock pickup records and audit the Bridge launches using the PS1 ZIP |
 | `make triage` | Refresh the review list from an existing compiler sweep |
@@ -84,28 +84,28 @@ By default the input is `baserom.z64`. Keep originals outside `build/`, preferab
 
 The builds share intermediate names. The latest invocation owns the generated assembly, CPU ELF, map and section binaries. Inspect `build/code.tsv`, `build/regions.tsv`, `build/functions-O2.json` and `build/mixed.json` for the measurements.
 
-[Second-contact replay](docs/omega4.md) compares native synthetic pickup predictions with the original N64 manager. Run `make pickup-predict` without media or `make pickup-replay ROM=/path/to/clean.z64` for both sides.
+[Second-contact replay](docs/campaigns/omega/04/omega4.md) compares native synthetic pickup predictions with the original N64 manager. Run `make pickup-predict` without media or `make pickup-replay ROM=/path/to/clean.z64` for both sides.
 
-[Pickup timing](docs/omega5.md) traces how animation bounds affect contact and reversal on N64 and PS1. Either private input can be tested independently.
+[Pickup timing](docs/campaigns/omega/05/omega5.md) traces how animation bounds affect contact and reversal on N64 and PS1. Either private input can be tested independently.
 
 ## Contribute
 
-[Current approach and team agreement](docs/current-approach.md) · [Engineering review and debt register](docs/engineering.md) · [Platform proposal](docs/architecture.md) · [Regression evidence](docs/omega3-validation.md)
+[Current approach and team agreement](docs/current-approach.md) · [Engineering review and debt register](docs/engineering.md) · [Source ownership](docs/architecture.md) · [Documentation index](docs/README.md) · [Regression evidence](docs/campaigns/omega/03/omega3-validation.md)
 
 After verified matching progress, regenerate the dashboard with `python3 tools/progress_dashboard.py`. To record a milestone, add `--record "Task N" --pr N` (use the actual PR number). Commit both generated SVGs and milestone history with the implementation. `--check` checks for stale artwork without a ROM. The chart uses mapped CPU bytes, not an estimate of all game code or completion time; external SDK source is excluded to keep milestones comparable.
 
-- [Task 8B large-function and gameplay recovery](docs/task8b/README.md)
-- [Task 8A recovery, independent evidence and reproduction](docs/task8a.md)
-- [Task 7 results, draft rewriting and large functions](docs/task7.md)
-- [Task 6 results, source review and reproduction](docs/task6.md)
-- [Task 5 results, pipeline, SDK evidence and remaining work](docs/task5.md)
-- [Task 4 results, pickup manager and held-out benchmark](docs/task4.md)
-- [Task 3 results and compiler experiments](docs/task3.md)
-- [Full-system validation procedure](docs/runtime.md)
-- [Task 2 evidence, reproduction and limitations](docs/task2.md)
-- [ROM map, evidence and toolchains](docs/reconstruction.md)
-- [PS1 comparison, automated search and behavioral checks](docs/ports.md)
-- [Research sources, pins and reuse decisions](docs/sources.md)
+- [Task 8B large-function and gameplay recovery](docs/campaigns/tasks/task8b/README.md)
+- [Task 8A recovery, independent evidence and reproduction](docs/campaigns/tasks/task8a.md)
+- [Task 7 results, draft rewriting and large functions](docs/campaigns/tasks/task7.md)
+- [Task 6 results, source review and reproduction](docs/campaigns/tasks/task6.md)
+- [Task 5 results, pipeline, SDK evidence and remaining work](docs/campaigns/tasks/task5.md)
+- [Task 4 results, pickup manager and held-out benchmark](docs/campaigns/tasks/task4.md)
+- [Task 3 results and compiler experiments](docs/campaigns/tasks/task3.md)
+- [Full-system validation procedure](docs/research/runtime.md)
+- [Task 2 evidence, reproduction and limitations](docs/campaigns/tasks/task2.md)
+- [ROM map, evidence and toolchains](docs/engineering/reconstruction.md)
+- [PS1 comparison, automated search and behavioral checks](docs/research/ports.md)
+- [Research sources, pins and reuse decisions](docs/research/sources.md)
 - [Next milestones and matching workflow](docs/roadmap.md)
 
 Never commit a ROM, disc, extracted asset, generated disassembly, vendor compiler, Ghidra dump or generated host port. Work on a branch and submit a pull request. Keep the research repositories read-only. Names and C declarations here are working descriptions of observed behavior. Original symbols, signedness, parameter types and complete structures have not been recovered.
