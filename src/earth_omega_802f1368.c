@@ -1,6 +1,8 @@
 #include "action_calls.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
+#include "earth_regions.h"
+#include "scene_block.h"
 
 extern int actor_top_fixed(Actor *);
 extern byte earth_802F5520;
@@ -21,21 +23,6 @@ extern void func_802EF3F0(void), earth_cycle_wall_spikes(void);
 extern StageSound field_80111EB8;
 extern short field_802F5974[], field_802F5C2C[], field_802F5C58[];
 extern int field_802F5E40;
-
-typedef struct {
-    byte pad0[0xC];
-    int initialX, initialY, initialZ;
-    byte pad18[0x14];
-    int x, y, z;
-    byte pad38[0xC];
-    int index;
-} Region;
-typedef struct {
-    int x, y;
-    byte pad8[0x34];
-} Record3C;
-extern Region *field_80111FF8;
-extern Record3C *field_802E729C;
 
 #define START_PAIR() \
     g_current_controller->args[6] = (u32)field_802F5C2C; \
@@ -62,10 +49,10 @@ void earth_run_later_lift_sequence(void)
     int i, j, oldX, oldY, top, raised;
 
     if ((short)g_stage_selector >= 5) {
-        field_80111FF8[0x40A].index = 0;
-        field_80111FF8[0x40A].initialX = field_80111FF8[0x40A].x;
-        field_80111FF8[0x40A].initialY = field_80111FF8[0x40A].y;
-        field_80111FF8[0x40A].initialZ = field_80111FF8[0x40A].z;
+        field_80111FF8[0x40A].frame = 0;
+        field_80111FF8[0x40A].initial_x = field_80111FF8[0x40A].x;
+        field_80111FF8[0x40A].initial_y = field_80111FF8[0x40A].y;
+        field_80111FF8[0x40A].initial_z = field_80111FF8[0x40A].z;
         scene_reverse_from_source(0x40A, 0x390);
         field_802E729C[32].y = 0xDE1;
         scene_trigger[12].active = 1;

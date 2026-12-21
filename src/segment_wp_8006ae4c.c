@@ -5,7 +5,7 @@ extern short field_802C184C;
 extern int field_802E829C;
 extern Actor *field_802C1900;
 extern signed char func_80065200(int);
-extern void func_80067CD0(int, int), func_80067C34(void), func_8006AC7C(int);
+extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damage(int);
 typedef struct {
     byte pad[0x44];
     int field44;
@@ -17,7 +17,7 @@ void func_8006AE4C(void)
 {
     int sfx, sfx2;
     field_802C184C = 0;
-    func_8006AC7C(2);
+    earth_boss_apply_damage(2);
     field_800C11CC->action = 0x503;
     if (func_80016008(500) == 0x8000) sfx = 3; else sfx = 4;
     sfx2 = 0xB0;

@@ -7,6 +7,7 @@ from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_V0
 from engine_contracts import ARGS, CURRENT, FREE_ACTOR, Probe, RETURN, SENTINEL, STACK, phys
 from layout import read_rom, require
 from trace_prison_intro import payload
+from trace_resource_slots import CACHE, HANDLES, SIZES, TEXTURES
 from trace_rope_contact import WORK
 from trace_rope_replacement import ACTIVE, LIFT, ROPE
 
@@ -124,6 +125,14 @@ def slot6_release(p, owner, child, actor):
             "shared slot 6 actor")
     texture = p.get(actor + 0x9C, 2)
     palette = p.get(actor + 0x9E, 2) + 0x80
+    # Direct palette_new bypasses the reference cache. Test occupancy,
+    # not just the subsequent call to palette_release.
+    selector = palette - 0x80
+    busy = TEXTURES + 16*texture + 14
+    row, refs = HANDLES + 8*palette, CACHE + 8*selector
+    require(p.get(busy, 2) == 1 and p.get(row, 2) == p.get(row + 2, 2) == selector
+            and p.get(SIZES + 2*selector, 2) == 256 and p.get(refs, 8) == 0,
+            "slot 6 direct palette and busy texture")
     # Synthetic isolation to hold the owner and other stage actors still.
     p.put(CURRENT, child)
     p.run(0x80028870)
@@ -159,6 +168,15 @@ def slot6_release(p, owner, child, actor):
         (0x8001C64C, palette, actor), (0x80028408, child, actor),
     ], ("slot 6 teardown order", tick, released))
     require(actor not in chain(p, ACTIVE) and p.get(FREE_ACTOR) == actor, "actor returned")
+    require(p.get(busy, 2) == 0 and p.get(refs, 8) == 0xFFFF0000
+            and p.get(row + 2, 2) == selector and p.get(SIZES + 2*selector, 2) == 256,
+            "slot 6 texture free, palette still active, cache refs -1")
+    # Isolated follow-ups. Cache reset and handle release are separate.
+    p.run(0x8001C4E8)
+    require(p.get(refs, 8) == 0 and p.get(row + 2, 2) == selector, "cache-only reset")
+    p.run(0x8001C898, args=(palette,))
+    require(p.get(row + 2, 2) == 0xFFFF and not p.get(SIZES + 2*selector, 2),
+            "direct free comparison")
 
 
 def replace(rom, selector, difficulty, raised=0, spare=None):

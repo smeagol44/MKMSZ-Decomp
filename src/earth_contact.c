@@ -14,7 +14,7 @@ extern Actor *field_802C1900;
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800665D0(short *, int, int, int, int);
-extern void func_8006AC7C(int), func_8006AE4C(void), func_8006B118(void);
+extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
 extern void func_8006B2BC(void), func_8006B45C(void);
 
 #define SOUND() \
@@ -22,7 +22,7 @@ extern void func_8006B2BC(void), func_8006B45C(void);
     func_80064C18(sound, 0, func_80065200(field_802C1900->x))
 
 #define DIRECT() \
-    func_8006AC7C(1); \
+    earth_boss_apply_damage(1); \
     SOUND(); \
     second = 0xB0; \
     if (func_80016008(500) == 0x8000) second = 0xAF; \
@@ -93,7 +93,7 @@ int func_80066A84(short *rect)
     case 0x10D:
     case 0x101:
         SOUND();
-        func_8006AC7C(1);
+        earth_boss_apply_damage(1);
         break;
     default:
         return 0x4000;

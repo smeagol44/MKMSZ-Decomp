@@ -7,9 +7,13 @@
 typedef struct {
     byte pad0[4];
     short *index;
-    byte pad8[0x24];
-    int x, y;
-    byte pad34[0x14];
+    byte pad8[4];
+    int initial_x, initial_y, initial_z;
+    byte pad18[0x14];
+    int x, y, z;
+    u16 field38;
+    byte pad3A[0xA];
+    int frame;
 } EarthRegion;
 typedef struct { u16 x, y, z; } EarthVertex;
 typedef char check_vertex[sizeof(EarthVertex) == 6 ? 1 : -1];

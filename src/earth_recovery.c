@@ -20,7 +20,7 @@ extern signed char func_80065200(int);
 extern int func_800672B0(void);
 extern void func_80067CD0(byte *, int);
 extern void func_80068BB4(void), func_8006A548(void), func_8006A594(void);
-extern void func_8006AC7C(int), func_8006BCD0(void);
+extern void earth_boss_apply_damage(int), func_8006BCD0(void);
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -43,7 +43,7 @@ void func_8006B45C(void)
         field_802C184C++;
         if ((func_800343E8() & 0xFFFF) == 0x4000)
             func_8006A548();
-        func_8006AC7C(5);
+        earth_boss_apply_damage(5);
         field_800C11CC->action = 0x503;
         if (field_800C11CC->arg0 > 0)
             step = -0x6AA;

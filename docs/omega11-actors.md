@@ -241,8 +241,9 @@ step on reaching either endpoint. A synthetic isolation of this child
 checks all 80 ticks of a full period. After rejoining the list, the
 fixture forces 802F5520 on the selector 5 route. On dispatch 130 after
 that change, 802EF870 removes the actor. The parent reads the texture
-and palette selectors from the now free actor and releases both handles
-before removing the child at 802EF8B4. There is no yield or intervening
+and palette selectors from the now free actor and calls both release
+functions before removing the child at 802EF8B4. [Omega XIII](omega13-stages.md#slot-6-releases)
+checks the resulting state. Only the texture becomes free in this fixture. There is no yield or intervening
 allocation in that sequence. Reordering teardown to clear the payload
 at release would lose these handle values.
 

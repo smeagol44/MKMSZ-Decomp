@@ -147,3 +147,119 @@ python3 tools/trial.py "$ROM" fire_contact fire_omega_802ece30 fire_wall_contact
     bridge_zones bridge_frame_hazards segment_wp_80051280 segment_8005
 python3 tools/register_constraints.py
 ```
+
+## Earth slot 6 controls the boss lift
+
+The [Omega XI scheduler probe](omega11-actors.md#earth-file-30-slot-6)
+identified the shared slot 6 actor. The [held reconstruction](../experiments/omega13/overlay_earth_802EF3F0.c)
+and [new probe](../tools/trace_earth_lift.py) explain why the process
+persists. The actor at fixed X 0x238D00 belongs to the interaction.
+The mechanism itself moves **four mesh regions, floor 11 and three
+solid blocks**. This identifies the slot's use without assigning an
+artwork identity.
+
+* [Setup](../src/earth_omega_802efbe4.c) records region DD's unshifted
+  Y. With 802F5520 clear it subtracts 800 from regions DD–E0, floor 11
+  and blocks 46, 33 and 47. Their strides are 72, 184 and 60 bytes.
+  Region DD starts at Y 2,979 after the subtraction, floor 11 at
+  2,936. On entry 802EF3F0 also adjusts the blocks' Y and height in
+  opposite directions by eight and narrows block 33 by 76.
+* While the award byte is clear, a player beyond X 0x2309C6, render
+  bit 0x10 clear, action 0x303 and input bit 2 set receives request
+  22 at [the player dispatcher](../src/player_dispatch.c). The
+  mechanism writes pickup state 0x30C. It waits for action 0x30C
+  under the same position and orientation test or the award byte.
+  The actor phase then plays at period four and the pickup state clears.
+* The ordinary stroke starts with a 16-unit step, increasing by four
+  per iteration, clamping to the saved Y. With no boss contact it waits
+  120 there, restores the window and then returns by two units on each
+  of 400 iterations. The eight records preserve their relative offsets.
+  On return [802EF288](../src/earth_wp_802ef288.c) reads the moving
+  **floor** height. The resident decision, approach and attack code call
+  this same Earth-only address. Absolute vertical distance below 100
+  with trigger 9 active disables the trigger, writes 0x400 to 80111E0C
+  and requests [a child](../src/stage_waits.c). The child waits for
+  player Y above 0xF0000 before writing 32 and rearming. The purpose of
+  that window parameter remains open.
+* [800664C0](../src/segment_wp_800664c0.c) uses the **region**, not
+  floor 11. The selected region is DD. Require whole-unit X distance
+  below 166. Add pose 1 Y scaled by 224/256, truncated by arithmetic
+  shift, to the boss actor Y. Contact requires adjusted whole Y less
+  than region Y plus 20. When active this test installs
+  [8006AFA4](../src/segment_wp_8006afa4.c) and returns one. In the
+  synthetic first-step hit the lift immediately reverses, giving a
+  net displacement of 14 at the first yield. Its eight return steps
+  never reach the fallback camera restore at counter 90. The camera
+  stays at scale 0x480 in this isolated experiment. The boss and other
+  camera controllers are outside the list, so the experiment cannot
+  establish a stuck camera in play.
+
+### Two damage contracts
+
+The lift reaction uses the [Earth boss damage path](../src/segment_wp_8006ac7c.c),
+independent of the mutable halfword in the Fire test. Base amount 20
+becomes 30, 25, 20, 15 or 10 for difficulty inputs zero through four.
+The general formula is
+`max(1, (amount * (6 - difficulty)) >> 2)` with signed shift. Below a
+third of the table health, the decision limit becomes one. On lethal
+damage action 0x300 preserves one HP. With render bit 0x10 clear,
+X ≤ 0x1C12FF also preserves one HP. With that bit set the gate is
+X > 0x220700. Else the current boss restarts directly at
+[the finish entry](../src/earth_encounter_end.c). Another process
+installs it on the boss. The incoming action is tested before the
+reaction can set 0x503.
+
+The test isolates the actual waiting owner from the partial selector-5
+scene, supplies inputs and the expected player action, then runs stock
+scheduler and animation instructions with audio stubbed. Actor and
+pose inputs for the boss are synthetic. Separate slices check the
+reaction restart, with sound, pan and pose calls stubbed, and the
+lethal boundary from both controller contexts. This covers mechanism
+and transfer, without claiming a gameplay route or damage timing.
+
+### Slot 6 releases
+
+The [extended scheduler probe](../tools/trace_earth_rope.py) distinguishes
+a release **call** from a reclaimed slot. With the forced award,
+the texture busy halfword clears. The palette takes a different path.
+At 802EF494 the direct [palette_new](../src/resources.c) call supplies
+a handle without incrementing a cache reference. The owner later
+calls **palette_release**, which decrements the cache. With the clean
+cache in this fixture, handle 0x144 has selector 0xC4 and an empty cache
+row before teardown. Afterwards the signed reference count is −1,
+source and cached handle are still zero, the palette is still active
+and the selector size is still 256. An isolated cache reset zeroes
+the reference without clearing the handle. A direct free clears the
+handle and size. These last two calls are comparisons outside the stock
+teardown. The experiment does not establish cumulative exhaustion.
+Do not replace the original release or assume that the [Water
+spiral's direct free](../src/water_spiral.c) has this behavior.
+
+### Why 2,036 exact bytes stay excluded
+
+The pre-campaign extent ends at 802EFBB0. Thirteen detached epilogue
+words restore the 0x40 frame at the loop back to 802EF5AC. The
+work-package checks found no references to the delay or restore, no
+overlap and the next entry at 802EFBE4. The compiler reproduces all
+2,036 bytes. The trial binds a2 and a3 for setup and the stream offset,
+and s3–s5 for the window cursor and constants. It has no matching
+credit.
+
+The [encounter gate](../src/earth_encounter_gate.c) launches this
+process directly at selector 4, but selectors 1–3 can reach the same
+call after ordinary opponents and a separate flying-monk encounter.
+The [later lift](../src/earth_omega_802f1368.c) can launch it at
+selectors 5–8 after the first lift's short startup path. The partial
+selector-5 scene has 56 free actors after five dispatches. That
+measurement cannot bound the delayed gate. A zero actor at 802EF4D8
+would still be passed to list insertion and animation. A verified
+store attempt alone is insufficient. The remaining need is a bound on
+live and abandoned actors up to the delayed encounter handoff, including
+pickup batches, effects and any interrupted owners.
+
+```sh
+python3 tools/trace_earth_rope.py "$ROM"
+python3 tools/trace_earth_lift.py "$ROM"
+python3 tools/workbench.py --rom "$ROM" check overlay_earth 802EF3F0 802EFBE4 \
+    experiments/omega13/overlay_earth_802EF3F0.c
+```
