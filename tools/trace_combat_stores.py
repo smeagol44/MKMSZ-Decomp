@@ -176,7 +176,52 @@ def ice_clone(rom, facing, slots, protected):
         require(p.get(OBJECT + 0x14) == ((0x64CCC if facing else -0x64CCC) & MASK), "retreat")
 
 
+def change_kind(rom, kind, slots=0, protected=False):
+    p = world(rom, slots)
+    p.reg(ARGS[0], OBJECT)
+    p.put(OBJECT + 0x78, kind, 2)
+    p.put(OBJECT + 0x8C, 0x140, 2)
+    p.put(OBJECT + 0x2C, 0x112200)
+    p.put(OBJECT + 0x30, 0xFFFFA000)
+    p.put(PARENT + 0x6E4, 0x80330000)
+    p.put(PARENT + 0x6B4, 0xFFFF8000)
+    p.put(PARENT + 0x6BC, 0xFFFF, 2)
+    p.put(0x801AE46C, 0x801D0000)
+    p.put(0x801114C0, 0x801E0000)
+    p.put(0x802E7268, 0x801F0000)
+    base = POOL if slots else 0
+    if kind == 2:
+        new_kind, resource = 1, 0x801D0000
+        stores = [(0x80057368, base + 0x684, resource), (0x80057370, base + 0x68C, 1),
+                  (0x80057378, base + 0x688, 0x22AD8), (0x8005737C, base + 0x690, 0),
+                  (0x80057388, base + 0x680, 0x4300)]
+    elif kind == 5:
+        new_kind, resource = 26, 0x801E0000
+        stores = [(0x80057410, base + 0x688, 0xA264), (0x80057418, base + 0x684, 0x801F0000),
+                  (0x8005741C, base + 0x68C, 0), (0x80057420, base + 0x690, 0),
+                  (0x80057428, base + 0x680, 0x2C00)]
+    else:
+        check(p, 0x800572C4, {}, [], [], False)
+        require(p.get(OBJECT + 0x78, 2) == kind and p.get(OBJECT + 0x8C, 2) == 0x140, "other")
+        return
+    check(p, 0x800572C4, {0x8002FE54: 0}, [(0x207, 0x8005E1FC, base)], stores, protected)
+    require((p.get(OBJECT + 0x78, 2), p.get(OBJECT + 0x98), p.get(OBJECT + 0x74)) ==
+            (new_kind, resource, 0x80330000), "kind and stream")
+    for node in (PARENT, POOL) if slots else (PARENT,):
+        require((p.get(node + 0x714), p.get(node + 0x718)) == (0x112200, 0xFFFFA000), "position")
+    expected = 0xFFFF if protected else ((p.get(0x8009A644 + 4 * new_kind) | 1) & 0xFFFF)
+    require(p.get(PARENT + 0x6BC, 2) == expected and
+            p.get(OBJECT + 0x8C, 2) == (0x140 if protected else 0x40), "kind flags")
+
+
 def verify(rom):
+    for kind in range(30):
+        if kind in (2, 5):
+            for slots, protected in CASES:
+                change_kind(rom, kind, slots, protected)
+        else:
+            change_kind(rom, kind)
+    print("PASS: two kind changes and 28 negative controls, 34 fixtures")
     for choice in range(5):
         for slots, protected in CASES:
             for kind in range(21, 25):

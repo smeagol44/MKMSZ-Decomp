@@ -1915,3 +1915,5 @@ ai_offset_pending = 0x800A8220;
 field_8009F9B8 = 0x8009F9B8;
 field_8009F9D0 = 0x8009F9D0;
 effect_owner_controller = 0x800B8D1C;
+field_801114C0 = 0x801114C0;
+field_802E7268 = 0x802E7268;

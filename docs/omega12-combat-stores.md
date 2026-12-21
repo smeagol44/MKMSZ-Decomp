@@ -77,3 +77,22 @@ delay slot can repeat the next PC hook. Narrow the watch to the payload
 and count calls at the issuing instructions. The following stubs begin
 with writes to disposable caller-saved registers. The full command test
 runs independently without these write hooks.
+
+## Actor changes at global 800572C4
+
+The [launch reactions](omega-launch-reactions.md) are among 31 direct
+callers of this helper. A kind-2 actor changes to kind 1 using the base
+at 801AE46C. A kind-5 actor changes to 26 and takes its base from
+801114C0, but the **child** receives the distinct base from 802E7268.
+[Water setup](../src/water_setup.c) loads files 8C and 8D into these
+last two slots respectively. The actor argument supplies the old kind,
+base destination and descriptor destination. The current controller's
+actor receives the new kind and supplies coordinates.
+
+The [probe](../tools/trace_combat_stores.py) checks the two 0x207
+launches individually. It checks the pre-launch changes, inherited
+coordinates, first attempted stores at 80057368 and 80057410 and the
+common flag changes only after the stores. The last kind-2 store is
+in the jump delay slot at 80057388. The 28 other kinds from 0 to 29
+are negative controls. The animation selector is modeled. There is no
+claim about the full lifetime of the child at 8005E1FC.
