@@ -2,6 +2,7 @@
 import argparse
 from array import array
 from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -26,6 +27,7 @@ GLYPHS = "BCDFGHJKLMNPQRSTVWXYZ"
 # Additional buttons held through the first unpause to vary queued successors.
 HELD = {28: 0x10001, 29: 0x10003, 30: 0x10803, 31: 0x50803}
 STOCK = ("temple", "water", "earth", "water-window", "earth-window")
+SWEEPS = ("water-sweep", "earth-sweep")
 CONDITIONAL = ("water47", "fire47", "fire28", "fire29", "fire30", "fire31")
 
 
@@ -104,15 +106,8 @@ def route(case):
     yield 12, 0, "start"
 
 
-def replay(exe, rom, case):
-    commands, samples = [], []
-    frame = 0
-    for n, buttons, *label in route(case):
-        frame += n
-        sample = 2 if label == ["inventory"] and case in CONDITIONAL else int(bool(label))
-        commands.append(f"{n} {buttons} {sample}\n")
-        if label:
-            samples.append((frame, label[0]))
+@contextmanager
+def session(exe, rom, case):
     mode = "synthetic" if case in CONDITIONAL else "stock"
     print(f"{case} ({mode})", flush=True)
     rd, wr = os.pipe()
@@ -120,18 +115,34 @@ def replay(exe, rom, case):
         with subprocess.Popen([exe, rom, str(wr), mode], pass_fds=(wr,), cwd=cwd,
                               stdin=subprocess.PIPE, stdout=subprocess.DEVNULL) as child:
             os.close(wr)
-            child.stdin.write("".join(commands).encode())
-            child.stdin.close()
-            try:
-                for frame, label in samples:
+
+            def advance(n, buttons, sample=0):
+                child.stdin.write(f"{n} {buttons} {sample}\n".encode())
+                if sample:
+                    child.stdin.flush()
                     data = array("I", source.read(0x400000))
-                    require(len(data) == 0x100000, (case, label, "short RDRAM sample"))
+                    require(len(data) == 0x100000, (case, "short RDRAM sample"))
                     data.byteswap()
-                    yield frame, label, data.tobytes()
+                    return data.tobytes()
+
+            try:
+                yield advance
+                child.stdin.close()
                 require(child.wait() == 0, (case, "core error", child.returncode))
             finally:
                 if child.poll() is None:
                     child.kill()
+
+
+def replay(exe, rom, case):
+    frame = 0
+    with session(exe, rom, case) as advance:
+        for n, buttons, *label in route(case):
+            frame += n
+            sample = 2 if label == ["inventory"] and case in CONDITIONAL else int(bool(label))
+            data = advance(n, buttons, sample)
+            if label:
+                yield frame, label[0], data
 
 
 def describe(p, node):
@@ -236,6 +247,62 @@ def check_window(exe, path, case, rom):
     require(witness and modes(p) == (2, 0) and not p.get(SAVED_HEAD), "stock window result")
     partition(p, [])
     print(f"  {frame} stock input resumed without isolation")
+
+
+def check_sweep(exe, path, case, rom):
+    """Vary unpause and overlap lengths on one continuous, unedited game."""
+    p = Probe(rom)
+    with session(exe, path, case) as advance:
+        advance(1000, 0)
+        for n, mask in password(WATER if case == "water-sweep" else EARTH):
+            advance(n, mask)
+        groups = [(24, 0), (24, NORTH | EAST)] if case == "water-sweep" else [(48, NORTH | EAST)]
+        for attempts, directions in groups:
+            totals = Counter()
+            for i in range(attempts):
+                advance(8, START)
+                advance(12, 0)
+                held = HELD[31]
+                p.cpu.mem_write(0, advance(6, held, 1))
+                require(modes(p) == (0x1B, 3), (i, "pause failed"))
+                advance(6 + i//2 % 5, START | held)
+                advance(1 + i%2, START | Z | directions)
+                events = []
+                player_ready = None
+                for _ in range(14):
+                    p.cpu.mem_write(0, advance(1, Z | directions, 1))
+                    q = queue(p)
+                    if q:
+                        events.append(q)
+                    if 40 in q and player_ready is None:
+                        # Inventory checks these fields at dispatch. This is only
+                        # a sample at the first observed 40, potentially earlier.
+                        c = p.get(0x802C1AC0)
+                        player_ready = c and p.get(c + 0x654, 2) and (
+                            p.get(c + 0x6AA, 2) in (0x302, 0x303, 0x30F) or p.get(c + 0x6B0, 2))
+                    require(not (p.get(SAVED_HEAD) and modes(p) == (2, 0)),
+                            (i, directions, "possible nested pause window", events))
+                button = next((q for q in events if 40 in q), [])
+                if 11 in button:
+                    totals["together"] += 1
+                    if not player_ready:
+                        totals["together_player_blocked"] += 1
+                elif button and any(11 in q for q in events[events.index(button)+1:]):
+                    totals["separate"] += 1
+                else:
+                    totals["other"] += 1
+                opened = modes(p) == (0x16, 1)
+                advance(8, 0)
+                if opened:
+                    totals["opened"] += 1
+                    saved = chain(p, SAVED_NEXT)
+                    require(any(p.get(t + 8) == 0x80015428 for t in saved), "release missing")
+                    advance(8, Z)
+                    advance(12, 0)
+                p.cpu.mem_write(0, advance(i//10, 0, 1))
+                require(modes(p) == (2, 0) and not p.get(SAVED_HEAD), (i, "resume failed"))
+                partition(p, [])
+            print(f"  directions {directions:02X} {dict(totals)}", flush=True)
 
 
 def check_fire(p, active, missing):
@@ -345,7 +412,7 @@ def main():
     parser.add_argument("rom", type=Path)
     parser.add_argument("core", type=Path, help="local Mupen64Plus-Next libretro shared object")
     parser.add_argument("include", type=Path, help="directory containing libretro.h")
-    parser.add_argument("--case", action="append", choices=STOCK + CONDITIONAL)
+    parser.add_argument("--case", action="append", choices=STOCK + CONDITIONAL + SWEEPS)
     args = parser.parse_args()
     require(sys.byteorder == "little" and array("I").itemsize == 4, "need little-endian 32-bit words")
     path = args.rom.resolve()
@@ -358,6 +425,8 @@ def main():
                         Path(__file__).with_suffix(".cpp"), args.core.resolve(), "-o", exe], check=True)
         for case in args.case or STOCK:
             check = check_window if case.endswith("-window") else check_game
+            if case in SWEEPS:
+                check = check_sweep
             check(exe, path, case, rom)
 
 

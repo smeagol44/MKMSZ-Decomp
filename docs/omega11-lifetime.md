@@ -136,6 +136,35 @@ publish Start up, drain, run the callback, then dispatch. Both copies
 enter inventory with just release 11 pending. Both take the nested
 quit and leave respectively 47 and 31 jobs detached.
 
+### Optional stock timing sweep
+
+Run `python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE" --case water-sweep --case earth-sweep`.
+Each stage runs continuously from a new boot. Pause, hold A, B, R,
+C-left and C-down, then hold Start for six to ten frames. Release the
+chord, add Z while still holding Start for one or two frames, then hold
+Z alone for fourteen more. For the directional variant include Up and
+Right throughout both Z intervals. Poll queue and mode each frame during
+the last interval. Close inventory with a fresh Z if necessary and check
+that all 65 slots are accounted for before continuing.
+
+| Inputs | Attempts | 40 and 11 together | 40, then 11 later | Inventory opened |
+| --- | ---: | ---: | ---: | ---: |
+| Water | 24 | 5 | 19 | 5 |
+| Water with directions | 24 | 5 | 19 | 5 |
+| Earth with directions | 48 | 21 | 27 | 3 |
+
+Every open inventory in these runs had the release handler behind its
+saved link. No sampled inventory switched back to normal scheduling
+with the old list still detached. The queue columns describe samples,
+not instruction-level ordering. For 18 of the 21 simultaneous Earth
+samples, the current player failed the +654 or action/override test
+at the first observed 40. This is an earlier snapshot than the gate's
+own reads. These deliberately dense chords exercise queue pressure.
+The totals describe fixed routes and cannot give a probability of
+encountering the condition on a console.
+
+### Conditional return to title
+
 For the conditional full-system cases hold Z through the delayed release,
 add Start, release both, then enter Z, Down, A, Up, A. The ordinary
 controls instead close inventory with a fresh Z press before pausing.
