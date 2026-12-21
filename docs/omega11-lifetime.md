@@ -56,13 +56,13 @@ Timing and frame-specific assertions may differ on other cores.
 
 ## Reading the roster
 
-[Boot](../src/frame_loop.c) calls 80028280 at 80012F04 before the
+[Boot](../src/n64/resident/runtime/frame_loop.c) calls 80028280 at 80012F04 before the
 permanent loop. This is the only direct jump or call to the initializer
 in the CPU regions. The ROM has no literal 80028280 word. The probe
 also repeats the [direct root store census](../tools/trace_water_startup.py).
 An indirect target or write computed at runtime is outside these scans.
 The [Randomizer allocation map](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Memory-and-Allocation-Map.md)
-identifies the pool roots. The stock [initializer](../src/controller.c)
+identifies the pool roots. The stock [initializer](../src/n64/resident/mixed/controller.c)
 writes 64 **links** and a terminating record. The traces partition **65**
 distinct controller addresses at stride 720 hex including that last
 record. The sentinel is separate.
@@ -94,8 +94,8 @@ inventory had one live class 100. These are snapshots, not maxima.
   two texture cycles, six geometry movers, three water-level/platform
   loops, pickups, trigger scanning and five further waits at 802EFCB0,
   802EEB00, 802EFDDC, 802F11DC and 802F12EC. Compare the
-  [Water launch sequence](../src/water_setup.c) and [geometry
-  loop](../src/geometry_motion.c). Shared class numbers alone cannot
+  [Water launch sequence](../src/n64/overlays/water/water_setup.c) and [geometry
+  loop](../src/n64/resident/render/geometry_motion.c). Shared class numbers alone cannot
   identify the work or ownership of an actor pointer.
 * **Temple.** Player, HUD, separation, enemy commands, one 180 and
   17 class 15 jobs. These include culling (here class 15), nearest-enemy
@@ -212,14 +212,14 @@ stranded the same menu has two active and 16 free. The count includes
 the missing 47. The old links remain behind 802C0F98.
 
 The second isolate/rejoin pair belongs to the
-[page sequence](../src/page_sequence.c). Like inventory, it calls
-[isolate](../src/controller.c) before rejoining and writes both roots.
+[page sequence](../src/n64/resident/ui/page_sequence.c). Like inventory, it calls
+[isolate](../src/n64/resident/mixed/controller.c) before rejoining and writes both roots.
 It cannot recover an older saved list by replaying its own normal pair.
 
-The [pause sweep](../src/pause_menu.c) removes only reachable jobs.
+The [pause sweep](../src/n64/resident/runtime/pause_menu.c) removes only reachable jobs.
 8000D080 resets actors via 80024520, separately from controller storage.
-[800144E8](../src/process_panels.c) waits twice, resets image slots,
-calls [80014308](../src/segment_wp_80014308.c) and requests 80078C40.
+[800144E8](../src/n64/resident/world/process_panels.c) waits twice, resets image slots,
+calls [80014308](../src/n64/resident/world/segment_wp_80014308.c) and requests 80078C40.
 The latter setup clears selector, reload state and both player pointers.
 Neither stage startup nor title initialization repopulated the controller
 pool in these tests.
@@ -229,8 +229,8 @@ controller** pointing at the **same actor address** as the abandoned
 player. The old actor word is stale. Only 17 controllers run and one
 is free. Player, HUD, two texture loops, eight moving jobs, four early
 overlay jobs and one platform loop survived. The end of the [stage
-loader](../src/stage_start.c) requests additional work without checking
-the clone returns, including [class 75](../src/segment_wp_80017024.c).
+loader](../src/n64/resident/world/stage_start.c) requests additional work without checking
+the clone returns, including [class 75](../src/n64/resident/world/segment_wp_80017024.c).
 That process normally sets mode 7 and eventually 2. This replay remained
 in mode 6. Right for 120 frames left the player's X at FFE83BC2 and
 Start failed to pause. The ordinary control reached FFEA382A and paused.
@@ -279,29 +279,29 @@ supplies pause_stage_event_dispatch and enemy_command_interpret. The
 also distinguishes ordinary enemy commands from scripted encounters.
 
 * Input table 8009A9D4 gives 80014FC0, 80015088 and 80015428 for
-  indices 40, 43 and 11. The [inventory gate](../src/segment_wp_80014fc0.c)
+  indices 40, 43 and 11. The [inventory gate](../src/n64/resident/runtime/segment_wp_80014fc0.c)
   reads the current Start bit even when the event is older. The [Start
-  jobs](../src/segment_8001.c) can request class 400 at 80016300 from
+  jobs](../src/n64/resident/runtime/segment_8001.c) can request class 400 at 80016300 from
   mode 2 or class 15 at 80016080 from mode 18 hex. Release checks
   scheduler mode 1 alone before restoring input. These and the title
   and stage launchers described above run as zero-argument process
   entries. Controller exit returns to dispatch. The 80014308 setup
   instead returns to its caller after mutating global state.
 * 800385A0 tests the signed phase at player actor +18 every two ticks.
-  Above 180000 hex it requests the [fall transition](../src/fall_transition.c)
+  Above 180000 hex it requests the [fall transition](../src/n64/resident/world/fall_transition.c)
   unless the Wind-specific gate is set. It never uses the player's Y
   coordinate to make this test.
-* 80071500 [interprets the stage command stream](../src/enemy_commands.c)
+* 80071500 [interprets the stage command stream](../src/n64/resident/actors/enemy_commands.c)
   published at 800C11E4. It waits out the initial counter, computes
   nested view bounds and updates spawn quotas and delays on a successful
   800719F0 call. Command 6 consumes an index even when masked out.
   Skipping command 9 does not. Neither necessarily spawns a fighter.
-* 8006363C [selects](../src/segment_wp_8006363c.c) among the first
+* 8006363C [selects](../src/n64/resident/actors/segment_wp_8006363c.c) among the first
   controllers of classes 2, 3 and 4 in that order, ignoring class 5.
   It sets +6AC before exclusion tests, then clears it for the first
   eligible minimum absolute X distance. A nonzero value selects the
   fallback decision table at 800061E0 and suppresses the shortened delay
-  at 80005D74 in [decisions.c](../src/decisions.c). A constructor also
+  at 80005D74 in [decisions.c](../src/n64/resident/ai/decisions.c). A constructor also
   sets it for kind 12 hex. The selector alone does not establish a
   global one-attacker rule. The companion visitor 80063C3C applies
   [culling](omega2-actor-culling.md) to the three classes independently

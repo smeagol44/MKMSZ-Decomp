@@ -4,7 +4,7 @@ Global 80039564–8003A2E4 is a 3,456-byte GCC match. The incoming
 census at 5f16fbc has a single unshared range. Its three open calls
 correspond to the emitter callbacks in [Omega XI](omega11-process.md).
 The paired PS1 process is 8005548C. The name
-[run_particle_emitter](../src/particle_emitter.c) is descriptive.
+[run_particle_emitter](../src/n64/resident/actors/particle_emitter.c) is descriptive.
 
 ## Actor publication and failure
 
@@ -25,7 +25,7 @@ comes **after** the following operations.
 | 800398A8 | Repeat with 1 at stage zero, otherwise 4 |
 
 Offsets in the table are hexadecimal. The three accesses based on A
-use [target-specific address arithmetic](../src/target_access.h).
+use [target-specific address arithmetic](../src/n64/include/target_access.h).
 The initial actor and stage snapshots preserve the order across the
 volatile stores. No early exit or extra null test has been inserted.
 
@@ -36,7 +36,7 @@ against writes and the free list empty, Unicorn stops at 80039880
 attempting to store 0x108 at 0x7C. The arena and model already exist.
 The controller still points to its previous actor. With a writable
 low page the stores complete. The branch then skips both insertion
-and the countdown test. [Removal](../src/actors.c) searches the
+and the countdown test. [Removal](../src/n64/resident/mixed/actors.c) searches the
 nonempty list for zero, misses, and leaves the list intact. These are
 synthetic access tests. Neither the occurrence of exhaustion in play
 nor a writable page zero on hardware follows.
@@ -46,7 +46,7 @@ Normal termination removes the actor before controller exit. The actor
 word in the controller is left intact. No arena rewind is performed.
 This establishes neither safe external removal of a suspended controller
 nor exclusive access to the descriptor. The two seven-emitter groups in
-[Wind setup](../src/wind_c.c) and its [encounter](../src/wind_encounter.c)
+[Wind setup](../src/n64/overlays/wind/wind_c.c) and its [encounter](../src/n64/overlays/wind/wind_encounter.c)
 belong to different selector branches. Their existence alone does not
 demonstrate concurrent reuse.
 

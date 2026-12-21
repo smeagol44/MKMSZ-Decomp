@@ -11,8 +11,8 @@ names describe observed behavior.
 
 The [canonical action notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md)
 associate 8004AB0C with a blue tint. At the N64 implementation level
-the [five wrappers](../src/actor_effects.c) request two localized
-3D effects through [80044964](../src/segment_wp_80044964.c). The last
+the [five wrappers](../src/n64/resident/actors/actor_effects.c) request two localized
+3D effects through [80044964](../src/n64/resident/actors/segment_wp_80044964.c). The last
 parameter controls how many times the vertical XY model changes before
 removal. The fixtures inspect model data in memory. The final visual
 appearance on screen remains untested.
@@ -30,23 +30,23 @@ Each installer supplies position through controller +6F4, +6F8 and
 Y word here. The launcher now uses target-width conversions without
 dereferencing a pointer to an incompatible type.
 
-[8004B71C](../src/segment_wp_8004b71c.c) takes width, X and Y in
+[8004B71C](../src/n64/resident/world/segment_wp_8004b71c.c) takes width, X and Y in
 integer coordinates. Among enabled rows at or below Y, the first with
 the smallest eligible Y wins. Both X edges must lie within the inclusive
 endpoints. Each edge uses width shifted right by one, so widths 40 and
 41 both fit exactly from −20 to 20. Width 42 fails. The tests include
 disabled ties, both limits, shifted misses and a full-word −1 result.
-[The shared declaration](../src/floor_search.h) also corrects the narrow
-return declaration in [actor drawing](../src/actor_update.c).
+[The shared declaration](../src/n64/include/floor_search.h) also corrects the narrow
+return declaration in [actor drawing](../src/n64/resident/render/actor_update.c).
 
 The table base is 800C2568, row count 80290998, enable bytes 801AE580.
-[The 184-byte view](../src/floor_search.h) exposes X, Y, the endpoint
+[The 184-byte view](../src/n64/include/floor_search.h) exposes X, Y, the endpoint
 count and eight-byte entries with signed X offsets. A row has room for
 21 entries. The search assumes an ordered, valid range and reads only
 its extremes. No interpolation occurs.
 
 The launcher uses width zero. If a floor qualifies, it requests
-[80060E68](../src/model_effects.c) there for six steps of radius −8
+[80060E68](../src/n64/resident/render/model_effects.c) there for six steps of radius −8
 and blue +4. After one tick, even when the floor query failed, it
 requests 80061220 at the original Y for steps of radius −1 and blue
 +2. Both children wait two ticks after each change. The five presets
@@ -61,7 +61,7 @@ producers or guarantee allocation success.
 
 The [fragment grid tests](omega13-model.md) isolate the first child.
 Here a kind-10 launcher runs the mirror constructor 80060A3C, animation
-advance 800304C0, [80060D14](../src/segment_wp_80060d14.c), grid and
+advance 800304C0, [80060D14](../src/n64/resident/actors/segment_wp_80060d14.c), grid and
 XY branch with real palette and texture operations. Sound, shake and
 random draws remain stubbed as in the grid probe. Each pass supplies
 one extra tick.

@@ -54,7 +54,7 @@ relocation may touch it and it contributes no ROM bytes. All fields
 remain subject to the existing width, placement and overlap checks.
 This is limited to private statics within an inspection ELF.
 
-The [second driver's command 14](../src/audio_80087380.c) begins its
+The [second driver's command 14](../src/n64/resident/audio/80087/audio_80087380.c) begins its
 accesses at 800BCD7F. The preceding function ends its byte field at
 800BCD7E inclusive. IDO aligns the pointer after the next byte at
 800BCD80 to 800BCD84. Reproduce that spacing with an unused three-byte

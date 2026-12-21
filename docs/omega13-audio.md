@@ -32,7 +32,7 @@ The next call returns zero without probing. The game ignores the result
 and selects one channel.
 
 The [temporary stack probe](omega11-process.md) forwards the setup
-result through 80001CBC. The new [device view](../src/pad_device.h)
+result through 80001CBC. The new [device view](../src/n64/include/pad_device.h)
 covers observed fields only. Setup stores queue, channel, zero at +0
 and 0x80 at +0x65 **before** testing RAM block 0x400. It retries write
 status 2 once. Other failures propagate, except read status 2 becomes 4.
@@ -57,10 +57,10 @@ command is no longer 1. The pulse request returns the port error first
 (bits 7–6 shifted right four), then 4 for CRC disagreement or zero.
 Neither the transfer nor the wait result selects that status.
 
-The [worker](../src/segment_wp_8000209c.c) sets active even on an
+The [worker](../src/n64/resident/platform/segment_wp_8000209c.c) sets active even on an
 unsuccessful start and still waits through the off phase if the first
 wait exhausts the duration. The final worker stop reissues setup and
-submits stop even if setup fails. [Cancellation](../src/controller_io.c)
+submits stop even if setup fails. [Cancellation](../src/n64/resident/mixed/controller_io.c)
 does this only when 800A0318 is nonzero. Otherwise it clears the active
 flag and returns. Old command storage therefore matters across a
 failed reprobe. This does not prove an accessory actually responds or
@@ -103,7 +103,7 @@ the opponent scanner at 802EF538. This admission revisits both
   term from vertical coordinates before the pixel conversion. Its
   horizontal edges are 24 pixels either side of player X. For each
   block it enables that index in 800C2458, the table consulted by
-  [resident block resolution](../src/stage_collision.c). On an
+  [resident block resolution](../src/n64/resident/combat/stage_collision.c). On an
   inclusive overlap with nonzero player health it clears that byte,
   applies damage through the same mutable halfword on every hit,
   installs input map 8009F988 and replaces the reaction. Covering the
@@ -170,10 +170,10 @@ and models no audio hardware.
 The [canonical SFX table](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Sounds-and-Music.md#sfx-descriptor-table)
 and the [Task 13 census](task13.md) identify the ten-byte rows from
 800A1730. Six resident units now share a [descriptor and trigger
-view](../src/stage_sound.h). All new symbols are descriptive.
+view](../src/n64/include/stage_sound.h). All new symbols are descriptive.
 The old experiment field spellings remain available through a separate
 union member. The active stage callers use named fields. The GCC trigger
-prefix and IDO track overrides share [mask bits](../src/track_flags.h).
+prefix and IDO track overrides share [mask bits](../src/n64/include/track_flags.h).
 Neither an original C declaration nor a size for every opaque caller
 buffer follows from the observed accesses.
 
@@ -183,9 +183,9 @@ level in a3. At 80064EC8 a3 is instead a writable record address.
 The constructor stores the descriptor level plus variation at +4, pan
 from a2 at +5 and the low half of base bend plus variation at +8.
 The resolved sequence, caller tag and record go through 80080A88 to
-[slot claim](../src/audio_8007EC4C.c). [Track setup](../src/audio_8007E90C.c)
+[slot claim](../src/n64/resident/audio/8007e/audio_8007EC4C.c). [Track setup](../src/n64/resident/audio/8007e/audio_8007E90C.c)
 reads those three overrides and takes unselected values from its header.
-In particular, callers including the [Fortress boss](../src/fortress_boss.c)
+In particular, callers including the [Fortress boss](../src/n64/overlays/fortress/fortress_boss.c)
 set mask 0x100 and control 15 before the call. The control byte survives
 but its override bit is gone by track setup. Preserve both writes.
 The default wrapper already has the gameplay_sfx_wrapper linker alias.
@@ -193,11 +193,11 @@ Its definition keeps the existing numeric spelling.
 
 All 564 stock rows have zero at +2, a level no higher than 127 at +3
 and a zero variation limit at +4. The zero limit bypasses the random
-product. For a positive limit N the [one-based helper](../src/segment_wp_80015f80.c)
+product. For a positive limit N the [one-based helper](../src/n64/resident/math/segment_wp_80015f80.c)
 returns 1 through 2N before subtraction of N. This bounds the variation
 at 1−N through N without assuming a uniform distribution. Bend limits
 do vary. The Fire descriptor has level 110 and bend limit 300. The
-[attenuator](../src/segment_wp_80065318.c) loads the whole halfword
+[attenuator](../src/n64/resident/audio/segment_wp_80065318.c) loads the whole halfword
 at +2, applies a capped reduction and returns the signed low byte.
 80036C50 calls it with actor X. The delay slot at 80036C6C passes that signed
 result as the explicit level. The signed level reader at 80065388
@@ -275,15 +275,15 @@ checksum, bank selector and borrowed-stack transitions run stock code.
 
 ## Save transfers can refresh the mirror during a read
 
-The [read](../src/segment_wp_80001d08.c) and
-[write](../src/segment_wp_80001ed8.c) wrappers call 8008C260 at
+The [read](../src/n64/resident/save/segment_wp_80001d08.c) and
+[write](../src/n64/resident/save/segment_wp_80001ed8.c) wrappers call 8008C260 at
 80001D24 and 80001EF4. Each supplies an offset of zero and 0x800
 bytes. This independently reconstructed 1,048-byte library candidate
 has no SDK catalogue overlap. The compiler reproduces both divisions
 by 32 with separate signed block variables. Overwriting the byte
 arguments in place disrupted scheduling across the two loops.
 
-The [transfer](../src/io_8008C260.c) requires a valid slot, positive
+The [transfer](../src/n64/resident/platform/io_8008C260.c) requires a valid slot, positive
 size, nonnegative offset, 32-byte alignment of both quantities and
 state bit zero set. Only ID result 2 immediately returns here. The
 initial directory read comes from bank zero. Bit one at +8 permits

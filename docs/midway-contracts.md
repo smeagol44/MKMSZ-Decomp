@@ -41,7 +41,7 @@ names `stun_speed_3` and `stun_speed_6` therefore predict the wrong
 constants for their own build. The two MKMSZ ports omit the palette
 call. Neither leaf primes the countdown. The following copies read
 +63C/+648 and write +714 on N64, +33C/+348 to +414 on PS1, and
-+3BC/+3C4 to +43C in Trilogy. [8002ECC0](../src/actor_pair.c) publishes
++3BC/+3C4 to +43C in Trilogy. [8002ECC0](../src/n64/resident/actors/actor_pair.c) publishes
 the opposite actor at +63C. Token 11 below publishes the other slot.
 The adjustment calls at N64 800302E8, PS1 800422E0 and Trilogy 800100A0
 corroborate the right boundary.
@@ -65,7 +65,7 @@ neighbors also occur on N64 at 8002B1F8 and 8002B2B0.
 
 ## Process and allocation limits
 
-* Both MKOS.C implementations and [8002830C](../src/controller.c)
+* Both MKOS.C implementations and [8002830C](../src/n64/resident/mixed/controller.c)
   splice a child immediately after the current process and set wait to
   one. Consecutive children therefore appear in reverse creation order
   until the list changes. The ordinary traversal can see them in the
@@ -81,7 +81,7 @@ neighbors also occur on N64 at 8002B1F8 and 8002B2B0.
   return path. The Windows source has the error call without these
   three exceptions. MKMSZ has no corresponding call. Its isolated
   [65-node result](task13.md) cannot prove a free slot at any spawn.
-* Trilogy 80001208 and [800245A4](../src/actors.c) return zero on an
+* Trilogy 80001208 and [800245A4](../src/n64/resident/mixed/actors.c) return zero on an
   empty object list. Both remove, clear and set scale 0x01000100 on
   success. Sizes are 0x70 versus 0x118, and Trilogy has a second 0xFFFF
   halfword default. Windows MKOBJ.C has a conditional dynamic fallback
@@ -91,13 +91,13 @@ neighbors also occur on N64 at 8002B1F8 and 8002B2B0.
 
 ## Animation dispatcher and timing
 
-Trilogy 8000E12C/8000E174 and [80031724/8003174C](../src/animation.c)
+Trilogy 8000E12C/8000E174 and [80031724/8003174C](../src/n64/resident/actors/animation.c)
 share a 16-bit period, a countdown initialized to one except for 0xFFF,
 reload at zero, a nonzero stream-word gate, and selection by actor flag
 2. The Trilogy fields are +3F2/+3F4. The N64 and PS1 fields were
 [checked separately](ports.md). 0xFFF seeds a long countdown. It does
 not disable the decrement. The two corresponding reverse walks at
-8000DFF4 and [800315FC](../src/motion.c) also save a stream cursor,
+8000DFF4 and [800315FC](../src/n64/resident/actors/motion.c) also save a stream cursor,
 scan to zero and step backward with a wait per frame.
 
 The flag-set branch links Trilogy 8000D3F8 with MKMSZ 800304C0.
@@ -110,13 +110,13 @@ at 80030E4C if the callback returns.
 | Decimal token | MKMSZ behavior and differences from the historical interpreter |
 |---|---|
 | 1–5, 8, 9 | Relative jump, horizontal flip, signed adjustments to X alone or both X and Y (80% of the X offset, 85% of the Y offset), immediate frame without sleep, kind-dependent jump and vertical flip. Token 5 returns 0x8001. An ordinary frame returns 0x4001, a zero terminator 0x4002. |
-| 6 | Advance the stream, skip index zero, otherwise call through 8009F95C. Indices 1–9 resolve to maintained functions. [1](../src/actor_fields.c) and [2](../src/segment_wp_80028c18.c) consume an additional word for timing and sound respectively. There is no upper-bound check. |
+| 6 | Advance the stream, skip index zero, otherwise call through 8009F95C. Indices 1–9 resolve to maintained functions. [1](../src/n64/resident/mixed/actor_fields.c) and [2](../src/n64/resident/actors/segment_wp_80028c18.c) consume an additional word for timing and sound respectively. There is no upper-bound check. |
 | 7, 13, 15 | 7 and 15 share 80030B54 and discard one word instead of playing a sound there. 13 continues directly at 80030E4C. Transferring the old palette behavior would be incorrect. |
 | 11, 12, 14 | 11 installs an auxiliary actor at controller +648. 12 and 14 copy it to +714, align and recursively advance it, then restore the original actor. 12 continues scanning and 14 returns 0x4001. |
 | 16 | MKMSZ extension. A separate actor at +650 may be allocated or reused. The older command set stops at 15. |
 
 **Before promotion**, trace each stock script root and callback operand
-including recursive cursor changes. At 80030984 the [setup helper](../src/combat.c)
+including recursive cursor changes. At 80030984 the [setup helper](../src/n64/resident/mixed/combat.c)
 calls the nullable selector. The store at 800309A0 through the resulting
 actor precedes the palette failure check. At 80030B98 the allocator
 result is written to +650 and used for a byte store at 80030BB0
@@ -127,13 +127,13 @@ for timing](omega5.md) covers a particular path through this interpreter.
 
 ## Movement, collision and resources
 
-* Trilogy 8000FBE8/8000FC80 and the N64 [forward](../src/segment_wp_80030178.c)
-  and [backward](../src/segment_wp_80030208.c) pair index four-byte
+* Trilogy 8000FBE8/8000FC80 and the N64 [forward](../src/n64/resident/actors/segment_wp_80030178.c)
+  and [backward](../src/n64/resident/actors/segment_wp_80030208.c) pair index four-byte
   records by actor kind, scale the second halfword by 16, reverse
   sign selection on facing mask 0x10, and return 1 or 2. MKMSZ also sets
   actions 0x305 and 0x307. No shared roster or table length follows.
 * Trilogy 8003E470 is a probable relative of the strike path through
-  [8002BA04](../src/segment_wp_8002ba04.c) into 8002BADC. MKJOY.C checks
+  [8002BA04](../src/n64/resident/unclassified/8002/segment_wp_8002ba04.c) into 8002BADC. MKJOY.C checks
   four defender extents, applies a squeeze and separates blocked and hit
   damage. N64 calls the four extent helpers at 8002BB8C–8002BBD4. The
   player-target path at 8002C9C4 reads chip damage at +B, tests for
@@ -141,12 +141,12 @@ for timing](omega5.md) covers a particular path through this interpreter.
   the high byte of +A at 8002CA30. Test exact depletion separately.
   The class gate at 8002BB40, alternate victim scan, geometry and
   stage-specific behavior require independent N64 evidence.
-* Trilogy 80082130 and [80001530](../src/segment_wp_80001530.c) cap
+* Trilogy 80082130 and [80001530](../src/n64/resident/platform/segment_wp_80001530.c) cap
   transfers at 0x6000, advance both addresses and poll the final node's
   0x8000 flag. Trilogy clears a callback field and advances by 0x20 bytes
   per node, MKMSZ by 0x1C. Neither the higher-level
-  [0x5000 chunk limit](../src/files.c) nor the Windows MKFILE.C paths
-  establish a bound on the [MKMSZ bump allocator](../src/arena.c).
+  [0x5000 chunk limit](../src/n64/resident/resources/files.c) nor the Windows MKFILE.C paths
+  establish a bound on the [MKMSZ bump allocator](../src/n64/resident/world/arena.c).
 
 ## Unchecked controller lookups
 
@@ -158,14 +158,14 @@ Both reports keep the early loads. The text below is the Omega VIII
 view that preceded them.
 
 A controller lookup has a different failure path from a clone.
-[80028510](../src/controller.c) excludes the current controller and can
+[80028510](../src/n64/resident/mixed/controller.c) excludes the current controller and can
 return zero. At 800258FC (1,356 bytes), the three full-mask calls at
 80025BDC, 80025C8C and 80025D34 use a type derived from 0x180 plus
 an index. The first immediately reads +670 at 80025BE4. The next
 two load +644 at 80025C98 and 80025D40. Their null checks apply to
 the linked value, after the first dereference. Establish the other
 controller's presence across these paths from
-[80024BA8](../src/stage_collision.c) before promotion.
+[80024BA8](../src/n64/resident/combat/stage_collision.c) before promotion.
 
 Keep the [separate #122 trial](https://github.com/smeagol44/MKMSZ-Decomp/pull/122)
 at 80003700 outside coverage as well. Reads at 800038B0 and 800038B8

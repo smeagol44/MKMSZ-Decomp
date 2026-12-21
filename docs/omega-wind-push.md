@@ -46,7 +46,7 @@ the separate 0x8000 exit.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802F4BF8 802F4E2C src/wind_push.c
+python3 tools/workbench.py check overlay_wind 802F4BF8 802F4E2C src/n64/overlays/wind/wind_push.c
 PYTHONPATH=tools python3 - <<'PY'
 import struct
 from workbench import ROM_ENV, goal, layout, read_rom

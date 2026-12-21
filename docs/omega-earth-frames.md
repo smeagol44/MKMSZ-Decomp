@@ -30,5 +30,5 @@ return with `tools/workpkg.py` and found no static references into the
 delay word or the epilogue. The next entry is the maintained 802F517C.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802F4AA4 802F517C src/earth_omega_802f4aa4.c --dir build/check-802F4AA4
+python3 tools/workbench.py check overlay_earth 802F4AA4 802F517C src/n64/overlays/earth/earth_omega_802f4aa4.c --dir build/check-802F4AA4
 ```

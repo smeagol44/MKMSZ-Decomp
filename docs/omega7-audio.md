@@ -38,17 +38,17 @@ array indexing for the slot changes IDO code generation.
 * The branch depends on the **old** byte. Even when the update produces
   zero, a valid label takes the branch. Invalid labels leave the update
   intact. Bytes 3 and 4 encode the label low byte first, with IDO's
-  conversion to signed short. [Track setup](../src/audio_8007E90C.c)
-  supplies the bound. [Stream setup](../src/audio_8007EBD8.c) supplies
+  conversion to signed short. [Track setup](../src/n64/resident/audio/8007e/audio_8007E90C.c)
+  supplies the bound. [Stream setup](../src/n64/resident/audio/8007e/audio_8007EBD8.c) supplies
   the offset table and base. The sum uses the target's 32-bit addresses.
 * Command 24 unconditionally writes the selected +14 byte. FF as an
   index here selects byte 255, unlike the [reset handlers](omega7-sequence.md).
 
 As with the resets, these handlers require valid streams, slots, labels'
-backing tables and sufficiently sized buffers. [Allocation](../src/audio_8007E31C.c)
+backing tables and sufficiently sized buffers. [Allocation](../src/n64/resident/audio/8007e/audio_8007E31C.c)
 uses lengths at 800A801C and 800A8020. Both start at zero. The observed
-[boot settings](../src/segment_wp_800012ec.c) mask 16B does not
-[select](../src/audio_8007DA60.c) either length. No stock playback of
+[boot settings](../src/n64/resident/unclassified/8000/segment_wp_800012ec.c) mask 16B does not
+[select](../src/n64/resident/audio/8007d/audio_8007DA60.c) either length. No stock playback of
 these commands is claimed. Synthetic cases provision the required space.
 
 ## Key behavior and limits
@@ -57,8 +57,8 @@ Driver 1 command 18 uses two bytes. It compares the command key to byte
 5 of active, non-releasing voices, then the track index to byte 3.
 An explicit byte dereference of the named key field preserves IDO's
 comparison order and loop schedule. Bit zero of the track selects
-[release](../src/audio_8008789C.c), otherwise the handler marks byte 7.
-The [driver](../src/audio_80086688.c) takes the voice array and count
+[release](../src/n64/resident/audio/80087/audio_8008789C.c), otherwise the handler marks byte 7.
+The [driver](../src/n64/resident/audio/80086/audio_80086688.c) takes the voice array and count
 from the state and 800A800C respectively. The initial count of 24 plus
 8 in the boot setup yields 32, fitting the byte count used for allocation.
 The full word scan assumes a valid count and matching voice storage.

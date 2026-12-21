@@ -7,14 +7,14 @@ different Prison packages. The findings are static for USA Rev 0.
 * The fresh stage-4 path at 8000FF28 loads file 9F at 800100CC,
   registers decoded file 4C through 80002DA8, then calls 802EDBAC
   at 800104A8. This matches the canonical ROM Overlay and Resource
-  Map. The [setup](../src/prison_setup.c) passes offset zero at
+  Map. The [setup](../src/n64/overlays/prison/prison_setup.c) passes offset zero at
   802EDBD4 when the texture count is positive.
 * Selectors 5 through 9 also start 802ED5C8. At 802ED638 that
   process clones 8006F9EC, which uses the file 58 data at
   80111EFC. Selector 9 has the package loaded by 8000FF28.
   The other path loads it directly at 8006FB1C. Both register
   that package at 8006FB34 and pass offset two at 8006FB3C.
-* The [group reader](../src/texture_groups.c) at 80037CD0 uses
+* The [group reader](../src/n64/resident/render/texture_groups.c) at 80037CD0 uses
   16-byte rows in the stage-4 table. The load into a1 at
   80037F0C indexes 802F23D0 with 16 times the group plus the
   offset in rows. It jumps to the class 15 hex clone call at
@@ -52,7 +52,7 @@ for a, b, count, header, row, entry in [
 ## Resident process
 
 8006C0D0–8006C27C has a single closed, unshared 428-byte extent.
-[The process](../src/prison_images.c) keeps the 0x20 actor ID path,
+[The process](../src/n64/resident/unclassified/8006/prison_images.c) keeps the 0x20 actor ID path,
 including the repeated two-tick waits. The traced setup writes
 0x1F at 8006FB74. The alternate case waits for zero Z, starts
 sound 12F hex, updates pan each cycle and stops channel 31 hex.
@@ -91,7 +91,7 @@ assert struct.unpack_from(">I", rom, 0xCA504)[0] == 0x802F1D58
 The apparent writes to 802F1E40 and 802F1E42 in 8006D204 belong
 to the [Bridge actor route](omega-water-banks.md). Its 0x21 test
 rejects the Prison actor ID 0x1F set above. This resolves the
-bank conflict on the documented path. [The callback](../src/prison_zoom.c)
+bank conflict on the documented path. [The callback](../src/n64/overlays/prison/prison_zoom.c)
 retains the busy flag even on the default return. The integer at
 +6F8 is read by the existing 802F1AD0 in the same form. Both
 clone results are ignored. The four records establish static entry
@@ -106,7 +106,7 @@ remaining 52 bytes pass the workpkg epilogue check with the
 corresponding ten restores, 0xC0 frame release and one return.
 No other reference targets the delay word or the detached epilogue.
 
-[The process](../src/prison_gates.c) uses ten image slots at
+[The process](../src/n64/overlays/prison/prison_gates.c) uses ten image slots at
 sp+10, two halfword contacts at sp+38, a 20-byte StageSound at
 sp+40 and one mutable damage halfword at sp+58. The setup call
 at 80064EC8 initializes the 0B mask and selected fields before
@@ -121,7 +121,7 @@ uses a different expression. Both clone results are ignored.
 The two index pairs at 802F26A0 refer to the stage's decoded
 0x48-byte scene records. The direct halfword clear at 802F2714
 aliases the second of the two indexed flags. The [position
-child](../src/prison_position.c) updates Y only. The first panel
+child](../src/n64/overlays/prison/prison_position.c) updates Y only. The first panel
 and record 103 have identical X. The window test bounds the first
 distance by 2000 so the first pass assigns the nearest index before
 it is read. The trigger writes at +654 and +690 are records 27

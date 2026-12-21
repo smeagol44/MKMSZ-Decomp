@@ -43,8 +43,8 @@ stage_start entries rechecked exact.
 
 ```sh
 make census
-python3 tools/workbench.py check global 800507D0 80050CAC src/launch_reactions.c --dir build/check-507D0
-python3 tools/workbench.py check global 80052898 80052C74 src/launch_reactions.c --dir build/check-52898
+python3 tools/workbench.py check global 800507D0 80050CAC src/n64/resident/combat/launch_reactions.c --dir build/check-507D0
+python3 tools/workbench.py check global 80052898 80052C74 src/n64/resident/combat/launch_reactions.c --dir build/check-52898
 python3 tools/trial.py "$ROM" stage_start
 python3 tools/trial.py "$ROM" launch_reactions
 ```

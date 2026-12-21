@@ -25,5 +25,5 @@ the rules in `tools/workpkg.py`. The jump at 802EFB38 returns to
 The entire range, including the detached return, matches.
 
 ```sh
-python3 tools/workbench.py check overlay_fire 802EF930 802EFB68 src/fire_omega_802ef930.c --dir build/check-802EF930
+python3 tools/workbench.py check overlay_fire 802EF930 802EFB68 src/n64/overlays/fire/fire_omega_802ef930.c --dir build/check-802EF930
 ```

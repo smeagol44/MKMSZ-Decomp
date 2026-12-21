@@ -19,7 +19,7 @@ three active paths with 4, 4 and 1 segments. The 48 points and 45 scales
 in the C view measure storage between fields. They are not level counts.
 
 The parser, both Wind writers and local displacement now share the same
-[Path declaration](../src/stage_path.h) as collision, the camera and the
+[Path declaration](../src/n64/include/stage_path.h) as collision, the camera and the
 actor update. Offsets 4B8 and 74C are distinct operations. The probe replays
 their changes on the decoded records, then runs the original solver.
 

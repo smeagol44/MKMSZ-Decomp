@@ -8,10 +8,11 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    scopes. `python3 tools/source_tree.py`, its bank ownership regression,
    the dashboard and semantic checks pass. There are 2,253 exact entries
    covering 721,472 of 811,908 bytes. Private verification is in progress.
-2. Next, move N64 sources by resident subsystem and individual stage bank.
-   Keep the six multi-scope units explicit. Route tools through the unit
-   index. Preserve the basenames used by compiler profiles.
-3. Trial compatible consolidations, retaining only exact groups. Compare
+2. **Placement complete.** All 1,398 N64 source/header blobs moved intact.
+   The index resolves compiler keys under src/n64. Build, audit, promotion,
+   evidence paths and tracker follow it. Placement, semantics, dashboard
+   and tracker validation pass. Full tests and private comparisons pending.
+3. Next, trial compatible consolidations, retaining only exact groups. Compare
    scoped manifests, historical reports and parsed definitions.
 4. Organize research, tests and supporting tools. Update navigation, evidence,
    tracker, project guidance and handoff. Run final verification and publish

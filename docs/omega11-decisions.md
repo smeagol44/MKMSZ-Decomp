@@ -10,7 +10,7 @@ one-based random result to stock 80007914 and stops at each indirect
 destination. All lists reach **8000C6D8**. Only the first two lists for
 kind 0x15 have a second choice. These lead to 80004E4C and 8000C958.
 
-[The selector](../src/grunt_aim.c) shifts the signed horizontal difference
+[The selector](../src/n64/resident/ai/grunt_aim.c) shifts the signed horizontal difference
 before checking which actor is farther right. At a separation of one
 subpixel the run can therefore be one or zero. Zero or a magnitude of at
 least 450 restarts at 8000C600. Within range, the numerator still has
@@ -27,12 +27,12 @@ The probe covers 864 synthetic combinations, including fractional edges,
 equality, both player-test results and four controller classes. Only
 classes 2 and 3 append the prior entry. The new entry goes to +8 and
 +6F0 and the two stack slots receive controller +620. These are
-[restart](../src/restart.h) values. New children start at +628.
+[restart](../src/n64/include/restart.h) values. New children start at +628.
 The probe stops before the jump and assumes room in the saved-entry
 array. Positions are in ordinary stage range, not opposite signed-word
 extremes. No projectile hit or AI frequency is inferred.
 
-The four destinations lead through [wrappers](../src/action_sequences.c)
+The four destinations lead through [wrappers](../src/n64/resident/combat/action_sequences.c)
 to 80043B18. That routine passes two words and the actor kind to the
 0x806 child by **inheritance**, then copies fields from a 40-byte record
 directly through the clone result at 80043BE0. It also writes through a

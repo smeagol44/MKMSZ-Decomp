@@ -4,7 +4,7 @@
 
 The [Task 8C lead](task8c-handoff.md) is confirmed on USA Rev. 0.
 Three independent ROM table reads yield this same resident address
-in zero-based slot 4. Each [scan](../src/stage_triggers.c) loads a
+in zero-based slot 4. Each [scan](../src/n64/multi_scope/stage_triggers.c) loads a
 word indexed by four times the slot, calls through v0, copies the
 trigger index from s0 into a0 in the delay slot and ignores the result.
 
@@ -16,13 +16,13 @@ trigger index from s0 into a0 in the delay slot and ignores the result.
 
 The census gives one closed unshared interval between matched
 8003AEAC and 8003B004. The return at 8003AFFC and its delay slot end
-the leaf. [Trigger and floor views](../src/trigger_switch.h) retain
+the leaf. [Trigger and floor views](../src/n64/include/trigger_switch.h) retain
 strides 0x3C and 0xB8. A nonzero +20 with zero +24 gates the latch
 on player controller +6B2. Otherwise the height pair updates directly.
 Both paths shift the unsigned height word and subtract the view offset
 modulo 2³². The word at 80111E24 aliases window +1C.
 
-[The GCC 2.7.2 -O2 source](../src/trigger_height.c) retains the existing
+[The GCC 2.7.2 -O2 source](../src/n64/resident/world/trigger_height.c) retains the existing
 plain declarations. A v0 binding keeps the table load ahead of the
 o32 index calculation. Empty memory inputs keep the two flag stores
 in order without introducing volatile declarations or executable code.
@@ -34,7 +34,7 @@ python3 tools/register_constraints.py
 
 ## Two-pass motion · 8003A990 to 8003ABF8, 616 bytes
 
-The [resident process](../src/geometry_height.c) follows the restored
+The [resident process](../src/n64/resident/render/geometry_height.c) follows the restored
 frame of [8003A694](omega2-motion-inputs.md). Its entire closed range
 ends with jr ra at 8003ABF0 and a delay word, immediately before the
 matched reverse-order variant. Seven calls to 8002830C pass this
@@ -56,8 +56,8 @@ keep loaded values live across calls. No incoming register is inferred.
   Slot 2 cannot have succeeded after slot 1 failed in the uninterrupted
   clone loop. Thus normal execution through that read into scheduling
   requires both. This proves no safety property of the parent itself.
-* The [alternate](../src/segment_wp_80065428.c) and
-  [debug](../src/debug_opponent.c) routes use the single triple
+* The [alternate](../src/n64/resident/unclassified/8006/segment_wp_80065428.c) and
+  [debug](../src/n64/resident/unclassified/8006/debug_opponent.c) routes use the single triple
   at 800A43EC. Call 802EDDC4 immediately follows geometry setup.
   Failed allocation leaves the head empty through this motion launch.
   The target remains in its indefinite motion loop. Stage setup calls
@@ -67,9 +67,9 @@ keep loaded values live across calls. No incoming register is inferred.
 
 The stage-5 path reads the first signed halfword in the target's
 floor list. The normal first two lists start with 11 and 24.
-The alternate list starts with **−1**. Both [stage](../src/stage_start.c)
-and [debug](../src/stage_start_w1.c) setup pass file 41 as geometry.
-The [parser](../src/scene_parser.c) publishes the floor base at byte
+The alternate list starts with **−1**. Both [stage](../src/n64/resident/world/stage_start.c)
+and [debug](../src/n64/resident/world/stage_start_w1.c) setup pass file 41 as geometry.
+The [parser](../src/n64/resident/render/scene_parser.c) publishes the floor base at byte
 192, after three 60-byte walls and three words. Subtracting 184
 therefore reads byte offset 8 inside the same file. Keep the o32 byte
 address calculation and avoid a negative C array index.

@@ -2,7 +2,7 @@
 
 ## Global 80053028–800532B4
 
-[Reaction preamble](../src/reaction_preamble.c) is a descriptive name from
+[Reaction preamble](../src/n64/resident/combat/reaction_preamble.c) is a descriptive name from
 [the analysis registry](https://github.com/smeagol44/MKMSZ-Ghidra/blob/main/analysis/functions.tsv).
 The [Fire stumble](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 is one caller. The stock census records 103 distinct direct call sites,
@@ -21,7 +21,7 @@ keeps this call view separate from the no-argument definition.
 - For kind 0x1D and nonzero subtype the second dispatch decrements +6CC
   and calls without a null check. The words at 800A1304 and 800A1308
   lead to 800592D8 and 8005938C. Subtype 4 occurs at e.g. 80050CAC,
-  but its offset overlaps the [byte flags](../src/launch_reactions.c)
+  but its offset overlaps the [byte flags](../src/n64/resident/combat/launch_reactions.c)
   starting at 800A130C. This is a raw indexed load, with no inferred
   fourth valid callback or proof that the combination occurs.
 - Only kind 0x1D with tag 0x40 skips palette reset. The final hook is
@@ -43,7 +43,7 @@ The [clone-store review](omega2-clone-stores.md) still applies.
 
 ## Global 8005BFB0–8005D9EC
 
-[Gameplay HUD](../src/gameplay_hud.c) is the descriptive
+[Gameplay HUD](../src/n64/resident/ui/gameplay_hud.c) is the descriptive
 [Wiki identification](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md).
 Nine class 0x15 clone sites in the three stage-start units pass this
 entry. It writes its own class to 0x12. The [stage comparison](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
@@ -120,14 +120,14 @@ type or halfword bound on the N64 multiplier is claimed. The Task 8A
 review found no interior transfer and the 112-byte leaf has no open edge.
 
 Run `python3 tools/trial.py "$ROM" scale_triples` for the three N64
-functions in [this unit](../src/scale_triples.c). A local bounded test
+functions in [this unit](../src/n64/resident/math/scale_triples.c). A local bounded test
 repeated the 48-byte Omega VII buffer check for this N64/PS1 pair with
 all 256 offsets and the same factors plus −0x1234567, passing all 2,816
 cases on each machine.
 
 ## Global 80054880–80054994 and two existing callees
 
-The [N64 entry](../src/airborne_pair.c) occupies 276 unshared bytes
+The [N64 entry](../src/n64/resident/combat/airborne_pair.c) occupies 276 unshared bytes
 between the complete return of 8005480C and the stub at 80054994,
 also called independently at 80054AF4. No direct stock entry use was
 located. The independent PS1 resident interval 8005F288–8005F40C has
@@ -140,7 +140,7 @@ then differs. Each build has the same sequence of a stub, a four-word
 helper and that partner after the return.
 
 - The first call passes the incoming argument words through untouched.
-  At N64 8005499C and PS1 8005F414, the [helper](../src/segment_wp_8005499c.c)
+  At N64 8005499C and PS1 8005F414, the [helper](../src/n64/resident/combat/segment_wp_8005499c.c)
   saves those words and s4, calls masked removal and writes the words
   through the **incoming** s4. The stores in register order target
   +690, +69C, +698, +694 on N64, and +390, +39C, +398, +394 on PS1.
@@ -148,7 +148,7 @@ helper and that partner after the return.
   The precondition is an aligned writable block still valid at the
   stores. No route proving the owner of that block is known. In
   particular the code does not load s4 from the current controller.
-- The [partner](../src/segment_wp_80054a08.c), N64 80054A08 and PS1
+- The [partner](../src/n64/resident/combat/segment_wp_80054a08.c), N64 80054A08 and PS1
   8005F480, compares signed low v1 against 160. It sets the integer
   part of X to 262 below that threshold or 57 otherwise, and Y to
   239. The caller installs this address rather than calling it
@@ -175,18 +175,18 @@ The three class 0x15 dispatches at Water 802F088C, 802F0950 and
 802F09C8 use the same 80060100 entry. The last two reuse s0. They
 supply signed endpoint words in +6F4 through +700, depth zero, counts
 12, 7 and 3 and selectors 20, 20 and 21. The [splash identification](omega-water.md)
-uses the same selectors and palette in bank 60. The [new process](../src/splash_effect.c)
+uses the same selectors and palette in bank 60. The [new process](../src/n64/resident/actors/splash_effect.c)
 compares the signed spans, then randomizes along the longer one with a
 quarter-range displacement on the other. X gets an extra 0xF00. Under
 pressure the requested count shifts right by two, possibly to zero.
 No palette or texture is released if actor preparation fails.
 
 **Why the unchecked successor works on the observed routes.** The
-[setup](../src/water_setup.c) calls 8002830C at 802ED45C and 802ED46C
+[setup](../src/n64/overlays/water/water_setup.c) calls 8002830C at 802ED45C and 802ED46C
 for 802EE920 and 802EFD78 with no wait, removal or free between them.
 If the second succeeded the first necessarily did too. Both insert after
 the same current node. The sender therefore precedes a persistent
-[process](../src/water_wp_802ee920.c) of its own class. Neither handle
+[process](../src/n64/overlays/water/water_wp_802ee920.c) of its own class. Neither handle
 escapes setup. The persistent node loops on two ticks without an exit,
 class change or nested clone. It writes +6F4 at 802EEA28, 802EEA68
 and 802EEA88, never reads that slot. The sender likewise remains 0x15.
@@ -197,8 +197,8 @@ I checked global and Water census edges for disrupting that order.
 
 * Of 32 masked removals, exact-type kills miss 0x15. The low-type
   and full clears remove both when run by a third process. Neither
-  member calls a clear. The pause, continue and [life transition](../src/life_transition.c)
-  paths either leave both or clear both. Both [isolation](../src/controller.c)
+  member calls a clear. The pause, continue and [life transition](../src/n64/resident/unclassified/8003/life_transition.c)
+  paths either leave both or clear both. Both [isolation](../src/n64/resident/mixed/controller.c)
   routes at 8002427C and 80073688 suspend dispatch of the old chain
   until rejoin at 800244CC and 80073BC8.
 * The 15 pointer removals use menu handles, actor/controller links or
@@ -211,7 +211,7 @@ I checked global and Water census edges for disrupting that order.
   or swap by the sender or its persistent neighbor was found.
 * This is a stock-route precondition, not a universal guarantee about
   controller lists. It assumes ordinary list integrity and no unknown
-  indirect intervention. The [clone](../src/controller.c) still can
+  indirect intervention. The [clone](../src/n64/resident/mixed/controller.c) still can
   fail. At capacity the store takes the *previous* successor as its
   destination. If any child was already inserted this repeats the
   preceding backlink. Otherwise it can overwrite an unrelated node.
@@ -219,7 +219,7 @@ I checked global and Water census edges for disrupting that order.
   similar 800604CC has additional callers including combat paths for
   which the same suffix argument has not been established.
 
-The [typed child](../src/segment_wp_8006085c.c) retains its original 480
+The [typed child](../src/n64/resident/actors/segment_wp_8006085c.c) retains its original 480
 bytes. Only the non-link portion is copied on allocation. Sixteen
 three-tick waits refresh bytes +60 through +9F, apply 0x8000 to velocity Y
 and clear flags bit 5. The child needs its source and parent to stay
@@ -245,7 +245,7 @@ mechanics. These are bounded cases, not measured gameplay occupancy.
 
 ## Global 80064010–80064788
 
-The [layer flash process](../src/wind_flash.c) has one identified
+The [layer flash process](../src/n64/resident/render/wind_flash.c) has one identified
 launch, the class 0x15 clone at Wind 802ED510. The branch back to
 80064080 at 8006474C and its delay slot end the 1,860 reachable bytes.
 The next 52 bytes restore the saved registers, undo the 0x48 frame and
@@ -257,17 +257,17 @@ call to actor_alloc. The evidence for space is specific to Wind startup.
 First-dispatch order assumes wait-one clones expire on that pass
 (`scheduler_extra <= 0x8000` at each test), as in the Water analysis.
 
-1. After loading bank 80 the [Wind startup](../src/stage_start.c) at
-   8000F53C calls 8000D080, which reaches [80024520](../src/segment_wp_80024520.c).
+1. After loading bank 80 the [Wind startup](../src/n64/resident/world/stage_start.c) at
+   8000F53C calls 8000D080, which reaches [80024520](../src/n64/resident/actors/segment_wp_80024520.c).
    It installs the free head at 8010BD20 and writes 79 links with
    0x118 stride. Only the first four records matter here. The first two
    allocations are at 8000F584 and 8000F59C. The call at 8000F5F4 leads
-   through player_create_controller and [fighter creation](../src/actor_spawn.c)
+   through player_create_controller and [fighter creation](../src/n64/resident/actors/actor_spawn.c)
    to the third via actor_from_selector. The normal player kind at
-   [startup](../src/stage_view_init.c) is 4. The probe runs the actual
+   [startup](../src/n64/resident/world/stage_view_init.c) is 4. The probe runs the actual
    primary animation start against bank 87.
-2. The [overlay setup](../src/wind_c.c) at 802ECE30 runs synchronously
-   at 8000F684. The optional [texture groups](../src/texture_groups.c)
+2. The [overlay setup](../src/n64/overlays/wind/wind_c.c) at 802ECE30 runs synchronously
+   at 8000F684. The optional [texture groups](../src/n64/resident/render/texture_groups.c)
    and scene processes are cloned **before** 802ED510. They therefore
    follow this process in dispatch order. No actor allocation or yield
    occurs in setup. A full controller pool can suppress the launch.
@@ -287,13 +287,13 @@ First-dispatch order assumes wait-one clones expire on that pass
    space guarantee for effects launched during play.
 
 **Shared records.** Actor render bit 0x200 selects the
-[layer drawer](../src/scene_layers.c) in [actor update](../src/actor_update.c).
+[layer drawer](../src/n64/resident/render/scene_layers.c) in [actor update](../src/n64/resident/render/actor_update.c).
 Bank 80 begins with 17 offsets. The first, 0x44, selects a 16-byte
 header and six 24-byte pieces followed by a stop record. The drawer
 reads X and Y at +4 and +8, subtracts the piece and layer origins
 and adds the actor's channel values to the first three color bytes.
 The flash process writes those same fields. Both now share the
-[checked layout](../src/scene_layers.h). See also
+[checked layout](../src/n64/include/scene_layers.h). See also
 [Omega VIII](omega8-scene.md) for texture and selector constraints.
 
 * Rolls 6–16 select a single piece, index 0 or 1. After a delay of
@@ -308,7 +308,7 @@ The flash process writes those same fields. Both now share the
 * Both grouped variants dim the primary by eight and its companions
   by two over 26–30 steps. All affected pieces end with the primary's
   original RGB. The sound block at 802F6990 is in Wind RAM and is
-  also updated by [the event process](../src/wind_event.c).
+  also updated by [the event process](../src/n64/overlays/wind/wind_event.c).
 
 ```sh
 python3 tools/trial.py "$ROM" wind_flash wind_c scene_layers stage_start
@@ -331,7 +331,7 @@ do not emulate rendering or establish the intended weather effect.
 
 ## Global 80061F44–80061FB0
 
-These [three loops](../src/effect_waits.c) have no demonstrated incoming
+These [three loops](../src/n64/resident/runtime/effect_waits.c) have no demonstrated incoming
 transfer. As for [Omega VII's loops](omega7-loops.md), admission relies
 on [independent cross-build evidence](task8c-handoff.md#evidence-standard-used).
 The PS1 resident neighbors establish the sequence despite the large
@@ -362,16 +362,16 @@ It bypasses PS1 drawing between setup and the final wait in each loop.
 ## Uncredited leads
 
 * **800604CC–8006085C** matched 912/912 bytes in a local GCC trial.
-  Recreate from [the Water emitter](../src/splash_effect.c) with signed
-  spans instead of magnitudes, [debris colors](../src/debris_motion.c),
+  Recreate from [the Water emitter](../src/n64/resident/actors/splash_effect.c) with signed
+  spans instead of magnitudes, [debris colors](../src/n64/resident/unclassified/8005/debris_motion.c),
   selector 0xF8C at 80291C10 and a two-tick wait before release. Keep
   `request + 57` in an unsigned temporary before subtracting the sum of
   live and requested counts. At live + request + 1 ≥ 59 this still
   forces at least one attempt. A successful 65th controller can thus
   enter with no free record. If also last, the first failed child leaves
   no target for the +6F4 store at 800607A0. Neither the
-  [8004F164 launch](../src/hit_reactions.c) nor the
-  [two launches at 800566AC](../src/segment_wp_800566ac.c) supplies
+  [8004F164 launch](../src/n64/resident/combat/hit_reactions.c) nor the
+  [two launches at 800566AC](../src/n64/resident/actors/segment_wp_800566ac.c) supplies
   Water's persistent successor proof. Exclude this combination or prove
   backing before admission. This is a conditional hazard, with no
   demonstration that gameplay reaches it.

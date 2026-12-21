@@ -51,7 +51,7 @@ class PlacementTests(unittest.TestCase):
         row, = [r for r in native.records() if r["name"] == name]
         hashes = dict(reversed(line.split()) for line in Path("config/matches.sha256").read_text().splitlines())
         info = dict(row, key="global_800798A8", sha256=hashes["global/" + name], callees=[], data=[])
-        source = Path("src/menu_dispatch.c")
+        source = Path("src/n64/resident/ui/menu_dispatch.c")
         out = Path(self.enterContext(tempfile.TemporaryDirectory()))
         wrong = out / "reversed.c"
         wrong.write_text(source.read_text().replace("case 0:", "case 42:")

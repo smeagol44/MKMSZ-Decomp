@@ -37,7 +37,7 @@ return. The probe checks both flanking returns in each build.
 
 * The Trilogy ELF pair at 80010018 and 80010044 loads different
   periods and also invokes a palette helper. The Windows defaults are
-  3 and 6. Keep the MKMSZ stores from the [N64 leaves](../src/animation_leaves.c).
+  3 and 6. Keep the MKMSZ stores from the [N64 leaves](../src/n64/resident/actors/animation_leaves.c).
   These write only controller +6A6, leaving the +6A8 timer intact.
   The next Trilogy pair, 80010070 and 80010088, helps identify the
   copies. N64 reads +63C and +648 into +714. PS1 uses +33C and +348
@@ -46,7 +46,7 @@ return. The probe checks both flanking returns in each build.
   functions pass the copied slot, -26 and -37. No palette or timer
   operation was inferred from the donor. See the canonical
   [rate and movement entries](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md).
-* Trilogy ELF 8003D7FC and the [N64 comparison](../src/player_tests.c)
+* Trilogy ELF 8003D7FC and the [N64 comparison](../src/n64/resident/combat/player_tests.c)
   share a full-word comparison to an unsigned halfword and return
   8000 on equality or 4000 otherwise. They occur between a tick
   comparison against 65 and an indexed lookup. PS1 uses the same
@@ -59,14 +59,14 @@ return. The probe checks both flanking returns in each build.
 
 ## Additional independent PS1 boundaries
 
-* The [two writers](../src/path_bases.c) close the adjacent 80026B70
+* The [two writers](../src/n64/resident/world/path_bases.c) close the adjacent 80026B70
   and 80026BC8 [boundary holds](held-boundaries.md). The preceding
   0xD8-byte frame in both builds restores s4 through s0 at identical
   offsets. The same three 16-word coefficient writers follow in order,
   including the independently called N64 80026C28. All axis, scale
   and stride distinctions come from actual stores. Require a writable
   16-word destination and infer no return contract from a scratch v0.
-* The [trigger helpers](../src/trigger_limits.c) occur between the
+* The [trigger helpers](../src/n64/resident/world/trigger_limits.c) occur between the
   2D box check and the two-vector calculation with a 0x48-byte frame.
   The identical scalar Y tests at 80034C00 and 80034C60 also occur
   twice on PS1 with the X test between them. This ordering resolves
@@ -74,7 +74,7 @@ return. The probe checks both flanking returns in each build.
   nonzero flag bytes, signed on N64 and unsigned on PS1. Box edges
   are inclusive. Require backing records and flags for the scan count.
   The clamps use signed comparisons after wrapping word arithmetic.
-* The two [approach loops](../src/approach_loops.c) begin after a
+* The two [approach loops](../src/n64/resident/unclassified/8002/approach_loops.c) begin after a
   0x30-byte frame that installs a restart target and precede a frame
   selecting animation 14. They have distinct 0x28 and 0x20 frames in
   both builds. Their final unconditional jumps at 8002F89C and 8002FAE4

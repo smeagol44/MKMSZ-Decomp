@@ -71,7 +71,7 @@ in case 2. No original C layout beyond that word is implied.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802EE9FC 802EF774 src/wind_event.c
+python3 tools/workbench.py check overlay_wind 802EE9FC 802EF774 src/n64/overlays/wind/wind_event.c
 PYTHONPATH=tools python3 - <<'PY'
 import struct
 from packages import decode

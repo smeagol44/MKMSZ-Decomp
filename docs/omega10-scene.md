@@ -3,8 +3,8 @@
 ## Two horizontal strips
 
 Global 80023180–8002365C and 8002365C–80023A98 add 1,244 and
-1,084 bytes to [scroll_panels.c](../src/scroll_panels.c).
-[Book playback](../src/panel_book.c) selects them on times −5 and −6.
+1,084 bytes to [scroll_panels.c](../src/n64/resident/ui/scroll_panels.c).
+[Book playback](../src/n64/resident/ui/panel_book.c) selects them on times −5 and −6.
 The names describe observed behavior. Both draw a 256-pixel image
 next to a narrower strip, with a shared palette, text and four masks.
 Each iteration waits two ticks. A new press of bit 2 can end either loop.
@@ -41,7 +41,7 @@ variable. Initializing y before the page switch preserves its spill.
 
 ## Opponent camera
 
-[800167D8–80016B10](../src/opponent_camera.c) adds 824 bytes at
+[800167D8–80016B10](../src/n64/resident/world/opponent_camera.c) adds 824 bytes at
 GCC 2.7.2 -O2. The process spawned as class 0x51 sets the horizontal
 limits to one position. Scale follows half the horizontal separation
 shifted right seven, clamped to the launch range. The first scale
@@ -56,13 +56,13 @@ The [earlier trial](https://github.com/smeagol44/MKMSZ-Decomp/pull/122)
 lacked evidence for the last lookup. This is the stock contract for
 the active fighter phase, with successful setup and allocation.
 
-* All three addresses are built by [8000B8A0](../src/segment_wp_8000b8a0.c).
+* All three addresses are built by [8000B8A0](../src/n64/resident/ai/segment_wp_8000b8a0.c).
   Kind 12 supplies 600–750, kinds 11, 27 and 29 supply 512–800,
   and 13, 28 and 19 supply 512–600. Player and secondary launches
   via 80028EAC use kinds 4 and FFFF, and 8002F00C uses 8.
   The alternate 8002F264 calls the nonreturning current exit first.
-* For [80071B20](../src/character_spawn.c), the
-  [ordinary spawn](../src/segment_wp_800719f0.c) skips occupied
+* For [80071B20](../src/n64/resident/actors/character_spawn.c), the
+  [ordinary spawn](../src/n64/resident/unclassified/8007/segment_wp_800719f0.c) skips occupied
   and queued classes. The slot limit at 800A5F50 starts at two.
   Its four observed direct stores use one (Water and Fire) or two
   (Wind and Earth). The queued 0x71/72 therefore maps to 2/3,
@@ -71,8 +71,8 @@ the active fighter phase, with successful setup and allocation.
   The other four references use 0x71 (800658DC, Water 802ECF3C,
   Wind 802ED858) or class 3 with kind 7 (800635F4). Each fighter
   publishes its actor before restart. The player is installed by
-  [8002ECF4](../src/segment_wp_8002ecf4.c) in stage setup.
-* [Clone](../src/controller.c) inserts the camera directly after
+  [8002ECF4](../src/n64/resident/actors/segment_wp_8002ecf4.c) in stage setup.
+* [Clone](../src/n64/resident/mixed/controller.c) inserts the camera directly after
   the fighter with a one-tick wait. Normal dispatch advances to this
   child on the fighter's yield. The class scan excludes the camera
   itself and sees the still-linked fighter or an earlier class 2.
@@ -83,7 +83,7 @@ the active fighter phase, with successful setup and allocation.
   resident pool. After each wait the halfword test precedes reuse
   of either actor. An active selected slot and live player remain
   required while the health word is nonzero. The explicit removals
-  in 8003E5F8 and the [amulet path](../src/special.c) can end the
+  in 8003E5F8 and the [amulet path](../src/n64/multi_scope/special.c) can end the
   camera separately. This does not predict timing, behavior after
   exceptional unlinking or reuse, or prove arbitrary pool states safe.
 
@@ -100,23 +100,23 @@ introduce no instructions or incoming state.
 
 ## Raw actor quads
 
-Global [80019228–80019C24](../src/model_quads.c) adds 2,556 bytes with
+Global [80019228–80019C24](../src/n64/resident/render/model_quads.c) adds 2,556 bytes with
 GCC 2.7.2 -O2 -g. The [Omega VII experiment](https://github.com/smeagol44/MKMSZ-Decomp/pull/118)
 provided the working order of operations and started at 600 edits.
 The [standalone helpers](omega10-resident.md#three-view-helpers-fill-the-interval-before-the-queue-copies)
 independently explain all three geometric operations. The matching
-caller at [80019114](../src/scene_model.c) passes a live actor model,
+caller at [80019114](../src/n64/resident/render/scene_model.c) passes a live actor model,
 shift six and a null tile table. This is the only known call.
 
 ### Record and draw contract
 
-* The [model](../src/scene_model.h) advances by one 36-byte RawFace
+* The [model](../src/n64/include/scene_model.h) advances by one 36-byte RawFace
   and four RGBA words per iteration. The raw format shares the
-  [pre-indexing layout](../src/scene_geometry.h). Stage geometry
-  [deduplication](../src/segment_wp_8000353c.c) overwrites those triples.
+  [pre-indexing layout](../src/n64/include/scene_geometry.h). Stage geometry
+  [deduplication](../src/n64/resident/render/segment_wp_8000353c.c) overwrites those triples.
   The +0x18 transform supplies rotation and translation to the caller.
   Byte +0x39 contributes a layer scaled by 32.
-* [800710F0](../src/segment_wp_800710f0.c) installs nine Q12 coefficients
+* [800710F0](../src/n64/resident/math/segment_wp_800710f0.c) installs nine Q12 coefficients
   as floats and two flags per coefficient. Only the first three
   corners use the zero and unit shortcuts. Clamp Z to 1 before
   projection. Reject projected signed area ≤0 using unrounded floats.
@@ -127,7 +127,7 @@ shift six and a null tile table. This is the only known call.
   byte, each scaled by 32. Bit 1 of the first color's low byte selects
   the texture mode and alpha tables. Otherwise use 0x0C084000 and 255.
   Each vertex copies the source color then overrides only alpha.
-  [DrawQuad](../src/draw_queue.h) provides aligned packed and component
+  [DrawQuad](../src/n64/include/draw_queue.h) provides aligned packed and component
   views of the same four records. XY is also an aligned union in the
   stack scratch. Existing consumers retain the field-wise view.
 * Add the four **narrowed signed** depths, shift right four and then

@@ -1,6 +1,6 @@
 # Omega VIII · Actor list insertion
 
-[actor_list_insert](../src/actors.c) at global 80024650–800246D4
+[actor_list_insert](../src/n64/resident/mixed/actors.c) at global 80024650–800246D4
 (exclusive) now matches all 132 bytes under GCC 2.7.2 -O2. This closes
 the [earlier fallback](task8b/W7.md#actor_list_insert-srcactorsc).
 The 00d9549 census records 75 distinct scoped direct call sites, including
@@ -48,7 +48,7 @@ make pickup-replay ROM="$ROM"
 ```
 
 All 20 functions in the actors unit match. To inspect stack allocation,
-preprocess with `cpp -P -undef -nostdinc -Isrc src/actors.c -o build/actors.i`,
+preprocess with `cpp -P -undef -nostdinc -Isrc src/n64/resident/mixed/actors.c -o build/actors.i`,
 then use the pinned cc1 with `-quiet -G 0 -mgp32 -mfp32 -mips3 -O2 -dg
 build/actors.i -o build/actors.s` (prefix the compiler with qemu-i386
 if needed). Inspect the function's `use` entries in `build/actors.i.greg`.

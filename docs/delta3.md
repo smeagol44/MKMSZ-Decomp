@@ -80,7 +80,7 @@ The intermediate trials were scratch files and are not committed. The
 first row is the Delta I file in Git history and the last is the committed trial.
 
 Offset-named fields `field678`, `field67C`, `field688` and `field6C0` replace
-padding in `Controller` ([actors.h](../src/actors.h)) so the trial needs no
+padding in `Controller` ([actors.h](../src/n64/include/actors.h)) so the trial needs no
 pointer casts. The three existing users of `pad688` now use `field688`, and
 `make verify` gives the same ROM hash. The types follow existing accesses (a word
 compare at +0x688, a stream pointer at +0x67C). They are not recovered names.
@@ -217,11 +217,11 @@ doesn't establish what value the record carries at run time.
 
 | Site | Function | Source |
 |---|---|---|
-| 8006F0C0 | 8006EEEC | [bridge_encounter_attacks.c](../src/bridge_encounter_attacks.c) |
-| bridge 802F119C | 802F0E84 | [bridge_ranged.c](../src/bridge_ranged.c) |
-| fire 802EE790, 802EE91C | `fire_dispatch_trigger_event` | [fire_event.c](../src/fire_event.c) |
-| fire 802EFD78, 802EFF70, 802F00E4, 802F0258 | 802EFB68 | [fire_contact.c](../src/fire_contact.c) |
-| wind 802EDC38 | 802EDA98 | [wind_wp_802eda98.c](../src/wind_wp_802eda98.c) |
+| 8006F0C0 | 8006EEEC | [bridge_encounter_attacks.c](../src/n64/resident/unclassified/8006/bridge_encounter_attacks.c) |
+| bridge 802F119C | 802F0E84 | [bridge_ranged.c](../src/n64/overlays/bridge/bridge_ranged.c) |
+| fire 802EE790, 802EE91C | `fire_dispatch_trigger_event` | [fire_event.c](../src/n64/overlays/fire/fire_event.c) |
+| fire 802EFD78, 802EFF70, 802F00E4, 802F0258 | 802EFB68 | [fire_contact.c](../src/n64/overlays/fire/fire_contact.c) |
+| wind 802EDC38 | 802EDA98 | [wind_wp_802eda98.c](../src/n64/overlays/wind/wind_wp_802eda98.c) |
 
 Under the conditional reading, the inherited value would be 0, left by the
 dispatcher's own clear, or a request still pending from an in-range producer.

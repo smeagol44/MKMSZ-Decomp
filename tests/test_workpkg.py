@@ -98,11 +98,11 @@ class WorkPackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "owned by worker1"):
             workpkg.claim(state, key, "worker2")
         with self.assertRaisesRegex(ValueError, "owned by worker1"):
-            workpkg.attempt(package, key, Path("src/controller.c"), name="controller_remove",
+            workpkg.attempt(package, key, Path("src/n64/resident/mixed/controller.c"), name="controller_remove",
                             state=state, owner="worker2", quiet=True)
         with self.assertRaisesRegex(ValueError, "--owner"):
-            workpkg.attempt(package, key, Path("src/controller.c"), name="controller_remove", state=state, quiet=True)
-        rec = workpkg.attempt(package, key, Path("src/controller.c"), name="controller_remove",
+            workpkg.attempt(package, key, Path("src/n64/resident/mixed/controller.c"), name="controller_remove", state=state, quiet=True)
+        rec = workpkg.attempt(package, key, Path("src/n64/resident/mixed/controller.c"), name="controller_remove",
                               state=state, owner="worker1", quiet=True)
         self.assertTrue(rec["exact"])
         log = (state / key / "attempts.jsonl").read_text().splitlines()
@@ -132,7 +132,7 @@ class WorkPackageTest(unittest.TestCase):
             (package / name).write_bytes(data)
         (package / "manifest.json").write_text(json.dumps(manifest))
         state = self.root / "integ-state"
-        workpkg.attempt(package, "global_80028408", Path("src/controller.c"), name="controller_remove",
+        workpkg.attempt(package, "global_80028408", Path("src/n64/resident/mixed/controller.c"), name="controller_remove",
                         state=state, owner="w", quiet=True)
         with self.assertRaisesRegex(ValueError, "range now maintained"):
             workpkg.integrate(package, state, repo, base=head, run_tests=False, fetch=False)
@@ -150,8 +150,8 @@ class WorkPackageTest(unittest.TestCase):
                                 out=self.root / "results")
         self.assertEqual(rec["base"], newer)
         self.assertEqual(rec["keys"], ["global_80028408"])
-        show = subprocess.run(["git", "show", "--stat", rec["commit"]], cwd=repo, capture_output=True, text=True).stdout
-        self.assertIn("src/segment_wp_80028408.c", show)
+        show = subprocess.run(["git", "show", "--stat=160", rec["commit"]], cwd=repo, capture_output=True, text=True).stdout
+        self.assertIn("src/n64/resident/unclassified/segment_wp_80028408.c", show)
         self.assertIn("Co-Authored-By", show)
         self.assertTrue(Path(rec["patch"]).is_file())
         check = subprocess.run(["git", "bundle", "list-heads", rec["bundle"]], capture_output=True, text=True)

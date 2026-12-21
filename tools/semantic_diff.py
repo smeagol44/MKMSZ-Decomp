@@ -9,6 +9,8 @@ from contextlib import chdir
 from pathlib import Path
 import re
 
+from source_tree import source as unit_source
+
 from pycparser import c_ast as ast, c_generator, c_parser
 
 from layout import require, rows
@@ -30,7 +32,7 @@ def definitions(root):
                 group[r["name"]] = r
         parser, generator = c_parser.CParser(), c_generator.CGenerator()
         for unit, pending in sorted(units.items()):
-            for node in parse(Path("src", unit+".c"), parser).ext:
+            for node in parse(unit_source(unit), parser).ext:
                 if not isinstance(node, ast.FuncDef) or node.decl.name not in pending:
                     continue
                 r = pending.pop(node.decl.name)

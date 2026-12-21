@@ -3,25 +3,25 @@
 These three processes extend [the earlier Prison investigation](omega10-prison.md).
 All addresses below belong to the Prison overlay unless identified as global.
 
-* 802F032C launches [802EFD54](../src/prison_urn.c) after the facing,
-  position and action tests in [802F02C0](../src/prison_wp_802f02c0.c).
+* 802F032C launches [802EFD54](../src/n64/overlays/prison/prison_urn.c) after the facing,
+  position and action tests in [802F02C0](../src/n64/overlays/prison/prison_wp_802f02c0.c).
   The process initializes six playback records, waits ten ticks and
-  tests the [Strength Urn count](../src/status_callbacks.c) at 801AE47C.
+  tests the [Strength Urn count](../src/n64/resident/inventory/status_callbacks.c) at 801AE47C.
   Zero animates four records for 20 iterations and releases the camera
   lock. Nonzero issues six effect requests, starts playback at frame 20,
   clears trigger 1 bit 0x200, fixes the camera, and installs 802EF918.
 * At iteration 31 of that second path, it requests
-  [802EFA80](../src/prison_urn_burst.c). This performs 10, 5, 5 and 5
+  [802EFA80](../src/n64/overlays/prison/prison_urn_burst.c). This performs 10, 5, 5 and 5
   independent requests. Only the third group changes the height range.
   There is no wait between groups two and three. The last five requests
   each wait a random even number of ticks from 2 through 8. The V0
   binding on scale keeps the last RNG argument load after the scale
   bias. The horizontal origin is the second inline argument, before Y.
   Reversing those two arguments swaps the hoisted saved registers.
-* [The gate controller](../src/prison_gates.c) requests
-  [802F0D84](../src/prison_capture.c) at 802F1554. The process polls X,
+* [The gate controller](../src/n64/overlays/prison/prison_gates.c) requests
+  [802F0D84](../src/n64/overlays/prison/prison_capture.c) at 802F1554. The process polls X,
   +6B2 and two pairs of permitted actions. It passes its own address
-  in +6F4 to [global 80070488](../src/stage_opponents.c), which clears
+  in +6F4 to [global 80070488](../src/n64/resident/world/stage_opponents.c), which clears
   the parent's word on its twelfth iteration after reaching X 419CE0.
   If creation fails this path supplies no such signal. Preserve the
   wait and the independent request for 802F0754. That child's own

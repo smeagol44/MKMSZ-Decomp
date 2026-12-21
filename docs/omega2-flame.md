@@ -83,12 +83,12 @@ controller. As with Water 802F26EC, it takes the actor from an existing
 controller, with no intervening clone. The predicate checks overlap
 inclusively and then health. The center waits and reactions differ.
 The two damage halfwords at sp+0x3C and sp+0x3E stay live through the
-entire loop. [8002E1FC](../src/segment_wp_8002e1fc.c) mutates its
+entire loop. [8002E1FC](../src/n64/resident/combat/segment_wp_8002e1fc.c) mutates its
 input. The separate volatile coordinate words reproduce the original
 stores and reloads. The word between the two boxes and damage is
 unused. No original variable names or types are inferred.
 
-Both bodies are **register-constrained**. The [scheduler](../src/controller.c)
+Both bodies are **register-constrained**. The [scheduler](../src/n64/resident/mixed/controller.c)
 switches via the context at controller +8. [Context resume](../asm/context.s)
 loads s0 and s1 at context +0x10 and +0x14. Clone initialization
 does not set those words (controller +0x18 and +0x1C), so their first

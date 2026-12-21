@@ -34,13 +34,13 @@ establish a tenth vertex, a fourth word or an original array declaration.
 On non-query contact, 8002DD30 loads the unsigned halfword at strike
 +0xC into a2. The call at 8002DD38 supplies the target controller in
 a0 and sp+0x34 in a1. The trial explicitly models the third argument.
-The [maintained callee](../src/combat.c) uses only two arguments.
+The [maintained callee](../src/n64/resident/mixed/combat.c) uses only two arguments.
 An eventual production change must reconcile that declaration across
 translation units. No interpretation of those flags by 80034964 follows
 from the caller loading them. The separate bounds helper 8002E2C0
 does consume bit zero of its fourth argument. Its two-word view and
 32-bit flags now agree with the existing declaration in
-[encounter_region.c](../src/encounter_region.c).
+[encounter_region.c](../src/n64/resident/world/encounter_region.c).
 
 ## Differential checks
 

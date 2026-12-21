@@ -53,7 +53,7 @@ def compile_trial(src, work, debug=False, name=NAME):
     """Form-only compile used by the synthetic fixtures (no placement)."""
     work.mkdir(parents=True, exist_ok=True)
     pp, asm, obj = work / "trial.i", work / "trial.s", work / "trial.o"
-    native.run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
+    native.run("cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", src, "-o", pp)
     args = [native.GCC / "cc1", "-quiet", *native.FLAGS, *(["-g"] if debug else []), "-O2", pp, "-o", asm]
     try:
         native.run(*args)

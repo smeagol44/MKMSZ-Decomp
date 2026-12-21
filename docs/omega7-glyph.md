@@ -1,12 +1,12 @@
 # Omega VII · Fixed-range glyphs
 
-[Global 8001D1BC–8001D3F0](../src/glyph_text.c) adds 564 bytes.
+[Global 8001D1BC–8001D3F0](../src/n64/resident/render/glyph_text.c) adds 564 bytes.
 The unshared, closed range follows matched 8001CA88 and ends at the
 matched numeric formatter 8001D3F0. Sixty direct call sites in already
 matched code include 8000D190 and 8000D1C4. The latter pass a string
 address in a0. The formatter itself passes a terminated stack buffer.
 The routine loads signed bytes through that pointer until zero. It uses
-no further parameter or return value. The [shared declaration](../src/glyph_text.h)
+no further parameter or return value. The [shared declaration](../src/n64/include/glyph_text.h)
 keeps the byte pointer at every C call, including the loading labels
 stored as 32-bit target addresses.
 

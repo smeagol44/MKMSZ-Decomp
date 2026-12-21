@@ -1,51 +1,51 @@
 kind	identifier	source	evidence	contract
-type	Pickup	src/pickup.h	docs/task2.md	0x30-byte N64 table record with 12 words, verified across stock stage tables. This is an ABI view.
-field	Pickup.kind	src/pickup.h	docs/task2.md	+0x10 gates consumption and capacity. The manager reloads the word after callback dispatch.
-field	Pickup.parameter	src/pickup.h	docs/omega4.md	+0x14 contains the award parameter and the 0x8000 hide bit. Dispatch strips the hide bit.
-field	Pickup.award	src/pickup.h	docs/task2.md	+0x18 indirect target receives kind and unhidden parameter in the first two argument registers. Some callees ignore both.
-field	Pickup.selector	src/pickup.h	docs/task2.md	+0x24 is a bank word index whose entry gives the animation stream byte offset.
-field	Pickup.presentation	src/pickup.h	docs/task2.md	+0x28 supplies the palette source at the pointed address plus four.
-field	Pickup.collected	src/pickup.h	docs/omega4.md	+0x2C suppresses later setup and scans. The consumed flag is written after the callback.
-field	Controller.field654	src/actors.h	tools/trace_inventory_use.py	+0x654 player health halfword read by the health bar, written by healing items polled by formula expiry and reduced by 8002E1FC before a signed halfword test.
-field	Controller.field656	src/actors.h	docs/omega9-pickups.md	+0x656 player mana halfword written by the mana pickup and read by the menu mana bar.
-field	Controller.field6BC	src/actors.h	tools/trace_inventory_use.py	+0x6BC player flags include eye, formula and shield at masks 0x1000, 0x2000 and 0x4000. On enemies enemy_apply_kind_traits ORs the per-kind word at 8009A644 into it; the decision engine tests bits 0x8, 0x10, 0x20, 0x40, 0x80 and 0x400 (Sigma, tools/sigma_engine.py). Bit meanings are known only through the branches that test them.
-type	TextureHeader	src/texture_table.h	tools/trace_texture_table.py	12-byte prefix before pixel data. The shared Img tag also appears in Earth and Prison pointer-array callers.
-field	TextureHeader.flags	src/texture_table.h	docs/omega9-pickups.md	+0 controls row packing. Package and frame readers test different bit sets.
-field	TextureHeader.width	src/texture_table.h	tools/trace_texture_table.py	+4 signed width. The package loader derives row width from its low byte, mapping zero to 256.
-field	TextureHeader.height	src/texture_table.h	tools/trace_texture_table.py	+6 signed row count enters the payload size calculation.
-field	TextureHeader.slot	src/texture_table.h	docs/omega9-pickups.md	+8 selects the texture record and groups consecutive frames targeting one slot.
-type	Texture	src/upload_queue.h	tools/trace_resource_slots.py	16-byte metadata at 802E83F0 indexed by texture ID. Backing addresses use a separate word array.
-field	Texture.width	src/upload_queue.h	tools/trace_resource_slots.py	+4 stored width used for fit checks. Fresh dynamic widths are rounded up to 32.
-field	Texture.height	src/upload_queue.h	tools/trace_resource_slots.py	+6 stored height used for fit checks.
-field	Texture.draw_w	src/upload_queue.h	tools/trace_resource_slots.py	+8 draw width in pixels. Pool reuse does not update this field.
-field	Texture.draw_h	src/upload_queue.h	tools/trace_resource_slots.py	+0xA draw height in rows. Frame uploads use the slot metadata.
-field	Texture.slot	src/upload_queue.h	tools/trace_resource_slots.py	+0xC contains storage and busy halfwords.
-type	TextureSlot	src/upload_queue.h	tools/trace_resource_slots.py	Two final halfwords in each texture record jointly determine reuse eligibility.
-field	TextureSlot.storage	src/upload_queue.h	tools/trace_resource_slots.py	Zero selects stack storage for fresh allocations. Package wrappers set 1 for packed and 2 for full-byte storage.
-field	TextureSlot.busy	src/upload_queue.h	tools/trace_resource_slots.py	A nonzero halfword excludes the slot from both allocation scans.
-type	Upload	src/upload_queue.h	tools/trace_resource_slots.py	0x14-byte entry. Producer increments the index before writing, consumer decrements after processing.
-field	Upload.source	src/upload_queue.h	tools/trace_resource_slots.py	+0 address read as pixel bytes or halfword colors when the entry drains.
-field	Upload.kind	src/upload_queue.h	tools/trace_resource_slots.py	+4 dispatches texture 1, palette 2 or superseded 3.
-field	Upload.slot	src/upload_queue.h	tools/trace_resource_slots.py	+8 indexes the destination backing table selected by kind.
-field	Upload.count	src/upload_queue.h	tools/trace_resource_slots.py	+0xC texture width in pixels or palette entry count.
-field	Upload.height	src/upload_queue.h	tools/trace_resource_slots.py	+0x10 texture row count. Unused on palette transfers.
-type	PaletteHandle	src/palette_slots.h	tools/trace_resource_slots.py	8-byte handle record. Draw selector zero and CPU handle 0x80 name the same address.
-field	PaletteHandle.index	src/palette_slots.h	tools/trace_resource_slots.py	+0 stores the handle minus 0x80 for indexing the cache and size tables.
-field	PaletteHandle.active	src/palette_slots.h	tools/trace_resource_slots.py	+2 is -1 for a free handle. Occupied records store the index, so zero can be active.
-field	PaletteHandle.size	src/palette_slots.h	tools/trace_resource_slots.py	+4 stores the class 256 or 512. The latter survives bulk release regardless of transfer count.
-type	PaletteCacheEntry	src/palette_slots.h	tools/trace_resource_slots.py	8-byte cache record at 800B7A50 indexed by selector, distinct from the handle record.
-field	PaletteCacheEntry.source	src/palette_slots.h	tools/trace_resource_slots.py	+0 identity key compared by address if the parallel size entry is nonzero.
-field	PaletteCacheEntry.refs	src/palette_slots.h	tools/trace_resource_slots.py	+4 reference halfword decremented on release. Reaching zero frees the handle.
-field	PaletteCacheEntry.handle	src/palette_slots.h	tools/trace_resource_slots.py	+6 original CPU handle returned on a cache hit.
-signature	inventory_item_count	src/inventory.c	docs/ports.md	No arguments. Return occupied word count in v0 across all 1024 occupancy masks.
-signature	inventory_find_first	src/inventory.c	docs/ports.md	a0 points to the physical slot output. An empty list leaves it untouched.
-signature	inventory_insert	src/inventory.c	docs/ports.md	a0 supplies one item word. Return one in v0 for insertion and zero when full.
-signature	inventory_select_next	src/segment_wp_80075370.c	tools/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the last occupied slot.
-signature	inventory_select_previous	src/segment_wp_800753e0.c	tools/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the first occupied slot.
-signature	evaluate_power_tier	src/segment_wp_80074fbc.c	tools/trace_inventory_use.py	a0 supplies the candidate XP word. Return the resulting tier in v0, with a distinct global cap side effect.
-signature	queue_image_upload	src/resources.c	tools/trace_resource_slots.py	Kind, source, slot and count in a0–a3. Height is the fifth word at incoming sp+0x10.
-signature	drain_image_uploads	src/upload_drain.c	tools/trace_resource_slots.py	One mode word in a0. Nonzero transfers only the newest entry and skips duplicate suppression.
-signature	install_texture_8bpp	src/segment_wp_8001c058.c	tools/trace_texture_table.py	Package supplies source, width, height, slot and three unused words. Width narrows before forwarding.
-signature	install_texture_4bpp	src/segment_wp_8001c1fc.c	tools/trace_texture_table.py	Package supplies source, width, height, slot and three unused words. The packed initializer accepts a signed halfword width.
-signature	reserve_texture_8bpp	src/resources.c	tools/trace_texture_table.py	Package supplies width, height and slot as signed halfwords followed by three unused words.
-signature	reserve_texture_4bpp	src/resources.c	tools/trace_texture_table.py	Package supplies a width word, height, slot and three unused words. Width narrows when calling the packed initializer.
+type	Pickup	src/n64/include/pickup.h	docs/task2.md	0x30-byte N64 table record with 12 words, verified across stock stage tables. This is an ABI view.
+field	Pickup.kind	src/n64/include/pickup.h	docs/task2.md	+0x10 gates consumption and capacity. The manager reloads the word after callback dispatch.
+field	Pickup.parameter	src/n64/include/pickup.h	docs/omega4.md	+0x14 contains the award parameter and the 0x8000 hide bit. Dispatch strips the hide bit.
+field	Pickup.award	src/n64/include/pickup.h	docs/task2.md	+0x18 indirect target receives kind and unhidden parameter in the first two argument registers. Some callees ignore both.
+field	Pickup.selector	src/n64/include/pickup.h	docs/task2.md	+0x24 is a bank word index whose entry gives the animation stream byte offset.
+field	Pickup.presentation	src/n64/include/pickup.h	docs/task2.md	+0x28 supplies the palette source at the pointed address plus four.
+field	Pickup.collected	src/n64/include/pickup.h	docs/omega4.md	+0x2C suppresses later setup and scans. The consumed flag is written after the callback.
+field	Controller.field654	src/n64/include/actors.h	tools/trace_inventory_use.py	+0x654 player health halfword read by the health bar, written by healing items polled by formula expiry and reduced by 8002E1FC before a signed halfword test.
+field	Controller.field656	src/n64/include/actors.h	docs/omega9-pickups.md	+0x656 player mana halfword written by the mana pickup and read by the menu mana bar.
+field	Controller.field6BC	src/n64/include/actors.h	tools/trace_inventory_use.py	+0x6BC player flags include eye, formula and shield at masks 0x1000, 0x2000 and 0x4000. On enemies enemy_apply_kind_traits ORs the per-kind word at 8009A644 into it; the decision engine tests bits 0x8, 0x10, 0x20, 0x40, 0x80 and 0x400 (Sigma, tools/sigma_engine.py). Bit meanings are known only through the branches that test them.
+type	TextureHeader	src/n64/include/texture_table.h	tools/trace_texture_table.py	12-byte prefix before pixel data. The shared Img tag also appears in Earth and Prison pointer-array callers.
+field	TextureHeader.flags	src/n64/include/texture_table.h	docs/omega9-pickups.md	+0 controls row packing. Package and frame readers test different bit sets.
+field	TextureHeader.width	src/n64/include/texture_table.h	tools/trace_texture_table.py	+4 signed width. The package loader derives row width from its low byte, mapping zero to 256.
+field	TextureHeader.height	src/n64/include/texture_table.h	tools/trace_texture_table.py	+6 signed row count enters the payload size calculation.
+field	TextureHeader.slot	src/n64/include/texture_table.h	docs/omega9-pickups.md	+8 selects the texture record and groups consecutive frames targeting one slot.
+type	Texture	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	16-byte metadata at 802E83F0 indexed by texture ID. Backing addresses use a separate word array.
+field	Texture.width	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+4 stored width used for fit checks. Fresh dynamic widths are rounded up to 32.
+field	Texture.height	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+6 stored height used for fit checks.
+field	Texture.draw_w	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+8 draw width in pixels. Pool reuse does not update this field.
+field	Texture.draw_h	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+0xA draw height in rows. Frame uploads use the slot metadata.
+field	Texture.slot	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+0xC contains storage and busy halfwords.
+type	TextureSlot	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	Two final halfwords in each texture record jointly determine reuse eligibility.
+field	TextureSlot.storage	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	Zero selects stack storage for fresh allocations. Package wrappers set 1 for packed and 2 for full-byte storage.
+field	TextureSlot.busy	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	A nonzero halfword excludes the slot from both allocation scans.
+type	Upload	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	0x14-byte entry. Producer increments the index before writing, consumer decrements after processing.
+field	Upload.source	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+0 address read as pixel bytes or halfword colors when the entry drains.
+field	Upload.kind	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+4 dispatches texture 1, palette 2 or superseded 3.
+field	Upload.slot	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+8 indexes the destination backing table selected by kind.
+field	Upload.count	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+0xC texture width in pixels or palette entry count.
+field	Upload.height	src/n64/include/upload_queue.h	tools/trace_resource_slots.py	+0x10 texture row count. Unused on palette transfers.
+type	PaletteHandle	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	8-byte handle record. Draw selector zero and CPU handle 0x80 name the same address.
+field	PaletteHandle.index	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+0 stores the handle minus 0x80 for indexing the cache and size tables.
+field	PaletteHandle.active	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+2 is -1 for a free handle. Occupied records store the index, so zero can be active.
+field	PaletteHandle.size	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+4 stores the class 256 or 512. The latter survives bulk release regardless of transfer count.
+type	PaletteCacheEntry	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	8-byte cache record at 800B7A50 indexed by selector, distinct from the handle record.
+field	PaletteCacheEntry.source	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+0 identity key compared by address if the parallel size entry is nonzero.
+field	PaletteCacheEntry.refs	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+4 reference halfword decremented on release. Reaching zero frees the handle.
+field	PaletteCacheEntry.handle	src/n64/include/palette_slots.h	tools/trace_resource_slots.py	+6 original CPU handle returned on a cache hit.
+signature	inventory_item_count	src/n64/resident/inventory/inventory.c	docs/ports.md	No arguments. Return occupied word count in v0 across all 1024 occupancy masks.
+signature	inventory_find_first	src/n64/resident/inventory/inventory.c	docs/ports.md	a0 points to the physical slot output. An empty list leaves it untouched.
+signature	inventory_insert	src/n64/resident/inventory/inventory.c	docs/ports.md	a0 supplies one item word. Return one in v0 for insertion and zero when full.
+signature	inventory_select_next	src/n64/resident/inventory/segment_wp_80075370.c	tools/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the last occupied slot.
+signature	inventory_select_previous	src/n64/resident/inventory/segment_wp_800753e0.c	tools/trace_inventory_use.py	a0 and a1 point to physical slot and visible row. Return 0x8000 for a move or 0x4000 at the first occupied slot.
+signature	evaluate_power_tier	src/n64/resident/inventory/segment_wp_80074fbc.c	tools/trace_inventory_use.py	a0 supplies the candidate XP word. Return the resulting tier in v0, with a distinct global cap side effect.
+signature	queue_image_upload	src/n64/resident/render/resources.c	tools/trace_resource_slots.py	Kind, source, slot and count in a0–a3. Height is the fifth word at incoming sp+0x10.
+signature	drain_image_uploads	src/n64/resident/render/upload_drain.c	tools/trace_resource_slots.py	One mode word in a0. Nonzero transfers only the newest entry and skips duplicate suppression.
+signature	install_texture_8bpp	src/n64/resident/render/segment_wp_8001c058.c	tools/trace_texture_table.py	Package supplies source, width, height, slot and three unused words. Width narrows before forwarding.
+signature	install_texture_4bpp	src/n64/resident/render/segment_wp_8001c1fc.c	tools/trace_texture_table.py	Package supplies source, width, height, slot and three unused words. The packed initializer accepts a signed halfword width.
+signature	reserve_texture_8bpp	src/n64/resident/render/resources.c	tools/trace_texture_table.py	Package supplies width, height and slot as signed halfwords followed by three unused words.
+signature	reserve_texture_4bpp	src/n64/resident/render/resources.c	tools/trace_texture_table.py	Package supplies a width word, height, slot and three unused words. Width narrows when calling the packed initializer.

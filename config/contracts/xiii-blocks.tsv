@@ -1,4 +1,4 @@
 kind	identifier	source	evidence	contract
-field	PadPif.bytes	src/pad_pif.h	tools/trace_pad_blocks.py	Byte view of all 64 SI transfer bytes. The block command begins at byte offset equal to the channel.
-signature	pad_pack_block_read	src/io_800936D4.c	tools/trace_pad_blocks.py	The call at 800934F8 passes the channel and zero-extended block halfword. The result is the shared command image.
-signature	pad_pack_block_write	src/io_80093AA0.c	tools/trace_pad_blocks.py	The call at 800938F4 passes the channel, zero-extended block halfword and source for the 32-byte copy. No result is consumed.
+field	PadPif.bytes	src/n64/include/pad_pif.h	tools/trace_pad_blocks.py	Byte view of all 64 SI transfer bytes. The block command begins at byte offset equal to the channel.
+signature	pad_pack_block_read	src/n64/resident/platform/io_800936D4.c	tools/trace_pad_blocks.py	The call at 800934F8 passes the channel and zero-extended block halfword. The result is the shared command image.
+signature	pad_pack_block_write	src/n64/resident/platform/io_80093AA0.c	tools/trace_pad_blocks.py	The call at 800938F4 passes the channel, zero-extended block halfword and source for the 32-byte copy. No result is consumed.

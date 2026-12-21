@@ -1,11 +1,11 @@
 kind	identifier	source	evidence	contract
-type	Lift	src/prison_lifts.c	docs/omega11-lifts.md	Five Prison lift rows are 0x58 bytes each, with two mesh indices and independent floor and wall indices.
-type	LiftSign	src/prison_lifts.c	docs/omega11-lifts.md	Each 16-byte slot stores selector, signed positioning offsets and the local credential bit.
-field	Lift.sign	src/prison_lifts.c	docs/omega11-lifts.md	Three consecutive sign slots start at +14. A selector of −1 skips the last slot on four rows.
-field	Lift.y	src/prison_lifts.c	docs/omega11-lifts.md	Stop heights at +44 descend in index order for every present sign.
-field	Lift.start	src/prison_lifts.c	docs/omega11-lifts.md	Initial stop index is the signed halfword at +52, zero on all five rows.
-field	Lift.speed	src/prison_lifts.c	docs/omega11-lifts.md	Word +54 provides the magnitude of a five-unit vertical step, clamped on arrival.
-signature	prison_run_lift	src/prison_lifts.c	docs/omega11-lifts.md	Class 0x56 process. The caller passes one row through controller +6F4. No C arguments or return value.
-type	SignSlots	src/prison_lifts.c	docs/omega11-lifts.md	Two labels at Prison 802F26C8 preserve separate address calculations for the same 0x20-byte view. Selectors 4 through 7 address disjoint arrays.
-field	SignSlots.texture	src/prison_lifts.c	docs/omega11-lifts.md	Four signed texture IDs at +08. Setup writes the raw halfwords at 802F26D0. Negative values lead to the delayed copy.
-field	SignSlots.owner	src/prison_lifts.c	docs/omega11-lifts.md	Four actor pointers at +10. The first claimant publishes after animation advance. Retention does not imply live sign ownership.
+type	Lift	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Five Prison lift rows are 0x58 bytes each, with two mesh indices and independent floor and wall indices.
+type	LiftSign	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Each 16-byte slot stores selector, signed positioning offsets and the local credential bit.
+field	Lift.sign	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Three consecutive sign slots start at +14. A selector of −1 skips the last slot on four rows.
+field	Lift.y	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Stop heights at +44 descend in index order for every present sign.
+field	Lift.start	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Initial stop index is the signed halfword at +52, zero on all five rows.
+field	Lift.speed	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Word +54 provides the magnitude of a five-unit vertical step, clamped on arrival.
+signature	prison_run_lift	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Class 0x56 process. The caller passes one row through controller +6F4. No C arguments or return value.
+type	SignSlots	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Two labels at Prison 802F26C8 preserve separate address calculations for the same 0x20-byte view. Selectors 4 through 7 address disjoint arrays.
+field	SignSlots.texture	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Four signed texture IDs at +08. Setup writes the raw halfwords at 802F26D0. Negative values lead to the delayed copy.
+field	SignSlots.owner	src/n64/overlays/prison/prison_lifts.c	docs/omega11-lifts.md	Four actor pointers at +10. The first claimant publishes after animation advance. Retention does not imply live sign ownership.

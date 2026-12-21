@@ -130,13 +130,13 @@ python3 tools/workbench.py --rom "$ROM" check global 80025ED4 80026B70 \
 
 ## Order of work
 
-1. **Recover a caller with useful dependents.** In [actor update](../src/actor_update.c)
+1. **Recover a caller with useful dependents.** In [actor update](../src/n64/resident/render/actor_update.c)
    inspect 80018524 → 80019C24 (1,932). Verify argument use, field
    widths and side effects before extending the call chain to 8001ACF4,
    8001B1CC and 8001A3B0. Together these four represent 4,656 possible
    bytes. Compare the neighboring call at 800184F0 → 80018CBC (1,112).
    Independent alternatives are 80019200 → 80019228 (2,556) in
-   [scene setup](../src/scene_model.c) and 80009604 → 80009DAC (528).
+   [scene setup](../src/n64/resident/render/scene_model.c) and 80009604 → 80009DAC (528).
    The latter's historical ten edits need a fresh linked comparison.
 2. **Separate compiler failures from missing contracts.** Reproduce the
    original translation unit, compiler flags, BSS and vector placement

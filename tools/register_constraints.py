@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import subprocess
 
+from source_tree import source as unit_source
+
 from coverage_map import FIXED_REGISTERS
 from native import records
 
@@ -85,7 +87,7 @@ def inventory(code, names):
 
 def preprocess(path):
     return path.stem, subprocess.check_output(
-        ["cpp", "-P", "-undef", "-nostdinc", "-Isrc", path], text=True)
+        ["cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", path], text=True)
 
 
 def reviewed_rows():
@@ -106,7 +108,7 @@ def reviewed_rows():
     lines = []
     for r, sites in sorted(found.values(), key=lambda item: (item[0]["scope"], item[0]["start"])):
         size += int(r["end"], 16) - int(r["start"], 16)
-        lines.append(f'| {r["scope"]}/{r["start"]} | [{r["name"]}](../src/{r["unit"]}.c) | '
+        lines.append(f'| {r["scope"]}/{r["start"]} | [{r["name"]}](../{unit_source(r["unit"])}) | '
                      f'`{sites}` |')
     return lines, size
 

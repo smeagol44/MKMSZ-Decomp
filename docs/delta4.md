@@ -25,7 +25,7 @@ percentage, and they must not be added up into one.
      The remaining 18 are the C99 units above, which fail at both widths
      and also hit a layout assertion at `-m64`. No other kind of error
      occurs at either width. `Actor` and `Controller` in
-     [actors.h](../src/actors.h) reject 917 units, and 816 of them have no
+     [actors.h](../src/n64/include/actors.h) reject 917 units, and 816 of them have no
      other error.
 2. **Pointers are the only cause of 64-bit layout change, measured against
    the period compiler.** The new [layout probe](../tools/layout_probe.py)

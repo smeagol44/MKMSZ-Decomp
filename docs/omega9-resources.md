@@ -20,7 +20,7 @@ complete and drains 800B7564 before 800B755C.
 The producer at 80001530 and consumer at 80001794 were using different
 views of one object. The 28-byte step in the producer, list operations
 at offsets 0 and 4, arguments to osPiStartDma and flag accesses at +20
-justify [one shared prefix and stride](../src/pi_transfer.h). The last
+justify [one shared prefix and stride](../src/n64/include/pi_transfer.h). The last
 word stays opaque. Direction bit 0 follows the PI API. Bits 1 and 2
 gate distinct cache operations. Bit 3 selects the queue and bit 4
 selects insertion at its front. The inhibit word at 802E7D98 still

@@ -15,7 +15,7 @@ the Rev 2 retail ROM. Compare complete procedure words with only
 the relocation fields masked, then resolve aliases by data, caller
 and neighbor evidence. MKMSZ source derives from stock instructions,
 existing project declarations and compiler feedback. See the
-[sequence state](../src/sequence.h) and [parameter](../src/track_params.h)
+[sequence state](../src/n64/include/sequence.h) and [parameter](../src/n64/include/track_params.h)
 views. All starts below are hexadecimal.
 
 | MKMSZ | Trilogy | Bytes | Additional evidence in MKMSZ |

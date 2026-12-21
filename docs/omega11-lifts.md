@@ -1,6 +1,6 @@
 # Omega XI — Prison credential lifts
 
-[802EE320](../src/prison_lifts.c) covers 2,616 bytes through 802EED58.
+[802EE320](../src/n64/overlays/prison/prison_lifts.c) covers 2,616 bytes through 802EED58.
 The [Prison Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Prison.md)
 describes credential ownership. The function uses the awards word at
 802C0D54. Its initial local value is the signed low half at 802C0D56.
@@ -15,7 +15,7 @@ translates two mesh entries, a floor, a wall and every present sign.
 
 ## Why a negative sign texture can be read
 
-[Stage 4 start](../src/stage_start.c) calls [setup](../src/prison_setup.c)
+[Stage 4 start](../src/n64/resident/world/stage_start.c) calls [setup](../src/n64/overlays/prison/prison_setup.c)
 on every entry. Four 27 by 26 requests precede five consecutive class
 0x56 launches. The halfword table at 802F26D0 is indexed by selectors
 4..7 from base 802F26C8. Positive means unclaimed. A first user
@@ -28,13 +28,13 @@ pointers essential.
 1. On a cold overlay load the loader clears 802F26D0..271F, resets
    image slots and reads files 4D and 5D. They leave resource_floor at
    803BA528. Even charging every handle 80..23F another 512 bytes
-   leaves 56,024 bytes below 80400000. [Palette storage](../src/resources.c)
+   leaves 56,024 bytes below 80400000. [Palette storage](../src/n64/resident/render/resources.c)
    persists at most once per handle until the image arena itself is
-   reset. A [5F frontend reset](../src/frontend_start.c) starts lower
+   reset. A [5F frontend reset](../src/n64/resident/ui/frontend_start.c) starts lower
    still, at 8034DE20 after that package. Dynamic textures descend
    from the opposite end. The largest initial charge here is 32×64
    for the player plus four 32×26 requests, just 5,376 bytes.
-2. At a reused-bank start, [transient release](../src/segment_wp_8001c8d0.c)
+2. At a reused-bank start, [transient release](../src/n64/resident/render/segment_wp_8001c8d0.c)
    skips fixed entries, even busy ones, but releases **every** stack
    slot. Removing the last live stack entry restores 80400000. A
    previously released stack with no live entries also has that top.
@@ -42,7 +42,7 @@ pointers essential.
    stack can supply all five requests regardless. No intervening
    yield lets the pickup manager take slots before the four requests.
 3. A truncated prefix of 0..4 successful lift requests cannot charge
-   [HUD textures](../src/gameplay_hud.c). The HUD request at stage
+   [HUD textures](../src/n64/resident/ui/gameplay_hud.c). The HUD request at stage
    start follows the five lifts, pickups and further controller
    requests without a yield or release. Once the controller free
    list runs out it stays empty through those requests. A later
@@ -61,7 +61,7 @@ pointers essential.
    four textures. A quit that abandons that startup goes through a
    cold load on subsequent stage entry. Even one extra six-frame
    HUD charge of 1,144 bytes fits the preceding margin.
-5. The actor pool has static backing. A [pool reset](../src/segment_wp_80024520.c)
+5. The actor pool has static backing. A [pool reset](../src/n64/resident/actors/segment_wp_80024520.c)
    rewrites links and subsequent allocations clear or reuse records.
    Neither operation erases the four owner words in the retained
    overlay. Even if repeated HUD charges eventually cause texture
@@ -87,34 +87,34 @@ pickups fit even before crediting any release.
 
 * As in the [Prison intro](omega10-prison.md), charge two background
   records, the player, the auxiliary model, ten pickups, eleven signs
-  and one intro actor. Add the [layer actor](../src/process_launch.c)
+  and one intro actor. Add the [layer actor](../src/n64/resident/mixed/process_launch.c)
   at 80063FC4. This makes **27 of 80**. Startup resets actors on every
   selector, including a retained overlay. File 49 sign streams start
   with descriptors, so a first owner's advance does not recursively
   allocate. None of the ten pickups is a script record.
-* [80017024](../src/segment_wp_80017024.c) waits eight ticks and for
+* [80017024](../src/n64/resident/world/segment_wp_80017024.c) waits eight ticks and for
   101 before releasing control. Omitting it leaves the loader mode.
   The enemy loop follows the lifts. Outside the intro it polls
   8009A9C8, set to three at stage start, every two ticks, then waits
-  one more tick before scanning. The [frame loop](../src/frame_loop.c)
+  one more tick before scanning. The [frame loop](../src/n64/resident/runtime/frame_loop.c)
   decrements that word after dispatch, at most once per frame. During
   the intro the enemy loop starts later still.
-* The nine [player placements](../src/segment_wp_8003bf4c.c) miss
+* The nine [player placements](../src/n64/resident/unclassified/8003/segment_wp_8003bf4c.c) miss
   the active trigger boxes except 21 (zoom). They are all more than
   1,500 units from the panel wake center 14,068. The passage tests
   at selectors 1, 2, 3 and 5 start left of their wall X minus 203.
   802EED58 waits six ticks. 802EE048 moves region data. Layer
   animation, gate images and the zoom children require no additional
-  actor. The [late encounter](../src/prison_encounter.c) uses the
+  actor. The [late encounter](../src/n64/resident/unclassified/8006/prison_encounter.c) uses the
   existing auxiliary model. It waits four ticks before loading at
   earlier selectors. At selector nine it enters 8006F588 as action
-  303, where [8006DC18](../src/segment_wp_8006dc18.c) waits four
+  303, where [8006DC18](../src/n64/resident/unclassified/8006/segment_wp_8006dc18.c) waits four
   ticks before deciding a response. This bound applies only to the
   startup sign requests, not subsequent gameplay effects.
 
 ## Movement and tests
 
-[Stage start](../src/stage_start.c) reloads files 4A and 4E after
+[Stage start](../src/n64/resident/world/stage_start.c) reloads files 4A and 4E after
 the cold-load and retained-bank paths converge. It links fresh scene
 tables on both routes. Even a mid-travel exit therefore leaves the
 next lift at its index-zero height. The files give the following data. The two mesh entries for a
@@ -138,7 +138,7 @@ the absent last stop or the current stop. Each row has its own
 floor with a strictly decreasing sequence of reachable Y values.
 From its current stop the selected step of ±5 therefore enters the
 movement loop and the clamped last update reaches the next stop.
-Even before the first update [80064EC8](../src/segment_wp_80064ec8.c)
+Even before the first update [80064EC8](../src/n64/resident/audio/segment_wp_80064ec8.c)
 sets bytes 4 and 5. At arrival 80064DD0 uses the latest pan and level.
 
 Run `python3 tools/trace_prison_lifts.py "$ROM"`. The probe loads
@@ -160,8 +160,8 @@ allocation order are separate static arguments.
 The back edge at 802EED1C jumps to 802EE63C. GCC emits thirteen
 epilogue words after its delay slot. The conservative work-package
 scan flags one real address construction, resident 80038724 forming
-802EED24. This is case zero of [fire_script_dispatch](../src/rewards.c),
-the target [fire_script_0](../src/fire.c) in the **Fire** bank.
+802EED24. This is case zero of [fire_script_dispatch](../src/n64/resident/inventory/rewards.c),
+the target [fire_script_0](../src/n64/overlays/fire/fire.c) in the **Fire** bank.
 The [pickup audit](task2.md) places all three references to that
 dispatcher in file 9D at records 3..5. The lift probe checks these
 references, the absence of Prison-visible references to the dispatcher

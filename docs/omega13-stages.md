@@ -3,15 +3,15 @@
 ## One solid block, two independent contact tests
 
 The [scene file layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
-and resident [stage collision](../src/stage_collision.c) agree on the
-first counted array. A [Block](../src/scene_block.h) occupies 60 bytes.
+and resident [stage collision](../src/n64/resident/combat/stage_collision.c) agree on the
+first counted array. A [Block](../src/n64/include/scene_block.h) occupies 60 bytes.
 Resident 80025498 uses its actual width in X and Z, its height above
 the bottom Y, and flag variants. The Fire overlay also reads this list
 through 802E729C. The equal stride of later scene triggers does not
 make them interchangeable.
 
 The class 0x23 request at Fire 802ED39C launches the
-[opponent wall scan](../src/fire_wall_contact.c). The other class
+[opponent wall scan](../src/n64/overlays/fire/fire_wall_contact.c). The other class
 0x23 request at 802ED14C runs a different process. At 802EF538 the
 lookup asks for exactly class 2, skipping a missing result. It needs a
 live actor and bounds at sampling time. For each of seven signed halfword
@@ -19,7 +19,7 @@ indices at Fire 802F10D0, it uses just the block's X and Y. There is
 no enable byte, depth gate or variable size in this test.
 
 * Subtract and add 24 in 24.8 units to form the horizontal actor box.
-  Vertical bounds use the [fixed helpers](../src/actors.c), then subtract
+  Vertical bounds use the [fixed helpers](../src/n64/resident/mixed/actors.c), then subtract
   twice actor +D8 in whole units. Convert each edge with arithmetic
   right shift by eight. The wall spans X ±42 and Y−42 through Y.
   Overlap includes equality on all four sides. Health must be nonzero.
@@ -38,7 +38,7 @@ no enable byte, depth gate or variable size in this test.
 
 ### Damage belongs to the scanner
 
-[8002E1FC](../src/segment_wp_8002e1fc.c) mutates a caller-owned
+[8002E1FC](../src/n64/resident/combat/segment_wp_8002e1fc.c) mutates a caller-owned
 unsigned halfword in place. Action 0x504, kind 0x1D, controller +6BC
 bit 0x4000, or a nonzero 8009F740 for the player can zero it. Actor
 +64 bit 0x800 and controller +6BC bit 0x2000 halve it independently
@@ -105,20 +105,20 @@ python3 tools/trace_fire_walls.py "$ROM"
 The separate callback tests in the same probe start the two selected
 entries with both render states. They stub sound, preamble, wait,
 kind conversion and phase playback. On the returning preamble path
-[80051280](../src/segment_wp_80051280.c) delays eight ticks, passes
+[80051280](../src/n64/resident/combat/segment_wp_80051280.c) delays eight ticks, passes
 ±0x56666 through the stock horizontal velocity setter to actor +14 and
 +58, then requests primary phase 32 at period six. This agrees with the
 [stumble analysis](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md).
 The sign depends on render at **resume**. The actual
-[preamble](../src/reaction_preamble.c) can invoke 800533C8 when
+[preamble](../src/n64/resident/combat/reaction_preamble.c) can invoke 800533C8 when
 controller +6B2 is live, so reaction installation alone does not
-guarantee that step. [80051450](../src/segment_8005.c) passes no
-such override and goes into [airborne motion](../src/reaction_motion.c)
+guarantee that step. [80051450](../src/n64/resident/mixed/segment_8005.c) passes no
+such override and goes into [airborne motion](../src/n64/resident/actors/reaction_motion.c)
 with the two stack arguments four and 30. The test stops at that call.
 
 ## Can the class-2 jet scanner damage a stale target?
 
-[The two Fire jet processes](../src/fire_contact.c) now carry separate
+[The two Fire jet processes](../src/n64/overlays/fire/fire_contact.c) now carry separate
 names. Their register bindings and initial phases are unchanged. Wind
 802EFB68 is unrelated. See [Omega II](omega2-flame.md) for the origin
 of the phase constraints and the distinct mutable damage words.
@@ -128,7 +128,7 @@ the center's eight-tick wait, burst and 160-tick wait. It can then
 read a **new** set of active jet indices. The horizontal actor-center
 window for triggering the first wait has radius 128 + 24. Each later
 jet has radius 40 + 24. Across four center rows and all three index
-words of every one of nine [stock subtype-three events](../src/fire_event.c),
+words of every one of nine [stock subtype-three events](../src/n64/overlays/fire/fire_event.c),
 including zero placeholders, the minimum distance is **1,443**.
 These windows cannot intersect at the sampled X. The short-circuit
 test therefore excludes a later read of the old controller's health
@@ -158,7 +158,7 @@ The mechanism itself moves **four mesh regions, floor 11 and three
 solid blocks**. This identifies the slot's use without assigning an
 artwork identity.
 
-* [Setup](../src/earth_omega_802efbe4.c) records region DD's unshifted
+* [Setup](../src/n64/overlays/earth/earth_omega_802efbe4.c) records region DD's unshifted
   Y. With 802F5520 clear it subtracts 800 from regions DD–E0, floor 11
   and blocks 46, 33 and 47. Their strides are 72, 184 and 60 bytes.
   Region DD starts at Y 2,979 after the subtraction, floor 11 at
@@ -166,7 +166,7 @@ artwork identity.
   opposite directions by eight and narrows block 33 by 76.
 * While the award byte is clear, a player beyond X 0x2309C6, render
   bit 0x10 clear, action 0x303 and input bit 2 set receives request
-  22 at [the player dispatcher](../src/player_dispatch.c). The
+  22 at [the player dispatcher](../src/n64/resident/combat/player_dispatch.c). The
   mechanism writes pickup state 0x30C. It waits for action 0x30C
   under the same position and orientation test or the award byte.
   The actor phase then plays at period four and the pickup state clears.
@@ -174,19 +174,19 @@ artwork identity.
   per iteration, clamping to the saved Y. With no boss contact it waits
   120 there, restores the window and then returns by two units on each
   of 400 iterations. The eight records preserve their relative offsets.
-  On return [802EF288](../src/earth_wp_802ef288.c) reads the moving
+  On return [802EF288](../src/n64/overlays/earth/earth_wp_802ef288.c) reads the moving
   **floor** height. The resident decision, approach and attack code call
   this same Earth-only address. Absolute vertical distance below 100
   with trigger 9 active disables the trigger, writes 0x400 to 80111E0C
-  and requests [a child](../src/stage_waits.c). The child waits for
+  and requests [a child](../src/n64/multi_scope/stage_waits.c). The child waits for
   player Y above 0xF0000 before writing 32 and rearming. The purpose of
   that window parameter remains open.
-* [800664C0](../src/segment_wp_800664c0.c) uses the **region**, not
+* [800664C0](../src/n64/resident/world/segment_wp_800664c0.c) uses the **region**, not
   floor 11. The selected region is DD. Require whole-unit X distance
   below 166. Add pose 1 Y scaled by 224/256, truncated by arithmetic
   shift, to the boss actor Y. Contact requires adjusted whole Y less
   than region Y plus 20. When active this test installs
-  [8006AFA4](../src/segment_wp_8006afa4.c) and returns one. In the
+  [8006AFA4](../src/n64/resident/combat/segment_wp_8006afa4.c) and returns one. In the
   synthetic first-step hit the lift immediately reverses, giving a
   net displacement of 14 at the first yield. Its eight return steps
   never reach the fallback camera restore at counter 90. The camera
@@ -196,7 +196,7 @@ artwork identity.
 
 ### Two damage contracts
 
-The lift reaction uses the [Earth boss damage path](../src/segment_wp_8006ac7c.c),
+The lift reaction uses the [Earth boss damage path](../src/n64/resident/combat/segment_wp_8006ac7c.c),
 independent of the mutable halfword in the Fire test. Base amount 20
 becomes 30, 25, 20, 15 or 10 for difficulty inputs zero through four.
 The general formula is
@@ -205,7 +205,7 @@ third of the table health, the decision limit becomes one. On lethal
 damage action 0x300 preserves one HP. With render bit 0x10 clear,
 X ≤ 0x1C12FF also preserves one HP. With that bit set the gate is
 X > 0x220700. Else the current boss restarts directly at
-[the finish entry](../src/earth_encounter_end.c). Another process
+[the finish entry](../src/n64/resident/world/earth_encounter_end.c). Another process
 installs it on the boss. The incoming action is tested before the
 reaction can set 0x503.
 
@@ -222,7 +222,7 @@ and transfer, without claiming a gameplay route or damage timing.
 The [extended scheduler probe](../tools/trace_earth_rope.py) distinguishes
 a release **call** from a reclaimed slot. With the forced award,
 the texture busy halfword clears. The palette takes a different path.
-At 802EF494 the direct [palette_new](../src/resources.c) call supplies
+At 802EF494 the direct [palette_new](../src/n64/resident/render/resources.c) call supplies
 a handle without incrementing a cache reference. The owner later
 calls **palette_release**, which decrements the cache. With the clean
 cache in this fixture, handle 0x144 has selector 0xC4 and an empty cache
@@ -233,7 +233,7 @@ the reference without clearing the handle. A direct free clears the
 handle and size. These last two calls are comparisons outside the stock
 teardown. The experiment does not establish cumulative exhaustion.
 Do not replace the original release or assume that the [Water
-spiral's direct free](../src/water_spiral.c) has this behavior.
+spiral's direct free](../src/n64/overlays/water/water_spiral.c) has this behavior.
 
 ### Why 2,036 exact bytes stay excluded
 
@@ -245,10 +245,10 @@ overlap and the next entry at 802EFBE4. The compiler reproduces all
 and s3–s5 for the window cursor and constants. It has no matching
 credit.
 
-The [encounter gate](../src/earth_encounter_gate.c) launches this
+The [encounter gate](../src/n64/overlays/earth/earth_encounter_gate.c) launches this
 process directly at selector 4, but selectors 1–3 can reach the same
 call after ordinary opponents and a separate flying-monk encounter.
-The [later lift](../src/earth_omega_802f1368.c) can launch it at
+The [later lift](../src/n64/overlays/earth/earth_omega_802f1368.c) can launch it at
 selectors 5–8 after the first lift's short startup path. The partial
 selector-5 scene has 56 free actors after five dispatches. That
 measurement cannot bound the delayed gate. A zero actor at 802EF4D8
@@ -287,8 +287,8 @@ There is no inference about survival **through** that loader or about
 normal play. Controller removal, actor removal, cache reset and backing
 slot release are four separate events.
 
-[Brightness](../src/draw_brightness.h) links the 0x101 waits to
-[vertex scaling](../src/segment_wp_8001d754.c) via the first halfword.
+[Brightness](../src/n64/include/draw_brightness.h) links the 0x101 waits to
+[vertex scaling](../src/n64/resident/render/segment_wp_8001d754.c) via the first halfword.
 The setter and both fade pairs traverse 577 entries. Each complete pass
 waits two ticks. A terminal value ends the process immediately even in
 the middle of the table. Only stage fade-in clears the table first.

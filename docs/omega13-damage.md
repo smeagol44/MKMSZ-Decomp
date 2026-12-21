@@ -1,6 +1,6 @@
 # Damage as caller-owned state
 
-The resident interface in [damage.h](../src/damage.h) replaces incompatible
+The resident interface in [damage.h](../src/n64/include/damage.h) replaces incompatible
 declarations across the callers. 8002E1FC is an integer-returning routine
 with a **mutable** halfword argument. It does not own the storage. Cancelling
 damage writes zero even when the caller will ignore the return value.
@@ -34,7 +34,7 @@ Earth dispatches. The important distinction is **when the caller reloads**.
   at 8002E078 for HP 1 and 100. It stops before switching stacks.
 * For 80069730 the animation branch uses the **base** amount before the
   call. 8006B2BC clears player argument 6 on the first successful test
-  at frames 20–22. [The grab](../src/earth_grab.c) sets it at frame 44.
+  at frames 20–22. [The grab](../src/n64/resident/unclassified/8006/earth_grab.c) sets it at frame 44.
   These select 25 and 50 respectively. After damage the handler checks
   health directly following a second arc. Its class 0x15 shake request
   temporarily borrows the actor slot for the value 1. This is an argument

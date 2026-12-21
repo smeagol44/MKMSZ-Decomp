@@ -123,7 +123,7 @@ python3 tools/trace_panel_resources.py "$ROM"
 
 ## Batch 6 · Image dispatch and Water motion
 
-[8000322C](../src/image_dispatch.c) has direct incoming calls including
+[8000322C](../src/n64/resident/render/image_dispatch.c) has direct incoming calls including
 800185D8 in actor update and 800204E4 in the panels. The aligned header
 address arrives in a0. The returned v0 is an address word for known
 tags. The frame follows the complete 80003158 body and returns through
@@ -134,7 +134,7 @@ at 800A9FB8. The 24-byte vector is verified and earns zero credit.
 * Use the isolated GCC -O2 -g profile. Keeping the 2 and 4 tails together,
   the 1/3 alignment store separate, and extracting both dimensions before
   rounding reproduces the scheduled multiply and the original labels.
-  The shared [type-5 declaration](../src/fighter_image.h) preserves the
+  The shared [type-5 declaration](../src/n64/include/fighter_image.h) preserves the
   model layout. The cursor is reloaded after decoding.
 * Unknown tags branch from 80003264 to 80003380, which returns the
   incoming s1 bits. Capture a raw word with an empty output, with no
@@ -218,7 +218,7 @@ python3 tools/trace_audio_commands.py "$ROM"
 
 ## Batch 10 · Texture, palette and slot tables
 
-[80002DC8](../src/texture_table.c) adds 880 resident bytes under
+[80002DC8](../src/n64/resident/render/texture_table.c) adds 880 resident bytes under
 GCC 2.7.2 -O2 -g. It starts immediately after 80002DA8 and its
 single return at 80003130 with delay slot ends at 80003138. Both
 neighbors match. The census has 29 direct calls and no open edge.
@@ -230,7 +230,7 @@ the result. All 32 outputs in thirteen complete units matched.
   downstream texture constructors. Keep the low-byte width convention,
   the two distinct remainder masks, the repeated cursor alignment steps
   and the volatile counter traffic at sp+20.
-* The [shared declarations](../src/texture_table.h) cover the four
+* The [shared declarations](../src/n64/include/texture_table.h) cover the four
   upload and reservation wrappers. Each has just one direct call in
   the ROM and no raw address word. The first two receive three extra
   words at sp+10 through sp+18. The reservation calls place one in

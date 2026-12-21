@@ -7,7 +7,7 @@ and explicitly bounded synthetic inputs. They do not supply original symbols.
 
 ## Who releases which buffer?
 
-Two independent pairs of slots coexist. The [setup](../src/display_setup.c)
+Two independent pairs of slots coexist. The [setup](../src/n64/resident/render/display_setup.c)
 and [submission analysis](omega7-early.md) establish the strides.
 The [new probe](../tools/trace_display_contracts.py) deliberately pairs
 list 0 with framebuffer 1, then list 1 with framebuffer 0.
@@ -23,18 +23,18 @@ The observed address transfer, swap and release are the decisive evidence.
 Two separate checks are needed before a new pending list can run. The previous
 list must be free of SP work and the framebuffer index awaiting DP must be clear.
 
-[Thread 4](../src/segment_wp_80000a70.c) receives tokens 1, 2 and 5 for SP,
+[Thread 4](../src/n64/resident/render/segment_wp_80000a70.c) receives tokens 1, 2 and 5 for SP,
 DP and pre-NMI respectively. Setup binds OS events 4, 9 and 14 to those
 values. Token 3 comes from VI once per retrace. The [SDK catalogue](../config/sdk_external.tsv)
 identifies the event setters, yield request, yield status check, message send
-and VI swap. The [scheduler wakeup](../src/controller_io.c) posts token 4,
-which runs 80000F4C. Audio from [8007D3FC](../src/audio_8007D3FC.c) can request
+and VI swap. The [scheduler wakeup](../src/n64/resident/mixed/controller_io.c) posts token 4,
+which runs 80000F4C. Audio from [8007D3FC](../src/n64/resident/audio/8007d/audio_8007D3FC.c) can request
 a graphics yield. On SP notification the graphics task might already have
 finished. Only a task that yielded should restart after the audio task finishes.
 
-[Input setup](../src/input_setup.c) registers a callback address via 80000F3C.
+[Input setup](../src/n64/resident/platform/input_setup.c) registers a callback address via 80000F3C.
 The handler for token 3 calls it when the TV type is nonzero. TV type zero
-gets [thread 8](../src/segment_wp_80000b20.c) and a separate timer queue.
+gets [thread 8](../src/n64/resident/render/segment_wp_80000b20.c) and a separate timer queue.
 
 The probe starts from synthetic slot contents. It executes the stock handlers
 in a prescribed order with a synthetic audio task, intercepting message sends,
@@ -63,38 +63,38 @@ The test exercises all three entries with and without a texture match at
 counts 998 and 999. The two searching functions have different linked
 hashes. Their shared behavior supplies no evidence of a historical name.
 
-[8001EC20](../src/segment_wp_8001ec20.c) runs the optional brightness pass
+[8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) runs the optional brightness pass
 before the [three renderer paths](omega2-resident.md). At 8001D754 the old
 local color view began at +0x10 with RGB at +4. This matches the node's
 vertex base +8 and each vertex's RGB at +0xC. Four scale values exercise
 all twelve channel bytes and preserve the rest of the node, including alpha.
-The [cursor sprite](../src/segment_wp_8001d520.c) and [text](../src/glyph_text.c)
+The [cursor sprite](../src/n64/resident/render/segment_wp_8001d520.c) and [text](../src/n64/resident/render/glyph_text.c)
 both submit kind 2. The second argument of 8001D520 selects a palette.
 The key passed to submission is zero. The separate numeric text wrappers
 retain their address names because apparent multi-digit behavior is unresolved.
 
 ## Scene records and transform arithmetic
 
-The [parser](../src/scene_parser.c) supplies four raw corners per 36-byte
-face to the [index builder](../src/segment_wp_8000353c.c). It replaces
+The [parser](../src/n64/resident/render/scene_parser.c) supplies four raw corners per 36-byte
+face to the [index builder](../src/n64/resident/render/segment_wp_8000353c.c). It replaces
 each XYZ triple with an index and two texture coordinates shifted left five.
 The [projector and emitters](omega8-scene.md) use the resulting six-byte
 vertex and ten-byte projected layouts. The [camera-leaf traversal](omega7-scene-tree.md)
 still carries the original saved-register state through a skipped projection.
 
-The [playback view](../src/scene_playback.h) covers the 32-byte frame
+The [playback view](../src/n64/include/scene_playback.h) covers the 32-byte frame
 variant only. The five resident playback routines share a 0x48-byte
 object stride, transform at +0x18 and frame count at +0x3A. The four
 single-step entries store their index on the target. A distinct source
 sets the loop bound and supplies translation relative to **frame 1**.
-The [gate callers](../src/temple_gates.c) consume the returned step.
+The [gate callers](../src/n64/overlays/temple/temple_gates.c) consume the returned step.
 The synthetic test covers forward and reverse, a normal step and wrap,
 and direct, same-ID and different-ID paths. Different-ID cases give
 the target its own count and no usable frame pointer.
 
 A full revolution has 4,096 angle units. The two sine and two cosine
 wrappers preserve separate entries. Quarter-turn outputs agree with
-the [rotation constructors](omega-matrix.md) and [circular motion](../src/water_orbit.c).
+the [rotation constructors](omega-matrix.md) and [circular motion](../src/n64/overlays/water/water_orbit.c).
 All 1,024 signed table words at 800A4E30 differ from the corresponding
 Q12 tangent by less than one unit. The search at 80071394 uses a strict
 upper bound and returns **positive** 1024 even for a sufficiently negative

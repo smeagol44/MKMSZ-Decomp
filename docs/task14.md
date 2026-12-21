@@ -90,7 +90,7 @@ python3 tools/workbench.py check global 80025ED4 80026B70 \
 python ps1/ghidra/psx_analysis.py --work "$WORK" query resident 0x80035C4C
 ```
 
-`src/actors.h` gains three named fields used by the draft (actor +0xAC and
+`src/n64/include/actors.h` gains three named fields used by the draft (actor +0xAC and
 +0xB0 halfwords, controller +0x668 and +0x66C words) carved out of existing
 padding. Struct sizes are asserted unchanged and every maintained match still
 builds byte-identically.

@@ -1,30 +1,30 @@
 # Omega VII · Alternate scene faces
 
-[8001B1CC–8001B53C](../src/scene_faces.c) adds 880 resident bytes.
+[8001B1CC–8001B53C](../src/n64/resident/render/scene_faces.c) adds 880 resident bytes.
 The adjacent routine returns at 8001B1C4. A fresh 48-byte frame starts
 at 8001B1CC. Its single return and delay slot at 8001B534–8001B538
-end immediately before the [platform helper](../src/platform.c).
+end immediately before the [platform helper](../src/n64/resident/render/platform.c).
 The census gives one caller, no open edges and 880 exclusive bytes.
 
-* The [scene walk](../src/scene_tree.c) calls at 8001A2DC for object
+* The [scene walk](../src/n64/resident/render/scene_tree.c) calls at 8001A2DC for object
   flag 0x100 with nonzero alpha. It passes the object, shift, tile
   base and projection payload in a0–a3, ignores the result and
   rewinds the arena. Its other path uses 8001ACF4. There is no
   incoming register dependency beyond the arguments.
-* [80002588](../src/scene_parser.c) installs the face table and count.
-  [8000353C](../src/segment_wp_8000353c.c) replaces each corner's
+* [80002588](../src/n64/resident/render/scene_parser.c) installs the face table and count.
+  [8000353C](../src/n64/resident/render/segment_wp_8000353c.c) replaces each corner's
   first halfword with an index and the next two with texture coordinates.
   The emitter steps by 36 bytes per face. It reads the ten-byte projected
   records at +6/+8 for orientation, then +0/+2/+4 for the draw vertices.
   The signed comparison consumes the low word of the cross product.
-  [The shared view](../src/scene_geometry.h) keeps object +0x39 as
+  [The shared view](../src/n64/include/scene_geometry.h) keeps object +0x39 as
   the low byte of the big-endian flags halfword.
-* [Draw setup](../src/draw_start.c) installs the 1000-node buffer
+* [Draw setup](../src/n64/resident/render/draw_start.c) installs the 1000-node buffer
   and clears the heads at 802D0E40. The routine writes four header
   fields even on a culled face. It fills a visible quad before testing
   the 999-node limit. The masked bucket insertion follows
-  [80017E80](../src/segment_wp_80017e80.c), including the texture
-  reload. [8001EC20](../src/segment_wp_8001ec20.c) consumes these lists.
+  [80017E80](../src/n64/resident/render/segment_wp_80017e80.c), including the texture
+  reload. [8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) consumes these lists.
 * GCC 2.7.2 -O2 -g reproduces the two pre-multiply gaps. Emitting
   the X edges in face order and loading the preceding depth with the
   next corner's X restores scheduling without fixed registers. The

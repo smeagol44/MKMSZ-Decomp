@@ -32,7 +32,7 @@ peripheral, scheduler timing or gameplay reachability result is implied.
 The [engineering audit](engineering.md) found incompatible C views of
 80001BA0. The sole observed source is 8003C2B0, which passes 801AE688
 in a0. The callee replaces a0 with the SI queue address before use. Keep
-the caller's pointer argument in the shared [prototype](../src/pad_query.h).
+the caller's pointer argument in the shared [prototype](../src/n64/include/pad_query.h).
 The caller consumes v0 in two switch cases. The assigned pointer type
 models this interface only.
 
@@ -59,9 +59,9 @@ substitutes three service results at 8008CB60 and 8008D2F0 for each
 wrapper and checks all six forwarded words. It never enters the caller's
 temporary-stack path. That caller's arena-capacity question remains open.
 
-The [pulse producer](../src/controller_io.c) accepts a priority,
+The [pulse producer](../src/n64/resident/mixed/controller_io.c) accepts a priority,
 duration, two wait lengths, two increments and two intervals. The
-[worker](../src/segment_wp_8000209c.c) reads the waits unsigned at
+[worker](../src/n64/resident/platform/segment_wp_8000209c.c) reads the waits unsigned at
 800020E0 and 80002158, but compares signed intervals at 8000211C and
 8000218C. A replacement request removes the previous process before
 the nullable clone. On failure the old settings remain. The [camera
@@ -71,7 +71,7 @@ and EB respectively, consistent with the SDK's motor stop/start
 operations. The pinned profile I probe in tools/sdk.py found no full
 masked match for io/motor. Keep the hardware identification provisional.
 
-The shared [queue](../src/message_queue.h) uses the local 8008ECA0
+The shared [queue](../src/n64/include/message_queue.h) uses the local 8008ECA0
 initialization stores and the [verified SDK alias](task6.md). That
 implementation retains its address name and single matching credit.
 For command events, the [input-history investigation](omega7-resident.md)
@@ -127,8 +127,8 @@ consumes its low halfword while 800317B0 ignores it. Both 8003181C and
 The latter makes two calls to 8003196C with frame pointers and render
 flags. These contracts replace incompatible integer and void views.
 
-[Alternate frames](../src/animation_frames.h) store signed anchors at
-+8/+A. The [descriptor path](../src/descriptor.c) instead uses +C/+E
+[Alternate frames](../src/n64/include/animation_frames.h) store signed anchors at
++8/+A. The [descriptor path](../src/n64/resident/render/descriptor.c) instead uses +C/+E
 and a flip field at +8. The alternate branch mirrors an anchor with
 `extent - anchor - 1` and compensates the actor position by the old
 minus the new offsets in the high half. The probe tests all 16 old/new
@@ -142,7 +142,7 @@ Both movement setup functions return a selector. Calls at 80008538 and
 rejoins at 800293F8 and stores v0 at controller +6E4, then passes the
 low half of +6F4 to the timer. The probe checks two tables and both
 facings using one synthetic fighter kind. These setups write a speed to
-+6F8, a slot used for a record pointer elsewhere. The [run setup](../src/actor_lifecycle.c)
++6F8, a slot used for a record pointer elsewhere. The [run setup](../src/n64/resident/mixed/actor_lifecycle.c)
 at 8002EB38 separately selects primary slot 2B, period two and the
 kind-dependent speed. 8002B05C chooses the input map slot by comparison
 with the player actor. 8002E078 installs a reaction entry, then marks

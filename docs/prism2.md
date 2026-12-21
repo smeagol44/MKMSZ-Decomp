@@ -148,7 +148,7 @@ player directly during fights. We did not attribute those moves.
 |---|---|---|
 | Which pose is current | **Yes** | The pose selects the bounds used for contact ([Omega V](omega5.md)) |
 | Animation events: sound, spawn, strike | **Yes** | They run in the script on the simulated step |
-| Scenery animation step | **Yes** | Bridge hazards hurt only during steps 35–37 ([source](../src/bridge_frame_hazards.c)). Other scripts also read the step |
+| Scenery animation step | **Yes** | Bridge hazards hurt only during steps 35–37 ([source](../src/n64/overlays/bridge/bridge_frame_hazards.c)). Other scripts also read the step |
 | Position used for contact | **Yes** | Contact runs once per step: strikes from controllers, stage contacts from the frame loop. The direct strike requests found on N64 are all in controller code |
 | Position, camera and scenery transform *as drawn* | No | The draw code only reads them, except the integration step itself |
 | Images, palettes, textures, face counts | No | Different per platform behind the same scripts |

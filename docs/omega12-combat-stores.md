@@ -84,7 +84,7 @@ The [launch reactions](omega-launch-reactions.md) are among 31 direct
 callers of this helper. A kind-2 actor changes to kind 1 using the base
 at 801AE46C. A kind-5 actor changes to 26 and takes its base from
 801114C0, but the **child** receives the distinct base from 802E7268.
-[Water setup](../src/water_setup.c) loads files 8C and 8D into these
+[Water setup](../src/n64/overlays/water/water_setup.c) loads files 8C and 8D into these
 last two slots respectively. The actor argument supplies the old kind,
 base destination and descriptor destination. The current controller's
 actor receives the new kind and supplies coordinates.

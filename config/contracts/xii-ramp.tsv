@@ -1,2 +1,2 @@
 kind	identifier	source	evidence	contract
-signature	synth_build_ramp	src/audio_800919F4.c	docs/omega12-ramp.md	The mixer passes two doubles, a sample count and the output halfword pointer. The returned short is the high half of the ramp factor.
+signature	synth_build_ramp	src/n64/resident/audio/80091/audio_800919F4.c	docs/omega12-ramp.md	The mixer passes two doubles, a sample count and the output halfword pointer. The returned short is the high half of the ramp factor.

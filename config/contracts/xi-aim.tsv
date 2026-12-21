@@ -1,2 +1,2 @@
 kind	identifier	source	evidence	contract
-signature	grunt_select_ranged_aim	src/grunt_aim.c	tools/trace_grunt_aim.py	Action table callback with no consumed arguments or observed return value. Reads the current and player controllers. Twelve enemy choices reach this entry through 80007914.
+signature	grunt_select_ranged_aim	src/n64/resident/ai/grunt_aim.c	tools/trace_grunt_aim.py	Action table callback with no consumed arguments or observed return value. Reads the current and player controllers. Twelve enemy choices reach this entry through 80007914.

@@ -2,7 +2,7 @@
 
 ## Four shared call contracts
 
-The [input helper declarations](../src/player_input.h) describe the
+The [input helper declarations](../src/n64/include/player_input.h) describe the
 stock o32 argument and result words observed in the ROM. These are project
 types. The history sample, for example, is compared as a whole word and
 its signedness is immaterial. Inspect the listed callers including delay
@@ -51,7 +51,7 @@ vector is data and earns no code credit. The linked match and its input
 contract have separate checks.
 
 ```sh
-python3 tools/label_dispatch.py "$ROM" src/player_dispatch.c \
+python3 tools/label_dispatch.py "$ROM" src/n64/resident/combat/player_dispatch.c \
     --name player_process --dir build/player
 python3 tools/norm_diff.py "$ROM" build/player/player_process.elf --name player_process
 python3 tools/trial.py "$ROM" player_dispatch
@@ -93,10 +93,10 @@ and `func_80028F3C` for precisely this entry. Pickup is just slot 22.
   loop. Both paths retain +6DC. Only the indexed path samples a request
   for use, clears it and jumps. A valid selector is required at the jump.
 * The input pointer at +638 supplies semantic controls. +68C carries the
-  active direction here, even though [input history](../src/input_history.c)
+  active direction here, even though [input history](../src/n64/resident/platform/input_history.c)
   uses that slot as a pointer. +704 tests the direction against facing.
-  The [forward](../src/segment_wp_80030178.c) and
-  [backward](../src/segment_wp_80030208.c) helpers publish signed speed
+  The [forward](../src/n64/resident/actors/segment_wp_80030178.c) and
+  [backward](../src/n64/resident/actors/segment_wp_80030208.c) helpers publish signed speed
   through +6F8. The selector passes through +6E4 and is copied to +680
   before +6E4 becomes an animation cursor. +67C captures the returned
   stream pointer. The exit computes the signed, shifted **address**
@@ -104,17 +104,17 @@ and `func_80028F3C` for precisely this entry. Pickup is just slot 22.
   makes subtraction of pointers to a single C array an unsafe assumption.
 * Either counter at 802ECCC8 or 800C11B4 can select the close-range
   step. The entry threshold is 13 during a walk and 17 during a run.
-  [Actor separation](../src/actor_separation.c) increments the first.
+  [Actor separation](../src/n64/resident/combat/actor_separation.c) increments the first.
   The dispatch checks both counters again at 13 after the separation
   tests. It clears both at the exit before clearing motion.
-* With the [rope contact](../src/rope_contact.c) pairing, +644 links the
+* With the [rope contact](../src/n64/resident/combat/rope_contact.c) pairing, +644 links the
   participants. The partner's +668 is initialized relative to the first
   point, with +66C retaining the prior value. The attached loop copies
   before each step, including three explicit continuation waits. Its
   outer direction test masks the input. Continuations test the whole
   word for exact equality. Other users of +644 need separate contracts.
 * The strike paths consume the high half of a changed history sample.
-  [80015898](../src/segment_wp_80015898.c) writes the event id in that
+  [80015898](../src/n64/resident/unclassified/8001/segment_wp_80015898.c) writes the event id in that
   half and a time sample in the other half. The earlier comparison at
   +688 is of the entire word. A second event with the same id and a
   different time can therefore take the changed-sample path.

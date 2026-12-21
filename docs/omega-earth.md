@@ -25,7 +25,7 @@ All clone results are ignored. The code polls by type before restoring
 file 88 hex. Neither clone success nor gameplay behavior was tested.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802F029C 802F05F4 src/earth_omega_802f029c.c --dir build/check-802F029C
+python3 tools/workbench.py check overlay_earth 802F029C 802F05F4 src/n64/overlays/earth/earth_omega_802f029c.c --dir build/check-802F029C
 ```
 
 ## 802F36C0–802F3B14 · 1,108 bytes
@@ -45,7 +45,7 @@ extra base read when the displacement is zero, without volatile or
 fixed registers.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802F36C0 802F3B14 src/earth_omega_802f36c0.c --dir build/check-802F36C0
+python3 tools/workbench.py check overlay_earth 802F36C0 802F3B14 src/n64/overlays/earth/earth_omega_802f36c0.c --dir build/check-802F36C0
 ```
 
 ## 802EFBE4–802EFFA8 · 964 bytes
@@ -69,5 +69,5 @@ of the difficulty and Earth flag accounted for two differing words.
 Multiplication by 512 and a signed-byte local view reproduce both loads.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802EFBE4 802EFFA8 src/earth_omega_802efbe4.c --dir build/check-802EFBE4
+python3 tools/workbench.py check overlay_earth 802EFBE4 802EFFA8 src/n64/overlays/earth/earth_omega_802efbe4.c --dir build/check-802EFBE4
 ```

@@ -108,7 +108,7 @@ three. The child reads signed halfword indices and adjusts the word at
 +0x30 of the selected 0x48-byte record. The next read uses the slot again
 to index the enable byte. The two six-step sequences differ in their last
 waits. The final step restores the flag and exits without a wait. Compare
-[the child](../src/bridge_pulse.c) with [its parent](../src/bridge_wp_802ef1ac.c).
+[the child](../src/n64/overlays/bridge/bridge_pulse.c) with [its parent](../src/n64/overlays/bridge/bridge_wp_802ef1ac.c).
 
 Water's two fade sequences retain the negative final volume step. Their
 post-decrements and the existing per-unit debug profile reproduce the
@@ -131,7 +131,7 @@ and [combo parser](omega-combo.md). Together these groups add 7,688 bytes.
 Two more global entries are contiguous, closed and unshared in the
 starting census. Both match at the usual -O2 without register bindings.
 
-* [Stage view setup](../src/stage_view_init.c), 80016D1C–80017024,
+* [Stage view setup](../src/n64/resident/world/stage_view_init.c), 80016D1C–80017024,
   adds 776 bytes. Seven callers start with 8000E0EC and 8000E818.
   Keep both stores of -0x10000 to 80111E48 and both values written
   to 800BF2AC. The six calls at 80016F14 through 80016F58 use the
@@ -140,7 +140,7 @@ starting census. Both match at the usual -O2 without register bindings.
   they use v0. Interleave the two groups while preserving order inside
   each. Moving the last use of 0x400 before the 0x4800 assignment
   shortened its live range and resolved the final six register differences.
-* [Aerial slam](../src/aerial_slam.c), 8003D3D4–8003D814,
+* [Aerial slam](../src/n64/resident/unclassified/8003/aerial_slam.c), 8003D3D4–8003D814,
   adds 1,088 bytes. The direct call at 8000C5A0 is in decision_calls.c.
   The actor positions use wrapping word arithmetic. The two passes
   differ in both the controller action and the wait. Writing the
@@ -186,7 +186,7 @@ nullable process paths remain in assembly.
 | Earth resident paths | 3 | 2,296 | [Encounter, attack and falling actor](omega-earth-encounter.md) |
 | Fire | 2 | 2,196 | [Setup](omega-fire-setup.md) and [platforms](omega-fire-platforms.md) |
 | Debris | 1 | 692 | [Failure path](omega-debris.md) |
-| Fresh start | 1 | 520 | [Frontend](../src/frontend_start.c) |
+| Fresh start | 1 | 520 | [Frontend](../src/n64/resident/ui/frontend_start.c) |
 
 Three independent class 0x15 clones at 80035EC8, 80076044 and 800793F8
 supply 8000D260. The closed, unshared range ends at 8000D468. Both
@@ -196,10 +196,10 @@ binding keeps the temporary table in s1 across the call to load file
 as constrained C. The 0x30 bytes between the outgoing area and the
 saved registers are untouched. The purpose of that space is unknown.
 
-[Resource declarations](../src/resource_calls.h) keep the word-size
+[Resource declarations](../src/n64/include/resource_calls.h) keep the word-size
 arguments at Fire setup and the explicit narrowing in the other callers.
 The file-size declaration now agrees with the int return in 80065CE0.
-The [actor slot](../src/actor_slots.h) preserves the stride and names
+The [actor slot](../src/n64/include/actor_slots.h) preserves the stride and names
 the halfword at +4. Neither change adds credit for existing functions.
 
 The initial contiguous-link test rejected the combo driver and parser
@@ -247,7 +247,7 @@ forwarding, the active-slot count and the original interrupt nesting.
 The SDK interrupt primitives remain external.
 
 Two [rendering routines](omega-render.md) add 1,620 bytes. The producer,
-suppressor and drain share an [upload record](../src/upload_queue.h).
+suppressor and drain share an [upload record](../src/n64/include/upload_queue.h).
 Suppression skips older writes to the same destination. Single-upload
 mode bypasses it. The gradient recalculates the inner edge between
 primitives. The [vector iteration](omega-vector-root.md) adds 224

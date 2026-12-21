@@ -1,13 +1,13 @@
 # Omega VII · Draw buffer setup
 
-[8001B928–8001BC18](../src/draw_start.c) adds 752 resident bytes at GCC
+[8001B928–8001BC18](../src/n64/resident/render/draw_start.c) adds 752 resident bytes at GCC
 2.7.2 -O2 with no register bindings. The closed, unshared extent lies
 between matched 8001B57C and set_actor_channels. Fifty-four call sites in
 matched functions include the consecutive calls at 8000D2D8 and 8000D2E0.
 They supply no arguments or result use. The return at 8001BC10 and its
 delay slot end exactly at the next entry.
 
-* [800008E4](../src/segment_wp_800008e4.c) supplies the command pointer and
+* [800008E4](../src/n64/resident/render/segment_wp_800008e4.c) supplies the command pointer and
   volatile slot selector. Retry on nonzero is preserved. The cursor
   advances in 0x58-byte nodes with a slot stride of 0x157C0 (1,000 nodes).
   The final loop clears 1,024 bucket heads and their texture selectors at

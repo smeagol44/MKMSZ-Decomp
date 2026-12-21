@@ -1,11 +1,11 @@
 kind	identifier	source	evidence	contract
-field	Controller.companion	src/actors.h	tools/trace_script_contracts.py	Actor pointer at +650, allocated or reused by token 16 and also tested by Eye use.
-field	Controller.field648	src/actors.h	tools/trace_script_contracts.py	First attachment in this interpreter. Token 11 publishes the resource actor. Tokens 12 and 14 stage it for recursive playback.
-signature	animation_step_pair	src/segment_wp_800318e4.c	tools/trace_script_contracts.py	No explicit arguments. Returns the second advance result as an unsigned halfword, including 0x8001.
-signature	animation_play_paired_phase	src/segment_wp_80031108.c	tools/trace_script_contracts.py	One delay argument narrowed to an unsigned halfword for each wait. No consumed return.
-signature	animation_advance_counted	src/segment_wp_800316ac.c	tools/trace_script_contracts.py	Unsigned halfword delay then unsigned halfword iteration count. The caller at 8005578C passes five and sixteen.
-signature	throw_release_partner	src/controller_actions.c	tools/trace_script_contracts.py	One no-argument process pointer, installed on the linked controller. No return consumed.
-signature	actor_restart_linked_action	src/segment_wp_8005bea0.c	docs/omega13-animation.md	Unsigned halfword mode and no-argument process entry used by both hold and release.
-signature	throw_resolve_target_stream	src/combat_transitions.c	tools/trace_script_contracts.py	Integer bank and signed slot return the selected byte pointer. Caller stores this result separately from its own live stream.
-signature	throw_hold_partner	src/combat_transitions.c	docs/omega13-animation.md	One action halfword, mirrored as zero-extended bits in the linked controller for comparison across waits.
-signature	throw_wait_for_action_change	src/segment_wp_8005bbd8.c	tools/trace_script_contracts.py	Installed as a process with no explicit arguments. Reads its token from the current controller and compares the linked action.
+field	Controller.companion	src/n64/include/actors.h	tools/trace_script_contracts.py	Actor pointer at +650, allocated or reused by token 16 and also tested by Eye use.
+field	Controller.field648	src/n64/include/actors.h	tools/trace_script_contracts.py	First attachment in this interpreter. Token 11 publishes the resource actor. Tokens 12 and 14 stage it for recursive playback.
+signature	animation_step_pair	src/n64/resident/actors/segment_wp_800318e4.c	tools/trace_script_contracts.py	No explicit arguments. Returns the second advance result as an unsigned halfword, including 0x8001.
+signature	animation_play_paired_phase	src/n64/resident/actors/segment_wp_80031108.c	tools/trace_script_contracts.py	One delay argument narrowed to an unsigned halfword for each wait. No consumed return.
+signature	animation_advance_counted	src/n64/resident/actors/segment_wp_800316ac.c	tools/trace_script_contracts.py	Unsigned halfword delay then unsigned halfword iteration count. The caller at 8005578C passes five and sixteen.
+signature	throw_release_partner	src/n64/resident/mixed/controller_actions.c	tools/trace_script_contracts.py	One no-argument process pointer, installed on the linked controller. No return consumed.
+signature	actor_restart_linked_action	src/n64/resident/actors/segment_wp_8005bea0.c	docs/omega13-animation.md	Unsigned halfword mode and no-argument process entry used by both hold and release.
+signature	throw_resolve_target_stream	src/n64/resident/mixed/combat_transitions.c	tools/trace_script_contracts.py	Integer bank and signed slot return the selected byte pointer. Caller stores this result separately from its own live stream.
+signature	throw_hold_partner	src/n64/resident/mixed/combat_transitions.c	docs/omega13-animation.md	One action halfword, mirrored as zero-extended bits in the linked controller for comparison across waits.
+signature	throw_wait_for_action_change	src/n64/resident/combat/segment_wp_8005bbd8.c	tools/trace_script_contracts.py	Installed as a process with no explicit arguments. Reads its token from the current controller and compares the linked action.

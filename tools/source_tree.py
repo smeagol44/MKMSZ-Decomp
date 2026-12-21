@@ -27,30 +27,45 @@ def source(unit, root=Path(".")):
     return root / path.relative_to(root.resolve())
 
 
+def has_unit(unit, root=Path(".")):
+    # Writers need a fresh view after each promotion.
+    return any(p.stem == unit for p in (root / "src").rglob("*.c"))
+
+
+def destination(unit, scopes, root=Path(".")):
+    require(Path(unit).name == unit and unit not in ("", ".", ".."), f"bad unit {unit}")
+    if not (root / "src/n64").is_dir():
+        return root / "src" / (unit + ".c")  # historical replay and synthetic projects
+    folder = owner(scopes)
+    if folder == Path("resident"):
+        folder /= "unclassified"
+    return root / "src/n64" / folder / (unit + ".c")
+
+
 def owner(scopes):
     """Physical placement follows the linker banks, including existing shared units."""
+    require(scopes and all(s == "global" or s.startswith("overlay_") and s.isidentifier()
+                           for s in scopes), f"unexpected N64 scopes {scopes}")
     if len(scopes) > 1:
         return Path("multi_scope")
     scope, = scopes
     if scope == "global":
         return Path("resident")
-    require(scope.startswith("overlay_"), f"unexpected N64 scope {scope}")
     return Path("overlays", scope.removeprefix("overlay_"))
 
 
-def validate(manifest, paths, *, flat=False):
+def validate(manifest, paths):
     units = index(paths)
     scopes = defaultdict(set)
     for row in manifest:
         scopes[row["unit"]].add(row["scope"])
     require(units.keys() == scopes.keys(), f"manifest/source mismatch: {units.keys() ^ scopes.keys()}")
     for unit, path in units.items():
-        folder = Path("src") if flat else Path("src/n64") / owner(scopes[unit])
+        folder = Path("src/n64") / owner(scopes[unit])
         require(path.is_relative_to(folder), f"{path} belongs under {folder}")
     return scopes
 
 
 if __name__ == "__main__":
-    scopes = validate(rows("config/functions.tsv"), Path("src").rglob("*.c"),
-                      flat=not Path("src/n64").exists())
+    scopes = validate(rows("config/functions.tsv"), Path("src").rglob("*.c"))
     print(f"{len(scopes)} N64 translation units, {sum(len(s) > 1 for s in scopes.values())} multi-scope")

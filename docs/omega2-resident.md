@@ -2,9 +2,9 @@
 
 ## Draw queue
 
-All three entries in [draw_nodes.c](../src/draw_nodes.c) have contiguous,
+All three entries in [draw_nodes.c](../src/n64/resident/render/draw_nodes.c) have contiguous,
 unshared, closed ranges in the original census. The indirect call at
-8001ECC0 in [8001EC20](../src/segment_wp_8001ec20.c) supplies the current
+8001ECC0 in [8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) supplies the current
 node in a0 and indexes 8009F708 by the unsigned halfword at +0x48.
 The first three words of this resident table (ROM 0xA0308) identify
 the entries independently of the compiler. The dispatcher is itself
@@ -17,7 +17,7 @@ The last ends at the independently called 8002018C.
 | 1 | 8001F4B8 | 8001F7A8 | 752 | Disable texture, emit quad, re-enable |
 | 2 | 8001F7A8 | 8002018C | 2,532 | Clipped textured rectangle |
 
-The [shared node](../src/draw_queue.h) retains the 0x58 stride used
+The [shared node](../src/n64/include/draw_queue.h) retains the 0x58 stride used
 by the depth queues. 800008E4 takes the command cursor from the first
 word of a 20-byte slot. 80001228 writes the first two command words
 through the same pointer. Six existing functions now use the shared
@@ -49,10 +49,10 @@ registers, including the contiguous-link check.
 
 ## Fortress startup
 
-[8001205C](../src/fortress_start.c) spans 3,496 bytes to 80012E04.
+[8001205C](../src/n64/resident/unclassified/8001/fortress_start.c) spans 3,496 bytes to 80012E04.
 The census reports one closed, unshared interval between the return of
 80011780 and the directly called 80012E04. The independent entry comes
-from [80016080](../src/stage_dispatch.c). Case 9 materializes this
+from [80016080](../src/n64/resident/world/stage_dispatch.c). Case 9 materializes this
 address at 80016284 and jumps to the type 0x15 clone at 800162D0.
 See the stock stage IDs in the [stage flow notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md).
 
@@ -108,15 +108,15 @@ independently called.
 | 8001E578 | 8001EAE4 | 1,388 | 800203F8, 80073DB8, 80073E5C and 8001A884 |
 | 8002019C | 800202CC | 304 | 8001DC30, 8001E5A8, 8000281C and 80018E44 |
 
-The [shared 0x50-byte input](../src/sprite.h) combines the existing
+The [shared 0x50-byte input](../src/n64/include/sprite.h) combines the existing
 0x20-byte position area with the four color records and render settings.
 The three previously matched rectangle callers use this same view.
-The [two actor paths](../src/actor_sprite.c) build it from the actor's
+The [two actor paths](../src/n64/resident/render/actor_sprite.c) build it from the actor's
 +0x7C bounds and install a translation through 80024754 and 80071088.
 The first uses black with alpha 0xC0 and the second uses actor channels
 with alpha 0x40. The signed word at actor +0x0C is left unnamed.
 
-* [8001DC00](../src/sprite_bands.c) uses the texture's draw width
+* [8001DC00](../src/n64/resident/render/sprite_bands.c) uses the texture's draw width
   rounded up to eight and a budget of 1800. Its signed vertical span
   may go in either direction. The zero-height return precedes the
   step division. Retain the 5-bit fraction and the additional midpoint
@@ -132,7 +132,7 @@ with alpha 0x40. The signed word at actor +0x0C is left unnamed.
   [Native HUD research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Native-HUD-and-UI.md)
   describes the glyph caller. The scope of use beyond these specific
   callers remains open.
-* [8002019C](../src/color_scale.c) touches only the three RGB bytes per
+* [8002019C](../src/n64/resident/render/color_scale.c) touches only the three RGB bytes per
   color. The fourth is neither read nor cleared. If doubling overflows
   a channel, scale all three by a common 16.16 factor using the largest
   original channel. On that path the maximum is at least 128. The first
@@ -145,8 +145,8 @@ GCC 2.7.2 -O2. These are static checks.
 
 ## Native pause
 
-[80016300–80016768](../src/pause_menu.c), 1,128 bytes, GCC 2.7.2 -O2.
-The shared dispatcher [80015088](../src/segment_8001.c) supplies the
+[80016300–80016768](../src/n64/resident/runtime/pause_menu.c), 1,128 bytes, GCC 2.7.2 -O2.
+The shared dispatcher [80015088](../src/n64/resident/runtime/segment_8001.c) supplies the
 callback to the class 0x400 clone on the state 2 path. See the
 [Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 entry for 80015088 and 80016300. This identification does not resolve
@@ -171,7 +171,7 @@ entry 80016768. The whole interval matches including this epilogue.
 
 ## Actor integration and draw dispatch
 
-[80017F80–80018CBC](../src/actor_update.c) adds **3,388 constrained
+[80017F80–80018CBC](../src/n64/resident/render/actor_update.c) adds **3,388 constrained
 bytes** in one closed, unshared range. 80014258 passes 802C1968 and
 the address of active_actors. Only the latter is consumed. The first
 word of each actor is the next link. The 0xD0 frame returns through
@@ -218,8 +218,8 @@ identify this loop and its local velocity calculation.
 
 ## Character selection
 
-[8000D468–8000D8DC](../src/character_select.c) adds two constrained
-functions and 1,140 bytes. The [stage dispatcher](../src/stage_dispatch.c)
+[8000D468–8000D8DC](../src/n64/resident/ui/character_select.c) adds two constrained
+functions and 1,140 bytes. The [stage dispatcher](../src/n64/resident/world/stage_dispatch.c)
 constructs 8000D6B0 at 800162B4–B8 for the class 0x15 clone in case 10
 with a negative 800C1F64. In turn 8000D86C–70 builds 8000D468 for
 the class 0x15 clone at 8000D89C. The stock heading at 800AA158 reads
@@ -251,9 +251,9 @@ the class 0x15 clone at 8000D89C. The stock heading at 800AA158 reads
 
 ## Retrace and input
 
-[80015950–80015D90](../src/retrace_input.c) is one closed, unshared
+[80015950–80015D90](../src/n64/resident/runtime/retrace_input.c) is one closed, unshared
 1,088-byte callback. 800147AC–B0 supplies its address to 80000F3C in
-[800145D8](../src/input_setup.c), which installs it at 800B43C0. The
+[800145D8](../src/n64/resident/platform/input_setup.c), which installs it at 800B43C0. The
 return and delay slot at 80015D88–90 directly precede the separately
 called event queue helper. The [Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 identifies the clocks at 802ECD44, 802E7DC0 and 800B7580. Only the
@@ -276,7 +276,7 @@ points. The callback and registrar match at GCC 2.7.2 -O2.
 
 ## Scene parser
 
-[80002588](../src/scene_parser.c) occupies 2,080 bytes between the
+[80002588](../src/n64/resident/render/scene_parser.c) occupies 2,080 bytes between the
 existing matches 80002540 and 80002DA8. Its sole census interval
 has no shared bytes or open edges. There are 15 direct calls,
 including Temple at 8000E478, Fire at 80010DAC and three Fortress

@@ -30,7 +30,7 @@ Run from the repository root after toolchain setup.
 make census
 python3 tools/switch_data.py baserom.z64 | cmp - config/switches.tsv
 python3 tools/switch_scan.py baserom.z64
-python3 tools/workbench.py check overlay_wind 802EF774 802EFB68 src/wind_trigger.c
+python3 tools/workbench.py check overlay_wind 802EF774 802EFB68 src/n64/overlays/wind/wind_trigger.c
 make test verify verify-sdk
 python3 tools/units.py
 python3 tools/progress.py --census

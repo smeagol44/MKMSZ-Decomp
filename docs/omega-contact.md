@@ -19,5 +19,5 @@ changed both branches.
 
 ```sh
 make census
-python3 tools/workbench.py check global 8004F7F8 8004FA74 src/contact_reactions.c --dir build/check-4f7
+python3 tools/workbench.py check global 8004F7F8 8004FA74 src/n64/resident/combat/contact_reactions.c --dir build/check-4f7
 ```

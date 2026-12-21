@@ -8,19 +8,19 @@ argument.
 
 ## First allocation after loader exit
 
-[Fire setup](../src/fire_omega_802ece30.c) requests 802EE210 at 802ED34C.
+[Fire setup](../src/n64/overlays/fire/fire_omega_802ece30.c) requests 802EE210 at 802ED34C.
 It passes 802F1768 in controller +6F4. This is a single 12-byte triple,
-followed by three zero words. [GeometryLists](../src/fire_geometry.c)
+followed by three zero words. [GeometryLists](../src/n64/overlays/fire/fire_geometry.c)
 names its words in order of the copies to +700, +704 and +708. The
-[consumer](../src/geometry_motion.c) saves and updates the indicated
+[consumer](../src/n64/resident/render/geometry_motion.c) saves and updates the indicated
 regions, floors and walls. See [the checked list lengths](omega2-motion-inputs.md).
 All names here are descriptive.
 
-On the ordinary route, the [loader](../src/stage_start.c) runs from
+On the ordinary route, the [loader](../src/n64/resident/world/stage_start.c) runs from
 wake through setup to exit without another yield. A missing node during
 the launch sequence suppresses that request and the remaining suffix.
 If class 0x1E was installed at all, all earlier requests, including
-player creation, succeeded. The [scheduler](../src/controller.c) pushes
+player creation, succeeded. The [scheduler](../src/n64/resident/mixed/controller.c) pushes
 the exiting loader onto the free list and runs the newest children first.
 A shortened list changes which of the later requests ran. It cannot
 insert another process between the loader and those children.
@@ -30,22 +30,22 @@ leaves two ways to consume the node before class 0x1E runs. Both require
 a first-pass contact. Check these against stock file 3A, even when event
 state survives a retry.
 
-* [Reset](../src/stage_view_init.c) selects fighter 4. [Player creation](../src/segment_wp_8002ecf4.c)
-  finishes [spawn placement](../src/segment_wp_8003bf4c.c) before the Fire
+* [Reset](../src/n64/resident/world/stage_view_init.c) selects fighter 4. [Player creation](../src/n64/resident/actors/segment_wp_8002ecf4.c)
+  finishes [spawn placement](../src/n64/resident/unclassified/8003/segment_wp_8003bf4c.c) before the Fire
   overlay can increment the selector. The [Fire catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Fire.md)
   distinguishes the three icon checkpoints from selector 5, which skips
   this parent. Initial whole X coordinates for selectors 0 through 4
   are −642, −642, 9474, 20421 and 42474. No wall indexed by 802F10D0
   lies within 24 + 42 units of any spawn. The player process and the
   moving geometry have yet to run.
-* Fresh setup clears 802F18C0 through 802F192F. On reuse the [scanner](../src/fire_omega_802ee34c.c)
-  waits before clearing the jet count. Only [event subtype 3](../src/fire_event.c)
+* Fresh setup clears 802F18C0 through 802F192F. On reuse the [scanner](../src/n64/overlays/fire/fire_omega_802ee34c.c)
+  waits before clearing the jet count. Only [event subtype 3](../src/n64/overlays/fire/fire_event.c)
   supplies those indices. Records 13, 14, 23, 27, 30, 32, 35, 39 and
   42 supply all stock groups. Even testing all three mask bits, the
-  only [jet](../src/fire_contact.c) within 24 + 40 X units is index 36
+  only [jet](../src/n64/overlays/fire/fire_contact.c) within 24 + 40 X units is index 36
   from event 39, at checkpoint 4. Its Y interval ends at −612.
-  The [descriptor](../src/descriptor.c) gives dy −6, and [the player
-  offset](../src/segment_wp_8002ef3c.c) is 108. The top is
+  The [descriptor](../src/n64/resident/render/descriptor.c) gives dy −6, and [the player
+  offset](../src/n64/resident/unclassified/8002/segment_wp_8002ef3c.c) is 108. The top is
   −120 − 2 × (−6 + 108) = −324. There is no overlap. A center hit
   would wait before any burst.
 
@@ -59,11 +59,11 @@ well. Isolation suspends both.
 
 ## Motion and failure behavior
 
-[Event subtype 1](../src/fire_event.c) requests motion only when the
+[Event subtype 1](../src/n64/overlays/fire/fire_event.c) requests motion only when the
 award bits equal seven. The parent polls every two ticks. It sets the
 word to 2 before attempting the later motion clone, then exits even
 on failure. That can leave the busy value in place. On success
-[8003ABF8](../src/segment_wp_8003abf8.c) subtracts six from Y starting
+[8003ABF8](../src/n64/resident/unclassified/8003/segment_wp_8003abf8.c) subtracts six from Y starting
 at zero until reaching −642. It then adds six once, leaving **−636**
 and clearing the word. Both comparisons use −640. Do not clamp the
 last step.

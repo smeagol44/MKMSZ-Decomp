@@ -26,5 +26,5 @@ Recheck from the project root using the stock ROM.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802EDF30 802EE2F0 src/wind_region_step.c
+python3 tools/workbench.py check overlay_wind 802EDF30 802EE2F0 src/n64/overlays/wind/wind_region_step.c
 ```

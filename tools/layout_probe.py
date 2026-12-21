@@ -1,6 +1,6 @@
 """Compare aggregate layouts under the period target compiler and host GCC.
 
-For each named struct or union typedef in src/*.h, and each type named by a
+For each named struct or union typedef in src/n64/include/*.h, and each type named by a
 layout assertion anywhere in src, emit file-scope arrays whose sizes are a
 type's size, alignment and member offsets. Compilers report those sizes in
 their `.comm` directives, so nothing is linked or executed:
@@ -20,7 +20,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 
@@ -38,7 +37,7 @@ TARGET = ["-quiet", "-G", "0", "-mgp32", "-mfp32", "-mips3", "-O2"]
 def assertions(root):
     """Every layout assertion: (file, name, condition text, {type: expected size})."""
     found = []
-    for path in sorted((root / "src").glob("*.[ch]")):
+    for path in sorted((root / "src").rglob("*.[ch]")):
         clean = blank(path.read_text(errors="replace"))
         for m in ASSERT.finditer(clean):
             depth, i = 0, m.end() - 1
@@ -188,7 +187,7 @@ def measure(values, names, aggregates):
 
 def hosts_for(root):
     """Units and their quoted includes, to find a prefix under which a header compiles."""
-    units = sorted((root / "src").glob("*.c"))
+    units = sorted((root / "src").rglob("*.c"))
     includes = {u: re.findall(r'^\s*#\s*include\s+"([^"]+)"', u.read_text(errors="replace"), re.M)
                 for u in units}
     return units, includes
@@ -196,15 +195,18 @@ def hosts_for(root):
 
 def probe(root, cc1=None, cc="gcc"):
     src_dir = root / "src"
+    headers = src_dir / "n64/include" if (src_dir / "n64").is_dir() else src_dir
     found = assertions(root)
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp) / "src"
-        shutil.copytree(src_dir, tmp, ignore=shutil.ignore_patterns("*.o", "*.s"))
-        for p in tmp.glob("*.[ch]"):
-            p.write_text(neutralize(p.read_text(errors="replace")))
+        # The probes use basenames in #include and in compiler line markers.
+        tmp.mkdir()
+        for path in src_dir.rglob("*.[ch]"):
+            with (tmp / path.name).open("x") as out:
+                out.write(neutralize(path.read_text(errors="replace")))
         units, includes = hosts_for(root)
         groups, skipped = {}, []
-        for header in sorted(src_dir.glob("*.h")):
+        for header in sorted(headers.glob("*.h")):
             text = f'#include "{header.name}"\n'
             try:
                 run_host(cc, 32, tmp, text)

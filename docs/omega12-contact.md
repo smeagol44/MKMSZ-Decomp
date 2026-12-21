@@ -39,7 +39,7 @@ snapshots and end-of-pass peak against the excluded collision trial.
 
 The [Wiki stage comparison](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
 describes the negative selector path. There is also a different route.
-[Character selection](../src/character_select.c) can write index 10.
+[Character selection](../src/n64/resident/ui/character_select.c) can write index 10.
 Stage 10 with a nonnegative selection and stage 7 share 80011070,
 which sets stage ID 7. In 80065668, record 10 at 8009AC0C + 10 × 28
 selects file 21 hex and kind 12 decimal. This branch publishes the
@@ -61,8 +61,8 @@ checking the first failed access.
 ## A separate contact test for Ice Clone
 
 [The player move](omega12-combat-stores.md) publishes class 0x204.
-[800598BC](../src/effect_processes.c) waits ten times, then checks for
-contact after each of 42 waits. The [later oscillation](../src/segment_wp_80059c80.c)
+[800598BC](../src/n64/resident/actors/effect_processes.c) waits ten times, then checks for
+contact after each of 42 waits. The [later oscillation](../src/n64/resident/unclassified/8005/segment_wp_80059c80.c)
 also checks after every wait. Both use 80059D6C, independently of
 8002BADC. The tests query classes 2 through 5, skip action 0x502 and
 zero +654, and compare inclusive fixed bounds. Holding left and top
@@ -80,7 +80,7 @@ request. Kind 12 instead requests 8003FDD0, with count 8, offset
 −0xA00 and **the clone itself** as owner. The store at 80059F8C
 is first even with no free controller. Audio, map selection and
 reaction installation are modeled. No response child runs.
-[80059BEC](../src/combat_transitions.c) requests an additional effect
+[80059BEC](../src/n64/resident/mixed/combat_transitions.c) requests an additional effect
 and waits six before releasing the actor. This leaves an opportunity
 for the snapshot, without proving owner lifetime under interruption.
 

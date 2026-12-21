@@ -24,5 +24,5 @@ retains the original repeated signed tests.
 
 ```sh
 make census
-python3 tools/workbench.py check global 80037A24 80037C80 src/shake_process.c --dir build/check-37A24
+python3 tools/workbench.py check global 80037A24 80037C80 src/n64/resident/world/shake_process.c --dir build/check-37A24
 ```

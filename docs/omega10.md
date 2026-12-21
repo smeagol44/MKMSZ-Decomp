@@ -107,7 +107,7 @@ sensitive to line breaks in the projection and HUD units.
 | Unclassified matching bytes | 374,656 | 371,440 |
 
 Of the 76 additions, 71 have descriptive names. The sole prior rename
-is [burst_particle](../src/segment_wp_8006085c.c), with a scoped
+is [burst_particle](../src/n64/resident/actors/segment_wp_8006085c.c), with a scoped
 [digest-backed migration](../config/semantic-renames.tsv). Seven
 previously unclassified functions became established and five became
 partial. Four prior partial audio contracts became established. All
@@ -117,9 +117,9 @@ of matching bytes and partial contracts another 8.73%. The
 from [binary progress](progress-history.tsv).
 
 The contract ledger grew from 295 to 406 records, now 58 types, 273
-fields and 75 signatures. [Camera views](../src/frame_camera.h) overlap
-the stage trigger window. [FrameOrigin](../src/frame_origin.h) permits
-a single word reset and two signed halfword writes. The [path solver](../src/stage_path.h)
+fields and 75 signatures. [Camera views](../src/n64/include/frame_camera.h) overlap
+the stage trigger window. [FrameOrigin](../src/n64/include/frame_origin.h) permits
+a single word reset and two signed halfword writes. The [path solver](../src/n64/include/stage_path.h)
 shares its tangent and retained output contract with the frame loop.
 The 24 other functions in the camera and origin cleanup still match.
 The [tracker](../tracker/README.md) includes the refreshed census,

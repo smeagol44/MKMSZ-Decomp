@@ -6,6 +6,8 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
+from source_tree import source as unit_source
+
 from layout import require, rows
 
 LEDGER = Path("config/semantics")
@@ -98,13 +100,13 @@ def contracts(paths, matches):
     # source identifiers, not an inference of structure layout or ABI.
     totals = dict.fromkeys(("type", "field", "signature"), 0)
     seen = set()
-    signatures = {(r["name"], "src/" + r["unit"] + ".c") for r in matches.values()}
+    signatures = {(r["name"], str(unit_source(r["unit"]))) for r in matches.values()}
     sources = {}
     for path in paths:
         for r in read_table(path, "kind identifier source evidence contract"):
             kind, name, source = r["kind"], r["identifier"], r["source"]
             require(kind in totals and (kind, name) not in seen and r["contract"] != "-"
-                    and re.fullmatch(r"src/[\w-]+\.[ch]", source), f"bad contract {name}")
+                    and re.fullmatch(r"src/(?:[\w-]+/)*[\w-]+\.[ch]", source), f"bad contract {name}")
             evidence(r["evidence"])
             if source not in sources:
                 text = re.sub(r"/\*.*?\*/|//[^\n]*", " ", Path(source).read_text(), flags=re.S)

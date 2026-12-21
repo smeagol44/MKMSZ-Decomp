@@ -1,15 +1,15 @@
 # Fortress boss process after the amulet pickup
 
-[802ED6FC](../src/fortress_boss.c) adds **4,716 bytes** in Fortress
+[802ED6FC](../src/n64/overlays/fortress/fortress_boss.c) adds **4,716 bytes** in Fortress
 file 9E at ROM 000C0BFC through 000C1E68 exclusive. This resolves
 the previously parked [Task 8B candidate](task8b/W6.md). The
-[hit wrapper](../src/fortress_wp_802ed478.c) keeps its previously
+[hit wrapper](../src/n64/overlays/fortress/fortress_wp_802ed478.c) keeps its previously
 matched 216 bytes and now returns the result used by the process.
 
 ## Entry and extent
 
-The [amulet pickup](../src/special.c) installs 8004903C as the
-continuation. The [continuation](../src/segment_wp_8004903c.c)
+The [amulet pickup](../src/n64/multi_scope/special.c) installs 8004903C as the
+continuation. The [continuation](../src/n64/resident/inventory/segment_wp_8004903c.c)
 calls 802ED6FC at 800490AC. A resident call into the common overlay
 window alone would be ambiguous. In Fortress, the new body clones
 the matching 802ED39C at 802ED9AC, calls the matching 802ED478
@@ -36,7 +36,7 @@ at 802EEB6C and 802EEB70.
   result from 802ED478 with 0x8000. The wrapper's final call at
   802ED538 goes to 80066F94. Its epilogue leaves v0 unchanged.
   The resident routine selects 0x4000 and 0x8000 near 80067278.
-  The integer result agrees with the existing [Bridge caller](../src/bridge_wp_802f1664.c).
+  The integer result agrees with the existing [Bridge caller](../src/n64/overlays/bridge/bridge_wp_802f1664.c).
 - Actor +AE is tested as signed. The hit frame and damage halfwords
   retain the observed widths. Keeping the little-endian frame count
   in a local inside an inline comparison restored both saved-register
@@ -48,7 +48,7 @@ at 802EEB6C and 802EEB70.
 - The initial camera stores set the two X bounds before the flag
   stores in the C source. That and the two record views retained
   the original instruction schedule. The sound events use the
-  shared [stage sound view](../src/stage_sound.h), retaining both
+  shared [stage sound view](../src/n64/include/stage_sound.h), retaining both
   writes before 80064EC8 overwrites the kind. The two class 15 hex
   launches of 80037C80 keep the original sentinel in the actor slot
   and restore the actor on opposite sides of the 80001F8C call.
@@ -74,6 +74,6 @@ print(tail_references(rom, 'overlay_fortress', 0x802ED6FC, 0x802ED700))
 print(tail_references(rom, 'overlay_fortress', 0x802EE930, 0x802EE968,
                       skip=set(range(0xC1E34, 0xC1E68, 4))))
 PY
-python3 tools/workbench.py check overlay_fortress 802ED478 802ED550 src/fortress_wp_802ed478.c
-python3 tools/workbench.py check overlay_fortress 802ED6FC 802EE968 src/fortress_boss.c
+python3 tools/workbench.py check overlay_fortress 802ED478 802ED550 src/n64/overlays/fortress/fortress_wp_802ed478.c
+python3 tools/workbench.py check overlay_fortress 802ED6FC 802EE968 src/n64/overlays/fortress/fortress_boss.c
 ```

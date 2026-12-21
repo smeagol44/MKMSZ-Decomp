@@ -27,5 +27,5 @@ before its companion Y flag and clearing pickup state before storing
 selector 6 reproduced the remaining scheduling differences.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802F1368 802F1BF4 src/earth_omega_802f1368.c --dir build/check-802F1368
+python3 tools/workbench.py check overlay_earth 802F1368 802F1BF4 src/n64/overlays/earth/earth_omega_802f1368.c --dir build/check-802F1368
 ```

@@ -4,7 +4,7 @@ The second controlled run with one worker and no subagents. It started from `mai
 
 ## Result
 
-**Five new exact functions, 6,940 bytes. All are in the wind overlay and live in the new unit [wind_c](../../src/wind_c.c).**
+**Five new exact functions, 6,940 bytes. All are in the wind overlay and live in the new unit [wind_c](../../src/n64/overlays/wind/wind_c.c).**
 
 | Tree | Matching functions | Matching bytes | Share of 811,908 mapped CPU bytes |
 |---|---:|---:|---:|
@@ -53,7 +53,7 @@ All are verified by exact matches unless marked as inferred.
 
 ## Maintenance notes
 
-* `Controller` in [actors.h](../../src/actors.h) now names `field6D4` (a short at 0x6D4, written by 802EE4D4) in what was padding. All builds are unchanged.
+* `Controller` in [actors.h](../../src/n64/include/actors.h) now names `field6D4` (a short at 0x6D4, written by 802EE4D4) in what was padding. All builds are unchanged.
 * Function names must be unique across scopes. The wind stage start uses `overlay_wind_func_802ECE30`, like the earth and fortress entries at the same address.
 * New labels went into `config/symbols.ld` and `config/overlay_wind.ld` under "Task 8B round 2". They are analysis labels, not original names. The 0x80-byte records are labelled at their start (802F62A4 + n * 0x80), which is the address passed to func_80039564. Round 1's experiment uses labels 0xC higher.
 
@@ -61,5 +61,5 @@ All are verified by exact matches unless marked as inferred.
 
 ```sh
 make verify test ROM="$ROM"
-python3 tools/workbench.py check overlay_wind 802ECE30 802ED5E8 src/wind_c.c
+python3 tools/workbench.py check overlay_wind 802ECE30 802ED5E8 src/n64/overlays/wind/wind_c.c
 ```

@@ -56,7 +56,7 @@ pointer, maintaining both previous bodies.
   flag is set. No rollback of earlier payload bytes occurs.
 * 80080D8C reads a four-byte handle followed by a 20-byte record.
   80080DC8 walks active slots and non-FF indices. The assembly at
-  80080ADC sends updates under the mask. The [field view](../src/track_params.h)
+  80080ADC sends updates under the mask. The [field view](../src/n64/include/track_params.h)
   distinguishes all eight bits. The original setup and update paths
   differ. For example 80080ADC does not issue command 7 for mask 4.
   The two signed halfword command encoders write the low byte first.
@@ -123,7 +123,7 @@ keep the low 64 bits. Both divisions are unsigned, first by 60 and
 then by the sign-extended first input. The returned word comes from
 v1. No zero-divisor guard was added.
 
-The IDO object for [the rate conversion](../src/audio_80083CC4.c)
+The IDO object for [the rate conversion](../src/n64/resident/audio/80083/audio_80083CC4.c)
 independently requests two __ll_mul and two __ull_div relocations.
 The linker labels describe that toolchain ABI. They give no matching
 credit for the helper bodies. Inspect with

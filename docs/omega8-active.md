@@ -1,6 +1,6 @@
 # Four queries over active sequence slots
 
-The [four matching IDO functions](../src/audio_active_queries.c) cover
+The [four matching IDO functions](../src/n64/resident/audio/audio_active_queries.c) cover
 840 global bytes. Their strongest local evidence is a pair of 184-byte
 scans and a pair of 236-byte scans. Comparing each pair as stock N64
 words yields exactly two differences.

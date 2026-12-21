@@ -36,6 +36,6 @@ difference must precede the signed 16-bit conversion.
 
 ```sh
 make census
-python3 tools/workbench.py check global 8004DBF0 8004DFF0 src/actor_separation.c --dir build/check-4db
-python3 tools/workbench.py check global 8004E058 8004E0BC src/actor_separation.c --dir build/check-4e0
+python3 tools/workbench.py check global 8004DBF0 8004DFF0 src/n64/resident/combat/actor_separation.c --dir build/check-4db
+python3 tools/workbench.py check global 8004E058 8004E0BC src/n64/resident/combat/actor_separation.c --dir build/check-4e0
 ```

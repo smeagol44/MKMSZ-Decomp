@@ -245,9 +245,9 @@ gameplay equivalence at a given rate, are unverified.
 
 | Step | N64 | PS1 |
 |---|---|---|
-| Retrace source | `osViSetEvent(…, 3, 1)`: one message per retrace. PAL uses a 16,666 µs timer ([display_setup.c](../src/display_setup.c)). | `VSyncCallback(80032760)`, named by its PsyQ signature. |
+| Retrace source | `osViSetEvent(…, 3, 1)`: one message per retrace. PAL uses a 16,666 µs timer ([display_setup.c](../src/n64/resident/render/display_setup.c)). | `VSyncCallback(80032760)`, named by its PsyQ signature. |
 | Retrace callback | `retrace_input` 80015950 increments the counter of retraces since the last dispatch (call it *extra*). | 80032760 increments the same counter. |
-| Frame loop | Draw, then spin until extra ≥ 2 ([frame_loop.c](../src/frame_loop.c)). | VSync(0), then spin until extra ≥ 2. |
+| Frame loop | Draw, then spin until extra ≥ 2 ([frame_loop.c](../src/n64/resident/runtime/frame_loop.c)). | VSync(0), then spin until extra ≥ 2. |
 | Draw gate | Drawing and the spin are skipped when the draw flag is clear (80014238). | Same branch (8003108C). |
 | Dispatcher | Subtracts extra+1 from each controller's s16 wait and wakes those at ≤ 0. | Same, plus a GetRCnt(RCntCNT1) sample around each controller (see below). |
 | Restricted modes (≥ 3) | Only class 0x4xx controllers count, by 1, and they wake on the exact transition to 0. | Same. |

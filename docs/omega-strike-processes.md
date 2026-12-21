@@ -44,8 +44,8 @@ the one-tick wait, placing the increment in the original branch slot.
 
 ```sh
 make census
-python3 tools/workbench.py check global 8003354C 80033880 src/uppercut.c --dir build/check-3354C
-python3 tools/workbench.py check global 80035D34 80035F38 src/life_transition.c --dir build/check-35D34
-python3 tools/workbench.py check global 8003DB74 8003DE58 src/rising_strike.c --dir build/check-3DB74
-python3 tools/workbench.py check global 8003DA84 8003DB74 src/segment_wp_8003da84.c --dir build/check-3DA84
+python3 tools/workbench.py check global 8003354C 80033880 src/n64/resident/combat/uppercut.c --dir build/check-3354C
+python3 tools/workbench.py check global 80035D34 80035F38 src/n64/resident/unclassified/8003/life_transition.c --dir build/check-35D34
+python3 tools/workbench.py check global 8003DB74 8003DE58 src/n64/resident/combat/rising_strike.c --dir build/check-3DB74
+python3 tools/workbench.py check global 8003DA84 8003DB74 src/n64/resident/unclassified/8003/segment_wp_8003da84.c --dir build/check-3DA84
 ```

@@ -69,7 +69,7 @@ All addresses below are hex in the respective resident image. The
 [canonical registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 and [script notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
 identify the N64 selector, interpreter and file 87. Compare the matched
-[N64 manager](../src/manager.c) and [extent helpers](../src/actors.c).
+[N64 manager](../src/n64/resident/inventory/manager.c) and [extent helpers](../src/n64/resident/mixed/actors.c).
 The PS1 sites come from its own manager, dispatcher and actor path.
 
 | Observation | N64 | PS1 |

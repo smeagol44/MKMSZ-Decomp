@@ -19,23 +19,23 @@ between two new entries keeps its separate ownership.
 ## From the frame loop to SI
 
 [Omega IX](omega9-actors.md) left 800019C8 partial pending evidence
-about its callee. The [frame loop](../src/frame_loop.c) calls it after
+about its callee. The [frame loop](../src/n64/resident/runtime/frame_loop.c) calls it after
 controller dispatch and before optional contact updates. The wrapper
-passes queue 802E72A8 to [pad_begin_read](../src/io_8008B220.c) and
+passes queue 802E72A8 to [pad_begin_read](../src/n64/resident/platform/io_8008B220.c) and
 ignores its return, as does the poll path after consuming a sample.
 The 40-byte wrapper is now called pad_request_sample and retains its
 existing digest.
 
 The read starter serializes access to SI. Unless the previous command
 at 802C0FE8 is already 1, it packs a poll, submits a direction-one
-[transfer](../src/io_80093240.c) and waits for a queue message even
+[transfer](../src/n64/resident/platform/io_80093240.c) and waits for a queue message even
 if submission returned an error. It then fills the buffer backwards with
 sixteen **words** of value 255, zeros word fifteen and requests a
 direction-zero transfer. It sets the command to 1 even on failure,
 releases access and returns that read result. There is no wait for
 the read inside this routine.
 
-[PadPif](../src/pad_pif.h) overlays the sixteen words at 800C1200 with
+[PadPif](../src/n64/include/pad_pif.h) overlays the sixteen words at 800C1200 with
 eight-byte records. A poll starts with FF 01 04 01 and a status query
 with FF 01 03 then its command (zero at both observed calls). Each
 reserves four FF bytes. The packers append FE after the last port and
@@ -61,7 +61,7 @@ The submission at 8008ADF8–8008AE00 stores its address at +4 through
 the current pointer from 800A9320 at 8008B0AC and exchanges the two
 at 8008B0BC and 8008B0CC. It copies 48 bytes from the new current
 context back into the next one, which can obscure the distinction
-in snapshots. The [getter](../src/io_8008A850.c) reads +4 through
+in snapshots. The [getter](../src/n64/resident/platform/io_8008A850.c) reads +4 through
 800A9320 while interrupts are disabled and restores the prior enable
 bit. The frame tick compares the returned address against two slots.
 The earlier vi_get_context at 80093130 returns the pointer itself.

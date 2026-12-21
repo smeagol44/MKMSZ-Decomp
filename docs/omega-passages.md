@@ -30,7 +30,7 @@ a pickup pointer in this process. Updating the record before the local
 distance resolved both remaining scheduling differences.
 
 ```sh
-python3 tools/workbench.py check overlay_prison 802ECE30 802ED4C8 src/prison_passage.c --name overlay_prison_func_802ECE30 --dir build/check-prison-passage
+python3 tools/workbench.py check overlay_prison 802ECE30 802ED4C8 src/n64/overlays/prison/prison_passage.c --name overlay_prison_func_802ECE30 --dir build/check-prison-passage
 ```
 
 ## Bridge 802F02F8–802F053C (580 bytes)
@@ -47,7 +47,7 @@ addition preserve 32-bit wrapping. The first iteration precedes
 the wait and the frame-8 and frame-23 sound uses the current X.
 
 ```sh
-python3 tools/workbench.py check overlay_bridge 802F02F8 802F053C src/bridge_approach.c --dir build/check-bridge-approach
+python3 tools/workbench.py check overlay_bridge 802F02F8 802F053C src/n64/overlays/bridge/bridge_approach.c --dir build/check-bridge-approach
 ```
 
 ## Bridge 802EEAE0–802EF178 (1,688 bytes)
@@ -76,7 +76,7 @@ the original. A do-while-zero wrapper changed loop optimization.
 The temporary absolute distance before the 512-unit test also matters.
 
 ```sh
-python3 tools/workbench.py check overlay_bridge 802EEAE0 802EF178 src/bridge_region_frames.c --dir build/check-bridge-region-frames
+python3 tools/workbench.py check overlay_bridge 802EEAE0 802EF178 src/n64/overlays/bridge/bridge_region_frames.c --dir build/check-bridge-region-frames
 ```
 
 ## Bridge 802F088C–802F0ACC (576) and 802F059C–802F079C (512)
@@ -98,8 +98,8 @@ the player stays in action 502 hex. Its interrupt path zeros the timer
 and breaks before the wait.
 
 ```sh
-python3 tools/workbench.py check overlay_bridge 802F088C 802F0ACC src/bridge_action_start.c --dir build/check-bridge-start
-python3 tools/workbench.py check overlay_bridge 802F059C 802F079C src/bridge_action_cycle.c --dir build/check-bridge-cycle
+python3 tools/workbench.py check overlay_bridge 802F088C 802F0ACC src/n64/overlays/bridge/bridge_action_start.c --dir build/check-bridge-start
+python3 tools/workbench.py check overlay_bridge 802F059C 802F079C src/n64/overlays/bridge/bridge_action_cycle.c --dir build/check-bridge-cycle
 ```
 
 ## Bridge 802F0ACC–802F0D08 (572 bytes)
@@ -117,7 +117,7 @@ global 8006D694. The animation scratch area is rewound after the
 in 802ED554. No clone return is consumed.
 
 ```sh
-python3 tools/workbench.py check overlay_bridge 802F0ACC 802F0D08 src/bridge_action_end.c --name bridge_802F0ACC --dir build/check-bridge-end
+python3 tools/workbench.py check overlay_bridge 802F0ACC 802F0D08 src/n64/overlays/bridge/bridge_action_end.c --name bridge_802F0ACC --dir build/check-bridge-end
 ```
 
 ## Bridge 802F18E0–802F1B00 (544 bytes)
@@ -141,7 +141,7 @@ allows the final step past a limit. Keeping the actor pointer and X
 live from the selected branch removed a redundant pointer reload.
 
 ```sh
-python3 tools/workbench.py check overlay_bridge 802F18E0 802F1B00 src/bridge_recoil.c --dir build/check-bridge-recoil
+python3 tools/workbench.py check overlay_bridge 802F18E0 802F1B00 src/n64/overlays/bridge/bridge_recoil.c --dir build/check-bridge-recoil
 ```
 
 ## Temple 802EE650–802EE9B8 (872 bytes)
@@ -166,7 +166,7 @@ The manager uses the Temple pickup table with count 7 or 4 by
 signed difficulty. No clone return is dereferenced.
 
 ```sh
-python3 tools/workbench.py check overlay_temple 802EE650 802EE9B8 src/temple_setup.c --dir build/check-temple-setup
+python3 tools/workbench.py check overlay_temple 802EE650 802EE9B8 src/n64/overlays/temple/temple_setup.c --dir build/check-temple-setup
 ```
 
 ## Prison 802EDBAC–802EE048 (1,180 bytes)
@@ -192,5 +192,5 @@ stock load sequences. Pickup count is ten and selectors 5 through
 the unsigned halfword load at the end.
 
 ```sh
-python3 tools/workbench.py check overlay_prison 802EDBAC 802EE048 src/prison_setup.c --dir build/check-prison-setup
+python3 tools/workbench.py check overlay_prison 802EDBAC 802EE048 src/n64/overlays/prison/prison_setup.c --dir build/check-prison-setup
 ```

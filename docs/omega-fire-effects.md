@@ -33,6 +33,6 @@ the `tools/workpkg.py` rules. Compared the full range up to the next
 established entry. Rechecked setup with the shared view as well.
 
 ```sh
-python3 tools/workbench.py check overlay_fire 802F08CC 802F0EBC src/fire_omega_802f08cc.c --dir build/check-802F08CC
-python3 tools/workbench.py check overlay_fire 802ECE30 802ED448 src/fire_omega_802ece30.c --name overlay_fire_func_802ECE30 --dir build/check-802ECE30
+python3 tools/workbench.py check overlay_fire 802F08CC 802F0EBC src/n64/overlays/fire/fire_omega_802f08cc.c --dir build/check-802F08CC
+python3 tools/workbench.py check overlay_fire 802ECE30 802ED448 src/n64/overlays/fire/fire_omega_802ece30.c --name overlay_fire_func_802ECE30 --dir build/check-802ECE30
 ```

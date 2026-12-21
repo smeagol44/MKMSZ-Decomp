@@ -23,8 +23,8 @@ All five targets used GCC 2.7.2 -O2 and the existing placement catalog. Only 800
 
 The loop reads the next slot before checking the count. On the last iteration it reads two bytes at the exclusive decoded end plus 8 and discards the value. **A standalone buffer of exactly the decoded size cannot support this read.** The stock streams have no extra record.
 
-* For packages 2A, 33, 38, 3F, 4C, 58, 63 and 72, the decoded length is 4 modulo 8. The allocator in `src/arena.c` rounds up by four bytes and writes an eight-byte backlink there. The final halfword lies inside that backlink.
-* For 78, 7D and 84, the decoded end is already aligned. Stage setup in `src/stage_start.c` immediately allocates and loads package 87 after the backlink. The read lands in its first two bytes.
+* For packages 2A, 33, 38, 3F, 4C, 58, 63 and 72, the decoded length is 4 modulo 8. The allocator in `src/n64/resident/world/arena.c` rounds up by four bytes and writes an eight-byte backlink there. The final halfword lies inside that backlink.
+* For 78, 7D and 84, the decoded end is already aligned. Stage setup in `src/n64/resident/world/stage_start.c` immediately allocates and loads package 87 after the backlink. The read lands in its first two bytes.
 * Packages 46 and 6D have zero records and the count guard skips them. The only unguarded call, at 8006FB3C, uses package 58 with three records.
 
 See the [reproducible package walk](https://github.com/smeagol44/MKMSZ-Decomp/pull/54#issuecomment-7809352622). Recheck the backing storage if the allocator or load order changes.

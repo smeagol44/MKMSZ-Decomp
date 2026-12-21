@@ -66,7 +66,7 @@ def cpu_units():
 
 
 def c_files(root=ROOT):
-    files = sorted((root / "src").glob("*.c"))
+    files = sorted((root / "src").rglob("*.c"))
     if not files:
         raise CensusError(f"no C sources under {root / 'src'}")
     return files

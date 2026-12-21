@@ -2,7 +2,7 @@
 
 ## Independent boundary evidence
 
-The [N64 implementation](../src/contact_effects.c) matches 752 bytes at
+The [N64 implementation](../src/n64/resident/combat/contact_effects.c) matches 752 bytes at
 8004FA74. The name describes observed operations. **No gameplay caller
 is known.** The `after_return` census hint alone would be insufficient.
 This review follows the [cross-build precedent](omega7-paired.md)
@@ -96,10 +96,10 @@ avoids carrying those constants across calls in saved registers.
 
 ## What the motion query sees
 
-[8002B690](../src/segment_wp_8002b690.c) maps current-controller +6B2
+[8002B690](../src/n64/resident/actors/segment_wp_8002b690.c) maps current-controller +6B2
 to 0x4000 for clear and 0x8000 for active. Both values are nonzero.
 The [canonical field notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
-and [motion loop](../src/reaction_motion.c) show why the field is a
+and [motion loop](../src/n64/resident/actors/reaction_motion.c) show why the field is a
 progress marker. It can count iterations. Other routines also set
 it directly. Treating this as a test of Y versus the floor would
 change the contract.
@@ -115,7 +115,7 @@ saved context address, controller +8, into the same query. This
 distinction also matters for the subsequent motion clear, which does
 consume that address.
 
-The [shared o32 view](../src/motion_status.h) accepts an unused address.
+The [shared o32 view](../src/n64/include/motion_status.h) accepts an unused address.
 It records how the current callers supply a0 and eliminates incompatible
 actor and no-argument declarations. The original source signature is
 unknown. The contact probe supplies an actor, context or zero with each

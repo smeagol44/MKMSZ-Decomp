@@ -36,7 +36,7 @@ No debug symbol is assigned to the game's C implementation.
 
 The boot prefix at 800012EC through 80001390 yields 26 slots, 40
 tracks and 16 indices per slot. The sizes follow the distinct
-[allocation loops](../src/audio_8007E31C.c). The setup at 80083694
+[allocation loops](../src/n64/resident/audio/8007e/audio_8007E31C.c). The setup at 80083694
 has two problems even with a caller-supplied buffer.
 
 * Its first search uses the low byte of the **track** count at

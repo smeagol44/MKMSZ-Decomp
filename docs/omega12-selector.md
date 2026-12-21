@@ -15,10 +15,10 @@ numbers and counts are decimal.
 
 ## What preserves the domain
 
-1. Pool initialization links records. [Allocation](../src/controller.c)
+1. Pool initialization links records. [Allocation](../src/n64/resident/mixed/controller.c)
    clears `+6DC` on **every successful pop**, including reuse. The
    copied actor, stream and argument words exclude the request. The
-   [fighter startup](../src/process_launch.c) clears it again before
+   [fighter startup](../src/n64/resident/mixed/process_launch.c) clears it again before
    resuming the player process. Releasing a record alone leaves the
    halfword untouched.
 2. [Direct branch analysis](../tools/selector_contract.py) over 202,871
@@ -27,7 +27,7 @@ numbers and counts are decimal.
    annulled fallthroughs, and respects call clobbers. This recovers
    **both** 20 and 21 at `80053B70` and 22 across the Earth loop at
    `802EF684`. The only variable source outside those constant sets is
-   the load at `80015728` used by [input history](../src/input_history.c).
+   the load at `80015728` used by [input history](../src/n64/resident/platform/input_history.c).
 3. All 97 direct map calls supply one of the six bases, and all 34
    direct history calls supply an ID from 0 to 11. The ROM tables and
    constant stores together allow 0–18 and 20–24. This is a superset
@@ -39,7 +39,7 @@ numbers and counts are decimal.
    map or vector ranges. The two map cells are written at `8002B070`
    and `8002B080`. Wind `802F1C48` also stores at displacement `1C08`,
    but relative to `*800C2568`, [floor record](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468c31f58911ebf3b47762cfb7ac0b5579c1/wiki/Data-Structures-and-Encodings.md)
-   39 in [SYNC](../src/wind_b.c). All five `addiu +638` controller
+   39 in [SYNC](../src/n64/overlays/wind/wind_b.c). All five `addiu +638` controller
    fills write `[638,6D8)`, stopping before the type and request.
 5. On the indexed path `80028F94` clears the field **after** the
    unsigned load. The jump uses the saved value. The global gate wins
@@ -65,15 +65,15 @@ writer, and checks the exact vector word read and the clear.
 
 | Scope and reference | What the selected path does |
 |---|---|
-| Global `8006F0C0`, Bridge `802F119C` | After [damage](../src/segment_wp_8002e1fc.c) returns `8000`, install `80028F3C` if `+6B2` is zero, otherwise `80053410`. |
-| Fire `802EFD78`, `802EFF70`, `802F00E4`, `802F0258` | Same decision for the [center and three jets](../src/fire_contact.c). The six damage tests include the real damage call, both alternatives and the installer. |
+| Global `8006F0C0`, Bridge `802F119C` | After [damage](../src/n64/resident/combat/segment_wp_8002e1fc.c) returns `8000`, install `80028F3C` if `+6B2` is zero, otherwise `80053410`. |
+| Fire `802EFD78`, `802EFF70`, `802F00E4`, `802F0258` | Same decision for the [center and three jets](../src/n64/overlays/fire/fire_contact.c). The six damage tests include the real damage call, both alternatives and the installer. |
 | Fire `802EE91C` | A nonzero `+654` and clear bit `4000` at `+6BC` permit a decrement. Reaching zero installs the player entry directly. |
-| Wind `802EDC38` | [Restart the current process](../src/wind_wp_802eda98.c) immediately through `8007CB84`. The test begins after the preceding animation helper. |
+| Wind `802EDC38` | [Restart the current process](../src/n64/overlays/wind/wind_wp_802eda98.c) immediately through `8007CB84`. The test begins after the preceding animation helper. |
 | Fire `802EE790` | **Normally unreachable continuation.** The isolated suffix preserves the request. The preceding stage change exits the process. |
 
-The last distinction matters. [Fire event](../src/fire_event.c)
+The last distinction matters. [Fire event](../src/n64/overlays/fire/fire_event.c)
 subtype 2 sets the current argument to zero, calls `80035F38` at
-`802EE77C` and reaches [stage dispatch](../src/stage_dispatch.c)
+`802EE77C` and reaches [stage dispatch](../src/n64/resident/world/stage_dispatch.c)
 through `80035FA8`. All ordinary exits go through `80028564` at
 `800162E8`, restoring scheduler context or spinning on a missing
 predecessor. The fallthrough installer belongs to the compiled text

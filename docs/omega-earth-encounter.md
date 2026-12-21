@@ -32,9 +32,9 @@ controller, player and encounter actor are inputs supplied by this scene.
 
 ```sh
 make census
-python3 tools/workbench.py check global 8006A9C8 8006AC7C src/earth_encounter.c --dir build/omega/8006A9C8
-python3 tools/workbench.py check global 80064AA4 80064AAC src/stubs.c --dir build/omega/80064AA4
-python3 tools/workbench.py check global 80064ABC 80064AC4 src/stubs.c --dir build/omega/80064ABC
+python3 tools/workbench.py check global 8006A9C8 8006AC7C src/n64/resident/unclassified/8006/earth_encounter.c --dir build/omega/8006A9C8
+python3 tools/workbench.py check global 80064AA4 80064AAC src/n64/multi_scope/stubs.c --dir build/omega/80064AA4
+python3 tools/workbench.py check global 80064ABC 80064AC4 src/n64/multi_scope/stubs.c --dir build/omega/80064ABC
 ```
 
 Clean workbench and manifest-driven relocation matched at GCC `-O2`.
@@ -84,8 +84,8 @@ shared bytes or external transfers to their interiors in the same census.
   matched at `-O2`.
 
 ```sh
-python3 tools/workbench.py check global 80068DC4 80069164 src/earth_attack.c --dir build/omega/80068DC4
-python3 tools/workbench.py check global 80069164 80069408 src/earth_attack.c --dir build/omega/80069164
+python3 tools/workbench.py check global 80068DC4 80069164 src/n64/resident/combat/earth_attack.c --dir build/omega/80068DC4
+python3 tools/workbench.py check global 80069164 80069408 src/n64/resident/combat/earth_attack.c --dir build/omega/80069164
 ```
 
 ## Grab and release
@@ -115,7 +115,7 @@ to its interior in the baseline census.
   register value is assumed and the binding emits no inline instructions.
 
 ```sh
-python3 tools/workbench.py check global 80069A20 80069DBC src/earth_grab.c --dir build/omega/80069A20
+python3 tools/workbench.py check global 80069A20 80069DBC src/n64/resident/unclassified/8006/earth_grab.c --dir build/omega/80069A20
 ```
 
 Clean workbench and normal manifest relocation matched at GCC `-O2`.

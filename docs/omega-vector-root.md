@@ -23,6 +23,6 @@ the statement boundary retains the original hazard nop before multu.
 
 ```sh
 make census
-python3 tools/workbench.py check global 80037944 80037A24 src/vector_root.c --debug --dir build/check-37944
+python3 tools/workbench.py check global 80037944 80037A24 src/n64/resident/math/vector_root.c --debug --dir build/check-37944
 python3 tools/trial.py "$ROM" vector_root
 ```

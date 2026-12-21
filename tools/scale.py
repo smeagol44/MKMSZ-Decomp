@@ -13,6 +13,8 @@ from importlib.metadata import version
 from multiprocessing import Pool
 from pathlib import Path
 
+from source_tree import source as unit_source
+
 import native
 from batch import expand, generate
 from benchmark import variants, recover, SIGNATURES
@@ -31,7 +33,7 @@ def signatures():
     for r in native.records():
         if r["status"] != "match" or r["scope"] != "global":
             continue
-        text = Path("src", r["unit"] + ".c").read_text()
+        text = unit_source(r["unit"]).read_text()
         name = r["name"]
         decl = re.search(r"^([\w *]+\b" + name + r"\([^()]*\))\s*\{", text, re.M)
         if not decl:
@@ -185,7 +187,7 @@ def search(job):
         def seeds():
             if not rc:
                 yield "raw", raw, "", ""
-            for v in variants(folder, asm, "src/actors.h"):
+            for v in variants(folder, asm, "src/n64/include/actors.h"):
                 if v[0] != "repair" or not rc:
                     yield v
 
@@ -288,7 +290,7 @@ def main():
     ]
     paths.extend(
         [
-            Path("src/actors.h"),
+            Path("src/n64/include/actors.h"),
             Path("config/symbols.ld"),
             native.GCC / "cc1",
             native.GCC / "as",

@@ -165,11 +165,11 @@ class EvidenceTests(unittest.TestCase):
         self.assertFalse(list(external(code, Region(0, 16, "binary", "test"))))
 
     def test_register_experiment(self):
-        source = Path("src/special.c").read_text()
+        source = Path("src/n64/multi_scope/special.c").read_text()
         self.assertEqual(unpin(source, 15), source)
         self.assertNotIn("__asm__", unpin(source, 0))
         self.assertEqual(unpin(source, 3).count("__asm__"), 2)
-        self.assertNotIn("__asm__", Path("src/resources.c").read_text())
+        self.assertNotIn("__asm__", Path("src/n64/resident/render/resources.c").read_text())
 
     def test_disjoint_units(self):
         groups = list(

@@ -27,7 +27,7 @@ from this evidence.
 
 The Trilogy N64 ELF in `MKTRILOGY_source_N64.tar.gz` provides a
 specific control-flow and neighborhood comparison for the last two
-[projectile predicates](../src/projectile_tests.c). To inspect it
+[projectile predicates](../src/n64/resident/combat/projectile_tests.c). To inspect it
 locally, set TRILOGY_ELF to the private `MKTRIL~1/MAKE/MKTRIL~1`.
 
 ```sh
@@ -65,7 +65,7 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
 
 ## Projection and controller contracts
 
-* The [integer transform](../src/split_vector.c) occupies a distinct
+* The [integer transform](../src/n64/resident/math/split_vector.c) occupies a distinct
   frame between another three-word transform and actor list removal.
   Its N64 predecessor uses floating point. PS1 uses integer arithmetic
   there. The new pair is distinctive in both versions. It computes
@@ -82,9 +82,9 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
   full-word quotients disrupted register allocation. A short quotient
   and an inline dot helper left three missing nops. The macro preserves
   the desired scheduling with the same arithmetic.
-* A record walk with stride 0xB8 precedes the [X projection](../src/axis_value.c)
-  and its [transposed sibling](../src/segment_wp_80027e90.c). Both
-  use the existing debug scheduler profile. The [range checks](../src/axis_tests.c)
+* A record walk with stride 0xB8 precedes the [X projection](../src/n64/resident/math/axis_value.c)
+  and its [transposed sibling](../src/n64/resident/math/segment_wp_80027e90.c). Both
+  use the existing debug scheduler profile. The [range checks](../src/n64/resident/math/axis_tests.c)
   follow, then the three sorting calls. Preserve wrapped products
   and signed shifts. Only the range checks use absolute displacement.
   If the magnitude of the product has low 12 bits at least 0x800,
@@ -92,7 +92,7 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
   A negative result can therefore fall below the mathematical floor.
   Both bounds are inclusive, with the upper one passed at sp+0x10.
   N64 evaluates both comparisons. PS1 branches on the first failure.
-* The [corner writer](../src/quad_offsets.c) is adjacent to a layer-2
+* The [corner writer](../src/n64/resident/math/quad_offsets.c) is adjacent to a layer-2
   allocation sequence in each build. The eight byte stores at +0C,
   +0D and three further pairs at stride 12 distinguish this from
   the preceding list sort on N64 and extra PS1 clipping code. Reversed
@@ -100,7 +100,7 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
   When clamped to zero, the span also drops by one. An endpoint at
   or beyond 256 causes **one** further decrement, even if the resulting
   byte wraps. The local view describes only the touched fields.
-* The [stepping body](../src/step_controller.c) is the middle of
+* The [stepping body](../src/n64/resident/unclassified/8003/step_controller.c) is the middle of
   three 0x28-byte frames starting at 8003ABF8, 8003ACB0 and 8003AD68
   on N64 and 80056B38, 80056BF8 and 80056CB8 on PS1. The first
   adjusts +6F8. The others adjust +6FC in opposite orders. PS1 uses

@@ -23,5 +23,5 @@ bytes. The next routine starts at 802EDA98.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802ED7A0 802EDA98 src/wind_encounter.c
+python3 tools/workbench.py check overlay_wind 802ED7A0 802EDA98 src/n64/overlays/wind/wind_encounter.c
 ```

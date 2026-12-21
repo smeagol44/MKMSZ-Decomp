@@ -1,6 +1,6 @@
 # Omega XII — Raw quads on the controller stack
 
-The two [builders](../src/model_effects.c) address part of the
+The two [builders](../src/n64/resident/render/model_effects.c) address part of the
 [Omega X effects hold](omega10-effects.md). Both names describe the
 geometry in the model's local coordinates. The placement, ownership
 and exact stores are established. Neither actor availability in live
@@ -8,8 +8,8 @@ play nor a particular outcome of a low access is established.
 
 ## Inputs and lifetime
 
-At 80043EB0 and 80044964, the [projectile](../src/armed_projectile.c)
-and [paired launcher](../src/segment_wp_80044964.c) pass the entry
+At 80043EB0 and 80044964, the [projectile](../src/n64/resident/combat/armed_projectile.c)
+and [paired launcher](../src/n64/resident/actors/segment_wp_80044964.c) pass the entry
 addresses to the class 15 hex clone allocator, with a wait between
 requests. The three consecutive inherited words at controller +6F4,
 +6F8 and +6FC are signed XYZ shifted right by eight. Here +6F8 carries
@@ -20,7 +20,7 @@ signed iteration count (802E8224) before acquiring a palette. It reads
 the starting radius (802909E8) after successful acquisition. Other
 controllers can change these globals before entry.
 
-[Earth 802EDC34](../src/earth_wp_802edc34.c) also calls 80061220
+[Earth 802EDC34](../src/n64/overlays/earth/earth_wp_802edc34.c) also calls 80061220
 directly. Its Y value minus 0x8000 is stored in +6F8. The callee consumes
 no incoming argument register. Removing the old extra argument preserves
 all 132 Earth bytes. This route starts at zero radius, adds 15 and
@@ -30,7 +30,7 @@ uses radius 128, step −8, blue step 4 and six iterations.
 The XZ builder at 80060E68 and XY builder at 80061220 split two faces
 at X zero, with different winding and UV order. Each has four RGB
 triples per face. Only corner zero gets byte 3 set to 0x3E. See the
-[renderer](../src/model_quads.c) for the separate alpha source, the
+[renderer](../src/n64/resident/render/model_quads.c) for the separate alpha source, the
 four packed UV halfwords and consumption of the low byte at descriptor
 +39. Both constructors set bits 0x60 of the texture 600 flags
 (802E83F0 + 600 × 16), install palette index minus 128 and write a
@@ -84,7 +84,7 @@ consumer on the first builder's live frame.
 
 ## The 64-piece relative remains an experiment
 
-For 80061700 the [reaction launcher](../src/launch_reactions.c) provides
+For 80061700 the [reaction launcher](../src/n64/resident/combat/launch_reactions.c) provides
 an owner controller in the clone's +714 word. It can immediately reuse
 the parent's word. The child reads its own copy, clears the owner's
 +654 halfword for kinds other than 11 **before** checking 800A1620,

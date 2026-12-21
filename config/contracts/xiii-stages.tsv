@@ -1,27 +1,27 @@
 kind	identifier	source	evidence	contract
-signature	fire_scan_opponent_walls	src/fire_wall_contact.c	docs/omega13-stages.md	No-argument class 0x23 entry passed at Fire 802ED39C. Reads the class 2 actor and shares the wall box via six inherited words.
-signature	controller_apply_damage	src/segment_wp_8002e1fc.c	tools/trace_damage.py	Controller and in-out unsigned halfword pointer in a0 and a1. Returns integer 0x8000 or 0x4000 in v0. Mutations persist even when the caller ignores the return.
-type	Block	src/scene_block.h	docs/omega13-stages.md	First counted list of Fire file 3A at 802E729C with 60-byte stride. Resident solid collision and the Fire wall scan share this record.
-field	Block.x	src/scene_block.h	src/stage_collision.c	Word +0 is the horizontal center in whole units. Solid contact expands by half the width and Fire hazard contact by 42.
-field	Block.y	src/scene_block.h	src/stage_collision.c	Word +4 is the bottom in whole units. Subtract height to obtain the solid top.
-field	Block.z	src/scene_block.h	src/stage_collision.c	Word +8 centers the solid depth test. Fire wall hazard overlap omits this test.
-field	Block.width	src/scene_block.h	src/stage_collision.c	Word +0C halves by arithmetic shift and supplies both horizontal and depth offsets.
-field	Block.height	src/scene_block.h	src/stage_collision.c	Word +10 extends upward from the bottom Y in resident solid collision.
-field	Controller.field6BE	src/actors.h	tools/trace_fire_walls.py	Halfword at +6BE receives mask 4 after the reaction entry and stack are replaced. The previous +6B2 value survives.
-signature	reaction_delayed_stumble	src/segment_wp_80051280.c	tools/trace_fire_walls.py	Installed as a no-argument top-level callback in the victim controller. Uses current actor render bit 0x10 after the eight-tick wait.
-signature	reaction_airborne_launch	src/segment_8005.c	tools/trace_fire_walls.py	No-argument reaction callback for partial vertical overlap at the Fire wall. Passes the current actor to 800321D0.
-signature	fire_scan_player_jets	src/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x24 entry at 802ED3AC. Uses the player globals and consumes the initial s0 burst phase.
-signature	fire_scan_opponent_jets	src/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x25 entry at 802ED3BC. Scans class 2 and consumes the initial s1 burst phase.
-field	Actor.field14	src/actors.h	tools/trace_fire_walls.py	Live horizontal velocity word +14 receives the same signed bits as +58 from 8002B1EC after a stumble.
-signature	earth_player_near_lift_y	src/earth_wp_802ef288.c	tools/trace_earth_lift.py	No arguments. Returns a Boolean in v0 from player Y and floor 11 Y. Calls from resident code depend on the active overlay.
-signature	earth_check_boss_lift_contact	src/segment_wp_800664c0.c	tools/trace_earth_lift.py	No arguments. Returns one after installing the boss reaction or zero if inactive or outside the lift test.
-signature	earth_boss_lift_reaction	src/segment_wp_8006afa4.c	tools/trace_earth_lift.py	Installed entry receives the boss controller as current. Applies base damage 20 and can restart without a conventional return.
-signature	earth_boss_apply_damage	src/segment_wp_8006ac7c.c	tools/trace_earth_lift.py	One signed word base amount. No return value used. A lethal hit inside the boss controller can transfer directly to the encounter finish.
-type	EarthRegion	src/earth_regions.h	docs/omega13-stages.md	Earth table at 80111FF8. Stride 72 shared by the stage initializer, two lift processes, wall spikes and resident contact.
-field	EarthRegion.x	src/earth_regions.h	tools/trace_earth_lift.py	Word +2C sets the horizontal center of the Earth boss lift check in whole units.
-field	EarthRegion.y	src/earth_regions.h	tools/trace_earth_lift.py	Word +30. Earth setup saves the initial region DD value for the lift and displaces it with DE through E0.
-field	EarthRegion.frame	src/earth_regions.h	src/earth_first_lift.c	Word +44 is cleared on region 390 before the first advance. The later lift clears the corresponding word on region 40A before reversing from 390.
-field	RecordB8.field4	src/trigger_switch.h	tools/trace_earth_lift.py	Floor Y at +4. Earth floor 11 moves with regions DD through E0 and supplies the proximity test to the lift and resident decisions.
-signature	draw_set_brightness	src/segment_wp_800615d8.c	tools/trace_stage_handoff.py	Low halfword of a0 copied to 577 entries. Callers consume no return.
-signature	transition_to_mapped_stage	src/segment_wp_80035fc0.c	tools/trace_stage_handoff.py	Controller entry without register arguments. Inherited +6F4 selects the optional fade.
-signature	dispatch_stage_loader	src/stage_dispatch.c	tools/trace_stage_handoff.py	No register argument required. The selected stage is global. Ends through the controller exit boundary.
+signature	fire_scan_opponent_walls	src/n64/overlays/fire/fire_wall_contact.c	docs/omega13-stages.md	No-argument class 0x23 entry passed at Fire 802ED39C. Reads the class 2 actor and shares the wall box via six inherited words.
+signature	controller_apply_damage	src/n64/resident/combat/segment_wp_8002e1fc.c	tools/trace_damage.py	Controller and in-out unsigned halfword pointer in a0 and a1. Returns integer 0x8000 or 0x4000 in v0. Mutations persist even when the caller ignores the return.
+type	Block	src/n64/include/scene_block.h	docs/omega13-stages.md	First counted list of Fire file 3A at 802E729C with 60-byte stride. Resident solid collision and the Fire wall scan share this record.
+field	Block.x	src/n64/include/scene_block.h	src/n64/resident/combat/stage_collision.c	Word +0 is the horizontal center in whole units. Solid contact expands by half the width and Fire hazard contact by 42.
+field	Block.y	src/n64/include/scene_block.h	src/n64/resident/combat/stage_collision.c	Word +4 is the bottom in whole units. Subtract height to obtain the solid top.
+field	Block.z	src/n64/include/scene_block.h	src/n64/resident/combat/stage_collision.c	Word +8 centers the solid depth test. Fire wall hazard overlap omits this test.
+field	Block.width	src/n64/include/scene_block.h	src/n64/resident/combat/stage_collision.c	Word +0C halves by arithmetic shift and supplies both horizontal and depth offsets.
+field	Block.height	src/n64/include/scene_block.h	src/n64/resident/combat/stage_collision.c	Word +10 extends upward from the bottom Y in resident solid collision.
+field	Controller.field6BE	src/n64/include/actors.h	tools/trace_fire_walls.py	Halfword at +6BE receives mask 4 after the reaction entry and stack are replaced. The previous +6B2 value survives.
+signature	reaction_delayed_stumble	src/n64/resident/combat/segment_wp_80051280.c	tools/trace_fire_walls.py	Installed as a no-argument top-level callback in the victim controller. Uses current actor render bit 0x10 after the eight-tick wait.
+signature	reaction_airborne_launch	src/n64/resident/mixed/segment_8005.c	tools/trace_fire_walls.py	No-argument reaction callback for partial vertical overlap at the Fire wall. Passes the current actor to 800321D0.
+signature	fire_scan_player_jets	src/n64/overlays/fire/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x24 entry at 802ED3AC. Uses the player globals and consumes the initial s0 burst phase.
+signature	fire_scan_opponent_jets	src/n64/overlays/fire/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x25 entry at 802ED3BC. Scans class 2 and consumes the initial s1 burst phase.
+field	Actor.field14	src/n64/include/actors.h	tools/trace_fire_walls.py	Live horizontal velocity word +14 receives the same signed bits as +58 from 8002B1EC after a stumble.
+signature	earth_player_near_lift_y	src/n64/overlays/earth/earth_wp_802ef288.c	tools/trace_earth_lift.py	No arguments. Returns a Boolean in v0 from player Y and floor 11 Y. Calls from resident code depend on the active overlay.
+signature	earth_check_boss_lift_contact	src/n64/resident/world/segment_wp_800664c0.c	tools/trace_earth_lift.py	No arguments. Returns one after installing the boss reaction or zero if inactive or outside the lift test.
+signature	earth_boss_lift_reaction	src/n64/resident/combat/segment_wp_8006afa4.c	tools/trace_earth_lift.py	Installed entry receives the boss controller as current. Applies base damage 20 and can restart without a conventional return.
+signature	earth_boss_apply_damage	src/n64/resident/combat/segment_wp_8006ac7c.c	tools/trace_earth_lift.py	One signed word base amount. No return value used. A lethal hit inside the boss controller can transfer directly to the encounter finish.
+type	EarthRegion	src/n64/include/earth_regions.h	docs/omega13-stages.md	Earth table at 80111FF8. Stride 72 shared by the stage initializer, two lift processes, wall spikes and resident contact.
+field	EarthRegion.x	src/n64/include/earth_regions.h	tools/trace_earth_lift.py	Word +2C sets the horizontal center of the Earth boss lift check in whole units.
+field	EarthRegion.y	src/n64/include/earth_regions.h	tools/trace_earth_lift.py	Word +30. Earth setup saves the initial region DD value for the lift and displaces it with DE through E0.
+field	EarthRegion.frame	src/n64/include/earth_regions.h	src/n64/overlays/earth/earth_first_lift.c	Word +44 is cleared on region 390 before the first advance. The later lift clears the corresponding word on region 40A before reversing from 390.
+field	RecordB8.field4	src/n64/include/trigger_switch.h	tools/trace_earth_lift.py	Floor Y at +4. Earth floor 11 moves with regions DD through E0 and supplies the proximity test to the lift and resident decisions.
+signature	draw_set_brightness	src/n64/resident/render/segment_wp_800615d8.c	tools/trace_stage_handoff.py	Low halfword of a0 copied to 577 entries. Callers consume no return.
+signature	transition_to_mapped_stage	src/n64/resident/world/segment_wp_80035fc0.c	tools/trace_stage_handoff.py	Controller entry without register arguments. Inherited +6F4 selects the optional fade.
+signature	dispatch_stage_loader	src/n64/resident/world/stage_dispatch.c	tools/trace_stage_handoff.py	No register argument required. The selected stage is global. Ends through the controller exit boundary.

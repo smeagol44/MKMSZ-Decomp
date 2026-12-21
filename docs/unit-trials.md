@@ -9,7 +9,7 @@ verification of the prior tree.
 python3 tools/trial.py "$ROM" actors scene_pushes --diff func_8006A594 --against "$SAVED"
 
 # Try a complete local replacement unit with the manifest's compiler profile.
-python3 tools/trial.py "$ROM" audio_state --src src/audio_state.c --against "$SAVED"
+python3 tools/trial.py "$ROM" audio_state --src src/n64/resident/audio/audio_state.c --against "$SAVED"
 
 # Diagnostic only, with no regression assertion.
 python3 tools/trial.py "$ROM" bridge_event stage_save --diff all

@@ -73,7 +73,7 @@ done
 for pair in 80070A28-80070B30 80070BA8-80070BC8 80070BC8-80070C44 80070C44-80070D88 80070D88-80070ECC 80070FD0-80071088
 do
     a=${pair%-*}
-    python3 tools/workbench.py check global "$a" "${pair#*-}" src/matrix_ops.c --dir "build/omega/$a"
+    python3 tools/workbench.py check global "$a" "${pair#*-}" src/n64/resident/math/matrix_ops.c --dir "build/omega/$a"
 done
 ```
 

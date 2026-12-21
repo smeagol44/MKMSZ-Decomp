@@ -104,7 +104,7 @@ capacity, actor identity and allocation order can affect game state.
 Its restart path differs from a full restore. An explicit state machine
 makes waits and replay visible. Fibers reduce manual transformation
 but complicate stack lifetime, determinism and platform parity.
-Use a deterministic simulated tick first. [Retrace input](../src/retrace_input.c)
+Use a deterministic simulated tick first. [Retrace input](../src/n64/resident/runtime/retrace_input.c)
 has a 55/60 conversion and multiple reads. Preserve the sampling order
 and wrap rules. Measure mode-specific cadence rather than deriving it
 from monitor refresh. Queue timestamped input changes, latch them on
@@ -112,7 +112,7 @@ the correct tick, and test reconnect, simultaneous buttons, analog
 thresholds, pause and lost focus. Distinguish controller identity from
 device enumeration.
 
-**Rendering.** [Draw nodes](../src/draw_queue.h) contain four vertices,
+**Rendering.** [Draw nodes](../src/n64/include/draw_queue.h) contain four vertices,
 texture and palette references and combine state. Capture sort order,
 clipping, coordinates, alpha and palette choice before translating to
 any API. Preserve command and buffer lifetimes, including resource reuse.

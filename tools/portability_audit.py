@@ -357,7 +357,7 @@ def tiers(probe, unit_deps, root):
                 extents[r["unit"]][0] += 1
                 extents[r["unit"]][1] += int(r["end"], 16) - int(r["start"], 16)
     groups = defaultdict(list)
-    for path in sorted((root / "src").glob("*.c")) if (root / "src").is_dir() else []:
+    for path in sorted((root / "src").rglob("*.c")) if (root / "src").is_dir() else []:
         unit = str(path.relative_to(root))
         blocked = unit_deps.get(unit, set()) - {"volatile", "gnu-attribute"}
         if blocked or seen["32"][unit]:
@@ -403,7 +403,7 @@ def dependencies(root, manifest):
                     exact_functions=len(v["exact"])) for k, v in per.items()}, by_unit
 
 
-OBJECT_FLAGS = ["-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc", "-O0", "-c",
+OBJECT_FLAGS = ["-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc/n64/include", "-Isrc", "-O0", "-c",
                 "-fdiagnostics-format=json", "-o", os.devnull]
 
 

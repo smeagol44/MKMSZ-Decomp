@@ -1,2 +1,2 @@
 kind	identifier	source	evidence	contract
-signature	fortress_run_mirrored_effects	src/fortress_mirror.c	docs/omega12-fortress.md	Process with no argument registers consumed. Selects resource and palette by stage selector and exits via controller_exit_current when the stop halfword is observed.
+signature	fortress_run_mirrored_effects	src/n64/overlays/fortress/fortress_mirror.c	docs/omega12-fortress.md	Process with no argument registers consumed. Selects resource and palette by stage selector and exits via controller_exit_current when the stop halfword is observed.

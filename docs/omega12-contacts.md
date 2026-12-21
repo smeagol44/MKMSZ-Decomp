@@ -93,10 +93,10 @@ python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experimen
   phase the controller request precedes the paired motion. The
   routine tests two adjacent contact descriptors in order only when
   the first test did not select the reaction. As in the existing
-  [contact helpers](../src/airborne_strikes.c) the attack table
+  [contact helpers](../src/n64/resident/combat/airborne_strikes.c) the attack table
   depends on actor kind. The meaning of the move and the upstream
   partner selection remain open.
-* [Bridge setup](../src/bridge_setup.c) installs both class 0x15
+* [Bridge setup](../src/n64/overlays/bridge/bridge_setup.c) installs both class 0x15
   loops. The first checks ten zones against the player and classes
   2 and 3. It widens each trigger by 24 on each side. On a hit
   against the other actor the input-map call still targets the
@@ -106,9 +106,9 @@ python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experimen
 * The second loop resets the proximity mask and tests three
   triggers against a single player rectangle. The frame test is
   35 through 37 inclusive at +44 of the shared 0x48-byte
-  [playback record](../src/scene_playback.h). In both loops the
+  [playback record](../src/n64/include/scene_playback.h). In both loops the
   damage halfword (12 or 48 respectively) lives across iterations.
-  [The damage call](../src/segment_wp_8002e1fc.c) can change it.
+  [The damage call](../src/n64/resident/combat/segment_wp_8002e1fc.c) can change it.
   Neither action recalculates it on the next hit.
 
 The global functions have complete call-supported extents. The
@@ -119,7 +119,7 @@ ending exactly at 802EE638 and 802EEAE0. Neither suffix has a
 separate Bridge entry. Both are part of their emitted bodies.
 
 The palette sequence uses the signed selector view in
-[palette_slots.h](../src/palette_slots.h). A zero acquisition result
+[palette_slots.h](../src/n64/include/palette_slots.h). A zero acquisition result
 selects −128 relative to 80290A00, the address of handles[0] at
 80290600. This depends on the overlapping N64 linker symbols. A
 portable implementation should index the backing array explicitly.

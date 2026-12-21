@@ -20,7 +20,7 @@ at table + path × 0x270 + segment × 4 − 0xDC. Register a1 is bound
 to the scaled step. Preserve the low product word before shifting
 logically and adding to +0xE0. This is register-constrained C.
 Without a path, keep all three shifted outputs and the unused third
-argument to [80070ECC](../src/segment_wp_80070ecc.c).
+argument to [80070ECC](../src/n64/resident/math/segment_wp_80070ecc.c).
 
 ```sh
 make census

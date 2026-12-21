@@ -16,21 +16,21 @@ or user save is involved.
 
 ## The ordering that matters
 
-The [display event or timer thread](../src/display_setup.c) invokes
-[80015950](../src/retrace_input.c) separately from the main loop.
-[800019F0](../src/segment_wp_800019f0.c) at 800142C4 publishes mapped
+The [display event or timer thread](../src/n64/resident/render/display_setup.c) invokes
+[80015950](../src/n64/resident/runtime/retrace_input.c) separately from the main loop.
+[800019F0](../src/n64/resident/platform/segment_wp_800019f0.c) at 800142C4 publishes mapped
 buttons. The callback applies the button table, updates the pad word at
 800BF2EE and can queue edges. The main loop drains the queue at
 800130F8–800131A4 and then dispatches. The probe supplies the two ticks
 required by the poll at 80014280. It varies one additional callback.
 
-1. Resume [pause](../src/pause_menu.c) by pressing Start. Input mode
+1. Resume [pause](../src/n64/resident/runtime/pause_menu.c) by pressing Start. Input mode
    returns to 2 and scheduler mode becomes 1. Hold Start and add Z.
    Let the callback observe that combination after the drain. Index
    40 (Z pressed) awaits the next pass. Publish Z alone at 800142C4.
 2. **Before the drain**, a callback adds index 11 (Start released).
    The drain walks backward, inserting at the head. The
-   [inventory gate](../src/segment_wp_80014fc0.c) runs first, sees
+   [inventory gate](../src/n64/resident/runtime/segment_wp_80014fc0.c) runs first, sees
    Start up and launches inventory. At 80073688 the release handler
    is a saved successor. Input mode 0x16 suppresses further events.
    Another Start press cannot pause. A new Z press rejoins the saved
@@ -38,7 +38,7 @@ required by the poll at 80014280. It varies one additional callback.
 3. **After the drain but before the gate**, the same callback clears
    Start and queues index 11 for the next pass. Inventory isolates
    only the prior list. The next drain inserts the
-   [release handler](../src/segment_8001.c) before inventory.
+   [release handler](../src/n64/resident/runtime/segment_8001.c) before inventory.
    Scheduler mode is still 1, so 80015428 restores input mode 2 and
    scheduler mode 0. Pressing Start while holding Z launches pause.
    Inventory does not see a new Z edge on this pass.
@@ -46,7 +46,7 @@ required by the poll at 80014280. It varies one additional callback.
    The quit at 800166CC removes inventory, resets the actor list,
    requests 800144E8 and exits. On entry to 800144E8 one controller is
    active and 32 are free. The other 32 are still behind
-   [saved_next](../src/controller.c). The count remains 33.
+   [saved_next](../src/n64/resident/mixed/controller.c). The count remains 33.
 
 The narrow interval in step 3 is the remaining timing question. To
 justify the Fire geometry launches from a full-pool argument, exclude

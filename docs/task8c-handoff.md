@@ -42,7 +42,7 @@ These are leads, not assignments.
 | Function | Bytes | Lead | Missing |
 |---|---|---|---|
 | prison 802F1D58 | 236 | entry proven: slot 7 of the prison zone table 802F26A8, jalr 802F2010 (Mark verified) | resident process 8006D204 writes halfwords to 802F1E40 and 802F1E42, inside this function in the prison bank. It is cloned at 8006F10C in 8006EEEC when s0 == 9. In the bridge bank those addresses are data (halfwords 0 and −120), in fortress, fire and temple they are past the loaded file, and in prison, water, wind and earth they are code. Cite the loader or gating that rules out prison. Also no zone record was decoded to show flag bit 11 set |
-| 8003AEE8 | 284 | entry proven: slot 4 of all three zone tables (fortress 802F174C, prison 802F26A8, earth 802F5DA8), jalr 802F0B64 / 802F2010 / 802F01DC | the exact source declares field_801114EC, field_802ECE1A and field_80111E24 `volatile`, while src/stage_triggers.c declares them plain. Needs a non-volatile form or one agreed canonical declaration |
+| 8003AEE8 | 284 | entry proven: slot 4 of all three zone tables (fortress 802F174C, prison 802F26A8, earth 802F5DA8), jalr 802F0B64 / 802F2010 / 802F01DC | the exact source declares field_801114EC, field_802ECE1A and field_80111E24 `volatile`, while src/n64/multi_scope/stage_triggers.c declares them plain. Needs a non-volatile form or one agreed canonical declaration |
 | temple 802EEF28 | 348 | a1 of `controller_clone_alloc` at 8000E6B0..B8, inside level-0 entry func_8000E0E0, which loads the temple overlay at 8000E200 | the temple load is skipped when flag 802E72C8 is set (written at 8000E3D8, 8000EA84, 80010274, 80012574). Show it is cleared on level change. Also a dead-epilogue tail |
 | earth 802F535C | 380 | a1 of `controller_clone_alloc` at 8004E1A4..B4 in func_8004E12C, a move handler in tables 800A1190 (index 0x18) and 800A1290 (index 0x1B) | show those move ids occur only in the earth level |
 | 8006C0D0 | 428 | {fn, arg} pair in prison data at 802F23F0, next to [802F111C,0] and [8001BC98,4] | no reader of 802F23C0..802F23FC was found |
@@ -55,7 +55,7 @@ These are leads, not assignments.
 |---|---|---|---|---|
 | 8004E728 | 444 | 4 | proven: s5 = 8004E728 at 8005F90C, stored to +0x6F0 and passed through func_8002E078 to `install_action` (8002E0D4) | g_current_controller is loaded after actor->x, and `move s2,0` lands in the wrong call delay slot. Moving `flag = 0` fixes the slot but swaps s1/s2 |
 | fortress 802EFD2C | 108 | 6 | plausible: `jal` at 80056AF8 in func_80056A8C when the level index is nonzero (zero calls temple 802ECE5C) | the 729C pointer must stay in v1 across the join. No plain C form found. Also show controller states 0x12/0x1C occur only in level 9 |
-| 800009AC | 156 | 14 with volatile | proven: `jal` at 8001B544 | needs three reloads of D_80291C00. GCC 2.7.2 keeps the cached value across stores to other globals. Merged src/segment_wp_800008e4.c already declares `extern volatile int D_80291C00`; reusing that canonical declaration is a policy question for Mark |
+| 800009AC | 156 | 14 with volatile | proven: `jal` at 8001B544 | needs three reloads of D_80291C00. GCC 2.7.2 keeps the cached value across stores to other globals. Merged src/n64/resident/render/segment_wp_800008e4.c already declares `extern volatile int D_80291C00`; reusing that canonical declaration is a policy question for Mark |
 | 8003433C | 172 | 4 | none found | entry evidence first |
 | fortress 802ED550 | 428 | 31 | none found | entry evidence first |
 

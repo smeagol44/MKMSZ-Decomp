@@ -20,11 +20,11 @@ tagged-source path at 8002DF84 requests **eight** and counts a contact.
 They pass the target controller in +684 and −0x3C00 in +688. Neither
 checks its returned controller before the +680 count write.
 
-[The emitter](../src/segment_wp_8003fdd0.c) needs that target's actor
+[The emitter](../src/n64/resident/combat/segment_wp_8003fdd0.c) needs that target's actor
 when it first runs. It captures X, adjusted Y and Z once. Its own
 children at 8003FC04 get the three words through +6F4, +6F8 and +6FC.
 A failed particle allocation still consumes an attempt and a nine-tick
-wait. The sibling [8003FD30](../src/clone_effect.c) instead rereads the
+wait. The sibling [8003FD30](../src/n64/resident/combat/clone_effect.c) instead rereads the
 owner's actor and position every time and uses the new child without
 a check. Substituting one helper for the other would change both motion
 and allocation behavior.
@@ -92,7 +92,7 @@ The [afterimage trial](../experiments/omega11/global_8005A198.c) matches
 allocation result. The ring fades 128 by 20 per iteration, so up to
 six copies survive between steps and the next allocation can transiently
 require a seventh. A 27-tick request runs 32 iterations in complete
-groups of eight unless cancelled. The [action](../src/segment_wp_8005a7b4.c)
+groups of eight unless cancelled. The [action](../src/n64/resident/combat/segment_wp_8005a7b4.c)
 can shorten the request but the test happens only between groups.
 No universal actor reserve has been proved.
 

@@ -1,7 +1,7 @@
 # Sequence flags and driver calls
 
 These 15 resident IDO -O2 functions add 5,072 bytes. They extend the
-[sequence controls](omega-wess.md) and [shared view](../src/sequence.h).
+[sequence controls](omega-wess.md) and [shared view](../src/n64/include/sequence.h).
 Names describe the observed operations. No original identifiers,
 playback tests or sound-quality conclusions are implied.
 

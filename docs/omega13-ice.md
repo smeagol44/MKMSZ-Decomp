@@ -9,7 +9,7 @@ There is no claim of normal gameplay reachability or visible damage.
 ## What is inherited
 
 See [controller allocation](omega11-lifetime.md), [the previous contact
-tests](omega12-contact.md) and [the two constructors](../src/effect_spawn.h).
+tests](omega12-contact.md) and [the two constructors](../src/n64/include/effect_spawn.h).
 A successful 8002830C links the new controller immediately after the
 current one. It copies the actor at +6E0 and the argument words starting
 at +6F4. It does **not** initialize +680, +684 or +688 for these calls.

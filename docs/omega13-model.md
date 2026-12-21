@@ -4,7 +4,7 @@
 
 The [previous reaction analysis](omega-launch-reactions.md) establishes
 two entries in the strike table, their arguments and their separate
-airborne tails. The names in [launch_reactions.c](../src/launch_reactions.c)
+airborne tails. The names in [launch_reactions.c](../src/n64/resident/combat/launch_reactions.c)
 are descriptive. Uppercut 800507D0 and reaction 12 at 80052898 can
 launch the same three class-15 hex children. This investigation follows
 the first request, 80061700. The [companion tests](omega13-companions.md)
@@ -25,9 +25,9 @@ mirror request, one-tick wait, XY request. Actor +F8 is a signed
 halfword index into eight-byte 801AE720 slots. The non-11 path also
 decrements the +4 count after the third request and waits 10,000 ticks.
 
-[The gate](../src/model_grid.h) at 800A1620 is a target word with
+[The gate](../src/n64/include/model_grid.h) at 800A1620 is a target word with
 distinct users. Zero permits launch. One inhibits it in Temple's
-[final gate](../src/temple_gates.c) and [Wind](../src/wind_encounter.c).
+[final gate](../src/n64/overlays/temple/temple_gates.c) and [Wind](../src/n64/overlays/wind/wind_encounter.c).
 A grid that passes its own busy check stores the **owner address**.
 For other kinds than 11 it clears the owner's +654 halfword even before
 this check. Three overlay loops compare the exact address returned
@@ -37,9 +37,9 @@ also clear the word. This gives no guarantee that the owner survives.
 
 | Scope | Lookup JAL | Gate load | Effect of equality |
 |---|---|---|---|
-| Prison | 802EEFD8 | 802EEFF0 | Skip [crush and removal](../src/prison_b.c) |
-| Prison | 802F165C | 802F1674 | Skip [panel damage and reaction](../src/prison_gates.c) |
-| Temple | 802EFFBC | 802EFFD4 | Skip [removal or pushback](../src/temple_b.c) |
+| Prison | 802EEFD8 | 802EEFF0 | Skip [crush and removal](../src/n64/overlays/prison/prison_b.c) |
+| Prison | 802F165C | 802F1674 | Skip [panel damage and reaction](../src/n64/overlays/prison/prison_gates.c) |
+| Temple | 802EFFBC | 802EFFD4 | Skip [removal or pushback](../src/n64/overlays/temple/temple_b.c) |
 
 ## Stock replay
 
@@ -59,14 +59,14 @@ The fixtures supply action and kind 10 or 11, a non-player controller,
 stage 6, 10,000 XP for kind 10 and zero for 11. Sound, the uppercut
 shake and random draws are stubbed. Sibling texture and palette calls
 return failure. The kind-11 reset gets palette handle 128. That owner
-also executes [80028958](../src/actor_transitions.c), the X shift in
+also executes [80028958](../src/n64/resident/actors/actor_transitions.c), the X shift in
 the [canonical actor notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md).
 It subtracts 19000 hex and applies at most one positive and one negative
 32000 hex correction for kind 11. This takes X from 10000 to 29000
 hex here. It is not a general modulus.
 
 Pass zero launches the grid. Pass one starts the owner's long wait.
-[Dispatch](../src/controller.c) subtracts one plus the supplied extra
+[Dispatch](../src/n64/resident/mixed/controller.c) subtracts one plus the supplied extra
 ticks, saturates an expired wait and only visits the controller once
 per pass. The excess cannot shorten its next wait.
 
@@ -77,8 +77,8 @@ per pass. The excess cannot shorten its next wait.
 | 2 | 60 | 51 |
 
 The last row is consequential. A single 150-tick wait expires before
-60 waits of two. [Retrace](../src/retrace_input.c) increments the
-counter and [the frame loop](../src/frame_loop.c) waits for at least
+60 waits of two. [Retrace](../src/n64/resident/runtime/retrace_input.c) increments the
+counter and [the frame loop](../src/n64/resident/runtime/frame_loop.c) waits for at least
 two in its display-enabled branch. This makes that counter input
 plausible. It does not demonstrate a particular fight. At pass 51 the
 fixture reaches 800328FC and restarts into 80003B54. The probe parks
@@ -110,15 +110,15 @@ gate. The tests cannot establish general safety after arbitrary teardown.
 
 ## Exact builder and renderer
 
-[80061700–80061F44](../src/model_grid.c) matches all 2,116 bytes.
-The [shared producer descriptor](../src/model_effects.h) is the same
+[80061700–80061F44](../src/n64/resident/render/model_grid.c) matches all 2,116 bytes.
+The [shared producer descriptor](../src/n64/include/model_effects.h) is the same
 48 hex bytes as the two earlier XY/XZ builders. The grid leaves its
 layer zero. Its 64 raw faces, color blocks and velocity triples live
 at 800B8D20, 800B9620 and 800B9A20. Their strides are 36, 16 and
 six bytes. The grid stores actor +9C and +9E in corners zero and one.
 The halfwords at +6E and +70 supply width and height. Render bit 10
 hex reverses X and the top UV order. Each lower pair of positions and
-UVs coincides. Preserve both writes. In the [renderer](../src/model_quads.c)
+UVs coincides. Preserve both writes. In the [renderer](../src/n64/resident/render/model_quads.c)
 the first three points alone determine winding.
 
 Two more fixture runs pause after the first dispatcher pass and draw

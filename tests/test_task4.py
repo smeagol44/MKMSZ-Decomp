@@ -118,7 +118,7 @@ class MatchingTests(unittest.TestCase):
                     "-O2",
                     "-Wall",
                     "-Werror",
-                    "-Isrc",
+                    "-Isrc/n64/include", "-Isrc",
                     "tests/deque_host.c",
                     "-o",
                     exe,

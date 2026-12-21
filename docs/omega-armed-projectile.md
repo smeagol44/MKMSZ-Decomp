@@ -33,5 +33,5 @@ release the texture and remove the actor.
 
 ```sh
 make census
-python3 tools/workbench.py check global 80043EB0 800443B0 src/armed_projectile.c --dir build/check-43E
+python3 tools/workbench.py check global 80043EB0 800443B0 src/n64/resident/combat/armed_projectile.c --dir build/check-43E
 ```

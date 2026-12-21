@@ -73,7 +73,7 @@ FIXTURE_SET = {
     "seedplace": (["experiments/delta6/seedplace.c"], oracles.seedplace, True, WARN),
     "float_probe": (["experiments/delta6/float_probe.c"], oracles.float_probe, False, [*WARN, "-fno-math-errno"]),
     "production_probe": (["experiments/delta6/production_probe.c", *oracles.PRODUCTION_UNITS],
-                         oracles.production_probe, True, ["-Wall", "-Wextra", f"-I{ROOT / 'src'}"]),
+                         oracles.production_probe, True, ["-Wall", "-Wextra", f"-I{ROOT / 'src/n64/include'}"]),
 }
 
 MUTANTS = [

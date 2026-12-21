@@ -90,7 +90,7 @@ elsewhere in mapped code. The static address scan with
 This supports private BSS ownership, with no claim about arbitrary
 runtime aliasing.
 
-* The [clock](../src/audio_clock.c) calls the interpreter after draining
+* The [clock](../src/n64/resident/audio/audio_clock.c) calls the interpreter after draining
   the queue. The high half of accumulated step advances both elapsed
   counters. Stop at the limit before testing for due commands. The
   remaining count includes paused active tracks. Use the actual table
@@ -100,14 +100,14 @@ runtime aliasing.
   for malformed input. The slot-19 marker callback remains in assembly.
 * At 80086000 the caller passes the first track pointer to slot 2 of
   that track's driver, even if no tracks were active. Both 800849E4 and
-  80086954 ignore the argument. The [module loader](../src/audio_8007E31C.c)
+  80086954 ignore the argument. The [module loader](../src/n64/resident/audio/8007e/audio_8007E31C.c)
   zeroes the region before setting up tracks. The boot setting adds 15 to
-  the initial 25, yielding 40 records. [Setup](../src/audio_8007E90C.c)
+  the initial 25, yielding 40 records. [Setup](../src/n64/resident/audio/8007e/audio_8007E90C.c)
   writes driver 1 when starting a track. Both driver slots are valid.
 * Driver 1 slot 6 at 800A81B8 also names the mute entry. Every active
   voice of the selected track counts toward the limit, including one
   already releasing or marked. Only unmarked, non-releasing voices with
-  a pause buffer reach the [record writer](../src/audio_80086188.c).
+  a pause buffer reach the [record writer](../src/n64/resident/audio/80086/audio_80086188.c).
   The existing mask, 32-entry bound, release call and decrements remain.
 
 The stock probe uses actual dispatch tables, handlers and delta decoder,
@@ -137,14 +137,14 @@ procedure records are both in `n64cmd.c`.
 | 800862E0–80086344 | 80090550 | 100 | 6 | Direct calls 800865E8 and 80086EFC |
 | 80086D04–80086FA8 | 80090F64 | 676 | 46 | Driver 1, command 9 at 800A81C4, called at 80085E30 |
 
-* The [ratio helper](../src/audio_800862E0.c) in isolation emits only
+* The [ratio helper](../src/n64/resident/audio/80086/audio_800862E0.c) in isolation emits only
   96 bytes with the default assembler. The extra option gives the stock
   NOP at 80086320 between the two multiplications and the corresponding
   branch displacements. The static single-precision constants at 800B3D44
   and 800B3D48 round to the positive and negative one-cent factors. Retain
   the final product with the output-rate factor in 800A8200. The integer
   magnitude uses unsigned subtraction and the original signed shift.
-* [Command 9](../src/audio_80086D04.c) retains the helper as verified
+* [Command 9](../src/n64/resident/audio/80086/audio_80086D04.c) retains the helper as verified
   compiler context, with the same assembler option for both. The local
   double is loaded only after the nonzero scan test. Its value at 800B3D60
   is 0.0122. Use the signed high or low depth, truncate the product and
@@ -154,7 +154,7 @@ procedure records are both in `n64cmd.c`.
   The private fields occupy 800BCD44–800BCD5B. The only other mapped
   memory operations with matching displacements use 802ECD44. The
   static address scan found no other reference to the block.
-* The [bank initializer](../src/audio_80086688.c) copies waveform +C to
+* The [bank initializer](../src/n64/resident/audio/80086/audio_80086688.c) copies waveform +C to
   +14. The probe checks all 598 signed source words (−1,755 to 644)
   and all 740 subpatches (base key 36–95, fine 0–85, depths 0–12).
   For a full byte key and signed halfword command, the adjustment's
@@ -177,7 +177,7 @@ PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
 
 ## Voice start
 
-[80086344–80086688](../src/audio_80086344.c) adds 836 bytes with
+[80086344–80086688](../src/n64/resident/audio/80086/audio_80086344.c) adds 836 bytes with
 ordinary standalone IDO -O2. The Trilogy `TriggerN64Voice` procedure at
 800905B4 in `n64cmd.c` spans 820 bytes. It fails a relocation-masked
 comparison. The three calls in order, the 80-byte track and 28-byte
@@ -194,7 +194,7 @@ Two differences affect playback. Both Trilogy volume paths add five to
 the selected master byte before multiplication and shift the product
 right by 14. MKMSZ uses the byte directly and shifts by 13. Both then
 scale by subpatch +12. Trilogy stores a fixed priority of 100. MKMSZ
-takes the priority set by [the caller](../src/audio_80087614.c)
+takes the priority set by [the caller](../src/n64/resident/audio/80087/audio_80087614.c)
 at 800876AC and limits it to 127. Retain the stock nonnegative test
 even though the priority load is unsigned.
 

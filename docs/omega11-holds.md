@@ -7,14 +7,14 @@ a gameplay route to an exception. Both intervals remain outside production C.
 
 ## Wind 802EFB68
 
-[Setup](../src/wind_c.c) requests this process at 802ED320 for selectors
-below nine. The [sound process](../src/wind_wp_802ee2f0.c) activates
+[Setup](../src/n64/overlays/wind/wind_c.c) requests this process at 802ED320 for selectors
+below nine. The [sound process](../src/n64/overlays/wind/wind_wp_802ee2f0.c) activates
 trigger 29 and, after a countdown, trigger 30. With both active, the
 process looks for types 1, 2 and 3 from the halfwords at 802F6624.
 Two separate obligations remain.
 
 * **Arithmetic.** File 7F row 29 has X 29511 and width 1347. The
-  [rectangle test](../src/segment_wp_80034b6c.c) includes the right edge.
+  [rectangle test](../src/n64/resident/unclassified/8003/segment_wp_80034b6c.c) includes the right edge.
   The denominator at 802EFC6C is the right edge minus actor X in whole
   units. At Y −2524 the probe reaches that instruction with denominator
   one at X 30183 and zero at X 30184. Stock has a zero check and
@@ -34,6 +34,6 @@ synthetic zero preserves three independently seeded incoming words.
 Even the two initialized cases clear +6E0 before calling
 [8005EF5C](task11.md) in mode three at 8006BEF4. Forcing a negative
 palette return leaves +6E0 null and the unconditional 8006BF10 store
-targets 0x18. The adjacent [8006BCD0](../src/segment_wp_8006bcd0.c)
+targets 0x18. The adjacent [8006BCD0](../src/n64/resident/unclassified/8006/segment_wp_8006bcd0.c)
 checks its actor before use. A stronger boundary alone would still
 leave the allocation precondition unresolved.

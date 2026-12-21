@@ -3,16 +3,16 @@
 ## Accessory probe on the borrowed stack
 
 Global 8003C5CC–8003C6D8 is one 268-byte function. The name
-[pad_probe_accessory](../src/pad_accessory.c) is descriptive. Intake
+[pad_probe_accessory](../src/n64/resident/platform/pad_accessory.c) is descriptive. Intake
 at 3c0686b found 21 external direct calls, including the [pause
-resume](../src/pause_menu.c) call at 800163B4, plus recursion at
+resume](../src/n64/resident/runtime/pause_menu.c) call at 800163B4, plus recursion at
 8003C6A0. No interior entry or shared tail was found. The 11-entry
 [switch](../config/switches.tsv) at 800AD660 explains the transfer at
 8003C684. GCC 2.7.2 reproduces both the full text and the 44-byte vector.
 Only the text counts toward matching.
 
 [Omega IX](omega9-actors.md) established the return values of the two
-[wrappers](../src/controller_io.c). The caller clears both flags each
+[wrappers](../src/n64/resident/mixed/controller_io.c). The caller clears both flags each
 time through. Results from 80001C90 select these paths.
 
 | Pak result | Additional test | Return | Enabled word |
@@ -25,10 +25,10 @@ time through. Results from 80001C90 select these paths.
 | Other | — | 1 | Neither |
 
 Thus a return of one alone cannot establish pulse support.
-[Save write](../src/save_write.c) proceeds on zero. The pause path
+[Save write](../src/n64/resident/save/save_write.c) proceeds on zero. The pause path
 ignores the result and keeps the flag side effects.
 
-The [arena peek](../src/arena.c) returns cursor + 8. The stock routine
+The [arena peek](../src/n64/resident/world/arena.c) returns cursor + 8. The stock routine
 saves its post-prologue SP to cursor + 0x2008, then runs the wrapper
 with SP equal to cursor + 0x2000. The second call borrows this same
 space again, always after restoring the first SP. Each wrapper subtracts
@@ -105,9 +105,9 @@ is a hypothesis. No active caller or Y-coordinate contract is claimed.
 ### What the 20 N64 records establish
 
 The [earlier callback evidence](task8c-handoff.md) locates the process
-and argument transfer. [Earth](../src/earth_omega_802f029c.c) and
-[the resident uppercut](../src/uppercut_particles.c) now use the same
-[emitter layout](../src/triples.h) as the callback implementations.
+and argument transfer. [Earth](../src/n64/overlays/earth/earth_omega_802f029c.c) and
+[the resident uppercut](../src/n64/resident/combat/uppercut_particles.c) now use the same
+[emitter layout](../src/n64/include/triples.h) as the callback implementations.
 The process reads its argument after a four-tick wait. At 800395CC it
 requests 96 bytes per slot, with separate contiguous runs of 44-byte
 nodes, 36-byte geometry records and 16-byte color records. The free
@@ -186,7 +186,7 @@ with a floor of **one**. The count includes parked controllers. At
 tries once. The Water sender's persistent successor argument does
 not extend to these launchers.
 
-The probe executes [8004F0B4 through the clone at 8004F164](../src/hit_reactions.c)
+The probe executes [8004F0B4 through the clone at 8004F164](../src/n64/resident/combat/hit_reactions.c)
 using synthetic player bounds, then dispatches the requested burst
 directly. It skips the caller's intervening work. It uses original
 pool and actor code, file 87 and a successful palette and texture

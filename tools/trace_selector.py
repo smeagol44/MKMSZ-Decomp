@@ -61,7 +61,7 @@ def compile_core(core, jobs):
     return exe
 
 
-# Stage IDs and passwords from src/password_screen.c. Use ordinary title inputs.
+# Stage IDs and passwords from src/n64/resident/ui/password_screen.c. Use ordinary title inputs.
 PASSWORDS = {"wind": "THWMSB", "prison": "RGTKCS", "bridge": "QFTLWN", "fortress": "XJKNZT",
              "fire": FIRE}
 CASES = ("temple", "water", "earth", *PASSWORDS)

@@ -23,7 +23,7 @@ leads directly to the flag check. Unsigned increments and decrements
 preserve the low word even at wraparound.
 
 ```sh
-python3 tools/workbench.py check overlay_prison 802F03A4 802F0754 src/prison_position.c --dir build/check-prison-position
+python3 tools/workbench.py check overlay_prison 802F03A4 802F0754 src/n64/overlays/prison/prison_position.c --dir build/check-prison-position
 ```
 
 ## Temple 802EF9BC–802EFCC4 (776 bytes)
@@ -47,7 +47,7 @@ loads. The assignments restore the limits to the saved coordinates,
 without reading or restoring individual earlier limits.
 
 ```sh
-python3 tools/workbench.py check overlay_temple 802EF9BC 802EFCC4 src/temple_trigger_move.c --dir build/check-temple-move
+python3 tools/workbench.py check overlay_temple 802EF9BC 802EFCC4 src/n64/overlays/temple/temple_trigger_move.c --dir build/check-temple-move
 ```
 
 ## Temple 802ECEFC–802ED55C and 802ED55C–802EDA3C (1,632 and 1,248 bytes)
@@ -63,7 +63,7 @@ and the next entry starts at the extended bound.
   record, frame source and byte flag index. Their record IDs are
   288, 289, 290 and 310. The last entry pairs 310 with 290.
   Compare the count at +0x3A and index at +0x44 in
-  [func_800382DC](../src/segment_wp_800382dc.c). The reverse test
+  [func_800382DC](../src/n64/resident/render/segment_wp_800382dc.c). The reverse test
   reads the low half of the index at +0x46.
 * 802ED55C uses signed differences for both 100-unit proximity tests.
   Slot three can restart the scan without waiting when controller 2 or
@@ -72,7 +72,7 @@ and the next entry starts at the extended bound.
 * 802ECEFC first decrements the step by calling 80038488 when the
   selector differs from three. The +900 at 802E729C's record 21,
   offset +0x10, pairs with the subtraction in
-  [802ECE5C](../src/temple_wp_802ece5c.c). The controller selection
+  [802ECE5C](../src/n64/overlays/temple/temple_wp_802ece5c.c). The controller selection
   checks each lookup result before testing its existing actor. Word
   800A1620 gets 1 and 0, consistent with the integer view in
   stage_start.c. This does not settle how all other users type it.
@@ -84,6 +84,6 @@ and the next entry starts at the extended bound.
   aliases are needed.
 
 ```sh
-python3 tools/workbench.py check overlay_temple 802ECEFC 802ED55C src/temple_gates.c --dir build/check-temple-gate
-python3 tools/workbench.py check overlay_temple 802ED55C 802EDA3C src/temple_gates.c --dir build/check-temple-scan
+python3 tools/workbench.py check overlay_temple 802ECEFC 802ED55C src/n64/overlays/temple/temple_gates.c --dir build/check-temple-gate
+python3 tools/workbench.py check overlay_temple 802ED55C 802EDA3C src/n64/overlays/temple/temple_gates.c --dir build/check-temple-scan
 ```

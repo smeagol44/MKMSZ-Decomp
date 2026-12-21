@@ -48,7 +48,7 @@ boot state, indirect registrations and arbitrary writes to the event table.
 
 ## Review boundary
 
-The [resident I/O view](../src/resident_io.h) already uses volatile
+The [resident I/O view](../src/n64/include/resident_io.h) already uses volatile
 access through target words. A low effective address differs from its
 uncached device registers because translation is conditional. An N64
 reconstruction can express a word-sized unsigned addition followed by
@@ -76,7 +76,7 @@ on retaining the exact N64 implementation. If the target, pinned compiler,
 profile or relevant code changes, reverify the linked body and both
 allocator outcomes or restore the original assembly.
 
-[The access header](../src/target_access.h) forms effective addresses
+[The access header](../src/n64/include/target_access.h) forms effective addresses
 modulo 2³². Use the volatile lvalue wherever it preserves scheduling.
 For particular stores GCC 2.7.2 refuses to place a volatile access in
 the original branch or call delay slot. The second form permits that

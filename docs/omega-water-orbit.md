@@ -22,7 +22,7 @@ so the first call to 80035D34 is on the second orbit iteration.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_water 802F205C 802F2348 src/water_orbit.c
+python3 tools/workbench.py check overlay_water 802F205C 802F2348 src/n64/overlays/water/water_orbit.c
 ```
 
 The static comparison covers the full relocated function and detached

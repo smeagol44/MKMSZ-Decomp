@@ -14,7 +14,7 @@ extern int stage_id;
 extern int field_802C1884, field_802909EC, field_80111E20;
 extern void func_80025E48(void);
 
-/* Element of the 0xB8-byte array at D_800C2568 (see src/segment_wp_80027d50.c).
+/* Element of the 0xB8-byte array at D_800C2568 (see src/n64/resident/world/segment_wp_80027d50.c).
  * Only the observed fields are named; the point count bound is not known. */
 typedef struct { short dx, dy; int pad; } FloorPoint;
 typedef struct {

@@ -22,7 +22,7 @@ linker aliases reproduce the absolute reads of its first two words.
 The count starts at zero, so neither read is used before a scan.
 
 The timer and gate in wind_b.c control the six particle records also
-used by [the event dispatcher](../src/wind_event.c). When open,
+used by [the event dispatcher](../src/n64/overlays/wind/wind_event.c). When open,
 each of the first two qualifying indices refreshes three records.
 Missing indices leave the corresponding records alone. A closed
 gate clears all six +0x44 words.

@@ -1,7 +1,7 @@
 # Fortress lift process
 
 **Static and implementation evidence.** The [initializer](omega-fortress-init.md)
-clones [802EF564](../src/fortress_lifts.c) at 802EF24C with type 0x15.
+clones [802EF564](../src/n64/overlays/fortress/fortress_lifts.c) at 802EF24C with type 0x15.
 Only Fortress file 9E is in scope. The function adds 1,992 bytes at ROM
 000C2A64. Its 1,944 reachable bytes end at 802EFCFC exclusive with no
 shared or open edges. The last jump returns to 802EF71C. The remaining
@@ -42,8 +42,8 @@ from workpkg import tail_references
 print(tail_references(read_rom('baserom.z64'), 'overlay_fortress',
                       0x802EFCF8, 0x802EFD2C, skip=set(range(0xC31FC,0xC322C,4))))
 PY
-python3 tools/workbench.py check overlay_fortress 802EF564 802EFD2C src/fortress_lifts.c
-python3 tools/workbench.py check overlay_fortress 802EEF50 802EF304 src/fortress_init.c
+python3 tools/workbench.py check overlay_fortress 802EF564 802EFD2C src/n64/overlays/fortress/fortress_lifts.c
+python3 tools/workbench.py check overlay_fortress 802EEF50 802EF304 src/n64/overlays/fortress/fortress_init.c
 ```
 
 Both checks are exact after linking through the manifest. The child

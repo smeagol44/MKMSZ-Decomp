@@ -32,6 +32,6 @@ controller. This is static and compiler evidence.
 Recompile and compare each relocated function with the clean ROM.
 
 ```sh
-python3 tools/workbench.py check global 8006F1CC 8006F528 src/scene_reactions.c --dir build/omega/8006F1CC
-python3 tools/workbench.py check global 8006E82C 8006EA34 src/scene_reactions.c --dir build/omega/8006E82C
+python3 tools/workbench.py check global 8006F1CC 8006F528 src/n64/resident/world/scene_reactions.c --dir build/omega/8006F1CC
+python3 tools/workbench.py check global 8006E82C 8006EA34 src/n64/resident/world/scene_reactions.c --dir build/omega/8006E82C
 ```

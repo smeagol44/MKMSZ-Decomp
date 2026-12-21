@@ -10,7 +10,7 @@ Earth scene supplies a current controller, player controller and
 initialized encounter data.
 
 The [previous two-word discrepancy](task7.md) was a scheduling issue.
-With the [local action word](../src/scene_pushes.c) bound to v0, GCC
+With the [local action word](../src/n64/resident/world/scene_pushes.c) bound to v0, GCC
 2.7.2 -O2 materializes 0x300 at 8006A5B8 in the delay slot of the
 facing branch. The other path ignores this value. On the setup path,
 a1 receives 3 at 8006A5CC. The halfword store at 8006A5D4 remains

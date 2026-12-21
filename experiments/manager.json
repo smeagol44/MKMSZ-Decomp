@@ -1,5 +1,5 @@
 {
-  "source": "src/manager.c",
+  "source": "src/n64/resident/inventory/manager.c",
   "choices": [
     [
       "short occupied_slots;",

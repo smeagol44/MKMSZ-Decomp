@@ -13,6 +13,8 @@ import subprocess
 import sys
 import urllib.request
 
+from source_tree import validate as validate_sources
+
 import progress_dashboard as dashboard
 import progress_treemap as treemap
 import semantics
@@ -201,7 +203,7 @@ def constraints(index):
 def inventory(manifest):
     files = set(git("ls-files", "--", "src").splitlines())
     units = Counter(r["unit"] for r in manifest)
-    require(all(f"src/{unit}.c" in files for unit in units), "missing source path")
+    validate_sources(manifest, (Path(p) for p in files if p.endswith(".c")))
     names = sum(bool(re.fullmatch(r"func_[0-9a-fA-F]{8}", r["name"])) for r in manifest)
     return dict(files=sum(p.endswith(".c") for p in files), headers=sum(p.endswith(".h") for p in files),
                 units=len(units), single=sum(n == 1 for n in units.values()), address=names)

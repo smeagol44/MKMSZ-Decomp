@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 
 FLAGS = [
-    "-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc", "-fsyntax-only",
+    "-std=gnu99", "-ffreestanding", "-nostdinc", "-Isrc/n64/include", "-Isrc", "-fsyntax-only",
     "-fdiagnostics-format=json", "-Wcast-align=strict", "-Wstrict-prototypes",
     "-Wpointer-arith", "-Wshift-negative-value", "-Wcast-function-type",
     "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wreturn-type",

@@ -203,7 +203,7 @@ it to 80001228, which uses +8 as the task data size.
 
 Keep the same valid-slot precondition as the producer. The three
 distinct loads from 80291C00 in stock code use the existing
-[volatile declaration](../src/segment_wp_800008e4.c) with one
+[volatile declaration](../src/n64/resident/render/segment_wp_800008e4.c) with one
 storage binding. This resolves the [Task 8c](task8c-handoff.md)
 load issue without aliases or extra volatility. Holding the middle
 load in a1 preserves the assignment slot across the unsigned O32

@@ -1,7 +1,7 @@
 # Omega XIII · Contact effects and ownership
 
 [The Omega XI hold](omega11-process.md#global-800604cc-remains-an-isolated-trial)
-concerned a store after an unchecked clone. [The new body](../src/contact_burst.c)
+concerned a store after an unchecked clone. [The new body](../src/n64/resident/actors/contact_burst.c)
 retains it under the [site review rule](omega12-low-access.md). No global
 capacity assumption is needed. The independently assigned name is
 `spawn_contact_burst`, global 800604CC–8006085C exclusive (912 bytes).
@@ -16,21 +16,21 @@ The [launcher survey](../tools/trace_burst_contracts.py) still finds 20
 scoped calls. This count comes from specific address constructions, so
 it need not be exhaustive. For example:
 
-- [8004F034](../src/hit_reactions.c) clips a quarter from either vertical
-  end of the player bounds and asks for eight particles. [8004F280](../src/segment_wp_8004f280.c)
+- [8004F034](../src/n64/resident/combat/hit_reactions.c) clips a quarter from either vertical
+  end of the player bounds and asks for eight particles. [8004F280](../src/n64/resident/combat/segment_wp_8004f280.c)
   uses full bounds of the current actor and requests fifteen on stage 8.
   Other stages pass a different argument layout to 8005ED88.
-- [Bridge](../src/bridge_zones.c) writes the **controller address** into
+- [Bridge](../src/n64/overlays/bridge/bridge_zones.c) writes the **controller address** into
   the first child's +6E0. Its second request supplies an actor. In the
-  [Prison](../src/prison_b.c) and [Temple](../src/temple_b.c) scans a
+  [Prison](../src/n64/overlays/prison/prison_b.c) and [Temple](../src/n64/overlays/temple/temple_b.c) scans a
   caller can remove the actor before dispatch. A slot can have stale or
   replacement contents. The burst samples only an aligned halfword at
   +78 of a nonzero incoming record, before requesting an actor of its own.
   Values 0xE, 0xF and 0x14–0x18 select 800B1994. Otherwise it uses 800B1950.
   There is no basis for interpreting the controller's stack bytes as a
   live actor tag. The sampler is target-specific.
-- [Uppercut](../src/uppercut_particles.c) starts
-  [800566AC](../src/segment_wp_800566ac.c). Its repeated endpoints put
+- [Uppercut](../src/n64/resident/combat/uppercut_particles.c) starts
+  [800566AC](../src/n64/resident/actors/segment_wp_800566ac.c). Its repeated endpoints put
   both groups at one origin with unequal X biases depending on facing.
   The second group sees 800A1614 set to 0x10 before the launcher resets
   the global. Both groups can outlive the launcher.
@@ -86,7 +86,7 @@ python3 tools/trial.py "$ROM" contact_burst segment_wp_8006085c segment_wp_80056
 
 ## From partner handoff to projectile and model
 
-[Four more processes](../src/impact_projectiles.c) add 2,736 bytes.
+[Four more processes](../src/n64/resident/actors/impact_projectiles.c) add 2,736 bytes.
 All use the per-kind table at 800AF340 identified in the
 [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md).
 Their arguments to 8002BA04 select records by word index. A low-half
@@ -162,7 +162,7 @@ or hardware reachability claim.
   Y comes from the selected floor. A tick later 80061220 gets the
   original Y. Three misses before a hit instead produce an additional
   trail with a separate actor on pass 15.
-- **Constructor choice.** The [two shared declarations](../src/effect_spawn.h)
+- **Constructor choice.** The [two shared declarations](../src/n64/include/effect_spawn.h)
   now cover every maintained caller. The register at 80046F84 is used
   full-width at 80046FB8, even when a caller starts with a halfword.
   Eight probes give the same actor a different controller snapshot.
@@ -190,7 +190,7 @@ python3 tools/trace_projectile_transfer.py "$ROM"
 ## A floor query shared by drawing, combat and model effects
 
 8004B71C is now `find_floor_by_span`. The caller declarations share the
-[32-bit result and floor view](../src/floor_search.h), including the
+[32-bit result and floor view](../src/n64/include/floor_search.h), including the
 stage-9 reflected-actor branch which still keeps its local index narrow.
 A signed halfword index is sign-extended to the full return register.
 See [Omega II](omega2-combat.md#shinnok-action-loop) and the
@@ -242,7 +242,7 @@ python3 tools/trial.py "$ROM" actor_update actor_effects earth_crush ice_project
 The [Wiki's armed-family transition](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
 connects the floor query to the detached weapon process. The separate
 [Omega XII tests](omega12-combat-stores.md) cover 800572C4. The five
-branches of [80057478](../src/segment_8005_w3.c) now preserve their
+branches of [80057478](../src/n64/resident/combat/segment_8005_w3.c) now preserve their
 own unchecked class 0x207 publication order. The obsolete private view
 of controller padding is gone. This is a preservation improvement to
 an existing match, with no additional bytes.

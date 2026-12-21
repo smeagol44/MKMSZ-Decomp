@@ -1,26 +1,26 @@
 kind	identifier	source	evidence	contract
-type	Trigger	src/scene_trigger.h	docs/omega9-stages.md	Geometry table D consists of 60-byte records. Payload words starting at +1C have handler-specific meanings.
-field	Trigger.x	src/scene_trigger.h	docs/omega9-stages.md	Horizontal center at +00 in whole scene units. Inclusive player test uses X plus or minus half the width.
-field	Trigger.y	src/scene_trigger.h	docs/omega9-stages.md	Upper numeric Y edge at +04. The other edge is Y minus height.
-field	Trigger.z	src/scene_trigger.h	docs/omega9-stages.md	Depth coordinate at +08 used by Wind and Fire tests and by effect placement.
-field	Trigger.width	src/scene_trigger.h	docs/omega9-stages.md	Full horizontal extent at +0C. The scanner uses arithmetic right shift by one for both edges.
-field	Trigger.height	src/scene_trigger.h	docs/omega9-stages.md	Vertical extent at +10 subtracted from Y in the overlap test.
-field	Trigger.active	src/scene_trigger.h	docs/omega9-stages.md	Activation word at +14 tested before dispatch and independently changed by stage processes.
-field	Trigger.flags	src/scene_trigger.h	docs/omega9-stages.md	Flag word at +18. The stage selects which dispatch convention interprets its bits.
-type	TriggerWindow	src/scene_trigger.h	docs/omega9-stages.md	Partial view from 80111E08 through the XY pair at 80111E44 and 80111E48. No array stride inferred.
-field	TriggerWindow.min_x	src/scene_trigger.h	docs/omega9-stages.md	Lower horizontal bound at +08, corresponding to global 80111E10.
-field	TriggerWindow.max_x	src/scene_trigger.h	docs/omega9-stages.md	Upper horizontal bound at +0C, corresponding to global 80111E14.
-field	TriggerWindow.x_mode	src/scene_trigger.h	docs/omega9-stages.md	Horizontal constraint mode at +10. Value 2 is distinct from 1 in the Water handler.
-field	TriggerWindow.min_y	src/scene_trigger.h	docs/omega9-stages.md	Lower numeric Y bound at +14. Fire subtype 18 writes the payload without conversion.
-field	TriggerWindow.max_y	src/scene_trigger.h	docs/omega9-stages.md	Upper numeric Y bound at +18, retained or raised in the stage-4 scanner.
-field	TriggerWindow.y_mode	src/scene_trigger.h	docs/omega9-stages.md	Vertical constraint mode at +1C, also written through global 80111E24.
-field	TriggerWindow.x	src/scene_trigger.h	docs/omega9-stages.md	Horizontal view coordinate at +3C saved and restored when Temple pins both X bounds.
-field	TriggerWindow.y	src/scene_trigger.h	docs/omega9-stages.md	Vertical view coordinate at +40 saved and restored when Temple pins both Y bounds.
-signature	trigger_dispatch_stage_progress	src/segment_8003_b.c	docs/omega9-stages.md	Slot 5 receives the trigger index in a0, ignores it and returns no consumed result.
-signature	earth_allow_square_use	src/earth_segment.c	docs/omega9-stages.md	Earth slot 7 receives and ignores the scene index. It sets the Square use bit.
-signature	earth_allow_four_squares_use	src/earth_segment.c	docs/omega9-stages.md	Earth slot 8 receives and ignores the scene index. It sets the Four Squares use bit.
-signature	earth_allow_triangle_use	src/earth_segment.c	docs/omega9-stages.md	Earth slot 9 receives and ignores the scene index. It sets the Triangle use bit.
-signature	prison_player_in_trigger	src/prison_wp_802f1a40.c	docs/omega9-stages.md	The zoom and exit processes supply an integer record index and branch on an integer overlap result.
-signature	temple_player_overlaps_trigger	src/temple_wp_802ef5e4.c	docs/omega9-stages.md	The exit process passes integer record indices 1 and 6 and branches on the integer overlap result.
-signature	wind_dispatch_trigger_event	src/wind_event.c	docs/omega-wind-event.md	Wind scan call at 802EE95C supplies a pointer to the selected 60-byte trigger in a0.
-signature	fortress_test_boss_hit	src/fortress_wp_802ed478.c	docs/omega-fortress-boss.md	The boss process supplies an indexed point descriptor and tests the forwarded integer hit result at four call sites.
+type	Trigger	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Geometry table D consists of 60-byte records. Payload words starting at +1C have handler-specific meanings.
+field	Trigger.x	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Horizontal center at +00 in whole scene units. Inclusive player test uses X plus or minus half the width.
+field	Trigger.y	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Upper numeric Y edge at +04. The other edge is Y minus height.
+field	Trigger.z	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Depth coordinate at +08 used by Wind and Fire tests and by effect placement.
+field	Trigger.width	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Full horizontal extent at +0C. The scanner uses arithmetic right shift by one for both edges.
+field	Trigger.height	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Vertical extent at +10 subtracted from Y in the overlap test.
+field	Trigger.active	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Activation word at +14 tested before dispatch and independently changed by stage processes.
+field	Trigger.flags	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Flag word at +18. The stage selects which dispatch convention interprets its bits.
+type	TriggerWindow	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Partial view from 80111E08 through the XY pair at 80111E44 and 80111E48. No array stride inferred.
+field	TriggerWindow.min_x	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Lower horizontal bound at +08, corresponding to global 80111E10.
+field	TriggerWindow.max_x	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Upper horizontal bound at +0C, corresponding to global 80111E14.
+field	TriggerWindow.x_mode	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Horizontal constraint mode at +10. Value 2 is distinct from 1 in the Water handler.
+field	TriggerWindow.min_y	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Lower numeric Y bound at +14. Fire subtype 18 writes the payload without conversion.
+field	TriggerWindow.max_y	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Upper numeric Y bound at +18, retained or raised in the stage-4 scanner.
+field	TriggerWindow.y_mode	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Vertical constraint mode at +1C, also written through global 80111E24.
+field	TriggerWindow.x	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Horizontal view coordinate at +3C saved and restored when Temple pins both X bounds.
+field	TriggerWindow.y	src/n64/include/scene_trigger.h	docs/omega9-stages.md	Vertical view coordinate at +40 saved and restored when Temple pins both Y bounds.
+signature	trigger_dispatch_stage_progress	src/n64/resident/mixed/segment_8003_b.c	docs/omega9-stages.md	Slot 5 receives the trigger index in a0, ignores it and returns no consumed result.
+signature	earth_allow_square_use	src/n64/overlays/earth/earth_segment.c	docs/omega9-stages.md	Earth slot 7 receives and ignores the scene index. It sets the Square use bit.
+signature	earth_allow_four_squares_use	src/n64/overlays/earth/earth_segment.c	docs/omega9-stages.md	Earth slot 8 receives and ignores the scene index. It sets the Four Squares use bit.
+signature	earth_allow_triangle_use	src/n64/overlays/earth/earth_segment.c	docs/omega9-stages.md	Earth slot 9 receives and ignores the scene index. It sets the Triangle use bit.
+signature	prison_player_in_trigger	src/n64/overlays/prison/prison_wp_802f1a40.c	docs/omega9-stages.md	The zoom and exit processes supply an integer record index and branch on an integer overlap result.
+signature	temple_player_overlaps_trigger	src/n64/overlays/temple/temple_wp_802ef5e4.c	docs/omega9-stages.md	The exit process passes integer record indices 1 and 6 and branches on the integer overlap result.
+signature	wind_dispatch_trigger_event	src/n64/overlays/wind/wind_event.c	docs/omega-wind-event.md	Wind scan call at 802EE95C supplies a pointer to the selected 60-byte trigger in a0.
+signature	fortress_test_boss_hit	src/n64/overlays/fortress/fortress_wp_802ed478.c	docs/omega-fortress-boss.md	The boss process supplies an indexed point descriptor and tests the forwarded integer hit result at four call sites.

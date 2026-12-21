@@ -28,20 +28,20 @@ the reachability of particular game states open.
 
 ### Earth
 
-[802F3F6C](../src/earth_slots.c) sits between the two previously matched
+[802F3F6C](../src/n64/overlays/earth/earth_slots.c) sits between the two previously matched
 [floor and platform reactions](omega-earth-transitions.md). PS1 Earth
 has the same 0x20 frame, three-class search, mask, exit inside and
 outside the loop, and unusual inherited words. Both use 0x21 + i in
 the actor slot and 0xFFDCC000 at controller +714 or PS1 +414. The
 probe varies the first vacant class, including none. A clone returning
-zero receives no store. The related resident [slot probe](../src/slot_probe.c)
-also sends the number in the actor slot to [8002F264](../src/actor_spawn.c).
+zero receives no store. The related resident [slot probe](../src/n64/resident/actors/slot_probe.c)
+also sends the number in the actor slot to [8002F264](../src/n64/resident/actors/actor_spawn.c).
 That target immediately exits the current process. No live launcher
 of the Earth routine is established, and we assign no spawn outcome.
 The complete same-bank PS1 counterpart supplies the independent boundary.
 
-[802F535C](../src/earth_palette.c) lies between Earth key and type-8 award
-callbacks on both ports. The N64 [reaction](../src/segment_wp_8004e12c.c)
+[802F535C](../src/n64/overlays/earth/earth_palette.c) lies between Earth key and type-8 award
+callbacks on both ports. The N64 [reaction](../src/n64/resident/unclassified/8004/segment_wp_8004e12c.c)
 at 8004E12C and PS1 resident 8005870C–44 both play 0xC7 and request
 a class 0x15 clone with count 3 and the current actor. PS1's entry pair
 at 80058730/34 constructs 801397A8. The N64 address 802F535C is inside
@@ -51,14 +51,14 @@ The probe checks negative, zero, one and three cycles, restored selector
 and translated active value. The stage provenance of every possible
 strike record in the [earlier question](task8c-handoff.md) is still open.
 
-The N64 selector is signed. As in [Water](../src/water_palette.c), the
+The N64 selector is signed. As in [Water](../src/n64/overlays/water/water_palette.c), the
 saved selector belongs to the supplied live actor and must address a
-valid handle. The [handle view](../src/palette_slots.h) starts at
+valid handle. The [handle view](../src/n64/include/palette_slots.h) starts at
 80290600, 128 records before 80290A00. Dynamic IDs 0x140 through 0x23F
 map into the same allocation. With empty cache and all dynamic handles
 busy, the final comparison at 8001C868 leaves zero in v0. The error
 wrapper at 80003138 and empty 80017F68 preserve that value. The
-[stock acquisition](../src/resources.c) probe returns zero. The separate
+[stock acquisition](../src/n64/resident/render/resources.c) probe returns zero. The separate
 zero-ID caller probe checks the resulting selector -128 against handle
 zero and preserves both release calls. Neither probe establishes that
 normal gameplay exhausts the cache. A literal handle base lets GCC fold
@@ -80,7 +80,7 @@ second at 80056988. PS1 800616A0 likewise calls 801342EC, clearing one
 byte. The probes cover both facings and preserve neighboring bytes.
 The specific meaning of the cleared flag and non-stream actor producers
 remain unresolved. The resident relocations remain neutral. The
-[trigger base](../src/fortress_death_trigger.c) binding to v1 is
+[trigger base](../src/n64/overlays/fortress/fortress_death_trigger.c) binding to v1 is
 initialized. Removing it exchanges v1 and a0 over twelve words.
 
 Wind 802F2CAC also has a PS1 counterpart between analogous neighbors at
@@ -99,19 +99,19 @@ python3 tools/register_constraints.py
 
 ## Earth flying monk
 
-[802EDF50–802EECAC](../src/earth_monk.c) implements the type-0x19 process
+[802EDF50–802EECAC](../src/n64/overlays/earth/earth_monk.c) implements the type-0x19 process
 identified in the [registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 and [Earth catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md).
-[The single](../src/earth_omega_802f029c.c) and [paired](../src/earth_b.c)
+[The single](../src/n64/overlays/earth/earth_omega_802f029c.c) and [paired](../src/n64/overlays/earth/earth_b.c)
 launchers supply the variant, fixed-point origin X, pixel Y and horizontal
 radius in inherited words +6F4 through +700. The process selects one of
 two five-offset tables, acquires two palettes, a texture and an actor,
 and unwinds earlier acquisitions on the corresponding negative or null
 tests. The 20-byte sound record follows the [existing mask contract](task12.md).
 
-The [contact tick](../src/earth_wp_802ed7a4.c) restores health to 0xA6
+The [contact tick](../src/n64/overlays/earth/earth_wp_802ed7a4.c) restores health to 0xA6
 during flight. Both it and the main process use the [same reaction
-protocol](../src/earth_monk.h). Clear the old backlink when present,
+protocol](../src/n64/include/earth_monk.h). Clear the old backlink when present,
 pass the parent through +710, attempt a class-0x15 clone and save the
 actual list successor at +70C. This can be zero or a preexisting
 successor. The attack also attempts a second clone. The 18 two-tick
@@ -167,7 +167,7 @@ necessary population bound with evidence for all remaining routes.
 [Fire setup](omega-fire-setup.md) registers them at 802ED328 and 802ED34C
 as classes 1D and 1E hex. Both take their list table from controller
 +6F4. The [stock triples](omega2-motion-inputs.md) at 802F1738 and
-802F1768 select three and one [geometry processes](../src/geometry_motion.c).
+802F1768 select three and one [geometry processes](../src/n64/resident/render/geometry_motion.c).
 The first three floor lists start with 11, 24 and 30, all within the
 36 floors. The last list starts with −1 and never enters the camera
 calculation. All four geometry processes run indefinitely, read their
@@ -176,13 +176,13 @@ The two parents keep the returned controller pointers on their own stacks.
 The affected motion children write the Y word at +6F8. They leave the
 +704 floor list intact.
 
-The [three switch handlers](../src/fire.c) set the request words.
+The [three switch handlers](../src/n64/overlays/fire/fire.c) set the request words.
 The third also restarts the second platform, then launches a camera
 hold with offsets −0x6000 and −0xA000. It waits only on its own
 completion word. Keep the two sound setups on the same [20-byte
-record](omega7-effects.md). The [trigger event](../src/fire_event.c)
+record](omega7-effects.md). The [trigger event](../src/n64/overlays/fire/fire_event.c)
 sets 802F191C when the three awards equal 7. The second process then
-requests slot 0x3C, passes its geometry controller to [8003ABF8](../src/segment_wp_8003abf8.c)
+requests slot 0x3C, passes its geometry controller to [8003ABF8](../src/n64/resident/unclassified/8003/segment_wp_8003abf8.c)
 with both bounds −640 and step 6, and exits. It does not check the
 later motion launch. No new checks or retries have been introduced.
 
@@ -195,32 +195,32 @@ dispatch and ordinary elapsed ticks, under which a newly cloned
 one-tick process runs on this pass. The underlying [pool and clone
 contracts](task13.md) are unchanged.
 
-* [Stage dispatch](../src/stage_dispatch.c) removes every other process
-  at 800160AC. [Removal](../src/controller.c) returns each node to the
+* [Stage dispatch](../src/n64/resident/world/stage_dispatch.c) removes every other process
+  at 800160AC. [Removal](../src/n64/resident/mixed/controller.c) returns each node to the
   free head. The dispatcher creates the optional 80016768, then the
   Fire loader and exits. The later clone comes first in list order.
-  If [the menu](../src/menu_dispatch.c) runs, its only return performs
+  If [the menu](../src/n64/resident/ui/menu_dispatch.c) runs, its only return performs
   another complete clear at 800799A4. Prior gameplay occupancy cannot
-  be carried through either clear. The [page sequence](../src/page_sequence.c)
+  be carried through either clear. The [page sequence](../src/n64/resident/ui/page_sequence.c)
   rejoins before returning. Inventory rejoins at 80073BC8 before the
   follow-up clones at 80073BEC onward. A quit while isolated can instead
   reach the main menu with a reduced pool.
-* The [loader](../src/stage_start.c) waits 64 ticks after creating
-  [the panel](../src/stage_loading_panel.c), which creates no children.
-  [80016768](../src/process_panels.c) waits 20 then 120 before any
+* The [loader](../src/n64/resident/world/stage_start.c) waits 64 ticks after creating
+  [the panel](../src/n64/resident/world/stage_loading_panel.c), which creates no children.
+  [80016768](../src/n64/resident/world/process_panels.c) waits 20 then 120 before any
   further launch. With the panel retained and optional process enabled
   there are three live nodes on loader wake. Input can queue another
   sixteen per pass. The loop at 800130F8–800131A4 inserts these at
   the head, ahead of the loader. The load modes 6 or 1 prevent
-  [pause, inventory](../src/segment_wp_80014fc0.c) and stage restart
-  and force the [history gate](../src/process_panels.c) to exit.
+  [pause, inventory](../src/n64/resident/runtime/segment_wp_80014fc0.c) and stage restart
+  and force the [history gate](../src/n64/resident/world/process_panels.c) to exit.
   Stage enable 80017024 sets mode 7 and waits before setting 2. There
   is no new queue drain inside dispatch.
 * From loader wake to its exit, one player, two layer processes, one
   texture group, three moving records, eighteen other Fire launches
   and seven resident launches add 32. File 38 contains ten frames in
   one slot. File 3A contains 56 walls, 36 floors and three moving
-  records. [Setup](../src/fire_omega_802ece30.c) and [the parser](../src/scene_parser.c)
+  records. [Setup](../src/n64/overlays/fire/fire_omega_802ece30.c) and [the parser](../src/n64/resident/render/scene_parser.c)
   give the count on both fresh and reused banks. The loader exits,
   leaving at most 34.
 * Newest runs first. The seven resident children do not clone before
@@ -230,9 +230,9 @@ contracts](task13.md) are unchanged.
   The repeating particle burst needs nine active passes. The two
   class-2 contact paths have no such controller yet. There is no
   ordinary enemy command dispatch in this prefix.
-* Even allowing simultaneous player contacts, [802EFB68](../src/fire_contact.c)
+* Even allowing simultaneous player contacts, [802EFB68](../src/n64/overlays/fire/fire_contact.c)
   waits before a center burst. Across its three jet tests at most one
-  increment can be a multiple of eight. [800627B0](../src/segment_wp_800627b0.c)
+  increment can be a multiple of eight. [800627B0](../src/n64/resident/unclassified/8006/segment_wp_800627b0.c)
   makes at most two effect calls, each with at most one clone. At
   802EEF98 even a first-pass collision launches 800604CC only once
   before waiting. That child receives 8 at +708. Its count adjustment
@@ -249,7 +249,7 @@ contracts](task13.md) are unchanged.
   hex independently of stage teardown. Later motion or camera clones
   can fail. Their returns are ignored even if a busy flag remains set.
 
-The [alternate](../src/segment_wp_80065428.c) and [debug](../src/debug_opponent.c)
+The [alternate](../src/n64/resident/unclassified/8006/segment_wp_80065428.c) and [debug](../src/n64/resident/unclassified/8006/debug_opponent.c)
 routes set 800C2564 and pass one triple at 800A43EC. They skip every
 camera and switch access. With no free slot for geometry, the immediate
 motion clone must also fail, as [tested separately](omega7-effects.md).
@@ -277,7 +277,7 @@ Both ranges are closed and unshared at intake. After back edges to
 802EDE0C and 802EE2BC, the 36-byte epilogues at 802EE1EC and 802EE328
 restore ra and s4 through s0 and undo the same 0x48 frame. The tail
 scanner's one apparent reference to 802EE200 combines 8003DD38 with
-8003DD5C across two overwrites of v0. [8003DD4C](../src/rising_strike.c)
+8003DD5C across two overwrites of v0. [8003DD4C](../src/n64/resident/combat/rising_strike.c)
 loads the actor Y word and the latter instruction subtracts 0x1E00.
 Neither addresses the tail. Removing the tied cursor adds two words
 in each function. Unbinding a3 changes 38 words at the three camera
@@ -310,7 +310,7 @@ With one through four free records, the delay reaches 802EDB14,
 class 55 is recycled or an existing class 15 successor is delayed.
 With neither, the probe stops **before** the store with a zero base.
 
-[Both](../src/earth_b.c) [launchers](../src/earth_omega_802f029c.c)
+[Both](../src/n64/overlays/earth/earth_b.c) [launchers](../src/n64/overlays/earth/earth_omega_802f029c.c)
 place two 80039564 processes after the new monk by reverse insertion.
 They initially have to succeed for that monk to exist. The countdown
 at 8003A284 is finite even with the starting value 7FF0FFFF hex.

@@ -3,7 +3,7 @@
 Private inputs, read only. Parses collision files by record, the Bridge scene
 object list, the ordinary enemy command streams and the fighter descriptor
 table on both sides. Prints counts and record indices, never media bytes.
-Record sizes come from src/scene_parser.c and src/enemy_commands.c and were
+Record sizes come from src/n64/resident/render/scene_parser.c and src/n64/resident/actors/enemy_commands.c and were
 checked on the PS1 side by consuming every file and stream to its end.
 """
 
@@ -16,7 +16,7 @@ from collections import Counter
 from layout import require
 from prism_assets import GEOMETRY, SCENES, Inputs, groups
 
-# Counted tables after the magic word, in file order (src/scene_parser.c).
+# Counted tables after the magic word, in file order (src/n64/resident/render/scene_parser.c).
 TABLES = (("blocks", 60), ("floors", 184), ("ropes", 184), ("triggers", 60),
           ("placements", 24), ("paths", 0x270))
 # Enemy streams: N64 address, PS1 address. The PS1 address is where its stage code points.
@@ -79,7 +79,7 @@ def scene_objects(data, fmt):
 def playback(data, fmt):
     """Scenery steps per animated object: nine rotation halfwords, three translation words.
 
-    Steps follow the object table in object order (src/scene_parser.c, src/scene_playback.h)."""
+    Steps follow the object table in object order (src/n64/resident/render/scene_parser.c, src/n64/include/scene_playback.h)."""
     count = struct.unpack_from(fmt + "2I", data)[1]
     offset, out = 0x18 + 0x48 * count, {}
     for k in range(count):

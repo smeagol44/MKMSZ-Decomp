@@ -47,10 +47,10 @@ are unknown.
   The following 8005F6D0/8007CF1C pair starts with a 0x30-byte frame,
   a 256-entry palette request and the low half of the controller argument
   at +6F6/+3F6 respectively. The N64 successor has a clone site in
-  [ice_projectile.c](../src/ice_projectile.c).
+  [ice_projectile.c](../src/n64/resident/combat/ice_projectile.c).
 * Both pass their original two pointers to a final void update at
-  8003A5F0/800564D4. The [matched N64 callee](../src/combat.c) and
-  [existing views](../src/triples.h) explain the fields. PS1 saves
+  8003A5F0/800564D4. The [matched N64 callee](../src/n64/resident/mixed/combat.c) and
+  [existing views](../src/n64/include/triples.h) explain the fields. PS1 saves
   the two inputs in the opposite order. Both read limits at 18, 1A, 1C,
   mask off bit zero before taking the magnitude and use that bit to
   choose the range helper. All three halfword stores target +10. Keep

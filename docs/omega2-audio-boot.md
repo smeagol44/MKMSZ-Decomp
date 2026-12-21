@@ -53,7 +53,7 @@ are inferred.
 
 These eight global ranges also have zero open edges and zero shared
 bytes. Each has at least one direct call. The same IDO checks cover
-them and the pre-existing units using [sequence.h](../src/sequence.h).
+them and the pre-existing units using [sequence.h](../src/n64/include/sequence.h).
 
 | Entry | End | Example incoming VA | Bytes | Behavior |
 |---|---|---|---:|---|
@@ -124,7 +124,7 @@ at 800BA3E0. In particular, 8007D3FC indexes the latter at 800BA3E8.
 Recheck audio_8007CEE0, audio_8007CCEC, audio_8007D3FC and audio_8007D4A8.
 
 The unchecked allocations here have a bounded cold-boot path. The
-[boot caller](../src/segment_wp_800012ec.c) initializes the aligned arena
+[boot caller](../src/n64/resident/unclassified/8000/segment_wp_800012ec.c) initializes the aligned arena
 at 80112020 with 0x9C400 bytes. 8007CCEC is its sole incoming route to
 this unit and allocates nothing first. The settings applied by 8007DA60
 give 48 blocks of 2048 bytes, 80 queue entries, 32 voices, a 320-sample

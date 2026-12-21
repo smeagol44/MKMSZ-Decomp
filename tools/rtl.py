@@ -5,6 +5,8 @@ import re
 import struct
 from pathlib import Path
 
+from source_tree import source as unit_source
+
 import native
 from frontier import slice_at, write
 from layout import OUT, layout, read_rom, require
@@ -52,7 +54,7 @@ def measure(rom):
             continue
         goal = slice_at(rom, regions, dict(r, entry=r["start"], bytes=length))
         unit = r["unit"]
-        source = Path("src", unit + ".c").read_text()
+        source = unit_source(unit).read_text()
         trials = [(None, source)]
         if name == "shinnok_amulet":
             trials = [(i, unpin(source, i)) for i in range(16)]

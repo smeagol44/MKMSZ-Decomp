@@ -34,8 +34,8 @@ changes removed the last six differing instruction words.
 
 ```sh
 make census
-python3 tools/workbench.py check global 8007550C 80076088 src/password_screen.c --dir build/omega/8007550C
-python3 tools/workbench.py check global 80017F70 80017F78 src/stubs.c --dir build/omega/80017F70
+python3 tools/workbench.py check global 8007550C 80076088 src/n64/resident/ui/password_screen.c --dir build/omega/8007550C
+python3 tools/workbench.py check global 80017F70 80017F78 src/n64/multi_scope/stubs.c --dir build/omega/80017F70
 ```
 
 Clean workbench and manifest-driven relocation matched. All 30 entries

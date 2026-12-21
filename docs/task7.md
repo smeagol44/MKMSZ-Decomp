@@ -12,13 +12,13 @@ Baseline: merged PR #7 (9468a00). No gameplay or emulator automation was used. A
 | Live exact drafts rewritten by tools/promote.py | 163 | 23,344 |
 | Total | 190 | 51,200 |
 
-Nine new functions are larger than 1 KiB: 8000E0E0, 8000E800, 8000F004, 8000F7D0, 8000FF28 and 800108FC in [stage_start.c](../src/stage_start.c), 8006D694 in [stage_exits.c](../src/stage_exits.c), 80008EC4 in [decision_ranges.c](../src/decision_ranges.c) and 80071B20 in [character_spawn.c](../src/character_spawn.c). Task 6 had solved only one case over 1 KiB.
+Nine new functions are larger than 1 KiB: 8000E0E0, 8000E800, 8000F004, 8000F7D0, 8000FF28 and 800108FC in [stage_start.c](../src/n64/resident/world/stage_start.c), 8006D694 in [stage_exits.c](../src/n64/resident/world/stage_exits.c), 80008EC4 in [decision_ranges.c](../src/n64/resident/ai/decision_ranges.c) and 80071B20 in [character_spawn.c](../src/n64/resident/actors/character_spawn.c). Task 6 had solved only one case over 1 KiB.
 
 8006CD58 matches once its callee 8006E15C takes a single argument, as the stock caller passes it. The original never loads a1 there. Four nonmatches remain in assembly:
 
 | Function | Remaining difference |
 |---|---|
-| 8007C620 package decoder ([package_decoder.c](../src/package_decoder.c)) | 2 edits. The `words = 1` constant is scheduled one slot later. A 20-minute permuter run did not improve it. |
+| 8007C620 package decoder ([package_decoder.c](../src/n64/resident/resources/package_decoder.c)) | 2 edits. The `words = 1` constant is scheduled one slot later. A 20-minute permuter run did not improve it. |
 | 8006A594 | 2 edits. The 0x300 action constant and the a1 argument are in swapped schedule slots. Source reorderings and a 20-minute permuter run did not fix it. |
 | actor_list_insert | Unchanged at 45 edits. Inline helper and signed/unsigned copy hypotheses did not reproduce the 32-byte frame. |
 | wess_tick_service | Unchanged at 4 edits (v0 vs t9). Explicit temporaries, early returns, return types and declaration types made it worse. |
@@ -30,7 +30,7 @@ The four explicit register bindings remain. No new evidence justified another ab
 * **Restart and distance idioms.** 80008EC4 uses the existing RESUME_WITH_TARGET macro seven times and a ternary absolute value of the two actors' x >> 8 difference (PLAYER_WITHIN). With both idioms the first compile was 14 edits away.
 * **Cross-jumping.** In GCC 2.7.2, two identical `controller_wait(1); goto done` tails merge into one. The original keeps both. Calling one of them through an int-returning view changes its RTL and gives an exact match. The original declaration is unknown, and the source comment says so.
 * **Permuter at linked addresses.** [permute_setup.py](../tools/permute_setup.py) wraps the ROM slice and the linked candidate as raw .text, so relocations cannot hide address errors. For 80071B20 it found that the package selector is a `short`. That removed the last scheduling difference. [trial.py](../tools/trial.py) compiles one unit and diffs every manifest row against the ROM.
-* **Shared stage code.** The trigger scan is reconstructed once for the earth, prison and fortress overlays in [stage_triggers.c](../src/stage_triggers.c), with each overlay's scope and labels kept.
+* **Shared stage code.** The trigger scan is reconstructed once for the earth, prison and fortress overlays in [stage_triggers.c](../src/n64/multi_scope/stage_triggers.c), with each overlay's scope and labels kept.
 
 ## Rewriting the live drafts
 

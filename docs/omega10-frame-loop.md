@@ -1,11 +1,11 @@
 # Frame dispatch and camera recovery
 
-Global 80012E04–80014308 is [game_frame_loop](../src/frame_loop.c),
+Global 80012E04–80014308 is [game_frame_loop](../src/n64/resident/runtime/frame_loop.c),
 a project description. The only outside reference found by the
 [work-package scanner](../tools/workpkg.py) is the call at 80002570.
-After the PI worker starts, [80002540](../src/queue_setup.c) installs
+After the PI worker starts, [80002540](../src/n64/resident/mixed/queue_setup.c) installs
 the shared byte-buffer pointer at 80112014, initializes the arena and display, calls
-[800615D8](../src/segment_wp_800615d8.c) to fill 0x241 halfwords
+[800615D8](../src/n64/resident/render/segment_wp_800615d8.c) to fill 0x241 halfwords
 with 128, and calls this loop. The nominal zero return cannot be
 reached through the stock loop.
 
@@ -30,8 +30,8 @@ found no conflicting range and the next independent function starts at
    render bit 0x10 selects the sign of a 2048-unit step, capped at
    ±48000. Otherwise the offset returns toward zero. The test for
    settling uses the magnitude **after** an arithmetic shift by eight.
-3. Restore the controller sentinel. [Retrace handling](../src/retrace_input.c)
-   supplies masks at ID bases 0 and 32 to [80015D90](../src/segment_wp_80015d90.c).
+3. Restore the controller sentinel. [Retrace handling](../src/n64/resident/runtime/retrace_input.c)
+   supplies masks at ID bases 0 and 32 to [80015D90](../src/n64/resident/unclassified/8001/segment_wp_80015d90.c).
    It stacks at most 16 halfwords in 800C1310–800C1330. The loop pops
    them in reverse, indexing 64 eight-byte records at 8009A9D4. The
    first halfword supplies the controller type and the word at +4 its
@@ -73,8 +73,8 @@ targets occupy +74, +78 and +7C.
   The lower comparison really tests X against the **lower Y** bound
   and then copies the lower X bound.
 
-The frame call at 80013E70 and [actor call](../src/actor_update.c)
-at 80018250 now share the [nine-argument spline declaration](../src/stage_path.h).
+The frame call at 80013E70 and [actor call](../src/n64/resident/render/actor_update.c)
+at 80018250 now share the [nine-argument spline declaration](../src/n64/include/stage_path.h).
 Only the frame loop supplies a tangent destination, at 80111E74. See
 [the prior spline analysis](omega2-combat.md) and [actor floor
 behavior](omega2-resident.md). The frame loop preserves an analogous

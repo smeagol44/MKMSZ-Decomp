@@ -10,6 +10,8 @@ import shlex
 import subprocess
 import tempfile
 
+from source_tree import source as unit_source
+
 ROOT = Path(__file__).resolve().parents[1]
 HOST = ROOT / "experiments/pickup/host.c"
 FIELDS = ("event step a b c state action request collected_A collected_B active free "
@@ -25,12 +27,13 @@ def check(condition, message):
 
 def section(file, start, end=None):
     """Extract whole source spans. Ambiguous boundaries must fail closed."""
-    text = (ROOT / "src" / file).read_text()
+    path = unit_source(Path(file).stem, ROOT)
+    text = path.read_text()
     check(text.count(start) == 1, start)
     a = text.index(start)
     b = len(text) if end is None else text.index(end, a + len(start))
     line = 1 + text.count("\n", 0, a)
-    return f'#line {line} "src/{file}"\n' + text[a:b] + "\n"
+    return f'#line {line} "{path.relative_to(ROOT)}"\n' + text[a:b] + "\n"
 
 
 def decisions(mutant=False):
@@ -63,7 +66,8 @@ def build(directory, cc, mutant=False):
     inc.write_text(decisions(mutant))
     exe = directory / ("mutant" if mutant else "host")
     subprocess.run([*shlex.split(cc), "-std=c11", "-O2", "-Wall", "-Werror",
-                    "-I", str(directory), "-I", str(ROOT / "src"), str(HOST),
+                    "-I", str(directory), "-I", str(ROOT / "src/n64/include"),
+                    "-I", str(unit_source("inventory", ROOT).parent), str(HOST),
                     "-o", str(exe)], check=True, timeout=120)
     return exe
 

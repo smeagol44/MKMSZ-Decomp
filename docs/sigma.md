@@ -60,7 +60,7 @@ every retrace, so N64 sequences depend on input timing.
 
 The engine is a set of restartable controller routines. Every decision ends
 in one of three ways. A restart replaces the controller's saved context
-(RESUME, `src/restart.h`), a call to `action_exit` (`800328FC`) never returns,
+(RESUME, `src/n64/include/restart.h`), a call to `action_exit` (`800328FC`) never returns,
 or a helper returns to a caller that does one of those two things.
 
 ```
@@ -162,7 +162,7 @@ census of direct calls (`--part strikes`) finds 73 sites, with 70 contacts and
 
 ## Recovered types, fields, signatures and semantics
 
-* Type `Decision` (src/decisions.c): `test` per mille and `entry`.
+* Type `Decision` (src/n64/resident/ai/decisions.c): `test` per mille and `entry`.
 * Controller fields: `+6D0` level bias, `+6A4` last reacted player action,
   `+698`/`+694` saved args[6]/args[7], `+6D2` floor segment index, `+6C2`
   player strike record for queries, `saved_entry` restart bookkeeping

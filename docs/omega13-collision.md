@@ -8,7 +8,7 @@ two transform branches and the original differential controls.
 
 ## The first point can inherit a face edge
 
-[80034F80](../src/segment_wp_80034f80.c) tests XY against six faces
+[80034F80](../src/n64/resident/math/segment_wp_80034f80.c) tests XY against six faces
 even though both input vertices and face anchors also carry Z. A positive
 dot product rejects the point. [The normalizer](omega-matrix.md) writes
 nothing on zero displacement. The relevant input on that path is two
@@ -22,7 +22,7 @@ are empty. These scans cannot rule out constructed pointers. With SP
 measured inside 8002BADC, the sequence is as follows.
 
 1. The final defensive face uses corners 3, 2 and 6. At 80034EA4,
-   [80034E70](../src/segment_wp_80034e70.c) writes its first edge's
+   [80034E70](../src/n64/resident/math/segment_wp_80034e70.c) writes its first edge's
    Z component, corner 2 minus corner 3, at SP − 0x48 + 0x28.
 2. The projected point test supplies SP − 0x40 + 0x20 as the direction
    buffer at 80034FC4. The addresses coincide. Zero XY on the first
@@ -68,18 +68,18 @@ The [canonical strike entry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/
 identifies 80034888 and the block branch. Two details matter in N64 code.
 The result slot is written with SH. The AI call at 80005284 supplies
 zero flags and discards the halfword. The strike call at 8002C9A0 passes
-+C and SP+34. Both now use the [same declaration](../src/contact_bounds.h).
++C and SP+34. Both now use the [same declaration](../src/n64/include/contact_bounds.h).
 
 The input test rejects when 800C0938 is set, CURRENT is PLAYER, the
 player is above its stored floor, or the actor at CURRENT+63C has bit
-4 set. [8002B194](../src/segment_wp_8002b194.c) follows CURRENT+640,
+4 set. [8002B194](../src/n64/resident/combat/segment_wp_8002b194.c) follows CURRENT+640,
 then +638, and checks Block mask 8. With Block held, Down mask 0x4000
 returns 0x8000 and variant 1 before flag 2 is tested. Flag 2 disables
 the remaining standing path. This qualifies the Wiki shorthand for
 flag 2. The probe checks both successful variants, the rejecting gates
 and the untouched halfword after the output. These flags are injected.
 
-In the opposite direction [80034964](../src/combat.c) ignores the flags
+In the opposite direction [80034964](../src/n64/resident/mixed/combat.c) ignores the flags
 actually supplied in a2. The new prototype models that observed call
 interface. When 800C0938 is clear and the target differs from PLAYER,
 actions 0x700 and 0x701 select variants 0 and 1. The block result selects
@@ -92,19 +92,19 @@ In both directions the probe starts with the player's and opponent's
 Both actors and controllers have been paired reciprocally. A third
 control clones a class 0x700 controller, supplies a distinct copied actor,
 sets CURRENT+63C to the hero and gives CURRENT action 0x321 while PLAYER
-has 0x302. The old link selects the player [input map](../src/motion.c).
+has 0x302. The old link selects the player [input map](../src/n64/resident/actors/motion.c).
 The opponent receives the hero and PLAYER in +63C and +640, yet
 +6C4 receives 0x321. The projectile's own links are unchanged.
 This establishes the difference between action source and partner for
 this path. There is no general guarantee of ownership, reciprocity or
-lifetime across a wait. [800318E4](../src/segment_wp_800318e4.c) borrows
+lifetime across a wait. [800318E4](../src/n64/resident/actors/segment_wp_800318e4.c) borrows
 the linked +640 controller's stream for paired animation and gets the
 second actor independently from the original controller's +714.
 
 ## Shared bounds
 
-[8002E2C0](../src/combat.c) is called at 8002BC20 and 8002CD28 for
-strikes and twice at [80066F94](../src/encounter_region.c) for projected
+[8002E2C0](../src/n64/resident/mixed/combat.c) is called at 8002BC20 and 8002CD28 for
+strikes and twice at [80066F94](../src/n64/resident/world/encounter_region.c) for projected
 encounters. Its two arguments are Y,X pairs. Only X changes. If flag 1
 is set, each side moves inward by `((width >> 2) + (width >> 3)) >> 1`.
 The individual signed shifts matter. Width 6 gives zero, whereas a
@@ -123,7 +123,7 @@ publishes pixel-space offsets while the second drives the overlap test.
 The [scene object layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
 and [Earth analysis](omega2-earth.md) can be connected through an active
 object table. In this mode actor +7C points at 0x48-byte objects. See
-[src/encounter_pose.h](../src/encounter_pose.h) for the partial view.
+[src/n64/include/encounter_pose.h](../src/n64/include/encounter_pose.h) for the partial view.
 Follow the assignments in stage_start.c, stage_start_w1.c,
 bridge_action_start.c and fortress_start.c. The various routes have distinct
 active table slots. A read at table +78 in scene_pushes.c is part 1's Y.
@@ -279,7 +279,7 @@ No original bytes, assets or extracted tables are needed in the repository.
 The source audit found that 80069DBC and 8006B2BC in the resident
 program saw 800A4C80 as a scalar and an array respectively. Follow the
 record through 80066EB0. The first word chooses a 0x48-byte pose part.
-[The shared test](../src/encounter_region.c) consumes **five more words**
+[The shared test](../src/n64/resident/world/encounter_region.c) consumes **five more words**
 via the same pointer. Its two corners use double the local offsets and
 a Y bias of 216. It adds the last word to projected X only with render
 bit 0x10 clear. Earth, the shared encounter, Bridge and Fortress use
@@ -287,7 +287,7 @@ different pose tables and scales but pass this same layout.
 
 Two independent consumers fix the stride at 24. 8006EA34 advances from
 800A4DC8 by that distance on the non-12 selection. 8006E82C advances
-from 800A4D98 when render bit 0x10 is clear. [EncounterRegion](../src/contact_bounds.h)
+from 800A4D98 when render bit 0x10 is clear. [EncounterRegion](../src/n64/include/contact_bounds.h)
 keeps these as single-record steps. The 0x18 input, 0x48 pose destination
 and the four signed halfwords accepted by the strike test are separate
 formats. This establishes the local reader contract without asserting

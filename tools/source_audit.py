@@ -39,7 +39,7 @@ def audit_label_vectors(text):
 def parse(path, parser):
     # Retain cpp source coordinates. Empty GNU constraints are audited separately.
     text = subprocess.check_output(
-        ["cpp", "-undef", "-nostdinc", "-Isrc", "-D__inline__=inline",
+        ["cpp", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", "-D__inline__=inline",
          "-D__asm__(...)=", path], text=True)
     text = re.sub(r"__asm__\s+__volatile__\s*\([^;]*\)", "", text)
     return parser.parse(audit_label_vectors(text), filename=str(path))

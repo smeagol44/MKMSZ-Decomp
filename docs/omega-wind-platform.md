@@ -33,5 +33,5 @@ no open edges. The launch site provides independent entry evidence.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802EFEC8 802F0700 src/wind_platform.c
+python3 tools/workbench.py check overlay_wind 802EFEC8 802F0700 src/n64/overlays/wind/wind_platform.c
 ```

@@ -61,6 +61,6 @@ remove type 0x53 and restart the two 802F071C processes with delays
 The intervening 802F3F6C range is excluded.
 
 ```sh
-python3 tools/workbench.py check overlay_earth 802F3C74 802F3F6C src/earth_omega_802f3c74.c --dir build/check-802F3C74
-python3 tools/workbench.py check overlay_earth 802F4010 802F42A0 src/earth_omega_802f4010.c --dir build/check-802F4010
+python3 tools/workbench.py check overlay_earth 802F3C74 802F3F6C src/n64/overlays/earth/earth_omega_802f3c74.c --dir build/check-802F3C74
+python3 tools/workbench.py check overlay_earth 802F4010 802F42A0 src/n64/overlays/earth/earth_omega_802f4010.c --dir build/check-802F4010
 ```

@@ -5,9 +5,9 @@
 The census marks one contiguous 120-byte range with no shared words
 or open edges, between 80015FD8 and 80016080. It has 69 references
 from matched callers. For example 8000789C passes a word and returns the low half of
-the returned word. The [actor transitions](../src/actor_transitions.c)
+the returned word. The [actor transitions](../src/n64/resident/actors/actor_transitions.c)
 compare it with 0x4000 and 0x8000. The callee uses only the low
-halfword of the input. Interpret the word from [80015F28](../src/engine_math.c)
+halfword of the input. Interpret the word from [80015F28](../src/n64/resident/math/engine_math.c)
 as unsigned before shifting it right seven bits. The multiply-high
 sequence implements unsigned remainder by 1000. The true branch
 returns 0x8000 for a strict comparison.
@@ -20,9 +20,9 @@ Run `python3 tools/trial.py "$ROM" random_threshold`.
 ## 8002732C–80027878
 
 This is the 1,356-byte gap between the matched [path attachment and
-advancement routines](../src/stage_path.c). Attachment calls it at
+advancement routines](../src/n64/resident/world/stage_path.c). Attachment calls it at
 800272AC with the existing Path, Actor, controller and index convention
-in [stage_path.h](../src/stage_path.h). Only a0 and a1 are read. The
+in [stage_path.h](../src/n64/include/stage_path.h). Only a0 and a1 are read. The
 callee saves the actor at sp+84, writes its E0/E4 words and returns
 one in v0. The return delay slot ends immediately before 80027878.
 There are no shared words or unresolved edges.
@@ -54,7 +54,7 @@ length. No new fixed-register constraints.
 
 ## Book dispatcher 80023A98 and single-image panel 800228B8
 
-The [mode selector](../src/segment_wp_8000e000.c) passes a signed
+The [mode selector](../src/n64/resident/unclassified/8000/segment_wp_8000e000.c) passes a signed
 halfword at 8000E038 and ignores the return. At 80023A98 the scaled
 index selects a pointer at 8009E94C. The null exit shares the restore
 sequence ending at 800240F0 exclusive. The switch at 80023D10 has
@@ -93,7 +93,7 @@ both complete units with
   calls do not spawn competing texture users. Stock package 5E leaves
   256 empty dynamic texture slots, all 256 dynamic palette handles
   inactive and 346,768 bytes between 803AB570 and 80400000.
-- [Palette uploads](../src/resources.c) reserve up to 512 bytes per
+- [Palette uploads](../src/n64/resident/render/resources.c) reserve up to 512 bytes per
   handle only on its first buffer assignment. Even charging all 256
   leaves 215,696 bytes. Only 18 distinct dynamic palette sources at
   most were requested in one book. Repeated text draws use the same

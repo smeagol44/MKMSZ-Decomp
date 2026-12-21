@@ -16,7 +16,7 @@ The stage 2 entry 8000F7D0 on its fresh-load path loads file A1 at
 8000F8C4 into 802ECE30. When the selector differs from 6, the call at
 8000FDF8 targets 802ED0F8, which supplies these entries in a1 to
 8002830C. This independently anchors the caller even though its local
-census class is `after_return`. See [stage_start.c](../src/stage_start.c),
+census class is `after_return`. See [stage_start.c](../src/n64/resident/world/stage_start.c),
 [the bank map](../config/overlays.tsv) and `build/process_entries.tsv`.
 No assumption about a stage change on the skip-load path is needed.
 
@@ -64,8 +64,8 @@ With the standard toolchain and a local authenticated baserom.z64, run
 the complete relocated intervals, including all detached bytes.
 
 ```sh
-python3 tools/workbench.py check overlay_water 802F24E8 802F26EC src/water_music.c --debug
-python3 tools/workbench.py check overlay_water 802F26EC 802F2818 src/water_contact.c
+python3 tools/workbench.py check overlay_water 802F24E8 802F26EC src/n64/overlays/water/water_music.c --debug
+python3 tools/workbench.py check overlay_water 802F26EC 802F2818 src/n64/overlays/water/water_contact.c
 ```
 
 ## Splash process and its resident child
@@ -99,7 +99,7 @@ Two more verified intervals use the same fresh-load root and GCC -O2.
   It advances once before testing the signed old counter, then waits
   three ticks before each subsequent advance. Actor creation failure
   calls 80028564 without releasing the palette or texture first, exactly
-  as at 8005FF84–90. The matched [process exit](../src/controller.c)
+  as at 8005FF84–90. The matched [process exit](../src/n64/resident/mixed/controller.c)
   resumes the scheduler or remains in the terminal loop.
 * Both baseline ranges are closed, unshared and contiguous, with no
   conflicting `workpkg.occupied` interval. The Water jump at 802F1E9C
@@ -108,6 +108,6 @@ Two more verified intervals use the same fresh-load root and GCC -O2.
   process is independently cloned at 802F1814 and 802F1928.
 
 ```sh
-python3 tools/workbench.py check global 8005FEBC 80060100 src/splash_effect.c
-python3 tools/workbench.py check overlay_water 802F1A30 802F1ED8 src/water_splash.c
+python3 tools/workbench.py check global 8005FEBC 80060100 src/n64/resident/actors/splash_effect.c
+python3 tools/workbench.py check overlay_water 802F1A30 802F1ED8 src/n64/overlays/water/water_splash.c
 ```

@@ -229,7 +229,7 @@ on the same sound and reaction code. The explicit reload alias for
 
 ## Resident 8006FFC8
 
-[Bridge event](../src/bridge_event.c) cases 4 and 6 call this entry
+[Bridge event](../src/n64/overlays/bridge/bridge_event.c) cases 4 and 6 call this entry
 at 802EDAD4 and 802EDB88 before setting the next encounter position.
 The three fixed-length copies exchange 0x48-byte pose records 9 and 31
 via the original scratch pointer from 80112014. The first and third
@@ -349,5 +349,5 @@ Y and Z in the two multiply sequences. The existing debug profile
 restores both. Reproduce with the unit trial or run the following.
 
 ```sh
-python3 tools/workbench.py check global 800665D0 80066A84 src/encounter_overlap.c --debug --dir build/overlap
+python3 tools/workbench.py check global 800665D0 80066A84 src/n64/resident/world/encounter_overlap.c --debug --dir build/overlap
 ```

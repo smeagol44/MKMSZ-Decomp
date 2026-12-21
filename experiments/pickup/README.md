@@ -24,18 +24,18 @@ name is the SHA-256 of its contents. Only the synthetic output is saved.
 ### Source boundary
 
 - The temporary include takes the batch declaration and the complete
-  manager implementation from [manager.c](../../src/manager.c). One
+  manager implementation from [manager.c](../../src/n64/resident/inventory/manager.c). One
   stream-address conversion uses the descriptor's byte offset directly.
   The decision loop from the first scan through resumption is unchanged.
   The host defines separate typed objects. No target layout assertion
   changes. No console pointer is converted to a host pointer.
 - The driver selects the two list operations and fixed bounds from
-  [actors.c](../../src/actors.c), and the Bridge, Wind and Temple callbacks
-  from [awards.c](../../src/awards.c). The insertion into the actor list
+  [actors.c](../../src/n64/resident/mixed/actors.c), and the Bridge, Wind and Temple callbacks
+  from [awards.c](../../src/n64/multi_scope/awards.c). The insertion into the actor list
   is maintained **nonmatching** C. Its N64 build still uses assembly.
   The other selected functions match. Pointers in the two synthetic
   records resolve to wrappers in the selected family.
-- [host.c](host.c) includes [inventory.c](../../src/inventory.c) directly,
+- [host.c](host.c) includes [inventory.c](../../src/n64/resident/inventory/inventory.c) directly,
   renaming the insertion function to observe entry before the write.
   The host logs the callback actually entered and the current actor.
   Both lanes use the same callback within a family. A separate synthetic

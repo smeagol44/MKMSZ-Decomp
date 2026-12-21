@@ -18,7 +18,7 @@ def inventory(manifest, catalog, source=Path("src")):
     for row in manifest:
         by_unit.setdefault(row["unit"], []).append(row)
     found = {}
-    for path in source.glob("*.c"):
+    for path in source.rglob("*.c"):
         counts = Counter(ACCESS.findall(path.read_text()))
         if counts:
             found[path.stem] = counts[""], counts["DELAY_SLOT_"]

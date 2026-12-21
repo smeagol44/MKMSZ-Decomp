@@ -22,6 +22,6 @@ are unchanged.
 
 ```sh
 make census
-python3 tools/workbench.py check overlay_wind 802F5534 802F572C src/wind_wp_802f5534.c
-python3 tools/workbench.py check overlay_wind 802F572C 802F5A98 src/wind_selection.c
+python3 tools/workbench.py check overlay_wind 802F5534 802F572C src/n64/overlays/wind/wind_wp_802f5534.c
+python3 tools/workbench.py check overlay_wind 802F572C 802F5A98 src/n64/overlays/wind/wind_selection.c
 ```

@@ -102,9 +102,9 @@ which must repeat exactly and independently match the ROM.
 
 | Component | Evidence and substitution |
 |---|---|
-| [Manager](../src/manager.c) 80038ACC | Original ROM instructions and maintained C. Lines 117–150 handle rescan, contact and selection. Lines 167–191 cover capacity, release, dispatch, collected write and waiting. Only stream address conversion differs in the host body. |
-| [Awards](../src/awards.c) lines 20 and 102, [inventory](../src/inventory.c) lines 5 and 32 | Original overlay and resident instructions against the corresponding native C. The reference checks callback return address 800393D4. Insertion and sound are observed on entry. |
-| [Actor lists and bounds](../src/actors.c) | Removal and right bound use matching C. Insertion uses the maintained nonmatching C on the host and original assembly on N64. The comparison covers the two-record sort and list transitions, without promoting insertion. Facing is fixed. |
+| [Manager](../src/n64/resident/inventory/manager.c) 80038ACC | Original ROM instructions and maintained C. Lines 117–150 handle rescan, contact and selection. Lines 167–191 cover capacity, release, dispatch, collected write and waiting. Only stream address conversion differs in the host body. |
+| [Awards](../src/n64/multi_scope/awards.c) lines 20 and 102, [inventory](../src/n64/resident/inventory/inventory.c) lines 5 and 32 | Original overlay and resident instructions against the corresponding native C. The reference checks callback return address 800393D4. Insertion and sound are observed on entry. |
+| [Actor lists and bounds](../src/n64/resident/mixed/actors.c) | Removal and right bound use matching C. Insertion uses the maintained nonmatching C on the host and original assembly on N64. The comparison covers the two-record sort and list transitions, without promoting insertion. Facing is fixed. |
 | Player and clock | The original install_action executes on N64. Host installation retains the entry. Each side acknowledges a real posting for one interval and resumes idle. Neither side calls the player process or real scheduler. |
 | Resources and presentation | Two successful actor provisions, texture and palette handles, camera acceptance and silent animation are supplied. Sound and resource release requests are observed. No mixer, renderer, capacity exhaustion, pooling beyond two slots or DMA is exercised. |
 

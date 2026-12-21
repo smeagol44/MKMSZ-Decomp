@@ -3,7 +3,7 @@
 Global 8005EF5C–8005F368 adds 1,036 exact bytes and places the
 15-entry switch at 800AD740. The 5f16fbc census has one unshared
 range, no open edges and eight distinct switch destinations. The
-[implementation](../src/effect_actor.c) uses the descriptive name
+[implementation](../src/n64/resident/actors/effect_actor.c) uses the descriptive name
 `effect_create_actor`. The old linker spelling remains for existing
 callers. The [local result screen](../tools/trace_effect_constructor.py)
 finds 31 direct sites overwriting v0 before use, nine reaching another
@@ -12,7 +12,7 @@ consume the current controller's actor slot.
 
 [Omega XI](omega11-actors.md) documents group lifetime, failures
 and the owner/follower schedule. The new result closes the remaining
-unchecked owner-store issue under the [target address contract](../src/target_access.h).
+unchecked owner-store issue under the [target address contract](../src/n64/include/target_access.h).
 It gives no extra lifetime guarantee for a supplied template. A nonzero
 +6E0 must identify a live, readable actor disjoint from the allocator
 result. A stale pointer into the free list would violate the copy contract. The duplicate inherits
@@ -57,13 +57,13 @@ python3 tools/trial.py "$ROM" effect_actor fortress_mirror
 
 ## Bridge attack and encounter exits
 
-Two [callers](../src/encounter_effects.c) recover another 1,292 bytes.
+Two [callers](../src/n64/resident/world/encounter_effects.c) recover another 1,292 bytes.
 Neither depends on proving an available actor or controller. The [target
-access rule](../src/target_access.h) applies to every unchecked use of
+access rule](../src/n64/include/target_access.h) applies to every unchecked use of
 the constructor's result. It preserves the original failure path, including
 all earlier effects. It cannot establish that a low address is backed.
 
-* Global 8006D004–8006D204 is a child of the [Bridge attack](../src/bridge_encounter_attacks.c).
+* Global 8006D004–8006D204 is a child of the [Bridge attack](../src/n64/resident/unclassified/8006/bridge_encounter_attacks.c).
   It uses the same mirrored object-nine anchor and a separate byte at
   800B9BB0. Even entries select file 55 index 16. A multiple of four
   also selects index 3 from the restored file 27. An odd first test
@@ -73,13 +73,13 @@ all earlier effects. It cannot establish that a low address is backed.
   locals costs a move.
 * Global 8006D388–8006D694 consumes a pointer from controller +6F4
   and a one-based count at 800C2402. Each six-byte row holds signed X
-  and Y offsets and unsigned wait ticks. The [Prison and Bridge parent](../src/stage_exits.c)
-  supplies 12 rows at 800A4CF0 and polls for zero. The [Earth parent](../src/earth_encounter_end.c)
+  and Y offsets and unsigned wait ticks. The [Prison and Bridge parent](../src/n64/resident/world/stage_exits.c)
+  supplies 12 rows at 800A4CF0 and polls for zero. The [Earth parent](../src/n64/resident/world/earth_encounter_end.c)
   supplies 13 at 800A4C98 and proceeds independently. Both branches
   select index 14 and request both random flips. Earth uses file 51 and
   adds a second sound on row three. Prison and Bridge use file 55.
   Each row restores the old base before a shake request. The [shake
-  child](../src/process_launch.c) replaces its actor word before use.
+  child](../src/n64/resident/mixed/process_launch.c) replaces its actor word before use.
 
 | Caller | Attempted operations after a zero result |
 |---|---|

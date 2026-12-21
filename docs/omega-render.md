@@ -17,7 +17,7 @@ model. 80019228 checks its third argument before indexed use.
 three-word array reproduced the original load and store order.
 
 ```sh
-python3 tools/workbench.py check global 80019114 80019228 src/scene_model.c --dir build/check-scene-model
+python3 tools/workbench.py check global 80019114 80019228 src/n64/resident/render/scene_model.c --dir build/check-scene-model
 ```
 
 ## 8001D7F0–8001DA98 (680 bytes)
@@ -37,7 +37,7 @@ before setting the low bit. Both loops retain the live queue bounds.
 There are no added capacity or slot checks.
 
 ```sh
-python3 tools/workbench.py check global 8001D7F0 8001DA98 src/upload_drain.c --dir build/check-upload-drain
+python3 tools/workbench.py check global 8001D7F0 8001DA98 src/n64/resident/render/upload_drain.c --dir build/check-upload-drain
 ```
 
 ## 8001B57C–8001B928 (940 bytes)
@@ -56,5 +56,5 @@ read. Each alpha is written directly as 255. Reusing the top Y local
 for the second primitive restored the original saved value schedule.
 
 ```sh
-python3 tools/workbench.py check global 8001B57C 8001B928 src/stage_gradients.c --dir build/check-stage-gradients
+python3 tools/workbench.py check global 8001B57C 8001B928 src/n64/resident/world/stage_gradients.c --dir build/check-stage-gradients
 ```

@@ -64,11 +64,11 @@ zeroing performed by actor allocation. The unbounded stock arena at
 does not establish a controller/actor free-list invariant.
 
 Use existing `Controller *controller_clone_alloc(int, Process)` in
-[action_calls.h](../src/action_calls.h), the partial views in
-[actors.h](../src/actors.h), and existing `actor_from_selector`
+[action_calls.h](../src/n64/include/action_calls.h), the partial views in
+[actors.h](../src/n64/include/actors.h), and existing `actor_from_selector`
 declaration. Both allocator result families are nullable. Do not
 invent a nonnull annotation, blanket clear, or new guard. The existing
-actor allocation, preparation and copy definitions in [actors.c](../src/actors.c)
+actor allocation, preparation and copy definitions in [actors.c](../src/n64/resident/mixed/actors.c)
 establish the distinct operations above; no additional production
 declaration is necessary for this milestone.
 
@@ -100,7 +100,7 @@ substitute a successful-clone stub as promotion evidence.
 
 ## Sound-message contract (80080D40)
 
-The existing [StageSound](../src/stage_sound.h) 20-byte union is the
+The existing [StageSound](../src/n64/include/stage_sound.h) 20-byte union is the
 correct transport extent and the existing setup writes a word mask of
 0x0B. The queue opcode (11) and payload mask (0x0B) are **separate**.
 

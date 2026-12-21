@@ -12,7 +12,7 @@ selected by actor ID before it checks the animation frame.
   the halfword at 8006F460 and branches on equality at 8006F470. The
   other load is at 8006F4D4 and the branch at 8006F4F4 skips the call
   on inequality.
-* [Bridge event](../src/bridge_event.c) cases 3 and 10 store 0x21 in
+* [Bridge event](../src/n64/overlays/bridge/bridge_event.c) cases 3 and 10 store 0x21 in
   the current +0x6F4 before cloning 800701D8 at 802EDD18. Case 5 uses
   0x20. The three address pairs are in Bridge file 9B, loaded at
   800118C8. The child loads the copied word at 800701F0 and writes it to
@@ -22,7 +22,7 @@ selected by actor ID before it checks the animation frame.
   rejects that ID. Water has no corresponding 800701D8 reference.
 * The guarded routine writes 802F2204 at 8006F080 and passes 802F0D08
   to the clone allocator at 8006F0E4. The [Bridge process at that
-  entry](../src/bridge_wp_802f0d08.c) reads 802F2204. These are Bridge
+  entry](../src/n64/overlays/bridge/bridge_wp_802f0d08.c) reads 802F2204. These are Bridge
   data and code respectively. The subsequent 8006D204 child uses the
   same bank's data window starting at 802F1E40.
 

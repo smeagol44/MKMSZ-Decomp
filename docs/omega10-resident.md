@@ -9,8 +9,8 @@ to 1 at 8007830C before the call at 800785D8. The erase screen forms
 callee-saved registers through intervening calls. Neither value is
 evidence of an intentional default string.
 
-The [writer](../src/stage_save.c) selects labels for 1, 3, 4, 2, 5, 8
-and 9. The [list](../src/save_list.c) replaces s3 on exactly those
+The [writer](../src/n64/resident/world/stage_save.c) selects labels for 1, 3, 4, 2, 5, 8
+and 9. The [list](../src/n64/resident/ui/save_list.c) replaces s3 on exactly those
 stages. An unknown stage forwards the preceding label, or the incoming
 bits on the first row. The empty output captures s3 once. Keeping the
 slot vector in s6 as an input orders the prologue together with the
@@ -30,9 +30,9 @@ label, stack, s3 and return count. It covers empty and full lists,
 duplicate sequences, excluded endpoints and unknown stages.
 
 Despite the old field name, a nonzero flag at 800B9BE4 makes a slot
-**available**. The [first-free search](../src/segment_wp_80079f04.c)
+**available**. The [first-free search](../src/n64/resident/ui/segment_wp_80079f04.c)
 returns the first such index or -1. Creation clears the flag, the
-[erase screen](../src/pad_menus.c) writes one, and the list considers
+[erase screen](../src/n64/resident/ui/pad_menus.c) writes one, and the list considers
 only zero flags. Record order uses the saved global sequence. Equal
 sequences collapse to the first physical slot. The displayed suffix
 comes from a separate per-stage counter.
@@ -65,7 +65,7 @@ python3 tools/trial.py "$ROM" actor_stride save_list stage_save pad_menus save_p
 
 ## Two external inline definitions
 
-The merged [draw unit](../src/draw_nodes.c) at ccd6925 already described
+The merged [draw unit](../src/n64/resident/render/draw_nodes.c) at ccd6925 already described
 both helpers. Removing only `static` from their inline definitions emits
 two additional whole functions, in order. There were no edits to the
 calculations, types or call sites. This independently predicts 1,104
@@ -129,7 +129,7 @@ synthetic IDs. The result occupies the earlier row.
 The combination mask at 800A6034 is indexed by the first ID. SRAV at
 800738E4 uses the low five bits of the second. The subsequent swap
 compares the **full** second ID to four. Masking the entire ID changes
-the last row. The [Fortress reward path](../src/rewards.c) can insert
+the last row. The [Fortress reward path](../src/n64/resident/inventory/rewards.c) can insert
 IDs starting at 32. This experiment does not establish that every pair,
 especially ID 36, can occur in ordinary play.
 
@@ -149,7 +149,7 @@ references into those spans. The stack arguments on the first entry,
 fresh argument reads on the other two and separate results agree with
 three operations independently visible in the called 80019228. The
 callee at 80070ECC also confirms the matrix order, though it writes
-words without the depth clamp. The [installer](../src/segment_wp_800710f0.c)
+words without the depth clamp. The [installer](../src/n64/resident/math/segment_wp_800710f0.c)
 explains the two shortcut bits. With signed halfword coordinates and
 Q12 coefficients the absolute dot product is at most 786432 before
 translation. Word conversion requires a bounded translation, for
@@ -161,7 +161,7 @@ a previously withheld leaf in isolation. The stock builder starting at
 palette acquisition. It publishes a stack object with two faces,
 texture 600 and palette 2. The test keeps that stack alive and invokes
 80019114 on the resulting actor. This is the raw model branch of
-[actor update](../src/actor_update.c). An indexed stage object with
+[actor update](../src/n64/resident/render/actor_update.c). An indexed stage object with
 a different +8E tag would not test it.
 
 The probe then executes all three standalone helpers, compares winding
@@ -183,8 +183,8 @@ six blocks. Pinning just the first projected X is enough for winding.
 
 ## Tagged fighter wait at 80003700
 
-Both [80071B20](../src/character_spawn.c) and
-[8002F264](../src/actor_spawn.c) install this restart on bit 15 of
+Both [80071B20](../src/n64/resident/actors/character_spawn.c) and
+[8002F264](../src/n64/resident/actors/actor_spawn.c) install this restart on bit 15 of
 +69C. The latter exits its process first. The former captures the
 inherited stream at +6E4 before clearing working storage. All five
 identified producers of 80071B20 write **zero** there, including
@@ -202,8 +202,8 @@ restart at 80007C48 precedes all rope writes.
 The distance comparison requires the active player and fighter for
 the entire wait. The branch on the player pointer at 80003900 comes
 **after** the actor and position loads. The fallback value 100000
-cannot protect them. The [player setup](../src/segment_wp_8002ecf4.c)
-publishes both pointers and [teardown](../src/segment_wp_80035fc0.c)
+cannot protect them. The [player setup](../src/n64/resident/actors/segment_wp_8002ecf4.c)
+publishes both pointers and [teardown](../src/n64/resident/world/segment_wp_80035fc0.c)
 removes other processes before clearing them. As with the opponent
 camera, this does not make an injected process safe during a reset.
 
@@ -217,8 +217,8 @@ does not assume this is a playable state.
 
 ## Pulse reaction at 80045EFC
 
-The two installs in [80046318](../src/combat_pulses.c) first publish
-the attacker at player controller +680. The [reaction](../src/pulse_reaction.c)
+The two installs in [80046318](../src/n64/resident/combat/combat_pulses.c) first publish
+the attacker at player controller +680. The [reaction](../src/n64/resident/combat/pulse_reaction.c)
 picks the side from player render bit 4, chases only when the facing
 order allows, then snaps to the attacker's X plus or minus 0x3C00.
 The alternating 0x400 displacement carries through the snap and over
@@ -228,7 +228,7 @@ used. The magnitude calculation retains low-word differences even
 when signed negation would overflow.
 
 The last call at 800460EC is unusual. The final wait saves registers
-through 8007CAF8. [Normal dispatch](../src/controller.c) restores
+through 8007CAF8. [Normal dispatch](../src/n64/resident/mixed/controller.c) restores
 from current controller +8. The restore at 8007CB50 sets a0 to that
 address, which survives all the way to 800328FC. The preexisting
 live-a0 alias is also used at 80058F9C but the incoming bits differ

@@ -14,7 +14,7 @@ a direct edge into either interior. Both link together as one
 Each has one open edge in the census. In both cases it is a guarded
 jalr through controller +0x68C after the code copies +0x70C there.
 The return lands at the next animation advance. This is the same
-call form as [800341AC](../src/segment_wp_800341ac.c) at 800341E8.
+call form as [800341AC](../src/n64/resident/unclassified/8003/segment_wp_800341ac.c) at 800341E8.
 Neither is a computed jump to another part of the body. Both keep
 the runtime callback load and null check on every pass.
 
@@ -36,7 +36,7 @@ confirmed launch path and is excluded from this change.
   records the new facing word when flipping render bit 0x10,
   applies both input tests and clamps the paired +0x14 and +0x58
   words. The kind 8 test uses unsigned y before restarting at
-  [Wind 802F5A98](../src/wind_segment.c). For the bank and actor
+  [Wind 802F5A98](../src/n64/overlays/wind/wind_segment.c). For the bank and actor
   kind see [Wind push](omega-wind-push.md). The original restart
   site at 800324E0 writes the entry and uses the one-argument call.
 * The second entry sets +0x6B2 to 1 and performs 90 waits. A nonzero

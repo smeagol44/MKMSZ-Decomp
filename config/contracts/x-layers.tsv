@@ -1,8 +1,8 @@
 kind	identifier	source	evidence	contract
-type	SceneLayer	src/scene_layers.h	docs/omega10-effects.md	The offset table selects a 16-byte header before each stream of pieces. The first two words are subtracted as the layer origin.
-type	LayerPiece	src/scene_layers.h	docs/omega10-effects.md	24-byte sprite record used by scene_draw_layer_sprites and Wind flashes, with a byte sentinel at +3.
-field	LayerPiece.r	src/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +0, the first color input before the actor channel adjustment.
-field	LayerPiece.g	src/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +1, the second color input before the actor channel adjustment.
-field	LayerPiece.b	src/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +2, the third color input before the actor channel adjustment.
-field	LayerPiece.x	src/scene_layers.h	docs/omega10-effects.md	Word at +4. Wind shifts it by 512 and the drawer subtracts dx and layer X.
-field	LayerPiece.y	src/scene_layers.h	docs/omega10-effects.md	Word at +8. Wind sets it from its random position and the drawer subtracts dy and layer Y.
+type	SceneLayer	src/n64/include/scene_layers.h	docs/omega10-effects.md	The offset table selects a 16-byte header before each stream of pieces. The first two words are subtracted as the layer origin.
+type	LayerPiece	src/n64/include/scene_layers.h	docs/omega10-effects.md	24-byte sprite record used by scene_draw_layer_sprites and Wind flashes, with a byte sentinel at +3.
+field	LayerPiece.r	src/n64/include/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +0, the first color input before the actor channel adjustment.
+field	LayerPiece.g	src/n64/include/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +1, the second color input before the actor channel adjustment.
+field	LayerPiece.b	src/n64/include/scene_layers.h	docs/omega10-effects.md	Unsigned byte at +2, the third color input before the actor channel adjustment.
+field	LayerPiece.x	src/n64/include/scene_layers.h	docs/omega10-effects.md	Word at +4. Wind shifts it by 512 and the drawer subtracts dx and layer X.
+field	LayerPiece.y	src/n64/include/scene_layers.h	docs/omega10-effects.md	Word at +8. Wind sets it from its random position and the drawer subtracts dy and layer Y.
