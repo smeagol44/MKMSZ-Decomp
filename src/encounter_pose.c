@@ -1,13 +1,5 @@
 #include "action_calls.h"
-
-typedef struct {
-    byte pad0[0x18];
-    short matrix[9];
-    byte pad2A[2];
-    int x, y, z;
-    byte pad38[0xC];
-    int frame;
-} Pose;
+#include "encounter_pose.h"
 
 static __inline__ int swap16(u16 a)
 {
@@ -52,7 +44,7 @@ static __inline__ int step_pose(int reverse)
     int count, frames, frame;
     int magnitude, i, value, j;
     u32 index;
-    Pose *base;
+    EncounterPose *base;
     byte *p;
     u32 partial;
 
@@ -63,7 +55,7 @@ static __inline__ int step_pose(int reverse)
     actor = ctl->actor;
     first = header[0];
     second = header[1];
-    base = (Pose *)actor->bounds;
+    base = (EncounterPose *)actor->bounds;
     __asm__ __volatile__("" : : "r"(base));
     data = (byte *)(header + 2);
 
