@@ -12,20 +12,20 @@ extern int field_800A0318;
  * 0x18-byte frames leave the parked pointer at entry SP + 8 untouched.
  * See docs/omega11-process.md before changing either callee. */
 #define BORROW_STACK() {                                           \
-    __asm__ volatile("" : "=r"(sp));                               \
+    __asm__ __volatile__("" : "=r"(sp));                               \
     scratch = top;                                                 \
     *(volatile u32 *)scratch = sp;                                 \
     scratch -= 8;                                                  \
-    __asm__ volatile("" : "=r"(scratch) : "0"(scratch));            \
+    __asm__ __volatile__("" : "=r"(scratch) : "0"(scratch));            \
     sp = scratch;                                                  \
-    __asm__ volatile("" : : "r"(sp) : "memory");                   \
+    __asm__ __volatile__("" : : "r"(sp) : "memory");                   \
 }
 
 #define RESTORE_STACK() {                                          \
-    __asm__ volatile("" : "=r"(sp) : : "memory");                  \
+    __asm__ __volatile__("" : "=r"(sp) : : "memory");                  \
     sp += 8;                                                       \
     sp = *(volatile u32 *)sp;                                      \
-    __asm__ volatile("" : : "r"(sp) : "memory");                   \
+    __asm__ __volatile__("" : : "r"(sp) : "memory");                   \
 }
 
 int pad_probe_accessory(void)
