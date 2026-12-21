@@ -1,14 +1,16 @@
 # Next assignments
 
-## After Omega X
+## After Omega XI
 
-Use the [campaign results and remaining opportunities](omega10.md)
-and [handoff](omega-handoff.md) before reviving historical assignments.
-Start with controller reachability across the inventory and pause
-handoff. Then follow collision allocations and the player dispatch
-selector through restarts. Rebuild the scoped gap audit first.
-The former 8008FB70 lead is [resolved](omega10-audio.md#empty-diagnostic-and-device-access).
-Older targets, work assignments and counts below describe their respective snapshots.
+Read the [campaign report](omega11.md) and [current handoff](omega-handoff.md).
+Extend the [collision comparison](omega11-collision.md) with move-gated
+routes and lifetime accounting at each emission. Check stock callback
+timing with the [BizHawk control](omega11-bizhawk.md) and instruction-level
+observations before treating the conditional loss as playable. Recheck
+ownership of the player-dispatch study with Opus. Rebuild the scoped
+gap audit before choosing another large stage function.
+
+Older assignments and counts below describe their respective snapshots.
 
 ## After Omega V
 

@@ -24,8 +24,8 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), gameplay_hud(void),
-    actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
+extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void),
+    actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), stage_enable_gameplay(void);
 extern void func_800615D8(int), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_8009A8CC, field_802C1A8C, field_800C255A;
@@ -161,9 +161,9 @@ void func_8000E0E0(void)
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     display_wait_for_swap_idle(0);
-    controller_clone_alloc(0x70, func_80071500);
-    controller_clone_alloc(0x15, func_8006363C);
-    controller_clone_alloc(0x15, func_80063C3C);
+    controller_clone_alloc(0x70, enemy_command_interpret);
+    controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
+    controller_clone_alloc(0x15, cull_offscreen_enemies);
     controller_clone_alloc(0x15, overlay_target_802EEF28);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, gameplay_hud);
@@ -179,7 +179,7 @@ void func_8000E0E0(void)
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
     wess_play_tagged_event_with_params(0x210, 1, (int)field_802C1870);
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }
 
@@ -312,10 +312,10 @@ void func_8000E800(void)
     palette_upload(field_800B182C, 0x100, 0x8A, 0);
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     display_wait_for_swap_idle(0);
-    controller_clone_alloc(0x70, func_80071500);
-    controller_clone_alloc(0x15, func_8006363C);
+    controller_clone_alloc(0x70, enemy_command_interpret);
+    controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
     field_800A1694 = 1;
-    controller_clone_alloc(0x15, func_80063C3C);
+    controller_clone_alloc(0x15, cull_offscreen_enemies);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
@@ -339,7 +339,7 @@ void func_8000E800(void)
     func_800615D8(0);
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }
 
@@ -478,7 +478,7 @@ void func_8000F004(void)
     overlay_target_802ECE30();
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     display_wait_for_swap_idle(0);
-    controller_clone_alloc(0x15, func_8006363C);
+    controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
     field_801AE548 = 0;
     controller_clone_alloc(0x15, gameplay_hud);
     controller_clone_alloc(0x17, actor_separation_process);
@@ -488,14 +488,14 @@ void func_8000F004(void)
     controller_clone_alloc(0x101, func_80061678);
     if (g_stage_selector != 9) {
         field_800C11E4 = field_800B30E4;
-        controller_clone_alloc(0x70, func_80071500);
-        controller_clone_alloc(0x6F, func_80063C3C);
+        controller_clone_alloc(0x70, enemy_command_interpret);
+        controller_clone_alloc(0x6F, cull_offscreen_enemies);
     }
     view_divisor = 200;
     field_800A1620 = 0;
     field_800C255A = 0;
     if (field_802ECE18 != 0x19)
-        controller_clone_alloc(0x75, func_80017024);
+        controller_clone_alloc(0x75, stage_enable_gameplay);
     else
         controller_clone_alloc(0x75, func_8001710C);
     controller_exit_current();
@@ -635,12 +635,12 @@ void func_8000F7D0(void)
         field_800C11E4 = field_800B2F9C;
         if (g_stage_selector != 4)
             for (i = 399; i >= 0; i--) field_801AE720[i].value = -1;
-        controller_clone_alloc(0x70, func_80071500);
-        controller_clone_alloc(0x6F, func_80063C3C);
+        controller_clone_alloc(0x70, enemy_command_interpret);
+        controller_clone_alloc(0x6F, cull_offscreen_enemies);
     }
     field_8009A9D0 = 1;
     field_800C255A = 0;
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }
 
@@ -767,8 +767,8 @@ void func_8000FF28(void)
     overlay_target_802EDBAC();
     field_800C11E4 = field_800B361C;
     for (i = 0; i < 400; i++) field_801AE720[i].value = -1;
-    controller_clone_alloc(0x15, func_8006363C);
-    controller_clone_alloc(0x15, func_80063C3C);
+    controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
+    controller_clone_alloc(0x15, cull_offscreen_enemies);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     palette_upload(field_800B182C, 0x100, 0x8A, 0);
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
@@ -828,7 +828,7 @@ void func_8000FF28(void)
     field_800C255A = 0;
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }
 
@@ -969,16 +969,16 @@ void func_800108FC(void)
     if (g_stage_selector != 5) {
         field_800C11E4 = field_800B3890;
         for (i = 399; i >= 0; i--) field_801AE720[i].value = -1;
-        controller_clone_alloc(0x70, func_80071500);
-        controller_clone_alloc(0x6F, func_80063C3C);
+        controller_clone_alloc(0x70, enemy_command_interpret);
+        controller_clone_alloc(0x6F, cull_offscreen_enemies);
     } else {
         field_800C11E4 = field_800B3A54;
         for (i = 399; i >= 0; i--) field_801AE720[i].value = -1;
-        controller_clone_alloc(0x70, func_80071500);
+        controller_clone_alloc(0x70, enemy_command_interpret);
     }
     field_800C255A = 0;
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }

@@ -1,0 +1,15 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	8003C5CC	established	Controller input	docs/omega11-process.md	Checks the first port on a temporary arena stack. Restores the process stack before each retry. Result zero sets the save flag and a successful pulse fallback returns one with pulse requests enabled.	No arena capacity check or bound on recursive retries. The stack handoff depends on the two target wrappers.
+global	8003A2E4	partial	Particle effects	docs/omega11-process.md	Returns one when the signed halfword at +0A is less than −1840, otherwise zero.	No live caller identified. The precise role and record type remain unknown.
+global	8003A2F0	established	Particle effects	docs/omega11-process.md	Tests signed particle age against the emitter lifetime. Only strictly greater ages trigger recycling.	-
+global	8003A370	established	Particle effects	docs/omega11-process.md	Updates the base triple, then offsets displayed X and Z by scaled cosine and sine of a phase derived from the previous age.	The two Wind records have positive lifetime 46.
+global	8003A4B8	established	Particle effects	docs/omega11-process.md	Applies acceleration and velocity each step, advancing the image frame only on odd prior ages.	-
+global	8003A540	established	Particle effects	docs/omega11-process.md	Integrates particle motion then clamps signed Y above half the emitter spread and assigns a vertical velocity of minus eight times the Y setting.	-
+global	8003A5F0	established	Particle effects	docs/omega11-process.md	Initializes three acceleration halfwords using the corresponding value directly unless its mode is negative, in which case it samples the signed range.	-
+global	800565B4	established	Particle effects	docs/omega11-process.md	Initializes the uppercut effect with randomized X and Z velocities, a negative Y draw minus 34 and only the Y acceleration setting.	-
+global	8005662C	established	Particle effects	docs/omega11-process.md	Steps uppercut particles and clamps Y past the actor-relative bounce height while reversing half of vertical velocity.	-
+overlay_earth	802ECE30	established	Particle effects	docs/omega11-process.md	Samples all three velocities for the second Earth emitter and delegates acceleration initialization to the resident callback.	-
+overlay_earth	802ECE9C	established	Particle effects	docs/omega11-process.md	Uses the first Earth emitter's signed X limits to direct velocity and acceleration. Nonzero X velocity magnitude gets an extra 50 units.	-
+overlay_earth	802ECF64	established	Particle effects	docs/omega11-process.md	Steps both Earth emitter records, clamping Y at the relative height and reversing half the vertical velocity on crossing.	-
+overlay_fortress	802ECE30	established	Particle effects	docs/omega11-process.md	Initializes vertical particle motion, clears acceleration and scatters X and Z by signed offsets.	-
+overlay_temple	802F174C	established	Particle effects	docs/omega11-process.md	Assigns directed X velocity with a 50-unit bias for nonzero limits, randomized Y and Z velocities and signed directed X acceleration.	-

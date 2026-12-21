@@ -1,10 +1,11 @@
+#include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800B20B4[], field_800B15B0[], field_800AEF2C[], field_800AEF48[];
 extern byte field_800AEC94[], field_800AECA8[];
-extern int pad_check_card_flag_clear(void), func_8003C5CC(void), func_80079F04(void);
+extern int pad_check_card_flag_clear(void), func_80079F04(void);
 extern int func_8007AD84(int, Controller *);
 
 int func_80079C88(Controller *c)
@@ -13,7 +14,7 @@ int func_80079C88(Controller *c)
     int remaining;
     c->records = (struct Pickup *)-1;
     status = pad_check_card_flag_clear();
-    if (!status) status = func_8003C5CC();
+    if (!status) status = pad_probe_accessory();
     remaining = 2;
     if (status == 1) {
         remaining = 149;

@@ -3,7 +3,7 @@ extern Controller *controller_find_masked(u16 type, u16 mask);
 extern int evaluate_power_tier(int);
 extern int field_8011200C;
 extern short field_802E7DE8;
-int func_8004A304(void)
+int can_launch_ice_blast(void)
 {
     Controller *g;
     Actor *a;

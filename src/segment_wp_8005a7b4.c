@@ -10,7 +10,7 @@ extern void func_8004BA4C(void), func_8005A198(void);
 extern void actor_start_run(void), func_80034658(void), func_80034740(void);
 extern int func_8002BA04(int, int);
 
-void func_8005A7B4(void)
+void player_freeze_on_contact(void)
 {
     int i;
     volatile u16 *flag;
@@ -38,6 +38,7 @@ void func_8005A7B4(void)
         }
         controller_wait(1);
     }
+    /* A cancelled trail checks its request only after a full ring. */
     if (i != 30) {
         Controller *c = controller_find_masked(0x123, 0xFFFF);
         if (c)

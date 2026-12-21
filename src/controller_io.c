@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "pad_pulse.h"
 #include "pad_query.h"
 

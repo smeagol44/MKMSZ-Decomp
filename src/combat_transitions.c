@@ -230,7 +230,7 @@ void func_80063B74(Controller *c)
     controller_remove(c);
 }
 
-extern void func_8003FD30(void), func_80040520(void), func_80064D78(int);
+extern void emit_particles_at_owner(void), func_80040520(void), func_80064D78(int);
 extern void func_8002B74C(void), animation_skip_phase(void);
 
 void func_800405CC(void)
@@ -252,7 +252,7 @@ void func_800405CC(void)
     func_80031108(7);
     g_current_controller->args[7] = (u32)func_8005BF44(0, 32) + 28;
     gameplay_sfx_wrapper(0x15E, 0, func_80064FA4());
-    child = controller_clone_alloc(0x100, func_8003FD30);
+    child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 20;
     child->field684 = g_player_controller;
     do {
@@ -281,7 +281,7 @@ void func_80057D64(void)
     Controller *child;
     func_80053028(1, 0, 0, 0);
     func_80057AD0();
-    child = controller_clone_alloc(0x100, func_8003FD30);
+    child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 5;
     child->field684 = g_player_controller;
     func_80032734(g_current_controller, g_current_controller->actor, 0x64CCC);

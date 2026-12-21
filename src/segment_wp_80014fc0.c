@@ -8,14 +8,16 @@ extern int stage_id;
 extern short g_stage_selector;
 extern void func_80073588(void);
 
-void func_80014FC0(void)
+void inventory_press_handler(void)
 {
-    Controller *c;
+    Controller *player;
 
     if ((u16)field_802ECE18 != 2) controller_exit_current();
-    if (!(*(volatile u16 *)&field_800BF2EE & 0x800) && stage_id != -1 && g_stage_selector > 0 &&
-        (c = g_player_controller) != 0 && c->field654 != 0 &&
-        ((u16)(c->action - 0x302) < 2 || c->action == 0x30F || c->field6B0 != 0))
+    /* Read the current Start level even though this job came from a prior edge. */
+    if (!(*(volatile u16 *)&field_800BF2EE & 0x800) &&
+        stage_id != -1 && g_stage_selector > 0 &&
+        (player = g_player_controller) != 0 && player->field654 != 0 &&
+        ((u16)(player->action - 0x302) < 2 || player->action == 0x30F || player->field6B0 != 0))
         controller_clone_alloc(0x100, func_80073588);
     controller_exit_current();
 }

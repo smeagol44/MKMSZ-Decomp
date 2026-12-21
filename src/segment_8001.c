@@ -5,42 +5,42 @@ extern short field_800C255A;
 extern short field_802ECE18;
 extern void func_80016080(void);
 extern int stage_id;
-extern void func_80016300();
+extern void pause_menu_process(void);
 extern int field_8009A91C;
 extern int field_800C11E0;
 extern void wess_queue_global_resume(int);
 extern short field_800C11AA;
 extern short scheduler_mode;
 
-void func_80015088(void)
+void pause_stage_event_dispatch(void)
 {
-    int var_a0;
-    void (*var_a1)();
+    int type;
+    Process entry;
 
-    if (field_800C255A != 0)
-{
+    if (field_800C255A != 0) {
         controller_exit_current();
     }
     if ((u16) field_802ECE18 == 2) {
-        var_a1 = func_80016300;
-        var_a0 = 0x400;
-        goto block_6;
+        entry = pause_menu_process;
+        type = 0x400;
+        goto launch;
     }
-    var_a0 = 0x15;
+    type = 0x15;
     if ((u16) field_802ECE18 == 0x18) {
-        var_a1 = func_80016080;
+        entry = func_80016080;
         field_8009A91C = 1;
         stage_id = field_800C11E0;
-block_6:
-        controller_clone_alloc(var_a0, var_a1);
+launch:
+        controller_clone_alloc(type, entry);
     }
     controller_exit_current();
 }
 
-void func_80015428(void)
+/* A delayed release checks only scheduler mode. Even an intervening
+ * inventory isolation cannot protect its input mode from this write. */
+void pause_start_release(void)
 {
-    if (scheduler_mode == 1)
-{
+    if (scheduler_mode == 1) {
         field_802ECE18 = 2;
         wess_queue_global_resume(1);
         scheduler_mode = 0;
@@ -51,8 +51,7 @@ void func_80015428(void)
 
 void func_8001547C(void)
 {
-    if (scheduler_mode == 2)
-{
+    if (scheduler_mode == 2) {
         scheduler_mode = 0;
     }
     controller_exit_current();

@@ -25,7 +25,7 @@ extern Actor *field_802C1900;
 extern u16 g_stage_selector;
 extern void func_8000D8DC(void), award_scaled_experience(Controller *, int), camera_shake_single_tick(void);
 extern int func_800672B0(void), raw_file_load(int, void *);
-extern void func_80067CD0(int, int), func_80071500(void), pickup_presentation_spawn(void);
+extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
 extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);
 typedef struct {
     byte pad[0x44];
@@ -120,7 +120,7 @@ void func_8006D694(void)
         field_80111528 = buffer;
         raw_file_load(0x8E, buffer);
         prison_802ED57C();
-        controller_clone_alloc(0x70, func_80071500);
+        controller_clone_alloc(0x70, enemy_command_interpret);
         field_800C255A = 0;
         prison_802F1D34();
         g_stage_selector = 10;
@@ -135,7 +135,7 @@ void func_8006D694(void)
         field_80111ED0 = buffer;
         raw_file_load(0x91, buffer);
         controller_remove_masked(0x18, 0xFFFF);
-        controller_clone_alloc(0x70, func_80071500);
+        controller_clone_alloc(0x70, enemy_command_interpret);
         field_800C255A = 0;
     }
     field_800A0320 = 0;

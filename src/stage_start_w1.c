@@ -62,7 +62,7 @@ extern void release_transient_image_slots(void), func_800649F8(void), func_80017
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
-extern void func_80017024(void), func_8001710C(void), overlay_target_802ECE78(void);
+extern void stage_enable_gameplay(void), func_8001710C(void), overlay_target_802ECE78(void);
 extern void overlay_target_802ECE30(void);
 /* 802F2200..802F2230 is cleared after loading overlay 0x9B (bridge labels
  * live in it). A second label at 802F2230: with one symbol GCC reuses the
@@ -384,7 +384,7 @@ void func_80011780(void)
     controller_clone_alloc(0x101, func_80061678);
     field_8009A9D0 = 1;
     if (field_802ECE18 != 0x19)
-        controller_clone_alloc(0x75, func_80017024);
+        controller_clone_alloc(0x75, stage_enable_gameplay);
     else
         controller_clone_alloc(0x75, func_8001710C);
     controller_exit_current();

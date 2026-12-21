@@ -21,7 +21,7 @@ extern void func_8004AB0C(void), func_80060A3C(void);
 extern void func_8004B524(void);
 extern void func_8004B584(int, int, int, int);
 extern void func_8004B82C(void), func_8004BB64(void);
-extern void func_8004CBC4(Process);
+extern void launch_staged_projectile(Process);
 extern void func_8004D1BC(int, int, int, Actor *);
 extern void func_80064EC8(int, int, signed char, void *);
 extern void wess_stop_sequence(int);
@@ -296,7 +296,7 @@ done:
  * clones at the computed position, sets up the field648 actor, and runs a
  * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
- * func_8004CBC4 process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
+ * launch_staged_projectile process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
 void func_8004AB84(void)
 {
     Actor *self = g_current_controller->actor;
@@ -421,12 +421,12 @@ void func_8004AB84(void)
         g_current_controller->actor->tag = 0x700;
         state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
         if (state == 0x8000)
-            func_8004CBC4(func_8004BB64);
+            launch_staged_projectile(func_8004BB64);
         else
-            func_8004CBC4(func_8004B82C);
+            launch_staged_projectile(func_8004B82C);
         g_current_controller->actor->tag = 0;
     } else {
-        func_8004CBC4(func_8004B82C);
+        launch_staged_projectile(func_8004B82C);
     }
     animation_advance((byte *)g_current_controller->actor);
     animation_advance((byte *)g_current_controller->actor);

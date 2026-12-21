@@ -68,35 +68,42 @@ void func_80033408(void)
     func_800338E8(0U, 4U);
 }
 
-int func_8003A2F0(TripleView *out, TripleSpec *spec)
+/* No active dispatch slot identified. Only the signed +0A test is
+ * established. The display units and the role of this cutoff are open. */
+int func_8003A2E4(const short *record)
 {
-    return spec->field34 < (short)out->field20;
+    return record[5] < -0x730;
 }
 
-void func_8003A4B8(TripleView *out)
+int particle_lifetime_expired(ParticleNode *out, ParticleEmitter *spec)
 {
-    u16 old = out->field20++;
-    if (old & 1) out->field22++;
-    out->delta[0] += out->xyz[0];
-    out->delta[1] += out->xyz[1];
-    out->delta[2] += out->xyz[2];
-    out->position[0] += out->delta[0];
-    out->position[1] += out->delta[1];
-    out->position[2] += out->delta[2];
+    return spec->lifetime < (short)out->ticks;
 }
 
-void func_8003A540(TripleView *out, TripleSpec *spec)
+void particle_step_half_rate_frame(ParticleNode *out, ParticleEmitter *unused)
 {
-    out->delta[0] += out->xyz[0];
-    out->delta[1] += out->xyz[1];
-    out->delta[2] += out->xyz[2];
-    out->field20++;
-    out->position[0] += out->delta[0];
-    out->position[1] += out->delta[1];
-    out->position[2] += out->delta[2];
-    if ((spec->field40 >> 1) < (short)out->position[1]) {
-        out->delta[1] = -((u16)spec->values[1] * 8);
-        out->position[1] = spec->field40 >> 1;
+    u16 old = out->ticks++;
+    if (old & 1) out->frame++;
+    out->velocity[0] += out->acceleration[0];
+    out->velocity[1] += out->acceleration[1];
+    out->velocity[2] += out->acceleration[2];
+    out->position[0] += out->velocity[0];
+    out->position[1] += out->velocity[1];
+    out->position[2] += out->velocity[2];
+}
+
+void particle_step_spread_bounce(ParticleNode *out, ParticleEmitter *spec)
+{
+    out->velocity[0] += out->acceleration[0];
+    out->velocity[1] += out->acceleration[1];
+    out->velocity[2] += out->acceleration[2];
+    out->ticks++;
+    out->position[0] += out->velocity[0];
+    out->position[1] += out->velocity[1];
+    out->position[2] += out->velocity[2];
+    if ((spec->spread >> 1) < (short)out->position[1]) {
+        out->velocity[1] = -((u16)spec->values[1] * 8);
+        out->position[1] = spec->spread >> 1;
     }
 }
 

@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "action_calls.h"
 
 /* Option 3 in func_800762C4. The six displayed characters are edited in place
@@ -24,7 +25,6 @@ extern void func_8000D260(void);
 extern void func_8000E000(short mode);
 extern void func_80017F70(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern int func_80075488(char *s, int i, int d);
@@ -211,10 +211,10 @@ void func_8007550C(Controller *self)
     if (stage_id != -1) {
         controller_remove(self);
         prev = PAD;
-        func_8003C5CC();
+        pad_probe_accessory();
         while (field_800A0318 == 0) {
             if (PRESSED(2)) {
-                func_8003C5CC();
+                pad_probe_accessory();
                 break;
             }
             BACKDROP();

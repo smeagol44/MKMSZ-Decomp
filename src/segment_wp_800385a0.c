@@ -16,7 +16,8 @@ extern short field_8009FC58, field_8009FC5A;
     controller_exit_current(); \
 }
 
-void func_800385A0(void)
+/* Test the signed motion phase at +18, independently of the current Y. */
+void watch_player_fall(void)
 {
     for (;;) {
         if (stage_id == 1) {

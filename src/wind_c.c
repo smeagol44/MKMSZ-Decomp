@@ -115,7 +115,7 @@ extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_80036964(void), func_80039564(void), pickup_manager(void);
 extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
 extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
-extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), func_800385A0(void);
+extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
 extern void wind_scan_scene_triggers(void), func_802F24D0(void);
 
 #define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
@@ -254,7 +254,7 @@ void wind_setup_stage_processes(void)
     controller_clone_alloc(0x15, wind_flash_layer_pieces);
     controller_clone_alloc(0x15, scene_update_layer_origins);
     controller_clone_alloc(0x4D, view_blend_process);
-    controller_clone_alloc(0x15, func_800385A0);
+    controller_clone_alloc(0x15, watch_player_fall);
     if (g_stage_selector == 9) {
         field_8009F71C = 4;
         /* Reusing i and j here gives the ROM register choice in both loops. */

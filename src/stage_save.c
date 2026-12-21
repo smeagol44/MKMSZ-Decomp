@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
 
@@ -13,7 +14,7 @@ extern char field_800AECB4[], field_800AECBC[], field_800AECC4[], field_800AECCC
 extern char field_800AECD4[], field_800AECDC[], field_800AECE4[], field_800AECEC[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
-extern int func_80079F04(void), func_8003C5CC(void), func_8007AD84(int, Controller *);
+extern int func_80079F04(void), func_8007AD84(int, Controller *);
 extern u32 func_8003C748(u32 *);
 extern int func_8008E880(char *, char *, ...);
 
@@ -105,7 +106,7 @@ int func_8007A430(Controller *menu)
     if (status == 0) {
         for (;;) {
             if ((PAD & 2) && !(prev & 2)) {
-                func_8003C5CC();
+                pad_probe_accessory();
                 return 5;
             }
             prev = PAD;

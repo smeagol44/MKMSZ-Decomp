@@ -1,0 +1,2 @@
+kind	identifier	source	evidence	contract
+signature	func_80008650	src/segment_wp_80008650.c	tools/trace_decision_pairs.py	Reads the current controller and returns a signed word with no incoming arguments. All three resident consumers use signed comparisons.

@@ -1,34 +1,22 @@
-#include "actors.h"
-typedef struct {
-    short x, y, z;
-    byte pad6[2];
-    short ox, oy, oz;
-    byte padE[2];
-    short vx, vy, vz;
-    byte pad16[2];
-    short ax, ay, az;
-    byte pad1E[2];
-    short t;
-} Particle;
-typedef struct {
-    byte pad0[0x34];
-    int period;
-    byte pad38[8];
-    int amp;
-} Wave;
-int angle_sine_q12(int a);
-int angle_cosine_q12_alt(int a);
-void func_8003A370(Particle *p, Wave *w)
+#include "triples.h"
+
+extern int angle_sine_q12(int a);
+extern int angle_cosine_q12_alt(int a);
+
+/* The two Wind emitters use lifetime 46. Keep the phase based on the
+ * pre-increment age and the unmodulated position in a separate triple. */
+void particle_step_orbit(ParticleNode *p, ParticleEmitter *spec)
 {
-    short t = p->t++;
-    int ang = ((t << 16 >> 4) / w->period) * 2;
-    p->vx += p->ax;
-    p->vy += p->ay;
-    p->vz += p->az;
-    p->x += p->vx;
-    p->y += p->vy;
-    p->z += p->vz;
-    p->ox = p->x + ((angle_cosine_q12_alt(ang) * w->amp) >> 12);
-    p->oy = p->y;
-    p->oz = p->z + ((angle_sine_q12(ang) * w->amp) >> 12);
+    short ticks = p->ticks++;
+    int angle = (((int)((u32)ticks << 16) >> 4) / spec->lifetime) * 2;
+
+    p->velocity[0] += p->acceleration[0];
+    p->velocity[1] += p->acceleration[1];
+    p->velocity[2] += p->acceleration[2];
+    p->base[0] += (short)p->velocity[0];
+    p->base[1] += (short)p->velocity[1];
+    p->base[2] += (short)p->velocity[2];
+    p->position[0] = p->base[0] + ((angle_cosine_q12_alt(angle) * spec->spread) >> 12);
+    p->position[1] = p->base[1];
+    p->position[2] = p->base[2] + ((angle_sine_q12(angle) * spec->spread) >> 12);
 }

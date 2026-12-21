@@ -8,7 +8,7 @@ extern byte *field_80291C10;
 extern int scene_advance_frame(int id), scene_reverse_frame(int id);
 extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_800650EC(int x);
-extern void func_80071500(void);
+extern void enemy_command_interpret(void);
 extern u16 g_stage_selector;
 extern void pickup_action(void), pickup_presentation_spawn(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
@@ -100,7 +100,7 @@ void earth_open_first_award_gate(void)
     field_800BF308 = 0;
     field_800EEC1C = 0;
     scene_trigger[16].active = 1;
-    controller_clone_alloc(0x70, func_80071500);
+    controller_clone_alloc(0x70, enemy_command_interpret);
     g_stage_selector = 3;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     field_80111E08 = 0;

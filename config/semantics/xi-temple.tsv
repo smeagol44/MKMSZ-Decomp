@@ -1,0 +1,4 @@
+scope	start	class	subsystem	evidence	contract	limits
+overlay_temple	802EDA3C	established	Stage mechanisms	docs/omega11-temple.md	Play the delayed opening actor and alternating line, fade tagged sound 3 over 30 updates, remove the actor and release the camera and input lock before rewinding the particle arena.	-
+overlay_temple	802EDDAC	established	Stage mechanisms	docs/omega11-temple.md	Set action 308 and the locked input map, request particles, run the scripted leap, request the next opening process and resume the player with a cleared request.	-
+overlay_temple	802EDF2C	established	Stage mechanisms	docs/omega11-temple.md	Place the player at the opening coordinates, disable wall response and wait 60 ticks before replacing the player action with the scripted leap.	-

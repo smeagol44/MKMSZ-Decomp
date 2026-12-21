@@ -75,12 +75,12 @@ int func_80034964(Controller *c, short *variant)
 
 #include "triples.h"
 
-void func_8003A5F0(TripleView *out, TripleSpec *spec)
+void particle_set_acceleration(ParticleNode *out, ParticleEmitter *spec)
 {
-    if (spec->mode[0] < 0) out->xyz[0] = func_80015FD8(spec->values[0]);
-    else out->xyz[0] = spec->values[0];
-    if (spec->mode[1] < 0) out->xyz[1] = func_80015FD8(spec->values[1]);
-    else out->xyz[1] = spec->values[1];
-    if (spec->mode[2] < 0) out->xyz[2] = func_80015FD8(spec->values[2]);
-    else out->xyz[2] = spec->values[2];
+    if (spec->mode[0] < 0) out->acceleration[0] = func_80015FD8(spec->values[0]);
+    else out->acceleration[0] = spec->values[0];
+    if (spec->mode[1] < 0) out->acceleration[1] = func_80015FD8(spec->values[1]);
+    else out->acceleration[1] = spec->values[1];
+    if (spec->mode[2] < 0) out->acceleration[2] = func_80015FD8(spec->values[2]);
+    else out->acceleration[2] = spec->values[2];
 }

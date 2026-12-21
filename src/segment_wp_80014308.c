@@ -23,7 +23,7 @@ extern Transform view_matrix;
 extern int D_8009A5F4[3];
 extern short D_8009A604[3];
 
-void func_80014308(void)
+void reset_frontend_state(void)
 {
     int unused[2];
     byte info[0x28];

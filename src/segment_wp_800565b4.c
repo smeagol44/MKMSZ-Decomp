@@ -1,14 +1,14 @@
-#include "actors.h"
-extern int func_80015F80(int);
+#include "triples.h"
+
+extern int func_80015F80(unsigned int n);
 extern int func_80015FD8(int limit);
-typedef struct { byte pad[0x10]; short x, y, z, pad16, a, b, c; } Out;
-typedef struct { byte pad[0x18]; short x, y, z, pad1E, pad20, b; } In;
-void func_800565B4(Out *o, In *in)
+
+void particle_init_uppercut(ParticleNode *p, ParticleEmitter *spec)
 {
-    o->x = func_80015FD8(in->x);
-    o->y = -func_80015F80(in->y) - 0x22;
-    o->z = func_80015FD8(in->z);
-    o->a = 0;
-    o->b = in->b;
-    o->c = 0;
+    p->velocity[0] = func_80015FD8(spec->limits[0]);
+    p->velocity[1] = -func_80015F80(spec->limits[1]) - 0x22;
+    p->velocity[2] = func_80015FD8(spec->limits[2]);
+    p->acceleration[0] = 0;
+    p->acceleration[1] = spec->values[1];
+    p->acceleration[2] = 0;
 }

@@ -17,8 +17,8 @@ extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
-extern void func_80071500(void), func_8006363C(void), func_80063C3C(void), gameplay_hud(void);
-extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), func_80017024(void);
+extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void);
+extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), stage_enable_gameplay(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
 extern short field_800A5FA4, field_800A5FA6, field_802C1140;
@@ -226,12 +226,12 @@ common:
     controller_clone_alloc(0x15, scene_update_layer_origins);
     for (i = 399; i >= 0; --i)
         field_801AE720[i].value = -1;
-    controller_clone_alloc(0x70, func_80071500);
+    controller_clone_alloc(0x70, enemy_command_interpret);
     if (g_stage_selector < 8) {
         fortress_target_802EEF50();
         field_800C11E4 = field_800B33A8;
-        controller_clone_alloc(0x15, func_8006363C);
-        controller_clone_alloc(0x15, func_80063C3C);
+        controller_clone_alloc(0x15, mark_nearest_enemy_by_x);
+        controller_clone_alloc(0x15, cull_offscreen_enemies);
     } else {
         fortress_target_802EEDD0();
         field_800C11E4 = field_800B3C88;
@@ -264,6 +264,6 @@ common:
         wess_queue_music_level(field_800A5FA6 * 80 / 100);
         wess_play_tagged_event_with_params(0x247, 1, (int)message);
     }
-    controller_clone_alloc(0x75, func_80017024);
+    controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
 }
