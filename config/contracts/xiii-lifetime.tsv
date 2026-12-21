@@ -18,3 +18,4 @@ field	FloorSearchRow.y	src/floor_search.h	tools/trace_floor_search.py	Base Y wor
 field	FloorSearchRow.point_count	src/floor_search.h	tools/trace_floor_search.py	Word at +0C used to find the last endpoint.
 field	FloorSearchRow.points	src/floor_search.h	tools/trace_floor_search.py	The first endpoint is at +10 and the last address adds eight times count minus one.
 field	FloorPoint.dx	src/floor_search.h	tools/trace_floor_search.py	Signed first halfword added to base X for both endpoints.
+signature	func_80057478	src/segment_8005_w3.c	tools/trace_disarm.py	Receives an actor pointer. Uses the current controller for inheritance, position and flags. The five handled paths issue requests and return no result.

@@ -41,6 +41,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "grunt_fire_shot",
     "player_ice_clone",
     "func_800572C4",
+    "func_80057478",
     "game_frame_loop",
     "contact_hull_contains_xy",
     "actor_list_insert",

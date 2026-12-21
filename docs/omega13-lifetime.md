@@ -220,3 +220,60 @@ arbitrary preceding memory or any other unchecked inputs.
 python3 tools/trace_floor_search.py "$ROM"
 python3 tools/trial.py "$ROM" actor_update actor_effects earth_crush ice_projectile impact_projectiles segment_8005_w3 segment_wp_80044964 segment_wp_8004b71c segment_wp_80059070 segment_wp_800594a8 shinnok_actions
 ```
+
+## Disarm transitions and an independent negative control
+
+The [Wiki's armed-family transition](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
+connects the floor query to the detached weapon process. The separate
+[Omega XII tests](omega12-combat-stores.md) cover 800572C4. The five
+branches of [80057478](../src/segment_8005_w3.c) now preserve their
+own unchecked class 0x207 publication order. The obsolete private view
+of controller padding is gone. This is a preservation improvement to
+an existing match, with no additional bytes.
+
+| Prior kind | New kind | Initial package slot | First store PC | Floor source and bias |
+|---|---|---|---|---|
+| 15 hex | 14 hex | 80112008 | 80057520 | Controller + AC00 |
+| 16 hex | 14 hex | 802C0FA0 | 800575B8 | Controller + BE00 |
+| 17 hex | 14 hex | 80111ED0 | 80057650 | Controller + C800 |
+| 18 hex | 14 hex | 802E823C | 800576E8 | Controller + B900 |
+| 0F hex | 0E hex | 802E83E4 | 80057814 | Floor search + AC00 |
+
+The first four paths write the detached package at +684, then share
+800576F0, 800576F4, 800576F8 and 80057700 to write the palette offset,
+two zero words and the adjusted height. The last branch writes height
+first, then palette offset, selector one, zero and package at 8005781C,
+80057820, 80057824 and 80057828. These are all volatile word attempts.
+No path reads the child after publication. Both animation bank and
+kind have already changed at the first attempted store. The render and
+reaction masks only change after the last one. Keeping the shared tail,
+four local bindings and an empty scheduling barrier matches all 1,036
+bytes. The barrier keeps the addition after the two zero stores.
+Removing any one of the five constraints disturbed the isolated build.
+
+[The disarm replay](../tools/trace_disarm.py) checks each store in three
+pool conditions and includes 25 no-launch controls. It also follows the
+actual child through the scheduler with files 8F, 90 and 91 alongside
+8E, and 23 alongside 22. The 18 hex branch uses a synthetic bank for
+the parent test only. For successful controls, forcing Y to the current
+floor at each of the first two waits permits both airborne phases to
+finish. The second height is C800 greater. The original code releases
+both handles. A negative texture result leaves the earlier palette
+reference. Sound and pan are modeled.
+
+**Global 8005E1FC remains in assembly.** With no spare actor and a
+protected first page the selector clears +6E0 and the halfword store at
+8005E2A0 faults at address 9C. Both handles are live. A writable
+fixture with one active actor at layer -1 reaches the ordinary list
+inserter with argument zero. Its store to the attempted actor link puts
+the former head at guest address zero and the list head becomes zero.
+The replay stops at animation entry 800304C0, still with argument zero.
+Preserving the first attempted write would leave this later dependency
+unresolved. The test deliberately supplies the shortage and layout. It
+does not demonstrate that this can happen during play.
+
+```sh
+python3 tools/trial.py "$ROM" segment_8005_w3
+python3 tools/trace_disarm.py "$ROM"
+python3 tools/register_constraints.py
+```
