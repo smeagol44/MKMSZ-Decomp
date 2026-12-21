@@ -136,6 +136,45 @@ publish Start up, drain, run the callback, then dispatch. Both copies
 enter inventory with just release 11 pending. Both take the nested
 quit and leave respectively 47 and 31 jobs detached.
 
+### Where the release changes the result
+
+Run the same adapter with `--case water-window --case earth-window --cuts`.
+[The timing probe](../tools/trace_release_window.py) copies each ordinary
+overlap sample and supplies the next mapped input via 800019F0. It counts
+dynamic Unicorn instruction hooks from the final queued ID pop through
+one instruction after the gate reads Start. It then starts over for each
+hook and runs 80015950 immediately **before** that instruction in a second
+CPU context. The callback has a separate scratch stack. Only its shared
+memory writes return to the interrupted copy. Each run checks its path
+up to the cut, the requested gate and release entries, mode, scheduler,
+remaining queue and size of the isolated list at 800131AC.
+
+Both samples yielded the following **351 conditional placements each**.
+“Original” means the 47 Water jobs or 24 Earth jobs plus seven handlers
+pending behind the gate. Modes are hex. The two shorter rows explain
+why a missing queue entry alone would be inconclusive.
+
+| Before instruction | Hooks | End of dispatch |
+|---|---:|---|
+| 80013140 | 1 | Release is popped first, runs after Z and gets parked. Inventory 16/1 saves the original list plus one. |
+| 80013144 through 8001314C | 3 | The cursor store uses the old value, losing the appended release. Inventory 16/1 saves the original list with no pending release. |
+| 80013150 | 1 | The cursor was decremented but the ID has yet to be read. Both requests select release. Play 02/0 continues. |
+| 80013154 through the load at 80013198 | 79 | Z is already read. Release is inserted ahead of it and runs first. Inventory 16/0, empty queue. |
+| 8001319C through dispatch and the load at 80014FE8 | 266 | The last cursor read has already observed empty. The gate sees Start up. Inventory 16/1, original list parked, release 11 pending. |
+| 80014FEC | 1 | The gate already sampled Start down. Play 02/1 continues with release pending and no isolation. |
+
+The decisive interval starts **before the final branch** in the drain,
+after its cursor load. It includes the dispatcher's sixteen iterations
+clearing scratch words and the context switch. The extra Earth edges
+lengthen the preceding drain without widening this particular interval.
+The 266 hooks are neither processor cycles nor independently deliverable
+interrupts. For example a branch and its delay slot have related restart
+semantics. No CPU arbitration, VI arrival, SI latency or thread-switch
+timing was simulated. Only the representative after-drain case above
+is subsequently driven through the nested quit. A real input trace needs
+to establish publication of the new mapped word, callback timing relative
+to the two loads and persistence after re-entry.
+
 ### Optional stock timing sweep
 
 Run `python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE" --case water-sweep --case earth-sweep`.
@@ -171,6 +210,11 @@ controls instead close inventory with a fresh Z press before pausing.
 Each ordinary quit leaves two title controllers and 63 free. With 47
 stranded the same menu has two active and 16 free. The count includes
 the missing 47. The old links remain behind 802C0F98.
+
+The second isolate/rejoin pair belongs to the
+[page sequence](../src/page_sequence.c). Like inventory, it calls
+[isolate](../src/controller.c) before rejoining and writes both roots.
+It cannot recover an older saved list by replaying its own normal pair.
 
 The [pause sweep](../src/pause_menu.c) removes only reachable jobs.
 8000D080 resets actors via 80024520, separately from controller storage.

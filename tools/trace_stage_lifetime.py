@@ -235,13 +235,16 @@ def reset_sites(rom):
     require(bytes.fromhex("80028280") not in rom, "literal controller_pool_init pointer")
 
 
-def check_window(exe, path, case, rom):
+def check_window(exe, path, case, rom, cuts=False):
     p = Probe(rom)
     witness = False
     for frame, label, data in replay(exe, path, case):
         p.cpu.mem_write(0, data)
         if 40 in queue(p):
             print(f"  {frame} stock {p.get(PAD, 2):04X} queued {queue(p)}")
+            if cuts:
+                from trace_release_window import measure
+                measure(rom, data, len(queue(p)))
             late_callback(p, case.startswith("earth"))
             witness = True
     require(witness and modes(p) == (2, 0) and not p.get(SAVED_HEAD), "stock window result")
@@ -413,6 +416,8 @@ def main():
     parser.add_argument("core", type=Path, help="local Mupen64Plus-Next libretro shared object")
     parser.add_argument("include", type=Path, help="directory containing libretro.h")
     parser.add_argument("--case", action="append", choices=STOCK + CONDITIONAL + SWEEPS)
+    parser.add_argument("--cuts", action="store_true",
+                        help="also test conditional callback orders in the two -window cases")
     args = parser.parse_args()
     require(sys.byteorder == "little" and array("I").itemsize == 4, "need little-endian 32-bit words")
     path = args.rom.resolve()
@@ -424,10 +429,12 @@ def main():
         subprocess.run(["g++", "-std=c++17", "-O2", "-I", args.include.resolve(),
                         Path(__file__).with_suffix(".cpp"), args.core.resolve(), "-o", exe], check=True)
         for case in args.case or STOCK:
-            check = check_window if case.endswith("-window") else check_game
-            if case in SWEEPS:
-                check = check_sweep
-            check(exe, path, case, rom)
+            if case.endswith("-window"):
+                check_window(exe, path, case, rom, args.cuts)
+            elif case in SWEEPS:
+                check_sweep(exe, path, case, rom)
+            else:
+                check_game(exe, path, case, rom)
 
 
 if __name__ == "__main__":

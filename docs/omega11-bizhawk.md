@@ -17,7 +17,7 @@ input, CPU replay and deliberately altered emulator RAM.
    message. It verifies the ROM hash and expects RDRAM as main memory.
    It never writes to the game, injects buttons, loads a state or changes
    playback speed.
-3. At the title screen choose Password and enter **ZVRKDM** for Water.
+3. At the title screen choose Options → Password and enter **ZVRKDM** for Water.
    Wait for control without moving. The reference display is
    `A47 F18 D0 S0 LINKED`. Counts can change with position and timing.
 4. Tap Z, let go, and wait. In the reference run the display settles at
@@ -75,7 +75,9 @@ for a short frame-by-frame log. `raw`, `map` and `pad` show the input at
 different steps. `q=[40,11]` means Z press and Start release were visible
 in the same queue sample. **It cannot show which instruction ran first
 within a frame.** A saved release handler can rejoin normally. The tick
-and emulated frame counters are independent.
+and emulated frame counters are independent. See the [conditional
+callback tests](omega11-lifetime.md#where-the-release-changes-the-result)
+for the two reads that matter.
 
 The roster shows slot, class, wait, saved PC and the raw +6E0 word. The
 return column is only read for the recognized wait frame with an in-slot
