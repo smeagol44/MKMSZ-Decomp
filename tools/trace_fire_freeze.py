@@ -5,7 +5,7 @@ The pressure experiment stops at a failed child allocation, before its first use
 """
 from argparse import ArgumentParser
 from collections import Counter
-from struct import unpack_from
+from struct import pack, unpack_from
 
 from unicorn import UC_HOOK_CODE
 from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_SP, UC_MIPS_REG_V0, UC_MIPS_REG_V1
@@ -105,8 +105,20 @@ def motion(p, actor):
     p.cpu.context_restore(saved)
 
 
-def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=False):
+def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=False, draft=None):
     p = setup_fire(rom)
+    first, second, store = FIRST, 0x8002DF84, STORE
+    if draft:
+        p.cpu.mem_write(phys(CORE), draft)
+        # Do not arm stock PC hooks inside a differently sized function.
+        # Find the two clone calls by target. Verify the first count store
+        # still uses v1 before relying on it as the stopping condition.
+        jal = (3 << 26) | ((CLONE >> 2) & 0x3FFFFFF)
+        first, second = [CORE + i for i in range(0, len(draft), 4)
+                         if unpack_from(">I", draft, i)[0] == jal]
+        store = first + 16
+        require(p.get(first + 8) == 0x00401821 and p.get(store) == 0xAC620680,
+                "trial child register or count store")
     p.run(0x80015E44, args=seed)
     p.run(0x8002ECF4, stubs=STUBS, count=50000)
     player, hero = p.get(PLAYER), p.get(PLAYER_ACTOR)
@@ -126,7 +138,7 @@ def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=
     boss = rival = None
     calls = Counter()
     samples = {}
-    contact = []
+    contact, states = [], []
     empty = False
 
     def observe(cpu, pc, *_):
@@ -140,13 +152,13 @@ def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=
             # This is the only intervention in the stock spawn or enemy AI.
             place(p, rival, boss, enemy_x)
             p.put(0x8009A944, 600 if left else -600 & MASK)
-        if pc in (FREEZE, FIRST, EMITTER, PARTICLE, TRAIL, 0x8002DF84):
+        if pc in (FREEZE, first, EMITTER, PARTICLE, TRAIL, second):
             calls[pc] += 1
         if pc == CORE and p.get(CURRENT) == player:
             calls[CORE] += 1
-        if pc == STORE and not p.reg(UC_MIPS_REG_V1):
+        if pc == store and not p.reg(UC_MIPS_REG_V1):
             raise EmptyPool
-        if pc == FIRST:
+        if pc == first:
             contact.append((x_position(p, hero), x_position(p, rival)))
         elif pc == EMITTER:
             node = p.get(CURRENT)
@@ -172,7 +184,7 @@ def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=
             empty = True
             require(not p.get(FREE_CONTROLLER) and p.get(CONTROLLER_COUNT, 2) == 65 and
                     count_reachable(p, p.get(SENTINEL), POOL, STRIDE, 65) == 65, "controller pool")
-            require(calls[EMITTER] + 1 == calls[FIRST] and calls[0x8002DF84] == 0, "clone route")
+            require(calls[EMITTER] + 1 == calls[first] and calls[second] == 0, "clone route")
             peak = 65
             break
         peak = max(peak, p.get(CONTROLLER_COUNT, 2))
@@ -182,21 +194,24 @@ def encounter(rom, player_x, enemy_x, delay=1, seed=(23, 697), extra=2, verbose=
                 p.run(0x80024BA8, args=(actor, 0xFFFFF000, 4096))
             for actor in (hero, rival):
                 motion(p, actor)
+            states.append((tick, x_position(p, hero), x_position(p, rival), calls[CORE],
+                           calls[first], calls[EMITTER], calls[PARTICLE], p.get(CONTROLLER_COUNT, 2)))
             if verbose:
-                print(tick, x_position(p, hero), x_position(p, rival), calls[CORE], calls[FIRST],
+                print(tick, x_position(p, hero), x_position(p, rival), calls[CORE], calls[first],
                       p.get(CONTROLLER_COUNT, 2))
     require(boss and calls[TRAIL] == calls[FREEZE] == 1, "attack entry")
     free_actors = count_reachable(p, p.get(FREE_ACTOR), 0x8010BD20, 0x118, 80)
     require(free_actors and p.get(TEXTURE_TOP) > p.get(FLOOR), "other pools")
-    result = (calls[FIRST], empty)
-    print(f"x=({player_x},{enemy_x}) delay={delay} seed={seed} extra={extra} "
-          f"contacts={calls[FIRST]} emitters={calls[EMITTER]} particles={calls[PARTICLE]} "
-          f"peak={peak} freeActors={free_actors} last={contact[-1:]} empty={empty}")
-    return result
+    result = (calls[first], empty)
+    if not draft:
+        print(f"x=({player_x},{enemy_x}) delay={delay} seed={seed} extra={extra} "
+              f"contacts={calls[first]} emitters={calls[EMITTER]} particles={calls[PARTICLE]} "
+              f"peak={peak} freeActors={free_actors} last={contact[-1:]} empty={empty}")
+    return result, states, contact, peak, free_actors, calls[second], calls["checked misses"]
 
 
-def ice_blast(rom, separation, draft=None):
-    """Exercise the ordinary tier gate and the separate tagged-source contact."""
+def pair(rom, draft):
+    """Construct a Fire player and type-12 opponent without running the opponent AI."""
     p = setup_fire(rom)
     if draft:
         p.cpu.mem_write(phys(CORE), draft)
@@ -213,6 +228,47 @@ def ice_blast(rom, separation, draft=None):
     p.put(CURRENT, player)
     rival = p.get(boss + 0x6E0)
     place(p, hero, player, 0)
+    return p, services, player, hero, boss, rival
+
+
+def reverse_contact(world, x, y, angle, facing):
+    p, _, player, hero, boss, rival = world
+    p.put(CURRENT, boss)
+    place(p, rival, boss, x)
+    p.put(rival + 0xAE, angle, 2)
+    p.put(rival + 0x8C, facing, 2)
+    # Synthetic dimensions. Query mode returns before damage and response.
+    descriptor = 0x803F0400
+    p.cpu.mem_write(phys(descriptor), pack(">hhhhHHHH", 50, y, 100, 108, 1, 0, 0, 0))
+    require(p.get(boss + 0x6D8, 2) == 2 and p.get(PLAYER) == player and
+            not (p.get(hero + 0x64) & 0x100), "reverse query prerequisites")
+    answer = p.run(CORE, args=(descriptor, 1), count=120000)[0]
+    # Compare both bound pairs, both groups of nine transformed points
+    # and both hulls. Include a separate comparison for the return code.
+    regions = ((0x802E7278, 16), (0x80111DD0, 16), (0x800EEC30, 144),
+               (0x800C1270, 144), (0x80111F08, 144), (0x802C16C8, 144))
+    return answer, tuple(bytes(p.cpu.mem_read(phys(a), n)) for a, n in regions)
+
+
+def compare_reverse(rom, draft):
+    stock, trial = pair(rom, None), pair(rom, draft)
+    results = Counter()
+    for y in (-108, 8):
+        for angle in (0, 0x100, 0x400, 0x800, 0xFBA):
+            for facing in (0, 16):
+                for x in (-180, -80, -64, -46, -32, -5, 0, 5, 32, 46, 64, 80, 180):
+                    case = x, y, angle, facing
+                    reference = reverse_contact(stock, *case)
+                    require(reverse_contact(trial, *case) == reference, ("reverse contact", case))
+                    results[y, reference[0]] += 1
+    require(results == {(-108, 0x4000): 130, (8, 0x8000): 110, (8, 0x4000): 20},
+            ("query controls", results))
+    print("PASS: 260 synthetic opponent queries, six geometry ranges and both outcomes")
+
+
+def ice_blast(rom, separation, draft=None):
+    """Exercise the ordinary tier gate and the separate tagged-source contact."""
+    p, services, player, hero, boss, rival = pair(rom, draft)
     place(p, rival, boss, separation)
     p.put(boss + 0x6DA, 5000, 2)  # isolate the hit from AI decisions
     p.put(player + 0x63C, rival)
@@ -316,7 +372,10 @@ def main():
     parser.add_argument("--compare", action="store_true", help="also compile and compare the excluded C draft")
     args = parser.parse_args()
     rom = read_rom(args.rom)
-    projectile_cases(rom, comparison(rom) if args.compare else None)
+    draft = comparison(rom) if args.compare else None
+    projectile_cases(rom, draft)
+    if draft:
+        compare_reverse(rom, draft)
     # Deliberately start the higher-tier action even though the stock
     # recognizer rejected it. This is a scheduling test, not an input route.
     for case, expected in (
@@ -331,7 +390,12 @@ def main():
         ((-680, -708, 6), (15, True)),
         ((-680, -716, 1, (1, 2)), (4, False)),
     ):
-        require(encounter(rom, *case, verbose=args.verbose) == expected, case)
+        stock = encounter(rom, *case, verbose=args.verbose)
+        require(stock[0] == expected, case)
+        if draft:
+            require(encounter(rom, *case, draft=draft) == stock, ("pressure comparison", case))
+    if draft:
+        print("PASS: ten conditional contact and pool traces agree through their stopping points")
 
 
 if __name__ == "__main__":

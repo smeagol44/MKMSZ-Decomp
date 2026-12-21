@@ -96,6 +96,31 @@ groups of eight unless cancelled. The [action](../src/segment_wp_8005a7b4.c)
 can shorten the request but the test happens only between groups.
 No universal actor reserve has been proved.
 
+## What the comparison actually covers
+
+The [paired probe](../tools/trace_fire_freeze.py) installs the draft only
+in fresh CPU models. For the five Ice Blast placements it compares event
+sequences and final opponent health. For the ten higher-tier stress cases
+it locates both requests by call target in the linked draft, checks the
+result register and count store, and stops before the same invalid access
+as the stock model. Contact positions, per-dispatch X positions and counts
+after the opponent appears, observed particle and emitter activity, peak
+controller count and final free actor count agree up to the stopping
+points. This does not test what runs after an unsuccessful request.
+
+For the opposite direction a stock type-2 controller issues a **synthetic
+query** against the player. Two independent worlds use the same sequence
+of 13 X offsets, two facing values, five angles and two vertical offsets.
+At −108 all 130 queries return 0x4000. At +8 the 110 hits return 0x8000
+and the 20 misses return 0x4000. The two bound pairs, two nine-point
+arrays and two plane tables agree byte for byte across these 260 queries.
+This checks both outcomes and the intermediate geometry for this fixture.
+It leaves the real attack descriptor, damage, guard, experience,
+reaction and subsequent scheduling paths open. The numbers describe
+parameter combinations, not 260 independent gameplay encounters.
+
+## Reproduction
+
 ```sh
 python3 tools/trace_fire_freeze.py "$ROM" --compare
 python3 tools/workbench.py --rom "$ROM" check global 8005A198 8005A3DC experiments/omega11/global_8005A198.c
