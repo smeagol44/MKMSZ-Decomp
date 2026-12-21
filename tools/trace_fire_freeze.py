@@ -1,6 +1,7 @@
 """Run a bounded stock Fire encounter with injected positions and move entry.
 
-See docs/omega11-collision.md. This is neither a boot nor an input replay.
+See docs/omega11-collision.md and docs/omega12-collision.md.
+The setup injects scene state without a full boot or input replay.
 The pressure experiment stops at a failed child allocation, before its first use.
 """
 from argparse import ArgumentParser
@@ -8,7 +9,10 @@ from collections import Counter
 from struct import pack, unpack_from
 
 from unicorn import UC_HOOK_CODE
-from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_SP, UC_MIPS_REG_V0, UC_MIPS_REG_V1
+from unicorn.mips_const import (
+    UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_PC,
+    UC_MIPS_REG_SP, UC_MIPS_REG_V0, UC_MIPS_REG_V1,
+)
 
 from engine_contracts import (
     CONTROLLER_COUNT, CURRENT, FREE_ACTOR, FREE_CONTROLLER, POOL, SENTINEL, STRIDE, Probe, phys,
@@ -231,6 +235,79 @@ def pair(rom, draft):
     return p, services, player, hero, boss, rival
 
 
+def forward_contact(world, x, y, angle, facing):
+    """Synthetic class-1 query. Observe translations before the first corner of each hull."""
+    p, _, player, hero, boss, rival = world
+    p.put(CURRENT, player)
+    place(p, rival, boss, -x if facing else x)
+    p.put(hero + 0xAE, angle, 2)
+    p.put(hero + 0x8C, facing, 2)
+    # Distinct, nonzero depths distinguish the source and target translations.
+    p.put(hero + 0x34, 3 << 8)
+    p.put(rival + 0x34, (-5 << 8) & MASK)
+    descriptor = 0x803F0400
+    p.cpu.mem_write(phys(descriptor), pack(">hhhhHHHH", 50, y, 100, 108, 1, 0, 0, 0))
+    require(p.get(player + 0x6D8, 2) == 1 and p.get(boss + 0x6D8, 2) == 2,
+            "forward query prerequisites")
+
+    # The six extra words precede the corner transforms. The two nine-point
+    # spans at +0..+8F still hold the transformed corners and their mean.
+    attack, defense = 0x802C1078, 0x800EECD8
+    expected, observed = [], []
+    for base, actor in ((attack, hero), (defense, rival)):
+        p.fill(base + 0x90, 12, 0x55)
+        xyz = unpack_from(">iii", p.cpu.mem_read(phys(actor + 0x2C), 12))
+        expected.append((base, (xyz[0] >> 8, (xyz[1] >> 8) - 216, xyz[2] >> 8)))
+
+    def before_corner(uc, pc, *_):
+        base = p.reg(UC_MIPS_REG_A1)
+        if base in (attack, defense):
+            observed.append((base, unpack_from(">iii", p.cpu.mem_read(phys(base + 0x90), 12))))
+
+    hook = p.cpu.hook_add(UC_HOOK_CODE, before_corner, begin=0x80070ECC, end=0x80070ECC)
+    try:
+        answer = p.run(CORE, args=(descriptor, 1), count=120000)[0]
+    finally:
+        p.cpu.hook_del(hook)
+    require(observed == expected, ("forward translations", observed, expected))
+    regions = ((0x802E7278, 16), (0x80111DD0, 16), (attack, 156),
+               (defense, 156), (0x80111F08, 144), (0x802C16C8, 144))
+    return answer, tuple(bytes(p.cpu.mem_read(phys(a), n)) for a, n in regions)
+
+
+def compare_forward(rom, draft):
+    stock, trial = pair(rom, None), pair(rom, draft)
+    results = Counter()
+    for y in (-108, 8):
+        for angle in (0, 0x100, 0x400, 0x800, 0xFBA):
+            for facing in (0, 16):
+                for x in (0, 5, 32, 46, 64, 80, 180):
+                    case = x, y, angle, facing
+                    reference = forward_contact(stock, *case)
+                    require(forward_contact(trial, *case) == reference, ("forward contact", case))
+                    results[y, reference[0]] += 1
+    require(results == {(-108, 0x8000): 56, (-108, 0x4000): 14,
+                        (8, 0x8000): 60, (8, 0x4000): 10}, dict(results))
+    print("PASS: 140 synthetic player queries, translation order, six geometry ranges and both outcomes")
+
+
+def compare_flags(rom, draft):
+    """Stop on entry to 80034964, before the callee can overwrite the arguments."""
+    for code in (None, draft):
+        for flags in (0, 1, 0xA581, 0x5242):
+            p, _, player, hero, boss, rival = pair(rom, code)
+            p.put(CURRENT, player)
+            place(p, rival, boss, 5)
+            p.put(hero + 0x8C, 0, 2)
+            p.put(hero + 0xAE, 0, 2)
+            descriptor = 0x803F0400
+            p.cpu.mem_write(phys(descriptor), pack(">hhhhHHHH", 50, -108, 100, 108, 1, 0, flags, 0))
+            p.run(CORE, 0x80034964, args=(descriptor, 0), count=120000)
+            args = tuple(p.reg(r) for r in (UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2))
+            require(args == (boss, p.reg(UC_MIPS_REG_SP) + 0x34, flags), ("80034964 arguments", args))
+    print("PASS: four synthetic non-query contacts pass the target, variant slot and strike flags")
+
+
 def reverse_contact(world, x, y, angle, facing):
     p, _, player, hero, boss, rival = world
     p.put(CURRENT, boss)
@@ -376,6 +453,8 @@ def main():
     projectile_cases(rom, draft)
     if draft:
         compare_reverse(rom, draft)
+        compare_forward(rom, draft)
+        compare_flags(rom, draft)
     # Deliberately start the higher-tier action even though the stock
     # recognizer rejected it. This is a scheduling test, not an input route.
     for case, expected in (
