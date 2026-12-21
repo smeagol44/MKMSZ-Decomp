@@ -77,12 +77,13 @@ def movement(rows):
             late = None
             continue
         moved, want = b["x"] - a["x"], integrate(b["vx"])
-        if late == (i, b["vx"]) and abs(moved - 2 * want) <= 12:
-            split, other, late = split + 2, other - 1, None
-            continue
-        matches = abs(moved - want) <= 6
-        law, other = law + matches, other + (not matches)
-        late = (j, b["vx"]) if want and moved == 0 else None
+        if abs(moved - want) <= 6:
+            law, late = law + 1, None
+        elif late == (i, b["vx"]) and abs(moved - 2 * want) <= 12:
+            split, other, late = split + 2, other - 1, None   # reclassify the first one too
+        else:
+            other += 1
+            late = (j, b["vx"]) if moved == 0 else None
     return law, split, other
 
 

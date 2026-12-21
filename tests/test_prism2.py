@@ -5,6 +5,7 @@ The private-media probes run through ``tools/prism_motion.py``,
 These tests use original synthetic fixtures only."""
 
 from fractions import Fraction
+import itertools
 import os
 import struct
 import tempfile
@@ -115,6 +116,21 @@ class CadenceLog(unittest.TestCase):
             for r in rows[2 * i:2 * i + 2]:
                 r.update(vx=vx, x=x)
         self.assertEqual(trace.movement(rows)[1], 0)
+
+    def test_every_interval_is_classified_once(self):
+        # At 0x100 the whole step is inside the tolerance, so no move is a match, not a split.
+        still = [row(frame=i, extra=i % 2, vx=0x100) for i in range(7)]
+        self.assertEqual(trace.movement(still), (2, 0, 0))
+        for vx in (0, 0x100, 0x200, 0x300, 0x400, 0x500, -0x300, 0x30000):
+            step = present.integrate(vx)
+            for moves in itertools.product((0, step, 2 * step, 5000), repeat=4):
+                x, rows = 0, []
+                for i, move in enumerate((0, 0) + moves):
+                    x += move
+                    rows += [row(frame=2 * i + k, extra=k, vx=vx, x=x) for k in (0, 1)]
+                counts = trace.movement(rows)
+                self.assertGreaterEqual(min(counts), 0, (vx, moves))
+                self.assertEqual(sum(counts), len(trace.pairs(rows)), (vx, moves))
 
     def test_undrawn_lines_give_no_period(self):
         rows = [row(frame=i, extra=i % 2, draw=not 6 <= i < 9) for i in range(20)]
