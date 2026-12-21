@@ -57,12 +57,10 @@ void func_8005480C(u16 delay, u16 repeats)
     } while (--repeats);
 }
 
-typedef struct {
-    byte pad[8];
-    u16 position[4], velocity[4], acceleration[4], ticks;
-} MotionView;
+#include "triples.h"
 
-void motion_step_three_components(MotionView *v)
+/* The indirect step and both bounce wrappers pass the emitter in a1. */
+void motion_step_three_components(ParticleNode *v, ParticleEmitter *unused)
 {
     v->velocity[0] += v->acceleration[0];
     v->velocity[1] += v->acceleration[1];

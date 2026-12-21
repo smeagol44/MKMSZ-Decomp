@@ -1,3 +1,4 @@
+#include "pad_accessory.h"
 #include "action_calls.h"
 extern void controller_remove_masked(u16, u16);
 extern byte field_800B1E20[];
@@ -5,7 +6,6 @@ extern volatile u16 field_800BF2EE[];
 extern u16 field_802ECE18;
 extern short field_800C11AA, scheduler_mode;
 extern void pad_cancel_pulses(void), func_8000D080(void), func_800144E8(void);
-extern int func_8003C5CC(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
 extern void func_80077A28(int x, int y, int w, int h);
@@ -45,7 +45,7 @@ void func_80016300(void)
     buttons = field_800BF2EE;
     for (;;) {
         if (PRESS(0x800)) {
-            func_8003C5CC();
+            pad_probe_accessory();
             scheduler_mode = 1;
             field_802ECE18 = saved;
             controller_exit_current();

@@ -14,7 +14,7 @@ GROUPS = {
     "actor_process": "actors actor_transitions actor_lifecycle actor_stride controller controller_park controller_actions actor_spawn actor_pair step_controller actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes effect_waits scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process opponent_camera stage_opponents fortress_start enemy_commands actor_update follow_actor slot_probe",
     "graphics_resources": "texture_table resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model model_quads upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples wind_flash draw_start display_setup display_swap scene_tree scene_vertices quad_offsets scene_faces scene_layers scene_clipped view_triangle view_point view_winding display_submit",
     "math": "engine_math split_vector axis_tests axis_value path_bases matrix_ops vector_root view_vector random_threshold",
-    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start frame_loop panel_book",
+    "state_panels": "message_panels timed_panels stage_reset scene controller_io queue_setup status_callbacks process_panels menu_calls save_panels save_read save_write pad_accessory scroll_panels pad_menus menu_dispatch stage_panel gameplay_hud options_panel password_screen stage_loading_panel input_setup input_history page_sequence panel_numbers panel_bar stage_save save_list retrace_input character_select pause_menu continue_panel save_status frontend_resource_init frontend_start counter_rows thread_start frame_loop panel_book",
     "pickup_inventory": "manager pickups special awards inventory rewards",
     "utilities": "arena deque utility platform dictionary stubs package_decoder fighter_decoder stream_type4 image_dispatch",
     "library_candidates": "memory byte_fill math_80089BD0 math_80089D20 math_80089E50 math_80089FA0 math_8008A038 math_8008A0E0 math_8008A130 math_8008A220 io_8008FB70 io_80092F20 io_80093140 io_800931D0 io_80093240 io_80095100 io_80095290 io_80093130 io_80093300 io_80093354 io_800933C0 io_80095330",
@@ -70,6 +70,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "func_80028A24", "launch_staged_projectile", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
     "prison_play_intro",
+    "pad_probe_accessory",
     "water_scan_scene_triggers", "water_update_level_and_platforms", "water_patrol_contact_hazard",
 }
 

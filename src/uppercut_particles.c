@@ -1,3 +1,4 @@
+#include "triples.h"
 #include "action_calls.h"
 
 extern int D_8009FBEC;
@@ -15,16 +16,7 @@ extern int stage_id;
 /* Resident calls go to Temple and Fortress respectively on the stock routes. */
 extern void overlay_target_802ECEEC(void), overlay_target_802EFD98(void);
 
-extern struct {
-    byte pad[0x1E];
-    short field1E;
-    byte pad20[0x10];
-    int field30;
-    byte pad34[0x10];
-    int field44;
-    byte pad48[4];
-    int x, y, z;
-} field_800A1458;
+extern ParticleEmitter field_800A1458;
 
 void func_80056780(void)
 {
@@ -54,15 +46,15 @@ void func_80056780(void)
         field_800A1458.y = (actor->y >> 8) - 122;
     }
     field_800A1458.z = 0;
-    field_800A1458.field1E = actor->y >> 8;
-    field_800A1458.field44 = 10;
-    field_800A1458.field30 = 0x7FF0FFFF;
+    field_800A1458.bounce_y = actor->y >> 8;
+    field_800A1458.threshold = 10;
+    field_800A1458.countdown = 0x7FF0FFFF;
     g_current_controller->arg0 = (int)&field_800A1458;
     controller_clone_alloc(0x15, func_80039564);
     controller_wait(2);
     func_80064C18(0x46, 3, func_80065200(actor->x));
     controller_wait(300);
-    field_800A1458.field44 = 0;
+    field_800A1458.threshold = 0;
     wess_stop_tag(3);
     if (stage_id == 0) {
         func_80064C18(0x40, 0, 0x3F);
@@ -80,7 +72,7 @@ void func_80056780(void)
     g_current_controller->args[0] = actor->layer + 2;
     controller_clone_alloc(0x15, func_80056420);
     controller_wait(300);
-    field_800A1458.field30 = 0;
+    field_800A1458.countdown = 0;
     controller_wait(20);
     if (stage_id != 0)
         field_800C11B2 = 0;

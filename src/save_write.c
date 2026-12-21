@@ -7,7 +7,7 @@ int func_8003C42C(SaveBuffer *data)
     int file_no;
 
     if (!D_800A0314) {
-        status = func_8003C5CC();
+        status = pad_probe_accessory();
         if (status) return status;
     }
     for (;;) {

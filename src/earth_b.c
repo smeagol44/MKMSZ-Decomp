@@ -1,3 +1,4 @@
+#include "triples.h"
 #include "resource_calls.h"
 #include "earth_monk.h"
 
@@ -45,19 +46,11 @@ typedef struct {
     int field10;
     byte pad14[0x28];
 } Record3C;
-/* 0x80-byte records; +30 and +44 are written here. */
-typedef struct {
-    byte pad0[0x30];
-    int field30;
-    byte pad34[0x10];
-    int field44;
-    byte pad48[0x38];
-} Record80;
 extern Record48 *field_80111FF8;
 extern RecordB8 *field_800C2568;
 extern Record3C *field_802E729C;
 extern u32 field_802E72C4;
-extern Record80 field_802F5C98, field_802F5D18;
+extern ParticleEmitter field_802F5C98, field_802F5D18;
 extern int field_802F59CC[], field_802F5A84[], field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5AB8, field_802F59D8, field_802F5AD0;
 extern short field_802F5DD8[];
@@ -157,13 +150,13 @@ void func_802F2038(void)
             arena_rewind((u32)field_801AE470);
             field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
             raw_file_load(0x24, (void *)field_802E72C4);
-            field_802F5C98.field30 = 0x7FF0FFFF;
+            field_802F5C98.countdown = 0x7FF0FFFF;
             field_800C255A = 0;
-            field_802F5C98.field44 = 0;
+            field_802F5C98.threshold = 0;
             g_current_controller->arg0 = (int)&field_802F5C98;
             controller_clone_alloc(0x15, func_80039564);
-            field_802F5D18.field30 = 0x7FF0FFFF;
-            field_802F5D18.field44 = 0;
+            field_802F5D18.countdown = 0x7FF0FFFF;
+            field_802F5D18.threshold = 0;
             g_current_controller->arg0 = (int)&field_802F5D18;
             controller_clone_alloc(0x15, func_80039564);
             g_current_controller->arg0 = 0;

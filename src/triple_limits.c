@@ -8,17 +8,17 @@ extern int func_80015FD8(int);
 #define MAG(i) (LIMIT(i) < 0 ? -LIMIT(i) : LIMIT(i))
 #define ASSIGN_DELTA(i, source, target) { \
     if (source->limits[i] & 1) \
-        target->delta[0] = func_80015FD8(MAG(i)); \
+        target->velocity[0] = func_80015FD8(MAG(i)); \
     else { \
         int sample = func_80015F80(MAG(i)); \
-        out->delta[0] = spec->limits[i] > 0 ? sample : spec->limits[i] < 0 ? -sample : 0; \
+        out->velocity[0] = spec->limits[i] > 0 ? sample : spec->limits[i] < 0 ? -sample : 0; \
     } \
 }
 
-void func_8005F54C(TripleView *dest, TripleSpec *params)
+void func_8005F54C(ParticleNode *dest, ParticleEmitter *params)
 {
-    TripleView *out = dest;
-    TripleSpec *spec = params;
+    ParticleNode *out = dest;
+    ParticleEmitter *spec = params;
 
     /* Both executables overwrite the first halfword three times.
      * Preserve all draws. The first test and odd store use the original
@@ -26,5 +26,5 @@ void func_8005F54C(TripleView *dest, TripleSpec *params)
     ASSIGN_DELTA(0, params, dest);
     ASSIGN_DELTA(1, spec, out);
     ASSIGN_DELTA(2, spec, out);
-    func_8003A5F0(dest, params);
+    particle_set_acceleration(dest, params);
 }

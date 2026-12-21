@@ -5,12 +5,12 @@ extern int func_80015FD8(int limit);
 extern void pickup_action(void);
 extern void func_80057980(void);
 
-void overlay_earth_func_802ECE30(TripleView *out, TripleSpec *spec)
+void earth_init_particle_velocity(ParticleNode *out, ParticleEmitter *spec)
 {
-    out->delta[0] = func_80015FD8((int) spec->limits[0]);
-    out->delta[1] = func_80015FD8((int) spec->limits[1]);
-    out->delta[2] = func_80015FD8((int) spec->limits[2]);
-    func_8003A5F0(out, spec);
+    out->velocity[0] = func_80015FD8((int) spec->limits[0]);
+    out->velocity[1] = func_80015FD8((int) spec->limits[1]);
+    out->velocity[2] = func_80015FD8((int) spec->limits[2]);
+    particle_set_acceleration(out, spec);
 }
 
 void earth_rope_hit_reaction(void)

@@ -218,7 +218,7 @@ start	end	unit	name	status	compiler	scope
 80038A90	80038ACC	rewards	pickup_strength	match	gcc	global
 80038ACC	80039564	manager	pickup_manager	match	gcc	global
 8003A300	8003A370	motion	motion_step_three_components	match	gcc	global
-8003A5F0	8003A694	combat	func_8003A5F0	match	gcc	global
+8003A5F0	8003A694	combat	particle_set_acceleration	match	gcc	global
 8003BA64	8003BAF0	actor_transitions	func_8003BA64	match	gcc	global
 8003DE58	8003DEF4	actor_lifecycle	func_8003DE58	match	gcc	global
 8003E0DC	8003E170	actor_lifecycle	func_8003E0DC	match	gcc	global
@@ -948,9 +948,9 @@ start	end	unit	name	status	compiler	scope
 8008760C	80087614	audio_8008760C	func_8008760C	match	ido	global
 80087FD8	80087FEC	audio_80087FD8	wess_set_event_reporter	match	ido	global
 80088784	800887A8	audio_80088784	wess_close_event_loader	match	ido	global
-802ECE30	802ECE9C	earth_segment_b	overlay_earth_func_802ECE30	match	gcc	overlay_earth
+802ECE30	802ECE9C	earth_segment_b	earth_init_particle_velocity	match	gcc	overlay_earth
 802F05F4	802F071C	earth_segment_b	earth_rope_hit_reaction	match	gcc	overlay_earth
-802ECE30	802ECEA4	fortress_segment_b	overlay_fortress_func_802ECE30	match	gcc	overlay_fortress
+802ECE30	802ECEA4	fortress_segment_b	fortress_init_rising_particle	match	gcc	overlay_fortress
 802F1D34	802F1D58	prison_segment_b	prison_toggle_zoom_triggers	match	gcc	overlay_prison
 80004190	80004288	segment_8000_d	func_80004190	match	gcc	global
 80004288	80004390	segment_8000_d	func_80004288	match	gcc	global
@@ -969,9 +969,9 @@ start	end	unit	name	status	compiler	scope
 80031A58	80031A88	segment_8003_b	animation_flip_bounds_facing	match	gcc	global
 80031A88	80031B00	segment_8003_b	animation_play_bounds_stream	match	gcc	global
 80033408	800334F4	segment_8003_b	func_80033408	match	gcc	global
-8003A2F0	8003A300	segment_8003_b	func_8003A2F0	match	gcc	global
-8003A4B8	8003A540	segment_8003_b	func_8003A4B8	match	gcc	global
-8003A540	8003A5F0	segment_8003_b	func_8003A540	match	gcc	global
+8003A2F0	8003A300	segment_8003_b	particle_lifetime_expired	match	gcc	global
+8003A4B8	8003A540	segment_8003_b	particle_step_half_rate_frame	match	gcc	global
+8003A540	8003A5F0	segment_8003_b	particle_step_spread_bounce	match	gcc	global
 8003B004	8003B074	segment_8003_b	trigger_dispatch_stage_progress	match	gcc	global
 8003B074	8003B150	segment_8003_b	trigger_apply_prison_height_limit	match	gcc	global
 8003C7E0	8003C7E8	segment_8003_b	func_8003C7E0	match	gcc	global
@@ -1212,7 +1212,7 @@ start	end	unit	name	status	compiler	scope
 80005CB0	80005D74	segment_wp_80005cb0	func_80005CB0	match	gcc	global
 80007A4C	80007AAC	segment_wp_80007a4c	func_80007A4C	match	gcc	global
 80052EA8	80052FD8	segment_wp_80052ea8	func_80052EA8	match	gcc	global
-800565B4	8005662C	segment_wp_800565b4	func_800565B4	match	gcc	global
+800565B4	8005662C	segment_wp_800565b4	particle_init_uppercut	match	gcc	global
 8003D370	8003D3D4	segment_wp_8003d370	func_8003D370	match	gcc	global
 8003C9F8	8003CAF4	segment_wp_8003c9f8	func_8003C9F8	match	gcc	global
 8000AC84	8000AE4C	segment_wp_8000ac84	func_8000AC84	match	gcc	global
@@ -1320,8 +1320,8 @@ start	end	unit	name	status	compiler	scope
 802EDB14	802EDBB0	earth_wp_802edb14	func_802EDB14	match	gcc	overlay_earth
 802F1F00	802F1FDC	earth_wp_802f1f00	func_802F1F00	match	gcc	overlay_earth
 802EECAC	802EECF8	earth_wp_802eecac	func_802EECAC	match	gcc	overlay_earth
-802ECF64	802ECFE4	earth_wp_802ecf64	func_802ECF64	match	gcc	overlay_earth
-802ECE9C	802ECF64	earth_wp_802ece9c	func_802ECE9C	match	gcc	overlay_earth
+802ECF64	802ECFE4	earth_wp_802ecf64	earth_step_particle_bounce	match	gcc	overlay_earth
+802ECE9C	802ECF64	earth_wp_802ece9c	earth_init_directed_particle	match	gcc	overlay_earth
 8003B150	8003B340	segment_wp_8003b150	func_8003B150	match	gcc	global
 802F2348	802F2404	water_wp_802f2348	func_802F2348	match	gcc	overlay_water
 802F1214	802F1314	water_wp_802f1214	func_802F1214	match	gcc	overlay_water
@@ -1606,9 +1606,9 @@ start	end	unit	name	status	compiler	scope
 8002E104	8002E1FC	segment_wp_8002e104	award_scaled_experience	match	gcc	global
 8000339C	80003428	segment_wp_8000339c	decode_image_type2	match	gcc	global
 80062E08	80062FF0	segment_wp_80062e08	func_80062E08	match	gcc	global
-8005662C	800566AC	segment_wp_8005662c	func_8005662C	match	gcc	global
-802F174C	802F1814	temple_wp_802f174c	func_802F174C	match	gcc	overlay_temple
-8003A370	8003A4B8	segment_wp_8003a370	func_8003A370	match	gcc	global
+8005662C	800566AC	segment_wp_8005662c	particle_step_uppercut_bounce	match	gcc	global
+802F174C	802F1814	temple_wp_802f174c	temple_init_directed_particle	match	gcc	overlay_temple
+8003A370	8003A4B8	segment_wp_8003a370	particle_step_orbit	match	gcc	global
 800798A8	80079A00	menu_dispatch	func_800798A8	match	gcc	global
 8007AA44	8007ACCC	stage_panel	func_8007AA44	match	gcc	global
 802EE6CC	802EE970	fire_event	fire_dispatch_trigger_event	match	gcc	overlay_fire
@@ -2195,3 +2195,5 @@ start	end	unit	name	status	compiler	scope
 80008A8C	80008AC4	controller_decisions	decision_test_zero_player_action	match	gcc	global
 80008E74	80008E7C	controller_decisions	func_80008E74	match	gcc	global
 80009420	80009490	controller_decisions	decision_test_phase_magnitude	match	gcc	global
+8003C5CC	8003C6D8	pad_accessory	pad_probe_accessory	match	gcc	global
+8003A2E4	8003A2F0	segment_8003_b	func_8003A2E4	match	gcc	global
