@@ -13,7 +13,7 @@ int func_80059D6C(void)
     register int left __asm__("$21"), right __asm__("$19");
     register int enemy_top __asm__("$22"), enemy_left __asm__("$23");
     int enemy_bottom, enemy_right;
-    int y;
+    int y, kind;
     short i = 0;
     register Controller *target __asm__("$16");
     Controller *child, *owner;
@@ -37,16 +37,18 @@ int func_80059D6C(void)
         enemy_bottom = actor_bottom_fixed(target->actor);
         enemy_left = actor_left_fixed(target->actor);
         enemy_right = actor_right_fixed(target->actor);
-        /* Stock spills both. The following three comparisons still differ. */
+        /* Stock spills the two bounds before the overlap tests. */
         __asm__("" : : "m"(enemy_bottom), "m"(enemy_right));
         if (enemy_right < left) continue;
         y = enemy_bottom;
         if (y < top) continue;
         if (right < enemy_left) continue;
-        __asm__ __volatile__("" : : "r"(enemy_top));
         if (bottom < enemy_top) continue;
 
-        if ((target->actor->field78 != 12) & (target->actor->field78 != 29)) {
+        __asm__("" : : "r"(enemy_top), "r"(enemy_left));
+        __asm__ __volatile__("" : : "r"(y));
+        kind = target->actor->field78;
+        if ((kind != 12) & (kind != 29)) {
             g_player_controller->field63C = target->actor;
             g_player_controller->field640 = target;
             actor_set_input_map(g_current_controller->field63C, (int)field_8009F988);

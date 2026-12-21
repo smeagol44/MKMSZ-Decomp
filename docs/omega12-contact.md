@@ -85,15 +85,17 @@ and waits six before releasing the actor. This leaves an opportunity
 for the snapshot, without proving owner lifetime under interruption.
 
 The [excluded trial](../experiments/omega12/global_80059D6C.c) has the
-correct 644-byte extent and seven differing words at 80059EB8–D8.
+correct 644-byte extent and two differing words at 80059EB8 and 80059EBC.
 Run the following command to inspect the compiler differences.
 
 ```sh
 python3 tools/workbench.py --rom "$ROM" check global 80059D6C 80059FF0 experiments/omega12/global_80059D6C.c --diff
 ```
 
-The target reloads the bottom into a3, uses v0 for comparisons and
-runs all three increment delay slots unconditionally. Keeping both
-other bounds live through the final test moves differences into the
-kind comparison. Pinning a3 earlier changes the division registers.
-The trial receives no coverage or semantic credit.
+Both versions now use v0 for the comparison and execute the three
+increment slots unconditionally. Keeping both other bounds live through
+the final test, then consuming the bottom coordinate separately, leaves
+only a3 versus v1 for the bottom reload and its use. The seven-word
+form let the comparisons overwrite live bounds. Pinning a3 in the C
+also moves the MFHI temporaries from a3 to t0 in both earlier divisions.
+No coverage or semantic credit is assigned to this trial.
