@@ -152,6 +152,45 @@ class MisuseClassificationTests(unittest.TestCase):
         self.assertEqual(self.classify(crash, ok), {"inconclusive"})
 
 
+class MissingCompilerTests(unittest.TestCase):
+    """A compiler that is absent, or found but unlaunchable, must never raise."""
+
+    def test_run_and_version_tolerate_missing_executables(self):
+        code, _, err = delta6.run(["delta6-no-such-compiler", "--version"])
+        self.assertIsNone(code)
+        self.assertTrue(err.startswith(delta6.NOT_LAUNCHED))
+        self.assertIsNone(delta6.version("delta6-no-such-compiler"))
+        # Found on PATH but not launchable (for example a broken symlink or wrapper).
+        with patch.object(delta6.shutil, "which", return_value="/usr/bin/broken-cc"), \
+                patch.object(delta6.subprocess, "run", side_effect=PermissionError):
+            self.assertIsNone(delta6.version("broken-cc"))
+            self.assertEqual(delta6.run(["broken-cc"])[0], None)
+
+    @unittest.skipUnless(shutil.which("gcc"), "host gcc not available")
+    def test_cli_runs_without_clang(self):
+        real_which, real_run = shutil.which, delta6.subprocess.run
+
+        def which(name, *a, **k):
+            return None if name == "clang" else real_which(name, *a, **k)
+
+        def launch(cmd, *a, **k):
+            if cmd and cmd[0] == "clang":
+                raise FileNotFoundError(2, "No such file or directory", "clang")
+            return real_run(cmd, *a, **k)
+
+        with tempfile.TemporaryDirectory() as td, patch.object(delta6.shutil, "which", side_effect=which), \
+                patch.object(delta6.subprocess, "run", side_effect=launch), redirect_stdout(StringIO()):
+            out = Path(td) / "report.json"
+            status = delta6.main(["--config", "gcc-m64-O2", "--config", "clang-m64-O2", "--out", str(out)])
+            report = json.loads(out.read_text())
+        self.assertEqual(status, delta6.EXIT_OK, report["failures"])
+        self.assertIsNone(report["host"]["clang"])
+        self.assertFalse(report["configs"]["clang-m64-O2"]["available"])
+        self.assertTrue(report["configs"]["gcc-m64-O2"]["available"])
+        self.assertFalse(any(k.startswith("clang:") for k in report["misuse"]))
+        self.assertTrue(all(m["caught"] for m in report["mutants"]))
+
+
 class NoRunnableHostTests(unittest.TestCase):
     def test_report_is_written_and_controls_are_not_run(self):
         missing = {"absent": ("delta6-no-such-compiler", ["-O2"], [], "a compiler this host lacks")}

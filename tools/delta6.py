@@ -91,15 +91,24 @@ MISUSE_CASES = {1: "host pointer as a guest address", 2: "address arithmetic wit
                 5: "comparison without a stated rule"}
 
 
+NOT_LAUNCHED = "not launched: "
+
+
 def run(cmd, timeout=120):
+    """Run a command. A timeout or an executable that cannot start returns status None."""
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout, p.stderr
     except subprocess.TimeoutExpired:
         return None, "", "timeout"
+    except OSError as exc:              # missing, not executable or otherwise unlaunchable
+        return None, "", NOT_LAUNCHED + type(exc).__name__
 
 
 def version(cc):
+    """The compiler's first --version line, or None when it is absent or cannot run."""
+    if not shutil.which(cc):
+        return None
     code, out, _ = run([cc, "--version"])
     return out.splitlines()[0] if code == 0 and out else None
 
@@ -114,7 +123,7 @@ def available(name, tmp):
     exe = tmp / f"probe-{name}"
     code, _, err = run([cc, *flags, f"-I{FIXTURES}", str(probe), "-o", str(exe), *link])
     if code != 0:
-        return False, (err.strip().splitlines() or ["link failed"])[-1][:200]
+        return False, (err.strip().splitlines() or ["build failed"])[-1][:200]
     code, out, err = run([str(exe)])
     if code != 0 or out != "ok\n":
         return False, f"probe did not run (status {code})"
@@ -200,7 +209,8 @@ def misuse(tmp):
                 code, _, err = run(cmd)
                 key = "plain" if plain else "struct"
                 row[f"{key}_compiles"] = code == 0
-                row[f"{key}_outcome"] = ("timeout" if code is None else "compiled" if code == 0
+                row[f"{key}_outcome"] = ("not-launched" if code is None and err.startswith(NOT_LAUNCHED)
+                                         else "timeout" if code is None else "compiled" if code == 0
                                          else "diagnostic" if "error" in err else "compiler-failure")
             if row["struct_outcome"] == "compiled":
                 row["status"] = "accepted"

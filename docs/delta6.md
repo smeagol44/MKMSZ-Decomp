@@ -454,10 +454,12 @@ Other changes:
 
 * `make delta6-experiments`, included in `make host-diagnostics` after the
   audit. `RANDOMIZER=<checkout>` adds the MKMSZR comparison.
-* [tests/test_delta6.py](../tests/test_delta6.py): 17 tests covering the
+* [tests/test_delta6.py](../tests/test_delta6.py): 19 tests covering the
   oracles, the established-model loader, mutants, misuse classification and
-  two command-line paths: a host with no runnable configuration, and a
-  misuse control that fails. The runner tests skip without GCC.
+  three command-line paths: a host with no runnable configuration, a misuse
+  control that fails, and a host without Clang. A compiler that is missing
+  or cannot be launched is recorded as unavailable and never raises. The
+  runner tests skip without GCC.
 * Exit statuses: 0 when every check ran and passed, 1 when a check failed or
   a control was not established, 2 when no configuration could build. With
   status 2 the report is still written, every level is marked unavailable and
@@ -519,7 +521,7 @@ three ROM builds unchanged.
 | Host probe and object audit | 18 / 979 rejected, 113 / 982 objects | identical |
 | Delta IV fixtures | pass | pass |
 | `tools/delta6.py` | — | 11 of 11 configurations available. 4 synthetic fixtures and the production probe pass in all 11. float_probe differs in 3 configurations as described. 8 of 8 mutants caught, 10 of 10 misuse cases rejected with a working plain-typedef control, MKMSZR 12 of 12 |
-| `tests.test_delta6` | — | 17 passed |
+| `tests.test_delta6` | — | 19 passed, also with Clang removed from `PATH` |
 | `tests.test_portability_audit`, `test_tracker*` | — | 8 passed and 1 skipped (needs `make setup`); 18 tracker tests passed |
 | `make test` (media-free) | not rerun | 116 run: 80 passed, 1 skipped, 35 failed to import `elftools`, `rabbitizer`, `rapidfuzz` or `unicorn`, which are not installed here. No failure is in code this branch touches |
 | Tracker | — | `progress_dashboard.py --check` and `tracker_data.py --check` pass |
