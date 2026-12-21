@@ -81,3 +81,42 @@ are stubbed. The allocator, transform and list operations execute and
 each completed run stops at controller exit. The separate
 [raw model probe](../tools/trace_raw_model.py) exercises the stock
 consumer on the first builder's live frame.
+
+## The 64-piece relative remains an experiment
+
+For 80061700 the [reaction launcher](../src/launch_reactions.c) provides
+an owner controller in the clone's +714 word. It can immediately reuse
+the parent's word. The child reads its own copy, clears the owner's
++654 halfword for kinds other than 11 **before** checking 800A1620,
+then uses that global to serialize access to shared faces, colors and
+velocities. Both lower corners of each piece share their XY position
+and packed UV. Preserve the repeated stores.
+
+The probe adds eight synthetic cases for kinds 10 and 11. Each uses
+a successful allocation and three empty-list cases. Audio and random
+calls are stubbed. At 80061BD0 the word is incoming SP − A8. The
+80061BD8 zero test has the 0x80 halfword store at 80061BDC in its slot.
+When both empty-list stores complete, execution skips the entire
+animation and still checks the owner's actor. Success runs 60 waits
+of two ticks each. Both routes retain the kind 11 actor and controller
+and remove both for the other fixture. They clear the global before
+exit. These fixtures keep the owner and its actor live and unchanged.
+They cannot resolve cancellation, slot recycling or replacement while
+the child sleeps.
+
+Reproduce the [isolated draft](../experiments/omega12/global_80061700.c)
+from the repository root with the pinned toolchain.
+
+```sh
+python3 tools/workbench.py --rom "$ROM" check global 80061700 80061F44 \
+  experiments/omega12/global_80061700.c --ld experiments/omega12/model_grid.ld --diff
+```
+
+The draft has the correct 2,116-byte length with 25 different words
+and 18 instruction edits. The first difference is the placement of
+the V accumulator clear. The other differences involve a0 and a1
+allocation and store scheduling in the two UV paths. Expanding chained
+corner writes and separating the row increments with tied inputs
+avoided unrelated induction transformations. The initialized register
+bindings are compiler experiments. This is uncredited pending both an
+exact match and review of the owner lifetime.
