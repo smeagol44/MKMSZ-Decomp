@@ -55,7 +55,26 @@ or 800480CC before looping for the next phase. No independent live
 partner guarantee was found. Both functions are excluded from the
 manifest, digest list, constrained register count and semantic totals.
 
+The [partner replay](../tools/trace_partner_reload.py) runs 26 synthetic
+launches through the original scheduler, setup and waits. For palette
+files 94 and 93 the request is on pass 6 and resumption on pass 8.
+For file 96 the phased action requests on pass 9 and resumes on pass 11.
+The healthy controls publish the new actor and controller. Even with a
+free controller the child exits before publication if actor or texture
+acquisition fails (80047030 or 800470A8). When the link is zero, the
+writable fixture reads address 4, installs zero as the current controller
+and reads address 6E0 at 8002FE5C. Blocking reads at resumption stops
+at the first of these. No actor interpretation follows.
+
+In the second-request case we force misses and keep the first actor
+in flight. The first link clears at 800480CC on pass 20. With the
+controller supply exhausted on pass 24 the parent reads through zero
+on pass 26. The supplied stage, resources, shortage and stubbed calls
+establish a dependency, not a route to trigger it during ordinary play
+or a hardware low-page mapping.
+
 ```sh
+python3 tools/trace_partner_reload.py "$ROM"
 python3 tools/workbench.py --rom "$ROM" check global 80044CB4 80044F8C experiments/omega12/global_80044CB4.c
 python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experiments/omega12/global_80047E10.c
 ```
