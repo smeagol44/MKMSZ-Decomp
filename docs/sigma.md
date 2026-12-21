@@ -106,7 +106,7 @@ count followed by entries, and `enemy_run_random_action` picks one uniformly.
 | 800A3AF4 | 80004784 (no incoming reference) | 28 |
 | 800A3CDC | enemy_pursue_and_choose | 28 |
 | 800A3E98 | 8000534C (level ≥ 5) | 28 |
-| 800A405C | after action_exit in 80006A84 — unreachable | 28 |
+| 800A405C | 80006A84: read before its exit, dispatch unreachable | 28 |
 
 Kinds 4 and 0x19 have no lists. The arrays hold 503 slots naming 107
 distinct maintained starts. Every slot is the exact start of an exact
@@ -147,8 +147,9 @@ census of direct calls (`--part strikes`) finds 73 sites, with 70 contacts and
 
 * **Restart discipline.** Decision routines never return to their caller
   after a decision. `enemy_end_action` (8000B830) calls `action_exit`,
-  which never returns. Code after it is dead, including the `800A405C`
-  list consumption in 80006A84 and the second exit in 80006F8C.
+  which never returns. Code after it is dead, including the dispatch of the
+  `800A405C` list in 80006A84 and the second exit in 80006F8C. The list
+  pointer itself is still loaded before the exit (below).
 * **Reaction save and restore.** `enemy_poll_reactions` copies args[6] to
   `+698` and args[7] to `+694` before calling the matrix. Reaction entries
   that decline copy them back. The markers 0xDEAD, 0xDEADBEEF and 0xABCDEF
@@ -192,9 +193,13 @@ Established by execution (`--part engine`, 709 synthetic cases):
 
 Disproven or bounded:
 
-* The list array `800A405C` is **not reachable**. Its only consumer
-  follows `action_exit`. `80007DAC` and `80007EAC` are reached only
-  through it.
+* The list array `800A405C` is **read but never dispatched**. Its only
+  user is 80006A84, which loads `800A405C[kind]` (`lw $16`) before calling
+  `80032F7C` and `enemy_end_action`. Only the following 80008740 test and
+  the `enemy_run_random_action` call are unreachable. The table read is
+  part of the behavioral contract: a port must keep it and must not treat
+  the table as unused. The entries `80007DAC` and `80007EAC`, which are
+  referenced only through this list, are never dispatched with stock code.
 * `80008AF8` and `800086B4` always return 0x4000. The branches that test
   them (`8000AFA8`, `80008A30`, `8000AB48`, `800063A8`) are fixed in
   stock code.
@@ -202,8 +207,8 @@ Disproven or bounded:
   So `8000538C` and `8000549C` always approach, and their 80059690 and
   8004AA4C calls are never taken with stock data.
 * No direct writer of 802E82B0 or of a demo value ≥ 2 was recognized
-  (`--part xref`). The reaction gate is therefore open, and demo recording appears
-  unreachable. The census reads lui/offset forms only. Computed or
+  (`--part xref`). So with no recognized direct writer the reaction gate
+  is not known to close, and demo recording has no recognized entry. The census reads lui/offset forms only. Computed or
   aliased stores remain possible, so this is a lower bound, not a proof.
 * 34 functions in the range have no recognized direct, pointer or table
   reference. Their rows say so.

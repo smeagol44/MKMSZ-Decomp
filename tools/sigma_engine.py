@@ -218,7 +218,7 @@ ACTION_LISTS = {
     0x800A3AF4: "after closing in (80004784)",
     0x800A3CDC: "pursuit fallback (80005104)",
     0x800A3E98: "high-level pursuit (8000534C)",
-    0x800A405C: "unreachable tail of 80006A84",
+    0x800A405C: "read by 80006A84 before its exit, never dispatched",
 }
 # Ten halfwords indexed by clamped level, passed to the per-mille gate.
 LEVEL_TABLES = (0x8009A6E4, 0x8009A728, 0x8009A810, 0x8009A850, 0x8009A864)
