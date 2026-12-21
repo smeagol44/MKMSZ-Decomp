@@ -1,0 +1,3 @@
+kind	identifier	source	evidence	contract
+field	MovingRecord.f14	src/moving_record.h	docs/omega11-actors.md	Word at +14. Bit 0x2000 inhibits the three-class vacancy request and participates in the two-class alternative.
+field	Controller.field69C	src/actors.h	docs/omega11-actors.md	80071B20 copies the stream word here. Bit 0x8000 selects rope waiting and affects the 80063080 slot poll.

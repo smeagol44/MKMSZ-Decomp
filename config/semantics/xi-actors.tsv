@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80063080	partial	Actor lifecycle	docs/omega11-actors.md	Polls classes 2 through 4, consults the indexed moving record and attempts vacant-slot clones. A synthetic full scan removes a selected actor and controller separately.	No live entry found. Stock launchers provide no persistent class 4. A synthetic full scan without positive distance needs readable incoming or retained s4.
+global	80063388	partial	Actor lifecycle	docs/omega11-actors.md	Clears the culling override and polls class 2. Tries facing-dependent horizontal offsets against scene triggers and waits 60 after the attempt.	No live entry found. The child exits before constructing an actor.

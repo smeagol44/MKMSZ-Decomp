@@ -84,6 +84,7 @@ remain separate checks.
 | global/80062294 | [func_80062294](../src/segment_wp_80062294.c) | `k=$4` | Allocation. Palette offset 0x8738 in a0. |
 | global/80062448 | [func_80062448](../src/combat_transitions.c) | `offset=$4` | Allocation. Materialize 0x8738 before loading the palette base. |
 | global/800625DC | [func_800625DC](../src/segment_wp_800625dc.c) | `offset=$4` | Allocation. Palette offset 0x8738 before texture acquisition. |
+| global/80063080 | [controller_poll_moving_slots](../src/moving_slots.c) | `seed=$20 volatile:"=r"(seed) volatile:::"memory"` | State. Preserve incoming s4 for a full scan without a positive distance, and reload both X coordinates on selection. See [the class-4 limit](omega11-actors.md). |
 | global/80063E70 | [scene_publish_layer_offsets](../src/segment_wp_80063e70.c) | `s=$4` | Allocation. Destination for the volatile stage read even though its result is discarded. |
 | global/80065668 | [func_80065668](../src/debug_opponent.c) | `payload=$2 idx=$4 offset=$3` | Allocation. Keep entry index, byte offset and payload distinct. |
 | global/80065E00 | [decode_fighter_image_blocks](../src/fighter_decoder.c) | `temp=$2` | Allocation. Reuse v0 for block count and stride arithmetic. |
