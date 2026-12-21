@@ -1,4 +1,5 @@
 #include "floor_search.h"
+#include "stage_sound.h"
 #include "action_calls.h"
 #include "target_access.h"
 #include "effect_spawn.h"
@@ -14,7 +15,6 @@ extern void player_set_horizontal_velocity(byte *data, u32 velocity);
 extern void texture_release(int id);
 
 extern void func_80044AF8(void);
-extern void func_80064D78(int slot);
 extern void func_80064D08(int base, unsigned int count, int unused, int value);
 extern void animation_skip_phase(void);
 extern FloorSearchRow *field_800C2568;
@@ -52,7 +52,7 @@ void run_detached_projectile(void)
         animation_rate_advance();
         controller_wait(1);
     } while (!func_80035088(g_current_controller->actor, 160));
-    func_80064D78(0x1CC);
+    sfx_stop_descriptor(0x1CC);
     if (contact == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
         if (g_current_controller->actor->render & 0x10)
@@ -131,7 +131,7 @@ void run_player_alignment_strike(void)
     }
     animation_select_second_phase(0x48);
     animation_play_phase(3);
-    func_80064D78(0x1C8);
+    sfx_stop_descriptor(0x1C8);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(texture);
     controller_exit_current();

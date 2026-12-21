@@ -17,7 +17,7 @@ extern void func_80035578(void);
 extern void func_800615FC(void);
 extern void func_80061678(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern int func_80064E90(int slot);
+extern int sfx_descriptor_status(int slot);
 extern void wess_stop_all(void);
 extern void wess_queue_global_resume(int);
 extern unsigned int lives;
@@ -40,7 +40,7 @@ void func_80035D34(int state)
         field_800BF308 = 1;
         func_80064C18(0xAA, 2, 0x40);
         controller_clone_alloc(0x101, func_800615FC);
-        while (controller_find_masked(0x101, 0xFFFF) || func_80064E90(0xAA) == 3)
+        while (controller_find_masked(0x101, 0xFFFF) || sfx_descriptor_status(0xAA) == 3)
             controller_wait(2);
     }
     pad_cancel_pulses();

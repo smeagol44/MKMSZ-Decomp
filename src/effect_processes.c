@@ -1,9 +1,9 @@
+#include "stage_sound.h"
 #include "action_calls.h"
 #include "restart.h"
 extern void animation_skip_phase(void), animation_play_secondary(u16, short), actor_apply_local_displacement(byte *, int, int);
 extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Actor *);
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
-extern void func_80064EC8(int, int, signed char, void *);
 extern int wess_tag_status(int);
 extern byte field_8009FA00[];
 extern int field_800A1600, field_800A1604, field_80111DB8, field_802E7E08;
@@ -28,7 +28,7 @@ void func_8004B1D0(void)
     field_80111DB8 = 0x7000;
     field_802E7E08 = 0x55F0;
     if (wess_tag_status(7) == 3) wess_stop_sequence(7);
-    func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
+    sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
     field_800A1604 = 0;
     field_800A1600 = 2;
     controller_wait(2);

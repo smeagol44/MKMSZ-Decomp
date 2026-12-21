@@ -10,7 +10,7 @@ extern void player_react_to_pulse(void);
 extern void func_8004611C(void);
 extern void func_8004621C(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 
 void func_80046318(void)
 {
@@ -58,7 +58,7 @@ void func_80046318(void)
     } while (++tick < 20);
 
     controller_wait(34);
-    func_80064D78(0x1C9);
+    sfx_stop_descriptor(0x1C9);
     animation_select_second_phase(0x49);
     animation_skip_phase();
     animation_play_phase(4);

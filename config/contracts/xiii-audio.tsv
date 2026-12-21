@@ -12,3 +12,20 @@ signature	pad_probe_once	src/io_8008B430.c	docs/omega13-audio.md	Queue, response
 signature	pad_prepare_pulses	src/io_8008D2F0.c	docs/omega13-audio.md	Queue, device prefix and channel yield the status forwarded by the temporary-stack probe.
 signature	pad_start_pulse	src/io_8008D160.c	docs/omega13-audio.md	The worker passes a device pointer and ignores the returned port or CRC status.
 signature	pad_stop_pulse	src/io_8008CFD0.c	docs/omega13-audio.md	Cancellation and the worker pass a device pointer and ignore the returned port or CRC status.
+type	SoundDescriptor	src/stage_sound.h	docs/omega13-audio.md	Ten-byte table entry used by the constructors, stop, status and level helpers.
+field	SoundDescriptor.sequence	src/stage_sound.h	docs/omega13-audio.md	The first halfword indexes the event table and identifies the sequence for status and stop.
+field	SoundDescriptor.primary	src/stage_sound.h	docs/omega13-audio.md	The attenuator reads a halfword at +2 and uses its signed low result byte. The constructors read only the level at +3.
+field	SoundDescriptor.levelRange	src/stage_sound.h	docs/omega13-audio.md	The first variation limit at +4 is zero in all 564 stock rows.
+field	SoundDescriptor.baseBend	src/stage_sound.h	docs/omega13-audio.md	The +6 halfword is added to the second variation and stored at trigger +8.
+field	SoundDescriptor.bendRange	src/stage_sound.h	docs/omega13-audio.md	The +8 halfword supplies the pitch bend variation limit.
+type	SoundTrigger	src/stage_sound.h	docs/omega13-audio.md	Twelve-byte trigger prefix through control 15, allowing the stage view to distinguish setup from transport.
+type	StageSound	src/stage_sound.h	docs/omega13-audio.md	The full twenty bytes are copied on a tag update even if the setup helper wrote only eight.
+field	SoundTrigger.flags	src/stage_sound.h	docs/omega13-audio.md	The descriptor constructors write a new mask selecting only level, pan and bend.
+field	SoundTrigger.level	src/stage_sound.h	docs/omega13-audio.md	The constructor's computed byte at +4 is also the value replaced by Fire distance updates.
+field	SoundTrigger.pan	src/stage_sound.h	docs/omega13-audio.md	The third argument is stored as a byte at +5 and copied to track pan on setup.
+field	SoundTrigger.pitchBend	src/stage_sound.h	docs/omega13-audio.md	The signed halfword at +8 is selected by the same flag in descriptor construction and track setup.
+field	SoundTrigger.control15	src/stage_sound.h	docs/omega13-audio.md	The +11 byte survives construction but loses its override when the prior 0x100 mask becomes 0x0B.
+signature	sfx_play_tagged	src/segment_wp_80064ec8.c	docs/omega13-audio.md	Descriptor index, tag, pan and a writable record. The same address goes to WESS through the fourth constructor argument and fifth slot-claim argument.
+signature	sfx_play_at_level	src/segment_wp_80064dd0.c	docs/omega13-audio.md	The fourth word here is a level value. The trigger resides at the shared address.
+signature	sfx_attenuate_level	src/segment_wp_80065318.c	docs/omega13-audio.md	The caller sign-extends the low byte and passes it as the explicit level at 80036C6C.
+signature	sfx_descriptor_level	src/sequence_actions.c	docs/omega13-audio.md	The signed byte result is used in scaled comparisons at 8003B6B8 and later calls.

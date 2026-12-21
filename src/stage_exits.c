@@ -27,7 +27,7 @@ extern u16 g_stage_selector;
 extern void func_8000D8DC(void), camera_shake_single_tick(void);
 extern int func_800672B0(void), raw_file_load(int, void *);
 extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
-extern void func_80064D78(int), func_80067C34(void), func_8006D388(void);
+extern void sfx_stop_descriptor(int), func_80067C34(void), func_8006D388(void);
 typedef struct {
     byte pad[0x44];
     int field44;
@@ -51,7 +51,7 @@ void func_8006D694(void)
     field_80111E14 = x;
     if (stage_id == 8) {
         bridge_802F1E64 = 0;
-        func_80064D78(0x211);
+        sfx_stop_descriptor(0x211);
     }
     field_800C2402 = 12;
     field_800C11DC->action = 0x503;

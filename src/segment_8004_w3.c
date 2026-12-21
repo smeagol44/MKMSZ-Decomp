@@ -1,3 +1,4 @@
+#include "stage_sound.h"
 /* Task 8B W3: hand reconstructions in global code 0x80040000-0x8004FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
@@ -23,7 +24,6 @@ extern void func_8004B584(int, int, int, int);
 extern void func_8004B82C(void), func_8004BB64(void);
 extern void launch_staged_projectile(Process);
 extern void func_8004D1BC(int, int, int, Actor *);
-extern void func_80064EC8(int, int, signed char, void *);
 extern void wess_stop_sequence(int);
 extern int wess_tag_status(int);
 
@@ -351,7 +351,7 @@ void func_8004AB84(void)
     }
     if (wess_tag_status(7) == 3)
         wess_stop_sequence(7);
-    func_80064EC8(0, 7, func_80064FA4(), field_802C1B88);
+    sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
     saved_arg = g_current_controller->args[6];
     saved_stream = g_current_controller->stream;
     g_current_controller->stream = (byte *)0xF88;

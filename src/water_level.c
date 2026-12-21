@@ -10,8 +10,6 @@ extern short field_8009FBE8;
 extern int field_80111E1C, field_80111E20, field_80111E48;
 extern int field_802F2E88, water_max_heights[3];
 extern int func_800353D0(int, int, int);
-extern void func_80064D78(int);
-extern int func_80064E90(int);
 extern int func_802F2818(Actor *, int *);
 extern short g_stage_selector;
 extern Trigger *scene_trigger, *field_802E729C;
@@ -183,23 +181,23 @@ void water_update_level_and_platforms(void)
             (volume = func_802F2818(player_actor, (int *)water)) > 0) {
             playing = 1;
             if (wess_event_status(0xA2) != 3)
-                func_80064EC8(0xEE, id + 16, 64, &sound.params);
-            sound.params.field4 = 127;
+                sfx_play_tagged(0xEE, id + 16, 64, &sound.trigger);
+            sound.trigger.level = 127;
             wess_queue_tag_update(id + 16, &sound);
         } else if (playing) {
-            sound.params.field4 = volume;
+            sound.trigger.level = volume;
             wess_queue_tag_update(id + 16, &sound);
             volume = func_802F2818(player_actor, (int *)water);
             if ((volume <= 0) | (state < 0)) {
                 playing = 0;
-                func_80064D78(0xEE);
+                sfx_stop_descriptor(0xEE);
                 if (state < 0)
-                    func_80064D78(0xF2);
+                    sfx_stop_descriptor(0xF2);
             }
         }
         if (*flags & LEVEL_RAISE) {
-            if (func_80064E90(0xF2) != 3)
-                func_80064EC8(0xF2, id + 16, 0, &sound.params);
+            if (sfx_descriptor_status(0xF2) != 3)
+                sfx_play_tagged(0xF2, id + 16, 0, &sound.trigger);
             water->height += (u32)dy;
             state = 0;
             if ((int)TOP < top) {

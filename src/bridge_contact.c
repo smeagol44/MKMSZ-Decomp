@@ -5,7 +5,7 @@ extern Controller *bridge_802F2228;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern signed char func_80065200(int x);
 extern void func_802F1768(void);
 extern void func_802F18E0(void);
@@ -68,6 +68,6 @@ int func_802F1B00(short *box)
         D_802F220C = 1;
     }
     bridge_802F1E64 = 0;
-    func_80064D78(0x21C);
+    sfx_stop_descriptor(0x21C);
     return 0x8000;
 }

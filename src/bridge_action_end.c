@@ -20,7 +20,7 @@ extern u16 g_stage_selector;
 extern void *field_80111528, *field_80111ED0;
 extern signed char field_800A0320;
 extern short field_800C255A;
-extern void func_80064D78(int), func_80064C18(int, int, int);
+extern void sfx_stop_descriptor(int), func_80064C18(int, int, int);
 extern void func_80067CD0(byte *, int), func_80067C34(void);
 extern void camera_shake_single_tick(void), pickup_presentation_spawn(void);
 extern void controller_remove_masked(u16, u16);
@@ -36,7 +36,7 @@ void bridge_802F0ACC(void)
     void *buffer;
 
     award_scaled_experience(bridge_802F2228, 100);
-    func_80064D78(0x21C);
+    sfx_stop_descriptor(0x21C);
     bridge_802F1E64 = 0;
     bridge_802F2228->action = 0x503;
     func_80064C18(0x220, 0, 0x40);

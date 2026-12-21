@@ -17,8 +17,8 @@ extern int stage_id;
         d >>= 6; \
         if (d > 127) d = 127; \
         d = 127 - d; \
-        fire_802F1908.params.field5 = func_800650EC(pos); \
-        fire_802F1908.params.field4 = d; \
+        fire_802F1908.trigger.pan = func_800650EC(pos); \
+        fire_802F1908.trigger.level = d; \
         wess_queue_tag_update(0x13 + slot, &fire_802F1908); \
     } \
 } while (0)
@@ -45,7 +45,7 @@ void func_8003A990(void)
         controller_wait(2);
     }
     if (stage_id == 5) {
-        fire_802F1908.params.field4 = 0;
+        fire_802F1908.trigger.level = 0;
         wess_queue_tag_update(0x13 + slot, &fire_802F1908);
     }
     *flag = 0;

@@ -1,14 +1,11 @@
-#include "actors.h"
-typedef struct { u32 field0; byte pad4[7]; byte fieldB; } SoundParams16;
+#include "stage_sound.h"
 extern int func_800343E8(void);
 extern signed char func_80065200(int x);
-extern void func_80064EC8(int slot, int arg, int value, SoundParams16 *params);
 extern int func_800672B0(void);
 extern int func_80067754(void);
 extern void func_8002830C(int a, void *b);
 extern void func_80028794(int ticks);
 extern int D_8009A8D8;
-extern SoundParams16 D_802C1188;
 extern Actor *D_802C1900;
 extern byte D_80037C80[];
 extern byte D_8006BCD0[];
@@ -32,9 +29,9 @@ int func_8006A354(void)
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
             func_8002830C(0x15, D_80037C80);
-            D_802C1188.field0 = 0x100;
-            D_802C1188.fieldB = 1;
-            func_80064EC8(0xBB, 0, func_80065200(D_802C1900->x), &D_802C1188);
+            D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
+            D_802C1188.trigger.control15 = 1;
+            sfx_play_tagged(0xBB, 0, func_80065200(D_802C1900->x), &D_802C1188);
             if (frame == 32)
                 g_current_controller->args[6] = 6;
             else

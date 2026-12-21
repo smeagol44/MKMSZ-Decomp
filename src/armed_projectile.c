@@ -9,7 +9,7 @@ extern void func_80047160(int kind, int index, int a2, int w, int h, int *textur
 extern u16 func_8004CF3C(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern void texture_release(int id);
 
 /* In the class-0x806 child the parent supplies eight words at +0x680.
@@ -116,7 +116,7 @@ void func_80043EB0(void)
 
 impact:
     if (kind == 0x16)
-        func_80064D78(0x127);
+        sfx_stop_descriptor(0x127);
     if (kind == 0x18)
         func_80064C18(1, 0, func_80064FA4());
     else

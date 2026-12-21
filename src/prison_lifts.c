@@ -7,7 +7,6 @@
 
 extern int field_8009A8E4, field_802C0FF0;
 extern short field_8009FBE8;
-extern void func_80064DD0(int slot, int arg, int value, int level);
 extern signed char func_800650EC(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern byte *pickup_resources;
@@ -158,18 +157,18 @@ void prison_run_lift(void)
         if (current < next) step = -lift->speed;
         if (next < current) step = lift->speed;
         gameplay_sfx_wrapper(0x12C, 0, func_800650EC(MESH.x));
-        sound.params.kind = 0;
+        sound.trigger.flags = 0;
         /* Address the camera through max_y, also reading bias_y and height. */
         camera = (byte *)&field_80111DF0 + 0x30;
-        func_80064EC8(0x12D, 20, func_800650EC(MESH.x), &sound.params);
+        sfx_play_tagged(0x12D, 20, func_800650EC(MESH.x), &sound.trigger);
         while ((step < 0 && FLOOR.field4 > TARGET) || (step > 0 && FLOOR.field4 < TARGET)) {
             if ((step < 0 && FLOOR.field4 + step < TARGET) ||
                 (step > 0 && FLOOR.field4 + step > TARGET))
                 step = TARGET - FLOOR.field4;
             distance = ABS(MESH.x - X) >> 3;
-            if (distance >= 128) sound.params.field4 = 0;
-            else sound.params.field4 = 127 - distance;
-            sound.params.field5 = func_800650EC(MESH.x);
+            if (distance >= 128) sound.trigger.level = 0;
+            else sound.trigger.level = 127 - distance;
+            sound.trigger.pan = func_800650EC(MESH.x);
             wess_queue_tag_update(20, &sound);
             MESH.y += step;
             field_80111FF8[lift->other].y += step;
@@ -186,7 +185,7 @@ void prison_run_lift(void)
          * for it and s5 for the adjacent-stop test. */
         __asm__("" : : "r"(mask));
         wess_stop_tag(20);
-        func_80064DD0(0x12E, 0, sound.params.field5, sound.params.field4);
+        sfx_play_at_level(0x12E, 0, sound.trigger.pan, sound.trigger.level);
         mask = 0;
         current = next;
     }

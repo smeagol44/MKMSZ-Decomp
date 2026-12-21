@@ -20,20 +20,20 @@ void temple_update_map_area_audio(void)
     if (g_stage_selector < 2) return;
     if (temple_802F1AB4 == 0) {
         if (field_80111E48 < 300000) return;
-    } else if (!ACTIVE && field_802F1A88.params.field5 != 127) {
-        field_802F1A88.params.field5 = 127;
+    } else if (!ACTIVE && field_802F1A88.trigger.pan != 127) {
+        field_802F1A88.trigger.pan = 127;
         wess_stop_tag(8);
         wess_stop_tag(9);
         temple_802F1AB4 = -1;
     }
     if (temple_802F1AB4 == -1) {
         if (field_80111E44[0] > -0x1AFC00) return;
-        func_80064EC8(0x3A, 9, 0, &field_802F1AA0.params);
+        sfx_play_tagged(0x3A, 9, 0, &field_802F1AA0.trigger);
         temple_802F1AB4 = 1;
     }
     if (temple_802F1AB4 == 0 && field_80111E44[0] <= -0x1AFC00) {
-        if (ACTIVE) func_80064EC8(0x39, 8, 0, &field_802F1A88.params);
-        func_80064EC8(0x3A, 9, 0, &field_802F1AA0.params);
+        if (ACTIVE) sfx_play_tagged(0x39, 8, 0, &field_802F1A88.trigger);
+        sfx_play_tagged(0x3A, 9, 0, &field_802F1AA0.trigger);
         temple_802F1AB4 = 1;
     } else if (temple_802F1AB4 == 1) {
         if (field_80111E44[0] > -0x1AFC00) {
@@ -43,12 +43,12 @@ void temple_update_map_area_audio(void)
             return;
         }
         if (ACTIVE) {
-            field_802F1A88.params.field5 = func_80065200(g_current_controller->actor->x);
-            field_802F1A88.params.field4 = LEVEL;
+            field_802F1A88.trigger.pan = func_80065200(g_current_controller->actor->x);
+            field_802F1A88.trigger.level = LEVEL;
             wess_queue_tag_update(8, &field_802F1A88);
         }
-        field_802F1AA0.params.field5 = 0;
-        field_802F1AA0.params.field4 = LEVEL;
+        field_802F1AA0.trigger.pan = 0;
+        field_802F1AA0.trigger.level = LEVEL;
         wess_queue_tag_update(9, &field_802F1AA0);
     }
 }

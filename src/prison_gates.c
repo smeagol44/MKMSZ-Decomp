@@ -41,14 +41,14 @@ void prison_update_gate_panels(void)
     int nearest, distance, best;
     Controller *c;
 
-    sound.params.kind = 0;
+    sound.trigger.flags = 0;
     damage = (difficulty + 2) * 4;
-    func_80064EC8(0x116, 0x30, 0, &sound.params);
+    sfx_play_tagged(0x116, 0x30, 0, &sound.trigger);
     frame = -1;
     phase = 0;
     advance = 1;
-    sound.params.field4 = 0;
-    sound.params.field5 = 0;
+    sound.trigger.level = 0;
+    sound.trigger.pan = 0;
     wess_queue_tag_update(0x30, &sound);
     field_802E729C[27].x += 216;
     field_802E729C[28].x -= 40;
@@ -59,9 +59,9 @@ void prison_update_gate_panels(void)
     initialY = PANEL(0).y;
     for (;;) {
         while (ABS(PX - (CENTER + 500)) > 1500) {
-            if (sound.params.field4) {
-                sound.params.field4 = 0;
-                sound.params.field5 = 0;
+            if (sound.trigger.level) {
+                sound.trigger.level = 0;
+                sound.trigger.pan = 0;
                 wess_queue_tag_update(0x30, &sound);
             }
             controller_wait(2);
@@ -77,14 +77,14 @@ void prison_update_gate_panels(void)
         }
         best >>= 2;
         if (PANEL(nearest).y != initialY) {
-            sound.params.field4 = 0;
-            sound.params.field5 = 0;
+            sound.trigger.level = 0;
+            sound.trigger.pan = 0;
             wess_queue_tag_update(0x30, &sound);
         } else {
             if (best > 127) best = 127;
             best = 127 - best;
-            sound.params.field4 = best;
-            sound.params.field5 = func_800650EC(PANEL(nearest).x);
+            sound.trigger.level = best;
+            sound.trigger.pan = func_800650EC(PANEL(nearest).x);
             wess_queue_tag_update(0x30, &sound);
         }
         if (advance) {

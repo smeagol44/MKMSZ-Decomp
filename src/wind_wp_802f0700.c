@@ -1,3 +1,4 @@
+#include "stage_sound.h"
 #include "action_calls.h"
 #include "scene_trigger.h"
 typedef struct {
@@ -14,7 +15,6 @@ extern short field_802F5C30[];
 extern byte field_802F69A8[];
 extern void camera_shake_unit_amplitude(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
-extern void func_80064EC8(int, int, signed char, void *);
 extern void scene_advance_frame(int);
 
 void func_802F0700(void)
@@ -33,7 +33,7 @@ void func_802F0700(void)
     *(int *)buf = 0x100;
     buf[11] = 1;
     wess_play_tagged_event_with_params(0x216, 1, (int)buf);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     gameplay_sfx_wrapper(0x6A, 0, 0x40);
     controller_wait(0x3C);
     field_802E729C->field6D0 += 0x200;

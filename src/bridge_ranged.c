@@ -6,8 +6,8 @@ extern Actor *field_802C19C8;
 extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_80053410(void);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
-extern int func_80064E90(int slot);
+extern void sfx_stop_descriptor(int slot);
+extern int sfx_descriptor_status(int slot);
 extern int func_800672B0(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_802F0D08(void);
@@ -87,7 +87,7 @@ void func_802F0E84(void)
         field_802F1E28.y = (int)((u32)OFFSET(field_801AE460[2].y) + field_802C19C8->y) >> 8;
         frame = func_800672B0();
         if (frame == 12) {
-            if (func_80064E90(0x21C) != 3)
+            if (sfx_descriptor_status(0x21C) != 3)
                 func_80064C18(0x21C, 0, 0x40);
             field_802F1E28.field18 = 200;
             if (g_current_controller->actor->render & 0x10)
@@ -136,7 +136,7 @@ void func_802F0E84(void)
     } while (frame < (int)(((word >> 24) | (((int)word >> 8) & 0xff00) |
                             ((word << 8) & 0xff0000) | ((word << 24) & 0xff000000)) -
                            1));
-    func_80064D78(0x21C);
+    sfx_stop_descriptor(0x21C);
     field_802F1E28.field3C = 0;
     bridge_802F2228->args[0] = field_802F2168[difficulty];
 }

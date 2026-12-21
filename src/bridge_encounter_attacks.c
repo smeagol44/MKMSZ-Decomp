@@ -17,11 +17,11 @@ extern struct {
     byte pad40[0x12];
     short field52[2];
 } bridge_802F1E40;
-extern int func_80064E90(int);
+extern int sfx_descriptor_status(int);
 extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80015F80(unsigned int);
 extern void func_8004FD64(void), func_80053410(void);
-extern void func_80064C18(int, int, int), func_80064D78(int);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern int func_800672B0(void), func_8006C954(int *, short);
 extern void func_80067CD0(byte *, int);
 extern void pickup_action(void);
@@ -70,7 +70,7 @@ void func_8006D204(void)
 {
     int shift;
 
-    if (func_80064E90(0x211) != 3)
+    if (sfx_descriptor_status(0x211) != 3)
         func_80064C18(0x211, 0, 0);
     bridge_802F1E40.field0[0] = -190;
     bridge_802F1E40.field0[1] = 90;
@@ -191,6 +191,6 @@ void func_8006EEEC(void)
         controller_wait(2);
     } while (frame < swap_word(stream[1]) - 1);
     bridge_802F1E40.field24 = 0;
-    func_80064D78(0x211);
+    sfx_stop_descriptor(0x211);
     field_800C11DC->args[0] = 30;
 }

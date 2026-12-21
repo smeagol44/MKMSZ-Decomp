@@ -1,7 +1,7 @@
 #include "actors.h"
 #include "motion_status.h"
 
-extern void func_80064D78(int), func_80032AF8(Controller *);
+extern void sfx_stop_descriptor(int), func_80032AF8(Controller *);
 extern void func_80053674(void), func_800536B0(void), func_80034658(void);
 
 extern int field_802F6368, field_802F63E8, field_802F6468;
@@ -22,13 +22,13 @@ void reaction_preamble(int mode_word, int airborne, int subtype_word, int finish
         field_802F64E8 = 0;
         field_802F6568 = 0;
         field_802F65E8 = 0;
-        func_80064D78(0x77);
-        func_80064D78(0x76);
+        sfx_stop_descriptor(0x77);
+        sfx_stop_descriptor(0x76);
     }
     if (g_current_controller->actor->field78 == 0x1B)
-        func_80064D78(0x1C9);
+        sfx_stop_descriptor(0x1C9);
     if (g_current_controller == g_player_controller)
-        func_80064D78(0x4A);
+        sfx_stop_descriptor(0x4A);
     if (g_current_controller->field6B0)
         func_80032AF8(g_current_controller);
 

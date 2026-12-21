@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "stage_sound.h"
 #include "target_access.h"
 extern void controller_remove_masked(u16, u16);
 extern void emit_particles_at_snapshot(void);
@@ -12,7 +13,6 @@ extern void func_800556A4(void);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 extern void func_80064C18(int slot, int arg, int value);
 extern void func_80064D08(int base, unsigned int n, int arg, int value);
-extern void func_80064D78(int slot);
 extern void wess_play_tagged_event_with_params(int id, int tag, int paramsAddress);
 extern void wess_stop_tag(int tag);
 
@@ -86,7 +86,7 @@ void run_kind12_defeat(void)
     animation_select_stream(1U, 5);
     animation_play_phase(10);
     func_800556A4();
-    func_80064D78(0x144);
+    sfx_stop_descriptor(0x144);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();
 }

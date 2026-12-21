@@ -1,3 +1,4 @@
+#include "stage_sound.h"
 #include "resource_calls.h"
 #include "stage_path.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
@@ -83,7 +84,6 @@ extern void arena_rewind(u32);
 extern int func_80015F80(int);
 extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80034B6C(Actor *, Box *);
-extern void func_80064EC8(int, int, int, byte *);
 extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
 extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
@@ -376,10 +376,10 @@ void func_802F08EC(void)
         REGION(field_802F5C60[i]).field10 = REGION(field_802F5C60[i]).y;
         REGION(field_802F5C60[i]).field14 = REGION(field_802F5C60[i]).z;
     }
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
-    func_80064EC8(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
+    sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     func_80064C18(0x6A, 0, 0x40);
     n = 0;
     box->x -= 0xAC;

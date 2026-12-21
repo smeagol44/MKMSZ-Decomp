@@ -31,7 +31,6 @@ extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern void func_802ECF7C(void), func_802ED550(void);
 extern struct { byte pad[0x44]; int index; } *D_8011152C;
-extern StageSound D_802C1188;
 extern short field_800A5F8E[];
 extern signed char field_80111C6C;
 extern byte field_802F1330;
@@ -60,9 +59,9 @@ static __inline__ int before_last(u32 *p, short frame)
 }
 
 #define PLAY_SOUND(id) { \
-    D_802C1188.params.kind = 0x100; \
-    D_802C1188.message[0xB] = 1; \
-    func_80064EC8(id, 0, func_80065200(BOSS->x), &D_802C1188.params); \
+    D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15; \
+    D_802C1188.trigger.control15 = 1; \
+    sfx_play_tagged(id, 0, func_80065200(BOSS->x), &D_802C1188.trigger); \
 }
 
 #define STRIKE(type) { \

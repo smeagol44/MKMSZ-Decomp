@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern void emit_particles_at_owner(void), func_800556A4(void), func_80064D78(int);
+extern void emit_particles_at_owner(void), func_800556A4(void), sfx_stop_descriptor(int);
 extern void reaction_preamble(int, int, int, int);
 extern void func_80064B98(int, unsigned, int, int, int);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
@@ -28,7 +28,7 @@ void fire_launch_reaction(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x1CCCC, -0x10EB85, 0x7851, 5, 30);
     func_800556A4();
-    func_80064D78(0x143);
+    sfx_stop_descriptor(0x143);
     func_80054158();
 }
 

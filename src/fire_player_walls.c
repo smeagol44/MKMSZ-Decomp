@@ -9,8 +9,6 @@ extern byte field_8009F988[];
 extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void reaction_delayed_stumble(void);
 extern void reaction_airborne_launch(void);
-extern void func_80064D78(int slot);
-extern int func_80064E90(int slot);
 extern byte field_800C2458[];
 
 #define WALL_INDEX field_802F10D0[i]
@@ -88,12 +86,12 @@ void fire_scan_player_walls(void)
          * positive update and status 3 bypasses sound setup. */
         __asm__ __volatile__("" : "=m"(sound));
         if (nearest > 0) {
-            if (func_80064E90(0x17A) != 3)
-                func_80064EC8(0x17A, 0x11, 0, &sound.params);
-            sound.params.field4 = nearest;
+            if (sfx_descriptor_status(0x17A) != 3)
+                sfx_play_tagged(0x17A, 0x11, 0, &sound.trigger);
+            sound.trigger.level = nearest;
             wess_queue_tag_update(0x11, &sound);
-        } else if (func_80064E90(0x17A) == 3) {
-            func_80064D78(0x17A);
+        } else if (sfx_descriptor_status(0x17A) == 3) {
+            sfx_stop_descriptor(0x17A);
         }
         controller_wait(2);
     }

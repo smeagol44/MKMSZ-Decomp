@@ -8,7 +8,7 @@ extern byte field_802F18C0[], field_800B12A0[];
 extern Trigger *scene_trigger;
 extern int func_80015F80(unsigned int);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
-extern void func_80064C18(int, int, int), func_80064D78(int);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern signed char func_800650EC(int);
 
 #define ENABLED (*(short *)field_802F18C0)
@@ -50,9 +50,9 @@ void fire_cycle_trigger_effects(void)
             START(field_802F1148, 0);
             START(field_802F11C8, 1);
             func_80064C18(0x142, 0, func_800650EC(field_802F11C8.x));
-            func_80064EC8(0x144, 10, 0, &sound.params);
+            sfx_play_tagged(0x144, 10, 0, &sound.trigger);
             active = 1;
-            sound.params.field5 = func_800650EC(field_802F11C8.x);
+            sound.trigger.pan = func_800650EC(field_802F11C8.x);
             wess_queue_tag_update(10, &sound);
             START(field_802F1248, 2);
         } else if (ENABLED) {
@@ -81,12 +81,12 @@ void fire_cycle_trigger_effects(void)
                 MOVE(field_802F11C8, 1);
                 MOVE(field_802F1248, 2);
                 func_80064C18(0x142, 0, func_800650EC(field_802F11C8.x));
-                sound.params.field5 = func_800650EC(field_802F11C8.x);
+                sound.trigger.pan = func_800650EC(field_802F11C8.x);
                 wess_queue_tag_update(10, &sound);
             }
         }
         if ((ENABLED == 0) & (active != 0)) {
-            func_80064D78(0x144);
+            sfx_stop_descriptor(0x144);
             active = 0;
             ticks = 0;
             field_802F18CE = 0;

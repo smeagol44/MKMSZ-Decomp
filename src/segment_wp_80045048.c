@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void texture_release(int);
-extern void func_80064D78(int);
+extern void sfx_stop_descriptor(int);
 
 void func_80045048(void)
 {
@@ -15,7 +15,7 @@ void func_80045048(void)
         animation_advance((byte *)a);
         controller_wait(2);
     }
-    func_80064D78(0x1CD);
+    sfx_stop_descriptor(0x1CD);
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->texture102);
     controller_exit_current();

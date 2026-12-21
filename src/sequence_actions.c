@@ -1,4 +1,4 @@
-#include "actors.h"
+#include "stage_sound.h"
 
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
@@ -91,24 +91,15 @@ void func_80057AD0(void)
 void func_800649D8(int id) { wess_stop_sequence(id); }
 void func_800649F8(void) { wess_stop_all(); }
 
-typedef struct {
-    u16 sequence;
-    byte field2;
-    signed char field3;
-    byte pad[6];
-} SoundRow;
-
-extern SoundRow field_800A1730[];
-
 /* All six direct callers compare the forwarded result with 3.
  * Call sites: global 80035E08 / 8006D20C, water 802EEE2C,
  * bridge 802F0FB0, fire 802EF4B4 / 802EF4F4. */
-int func_80064E90(int slot)
+int sfx_descriptor_status(int slot)
 {
     return wess_event_status(field_800A1730[slot].sequence);
 }
 
-int func_80065388(int slot)
+int sfx_descriptor_level(int slot)
 {
-    return field_800A1730[slot].field3;
+    return (signed char)field_800A1730[slot].primary.bytes.level;
 }

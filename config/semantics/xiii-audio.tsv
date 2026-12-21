@@ -4,3 +4,10 @@ global	8008CFD0	established	Controller input	docs/omega13-audio.md	Send a prepar
 global	8008D160	established	Controller input	docs/omega13-audio.md	Send a prepared pulse packet containing 32 bytes of value one for the selected channel and check the port error before the EB CRC.	-
 global	8008D2F0	established	Controller input	docs/omega13-audio.md	Publish the queue and channel before probing block 0x400. Build both command buffers only on successful readback of the final byte.	-
 overlay_fire	802EEF98	established	Stage mechanisms	docs/omega13-audio.md	Test seven walls against cached player bounds, gate block resolution during a hit and update tag 17 from the closest left edge.	Incoming sound bytes are retained if setup is skipped. First-pass active status and allocation failure in play remain unproven.
+global	80064C18	established	Audio	docs/omega13-audio.md	Build a level, pan and bend trigger at 802C1188 from a descriptor and submit its sequence and caller tag.	-
+global	80064D78	established	Audio	docs/omega13-audio.md	Stop by the descriptor's sequence ID. The target may remain active until the queued command runs.	-
+global	80064DD0	established	Audio	docs/omega13-audio.md	Use the caller level instead of the descriptor level while preserving the descriptor's bend variation.	-
+global	80064E90	established	Audio	docs/omega13-audio.md	Return event status for the sequence in a ten-byte descriptor, independently of tag.	-
+global	80064EC8	established	Audio	docs/omega13-audio.md	Replace the caller record's mask with 0x0B, set level, pan and bend, then play the descriptor's sequence with the caller tag.	-
+global	80065318	established	Audio	docs/omega13-audio.md	Reduce a descriptor level by up to 63 outside translated coordinates -63 through 64 and return the signed low byte.	-
+global	80065388	established	Audio	docs/omega13-audio.md	Return the sign-extended level byte from the indexed sound descriptor.	-

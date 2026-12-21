@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "stage_sound.h"
 #include "scene_playback.h"
 #include "target_access.h"
 
@@ -7,12 +8,11 @@ extern int field_802C0FF0;
 extern int func_80015F80(unsigned int n);
 extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_8003B150(void), func_8004EB70(void);
-extern void func_80064DD0(int slot, int arg, int value, int level);
 extern signed char func_800650EC(int x);
-extern int func_80065388(int slot);
+extern int sfx_descriptor_level(int slot);
 extern int scene_advance_from_source(int target_id, int source_id);
 
-#define VOLUME(id) ((signed char)func_80065388(id))
+#define VOLUME(id) ((signed char)sfx_descriptor_level(id))
 #define FIXED(value) ((int)((u32)(value) << 8))
 #define MODEL(id) field_80111FF8[(id)]
 #define X(id) MODEL(id).transform[5]
@@ -70,14 +70,14 @@ void run_model_contact_hazards(void)
                     int falloff = distance - 150;
                     level = (range - falloff) >> 2;
                     if (level > VOLUME(0x30)) level = VOLUME(0x30);
-                    func_80064DD0(0x30, 0, func_800650EC(X(id)), level);
+                    sfx_play_at_level(0x30, 0, func_800650EC(X(id)), level);
                 }
                 if (distance < VOLUME(0x1D) * 4 + 150 && frame == 29) {
                     int range = VOLUME(0x1D) * 4;
                     int falloff = distance - 150;
                     level = (range - falloff) >> 2;
                     if (level > VOLUME(0x1D)) level = VOLUME(0x1D);
-                    func_80064DD0(0xAB, 0, func_800650EC(X(id)), level);
+                    sfx_play_at_level(0xAB, 0, func_800650EC(X(id)), level);
                 }
 
                 if (((((unsigned)frame - 9 < 2) | (frame == 29)) || frame == 30) &&

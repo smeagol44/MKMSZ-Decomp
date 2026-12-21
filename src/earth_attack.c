@@ -16,7 +16,6 @@ extern void func_8006BCD0(void);
  * documented Earth encounter route. */
 extern int overlay_target_802EF288(void);
 extern int view_scale;
-extern StageSound D_802C1188;
 extern int field_8009FC54;
 extern short field_800ED938;
 
@@ -112,9 +111,9 @@ void func_80069164(void)
             g_current_controller->args[6] = 2;
             g_current_controller->args[7] = 2;
             controller_clone_alloc(0x15, camera_shake_single_tick);
-            D_802C1188.params.kind = 0x100;
-            D_802C1188.message[11] = 1;
-            func_80064EC8(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+            D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
+            D_802C1188.trigger.control15 = 1;
+            sfx_play_tagged(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
             if (!overlay_target_802EF288() && view_scale == 0x200) {
                 for (i = 0; i < 15; i++)
                     controller_clone_alloc(0x15, func_80068DC4);

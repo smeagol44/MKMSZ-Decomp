@@ -31,14 +31,14 @@ void func_8006C0D0(void)
         }
     }
     while (field_802C1900->z) controller_wait(2);
-    sound.params.kind = 0;
-    func_80064EC8(0x12F, 0x31, func_80065200(field_802C1900->x), &sound.params);
+    sound.trigger.flags = 0;
+    sfx_play_tagged(0x12F, 0x31, func_80065200(field_802C1900->x), &sound.trigger);
     while (field_8009A8DC && *(short *)&field_800C11DC->field654) {
         for (i = 0; i < 3; i++) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(2);
         }
-        sound.params.field5 = func_80065200(field_802C1900->x);
+        sound.trigger.pan = func_80065200(field_802C1900->x);
         wess_queue_tag_update(0x31, &sound);
     }
     wess_stop_tag(0x31);

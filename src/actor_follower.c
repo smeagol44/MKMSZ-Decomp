@@ -4,7 +4,7 @@ extern u16 amulet_flag;
 extern int *field_800AF340[];
 extern u16 func_8002BA04(int a, u16 b);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 
 /* 8000B8A0 supplies the owner, 8004889C saves the original actor and
  * then restarts the child here. +0x684 serves as a word flag in the owner. */
@@ -64,7 +64,7 @@ void func_80048604(void)
             ticks++;
         } while ((((distance < 300) | (projectile != 0)) || ticks < 20) &&
                  owner->action != 0x21 && *(short *)&amulet_flag == 0);
-        func_80064D78(0x1E6);
+        sfx_stop_descriptor(0x1E6);
         animation_select_second_phase(0x46);
         animation_play_phase(3);
     }

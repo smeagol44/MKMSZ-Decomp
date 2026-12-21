@@ -2,7 +2,7 @@
 extern void actor_prioritize_current_draw(void);
 extern void func_80034740(void);
 extern void func_80053520(void);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern void func_80055B18(void);
 extern void shinnok_amulet(void);
 
@@ -15,7 +15,7 @@ void func_80055800(void)
 
     actor = g_current_controller->actor;
     if (actor->field78 == 0x1B) {
-        func_80064D78(0x1C9);
+        sfx_stop_descriptor(0x1C9);
     }
     g_current_controller->field6C4 = 0x1A;
     func_80053520();

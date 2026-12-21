@@ -7,7 +7,7 @@ extern short field_800C11BE, field_802C1AB0, field_802E8298;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
 extern Pose *field_802ECD70;
-extern void func_80064C18(int, int, int), func_80064D78(int);
+extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern signed char func_80065200(int);
 extern int func_800665D0(short *, int, int, int, int);
 extern void func_8006C27C(int);
@@ -137,7 +137,7 @@ failed:
     if (stage_id == 8) {
         if (reset) {
             bridge_802F1E64 = 0;
-            func_80064D78(0x211);
+            sfx_stop_descriptor(0x211);
         }
     }
     return 0x8000;

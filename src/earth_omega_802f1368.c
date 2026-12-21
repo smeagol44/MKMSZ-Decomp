@@ -32,10 +32,10 @@ extern int field_802F5E40;
     g_current_controller->args[7] = 60; \
     controller_clone_alloc(0x53, earth_cycle_wall_spikes)
 #define START_SOUND(n) \
-    field_80111EB8.params.kind = 0; \
-    func_80064EC8(0xA7, 10, func_800650EC(field_80111FF8[n].x), &field_80111EB8.params)
+    field_80111EB8.trigger.flags = 0; \
+    sfx_play_tagged(0xA7, 10, func_800650EC(field_80111FF8[n].x), &field_80111EB8.trigger)
 #define UPDATE_SOUND(n) \
-    field_80111EB8.params.field5 = func_800650EC(field_80111FF8[n].x); \
+    field_80111EB8.trigger.pan = func_800650EC(field_80111FF8[n].x); \
     wess_queue_tag_update(10, &field_80111EB8)
 #define END_SOUND(n) \
     wess_stop_tag(10); \

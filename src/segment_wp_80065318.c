@@ -1,24 +1,19 @@
-#include "actors.h"
-typedef struct {
-    u16 sequence;
-    u16 field2;
-    u16 field4, field6, field8;
-} SoundRow;
-extern SoundRow field_800A1730[];
+#include "stage_sound.h"
+
 extern int D_8009A944;
-signed char func_80065318(int slot, int x)
+signed char sfx_attenuate_level(int slot, int x)
 {
-    int v = field_800A1730[slot].field2;
+    int level = field_800A1730[slot].primary.word;
     int p;
-    x = (x + D_8009A944) >> 3;
+    x = (int)((u32)x + D_8009A944) >> 3;
     p = x + 63;
     if (p < 0) {
-        if (p < -63) v -= 63;
-        else v += p;
+        if (p < -63) level -= 63;
+        else level += p;
     } else if (p >= 0x80) {
         p = x - 64;
-        if (p < 64) v -= p;
-        else v -= 63;
+        if (p < 64) level -= p;
+        else level -= 63;
     }
-    return v;
+    return level;
 }

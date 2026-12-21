@@ -85,11 +85,11 @@ void earth_run_first_lift(void)
     g_current_controller->args[7] = 60;
     controller_clone_alloc(0x53, earth_cycle_wall_spikes);
     controller_clone_alloc(0x15, earth_open_first_award_gate);
-    field_80111EB8.params.kind = 0;
-    func_80064EC8(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.params);
+    field_80111EB8.trigger.flags = 0;
+    sfx_play_tagged(0xA7, 10, func_800650EC(PLATFORM.x), &field_80111EB8.trigger);
     for (i = 0; i < 0x433 && !(stage_awards & 1); i++) {
         MOVE_PAIR(5);
-        field_80111EB8.params.field5 = func_800650EC(PLATFORM.x);
+        field_80111EB8.trigger.pan = func_800650EC(PLATFORM.x);
         wess_queue_tag_update(10, &field_80111EB8);
         if (!g_player_controller->field6B0 && OVERLAP) {
             top = PLAYER_TOP;

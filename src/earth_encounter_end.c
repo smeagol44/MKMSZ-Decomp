@@ -28,7 +28,6 @@ extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int
 extern void overlay_target_802EF0AC(void);
 extern int raw_file_load(int, void *);
 extern int view_scale;
-extern StageSound D_802C1188;
 extern byte field_800A4C98[], field_802C1193[];
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
@@ -73,13 +72,13 @@ void finish_earth_encounter(void)
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[7] = 3;
             controller_clone_alloc(0x15, camera_shake_single_tick);
-            D_802C1188.params.kind = 0x100;
-            D_802C1188.message[11] = 1;
-            func_80064EC8(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
-            D_802C1188.params.kind = 0x100;
+            D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
+            D_802C1188.trigger.control15 = 1;
+            sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+            D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             /* The second write uses the same message byte via a direct address. */
             field_802C1193[0] = 1;
-            func_80064EC8(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.params);
+            sfx_play_tagged(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
             g_current_controller->args[6] = frame;
             g_current_controller->actor = field_802C1900;
         }

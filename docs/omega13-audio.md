@@ -163,3 +163,61 @@ replacement and clone insertion. Player, slot and stack inputs are
 synthetic. It returns from waits without advancing other processes,
 stubs the separate hit sound, RNG, synchronization and slot claim,
 and models no audio hardware.
+
+## Descriptor indices, event IDs and track overrides
+
+The [canonical SFX table](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Sounds-and-Music.md#sfx-descriptor-table)
+and the [Task 13 census](task13.md) identify the ten-byte rows from
+800A1730. Six resident units now share a [descriptor and trigger
+view](../src/stage_sound.h). All new symbols are descriptive.
+The old experiment field spellings remain available through a separate
+union member. The active stage callers use named fields. The GCC trigger
+prefix and IDO track overrides share [mask bits](../src/track_flags.h).
+Neither an original C declaration nor a size for every opaque caller
+buffer follows from the observed accesses.
+
+Three constructors set exactly the same mask 0x0B. The default at
+80064C18 and 80064DD0 use 802C1188, with the latter taking an explicit
+level in a3. At 80064EC8 a3 is instead a writable record address.
+The constructor stores the descriptor level plus variation at +4, pan
+from a2 at +5 and the low half of base bend plus variation at +8.
+The resolved sequence, caller tag and record go through 80080A88 to
+[slot claim](../src/audio_8007EC4C.c). [Track setup](../src/audio_8007E90C.c)
+reads those three overrides and takes unselected values from its header.
+In particular, callers including the [Fortress boss](../src/fortress_boss.c)
+set mask 0x100 and control 15 before the call. The control byte survives
+but its override bit is gone by track setup. Preserve both writes.
+The default wrapper already has the gameplay_sfx_wrapper linker alias.
+Its definition keeps the existing numeric spelling.
+
+All 564 stock rows have zero at +2, a level no higher than 127 at +3
+and a zero variation limit at +4. The zero limit bypasses the random
+product. For a positive limit N the [one-based helper](../src/segment_wp_80015f80.c)
+returns 1 through 2N before subtraction of N. This bounds the variation
+at 1−N through N without assuming a uniform distribution. Bend limits
+do vary. The Fire descriptor has level 110 and bend limit 300. The
+[attenuator](../src/segment_wp_80065318.c) loads the whole halfword
+at +2, applies a capped reduction and returns the signed low byte.
+80036C50 calls it with actor X. The delay slot at 80036C6C passes that signed
+result as the explicit level. The signed level reader at 80065388
+instead uses LB at +3. A hardware meaning for +2 remains unknown.
+
+Status and stop resolve by sequence at +0. The stop helper computes its
+halfword index before the two synchronization calls, explaining the
+separate aligned linker view. Fire's queued update subsequently selects
+by tag as shown above. Distinct descriptors can therefore refer to the
+same event while an update can target multiple events with a common tag.
+
+```sh
+python3 tools/trace_sfx_descriptors.py "$ROM"
+```
+
+The [probe](../tools/trace_sfx_descriptors.py) checks the entire table
+with a substituted random product and intercepted slot claim. It then
+runs all three constructors through the real claim, track setup,
+stream binding and status query using synthetic one-track events for
+descriptors 0x3B, 0xBB and 0x17A with two controlled random products.
+The final 130 attenuation checks include modified private descriptor
+bytes and signed boundary cases. These are software contracts. They
+establish neither audible output nor ordinary reachability of the
+synthetic inputs.

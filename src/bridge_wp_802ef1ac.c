@@ -25,9 +25,9 @@ void func_802EF1AC(void)
     short *modes, *regions, *ids;
     short active = 0;
 
-    func_80064EC8(0x116, g_current_controller->args[1] + 0x30, 0, &sound.params);
-    sound.params.field4 = 0;
-    sound.params.field5 = 0;
+    sfx_play_tagged(0x116, g_current_controller->args[1] + 0x30, 0, &sound.trigger);
+    sound.trigger.level = 0;
+    sound.trigger.pan = 0;
     wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
     modes = (short *)g_current_controller->arg0;
     state[0] = modes[0];
@@ -69,16 +69,16 @@ void func_802EF1AC(void)
         }
         distance >>= 2;
         if (state[nearest] == 2) {
-            sound.params.field4 = 0;
-            sound.params.field5 = 0;
+            sound.trigger.level = 0;
+            sound.trigger.pan = 0;
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         } else {
             if (distance > 127) distance = 127;
             distance = 127 - distance;
             if (ABS(field_80111FF8[regions[nearest]].y - (player_actor->y >> 8)) > 300)
-                sound.params.field4 = 0;
-            else sound.params.field4 = distance;
-            sound.params.field5 = func_800650EC(field_80111FF8[regions[nearest]].x);
+                sound.trigger.level = 0;
+            else sound.trigger.level = distance;
+            sound.trigger.pan = func_800650EC(field_80111FF8[regions[nearest]].x);
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         }
         for (i = 0; i < 2; i++) {

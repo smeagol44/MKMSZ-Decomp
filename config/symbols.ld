@@ -1934,3 +1934,7 @@ __osContRamWrite = 0x80093880;
 wait_for_pickup_handoff = 0x80040C84;
 emit_kind12_fragments = 0x80040BC8;
 run_kind12_offset_effect = 0x80040FEC;
+func_80064E90 = 0x80064E90;
+func_80064DD0 = 0x80064DD0;
+func_80065388 = 0x80065388;
+func_80065318 = 0x80065318;

@@ -2,7 +2,7 @@
 
 extern u16 func_8004CF3C(Actor *a, u16 index);
 extern void func_80064C18(int slot, int arg, int value);
-extern void func_80064D78(int slot);
+extern void sfx_stop_descriptor(int slot);
 extern void func_802F4BB4(int *v);
 
 /* Resident 8000C450 calls this no-argument Wind action for kind 8. */
@@ -49,8 +49,8 @@ void func_802F4BF8(void)
         controller_wait(1);
         func_802F4BB4(&push);
     }
-    func_80064D78(0x77);
-    func_80064D78(0x76);
+    sfx_stop_descriptor(0x77);
+    sfx_stop_descriptor(0x76);
     g_current_controller->actor->flags &= ~0x2000;
     g_current_controller->action = 0;
     animation_select_stream(1, 7);
