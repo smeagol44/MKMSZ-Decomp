@@ -23,6 +23,9 @@ it teaches a decision the next lead will still face.
    reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
    and the [scoped notes](../tools/gap_audit.py) before assigning work.
    A stale work-package exclusion or an idle branch alone cannot settle ownership.
+   [Delta V](delta5.md) folded the open Omega VII and VIII research PRs
+   (#118, #122, #135, #136) into `main`. Their live leads are gap-audit
+   notes now, not branches.
 2. Run the read-only checks below from the repository root. Substitute the
    bank and **start** of interest. The same address can be the previous
    function's exclusive end, or identify different code in another bank.
@@ -183,7 +186,8 @@ the decompilation needs to preserve.
   both donors disagreed with MKMSZ. Try equality, zero and a one-unit change on each
   side before transferring any rule. A failed instruction comparison can
   still lead to a useful [call sequence](omega8-audio.md#voice-start).
-  For archive selection see the [cross-engine findings](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md).
+  For archive selection see the [cross-engine findings](midway-contracts.md)
+  and the [Trilogy scanner](midway-archive.md).
   The PlayStation archive provides Psy-Q and samples. For actual PS1 game
   code use the [existing analysis setup](../ps1/ghidra/README.md).
 * **Diagnose the first wrong block before tuning.** A different call target,

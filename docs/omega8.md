@@ -22,6 +22,36 @@ and merge. Only full, scoped, stock-matching C bodies earn credit.
 | 11 · [Scene vertex projection](omega8-scene.md#vertex-projection) | 1 | 604 | 2,107 | 611,692 | 75.3401% |
 | 12 · [Split vector arithmetic](omega8-projection.md#projection-and-controller-contracts) | 1 | 648 | 2,108 | 612,340 | 75.4199% |
 
+## Archive evidence
+
+The [Trilogy scanner and results](midway-archive.md) compare intact
+procedure extents in nine CPU windows. The [engine study](midway-contracts.md)
+records the identities of the other archives and separates scheduler,
+allocation, animation, collision, DMA and player-dispatch observations
+from remaining hypotheses. The [prior retail comparison](midway.md) uses
+another Trilogy build with different addresses. Both reports were
+unmerged research until [Delta V](delta5.md).
+
+## Result references
+
+Recovered by Delta V from the campaign report in
+[PR #136](https://github.com/smeagol44/MKMSZ-Decomp/pull/136). The totals
+agree with the [milestone history](progress-history.tsv): 100 exact
+functions and 19,484 bytes above intake, 71 IDO (12,540 bytes) and 29 GCC
+(6,944 bytes), all resident. The digests below identify reports kept
+privately at the time. They were not recomputed by Delta V.
+
+| Input or result | SHA-256 |
+|---|---|
+| Clean USA Rev. 0 and the expected assembly, mixed and external SDK images | `9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6` |
+| c4710c7 report for the pinned growth check | `9c7ffbee566b8593a80bc1b30bc5e61f6341c40b648df5df122d0ba165f35974` |
+| 00d9549 intake report | `40f84600117215b96b88684f8472499d0f818ae33ac5c427a64537f5a969b49d` |
+| Batch 12 mixed report | `487e0976e373fc0a732a9eb612c9b625567d7d7d387c360f7821a4455b6f8b5e` |
+
+The report's next-campaign list is complete or superseded. The player
+process, the raw mesh emitter at 80019228 and the pool-pressure questions
+were taken up by Omega X to XIII. See [Delta V](delta5.md#what-the-next-campaign-should-know).
+
 ## Reproduction
 
 Follow [the pinned N64 workflow](targets.md). Retain the complete
