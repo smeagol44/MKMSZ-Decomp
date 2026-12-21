@@ -2,7 +2,7 @@
 #include "effect_spawn.h"
 #include "restart.h"
 
-extern void func_80044964(int, int, int, int, int), func_80048604(void);
+extern void model_request_floor_and_xy_quads(int, int, int, int, int), func_80048604(void);
 extern void texture_release(int);
 
 /* The process argument at +680 is a controller here. Capture it before
@@ -74,33 +74,33 @@ void func_80041B70(void)
     controller_exit_current();
 }
 
-void func_80042B90(void)
+void model_launch_dark_blue_quads(void)
 {
-    func_80044964(0, 32, 64, 80, 13);
+    model_request_floor_and_xy_quads(0, 32, 64, 80, 13);
     controller_exit_current();
 }
 
-void func_80044AF8(void)
+void model_launch_green_quads(void)
 {
-    func_80044964(32, 64, 0, 80, 13);
+    model_request_floor_and_xy_quads(32, 64, 0, 80, 13);
     controller_exit_current();
 }
 
-void func_800472DC(void)
+void model_launch_purple_quads(void)
 {
-    func_80044964(64, 0, 48, 90, 13);
+    model_request_floor_and_xy_quads(64, 0, 48, 90, 13);
     controller_exit_current();
 }
 
-void func_8004AB0C(void)
+void model_launch_short_ice_quads(void)
 {
-    func_80044964(128, 128, 192, 128, 6);
+    model_request_floor_and_xy_quads(128, 128, 192, 128, 6);
     controller_exit_current();
 }
 
-void func_8004AB48(void)
+void model_launch_long_ice_quads(void)
 {
-    func_80044964(128, 128, 192, 128, 13);
+    model_request_floor_and_xy_quads(128, 128, 192, 128, 13);
     controller_exit_current();
 }
 

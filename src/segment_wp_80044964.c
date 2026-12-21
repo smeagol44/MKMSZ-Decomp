@@ -4,7 +4,7 @@ extern FloorSearchRow *field_800C2568;
 extern int D_802909E8, D_802C0FF4, D_800C244C, D_802E8224, D_802909F0;
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 
-void func_80044964(int red, int green, int blue, int radius, int xy_ticks)
+void model_request_floor_and_xy_quads(int red, int green, int blue, int radius, int xy_steps)
 {
     int x = g_current_controller->arg0;
     int y = (int)g_current_controller->records;
@@ -30,7 +30,7 @@ void func_80044964(int red, int green, int blue, int radius, int xy_ticks)
     D_802C0FF4 = 2;
     D_800C244C = -1;
     D_802909E8 = radius;
-    D_802E8224 = xy_ticks;
+    D_802E8224 = xy_steps;
     g_current_controller->arg0 = x;
     g_current_controller->records = (struct Pickup *)y;
     g_current_controller->args[0] = z;

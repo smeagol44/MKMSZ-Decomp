@@ -421,11 +421,11 @@ start	end	unit	name	status	compiler	scope
 8003F228	8003F3A4	actor_effects	func_8003F228	match	gcc	global
 80040FEC	80041094	actor_effects	run_kind12_offset_effect	match	gcc	global
 80041B70	80041CA4	actor_effects	func_80041B70	match	gcc	global
-80042B90	80042BCC	actor_effects	func_80042B90	match	gcc	global
-80044AF8	80044B34	actor_effects	func_80044AF8	match	gcc	global
-800472DC	80047318	actor_effects	func_800472DC	match	gcc	global
-8004AB0C	8004AB48	actor_effects	func_8004AB0C	match	gcc	global
-8004AB48	8004AB84	actor_effects	func_8004AB48	match	gcc	global
+80042B90	80042BCC	actor_effects	model_launch_dark_blue_quads	match	gcc	global
+80044AF8	80044B34	actor_effects	model_launch_green_quads	match	gcc	global
+800472DC	80047318	actor_effects	model_launch_purple_quads	match	gcc	global
+8004AB0C	8004AB48	actor_effects	model_launch_short_ice_quads	match	gcc	global
+8004AB48	8004AB84	actor_effects	model_launch_long_ice_quads	match	gcc	global
 80042BCC	80042C78	actor_effects	func_80042BCC	match	gcc	global
 80044F8C	80045048	actor_effects	func_80044F8C	match	gcc	global
 800456C8	80045774	actor_effects	prepare_detachable_projectile	match	gcc	global
@@ -1181,7 +1181,7 @@ start	end	unit	name	status	compiler	scope
 8006C954	8006CA38	segment_wp_8006c954	func_8006C954	match	gcc	global
 80044874	80044964	segment_wp_80044874	func_80044874	match	gcc	global
 80072584	80072644	segment_wp_80072584	use_eye	match	gcc	global
-80044964	80044AF8	segment_wp_80044964	func_80044964	match	gcc	global
+80044964	80044AF8	segment_wp_80044964	model_request_floor_and_xy_quads	match	gcc	global
 8006AE4C	8006AFA4	segment_wp_8006ae4c	func_8006AE4C	match	gcc	global
 8006AFA4	8006B118	segment_wp_8006afa4	earth_boss_lift_reaction	match	gcc	global
 8006B118	8006B2BC	segment_wp_8006b118	func_8006B118	match	gcc	global
@@ -1596,7 +1596,7 @@ start	end	unit	name	status	compiler	scope
 80077850	80077958	segment_wp_80077850	func_80077850	match	gcc	global
 80054A08	80054B20	segment_wp_80054a08	func_80054A08	match	gcc	global
 80007B0C	80007C48	segment_wp_80007b0c	func_80007B0C	match	gcc	global
-80060D14	80060E68	segment_wp_80060d14	func_80060D14	match	gcc	global
+80060D14	80060E68	segment_wp_80060d14	animate_mirrored_companion	match	gcc	global
 80040A4C	80040BC8	segment_wp_80040a4c	run_kind12_fragment	match	gcc	global
 8005A5C0	8005A750	segment_wp_8005a5c0	func_8005A5C0	match	gcc	global
 80059070	80059208	segment_wp_80059070	func_80059070	match	gcc	global

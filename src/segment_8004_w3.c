@@ -12,13 +12,13 @@ extern u16 field_802ECD88;
 
 extern short field_80111F98;
 extern int field_80111DB8, field_802E7E08, field_802C0FA4;
-extern int field_800A1600, field_800A1604;
+extern int mirror_frame_ticks, field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern int func_8002BA04(int, int);
 extern void animation_play_primary(u16, short);
 extern void actor_apply_local_displacement(byte *, int, int);
-extern void func_8004AB0C(void), func_80060A3C(void);
+extern void model_launch_short_ice_quads(void), func_80060A3C(void);
 extern void func_8004B524(void);
 extern void func_8004B584(int, int, int, int);
 extern void func_8004B82C(void), func_8004BB64(void);
@@ -292,7 +292,7 @@ done:
 
 /* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
  * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
- * others reset to 0) sets offsets, spawns func_80060A3C and func_8004AB0C
+ * others reset to 0) sets offsets, spawns func_80060A3C and model_launch_short_ice_quads
  * clones at the computed position, sets up the field648 actor, and runs a
  * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
@@ -358,7 +358,7 @@ void func_8004AB84(void)
     g_current_controller->args[6] = (u32)field_80291C10;
     g_current_controller->args[7] = 6;
     field_800A1604 = 0;
-    field_800A1600 = 2;
+    mirror_frame_ticks = 2;
     if (self->render & 0x10)
         field_80111DB8 = ((ControllerWords680 *)g_current_controller)->field680 = g_current_controller->actor->x - field_80111DB8;
     else
@@ -370,7 +370,7 @@ void func_8004AB84(void)
     ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
     controller_clone_alloc(0x100, func_80060A3C);
     g_current_controller->stream = saved_stream;
-    c = controller_clone_alloc(0x100, func_8004AB0C);
+    c = controller_clone_alloc(0x100, model_launch_short_ice_quads);
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;

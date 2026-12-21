@@ -7,7 +7,7 @@ extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
-extern void func_800472DC(void);
+extern void model_launch_purple_quads(void);
 extern u16 field_802ECD88;
 extern int field_80111DB8;
 extern int field_802E7E08;
@@ -30,7 +30,7 @@ void func_80047BC8(void)
     field_80111DB8 = a->x;
     field_802E7E08 = a->y - 0x10000;
     D_802C0FA4 = a->z;
-    c = controller_clone_alloc(0x100, func_800472DC);
+    c = controller_clone_alloc(0x100, model_launch_purple_quads);
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;

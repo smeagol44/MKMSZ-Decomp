@@ -6,7 +6,7 @@ extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Acto
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern int wess_tag_status(int);
 extern byte field_8009FA00[];
-extern int field_800A1600, field_800A1604, field_80111DB8, field_802E7E08;
+extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802E7E08;
 extern short field_80111F98;
 extern byte field_802C1B88[];
 
@@ -30,7 +30,7 @@ void func_8004B1D0(void)
     if (wess_tag_status(7) == 3) wess_stop_sequence(7);
     sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
     field_800A1604 = 0;
-    field_800A1600 = 2;
+    mirror_frame_ticks = 2;
     controller_wait(2);
     animation_advance((byte *)g_current_controller->actor);
     if (g_current_controller->actor->render & 0x10)

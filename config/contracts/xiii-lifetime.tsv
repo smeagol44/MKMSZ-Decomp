@@ -9,7 +9,6 @@ signature	run_descending_projectile	src/impact_projectiles.c	tools/trace_project
 signature	run_trailing_projectile	src/impact_projectiles.c	tools/trace_projectile_transfer.py	No explicit arguments. Uses the inherited actor and supplies the final two processes with different payloads before exiting.
 signature	prepare_detachable_projectile	src/actor_effects.c	tools/trace_projectile_transfer.py	No explicit arguments. The launcher's address comes through +680. The child publishes the actor back to that controller at +648.
 signature	spawn_projectile_trail	src/actor_effects.c	tools/trace_projectile_transfer.py	No explicit arguments. Reads the inherited actor slot before constructing a stationary actor.
-signature	func_80044964	src/segment_wp_80044964.c	docs/omega13-lifetime.md	Five integer words supply three color channels, radius and XY duration. Inherited words supply the position.
 signature	find_floor_by_span	src/segment_wp_8004b71c.c	tools/trace_floor_search.py	Width, X and Y in signed world pixels. Returns a sign-extended index or -1.
 type	FloorSearchRow	src/floor_search.h	tools/trace_floor_search.py	Table F floor endpoint view with stride 0xB8. Only the counted prefix of points is interpreted.
 type	FloorPoint	src/floor_search.h	tools/trace_floor_search.py	Stride eight between floor endpoints within the row.

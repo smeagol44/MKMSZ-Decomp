@@ -133,8 +133,8 @@ global	8004817C	established	Actor effects	docs/omega13-lifetime.md	Creates a sta
 global	80048604	partial	Actor effects	src/actor_follower.c	Tracks a source actor, tests range and projectiles, then runs a timed strike loop with cooldown.	The precise actor identity and ownership of the stop condition are unresolved.
 global	8004889C	partial	Actor effects	src/actor_effects.c	Saves the source actor and sets up a tagged follower before restarting with 80048604.	The source actor lifetime across the nonreturning loop remains unclear.
 global	8004A6E8	partial	Actor lifecycle	src/segment_wp_8004a6e8.c	Tests bit 0x200 on the first noncurrent controller found in each of classes two through five and returns 0x8000 for any hit.	The gameplay policy behind the flag is unknown.
-global	8004AB0C	partial	Actor effects	src/actor_effects.c	Passes the ice-blue channel tuple and final parameter six to 80044964, then exits.	The Wiki's tint label has not been confirmed against the spawned rendering processes.
-global	8004AB48	partial	Actor effects	src/actor_effects.c	Passes the same channel values as 8004AB0C with final parameter 13 and exits.	What the last parameter controls in the child remains unresolved.
+global	8004AB0C	established	Actor effects	docs/omega13-companions.md	Requests optional floor XZ and 6-step XY quads at RGB 128/128/192 and radius 128, then exits.	Children sample shared settings on entry. Allocation can fail.
+global	8004AB48	established	Actor effects	docs/omega13-companions.md	Requests optional floor XZ and 13-step XY quads at RGB 128/128/192 and radius 128, then exits.	Children sample shared settings on entry. Allocation can fail.
 global	8004CC14	established	Actor motion	src/animation.c	Sets the live horizontal velocity by facing and primes animation rate without replacing the saved velocity.	-
 global	8004CDF8	established	Actor lifecycle	docs/omega9-actors.md	Requests removal of the linked controller, unlinks the projectile actor and exits the current process.	-
 global	8004D134	established	Actor motion	src/process_launch.c	Toggles facing, refreshes the descriptor and applies the signed local offsets through the motion helper.	-

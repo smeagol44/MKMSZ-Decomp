@@ -7,7 +7,8 @@ two entries in the strike table, their arguments and their separate
 airborne tails. The names in [launch_reactions.c](../src/launch_reactions.c)
 are descriptive. Uppercut 800507D0 and reaction 12 at 80052898 can
 launch the same three class-15 hex children. This investigation follows
-the first request, 80061700. The [PS1 comparison](omega10-effects.md)
+the first request, 80061700. The [companion tests](omega13-companions.md)
+run the same chain with live mirror and XY children. The [PS1 comparison](omega10-effects.md)
 independently identifies the paired owner and kind checks at 8007F168.
 All layout, timing and failure observations below are N64.
 

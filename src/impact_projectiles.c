@@ -9,12 +9,12 @@ extern int field_80111DB8, field_802C0FA4, field_802E7E08;
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int action, u16 mode);
 extern int func_80035088(Actor *a, int margin);
-extern void func_800472DC(void), spawn_projectile_trail(void);
+extern void model_launch_purple_quads(void), spawn_projectile_trail(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void player_set_horizontal_velocity(byte *data, u32 velocity);
 extern void texture_release(int id);
 
-extern void func_80044AF8(void);
+extern void model_launch_green_quads(void);
 extern void func_80064D08(int base, unsigned int count, int unused, int value);
 extern void animation_skip_phase(void);
 extern FloorSearchRow *field_800C2568;
@@ -64,7 +64,7 @@ void run_detached_projectile(void)
         field_80111DB8 = g_current_controller->actor->x;
         field_802E7E08 = g_current_controller->actor->y - 0xD000u;
         field_802C0FA4 = g_current_controller->actor->z;
-        impact = controller_clone_alloc(0x100, func_80044AF8);
+        impact = controller_clone_alloc(0x100, model_launch_green_quads);
         x = field_80111DB8;
         y = field_802E7E08;
         z = field_802C0FA4;
@@ -100,7 +100,7 @@ void run_player_alignment_strike(void)
     field_80111DB8 = g_current_controller->actor->x;
     field_802E7E08 = g_current_controller->actor->y - 0x4000;
     field_802C0FA4 = g_current_controller->actor->z;
-    impact = controller_clone_alloc(0x100, func_80044AF8);
+    impact = controller_clone_alloc(0x100, model_launch_green_quads);
     ticks = 0;
     x = field_80111DB8;
     y = field_802E7E08;
@@ -174,7 +174,7 @@ void run_descending_projectile(void)
     field_80111DB8 = g_current_controller->actor->x;
     field_802E7E08 = g_current_controller->actor->y - 0xC000u;
     field_802C0FA4 = g_current_controller->actor->z;
-    impact = controller_clone_alloc(0x100, func_800472DC);
+    impact = controller_clone_alloc(0x100, model_launch_purple_quads);
     x = field_80111DB8;
     y = field_802E7E08;
     z = field_802C0FA4;
@@ -235,7 +235,7 @@ void run_trailing_projectile(void)
             field_80111DB8 = g_player_controller->actor->x - 0x1400;
         field_802E7E08 = g_current_controller->actor->y - 0x10000u;
         field_802C0FA4 = g_current_controller->actor->z;
-        impact = controller_clone_alloc(0x100, func_800472DC);
+        impact = controller_clone_alloc(0x100, model_launch_purple_quads);
         x = field_80111DB8;
         y = field_802E7E08;
         z = field_802C0FA4;

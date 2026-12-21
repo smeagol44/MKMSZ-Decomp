@@ -4,12 +4,12 @@ extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_80064C18(int, int, int);
 extern short field_80111F98;
 extern int field_80111DB8, field_802E7E08, field_802C0FA4;
-extern int field_800A1600;
+extern int mirror_frame_ticks;
 extern int field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
 extern void func_80060A3C(void);
-extern void func_8004AB48(void);
+extern void model_launch_long_ice_quads(void);
 
 typedef struct {
     byte pad[0x680];
@@ -44,7 +44,7 @@ void func_8004BB64(void)
     g_current_controller->args[6] = (u32)field_80291C10;
     g_current_controller->args[7] = 7;
     field_800A1604 = 1;
-    field_800A1600 = 4;
+    mirror_frame_ticks = 4;
     if (g_current_controller->actor->render & 0x10)
         field_80111DB8 = self->x + 0x3200;
     else
@@ -57,7 +57,7 @@ void func_8004BB64(void)
     field_802C0FA4 = z;
     controller_clone_alloc(0x100, func_80060A3C);
     g_current_controller->stream = saved_stream;
-    c = controller_clone_alloc(0x100, func_8004AB48);
+    c = controller_clone_alloc(0x100, model_launch_long_ice_quads);
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;

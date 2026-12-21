@@ -2,7 +2,7 @@
 
 extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
 extern signed char field_800A0320;
-extern int field_800A1600, field_800A1604, field_80111DB8, field_802C0FA4;
+extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802C0FA4;
 extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
 extern int func_80035088(Actor *a, int margin);
 extern void func_80047160(int kind, int index, int a2, int w, int h, int *texture, int offset);
@@ -42,7 +42,7 @@ void func_80043EB0(void)
     if (source->render & 0x10)
         field_80111DB8 = -field_80111DB8;
     field_800A1604 = 0;
-    field_800A1600 = 2;
+    mirror_frame_ticks = 2;
     D_802C0FF4 = 4;
     D_800C244C = -8;
     D_802909E8 = 0x80;
