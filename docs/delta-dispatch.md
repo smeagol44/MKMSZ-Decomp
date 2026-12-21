@@ -237,7 +237,8 @@ GCC behaviour that helped, useful for other large GCC routines:
 * Stock bytes, listings and map contents come from the N64 ROM through the
   repository's layout tools. No ROM data is committed.
 * The PS1 dispatcher at 8003A674 and the Trilogy MKJOY.O procedure were
-  compared in PR 136. This campaign used neither, and no PS1 finding is
+  compared in PR 136. Its findings are now in the
+  [engine study](midway-contracts.md#player-request-dispatcher). This campaign used neither, and no PS1 finding is
   transferred here.
 * The trial's field macros are offset views from the target code. They are
   not recovered names or types.
