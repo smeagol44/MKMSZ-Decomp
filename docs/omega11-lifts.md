@@ -17,7 +17,7 @@ translates two mesh entries, a floor, a wall and every present sign.
 
 [Stage 4 start](../src/stage_start.c) calls [setup](../src/prison_setup.c)
 on every entry. Four 27 by 26 requests precede five consecutive class
-56 launches. The halfword table at 802F26D0 is indexed by selectors
+0x56 launches. The halfword table at 802F26D0 is indexed by selectors
 4..7 from base 802F26C8. Positive means unclaimed. A first user
 advances one frame, negates the ID and publishes its actor in the
 corresponding word at 802F26D8..E4. A negative ID causes a two-tick
@@ -114,7 +114,10 @@ pickups fit even before crediting any release.
 
 ## Movement and tests
 
-Files 4A and 4E give the following data. The two mesh entries for a
+[Stage start](../src/stage_start.c) reloads files 4A and 4E after
+the cold-load and retained-bank paths converge. It links fresh scene
+tables on both routes. Even a mid-travel exit therefore leaves the
+next lift at its index-zero height. The files give the following data. The two mesh entries for a
 lift agree. Their X can differ by one from the floor. Walls start
 25 units below the floor. Every vertical delta is applied to all
 four entries, keeping those offsets.
@@ -151,3 +154,17 @@ to stop zero. They set player input, X and Y directly, use real
 parameter initialization and intercept pan, random draw and audio
 outputs. This isolates the lifts. The surrounding actor census and
 allocation order are separate static arguments.
+
+## Scope of the final 52 bytes
+
+The back edge at 802EED1C jumps to 802EE63C. GCC emits thirteen
+epilogue words after its delay slot. The conservative work-package
+scan flags one real address construction, resident 80038724 forming
+802EED24. This is case zero of [fire_script_dispatch](../src/rewards.c),
+the target [fire_script_0](../src/fire.c) in the **Fire** bank.
+The [pickup audit](task2.md) places all three references to that
+dispatcher in file 9D at records 3..5. The lift probe checks these
+references, the absence of Prison-visible references to the dispatcher
+and all ten Prison callback words. No transfer into the Prison delay
+slot or epilogue was identified. The generic tail screen remains
+conservative. This scoped review relies on the stock pickup tables.

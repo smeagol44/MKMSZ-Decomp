@@ -24,16 +24,22 @@ typedef struct {
     short field50, start;
     int speed;
 } Lift;
-/* Both linker bases are 802F26C8. Only indices 4..7 occur. The
- * halfwords occupy +08..0F and the pointers occupy +10..1F. */
-extern short prison_lift_textures[];
-extern Actor *prison_lift_owners[];
+/* The table begins at 802F26C8. Selectors 4..7 address two disjoint
+ * arrays. GCC must materialize the base separately for each access
+ * width. Sharing one symbol shortens the loop by eight bytes. */
+typedef struct {
+    byte prefix[8];
+    short texture[4];
+    Actor *owner[4];
+} SignSlots;
+typedef char check_slots[sizeof(SignSlots) == 0x20 ? 1 : -1];
+extern SignSlots prison_lift_textures, prison_lift_owners;
 typedef struct { u32 words[16]; } Presentation;
 typedef char check_lift[sizeof(Lift) == 0x58 ? 1 : -1];
 
 #define SIGN lift->sign[i]
-#define TEX prison_lift_textures[SIGN.selector]
-#define OWNER prison_lift_owners[SIGN.selector]
+#define TEX prison_lift_textures.texture[SIGN.selector - 4]
+#define OWNER prison_lift_owners.owner[SIGN.selector - 4]
 #define ACTOR g_current_controller->actor
 #define COPY(a) (*(Presentation *)((byte *)(a) + 0x60))
 #define MESH field_80111FF8[lift->mesh]

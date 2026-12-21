@@ -1,19 +1,42 @@
 """Exercise the Prison startup allocation window and retained lift-sign owners."""
 from argparse import ArgumentParser
-from struct import unpack_from
+from struct import iter_unpack, unpack_from
 
 from unicorn import UC_HOOK_CODE
 
 from engine_contracts import ARGS, CURRENT, FREE_ACTOR, PARENT, Probe, phys
-from layout import read_rom, require
+from layout import layout, read_rom, require
 from trace_geometry_sound import payload
 from trace_prison_intro import startup as intro_startup
+from workpkg import MAX_TAIL, closing_jump_target, epilogue_word, tail_references
 
 MAIN, CLONE, DISPATCH, WAIT = 0x802EE320, 0x8002830C, 0x80028610, 0x80028794
 RECORDS = [0x802F2460, 0x802F2510, 0x802F24B8, 0x802F2568, 0x802F25C0]
 IMAGES, MESH, SCENE, BANK = 0x802F26C8, 0x80320000, 0x80360000, 0x80370000
 ACTORS, STRIDE, FLOOR, TOP = 0x8010BD20, 0x118, 0x801AE478, 0x800BF2FC
 STUBS = {0x8001D7F0: 0, 0x80000A48: 0}
+
+
+def boundaries(rom):
+    scope = "overlay_prison"
+    region = next(r for r in layout()[0] if r.name == scope)
+    delta = region.vma - region.start
+    tail, end = 0x802EED24, 0x802EED58
+    require(closing_jump_target(rom[MAIN-delta:tail-delta], MAIN) == 0x802EE63C, "back edge")
+    words = [w for w, in iter_unpack(">I", rom[tail-delta:end-delta])]
+    require(len(words) == 13 <= MAX_TAIL and all(map(epilogue_word, words)), "epilogue")
+    require([i for i, w in enumerate(words) if w == 0x03E00008] == [11], "return")
+    refs = tail_references(rom, scope, tail-4, end, set(range(tail-delta, end-delta, 4)))
+    require(refs == ["global 80038724 (ROM 039324): address built from 80038720 is 802EED24"], refs)
+    # Case zero of fire_script_dispatch names the Fire overlay, not these
+    # restores. Check the callback in both scopes, including data words.
+    callback = 0x800386C4
+    require(not tail_references(rom, scope, callback, callback+4), "Prison callback")
+    refs = tail_references(rom, "overlay_fire", callback, callback+4)
+    require(refs == [f"file_9d_data {0x800E5540+i:08X} (ROM {0xE6140+i:06X}): word 800386C4"
+                     for i in (0, 48, 96)], refs)
+    for i in range(10):
+        require(unpack_from(">I", rom, 0xCA030 + 48*i + 24)[0] != callback, "Prison pickup")
 
 
 def cold(rom):
@@ -194,6 +217,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     stock = read_rom(parser.parse_args().rom)
+    boundaries(stock)
     for n in range(6):
         probe = cold(stock)
         if n == 0:
