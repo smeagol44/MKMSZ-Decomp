@@ -18,7 +18,7 @@ typedef struct {
 
 typedef char check_pulse_packet_size[sizeof(PulsePacket) == 40 ? 1 : -1];
 
-extern PadByte pad_response[64];
+extern PadPif pad_response;
 extern PadPif pad_stop_commands[4], pad_start_commands[4];
 extern PadByte pad_start_bytes[32], pad_stop_bytes[32];
 extern PadDevice field_802C1888;

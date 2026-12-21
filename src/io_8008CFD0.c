@@ -2,7 +2,7 @@
 
 int pad_stop_pulse(PadDevice *device)
 {
-    PadByte *cursor = pad_response;
+    PadByte *cursor = pad_response.bytes;
     PulsePacket packet;
     int i, error;
 
@@ -10,7 +10,7 @@ int pad_stop_pulse(PadDevice *device)
     pad_command = 3;
     si_begin_transfer(1, &pad_stop_commands[device->channel]);
     osRecvMesg(device->queue, 0, 1);
-    si_begin_transfer(0, pad_response);
+    si_begin_transfer(0, pad_response.bytes);
     osRecvMesg(device->queue, 0, 1);
 
     if (device->channel)

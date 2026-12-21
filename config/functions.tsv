@@ -2245,3 +2245,5 @@ start	end	unit	name	status	compiler	scope
 80045C10	80045E88	impact_projectiles	run_player_alignment_strike	match	gcc	global
 800476C0	8004796C	impact_projectiles	run_descending_projectile	match	gcc	global
 80048228	8004851C	impact_projectiles	run_trailing_projectile	match	gcc	global
+800936D4	8009387C	io_800936D4	pad_pack_block_read	match	gcc	global
+80093AA0	80093C58	io_80093AA0	pad_pack_block_write	match	gcc	global

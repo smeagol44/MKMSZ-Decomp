@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	800936D4	established	Controller input	docs/omega13-blocks.md	Clears the shared SI buffer and packs a block read with leading channel skips, checked address, 32 fill bytes and a terminator after the padded object.	Verified on ports zero to three. No hardware transfer by this entry.
+global	80093AA0	established	Controller input	docs/omega13-blocks.md	Packs a block write into the same buffer, copying 32 caller bytes before the single reply field and retained tail padding.	Requires a valid port and readable source. Caller handles access and retry.
