@@ -35,22 +35,16 @@ import time
 from importlib.metadata import version
 from pathlib import Path
 
-from source_tree import create_unit, has_unit, source as unit_source
-
 import rabbitizer as rz
 
-# draft.export's text depends on these global settings. Pin rabbitizer's defaults so that
-# export and verify regenerate identical text whatever else a process imported.
-rz.config.regNames_namedRegisters = True
-rz.config.pseudos_enablePseudos = True
-
-import native  # noqa: E402
-from benchmark import POINTERS, SIGNATURES, recover  # noqa: E402
-from draft import export as export_asm  # noqa: E402
-from frontier import shape  # noqa: E402
-from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows  # noqa: E402
-from tune import distance, frame_size  # noqa: E402
-from verify_growth import check_digests, protect_input, validate_rows  # noqa: E402
+import draft
+import native
+from benchmark import POINTERS, SIGNATURES, recover
+from frontier import shape
+from layout import BASE, OUT, SHA, SIZE, digest, layout, read_rom, require, rows
+from source_tree import create_unit, has_unit, source as unit_source
+from tune import distance, frame_size
+from verify_growth import check_digests, protect_input, validate_rows
 
 FORMAT = 2
 GCC_DEBUG = "gcc2 -g"
@@ -58,7 +52,7 @@ MAINTAINED = {"gcc2": "gcc", GCC_DEBUG: "gcc", "ido2": "ido"}
 LIBRARY = (0x8007CBD0, BASE)  # scale.py: IDO first inside the resident library area
 LARGE = 512                   # larger functions are assigned elsewhere (Task 6/7 large-function work)
 EXCLUSIONS = Path("experiments/workpkg_exclusions.tsv")
-ROM_SNAPSHOT_TESTS = ("test_census.ManifestTests.test_scope_partition",)
+ROM_SNAPSHOT_TESTS = ("matching.test_census.ManifestTests.test_scope_partition",)
 CENSUS_ONLY = {"config/census.json"}  # the one file a local census-refresh commit may change
 STALE_CLAIM = 6 * 3600
 REQUIRED_OUTPUTS = ("asm.z64", "mixed.z64")  # every receipt: both `make verify` builds
@@ -95,6 +89,20 @@ def symbol_table(root=Path(".")):
 
 def lookup(table, scope, addr):
     return table.get(scope, {}).get(addr) or table.get("global", {}).get(addr)
+
+
+def export_asm(rom, scope, pc, size, label):
+    # Other tools disassemble with numeric registers or without pseudos.
+    # Use the package format during both export and verification, regardless
+    # of import order, then restore the caller's Rabbitizer configuration.
+    names, pseudos = rz.config.regNames_namedRegisters, rz.config.pseudos_enablePseudos
+    try:
+        rz.config.regNames_namedRegisters = True
+        rz.config.pseudos_enablePseudos = True
+        return draft.export(rom, scope, pc, size, label)
+    finally:
+        rz.config.regNames_namedRegisters = names
+        rz.config.pseudos_enablePseudos = pseudos
 
 
 def declarations():

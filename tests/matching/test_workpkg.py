@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import workpkg
 from layout import SHA, require
+from source_tree import regrouped, unit_migrations
 
 
 class NestedPackageTest(unittest.TestCase):
@@ -67,12 +68,19 @@ class WorkPackageTest(unittest.TestCase):
         primary = [r for r in plan if r["role"] == "primary"]
         self.assertEqual(len(primary), 10)
         self.assertEqual(len({r["family"] for r in primary}), 5)
-        # A planned function is either still unmatched or matched by its own work-package unit.
-        units = {(r["scope"], r["start"]): r["unit"] for r in workpkg.native.records()}
+        # Require the original package key or its exact, digest-pinned successor.
+        units = {(r["scope"], r["start"]): r for r in workpkg.native.records()}
+        moves = unit_migrations()
+        hashes = {name: sha for sha, name in
+                  (line.split() for line in Path("config/matches.sha256").read_text().splitlines())}
         for path in sorted(Path("experiments").glob("workpkg_batch*.tsv")):
             for r in workpkg.plan_rows(path):
-                unit = units.get((r["scope"], r["entry"]))
-                self.assertTrue(unit is None or "_wp_" in unit, (path.name, r["entry"], unit))
+                key = r["scope"], r["entry"]
+                if key in units:
+                    row = units[key]
+                    original = dict(row, unit=workpkg.default_unit(*key))
+                    digest = hashes[row["scope"] + "/" + row["name"]]
+                    self.assertEqual(regrouped(original, row, digest, moves), row)
 
     # 1. Spares only replace rejected primaries.
     def test_spares_replace_only_rejected_primaries(self):
@@ -93,6 +101,16 @@ class WorkPackageTest(unittest.TestCase):
             self.export([a, bad], keep_going=False)
 
     # 2. Verification checks every operand and the encoding.
+    def test_export_is_independent_of_build_disassembly(self):
+        config = workpkg.rz.config
+        for field in ("regNames_namedRegisters", "pseudos_enablePseudos"):
+            self.addCleanup(setattr, config, field, getattr(config, field))
+            setattr(config, field, False)
+        files, _ = self.export(self.plan[:1])
+        self.assertIn(b"lui         $v0, 0x802F", files["functions/global_80028408/target.s"])
+        self.assertFalse(config.regNames_namedRegisters)
+        self.assertFalse(config.pseudos_enablePseudos)
+
     def test_verify_rejects_operand_change(self):
         files, _ = self.export(self.plan[:1])
         name = "functions/global_80028408/target.s"

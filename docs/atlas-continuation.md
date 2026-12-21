@@ -26,9 +26,16 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    2,745 local Markdown destinations pass. Tracker generation validates
    nested reports. The first complete suite on the placement checkpoint
    exposed a stale host deque include. Its targeted test passes here.
-6. Next, check the final suite, private builds, audits and CI. Finish the
-   architecture guidance, handoff and report. Keep this PR in draft until
-   the closing verification record supersedes the intermediate results.
+6. **Review follow-up.** At `99764ac` both host diagnostics completed
+   against `3483f6a`. The source comparison found no new signature or
+   storage conflicts. Commit `0eda824` fixes stale same-process reads
+   after promotion. The three-package self-test passes. The original
+   CI suite failed on batch provenance and disassembly import order.
+   This checkpoint fixes both and updates the census test identifier.
+   Focused checks pass. Confirm the full suite and CI on the new head.
+7. **Still open.** Record the clean private comparisons, compare normalized
+   host and layout inventories, finish architecture and contributor guidance,
+   refresh handoff and tracker receipts, and publish the campaign report.
 
 Resume with a separate clean worktree at the base. Run `make n64-check`
 there with private ROM and pinned ULTRA as in [targets](targets.md). Keep
