@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+overlay_fire	802EF538	established	Stage hazards	tools/trace_fire_walls.py	Class 0x23 polls class 2 and samples seven solid blocks. Applies mutable damage, replaces the target entry and passes a wall rectangle to a player-linked class 0x35 effect.	Requires a live sampled actor and bounds. The store may fail. Continuation checks use the original block centers.
+global	8002E1FC	established	Combat	tools/trace_fire_walls.py	Reduces a damage halfword in place, subtracts from controller health and returns 0x8000 for signed nonpositive health after narrowing or 0x4000 otherwise.	Requires live controller, actor and writable caller damage. Does not imply that callers reset their damage each hit.

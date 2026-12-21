@@ -2232,3 +2232,4 @@ start	end	unit	name	status	compiler	scope
 8006D388	8006D694	encounter_effects	run_encounter_effect_sequence	match	gcc	global
 80060E68	80061220	model_effects	model_run_xz_quads	match	gcc	global
 80061220	800615D8	model_effects	model_run_xy_quads	match	gcc	global
+802EF538	802EF930	fire_wall_contact	fire_scan_opponent_walls	match	gcc	overlay_fire

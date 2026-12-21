@@ -1,0 +1,10 @@
+kind	identifier	source	evidence	contract
+signature	fire_scan_opponent_walls	src/fire_wall_contact.c	docs/omega13-stages.md	No-argument class 0x23 entry passed at Fire 802ED39C. Reads the class 2 actor and shares the wall box via six inherited words.
+signature	func_8002E1FC	src/segment_wp_8002e1fc.c	tools/trace_fire_walls.py	Controller and in-out unsigned halfword pointer in a0 and a1. Returns integer 0x8000 or 0x4000 in v0. Mutations persist even when the caller ignores the return.
+type	Block	src/scene_block.h	docs/omega13-stages.md	First counted list of Fire file 3A at 802E729C with 60-byte stride. Resident solid collision and the Fire wall scan share this record.
+field	Block.x	src/scene_block.h	src/stage_collision.c	Word +0 is the horizontal center in whole units. Solid contact expands by half the width and Fire hazard contact by 42.
+field	Block.y	src/scene_block.h	src/stage_collision.c	Word +4 is the bottom in whole units. Subtract height to obtain the solid top.
+field	Block.z	src/scene_block.h	src/stage_collision.c	Word +8 centers the solid depth test. Fire wall hazard overlap omits this test.
+field	Block.width	src/scene_block.h	src/stage_collision.c	Word +0C halves by arithmetic shift and supplies both horizontal and depth offsets.
+field	Block.height	src/scene_block.h	src/stage_collision.c	Word +10 extends upward from the bottom Y in resident solid collision.
+field	Controller.field6BE	src/actors.h	tools/trace_fire_walls.py	Halfword at +6BE receives mask 4 after the reaction entry and stack are replaced. The previous +6B2 value survives.

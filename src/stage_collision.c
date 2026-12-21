@@ -1,12 +1,7 @@
 #include "action_calls.h"
 #include "stage_path.h"
 #include "moving_record.h"
-
-typedef struct {
-    int x, y, z, width, height, field14;
-    u32 flags;
-    byte pad1C[0x20];
-} Block;
+#include "scene_block.h"
 
 typedef struct {
     byte pad0[0x94];
@@ -18,7 +13,6 @@ extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
 extern Floor *field_800C2568;
-extern Block *field_802E729C;
 extern void func_80025230(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
