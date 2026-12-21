@@ -1,0 +1,198 @@
+# Which controllers can be stranded?
+
+The original game can isolate **47** running Water jobs behind one
+inventory controller. It can also isolate jobs which have never run.
+Both observations come from ordinary controller inputs. The bad quit
+and the consequences below require a **conditional** step in these
+experiments. Neither stock overlap trial reproduced a nested pause.
+See [Omega X](omega10-isolation.md) for the reason callback order matters.
+
+## Three different tests
+
+Run from the repository root on little-endian Linux with the research
+Python dependencies, g++, a local Mupen64Plus-Next libretro core and a
+directory containing libretro.h. The [driver](../tools/trace_stage_lifetime.py)
+compiles a [headless adapter](../tools/trace_stage_lifetime.cpp) in temporary
+storage. Each case boots a fresh process with an empty save directory.
+Only the stock ROM accepted by tools/layout.py is used. No savestates,
+patches, screenshots or memory dumps are required. RDRAM samples go over
+a private pipe. The frame counts below are calls to retro_run from boot,
+not scheduler passes.
+
+```sh
+python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE"
+python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE" \
+  --case water47 --case fire47 --case fire28 --case fire29 --case fire30 --case fire31
+```
+
+Tested Mupen64Plus-Next 3.0-Vulkan 8623e49, Angrylion (two threads),
+parallel RSP, default CPU and timing, one pad. The shared object SHA-256
+was `f8cd37ebb40a614bb0a787dd9ab6e402ebe6966b44b45c936b71bbabbbdc7f41`.
+Header SHA-256 was `e7649852ef1f8cbc61df6e04c8919cb5d16a5273a4df9f19bb5b1d045299793f`.
+Timing and frame-specific assertions may differ on other cores.
+
+1. **Stock full system.** The first command runs Temple, Water and Earth
+   with inventory and ordinary rejoin. Water and Earth then quit normally,
+   return to the title and load another stage by password. It also tries
+   two overlapping Start/Z schedules without editing the emulator.
+2. **Conditional CPU replay.** For each overlap the driver copies the
+   stock sample with Z queued into Unicorn, runs the stock pad publication,
+   drain, retrace callback and dispatch, then drives the pause quit. The
+   disputed callback runs after the drain by construction. The same
+   [device and presentation stubs](../tools/trace_inventory_isolation.py)
+   and synthetic later tick cadence apply as in Omega X. This tests real
+   game populations in place of fabricated sleepers. The emulator itself
+   continues normally. No instruction timing inference follows.
+3. **Conditional full system.** The second command starts from ordinary
+   inventory with Z held. Once per case, immediately after sampling it,
+   set scheduler halfword 802ECE2C to 1, queue halfword 800C1310 to 11
+   and cursor 800C11D4 to 800C1312 in disposable emulator RAM. This models
+   the pending release seen in step 2. It does not transplant CPU state
+   or reproduce the prior pause, sound state or exact timing. The core
+   executes the release, nested pause, quit, title, password and next
+   stage. No addresses in controller or actor pools, list heads, code,
+   ROM or input modes are edited. This is a consequence test, **not a
+   way to reproduce the race with a gamepad**.
+
+## Reading the roster
+
+[Boot](../src/frame_loop.c) calls 80028280 at 80012F04 before the
+permanent loop. This is the only direct jump or call to the initializer
+in the CPU regions. The ROM has no literal 80028280 word. The probe
+also repeats the [direct root store census](../tools/trace_water_startup.py).
+An indirect target or write computed at runtime is outside these scans.
+The [Randomizer allocation map](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Memory-and-Allocation-Map.md)
+identifies the pool roots. The stock [initializer](../src/controller.c)
+writes 64 **links** and a terminating record. The traces partition **65**
+distinct controller addresses at stride 720 hex including that last
+record. The sentinel is separate.
+
+For a sleeping node, +8 is usually 800287B8, the shared resume point
+inside controller_wait. Its prologue saved the caller's RA at
+`*(u32 *)(node + 0xC) + 0x10`. For detached jobs the driver checks stack
+bounds and the direct call to 80028794 at RA minus eight before reporting
+the RA. Do not apply this blindly to the running process. A resumed stack
+can already have been reused. For a newly queued job +8 is still the
+entry. A wait inside a helper identifies its immediate caller context,
+not necessarily the original clone. Keep the overlay identity.
+
+| Unmodified case | Idle frame and active | Inventory frame | Saved | Free during isolation | Rejoined active |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Temple, New Game | 2195 / 22 | 2211 | 22 | 42 | 22 |
+| Water, ZVRKDM | 2068 / 47 | 2084 | 47 | 17 | 47 |
+| Earth, CNSZDG | 2260 / 24 | 2336 | 31 | 33 | 24 |
+
+All counts are decimal. Classes and addresses below are hex. Each
+inventory had one live class 100. These are snapshots, not maxima.
+
+* **Water.** Class 1 is the player, 12 the HUD, 17 separation, 6F the
+  enemy culling loop, 70 the command interpreter. Classes 180–187 are
+  eight moving record jobs. One 49 waits at 8003A284 from the process
+  launched with table 802F2B3C. Eight 4B wait at 802F1998 for the patrol
+  hazards. The 25 class 15 jobs break down into item status, fall watch,
+  alternating music, orbit, type-two contact, two splash watchers,
+  two texture cycles, six geometry movers, three water-level/platform
+  loops, pickups, trigger scanning and five further waits at 802EFCB0,
+  802EEB00, 802EFDDC, 802F11DC and 802F12EC. Compare the
+  [Water launch sequence](../src/water_setup.c) and [geometry
+  loop](../src/geometry_motion.c). Shared class numbers alone cannot
+  identify the work or ownership of an actor pointer.
+* **Temple.** Player, HUD, separation, enemy commands, one 180 and
+  17 class 15 jobs. These include culling (here class 15), nearest-enemy
+  selection, pickups, item status, map and gate scripts, the scanner,
+  region motion, four waits at 802EFE00 and scene animation. The trace
+  retains the other caller addresses without guessing their purpose.
+* **Earth.** The baseline includes a type-two enemy as well as the player,
+  HUD, separation, enemy interpreter, two moving records and 17 class 15
+  jobs. Seven more type 300 jobs can sit *ahead* of these. During pause
+  hold A, B, R, C-left, C-down. Resume with Start, release Start, then
+  release the held buttons while pressing Z with Up and Right. The two
+  direction presses and five releases follow Z in the input queue.
+  Drain reverses the queue and insertion reverses it again. They are
+  saved **unexecuted**, with +8 equal to 80015114, 80015164, 80015594,
+  80015504, 80014978, 80014860 and 80014898 respectively. On normal
+  rejoin the seven handlers run and retire. Inventory while standing
+  still need not save only persistent gameplay processes.
+
+## Water startup
+
+The Water run also checks actor ownership during loading. Frames
+1544, 1548 and 1564 have 49 controllers, selector one, mode 7 and
+player coordinates −6085, 7114 after shifting eight. The countdown at
+8009A9C8 reads 30, 28, 20. Actor counts change from 28 to 29 to 30,
+partitioning 80 records with their free list at each sample. The Water
+wait caller is 802EF804 with 30, then 24 ticks, then 802EF9A8 with 2.
+The startup population therefore cannot be substituted for the later
+inventory roster.
+
+## Overlap and quit
+
+The overlap cases hold Start through unpause, add Z briefly and release
+Start. At frame 2096 Water has pad 0900 and queue [40]. At 2305 Earth
+has pad 3900 and queue [40, 44, 45, 0, 1, 2, 4, 7]. Both have input
+mode 2 and scheduler 1. In the unmodified runs both return to mode 2,
+scheduler 0 without leaving an isolation. In the Unicorn copies only,
+publish Start up, drain, run the callback, then dispatch. Both copies
+enter inventory with just release 11 pending. Both take the nested
+quit and leave respectively 47 and 31 jobs detached.
+
+For the conditional full-system cases hold Z through the delayed release,
+add Start, release both, then enter Z, Down, A, Up, A. The ordinary
+controls instead close inventory with a fresh Z press before pausing.
+Each ordinary quit leaves two title controllers and 63 free. With 47
+stranded the same menu has two active and 16 free. The count includes
+the missing 47. The old links remain behind 802C0F98.
+
+The [pause sweep](../src/pause_menu.c) removes only reachable jobs.
+8000D080 resets actors via 80024520, separately from controller storage.
+[800144E8](../src/process_panels.c) waits twice, resets image slots,
+calls [80014308](../src/segment_wp_80014308.c) and requests 80078C40.
+The latter setup clears selector, reload state and both player pointers.
+Neither stage startup nor title initialization repopulated the controller
+pool in these tests.
+
+On the conditional Water restart the new player has a **different
+controller** pointing at the **same actor address** as the abandoned
+player. The old actor word is stale. Only 17 controllers run and one
+is free. Player, HUD, two texture loops, eight moving jobs, four early
+overlay jobs and one platform loop survived. The end of the [stage
+loader](../src/stage_start.c) requests additional work without checking
+the clone returns, including [class 75](../src/segment_wp_80017024.c).
+That process normally sets mode 7 and eventually 2. This replay remained
+in mode 6. Right for 120 frames left the player's X at FFE83BC2 and
+Start failed to pause. The ordinary control reached FFEA382A and paused.
+No claim of an irreversible hang follows from this bounded test.
+
+## Fire after quit
+
+For Fire (JYPPHD) the 28–31 cases vary the four to seven extra Earth
+handlers. Each starts with 24 ordinary jobs. The first holds A and
+C-left, successive cases add B, R and C-down. All use the same Up/Right
+and Z edge. The 47 case starts in Water. Every numbered case below
+uses the **synthetic pending release** described above.
+
+| Case | Capacity | Active / free at restart | Mode | Fire 1D children / 3 | Fire 1E child |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Ordinary Earth control | 65 | 34 / 31 | 2 | 3 | Present |
+| fire28 | 37 | 34 / 3 | 2 | 3 | Present |
+| fire29 | 36 | 33 / 3 | 2 | 2 | Present |
+| fire30 | 35 | 32 / 3 | 2 | 1 | Present |
+| fire31 | 34 | 31 / 3 | 2 | 0 | Present |
+| fire47 | 18 | 17 / 1 | 6 | 1 | Parent absent |
+
+Class 1D at Fire 802EDCE0 retains its class 28 child pointers at
+controller +5F0, +5F4, +5F8. The first zero and all following entries
+were zero in the shortened arrays. The class 1E parent at 802EE210,
+when present, retained a live class 32 at +5F0. Allocation order matters.
+The 18-slot result has **more** 1D children than the 34-slot result
+because other launchers are missing. A later free slot cannot retroactively
+satisfy a failed request. See the [earlier hold](omega10-stages.md#fire-geometry-processes-withheld).
+
+All four mode-2 conditional cases moved and paused. They also opened
+and closed inventory a second time in Fire. This overwrote the saved
+links and rejoined only the new roster. The original missing addresses
+remained absent from active and free chains. Class 1D having zero child
+pointers does not establish that a particular switch was reached or
+that the game accessed those pointers. The mode-6 case again failed
+both the movement and pause tests. A fresh boot started with the full
+partition in every control. No in-game recovery was observed.
