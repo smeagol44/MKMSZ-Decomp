@@ -3,7 +3,6 @@
 
 extern char field_800B3F70[], field_800B3F74[];
 extern short synth_pan_gain[];
-extern short func_800919F4(double, double, int, short *);
 
 AudioCommand *synth_mix_voice(void *storage, short *source, short *offset,
                               int frames, unsigned sample, AudioCommand *commands)
@@ -26,9 +25,9 @@ AudioCommand *synth_mix_voice(void *storage, short *source, short *offset,
     if (filter->resetMix) {
         filter->resetMix = 0;
         filter->targetA = (filter->level * synth_pan_gain[filter->pan]) >> 15;
-        filter->wholeA = func_800919F4(filter->levelA, filter->targetA, filter->duration, &filter->fractionA);
+        filter->wholeA = synth_build_ramp(filter->levelA, filter->targetA, filter->duration, &filter->fractionA);
         filter->targetB = (filter->level * synth_pan_gain[127 - filter->pan]) >> 15;
-        filter->wholeB = func_800919F4(filter->levelB, filter->targetB, filter->duration, &filter->fractionB);
+        filter->wholeB = synth_build_ramp(filter->levelB, filter->targetB, filter->duration, &filter->fractionB);
 
         PUT_COMMAND(commands, 0x09060000 | (filter->levelA & 0xFFFF), 0);
         PUT_COMMAND(commands, 0x09040000 | (filter->levelB & 0xFFFF), 0);

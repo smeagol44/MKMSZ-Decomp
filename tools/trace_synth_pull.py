@@ -124,6 +124,38 @@ def check_exponent(rom, p):
                     p.get(output) == exponent & 0xFFFFFFFF, "split exponent")
 
 
+def check_ramp(p):
+    # O32 doubles use consecutive FPR pairs. The fifth and sixth words
+    # give a sample count and the address of the low half of the factor.
+    def run(level, target, samples):
+        for first, value in ((UC_MIPS_REG_F12, level), (UC_MIPS_REG_F12 + 2, target)):
+            bits, = struct.unpack(">Q", struct.pack(">d", value))
+            p.reg(first, bits & 0xFFFFFFFF)
+            p.reg(first + 1, bits >> 32)
+        p.put(STACK + 16, samples)
+        p.put(STACK + 20, EVENT)
+        p.put(EVENT, 0xABCD1234)
+        whole = p.run(0x800919F4)[0]
+        require(p.get(EVENT + 2, 2) == 0x1234, "ramp output width")
+        return whole, p.get(EVENT, 2)
+
+    for level, target in ((1, 1), (0, 20), (16, 1)):
+        expected = (32767, 65535) if level <= target else (0, 0)
+        require(run(level, target, 0) == expected, "zero-duration ramp")
+
+    bins = [struct.unpack(">d", struct.pack(">II", p.get(addr), p.get(addr + 4)))[0]
+            for addr in range(0x800B3FE0, 0x800B4020, 8)]
+    for level, target in [(16, value) for value in range(8, 16)] + [(0, 32767), (32767, 0)]:
+        mantissa, exponent = math.frexp(max(1, target) / max(1, level))
+        # Compare the eight-sample factor with independent exponentiation.
+        base = 1.0 + (bins[int(16 * mantissa) - 8] + exponent) * math.log(2) / 2**30
+        for duration in (16, 80, 1024):
+            scale = base ** (8 * (2**30 // duration))
+            whole, low = run(level, target, duration)
+            require(whole == int(scale) and abs(low - (scale - whole) * 65535) < 2,
+                    ("ramp", level, target, duration, whole, low, scale))
+
+
 def check_delay(p):
     # Artificial nonzero modes. Stock startup bypasses this optional path.
     for mode, count, length, packets in ((1, 3, 4000, 57), (2, 4, 4000, 72), (3, 1, 800, 26),
@@ -229,5 +261,6 @@ if __name__ == "__main__":
     rom = read_rom(parser.parse_args().rom)
     p = Probe(rom)
     check_exponent(rom, p)
+    check_ramp(p)
     check(p)
-    print("Stock voice queue, source pulls, loop, tail, resampling, bypass, delay and exponent passed")
+    print("Stock voice queue, source pulls, loop, tail, resampling, bypass, delay, exponent and ramp passed")

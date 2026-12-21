@@ -34,6 +34,8 @@ typedef struct {
     int field44, active;
 } VoiceFilter;
 
+extern short synth_build_ramp(double level, double target, int samples, short *fraction);
+
 typedef struct {
     SynthFilter base;
     void *address;
