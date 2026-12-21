@@ -13,26 +13,33 @@ SCOPE = "overlay_prison"
 HERO = 0x802E73DC
 
 
-def attempt(p, start, stop, protected, writes):
+SCALE_SITES = (0x802EFB30, 0x802EFBD0, 0x802EFC70, 0x802EFCF8)
+
+
+def attempt(p, start, stop, protected, writes, stubs=None):
     # A general memory-write hook changes Unicorn's handling of some
-    # delay slots in the texture code. Decode the four SWs at issue,
+    # delay slots in the texture code. Decode stores at issue,
     # check the committed word on the following instruction, and record
     # a protected attempt separately, without using post-fault PC.
     sites = {0x802F1068, 0x802F0084, 0x802F00AC, 0x8005F2EC}
+    sites.update(SCALE_SITES)
+    sites.update(site + 8 for site in SCALE_SITES)
     pending, faults = [], []
 
     def record(cpu, pc, *_):
         if pending:
-            address, value = pending.pop()
-            require(p.get(address) == value, ("stored word", hex(address), hex(value)))
+            address, width, value = pending.pop()
+            require(p.get(address, width) == value, ("stored word", hex(address), hex(value)))
         if pc in sites:
             word = p.get(pc)
-            require(word >> 26 == 43 and word & 0x8000 == 0, "expected SW with positive offset")
+            width = {41: 2, 43: 4}[word >> 26]
+            require(word & 0x8000 == 0, "expected nonnegative offset")
             base = p.reg(UC_MIPS_REG_0 + (word >> 21 & 31))
             value = p.reg(UC_MIPS_REG_0 + (word >> 16 & 31))
             address = phys(base + (word & 0xFFFF))
-            writes.append((pc, address, 4, value))
-            pending.append((address, value))
+            value &= (1 << (8 * width)) - 1
+            writes.append((pc, address, width, value))
+            pending.append((address, width, value))
 
     def fault(cpu, access, address, size, value, data):
         faults.append((address, size, value & 0xFFFFFFFF))
@@ -43,7 +50,7 @@ def attempt(p, start, stop, protected, writes):
     p.cpu.hook_add(UC_HOOK_MEM_WRITE_PROT, fault)
     p.cpu.hook_add(UC_HOOK_CODE, record)
     try:
-        p.run(start, stop, count=500000)
+        p.run(start, stop, count=2000000, stubs=stubs)
     except UcError as exc:
         if exc.errno != UC_ERR_WRITE_PROT or not protected:
             raise
@@ -119,6 +126,33 @@ def impacts(rom, actors, protected, failure="actor"):
     require(not results and writes == expected, (failure, actors, writes, expected))
 
 
+def burst(rom, capacity, protected):
+    # Keep all previously requested jobs alive. Skip only the waits so
+    # the boundary is known even in the last, randomly delayed group.
+    p = fixture(rom, scope=SCOPE)
+    if capacity:
+        p.put(ACTOR_POOL + (capacity - 1) * 0x118, 0)
+    else:
+        p.put(FREE_ACTOR, 0)
+    actual = []
+    attempt(p, 0x802EFA80, 0x80028564, protected, actual, {0x80028794: 0})
+    writes = iter(actual)
+    for index, site in enumerate([SCALE_SITES[0]] * 10 + [SCALE_SITES[1]] * 5 +
+                                 [SCALE_SITES[2]] * 5 + [SCALE_SITES[3]] * 5):
+        actor = 0
+        if index < capacity:
+            actor = phys(ACTOR_POOL + 0x118 * index)
+            require(next(writes) == (0x8005F2EC, phys(POOL + STRIDE * (index + 1)) + 0x708, 4, 1),
+                    ("burst owner", index))
+        first = next(writes)
+        require(first[:3] == (site, actor + 0x8A, 2) and 0x100 < first[3] <= 0x280,
+                ("first scale", capacity, index, first))
+        if protected and not actor:
+            break
+        require(next(writes) == (site + 8, actor + 0x88, 2, first[3]), ("second scale", index))
+    require(next(writes, None) is None, "extra burst stores")
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rom")
@@ -132,4 +166,8 @@ if __name__ == "__main__":
     for failure in ("texture", "controller"):
         for protect in (False, True):
             impacts(rom, 0, protect, failure)
-    print("Prison gate clone and six-impact loop passed 20 bounded cases")
+    burst(rom, 25, False)
+    for capacity in (0, 10, 15, 20, 24):
+        for protected in (False, True):
+            burst(rom, capacity, protected)
+    print("Prison gate clone, impacts and burst groups passed 31 bounded cases")

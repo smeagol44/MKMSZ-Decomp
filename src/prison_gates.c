@@ -16,7 +16,7 @@ extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
-extern void func_802F03A4(void), func_802F0D84(void);
+extern void func_802F03A4(void), prison_stage_capture(void);
 extern byte field_800C2458[];
 extern short field_801AE760, field_801AE764;
 
@@ -110,7 +110,7 @@ void prison_update_gate_panels(void)
                         }
                         phase = -1;
                         field_800C2458[28] = 0;
-                        controller_clone_alloc(0x15, func_802F0D84);
+                        controller_clone_alloc(0x15, prison_stage_capture);
                     }
                     g_current_controller->arg0 = i;
                     controller_clone_alloc(0x15, func_802F03A4);

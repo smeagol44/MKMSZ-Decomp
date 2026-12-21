@@ -1,0 +1,86 @@
+#include "action_calls.h"
+#include "target_access.h"
+
+extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int);
+extern byte field_8009F988[], field_802C1870[], *field_80291C10;
+extern int field_80111E0C;
+extern void func_802F0D54(void), func_80070488(void), func_802F0754(void);
+extern void player_set_horizontal_velocity(byte *, u32);
+extern void func_8005ED88(void), func_80064B98(int, int, int, int, int);
+extern signed char func_80065200(int);
+
+/* Stock reloads the action between the two pairs of tests. */
+static __inline__ int waiting_for_action(Controller *player)
+{
+    __asm__ __volatile__("" ::: "memory");
+    return player->action != 0x307 && player->action != 0x30E;
+}
+
+void prison_stage_capture(void)
+{
+    Controller *child, *player, *self;
+    byte *base;
+    register u32 index __asm__("$7");
+    Actor *hero;
+
+    while (player_actor->x <= 0x3A42FF ||
+           (player = g_player_controller)->field6B2 ||
+           (player->action != 0x303 && player->action != 0x305 &&
+            waiting_for_action(player))) {
+        if (player_actor->x > 0x3A42FF)
+            field_800BF308 = 1;
+        controller_wait(2);
+    }
+    wess_stop_tag(1);
+    wess_play_tagged_event_with_params(0x234, 1, (int)field_802C1870);
+    actor_set_input_map(player_actor, (int)field_8009F988);
+    field_800BF308 = 1;
+    install_action(g_player_controller, func_802F0D54);
+    g_current_controller->arg0 = (int)g_current_controller;
+    controller_clone_alloc(0x15, func_80070488);
+    controller_clone_alloc(0x15, func_802F0754);
+    if (player_actor->render & 0x10) {
+        index = ((u32 *)field_80291C10)[3];
+        g_player_controller->stream = field_80291C10 + index;
+        g_player_controller->field6A6 = 1;
+        g_player_controller->timer = 1;
+        controller_wait(8);
+    }
+    g_player_controller->action = 0x30E;
+    g_player_controller->stream = field_80291C10 + ((u32 *)field_80291C10)[43];
+    g_player_controller->field6A6 = 2;
+    g_player_controller->timer = 1;
+    player_set_horizontal_velocity((byte *)player_actor, 0x90000);
+    self = g_current_controller;
+    field_80111E0C = 0x40;
+    __asm__ __volatile__("" ::: "memory");
+    if (self->arg0)
+        do {
+            controller_wait(2);
+        } while (g_current_controller->arg0);
+    player_set_horizontal_velocity((byte *)player_actor, 0);
+    g_current_controller->stream = (byte *)0x8000;
+    g_current_controller->args[6] = player_actor->x;
+    g_current_controller->args[7] = player_actor->y;
+    g_current_controller->arg0 = player_actor->z;
+    func_80064B00(0x10, 0, func_80065200(player_actor->x), g_player_controller->actor->field78);
+    func_80064B98(6, 2, 0, func_80065200(player_actor->x), g_player_controller->actor->field78);
+    child = controller_clone_alloc(0x15, func_8005ED88);
+    hero = player_actor;
+    base = field_80291C10;
+    TARGET_AT(Actor *, child, 0x6E0) = hero;
+    index = ((u32 *)base)[30];
+    g_player_controller->stream = base + index;
+    g_player_controller->field6A6 = 2;
+    g_player_controller->timer = 1;
+    while (*(u32 *)g_player_controller->stream)
+        controller_wait(2);
+    gameplay_sfx_wrapper(0x122, 0, 0x40);
+    g_player_controller->stream += 4;
+    g_player_controller->field6A6 = 1;
+    g_player_controller->timer = 1;
+    __asm__ __volatile__("" ::: "memory");
+    field_80111E0C = 0x40;
+    for (;;)
+        controller_wait(2);
+}

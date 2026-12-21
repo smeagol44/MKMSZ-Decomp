@@ -2219,3 +2219,6 @@ start	end	unit	name	status	compiler	scope
 8005EF5C	8005F368	effect_actor	effect_create_actor	match	gcc	global
 80058A3C	80058BA8	cold_actions	fire_launch_reaction	match	gcc	global
 80059750	800598BC	cold_actions	player_ice_clone	match	gcc	global
+802EFD54	802F02C0	prison_urn	prison_run_urn_sequence	match	gcc	overlay_prison
+802F0D84	802F111C	prison_capture	prison_stage_capture	match	gcc	overlay_prison
+802EFA80	802EFD54	prison_urn_burst	prison_urn_burst	match	gcc	overlay_prison

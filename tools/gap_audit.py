@@ -30,7 +30,6 @@ NOTES = {
     ("global", "80060E68"): "allocation:omega10-effects",
     ("global", "80061220"): "allocation:omega10-effects",
     ("global", "80061700"): "allocation:omega10-effects",
-    ("overlay_prison", "802EFA80"): "allocation:omega10-prison",
     ("overlay_prison", "802F0754"): "allocation:omega10-prison",
     ("overlay_earth", "802EDCB8"): "replacement-actor:omega11-actors",
     ("global", "80073588"): "shift:omega10-resident",
