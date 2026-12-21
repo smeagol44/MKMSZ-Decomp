@@ -52,6 +52,13 @@ Its ledger has 257 new rows and 52 renames. Its probes are in
 checkpoint is `2027556`. Review #155 accepted XII's N64 access sites
 individually. Read Mark's decision for each new site before treating it as a precedent.
 
+**PS1 research (Prism I).** [Prism I](prism1.md) changed no N64 input.
+Both executables share the scheduler arithmetic, frame pacing and
+animation players, so N64 timing findings can be checked on PS1 with
+`tools/prism_timing.py` instead of assumed. Pairings with scope and limits
+are in [the ledger](../ps1/prism1/correspondences.tsv). Its roadmap starts
+with runtime cadence traces.
+
 **Sigma inputs for XIV.** `8002BADC` has only two direct callers, both
 in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact
 (a1 = 0). The 3 queries (a1 = 1) are AI decisions at `80008174`,
