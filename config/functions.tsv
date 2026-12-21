@@ -2201,3 +2201,4 @@ start	end	unit	name	status	compiler	scope
 802EE210	802EE34C	fire_geometry	fire_launch_award_motion	match	gcc	overlay_fire
 802EDA3C	802EDDAC	temple_intro	temple_play_intro	match	gcc	overlay_temple
 80063080	80063388	moving_slots	controller_poll_moving_slots	match	gcc	global
+802EE320	802EED58	prison_lifts	prison_run_lift	match	gcc	overlay_prison

@@ -26,7 +26,7 @@ extern void launch_texture_groups(int), enemy_command_interpret(void);
 extern int texture_acquire(short, short);
 extern void prison_play_intro(void), prison_run_passage_sequence(void);
 extern void prison_scan_scene_triggers(void), func_802EE048(void), func_802EED58(void);
-extern void func_802EE320(void), pickup_manager(void), prison_wait_for_late_scene(void);
+extern void prison_run_lift(void), pickup_manager(void), prison_wait_for_late_scene(void);
 
 #define START_PASSAGE(id, slot, trigger) {                        \
     ((ControllerArgs *)g_current_controller)->arg[0] = (id);      \
@@ -36,7 +36,7 @@ extern void func_802EE320(void), pickup_manager(void), prison_wait_for_late_scen
 }
 #define START_RECORD(record) {                                    \
     g_current_controller->arg0 = (int)(record);                   \
-    controller_clone_alloc(0x56, func_802EE320);                  \
+    controller_clone_alloc(0x56, prison_run_lift);                \
 }
 
 void prison_setup_stage_processes(void)
