@@ -19,7 +19,7 @@ extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
 extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), func_802F1F00(void);
-extern void func_802F1FDC(void), func_802F2F94(void);
+extern void func_802F1FDC(void), earth_player_platform_launch(void);
 
 /* 0x48-byte records addressed through field_80111FF8. */
 typedef struct {
@@ -232,8 +232,8 @@ void func_802F2038(void)
                 field_800BF308 = 1;
                 actor_clear_motion(player_actor);
                 g_player_controller->args[6] = (u32)r;
-                g_player_controller->saved_entry = func_802F2F94;
-                install_action(g_player_controller, func_802F2F94);
+                g_player_controller->saved_entry = earth_player_platform_launch;
+                install_action(g_player_controller, earth_player_platform_launch);
                 if (r == field_802F5BBC || r == field_802F5BF4)
                     sp2C = 1;
                 if (r[11] != 0) {

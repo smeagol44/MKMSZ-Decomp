@@ -59,6 +59,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "gameplay_hud",
     "func_8005499C", "func_80054A08",
     "func_8006FFC8", "earth_run_encounter_gate",
+    "earth_player_platform_launch",
     "actor_update_and_draw_list",
     "camera_track_opponent",
     "glyph_draw_fixed_text",

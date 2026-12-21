@@ -64,3 +64,57 @@ python3 tools/trace_low_access.py "$ROM"
 python3 tools/trace_earth_actions.py "$ROM"
 python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_b earth_omega_802f4aa4
 ```
+
+## The launch record controls both steering and collision
+
+[Earth 802F2F94](../src/earth_platform.c) adds 1,836 bytes. Its
+address-only root has a specific installer in 802F2038. At 802F2A54
+the platform record goes to player controller +714. The 802F2A58
+call passes the entry in a1 and stores it in +6F0 in the delay slot.
+The closed interval ends at the [first award gate](../src/earth_omega_802f36c0.c).
+It has no shared bytes, open edges, interior root or incoming interior
+transfer.
+
+In file 9C, eight [setup](../src/earth_omega_802efbe4.c) records and
+two [later](../src/earth_wp_802f42a0.c) [launches](../src/earth_omega_802f4010.c)
+can reach the platform process. Four records have word zero clear, the
+frame-31 condition for installing this action. Their word 13 supplies
+the initial vertical velocity. For the two regular records an input
+step adds or subtracts 8000 hex from both velocities at actor +14 and
++58. Each sign has its own limit test against 60000 hex. A change
+at 8009A8EC toggles render bit 10 hex. The two later records, 802F5BBC
+and 802F5BF4, bypass steering and can redirect a high launch through
+802F5E30/34. Landing from 802F5BF4 requests the command process,
+writes selector eight and requests the pickup presentation.
+
+Only record **802F5A4C** has word 11 set among these four. This
+removes class 53 hex and requests the [single monk encounter](../src/earth_omega_802f029c.c)
+at entry. Above numerical Y −80000, either horizontal separation
+greater than 50 pixels or a nonzero 802F5E40 triggers the lethal
+branch. It disables floor four, clears health and tries the burst at
+802F3574. The +6E0 actor store at 802F3598 occupies the delay slot
+of the [wait-action](../src/earth_wait.c) installation. In a protected
+failure the old action entry remains. Writable failure still installs
+the wait action. Neither case assumes that the real TLB maps zero.
+
+The same probe runs all four landing routes with synthetic floor height,
+one tick and no concurrent controller activity. It stubs the later
+800320A4 landing sequence and stops at 800328FC. For the burst, it
+tests both separation 51 with a clear flag and 50 with a set flag,
+using the same three allocation conditions. The preceding monk request
+consumes a real controller. Execution is split at 80032CE8 and stops
+after the selected entry is written. It does not establish which
+conditions occur in play or whether the child can finish.
+
+A volatile trial places the store before the call and adds four bytes.
+Only this verified delay-slot store uses TARGET_DELAY_SLOT_AT. Both
+forms compute a guest address without assuming a valid C object. The
+initialized delta binding to a0 avoids fourteen changed words. The
+second label for 802F5BF4 keeps GCC from carrying the address in an
+extra saved register. Neither choice recovers an original source name.
+
+```sh
+python3 tools/trial.py "$ROM" earth_platform earth_b earth_wait
+python3 tools/trace_earth_actions.py "$ROM"
+python3 tools/register_constraints.py
+```

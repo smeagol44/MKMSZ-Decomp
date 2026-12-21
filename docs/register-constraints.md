@@ -119,6 +119,7 @@ remain separate checks.
 | overlay_bridge/802EE0DC | [bridge_scan_contact_zones](../src/bridge_zones.c) | `miss=$16 result=$2 :"=r"(result):"0"(result) :"=r"(result):"0"(result)` | Allocation. The defined overlap flag in s0 feeds both tied v0 tests without folding later zero stores. |
 | overlay_bridge/802F0E84 | [func_802F0E84](../src/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
 | overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
+| overlay_earth/802F2F94 | [earth_player_platform_launch](../src/earth_platform.c) | `delta=$4` | Allocation. Keep the two signed steering increments in a0 inside their respective input branches. |
 | overlay_fire/802EE210 | [fire_launch_award_motion](../src/fire_geometry.c) | `:"=r"(lists):"0"(lists)` | Lifetime. Tie the triple cursor to avoid a second induction variable for its last two words. |
 | overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
 | overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
