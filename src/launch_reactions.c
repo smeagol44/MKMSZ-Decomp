@@ -9,7 +9,7 @@ extern void func_80028958(void), func_80034658(void), func_80052E88(void);
 extern int func_80031DDC(Controller *), evaluate_power_tier(int);
 extern void func_80053028(int, int, int, int), func_800541D4(void), func_800556A4(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
-extern void func_8005FB60(void), func_80060A3C(void), func_80061220(void);
+extern void func_8005FB60(void), func_80060A3C(void), model_run_xy_quads(void);
 extern void func_80061700(void), func_80061FB0(void);
 extern void func_80064B98(int, u32, int, int, int), func_80064C18(int, int, int);
 extern void func_80064D08(int, u32, int, int);
@@ -58,7 +58,7 @@ static inline void launch_effects(int uppercut)
                 ARG(3) = 32;
             }
             ARG(4) = 64;
-            controller_clone_alloc(0x15, func_80061220);
+            controller_clone_alloc(0x15, model_run_xy_quads);
             if (uppercut)
                 ARG(4) = saved;
             if (ACTOR->field78 == 11) {

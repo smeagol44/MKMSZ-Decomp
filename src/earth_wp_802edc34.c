@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80061220(int y);
+extern void model_run_xy_quads(void);
 extern int D_802909E8;
 extern int D_802C0FF4;
 extern int D_800C244C;
@@ -21,6 +21,6 @@ void func_802EDC34(void)
     c->args[2] = 0;
     c->args[3] = 0;
     y -= 0x8000;
-    *(int *)&c->records = y;
-    func_80061220(y);
+    c->records = (struct Pickup *)y;
+    model_run_xy_quads();
 }
