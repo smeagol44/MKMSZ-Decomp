@@ -128,7 +128,7 @@ start	end	unit	name	status	compiler	scope
 800288FC	8002891C	controller	actor_clear_2000	match	gcc	global
 8002891C	80028938	controller	actor_set_20	match	gcc	global
 80028938	80028958	controller	actor_clear_20	match	gcc	global
-80028958	800289E0	actor_transitions	func_80028958	match	gcc	global
+80028958	800289E0	actor_transitions	actor_shift_x_with_kind_11_wrap	match	gcc	global
 80028D10	80028D54	sequence_actions	func_80028D10	match	gcc	global
 80028D54	80028DA8	sequence_actions	func_80028D54	match	gcc	global
 80028DEC	80028EAC	actor_transitions	func_80028DEC	match	gcc	global
@@ -1701,8 +1701,8 @@ start	end	unit	name	status	compiler	scope
 802EF564	802EFD2C	fortress_lifts	fortress_update_lifts	match	gcc	overlay_fortress
 802EFDA8	802F0978	fortress_encounters	fortress_run_three_encounters	match	gcc	overlay_fortress
 8004D4C0	8004D764	combo_parser	func_8004D4C0	match	gcc	global
-800507D0	80050CAC	launch_reactions	func_800507D0	match	gcc	global
-80052898	80052C74	launch_reactions	func_80052898	match	gcc	global
+800507D0	80050CAC	launch_reactions	reaction_uppercut_launch	match	gcc	global
+80052898	80052C74	launch_reactions	reaction_grid_launch	match	gcc	global
 8004F7F8	8004FA74	contact_reactions	func_8004F7F8	match	gcc	global
 8006A9C8	8006AC7C	earth_encounter	func_8006A9C8	match	gcc	global
 802EDA64	802EDCE0	fire_omega_802eda64	func_802EDA64	match	gcc	overlay_fire
@@ -2238,3 +2238,4 @@ start	end	unit	name	status	compiler	scope
 8008CFD0	8008D160	io_8008CFD0	pad_stop_pulse	match	gcc	global
 8008D160	8008D2F0	io_8008D160	pad_start_pulse	match	gcc	global
 8008D2F0	8008D704	io_8008D2F0	pad_prepare_pulses	match	gcc	global
+80061700	80061F44	model_grid	model_run_fragment_grid	match	gcc	global

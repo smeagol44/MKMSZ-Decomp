@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
@@ -104,7 +105,7 @@ extern byte field_800AF088[], field_800AF0A0[], field_800AF0B8[];
 extern void func_8007BC44(void);
 extern int g_live_inventory[10];
 extern short field_8009A8CC, field_800C11B2, field_802C1A04;
-extern int field_800A1620, field_800EEC1C, field_8009FBF0;
+extern int field_800EEC1C, field_8009FBF0;
 extern u32 stage_awards;
 extern byte field_80291C0C;
 extern byte field_800AEA08[], field_800AEA1C[], field_800AEA2C[], field_800AEA38[], field_800AEA4C[];
@@ -695,7 +696,7 @@ void func_80078A18(int slot)
     func_80064AC4();
     field_802E72C8 = 0;
     field_800C11B2 = 0;
-    field_800A1620 = 0;
+    model_grid_gate = 0;
     field_800EEC1C = 0;
     field_802C1A04 = 0;
     field_8009FBF0 = 0;

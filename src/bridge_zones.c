@@ -10,7 +10,7 @@ extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
-extern void func_80052898(void);
+extern void reaction_grid_launch(void);
 
 #define ZONE scene_trigger[field_802F20D8[i]]
 
@@ -91,7 +91,7 @@ void bridge_scan_contact_zones(void)
                     target->actor->render &= 0xFFEF;
                     func_8002E1FC(target, &damage);
                     actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
-                    actor_install_reaction((int)func_80052898, target);
+                    actor_install_reaction((int)reaction_grid_launch, target);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;
                     g_current_controller->arg0 = (u32)x0 << 8;

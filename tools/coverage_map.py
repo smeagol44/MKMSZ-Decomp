@@ -32,6 +32,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
     "view_winding_test",
+    "model_run_fragment_grid",
     "actor_check_rope_contact",
     "controller_poll_moving_slots",
     "player_react_to_pulse",

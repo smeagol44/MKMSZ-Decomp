@@ -1,7 +1,7 @@
+#include "model_grid.h"
 #include "action_calls.h"
 extern void controller_remove_masked(u16, u16);
 extern int field_8009A914;
-extern int field_800A1620;
 extern Controller *field_801AE548;
 extern byte field_802C1870[];
 extern signed char field_802C187B;
@@ -61,7 +61,7 @@ void func_802ED7A0(void)
     field_8009A914 = 2;
     view_divisor = 0xC8;
     field_8009FC00 = 0xC8;
-    field_800A1620 = 1;
+    model_grid_gate = MODEL_GRID_INHIBIT;
     view_scale = 0x200;
     func_800649F8();
     *(int *)field_802C1870 = 0x100;

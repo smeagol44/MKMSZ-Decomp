@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "action_calls.h"
 typedef struct {
     byte pad[0x2C];
@@ -20,7 +21,6 @@ extern Block *field_80111FF8;
 extern Trigger *field_802E729C;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
-extern Controller *field_800A1620;
 extern int field_800C11A0;
 extern int field_802C0FF0;
 extern int field_800EEC1C;
@@ -83,7 +83,7 @@ void func_802EEF04(void)
         if (r == 0x10) {
             for (n = 0; n < 2; n++) {
                 c = controller_find_masked(n + 2, 0xFFFF);
-                if (!c || field_800A1620 == c) continue;
+                if (!c || model_grid_gate == (u32)c) continue;
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (INSIDE(c->actor)) {

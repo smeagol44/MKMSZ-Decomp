@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "glyph_text.h"
 #include "action_calls.h"
 
@@ -13,7 +14,7 @@ extern volatile u16 field_800BF2EE[], pad_800BF2EE;
 extern u16 field_800A5FA0;
 extern short field_800A5FAA, field_800C11B2, field_800C11F8, field_801AE45C;
 extern short field_802C1A04, field_802ECE18, g_stage_selector, scheduler_mode;
-extern int field_8009A9D0, field_8009FBF0, field_800A1620, field_800EEC1C;
+extern int field_8009A9D0, field_8009FBF0, field_800EEC1C;
 extern int field_8011200C, field_802E72C8, stage_id;
 extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
@@ -157,7 +158,7 @@ void func_80035578(void)
             controller_remove_masked(0, 0);
             field_802E72C8 = 0;
             field_800C11B2 = 0;
-            field_800A1620 = 0;
+            model_grid_gate = 0;
             field_800EEC1C = 0;
             field_802C1A04 = 0;
             field_8009FBF0 = 0;

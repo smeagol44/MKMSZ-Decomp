@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "action_calls.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
@@ -5,7 +6,6 @@
 #include "event_region.h"
 
 struct Img;
-extern Controller *field_800A1620;
 extern Trigger *field_802E729C;
 extern short field_802C1140;
 extern short field_802F26A0[2], field_802F26A4[2];
@@ -131,7 +131,7 @@ void prison_update_gate_panels(void)
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 2; j++) {
                 c = controller_find_masked(j + 2, 0xFFFF);
-                if (!c || field_800A1620 == c || ((c->action == 0x504) | (c->action == 0x502)))
+                if (!c || model_grid_gate == (u32)c || ((c->action == 0x504) | (c->action == 0x502)))
                     continue;
                 if (PANEL(i).y == initialY &&
                     FIXED(GATE(i).x) <= actor_right_fixed(c->actor) &&

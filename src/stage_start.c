@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
@@ -346,7 +347,6 @@ void func_8000E800(void)
 extern short field_8009AFF6;
 extern u16 field_802ECE18;
 extern int view_divisor, field_8009FC10, field_8009A918, field_800BF298[2];
-extern int field_800A1620;
 extern void func_800649F8(void), func_8001710C(void);
 extern byte field_802F6860[], field_802F6A20[], overlay_end_802F6A20[], field_800B30E4[];
 extern byte *field_802C19DC, *field_802909AC;
@@ -492,7 +492,7 @@ void func_8000F004(void)
         controller_clone_alloc(0x6F, cull_offscreen_enemies);
     }
     view_divisor = 200;
-    field_800A1620 = 0;
+    model_grid_gate = 0;
     field_800C255A = 0;
     if (field_802ECE18 != 0x19)
         controller_clone_alloc(0x75, stage_enable_gameplay);

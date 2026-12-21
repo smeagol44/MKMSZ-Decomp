@@ -84,7 +84,7 @@ extern int func_80015F80(int);
 extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80034B6C(Actor *, Box *);
 extern void func_80064EC8(int, int, int, byte *);
-extern void func_800507D0(void), func_80052898(void);
+extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
 extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
 extern int field_8009FC0C, field_8009FC10, view_divisor, field_802E72C8;
@@ -437,8 +437,8 @@ void func_802F08EC(void)
         if (g_stage_selector < 5 && func_80034B6C(player_actor, box) && box->x < limit) {
             func_8002E1FC(g_player_controller, &damage);
             field_800A132A = 1;
-            g_player_controller->saved_entry = func_80052898;
-            actor_install_reaction((int)func_800507D0, g_player_controller);
+            g_player_controller->saved_entry = reaction_grid_launch;
+            actor_install_reaction((int)reaction_uppercut_launch, g_player_controller);
         }
     }
 }

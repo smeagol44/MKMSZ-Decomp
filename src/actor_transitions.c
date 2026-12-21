@@ -9,7 +9,7 @@ extern void func_8002FF50(void), func_8002E944(void), func_8002FE20(Actor *),
 extern int func_80052788(Controller *, int, int);
 extern void func_800320A4(void);
 extern void func_800615FC(void), func_80016080(void);
-void func_80028958(void)
+void actor_shift_x_with_kind_11_wrap(void)
 {
     Actor *a = g_current_controller->actor;
     Actor *left,*right;

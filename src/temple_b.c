@@ -1,3 +1,4 @@
+#include "model_grid.h"
 #include "action_calls.h"
 #include "scene_trigger.h"
 /* Temple overlay functions. Struct views below cover only the observed
@@ -119,7 +120,6 @@ extern WallBox *field_802E729C;
 extern Record *field_80111FF0;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
-extern Controller *field_800A1620;
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
@@ -214,7 +214,7 @@ void func_802EFCC4(void)
             }
             for (n = 0; n < 4; n++) {
                 c = controller_find_masked(n + 2, 0xFFFF);
-                if (!c || field_800A1620 == c) continue;
+                if (!c || model_grid_gate == (u32)c) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (c->field69C) {

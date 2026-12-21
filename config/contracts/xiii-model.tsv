@@ -1,0 +1,14 @@
+kind	identifier	source	evidence	contract
+signature	actor_shift_x_with_kind_11_wrap	src/actor_transitions.c	docs/omega13-model.md	Current-controller operation with no incoming arguments or consumed return value. The kind-11 parent invokes it immediately before waiting.
+signature	reaction_uppercut_launch	src/launch_reactions.c	docs/omega13-model.md	Reaction-table process at index 8 with implicit current controller and no incoming argument register use.
+signature	reaction_grid_launch	src/launch_reactions.c	docs/omega13-model.md	Reaction-table process at index 12 also installed from Bridge. Takes no explicit arguments and uses the current actor.
+field	Actor.fieldF8	src/actors.h	docs/omega13-model.md	Signed halfword at +F8 hex indexes eight-byte actor slots for the launch count decrements.
+field	Controller.field6B8	src/actors.h	docs/omega13-model.md	Signed word at +6B8 hex tested for positive value alongside tier six or higher on the non-11 launch path.
+signature	model_run_fragment_grid	src/model_grid.c	docs/omega13-model.md	Class 0x15 entry. No explicit arguments. Inherits the owner address in controller +714 and exits via the scheduler.
+field	EffectModel.faces	src/model_effects.h	docs/omega13-model.md	Word at +4 points to unindexed 36-byte RawFace records. The grid shares 64 records at 800B8D20.
+field	EffectModel.colors	src/model_effects.h	docs/omega13-model.md	Word at +8 points to four channel groups per face at a 16-byte stride. The draw mode supplies final alpha.
+field	EffectModel.transform	src/model_effects.h	docs/omega13-model.md	Inline transform at +18 hex. Grid builders copy the owner's integer XYZ to +2C, +30 and +34 before publication.
+field	Actor.width	src/actors.h	docs/omega13-model.md	Unsigned halfword at +6E hex supplies the grid's X extent and horizontal texture step.
+field	Actor.height	src/actors.h	docs/omega13-model.md	Unsigned halfword at +70 hex supplies the grid's Y extent and vertical texture step.
+field	Actor.texture_copy	src/actors.h	docs/omega13-model.md	Halfword at +9C hex forwarded through raw corner zero to the grid nodes' texture selector.
+field	Actor.palette	src/actors.h	docs/omega13-model.md	Halfword at +9E hex forwarded through raw corner one to the grid nodes' palette selector.

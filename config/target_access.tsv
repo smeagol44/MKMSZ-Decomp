@@ -21,3 +21,4 @@ global	segment_wp_80032d28	2	0	trace_combo_rows	docs/omega12-stages.md
 global	model_effects	2	2	trace_model_effects	docs/omega12-models.md
 overlay_fire	fire_wall_contact	0	1	trace_fire_walls	docs/omega13-stages.md
 global	contact_burst	1	0	trace_burst_lifetime	docs/omega13-lifetime.md
+global	model_grid	1	1	trace_model_grid	docs/omega13-model.md

@@ -7,7 +7,7 @@ extern BridgeView *field_801AE460;
 extern byte field_800A132A;
 extern int bridge_802F2214, bridge_802F2138;
 extern int func_800672B0(void), func_802F1664(int *, int);
-extern void func_80067CD0(int, int), func_8002E1FC(Controller *, short *), func_800507D0(void);
+extern void func_80067CD0(int, int), func_8002E1FC(Controller *, short *), reaction_uppercut_launch(void);
 void func_802F1270(void)
 {
     short value;
@@ -24,7 +24,7 @@ void func_802F1270(void)
             func_8002E1FC(g_player_controller, &value);
             field_800A132A = 1;
             triggered = 1;
-            actor_install_reaction((int)func_800507D0, g_player_controller);
+            actor_install_reaction((int)reaction_uppercut_launch, g_player_controller);
         }
         controller_wait(2);
         /* The stream stores this limit in little-endian order. */
