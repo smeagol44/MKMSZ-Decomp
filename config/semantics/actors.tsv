@@ -1,7 +1,7 @@
 scope	start	class	subsystem	evidence	contract	limits
 global	800018C0	established	Controller input	docs/omega9-actors.md	Initializes a two-message queue for SI event 5, submits the shared port query buffer and clears horizontal stick state.	-
 global	8000196C	established	Controller input	docs/omega9-actors.md	Runs a blocking query and returns one exactly when the first port reports error byte zero.	-
-global	800019C8	partial	Controller input	docs/omega9-actors.md	Passes the shared input queue to the SI routine immediately preceding the verified pad data reader.	Read-start behavior is likely. The SDK probe did not match that callee.
+global	800019C8	established	Controller input	docs/omega12-pad.md	Request a controller read on the shared input queue after dispatch and ignore its return code.	-
 global	800019F0	established	Controller input	docs/omega9-actors.md	Receives the pad message, preserves the last result on errors 4 or 8, merges stick directions and translates 14 button masks.	-
 global	80001BA0	established	Controller input	docs/omega9-actors.md	Ignores the pointer passed by the wrapper and returns the inverse of bit zero in first-port status, regardless of its error byte.	-
 global	80001C90	established	Controller input	docs/omega9-actors.md	Forwards the channel-zero Pak check status to the resume path, where result 10 selects a second check.	-

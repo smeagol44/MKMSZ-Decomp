@@ -47,7 +47,7 @@ extern short field_802C0F94;
 
 extern unsigned char field_802C1C00[];
 extern short field_802ECE18;
-extern void func_800019C8(void);
+extern void pad_request_sample(void);
 extern void func_8001459C(void);
 extern void func_800145D8(void);
 extern void func_8001B57C(void);
@@ -245,7 +245,7 @@ void game_frame_loop(void)
                 controller_clone_alloc(frame_actions[id].type, frame_actions[id].entry);
         }
         controller_dispatch();
-        func_800019C8();
+        pad_request_sample();
         if ((u16)field_802ECE18 != 22 && (((scheduler_mode < 3) | (scheduler_mode == 5)) || scheduler_mode == 6)) {
             if (player_actor) actor_update_stage_contacts(player_actor, -4096, 4096);
             for (i = 0; i < 2; i++) {

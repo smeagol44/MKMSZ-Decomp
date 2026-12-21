@@ -7,7 +7,7 @@ start	end	unit	name	status	compiler	scope
 800014B8	80001528	queue_setup	func_800014B8	match	gcc	global
 800018C0	80001934	queue_setup	pad_initialize_input	match	gcc	global
 8000196C	800019C8	controller_io	pad_query_first_port_ok	match	gcc	global
-800019C8	800019F0	controller_io	func_800019C8	match	gcc	global
+800019C8	800019F0	controller_io	pad_request_sample	match	gcc	global
 80001BA0	80001C00	controller_io	pad_query_card_flag_clear	match	gcc	global
 80001C90	80001CBC	controller_io	pad_check_pak	match	gcc	global
 80001CBC	80001CE8	controller_io	pad_initialize_pulse_device	match	gcc	global
@@ -2225,3 +2225,8 @@ start	end	unit	name	status	compiler	scope
 802F071C	802F0B7C	earth_wall_spikes	earth_cycle_wall_spikes	match	gcc	overlay_earth
 800572C4	80057478	reaction_kinds	func_800572C4	match	gcc	global
 802EDCB8	802EDF50	earth_monk_finish	earth_finish_flying_monk	match	gcc	overlay_earth
+8008A850	8008A888	io_8008A850	vi_current_framebuffer	match	gcc	global
+8008B220	8008B2D0	io_8008B220	pad_begin_read	match	gcc	global
+8008B36C	8008B424	io_8008B36C	pad_pack_read	match	gcc	global
+8008B600	8008B6B4	io_8008B600	pad_unpack_status	match	gcc	global
+8008B6B4	8008B770	io_8008B6B4	pad_pack_status	match	gcc	global
