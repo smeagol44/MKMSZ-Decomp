@@ -4,7 +4,7 @@
 
 Global 8003C5CC–8003C6D8 is one 268-byte function. The name
 [pad_probe_accessory](../src/pad_accessory.c) is descriptive. Intake
-at 3c0686b found 19 external direct calls, including the [pause
+at 3c0686b found 21 external direct calls, including the [pause
 resume](../src/pause_menu.c) call at 800163B4, plus recursion at
 8003C6A0. No interior entry or shared tail was found. The 11-entry
 [switch](../config/switches.tsv) at 800AD660 explains the transfer at

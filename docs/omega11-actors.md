@@ -11,7 +11,8 @@ SLUS-00476 800814FC–800817E0. Both versions read the index from a
 controller (+714 on N64 and +414 on PS1), set a global, poll at 30 ticks
 and test bits 0x8000 on the controller and 0x2000 on a 184-byte record.
 PS1 8008163C conditionally selects s4 and 80081654 loads its actor at
-+3E0 before two removals. N64 800631CC and 800631FC use +6E0. Both
++3E0 before two removals. N64 800631CC selects s4. The loads at
+800631D0 and 800631FC use +6E0. Both
 have two clone paths with a 60-tick wait. N64 jumps back at 80063358.
 The ten detached epilogue words match the 0x30 frame, including its
 single return. No other owner intersected the body in the intake census.
