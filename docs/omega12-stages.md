@@ -228,3 +228,32 @@ implementation preserves the stock order and makes no repair.
 python3 tools/trial.py "$ROM" earth_monk_finish earth_monk
 python3 tools/trace_earth_successor.py "$ROM"
 ```
+
+## An independent allocation in the award routine
+
+The [XP path](omega9-pickups.md#menu-and-experience) at resident
+8002E104 requests class 100 hex at 8002E1D4 only when the new
+tier exceeds the old. At 8002E1DC it immediately stores the new
+tier word at result +680. The [popup](../src/segment_wp_80062ff0.c)
+uses this as a one-based index. There is no later use of the clone
+result by the [award routine](../src/segment_wp_8002e104.c). Its
+existing exact match now expresses this as a target store even if
+the result is zero. This contributes **zero new matching bytes**.
+
+The [tier-crossing probe](../tools/trace_monk_experience.py)
+keeps all four monk allocations successful. With the same file 24
+setup as above, stage ID 3, type 19 hex and base reward 25, XP
+80 becomes 105 and XP 240 becomes 265. The clone receives the
+last free slot if five were available at defeat entry. With four
+available, the earlier 802ECFE4 launch succeeds but the popup
+request fails. The test verifies the actual 32-bit store of tier
+1 or 2 to 00000680 in writable memory and a stop at that PC with
+a protected page. Both XP counters already changed, but the emitter
+countdowns are still live at the protected stop. No ordinary pool
+exhaustion, guest mapping, popup rendering or scheduler timing
+is established.
+
+```sh
+python3 tools/trial.py "$ROM" segment_wp_8002e104
+python3 tools/trace_monk_experience.py "$ROM"
+```
