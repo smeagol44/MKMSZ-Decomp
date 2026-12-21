@@ -49,7 +49,12 @@ section identifies the tested production inputs. Intake was `3c0686b` through
 series](../tracker/records/semantic-history.tsv) to merged main before
 budgeting the next wave. A squash can preserve all content without keeping
 the same commit IDs. The player dispatch at `80028F3C` was reserved for
-Opus during XI. Establish its current owner before touching it.
+Opus during XI. Establish its current owner before touching it. Operation Delta's
+[dispatch report](delta-dispatch.md) is research only: the unguarded jump is
+a GCC computed goto through a `.data` label vector, so a match needs a `.data`
+vector placement rule rather than a range proof. That removes a compiler-form
+obstacle only. The selector's computed stores, aliasing and stale state across
+controller replacement and restart remain open.
 
 Start by running `python3 tools/trace_fire_freeze.py "$ROM" --compare`.
 Keep the [collision comparison](omega11-collision.md) linked with its own
