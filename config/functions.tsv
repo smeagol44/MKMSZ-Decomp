@@ -2207,3 +2207,5 @@ start	end	unit	name	status	compiler	scope
 80047E10	8004817C	phased_contact	run_phased_contact_sequence	match	gcc	global
 802EE0DC	802EE638	bridge_zones	bridge_scan_contact_zones	match	gcc	overlay_bridge
 802EE638	802EEAE0	bridge_frame_hazards	bridge_scan_frame_hazards	match	gcc	overlay_bridge
+802F1BF4	802F1ED8	earth_crush	earth_player_crush_debris	match	gcc	overlay_earth
+802F4478	802F49D4	earth_floor_drop	earth_player_floor_drop	match	gcc	overlay_earth

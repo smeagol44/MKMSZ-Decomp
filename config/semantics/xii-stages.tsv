@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+overlay_earth	802F1BF4	established	Stage mechanisms	docs/omega12-stages.md	Uses the platform height in +700 to start a player burst, sets action 0x502 and zero health, chooses the debris floor and attempts five debris launches before a 60-tick wait.	One unchecked store to the clone result plus 0x6E0. No stock exhaustion or low mapping inferred.
+overlay_earth	802F4478	established	Stage mechanisms	docs/omega12-stages.md	Clamps player X on crossing, repositions the camera for a floor drop and selects a palette-dependent stream. The first of 32 final ticks attempts a burst.	Requires a live player and normal motion updates. One unchecked store to the clone result plus 0x6E0.

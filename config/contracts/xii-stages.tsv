@@ -1,0 +1,3 @@
+kind	identifier	source	evidence	contract
+signature	earth_player_crush_debris	src/earth_crush.c	docs/omega12-stages.md	Earth 802F2EA8 installs this no-argument player action. The installing delay slot passes the floor height through controller +700.
+signature	earth_player_floor_drop	src/earth_floor_drop.c	docs/omega12-stages.md	Earth 802F4FB8 installs this no-argument player action with the floor center and height already published at 802F5E30 and 802F5E34.

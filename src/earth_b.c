@@ -18,7 +18,7 @@ extern void func_8002E1FC(Controller *, short *);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
-extern void earth_run_encounter_gate(void), func_802F1BF4(void), func_802F1F00(void);
+extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), func_802F1F00(void);
 extern void func_802F1FDC(void), func_802F2F94(void);
 
 /* 0x48-byte records addressed through field_80111FF8. */
@@ -275,7 +275,7 @@ void func_802F2038(void)
                             }
                             if (result == 0x1F) {
                                 g_player_controller->args[1] = field_800C2568[r[1]].field4 << 8;
-                                install_action(g_player_controller, func_802F1BF4);
+                                install_action(g_player_controller, earth_player_crush_debris);
                                 controller_exit_current();
                             }
                         } else {
