@@ -4,7 +4,7 @@
 
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern int func_8002E1FC(Controller *, u16 *);
-extern void func_80051280(void), func_80051450(void), func_800604CC(void);
+extern void reaction_delayed_stumble(void), reaction_airborne_launch(void);
 extern void func_80064C18(int, int, int);
 
 #define WALL field_802E729C[field_802F10D0[i]]
@@ -53,9 +53,9 @@ void fire_scan_opponent_walls(void)
                 if (box_right >= zone_left && box_left <= zone_right &&
                     box_bottom >= zone_top && box_top <= zone_bottom && other->field654) {
                     if ((box_bottom >= zone_bottom && box_top <= zone_top) || box_top > zone_bottom) {
-                        WALL_HIT(func_80051280);
+                        WALL_HIT(reaction_delayed_stumble);
                     } else {
-                        WALL_HIT(func_80051450);
+                        WALL_HIT(reaction_airborne_launch);
                     }
                     func_80064C18(0x146, 0, 64);
                     g_current_controller->args[3] = 8;
@@ -65,7 +65,7 @@ void fire_scan_opponent_walls(void)
                     g_current_controller->args[0] = zone_top * 256 + 0xD800;
                     g_current_controller->args[1] = zone_bottom * 256 + 0xD800;
                     /* A failed effect clone still attempts the player pointer store. */
-                    TARGET_DELAY_SLOT_AT(Actor *, controller_clone_alloc(0x35, func_800604CC), 0x6E0) =
+                    TARGET_DELAY_SLOT_AT(Actor *, controller_clone_alloc(0x35, spawn_contact_burst), 0x6E0) =
                         player_actor;
                     controller_wait(60);
                 }

@@ -8,3 +8,8 @@ field	Block.z	src/scene_block.h	src/stage_collision.c	Word +8 centers the solid 
 field	Block.width	src/scene_block.h	src/stage_collision.c	Word +0C halves by arithmetic shift and supplies both horizontal and depth offsets.
 field	Block.height	src/scene_block.h	src/stage_collision.c	Word +10 extends upward from the bottom Y in resident solid collision.
 field	Controller.field6BE	src/actors.h	tools/trace_fire_walls.py	Halfword at +6BE receives mask 4 after the reaction entry and stack are replaced. The previous +6B2 value survives.
+signature	reaction_delayed_stumble	src/segment_wp_80051280.c	tools/trace_fire_walls.py	Installed as a no-argument top-level callback in the victim controller. Uses current actor render bit 0x10 after the eight-tick wait.
+signature	reaction_airborne_launch	src/segment_8005.c	tools/trace_fire_walls.py	No-argument reaction callback for partial vertical overlap at the Fire wall. Passes the current actor to 800321D0.
+signature	fire_scan_player_jets	src/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x24 entry at 802ED3AC. Uses the player globals and consumes the initial s0 burst phase.
+signature	fire_scan_opponent_jets	src/fire_contact.c	docs/omega2-flame.md	Fire setup passes this no-argument class 0x25 entry at 802ED3BC. Scans class 2 and consumes the initial s1 burst phase.
+field	Actor.field14	src/actors.h	tools/trace_fire_walls.py	Live horizontal velocity word +14 receives the same signed bits as +58 from 8002B1EC after a stumble.

@@ -67,7 +67,7 @@ extern Trigger *scene_trigger;
     } \
 } while (0)
 
-void func_802EFB68(void)
+void fire_scan_player_jets(void)
 {
     volatile int box_left, box_right, box_top, box_bottom;
     volatile int zone_left, zone_right, zone_top, zone_bottom;
@@ -126,7 +126,7 @@ void func_802EFB68(void)
     } \
 } while (0)
 
-void func_802F02A8(void)
+void fire_scan_opponent_jets(void)
 {
     volatile int box_left, box_right, box_top, box_bottom;
     volatile int zone_left, zone_right, zone_top, zone_bottom;

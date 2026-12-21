@@ -123,8 +123,8 @@ remain separate checks.
 | overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
 | overlay_earth/802F2F94 | [earth_player_platform_launch](../src/earth_platform.c) | `delta=$4` | Allocation. Keep the two signed steering increments in a0 inside their respective input branches. |
 | overlay_fire/802EE210 | [fire_launch_award_motion](../src/fire_geometry.c) | `:"=r"(lists):"0"(lists)` | Lifetime. Tie the triple cursor to avoid a second induction variable for its last two words. |
-| overlay_fire/802EFB68 | [func_802EFB68](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
-| overlay_fire/802F02A8 | [func_802F02A8](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
+| overlay_fire/802EFB68 | [fire_scan_player_jets](../src/fire_contact.c) | `hits=$16 fatal=$17 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live alongside the fatal constant. |
+| overlay_fire/802F02A8 | [fire_scan_opponent_jets](../src/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
 | overlay_fortress/802EF304 | [fortress_process_award_changes](../src/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_fortress/802EFD2C | [fortress_place_trigger_23](../src/fortress_death_trigger.c) | `triggers=$3` | Allocation. Keep the trigger base in v1 while a0 carries the actor X coordinate. |
 | overlay_prison/802ED990 | [prison_play_intro](../src/prison_intro.c) | `palette_offset=$4` | Allocation. Keep the offset in a0 and load the resource base into v0 for the first palette call. |

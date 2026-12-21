@@ -778,7 +778,7 @@ start	end	unit	name	status	compiler	scope
 80051028	800510D8	segment_8005	func_80051028	match	gcc	global
 80051218	80051280	segment_8005	func_80051218	match	gcc	global
 800513AC	80051450	segment_8005	func_800513AC	match	gcc	global
-80051450	800514F0	segment_8005	func_80051450	match	gcc	global
+80051450	800514F0	segment_8005	reaction_airborne_launch	match	gcc	global
 800514F0	80051548	segment_8005	func_800514F0	match	gcc	global
 80051548	800515BC	segment_8005	func_80051548	match	gcc	global
 800515BC	8005163C	segment_8005	func_800515BC	match	gcc	global
@@ -1308,7 +1308,7 @@ start	end	unit	name	status	compiler	scope
 80064C18	80064D08	segment_wp_80064c18	func_80064C18	match	gcc	global
 8005938C	800594A8	segment_wp_8005938c	func_8005938C	match	gcc	global
 80058754	80058884	segment_wp_80058754	func_80058754	match	gcc	global
-80051280	800513AC	segment_wp_80051280	func_80051280	match	gcc	global
+80051280	800513AC	segment_wp_80051280	reaction_delayed_stumble	match	gcc	global
 800510D8	80051218	segment_wp_800510d8	func_800510D8	match	gcc	global
 8005854C	80058660	segment_wp_8005854c	func_8005854C	match	gcc	global
 800504C4	80050590	segment_wp_800504c4	func_800504C4	match	gcc	global
@@ -1779,8 +1779,8 @@ start	end	unit	name	status	compiler	scope
 80074D90	80074FBC	panel_numbers	draw_experience_totals	match	gcc	global
 80070488	80070704	stage_opponents	func_80070488	match	gcc	global
 8006B824	8006BCD0	earth_encounter_end	finish_earth_encounter	match	gcc	global
-802EFB68	802F02A8	fire_contact	func_802EFB68	match	gcc	overlay_fire
-802F02A8	802F08CC	fire_contact	func_802F02A8	match	gcc	overlay_fire
+802EFB68	802F02A8	fire_contact	fire_scan_player_jets	match	gcc	overlay_fire
+802F02A8	802F08CC	fire_contact	fire_scan_opponent_jets	match	gcc	overlay_fire
 802ECEEC	802ECEFC	temple_late	func_802ECEEC	match	gcc	overlay_temple
 802EF084	802EF5E4	temple_zones	temple_scan_scene_triggers	match	gcc	overlay_temple
 80024BA8	80024F74	stage_collision	actor_update_stage_contacts	match	gcc	global

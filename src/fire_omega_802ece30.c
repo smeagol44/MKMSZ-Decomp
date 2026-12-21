@@ -21,7 +21,7 @@ extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
 extern void func_802EDCE0(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
 extern void func_802EF930(void), func_802EEF98(void), fire_scan_opponent_walls(void);
-extern void func_802EFB68(void), func_802F02A8(void), fire_cycle_trigger_effects(void);
+extern void fire_scan_player_jets(void), fire_scan_opponent_jets(void), fire_cycle_trigger_effects(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
@@ -140,8 +140,8 @@ void fire_setup_stage_processes(void)
     controller_clone_alloc(0x21, func_802EF930);
     controller_clone_alloc(0x22, func_802EEF98);
     controller_clone_alloc(0x23, fire_scan_opponent_walls);
-    controller_clone_alloc(0x24, func_802EFB68);
-    controller_clone_alloc(0x25, func_802F02A8);
+    controller_clone_alloc(0x24, fire_scan_player_jets);
+    controller_clone_alloc(0x25, fire_scan_opponent_jets);
     controller_clone_alloc(0x26, fire_cycle_trigger_effects);
     field_801AE578 = (byte *)arena_bump_alloc(file_unpacked_size(0x25));
     raw_file_load(0x25, field_801AE578);

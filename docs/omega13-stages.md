@@ -99,3 +99,51 @@ The linked 1,016 bytes include that tail.
 python3 tools/trial.py "$ROM" fire_wall_contact fire_omega_802ece30 stage_collision
 python3 tools/trace_fire_walls.py "$ROM"
 ```
+
+## From installation to reaction
+
+The separate callback tests in the same probe start the two selected
+entries with both render states. They stub sound, preamble, wait,
+kind conversion and phase playback. On the returning preamble path
+[80051280](../src/segment_wp_80051280.c) delays eight ticks, passes
+±0x56666 through the stock horizontal velocity setter to actor +14 and
++58, then requests primary phase 32 at period six. This agrees with the
+[stumble analysis](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md).
+The sign depends on render at **resume**. The actual
+[preamble](../src/reaction_preamble.c) can invoke 800533C8 when
+controller +6B2 is live, so reaction installation alone does not
+guarantee that step. [80051450](../src/segment_8005.c) passes no
+such override and goes into [airborne motion](../src/reaction_motion.c)
+with the two stack arguments four and 30. The test stops at that call.
+
+## Can the class-2 jet scanner damage a stale target?
+
+[The two Fire jet processes](../src/fire_contact.c) now carry separate
+names. Their register bindings and initial phases are unchanged. Wind
+802EFB68 is unrelated. See [Omega II](omega2-flame.md) for the origin
+of the phase constraints and the distinct mutable damage words.
+
+Fire 802F02A8 retains the class-2 controller and sampled box across
+the center's eight-tick wait, burst and 160-tick wait. It can then
+read a **new** set of active jet indices. The horizontal actor-center
+window for triggering the first wait has radius 128 + 24. Each later
+jet has radius 40 + 24. Across four center rows and all three index
+words of every one of nine [stock subtype-three events](../src/fire_event.c),
+including zero placeholders, the minimum distance is **1,443**.
+These windows cannot intersect at the sampled X. The short-circuit
+test therefore excludes a later read of the old controller's health
+even if that controller has disappeared.
+
+The probe unlinks the target during the first wait, substitutes each
+event package with all three mask bits enabled, stubs the burst and
+checks all 36 continuations for reads from the old controller. There
+are none before the next two-tick wait. This does not establish a
+general actor lifetime across a yield. It relies on the cached X and
+the stock scene coordinates. The step after that short wait performs
+a fresh lookup.
+
+```sh
+python3 tools/trial.py "$ROM" fire_contact fire_omega_802ece30 fire_wall_contact \
+    bridge_zones bridge_frame_hazards segment_wp_80051280 segment_8005
+python3 tools/register_constraints.py
+```

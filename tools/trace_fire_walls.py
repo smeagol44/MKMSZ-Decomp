@@ -10,14 +10,14 @@ from struct import unpack_from
 
 from unicorn import (UC_ERR_WRITE_PROT, UC_HOOK_CODE, UC_HOOK_MEM_READ,
                      UC_HOOK_MEM_WRITE, UC_PROT_EXEC, UC_PROT_READ, UcError)
-from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_V0
+from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_RA, UC_MIPS_REG_SP, UC_MIPS_REG_V0
 
 from engine_contracts import (
     ARGS, CONTROLLER_COUNT, CURRENT, FREE_CONTROLLER, OBJECT, PARENT, POOL,
     SENTINEL, STRIDE, Probe, phys,
 )
 from layout import read_rom, require
-from trace_fire_geometry import SCENE, WAIT, tables
+from trace_fire_geometry import SCENE, TRIGGERS, WAIT, jet_events, tables
 
 SCAN, STORE, SOUND = 0x802EF538, 0x802EF8E0, 0x80064C18
 STUMBLE, LAUNCH = 0x80051280, 0x80051450
@@ -156,11 +156,84 @@ def damage_tests(rom):
                     and result == (0x8000 if hp <= expected else 0x4000), "damage and result")
 
 
+def reaction_tests(rom):
+    """Check both callback prefixes, including the real velocity setter."""
+    for entry in (STUMBLE, LAUNCH):
+        for facing in (0, 0x10):
+            p = Probe(rom)
+            p.put(CURRENT, POOL)
+            p.put(POOL + 0x6E0, OBJECT)
+            p.put(OBJECT + 0x78, 10, 2)
+            p.put(OBJECT + 0x8C, facing, 2)
+            p.put(0x8009A910, 5)
+            preamble, animation = 0x80053028, 0x80030E98
+            stubs = {0x80064FA4: 0, 0x80064B98: 0, preamble: 0, WAIT: 0, 0x800572C4: 0,
+                     animation: 0}
+            calls = []
+
+            def monitor(uc, pc, *_):
+                if pc in (preamble, WAIT, animation):
+                    count = {preamble: 4, WAIT: 1, animation: 2}[pc]
+                    calls.append((pc, *(p.reg(r) for r in ARGS[:count])))
+
+            p.cpu.hook_add(UC_HOOK_CODE, monitor)
+            if entry == STUMBLE:
+                p.run(STUMBLE, end=0x800328FC, stubs=stubs)
+                velocity = (0x56666 if facing else -0x56666) & MASK
+                require(calls == [(preamble, 0, 0x800533C8, 0, 0), (WAIT, 8), (animation, 6, 32)]
+                        and p.get(OBJECT + 0x14) == p.get(OBJECT + 0x58) == velocity,
+                        "stumble launch order and velocity")
+            else:
+                p.run(LAUNCH, end=0x800321D0, stubs=stubs)
+                sp = p.reg(UC_MIPS_REG_SP)
+                require(calls == [(preamble, 0, 0, 0, 0)]
+                        and [p.reg(r) for r in ARGS] == [OBJECT, 0x64CCC, -0xB47AE & MASK, 0x8EE1]
+                        and [p.get(sp + i) for i in (16, 20)] == [4, 30], "airborne arguments")
+
+
+def jet_resume(rom):
+    """The class-2 center test can wait before testing jets with a cached box."""
+    distances = []
+    for i in range(4):
+        for event in jet_events(rom):
+            p = Probe(rom)
+            tables(p, rom)
+            base = p.get(TRIGGERS)
+            center = base + 60*p.get(0x802F16E6 + 6*i, 2)
+            x, y = unpack_from(">ii", p.cpu.mem_read(phys(center), 8))
+            p.put(CURRENT, PARENT)
+            p.put(SENTINEL, PARENT)
+            p.put(PARENT, POOL)
+            p.put(PARENT + 0x6D8, 0x25, 2)
+            p.put(0x802F18C0, 1, 2)
+            p.put(0x802F18CE, i, 2)
+            init_opponent(p, POOL, 100, x*256, y*256, 21)
+            p.run(0x802F02A8, end=WAIT)
+            require(p.get(POOL + 0x654, 2) == 64 and p.reg(ARGS[0]) == 8, "center hit")
+            p.put(PARENT, 0)
+            # Even if a new event selects any of the nine groups and all
+            # three mask bits turn on during the waits, no X match is possible.
+            p.put(0x802F18C2, 7, 2)
+            p.put(0x802F18C4, p.get(base + 60*event + 28), 2)
+            for j in range(3):
+                jet = p.get(base + 60*event + 32 + 4*j)
+                p.put(0x802F18C6 + 2*j, jet, 2)
+                distances.append(abs(x - p.get(base + 60*jet)))
+            for delay in (160, 2):
+                _, reads, _ = p.run(p.reg(UC_MIPS_REG_RA), end=WAIT, stubs={0x800627B0: 0},
+                                    watch=(POOL, POOL + STRIDE))
+                require(not reads and p.reg(ARGS[0]) == delay, "no class-2 read after center wait")
+    require(min(distances) == 1443 and min(distances) > 128 + 24 + 40 + 24,
+            "center and jet X intervals are disjoint")
+
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     rom = read_rom(parser.parse_args().rom)
     damage_tests(rom)
+    reaction_tests(rom)
+    jet_resume(rom)
     for i in range(7):
         for dx in (-66*256, -1, 0, 67*256 - 1):
             check(rom, i, dx, -42*256, 21, STUMBLE)

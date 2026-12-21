@@ -108,7 +108,7 @@ void func_800513AC(void)
     func_800328FC(g_current_controller->actor);
 }
 
-void func_80051450(void)
+void reaction_airborne_launch(void)
 {
     func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);

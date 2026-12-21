@@ -7,7 +7,7 @@ extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
 extern int func_8002E1FC(Controller *c, u16 *damage);
-extern void func_80051280(void);
+extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
 extern void func_80052898(void);
@@ -53,7 +53,7 @@ void bridge_scan_contact_zones(void)
                 player_actor->render &= 0xFFEF;
                 func_8002E1FC(g_player_controller, &damage);
                 actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
-                actor_install_reaction((int)func_80051280, g_player_controller);
+                actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
                 g_current_controller->arg0 = (u32)x0 << 8;
