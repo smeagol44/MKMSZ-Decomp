@@ -6,7 +6,10 @@ Diagnostic only. It never edits config/ or src/.
                                       restart folding and known symbol labels
     check SCOPE START END FILE [--diff] [--dir D]
                                       compile FILE (GCC O2, project flags),
-                                      link at START and diff against the ROM
+                                      link at START and diff against the ROM.
+                                      Exit 0 exact, 1 code residue, 2 refused
+                                      placement (infrastructure), 3 invalid
+                                      trial (compile error or refused unit)
 
 Labels for addresses without a project symbol are written to D/links.ld in
 the analysis form func_XXXXXXXX / field_XXXXXXXX. They are linkage labels
@@ -111,13 +114,10 @@ def check(args, rom):
     from gcc_data import for_row, verify
     want = goal(rom, args.scope, start, end)
     vectors = for_row(dict(scope=args.scope, start=f"{start:X}", end=f"{end:X}"))
-    try:
-        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors,
-                                          unit_flags=("-g",) if args.debug else ()))
-    except subprocess.CalledProcessError as e:
-        raise SystemExit(f"compile failed: {e}")
+    bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors,
+                                      unit_flags=("-g",) if args.debug else ()))
     if name not in bodies:
-        raise SystemExit(f"{name} not emitted; have {sorted(bodies)}")
+        raise ValueError(f"{name} not emitted; have {sorted(bodies)}")
     row = dict(name=name, start=f"{start:08X}", scope=args.scope)
     others = [r for r in native.records() if r["name"] != name]
     links = native.symbols_for(row, others)
@@ -198,13 +198,31 @@ def main():
         sys.path.insert(0, str(args.m2c.resolve()))
         draft(args, rom)
     else:
-        from label_vectors import PlacementError, VectorObjectError
-        try:
-            sys.exit(check(args, rom))
-        except VectorObjectError as e:
-            raise SystemExit(f"TRIAL ERROR: {e}")
-        except PlacementError as e:
-            raise SystemExit(f"INFRASTRUCTURE: {e}")
+        sys.exit(run_check(args, rom))
+
+
+# Exit statuses shared with label_dispatch.py (docs/delta2.md).
+EXACT, RESIDUE, INFRASTRUCTURE, TRIAL = 0, 1, 2, 3
+
+
+def run_check(args, rom):
+    """check() with numeric statuses: a refused placement or an invalid trial
+    never exits like a clean placement with code residue."""
+    from label_vectors import PlacementError, VectorObjectError
+    try:
+        return check(args, rom)
+    except VectorObjectError as e:
+        print(f"TRIAL ERROR: {e}")
+        return TRIAL
+    except PlacementError as e:
+        print(f"INFRASTRUCTURE: {e}")
+        return INFRASTRUCTURE
+    except subprocess.CalledProcessError as e:
+        print(f"TRIAL ERROR: compile or assembly failed: {e}")
+        return TRIAL
+    except ValueError as e:  # native's or a data rule's refusal of the emitted unit
+        print(f"TRIAL ERROR: {e}")
+        return TRIAL
 
 
 if __name__ == "__main__":

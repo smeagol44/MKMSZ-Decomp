@@ -272,6 +272,53 @@ class DispatchDecoderTests(unittest.TestCase):
         self.assertIsNone(dispatch(self.words(broken), 0x80001010))
 
 
+class WorkbenchCliTests(Fixture):
+    """workbench.py check exits 0/1/2/3 like label_dispatch.py (media-free).
+
+    A synthetic image holds the fixture's own code and vector at the stock
+    locations; the catalog is patched to describe that fixture.
+    """
+
+    def cli(self, source, vector, image, end=None):
+        import sys
+        import workbench
+        from layout import SIZE, layout
+        src = self.out / "cli.c"
+        src.write_text(source)
+        ld = self.out / "cli.ld"
+        ld.write_text(SYMBOLS)
+        argv = ["workbench.py", "--rom", "unused", "check", "global", f"{PC:X}", f"{end or vector.end:X}",
+                str(src), "--name", "probe", "--ld", str(ld), "--dir", str(self.out / "wb")]
+        with patch.object(sys, "argv", argv), patch.object(workbench, "read_rom", lambda _: image), \
+                patch.object(label_vectors, "catalog", lambda: (vector,)), \
+                self.assertRaises(SystemExit) as done:
+            workbench.main()
+        return done.exception.code
+
+    def image(self, code, data):
+        from layout import SIZE, layout
+        rom = bytearray(SIZE)
+        regions = {r.name: r for r in layout()[0]}
+        g = regions["global"]
+        rom[g.start + PC - g.vma: g.start + PC - g.vma + len(code)] = code
+        d = regions["resident_data_1"]
+        rom[d.start + BASE - d.vma: d.start + BASE - d.vma + len(data)] = data
+        return bytes(rom)
+
+    def test_exit_statuses(self):
+        v, code, data = self.place()
+        stock = self.image(code, data)
+        self.assertEqual(self.cli(GOTO, v, stock), 0)                          # exact, verified
+        moved = bytearray(code)
+        moved[-4:] = b"\x00\x00\x00\x01"
+        self.assertEqual(self.cli(GOTO, v, self.image(bytes(moved), data)), 1)  # code residue
+        self.assertEqual(self.cli(GOTO, replace(v, end=v.end + 4), stock, v.end), 2)  # owner extent refused
+        self.assertEqual(self.cli(GOTO, replace(v, base=0x800AD000), stock), 2)  # placement refused
+        self.assertEqual(self.cli("void probe(void) { this is not C }\n", v, stock), 3)
+        self.assertEqual(self.cli(GOTO.replace("&&a4 }", "&&a4, 0 }"), v, stock), 3)
+        self.assertEqual(self.cli("extern void f(int);\nvoid probe(void) { f(1); }\n", v, stock), 3)
+
+
 class TrialClassificationTests(unittest.TestCase):
     """label_dispatch keeps rule failures apart from C-side failures."""
 

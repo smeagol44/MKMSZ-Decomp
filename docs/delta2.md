@@ -46,9 +46,11 @@ PYTHONPATH=tools python3 -m unittest tests/test_label_vectors.py tests/test_labe
    are all identical to the original. Label-vector words would count as
    `relocated_data`, never as `matching_c`. With no manifest row for
    `80028F3C`, nothing is written by the new rule today.
-5. **Only one function in the ROM needs this.** Of the 45 indexed or register
-   jumps in mapped CPU code, `80028FA4` is the only one through writable
-   data. See [Inventory](#inventory).
+5. **One writable-data dispatch identified.** Of the 45 non-return jumps in
+   mapped CPU code, `80028FA4` is the only dispatch through writable data
+   that the audited stock inventory identifies. The inventory uses the
+   bounded local decoder below, so it is not proof that no other layout or
+   code shape could need this rule. See [Inventory](#inventory).
 
 ## Implementation
 
@@ -133,8 +135,9 @@ reports any `sltiu/sltu/slt` in the window and is informational only.
 
 ### Diagnostics
 
-`label_dispatch.py` and `workbench.py check` keep three kinds of failure
-apart:
+`label_dispatch.py` and `workbench.py check` share these exit statuses, so
+a caller can tell a refused placement or an invalid trial from a viable
+near-match:
 
 | Exit | Kind | Meaning |
 |---:|---|---|
@@ -157,7 +160,7 @@ container with the pinned toolchain (`make setup`), the original ROM
 | `cmp config/census.json build/census.json` | identical |
 | `progress_dashboard.py --check` | passed |
 | `label_vectors.py check` | 1 row verified |
-| `make test` (media-free) | 274 run, 0 failed, 0 skipped (237 at the last receipt, +6 Delta, +31 here) |
+| `make test` (media-free) | 275 run, 0 failed, 0 skipped (237 at the last receipt, +6 Delta, +32 here) |
 | Trial, `label_dispatch.py` and `workbench.py check` | placement ok; 242 edits; slots 2 exact, 23 shifted, 0 unaligned |
 | Trial with `--debug` | same |
 | Trial on `main` before this change | refused: "trial requires a data placement rule" |
@@ -183,10 +186,15 @@ data:
 * **Decoder.** Stock and hoisted forms decode. Return jumps, pointer loads,
   a missing `lui`, intervening `ld`, `mfc1`, `daddiu` or unknown words, and a
   branch into the chain are refused.
-* **Classification.** A compile error and a unit without a vector are trial
-  errors. An uncataloged owner is an infrastructure error.
+* **Classification.** In `label_dispatch.run_trial`, a compile error and a
+  unit without a vector are trial errors and an uncataloged owner is an
+  infrastructure error. A CLI-level test runs `workbench.py check` on a
+  synthetic image and checks exit 0 (exact, verified), 1 (residue), 2 (owner
+  extent or placement refused) and 3 (invalid C, extra data word, no vector).
 * **Ownership.** `claim_data` refuses overlapping rebuilt intervals.
 
+Mark's review of `f849c42` found that `workbench.py check` exited 1 for every
+refusal. It now returns the documented statuses, covered by the CLI test.
 An independent audit of the change, run in a separate copy, found no
 production regression. It reported the zero-padding gap, the
 infrastructure/trial misclassification, incomplete write decoding, untied
@@ -206,7 +214,9 @@ above.
 | `.rodata`, uncataloged | 3 | `8008DE8C` (owner `8008DC30`, SDK range), `80095958` (owner `80095900`, 84-word run, census hoisted bound) and `8009601C` (exception dispatch, byte-indexed). Deliberate switch-catalog exclusions |
 | register jump | 2 | `80095DD8` (`jr k0`, exception vector), `800963F8` (`jr $18`) |
 
-No other unresolved function needs `.data` label vectors in this ROM. Two
+No other writable-data dispatch was identified in this stock inventory. The
+decoder is local and bounded (see [Dispatch decoder](#dispatch-decoder)), so
+this is a finding about the audited code shapes, not a proof. Two
 cataloged switches still have no C owner (`80030584` in `800304C0`,
 `8005EFE4` in `8005EF5C`); they use the existing `.rodata` rule and are
 outside this operation's scope. The scanner reruns on any new layout and will
