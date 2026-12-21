@@ -118,3 +118,34 @@ run. These are synthetic pool limits. The tests establish neither
 hardware low-page behavior nor exhaustion during ordinary play.
 80060A3C remains outside accepted C. Failure affects an actor used for
 further construction, beyond the [limited store cases](omega12-low-access.md).
+
+## Isolating a live resource owner
+
+Run `python3 tools/trace_inventory_companion.py "$ROM"` alongside the
+[original isolation control](omega10-isolation.md). The new test
+replaces one of the 32 synthetic sleepers with the class 0x100 helper
+at 80060A3C, with the selector and animation from file 87 above. This
+is an injected launch. The other 31 controllers still include a synthetic
+player, and inventory inputs and delivery order are supplied. The palette
+cache reset is enabled here. The hardware and presentation substitutions
+from the original test still apply. This **does not** reproduce the late
+callback using normal inputs or show a nested quit during a real move.
+
+* **Release before drain.** Rejoining restores the effect on its two-tick
+  wait with the cursor four words into the selected stream. After eight
+  further passes the two temporary actors have gone, the source is listed,
+  and the helper has released the texture once and returned to the pool.
+* **Release after drain.** The same controller is still on the inaccessible
+  saved chain with the cursor three words into the stream at 800144E8.
+  Its +6E0 and +714 still point to the two temporary actors. Both already
+  belong to the rebuilt free chain. The texture is busy and the palette
+  active. Resume with only the two presentation calls supplied. Four
+  dispatcher visits after the first title wait, immediately before
+  80014308, the texture is free and the palette inactive. The cache count
+  is still one. The saved chain has not changed. No local texture release
+  occurred. The probe stops before title package loading.
+
+This is the converse of the [Temple transition](omega13-stages.md).
+A free backing slot with a residual cache count and a cleared cache with
+a busy slot are both possible at different boundaries. Query both tables,
+the actor chain and the controller generation before attributing a leak.

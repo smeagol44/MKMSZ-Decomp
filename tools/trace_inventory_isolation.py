@@ -32,12 +32,24 @@ def chain(p, root):
     return nodes
 
 
-def exercise(rom, late):
-    p = Probe(rom)
-    p.run(0x800145D8, stubs=STUBS)
-    p.run(0x80028280)
-    # Synthetic sleepers. Only one needs to satisfy the inventory gate.
-    for _ in range(32):
+def exercise(rom, late, *, participant=None):
+    if participant is None:
+        p = Probe(rom)
+        stubs = STUBS
+        p.run(0x800145D8, stubs=stubs)
+        p.run(0x80028280)
+        sleepers = 32
+    else:
+        # A prepared controller with live resources. Run the real
+        # palette cache reset if requested anywhere on this route.
+        p = participant
+        stubs = STUBS.copy()
+        del stubs[0x8001C4E8]
+        require(chain(p, SENTINEL) == [POOL], "one prepared controller")
+        p.run(0x800145D8, stubs=stubs)
+        sleepers = 31
+    # One synthetic sleeper satisfies the inventory gate.
+    for _ in range(sleepers):
         player = p.run(0x8002830C, args=(0x15, RETURN))[0]
         p.put(player + 0x6DA, 5000, 2)
     prior = chain(p, SENTINEL)
@@ -68,13 +80,13 @@ def exercise(rom, late):
         tick()
         tick()
         p.put(0x802C1950, buttons, 2)
-        p.run(0x800019F0, stubs=STUBS)
+        p.run(0x800019F0, stubs=stubs)
 
     def drain():
         p.run(0x800130F8, end=0x800131A4)
 
     def dispatch(end=RETURN):
-        p.run(DISPATCH, end=end, stubs=STUBS, count=100000)
+        p.run(DISPATCH, end=end, stubs=stubs, count=200000)
 
     def frame(buttons, end=RETURN):
         read(buttons)

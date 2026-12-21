@@ -115,7 +115,7 @@ def compare_copy(p, z):
             "mirror payload and preserved link")
 
 
-def ice_helper(rom, bank, interrupt):
+def ice_fixture(rom, bank):
     # Start at the child entry with the selector and delay from 8004AB84.
     # Leave the supplied source actor on the active list throughout.
     p = prepare(rom, 10, 0x80060A3C)
@@ -127,6 +127,11 @@ def ice_helper(rom, bank, interrupt):
     p.put(POOL + 0x688, 0xF0)
     p.put(TICKS, 2)
     p.put(0x802C0FA4, 0x20000)
+    return p
+
+
+def ice_helper(rom, bank, interrupt):
+    p = ice_fixture(rom, bank)
     frames, releases = [], []
     stream = BANK + p.get(BANK + 0xFA0)
 
