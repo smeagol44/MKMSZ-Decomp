@@ -88,9 +88,11 @@ class CadenceLog(unittest.TestCase):
 
     def test_movement_law(self):
         rows = [row(frame=i, extra=i % 2, vx=0x30000, x=(i // 2) * 0x900) for i in range(20)]
-        self.assertEqual(trace.movement(rows), (8, 0))
+        self.assertEqual(trace.movement(rows), (8, 0, 0))
         rows[10]["x"] += 0x4000
-        self.assertEqual(trace.movement(rows)[1], 2)
+        self.assertEqual(trace.movement(rows), (6, 0, 2))
+        rows[10]["x"] -= 0x4900             # not moved yet when sampled, then a double move
+        self.assertEqual(trace.movement(rows), (6, 2, 0))
 
     def test_demo_comparison(self):
         a = {i: row(x=i * 100) for i in range(1, 50)}

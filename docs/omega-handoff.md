@@ -45,23 +45,21 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 
 ### Last handoff · Sigma, after Omega XIII
 
-[Sigma](sigma.md) was semantic only. It started at `18f88d0` (after #156)
-and added no bytes. It classified all 266 functions of the resident enemy
-decision engine (`80003B54`–`8000D080`) and the shared random generator.
-Its ledger has 257 new rows and 52 renames. Its probes are in
-`tools/sigma_engine.py`. Check its PR against `main` and compare
-[semantic history](../tracker/records/semantic-history.tsv) after a squash.
+[Sigma](sigma.md) (#158) was semantic only. It classified all 266
+functions of the resident enemy decision engine (`80003B54`–`8000D080`) and
+the shared random generator. Its probes are in `tools/sigma_engine.py`.
 [XIII](omega13.md) remains the last matching campaign. Its production
 checkpoint is `2027556`. Review #155 accepted XII's N64 access sites
 individually. Read Mark's decision for each new site before treating it as a precedent.
 
-**PS1 research (Prism I).** [Prism I](prism1.md) changed no N64 input.
-Both executables share the scheduler arithmetic, frame pacing rules and
-animation players, so N64 timing findings can be checked on PS1 with
-`tools/prism_timing.py` instead of assumed. Pairings with scope and limits
-are in [the ledger](../ps1/prism1/correspondences.tsv). Its roadmap starts
-with runtime cadence traces, because live cadence and gameplay
-equivalence are unverified.
+**PS1 research.** [Prism I](prism1.md) and [Prism II](prism2.md) changed
+no N64 input. Both executables share scheduler arithmetic, movement, jumps,
+camera steps and the enemy decision tables, so check an N64 timing claim on
+PS1 with `tools/prism_timing.py` or `tools/prism_motion.py` instead of
+assuming it. Slowdown changes outcomes: waits scale with retraces, movement
+does not. Restart point: run [the owner tests](prism2-runtime.md), because
+there is no PS1 or console cadence yet, then pair contact (`8002BA04`).
+Headless emulator use was allowed for Prism II only.
 
 **Sigma inputs for XIV.** `8002BADC` has only two direct callers, both
 in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact

@@ -55,16 +55,28 @@ def periods(rows):
 
 
 def movement(rows):
-    """(moves that equal the draw-pass law, other moves) of the player along x."""
+    """(moves that equal the draw-pass law, moves sampled mid-loop, other moves) along x.
+
+    A sample between a dispatch and its draw pass shows no move, then a double one."""
     seen = [rows[i] for i in dispatches(rows)]
-    law = other = 0
+    steps = []
     for a, b in zip(seen, seen[1:]):
         if a["vx"] == b["vx"] and b["draw"]:      # velocity steady across the pass
-            if abs(b["x"] - a["x"] - integrate(b["vx"])) <= 6:
-                law += 1
-            else:
-                other += 1
-    return law, other
+            steps.append((b["x"] - a["x"], integrate(b["vx"])))
+        else:
+            steps.append(None)
+    law = split = other = 0
+    late = False                                  # the previous pass was not visible yet
+    for step in steps:
+        moved, want = step or (0, 0)
+        if late and abs(moved - 2 * want) <= 12:
+            split, other, late = split + 2, other - 1, False
+            continue
+        late = step is not None and bool(want) and moved == 0
+        if step is not None:
+            matches = abs(moved - want) <= 6
+            law, other = law + matches, other + (not matches)
+    return law, split, other
 
 
 def demo(rows, stage):
@@ -97,10 +109,11 @@ def main():
         for path, rows in logs:
             print(f"{path}: {len(rows)} retraces")
             for (state, stage, playing, mode), part in segments(rows):
-                law, other = movement(part)
+                law, split, other = movement(part)
                 print(f"  state {state:#04x} stage {stage} demo {playing} mode {mode}: "
                       f"{len(part)} retraces, retraces per dispatch "
-                      f"{dict(sorted(periods(part).items()))}, moves by the law {law}, other {other}")
+                      f"{dict(sorted(periods(part).items()))}, moves by the law {law}, "
+                      f"sampled mid-loop {split}, other {other}")
         return
     tapes = [(path, demo(rows, args.demo)) for path, rows in logs]
     for path, tape in tapes:

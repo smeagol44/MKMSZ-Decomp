@@ -34,6 +34,10 @@ Evidence labels in this report:
 
 Nothing here is runtime-confirmed. No emulator or console was used.
 
+**Later work:** [Prism II](prism2.md) decodes the PS1 textures and palettes,
+compares the camera, pairs the enemy decision tables, and resolves the Bridge
+differences to records.
+
 ## Reproduce
 
 Use the research environment (`requirements-research.txt`). Inputs are the
