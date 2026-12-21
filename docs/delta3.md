@@ -13,22 +13,29 @@ is [Operation Delta II](https://github.com/smeagol44/MKMSZ-Decomp/pull/153)
    now links to 8,480/8,480 bytes with **44 normalized instruction edits**,
    down from 167 (8,432 bytes) on the Delta I trial. Raw edits fell from 242
    to 95; most of the raw count is now one-word branch drift. The new
-   [norm_diff.py](../tools/norm_diff.py) gives the normalized count.
+   [norm_diff.py](../tools/norm_diff.py) gives the normalized count. It
+   drops internal branch target identities, so it is a target-agnostic search
+   metric, not proof that the remaining control flow matches.
 2. **The remaining 44 edits come from three GCC mechanisms, each traced to the
    2.7.2 source.** They are a copy that combine kept at the facing-flip test,
    the register order local-alloc picks for a call result compared with a
    constant, and the scheduling of one distance store. Each has a reproduction
    below. None was closed. The statement shape that causes them is still
    unknown.
-3. **No unrecognized writer reaches the selector in the stock code.** The
-   new [dispatch_alias.py](../tools/dispatch_alias.py) disassembles all
-   202,871 code words of the ROM. It finds 37 stores that can reach
-   `Controller+0x6DC`, all `sh` at 0x6DC, and every one is a site of the
-   direct census. No store of another width overlaps the field, no pointer
-   into the record tail is used as a memory base, and no absolute pool
-   address lands on a selector. This is static evidence. It closes the textual
-   gap Mark asked to be scoped, but not the run-time cases listed under
-   [What is still open](#what-is-still-open).
+3. **The 37 direct-offset selector stores all match the census.** The new
+   [dispatch_alias.py](../tools/dispatch_alias.py) disassembles all
+   202,871 code words of the ROM. Among stores with an immediate offset, it
+   finds 37 that can reach `Controller+0x6DC`. All are `sh` at 0x6DC, and
+   per source unit they match the direct census. Several scoped checks found
+   nothing:
+   * no store of another width overlaps the field;
+   * no adder that forms +0x6D0..+0x6DD feeds a memory base;
+   * no absolute pool address lands on a selector.
+
+   This is positive evidence about the recognized forms only. It is **not** a
+   complete writer set, and it does not establish a stale-state invariant. A
+   register-computed pointer followed by `sh ...,0(ptr)`, a record copy or a
+   changed map would not be seen (see [What is still open](#what-is-still-open)).
 4. **Delta II is sufficient for placement.** Run on PR 153's head with this
    trial, the production path places the text at 80028F3C and the vector at
    8009FA18. It reports "placement ok", 2 slots exact, 23 shifted by one
@@ -49,6 +56,9 @@ python3 tools/dispatch_alias.py --rom "$ROM"
 PYTHONPATH=tools python3 -m unittest tests/test_delta3.py
 ```
 
+`dispatch_alias.py` gives the same counts with `make asm` listings (C functions
+listed as instructions) and with `make mixed` listings (C functions as
+`.incbin`): each store is classified once, as C when a manifest row owns it.
 `norm_diff.py` exits 0 only on an exact, same-length match. `dispatch_alias.py`
 exits 2 if a listing, symbol file or code range is missing and 1 if a check
 fails.
@@ -164,41 +174,46 @@ the order:
 
 ## Selector contracts
 
-### Every stock store at the selector is a census site
+### Direct-offset stores at the selector
 
 `dispatch_alias.py` takes every function range in `config/functions.tsv`
 and every instruction in the `build/*.s` listings, then reads the words
 from the ROM. That covers 202,871 words in the global region and eight
-overlays. It matches on what the instructions do, not on the source text:
+overlays. It matches instruction forms (opcode, width and immediate offset)
+in listing order, not effective destinations:
 
 | Check | Result |
 |---|---|
 | Stores of any width whose bytes can reach +0x6DC..+0x6DD (`sb sh sw sd swl swr sdl sdr swc1 sdc1 sc scd`; unaligned forms checked conservatively) | 37, all `sh` at 0x6DC |
-| Those 37 matched to the direct census | 34 in 25 C units for 35 C sites (`segment_wp_80053a98` compiles its two stores, 0x14 and 0x15, into one), plus the 3 assembly stores at 80028F94, Earth 802EF684 and Fortress 802EED58. No unit has more stores than census sites |
+| Those 37 matched to the direct census (by count per source unit, and by address for assembly) | 34 in 25 C units for 35 C sites (`segment_wp_80053a98` compiles its two stores, 0x14 and 0x15, into one), plus the 3 assembly stores at 80028F94, Earth 802EF684 and Fortress 802EED58. No unit has more stores than census sites |
 | `addiu/addi/daddiu/ori` forming +0x6D0..+0x6DD | 3, all Fortress `fortress_run_three_encounters` (802EFF5C, 802EFFA8, 802F0004), adding 0x6D6 to a coordinate loaded by `lh`, then compared with `slt`. None is used as a load or store base |
 | Absolute addresses inside the controller pool (800EED80, 65 records × 0x720) | 2, the links written by `controller_pool_init` at offset 0 |
 | Immediates equal to the record stride 0x720 | 3, in the stage-start functions 8000E0E0, 8000E800 and 80011070. Each is stored to the stack word at `0x18($sp)`, which the next instruction pair overwrites with 0x118. None addresses the pool |
 | `&...request` or literal 0x6DC/0x6DD in `src/*.c` | none |
 
-So in the stock code the only instructions that write the selector are the
-direct stores, and each stores a constant 0–22, `map[id]` from input history
-or 0. The direct census already showed that every reachable map entry is
-below 25.
+Every recognized direct-offset store writes a constant 0–22, `map[id]` from
+input history or 0. The direct census already showed that every reachable
+map entry is below 25. The scan doesn't follow register values, so it can't
+rule out a store through a pointer computed at run time, a block copy over a
+record or a write to a map. The 37 stores are the recognized writers, not a
+proven complete set.
 
 ### Replacement and restart
 
-Combined with the facts that `controller_clone_alloc` writes 0 to every new
-record and `fighter_start_dispatch` writes 0 before its resume, this gives
-a static invariant: **every write the stock code makes to any record's
-+0x6DC is in 0–24**. It holds whichever record a write lands in. A stale
-or replaced `g_player_controller` can deliver a value to the wrong record,
-but not a value outside the vector. So stale pointers and controller
-replacement affect which record the dispatcher acts on, not whether the
-unguarded jump stays inside the vector.
+`controller_clone_alloc` writes 0 to every new record, and
+`fighter_start_dispatch` writes 0 before its resume. Together with the
+recognized stores, this supports a **conditional reading**, not an
+invariant: *if* the recognized stores were the only writers, every value
+written to a record's +0x6DC would be in 0–24, whichever record a write
+lands in. Under that condition a stale or replaced `g_player_controller`
+would affect which record receives a request, not whether the unguarded
+jump stays inside the vector. The condition itself is unproven.
 
 Nine of the 39 references to 80028F3C re-enter the dispatcher without
 writing the selector in the same function. Each inherits whatever the
-record holds:
+record holds. A same-function store is a textual test; its absence
+doesn't establish what value the record carries at run time.
+
 
 | Site | Function | Source |
 |---|---|---|
@@ -208,17 +223,18 @@ record holds:
 | fire 802EFD78, 802EFF70, 802F00E4, 802F0258 | 802EFB68 | [fire_contact.c](../src/fire_contact.c) |
 | wind 802EDC38 | 802EDA98 | [wind_wp_802eda98.c](../src/wind_wp_802eda98.c) |
 
-Under the invariant the inherited value is 0, left by the dispatcher's own
-clear, or a request still pending from an in-range producer. A request
+Under the conditional reading, the inherited value would be 0, left by the
+dispatcher's own clear, or a request still pending from an in-range producer.
+That has not been observed. A request
 pending on one of these paths would run on re-entry if the gate is clear and
 held mode is off. That is stock behaviour, and the match preserves it. No run
 has observed such a case.
 
 ### What is still open
 
-* **Run-time addresses.** A record address plus a computed offset, block
-  copies with a run-time length and DMA into the pool are invisible to a scan
-  of immediates. The pool is resident (800EED80–8010C120), below the overlay
+* **Run-time addresses.** A register-computed pointer followed by
+  `sh ...,0(ptr)`, a record address plus a computed offset, block copies
+  and DMA into the pool are invisible to a scan of immediates. The pool is resident (800EED80–8010C120), below the overlay
   window at 802ECE30. No transfer into it is known, but none was traced.
 * **Stack overflow.** Controller stacks grow down from +0x628 (+0x620 after a
   restart). Reaching the previous record's selector needs 0x66C bytes
@@ -228,8 +244,8 @@ has observed such a case.
 * **Maps changed at run time.** The six maps are resident `.data`. No stores
   to them were looked for here.
 * **Runtime confirmation.** As in Delta I, a watch on +0x6DC and both map
-  pointers in a running image across replacement and restart would turn the
-  static invariant into an observation. No emulator core is available in this
+  pointers in a running image across replacement and restart would test the
+  conditional reading. No emulator core is available in this
   container.
 
 ## Delta II assessment
@@ -255,10 +271,10 @@ The rule needs nothing more. This branch doesn't touch PR 153's files
 
 ## Production admission
 
-Not admissible. The text is 44 edits from exact, and the selector contract
-is static only. Mark set the standard in Delta I: claims are scoped to what
-was scanned. The invariant above is scoped to instructions in the stock
-code.
+Not admissible. The text is 44 edits from exact. Promotion also stays
+conditional on the remaining selector evidence, not on byte identity alone:
+computed and copied writes, map changes and the value inherited at the nine
+re-entries listed above.
 
 ## Next steps
 

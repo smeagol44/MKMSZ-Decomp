@@ -8,7 +8,10 @@ import unittest
 from pathlib import Path
 
 import native
-from dispatch_alias import ENTRY, POOL, STRIDE, check, scan
+from unittest.mock import patch
+
+import dispatch_alias
+from dispatch_alias import ENTRY, POOL, STRIDE, check, reconcile, scan
 from norm_diff import compare
 
 # Shape of the 80028F3C fall loop: a guarded arm that leaves the loop, a
@@ -147,6 +150,35 @@ class WriterScanTest(unittest.TestCase):
         bad = " ".join(check(report))
         for text in ("2 ROM stores", "not in the direct census", "has no ROM store"):
             self.assertIn(text, bad)
+
+
+class ReconcileTest(unittest.TestCase):
+    """A full `make asm` listing also contains matched C functions; each
+    store must be counted once, as C when a manifest row owns it."""
+
+    def test_categories_are_disjoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "config").mkdir()
+            (root / "config" / "functions.tsv").write_text(
+                "start\tend\tunit\tname\tstatus\tcompiler\tscope\n"
+                "80001000\t80001010\tunit_a\tf\tmatch\tgcc\tglobal\n")
+            report = scan(words(i_type(SH, 4, 2, 0x6DC), nop_word(), nop_word(), nop_word(),
+                                i_type(SH, 4, 0, 0x6DC)))
+            listing = [dict(unit="global.s", pc=0x80001000), dict(unit="global.s", pc=0x80001010)]
+            sites = [dict(where="src/unit_a.c:3", text="0", value=0)]
+            with patch.object(dispatch_alias, "asm_census", return_value=(listing, [], [])), \
+                    patch.object(dispatch_alias, "c_census", return_value=(sites, [], [])):
+                rec = reconcile(report, root, ["global"])
+        self.assertEqual((rec["c_stores"], rec["asm_stores"], rec["unmatched"], rec["total"]), (1, 1, [], 2))
+        report.update(words=5, c_text=[], reconcile=rec)
+        self.assertEqual(check(report), [])
+        report["reconcile"] = dict(rec, asm_stores=2)
+        self.assertTrue(any("don't add up" in b for b in check(report)))
+
+
+def nop_word():
+    return 0
 
 
 class NormDiffTest(unittest.TestCase):

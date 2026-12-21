@@ -1,5 +1,5 @@
-"""Whole-ROM scan for writers of the 80028F3C selector that the direct census
-(tools/dispatch_contract.py) does not see.
+"""Whole-ROM scan of recognized store forms that reach the 80028F3C selector,
+beyond the textual census of tools/dispatch_contract.py.
 
     python3 tools/dispatch_alias.py --rom ROM [--json]
 
@@ -23,7 +23,9 @@ code range can't be read from the ROM. Status 1 means a check failed: an
 overlapping store that is not one of the census's direct `sh` stores, a
 pointer formed into the record tail, or a pool address at the selector.
 
-Scope: this is still static. A pointer formed elsewhere and offset at run
+Scope: a pass is positive evidence about the recognized instruction forms
+(immediate offsets, in listing order), not a complete set of writers and
+not a stale-state invariant. This is still static. A pointer formed elsewhere and offset at run
 time (for example a record address plus a computed index), block copies with
 a runtime length and DMA into the pool are not visible to it. The geometry
 section says how far a controller stack must overflow to reach the previous
@@ -239,19 +241,22 @@ def reconcile(report, root=ROOT, units=None):
         name = s["where"].split(":")[0].rsplit("/", 1)[-1][:-2]
         sites[name] = sites.get(name, 0) + 1
     asm_pcs = {(st["unit"][:-2], st["pc"]) for st in asm_census(root, units)[0]}
-    stores, unmatched = {}, []
+    # Each store is classified exactly once: matched C first (a full `make asm`
+    # listing also holds C functions), then assembly, then unmatched.
+    stores, asm, unmatched = {}, 0, []
     for s in report["overlap"]:
         unit = owner(rows.get(s["unit"], []), s["pc"])
-        if unit is None:
-            if (s["unit"], s["pc"]) not in asm_pcs:
-                unmatched.append(f"{s['unit']} {s['pc']:08X}")
-            continue
-        stores[unit] = stores.get(unit, 0) + 1
+        if unit is not None:
+            stores[unit] = stores.get(unit, 0) + 1
+        elif (s["unit"], s["pc"]) in asm_pcs:
+            asm += 1
+        else:
+            unmatched.append(f"{s['unit']} {s['pc']:08X}")
     extra = {u: (n, sites.get(u, 0)) for u, n in stores.items() if n > sites.get(u, 0)}
     merged = {u: (n, sites[u]) for u, n in stores.items() if n < sites.get(u, 0)}
     missing = sorted(u for u in sites if u not in stores)
     return dict(c_units=len(stores), c_stores=sum(stores.values()), census_sites=sum(sites.values()),
-                asm_stores=sum(1 for s in report["overlap"] if (s["unit"], s["pc"]) in asm_pcs),
+                asm_stores=asm, total=len(report["overlap"]),
                 extra=extra, merged=merged, missing=missing, unmatched=unmatched)
 
 
@@ -277,6 +282,10 @@ def check(report):
             bad.append(f"assembly store {w} is not in the direct census")
         for u in rec["missing"]:
             bad.append(f"census site in {u} has no ROM store")
+        parts = rec.get("c_stores", 0) + rec.get("asm_stores", 0) + len(rec["unmatched"])
+        if parts != rec.get("total", len(report["overlap"])) or rec.get("total", 0) != len(report["overlap"]):
+            bad.append(f"store categories don't add up: {rec.get('c_stores')} C + {rec.get('asm_stores')} "
+                       f"assembly + {len(rec['unmatched'])} unmatched != {len(report['overlap'])}")
     for h in report["c_text"]:
         bad.append(f"C text {h['where']}: {h['text']}")
     return bad

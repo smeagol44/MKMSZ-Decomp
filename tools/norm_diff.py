@@ -1,4 +1,4 @@
-"""Instruction edit count that ignores branch-offset drift.
+"""Target-agnostic instruction edit count, a search metric for large trials.
 
     python3 tools/norm_diff.py ROM ELF [--scope global] [--name func_80028F3C]
         [--start 80028F3C] [--end 8002B05C] [--hunks] [--context 3]
@@ -9,9 +9,12 @@ reports edits that are only offset drift. This tool disassembles the stock
 function and the trial symbol, replaces each branch or jump target with the
 index of the instruction it reaches on its own side, drops those indices,
 and counts the insert/delete/replace operations of a sequence alignment.
-What remains are real instruction differences: opcode, register, immediate
-or order. ELF is any linked trial with the symbol (label_dispatch.py writes
-one into its --dir).
+What remains are differences in opcode, register, immediate or order.
+Dropping the indices also hides where internal branches go, not only
+offsets that drifted: a branch to the wrong label compares equal. Treat the
+count as a search metric, not as proof that control flow matches. Only a
+zero raw diff proves that. ELF is any linked trial with the symbol
+(label_dispatch.py writes one into its --dir).
 """
 import argparse
 import difflib
