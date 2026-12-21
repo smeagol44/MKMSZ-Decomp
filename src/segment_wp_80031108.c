@@ -1,8 +1,9 @@
 #include "actors.h"
+#include "paired_animation.h"
 extern void controller_wait(int ticks);
-extern u16 func_800318E4(void);
-void func_80031108(int delay)
+
+void animation_play_paired_phase(int delay)
 {
-    while ((func_800318E4() & 3) != 2)
+    while ((animation_step_pair() & 3) != 2)
         controller_wait((u16)delay);
 }

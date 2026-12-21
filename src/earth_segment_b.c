@@ -20,7 +20,7 @@ void earth_rope_hit_reaction(void)
     func_80057980();
     /* The rope must already have its companion. Stock code performs an
      * unconditional write through this pointer after the hit reaction. */
-    companion = g_current_controller->field650;
+    companion = g_current_controller->companion;
     companion->flags |= 0x20;
     animation_select_stream(0U, 0x30);
     animation_advance((byte *) player_actor);

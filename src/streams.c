@@ -1,4 +1,5 @@
 #include "animation_frames.h"
+#include "paired_animation.h"
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern int animation_advance(byte *);
@@ -43,8 +44,8 @@ void func_80031C7C(void)
     animation_play_phase(2);
 }
 
-void func_8005BC54(u16 ticks)
+void animation_play_throw_start(u16 ticks)
 {
-    animation_select_stream(ANIMATION_PRIMARY, 35);
+    animation_select_stream(ANIMATION_PRIMARY, THROW_START_SLOT);
     animation_play_phase(ticks);
 }

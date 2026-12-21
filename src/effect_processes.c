@@ -60,7 +60,7 @@ void func_8004B1D0(void)
 extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
-extern void func_80031394(Actor *, Actor *), func_80034740(Actor *);
+extern void actor_align_animation_helper(Actor *, Actor *), func_80034740(Actor *);
 extern void func_80059BEC(void), func_80059C80(int);
 extern int func_80059D6C(void);
 extern int field_800B8CE0;
@@ -78,7 +78,7 @@ void func_800598BC(void)
     animation_select_stream(0, 0);
     actor_from_selector((u32 *)base, 0, base, 1);
     copy = g_current_controller->actor;
-    func_80031394(g_player_controller->actor, copy);
+    actor_align_animation_helper(g_player_controller->actor, copy);
     copy->z = g_player_controller->actor->z;
     copy->render = g_player_controller->actor->render;
     copy->field78 = g_player_controller->actor->field78;

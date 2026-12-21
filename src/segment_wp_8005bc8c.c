@@ -1,12 +1,12 @@
 #include "action_calls.h"
+#include "paired_animation.h"
 extern void actor_remove_attachments(void), func_80034658(void), func_80032D28(void);
-extern void func_8005BB84(short);
-extern byte *func_8005BF44(int, short);
+
 extern short field_802ECCC8;
 extern short field_800C11B4;
 extern short field_802E83E0;
 extern short field_800A15B8[];
-void func_8005BC8C(Actor *a)
+void throw_prepare_ground_pair(Actor *a)
 {
     Controller *saved, *c;
     func_80032880(a);
@@ -15,11 +15,11 @@ void func_8005BC8C(Actor *a)
     func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
     field_802E83E0 = 0x300;
     if (field_802C194C != g_player_controller)
-        g_current_controller->args[7] = (u32)func_8005BF44(0, 0x26);
+        g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, 0x26);
     else
-        g_current_controller->args[7] = (u32)func_8005BF44(1, field_800A15B8[a->field78]);
+        g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, field_800A15B8[a->field78]);
     g_current_controller->args[6] = (u32)field_802C194C->actor;
-    animation_select_stream(0, 0x23);
+    animation_select_stream(0, THROW_START_SLOT);
     actor_remove_attachments();
     saved = g_current_controller;
     c = field_802C194C;
@@ -36,5 +36,5 @@ void func_8005BC8C(Actor *a)
     g_current_controller->field63C = saved->actor;
     g_current_controller = saved;
     field_800BF308 = 1;
-    func_8005BB84(0x504);
+    throw_hold_partner(ACTION_HELD);
 }

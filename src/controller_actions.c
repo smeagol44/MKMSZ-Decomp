@@ -1,4 +1,5 @@
 #include "actors.h"
+#include "paired_animation.h"
 
 extern void controller_wait(int), animation_play_phase(u16), animation_select_second_phase(int);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
@@ -7,7 +8,7 @@ extern void func_80031EF0(Actor *), func_80053028(int, int, int, int);
 extern void func_80032734(Controller *, Actor *, int), func_80053A4C(int, int);
 extern void func_80054038(void), func_8005480C(u16, u16);
 extern void animation_step_secondary_at_word(u16, short), func_800328FC(Actor *);
-extern void func_800320A4(void), func_8005BEA0(int, int);
+extern void func_800320A4(void);
 extern int func_80055FBC(void), func_80067754(void);
 extern u32 field_802E7230, field_802C0CE8;
 
@@ -80,10 +81,12 @@ void func_8005AAE4(void)
     func_800320A4();
 }
 
-void func_8005BB30(int value)
+/* Installing a fresh entry replaces the held coroutine, including its
+ * stack. Give the release entry the cursor advanced on its behalf. */
+void throw_release_partner(Process release)
 {
     Controller *c;
-    func_8005BEA0(0, value);
+    actor_restart_linked_action(0, release);
     c = g_current_controller;
     c->field640->field6B2 = 1;
     c->actor->flags &= ~0x100;

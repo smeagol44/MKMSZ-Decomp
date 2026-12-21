@@ -146,7 +146,7 @@ global	8004DBF0	established	Collision	docs/omega-separation.md	Tests player sepa
 global	8004DFF0	established	Collision	docs/omega-separation.md	Writes top and bottom pixel bounds to argument words four and five after the two sentinel stores.	-
 global	8004E058	established	Collision	docs/omega-separation.md	Writes absolute Y and X gaps after shifting each position separately, narrowing both results to signed halfwords.	-
 global	8005480C	partial	Animation	src/motion.c	Replays the saved phase of primary slot 30 in a countdown loop.	The source of the repeat count and the zero-count case need caller review.
-global	8005BC54	partial	Animation	src/streams.c	Plays primary slot 35 using the supplied delay.	Slot-specific action identity remains uncertain.
+global	8005BC54	established	Animation	docs/omega13-animation.md	Plays the initial primary slot 35 phase at the supplied delay before paired throw poses.	The caller decides what follows the first phase.
 global	8005BE14	partial	Actor lifecycle	src/actor_pair.c	Saves a paired animation pointer, selects a secondary stream and sets the separation delay to 48.	The complete interaction and paired controller preconditions need further review.
 global	8005EDF4	established	Process scheduling	docs/omega11-actors.md	Owns the effect animation and both handles. Removes its actor, releases texture and palette, clears +708 for followers and delays exit six ticks.	Requires the linked actor and owned resource handles supplied by a successful fresh request.
 global	800625BC	established	Actor motion	src/actor_fields.c	Adds the step word to the current actor's vertical phase with unsigned wrap.	-

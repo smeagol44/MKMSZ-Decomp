@@ -11,12 +11,12 @@ void animation_set_period_six(void)
     ANIMATION_PERIOD(g_current_controller) = 6;
 }
 
-void func_800302C0(void)
+void animation_stage_linked_actor(void)
 {
     g_current_controller->args[6] = (u32)g_current_controller->field63C;
 }
 
-void func_800302D4(void)
+void animation_stage_attachment(void)
 {
     g_current_controller->args[6] = (u32)g_current_controller->field648;
 }

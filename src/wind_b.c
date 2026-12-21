@@ -3,7 +3,7 @@
 extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern int func_80015F80(int);
-extern void func_8002B74C(void), func_8002B874(void), animation_skip_phase(void), animation_seek_before_terminator(void);
+extern void func_8002B74C(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_802F40B4(int, int), func_802F4128(int, int);
@@ -243,7 +243,7 @@ void func_802F4578(int unused, int floor)
     func_802F360C(a);
     animation_select_stream(1, 1);
     state = 0x4000;
-    func_8002B874();
+    actor_prioritize_current_draw();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     if (a->x < g_player_controller->actor->x)
         target_x = g_player_controller->actor->x - 0x3C00;

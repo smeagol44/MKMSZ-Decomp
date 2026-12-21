@@ -5,7 +5,7 @@ extern u16 field_802ECD88;
 extern u16 func_8002BA04(int a, u16 b);
 extern void animation_seek_before_terminator(void);
 extern void actor_apply_local_displacement(byte *, int, int);
-extern void func_80031394(Actor *src, Actor *dst);
+extern void actor_align_animation_helper(Actor *src, Actor *dst);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 
 void func_8003CFF4(void)
@@ -33,7 +33,7 @@ void func_8003CFF4(void)
             animation_seek_before_terminator();
             animation_advance((byte *)g_player_controller->actor);
             g_current_controller = controller;
-            func_80031394(actor, g_player_controller->actor);
+            actor_align_animation_helper(actor, g_player_controller->actor);
             g_player_controller->field6B2 = 1;
             actor_apply_local_displacement((byte *)g_player_controller->actor, 0x78, -0x10);
             g_current_controller = g_player_controller;

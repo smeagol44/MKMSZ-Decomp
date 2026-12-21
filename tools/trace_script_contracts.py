@@ -9,6 +9,8 @@ from unicorn import UC_ERR_WRITE_PROT, UC_HOOK_CODE, UC_PROT_READ, UcError
 from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_S1, UC_MIPS_REG_V0
 
 from engine_contracts import ARGS, CURRENT, FREE_ACTOR, OBJECT, PARENT, STACK, Probe, phys
+from engine_contracts import POOL, RETURN, STRIDE
+from trace_effect_ownership import CLONE, DISPATCH, fixture
 from layout import read_rom, require
 from trace_prison_intro import RESOURCE, payload, word
 
@@ -224,6 +226,65 @@ def allocation(rom, bank):
                         and p.get(CHILD + 0x64) & 0x2000, "reuse and Eye state")
 
 
+def throw_dispatch(rom, bank, victim_first, interrupt):
+    # Real dispatcher and context switches. Both actor banks use file 87
+    # for a controlled pairing, not an assertion about encounter selection.
+    p = fixture(rom)
+    p.cpu.mem_write(phys(RESOURCE), bank)
+    second = p.run(CLONE, args=(3, RETURN))[0]
+    require(second == POOL + STRIDE, "second controller")
+    caster, victim = (second, POOL) if victim_first else (POOL, second)
+    p.put(PLAYER, caster)
+    p.put(0x802E73DC, OBJECT)
+    p.put(0x802C194C, victim)
+    for c, a in ((caster, OBJECT), (victim, VICTIM)):
+        p.put(c + ACTOR, a)
+        p.put(c + STREAM, SCRIPT)
+        p.put(a + 0x98, RESOURCE)
+        p.put(a + 0x64, 2)
+        p.put(a + 0x7C, a + 0x108)
+    p.put(caster + 8, 0x8005B208)
+    p.put(caster + 0x6DA, 1, 2)
+    p.put(victim + 0x6DA, 900, 2)
+    p.put(victim + 0x6B4, 0x700)
+    stubs = {0x80064B00: 0, 0x80064FA4: 0, 0x80034658: 0}
+    holds, steps, releases = [], [], []
+    hold, release, neutral = 0x8005BBD8, 0x8005B8FC, 0x800328FC
+
+    def visit(cpu, pc, *_):
+        if pc == hold:
+            holds.append(tick)
+        elif pc == 0x800318E4:
+            steps.append((tick, p.get(caster+0x718)))
+        elif pc == 0x8005BB30:
+            releases.append((tick, p.reg(ARGS[0])))
+    for pc in (hold, 0x800318E4, 0x8005BB30):
+        p.cpu.hook_add(UC_HOOK_CODE, visit, begin=pc, end=pc)
+    for tick in range(41):
+        if interrupt and tick == 8:
+            p.put(caster+0x6AA, 0x505, 2)
+        stop = neutral if interrupt else release
+        if (interrupt and tick == 8) or (not interrupt and tick == 39 + victim_first):
+            p.run(DISPATCH, end=stop, stubs=stubs, count=160000)
+            break
+        p.run(DISPATCH, stubs=stubs, count=160000)
+        require(p.get(victim+0x718) == 0x504 and p.get(caster+0x714) == VICTIM
+                and p.get(caster+0x640) == victim and p.get(victim+0x640) == caster,
+                "pair links and token")
+        if tick < 39:
+            require(p.get(victim+STREAM) == SCRIPT, "restoration before release")
+    require(holds == [int(victim_first)] and p.get(CURRENT) == victim, "dispatch order")
+    if interrupt:
+        require(not releases and p.get(VICTIM+0x30) == 0x700
+                and p.get(victim+STREAM) == SCRIPT, "changed action ends hold")
+    else:
+        first = RESOURCE + word(bank, 38*4)
+        require(steps == list(zip((7, 15, 21, 27, 33, 39), range(first, first+72, 12)))
+                and releases == [(39, release)] and p.get(victim+0x6B2, 2) == 1
+                and p.get(victim+STREAM) == p.get(caster+0x718) == first+64,
+                ("release cursor", steps, releases))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("rom")
@@ -231,6 +292,9 @@ if __name__ == "__main__":
     bank = payload(rom, "87")
     timing(rom, bank)
     paired(rom, bank)
+    for first in (False, True):
+        for interrupted in (False, True):
+            throw_dispatch(rom, bank, first, interrupted)
     placement(rom, bank)
     allocation(rom, bank)
-    print("Animation timing, controller loans, path placement and two first-store probes passed")
+    print("Animation timing, four throw dispatch cases, controller loans, path placement and two first-store probes passed")

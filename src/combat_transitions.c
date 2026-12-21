@@ -1,10 +1,11 @@
 #include "action_calls.h"
+#include "paired_animation.h"
 extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
     animation_play_primary(u16, short);
 extern int func_80052788(Controller *, int, int), func_80055FBC(void),
     func_8002B6F4(Controller *), func_8002B690(Actor *);
-extern void func_80052EA8(void), func_8005BEA0(int, int), func_80053A98(void),
-    func_80031394(Actor *, Actor *);
+extern void func_80052EA8(void), func_80053A98(void),
+    actor_align_animation_helper(Actor *, Actor *);
 extern void func_800572C4(Actor *), func_80057478(Actor *), func_80053410(void),
     func_80053520(void), func_80031F70(Actor *, u32);
 extern int palette_acquire(byte *, short, short);
@@ -18,7 +19,7 @@ typedef struct {
 extern CounterView field_801AE724[];
 extern void func_800546E8(void), func_80054038(void), func_80054218(int), func_80034658(void),
     func_800541D4(void);
-extern void func_8004BA4C(void), func_8005BBD8(void);
+extern void func_8004BA4C(void);
 void func_8005163C(void)
 {
     func_80053028(0, (int)func_800533C8, 0, 0);
@@ -46,7 +47,7 @@ void func_80052D78(int first, int second)
             func_800534BC();
             return;
         }
-        func_8005BEA0(0, (int)func_80052EA8);
+        actor_restart_linked_action(0, func_80052EA8);
         func_80053A98();
     }
 }
@@ -57,7 +58,7 @@ void func_80052FD8(void)
     if (other) {
         other->field14 = c->actor->field14;
         other->phase = c->actor->phase;
-        func_80031394(c->actor, other);
+        actor_align_animation_helper(c->actor, other);
     }
 }
 void func_800533C8(void)
@@ -167,52 +168,51 @@ void func_80059BEC(void)
     controller_exit_current();
 }
 
-extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void),
-    func_8002B874(void);
-extern void func_80031108(int), func_8002E1FC(Controller *, short *), func_800556A4(void);
-extern void func_8005BB30(int), func_8005B754(void), actor_flip_facing(byte *);
+extern void actor_prioritize_current_draw(void);
+extern void func_8002E1FC(Controller *, short *), func_800556A4(void);
+extern void func_8005B754(void), actor_flip_facing(byte *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 void func_8005B000(void)
 {
     short ticks;
     Actor *a = g_current_controller->actor;
-    func_8005BC8C(a);
+    throw_prepare_ground_pair(a);
     player_actor->flags |= 0x80;
-    func_8005BC54(3);
+    animation_play_throw_start(3);
     controller_wait(3);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(8);
-    func_8002B874();
-    func_80031108(5);
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(5);
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     ticks = 15;
     func_8002E1FC(g_player_controller, &ticks);
     func_800556A4();
-    func_80031108(5);
+    animation_play_paired_phase(5);
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     ticks = 15;
     func_8002E1FC(g_player_controller, &ticks);
     func_800556A4();
-    func_80031108(5);
+    animation_play_paired_phase(5);
     player_actor->flags &= ~0x80;
-    func_8005BB30((int)func_8005B754);
+    throw_release_partner(func_8005B754);
     controller_wait(12);
     animation_advance((byte *)a);
     controller_wait(5);
     actor_flip_facing((byte *)a);
     func_800328FC(a);
 }
-void func_8005BB84(short action)
+void throw_hold_partner(short action)
 {
     g_current_controller->action = action;
-    func_8005BEA0(1, (int)func_8005BBD8);
+    actor_restart_linked_action(1, throw_wait_for_action_change);
     g_current_controller->field640->args[7] = (u16)action;
 }
-byte *func_8005BF44(int bank, short index)
+byte *throw_resolve_target_stream(int bank, short index)
 {
     Controller *saved = g_current_controller, *target;
     byte *old = field_802C194C->stream, *result;
@@ -240,8 +240,8 @@ void func_800405CC(void)
     int pass, step;
     field_802C194C = g_player_controller;
     pass = 0;
-    func_8005BC8C(g_current_controller->actor);
-    g_current_controller->args[7] = (u32)func_8005BF44(1, 10);
+    throw_prepare_ground_pair(g_current_controller->actor);
+    g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, 10);
     func_8002E1FC(g_player_controller, &ticks);
     func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x144, 0, func_80064FA4());
@@ -249,8 +249,8 @@ void func_800405CC(void)
     animation_play_phase(3);
     controller_wait(3);
     func_8002B74C();
-    func_80031108(7);
-    g_current_controller->args[7] = (u32)func_8005BF44(0, 32) + 28;
+    animation_play_paired_phase(7);
+    g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, 32) + 28;
     gameplay_sfx_wrapper(0x15E, 0, func_80064FA4());
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 20;
@@ -262,12 +262,12 @@ void func_800405CC(void)
         animation_skip_phase();
         do {
             step++;
-            func_800318E4();
+            animation_step_pair();
             controller_wait(7);
         } while (step < 5);
         pass++;
     } while (pass < 3);
-    func_8005BB30((int)func_80040520);
+    throw_release_partner(func_80040520);
     controller_wait(30);
     func_80064D78(0x144);
     animation_play_phase(8);

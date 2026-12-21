@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
-extern void func_8002B874(void);
+extern void actor_prioritize_current_draw(void);
 extern u16 func_8002BA04(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
@@ -23,7 +23,7 @@ int func_8002E978(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 s
         break;
     case 1:
         func_80032880(actor);
-        func_8002B874();
+        actor_prioritize_current_draw();
         if (index >= 0)
             animation_select_stream(0, index);
         break;

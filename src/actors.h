@@ -83,7 +83,7 @@ typedef struct Controller {
     struct Controller *field640;
     struct Controller *field644;
     Actor *field648, *field64C;
-    void *field650;
+    Actor *companion; /* +650, paired frame and Eye effect */
     u16 field654;
     u16 field656, field658;
     byte pad65A[2];

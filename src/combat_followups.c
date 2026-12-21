@@ -1,6 +1,7 @@
 #include "action_calls.h"
-extern void func_8005BC8C(Actor *), func_8005BC54(u16), func_800318E4(void);
-extern void func_8002B874(void), func_80031108(int), func_8005BB30(int);
+#include "paired_animation.h"
+
+extern void actor_prioritize_current_draw(void);
 extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
 extern void func_8002E1FC(Controller *, short *), emit_particles_at_owner(void);
 extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
@@ -9,19 +10,19 @@ extern short field_802E83E0;
 void func_8005B6BC(void), func_8005B754(void), func_8005B828(void);
 void func_8005B8FC(void), func_8005B9D0(void);
 
-void func_8005B208(void)
+void throw_pause_after_first_pose(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
+    throw_prepare_ground_pair(actor);
     player_actor->flags |= 0x80;
-    func_8005BC54(3);
+    animation_play_throw_start(3);
     controller_wait(3);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(8);
-    func_8002B874();
-    func_80031108(6);
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(6);
     player_actor->flags &= ~0x80;
-    func_8005BB30((int)func_8005B8FC);
+    throw_release_partner(func_8005B8FC);
     controller_wait(0xC);
     animation_advance((byte *)actor);
     controller_wait(5);
@@ -32,12 +33,12 @@ void func_8005B208(void)
 void func_8005B2CC(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
-    func_8005BC54(3);
-    func_8002B874();
+    throw_prepare_ground_pair(actor);
+    animation_play_throw_start(3);
+    actor_prioritize_current_draw();
     controller_wait(3);
-    func_80031108(6);
-    func_8005BB30((int)func_8005B8FC);
+    animation_play_paired_phase(6);
+    throw_release_partner(func_8005B8FC);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
@@ -48,18 +49,18 @@ void func_8005B350(void)
 {
     Actor *actor = g_current_controller->actor;
     Controller *child;
-    func_8005BC8C(actor);
+    throw_prepare_ground_pair(actor);
     func_80064D08(0x14B, 2, 0, func_80064FA4());
-    func_8005BC54(3U);
+    animation_play_throw_start(3U);
     controller_wait(3);
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 8;
     child->field684 = g_player_controller;
-    func_800318E4();
+    animation_step_pair();
     controller_wait(8);
-    func_8002B874();
-    func_80031108(4);
-    func_8005BB30((int)func_8005B828);
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(4);
+    throw_release_partner(func_8005B828);
     controller_wait(0x1E);
     animation_play_phase(3U);
     actor_flip_facing((byte *)actor);
@@ -69,16 +70,16 @@ void func_8005B350(void)
 void func_8005B424(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
+    throw_prepare_ground_pair(actor);
     player_actor->flags |= 0x80;
-    func_8005BC54(3);
+    animation_play_throw_start(3);
     controller_wait(3);
-    func_800318E4();
+    animation_step_pair();
     controller_wait(8);
-    func_8002B874();
-    func_80031108(7);
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(7);
     player_actor->flags &= ~0x80;
-    func_8005BB30((int)func_8005B8FC);
+    throw_release_partner(func_8005B8FC);
     animation_advance((byte *)actor);
     controller_wait(5);
     func_800328FC(actor);
@@ -87,15 +88,15 @@ void func_8005B424(void)
 void func_8005B4D8(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
+    throw_prepare_ground_pair(actor);
     player_actor->flags |= 0x80;
-    func_8005BC54(3);
+    animation_play_throw_start(3);
     controller_wait(4);
-    func_800318E4();
-    func_8002B874();
-    func_80031108(4);
+    animation_step_pair();
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(4);
     player_actor->flags &= ~0x80;
-    func_8005BB30((int)func_8005B6BC);
+    throw_release_partner(func_8005B6BC);
     animation_play_phase(4);
     actor_flip_facing((byte *)actor);
     func_800328FC(actor);
@@ -104,14 +105,14 @@ void func_8005B4D8(void)
 void func_8005B584(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
-    func_8005BC54(3);
-    func_8002B874();
+    throw_prepare_ground_pair(actor);
+    animation_play_throw_start(3);
+    actor_prioritize_current_draw();
     controller_wait(3);
-    func_80031108(4);
+    animation_play_paired_phase(4);
     controller_wait(0x14);
-    func_80031108(4);
-    func_8005BB30((int)func_8005B9D0);
+    animation_play_paired_phase(4);
+    throw_release_partner(func_8005B9D0);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
@@ -121,13 +122,13 @@ void func_8005B584(void)
 void func_8005B618(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_8005BC8C(actor);
+    throw_prepare_ground_pair(actor);
     player_actor->flags |= 0x80;
-    func_8005BC54(2);
-    func_8002B874();
-    func_80031108(6);
+    animation_play_throw_start(2);
+    actor_prioritize_current_draw();
+    animation_play_paired_phase(6);
     player_actor->flags &= ~0x80;
-    func_8005BB30((int)func_8005B8FC);
+    throw_release_partner(func_8005B8FC);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);

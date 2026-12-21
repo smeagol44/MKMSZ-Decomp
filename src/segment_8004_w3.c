@@ -1,7 +1,7 @@
 /* Task 8B W3: hand reconstructions in global code 0x80040000-0x8004FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
-extern void func_8002B874(void);
+extern void actor_prioritize_current_draw(void);
 extern void func_80047160(u16, int, int, int, int, int *, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void texture_release(int);
@@ -79,7 +79,7 @@ void func_800413DC(void)
 
     func_80047160(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
     hit = 0x4000;
-    func_8002B874();
+    actor_prioritize_current_draw();
     g_current_controller->actor->flags |= 0x40;
     mover = g_current_controller->actor;
     if (mover->render & 0x10) {
@@ -170,7 +170,7 @@ void func_80041E54(void)
     int i, tick, hit, dx, dphase;
 
     func_80047160(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
-    func_8002B874();
+    actor_prioritize_current_draw();
     tick = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
