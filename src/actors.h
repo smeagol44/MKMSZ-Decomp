@@ -109,7 +109,7 @@ typedef struct Controller {
     u16 field6C0;
     short field6C2;
     u16 field6C4;
-    byte pad6C6[2];
+    u16 xp_tally;  /* local scaled awards, before the global XP minimum */
     short field6C8;
     u16 field6CA, field6CC;
     u16 field6CE;

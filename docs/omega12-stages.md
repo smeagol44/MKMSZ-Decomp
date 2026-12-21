@@ -257,3 +257,36 @@ is established.
 python3 tools/trial.py "$ROM" segment_wp_8002e104
 python3 tools/trace_monk_experience.py "$ROM"
 ```
+
+### Award width and the controller tally
+
+The [Omega IX width question](omega9-pickups.md#menu-and-experience)
+can be closed for the maintained call interface. The variable caller
+at 80032D8C doubles unsigned controller +6CC and masks the result
+with FFFE hex in the delay slot. The other maintained callers supply
+positive constants fitting a halfword. The callee independently masks
+a1 at 8002E144 with FFFF hex before multiplication. The [shared
+declaration](../src/experience.h) specifies a controller and unsigned
+halfword. No caller relies on a return value. This recovers an
+interface for this target without attributing an original prototype.
+
+[Controller.xp_tally](../src/actors.h) at +6C6 is loaded unsigned,
+incremented with the scaled amount and stored as a halfword. The
+[award caller](../src/segment_wp_80032d28.c) forwards it to the
+second [counter row](../src/counter_rows.c) and clears it. The
+[restart path](../src/segment_wp_80053a98.c) also clears it. The
+probe additionally supplies raw a1 words directly to 8002E104 with
+type 19 hex, multiplier 256, stage ID 3, zero global XP and local
+tally FFFD hex.
+
+| Raw a1, hex | Global XP, decimal | New +6C6, hex | Distinction |
+|---|---:|---|---|
+| 10000 | 1 | FFFD | Global minimum only |
+| 10005 | 5 | 0002 | Local halfword wraps |
+| 18001 | 1425 | 7FFE | Unsigned reward, global stage cap |
+
+These fabricated inputs test arithmetic, without implying that the
+stock callers normally pass oversized rewards or reach a tally wrap.
+The seven previously maintained units including the two former int
+declarations passed comparison with the retained 61-entry report.
+The new monk defeat caller also remains exact.

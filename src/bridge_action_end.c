@@ -1,5 +1,6 @@
 #include "resource_calls.h"
 #include "action_calls.h"
+#include "experience.h"
 #include "pickup.h"
 
 typedef struct {
@@ -19,7 +20,6 @@ extern u16 g_stage_selector;
 extern void *field_80111528, *field_80111ED0;
 extern signed char field_800A0320;
 extern short field_800C255A;
-extern void award_scaled_experience(Controller *, u16);
 extern void func_80064D78(int), func_80064C18(int, int, int);
 extern void func_80067CD0(byte *, int), func_80067C34(void);
 extern void camera_shake_single_tick(void), pickup_presentation_spawn(void);

@@ -1,6 +1,6 @@
-"""Check the independent popup allocation after an Earth monk defeat.
+"""Check the award inputs and popup allocation from Earth monk setup.
 
-All four defeat-process allocations succeed in these fixtures. Only the
+All four defeat-process allocations succeed in the popup fixtures. Only the
 experience popup varies. See trace_earth_successor for the setup limits.
 """
 import argparse
@@ -15,6 +15,18 @@ from trace_earth_successor import (DELAYED, ENTRY, EXPERIENCE, RESOURCE, SOUND_A
                                    TOTAL, setup)
 
 SITE, STORE = 0x8002E1D4, 0x8002E1DC
+
+
+def reward_width(rom):
+    # Pass raw register words directly to distinguish masking from caller
+    # conversion. Type 0x19 has a 0x100 multiplier in the stock table.
+    for amount, total, tally in ((0x10000, 1, 0xFFFD), (0x10005, 5, 2), (0x18001, 1425, 0x7FFE)):
+        p, parent, actor = setup(rom, 0, 0, 1)
+        require(p.get(actor + 0x78, 2) == 25 and p.get(0x8009F7C0 + 4*25) == 256, "weight")
+        p.put(TOTAL, 0)
+        p.put(parent + 0x6C6, 0xFFFD, 2)
+        p.run(EXPERIENCE, args=(parent, amount))
+        require(p.get(TOTAL) == total and p.get(parent + 0x6C6, 2) == tally, "award widths")
 
 
 def popup(rom, tier, success, protected):
@@ -70,7 +82,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     rom = read_rom(parser.parse_args().rom)
+    reward_width(rom)
     for tier in (1, 2):
         for success, protected in ((True, False), (False, False), (False, True)):
             popup(rom, tier, success, protected)
-    print("Resident 8002E104: six monk popup pressure cases passed")
+    print("Resident 8002E104: three input words and six popup pressure cases passed")

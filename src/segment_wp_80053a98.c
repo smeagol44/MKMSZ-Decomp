@@ -11,7 +11,7 @@ void func_80053A98(void)
     Controller *c;
     g_current_controller->field6CC = 0;
     g_current_controller->field6CA = 0;
-    *(short *)g_current_controller->pad6C6 = 0;
+    g_current_controller->xp_tally = 0;
     func_80032D28();
     if ((u16)func_80055FBC() == 0x4000) {
         RESUME_WITH_TARGET(func_80007B0C);

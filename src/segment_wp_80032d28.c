@@ -1,7 +1,6 @@
-#include "actors.h"
+#include "experience.h"
 Controller *controller_clone_alloc(int type, Process entry);
 void controller_remove_masked(u16 type, u16 mask);
-extern void award_scaled_experience(Controller *, u16);
 extern void D_80062908(void);
 extern int stage_id;
 extern int field_8011200C;
@@ -28,11 +27,11 @@ void func_80032D28(void)
             if (field_8011200C < field_800A63FC[stage_id]) {
                 child = controller_clone_alloc(0x4E, D_80062908);
                 child->args[7] = g_current_controller->field6CC;
-                child->args[6] = *(u16 *)((byte *)g_current_controller + 0x6C6);
+                child->args[6] = g_current_controller->xp_tally;
             }
         }
         g_current_controller->field6CC = 0;
-        *(u16 *)((byte *)g_current_controller + 0x6C6) = 0;
+        g_current_controller->xp_tally = 0;
         g_current_controller->field6CA = 0;
         g_current_controller->field6C8 = 0;
         action = g_current_controller->action;

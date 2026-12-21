@@ -1,8 +1,8 @@
 #include "action_calls.h"
+#include "experience.h"
 #include "target_access.h"
 #include "triples.h"
 
-extern void award_scaled_experience(Controller *, u16);
 extern void controller_remove_masked(u16, u16);
 extern u32 field_802E72C4;
 extern short field_802F5E38;

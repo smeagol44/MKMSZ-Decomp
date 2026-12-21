@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "experience.h"
 #include "trigger_switch.h"
 #include "resource_calls.h"
 #include "stage_sound.h"
@@ -17,7 +18,7 @@ extern int field_80111E24, field_80111E48;
 extern byte *field_801AE470, *field_802E829C;
 extern Actor *field_802C1900;
 extern int field_802E7270;
-extern void func_8000D8DC(void), award_scaled_experience(Controller *, u16), camera_shake_single_tick(void);
+extern void func_8000D8DC(void), camera_shake_single_tick(void);
 extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800672B0(void);
