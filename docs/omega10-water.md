@@ -114,8 +114,8 @@ It does not assume the full [65-node initialization](task13.md) remains
 available throughout play. It applies to stock stage transitions with
 intact records, the ordinary scheduler and no external state edits.
 As in [Prison](omega10-prison.md), assume at most 32768 VI increments
-between dispatch reset and each wait-one test. The original 0x8001
-counterexample still applies outside this domain.
+between dispatch reset and each wait-one test. The original [0x8001
+counterexample](../experiments/delta5/README.md#water-signed-wait) still applies outside this domain.
 
 1. **A lower bound after the last reset.** Stage advance at
    [80035FC0](../src/segment_wp_80035fc0.c), the [front end](../src/segment_wp_80014308.c),
