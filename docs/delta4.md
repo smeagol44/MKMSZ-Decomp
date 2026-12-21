@@ -20,11 +20,13 @@ percentage, and they must not be added up into one.
      GCC 13.3 reproduces every host row of the Omega XIII receipt exactly
      (18/979 rejected, 457/483 alignment, 0/879 and 0/881 pointer casts,
      18, 6 and 15). GCC 14.2 itself was not run here.
-   * Every error at `-m64` is one of **21 struct layout assertions**. There
-     is no other error at that width. `Actor` and `Controller` in
+   * Every one of the 979 units rejected at `-m64` hits at least one of
+     **21 struct layout assertions**. 961 fail only on layout assertions.
+     The remaining 18 are the C99 units above, which fail at both widths
+     and also hit a layout assertion at `-m64`. No other kind of error
+     occurs at either width. `Actor` and `Controller` in
      [actors.h](../src/actors.h) reject 917 units, and 816 of them have no
-     other error. 961 of the 979 rejected units fail only on layout
-     assertions. The remaining 18 are the C99 units above.
+     other error.
 2. **Pointers are the only cause of 64-bit layout change, measured against
    the period compiler.** The new [layout probe](../tools/layout_probe.py)
    compares 168 aggregate types under the pinned GCC 2.7.2 `cc1` with host
