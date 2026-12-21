@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80035FC0(void);
+extern void transition_to_mapped_stage(void);
 extern Controller *controller_find_masked(u16, u16);
 void func_8003BE94(void)
 {
@@ -16,7 +16,7 @@ void func_8003BE94(void)
             controller_wait(120);
             g_current_controller->arg0 = 1;
             controller_wait(300);
-            func_80035FC0();
+            transition_to_mapped_stage();
             controller_exit_current();
         }
         controller_wait(2);

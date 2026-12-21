@@ -59,9 +59,10 @@ Neither the transfer nor the wait result selects that status.
 
 The [worker](../src/segment_wp_8000209c.c) sets active even on an
 unsuccessful start and still waits through the off phase if the first
-wait exhausts the duration. Both the final worker stop and
-[cancellation](../src/controller_io.c) reissue setup and submit stop
-even if setup fails. Old command storage therefore matters across a
+wait exhausts the duration. The final worker stop reissues setup and
+submits stop even if setup fails. [Cancellation](../src/controller_io.c)
+does this only when 800A0318 is nonzero. Otherwise it clears the active
+flag and returns. Old command storage therefore matters across a
 failed reprobe. This does not prove an accessory actually responds or
 a failed transfer ever generates a completion event.
 

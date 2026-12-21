@@ -1,4 +1,5 @@
 #include "model_grid.h"
+#include "draw_brightness.h"
 #include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
@@ -26,8 +27,8 @@ extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
 extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void),
-    actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), stage_enable_gameplay(void);
-extern void func_800615D8(int), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
+    actor_separation_process(void), draw_item_status_loop(void), stage_enable_gameplay(void);
+extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_8009A8CC, field_802C1A8C, field_800C255A;
 extern short field_800A5FA4, field_800A5FA6;
@@ -171,8 +172,8 @@ void func_8000E0E0(void)
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
-    func_800615D8(0);
-    controller_clone_alloc(0x101, func_80061678);
+    draw_set_brightness(0);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_800C255A = 0;
     field_8009A9D0 = 1;
     wess_queue_music_level(field_800A5FA6 * 127 / 100);
@@ -337,8 +338,8 @@ void func_8000E800(void)
         raw_file_load(0x51, field_801114F0);
     }
     field_800C255A = 0;
-    func_800615D8(0);
-    controller_clone_alloc(0x101, func_80061678);
+    draw_set_brightness(0);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
@@ -484,8 +485,8 @@ void func_8000F004(void)
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
-    func_800615D8(0);
-    controller_clone_alloc(0x101, func_80061678);
+    draw_set_brightness(0);
+    controller_clone_alloc(0x101, stage_fade_in);
     if (g_stage_selector != 9) {
         field_800C11E4 = field_800B30E4;
         controller_clone_alloc(0x70, enemy_command_interpret);
@@ -826,7 +827,7 @@ void func_8000FF28(void)
     }
     wess_play_tagged_event_with_params(id, 1, (int)message);
     field_800C255A = 0;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();
@@ -977,7 +978,7 @@ void func_800108FC(void)
         controller_clone_alloc(0x70, enemy_command_interpret);
     }
     field_800C255A = 0;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_8009A9D0 = 1;
     controller_clone_alloc(0x75, stage_enable_gameplay);
     controller_exit_current();

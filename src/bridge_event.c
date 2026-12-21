@@ -9,7 +9,7 @@ extern int field_8009FBF0;
 extern u16 field_800C2406;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
-extern void func_80035FC0(void);
+extern void transition_to_mapped_stage(void);
 extern void func_802F00C8(void);
 extern void func_802F1D70(void);
 extern short g_stage_selector;
@@ -132,7 +132,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
     case 11:
         field_802C19C8->flags |= 0x20;
         g_current_controller->arg0 = 1;
-        func_80035FC0();
+        transition_to_mapped_stage();
         break;
     case 12:
         g_stage_selector = 9;

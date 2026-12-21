@@ -1,7 +1,7 @@
+#include "draw_brightness.h"
 #include "actors.h"
-extern u16 field_800C1F80[];
-void func_800615D8(short v)
+void draw_set_brightness(short v)
 {
     int i;
-    for (i = 0; i < 0x241; i++) field_800C1F80[i] = v;
+    for (i = 0; i < BRIGHTNESS_COUNT; i++) field_800C1F80[i] = v;
 }

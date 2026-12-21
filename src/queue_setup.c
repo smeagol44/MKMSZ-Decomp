@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "pad_query.h"
 extern struct Thread field_800A8FE0;
 extern void *field_802909D0[2];
@@ -9,7 +10,7 @@ extern int wess_event_count(void), wess_measure_event_range(int, int),
     audio_arena_allocate(int, int, void *, int, int);
 extern int wess_load_event_range(int, int, int);
 extern void arena_cold_init(void), draw_initialize_display(void),
-    func_800615D8(int), game_frame_loop(void);
+    game_frame_loop(void);
 
 void func_800014B8(void)
 {
@@ -30,7 +31,7 @@ int func_80002540(void)
     field_80112014 = field_802C1C00;
     arena_cold_init();
     draw_initialize_display();
-    func_800615D8(128);
+    draw_set_brightness(128);
     game_frame_loop();
     return 0;
 }

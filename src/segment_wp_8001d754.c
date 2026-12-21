@@ -1,5 +1,5 @@
+#include "draw_brightness.h"
 #include "draw_queue.h"
-extern u16 field_800C1F80[];
 
 void draw_scale_node_rgb(DrawNode *node)
 {

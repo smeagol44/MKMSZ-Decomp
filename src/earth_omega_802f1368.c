@@ -11,7 +11,7 @@ extern byte field_8009F988[], field_800C2458[], field_801AE580[];
 extern short field_8009FBE8, field_800BF286, field_801114EC;
 extern int field_800EEC1C;
 extern int field_80111E44[2];
-extern void func_80035FC0(void), camera_shake_single_tick(void);
+extern void transition_to_mapped_stage(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -162,5 +162,5 @@ void earth_run_later_lift_sequence(void)
            (player_actor->x >> 8) < 0x1933 || (player_actor->y >> 8) != -0xD80)
         controller_wait(2);
     g_current_controller->arg0 = 1;
-    func_80035FC0();
+    transition_to_mapped_stage();
 }

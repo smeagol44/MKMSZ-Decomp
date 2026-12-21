@@ -3,7 +3,7 @@
 #include "action_calls.h"
 extern short field_800C255A;
 extern short field_802ECE18;
-extern void func_80016080(void);
+extern void dispatch_stage_loader(void);
 extern int stage_id;
 extern void pause_menu_process(void);
 extern int field_8009A91C;
@@ -27,7 +27,7 @@ void pause_stage_event_dispatch(void)
     }
     type = 0x15;
     if ((u16) field_802ECE18 == 0x18) {
-        entry = func_80016080;
+        entry = dispatch_stage_loader;
         field_8009A91C = 1;
         stage_id = field_800C11E0;
 launch:

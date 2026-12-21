@@ -15,7 +15,7 @@ extern byte field_802C1870[];
 extern Actor *field_802C1900;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int func_800343E8(void);
-extern void func_80035578(void), func_80035FC0(void), camera_shake_unit_amplitude(void);
+extern void func_80035578(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
 extern void func_8004F034(void), func_80062E08(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
@@ -317,7 +317,7 @@ void fortress_run_amulet_boss(void)
         controller_wait(60);
         field_80111C6C = 1;
         SELF->arg0 = 1;
-        controller_clone_alloc(0x15, func_80035FC0);
+        controller_clone_alloc(0x15, transition_to_mapped_stage);
         controller_exit_current();
     }
     func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
@@ -328,7 +328,7 @@ void fortress_run_amulet_boss(void)
     if (!PLAYER->field654)
         controller_clone_alloc(0x15, func_80035578);
     else
-        controller_clone_alloc(0x15, func_80035FC0);
+        controller_clone_alloc(0x15, transition_to_mapped_stage);
     for (;;)
         func_80067C34();
 }

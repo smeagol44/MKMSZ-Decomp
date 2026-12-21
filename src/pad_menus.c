@@ -77,7 +77,7 @@ extern void func_8007C180(byte *, byte **, int, short *, short *, short *);
 extern void func_80078A18(int);
 extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
 extern int func_8007AD84(int, Controller *);
-extern void func_80016080(void), func_80064AC4(void), func_80064AF4(void);
+extern void dispatch_stage_loader(void), func_80064AC4(void), func_80064AF4(void);
 extern void func_800762C4(Controller *);
 extern void func_80077D48(void);
 extern void controller_remove_masked(u16, u16);
@@ -665,7 +665,7 @@ void func_8007816C(Controller *self)
    (+0x4), field_800A5FAA (+0x8), lives (+0x74), field_8011200C (+0xC),
    g_live_inventory (+0x10, ten words), field_801114C8 (+0x38), the option
    shorts (+0x58..+0x6C; +0x64 is also passed to wess_set_pan_mode) and
-   field_801AE45C (+0x78); then clears run fields and starts func_80016080.
+   field_801AE45C (+0x78); then clears run fields and starts dispatch_stage_loader.
    Called by func_8007816C. */
 void func_80078A18(int slot)
 {
@@ -703,7 +703,7 @@ void func_80078A18(int slot)
     g_stage_selector = 0;
     stage_awards = 0;
     field_80291C0C = 1;
-    controller_clone_alloc(0x15, func_80016080);
+    controller_clone_alloc(0x15, dispatch_stage_loader);
     controller_exit_current();
 }
 
@@ -716,7 +716,7 @@ void func_80078A18(int slot)
    entry 0 resets the run state, shows one or two message pages and starts
    func_8000D260 via controller_clone_alloc + controller_exit_current; entry 1 opens
    func_800762C4. After 900 idle frames it alternates stage_id 8 / 1 through
-   field_800A6D32 and starts func_80016080 (an attract-mode hypothesis). */
+   field_800A6D32 and starts dispatch_stage_loader (an attract-mode hypothesis). */
 void func_80078C40(void)
 {
     Controller *c;
@@ -866,7 +866,7 @@ void func_80078C40(void)
                 field_800C11E0 = 1;
             }
             field_8009AFF6 = -1;
-            controller_clone_alloc(0x15, func_80016080);
+            controller_clone_alloc(0x15, dispatch_stage_loader);
             controller_exit_current();
         }
         c->arg0 = sel;

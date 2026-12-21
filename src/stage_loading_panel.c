@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "glyph_text.h"
 #include "resource_calls.h"
 #include "matrix_ops.h"
@@ -22,7 +23,6 @@ extern int field_802E82AC;
 extern void func_8000D080(void);
 extern void func_80017F78(int a, int b, int c);
 extern void draw_begin_frame(void);
-extern void func_800615D8(short v);
 extern void func_800649F8(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
@@ -77,7 +77,7 @@ void func_8000D940(void)
     field_8009A9C8 = 0;
     field_802E6E44 = 0;
     texture_mode = 0;
-    func_800615D8(0x80);
+    draw_set_brightness(0x80);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     draw_begin_frame();
     draw_begin_frame();

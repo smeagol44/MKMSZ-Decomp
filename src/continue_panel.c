@@ -1,4 +1,5 @@
 #include "model_grid.h"
+#include "draw_brightness.h"
 #include "glyph_text.h"
 #include "action_calls.h"
 
@@ -19,9 +20,9 @@ extern int field_8011200C, field_802E72C8, stage_id;
 extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
-extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void), func_80016080(void);
+extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void), dispatch_stage_loader(void);
 extern void func_8001D3F0(int, int), glyph_draw_at_cursor(int, int);
-extern void func_800615D8(short), func_800615FC(void), wess_stop_all(void);
+extern void wess_stop_all(void);
 extern int palette_acquire(byte *, short, short);
 extern void presentation_setup(int, int, int);
 
@@ -61,7 +62,7 @@ void func_80035578(void)
         field_802ECE18 = 0x17;
         func_8000D080();
         stage_id = -1;
-        func_800615D8(0x80);
+        draw_set_brightness(0x80);
         pad_800BF2EE = 0;
         controller_remove_masked(0, 0);
         if (field_801AE45C > 0) {
@@ -167,7 +168,7 @@ void func_80035578(void)
             controller_clone_alloc(0x15, return_to_title_menu);
             controller_exit_current();
         }
-        controller_clone_alloc(0x101, func_800615FC);
+        controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xFFFF))
             controller_wait(2);
         stage_id = stage;
@@ -176,10 +177,10 @@ void func_80035578(void)
     }
     lives--;
     controller_wait(30);
-    controller_clone_alloc(0x101, func_800615FC);
+    controller_clone_alloc(0x101, stage_fade_out);
     while (controller_find_masked(0x101, 0xFFFF))
         controller_wait(2);
     wess_stop_all();
-    controller_clone_alloc(0x15, func_80016080);
+    controller_clone_alloc(0x15, dispatch_stage_loader);
     controller_wait(2);
 }

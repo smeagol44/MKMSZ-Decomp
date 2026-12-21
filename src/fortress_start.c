@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
@@ -18,7 +19,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void);
-extern void actor_separation_process(void), draw_item_status_loop(void), func_80061678(void), stage_enable_gameplay(void);
+extern void actor_separation_process(void), draw_item_status_loop(void), stage_enable_gameplay(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char), wess_play_tagged_event_with_params(int, int, int);
 extern short g_stage_selector, field_800C11F8, field_800C255A, field_8009A8A0;
 extern short field_800A5FA4, field_800A5FA6, field_802C1140;
@@ -244,7 +245,7 @@ common:
     controller_clone_alloc(0x17, actor_separation_process);
     controller_clone_alloc(0x15, draw_item_status_loop);
     difficulty = field_800A5FA8;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_800C255A = 0;
     field_8009A9D0 = 1;
     wess_queue_music_level(field_800A5FA6 * 127 / 100);

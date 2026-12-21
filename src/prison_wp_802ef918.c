@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_8002B574(void);
 extern void func_8003BA64(void);
-extern void func_80035FC0(void);
+extern void transition_to_mapped_stage(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern byte *field_80291C10;
 
@@ -28,7 +28,7 @@ void func_802EF918(void)
         controller_wait(2);
     }
     g_current_controller->arg0 = 1;
-    controller_clone_alloc(0x15, func_80035FC0);
+    controller_clone_alloc(0x15, transition_to_mapped_stage);
     for (;;) {
         animation_rate_advance();
         controller_wait(2);

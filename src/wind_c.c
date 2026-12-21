@@ -512,7 +512,7 @@ extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void);
-extern void wess_stop_tag(int), func_80035FC0(void), func_802ED5E8(void);
+extern void wess_stop_tag(int), transition_to_mapped_stage(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
@@ -697,7 +697,7 @@ void func_802F2DA8(void)
         controller_wait(0xB4);
         controller_wait(0x12C);
         g_current_controller->arg0 = 1;
-        controller_clone_alloc(0x15, func_80035FC0);
+        controller_clone_alloc(0x15, transition_to_mapped_stage);
         controller_exit_current();
     }
     for (;;) {

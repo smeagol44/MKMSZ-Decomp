@@ -1,7 +1,7 @@
 #include "actors.h"
 extern int temple_player_overlaps_trigger(int);
 extern Actor *func_802EF6DC(void);
-extern void func_80035FC0(void);
+extern void transition_to_mapped_stage(void);
 extern void texture_release(int id);
 extern void palette_release(short id);
 extern void palette_free(short id);
@@ -24,12 +24,13 @@ void temple_watch_exit_triggers(void)
         if (a != 0) {
             actor_list_remove(a, &active_actors);
             texture_release((short) a->texture_copy);
+            /* Direct free precedes the cache decrement even if shared. */
             palette_free(a->palette + 0x80);
             palette_release(a->palette + 0x80);
         }
     }
     controller_wait(10);
     g_current_controller->arg0 = 0;
-    controller_clone_alloc(0x15, func_80035FC0);
+    controller_clone_alloc(0x15, transition_to_mapped_stage);
     controller_exit_current();
 }

@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "panel_book.h"
 
 extern u32 arena_bump_alloc(u32 size);
@@ -13,7 +14,6 @@ extern void load_image_package(byte *);
 extern void func_8000D080(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
-extern void func_800615D8(short v);
 extern int file_unpacked_size(int i);
 extern void wess_stop_all(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
@@ -59,7 +59,7 @@ void func_80023A98(short id)
         raw_file_load(0x87, field_80291C10);
         draw_begin_frame();
         draw_begin_frame();
-        func_800615D8(0x80);
+        draw_set_brightness(0x80);
 
         /* Earlier entries with the same file share the payload.
          * The final rewind loop still visits each entry in order. */

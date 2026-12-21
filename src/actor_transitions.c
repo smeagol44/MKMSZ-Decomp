@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "action_calls.h"
 extern byte field_8009F988[], field_8009F9E8[];
 extern int field_800EEC1C, field_802C0FF0, field_8009F748[];
@@ -8,7 +9,7 @@ extern void func_8002FF50(void), func_8002E944(void), func_8002FE20(Actor *),
     animation_start_primary(short);
 extern int func_80052788(Controller *, int, int);
 extern void func_800320A4(void);
-extern void func_800615FC(void), func_80016080(void);
+extern void dispatch_stage_loader(void);
 void actor_shift_x_with_kind_11_wrap(void)
 {
     Actor *a = g_current_controller->actor;
@@ -76,12 +77,12 @@ void func_80035F38(void)
     field_800C11F8 = 1;
     field_802ECE18 = 0x1a;
     if (g_current_controller->arg0) {
-        controller_clone_alloc(0x101, func_800615FC);
+        controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xffff))
             controller_wait(2);
     }
     field_800BF2EE = 0;
-    func_80016080();
+    dispatch_stage_loader();
 }
 void func_8003BA64(void)
 {

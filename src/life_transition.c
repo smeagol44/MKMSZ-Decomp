@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "action_calls.h"
 extern void arena_rewind(u32 payload);
 extern void controller_remove_masked(u16, u16);
@@ -10,12 +11,10 @@ extern short field_802ECE18;
 extern void pad_cancel_pulses(void);
 extern void func_8000D080(void);
 extern void func_8000D260(void);
-extern void func_80016080(void);
+extern void dispatch_stage_loader(void);
 extern void func_80017F78(int a, int b, int c);
 extern void reset_image_slots(void);
 extern void func_80035578(void);
-extern void func_800615FC(void);
-extern void func_80061678(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern int sfx_descriptor_status(int slot);
 extern void wess_stop_all(void);
@@ -39,7 +38,7 @@ void func_80035D34(int state)
         actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
         field_800BF308 = 1;
         func_80064C18(0xAA, 2, 0x40);
-        controller_clone_alloc(0x101, func_800615FC);
+        controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xFFFF) || sfx_descriptor_status(0xAA) == 3)
             controller_wait(2);
     }
@@ -50,7 +49,7 @@ void func_80035D34(int state)
     if ((reason == 0x16) | (reason == 0x1B)) {
         field_800C11F8 = 1;
         field_800BF2EE = 0;
-        func_80016080();
+        dispatch_stage_loader();
     }
     field_800A5FA0 = 0;
     if (lives == 0) {
@@ -58,7 +57,7 @@ void func_80035D34(int state)
         controller_remove_masked(0U, 0U);
         reset_image_slots();
         controller_clone_alloc(0x15, func_8000D260);
-        controller_clone_alloc(0x101, func_80061678);
+        controller_clone_alloc(0x101, stage_fade_in);
         controller_wait(0xC);
         controller_exit_current();
         return;
@@ -66,5 +65,5 @@ void func_80035D34(int state)
     lives -= 1;
     field_800BF2EE = 0;
     func_80017F78(0xFF, 0xFF, 0xFF);
-    func_80016080();
+    dispatch_stage_loader();
 }

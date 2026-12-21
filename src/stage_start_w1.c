@@ -1,3 +1,4 @@
+#include "draw_brightness.h"
 #include "frame_camera.h"
 #include "resource_calls.h"
 #include "action_calls.h"
@@ -15,7 +16,7 @@ extern void func_800707CC(int, int, int), func_8000D080(void), func_8002EC78(voi
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void);
 extern int display_wait_for_swap_idle(int);
-extern void gameplay_hud(void), actor_separation_process(void), draw_item_status_loop(void), func_80061678(void);
+extern void gameplay_hud(void), actor_separation_process(void), draw_item_status_loop(void);
 extern void wess_queue_music_level(signed char), wess_queue_sfx_level(signed char);
 extern void func_800707EC(void *), func_800707FC(void *, int);
 extern void scene_update_layer_origins(void), func_80065668(void);
@@ -212,7 +213,7 @@ void func_80011070(void)
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_8009A91C = 0;
     difficulty = field_800A5FA8;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_8009A9D0 = 1;
     controller_exit_current();
 }
@@ -381,7 +382,7 @@ void func_80011780(void)
     controller_clone_alloc(0x15, draw_item_status_loop);
     field_800C255A = 0;
     difficulty = field_800A5FA8;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     field_8009A9D0 = 1;
     if (field_802ECE18 != 0x19)
         controller_clone_alloc(0x75, stage_enable_gameplay);

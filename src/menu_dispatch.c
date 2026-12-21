@@ -1,9 +1,10 @@
+#include "draw_brightness.h"
 #include "action_calls.h"
 
 extern int field_8009A9D0;
 extern void controller_remove_masked(u16, u16), palette_cache_reset(void);
-extern void func_8000D080(void), func_800615D8(int), reset_image_slots(void), reset_frontend_state(void);
-extern void func_80061678(void), func_80077D48(void);
+extern void func_8000D080(void), reset_image_slots(void), reset_frontend_state(void);
+extern void func_80077D48(void);
 extern int func_80079A00(Controller *), func_80079C88(Controller *), func_80079F3C(Controller *);
 extern int func_8007A430(Controller *);
 extern void func_8007AA44(Controller *);
@@ -17,11 +18,11 @@ void func_800798A8(void)
     controller_remove_masked(0x12, 0xFFFF);
     func_8000D080();
     controller_wait(4);
-    func_800615D8(0x80);
+    draw_set_brightness(0x80);
     reset_image_slots();
     reset_frontend_state();
     field_8009A9D0 = 1;
-    controller_clone_alloc(0x101, func_80061678);
+    controller_clone_alloc(0x101, stage_fade_in);
     menu = controller_clone_alloc(0x100, func_80077D48);
     for (;;) {
         switch (state) {
