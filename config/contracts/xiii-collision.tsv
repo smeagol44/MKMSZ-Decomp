@@ -1,0 +1,16 @@
+kind	identifier	source	evidence	contract
+type	ContactPointYX	src/contact_bounds.h	docs/omega13-collision.md	Two-word Y,X view shared by the projected encounter and strike bounds. The caller supplies the coordinate scale.
+field	ContactPointYX.y	src/contact_bounds.h	tools/trace_contact_bounds.py	Word +0 holds the vertical bound and survives either flag state at 8002E2C0.
+field	ContactPointYX.x	src/contact_bounds.h	tools/trace_contact_bounds.py	Word +4 holds the horizontal bound. Left and right updates add and subtract modulo 2^32 respectively.
+type	ContactHull	src/contact_bounds.h	docs/omega13-collision.md	Six normal slots followed by six anchors span 0x90 bytes at 80111F08 and 802C16C8.
+field	ContactHull.normal	src/contact_bounds.h	tools/trace_contact_bounds.py	Stride 8 at +0. Three signed Q12 components with the fourth halfword untouched. A degenerate face can leave all six component bytes stale.
+field	ContactHull.point	src/contact_bounds.h	docs/omega13-collision.md	Stride 16 at +30. The first three words receive the face's first transformed vertex. The projected test reads X and Y only.
+field	Controller.field63C	src/actors.h	docs/omega13-collision.md	Actor link paired by strike processing. The old current link selects the input map on class 1 and 0x700 contact. The input block test reads flags from this link.
+field	Controller.field640	src/actors.h	docs/omega13-collision.md	Controller link paired by strike processing, followed for input. Paired animation separately borrows this controller's stream and supplies its actor from caller +714.
+field	Controller.field6C4	src/actors.h	tools/trace_contact_bounds.py	Halfword receives the current attacker's +6AA action before the block test. In the class 0x700 control this differs from the linked player's action.
+signature	contact_inset_horizontal	src/combat.c	docs/omega13-collision.md	Two mutable Y,X pairs, signed 16-bit width and flags word. Four call sites use the modified X words and consume no return.
+signature	contact_hull_contains_xy	src/segment_wp_80034f80.c	tools/trace_contact_bounds.py	Consumes a pointer to XY words and a hull pointer. All four known caller sites use the 0 or 1 word result. The guest stack is an additional implicit input.
+signature	linked_block_input_test	src/segment_wp_8002b194.c	docs/omega13-collision.md	No argument registers consumed. Reads the linked controller via CURRENT and returns a word, masked to 16 bits by 80034888.
+signature	strike_test_input_block	src/segment_wp_80034888.c	tools/trace_contact_bounds.py	Mutable short output and flags argument. Collision supplies strike +C and 80005104 supplies zero. Returns 0x8000 or 0x4000.
+signature	strike_test_action_block	src/combat.c	tools/trace_contact_bounds.py	Controller pointer, short output and unsigned halfword flags. The third register is loaded by 8002DD30 but unused by the callee. Returns 0x8000 or 0x4000.
+signature	player_overlaps_encounter_region	src/encounter_region.c	docs/omega13-collision.md	Four callers supply a word-array region pointer and two projected coordinates. Returns 0x8000 for inclusive overlap and 0x4000 outside.

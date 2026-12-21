@@ -1,3 +1,4 @@
+#include "contact_bounds.h"
 #include "actors.h"
 typedef struct {
     byte pad[0x2C];
@@ -7,7 +8,6 @@ typedef struct {
 extern BridgeRecord *field_801AE460;
 extern Actor *field_802C1900;
 extern Actor *D_802C19C8;
-extern int func_80066F94(int *, int, int);
 int func_802F1664(int *rec, short flag)
 {
     Actor *saved = field_802C1900;
@@ -21,7 +21,8 @@ int func_802F1664(int *rec, short flag)
             x = (ax - off) >> 8;
         else
             x = (off + ax) >> 8;
-        result = func_80066F94(rec, x, (((field_801AE460[*rec].y << 7 >> 8) << 8) + D_802C19C8->y) >> 8);
+        result = player_overlaps_encounter_region(rec, x,
+            (((field_801AE460[*rec].y << 7 >> 8) << 8) + D_802C19C8->y) >> 8);
         field_802C1900 = saved;
         return result;
     }

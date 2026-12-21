@@ -4,6 +4,7 @@
  * See docs/omega12-collision.md for the differential checks and limits. */
 #include "action_calls.h"
 #include "matrix_ops.h"
+#include "contact_bounds.h"
 
 typedef struct {
     short x, y, width, height;
@@ -12,13 +13,10 @@ typedef struct {
 typedef struct {
     int y, x;
 } Point;
-typedef struct {
-    u32 field0, field4;
-} PairView;
 /* On this big-endian target halves[3] is the low half of x. */
 typedef union {
     Point p;
-    PairView fields;
+    ContactPointYX fields;
     u16 halves[4];
 } BoundsPoint;
 /* Force a two-word local for GCC 2.7.2. Only the point member is used. */
@@ -26,10 +24,6 @@ typedef union {
     Point p;
     long long pair;
 } LocalPoint;
-typedef struct {
-    short normal[6][4];
-    int point[6][4];
-} Hull;
 typedef short Corner[4];
 typedef int Vertex[4];
 
@@ -42,10 +36,7 @@ extern short field_8010BCE8;
 extern byte field_802C0C80;
 extern int field_802E83D8, field_802C1BA0;
 extern u16 field_802ECD88;
-extern int func_8002E1FC(Controller *, u16 *), func_80034888(short *, int);
-/* Trial models the third argument loaded by 8002DD30. The maintained
- * callee in combat.c consumes only the first two arguments. */
-extern int func_80034964(Controller *, short *, u16);
+extern int func_8002E1FC(Controller *, u16 *);
 extern void emit_particles_at_snapshot(void), func_8004E3F0(void);
 extern int func_80066A84(short *), func_8006C370(short *), func_802F1B00(short *);
 extern void normal_from_three_points(int *, int *, int *, short *);
@@ -53,8 +44,6 @@ extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void actor_clear_20(void), actor_clear_2000(void);
-extern void func_8002E2C0(PairView *, PairView *, short, u32);
-extern int func_80034F80(int *, Hull *);
 extern Transform field_800B8CC0;
 extern int field_802E71E8[3], field_802C1758[3];
 extern Corner field_802E7278[2], field_80111DD0[2];
@@ -63,7 +52,7 @@ extern Vertex field_800EEC30[9], field_800C1270[9];
 /* Slot 9 models the three translation stores after the eight corners
  * and their mean. The fourth word has no established role here. */
 extern Vertex field_802C1078[10], field_800EECD8[10];
-extern Hull field_80111F08, field_802C16C8;
+extern ContactHull field_80111F08, field_802C16C8;
 extern Controller *field_802909B4;
 extern Process field_800A1190[], field_800A1290[];
 extern Strike **field_800AF340[];
@@ -164,7 +153,7 @@ extern Strike **field_800AF340[];
         if (width < 0) width = firstPoint.p.x - lastPoint.p.x;                                         \
         if ((target)->actor->field78 == 0) width *= 2;                                                 \
     }                                                                                                  \
-    func_8002E2C0(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                           \
+    contact_inset_horizontal(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                           \
     BODY_CENTER[0] = (target)->actor->x >> 8;                                                          \
     BODY_CENTER[1] = (target)->actor->y >> 8;                                                          \
     BODY_CENTER[2] = (target)->actor->z >> 8;                                                          \
@@ -246,12 +235,12 @@ int func_8002BADC(Strike *hit, u16 query)
         GEOMETRY(PLAYER, 0, field_800EEC30, field_800C1270);
         contact = 0;
         for (i = 0; i < 9; i++)
-            if (func_80034F80(field_800EEC30[i], &TH)) {
+            if (contact_hull_contains_xy(field_800EEC30[i], &TH)) {
                 contact = 1;
                 break;
             }
         for (i = 0; i < 9; i++)
-            if (func_80034F80(field_800C1270[i], &BH)) {
+            if (contact_hull_contains_xy(field_800C1270[i], &BH)) {
                 contact = 1;
                 break;
             }
@@ -266,7 +255,7 @@ int func_8002BADC(Strike *hit, u16 query)
         CURRENT->field63C = PLAYER->actor;
         CURRENT->field640 = PLAYER;
         PLAYER->field6C4 = CURRENT->action;
-        if ((u16)func_80034888(&variant, hit->flags) == 0x8000) {
+        if ((u16)strike_test_input_block(&variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
             field_802ECD88 = 1;
             if ((short)PLAYER->field654 - damage > 0) {
@@ -320,12 +309,12 @@ int func_8002BADC(Strike *hit, u16 query)
         if (distance < 0x300000 && sqrt_unsigned_via_float(distance) < attack_radius + body_radius)
             contact = 1;
         for (j = 0; (j < 9) & !contact; j++)
-            if (func_80034F80(field_802C1078[j], &TH)) {
+            if (contact_hull_contains_xy(field_802C1078[j], &TH)) {
                 contact = 1;
                 break;
             }
         for (j = 0; (j < 9) & !contact; j++)
-            if (func_80034F80(field_800EECD8[j], &BH)) {
+            if (contact_hull_contains_xy(field_800EECD8[j], &BH)) {
                 contact = 1;
                 break;
             }
@@ -350,7 +339,7 @@ int func_8002BADC(Strike *hit, u16 query)
         target->field63C = PLAYER->actor;
         target->field640 = PLAYER;
         target->field6C4 = CURRENT->action;
-        if ((u16)func_80034964(target, &variant, hit->flags) == 0x8000) {
+        if ((u16)strike_test_action_block(target, &variant, hit->flags) == 0x8000) {
             damage = hit->damage & 255;
             field_802ECD88 = 1;
             if (target->type == i + 0x50) {

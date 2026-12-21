@@ -1,3 +1,4 @@
+#include "contact_bounds.h"
 #include "action_calls.h"
 #include "locomotion.h"
 
@@ -67,18 +68,17 @@ void func_80004F78(void)
 }
 extern u32 field_800A3CDC[];
 extern void func_800049DC(int, int), func_8000534C(void), func_800065A8(void);
-extern int func_80034888(int *, int);
 
 void func_80005104(void)
 {
-    int result;
+    short variant;
     u32 choice = field_800A3CDC[g_current_controller->actor->field78];
     func_800049DC(64, 70);
     if (g_player_controller->field6BC & 0x1000) func_80005D74();
     if (difficulty + g_current_controller->field6D0 >= 5) RESUME_WITH_TARGET(func_8000534C);
     if ((u16)func_800349C0() == 0x8000 && !(g_current_controller->field6BC & 0x20))
         RESUME_WITH_TARGET(func_800065A8);
-    if ((u16)func_80034888(&result, 0) == 0x4000 && func_80016008(200) == 0x8000 &&
+    if ((u16)strike_test_input_block(&variant, 0) == 0x4000 && func_80016008(200) == 0x8000 &&
         !(g_current_controller->field6BC & 0x40))
         RESUME_WITH_TARGET(func_80006A84);
     func_80007914(choice);

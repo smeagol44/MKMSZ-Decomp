@@ -142,7 +142,7 @@ start	end	unit	name	status	compiler	scope
 8002B640	8002B690	actions	func_8002B640	match	gcc	global
 8002B9D4	8002BA04	history	func_8002B9D4	match	gcc	global
 8002E078	8002E0FC	combat	actor_install_reaction	match	gcc	global
-8002E2C0	8002E300	combat	func_8002E2C0	match	gcc	global
+8002E2C0	8002E300	combat	contact_inset_horizontal	match	gcc	global
 8002E884	8002E944	actor_transitions	func_8002E884	match	gcc	global
 8002EB38	8002EBE0	actor_lifecycle	actor_start_run	match	gcc	global
 8002EC78	8002ECC0	combat	func_8002EC78	match	gcc	global
@@ -198,7 +198,7 @@ start	end	unit	name	status	compiler	scope
 80034578	80034658	actor_lifecycle	actor_remove_attachments	match	gcc	global
 80034658	80034714	descriptor	func_80034658	match	gcc	global
 80034740	80034888	actor_lifecycle	func_80034740	match	gcc	global
-80034964	800349C0	combat	func_80034964	match	gcc	global
+80034964	800349C0	combat	strike_test_action_block	match	gcc	global
 800349C0	80034A20	actor_lifecycle	func_800349C0	match	gcc	global
 80034B14	80034B38	actor_lifecycle	controller_other_player_action	match	gcc	global
 80035260	800353D0	controller	actor_outside_padded_view	match	gcc	global
@@ -1095,7 +1095,7 @@ start	end	unit	name	status	compiler	scope
 80066EB0	80066F94	segment_wp_80066eb0	func_80066EB0	match	gcc	global
 800316AC	80031724	segment_wp_800316ac	func_800316AC	match	gcc	global
 8002B08C	8002B0D4	segment_wp_8002b08c	func_8002B08C	match	gcc	global
-8002B194	8002B1C0	segment_wp_8002b194	func_8002B194	match	gcc	global
+8002B194	8002B1C0	segment_wp_8002b194	linked_block_input_test	match	gcc	global
 8002B16C	8002B194	segment_wp_8002b16c	func_8002B16C	match	gcc	global
 80051E3C	80051EB0	segment_wp_80051e3c	func_80051E3C	match	gcc	global
 8005178C	800518AC	segment_wp_8005178c	func_8005178C	match	gcc	global
@@ -1262,7 +1262,7 @@ start	end	unit	name	status	compiler	scope
 80034C2C	80034C60	segment_wp_80034c2c	func_80034C2C	match	gcc	global
 80034A20	80034AE8	segment_wp_80034a20	func_80034A20	match	gcc	global
 80035050	80035088	segment_wp_80035050	func_80035050	match	gcc	global
-80034888	80034964	segment_wp_80034888	func_80034888	match	gcc	global
+80034888	80034964	segment_wp_80034888	strike_test_input_block	match	gcc	global
 8003DEF4	8003E0D4	segment_wp_8003def4	func_8003DEF4	match	gcc	global
 8002B6F4	8002B72C	segment_wp_8002b6f4	func_8002B6F4	match	gcc	global
 8004DFF0	8004E058	segment_wp_8004dff0	actor_store_vertical_extents	match	gcc	global
@@ -1545,7 +1545,7 @@ start	end	unit	name	status	compiler	scope
 800202CC	80020384	segment_wp_800202cc	copy_aligned_or_bytes	match	gcc	global
 8006DC18	8006DCD4	segment_wp_8006dc18	func_8006DC18	match	gcc	global
 800062E8	800063A8	segment_wp_800062e8	func_800062E8	match	gcc	global
-80034F80	80035050	segment_wp_80034f80	func_80034F80	match	gcc	global
+80034F80	80035050	segment_wp_80034f80	contact_hull_contains_xy	match	gcc	global
 80077958	80077A28	segment_wp_80077958	func_80077958	match	gcc	global
 80008174	80008248	segment_wp_80008174	func_80008174	match	gcc	global
 8001EC20	8001ED00	segment_wp_8001ec20	draw_emit_buckets	match	gcc	global
@@ -1902,7 +1902,7 @@ start	end	unit	name	status	compiler	scope
 80085728	800859B8	audio_80085728	wess_end_sequence	match	ido	global
 80085B6C	80085C84	audio_80085B6C	wess_end_track	match	ido	global
 80065668	80065C38	debug_opponent	func_80065668	match	gcc	global
-80066F94	800672B0	encounter_region	func_80066F94	match	gcc	global
+80066F94	800672B0	encounter_region	player_overlaps_encounter_region	match	gcc	global
 8006C0D0	8006C27C	prison_images	func_8006C0D0	match	gcc	global
 802F0E84	802F1270	bridge_ranged	func_802F0E84	match	gcc	overlay_bridge
 8000D468	8000D6B0	character_select	func_8000D468	match	gcc	global

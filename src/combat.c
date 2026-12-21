@@ -1,4 +1,4 @@
-#include "actors.h"
+#include "contact_bounds.h"
 
 extern void func_80032CD4(Controller *, int, int);
 extern u16 field_800EED78, field_8009FA90[], field_802E6E58, field_802909A4;
@@ -18,14 +18,13 @@ void actor_install_reaction(int value, Controller *c)
     c->field6BE |= 4;
 }
 
-typedef struct { u32 field0, field4; } PairView;
-
-void func_8002E2C0(PairView *a, PairView *b, short delta, u32 flags)
+void contact_inset_horizontal(ContactPointYX *left, ContactPointYX *right, short width, u32 flags)
 {
-    if (flags & 1) {
-        int step = ((delta >> 2) + (delta >> 3)) >> 1;
-        a->field4 += step;
-        b->field4 -= step;
+    if (flags & STRIKE_INSET_X) {
+        /* Keep each signed shift. A single multiply by 3/16 rounds differently. */
+        int step = ((width >> 2) + (width >> 3)) >> 1;
+        left->x += step;
+        right->x -= step;
     }
 }
 
@@ -60,12 +59,15 @@ int func_80034510(byte *base)
     return 0;
 }
 
-int func_80034964(Controller *c, short *variant)
+int strike_test_action_block(Controller *target, short *variant, u16 flags)
 {
+    /* 8002DD38 passes the same strike flags as the input block test.
+     * This direction considers the target action regardless of those flags. */
+    (void)flags;
     *variant = 0;
-    if (!field_800C0938 && c != g_player_controller) {
-        if (c->action == 0x700) return 0x8000;
-        if (c->action == 0x701) {
+    if (!field_800C0938 && target != g_player_controller) {
+        if (target->action == 0x700) return 0x8000;
+        if (target->action == 0x701) {
             *variant = 1;
             return 0x8000;
         }
