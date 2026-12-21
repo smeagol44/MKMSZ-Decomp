@@ -2230,3 +2230,5 @@ start	end	unit	name	status	compiler	scope
 8008B36C	8008B424	io_8008B36C	pad_pack_read	match	gcc	global
 8008B600	8008B6B4	io_8008B600	pad_unpack_status	match	gcc	global
 8008B6B4	8008B770	io_8008B6B4	pad_pack_status	match	gcc	global
+8006D004	8006D204	encounter_effects	bridge_emit_attack_effects	match	gcc	global
+8006D388	8006D694	encounter_effects	run_encounter_effect_sequence	match	gcc	global

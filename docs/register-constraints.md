@@ -100,6 +100,7 @@ remain separate checks.
 | global/80067DF0 | [func_80067DF0](../src/earth_approach.c) | `approach=$2 previous=$16 :"=r"(previous)` | State. 80068174 can compare s0 before the first step. |
 | global/80069A20 | [func_80069A20](../src/earth_grab.c) | `reverse=$17` | Allocation. Reverse flag in both loop delay slots. |
 | global/8006A594 | [func_8006A594](../src/scene_pushes.c) | `action=$2` | Allocation. Load the action constant into v0 in the facing branch delay slot. No incoming state. |
+| global/8006D004 | [bridge_emit_attack_effects](../src/encounter_effects.c) | `::"r"(position):"memory" ::"r"(position):"memory"` | Lifetime. Complete the anchor X argument before reloading both object bases for Y. |
 | global/8006DCD4 | [func_8006DCD4](../src/encounter_walk.c) | `previous=$17 :"=r"(previous)` | State. 8006DE5C and 8006DE78 can test s1 before stepping. |
 | global/8006EB8C | [func_8006EB8C](../src/bridge_encounter_attacks.c) | `seed1=$17 seed4=$20 volatile:"=r"(seed1),"=r"(seed4)` | State. Pulse and tick inherit s1 and s4 after 80067CD0. |
 | global/8006F9EC | [func_8006F9EC](../src/prison_encounter.c) | `previous=$17 :"=r"(previous)` | State. 8006FCB4 reads s1 before the frame write. |

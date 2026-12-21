@@ -1922,3 +1922,4 @@ func_8008EAD0 = 0x8008EAD0;
 pad_channel_count = 0x80111EB6;
 pad_pif = 0x800C1200;
 pad_command = 0x802C0FE8;
+field_800B9BB0 = 0x800B9BB0;
