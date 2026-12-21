@@ -65,7 +65,7 @@ exclusive without register bindings or empty assembly.
 
 ## Verification
 
-Run `python3 tools/trace_paired_hazards.py "$ROM"` and the normal
+Run `python3 tools/run_trace.py paired_hazards "$ROM"` and the normal
 target-access check. The probe reads the actual lists and supplies
 controlled frame sources, player bounds and a single nearby primary.
 Frame advancement, damage, controller allocation and action installation

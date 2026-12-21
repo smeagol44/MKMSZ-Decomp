@@ -27,7 +27,7 @@ is set over the middle two of four twenty-tick waits.
 
 ## Unchecked actor result
 
-The [probe](../tools/trace_fortress_mirror.py) seeds controller,
+The [probe](../tools/traces/stages/trace_fortress_mirror.py) seeds controller,
 actor, palette and texture pools and uses the original constructor.
 [Stage loading](../src/n64/resident/unclassified/8001/fortress_start.c) supplies file 93 for
 selector 8, file 6A for selector 9. Both are checked using synthetic
@@ -55,6 +55,6 @@ for gameplay. The separate owner-clone failure inside the constructor
 is described in [Omega XI](omega11-actors.md).
 
 ```sh
-python3 tools/trace_fortress_mirror.py "$ROM"
+python3 tools/run_trace.py fortress_mirror "$ROM"
 python3 tools/trial.py "$ROM" fortress_mirror fortress_wp_802eedd0 fortress_boss
 ```

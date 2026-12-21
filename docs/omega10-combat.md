@@ -142,14 +142,14 @@ has no known live caller. Its boundary rests on independent local anchors.
   and the next global at 802C1968. Error 12 is treated differently from
   4 or 8. The comparisons require exact equality.
 
-The [input probe](../tools/trace_actor_contracts.py) checks the anchors,
+The [input probe](../tools/traces/actors/trace_actor_contracts.py) checks the anchors,
 translation equivalence, call order, receive modes, the empty queue and
 180 paired cases around both stick thresholds. It supplies decoded
 pad records and intercepts three services without simulating SI hardware.
 
 ```sh
 python3 tools/trial.py "$ROM" segment_wp_800019f0 segment_wp_80001d08 segment_wp_80001ed8 controller_io
-python3 tools/trace_actor_contracts.py "$ROM"
+python3 tools/run_trace.py actor_contracts "$ROM"
 ```
 
 ## Rope contact
@@ -189,7 +189,7 @@ retains it in s0. This explains a seemingly uninitialized point index.
   state at +65C through +674, clears actor motion and installs
   [80025E48](../src/n64/resident/unclassified/8002/segment_8002_b.c) to request state 1.
 
-The [stock probe](../tools/trace_rope_contact.py) checks the caller on
+The [stock probe](../tools/traces/stages/trace_rope_contact.py) checks the caller on
 a disabled table, executes the generic spawn loop after texture setup,
 and runs each child to its first active test with synthetic free actors
 and palette acquisition intercepted. It checks 25 contact cases per
@@ -202,7 +202,7 @@ noncurrent process, valid links and actor bounds. Stock has no null
 fallback for the required lookups.
 
 ```sh
-python3 tools/trace_rope_contact.py "$ROM"
+python3 tools/run_trace.py rope_contact "$ROM"
 python3 tools/trial.py "$ROM" rope_contact stage_collision decision_resume \
     segment_wp_800366b4 temple_late water_setup controller segment_wp_80027e90 \
     segment_wp_80070934 segment_8002_b actor_lifecycle
@@ -218,7 +218,7 @@ next lift process before the new rope. The controller record can be
 reused immediately. The old actor stays on the active list and still
 points to the working record at 80111530.
 
-Run `python3 tools/trace_rope_replacement.py "$ROM"`. The [probe](../tools/trace_rope_replacement.py)
+Run `python3 tools/run_trace.py rope_replacement "$ROM"`. The [probe](../tools/traces/stages/trace_rope_replacement.py)
 uses the first Table C record in [Earth file 35](omega9-stages.md),
 the stock pool initializers, actor insertion and both masked removal
 and clone paths. It supplies the list order and palette result, holds

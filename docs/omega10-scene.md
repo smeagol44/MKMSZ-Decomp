@@ -20,7 +20,7 @@ another page can acquire. The second slot is live at each draw-width
 store (80023240 and 80023738). This does not assign an owner to
 802E83E8 or change the unchecked failure behavior.
 
-The extended [stock probe](../tools/trace_panel_resources.py) checks
+The extended [stock probe](../tools/traces/inventory/trace_panel_resources.py) checks
 that book 10 pages 3–6 are the only −5 dispatches. This accounts for
 every path through the switch with no default initializer. The offsets
 run 0→117, 117→117, 117→60 and 60→0 respectively. Only page 7 selects
@@ -33,7 +33,7 @@ This is evidence for the stock script and exclusive playback phase,
 with successful loads. It does not establish hardware timing or safe
 failure for arbitrary allocator states.
 
-Recheck with `python3 tools/trace_panel_resources.py "$ROM"` and
+Recheck with `python3 tools/run_trace.py panel_resources "$ROM"` and
 `python3 tools/trial.py "$ROM" panel_book scroll_panels`.
 Both translation units match at ordinary GCC 2.7.2 -O2. Keeping the
 left image origin in a local avoids introducing a separate induction
@@ -87,7 +87,7 @@ the active fighter phase, with successful setup and allocation.
   camera separately. This does not predict timing, behavior after
   exceptional unlinking or reuse, or prove arbitrary pool states safe.
 
-Run `python3 tools/trace_opponent_camera.py "$ROM"` and
+Run `python3 tools/run_trace.py opponent_camera "$ROM"` and
 `python3 tools/trial.py "$ROM" opponent_camera segment_wp_8000b8a0`.
 The probe checks references and direct store immediates, then follows
 the original selector, constructor, restart publication, clone, lookup
@@ -152,8 +152,8 @@ conditions, without a proof for arbitrary actors or matrix producers.
 As elsewhere, the caller must also keep the earlier fixed-point matrix
 composition within its own valid conversion domain.
 
-Run `python3 tools/trace_raw_model.py "$ROM"` for the linked
-[stock exercise](../tools/trace_raw_model.py). The 128 cases compare
+Run `python3 tools/run_trace.py raw_model "$ROM"` for the linked
+[stock exercise](../tools/traces/render/trace_raw_model.py). The 128 cases compare
 the live code with the separately emitted helpers and include 200
 matrix-sweep quads. With a real builder, identity rotation and synthetic
 Z=32,767, the far edge 32,847 becomes −32,689. A direct conversion from
@@ -186,9 +186,9 @@ commands from the repository root.
 ```sh
 python3 tools/trial.py "$ROM" scene_model model_quads segment_wp_800710f0 engine_math matrix_ops view_vector \
     $(grep -lE '(draw_queue|inventory_panel)\.h' src/*.c | sed 's@src/@@;s@\.c$@@')
-python3 tools/trace_display_contracts.py "$ROM"
-python3 tools/trace_draw_helpers.py "$ROM"
-python3 tools/trace_scene_draw.py "$ROM"
-python3 tools/trace_raw_model.py "$ROM"
+python3 tools/run_trace.py display_contracts "$ROM"
+python3 tools/run_trace.py draw_helpers "$ROM"
+python3 tools/run_trace.py scene_draw "$ROM"
+python3 tools/run_trace.py raw_model "$ROM"
 python3 tools/register_constraints.py
 ```

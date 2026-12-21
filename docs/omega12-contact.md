@@ -1,9 +1,9 @@
 # From controller samples to cold contact
 
-Run `python3 tools/trace_contact_commands.py "$ROM" --compare` with the
+Run `python3 tools/run_trace.py contact_commands "$ROM" --compare` with the
 research dependencies. Omitting `--compare` runs the stock image alone.
 The [XI observations](omega11-collision.md) still apply to their fixtures.
-This [probe](../tools/trace_contact_commands.py) replaces the manually
+This [probe](../tools/traces/combat/trace_contact_commands.py) replaces the manually
 installed actions and positions with pad samples, two retraces per pass,
 stock placement, opponent decisions, stage contacts, actor separation and
 the mode-2 camera update. It uses the ordinary N64 ROM.
@@ -69,7 +69,7 @@ zero +654, and compare inclusive fixed bounds. Holding left and top
 initially fixed, the clone doubles height, extends right by one third of
 the width, then extends left by one third of the **new** width.
 
-Run `python3 tools/trace_combat_stores.py "$ROM"`. Sixteen synthetic
+Run `python3 tools/run_trace.py combat_stores "$ROM"`. Sixteen synthetic
 fixtures run the stock checks and allocator. For width and height 9,
 origin zero and no descriptor offsets, the effective X bounds are −4
 through 12 and Y bounds 0 through 18 in 512-unit steps. Contacts

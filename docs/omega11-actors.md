@@ -22,7 +22,7 @@ transfer, address construction or pointer to the interval.
 ### Why this can match with the incoming register intact
 
 The removal path needs **three concurrent classes**, 2, 3 and 4,
-as seen from the polling process. [The audit](../tools/trace_moving_slots.py)
+as seen from the polling process. [The audit](../tools/traces/actors/trace_moving_slots.py)
 traces a0 backwards through direct predecessors, including branch delays.
 Of 732 direct clone calls in mapped code, 719 have immediate classes,
 none 4 or 0x73. The allocator reference scan agrees on the count.
@@ -32,7 +32,7 @@ The other 13 sites have the following bounds.
 |---|---|
 | Global 8000B970 | [Kind 29 companion](../src/n64/resident/ai/segment_wp_8000b8a0.c) tries 2 and 3 |
 | Global 8001318C | [Frame actions](../src/n64/resident/runtime/frame_loop.c) with nonzero entries in the 64-row table use 0x300 or 0x301 |
-| Global 800367E8 and 80065B7C, Water 802ED3D4, Bridge 802ED2E0, Wind 802ED248, Fire 802ED114 | Table C index plus 0x180. At most eight records per stock [geometry file](../tools/trace_rope_contact.py) |
+| Global 800367E8 and 80065B7C, Water 802ED3D4, Bridge 802ED2E0, Wind 802ED248, Fire 802ED114 | Table C index plus 0x180. At most eight records per stock [geometry file](../tools/traces/stages/trace_rope_contact.py) |
 | Global 80071AD4 | [Spawn limit](omega10-scene.md) starts at two and the four observed writes choose one or two. 0x71 and 0x72 become 2 and 3 at 80071B68 |
 | Global 80063288, 80063348, 800634D8, Earth 802F3FD0 | All four install [8002F264](../src/n64/resident/actors/actor_spawn.c). Only 80063348 and [Earth](../src/n64/overlays/earth/earth_slots.c) can choose 4 |
 
@@ -80,14 +80,14 @@ The [adjacent poll](../src/n64/resident/actors/slot_probe.c) clears this word an
 class 2. Neither poll guarantees that an actor appears.
 
 ```sh
-python3 tools/trace_moving_slots.py "$ROM"
+python3 tools/run_trace.py moving_slots "$ROM"
 python3 tools/loop_contracts.py "$ROM"
 python3 tools/trial.py "$ROM" moving_slots actor_spawn slot_probe earth_slots controller actor_culling character_spawn segment_wp_800719f0
 ```
 
 ## Effect ownership and the null actor paths
 
-The [ownership probe](../tools/trace_effect_ownership.py) runs stock
+The [ownership probe](../tools/traces/actors/trace_effect_ownership.py) runs stock
 allocation, animation, context switching, list operations and releases
 in synthetic pools. It loads the authenticated Prison file 49 or Temple
 file 60. No allocator or animation result is stubbed. Figures below count
@@ -165,15 +165,15 @@ paths at 8006D1D0 and 8006D4C4 instead need positive resource bounds
 as well as a controller at the original request.
 
 ```sh
-python3 tools/trace_effect_ownership.py "$ROM"
-python3 tools/trace_prison_intro.py "$ROM"
+python3 tools/run_trace.py effect_ownership "$ROM"
+python3 tools/run_trace.py prison_intro "$ROM"
 python3 tools/trial.py "$ROM" process_launch segment_wp_80024520 control_actions segment_wp_8005ee94 temple_wp_802f0918 temple_b
 ```
 
 ## Earth rope replacement under the scheduler
 
 [Omega X](omega10-combat.md#earth-lift-replacement-needs-another-actor)
-stopped before dispatching the sibling. [The new fixture](../tools/trace_earth_rope.py)
+stopped before dispatching the sibling. [The new fixture](../tools/traces/stages/trace_earth_rope.py)
 runs [Earth setup](../src/n64/overlays/earth/earth_omega_802efbe4.c) and the resulting
 controller list, including the pickup manager, both ropes and the lifts.
 It loads stock files 9C, 30, 31, 33, 35 and 87. Selector 4 also uses the
@@ -248,7 +248,7 @@ allocation in that sequence. Reordering teardown to clear the payload
 at release would lose these handle values.
 
 ```sh
-python3 tools/trace_earth_rope.py "$ROM"
-python3 tools/trace_rope_replacement.py "$ROM"
+python3 tools/run_trace.py earth_rope "$ROM"
+python3 tools/run_trace.py rope_replacement "$ROM"
 python3 tools/trial.py "$ROM" earth_wp_802ef344 earth_first_lift earth_omega_802f1368 earth_omega_802efbe4
 ```

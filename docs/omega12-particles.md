@@ -29,7 +29,7 @@ use [target-specific address arithmetic](../src/n64/include/target_access.h).
 The initial actor and stage snapshots preserve the order across the
 volatile stores. No early exit or extra null test has been inserted.
 
-The [probe](../tools/trace_particle_emitter.py) runs the original
+The [probe](../tools/traces/actors/trace_particle_emitter.py) runs the original
 allocator with one or zero free actors and a nonempty active list.
 It decodes store operands before execution. With page zero protected
 against writes and the free list empty, Unicorn stops at 80039880
@@ -76,7 +76,7 @@ flags, palette, UVs, RGB, list order and unlinking. No visible effect
 or launch of every descriptor in play is assumed.
 
 ```sh
-python3 tools/trace_particle_contracts.py "$ROM" "$PS1_ZIP"
-python3 tools/trace_particle_emitter.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py particle_contracts "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py particle_emitter "$ROM" "$PS1_ZIP"
 python3 tools/trial.py "$ROM" particle_emitter
 ```

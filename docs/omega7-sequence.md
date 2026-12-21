@@ -57,7 +57,7 @@ four positions were in these two handlers.
 
 See [driver 1 command 14](ido-bss.md) for the separate voice release
 path and the unowned three-byte prefix in the inspection ELF. All three
-use IDO -O2. Run the [stock probe](../tools/trace_audio_commands.py)
+use IDO -O2. Run the [stock probe](../tools/traces/audio/trace_audio_commands.py)
 against private media. It verifies the dispatch slots and checks 1,558
 slot cases including canaries, the FF sentinel and byte truncation.
 Nine more exercise track flags, track selection, inactive and releasing
@@ -65,6 +65,6 @@ voices, mark clearing and the remaining-count limit. The low-level
 release call is stubbed. This does not test audio output.
 
 ```sh
-python3 tools/trace_audio_commands.py "$ROM"
+python3 tools/run_trace.py audio_commands "$ROM"
 python3 tools/trial.py "$ROM" audio_80084F34 audio_80085000 audio_80087380 audio_sequence_params
 ```

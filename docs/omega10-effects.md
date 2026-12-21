@@ -83,7 +83,7 @@ four hazard nops. Conversely the meter ratio and scaling belong together.
 ```sh
 python3 tools/trial.py "$ROM" gameplay_hud stage_start stage_start_w1 fortress_start
 python3 tools/register_constraints.py
-python3 tools/trace_gameplay_hud.py "$ROM"
+python3 tools/run_trace.py gameplay_hud "$ROM"
 PYTHONPATH=tools python3 - <<'PY'
 import os
 from layout import read_rom
@@ -93,7 +93,7 @@ PY
 ```
 
 The trial above checks nine existing functions plus the HUD. The
-[bounded probe](../tools/trace_gameplay_hud.py) compares stub calls,
+[bounded probe](../tools/traces/inventory/trace_gameplay_hud.py) compares stub calls,
 submitted node bytes and final RAM outside this stack frame across
 five incoming fp values, including the equality case. With and without
 the opponent, all twelve passes agreed. It also tests the hidden
@@ -155,7 +155,7 @@ helper and that partner after the return.
   directly. There is no evidence for a formal v1 parameter.
 
 The [constraints](register-constraints.md) replace two uninitialized
-C reads in existing matches. The [paired probe](../tools/trace_effect_pairs.py)
+C reads in existing matches. The [paired probe](../tools/traces/actors/trace_effect_pairs.py)
 runs both caller prefixes through their actual four-word helpers,
 intercepts masked removal and the motion callees, and stops at
 installation. Two distinct synthetic s4 destinations and six v1 test
@@ -165,7 +165,7 @@ valid s4 or that either routine runs in a particular encounter.
 
 ```sh
 python3 tools/trial.py "$ROM" airborne_pair segment_wp_8005499c segment_wp_80054a08 scale_triples
-python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py effect_pairs "$ROM" "$PS1_ZIP"
 python3 tools/register_constraints.py
 ```
 
@@ -229,10 +229,10 @@ positive indefinitely. No compensating decrement was introduced.
 
 ```sh
 python3 tools/trial.py "$ROM" splash_effect segment_wp_8006085c water_setup water_wp_802ee920
-python3 tools/trace_water_successor.py "$ROM"
+python3 tools/run_trace.py water_successor "$ROM"
 ```
 
-Five exact outputs. The [probe](../tools/trace_water_successor.py)
+Five exact outputs. The [probe](../tools/traces/stages/trace_water_successor.py)
 executes the stock init prefix, adjacent setup clones and all three launch
 slices at synthetic occupancies 3 through 65. It uses stock bank 60,
 actor allocation, selector, animation and clone code with palette and
@@ -312,12 +312,12 @@ The flash process writes those same fields. Both now share the
 
 ```sh
 python3 tools/trial.py "$ROM" wind_flash wind_c scene_layers stage_start
-python3 tools/trace_wind_layers.py "$ROM"
-python3 tools/trace_scene_draw.py "$ROM"
+python3 tools/run_trace.py wind_layers "$ROM"
+python3 tools/run_trace.py scene_draw "$ROM"
 python3 tools/register_constraints.py
 ```
 
-Fourteen exact outputs. The [startup probe](../tools/trace_wind_layers.py)
+Fourteen exact outputs. The [startup probe](../tools/traces/stages/trace_wind_layers.py)
 covers the [nine selectors](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Wind.md)
 and both final launcher choices. Twenty more cases fill the controller
 list to vary the number of later clones. It executes startup from the
@@ -352,7 +352,7 @@ gameplay reachability are unknown. All three entries are partial.
 
 ```sh
 python3 tools/trial.py "$ROM" effect_waits segment_wp_80061fb0
-python3 tools/trace_effect_pairs.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py effect_pairs "$ROM" "$PS1_ZIP"
 ```
 
 All four outputs match. The probe checks the flanking returns, wait

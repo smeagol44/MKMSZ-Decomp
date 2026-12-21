@@ -164,7 +164,7 @@ No direct transfer targets that load. No interpretation of these
 data records is needed to assign the 1,356-byte callback.
 
 800900E4 installs the prologue as the voice pull. 80090F58 invokes it
-through the auxiliary bus. The [stock probe](../tools/trace_synth_pull.py)
+through the auxiliary bus. The [stock probe](../tools/traces/audio/trace_synth_pull.py)
 observes both PCs in order and checks s0 and the frame depth at the
 second. The linked function has one return and its own 17-slot switch.
 With the exact function entered into the manifest, the unchanged
@@ -183,8 +183,8 @@ Type 11 is produced from a signed short and uses its squared level.
 The caller supplies ordered times and indices in the gain table's
 range. Diagnostic calls on unusual gaps do not clamp them.
 
-Run `python3 tools/trace_synth_pull.py baserom.z64` and
-`python3 tools/trace_wess_start.py baserom.z64`. The former installs a
+Run `python3 tools/run_trace.py synth_pull baserom.z64` and
+`python3 tools/run_trace.py wess_start baserom.z64`. The former installs a
 single-voice graph with a private arena, binds a synthetic voice and
 stubs only sample DMA. It exercises start, command 15, delayed and
 boundary consumption, stop and reset, ADPCM loop, silent tail,
@@ -302,7 +302,7 @@ loads through 32 instructions and all aligned words in the image.
   middle of a loop at 8008A064 that depends on earlier registers.
   Neither establishes an entry. No actual game caller is claimed.
 
-Run `python3 tools/trace_library_math.py baserom.z64` to check the
+Run `python3 tools/run_trace.py library_math baserom.z64` to check the
 evidence, SDK catalog separation, both identity paths, symmetric
 and asymmetric frusta, signed fractions, packed composition and
 inverse conversion in stock code. These independent library
@@ -345,7 +345,7 @@ hold without attributing a vendor name or library version to eight
 undistinguished bytes.
 
 All six device helpers have direct callers, independent complete
-returns and zero shared bytes. The [probe](../tools/trace_resident_io.py)
+returns and zero shared bytes. The [probe](../tools/traces/platform/trace_resident_io.py)
 checks all seven extents against every `config/sdk*.tsv` catalog.
 They are independent local library candidates. Existing external
 SDK helpers remain separate. The only evidence used for the new
@@ -365,7 +365,7 @@ bodies is the stock code and data, including the following sites.
   The volatile PI status loop has no timeout. Combine the offset,
   the base and A0000000 by OR. Only the device base field is known.
 
-Run `python3 tools/trace_resident_io.py baserom.z64`. This runs
+Run `python3 tools/run_trace.py resident_io baserom.z64`. This runs
 stock helpers with private RAM in place of the registers, checking
 busy exits, access order, cache arguments, read-back and PI polling.
 The cache routines are stubbed. At the SP address store in a JAL

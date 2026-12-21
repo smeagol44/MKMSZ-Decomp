@@ -35,7 +35,7 @@ signature or name. No direct homolog was established.
   and a selector reload. A selector of 4 is also recognized by the code.
   Other nibbles retain s3, initially the caller's bits. Keep this state,
   including 32-bit address arithmetic, without inventing a default.
-* The [checker](../tools/trace_scene_draw.py) verifies initial texture
+* The [checker](../tools/traces/render/trace_scene_draw.py) verifies initial texture
   and nonzero-selector palette references against the indicated bank
   upload records. [8001C6D0](../src/n64/resident/render/resources.c) sets the handle index
   to ID minus 128. Its pointer table at 802E71E0 indexed by the full
@@ -113,7 +113,7 @@ representable in single precision and strictly inside signed word range.
 [80071088 and 80070804](../src/n64/resident/math/engine_math.c) install translations and
 focal length from integers.
 
-The [checker](../tools/trace_scene_draw.py) tests a sufficient input
+The [checker](../tools/traces/render/trace_scene_draw.py) tests a sufficient input
 domain for those bounds, including the extra rotations before projection.
 
 * For the 17 files the largest initial translation is 50,876. The
@@ -157,7 +157,7 @@ establish invalid-input safety, full gameplay reachability or GPU
 output. The selected 25 units produce 57 exact outputs.
 
 ```sh
-python3 tools/trace_scene_draw.py "$ROM"
+python3 tools/run_trace.py scene_draw "$ROM"
 python3 tools/trial.py "$ROM" scene_layers scene_clipped scene_tree scene_faces \
   actor_update actor_sprite scene_parser sprite_bands draw_start scene color_scale \
   segment_wp_8000353c segment_wp_8001c98c process_launch segment_wp_80063e70 \

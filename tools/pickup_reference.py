@@ -16,7 +16,7 @@ from behavior import EMPTY, Machine, RETURN
 from layout import BASE, DELTA, layout, read_rom, require, rows
 from pickup_replay import ROOT, difference, encode, forecast, key, save
 from pickups import locations
-from trace_pickups import ACTOR, BANK, CTRL, GP, HERO, INPUT, PLAYER, RECORD
+from traces.inventory.trace_pickups import ACTOR, BANK, CTRL, GP, HERO, INPUT, PLAYER, RECORD
 
 ACTORS = (ACTOR, ACTOR + 0x118)
 # Scope, first zero-based ordinal and expected family. The two guest function
@@ -235,7 +235,7 @@ def compare(rom, predictions, stages):
 def sources():
     files = ("src/n64/resident/mixed/actors.c", "src/n64/resident/inventory/inventory.c", "src/n64/include/inventory.h", "src/n64/multi_scope/awards.c", "src/n64/resident/inventory/manager.c",
              "experiments/pickup/host.c", "tools/pickup_replay.py", "tools/pickup_reference.py",
-             "tools/layout.py", "tools/pickups.py", "tools/behavior.py", "tools/trace_pickups.py",
+             "tools/layout.py", "tools/pickups.py", "tools/behavior.py", "tools/traces/inventory/trace_pickups.py",
              "config/pickups.tsv", "config/functions.tsv")
     return sha256(encode({name: sha256((ROOT / name).read_bytes()).hexdigest()
                           for name in files})).hexdigest()

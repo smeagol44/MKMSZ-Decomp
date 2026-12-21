@@ -84,7 +84,7 @@ Preserve the actual resulting argument 43FB. No assumption of a
 particular previous mask or valid playback slot is required here.
 Only bytes 5 and 4 are written during motion and only 4 on exit.
 
-The [bounded check](../tools/trace_geometry_sound.py) runs the
+The [bounded check](../tools/traces/audio/trace_geometry_sound.py) runs the
 alternate parent through its first wait at capacities 0–2, then
 checks the first pan and send arguments on success. Six synthetic
 cases test both step directions and completion in Fire and Water.
@@ -93,6 +93,6 @@ does not execute the scheduler, audio driver or player setup.
 No allocator hold or downstream sound hold changes.
 
 ```sh
-python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/run_trace.py geometry_sound "$ROM"
 python3 tools/trial.py "$ROM" geometry_height water_motion geometry_motion segment_wp_8003abf8
 ```

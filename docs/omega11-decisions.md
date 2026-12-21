@@ -4,7 +4,7 @@
 
 The [Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Enemy-Randomization.md)
 and the corresponding Ghidra entry point to the PRIS armed-grunt aim selector.
-The [N64 test](../tools/trace_grunt_aim.py) resolves each of the twelve
+The [N64 test](../tools/traces/combat/trace_grunt_aim.py) resolves each of the twelve
 combinations of four distance tables and kinds 0x15–0x17. It supplies the
 one-based random result to stock 80007914 and stops at each indirect
 destination. All lists reach **8000C6D8**. Only the first two lists for
@@ -63,7 +63,7 @@ assuming that the new C runs correctly.
 | 80008E74 | 8001BAD0 | Empty return between the +698/+694 transfer and a fallback wrapper in both images |
 | 80009420 | 8001C044 | Signed wrapped magnitude threshold 0x1E147. N64 calls its sampling helper twice. PS1 calls once. |
 
-[The test](../tools/trace_decision_pairs.py) checks all 15 consecutive
+[The test](../tools/traces/combat/trace_decision_pairs.py) checks all 15 consecutive
 function boundaries from the repeated getters through the actor-kind
 test, with PS1 load delays and separate controller offsets. The N64
 census must show single closed ranges without shared bytes, interior
@@ -80,7 +80,7 @@ with the two existing declarations. Negation wraps at INT_MIN.
 
 ```sh
 make census
-python3 tools/trace_grunt_aim.py "$ROM"
-python3 tools/trace_decision_pairs.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py grunt_aim "$ROM"
+python3 tools/run_trace.py decision_pairs "$ROM" "$PS1_ZIP"
 python3 tools/trial.py "$ROM" grunt_aim controller_decisions segment_wp_80008650 decision_ranges segment_wp_80009528
 ```

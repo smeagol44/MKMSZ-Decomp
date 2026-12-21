@@ -1,6 +1,6 @@
 # Combat clone payloads
 
-Run `python3 tools/trace_combat_stores.py "$ROM"`. The [probe](../tools/trace_combat_stores.py)
+Run `python3 tools/run_trace.py combat_stores "$ROM"`. The [probe](../tools/traces/combat/trace_combat_stores.py)
 executes stock N64 callers and 8002830C with synthetic pool heads.
 Each site gets a slot, an empty head with writable low memory and an
 empty head with the low page write-protected. The script checks the
@@ -39,7 +39,7 @@ projectile behavior.
 
 ## Two dispatch-table entries
 
-[The command probe](../tools/trace_contact_commands.py) resolves two
+[The command probe](../tools/traces/combat/trace_contact_commands.py) resolves two
 pointer-only entries from the intake census. It runs each table reader
 and observes the transfer. Neither extent has shared words or an open
 edge. Both bodies are 364 bytes, ending at the next maintained entry.
@@ -66,7 +66,7 @@ edge. Both bodies are 364 bytes, ending at the next maintained entry.
   The child is observed entering 800598BC. Its complete lifetime is
   outside this test. The initial clock, XP and previous stamp are inputs.
 
-The [store probe](../tools/trace_combat_stores.py) adds twelve controlled
+The [store probe](../tools/traces/combat/trace_combat_stores.py) adds twelve controlled
 cases for these routines. The first stores are +680 at 80058AE4 and +63C
 at 800597E0. The second stores are in the call delay slots at 80058AEC
 and 800597F4. Making those slots volatile moves the writes before the
@@ -89,7 +89,7 @@ last two slots respectively. The actor argument supplies the old kind,
 base destination and descriptor destination. The current controller's
 actor receives the new kind and supplies coordinates.
 
-The [probe](../tools/trace_combat_stores.py) checks the two 0x207
+The [probe](../tools/traces/combat/trace_combat_stores.py) checks the two 0x207
 launches individually. It checks the pre-launch changes, inherited
 coordinates, first attempted stores at 80057368 and 80057410 and the
 common flag changes only after the stores. The last kind-2 store is

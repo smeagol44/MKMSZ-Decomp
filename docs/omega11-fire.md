@@ -77,7 +77,7 @@ words. The setup caller still matches all 1,560 bytes.
 
 ## Capacity tests and limits
 
-The [probe](../tools/trace_fire_geometry.py) uses real descriptor binding,
+The [probe](../tools/traces/stages/trace_fire_geometry.py) uses real descriptor binding,
 bounds, event writes, allocation, exits and dispatch. It models loading,
 display, sound and time as in Omega X. It checks the first geometry
 request against the exiting loader's actual address, all 45 selector
@@ -98,8 +98,8 @@ or that the player can then trip a switch. The old 49-node result
 still reproduces under **artificial** simultaneous contacts.
 
 ```sh
-python3 tools/trace_fire_geometry.py "$ROM"
-python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/run_trace.py fire_geometry "$ROM"
+python3 tools/run_trace.py geometry_sound "$ROM"
 python3 tools/trial.py "$ROM" fire_geometry fire_omega_802ece30
 python3 tools/register_constraints.py
 ```

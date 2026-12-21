@@ -67,8 +67,8 @@ sequence at 80044DB4, the intro releases the palette after unlinking the actor. 
 link word, and no allocation intervenes before the +9E read. The intro
 requests 80071500 and sets selector two after the final wait.
 
-Run `python3 tools/trace_prison_intro.py "$ROM"` to check the data above
-and two [bounded slices](../tools/trace_prison_intro.py). These execute
+Run `python3 tools/run_trace.py prison_intro "$ROM"` to check the data above
+and two [bounded slices](../tools/traces/stages/trace_prison_intro.py). These execute
 the original placement, pool reset, 25 synthetic allocations and intro
 with real animation and removal. They model palette success and failure
 and stub scheduling, floor lookup, the post-animation call and release.

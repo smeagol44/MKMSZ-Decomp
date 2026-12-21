@@ -50,10 +50,10 @@ total number of game functions.
 * **Test the first read of a reused register.** The 6,716-byte HUD
   reads the incoming frame pointer register in a comparison. Its delay
   slot refreshes remembered health on either outcome. The first equality
-  path copies a value already present. The [HUD probe](../tools/trace_gameplay_hud.py)
+  path copies a value already present. The [HUD probe](../tools/traces/inventory/trace_gameplay_hud.py)
   varied initial state over ten twelve-frame traces. Hidden Ice still
   recharges. For the pulse reaction, real save and restore carry
-  controller +8 in a0 into the motion clear. The [24 cases](../tools/trace_pulse_reaction.py)
+  controller +8 in a0 into the motion clear. The [24 cases](../tools/traces/combat/trace_pulse_reaction.py)
   check five stores into that context. Substituting the player pointer
   changes the destination.
 * **Find independent witnesses for complete extents.** Emitted inline
@@ -61,7 +61,7 @@ total number of game functions.
   view helpers and four draw helpers around 80017180–80017F68. Some
   standalone copies have no known gameplay caller. The separate
   2,556-byte raw model emitter required actual raw faces and the direct
-  texture path. [128 stock cases](../tools/trace_raw_model.py) include
+  texture path. [128 stock cases](../tools/traces/render/trace_raw_model.py) include
   depth 32,847 narrowing to a negative halfword. Deduplicated scene
   data alone would have missed that behavior. Neighboring PS1 routines
   also distinguished two N64 wait loops and a spin. Their larger purpose
@@ -71,7 +71,7 @@ total number of game functions.
   have survived an uninterrupted run of eight earlier movement requests.
   That proves at least nine reachable controllers under the documented
   reset and timing assumptions. At most six are busy at the first
-  selector-six clone. The [splash probe](../tools/trace_water_successor.py)
+  selector-six clone. The [splash probe](../tools/traces/stages/trace_water_successor.py)
   instead checks which existing node receives a write when a child
   request fails. Wind and Prison use narrower first-dispatch arguments.
 * **Reconstruct the producer and consumer together.** The old split at
@@ -85,7 +85,7 @@ total number of game functions.
 The [swap-profile extension](omega10-audio.md#delay-slot-swapping-and-switch-verification)
 admits one isolated non-debug function with one placed switch and
 checks local text relocations, unrelated sections, slot order and
-linked bytes. The [negative tests](../tests/test_swap_profile.py)
+linked bytes. The [negative tests](../tests/toolchain/test_swap_profile.py)
 guard those restrictions. Regenerating the switch catalogue found
 four additional placements. Across all moved data, 228 bytes previously
 passed through are reconstructed outside the matching numerator.

@@ -252,7 +252,7 @@ mirror's offsets are also checked by `_Static_assert` at compile time.
 * Tracker generator 1.2 reads the ledger as the optional `portability` field
   and shows a "Host portability diagnostics" panel. The existing audit
   receipt is unchanged.
-* [tests/test_portability_audit.py](../tests/test_portability_audit.py)
+* [tests/host/test_portability_audit.py](../tests/host/test_portability_audit.py)
   covers classification, cascades, objects, layouts against `cc1` (skipped
   without `make setup`) and the fixtures. One tracker test covers ledger
   validation.

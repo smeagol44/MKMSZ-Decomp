@@ -8,7 +8,7 @@ make                       # build/*.s listings for the contract census
 python3 tools/dispatch_contract.py --rom "$ROM"
 python3 tools/label_dispatch.py "$ROM" experiments/delta/player_dispatch.c \
     --ld experiments/delta/links.ld
-PYTHONPATH=tools python3 -m unittest tests/test_label_dispatch.py
+PYTHONPATH=tools python3 -m unittest tests/toolchain/test_label_dispatch.py
 ```
 
 ## Result
@@ -58,7 +58,7 @@ jr    $2
 ```
 
 * No compare against 25 exists. The dense switch in the
-  [fixture](../tests/test_label_dispatch.py) emits one.
+  [fixture](../tests/toolchain/test_label_dispatch.py) emits one.
 * The vector at 8009FA18 lies in resident `.data` (8009A540–800A4410),
   directly after the six input maps at 8009F988–8009FA17. Every global
   switch vector catalogued in `config/switches.tsv` is in `.rodata`, at

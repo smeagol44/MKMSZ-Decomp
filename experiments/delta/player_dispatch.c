@@ -853,7 +853,7 @@ fall_loop:
      * 0x4000 skip label in use during jump1, so jump.c's "if (foo) bar;
      * else break;" range swap does not move the 0x1000 arm out of the
      * loop. Without it the arm and fall_left are relocated and cross-jumped
-     * (see docs/delta3.md and tests/test_delta3.py). */
+     * (see docs/delta3.md and tests/research/test_delta3.py). */
     in = 0;
     goto fall_loop;
 landed:

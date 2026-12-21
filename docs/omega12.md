@@ -229,11 +229,11 @@ python3 tools/gap_audit.py "$ROM"
 python3 tools/coverage_map.py "$ROM"
 make quality AUDIT_BASE="$INTAKE_AUDIT"
 make target-access ROM="$ROM" PS1="$PS1_ZIP"
-python3 tools/trace_partner_reload.py "$ROM"
+python3 tools/run_trace.py partner_reload "$ROM"
 make asm ROM="$ROM"
 python3 tools/selector_contract.py "$ROM"
-python3 tools/trace_fire_freeze.py "$ROM" --compare
-python3 tools/trace_contact_commands.py "$ROM" --compare
+python3 tools/run_trace.py fire_freeze "$ROM" --compare
+python3 tools/run_trace.py contact_commands "$ROM" --compare
 make behavior ROM="$ROM" PS1="$PS1_ZIP"
 make ps1-test
 make test

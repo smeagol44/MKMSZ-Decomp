@@ -63,7 +63,7 @@ layout-supported matches with unknown live use.
 ```sh
 python tools/census.py "$ROM"
 python tools/trial.py "$ROM" audio_active_queries audio_80081204 audio_80081760
-python tools/trace_active_queries.py "$ROM"
+python tools/run_trace.py active_queries "$ROM"
 ```
 
 The stock probe checks the pair differences, both gaps and 31 cases

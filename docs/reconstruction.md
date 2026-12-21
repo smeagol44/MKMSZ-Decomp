@@ -61,7 +61,7 @@ The panel is deliberately selected and tuned. It does not identify a unique hist
 For a single-function GCC unit, compare the default trial with
 `python3 tools/workpkg.py try PACKAGE KEY SOURCE --profile 'gcc2 -g'`.
 This adds `-g` to **cc1**. The assembler flags stay the same. The synthetic
-fixture in `tests/test_debug_profile.py` gains a `nop` between a load and
+fixture in `tests/toolchain/test_debug_profile.py` gains a `nop` between a load and
 `mul.s`. Statement boundaries can affect padding, so preserve the tested source
 layout. The fixture establishes no address rule or game match.
 

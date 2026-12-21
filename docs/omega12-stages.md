@@ -44,7 +44,7 @@ exhaustion is assumed. This contract is specific to the N64 toolchain.
   first of 32 one-tick waits. Keep the two facing branches when
   positioning X. A conditional expression loses two words.
 
-[The probe](../tools/trace_earth_actions.py) starts each action at its
+[The probe](../tools/traces/stages/trace_earth_actions.py) starts each action at its
 entry with synthetic bounds and player state. The original initialization
 loop and allocator populate the list. Two player addresses distinguish
 the values written. For each, one spare at the measured request,
@@ -60,8 +60,8 @@ The probe stops at 80035578 on completed trials. It makes no claim
 about the later burst children.
 
 ```sh
-python3 tools/trace_low_access.py "$ROM"
-python3 tools/trace_earth_actions.py "$ROM"
+python3 tools/run_trace.py low_access "$ROM"
+python3 tools/run_trace.py earth_actions "$ROM"
 python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_b earth_omega_802f4aa4
 ```
 
@@ -115,7 +115,7 @@ extra saved register. Neither choice recovers an original source name.
 
 ```sh
 python3 tools/trial.py "$ROM" earth_platform earth_b earth_wait
-python3 tools/trace_earth_actions.py "$ROM"
+python3 tools/run_trace.py earth_actions "$ROM"
 python3 tools/register_constraints.py
 ```
 
@@ -135,8 +135,8 @@ The [Earth stage catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/mai
 reports a difficulty gate for horizontal climbing-wall spikes from
 a 2 versus 4 comparison. The [process](../src/n64/overlays/earth/earth_wall_spikes.c)
 sets the first indexed vertex's X to 42 even on the exit below 3.
-The [scene probe](../tools/trace_earth_spikes.py) uses the [partial
-linked scene](../tools/trace_earth_rope.py) with both real lists,
+The [scene probe](../tools/traces/stages/trace_earth_spikes.py) uses the [partial
+linked scene](../tools/traces/stages/trace_earth_rope.py) with both real lists,
 a synthetic player, immediate waits and sound stubs. It confirms
 that 2 exits and 3 extends by three increments of 48. With +6B0
 zero the process scans for 60 ticks then retracts in nine steps
@@ -161,7 +161,7 @@ apply. The probe stops at the exit call or at the cycle back edge.
 
 ```sh
 python3 tools/trial.py "$ROM" earth_wall_spikes earth_platform earth_first_lift earth_omega_802f1368 earth_omega_802f4010
-python3 tools/trace_earth_spikes.py "$ROM"
+python3 tools/run_trace.py earth_spikes "$ROM"
 ```
 
 ## The monk delays the actual successor
@@ -186,7 +186,7 @@ access or call through the successor here. The [target contract](omega12-low-acc
 makes the issued address explicit, including 000006DA when the
 link is zero. No list-order invariant is assumed.
 
-The [new probe](../tools/trace_earth_successor.py) runs both variants
+The [new probe](../tools/traces/stages/trace_earth_successor.py) runs both variants
 with file 24, real actor, controller, texture and palette allocation,
 monk setup through 802EE230, then a separate defeat slice. It uses
 the paired positions, fabricates pressure by head insertion and
@@ -226,7 +226,7 @@ implementation preserves the stock order and makes no repair.
 
 ```sh
 python3 tools/trial.py "$ROM" earth_monk_finish earth_monk
-python3 tools/trace_earth_successor.py "$ROM"
+python3 tools/run_trace.py earth_successor "$ROM"
 ```
 
 ## An independent allocation in the award routine
@@ -240,7 +240,7 @@ result by the [award routine](../src/n64/resident/inventory/segment_wp_8002e104.
 existing exact match now expresses this as a target store even if
 the result is zero. This contributes **zero new matching bytes**.
 
-The [tier-crossing probe](../tools/trace_monk_experience.py)
+The [tier-crossing probe](../tools/traces/inventory/trace_monk_experience.py)
 keeps all four monk allocations successful. With the same file 24
 setup as above, stage ID 3, type 19 hex and base reward 25, XP
 80 becomes 105 and XP 240 becomes 265. The clone receives the
@@ -255,7 +255,7 @@ is established.
 
 ```sh
 python3 tools/trial.py "$ROM" segment_wp_8002e104
-python3 tools/trace_monk_experience.py "$ROM"
+python3 tools/run_trace.py monk_experience "$ROM"
 ```
 
 ### Award width and the controller tally
@@ -325,7 +325,7 @@ in this path. It formats the two arguments as up to four decimal
 digits each, suppressing leading zeroes. The words at 800A1608
 and 800A160C point to the stock combo-hit and experience labels
 respectively. The process submits four text calls each tick for
-150 ticks, moving each row independently. The [test](../tools/trace_combo_rows.py)
+150 ticks, moving each row independently. The [test](../tools/traces/combat/trace_combo_rows.py)
 reads the label and number arguments at the first four text calls
 with drawing stubbed, then stops at the first wait.
 
@@ -343,8 +343,8 @@ by PC. No normal encounter frequency or low mapping is inferred.
 python3 tools/trial.py "$ROM" segment_wp_8002e104 segment_wp_80032d28 \
     segment_wp_80053a98 segment_8005 stage_exits earth_encounter_end \
     bridge_action_end earth_monk_finish counter_rows
-python3 tools/trace_monk_experience.py "$ROM"
-python3 tools/trace_combo_rows.py "$ROM"
+python3 tools/run_trace.py monk_experience "$ROM"
+python3 tools/run_trace.py combo_rows "$ROM"
 ```
 
 ## Earth holds left open

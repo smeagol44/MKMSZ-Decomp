@@ -38,7 +38,7 @@ are part of the wrapper. No stock target or actual compressed stream
 is inferred. The [checked inputs](omega2-audio-boot.md) use encoding zero.
 
 ```sh
-python3 tools/trace_wess_decode.py "$ROM"
+python3 tools/run_trace.py wess_decode "$ROM"
 python3 tools/trial.py "$ROM" audio_80083BB4 audio_80083BA8 audio_8007E31C \
     audio_800880EC audio_800885C4 audio_data_hooks
 ```

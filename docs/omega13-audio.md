@@ -6,7 +6,7 @@ Four USA Rev 0 library candidates, independently reconstructed from
 resident instructions, add 2,308 matching bytes. Each has direct callers,
 one contiguous extent, no shared bytes and no open exits in the
 pre-promotion census. No external code supplied the bodies. The
-[resident check](../tools/trace_resident_io.py) rejects overlap with any
+[resident check](../tools/traces/platform/trace_resident_io.py) rejects overlap with any
 SDK catalogue. These independent library matches do not establish original
 game symbols. In particular [Omega IX](omega9-actors.md) found no full
 profile I match for io/motor. Hardware identity remains provisional.
@@ -72,13 +72,13 @@ Run from the repository root with the verified private ROM.
 
 ```sh
 python3 tools/trial.py "$ROM" io_8008B430 io_8008CFD0 io_8008D160 io_8008D2F0 controller_io segment_wp_8000209c pad_accessory queue_setup
-python3 tools/trace_pad_motor.py "$ROM"
-python3 tools/trace_pad_pif.py "$ROM"
-python3 tools/trace_resident_io.py "$ROM"
-python3 tools/trace_actor_contracts.py "$ROM"
+python3 tools/run_trace.py pad_motor "$ROM"
+python3 tools/run_trace.py pad_pif "$ROM"
+python3 tools/run_trace.py resident_io "$ROM"
+python3 tools/run_trace.py actor_contracts "$ROM"
 ```
 
-The [stock probe](../tools/trace_pad_motor.py) exercises six clock cases
+The [stock probe](../tools/traces/platform/trace_pad_motor.py) exercises six clock cases
 including a low-word borrow, nine setup outcomes and channel combinations,
 64 response cases and both teardown paths. It executes the stock clock
 reader, divider, CRC helpers, packet code and worker. CP0, timer
@@ -91,7 +91,7 @@ claim follows about arena capacity or the physical accessory.
 Fire 802ED38C starts the player wall process at 802EEF98. The 1,416-byte
 loop and 24-byte detached epilogue together match 1,440 bytes. The
 [Task 12](task12.md) trial supplied the initial C structure. The
-[stock probe](../tools/trace_fire_player.py) rechecks the back edge
+[stock probe](../tools/traces/stages/trace_fire_player.py) rechecks the back edge
 802EF518 → 802EEFBC, the six restore/return words starting at 802EF520
 and absence of other references to the delay word or tail before
 the opponent scanner at 802EF538. This admission revisits both
@@ -154,7 +154,7 @@ remain in assembly.
 ```sh
 python3 tools/trial.py "$ROM" fire_player_walls
 python3 tools/clone_stores.py "$ROM" --compare
-python3 tools/trace_fire_player.py "$ROM"
+python3 tools/run_trace.py fire_player "$ROM"
 ```
 
 The last command checks 28 contacts across all seven original walls,
@@ -210,10 +210,10 @@ by tag as shown above. Distinct descriptors can therefore refer to the
 same event while an update can target multiple events with a common tag.
 
 ```sh
-python3 tools/trace_sfx_descriptors.py "$ROM"
+python3 tools/run_trace.py sfx_descriptors "$ROM"
 ```
 
-The [probe](../tools/trace_sfx_descriptors.py) checks the entire table
+The [probe](../tools/traces/audio/trace_sfx_descriptors.py) checks the entire table
 with a substituted random product and intercepted slot claim. It then
 runs all three constructors through the real claim, track setup,
 stream binding and status query using synthetic one-track events for
@@ -228,7 +228,7 @@ synthetic inputs.
 The two additional library candidates are disjoint from the SDK
 catalogues. 80001CA4 calls 8008CB60 (432 bytes). Its call at 8008CB8C
 and both verified RAM helpers at 80093644 and 80093A44 identify
-8008CED0 (244 bytes). The [new probe](../tools/trace_pak_probe.py)
+8008CED0 (244 bytes). The [new probe](../tools/traces/platform/trace_pak_probe.py)
 extends the [Omega XI stack experiment](omega11-process.md) through
 both services. Two distinct retained regions matter.
 
@@ -264,7 +264,7 @@ recursion or stack exhaustion in gameplay.
 
 ```sh
 python3 tools/trial.py "$ROM" io_8008CB60 io_8008CED0 controller_io io_8008CFD0 io_8008D160 io_8008D2F0
-python3 tools/trace_pak_probe.py "$ROM"
+python3 tools/run_trace.py pak_probe "$ROM"
 ```
 
 The probe checks 256 combinations of retained and fresh status bits
@@ -302,7 +302,7 @@ leave earlier data transfers in place. Only mode one on an initially
 unmarked entry writes the directory after the last successful data
 block.
 
-The [stock probe](../tools/trace_pak_transfer.py) supplies a synthetic
+The [stock probe](../tools/traces/platform/trace_pak_transfer.py) supplies a synthetic
 two-bank chain with three inode loads for banks 0, 1 and 0. Each of
 four full traversals runs the original wrapper and 800943C4 inode
 helper. Even the read path attempts 24 mirror block writes in addition
@@ -315,5 +315,5 @@ write, media fault or particular saved chain is claimed.
 
 ```sh
 python3 tools/trial.py "$ROM" io_8008C260 segment_wp_80001d08 segment_wp_80001ed8 save_read save_write
-python3 tools/trace_pak_transfer.py "$ROM"
+python3 tools/run_trace.py pak_transfer "$ROM"
 ```

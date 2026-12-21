@@ -53,7 +53,7 @@ python3 tools/label_dispatch.py "$ROM" experiments/delta/player_dispatch.c \
     --ld experiments/delta/links.ld --dir build/label_dispatch
 python3 tools/norm_diff.py "$ROM" build/label_dispatch/trial.elf --hunks
 python3 tools/dispatch_alias.py --rom "$ROM"
-PYTHONPATH=tools python3 -m unittest tests/test_delta3.py
+PYTHONPATH=tools python3 -m unittest tests/research/test_delta3.py
 ```
 
 `dispatch_alias.py` gives the same counts with `make asm` listings (C functions
@@ -104,7 +104,7 @@ doesn't match. Flow deletes the store as dead, so it emits no code. Any
 store has the same effect (`in = 0;`, `in = *CUR->input;` and `t = 0;` all
 gave 53 edits). The original statement is unknown. It may have been any
 statement that became dead.
-`tests/test_delta3.py` reproduces this with a 25-line fixture: without the
+`tests/research/test_delta3.py` reproduces this with a 25-line fixture: without the
 store the arm leaves the loop (`bne` and an out-of-line block). With it
 the arm stays inline (`beq`) and no store is emitted.
 

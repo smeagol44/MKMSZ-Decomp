@@ -3,16 +3,16 @@
 Run these against the private USA Rev. 0 image with research dependencies.
 
 ```sh
-python3 tools/trace_stage_paths.py "$ROM"
-python3 tools/trace_frame_loop.py "$ROM"
-python3 tools/trace_script_contracts.py "$ROM"
+python3 tools/run_trace.py stage_paths "$ROM"
+python3 tools/run_trace.py frame_loop "$ROM"
+python3 tools/run_trace.py script_contracts "$ROM"
 ```
 
 ## From the level to the actor
 
 [Omega II](omega2-combat.md) located the path table. The new test follows
 the five counted sections after the scene magic through **all twelve**
-geometry files in the [rope audit](../tools/trace_rope_contact.py). The
+geometry files in the [rope audit](../tools/traces/stages/trace_rope_contact.py). The
 remaining count and records account for the exact end of each decoded
 file. Eleven have count zero, including Wind's alternate 86. File 7F has
 three active paths with 4, 4 and 1 segments. The 48 points and 45 scales
@@ -57,7 +57,7 @@ returns the second point of each four-point window plus the record origin.
 A speed of 40000 hex advances by the selected scale with the low three
 bits removed. All nine cases pass. The two preceding coefficient loaders
 match the Bézier and uniform B-spline numerator forms independently
-checked on [both platforms](../tools/trace_resident_pairs.py). Their use
+checked on [both platforms](../tools/traces/actors/trace_resident_pairs.py). Their use
 in play remains unknown.
 
 80031208 selects the low byte of the integer segment (+E1). Its effective

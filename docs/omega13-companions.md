@@ -1,7 +1,7 @@
 # Omega XIII · Mirror ownership, floor selection and paired effects
 
-Run `python3 tools/trace_model_companions.py "$ROM"` with the research
-dependencies. The [probe](../tools/trace_model_companions.py) executes
+Run `python3 tools/run_trace.py model_companions "$ROM"` with the research
+dependencies. The [probe](../tools/traces/actors/trace_model_companions.py) executes
 the N64 routines in a supplied engine state. Its 10 floor queries, 10
 paired model runs and 11 mirror schedules use the clean image.
 All addresses and field offsets below are hexadecimal. The assigned
@@ -121,7 +121,7 @@ further construction, beyond the [limited store cases](omega12-low-access.md).
 
 ## Isolating a live resource owner
 
-Run `python3 tools/trace_inventory_companion.py "$ROM"` alongside the
+Run `python3 tools/run_trace.py inventory_companion "$ROM"` alongside the
 [original isolation control](omega10-isolation.md). The new test
 replaces one of the 32 synthetic sleepers with the class 0x100 helper
 at 80060A3C, with the selector and animation from file 87 above. This

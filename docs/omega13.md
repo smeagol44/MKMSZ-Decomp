@@ -264,8 +264,8 @@ python3 tools/gap_audit.py "$ROM" --goal 90
 python3 tools/coverage_map.py "$ROM"
 make quality AUDIT_BASE="$INTAKE_AUDIT"
 make target-access ROM="$ROM" PS1="$PS1_ZIP"
-python3 tools/trace_partner_reload.py "$ROM"
-python3 tools/trace_contact_commands.py "$ROM" --compare
+python3 tools/run_trace.py partner_reload "$ROM"
+python3 tools/run_trace.py contact_commands "$ROM" --compare
 make behavior ROM="$ROM" PS1="$PS1_ZIP"
 make ps1-test
 make test
@@ -280,8 +280,9 @@ base and this PR tip. Run this in Bash from a checkout of the proposed tree.
 
 ```bash
 set -e
-for probe in $(git diff --name-only 58437a9 HEAD -- 'tools/trace*.py') \
-             tools/trace_frame_loop.py tools/trace_fire_freeze.py tools/trace_save_stride.py
+export PYTHONPATH=tools
+for probe in $(git diff --diff-filter=AM --name-only 58437a9 HEAD -- 'tools/traces/*/trace_*.py') \
+             tools/traces/platform/trace_frame_loop.py tools/traces/stages/trace_fire_freeze.py tools/traces/platform/trace_save_stride.py
 do
     case "$probe" in
         *contact_effects.py|*save_stride.py) python3 "$probe" "$ROM" "$PS1_ZIP" ;;

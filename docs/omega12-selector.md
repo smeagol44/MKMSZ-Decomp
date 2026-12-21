@@ -89,9 +89,9 @@ published pointer alone cannot establish current ownership.
 
 ## Full-system observations
 
-The [trace](../tools/trace_selector.py) uses the [Omega XI adapter](../tools/trace_stage_lifetime.cpp)
+The [trace](../tools/traces/stages/trace_selector.py) uses the [Omega XI adapter](../tools/traces/stages/trace_stage_lifetime.cpp)
 with a fresh stock boot and ordinary inputs for each case. Its
-[observer](../tools/trace_selector.h) runs inside a temporary build
+[observer](../tools/traces/stages/trace_selector.h) runs inside a temporary build
 of the cached interpreter. It checks physical destinations and masks
 after translated word and doubleword writes, including computed
 addresses and CPU copy loops. It compares map reads to the installed
@@ -144,7 +144,7 @@ savestates are required.
 ```sh
 make asm ROM="$ROM"
 python3 tools/selector_contract.py "$ROM"
-python3 tools/trace_selector.py "$ROM" "$MUPEN_SOURCE" -j 3
+python3 tools/run_trace.py selector "$ROM" "$MUPEN_SOURCE" -j 3
 ```
 
 Use `--case fire` for the zero-HP route alone. The shorter Unicorn

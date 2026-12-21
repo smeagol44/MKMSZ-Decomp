@@ -50,7 +50,7 @@ callees' own frames. A port must represent this operation explicitly.
 
 No arena space is reserved. The [canonical registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 reports a spill into region data in a modified Wind configuration. The
-[bounded test](../tools/trace_pad_accessory.py) separately places a
+[bounded test](../tools/traces/platform/trace_pad_accessory.py) separately places a
 synthetic cursor exactly 0x2000 below the arena end and observes the
 parked SP **eight bytes above** that end. The test demonstrates the
 absence of a guard. Neither observation establishes an overrun during
@@ -63,8 +63,8 @@ overrun case. It does not model hardware, the nested service bodies,
 scheduler timing or exhaustion by unbounded retries.
 
 ```sh
-python3 tools/trace_pad_accessory.py "$ROM"
-python3 tools/trace_actor_contracts.py "$ROM"
+python3 tools/run_trace.py pad_accessory "$ROM"
+python3 tools/run_trace.py actor_contracts "$ROM"
 python3 tools/trial.py "$ROM" pad_accessory controller_io save_read save_write save_panels stage_save stage_panel pause_menu password_screen pad_menus
 python3 tools/register_constraints.py
 python3 tools/semantics.py
@@ -95,7 +95,7 @@ accounting for endianness. That sequence occurs once in each executable
 search, with different preceding code generation. Both cutoff entries
 return the expected value for all 65,536 signed inputs. The second leaf,
 unlike the first, is independently referenced in both games. The
-[comparison](../tools/trace_particle_contracts.py) checks corresponding
+[comparison](../tools/traces/actors/trace_particle_contracts.py) checks corresponding
 records in each bank, including the two Earth records. All 20 pairs
 agree on the six words from +34 through +48. No inspected block
 references the first leaf by absolute address. Keep its numeric label
@@ -151,7 +151,7 @@ after the initial wait remains open. None of the descriptor evidence
 settles that obligation.
 
 ```sh
-python3 tools/trace_particle_contracts.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py particle_contracts "$ROM" "$PS1_ZIP"
 python3 tools/stage_peers.py "$ROM" "$PS1_ZIP"
 python3 tools/paired_entries.py "$ROM" "$PS1_ZIP"
 python3 tools/trial.py "$ROM" combat earth_b earth_omega_802f029c earth_segment_b earth_wp_802ece9c earth_wp_802ecf64 fortress_segment_b motion segment_8003_b segment_wp_8003a370 segment_wp_800565b4 segment_wp_8005662c temple_wp_802f174c triple_limits uppercut_particles
@@ -165,7 +165,7 @@ totals. Four volatile local snapshots preserve the endpoint spills
 and reloads. Removing the qualifier yields 876 bytes. The qualifier
 models code generation and does not imply concurrent updates.
 
-The [launcher probe](../tools/trace_burst_contracts.py) follows 19
+The [launcher probe](../tools/traces/actors/trace_burst_contracts.py) follows 19
 adjacent address constructions in CPU regions, checks the target
 argument at the clone entry after its delay slot and reports 20 distinct
 scoped requests. Thirteen appear directly in the intake process census.
@@ -209,5 +209,5 @@ routes, including intervening waits and list changes.
 
 ```sh
 python3 tools/workbench.py check global 800604CC 8006085C experiments/omega11/burst.c --diff
-python3 tools/trace_burst_contracts.py "$ROM"
+python3 tools/run_trace.py burst_contracts "$ROM"
 ```

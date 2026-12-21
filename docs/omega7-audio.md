@@ -67,7 +67,7 @@ Run the whole-unit comparison and synthetic stock probes with private media.
 
 ```sh
 python3 tools/trial.py "$ROM" audio_80084D68 audio_80084E48 audio_800850CC audio_80087E94
-python3 tools/trace_audio_commands.py "$ROM"
+python3 tools/run_trace.py audio_commands "$ROM"
 ```
 
 The additional 585 slot cases check byte guards, branch effects and label

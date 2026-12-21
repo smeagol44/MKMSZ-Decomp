@@ -93,7 +93,7 @@ historical work-package test retains the original fallback interval as
 a fixture. No work assignment rule changes.
 
 ```sh
-python3 tools/trace_actor_insert.py "$ROM"
+python3 tools/run_trace.py actor_insert "$ROM"
 python3 tools/trial.py "$ROM" actors scene_pushes
 PYTHONPATH=tools python3 -m unittest discover -s tests -p test_growth.py
 python3 tools/verify_growth.py --omega6 "$OMEGA6_INTAKE"

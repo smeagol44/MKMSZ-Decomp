@@ -13,13 +13,13 @@ Use the per-row evidence column for the specific maintained source or report.
 From a checkout with the research dependencies and stock ROM, run
 
 ```sh
-python3 tools/trace_actor_contracts.py "$ROM"
+python3 tools/run_trace.py actor_contracts "$ROM"
 python3 tools/trial.py "$ROM" controller_io queue_setup segment_wp_800019f0 segment_wp_8000209c segment_wp_8003c2a0
 python3 tools/trial.py "$ROM" animation animation_leaves actors controller segment_8003_b segment_wp_800317c8 segment_wp_8003196c segment_wp_80031b00
 python3 tools/trial.py "$ROM" decisions segment_wp_80030178 segment_wp_80030208 actor_update actor_sprite actor_separation stage_collision reaction_motion
 ```
 
-The [probe](../tools/trace_actor_contracts.py) runs original instructions
+The [probe](../tools/traces/actors/trace_actor_contracts.py) runs original instructions
 in bounded synthetic RAM. It verifies the reference sets for eight entries
 using the existing work-package scanner. This covers visible mapped
 regions, direct transfers, absolute words and nearby high/low pairs.

@@ -51,7 +51,7 @@ PYTHONPATH=tools python3 -m unittest tests.test_prism -v  # media-free
 ```
 
 The tools print counts and equality classes only, never media bytes.
-[test_prism.py](../tests/test_prism.py) checks the following without media:
+[test_prism.py](../tests/research/test_prism.py) checks the following without media:
 
 * the scheduler model, including s16 wrap and restricted modes;
 * phase rounding and the rate timer;
@@ -458,7 +458,7 @@ with the N64 mana callback.
 |---|---|
 | `tools/prism_timing.py` | 29 pins; 72 dispatches per platform (144 executions) equal the model; 24 paired phase and 24 paired rate cases agree |
 | `tools/prism_assets.py` | Output as quoted in §2 and §4; every `require` passed |
-| `tests/test_prism.py` | 10 media-free tests pass |
+| `tests/research/test_prism.py` | 10 media-free tests pass |
 | Tracker checks | See the PR |
 | N64 baseline | No N64 source, config or build input changed |
 

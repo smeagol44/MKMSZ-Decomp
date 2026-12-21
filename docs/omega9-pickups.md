@@ -35,7 +35,7 @@ many stage keys apply their effect and return zero. The menu therefore
 keeps them. This distinction also separates the immediate extra-life
 pickup from the ID 10 urn that increases lives on use.
 
-The [dispatch probe](../tools/trace_inventory_use.py) seeds a selected
+The [dispatch probe](../tools/traces/inventory/trace_inventory_use.py) seeds a selected
 slot and runs 800739CC to 80073A68, observing the sound argument, slot
 and award flags at the stubbed sound entry. It covers all 47 IDs.
 It confirms three details of the
@@ -103,7 +103,7 @@ one-bit remainder test for packed frames. The timed uploader and
 indexer test both low bits for both formats. The package probe covers
 the loader only.
 
-The [slot probe](../tools/trace_resource_slots.py) runs resident code
+The [slot probe](../tools/traces/render/trace_resource_slots.py) runs resident code
 with synthetic inputs and no service stubs. The [allocation
 routines](../src/n64/resident/render/resources.c) and [queue consumer](../src/n64/resident/render/upload_drain.c)
 agree with the [Wiki slot layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md).
@@ -137,9 +137,9 @@ Run from the repository root with the pinned research dependencies.
 All media and generated predictions remain local.
 
 ```sh
-python3 tools/trace_inventory_use.py "$ROM"
-python3 tools/trace_resource_slots.py "$ROM"
-python3 tools/trace_texture_table.py "$ROM"
+python3 tools/run_trace.py inventory_use "$ROM"
+python3 tools/run_trace.py resource_slots "$ROM"
+python3 tools/run_trace.py texture_table "$ROM"
 make pickup-replay ROM="$ROM"
 make behavior ROM="$ROM" PS1="$PS1"
 ```

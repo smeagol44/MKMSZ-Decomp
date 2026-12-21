@@ -61,7 +61,7 @@ or its callback and does not change the two selector holds.
 ```sh
 python3 tools/trial.py "$ROM" audio_positions audio_80081760 audio_80084860 \
   audio_80084B78 audio_80084B80 audio_80085AA4 audio_80085C84
-python3 tools/trace_track_position.py "$ROM"
+python3 tools/run_trace.py track_position "$ROM"
 ```
 
 The stock test covers 24 track scans and eight handle operations,

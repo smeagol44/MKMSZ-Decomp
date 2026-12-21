@@ -7,7 +7,7 @@ Reproduce with the pinned compiler and research dependencies.
 
 ```sh
 python3 tools/clone_stores.py "$ROM" --compare
-python3 tools/trace_low_access.py "$ROM"
+python3 tools/run_trace.py low_access "$ROM"
 ```
 
 The first command runs all eight [stock slices](omega2-clone-stores.md)
@@ -55,7 +55,7 @@ or 800480CC before looping for the next phase. No independent live
 partner guarantee was found. Both functions are excluded from the
 manifest, digest list, constrained register count and semantic totals.
 
-The [partner replay](../tools/trace_partner_reload.py) runs 26 synthetic
+The [partner replay](../tools/traces/combat/trace_partner_reload.py) runs 26 synthetic
 launches through the original scheduler, setup and waits. For palette
 files 94 and 93 the request is on pass 6 and resumption on pass 8.
 For file 96 the phased action requests on pass 9 and resumes on pass 11.
@@ -74,7 +74,7 @@ establish a dependency, not a route to trigger it during ordinary play
 or a hardware low-page mapping.
 
 ```sh
-python3 tools/trace_partner_reload.py "$ROM"
+python3 tools/run_trace.py partner_reload "$ROM"
 python3 tools/workbench.py --rom "$ROM" check global 80044CB4 80044F8C experiments/omega12/global_80044CB4.c
 python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experiments/omega12/global_80047E10.c
 ```

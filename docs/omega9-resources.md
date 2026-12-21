@@ -71,8 +71,8 @@ s1 on unsupported tags.
 Run with the research dependencies and a verified image.
 
 ```sh
-python3 tools/trace_pi_transfer.py "$ROM"
-python3 tools/trace_image_dispatch.py "$ROM"
+python3 tools/run_trace.py pi_transfer "$ROM"
+python3 tools/run_trace.py image_dispatch "$ROM"
 python3 tools/packages.py "$ROM"
 ```
 

@@ -89,7 +89,7 @@ motion clone can follow that failure. This preserves the stock wait
 and proves no general allocator invariant.
 
 ```sh
-python3 tools/trace_water_motion.py "$ROM"
+python3 tools/run_trace.py water_motion "$ROM"
 python3 tools/trial.py "$ROM" water_motion water_setup
 ```
 

@@ -9,7 +9,7 @@ and explicitly bounded synthetic inputs. They do not supply original symbols.
 
 Two independent pairs of slots coexist. The [setup](../src/n64/resident/render/display_setup.c)
 and [submission analysis](omega7-early.md) establish the strides.
-The [new probe](../tools/trace_display_contracts.py) deliberately pairs
+The [new probe](../tools/traces/platform/trace_display_contracts.py) deliberately pairs
 list 0 with framebuffer 1, then list 1 with framebuffer 0.
 
 | Resource | Acquisition | Use | Release |
@@ -112,8 +112,8 @@ two commands use only the N64 ROM. The third also needs the PS1 input.
 These are CPU-level checks. They make no claim about final GPU output.
 
 ```sh
-python3 tools/trace_display_contracts.py "$ROM"
-python3 tools/trace_scene_draw.py "$ROM"
-python3 tools/trace_projection.py "$ROM" "$PS1"
+python3 tools/run_trace.py display_contracts "$ROM"
+python3 tools/run_trace.py scene_draw "$ROM"
+python3 tools/run_trace.py projection "$ROM" "$PS1"
 python3 tools/register_constraints.py
 ```

@@ -1,6 +1,6 @@
 # Omega XIII · The accessory block buffer
 
-Run `python3 tools/trace_pad_blocks.py "$ROM"` with research dependencies.
+Run `python3 tools/run_trace.py pad_blocks "$ROM"` with research dependencies.
 This replays the stock N64 packers and surrounding transaction loops with
 simulated SI replies. No hardware or accessory is connected.
 

@@ -36,7 +36,7 @@ measured inside 8002BADC, the sequence is as follows.
    Recheck both compiled frame layouts after any compiler or source change.
    A host implementation would need to carry the two halfwords explicitly.
 
-In the [bounded Fire probe](../tools/trace_contact_bounds.py) the first
+In the [bounded Fire probe](../tools/traces/combat/trace_contact_bounds.py) the first
 attack point and first defensive anchor have identical XY and distinct Z.
 The harness injects rotations, positions and strike descriptors. The
 stock execution writes the observed edge itself and overwrites an
@@ -253,9 +253,9 @@ the combined body eight bytes too large to replay in place.
 Run from the repository root after setting the native compiler environment.
 
 ```sh
-python3 tools/trace_contact_bounds.py "$ROM" --compare
-python3 tools/trace_fire_freeze.py "$ROM" --compare
-python3 tools/trace_encounter_pose.py "$ROM"
+python3 tools/run_trace.py contact_bounds "$ROM" --compare
+python3 tools/run_trace.py fire_freeze "$ROM" --compare
+python3 tools/run_trace.py encounter_pose "$ROM"
 python3 tools/trial.py "$ROM" combat decisions encounter_region segment_wp_8002b194 \
     segment_wp_80034888 segment_wp_80034f80 bridge_wp_802f1664 fortress_wp_802ed478 \
     segment_wp_80066eb0 segment_wp_8006c954
@@ -270,7 +270,7 @@ python3 tools/workbench.py --rom "$ROM" check global 8002BADC 8002E00C \
 
 The first command also runs without the compiler if `--compare` is omitted.
 It uses the stock Fire setup and service substitutions described by
-[the existing harness](../tools/trace_fire_freeze.py). The new cases run
+[the existing harness](../tools/traces/stages/trace_fire_freeze.py). The new cases run
 without stubbing collision, transformations, face tests or block helpers.
 No original bytes, assets or extracted tables are needed in the repository.
 

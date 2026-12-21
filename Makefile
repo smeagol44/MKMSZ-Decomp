@@ -55,11 +55,11 @@ census:
 audit: verify census
 	$(PYTHON) tools/units.py
 	$(PYTHON) tools/compare_c.py "$(ROM)"
-	$(PYTHON) tools/trace_special.py "$(ROM)"
+	$(PYTHON) tools/run_trace.py special "$(ROM)"
 	$(PYTHON) tools/progress.py --census
 
 traces: audit behavior
-	$(PYTHON) tools/trace_pickups.py "$(ROM)" "$(PS1)"
+	$(PYTHON) tools/run_trace.py pickups "$(ROM)" "$(PS1)"
 	$(PYTHON) tools/port_checks.py "$(ROM)" "$(PS1)"
 	$(PYTHON) tools/lifecycle.py "$(ROM)" "$(PS1)"
 

@@ -5,7 +5,7 @@ Global 8005EF5C–8005F368 adds 1,036 exact bytes and places the
 range, no open edges and eight distinct switch destinations. The
 [implementation](../src/n64/resident/actors/effect_actor.c) uses the descriptive name
 `effect_create_actor`. The old linker spelling remains for existing
-callers. The [local result screen](../tools/trace_effect_constructor.py)
+callers. The [local result screen](../tools/traces/actors/trace_effect_constructor.py)
 finds 31 direct sites overwriting v0 before use, nine reaching another
 call and one Fire branch overwriting v0 on both successors. Callers
 consume the current controller's actor slot.
@@ -23,7 +23,7 @@ The owner path acquires a palette from the supplied pointer plus four
 and temporarily selects texture mode by resource index. Indices zero
 and 14 retain the incoming mode. Index two selects mode two. All
 remaining arms select zero. The saved mode is restored even on a negative
-texture return. The [Fortress test](../tools/trace_fortress_mirror.py)
+texture return. The [Fortress test](../tools/traces/stages/trace_fortress_mirror.py)
 sets stage 9 and confirms that selector 8 with resource index two
 uses file 93 slot 79, while selector 9 uses file 6A slot two.
 
@@ -37,7 +37,7 @@ owner +708 in the delay slot at 8005F2EC. Making this access volatile
 moves it ahead of the jump and adds a nop in GCC 2.7.2. The separate
 delay-slot form preserves the attempted store and its exact position.
 
-The [probe](../tools/trace_effect_constructor.py) uses real actor and
+The [probe](../tools/traces/actors/trace_effect_constructor.py) uses real actor and
 controller allocators. With a free controller the latch succeeds under
 both page policies. Without one, the flat writable test mapping sees
 a word store of 1 at 708 hex. With writes prohibited the protection
@@ -49,9 +49,9 @@ inferred. The tests also cover all switch indices, the default and
 the separate failures of both group paths.
 
 ```sh
-python3 tools/trace_effect_constructor.py "$ROM"
-python3 tools/trace_effect_ownership.py "$ROM"
-python3 tools/trace_fortress_mirror.py "$ROM"
+python3 tools/run_trace.py effect_constructor "$ROM"
+python3 tools/run_trace.py effect_ownership "$ROM"
+python3 tools/run_trace.py fortress_mirror "$ROM"
 python3 tools/trial.py "$ROM" effect_actor fortress_mirror
 ```
 
@@ -87,7 +87,7 @@ all earlier effects. It cannot establish that a low address is backed.
 | Prison or Bridge exit | LHU at 8006D4C4 from 8C hex, SH at 8006D4CC to 8C, LW at 8006D4D4 from 2C for pan |
 | Earth exit | Same operations at 8006D5A8, 8006D5B0 and 8006D5B8 |
 
-The [82 caller cases](../tools/trace_encounter_effects.py) execute the
+The [82 caller cases](../tools/traces/combat/trace_encounter_effects.py) execute the
 stock constructors against real resource data with zero, one or 80 free
 actors. They check both facings, counter wrap, each attempted address,
 width and store value, page protection stops, audio arguments, request
@@ -125,7 +125,7 @@ allocations and the timing of the subsequent arena rewind in gameplay
 are unresolved.
 
 ```sh
-python3 tools/trace_encounter_effects.py "$ROM"
+python3 tools/run_trace.py encounter_effects "$ROM"
 python3 tools/trial.py "$ROM" encounter_effects effect_actor
 python3 tools/register_constraints.py
 ```

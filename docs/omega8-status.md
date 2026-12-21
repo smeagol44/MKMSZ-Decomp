@@ -49,7 +49,7 @@ additional meaning is inferred from the other game's label.
 ```sh
 python tools/census.py "$ROM"
 python tools/trial.py "$ROM" audio_status_tables audio_state segment_wp_800012ec
-python tools/trace_audio_status.py "$ROM"
+python tools/run_trace.py audio_status "$ROM"
 ```
 
 IDO reproduces the remainder loop and four-way unroll from simple indexed

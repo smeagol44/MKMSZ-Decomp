@@ -33,7 +33,7 @@ and allocation behavior.
 
 The [Wiki move records](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Player-Actions-and-Special-Moves.md)
 and the stock descriptor pairs at 800B0F40 and 800B1088 distinguish
-Ice Blast from Freeze on Contact. The [probe](../tools/trace_fire_freeze.py)
+Ice Blast from Freeze on Contact. The [probe](../tools/traces/stages/trace_fire_freeze.py)
 starts with enough meter and even gives the player 20,000 XP. At stage
 ID 5, 80074FBC clamps this to 3,350, tier six. The regular 8005A9AC
 gate rejects Freeze on Contact, which needs tier eight and 128 meter.
@@ -98,7 +98,7 @@ No universal actor reserve has been proved.
 
 ## What the comparison actually covers
 
-The [paired probe](../tools/trace_fire_freeze.py) installs the draft only
+The [paired probe](../tools/traces/stages/trace_fire_freeze.py) installs the draft only
 in fresh CPU models. For the five Ice Blast placements it compares event
 sequences and final opponent health. For the ten higher-tier stress cases
 it locates both requests by call target in the linked draft, checks the
@@ -122,7 +122,7 @@ parameter combinations, not 260 independent gameplay encounters.
 ## Reproduction
 
 ```sh
-python3 tools/trace_fire_freeze.py "$ROM" --compare
+python3 tools/run_trace.py fire_freeze "$ROM" --compare
 python3 tools/workbench.py --rom "$ROM" check global 8005A198 8005A3DC experiments/omega11/global_8005A198.c
 # The next command intentionally reports a difference and exits 1.
 python3 tools/workbench.py --rom "$ROM" check global 8002BADC 8002E00C \

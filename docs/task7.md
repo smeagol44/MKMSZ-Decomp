@@ -54,7 +54,7 @@ python3 tools/trial.py "$ROM" decision_ranges
 
 ## Packages and indirect calls
 
-`make packages` now re-encodes every decoded flag-1 stream in memory with [the host codec](../tools/packages.py). All 58 streams reproduce their stored bytes exactly. In 26 of them the bytes after the end code are also zero. Lossless rebuilding of package contents from decoded data is therefore feasible. No decoded asset is written or committed. tests/test_task7_packages.py checks the codec without a ROM.
+`make packages` now re-encodes every decoded flag-1 stream in memory with [the host codec](../tools/packages.py). All 58 streams reproduce their stored bytes exactly. In 26 of them the bytes after the end code are also zero. Lossless rebuilding of package contents from decoded data is therefore feasible. No decoded asset is written or committed. tests/matching/test_task7_packages.py checks the codec without a ROM.
 
 The coverage report gives both jalr sites in 80008EC4 their stock targets. They call `field_8009A73C[actor->field78]` when the slot is nonzero. The 36 words before the first value that is neither zero nor a resident code address hold 10 distinct code addresses. The table length is not otherwise established, and the table is writable.
 

@@ -18,7 +18,11 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    against the base mixed report, dashboard, tracker and 22 focused tests
    pass. Final mixed and SDK comparisons, tests and parsed diff still
    require the closing verification record.
-4. Next, organize research, tests and supporting tools. Update navigation, evidence,
+4. **Research and tests grouped.** Use tools/run_trace.py and tests by
+   domain. All 111 probe modules import. 374 tests discovered. 23 focused
+   checks, partner reload and both projection panels passed. Full parsed
+   comparison with 3483f6a now passed with zero changes.
+5. Next, organize campaign documentation. Update navigation, evidence,
    tracker, project guidance and handoff. Run final verification and publish
    the campaign report before marking this PR ready.
 

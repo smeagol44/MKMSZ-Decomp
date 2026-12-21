@@ -5,8 +5,8 @@ list can survive a quit outside both the active and free chains. This is
 a counterexample under a synthetic callback schedule. Actual interrupt
 timing on hardware and a subsequent load into Fire remain unverified.
 
-Run `python3 tools/trace_inventory_isolation.py "$ROM"` from the repository
-root with the research dependencies. The [probe](../tools/trace_inventory_isolation.py)
+Run `python3 tools/run_trace.py inventory_isolation "$ROM"` from the repository
+root with the research dependencies. The [probe](../tools/traces/inventory/trace_inventory_isolation.py)
 runs stock button translation, queue production and drain, process
 allocation, context switches, inventory, pause and cleanup. It starts
 with 32 synthetic sleepers and a player eligible for inventory. It models

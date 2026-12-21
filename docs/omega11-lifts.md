@@ -141,7 +141,7 @@ movement loop and the clamped last update reaches the next stop.
 Even before the first update [80064EC8](../src/n64/resident/audio/segment_wp_80064ec8.c)
 sets bytes 4 and 5. At arrival 80064DD0 uses the latest pan and level.
 
-Run `python3 tools/trace_prison_lifts.py "$ROM"`. The probe loads
+Run `python3 tools/run_trace.py prison_lifts "$ROM"`. The probe loads
 4D and 5D with stock resource accounting, stubbing upload drain. It
 executes each possible prefix followed by a full set of launches
 after transient release, actor reset and an extra synthetic charge for

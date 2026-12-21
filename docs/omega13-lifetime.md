@@ -12,7 +12,7 @@ reproducible with its address alias.
 
 ## Which record is inherited?
 
-The [launcher survey](../tools/trace_burst_contracts.py) still finds 20
+The [launcher survey](../tools/traces/actors/trace_burst_contracts.py) still finds 20
 scoped calls. This count comes from specific address constructions, so
 it need not be exhaustive. For example:
 
@@ -51,7 +51,7 @@ result. The owner publishes the attempt count to its own +680, sleeps
 one tick, then alternates three-tick waits and advances of its own source
 until the count clears. It never tests the allocator result to award credit.
 
-[The new replay](../tools/trace_burst_lifetime.py) uses XI's seeded pools,
+[The new replay](../tools/traces/actors/trace_burst_lifetime.py) uses XI's seeded pools,
 the 8004F0B4 player launch slice, a synthetic subject, file 87, the stock
 scheduler, palette, texture, animation, actor and controller code. Other
 processes sleep. Dispatch numbers start at zero and are not video frames.
@@ -79,8 +79,8 @@ processes sleep. Dispatch numbers start at zero and are not video frames.
 Recheck with the private image and [target access suite](omega12-low-access.md#recheck-every-admitted-unit).
 
 ```sh
-python3 tools/trace_burst_contracts.py "$ROM"
-python3 tools/trace_burst_lifetime.py "$ROM"
+python3 tools/run_trace.py burst_contracts "$ROM"
+python3 tools/run_trace.py burst_lifetime "$ROM"
 python3 tools/trial.py "$ROM" contact_burst segment_wp_8006085c segment_wp_800566ac uppercut_particles hit_reactions segment_wp_8004f280 bridge_frame_hazards bridge_zones contact_reactions earth_crush earth_floor_drop earth_platform prison_b temple_b wind_c
 ```
 
@@ -110,7 +110,7 @@ subsequent parent operation reads through the result. In particular
 the second clone at 800484C0 takes its arguments from the current
 controller independently of the preceding clone result.
 
-[The probe](../tools/trace_projectile_transfer.py) runs each issuing
+[The probe](../tools/traces/combat/trace_projectile_transfer.py) runs each issuing
 process through texture release, actor removal and controller exit on
 success and with an empty free list and writable low page. With a
 protected page and no spare slot, each first word store faults before
@@ -184,7 +184,7 @@ or hardware reachability claim.
 
 ```sh
 python3 tools/trial.py "$ROM" impact_projectiles actor_effects effect_actions segment_wp_8004b71c segment_wp_80044964 model_effects
-python3 tools/trace_projectile_transfer.py "$ROM"
+python3 tools/run_trace.py projectile_transfer "$ROM"
 ```
 
 ## A floor query shared by drawing, combat and model effects
@@ -206,7 +206,7 @@ available in one row, without assuming every eight-byte group is a
 point. Only two to four points occur in the original packages tested.
 The word at +94 can carry unrelated flags.
 
-[The search replay](../tools/trace_floor_search.py) compares all 325
+[The search replay](../tools/traces/stages/trace_floor_search.py) compares all 325
 floor rows in twelve original geometry packages, with all records
 enabled synthetically. Four queries per row exercise both edges,
 a width of two and a width of 48. Five additional synthetic tests
@@ -233,7 +233,7 @@ word consumed on a miss. They do not validate later behavior with
 arbitrary preceding memory or any other unchecked inputs.
 
 ```sh
-python3 tools/trace_floor_search.py "$ROM"
+python3 tools/run_trace.py floor_search "$ROM"
 python3 tools/trial.py "$ROM" actor_update actor_effects earth_crush ice_projectile impact_projectiles segment_8005_w3 segment_wp_80044964 segment_wp_8004b71c segment_wp_80059070 segment_wp_800594a8 shinnok_actions
 ```
 
@@ -267,7 +267,7 @@ four local bindings and an empty scheduling barrier matches all 1,036
 bytes. The barrier keeps the addition after the two zero stores.
 Removing any one of the five constraints disturbed the isolated build.
 
-[The disarm replay](../tools/trace_disarm.py) checks each store in three
+[The disarm replay](../tools/traces/combat/trace_disarm.py) checks each store in three
 pool conditions and includes 25 no-launch controls. It also follows the
 actual child through the scheduler with files 8F, 90 and 91 alongside
 8E, and 23 alongside 22. The 18 hex branch uses a synthetic bank for
@@ -290,7 +290,7 @@ does not demonstrate that this can happen during play.
 
 ```sh
 python3 tools/trial.py "$ROM" segment_8005_w3
-python3 tools/trace_disarm.py "$ROM"
+python3 tools/run_trace.py disarm "$ROM"
 python3 tools/register_constraints.py
 ```
 
@@ -344,6 +344,6 @@ bound. Neither shortage has been demonstrated during play.
 
 ```sh
 python3 tools/trial.py "$ROM" segment_wp_80027d50 stage_collision prison_intro
-python3 tools/trace_floor_search.py "$ROM"
-python3 tools/trace_null_insert.py "$ROM"
+python3 tools/run_trace.py floor_search "$ROM"
+python3 tools/run_trace.py null_insert "$ROM"
 ```

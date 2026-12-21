@@ -40,7 +40,7 @@ allocation in at least one body. The standalone leaf is unchanged.
 
 ```sh
 python3 tools/trial.py "$ROM" audio_800915F0 audio_800918F0 audio_800919F4
-python3 tools/trace_synth_pull.py "$ROM"
+python3 tools/run_trace.py synth_pull "$ROM"
 ```
 
 The stock probe exercises both zero-duration directions and equality,

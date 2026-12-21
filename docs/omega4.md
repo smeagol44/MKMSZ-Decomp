@@ -27,7 +27,7 @@ enables the reserved PC target.
 ## What was predicted
 
 The [plan](../experiments/pickup/plan.md) fixed two families before running
-the host. The prior [manager traces](../tools/trace_pickups.py) compared
+the host. The prior [manager traces](../tools/traces/inventory/trace_pickups.py) compared
 MIPS with MIPS, typically stopping at the next manager wait after the first
 interaction. Their optional substitutions were for nonmatching functions.
 They used a PS1 callback spy and already exercised these records. The

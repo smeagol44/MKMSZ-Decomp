@@ -62,7 +62,7 @@ at 802EDAE0.
 
 ## Independent checks
 
-Run `python3 tools/trace_temple_intro.py "$ROM"` for the stock record
+Run `python3 tools/run_trace.py temple_intro "$ROM"` for the stock record
 checks, four complete slices and the forced-full stop. These use real
 selector, animation, palette bookkeeping, list and arena operations.
 Waits, upload drain, interrupt control, pan, random draw and sound

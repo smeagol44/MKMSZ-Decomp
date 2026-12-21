@@ -64,7 +64,7 @@ actor from 802E73DC at returned base +6E0 in the delay slot of the
 value has no further use in this process. See the
 [target access rule](omega12-low-access.md).
 
-Run `python3 tools/trace_fire_walls.py "$ROM"`. This executes original
+Run `python3 tools/run_trace.py fire_walls "$ROM"`. This executes original
 instructions with private copies of files 9D and 3A, real bounds,
 lookup, damage, replacement and clone calls, synthetic actors and
 controller links, and a stub for sound. It checks the four overlap
@@ -97,7 +97,7 @@ The linked 1,016 bytes include that tail.
 
 ```sh
 python3 tools/trial.py "$ROM" fire_wall_contact fire_omega_802ece30 stage_collision
-python3 tools/trace_fire_walls.py "$ROM"
+python3 tools/run_trace.py fire_walls "$ROM"
 ```
 
 ## From installation to reaction
@@ -152,7 +152,7 @@ python3 tools/register_constraints.py
 
 The [Omega XI scheduler probe](omega11-actors.md#earth-file-30-slot-6)
 identified the shared slot 6 actor. The [held reconstruction](../experiments/omega13/overlay_earth_802EF3F0.c)
-and [new probe](../tools/trace_earth_lift.py) explain why the process
+and [new probe](../tools/traces/stages/trace_earth_lift.py) explain why the process
 persists. The actor at fixed X 0x238D00 belongs to the interaction.
 The mechanism itself moves **four mesh regions, floor 11 and three
 solid blocks**. This identifies the slot's use without assigning an
@@ -219,7 +219,7 @@ and transfer, without claiming a gameplay route or damage timing.
 
 ### Slot 6 releases
 
-The [extended scheduler probe](../tools/trace_earth_rope.py) distinguishes
+The [extended scheduler probe](../tools/traces/stages/trace_earth_rope.py) distinguishes
 a release **call** from a reclaimed slot. With the forced award,
 the texture busy halfword clears. The palette takes a different path.
 At 802EF494 the direct [palette_new](../src/n64/resident/render/resources.c) call supplies
@@ -258,15 +258,15 @@ live and abandoned actors up to the delayed encounter handoff, including
 pickup batches, effects and any interrupted owners.
 
 ```sh
-python3 tools/trace_earth_rope.py "$ROM"
-python3 tools/trace_earth_lift.py "$ROM"
+python3 tools/run_trace.py earth_rope "$ROM"
+python3 tools/run_trace.py earth_lift "$ROM"
 python3 tools/workbench.py --rom "$ROM" check overlay_earth 802EF3F0 802EFBE4 \
     experiments/omega13/overlay_earth_802EF3F0.c
 ```
 
 ## A live list and an empty cache can coexist
 
-[The stage probe](../tools/trace_stage_handoff.py) follows the resident
+[The stage probe](../tools/traces/stages/trace_stage_handoff.py) follows the resident
 scheduler, mapped transition and loader dispatch to the **next entry**.
 It checks Temple through Bridge in stage ID order 0 → 1 → 3 → 2 → 5 →
 4 → 8 → 9 → 11. These are eight separate initialized fixtures. The last
@@ -299,7 +299,7 @@ screen layout.
 
 ### Three further exact trials withheld
 
-[Actor pressure checks](../tools/trace_stage_actor_holds.py) use original
+[Actor pressure checks](../tools/traces/stages/trace_stage_actor_holds.py) use original
 code with synthetic pools and controlled calls. They isolate the release
 logic from world motion. In the two Earth monk children the controller
 inherits an actor and a link to its parent. Construction replaces the
@@ -321,8 +321,8 @@ case above. Neither pressure nor an extra holder has been demonstrated
 during ordinary play. These trials add **zero** coverage.
 
 ```sh
-python3 tools/trace_stage_actor_holds.py "$ROM"
-python3 tools/trace_stage_handoff.py "$ROM"
+python3 tools/run_trace.py stage_actor_holds "$ROM"
+python3 tools/run_trace.py stage_handoff "$ROM"
 d=experiments/omega13
 python3 tools/workbench.py --rom "$ROM" check overlay_earth 802ED05C 802ED364 \
     "$d/overlay_earth_802ED05C.c" --ld "$d/earth_monk.ld"

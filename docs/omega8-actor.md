@@ -42,7 +42,7 @@ It needs neither a dummy actor nor a cast of the list head to an actor.
 
 ```sh
 python3 tools/trial.py "$ROM" actors actor_spawn manager
-python3 tools/trace_actor_insert.py "$ROM"
+python3 tools/run_trace.py actor_insert "$ROM"
 python3 tools/register_constraints.py
 make pickup-replay ROM="$ROM"
 ```
@@ -53,7 +53,7 @@ then use the pinned cc1 with `-quiet -G 0 -mgp32 -mfp32 -mips3 -O2 -dg
 build/actors.i -o build/actors.s` (prefix the compiler with qemu-i386
 if needed). Inspect the function's `use` entries in `build/actors.i.greg`.
 
-The [stock probe](../tools/trace_actor_insert.py) checks all 720
+The [stock probe](../tools/traces/actors/trace_actor_insert.py) checks all 720
 permutations of six synthetic actors, 4,320 insertions including empty
 heads. Signed 16-bit layer and 32-bit Y extremes test order, and two
 different actors with identical keys test stable ties. Each call checks

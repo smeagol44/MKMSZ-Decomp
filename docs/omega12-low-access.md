@@ -9,7 +9,7 @@ questions.
 
 ## The stock exception route
 
-Run `python3 tools/trace_low_access.py "$ROM"` from the project root with
+Run `python3 tools/run_trace.py low_access "$ROM"` from the project root with
 the research dependencies. This audit uses only the authenticated N64
 image. It covers the startup code including IPL3 and every CPU region in
 the [layout](../tools/layout.py).

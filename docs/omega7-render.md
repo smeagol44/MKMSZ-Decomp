@@ -108,7 +108,7 @@ both complete units with
   exclusive presentation phase. No guard was added. Other callers
   and the holds on 80023180 and 8002365C remain unchanged.
 
-Run `python3 tools/trace_panel_resources.py "$ROM"`. The probe starts
+Run `python3 tools/run_trace.py panel_resources "$ROM"`. The probe starts
 with occupied dynamic storage and follows the original dispatcher,
 switch, panel bodies, file arena and resource routines through the
 last page. Across forward and single-rewind-per-ordinary-page runs

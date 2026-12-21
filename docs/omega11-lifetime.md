@@ -11,8 +11,8 @@ See [Omega X](omega10-isolation.md) for the reason callback order matters.
 
 Run from the repository root on little-endian Linux with the research
 Python dependencies, g++, a local Mupen64Plus-Next libretro core and a
-directory containing libretro.h. The [driver](../tools/trace_stage_lifetime.py)
-compiles a [headless adapter](../tools/trace_stage_lifetime.cpp) in temporary
+directory containing libretro.h. The [driver](../tools/traces/stages/trace_stage_lifetime.py)
+compiles a [headless adapter](../tools/traces/stages/trace_stage_lifetime.cpp) in temporary
 storage. Each case boots a fresh process with an empty save directory.
 Only the stock ROM accepted by tools/layout.py is used. No savestates,
 patches, screenshots or memory dumps are required. RDRAM samples go over
@@ -20,8 +20,8 @@ a private pipe. The frame counts below are calls to retro_run from boot,
 not scheduler passes.
 
 ```sh
-python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE"
-python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE" \
+python3 tools/run_trace.py stage_lifetime "$ROM" "$CORE" "$INCLUDE"
+python3 tools/run_trace.py stage_lifetime "$ROM" "$CORE" "$INCLUDE" \
   --case water47 --case fire47 --case fire28 --case fire29 --case fire30 --case fire31
 ```
 
@@ -39,7 +39,7 @@ Timing and frame-specific assertions may differ on other cores.
    stock sample with Z queued into Unicorn, runs the stock pad publication,
    drain, retrace callback and dispatch, then drives the pause quit. The
    disputed callback runs after the drain by construction. The same
-   [device and presentation stubs](../tools/trace_inventory_isolation.py)
+   [device and presentation stubs](../tools/traces/inventory/trace_inventory_isolation.py)
    and synthetic later tick cadence apply as in Omega X. This tests real
    game populations in place of fabricated sleepers. The emulator itself
    continues normally. No instruction timing inference follows.
@@ -59,7 +59,7 @@ Timing and frame-specific assertions may differ on other cores.
 [Boot](../src/n64/resident/runtime/frame_loop.c) calls 80028280 at 80012F04 before the
 permanent loop. This is the only direct jump or call to the initializer
 in the CPU regions. The ROM has no literal 80028280 word. The probe
-also repeats the [direct root store census](../tools/trace_water_startup.py).
+also repeats the [direct root store census](../tools/traces/stages/trace_water_startup.py).
 An indirect target or write computed at runtime is outside these scans.
 The [Randomizer allocation map](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Memory-and-Allocation-Map.md)
 identifies the pool roots. The stock [initializer](../src/n64/resident/mixed/controller.c)
@@ -139,7 +139,7 @@ quit and leave respectively 47 and 31 jobs detached.
 ### Where the release changes the result
 
 Run the same adapter with `--case water-window --case earth-window --cuts`.
-[The timing probe](../tools/trace_release_window.py) copies each ordinary
+[The timing probe](../tools/traces/actors/trace_release_window.py) copies each ordinary
 overlap sample and supplies the next mapped input via 800019F0. It counts
 dynamic Unicorn instruction hooks from the final queued ID pop through
 one instruction after the gate reads Start. It then starts over for each
@@ -177,7 +177,7 @@ to the two loads and persistence after re-entry.
 
 ### Optional stock timing sweep
 
-Run `python3 tools/trace_stage_lifetime.py "$ROM" "$CORE" "$INCLUDE" --case water-sweep --case earth-sweep`.
+Run `python3 tools/run_trace.py stage_lifetime "$ROM" "$CORE" "$INCLUDE" --case water-sweep --case earth-sweep`.
 Each stage runs continuously from a new boot. Pause, hold A, B, R,
 C-left and C-down, then hold Start for six to ten frames. Release the
 chord, add Z while still holding Start for one or two frames, then hold
@@ -307,8 +307,8 @@ also distinguishes ordinary enemy commands from scripted encounters.
   [culling](omega2-actor-culling.md) to the three classes independently
   of that flag.
 
-Run `python3 tools/trace_stage_lifetime_contracts.py "$ROM"` for the
-[isolated tests](../tools/trace_stage_lifetime_contracts.py). Synthetic
+Run `python3 tools/run_trace.py stage_lifetime_contracts "$ROM"` for the
+[isolated tests](../tools/traces/stages/trace_stage_lifetime_contracts.py). Synthetic
 sleepers exercise the class 101 and positive countdown barriers to
 80017024 separately, its successful exit, and a failed final clone
 with 65 occupied slots. The opponent tests keep dispatch and lookups

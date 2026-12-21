@@ -256,7 +256,7 @@ motion clone must also fail, as [tested separately](omega7-effects.md).
 The neutral resident symbol remains intact, as for the adjacent trigger
 scan.
 
-[The stock scheduler probe](../tools/trace_fire_geometry.py) runs init,
+[The stock scheduler probe](../tools/traces/stages/trace_fire_geometry.py) runs init,
 the initial clear, the input drain, dispatches, context switches,
 the regular loader and both geometry launchers. It checks fresh and
 retry paths with up to 63 already allocated nodes, every input index
@@ -284,8 +284,8 @@ in each function. Unbinding a3 changes 38 words at the three camera
 sites. These constraints belong only to the two excluded trials.
 
 ```sh
-python3 tools/trace_fire_geometry.py "$ROM"
-python3 tools/trace_geometry_sound.py "$ROM"
+python3 tools/run_trace.py fire_geometry "$ROM"
+python3 tools/run_trace.py geometry_sound "$ROM"
 python3 tools/trial.py "$ROM" fire_omega_802ece30 fire_camera fire_event fire \
     geometry_height geometry_motion segment_wp_8003abf8 segment_wp_80065428 debug_opponent \
     stage_start stage_dispatch controller rising_strike

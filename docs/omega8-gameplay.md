@@ -98,14 +98,14 @@ return. The probe checks both flanking returns in each build.
 ## Verification
 
 ```sh
-python3 tools/trace_resident_pairs.py "$ROM" "$PS1"
+python3 tools/run_trace.py resident_pairs "$ROM" "$PS1"
 python3 tools/trial.py "$ROM" animation_leaves player_tests path_bases trigger_limits approach_loops \
     segment_wp_80030208 segment_8003 segment_wp_8002b08c segment_wp_8002b0f8 segment_wp_80026c28 \
     segment_wp_80034c00 segment_wp_80034c2c segment_wp_80034c8c segment_wp_80034e70 actor_spawn \
     actor_lifecycle actions animation descriptor segment_wp_800343e8 segment_wp_8002ff50 segment_wp_80015f80
 ```
 
-All 101 outputs matched in these 22 units. The [probe](../tools/trace_resident_pairs.py)
+All 101 outputs matched in these 22 units. The [probe](../tools/traces/actors/trace_resident_pairs.py)
 uses isolated stock code from each image with synthetic caller frames.
 It checks guarded memory writes, actor kinds including high argument
 bits, 343 input schedules, trigger edges and wrapping clamps. The 32

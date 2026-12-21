@@ -36,8 +36,8 @@ views and do not imply that the payload is a pickup.
 
 ## Scheduler experiment
 
-Run `python3 tools/trace_ice_slots.py "$ROM"` with research dependencies.
-The stock [Fire pair](../tools/trace_fire_freeze.py) supplies player
+Run `python3 tools/run_trace.py ice_slots "$ROM"` with research dependencies.
+The stock [Fire pair](../tools/traces/stages/trace_fire_freeze.py) supplies player
 and class-2 kind-12 opponent. The probe sets extra ticks to two per
 dispatch. Indices below start at zero and count scheduler calls,
 not rendered frames. It forces the indicated action with 80032CD4,
@@ -84,7 +84,7 @@ dereferences a guest address.
 
 ## Child stores and acceptance
 
-Run `python3 tools/trace_defeat_children.py "$ROM"` and the repository's
+Run `python3 tools/run_trace.py defeat_children "$ROM"` and the repository's
 `make target-access` check. The [site rule](omega12-low-access.md)
 applies separately to each row below. All are four-byte writes.
 A failed allocation supplies a base of zero. The indicated operation

@@ -44,7 +44,7 @@ does consume bit zero of its fourth argument. Its two-word view and
 
 ## Differential checks
 
-The [Fire probe](../tools/trace_fire_freeze.py) still verifies the five
+The [Fire probe](../tools/traces/stages/trace_fire_freeze.py) still verifies the five
 projectile placements, 260 opposing-controller queries and ten conditional
 pressure runs described in Omega XI. Two new checks use class 1 against
 the constructed type-12 opponent.
@@ -100,7 +100,7 @@ Run from the repository root with the native compiler and Unicorn.
 The workbench comparison intentionally exits 1.
 
 ```sh
-python3 tools/trace_fire_freeze.py "$ROM" --compare
+python3 tools/run_trace.py fire_freeze "$ROM" --compare
 python3 tools/workbench.py --rom "$ROM" check global 8002BADC 8002E00C \
     experiments/omega11/global_8002BADC.c --ld experiments/omega11/collision.ld
 ```

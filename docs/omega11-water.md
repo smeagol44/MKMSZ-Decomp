@@ -123,8 +123,8 @@ successor overwrite are examined [separately](omega10-effects.md).
 
 ## Reproduction
 
-Run `python3 tools/trace_water_spiral.py "$ROM"` with the research
-dependencies. The [probe](../tools/trace_water_spiral.py) exercises
+Run `python3 tools/run_trace.py water_spiral "$ROM"` with the research
+dependencies. The [probe](../tools/traces/stages/trace_water_spiral.py) exercises
 stock instructions in synthetic memory. It tests modes six and seven,
 the wait arithmetic, scanner with no free controller, spawn geometry,
 and setup with 9, 10 and 65 available links. Texture groups are skipped.

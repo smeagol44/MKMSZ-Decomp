@@ -95,8 +95,8 @@ above one. The matched solver returns only zero, one and two.
 
 ## Reproduction and limits
 
-Run `python3 tools/trace_frame_loop.py "$ROM"` with the existing research
-dependencies. The [probe](../tools/trace_frame_loop.py) checks the
+Run `python3 tools/run_trace.py frame_loop "$ROM"` with the existing research
+dependencies. The [probe](../tools/traces/platform/trace_frame_loop.py) checks the
 boundary and stub references and exercises 15 bounded frame slices
 across four synthetic setups. It runs the stock pool, clones, input
 stack, camera arithmetic, matrix helpers and solver. The negative

@@ -118,7 +118,7 @@ groups, unchanged. See the O32 qualifications on the panel call.
 
 ```sh
 python3 tools/scene_leaves.py "$ROM"
-python3 tools/trace_panel_resources.py "$ROM"
+python3 tools/run_trace.py panel_resources "$ROM"
 ```
 
 ## Batch 6 · Image dispatch and Water motion
@@ -140,7 +140,7 @@ at 800A9FB8. The 24-byte vector is verified and earns zero credit.
   incoming s1 bits. Capture a raw word with an empty output, with no
   pointer interpretation or assumed initial value. v0 only constrains
   the cursor copy. The two memory barriers prevent store merging.
-* [The stock probe](../tools/trace_image_dispatch.py) exercised every
+* [The stock probe](../tools/traces/render/trace_image_dispatch.py) exercised every
   low byte and the separate 05000000 header twice, with distinct incoming
   s1 words. Real type-2 and type-4 paths decode small synthetic streams.
   Type 5 stops at a stubbed decoder for this dispatch check. Its actual
@@ -153,8 +153,8 @@ The stock test covers both selector arms at eight capacities. No earlier
 allocator hold is released. In total all 27 outputs in 14 units match.
 
 ```sh
-python3 tools/trace_image_dispatch.py "$ROM"
-python3 tools/trace_water_motion.py "$ROM"
+python3 tools/run_trace.py image_dispatch "$ROM"
+python3 tools/run_trace.py water_motion "$ROM"
 python3 tools/trial.py "$ROM" image_dispatch fighter_decoder water_motion water_setup
 ```
 
@@ -211,9 +211,9 @@ in fifteen units matched. The isolated 80084C44 callback lacks an
 independently established producer and stays outside coverage.
 
 ```sh
-python3 tools/trace_input_history.py "$ROM"
-python3 tools/trace_geometry_sound.py "$ROM"
-python3 tools/trace_audio_commands.py "$ROM"
+python3 tools/run_trace.py input_history "$ROM"
+python3 tools/run_trace.py geometry_sound "$ROM"
+python3 tools/run_trace.py audio_commands "$ROM"
 ```
 
 ## Batch 10 · Texture, palette and slot tables
@@ -244,7 +244,7 @@ the result. All 32 outputs in thirteen complete units matched.
   incoming state. Every checked table has a positive image count.
   Each overwrites s0 before the palette or slot phase. File 7E or 85
   can reach 8000E9AC. The two panel loads use 5E and 5F.
-  The [stock probe](../tools/trace_texture_table.py) decodes all
+  The [stock probe](../tools/traces/render/trace_texture_table.py) decodes all
   fifteen files in memory, consumes each exactly to its end, and
   checks 9,048 calls over four synthetic stage and selector settings
   per file. It compares the ordered register and stack arguments,
@@ -253,7 +253,7 @@ the result. All 32 outputs in thirteen complete units matched.
   allocation capacity or malformed input.
 
 ```sh
-python3 tools/trace_texture_table.py "$ROM"
+python3 tools/run_trace.py texture_table "$ROM"
 python3 tools/trial.py "$ROM" texture_table resources segment_wp_8001c058 \
   segment_wp_8001c1fc segment_wp_8001bf70 segment_wp_8001c110 stage_start \
   stage_start_w1 fortress_start panel_book frontend_start character_select segment_wp_80014308

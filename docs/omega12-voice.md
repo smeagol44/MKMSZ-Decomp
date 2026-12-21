@@ -19,7 +19,7 @@ result is −1 and the change survives. Otherwise 8008FAC0 translates
 the adjusted address and stores go to AI address then length. The
 result is zero. No retry or queue correction was added.
 
-The [resident I/O probe](../tools/trace_resident_io.py) exercises eight
+The [resident I/O probe](../tools/traces/platform/trace_resident_io.py) exercises eight
 synthetic transfers. They include consecutive boundary ends, both sides
 of the boundary and both FIFO states. It checks the new byte at the
 busy helper and the order of status read, address translation and device
@@ -32,7 +32,7 @@ The probe rejects overlap with every SDK catalog.
 
 ```sh
 python3 tools/trial.py "$ROM" audio_8007D4A8 io_8008A500
-python3 tools/trace_resident_io.py "$ROM"
+python3 tools/run_trace.py resident_io "$ROM"
 ```
 
 ## Who can steal a physical voice?
@@ -46,7 +46,7 @@ calls at 80089678 and 800896B8 use the filter pointer read at 8008962C.
 [Graph setup](../src/n64/resident/audio/80088/audio_80088E40.c) installs 8009151C at +8 of each
 unit's final filter, then publishes that filter at unit +0x0C. Mode 3
 appends the supplied [update](../src/n64/resident/audio/80091/audio_8009151C.c). A separate
-[non-stock configuration](../tools/trace_wess_start.py) exercises that
+[non-stock configuration](../tools/traces/audio/trace_wess_start.py) exercises that
 arm with three updates, including the subsequent start.
 
 The only direct allocation request at 800865A0 passes synth storage,
@@ -94,7 +94,7 @@ a guard nor a reserve has been added to the game.
 
 ## Stressing both selection routes
 
-[The ownership probe](../tools/trace_voice_pool.py) runs the original
+[The ownership probe](../tools/traces/audio/trace_voice_pool.py) runs the original
 program from 800012EC through bank setup at 80001438. The blocking ROM
 service copies from the supplied image, AI rate returns 22,050 and the
 interrupt mask service returns zero. The probe then supplies track 0
@@ -114,8 +114,8 @@ or in-game frequency is inferred from this synthetic workload.
 ```sh
 python3 tools/trial.py "$ROM" audio_80086344 audio_800895D0 audio_800896F8 \
   audio_80089530 audio_800876C4 audio_80087AD8 audio_80087D14
-python3 tools/trace_voice_pool.py "$ROM"
-python3 tools/trace_wess_start.py "$ROM"
+python3 tools/run_trace.py voice_pool "$ROM"
+python3 tools/run_trace.py wess_start "$ROM"
 ```
 
 ## Other audio leads

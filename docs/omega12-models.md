@@ -68,7 +68,7 @@ No successful low-address mapping, exception or exhaustion in play
 is inferred. Recheck both slots and the complete linked bodies if
 the toolchain or inputs change.
 
-Run `python3 tools/trace_model_effects.py "$ROM"` with the research
+Run `python3 tools/run_trace.py model_effects "$ROM"` with the research
 dependencies. For each entry, the probe executes stock code with a
 one-actor and empty free list, each with a writable low page, a protected
 page, and protection enabled only at the branch. The last configuration
@@ -79,7 +79,7 @@ address, width and value on protected runs. Three more cases per entry
 cover palette failure and counts 0 and −1. Palette acquisition and waits
 are stubbed. The allocator, transform and list operations execute and
 each completed run stops at controller exit. The separate
-[raw model probe](../tools/trace_raw_model.py) exercises the stock
+[raw model probe](../tools/traces/render/trace_raw_model.py) exercises the stock
 consumer on the first builder's live frame.
 
 ## The 64-piece relative remains an experiment

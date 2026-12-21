@@ -79,8 +79,8 @@ keeps the saved registers at sp+90 without changing these positions.
 The jump at 802EF748 returns to 802EED28. The delay slot and 13 detached
 restore words pass the same ownership and reference checks as the patrol.
 
-Run the [bounded stock probe](../tools/trace_water_level.py) with
-`python3 tools/trace_water_level.py "$ROM"`. It reads the packed geometry
+Run the [bounded stock probe](../tools/traces/stages/trace_water_level.py) with
+`python3 tools/run_trace.py water_level "$ROM"`. It reads the packed geometry
 and bank, then checks 36 combinations of modes, selectors and commands.
 It uses synthetic process, region, player and queue state, stubs waits,
 status, synchronization and visibility, and executes the actual queue
@@ -189,7 +189,7 @@ counterexample](../experiments/delta5/README.md#water-signed-wait) still applies
    The class 0x71 request precedes texture groups and all other requests
    in the overlay. No later clone result is dereferenced here.
 
-Run `python3 tools/trace_water_startup.py "$ROM"` for the [probe](../tools/trace_water_startup.py).
+Run `python3 tools/run_trace.py water_startup "$ROM"` for the [probe](../tools/traces/stages/trace_water_startup.py).
 It checks the tables and resident call graph, direct root stores, wait
 arithmetic, late release and nested restoration. Synthetic list cases
 exercise the stock sweep with the owner first, middle or last, callbacks

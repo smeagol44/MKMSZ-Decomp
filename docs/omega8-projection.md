@@ -113,14 +113,14 @@ mips-linux-gnu-objdump -d --start-address=0x8007eaac --stop-address=0x8007edb0 "
 ## Verification
 
 ```sh
-python3 tools/trace_projection.py "$ROM" "$PS1"
+python3 tools/run_trace.py projection "$ROM" "$PS1"
 python3 tools/trial.py "$ROM" split_vector view_vector axis_value axis_tests quad_offsets projectile_tests step_controller \
     segment_wp_80027e90 segment_wp_80027d50 segment_8002 segment_wp_80028000 controller \
     segment_wp_80049d14 segment_wp_8004cf3c segment_wp_8004d05c process_launch \
     segment_wp_8004d1bc segment_wp_8003abf8 segment_wp_8003ad68
 ```
 
-All 50 linked functions in these 19 units match. The [paired probe](../tools/trace_projection.py)
+All 50 linked functions in these 19 units match. The [paired probe](../tools/traces/render/trace_projection.py)
 checks flanking returns and saved registers, executes real controller
 search and extent helpers, and tests exact screen and range boundaries,
 in-place vector transforms, negative shifts, word wrap, guarded corner

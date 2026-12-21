@@ -15,7 +15,7 @@ Addresses are resident. Ends are exclusive.
 | 8004FA74–8004FD64 | 8005A150–8005A464 | 48 | 19 |
 | 8004FD64–8004FF60 | 8005A464–8005A684 | 32 | 12 |
 
-The [probe](../tools/trace_contact_effects.py) compares all three
+The [probe](../tools/traces/combat/trace_contact_effects.py) compares all three
 ordered call sequences, numbering each distinct target at first use
 and retaining that identity across boundaries. The predecessor is
 a [separate reaction](omega-contact.md) with the two controller
@@ -28,7 +28,7 @@ static reference to the entry or its interior. The PS1 code spans 788
 bytes and uses controller +354, +3E0 and +418 in place of the N64
 +654, +6E0 and +718. All field offsets below are hexadecimal.
 
-Run `python3 tools/trace_contact_effects.py "$ROM" "$PS1_ZIP"`.
+Run `python3 tools/run_trace.py contact_effects "$ROM" "$PS1_ZIP"`.
 Four paired executions supply synthetic caller state, both directions
 and both query outcomes. They exercise the real branching, argument
 setup, slot swaps and restores, using stubs for direct callees on
@@ -108,7 +108,7 @@ All ten static references found are direct calls. Six load +6E0 into
 a0 at 8000C41C, 80049D5C, 8004FAD4, 8004FDB8, 80053268 and 80055B4C.
 80045FA8, 80045FD4 and 80052EC0 pass the saved actor via s0.
 80032908, however, **forwards its incoming a0**. Run
-`python3 tools/trace_pulse_reaction.py "$ROM"`. In all 24 synthetic
+`python3 tools/run_trace.py pulse_reaction "$ROM"`. In all 24 synthetic
 pulse cases the direct pulse calls carry the actor. After the final
 context save and restoration the 800328FC path passes the controller's
 saved context address, controller +8, into the same query. This

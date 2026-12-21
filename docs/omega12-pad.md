@@ -4,7 +4,7 @@ Five independent reconstructions from USA Rev 0. Names describe observed
 behavior. No external library source or binary was used. These remain
 library candidates. Each had a direct call root, one contiguous extent,
 no shared bytes and no open exits in the pre-promotion census. The
-[resident I/O check](../tools/trace_resident_io.py) rejects any overlap with
+[resident I/O check](../tools/traces/platform/trace_resident_io.py) rejects any overlap with
 SDK catalogues. In particular the verified pad data reader at 8008B2D0
 between two new entries keeps its separate ownership.
 
@@ -76,11 +76,11 @@ transfer and receive calls, models the interrupt leaves and maps VI
 registers as memory. No hardware timing or real error recovery is implied.
 
 ```sh
-python3 tools/trace_pad_pif.py "$ROM"
-python3 tools/trace_resident_io.py "$ROM"
-python3 tools/trace_actor_contracts.py "$ROM"
-python3 tools/trace_display_contracts.py "$ROM"
-python3 tools/trace_frame_loop.py "$ROM"
+python3 tools/run_trace.py pad_pif "$ROM"
+python3 tools/run_trace.py resident_io "$ROM"
+python3 tools/run_trace.py actor_contracts "$ROM"
+python3 tools/run_trace.py display_contracts "$ROM"
+python3 tools/run_trace.py frame_loop "$ROM"
 python3 tools/trial.py "$ROM" io_8008A850 io_8008B220 io_8008B36C io_8008B600 io_8008B6B4 segment_wp_80000e24 controller_io segment_wp_800019f0 frame_loop
 ```
 

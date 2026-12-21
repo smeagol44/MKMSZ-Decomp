@@ -3,7 +3,7 @@
 ## Reproduction and provenance
 
 ```sh
-python3 tools/trace_script_contracts.py "$ROM"
+python3 tools/run_trace.py script_contracts "$ROM"
 python3 tools/workbench.py --rom "$ROM" check global 800304C0 80030E98 \
   experiments/omega13/global_800304C0.c --ld experiments/omega13/animation.ld --diff
 ```

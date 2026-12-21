@@ -60,5 +60,5 @@ introduced.
 
 ```sh
 python3 tools/trial.py "$ROM" audio_80083600 audio_edit_settings
-python3 tools/trace_edit_space.py "$ROM"
+python3 tools/run_trace.py edit_space "$ROM"
 ```

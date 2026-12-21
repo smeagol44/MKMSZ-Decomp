@@ -60,7 +60,7 @@ N64 game's synchronization on both paths.
 ```sh
 python3 tools/trial.py "$ROM" audio_queue_notes audio_queue_changes audio_message_4 \
   audio_80082FE8 audio_80083048 audio_80083528 audio_lookup audio_80082B38
-python3 tools/trace_track_queue.py "$ROM"
+python3 tools/run_trace.py track_queue "$ROM"
 ```
 
 The stock probe exercises eleven senders at four values on both

@@ -21,7 +21,7 @@ vector words at 800AECF8. The 856 bytes exclude them.
 A first malformed record can thus pass address 1 to the formatter.
 We preserve the argument. We have no evidence that the formatter
 can safely use it or that the normal writer produces this case.
-The [probe](../tools/trace_save_stride.py) starts with the actual
+The [probe](../tools/traces/platform/trace_save_stride.py) starts with the actual
 argument setup and call on each screen, seeding s3 with those values.
 It intercepts formatting before dereferencing the label and supplies
 distinct widths at the text call. It checks all four arrays including
@@ -58,7 +58,7 @@ This tests a reload, without assuming that setup normally changes actors.
 No PS1 load timing or full game runtime is modeled.
 
 ```sh
-python3 tools/trace_save_stride.py "$ROM" "$PS1_ZIP"
+python3 tools/run_trace.py save_stride "$ROM" "$PS1_ZIP"
 python3 tools/trial.py "$ROM" actor_stride save_list stage_save pad_menus save_panels \
     segment_wp_80001934 save_write segment_wp_80001d08 save_read segment_wp_80001ed8 segment_wp_80079f04
 ```
@@ -75,13 +75,13 @@ at 800175D0, and ends at the separate floating-point frame at 8001780C.
 Each leaf returns through its own delay slot. The other three functions
 in the same compiler output retain all 5,260 matching bytes.
 
-The [probe](../tools/trace_draw_helpers.py) checks both complete spans for
+The [probe](../tools/traces/render/trace_draw_helpers.py) checks both complete spans for
 outside references and finds none. It then compares the command prefix
 and eight cache words from the sequence with 8001ED00, the independent
 textured quad path, after checking and removing the quad suffix. It
 varies format, mode, combine, filter and sixteen cache-hit patterns, for
 768 synthetic states. The two command buffers start with different fill
-bytes to expose skipped writes. Use `python3 tools/trace_draw_helpers.py "$ROM"`
+bytes to expose skipped writes. Use `python3 tools/run_trace.py draw_helpers "$ROM"`
 and `python3 tools/trial.py "$ROM" draw_nodes`. The inline callers establish
 the contracts. No direct invocation of the separate bodies is claimed.
 A search at the inlined caller's link address misses both copies because
@@ -90,7 +90,7 @@ internal jump destinations move with the body.
 ## Three contiguous draw copies
 
 [Omega VI](omega6.md) had only neighbor evidence for 80017F54.
-The [display probe](../tools/trace_display_contracts.py) now predicts
+The [display probe](../tools/traces/platform/trace_display_contracts.py) now predicts
 **all 248 bytes** at 80017E70–80017F68 from three independently called
 functions. It consumes the full length of each reference body in order.
 Exactly one internal J needs its target relocated.
@@ -107,13 +107,13 @@ complete both sides of that matched insertion, ending at the called
 occurrence of a short word pattern. The tile calculation also emits
 inline in the verified quad draw with no change to that consumer.
 Only the two outer extents gain credit. No external caller of either
-copy has been shown. Run `python3 tools/trace_display_contracts.py "$ROM"`
+copy has been shown. Run `python3 tools/run_trace.py display_contracts "$ROM"`
 for cursor checks and 24 address calculations per entry, including
 negative low halves, high bits and wrap. No synthetic address is dereferenced.
 
 ## Hold the inventory menu at 80073588
 
-The [use probe](../tools/trace_inventory_use.py) now starts a second
+The [use probe](../tools/traces/inventory/trace_inventory_use.py) now starts a second
 slice at 800738C4 after two selections and stops on entry to the sound
 routine. With two occupied slots separated by a hole, each order of
 physical placement gives the same four accepted pairs across 47 × 47
@@ -133,7 +133,7 @@ the last row. The [Fortress reward path](../src/n64/resident/inventory/rewards.c
 IDs starting at 32. This experiment does not establish that every pair,
 especially ID 36, can occur in ordinary play.
 
-Run `python3 tools/trace_inventory_use.py "$ROM"`. As with the
+Run `python3 tools/run_trace.py inventory_use "$ROM"`. As with the
 [WESS holds](omega2-parameters.md), a plain C shift is unsafe here.
 Masking just the count is defined but GCC 2.7.2 -O2 emits another ANDI.
 Additional differences remain in register allocation and control flow.
@@ -155,7 +155,7 @@ Q12 coefficients the absolute dot product is at most 786432 before
 translation. Word conversion requires a bounded translation, for
 example all components within ±2^30. Halfword conversion can still wrap.
 
-Run `python3 tools/trace_raw_model.py "$ROM"`. This goes beyond matching
+Run `python3 tools/run_trace.py raw_model "$ROM"`. This goes beyond matching
 a previously withheld leaf in isolation. The stock builder starting at
 80060E68 runs through 800610B0 with a real free actor and a stubbed
 palette acquisition. It publishes a stack object with two faces,
@@ -207,12 +207,12 @@ publishes both pointers and [teardown](../src/n64/resident/world/segment_wp_8003
 removes other processes before clearing them. As with the opponent
 camera, this does not make an injected process safe during a reset.
 
-Run `python3 tools/trace_rope_wait.py "$ROM"`. The setup observes
+Run `python3 tools/run_trace.py rope_wait "$ROM"`. The setup observes
 the ordinary zero and injects a tag before entering the stock constructor.
 The 42 synthetic cases cover both restart targets, the floor cutoff,
 exactly 128 units, one step outside and both zero and negative wrapped
 sums. They stub actor creation, rendering, preparation, the early test,
-animation and waits. Controller restarts are stop points. The [probe](../tools/trace_rope_wait.py)
+animation and waits. Controller restarts are stop points. The [probe](../tools/traces/stages/trace_rope_wait.py)
 does not assume this is a playable state.
 
 ## Pulse reaction at 80045EFC
@@ -237,7 +237,7 @@ motion clear writes zero at controller offsets +20, +1C, +18, +60
 and +1C again, all hexadecimal. The purpose of these context writes
 is unclear. A native port must account for the storage overlap.
 
-Run `python3 tools/trace_pulse_reaction.py "$ROM"`. The 24 synthetic
+Run `python3 tools/run_trace.py pulse_reaction "$ROM"`. The 24 synthetic
 cases use the stock save and restore halves back to back, redirecting
 the scheduler to the same process after each save. All five stores
 are watched. The test supplies preparation, animation, velocity and

@@ -55,11 +55,11 @@ any further ordinary object use on the paths tested.
 
 ```sh
 python3 tools/trial.py "$ROM" prison_urn prison_urn_burst prison_capture prison_gates prison_wp_802f02c0 effect_actor
-python3 tools/trace_prison_sequences.py "$ROM"
-python3 tools/trace_effect_constructor.py "$ROM"
+python3 tools/run_trace.py prison_sequences "$ROM"
+python3 tools/run_trace.py effect_constructor "$ROM"
 ```
 
-[The probe](../tools/trace_prison_sequences.py) uses file 49, actual
+[The probe](../tools/traces/stages/trace_prison_sequences.py) uses file 49, actual
 allocators, the real RNG and the stock effect constructor. It checks
 the issuing instructions, width and order, next-instruction readback
 or the protected-write event. Three clone cases, 17 six-impact cases

@@ -16,7 +16,7 @@ hits doing zero damage when health is positive. For instance, synthetic
 HP 1 minus 65535 leaves 2. This boundary check says nothing about normal
 damage magnitudes. The actor is read even on cancellation.
 
-Run `python3 tools/trace_damage.py "$ROM"` for 768 stock-code combinations,
+Run `python3 tools/run_trace.py damage "$ROM"` for 768 stock-code combinations,
 a four-call sequence reusing one amount (31 → 15 → 7 → 0 → 0) and 24
 Earth dispatches. The important distinction is **when the caller reloads**.
 

@@ -43,8 +43,8 @@ also clear the word. This gives no guarantee that the owner survives.
 
 ## Stock replay
 
-Run `python3 tools/trace_model_grid.py "$ROM"` with the research
-dependencies. The [probe](../tools/trace_model_grid.py) executes twelve
+Run `python3 tools/run_trace.py model_grid "$ROM"` with the research
+dependencies. The [probe](../tools/traces/actors/trace_model_grid.py) executes twelve
 lookup slices through the first branch destination, four parent vetoes
 with forced busy child entries and two empty controller-list cases.
 With a supplied empty list **all three requests can fail**. Both non-11
@@ -134,7 +134,7 @@ This exercises queue creation, without running the RSP.
 
 ### Individual N64 access review
 
-The [low-store fixture](../tools/trace_model_effects.py) runs for both
+The [low-store fixture](../tools/traces/actors/trace_model_effects.py) runs for both
 kinds, both actor-list states and all three page modes. At 80061BD0
 the stock allocator's result plus 98 hex receives a word, entry SP
 minus A8 hex. The 80061BD8 branch tests that same allocation result.

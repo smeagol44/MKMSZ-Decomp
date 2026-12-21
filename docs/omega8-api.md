@@ -69,7 +69,7 @@ at mask 800. The stock count starts at zero.
 ## Replay
 
 ```sh
-python3 tools/trace_wess_api.py "$ROM"
+python3 tools/run_trace.py wess_api "$ROM"
 python3 tools/trial.py "$ROM" audio_value audio_800871DC audio_8007E31C \
   audio_8007D9B0 audio_8007DEE8 audio_8007DF64 audio_8007DF74 audio_8007F1C0 \
   audio_8007F7D0 audio_8007F8D0 audio_8007FF04 audio_8008116C audio_800818B8 \

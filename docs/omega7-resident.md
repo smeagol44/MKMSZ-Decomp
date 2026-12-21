@@ -62,7 +62,7 @@ callers in [menu_calls](../src/n64/resident/ui/menu_calls.c) and four 80014xxx u
   [bindings](register-constraints.md). The seven rebuilt units
   produce 40 matches, including all 34 callers.
 
-[The probe](../tools/trace_input_history.py) executes the stock callers
+[The probe](../tools/traces/combat/trace_input_history.py) executes the stock callers
 with 802ECE18 set to 2, records their argument words, then runs
 the stock dispatcher separately with those arguments. Mode 0 uses
 IDs 0 through 5 on either side. Mode 1 uses 0 through 11 on side
@@ -84,5 +84,5 @@ It makes no safety claim for out-of-row values or invalid pointers.
 ```sh
 python3 tools/trial.py "$ROM" input_history process_panels menu_calls \
     segment_wp_80014da8 segment_wp_80014e18 segment_wp_80014ee0 segment_wp_80014f50
-python3 tools/trace_input_history.py "$ROM"
+python3 tools/run_trace.py input_history "$ROM"
 ```

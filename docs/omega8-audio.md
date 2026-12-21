@@ -60,7 +60,7 @@ decoder real. Only the low-level 800880EC event read is stubbed, at
 assuming a successful DMA or actual playback.
 
 ```sh
-python3 tools/trace_wess_lists.py "$ROM"
+python3 tools/run_trace.py wess_lists "$ROM"
 python3 tools/trial.py "$ROM" audio_800847E0 audio_80084804 audio_80084828 \
   audio_80084860 audio_800848B4 audio_80084924 audio_800887A8 audio_80088864 \
   audio_800888F0 audio_80088970 audio_800889E8 audio_80088A94 audio_80088C3C
@@ -118,7 +118,7 @@ record writer and release path real, stubbing only two lower synthesizer
 calls. These are synthetic records, not a playback test.
 
 ```sh
-python3 tools/trace_wess_engine.py "$ROM"
+python3 tools/run_trace.py wess_engine "$ROM"
 python3 tools/trial.py "$ROM" audio_clock audio_80085C8C audio_80084860 \
   audio_80086A9C audio_80086B34 audio_80086188 audio_800877D8
 ```
@@ -170,7 +170,7 @@ synthesizer update. The per-function assembler test uses a synthetic sum
 of squares. No constants or alignment bytes enter coverage.
 
 ```sh
-python3 tools/trace_wess_pitch.py "$ROM"
+python3 tools/run_trace.py wess_pitch "$ROM"
 python3 tools/trial.py "$ROM" audio_800862E0 audio_80086D04 audio_80089930 audio_scale
 PYTHONPATH=tools python3 -m unittest discover -s tests -p 'test_ido*.py'
 ```
@@ -218,7 +218,7 @@ first allocation in the replacement branch of 800895D0 stays outside
 this promotion. No resource-exhaustion guarantee is inferred.
 
 ```sh
-python3 tools/trace_wess_start.py "$ROM"
+python3 tools/run_trace.py wess_start "$ROM"
 python3 tools/trial.py "$ROM" audio_80087614 audio_80086344 audio_800862E0 \
   audio_80089830 audio_800896F8 audio_8009151C
 ```

@@ -454,7 +454,7 @@ Other changes:
 
 * `make delta6-experiments`, included in `make host-diagnostics` after the
   audit. `RANDOMIZER=<checkout>` adds the MKMSZR comparison.
-* [tests/test_delta6.py](../tests/test_delta6.py): 19 tests covering the
+* [tests/host/test_delta6.py](../tests/host/test_delta6.py): 19 tests covering the
   oracles, the established-model loader, mutants, misuse classification and
   three command-line paths: a host with no runnable configuration, a misuse
   control that fails, and a host without Clang. A compiler that is missing

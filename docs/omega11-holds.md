@@ -1,7 +1,7 @@
 # Omega XI · Wind and resident holds
 
-Run `python3 tools/trace_late_allocation_holds.py "$ROM"` with the research
-dependencies. This [stock probe](../tools/trace_late_allocation_holds.py)
+Run `python3 tools/run_trace.py late_allocation_holds "$ROM"` with the research
+dependencies. This [stock probe](../tools/traces/actors/trace_late_allocation_holds.py)
 uses synthetic actors, links, arguments and memory. Neither test establishes
 a gameplay route to an exception. Both intervals remain outside production C.
 

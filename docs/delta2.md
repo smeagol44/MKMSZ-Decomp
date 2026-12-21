@@ -19,7 +19,7 @@ python3 tools/label_dispatch.py "$ROM" experiments/delta/player_dispatch.c \
     --ld experiments/delta/links.ld
 python3 tools/workbench.py --rom "$ROM" check global 80028F3C 8002B05C \
     experiments/delta/player_dispatch.c --ld experiments/delta/links.ld
-PYTHONPATH=tools python3 -m unittest tests/test_label_vectors.py tests/test_label_dispatch.py
+PYTHONPATH=tools python3 -m unittest tests/toolchain/test_label_vectors.py tests/toolchain/test_label_dispatch.py
 ```
 
 ## Result
@@ -165,7 +165,7 @@ container with the pinned toolchain (`make setup`), the original ROM
 | Trial with `--debug` | same |
 | Trial on `main` before this change | refused: "trial requires a data placement rule" |
 
-`tests/test_label_vectors.py` adds synthetic GCC 2.7.2 fixtures, with no game
+`tests/toolchain/test_label_vectors.py` adds synthetic GCC 2.7.2 fixtures, with no game
 data:
 
 * **Positive.** A five-label computed goto compiles, links at `80028F3C`
