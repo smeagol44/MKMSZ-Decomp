@@ -290,3 +290,73 @@ stock callers normally pass oversized rewards or reach a tally wrap.
 The seven previously maintained units including the two former int
 declarations passed comparison with the retained 61-entry report.
 The new monk defeat caller also remains exact.
+
+### Combo adjustment and display
+
+There are six direct award sites in this review's maintained callers.
+Use `build/flow.tsv` from a fresh census and filter column five for
+8002E104. Keep resident collision calls 8002DE18 and 8002DF48 separate
+when checking this set.
+
+| Scope | Call PC | Amount |
+|---|---|---:|
+| Resident | 80032D8C | Double the hit count, low halfword |
+| Resident | 8005AEA8 | 12 |
+| Resident | 8006BB50 | 100 |
+| Resident | 8006D6AC | 100 |
+| Bridge | 802F0ADC | 100 |
+| Earth | 802EDEC0 | 25 |
+
+[80032D28](../src/segment_wp_80032d28.c) runs after the
+[uppercut recovery animation](../src/uppercut.c) and after
+[clearing motion](../src/segment_wp_800328fc.c). With health zero
+it skips the reset. Otherwise a player clears pickup state. A
+nonplayer with at least two hits removes the prior class 4E hex
+display and adds the scaled award. If still below the stage XP cap
+the routine requests the [counter process](../src/counter_rows.c)
+at 80032DC8. It writes hits to child +718 at 80032DDC then the
+updated XP tally to +714 at 80032DE4. Neither store checks allocation.
+The hit and XP sources are cleared after the stores. The reset
+also clears adjacent counters, preserves actions 700, 701 and 30F
+hex, zeroes other actions and adjusts actor and controller flags.
+
+[80062908](../src/counter_rows.c) exposes the meaning of +6CC
+in this path. It formats the two arguments as up to four decimal
+digits each, suppressing leading zeroes. The words at 800A1608
+and 800A160C point to the stock combo-hit and experience labels
+respectively. The process submits four text calls each tick for
+150 ticks, moving each row independently. The [test](../tools/trace_combo_rows.py)
+reads the label and number arguments at the first four text calls
+with drawing stubbed, then stops at the first wait.
+
+The same test uses the monk setup with synthetic counters. It
+covers health zero, player, below-two and capped cases. A three-hit
+input adds six to the initial tally 19. With four hits and initial
+global XP 80 the tier popup can consume the last free slot before
+the counter request. Both inputs run with successful, writable
+empty and protected empty outcomes. The protected case stops at
+the first store, before the second or either reset. Both stores
+use unsigned guest addresses. Their order and widths are checked
+by PC. No normal encounter frequency or low mapping is inferred.
+
+```sh
+python3 tools/trial.py "$ROM" segment_wp_8002e104 segment_wp_80032d28 \
+    segment_wp_80053a98 segment_8005 stage_exits earth_encounter_end \
+    bridge_action_end earth_monk_finish counter_rows
+python3 tools/trace_monk_experience.py "$ROM"
+python3 tools/trace_combo_rows.py "$ROM"
+```
+
+## Earth holds left open
+
+The post-clone store method does not justify arbitrary reads.
+On selector failure both Earth attacks 802ED05C and 802ED364
+branch past actor removal to 802ED2F0 and 802ED730 respectively.
+[actor_from_selector](../src/actors.c) has written a zero actor.
+Halfwords +9C and +9E now supply texture and palette releases.
+No evidence bounds those handles for those paths. The
+[rope replacement](omega11-actors.md#earth-rope-replacement-under-the-scheduler)
+at 802EF3F0 likewise has further actor accesses and list insertion
+after the unchecked 802EF4D8 store. Keep the three routines on
+hold pending evidence about live actor capacity or downstream
+backing. A synthetic writable low page cannot establish either.

@@ -6,3 +6,5 @@ signature	earth_cycle_wall_spikes	src/earth_wall_spikes.c	docs/omega12-stages.md
 signature	earth_finish_flying_monk	src/earth_monk_finish.c	docs/omega12-stages.md	Three calls in Earth 802EDF50 supply the variant table, continue-current-fade flag, normal and fade palette handles. The two words are narrowed locally.
 signature	award_scaled_experience	src/segment_wp_8002e104.c	docs/omega12-stages.md	Controller in a0, unsigned halfword amount in a1. Both the variable caller and 8002E144 narrow the reward. Updates global XP and controller tally, with no result used.
 field	Controller.xp_tally	src/actors.h	docs/omega12-stages.md	Unsigned halfword at +6C6 accumulates scaled awards before global minimum or cap. Forwarded to the second counter row and reset at 80032D28.
+field	Controller.field6CC	src/actors.h	docs/omega12-stages.md	Unsigned combo hit count in the 80032D28 award and reset path. Sent as the first counter row through child +718 and doubled for the award.
+signature	func_80062908	src/counter_rows.c	docs/omega12-stages.md	Class 4E hex display process with no direct arguments. 80032D28 passes hits and local XP through controller +718 and +714.
