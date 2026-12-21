@@ -54,7 +54,8 @@ def replay(rom, ps1):
     # Every loaded instruction in each linked body has just been compared.
     # Use the authenticated image as the common input to the stock probes.
     for tool in ["trace_low_access", *probes]:
-        extra = {"trace_particle_emitter": [ps1], "clone_stores": ["--compare"]}.get(tool, [])
+        extra = {"trace_particle_emitter": [ps1], "trace_contact_effects": [ps1],
+                 "clone_stores": ["--compare"]}.get(tool, [])
         subprocess.run([sys.executable, f"tools/{tool}.py", rom, *extra], check=True)
     print(f"Exact target access units: {len(units)}. Site probes: {len(probes)}.")
 

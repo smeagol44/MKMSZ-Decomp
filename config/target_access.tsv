@@ -30,3 +30,4 @@ global	segment_wp_80059070	1	0	trace_floor_search	docs/omega13-lifetime.md
 global	segment_wp_800594a8	1	0	trace_floor_search	docs/omega13-lifetime.md
 global	shinnok_actions	1	0	trace_floor_search	docs/omega13-lifetime.md
 global	segment_8005_w3	1	0	trace_floor_search	docs/omega13-lifetime.md
+global	contact_effects	4	0	trace_contact_effects	docs/omega13-contact-effects.md
