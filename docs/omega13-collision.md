@@ -118,6 +118,48 @@ Actions 0x210 and 0x215 skip both insets, widening this to −40 through
 48. One-unit outside controls miss on each side. The first pass
 publishes pixel-space offsets while the second drives the overlap test.
 
+## Excluded strike reconstruction
+
+| Workbench comparison | Omega XII | Omega XIII | Stock |
+| --- | ---: | ---: | ---: |
+| Linked bytes | 9,496 | 9,512 | 9,520 |
+| Differing word positions | 2,077 | 1,618 | 0 |
+| Aligned edits | 201 | 178 | 0 |
+| Ordered calls | 108 | 108 | 108 |
+
+This remains **zero credited bytes**. Doubling the Y coordinates by
+unsigned left shift instead of signed multiplication changed GCC 2.7.2
+allocation. The trial now reloads SP+70 and SP+78 with the stock register
+pair in each direction (8002BFAC and 8002D0D8 in the ROM). Addition of a
+value to itself worked in the isolated experiment. Unsigned multiplication
+by two did not. Moving the scratch pointer assignment into the target
+iteration and expressing the type-29 rejection as an early branch also
+recovered the two nonzero tests and AND at 8002DE6C. Keep the latter
+separate from the other type exclusions.
+
+The two effect sites model [unchecked guest accesses](omega12-low-access.md).
+The allocation calls in the linked experiment are both eight bytes earlier
+than stock. The new check reuses [the clone harness](../tools/clone_stores.py)
+at each actual call. It confirms the relative PCs and values of all three
+stores with one slot and an empty writable pool. With the low page
+protected, each stops on its first store at 0x680. The first path's +688
+store requires the delay-slot form, which the second path does not use.
+These checks verify the trial slices only. They do not establish ordinary
+play exhaustion, hardware TLB outcomes or safe continuation after failure.
+
+The next compiler lead is **loop-invariant motion**, before register
+allocation. With the pinned cc1 `-dL` loop dump, inspect the three-target
+loop around calls to transform_current_point. In the forward attack the
+compiler moves vertex addresses 0–6 outside the loop. It treats vertex 7
+as local. The long-lived pseudos for 4–6 end up materialized repeatedly.
+Stock computes addresses 4–7 from the translation base into s2, s1, s3
+and s4. The defense loop also differs at vertex 2. Forcing live inputs,
+register clobbers and reordering point assignments disrupted neighboring
+code. The second source-pointer load at 8002BCF8 and the callback return
+blocks at 8002CB5C/64 remain open. A shared miss label with an empty
+scheduling barrier recovered those return blocks in isolation but made
+the combined body eight bytes too large to replay in place.
+
 ## Reproduction
 
 Run from the repository root after setting the native compiler environment.
@@ -128,6 +170,13 @@ python3 tools/trace_fire_freeze.py "$ROM" --compare
 python3 tools/trial.py "$ROM" combat decisions encounter_region segment_wp_8002b194 \
     segment_wp_80034888 segment_wp_80034f80 bridge_wp_802f1664 fortress_wp_802ed478 \
     segment_wp_80066eb0 segment_wp_8006c954
+```
+
+To reproduce the remaining mismatch, this command intentionally exits 1.
+
+```sh
+python3 tools/workbench.py --rom "$ROM" check global 8002BADC 8002E00C \
+    experiments/omega11/global_8002BADC.c --ld experiments/omega11/collision.ld
 ```
 
 The first command also runs without the compiler if `--compare` is omitted.

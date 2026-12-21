@@ -1,9 +1,11 @@
 /* Excluded comparison draft. This is a model of the two branches of
- * 8002BADC. Field meanings, geometry and ABI remain under review.
- * In particular neither COLD_EFFECT allocation is proved non-null.
- * See docs/omega12-collision.md for the differential checks and limits. */
+ * 8002BADC. Field meanings, geometry and caller contracts remain under
+ * review. The two COLD_EFFECT requests can yield zero. Model the guest
+ * store attempts, including the first path's final branch delay slot.
+ * See docs/omega13-collision.md for differential checks and limits. */
 #include "action_calls.h"
 #include "matrix_ops.h"
+#include "target_access.h"
 #include "contact_bounds.h"
 
 typedef struct {
@@ -72,7 +74,8 @@ extern Strike **field_800AF340[];
     (h).point[i][1] = (v)[a][1];                                                                       \
     (h).point[i][2] = (v)[a][2]
 /* Empty input constraints below influence live ranges and reloads.
- * They consume initialized C values and emit no instructions. */
+ * They consume initialized C values and emit no instructions. GCC 2.7.2
+ * reloads both spilled Y values for unsigned doubling by shift. */
 #define ROTATE(c, v, i, publish)                                                                       \
     transform_current_point((c)[i], (v)[i], (publish) ? scratch_ptr : &scratch)
 #define VOLUME(actor, c, v, h, span, r, publish)                                                       \
@@ -89,22 +92,22 @@ extern Strike **field_800AF340[];
     if (extent < 0) extent = span##Hi.p.x - span##Lo.p.x;                                              \
     extent >>= 1;                                                                                      \
     if (publish) r = extent;                                                                           \
-    (c)[0][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[3][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[4][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[7][0] = span##Lo.p.x * 2;                                                                      \
-    (c)[1][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[2][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[5][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[6][0] = span##Hi.p.x * 2;                                                                      \
-    (c)[0][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[1][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[4][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[5][1] = span##Lo.p.y * 2;                                                                      \
-    (c)[2][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[3][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[6][1] = span##Hi.p.y * 2;                                                                      \
-    (c)[7][1] = span##Hi.p.y * 2;                                                                      \
+    (c)[0][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[3][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[4][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[7][0] = (u32)span##Lo.p.x << 1;                                                                \
+    (c)[1][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[2][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[5][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[6][0] = (u32)span##Hi.p.x << 1;                                                                \
+    (c)[0][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[1][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[4][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[5][1] = (u32)span##Lo.p.y << 1;                                                                \
+    (c)[2][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[3][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[6][1] = (u32)span##Hi.p.y << 1;                                                                \
+    (c)[7][1] = (u32)span##Hi.p.y << 1;                                                                \
     (c)[0][2] = -extent;                                                                               \
     (c)[1][2] = -extent;                                                                               \
     (c)[2][2] = -extent;                                                                               \
@@ -153,7 +156,7 @@ extern Strike **field_800AF340[];
         if (width < 0) width = firstPoint.p.x - lastPoint.p.x;                                         \
         if ((target)->actor->field78 == 0) width *= 2;                                                 \
     }                                                                                                  \
-    contact_inset_horizontal(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                           \
+    contact_inset_horizontal(&firstPoint.fields, &lastPoint.fields, width, hit->flags);                \
     BODY_CENTER[0] = (target)->actor->x >> 8;                                                          \
     BODY_CENTER[1] = (target)->actor->y >> 8;                                                          \
     BODY_CENTER[2] = (target)->actor->z >> 8;                                                          \
@@ -169,7 +172,7 @@ extern Strike **field_800AF340[];
     bodyHi.p.y = BODY[1][1];                                                                           \
     {                                                                                                  \
         int x = source->x >> 8;                                                                        \
-        __asm__("" : : "r"(bodyLo.p.y), "r"(bodyHi.p.y) : "memory");                                   \
+        __asm__("" : : "r"(bodyLo.p.x), "r"(bodyHi.p.y) : "memory");                                   \
         BLOW_CENTER[0] = x;                                                                            \
     }                                                                                                  \
     BLOW_CENTER[1] = source->y >> 8;                                                                   \
@@ -193,12 +196,12 @@ extern Strike **field_800AF340[];
     CENTER(defense, 0);                                                                                \
     CENTER(defense, 1);                                                                                \
     CENTER(defense, 2)
-#define COLD_EFFECT(count)                                                                             \
+#define COLD_EFFECT(count, last_store)                                                                 \
     field_8010BCE8 = 0x145;                                                                            \
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);                                  \
-    child->field680 = count;                                                                           \
-    child->field684 = target;                                                                          \
-    child->field688 = -0x3C00
+    TARGET_AT(u32, child, 0x680) = count;                                                              \
+    TARGET_AT(Controller *, child, 0x684) = target;                                                    \
+    last_store(int, child, 0x688) = -0x3C00
 
 int func_8002BADC(Strike *hit, u16 query)
 {
@@ -283,7 +286,6 @@ int func_8002BADC(Strike *hit, u16 query)
     if (field_8009A8D8 && func_80066A84((short *)hit) == 0x8000) return 0x8000;
     if (field_8009A8DC && func_8006C370((short *)hit) == 0x8000) return 0x8000;
     if (field_802C0C80 && func_802F1B00((short *)hit) == 0x8000) return 0x8000;
-    scratch_ptr = &scratch;
     for (i = 0; i < 3; i++) {
         target = controller_find_masked(i + 2, 0xFFFF);
         if (!target) {
@@ -300,6 +302,7 @@ int func_8002BADC(Strike *hit, u16 query)
                                          : player_actor->x < target->actor->x)
             continue;
         __asm__("" : : "r"(source) : "memory");
+        scratch_ptr = &scratch;
         GEOMETRY(target, 1, field_802C1078, field_800EECD8);
         contact = 0;
         dx = field_802C1078[8][0] - field_800EECD8[8][0];
@@ -324,7 +327,7 @@ int func_8002BADC(Strike *hit, u16 query)
             continue;
         if (target->action == 0x610 && PLAYER->action == 0x1E) continue;
         if (target->actor->field78 == 12 && PLAYER->action == 0x1E) {
-            COLD_EFFECT(5);
+            COLD_EFFECT(5, TARGET_DELAY_SLOT_AT);
             continue;
         }
         if (target->action == 0x50B && PLAYER->action == 0x215) continue;
@@ -360,19 +363,21 @@ int func_8002BADC(Strike *hit, u16 query)
             hits++;
         } else {
             damage = hit->damage >> 8;
-            if (!(target->actor->field78 == 29 && source->tag == 0x700 &&
-                  ((target->action != 0x21) & (target->action != 0x610)) &&
-                  (((int)source->field14 > 0 && target->actor->render & 16) ||
-                   ((int)source->field14 < 0 && !(target->actor->render & 16)))) &&
-                !(target->actor->field78 == 8 && target->action == 0x117) &&
+            if (target->actor->field78 == 29 && source->tag == 0x700 &&
+                ((target->action != 0x21) & (target->action != 0x610)) &&
+                (((int)source->field14 > 0 && target->actor->render & 16) ||
+                 ((int)source->field14 < 0 && !(target->actor->render & 16))))
+                goto skip_reaction;
+            if (!(target->actor->field78 == 8 && target->action == 0x117) &&
                 !(target->actor->field78 == 12 && source->tag == 0x700) &&
                 !(target->actor->field78 == 29 && target->actor->tag == 0x40)) {
                 actor_install_reaction((int)field_800A1190[hit->reaction >> 8], target);
                 func_8002E1FC(target, &damage);
                 award_scaled_experience(target, hit->xp >> 8);
             }
+skip_reaction:
             if (target->actor->field78 == 12 && source->tag == 0x700) {
-                COLD_EFFECT(8);
+                COLD_EFFECT(8, TARGET_AT);
             }
             hits++;
         }
