@@ -158,7 +158,7 @@ The [tested checkpoint](https://github.com/smeagol44/MKMSZ-Decomp/commit/0fa2708
 is tree `72cc6b96f43640f244162e3023b7e8141ba2fb15`. Private builds
 used the identical production inputs at [83454bc](https://github.com/smeagol44/MKMSZ-Decomp/commit/83454bca25e7e1372a0145425cfa2215b0563e5c).
 The differences to the checkpoint are subsystem metadata, the isolated
-partner replay and its report. The final commit updates documentation
+partner replay and its report. The closing commits update documentation
 and tracker metadata including [verification receipts](../tracker/records/evidence.json).
 
 * **Revisions and evidence.** See [build inputs](targets.md), the
@@ -215,6 +215,10 @@ directories. The pinned comparison uses the original `c4710c7` report.
 Run in a clean checkout with the [documented tools](targets.md) and
 research dependencies. The individual studies above include their
 additional probes. The three workbench comparisons intentionally differ.
+Run `make asm` again before the selector census. The external build
+leaves listings without the replaced SDK ranges. The census correctly
+rejects that incomplete input. Regenerating the stock listings restored
+all 202,871 words without changing the comparison reports.
 
 ```sh
 make n64-check ROM="$ROM" ULTRA="$ULTRA" PREVIOUS="$INTAKE"
@@ -226,6 +230,7 @@ python3 tools/coverage_map.py "$ROM"
 make quality AUDIT_BASE="$INTAKE_AUDIT"
 make target-access ROM="$ROM" PS1="$PS1_ZIP"
 python3 tools/trace_partner_reload.py "$ROM"
+make asm ROM="$ROM"
 python3 tools/selector_contract.py "$ROM"
 python3 tools/trace_fire_freeze.py "$ROM" --compare
 python3 tools/trace_contact_commands.py "$ROM" --compare

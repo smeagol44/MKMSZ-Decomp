@@ -86,6 +86,9 @@ Do not infer a mapping, hang or ordinary capacity guarantee from either
 synthetic page mode. A different compiler or target requires renewed
 evidence or a return to assembly.
 
+After `make n64-check`, regenerate listings with `make asm ROM="$ROM"`
+before running the selector tools. The external SDK build leaves gaps
+in the listings, so the all-word check will fail even on the right ROM.
 For [player dispatch](omega12-dispatch.md) use the actual linked label
 vector and compare normalized and raw edits. The GNU label projection
 in the source audit is for parsing only. Check [pending requests](omega12-selector.md)
