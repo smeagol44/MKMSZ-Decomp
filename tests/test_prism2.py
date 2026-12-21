@@ -94,6 +94,32 @@ class CadenceLog(unittest.TestCase):
         rows[10]["x"] -= 0x4900             # not moved yet when sampled, then a double move
         self.assertEqual(trace.movement(rows), (6, 2, 0))
 
+    def missed(self, **second):
+        """Ten passes at one velocity. Pass 5 shows no move, the next sample is altered."""
+        rows = [row(frame=i, extra=i % 2, vx=0x30000, x=(i // 2) * 0x900) for i in range(20)]
+        for r in rows[10:12]:
+            r["x"] -= 0x900
+        for r in rows[12:14]:
+            r.update(second)
+        return trace.movement(rows)
+
+    def test_a_split_needs_a_valid_second_sample_at_the_same_velocity(self):
+        self.assertEqual(self.missed(), (6, 2, 0))
+        self.assertEqual(self.missed(draw=0)[1:], (0, 1))
+        self.assertEqual(self.missed(vx=0x20000)[1:], (0, 1))
+        self.assertEqual(self.missed(vx=0)[1:], (0, 1))
+        # Two valid passes on either side of a velocity change are not one split.
+        rows = [row(frame=i, extra=i % 2) for i in range(12)]
+        for i, (vx, x) in enumerate(((0x30000, 0), (0x30000, 0), (0x20000, 0),
+                                     (0x20000, 0xC00), (0x20000, 0x1200), (0x20000, 0x1800))):
+            for r in rows[2 * i:2 * i + 2]:
+                r.update(vx=vx, x=x)
+        self.assertEqual(trace.movement(rows)[1], 0)
+
+    def test_undrawn_lines_give_no_period(self):
+        rows = [row(frame=i, extra=i % 2, draw=not 6 <= i < 9) for i in range(20)]
+        self.assertEqual(trace.periods(rows), {2: 5})
+
     def test_demo_comparison(self):
         a = {i: row(x=i * 100) for i in range(1, 50)}
         b = {i: row(x=i * 100 + (1000 if i > 30 else 0)) for i in range(1, 50)}

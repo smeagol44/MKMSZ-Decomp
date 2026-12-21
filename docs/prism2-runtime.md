@@ -40,6 +40,10 @@ python3 tools/cadence_trace.py --demo 8 A.csv B.csv   # Wind
 The demo tape holds one pad word per retrace and is the same data on both
 games, so it is a free repeatable input.
 
+The analyser infers a dispatch from each reset of the retrace counter in a
+drawn loop. Treat an unusually long period as a stall or load until the
+movie shows otherwise.
+
 **What it decides.** The share of 2, 3 and 4 retraces per dispatch is the
 console's slowdown. If the PS1 shows only whole steps where the N64 mixes 2
 and 3, that confirms the pacing model in the report. If two runs of one

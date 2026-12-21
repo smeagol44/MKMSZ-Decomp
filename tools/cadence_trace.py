@@ -4,10 +4,14 @@
     python3 tools/cadence_trace.py LOG.csv [LOG.csv ...]
     python3 tools/cadence_trace.py --demo STAGE LOG.csv LOG.csv [...]
 
-The input is one line per retrace. A dispatch is seen when the retrace counter
-stops rising. Its period is the number of lines since the one before, so the
-result does not depend on where in the frame the logger samples. A log says
-what one emulator or console did on one route and nothing more.
+The input is one line per retrace. A dispatch is inferred where the retrace
+counter fails to rise between two drawn lines, and its period is the number of
+lines since the one before. That holds for a drawn loop, which spins until the
+counter reaches 2, wherever in the frame the logger samples. It is not proof of
+a dispatch: a stalled retrace service looks the same, and an undrawn loop can
+dispatch many times between two lines. Undrawn lines are therefore left out
+and break the count. A log says what one emulator or console did on one route
+and nothing more.
 """
 
 import argparse
@@ -45,37 +49,40 @@ def segments(rows, shortest=60):
 
 
 def dispatches(rows):
-    """Lines on which a dispatch is first visible."""
-    return [i for i in range(1, len(rows)) if rows[i]["extra"] <= rows[i - 1]["extra"]]
+    """Lines on which the counter was inferred to have been reset, drawn lines only."""
+    return [i for i in range(1, len(rows)) if rows[i]["draw"] and rows[i - 1]["draw"] and
+            rows[i]["extra"] <= rows[i - 1]["extra"]]
+
+
+def pairs(rows):
+    """Neighbouring inferred dispatches with no undrawn line between them."""
+    seen = dispatches(rows)
+    return [(a, b) for a, b in zip(seen, seen[1:]) if all(r["draw"] for r in rows[a:b + 1])]
 
 
 def periods(rows):
-    seen = dispatches(rows)
-    return Counter(b - a for a, b in zip(seen, seen[1:]))
+    return Counter(b - a for a, b in pairs(rows))
 
 
 def movement(rows):
     """(moves that equal the draw-pass law, moves sampled mid-loop, other moves) along x.
 
-    A sample between a dispatch and its draw pass shows no move, then a double one."""
-    seen = [rows[i] for i in dispatches(rows)]
-    steps = []
-    for a, b in zip(seen, seen[1:]):
-        if a["vx"] == b["vx"] and b["draw"]:      # velocity steady across the pass
-            steps.append((b["x"] - a["x"], integrate(b["vx"])))
-        else:
-            steps.append(None)
+    A sample between a dispatch and its draw pass shows no move, then a double
+    one. Both must be valid samples, next to each other, at one velocity."""
     law = split = other = 0
-    late = False                                  # the previous pass was not visible yet
-    for step in steps:
-        moved, want = step or (0, 0)
-        if late and abs(moved - 2 * want) <= 12:
-            split, other, late = split + 2, other - 1, False
+    late = None                      # (line, velocity) of a pass that had not moved yet
+    for i, j in pairs(rows):
+        a, b = rows[i], rows[j]
+        if a["vx"] != b["vx"]:       # no single velocity for this pass
+            late = None
             continue
-        late = step is not None and bool(want) and moved == 0
-        if step is not None:
-            matches = abs(moved - want) <= 6
-            law, other = law + matches, other + (not matches)
+        moved, want = b["x"] - a["x"], integrate(b["vx"])
+        if late == (i, b["vx"]) and abs(moved - 2 * want) <= 12:
+            split, other, late = split + 2, other - 1, None
+            continue
+        matches = abs(moved - want) <= 6
+        law, other = law + matches, other + (not matches)
+        late = (j, b["vx"]) if want and moved == 0 else None
     return law, split, other
 
 

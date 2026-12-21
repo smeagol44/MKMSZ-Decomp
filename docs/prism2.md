@@ -122,7 +122,9 @@ console.**
 | Wind demo | 2 always (541) | 2: 288, 3: 157, 4: 3 | 2: 34, 3: 208, 4: 92 |
 | Temple, scripted | 2 always (2,068) | 2 always (2,028) | 2: 1,805, 3: 120 |
 
-One-time loading gaps are left out.
+Dispatches are inferred from resets of the retrace counter on drawn lines. The
+log does not watch the dispatcher itself, and a stalled or undrawn stretch
+cannot be counted this way. One-time loading gaps are left out.
 
 **A higher CPU cost changed the outcome.** The demo tape holds one pad word
 per retrace. With identical input the Bridge demo ends with the player at
