@@ -130,3 +130,18 @@ See the [ranked evidence, expanded panel and reproducible validation](task3/READ
 
 Both tools read the same private inputs as Task 1 and print counts only.
 They do not change the panel, the Task 3 rows or the N64 status.
+
+## Prism II — time and motion
+
+[Prism II](../docs/prism2.md) adds, with the same private inputs:
+
+* motion, camera, pacing and input probes on both executables
+  ([prism_motion.py](../tools/prism_motion.py), with a software geometry unit
+  in [gte_model.py](../tools/gte_model.py));
+* enemy decision tables and routines ([prism_engine.py](../tools/prism_engine.py));
+* collision records, scenery animation and enemy placement
+  ([prism_world.py](../tools/prism_world.py));
+* TXD, TSQ, mesh face and fighter palette formats
+  ([prism_textures.py](../tools/prism_textures.py));
+* a [pairing ledger](prism2/correspondences.tsv) of 139 rows, and
+  [runtime tests](../docs/prism2-runtime.md) that still need the owner.

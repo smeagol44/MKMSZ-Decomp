@@ -1,0 +1,140 @@
+kind	scope	n64	ps1	n64_label	method	limits
+motion	global	80017F80	8002178C	actor_update_and_draw_list	bounded execution (tools/prism_motion.py)	Actor draw pass. Adds velocity once per pass, any retrace count. Rotated axes differ by at most 6/256 pixel
+motion	global	80012F70	8002FDFC	-	bounded execution (tools/prism_motion.py)	Address inside the frame loop, start of one iteration, not a function entry
+motion	global	80024BA8	80034850	actor_update_stage_contacts	bounded execution (tools/prism_motion.py)	Contact pass, entered with empty lists only
+motion	global	8007133C	80099A6C	angle_sine_q12_alt	bounded execution (tools/prism_motion.py)	Sine used by the frame loop and the view blend. Values differ, see docs/prism2.md
+motion	global	80003158	80020E68	angle_from_inverted_y	bounded execution (tools/prism_motion.py)	Heading from two deltas. Values differ by at most 4.4/4096 of a turn
+motion	global	80070C44	8009A678	transform_rotation_xyz	bounded execution (tools/prism_motion.py)	Rotation matrix from three angles. Elements differ
+motion	global	80027878	800376A0	path_evaluate_motion	bounded execution (tools/prism_motion.py)	Path evaluator. Live in the camera cases, not compared alone
+scenery	global	800380EC	80053F6C	scene_play_frames_loop	function alignment and control flow	Static. The animation steps it reads are equal (tools/prism_world.py)
+scenery	global	8003823C	800540D4	scene_advance_frame	function alignment and control flow	Static. The animation steps it reads are equal (tools/prism_world.py)
+scenery	global	800382DC	80054180	scene_advance_from_source	function alignment and control flow	Static. The animation steps it reads are equal (tools/prism_world.py)
+scenery	global	800383E8	80054298	scene_reverse_frame	function alignment and control flow	Static. The animation steps it reads are equal (tools/prism_world.py)
+scenery	global	80038488	80054348	scene_reverse_from_source	function alignment and control flow	Static. The animation steps it reads are equal (tools/prism_world.py)
+contact	global	8002BA04	8003D6BC	func_8002BA04	function alignment and control flow	Static. Not executed on PS1
+decision	global	80003E68	80016714	enemy_select_band	bounded execution (tools/prism_engine.py)	Decision engine primitive
+decision	global	80005D74	80018768	enemy_idle_random	called in the same place (tools/prism_engine.py)	Decision engine primitive, stubbed in the probes
+decision	global	80007C70	8001A798	enemy_turn_to_player	called in the same place (tools/prism_engine.py)	Decision engine primitive, stubbed in the probes
+decision	global	800061E0	80018BF8	enemy_roll_idle	called in the same place (tools/prism_engine.py)	Decision engine primitive, stubbed in the probes
+decision	global	8000789C	8001A398	enemy_level_chance	bounded execution (tools/prism_engine.py)	Decision engine primitive
+decision	global	80016008	80032CF4	random_permille	called in the same place (tools/prism_engine.py)	Decision engine primitive, stubbed in the probes
+decision	global	8007CB84	800382B0	-	called in the same place (tools/prism_engine.py)	Decision engine primitive, stubbed in the probes
+decision	global	80004DF4	80017778	func_80004DF4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80004E4C	800177D0	enemy_approach	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80004E9C	80017820	func_80004E9C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80004FE0	8001791C	enemy_pursue	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80005430	80017DC4	func_80005430	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000583C	80018204	func_8000583C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006464	80018E9C	func_80006464	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800065A8	80018FF4	func_800065A8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006654	800190A8	func_80006654	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000667C	800190D0	func_8000667C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800066C4	8001911C	func_800066C4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800069B0	8001941C	func_800069B0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006A84	80019504	func_80006A84	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006AFC	80019584	func_80006AFC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006B54	800195E0	func_80006B54	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006B7C	80019608	func_80006B7C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006BA4	80019630	func_80006BA4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006D9C	80019850	func_80006D9C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006E28	800198DC	func_80006E28	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006E58	8001990C	func_80006E58	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006E88	8001993C	func_80006E88	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006EBC	80019970	func_80006EBC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006EF0	800199A4	func_80006EF0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006F58	80019A0C	func_80006F58	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80006F8C	80019A40	func_80006F8C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80007DAC	8001A8F8	func_80007DAC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80007EDC	8001AA38	func_80007EDC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80007F0C	8001AA68	func_80007F0C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80008248	8001ADD4	enemy_block	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80008394	8001AF34	func_80008394	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80008CB0	8001B920	func_80008CB0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80009490	8001C088	func_80009490	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80009584	8001C18C	func_80009584	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800095BC	8001C1C4	func_800095BC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800095F4	8001C28C	func_800095F4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000961C	8001C344	func_8000961C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80009644	8001C3FC	func_80009644	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80009780	8001C524	func_80009780	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800098BC	8001C64C	func_800098BC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	800099B0	8001C7D8	func_800099B0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	80009A8C	8001C8A8	func_80009A8C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A1DC	8001CFA4	func_8000A1DC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A29C	8001D0F4	func_8000A29C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A41C	8001D324	func_8000A41C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A454	8001D35C	func_8000A454	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A520	8001D434	func_8000A520	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A558	8001D46C	func_8000A558	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A8F8	8001D7E8	func_8000A8F8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000A964	8001D858	func_8000A964	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AA54	8001D9F8	func_8000AA54	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AAF4	8001DA84	func_8000AAF4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AC44	8001DBE8	func_8000AC44	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AC84	8001DC28	func_8000AC84	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AEF8	8001DE84	func_8000AEF8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000AFA8	8001DF34	func_8000AFA8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B0A4	8001E040	func_8000B0A4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B0C4	8001E060	func_8000B0C4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B1A8	8001E14C	func_8000B1A8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B1C8	8001E16C	func_8000B1C8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B1E8	8001E18C	func_8000B1E8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000B34C	8001E2E4	func_8000B34C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BE08	8001F194	func_8000BE08	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BE30	8001F1BC	func_8000BE30	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BE7C	8001F208	func_8000BE7C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BF10	8001F294	func_8000BF10	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BF38	8001F2BC	func_8000BF38	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000BF78	8001F300	func_8000BF78	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C008	8001F394	func_8000C008	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C030	8001F3BC	func_8000C030	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C058	8001F3E4	func_8000C058	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C0BC	8001F448	func_8000C0BC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C0E4	8001F470	func_8000C0E4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C104	8001F490	func_8000C104	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C12C	8001F4B8	func_8000C12C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C154	8001F4E0	func_8000C154	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C17C	8001F508	func_8000C17C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C1A4	8001F530	func_8000C1A4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C1CC	8001F558	func_8000C1CC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C1F4	8001F580	func_8000C1F4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C224	8001F5B0	func_8000C224	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C24C	8001F5D8	func_8000C24C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C274	8001F600	func_8000C274	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C29C	8001F628	func_8000C29C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C2C4	8001F650	func_8000C2C4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C354	8001F6E8	func_8000C354	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C3E0	8001F77C	func_8000C3E0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C408	8001F7A4	func_8000C408	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C450	8001F7EC	func_8000C450	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C478	8001F814	func_8000C478	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C508	8001F8AC	func_8000C508	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C5B8	8001F964	func_8000C5B8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C6D8	8001FA84	grunt_select_ranged_aim	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C958	8001FCF8	func_8000C958	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000C994	8001FD34	func_8000C994	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CCFC	800200E8	func_8000CCFC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CDC0	800201AC	func_8000CDC0	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CEA4	800202A0	func_8000CEA4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CECC	800202C8	func_8000CECC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CEF4	800202F0	func_8000CEF4	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CF1C	80020318	func_8000CF1C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CF44	80020340	func_8000CF44	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CF6C	80020368	func_8000CF6C	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CF94	80020390	func_8000CF94	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000CFE8	800203E4	func_8000CFE8	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8000D024	80020420	func_8000D024	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8003D908	8006569C	func_8003D908	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8003E2FC	80066110	func_8003E2FC	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+decision	global	8003F180	8006706C	func_8003F180	table position (tools/prism_engine.py)	Static pair from equal table slots. Body not executed unless it is a band check
+enemy_stream	temple	800B2D40	80010000	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	earth	800B2EB8	80010178	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	water	800B2F9C	8001025C	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	wind	800B30E4	800103A4	-	command by command (tools/prism_world.py)	PS1 has one extra spawn, record 12
+enemy_stream	fortress	800B33A8	80010684	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	prison	800B361C	800108F8	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	fire	800B3890	80010B6C	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	fire_boss	800B3A54	80010D30	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	bridge	800B3A7C	80010D58	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+enemy_stream	fortress_boss	800B3C88	80010F64	-	command by command (tools/prism_world.py)	Data equal. PS1 interpreter not executed
+fighter_table	global	800B13D0	8009034C	-	static comparison (tools/prism_world.py)	Bank offsets by fighter type. 6 of 60 differ, all in the two re-encoded banks

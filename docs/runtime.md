@@ -1,6 +1,6 @@
 # Manual lifecycle protocol
 
-**Awaiting owner authorization.** Use one clean image. The exact mixed image has identical bytes, including the original code at every nonmatching address. Replaying one against the other adds no independent evidence of C semantics. Synthetic execution also cannot establish stage transitions.
+**Awaiting owner authorization.** One exception is on record: headless N64 runs for [Prism II's cadence measurements](prism2-runtime.md) only, allowed on 2026-12-21. Use one clean image. The exact mixed image has identical bytes, including the original code at every nonmatching address. Replaying one against the other adds no independent evidence of C semantics. Synthetic execution also cannot establish stage transitions.
 
 ## Minimum capture
 
