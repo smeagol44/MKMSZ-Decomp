@@ -93,11 +93,11 @@ def check(rom, case, head, protected=False, linked=None):
 
 
 def compare_callers(rom):
-    """Compile the four admitted units and rerun only their five sites."""
+    """Compile the two admitted Bridge units and rerun their three sites."""
     from trial import compile_selected
     from workbench import goal
 
-    units = ["paired_palette", "phased_contact", "bridge_zones", "bridge_frame_hazards"]
+    units = ["bridge_zones", "bridge_frame_hazards"]
     sites = set()
     for row, code in compile_selected(rom, units):
         start, end = int(row["start"], 16), int(row["end"], 16)
@@ -110,10 +110,9 @@ def compare_callers(rom):
                 sites.add((scope, case.site))
                 for head, protected in ((POOL, False), (0, False), (0, True)):
                     check(rom, case, head, protected, (start, code))
-    require(sites == {("global", 0x80044D2C), ("global", 0x80047F4C),
-                      ("overlay_bridge", 0x802EE3F0), ("overlay_bridge", 0x802EE5C0),
+    require(sites == {("overlay_bridge", 0x802EE3F0), ("overlay_bridge", 0x802EE5C0),
                       ("overlay_bridge", 0x802EEA78)}, "changed caller set")
-    print("Four exact linked bodies, five clone sites, 15 linked memory cases passed")
+    print("Two exact linked bodies, three clone sites, nine linked memory cases passed")
 
 
 if __name__ == "__main__":

@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
 <title id="title">Absolute Zero — function treemap</title>
-<desc id="desc">87.0345% matching C. 2,235 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
+<desc id="desc">86.8369% matching C. 2,233 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
 <style>.tile{stroke:#101d2d;stroke-width:.35;stroke-opacity:.8}.tile:hover{stroke:#fff;stroke-width:2;stroke-opacity:1}.scope{fill:none;stroke:#b6c9dc;stroke-width:1.6;pointer-events:none}.scope-label{fill:#fff;font-size:18px;font-weight:700;paint-order:stroke;stroke:#101d2d;stroke-width:4;stroke-linejoin:round;pointer-events:none}</style>
 <rect x="1" y="1" width="1438" height="848" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf5">
 <text x="24" y="32" font-size="15" letter-spacing="2" fill="#9fb3c8">ABSOLUTE ZERO / FUNCTION TREEMAP</text>
-<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">87.03%</text>
-<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,235 matching functions</text>
-<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">706,640 / 811,908 mapped CPU bytes</text>
-<g><title>Resident: 533,288 / 622,192 bytes (85.71%)</title>
+<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">86.84%</text>
+<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,233 matching functions</text>
+<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">705,036 / 811,908 mapped CPU bytes</text>
+<g><title>Resident: 531,684 / 622,192 bytes (85.45%)</title>
 <rect class="tile" x="24.00000" y="100.00000" width="119.11947" height="84.95292" fill="#39495d"><title>Unresolved range · global · 0x8002BADC–0x8002E00C · 9,520 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="24.00000" y="184.95292" width="119.11947" height="75.67235" fill="#36b89a"><title>player_process · global · 0x80028F3C–0x8002B05C · 8,480 bytes · Matching C · player_dispatch</title></rect>
 <rect class="tile" x="143.11947" y="100.00000" width="81.54335" height="87.54800" fill="#36b89a"><title>gameplay_hud · global · 0x8005BFB0–0x8005D9EC · 6,716 bytes · Matching C · gameplay_hud</title></rect>
@@ -148,7 +148,7 @@
 <rect class="tile" x="375.65085" y="450.91066" width="23.95399" height="39.40571" fill="#36b89a"><title>launch_texture_groups · global · 0x80037CD0–0x80038048 · 888 bytes · Matching C · texture_groups</title></rect>
 <rect class="tile" x="399.60485" y="450.91066" width="23.73819" height="39.40571" fill="#36b89a"><title>load_image_package · global · 0x80002DC8–0x80003138 · 880 bytes · Matching C · texture_table</title></rect>
 <rect class="tile" x="289.50942" y="490.31637" width="30.82475" height="30.34640" fill="#36b89a"><title>scene_emit_alpha_faces · global · 0x8001B1CC–0x8001B53C · 880 bytes · Matching C · scene_faces</title></rect>
-<rect class="tile" x="320.33417" y="490.31637" width="30.68464" height="30.34640" fill="#36b89a"><title>run_phased_contact_sequence · global · 0x80047E10–0x8004817C · 876 bytes · Matching C · phased_contact</title></rect>
+<rect class="tile" x="320.33417" y="490.31637" width="30.68464" height="30.34640" fill="#39495d"><title>Unresolved range · global · 0x80047E10–0x8004817C · 876 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="289.50942" y="520.66277" width="20.53453" height="45.13941" fill="#36b89a"><title>func_8000C994 · global · 0x8000C994–0x8000CCFC · 872 bytes · Matching C · decision_tables</title></rect>
 <rect class="tile" x="310.04394" y="520.66277" width="40.97486" height="22.62159" fill="#36b89a"><title>func_8002F264 · global · 0x8002F264–0x8002F5CC · 872 bytes · Matching C · actor_spawn</title></rect>
 <rect class="tile" x="310.04394" y="543.28436" width="40.97486" height="22.51782" fill="#36b89a"><title>func_8000A558 · global · 0x8000A558–0x8000A8BC · 868 bytes · Matching C · decisions</title></rect>
@@ -190,7 +190,7 @@
 <rect class="tile" x="310.20619" y="603.80827" width="20.69677" height="37.80066" fill="#36b89a"><title>func_8006EEEC · global · 0x8006EEEC–0x8006F1CC · 736 bytes · Matching C · bridge_encounter_attacks</title></rect>
 <rect class="tile" x="330.90296" y="603.80827" width="20.69677" height="37.80066" fill="#7796bd"><title>__osRepairPackId · global · 0x80093CDC–0x80093FBC · 736 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="351.59973" y="565.80218" width="23.72557" height="32.61662" fill="#36b89a"><title>func_800155C0 · global · 0x800155C0–0x80015898 · 728 bytes · Matching C · input_history</title></rect>
-<rect class="tile" x="375.32529" y="565.80218" width="23.72557" height="32.61662" fill="#36b89a"><title>run_paired_palette_sequence · global · 0x80044CB4–0x80044F8C · 728 bytes · Matching C · paired_palette</title></rect>
+<rect class="tile" x="375.32529" y="565.80218" width="23.72557" height="32.61662" fill="#39495d"><title>Unresolved range · global · 0x80044CB4–0x80044F8C · 728 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="399.05086" y="565.80218" width="23.72557" height="32.61662" fill="#39495d"><title>Unresolved range · global · 0x80060A3C–0x80060D14 · 728 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="351.59973" y="598.41879" width="35.73602" height="21.65456" fill="#7796bd"><title>__osPfsRWInode · global · 0x800943C4–0x8009469C · 728 bytes · Catalogued SDK (not matching C credit)</title></rect>
 <rect class="tile" x="351.59973" y="620.07335" width="35.73602" height="21.53558" fill="#36b89a"><title>scene_draw_layer_sprites · global · 0x8001A60C–0x8001A8E0 · 724 bytes · Matching C · scene_layers</title></rect>
@@ -2259,7 +2259,7 @@
 <rect class="tile" x="1087.96412" y="716.93180" width="2.77160" height="1.53410" fill="#39495d"><title>Unresolved range · global · 0x8009532C–0x80095330 · 4 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="1087.96412" y="718.46590" width="2.77160" height="1.53410" fill="#39495d"><title>Unresolved range · global · 0x8009694C–0x80096950 · 4 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="scope" x="24.00000" y="100.00000" width="1066.73572" height="620.00000"/>
-<text class="scope-label" x="29.00000" y="121.00000">Resident 86%</text>
+<text class="scope-label" x="29.00000" y="121.00000">Resident 85%</text>
 </g>
 <g><title>Wind: 34,892 / 36,352 bytes (95.98%)</title>
 <rect class="tile" x="1090.73572" y="100.00000" width="51.00327" height="79.78074" fill="#36b89a"><title>func_802F0E7C · overlay_wind · 0x802F0E7C–0x802F1D70 · 3,828 bytes · Matching C · wind_b</title></rect>

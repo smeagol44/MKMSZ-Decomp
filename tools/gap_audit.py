@@ -20,6 +20,8 @@ NOTES = {
     ("global", "80056A8C"): "reserved:omega2",
     ("global", "8002BADC"): "clone:omega12-collision",
     ("global", "80059D6C"): "compiler:omega12-contact",
+    ("global", "80044CB4"): "partner:omega12-contacts",
+    ("global", "80047E10"): "partner:omega12-contacts",
     ("global", "80036964"): "replacement-actor:omega10-combat",
     ("overlay_fire", "802EEF98"): "clone+sound:task13",
     ("global", "8005A198"): "allocation:omega11-collision",

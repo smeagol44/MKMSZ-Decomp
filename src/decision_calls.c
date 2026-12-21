@@ -51,7 +51,7 @@ extern void func_80043DD4(void);
 extern void func_80043E2C(void);
 extern void func_80043E58(void);
 extern void func_80043E84(void);
-extern void run_paired_palette_sequence(void);
+extern void func_80044CB4(void);
 extern void func_800453C8(void);
 extern void func_80046C94(void);
 extern void func_800492DC(void);
@@ -337,7 +337,7 @@ void func_8000CEA4(void)
 
 void func_8000CECC(void)
 {
-    run_paired_palette_sequence();
+    func_80044CB4();
     func_8000B830();
 }
 

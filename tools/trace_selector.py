@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 
 from engine_contracts import POOL, STRIDE, Probe, phys
 from layout import require, read_rom
-from selector_contract import (direct, ENTRY, MAP_LEN, MAPS, MAP_POST,
+from selector_contract import (direct, COUNT, ENTRY, MAP_LEN, MAPS, MAP_POST,
                                MAP_A, MAP_B, PLAYER, OTHER, REQUEST, VECTOR)
 from trace_stage_lifetime import route, password, FIRE, EAST, A, NORTH, SOUTH, C_LEFT, C_RIGHT
 

@@ -2203,8 +2203,6 @@ start	end	unit	name	status	compiler	scope
 802EF784	802EFD78	water_spiral	water_draw_spiral	match	gcc	overlay_water
 802EE320	802EED58	prison_lifts	prison_run_lift	match	gcc	overlay_prison
 800919F4	80091C74	audio_800919F4	synth_build_ramp	match	gcc	global
-80044CB4	80044F8C	paired_palette	run_paired_palette_sequence	match	gcc	global
-80047E10	8004817C	phased_contact	run_phased_contact_sequence	match	gcc	global
 802EE0DC	802EE638	bridge_zones	bridge_scan_contact_zones	match	gcc	overlay_bridge
 802EE638	802EEAE0	bridge_frame_hazards	bridge_scan_frame_hazards	match	gcc	overlay_bridge
 802F1BF4	802F1ED8	earth_crush	earth_player_crush_debris	match	gcc	overlay_earth

@@ -11,7 +11,7 @@ python3 tools/trace_low_access.py "$ROM"
 ```
 
 The first command runs all eight [stock slices](omega2-clone-stores.md)
-and separately compiles and loads the four new bodies. The five sites
+and separately compiles and loads the two new Bridge bodies. The five stock sites
 below use the actual allocator. Each has one free node, no free nodes
 with a writable first page, and no free nodes with a protected first
 page. The probe checks each issuing PC, width, value and order up to
@@ -37,14 +37,36 @@ No general reinterpretation of this field or claim about the child's
 later behavior follows. The different word values in the fixture
 make accidental substitution visible.
 
+## Why the two resident actions stay in assembly
+
+Both trials compile exactly. The original store checks stop at the
+wait. The link needed **after** that wait comes from the new child.
+
+| Caller | Child writes owner +648 and actor +04 | Parent reads both |
+|---|---|---|
+| 80044CB4 | 80044C60, 80044C68 | 80044D50, 80044D54 |
+| 80047E10 | 80047B7C, 80047B94 | 80047F7C, 80047F80 |
+
+The parents install the reloaded controller and call 8002FE54. If the
+low store succeeds in a writable fixture after an empty pop, no child
+was scheduled to publish those links. Even a valid link at entry
+cannot cover the second action. It clears +648 at 80048038, 800480AC
+or 800480CC before looping for the next phase. No independent live
+partner guarantee was found. Both functions are excluded from the
+manifest, digest list, constrained register count and semantic totals.
+
+```sh
+python3 tools/workbench.py --rom "$ROM" check global 80044CB4 80044F8C experiments/omega12/global_80044CB4.c
+python3 tools/workbench.py --rom "$ROM" check global 80047E10 8004817C experiments/omega12/global_80047E10.c
+```
+
 ## Entry and behavior
 
 * 8000CED4 and Prison 802EDB1C call the first action. It temporarily
   switches current controller through the partner link, then keeps
   their poses together for eight ticks. Outside stage 4 it chooses
   a side from the available horizontal space and changes palettes
-  while advancing both actors. Keep the incoming partner and valid
-  actor links as preconditions. The v0 binding retains the image base
+  while advancing both actors. Partner publication is a separate requirement. The v0 binding retains the image base
   before adding four. The lower table view on a zero palette handle
   follows [the Water investigation](omega2-wave.md).
 * 80048F6C calls the second action. The randomized comparison drops

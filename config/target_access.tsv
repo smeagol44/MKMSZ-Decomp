@@ -1,6 +1,4 @@
 scope	unit	volatile	delay	probe	evidence
-global	paired_palette	0	1	clone_stores	docs/omega12-contacts.md
-global	phased_contact	2	1	clone_stores	docs/omega12-contacts.md
 overlay_bridge	bridge_zones	0	2	clone_stores	docs/omega12-contacts.md
 overlay_bridge	bridge_frame_hazards	0	1	clone_stores	docs/omega12-contacts.md
 global	armed_shot	13	0	trace_combat_stores	docs/omega12-combat-stores.md

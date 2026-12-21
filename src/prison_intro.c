@@ -2,7 +2,7 @@
 extern int field_800EEC1C;
 extern byte *field_802C1BFC;
 extern void func_80027D50(void *);
-extern void run_paired_palette_sequence(void), enemy_command_interpret(void);
+extern void func_80044CB4(void), enemy_command_interpret(void);
 extern void func_802ED658(void), func_802ED7B8(void);
 extern short g_stage_selector;
 extern int palette_acquire(byte *, short, short);
@@ -47,7 +47,7 @@ void prison_play_intro(void)
         animation_rate_advance();
         controller_wait(2);
     }
-    run_paired_palette_sequence();
+    func_80044CB4();
     actor_list_remove(g_current_controller->actor, &active_actors);
     palette_release(g_current_controller->actor->palette + 0x80);
     controller_clone_alloc(0x70, enemy_command_interpret);

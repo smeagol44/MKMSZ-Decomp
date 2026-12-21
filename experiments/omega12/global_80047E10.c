@@ -10,7 +10,7 @@ extern void func_80047BC8(void);
 extern void func_80047D20(void);
 extern void func_80064C18(int slot, int arg, int value);
 
-void run_phased_contact_sequence(void)
+void func_80047E10(void)
 {
     Actor *other;
     Actor *actor;

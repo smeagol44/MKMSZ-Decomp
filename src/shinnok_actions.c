@@ -12,7 +12,7 @@ extern int func_80048A5C(int arg0, int arg1);
 extern void func_80048B4C(int arg0, int arg1);
 extern void func_80048CF0(u32 a, u32 b);
 extern int func_8004B71C(int width, int x, int y);
-extern void run_phased_contact_sequence(void);
+extern void func_80047E10(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -61,7 +61,7 @@ void func_80048D90(void)
             break;
         case 6:
             if (distance > 200 && distance < 600)
-                run_phased_contact_sequence();
+                func_80047E10();
             break;
         case 7:
             if (distance > 200 && distance < 600 && !controller_find_masked(0x800, 0xFFFF)) {

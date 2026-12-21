@@ -11,7 +11,7 @@ extern signed char func_80065200(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern int stage_id;
 
-void run_paired_palette_sequence(void)
+void func_80044CB4(void)
 {
     int left;
     int right;
