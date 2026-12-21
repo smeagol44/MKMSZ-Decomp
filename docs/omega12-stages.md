@@ -163,3 +163,68 @@ apply. The probe stops at the exit call or at the cycle back edge.
 python3 tools/trial.py "$ROM" earth_wall_spikes earth_platform earth_first_lift earth_omega_802f1368 earth_omega_802f4010
 python3 tools/trace_earth_spikes.py "$ROM"
 ```
+
+## The monk delays the actual successor
+
+Earth 802EDCB8–802EDF50 is the [664-byte defeat sequence](../src/earth_monk_finish.c)
+called at 802EE94C, 802EE9A4 and 802EEB68. These calls supply
+the five-offset variant table, a flag selecting whether to continue
+the current disappearance stream, and both palette handles. All
+three sites are in the [monk](../src/earth_monk.c) after acquisition
+checks. Narrowing the two handles locally preserves both the word
+parameters at the caller and the halfword releases. Declaring the
+arguments as short instead adds 36 bytes to the caller. The shared
+[emitter view](../src/triples.h) reproduces the mid-record address
+at 802F5D36 and its subtraction by 1E hex without an extra label.
+
+[Omega X](omega10-stages.md#open-earth-successor-contract) correctly
+left the store on hold. Returning zero from the clone at 802EDE04
+does not imply a null successor. The load at 802EDE14 reads the
+link on the *current* process. Its only use is the halfword store
+of 12 at successor +6DA at 802EDE1C. There is no child-specific
+access or call through the successor here. The [target contract](omega12-low-access.md)
+makes the issued address explicit, including 000006DA when the
+link is zero. No list-order invariant is assumed.
+
+The [new probe](../tools/trace_earth_successor.py) runs both variants
+with file 24, real actor, controller, texture and palette allocation,
+monk setup through 802EE230, then a separate defeat slice. It uses
+the paired positions, fabricates pressure by head insertion and
+skips flight. Waits return immediately and audio is stubbed. No
+other controller runs during the parent test.
+
+| Free before defeat | Preexisting successor | Receives delay |
+|---:|---|---|
+| 4 | none | new 802ECFE4 |
+| 3 | none | 802EDC34 |
+| 2 | none | 802EDBB0 |
+| 1 | none | 802EDB14 |
+| 0 | class 55 hex | recycled as 802ECFE4 |
+| 0 | class 15 hex at 80039564 | that same controller |
+| 0 | none | guest 000006DA |
+
+The protected low page stops the null case before the last animation
+phase. Writable cases complete 42 or 36 waits, remove the monk,
+release texture 512 and palettes 140 and 141 hex, award 25 XP
+from zero, and clear both countdowns with the emitter thresholds
+already zero. These tests stop at controller exit. The XP award
+stays below the first tier and cannot justify assumptions about
+the separate popup allocation. [Actor removal](../src/actors.c)
+changes list links only. Neither [resource release](../src/resources.c)
+yields or allocates an actor before the experience routine reads
+the same actor's type at +78.
+
+**Separate lifetime caveat.** The [fade child](../src/earth_wp_802edb14.c)
+inherits the actor address and performs 52 channel updates with
+two-tick waits. In the one-free case the probe deliberately takes
+the released actor from the free list before running the child's
+first tick. The child writes twelve bytes at the new actor's +A0.
+This demonstrates aliasing under forced ordering. It does not
+demonstrate that this scheduling or exhaustion occurs during play,
+or that the original owner survives through the child. The parent
+implementation preserves the stock order and makes no repair.
+
+```sh
+python3 tools/trial.py "$ROM" earth_monk_finish earth_monk
+python3 tools/trace_earth_successor.py "$ROM"
+```
