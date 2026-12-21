@@ -1945,3 +1945,5 @@ __osCheckPackId = 0x80093FBC;
 __osRepairPackId = 0x80093CDC;
 osPfsChecker = 0x800946F0;
 func_8002E1FC = 0x8002E1FC;
+__osCheckId = 0x80094300;
+__osPfsRWInode = 0x800943C4;

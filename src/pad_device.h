@@ -22,5 +22,6 @@ typedef char check_pad_id[sizeof(PadId) == 32 ? 1 : -1];
 
 extern int pad_probe_port(Queue *queue, int channel);
 extern int pad_open_pak(Queue *queue, PadDevice *device, int channel);
+extern int pad_transfer_file(PadDevice *, int, PadByte, int, int, PadByte *);
 
 #endif

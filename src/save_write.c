@@ -37,7 +37,7 @@ int func_8003C42C(SaveBuffer *data)
             }
             break;
         case 2:
-            status = func_80001ED8(field_801AE688, &file_no, data);
+            status = pak_write_save_image(field_801AE688, &file_no, data);
             switch (status) {
             case 0: return 0;
             case 2: return 5;

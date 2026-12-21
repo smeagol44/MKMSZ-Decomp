@@ -24,6 +24,7 @@ def check_contract(rom):
     entries.update((0x8008B430, 0x8008CFD0, 0x8008D160, 0x8008D2F0))
     entries.update((0x800936D4, 0x80093AA0))
     entries.update((0x8008CB60, 0x8008CED0))
+    entries.add(0x8008C260)
     sdk = [(int(r["start"], 16), int(r["size"])) for file in Path("config").glob("sdk*.tsv")
            for r in rows(file)]
     for r in rows("config/functions.tsv"):

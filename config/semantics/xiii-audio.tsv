@@ -13,3 +13,6 @@ global	80065318	established	Audio	docs/omega13-audio.md	Reduce a descriptor leve
 global	80065388	established	Audio	docs/omega13-audio.md	Return the sign-extended level byte from the indexed sound descriptor.	-
 global	8008CB60	established	Controller input	docs/omega13-audio.md	Check accessory status and an inherited ID, recover or repair the ID as needed, publish media layout and return filesystem status.	No valid prior ID, media response or scratch capacity is assumed.
 global	8008CED0	established	Controller input	docs/omega13-audio.md	Send a status query and test status bits zero and one before the port error, even if the parser preserved a previous status byte.	-
+global	80001D08	established	Save storage	docs/omega13-audio.md	Read a 2,048-byte save image from offset zero using the caller's file number and return the transfer status.	-
+global	80001ED8	established	Save storage	docs/omega13-audio.md	Write a 2,048-byte save image from offset zero and request publication of the directory flag after the data transfers.	-
+global	8008C260	established	Save storage	docs/omega13-audio.md	Validate a Pak entry, follow its banked inode chain and transfer 32-byte blocks, setting the directory flag only after a successful first write.	Requires an intact device record and enough caller storage. The chain may repeat.

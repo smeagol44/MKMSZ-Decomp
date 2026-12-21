@@ -1150,8 +1150,8 @@ start	end	unit	name	status	compiler	scope
 802EF0AC	802EF288	earth_wp_802ef0ac	func_802EF0AC	match	gcc	overlay_earth
 802EF288	802EF2C4	earth_wp_802ef288	earth_player_near_lift_y	match	gcc	overlay_earth
 800010B8	800011C4	segment_wp_800010b8	display_handle_pre_nmi	match	gcc	global
-80001D08	80001D3C	segment_wp_80001d08	func_80001D08	match	gcc	global
-80001ED8	80001F0C	segment_wp_80001ed8	func_80001ED8	match	gcc	global
+80001D08	80001D3C	segment_wp_80001d08	pak_read_save_image	match	gcc	global
+80001ED8	80001F0C	segment_wp_80001ed8	pak_write_save_image	match	gcc	global
 80001228	800012CC	segment_wp_80001228	display_patch_graphics_task	match	gcc	global
 80000F4C	800010B8	segment_wp_80000f4c	display_schedule_sp_tasks	match	gcc	global
 802F02C0	802F03A4	prison_wp_802f02c0	func_802F02C0	match	gcc	overlay_prison
@@ -2251,3 +2251,4 @@ start	end	unit	name	status	compiler	scope
 8003B340	8003BA64	model_contact_hazards	run_model_contact_hazards	match	gcc	global
 8008CB60	8008CD10	io_8008CB60	pad_open_pak	match	gcc	global
 8008CED0	8008CFC4	io_8008CED0	pad_probe_port	match	gcc	global
+8008C260	8008C678	io_8008C260	pad_transfer_file	match	gcc	global

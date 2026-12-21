@@ -271,3 +271,48 @@ and port errors, three retry chains and seven ID paths. Response data,
 SI transfers, waits, lock calls, storage operations, ID recovery,
 repair and checker results are synthetic. The request builder, parser,
 checksum, bank selector and borrowed-stack transitions run stock code.
+
+## Save transfers can refresh the mirror during a read
+
+The [read](../src/segment_wp_80001d08.c) and
+[write](../src/segment_wp_80001ed8.c) wrappers call 8008C260 at
+80001D24 and 80001EF4. Each supplies an offset of zero and 0x800
+bytes. This independently reconstructed 1,048-byte library candidate
+has no SDK catalogue overlap. The compiler reproduces both divisions
+by 32 with separate signed block variables. Overwriting the byte
+arguments in place disrupted scheduling across the two loops.
+
+The [transfer](../src/io_8008C260.c) requires a valid slot, positive
+size, nonnegative offset, 32-byte alignment of both quantities and
+state bit zero set. Only ID result 2 immediately returns here. The
+initial directory read comes from bank zero. Bit one at +8 permits
+reads. The combined page halfword at +6 must be at least the first
+data page. Its upper byte must be below the bank count and its lower
+byte between 1 and 127. These checks apply again after each link.
+Halfword 1 reports error 5 where other invalid links report 3.
+
+A page spans eight blocks. The local FF cache tag cannot equal a
+validated bank. The first traversal therefore loads the inode table
+before indexing it. The cached table bank and the selected hardware
+bank are distinct. A transition can request a bank-zero selection for
+metadata and a subsequent data-bank selection. Transfers are bounded
+by requested length without checking for repeat pages. Errors can
+leave earlier data transfers in place. Only mode one on an initially
+unmarked entry writes the directory after the last successful data
+block.
+
+The [stock probe](../tools/trace_pak_transfer.py) supplies a synthetic
+two-bank chain with three inode loads for banks 0, 1 and 0. Each of
+four full traversals runs the original wrapper and 800943C4 inode
+helper. Even the read path attempts 24 mirror block writes in addition
+to 64 data reads. With correct primary checksums the loop at
+80094630–80094668 ignores the mirror write result. The injected mirror
+errors leave the read result at zero. Shorter validation, offset and
+partial transfer tests substitute the inode service too. All cases
+substitute the device check, selection and block I/O. No physical
+write, media fault or particular saved chain is claimed.
+
+```sh
+python3 tools/trial.py "$ROM" io_8008C260 segment_wp_80001d08 segment_wp_80001ed8 save_read save_write
+python3 tools/trace_pak_transfer.py "$ROM"
+```
