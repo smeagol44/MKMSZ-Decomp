@@ -15,13 +15,34 @@ from semantics import RENAMES, address_name, migrations
 from layout import BASE
 
 
+def audit_label_vectors(text):
+    """Project only a static GNU label array and its indexed indirect goto.
+
+    pycparser has no address-of-label or computed-goto syntax. Retain
+    declarations, label names, vector length, index expression and line
+    coordinates for the source audit. This projection is never compiled.
+    Actual relocations and destinations are checked by label_vectors.
+    """
+    arrays = set()
+
+    def labels(match):
+        arrays.add(match["name"])
+        return match[0].replace("&&", "& ")
+
+    text = re.sub(r"\bstatic\s+void\s*\*\s*(?P<name>\w+)\s*\[\s*\]\s*=\s*"
+                  r"\{\s*&&\w+\s*(?:,\s*&&\w+\s*)*,?\s*\}", labels, text)
+    for name in sorted(arrays):
+        text = re.sub(rf"\bgoto[ \t]+\*[ \t]*(?={re.escape(name)}\s*\[)", "(void)", text)
+    return text
+
+
 def parse(path, parser):
     # Retain cpp source coordinates. Empty GNU constraints are audited separately.
     text = subprocess.check_output(
         ["cpp", "-undef", "-nostdinc", "-Isrc", "-D__inline__=inline",
          "-D__asm__(...)=", path], text=True)
     text = re.sub(r"__asm__\s+__volatile__\s*\([^;]*\)", "", text)
-    return parser.parse(text, filename=str(path))
+    return parser.parse(audit_label_vectors(text), filename=str(path))
 
 
 def shape(t, aliases, parameter=False):

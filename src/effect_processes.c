@@ -5,7 +5,8 @@ extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Acto
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern void func_80064EC8(int, int, signed char, void *);
 extern int wess_tag_status(int);
-extern int field_8009FA00, field_800A1600, field_800A1604, field_80111DB8, field_802E7E08;
+extern byte field_8009FA00[];
+extern int field_800A1600, field_800A1604, field_80111DB8, field_802E7E08;
 extern short field_80111F98;
 extern byte field_802C1B88[];
 
@@ -17,7 +18,7 @@ void func_8004B1D0(void)
     if (g_current_controller->action == 0x20) func_800328FC(g_current_controller->actor);
     if (g_current_controller->field656 < 0x20) {
         field_800BF308 = 0;
-        actor_set_input_map(actor, (int)&field_8009FA00);
+        actor_set_input_map(actor, (int)field_8009FA00);
         RESUME_WITH_TARGET(func_80049FF4);
     }
     g_current_controller->field656 -= 0x20;
@@ -52,7 +53,7 @@ void func_8004B1D0(void)
     animation_skip_phase();
     animation_play_phase(4);
     field_800BF308 = 0;
-    actor_set_input_map(actor, (int)&field_8009FA00);
+    actor_set_input_map(actor, (int)field_8009FA00);
     RESUME_WITH_TARGET(func_80049FF4);
 }
 
