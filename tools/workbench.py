@@ -6,7 +6,10 @@ Diagnostic only. It never edits config/ or src/.
                                       restart folding and known symbol labels
     check SCOPE START END FILE [--diff] [--dir D]
                                       compile FILE (GCC O2, project flags),
-                                      link at START and diff against the ROM
+                                      link at START and diff against the ROM.
+                                      Exit 0 exact, 1 code residue, 2 refused
+                                      placement (infrastructure), 3 invalid
+                                      trial (compile error or refused unit)
 
 Labels for addresses without a project symbol are written to D/links.ld in
 the analysis form func_XXXXXXXX / field_XXXXXXXX. They are linkage labels
@@ -111,13 +114,10 @@ def check(args, rom):
     from gcc_data import for_row, verify
     want = goal(rom, args.scope, start, end)
     vectors = for_row(dict(scope=args.scope, start=f"{start:X}", end=f"{end:X}"))
-    try:
-        bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors,
-                                          unit_flags=("-g",) if args.debug else ()))
-    except subprocess.CalledProcessError as e:
-        raise SystemExit(f"compile failed: {e}")
+    bodies = dict(native.compile_unit("trial", "-O2", Path(args.file), native.FLAGS, tables=vectors,
+                                      unit_flags=("-g",) if args.debug else ()))
     if name not in bodies:
-        raise SystemExit(f"{name} not emitted; have {sorted(bodies)}")
+        raise ValueError(f"{name} not emitted; have {sorted(bodies)}")
     row = dict(name=name, start=f"{start:08X}", scope=args.scope)
     others = [r for r in native.records() if r["name"] != name]
     links = native.symbols_for(row, others)
@@ -129,17 +129,46 @@ def check(args, rom):
                 if m and m[1] not in known:
                     links += line + "\n"
     got = native.link(name, bodies[name], start, links, "-O2", tables=vectors)
-    if vectors and want == got:
+    from gcc_data import is_label
+    labels = is_label(vectors)
+    slots = []
+    if labels:
+        # Placement and relocation are checked even for a nonmatching trial;
+        # slot targets are then compared after aligning the instructions.
+        from io import BytesIO
+        from elftools.elf.elffile import ELFFile
+        import label_vectors
+        from label_dispatch import classify_slots, mapping
+        obj = ELFFile(BytesIO((work / f"{name}.o").read_bytes()))
+        label_vectors.check_vector_object(obj, sum(v.count for v in vectors))
+        data = ELFFile(BytesIO((work / f"{name}.elf").read_bytes())).get_section_by_name(".data")
+        label_vectors.check(data is not None and data["sh_addr"] == vectors[0].base,
+                            "missing or misplaced label vector")
+        align, _ = mapping(disasm(want, start), disasm(got, start))
+        for v in vectors:
+            off = v.base - vectors[0].base
+            slots += classify_slots(struct.unpack(f">{v.count}I", label_vectors.stock(rom, v)),
+                                    struct.unpack(f">{v.count}I", data.data()[off:off + v.size]),
+                                    start, align)
+    exact = want == got and all(k == "exact" for *_, k in slots)
+    if vectors and exact:
         verify(work / name, start, got, vectors)
     x, y = disasm(want, start), disasm(got, start)
     ops = difflib.SequenceMatcher(None, x, y, autojunk=False)
     edits = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in ops.get_opcodes() if t != "equal")
     words = sum(1 for i in range(max(len(want), len(got)) // 4) if want[4*i:4*i+4] != got[4*i:4*i+4])
-    print(f"{name}: {'EXACT' if want == got else 'diff'} len {len(got)}/{len(want)} words {words} edits {edits}")
+    vector = ""
+    if labels:
+        bad = [s for s in slots if s[3] != "exact"]
+        vector = f" vector slots {len(slots)} differing {len(bad)}"
+    print(f"{name}: {'EXACT' if exact else 'diff'} len {len(got)}/{len(want)} words {words} edits {edits}{vector}")
+    for i, a, b, kind in slots:
+        if kind != "exact":
+            print(f"    slot {i}: rom {a:08X} c {b:08X} {kind}")
     if args.diff and want != got:
         for line in difflib.unified_diff(x, y, "rom", "c", lineterm="", n=args.context):
             print("   ", line)
-    return 0 if want == got else 1
+    return 0 if exact else 1
 
 
 def main():
@@ -169,7 +198,31 @@ def main():
         sys.path.insert(0, str(args.m2c.resolve()))
         draft(args, rom)
     else:
-        sys.exit(check(args, rom))
+        sys.exit(run_check(args, rom))
+
+
+# Exit statuses shared with label_dispatch.py (docs/delta2.md).
+EXACT, RESIDUE, INFRASTRUCTURE, TRIAL = 0, 1, 2, 3
+
+
+def run_check(args, rom):
+    """check() with numeric statuses: a refused placement or an invalid trial
+    never exits like a clean placement with code residue."""
+    from label_vectors import PlacementError, VectorObjectError
+    try:
+        return check(args, rom)
+    except VectorObjectError as e:
+        print(f"TRIAL ERROR: {e}")
+        return TRIAL
+    except PlacementError as e:
+        print(f"INFRASTRUCTURE: {e}")
+        return INFRASTRUCTURE
+    except subprocess.CalledProcessError as e:
+        print(f"TRIAL ERROR: compile or assembly failed: {e}")
+        return TRIAL
+    except ValueError as e:  # native's or a data rule's refusal of the emitted unit
+        print(f"TRIAL ERROR: {e}")
+        return TRIAL
 
 
 if __name__ == "__main__":

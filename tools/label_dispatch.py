@@ -2,23 +2,31 @@
 
 Diagnostic only. It never edits config/ or src/.
 
-    python3 tools/label_dispatch.py ROM SOURCE [--diff] [--dir D]
+    python3 tools/label_dispatch.py ROM SOURCE [--ld FILE] [--diff] [--dir D]
+        [--scope S --start A --end B]
 
 GCC 2.7.2 always emits a bounds test before a switch vector. A computed goto
 through a static array of label addresses does not, and cc1 places that
 initialized array in .data, not .rodata. The 80028F3C dispatch has no bounds
 test and its 25 destinations sit in resident data, after the input maps.
 
-The check compiles SOURCE with the project's GCC flags, links its .text at the
-function start and its .data at the stock vector address, then requires:
+The trial goes through the production path: the reviewed catalog row in
+config/label_vectors.tsv (tools/label_vectors.py) supplies the placement, and
+native.compile_unit/native.link compile and link the unit exactly as the
+mixed build would. The function defaults to the Operation Delta owner.
 
-* exactly one global function and one local .data object;
-* every .data word to be an R_MIPS_32 relocation against local .text;
-* the linked vector words to equal the stock words at 8009FA18;
-* every .text byte to equal the stock bytes (reported as a word/edit count).
+Results are split so code residue is never mistaken for a broken rule:
 
-It does not place the vector in the mixed ROM. Production integration needs
-a reviewed placement rule in the build, like config/switches.tsv for .rodata.
+* infrastructure (exit 2): the catalog, location or link placement was
+  refused (PlacementError). That is a failure of the rule or its row.
+* trial (exit 3): the C unit itself was refused before any comparison: a
+  compile error, extra or missing data words, a slot that is not a local
+  label (VectorObjectError) or one of native's own refusals.
+* residue (exit 1): the unit placed and relocated cleanly, but text or
+  slot targets differ. Each slot is classed as exact, shifted (its label
+  sits in an aligned instruction run, so only earlier code moved it) or
+  unaligned (the label is inside a differing run).
+* exact (exit 0): text and vector are stock, and label_vectors.verify passed.
 """
 import argparse
 import difflib
@@ -32,26 +40,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import native  # noqa: E402
 from elftools.elf.elffile import ELFFile  # noqa: E402
-from elftools.elf.enums import ENUM_RELOC_TYPE_MIPS as MIPS  # noqa: E402
-from layout import layout, read_rom  # noqa: E402
-from unlinked_rodata import _relocations  # noqa: E402
+import label_vectors  # noqa: E402
+from layout import read_rom  # noqa: E402
 
+# Default owner: the Operation Delta player dispatch.
 SCOPE, START, END = "global", 0x80028F3C, 0x8002B05C
 VECTOR, COUNT = 0x8009FA18, 25
 NAME = "func_80028F3C"
 
 
-def rom_bytes(rom, vma, size):
-    for r in layout()[0]:
-        if r.vma is not None and r.vma <= vma and vma + size <= r.vma + r.end - r.start \
-                and r.role in ("cpu", "binary"):
-            if r.role == "cpu" and r.name != SCOPE:
-                continue
-            return rom[r.start + vma - r.vma: r.start + vma - r.vma + size]
-    raise ValueError(f"unmapped {vma:08X}")
-
-
 def compile_trial(src, work, debug=False, name=NAME):
+    """Form-only compile used by the synthetic fixtures (no placement)."""
     work.mkdir(parents=True, exist_ok=True)
     pp, asm, obj = work / "trial.i", work / "trial.s", work / "trial.o"
     native.run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
@@ -71,42 +70,104 @@ def compile_trial(src, work, debug=False, name=NAME):
 
 
 def check_vector_object(obj):
-    elf = ELFFile(BytesIO(obj.read_bytes()))
-    data = elf.get_section_by_name(".data")
-    text_index = elf.get_section_index(".text")
-    offsets = []
-    for off, kind, sym in _relocations(elf, ".data"):
-        if kind != MIPS["R_MIPS_32"] or sym["st_shndx"] != text_index:
-            raise SystemExit("label vector slot must relocate to local text")
-        offsets.append(off)
-    size = 4 * len(offsets)
-    if (sorted(offsets) != list(range(0, size, 4)) or data.data_size not in (size, (size + 15) & ~15)
-            or any(data.data()[size:])):
-        raise SystemExit(f"unexpected .data contents ({data.data_size} bytes, {len(offsets)} slots)")
-    for s in elf.iter_sections():
-        if s.name not in (".text", ".data", ".reginfo") and s["sh_flags"] & 2 and s.data_size:
-            raise SystemExit(f"unexpected allocated section {s.name}")
-    return len(offsets)
+    """Slot count of a compiled object; raises PlacementError on bad data."""
+    return label_vectors.check_vector_object(ELFFile(BytesIO(Path(obj).read_bytes())))
 
 
-def link(obj, work, extra=""):
-    row = dict(name=NAME, start=f"{START:08X}", scope=SCOPE)
-    others = [r for r in native.records() if r["name"] != NAME]
-    links = native.symbols_for(row, others) + extra
-    ld, elf = work / "trial.ld", work / "trial.elf"
-    ld.write_text("INCLUDE config/symbols.ld\n" + links +
-                  f"SECTIONS {{ .text 0x{START:X} : SUBALIGN(4) {{ *(.text) }}"
-                  f" .data 0x{VECTOR:X} : SUBALIGN(4) {{ *(.data) }} }}\n")
-    native.run(native.CROSS + "ld", "-m", "elf32btsmip", "-T", ld, "-o", elf, obj)
-    image = ELFFile(BytesIO(elf.read_bytes()))
-    sym, = image.get_section_by_name(".symtab").get_symbol_by_name(NAME)
-    text = image.get_section_by_name(".text")
-    if sym["st_value"] != START or text["sh_addr"] != START:
-        raise SystemExit("misaligned function")
-    data = image.get_section_by_name(".data")
-    if data["sh_addr"] != VECTOR:
-        raise SystemExit("misplaced vector")
-    return text.data()[:sym["st_size"]], data.data()[:4 * COUNT]
+def mapping(x, y):
+    """ROM instruction index -> C index for every aligned (equal) run."""
+    ops = difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes()
+    out = {}
+    for tag, i1, i2, j1, _ in ops:
+        if tag == "equal":
+            out.update({i: j1 + i - i1 for i in range(i1, i2)})
+    edits = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in ops if t != "equal")
+    return out, edits
+
+
+def classify_slots(stock, mine, start, align):
+    """exact / shifted / unaligned for each slot of one vector."""
+    out = []
+    for i, (a, b) in enumerate(zip(stock, mine)):
+        ia, jb = (a - start) // 4, (b - start) // 4
+        kind = "exact" if a == b else "shifted" if align.get(ia) == jb else "unaligned"
+        out.append((i, a, b, kind))
+    return out
+
+
+def run_trial(rom, source, *, scope=SCOPE, start=START, end=END, name=None, ld=None,
+              work=Path("build/label_dispatch"), debug=False):
+    """Compile, place and compare one trial. Returns a result dict."""
+    from trial import disasm
+    name = name or f"func_{start:08X}"
+    row = dict(scope=scope, start=f"{start:08X}", end=f"{end:08X}", name=name)
+    work = Path(work).resolve()
+    work.mkdir(parents=True, exist_ok=True)
+    old = native.OUT
+    native.OUT = work
+    try:
+        try:
+            from gcc_data import for_row, is_label
+            vectors = for_row(row)
+            label_vectors.check(is_label(vectors), f"no cataloged label vector for {scope} {start:X}")
+            bodies = dict(native.compile_unit("trial", "-O2", Path(source), native.FLAGS, tables=vectors,
+                                              unit_flags=("-g",) if debug else ()))
+            label_vectors.check(name in bodies, f"{name} not emitted; have {sorted(bodies)}")
+            others = [r for r in native.records() if r["name"] != name]
+            links = native.symbols_for(row, others) + (Path(ld).read_text() if ld else "")
+            got = native.link(name, bodies[name], start, links, "-O2", tables=vectors)
+            obj = ELFFile(BytesIO((work / f"{name}.o").read_bytes()))
+            label_vectors.check_vector_object(obj, sum(v.count for v in vectors))
+            image = ELFFile(BytesIO((work / f"{name}.elf").read_bytes()))
+            data = image.get_section_by_name(".data")
+            label_vectors.check(data is not None and data["sh_addr"] == vectors[0].base,
+                                "missing or misplaced label vector")
+        except label_vectors.VectorObjectError as e:
+            return dict(status="trial", reason=str(e))
+        except label_vectors.PlacementError as e:
+            return dict(status="infrastructure", reason=str(e))
+        except subprocess.CalledProcessError as e:
+            return dict(status="trial", reason=f"compile or assembly failed: {e}")
+        except ValueError as e:  # native's refusals of the emitted C unit
+            return dict(status="trial", reason=str(e))
+        want = label_vectors.code_words(rom, scope, start, end)
+        want = b"".join(struct.pack(">I", w) for _, w in sorted(want.items()))
+        x, y = disasm(want, start), disasm(got, start)
+        align, edits = mapping(x, y)
+        words = sum(1 for i in range(max(len(want), len(got)) // 4) if want[4*i:4*i+4] != got[4*i:4*i+4])
+        slots, base = [], vectors[0].base
+        for v in vectors:
+            stock = struct.unpack(f">{v.count}I", label_vectors.stock(rom, v))
+            off = v.base - base
+            mine = struct.unpack(f">{v.count}I", data.data()[off:off + v.size])
+            slots.extend(classify_slots(stock, mine, start, align))
+        exact = want == got and all(k == "exact" for *_, k in slots)
+        if exact:
+            try:
+                label_vectors.verify(work / name, start, got, vectors)
+            except label_vectors.VectorObjectError as e:
+                return dict(status="trial", reason=f"exact bytes but verification failed: {e}")
+            except label_vectors.PlacementError as e:
+                return dict(status="infrastructure", reason=f"exact bytes but verification failed: {e}")
+        return dict(status="exact" if exact else "residue", name=name, length=(len(got), len(want)),
+                    words=words, edits=edits, slots=slots, x=x, y=y)
+    finally:
+        native.OUT = old
+
+
+EXIT = dict(exact=0, residue=1, infrastructure=2, trial=3)
+
+
+def summary(r):
+    if r["status"] == "infrastructure":
+        return f"INFRASTRUCTURE: {r['reason']}"
+    if r["status"] == "trial":
+        return f"TRIAL ERROR: {r['reason']}"
+    kinds = {k: sum(1 for *_, s in r["slots"] if s == k) for k in ("exact", "shifted", "unaligned")}
+    return (f"{r['name']}: {'EXACT' if r['status'] == 'exact' else 'diff'} "
+            f"len {r['length'][0]}/{r['length'][1]} words {r['words']} edits {r['edits']} "
+            f"placement ok, vector slots {len(r['slots'])}: exact {kinds['exact']} "
+            f"shifted {kinds['shifted']} unaligned {kinds['unaligned']}")
 
 
 def main():
@@ -115,41 +176,27 @@ def main():
     p.add_argument("source")
     p.add_argument("--dir", default="build/label_dispatch")
     p.add_argument("--ld", help="extra linker symbol file")
+    p.add_argument("--scope", default=SCOPE)
+    p.add_argument("--start", type=lambda v: int(v, 16), default=START)
+    p.add_argument("--end", type=lambda v: int(v, 16), default=END)
+    p.add_argument("--name")
     p.add_argument("--debug", action="store_true")
     p.add_argument("--diff", action="store_true")
     p.add_argument("--context", type=int, default=2)
     args = p.parse_args()
     rom = read_rom(args.rom)
-    work = Path(args.dir).resolve()
-    try:
-        obj = compile_trial(Path(args.source), work, args.debug)
-    except subprocess.CalledProcessError as e:
-        raise SystemExit(f"compile failed: {e}")
-    slots = check_vector_object(obj)
-    extra = Path(args.ld).read_text() if args.ld else ""
-    got, vector = link(obj, work, extra)
-    want = rom_bytes(rom, START, END - START)
-    stock_vector = rom_bytes(rom, VECTOR, 4 * COUNT)
-    from trial import disasm
-    x, y = disasm(want, START), disasm(got, START)
-    ops = difflib.SequenceMatcher(None, x, y, autojunk=False)
-    edits = sum(max(i2 - i1, j2 - j1) for t, i1, i2, j1, j2 in ops.get_opcodes() if t != "equal")
-    words = sum(1 for i in range(max(len(want), len(got)) // 4) if want[4*i:4*i+4] != got[4*i:4*i+4])
-    vwords = sum(1 for i in range(COUNT) if vector[4*i:4*i+4] != stock_vector[4*i:4*i+4]) \
-        if slots == COUNT else COUNT
-    exact = want == got and vector == stock_vector
-    print(f"{NAME}: {'EXACT' if exact else 'diff'} len {len(got)}/{len(want)} words {words} "
-          f"edits {edits} vector slots {slots}/{COUNT} differing {vwords}")
-    if args.diff and want != got:
-        for line in difflib.unified_diff(x, y, "rom", "c", lineterm="", n=args.context):
+    r = run_trial(rom, args.source, scope=args.scope, start=args.start, end=args.end, name=args.name,
+                  ld=args.ld, work=Path(args.dir), debug=args.debug)
+    print(summary(r))
+    if r["status"] in ("infrastructure", "trial"):
+        return EXIT[r["status"]]
+    if args.diff and r["status"] != "exact":
+        for line in difflib.unified_diff(r["x"], r["y"], "rom", "c", lineterm="", n=args.context):
             print("   ", line)
-    if slots == COUNT and vector != stock_vector:
-        stock = struct.unpack(f">{COUNT}I", stock_vector)
-        mine = struct.unpack(f">{COUNT}I", vector)
-        for i, (a, b) in enumerate(zip(stock, mine)):
-            if a != b:
-                print(f"    slot {i}: rom {a:08X} c {b:08X}")
-    return 0 if exact else 1
+    for i, a, b, kind in r["slots"]:
+        if kind != "exact":
+            print(f"    slot {i}: rom {a:08X} c {b:08X} {kind}")
+    return 0 if r["status"] == "exact" else 1
 
 
 if __name__ == "__main__":

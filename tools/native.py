@@ -112,7 +112,13 @@ def check_profile_object(elf, debug, tables):
         allowed.update({".line", ".debug", ".debug_srcinfo", ".debug_sfnames",
                         ".debug_pubnames", ".debug_aranges"})
     loadable = {".text", ".reginfo"}
-    if tables:
+    from gcc_data import is_label
+    if is_label(tables):
+        allowed.add(".data")
+        loadable.add(".data")
+        from label_vectors import check_vector_object
+        check_vector_object(elf, sum(t.count for t in tables))
+    elif tables:
         allowed.add(".rodata")
         loadable.add(".rodata")
         from switch_data import check_vector_object
@@ -154,12 +160,14 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
     swap = unit in SWAP_UNITS
+    from gcc_data import is_label
+    labels = is_label(tables)
     if swap:
         from switch_data import Table
-        if "-g" in options or tables and (len(tables) != 1 or not isinstance(tables[0], Table)):
+        if "-g" in options or tables and not labels and (len(tables) != 1 or not isinstance(tables[0], Table)):
             raise ValueError(f"{unit}: swap profile requires non-debug text with at most one switch")
-        if tables:
-            tables[0].location()
+        for t in tables:
+            t.location()
     run("cpp", "-P", "-undef", "-nostdinc", "-Isrc", src, "-o", pp)
     args = [GCC / "cc1", "-quiet", *options, opt, pp, "-o", asm]
     try:
@@ -175,19 +183,25 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
         names = re.findall(r"^\s*\.ent\s+(\w+)", text, re.M)
         if len(names) != 1:
             raise ValueError(f"{unit}: debug profile requires one GCC function")
+        if labels:
+            from label_vectors import vector_words
+            vector_words(text, sum(t.count for t in tables))
         yield names[0], DebugAssembly(text)
         return
     if re.search(r"^\s*\.(?:data|rdata|section|sdata|comm)\b", text, re.M):
         if tables:
-            from switch_data import single_body
-            name, body = single_body(text)
+            if labels:
+                from label_vectors import single_body
+            else:
+                from switch_data import single_body
+            name, body = single_body(text, sum(t.count for t in tables)) if labels else single_body(text)
             if swap and re.findall(r"^\s*\.ent\s+(\w+)", text, re.M) != [name]:
                 raise ValueError(f"{unit}: swap profile requires one GCC function")
             yield name, SwapAssembly(body, tuple(tables)) if swap else body
             return
         raise ValueError(f"{unit} requires a data placement rule")
-    if swap and tables:
-        raise ValueError(f"{unit}: missing switch vector")
+    if (swap and tables) or labels:
+        raise ValueError(f"{unit}: missing {'label' if labels else 'switch'} vector")
     functions = re.findall(
             r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S)
     if swap and (len(functions) != 1 or len(re.findall(r"^\s*\.ent\s+", text, re.M)) != 1):
@@ -240,7 +254,7 @@ def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):
         elif any(s.name == ".bss" and s["sh_size"] for s in source.iter_sections()):
             raise ValueError(f"{name}: unplaced IDO BSS")
     if tables:
-        from switch_data import section
+        from gcc_data import section
         placement += section(tables)
     resident = "INCLUDE config/symbols.ld\n"
     if debug or swap:

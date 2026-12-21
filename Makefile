@@ -198,7 +198,14 @@ n64-inputs:
 	@test "$(OMEGA6)" = 0 || test "$(OMEGA6)" = 1 || { echo 'OMEGA6 must be 0 or 1'; exit 1; }
 	$(PYTHON) tools/verify_growth.py --preflight "$(ROM)" $(GROWTH_MODE) $(if $(PREVIOUS),"$(PREVIOUS)")
 
-n64-check: n64-inputs census verify
+# Validate every .data label-vector catalog row against the ROM and list all
+# indexed jumps (build/label_vectors.tsv). See docs/delta2.md.
+.PHONY: label-vectors
+label-vectors:
+	$(PYTHON) tools/label_vectors.py check "$(ROM)"
+	$(PYTHON) tools/label_vectors.py scan "$(ROM)" --out build/label_vectors.tsv
+
+n64-check: n64-inputs census verify label-vectors
 	cmp config/census.json build/census.json
 	$(PYTHON) tools/progress_dashboard.py --check
 	cp build/functions-O2.json build/n64-mixed-report.json

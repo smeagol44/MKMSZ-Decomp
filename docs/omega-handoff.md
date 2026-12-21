@@ -54,7 +54,9 @@ Opus during XI. Establish its current owner before touching it. Operation Delta'
 a GCC computed goto through a `.data` label vector, so a match needs a `.data`
 vector placement rule rather than a range proof. That removes a compiler-form
 obstacle only. The selector's computed stores, aliasing and stale state across
-controller replacement and restart remain open.
+controller replacement and restart remain open. [Operation Delta II](delta2.md) added that rule
+(`config/label_vectors.tsv`); the trial now places through the production
+path with 242 instruction edits and every vector slot structurally right.
 
 Start by running `python3 tools/trace_fire_freeze.py "$ROM" --compare`.
 Keep the [collision comparison](omega11-collision.md) linked with its own

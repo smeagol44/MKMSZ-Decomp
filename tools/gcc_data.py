@@ -10,6 +10,7 @@ from elftools.elf.enums import ENUM_RELOC_TYPE_MIPS as MIPS
 
 from layout import digest, require, rows
 from sdk_exact import pair
+import label_vectors
 import switch_data
 from unlinked_rodata import _relocations
 
@@ -46,11 +47,28 @@ def for_row(row):
     tables = switch_data.for_row(row)
     start, end = int(row["start"], 16), int(row["end"], 16)
     literals = tuple(d for d in doubles() if d.scope == row["scope"] and start <= d.site < end)
+    labels = label_vectors.for_row(row)
     require(not literals or len(literals) == 1 and not tables, "expected one isolated double")
-    return literals or tables
+    # A function with a .data label vector may not also need .rodata. One
+    # data section per isolated unit keeps the placement checks exact.
+    label_vectors.check(not labels or not tables and not literals,
+                        "label vectors cannot share a unit with switch vectors or doubles")
+    return labels or literals or tables
+
+
+def is_label(specs):
+    return bool(specs) and all(isinstance(s, label_vectors.LabelVector) for s in specs)
+
+
+def section(specs):
+    if is_label(specs):
+        return label_vectors.section(specs)
+    return switch_data.section(specs)
 
 
 def verify(stem, addr, code, specs):
+    if is_label(specs):
+        return label_vectors.verify(stem, addr, code, specs)
     if not isinstance(specs[0], Double):
         return switch_data.verify(stem, addr, code, specs)
     d, = specs
