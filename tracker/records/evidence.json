@@ -74,8 +74,8 @@
     ["Waiting companion", "N64", "Normal rejoin releases the texture. A supplied late release strands the effect. Title resets slots separately. Ordinary timing remains unverified.", "Conditional quit · Omega XIII", "docs/omega13-companions.md"],
     ["Reaction bounds", "N64 ↔ PS1", "Three adjacent call profiles, four paired executions and 32 N64 pressure cases. No live caller established for the middle entry.", "Comparative and synthetic · Omega XIII", "docs/omega13-contact-effects.md"],
     ["Pak transfers", "N64", "A 64-block read attempted 24 mirror writes using supplied device responses. No hardware fault frequency inferred.", "Synthetic device · Omega XIII", "docs/omega13-audio.md"],
-    ["Simulation cadence", "N64 ↔ PS1", "Nine dispatch scenarios agreed with one model in 144 executions per platform, plus 48 phase and 48 rate cases. Real dispatch rates remain runtime-only.", "Bounded MIPS · Prism I", "docs/prism1.md"],
-    ["Gameplay data", "N64 ↔ PS1", "26 of 28 character banks are endian-equivalent and 84 of 84 pickup records match. Bridge scene and collision differ.", "Static comparison · Prism I", "docs/prism1.md"]
+    ["Simulation cadence", "N64 ↔ PS1", "Wait, phase and rate rules agreed with one model: 144 dispatches per platform, 48 phase and 48 rate cases. Live cadence and gameplay equivalence unverified.", "Bounded MIPS · Prism I", "docs/prism1.md"],
+    ["Gameplay data", "N64 ↔ PS1", "26 of 28 character banks agree as aligned 4-byte groups under a byte swap; 84 of 84 pickup records agree in non-pointer words. Not field-decoded. Bridge differs.", "Static comparison · Prism I", "docs/prism1.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/omega8-audio.md"],

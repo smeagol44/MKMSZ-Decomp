@@ -1,14 +1,20 @@
 # Prism I · PlayStation research foundations
 
-**Both executables run gameplay on the same clock, with the same waits
-and the same animation scripts. Most of the PS1 differences are in the
-images and the stage mesh.** The cooperative scheduler, the frame-loop
-pacing, the wait arithmetic and the animation players produce identical
-results on N64 and PS1 in every bounded scenario. 26 of 28 paired
-character banks are the same data in a different byte order. The other
-two banks keep their scripts and redraw the images. All 84 ordinary pickup
-records match. 11 of 12 collision files match. Stage scenes keep every
+**Both executables implement the same wait, phase and rate rules, and
+most of their animation and stage data agrees word for word. Most of the
+PS1 differences found are in the images and the stage mesh.** The
+cooperative scheduler, the frame-loop pacing, the wait arithmetic and the
+animation players produce identical results on N64 and PS1 in every
+bounded scenario. That establishes matching rules under the tested inputs.
+It does not establish live cadence or gameplay equivalence at a given
+dispatch rate. Those remain unverified: Bridge collision differs, enemy AI
+was not paired and the interpreters were hooked, not executed. 26 of 28
+paired character banks agree in every aligned 4-byte group under a
+byte-order swap. The other two banks keep their scripts and redraw the
+images. All 84 ordinary pickup records agree in every non-pointer word.
+11 of 12 collision files agree group for group. Stage scenes keep every
 object and placement on 7 of 8 stages, and PS1 has fewer faces on all 8.
+Group agreement is not a field-by-field decode (§7).
 
 This campaign did research only. It changed no N64 source, build script,
 placement or match status. It is not a PS1 decompilation, a port or a
@@ -66,7 +72,7 @@ pairings this campaign used. Each row gives its scope, method and limits.
 | Resource directory | **Established** (Wiki) | 207 entries: 28 movies plus 179 files. PS1 IDs differ from N64 IDs. |
 | Pickups, inventory, saves, enemy streams, selector | **Established statically** (Wiki) | Wiki PS1-Research and N64-PS1-Comparison. The pickup records are now value-matched (§4). |
 | Resource formats | **Partial** | Character banks, scenes, collision and WESS sequences are compared in §2. TXD, TSQ, LCD/LSD sample banks, BIN backdrops and STR movies are not decoded. |
-| Simulation timing | **New: established in bounded execution** | §3. |
+| Simulation timing rules | **New: wait, phase and rate rules established in bounded execution.** Live cadence unverified. | §3. |
 | RNG | **Established for the algorithm** (Sigma). Prism I adds the seeding structure. | §4. |
 | Enemy decision engine | **Unexplored on PS1** | Sigma classified it on N64 only. |
 | Camera, projection, GTE use | **Unexplored on PS1** | N64 known from Omega X. |
@@ -88,11 +94,15 @@ pacer replaces the game's VSync path.
 The **28 paired banks** were read from the ZIP and from the N64 global
 files, decoding LZW where needed.
 
-* 26 banks are **endian-equivalent**. Every aligned 4-byte group is equal
-  after a word swap, a halfword swap or as raw bytes. Two exceptions are close:
-  QUANCHI2 matches 29,585 of 29,648 groups and HOVMONK 24,885 of 24,890.
-* In these 26 banks, image counts and image dimensions are identical.
-* The scripts, frame tables and descriptors in these banks are the same data.
+* 26 banks are **endian-equivalent** in a group sense. Every aligned
+  4-byte group is equal after a word swap, a halfword swap or as raw bytes.
+  Two exceptions are close: QUANCHI2 matches 29,585 of 29,648 groups and
+  HOVMONK 24,885 of 24,890.
+* In these 26 banks, image counts and image dimensions are identical, as
+  decoded.
+* The scripts, frame tables and descriptors were not decoded field by field
+  in these banks. Group agreement makes them very likely the same data, but
+  it does not prove that each group is the same field.
 
 **FIREGOD** (N64 21) is re-encoded.
 
@@ -133,11 +143,13 @@ The images are native type 5 on both platforms.
 Four PS1 banks have no N64 pair. They are HANGLID (no type-5 images),
 HEADLESS (218 images), HOUND (123) and PGRUNT5 (72). Their use is unexplored.
 
-**Readiness:** frame selection, timing and placement data can be shared
-between the platforms for 27 of 28 enemies and fighters. For Sub-Zero the
+**Readiness:** frame selection, timing and placement data are candidates
+for sharing between the platforms for 27 of 28 enemies and fighters. A
+field-level decode of each bank should confirm that before a port relies
+on it. For Sub-Zero the
 one phase needs a decision. Any PS1-style presentation needs PS1 images and
 palettes. A native presentation layer can treat images as a per-platform
-asset set behind identical script data.
+asset set behind script data that agrees between the platforms.
 
 ### Stage geometry and collision
 
@@ -161,11 +173,12 @@ Scene files use the Wiki format (magic AABBCCDD, 0x48-byte objects).
 * Bridge differs: 727 N64 objects and 735 PS1 objects, with 550 placements
   equal by index.
 
-Collision files (magic 00112233): 11 of 12 are value-identical after the byte
-order is accounted for. Bridge is 16,904 bytes on N64 and 16,964 on PS1. An
+Collision files (magic 00112233): 11 of 12 agree in every aligned 4-byte
+group under a byte-order swap. They were not decoded field by field. Bridge is 16,904 bytes on N64 and 16,964 on PS1. An
 alignment finds 3,035 equal groups, 66 replaced, 47 deleted and 141 inserted.
 
-**Readiness:** collision can be shared for 11 files. The Bridge layout is a
+**Readiness:** collision is a candidate for sharing for 11 files, pending a
+field-level decode. The Bridge layout is a
 real data difference and needs a scoped study before any cross-platform
 claim about Bridge movement. Mesh detail is a presentation difference: PS1
 removes faces but keeps objects. PS1 textures (TXD, TSQ) are undecoded.
@@ -221,7 +234,10 @@ The 28 movies are directory IDs 0x00 to 0x1B, with size zero (Wiki).
 
 ## 3. Animation and timing discoveries
 
-### One cadence on both platforms
+### Matching cadence rules on both platforms
+
+The rules below match. The live cadence each console reaches, and any
+gameplay equivalence at a given rate, are unverified.
 
 | Step | N64 | PS1 |
 |---|---|---|
@@ -302,11 +318,13 @@ retraces at 30 Hz and only 3 at 20 Hz. Slowdown can shorten a wait.
 
 ### Platform slowdown and the owner's observation
 
-* Because the clock, waits and scripts are the same, two consoles that
-  reach the same dispatch rate run the same gameplay. 26 enemy and fighter
-  banks and FIREGOD's scripts make the same frame-advance decisions. This is
-  consistent with the owner's report that the platforms feel practically
-  identical.
+* The wait, phase and rate rules match, and the script data agrees as
+  groups (26 banks) or token by token (FIREGOD, Sub-Zero after one phase).
+  This is consistent with the owner's report that the platforms feel
+  practically identical. It does not show that two consoles at the same
+  dispatch rate run the same gameplay. Live cadence, collision on Bridge,
+  enemy decisions and the interpreters themselves were not compared in
+  execution, so gameplay equivalence remains **unverified**.
 * The visible frame differences found statically are image redraws and one
   N64-only Sub-Zero phase, not different frame counts per phase.
 * **Hypothesis:** any perceived difference in animation frame counts comes
@@ -338,9 +356,9 @@ consumers are open.
 | Subsystem | Finding | Evidence |
 |---|---|---|
 | Animation transitions | Same scripts except Sub-Zero phase 7. Identical phase and rate players. | Static and bounded execution |
-| Movement and collision | Collision identical for 11 of 12 files. Bridge differs. Dispatch-locked movement scales with the dispatch rate on both. | Static |
+| Movement and collision | Collision agrees as aligned groups for 11 of 12 files (not field-decoded). Bridge differs. Dispatch-locked movement scales with the dispatch rate on both. | Static |
 | Actor and controller lifetime | Same scheduler arithmetic. Clone and exit census 372/366 and 250/252. Allocation pools were not compared. | Bounded execution and census |
-| Enemy decisions | 26 enemy banks are endian-equivalent. random_uniform has 92 call sites on both. The engine code is not paired. | Static |
+| Enemy decisions | 26 enemy banks agree as aligned groups. random_uniform has 92 call sites on both. The engine code is not paired. | Static |
 | Inventory and items | All 84 ordinary records are equal in every non-pointer word and sit contiguously in the matching PS1 stage overlay. Their 16 callbacks pair one-to-one, scoped by stage. | Static |
 | Stage progression | The selector label order is the same (Wiki). Not examined further. | External |
 | RNG | Same algorithm (Sigma). Prism I adds that both seed from two hardware counter samples at startup. N64 uses CP0 Count at 800147F8 and PS1 uses GetRCnt(RCntCNT1) at 80031618, with different bit selections. Both retrace callbacks add a halfword to the state x every retrace. N64 adds the first pad word. PS1 adds 800D7F6C, which the callback also logs to a ring buffer. That this is the pad state is a **hypothesis**. | Pinned words |
@@ -412,15 +430,16 @@ with the N64 mana callback.
 
 ## 6. Implications for future Randomizer integration
 
-* The ordinary pickup layer is identical in content on both platforms. All 84
-  records match and the callbacks pair one-to-one. A Randomizer design
+* The ordinary pickup layer agrees on both platforms. All 84 records agree
+  in every non-pointer word and the callbacks pair one-to-one. A Randomizer design
   expressed in record terms (slot, item ID, stage) carries over. Patch sites,
   overlays and callbacks remain per-platform, as the Wiki's unsafe-conclusions
   list requires.
-* 26 enemy banks are the same data, so enemy substitution reasoning about
-  animation content carries over. Resource IDs differ (§2), so a substitution
+* 26 enemy banks agree as aligned groups, so enemy substitution reasoning
+  about animation content is likely to carry over, after a field-level
+  check. Resource IDs differ (§2), so a substitution
   table needs a per-platform ID column.
-* 11 of 12 collision files match. Bridge-specific logic should be validated
+* 11 of 12 collision files agree as aligned groups. Bridge-specific logic should be validated
   per platform.
 * RNG: same algorithm and the same seeding structure. A seeded Randomizer
   should not depend on reproducing the in-game RNG across platforms. Its
@@ -447,9 +466,10 @@ What this campaign could not verify:
   Their callees are not paired.
 * Pixel comparisons use indices without palettes.
 * Byte-order classes count aligned groups. Two different values could be
-  equal under a swap by coincidence. The 26 clean banks also match
-  structurally (image counts and dimensions), which makes coincidence
-  unlikely, but each group is not proven to be the same field.
+  equal under a swap by coincidence, and a group can span two fields. The
+  26 clean banks also match structurally (image counts and dimensions),
+  which makes coincidence unlikely, but neither the banks nor the 11
+  collision files were decoded field by field.
 * The SSEQ multiset match ignores sequence identity. Equal bodies at
   different indices are not mapped.
 * The pickup callback pairs come from record position.

@@ -11,34 +11,34 @@ timing	global	800317C8	80043A04	animation_step_bounds_stream	hooked in bounded e
 timing	global	80031724	80043958	animation_rate_init	bounded execution (tools/prism_timing.py)	Timer starts at 1; 0xFFF never advances
 timing	global	8003174C	80043980	animation_rate_advance	bounded execution (tools/prism_timing.py)	Reloads the period on reaching 0
 rng	global	800145D8	800315F0	input_setup	pinned instruction words (tools/prism_timing.py)	Seeds random_seed from two counter samples; CP0 Count on N64, GetRCnt(RCntCNT1) on PS1; PS1 point is the first sample, not a function start
-character_bank	file	1C	CHARS/ASASSIN2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	1D	CHARS/ASASSIN3.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	1E	CHARS/ASS2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	1F	CHARS/ASSASSIN.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	20	CHARS/FAST.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
+character_bank	file	1C	CHARS/ASASSIN2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	1D	CHARS/ASASSIN3.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	1E	CHARS/ASS2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	1F	CHARS/ASSASSIN.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	20	CHARS/FAST.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
 character_bank	file	21	CHARS/FIREGOD.BIN	-	static comparison (tools/prism_assets.py)	Re-encoded images; scripts and table equal
-character_bank	file	22	CHARS/GRUNT.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	23	CHARS/GRUNT2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	24	CHARS/HOVMONK.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	25	CHARS/HULK.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
+character_bank	file	22	CHARS/GRUNT.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	23	CHARS/GRUNT2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	24	CHARS/HOVMONK.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	25	CHARS/HULK.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
 character_bank	file	87	CHARS2/MKSZ.BIN	-	static comparison (tools/prism_assets.py)	Re-encoded images; one N64-only 4-frame phase
-character_bank	file	88	CHARS2/MONK.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	89	CHARS2/MONK2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8A	CHARS2/MONK3.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8B	CHARS2/MONK4.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8C	CHARS2/MONK5.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8D	CHARS2/MONK6.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8E	CHARS2/PGRUNT1.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	8F	CHARS2/PGRUNT2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	90	CHARS2/PGRUNT3.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	91	CHARS2/PGRUNT4.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	93	CHARS2/QUANCHI.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	94	CHARS2/QUANCHI2.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	95	CHARS2/SCORPION.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	96	CHARS2/SHINNOK.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	97	CHARS2/WATERFX.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	98	CHARS2/WATERGOD.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
-character_bank	file	99	CHARS2/WINDGOD.BIN	-	static comparison (tools/prism_assets.py)	Endian-equivalent
+character_bank	file	88	CHARS2/MONK.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	89	CHARS2/MONK2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8A	CHARS2/MONK3.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8B	CHARS2/MONK4.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8C	CHARS2/MONK5.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8D	CHARS2/MONK6.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8E	CHARS2/PGRUNT1.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	8F	CHARS2/PGRUNT2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	90	CHARS2/PGRUNT3.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	91	CHARS2/PGRUNT4.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	93	CHARS2/QUANCHI.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	94	CHARS2/QUANCHI2.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	95	CHARS2/SCORPION.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	96	CHARS2/SHINNOK.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	97	CHARS2/WATERFX.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	98	CHARS2/WATERGOD.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
+character_bank	file	99	CHARS2/WINDGOD.BIN	-	static comparison (tools/prism_assets.py)	Aligned 4-byte groups agree under a byte swap; not field-decoded
 character_bank	file	-	CHARS/HANGLID.BIN	-	static comparison (tools/prism_assets.py)	PS1 only; no N64 bank
 character_bank	file	-	CHARS/HEADLESS.BIN	-	static comparison (tools/prism_assets.py)	PS1 only; no N64 bank
 character_bank	file	-	CHARS/HOUND.BIN	-	static comparison (tools/prism_assets.py)	PS1 only; no N64 bank
@@ -51,18 +51,18 @@ stage_scene	file	4A	LEVELS/PRISON/PRISON.LVL	-	static comparison (tools/prism_as
 stage_scene	file	36	LEVELS/FIRE/FIRE.LVL	-	static comparison (tools/prism_assets.py)	Bridge differs in object count; other stages differ in face counts only
 stage_scene	file	44	LEVELS/FORTRESS/FORTRESS.LVL	-	static comparison (tools/prism_assets.py)	Bridge differs in object count; other stages differ in face counts only
 stage_scene	file	28	LEVELS/BRIDGE/BRIDGE.LVL	-	static comparison (tools/prism_assets.py)	Bridge differs in object count; other stages differ in face counts only
-stage_geometry	file	2C	LEVELS/BRIDGE/BRIDGE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	35	LEVELS/EARTH/EARTH.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	3A	LEVELS/FIRE/FIRE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	41	LEVELS/FIRE2/FIRE2.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	48	LEVELS/FORTRESS/FORTRESS.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	4E	LEVELS/PRISON/PRISON.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	65	LEVELS/TEMPLE/TEMPLE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	6F	LEVELS/THRONERM/THRONERM.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	74	LEVELS/WATER/WATER.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	7A	LEVELS/WATER/WTRGOD.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	7F	LEVELS/WIND/WIND.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
-stage_geometry	file	86	LEVELS/WIND/WINDGD.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others value-identical
+stage_geometry	file	2C	LEVELS/BRIDGE/BRIDGE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	35	LEVELS/EARTH/EARTH.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	3A	LEVELS/FIRE/FIRE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	41	LEVELS/FIRE2/FIRE2.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	48	LEVELS/FORTRESS/FORTRESS.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	4E	LEVELS/PRISON/PRISON.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	65	LEVELS/TEMPLE/TEMPLE.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	6F	LEVELS/THRONERM/THRONERM.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	74	LEVELS/WATER/WATER.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	7A	LEVELS/WATER/WTRGOD.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	7F	LEVELS/WIND/WIND.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
+stage_geometry	file	86	LEVELS/WIND/WINDGD.WAL	-	static comparison (tools/prism_assets.py)	Bridge differs; others agree as aligned groups, not field-decoded
 pickup_callback	global	800386C4	800545A4	fire_script_dispatch	record pairing (tools/prism_assets.py --part pickups)	Same record slot on both platforms; callback body behavior not compared
 pickup_callback	global	80038770	80054654	stage_key_crystal_award	record pairing (tools/prism_assets.py --part pickups)	Same record slot on both platforms; callback body behavior not compared
 pickup_callback	global	800388FC	800547CC	pickup_potion	record pairing (tools/prism_assets.py --part pickups)	Same record slot on both platforms; callback body behavior not compared
