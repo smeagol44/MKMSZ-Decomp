@@ -1,16 +1,18 @@
 {
-  "overlay_fire/802EEF98": 1416,
   "global/80080ADC": 612,
   "global/80082B7C": 620,
   "global/8002BADC": 9520,
   "global/80059D6C": 644,
   "global/80036964": 3760,
-  "global/80061700": 2116,
   "global/80044CB4": 728,
   "global/80047E10": 876,
   "global/80073588": 1892,
   "overlay_prison/802F0754": 1484,
   "overlay_fire/802EDCE0": 1292,
-  "global/800604CC": 912,
-  "global/8005A198": 580
+  "global/8005A198": 580,
+  "global/800304C0": 2520,
+  "overlay_earth/802ED05C": 776,
+  "overlay_earth/802ED364": 1088,
+  "overlay_earth/802EF3F0": 2036,
+  "overlay_temple/802EF6DC": 436
 }
