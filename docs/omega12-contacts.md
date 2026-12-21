@@ -1,0 +1,78 @@
+# Two paired actions and two Bridge hazard loops
+
+The [target access rule](omega12-low-access.md) applies separately to
+each row. The C here builds on the repository's [Task 12](task12.md)
+trials and [Bridge pilot at b410740](https://github.com/smeagol44/MKMSZ-Decomp/pull/89).
+Reproduce with the pinned compiler and research dependencies.
+
+```sh
+python3 tools/clone_stores.py "$ROM" --compare
+python3 tools/trace_low_access.py "$ROM"
+```
+
+The first command runs all eight [stock slices](omega2-clone-stores.md)
+and separately compiles and loads the four new bodies. The five sites
+below use the actual allocator. Each has one free node, no free nodes
+with a writable first page, and no free nodes with a protected first
+page. The probe checks each issuing PC, width, value and order up to
+the wait or first protected write, plus insertion and live count.
+Every last store is in the delay slot of the wait. Volatile trial
+forms grew each function by one instruction. Only the last store in
+each row uses the delay-slot form. None of these callers subsequently
+dereferences the allocation result. The child does not execute in
+these tests.
+
+| Scope and entry | Clone call | Ordered stores by PC | Payload at returned base + hex offset |
+|---|---|---|---|
+| Global 80044CB4 | 80044D2C | 80044D44 | 680 current controller |
+| Global 80047E10 | 80047F4C | 80047F64, 80047F68, 80047F70 | 684 X, 688 Y, 680 current controller |
+| Bridge 802EE0DC | 802EE3F0 | 802EE408 | 6E0 player controller |
+| Bridge 802EE0DC | 802EE5C0 | 802EE5D4 | 6E0 other actor |
+| Bridge 802EE638 | 802EEA78 | 802EEA90 | 6E0 player actor |
+
+The first Bridge site really does reload **802C1AC0** after the request.
+It writes the controller word, despite the actor view normally used
+at this offset. The second uses +6E0 of the found controller.
+No general reinterpretation of this field or claim about the child's
+later behavior follows. The different word values in the fixture
+make accidental substitution visible.
+
+## Entry and behavior
+
+* 8000CED4 and Prison 802EDB1C call the first action. It temporarily
+  switches current controller through the partner link, then keeps
+  their poses together for eight ticks. Outside stage 4 it chooses
+  a side from the available horizontal space and changes palettes
+  while advancing both actors. Keep the incoming partner and valid
+  actor links as preconditions. The v0 binding retains the image base
+  before adding four. The lower table view on a zero palette handle
+  follows [the Water investigation](omega2-wave.md).
+* 80048F6C calls the second action. The randomized comparison drops
+  one end of three phases, keeping the middle. For each executed
+  phase the controller request precedes the paired motion. The
+  routine tests two adjacent contact descriptors in order only when
+  the first test did not select the reaction. As in the existing
+  [contact helpers](../src/airborne_strikes.c) the attack table
+  depends on actor kind. The meaning of the move and the upstream
+  partner selection remain open.
+* [Bridge setup](../src/bridge_setup.c) installs both class 0x15
+  loops. The first checks ten zones against the player and classes
+  2 and 3. It widens each trigger by 24 on each side. On a hit
+  against the other actor the input-map call still targets the
+  player. Both checks keep the overlap flag in s0, then test a
+  tied v0 copy. The tie prevents GCC folding a later zero store
+  into s0. No expression supplies uninitialized register state.
+* The second loop resets the proximity mask and tests three
+  triggers against a single player rectangle. The frame test is
+  35 through 37 inclusive at +44 of the shared 0x48-byte
+  [playback record](../src/scene_playback.h). In both loops the
+  damage halfword (12 or 48 respectively) lives across iterations.
+  [The damage call](../src/segment_wp_8002e1fc.c) can change it.
+  Neither action recalculates it on the next hit.
+
+The global functions have complete call-supported extents. The
+back edges in the two Bridge loops leave their own restores at
+802EE614 and 802EEAC4 outside the reachable CFG. They unwind the
+respective 0x50 and 0x48 frames with the saved registers in reverse,
+ending exactly at 802EE638 and 802EEAE0. Neither suffix has a
+separate Bridge entry. Both are part of their emitted bodies.

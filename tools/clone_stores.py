@@ -44,8 +44,11 @@ CASES = (
 )
 
 
-def check(rom, case, head, protected=False):
+def check(rom, case, head, protected=False, linked=None):
     p = Probe(rom, case.scope)
+    if linked is not None:
+        start, data = linked
+        p.cpu.mem_write(phys(start), data)
     require(p.get(case.site) == 0x0C00A0C3, "expected JAL 8002830C")
     p.put(CURRENT, PARENT)
     p.put(FREE_CONTROLLER, head)
@@ -89,12 +92,40 @@ def check(rom, case, head, protected=False):
             require(p.get(addr) == value, ("stored word", hex(addr)))
 
 
+def compare_callers(rom):
+    """Compile the four admitted units and rerun only their five sites."""
+    from trial import compile_selected
+    from workbench import goal
+
+    units = ["paired_palette", "phased_contact", "bridge_zones", "bridge_frame_hazards"]
+    sites = set()
+    for row, code in compile_selected(rom, units):
+        start, end = int(row["start"], 16), int(row["end"], 16)
+        scope = row["scope"]
+        require(int(row.get("linked_start", row["start"]), 16) == start and
+                code == goal(rom, scope, start, end), ("caller mismatch", row["name"]))
+        for case in CASES:
+            if case.scope == scope and start <= case.site < end:
+                require(case.stores[-1][0] < end, "store outside linked body")
+                sites.add((scope, case.site))
+                for head, protected in ((POOL, False), (0, False), (0, True)):
+                    check(rom, case, head, protected, (start, code))
+    require(sites == {("global", 0x80044D2C), ("global", 0x80047F4C),
+                      ("overlay_bridge", 0x802EE3F0), ("overlay_bridge", 0x802EE5C0),
+                      ("overlay_bridge", 0x802EEA78)}, "changed caller set")
+    print("Four exact linked bodies, five clone sites, 15 linked memory cases passed")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom")
-    rom = read_rom(parser.parse_args().rom)
+    parser.add_argument("--compare", action="store_true", help="also compile and test admitted callers")
+    args = parser.parse_args()
+    rom = read_rom(args.rom)
     for case in CASES:
         check(rom, case, POOL)
         check(rom, case, 0)
         check(rom, case, 0, protected=True)
         print(f"{case.scope} {case.site:08X} passed all three memory configurations")
+    if args.compare:
+        compare_callers(rom)
