@@ -7,7 +7,8 @@ N64 USA Rev. 0 unless a bank is named. Sizes are exclusive byte extents.
 Four research PRs from Omega VII and VIII were still open after the
 project had moved on by six campaigns. This report decides what each one
 still contributes, moves that into `main` and lists what remains open.
-The four PRs and their branches are left untouched until this one merges.
+The four PRs and their branches are left untouched. Whether any of them
+closes is the owner's decision, separate from merging this one.
 
 ## Disposition
 
@@ -20,11 +21,15 @@ The four PRs and their branches are left untouched until this one merges.
 | Superseded | All C drafts except the Water counterexample probe | 80003700 and 8001ACF4 drafts. The 8006D004, 800167D8, 80044598, 80045EFC, 8003C5CC and 80053028 questions | Its gap-audit edits (reapplied selectively). Its 80003700 and 800258FC hold text | `trace_action_requests.py`, its test, the 97/37 site census, its 80028F3C note and the next-campaign list |
 | Preserved here | [Water signed-wait probe](../experiments/delta5/README.md#water-signed-wait) | [80084C44 trial and check](../experiments/delta5/README.md#wess-marker-callback-at-80084c44). Allocation sites as gap-audit notes | [Scanner](../tools/midway_archive.py), [tests](../tests/test_midway_archive.py), [archive report](midway-archive.md), [engine study](midway-contracts.md), [Omega VIII archive section](omega8.md#archive-evidence) | [Dispatcher comparison](midway-contracts.md#player-request-dispatcher) and [Omega VIII result references](omega8.md#result-references) |
 | Still open | 80084C44 producer and ABI | 80084C44. Allocation success at 80056420, 80062010, 8005E1FC and Temple 802EF6DC | 80080ADC, 80082B7C, 80083694, 80084C44. 800304C0 | Computed stores, aliases and stale state for +6DC |
-| Close after this merges? | **Yes** | **Yes** | **Yes**, together with #136 | **Yes**, before or with #135 |
+| Recommendation | **Keep open for reference** unless the owner changes that decision | Close | Close, together with or after #136 | Close, before or with #135 |
 
-Close #136 before #135, or both at once. #136's base is #135's head
-branch, so deleting that branch first would close #136 without its
-history being considered. Keep all six branches until both are closed.
+Merging this PR closes nothing. The owner asked earlier that #118 stay
+open, and this report establishes only that its evidence is preserved.
+For #122, #135 and #136, closing is a separate recommendation for the
+owner to decide after this merges. If #135 and #136 are closed, close
+#136 first or both at once: #136's base is #135's head branch, so
+deleting that branch first would close #136 without its history being
+considered. Keep all six branches until both are closed.
 Commit permalinks used in historical reports keep working through
 GitHub's pull request refs after closure.
 

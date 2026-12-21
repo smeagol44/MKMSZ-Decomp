@@ -1,4 +1,4 @@
-# Delta V · Experiments kept from closed research branches
+# Delta V · Experiments kept from the Omega VII research PRs
 
 No manifest rows, digests, layout or coverage. Run from the repository
 root with the research dependencies and the clean USA Rev. 0 ROM in
