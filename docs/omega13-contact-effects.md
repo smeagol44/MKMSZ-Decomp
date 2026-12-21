@@ -93,3 +93,31 @@ The 16-bit step counter controls only parity. An int changed the
 loop-invariant comparison, allocating another saved register. Keeping
 the constructor inline and the velocity constants at each use also
 avoids carrying those constants across calls in saved registers.
+
+## What the motion query sees
+
+[8002B690](../src/segment_wp_8002b690.c) maps current-controller +6B2
+to 0x4000 for clear and 0x8000 for active. Both values are nonzero.
+The [canonical field notes](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md)
+and [motion loop](../src/reaction_motion.c) show why the field is a
+progress marker. It can count iterations. Other routines also set
+it directly. Treating this as a test of Y versus the floor would
+change the contract.
+
+All ten static references found are direct calls. Six load +6E0 into
+a0 at 8000C41C, 80049D5C, 8004FAD4, 8004FDB8, 80053268 and 80055B4C.
+80045FA8, 80045FD4 and 80052EC0 pass the saved actor via s0.
+80032908, however, **forwards its incoming a0**. Run
+`python3 tools/trace_pulse_reaction.py "$ROM"`. In all 24 synthetic
+pulse cases the direct pulse calls carry the actor. After the final
+context save and restoration the 800328FC path passes the controller's
+saved context address, controller +8, into the same query. This
+distinction also matters for the subsequent motion clear, which does
+consume that address.
+
+The [shared o32 view](../src/motion_status.h) accepts an unused address.
+It records how the current callers supply a0 and eliminates incompatible
+actor and no-argument declarations. The original source signature is
+unknown. The contact probe supplies an actor, context or zero with each
+of four halfwords and checks the result, both bytes read within the
+controller and the absence of controller writes.

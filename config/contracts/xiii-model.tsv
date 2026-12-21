@@ -12,3 +12,5 @@ field	Actor.width	src/actors.h	docs/omega13-model.md	Unsigned halfword at +6E he
 field	Actor.height	src/actors.h	docs/omega13-model.md	Unsigned halfword at +70 hex supplies the grid's Y extent and vertical texture step.
 field	Actor.texture_copy	src/actors.h	docs/omega13-model.md	Halfword at +9C hex forwarded through raw corner zero to the grid nodes' texture selector.
 field	Actor.palette	src/actors.h	docs/omega13-model.md	Halfword at +9E hex forwarded through raw corner one to the grid nodes' palette selector.
+signature	controller_motion_status	src/segment_wp_8002b690.c	docs/omega13-contact-effects.md	Observed o32 call view. Ten direct sites supply addresses in a0, including a forwarded saved context. That word is ignored and v0 carries the two status codes.
+field	Controller.field6B2	src/actors.h	docs/omega13-contact-effects.md	Signed motion progress halfword at +6B2 hex. 800321D0 increments it per iteration and clears it on landing. The status query tests only whether it is zero.

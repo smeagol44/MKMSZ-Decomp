@@ -1,9 +1,8 @@
 #include "actors.h"
+#include "motion_status.h"
 
 extern void func_80064D78(int), func_80032AF8(Controller *);
 extern void func_80053674(void), func_800536B0(void), func_80034658(void);
-/* o32 argument at this call site. The query reads the current controller. */
-extern int call_8002B690_actor(Actor *);
 
 extern int field_802F6368, field_802F63E8, field_802F6468;
 extern int field_802F64E8, field_802F6568, field_802F65E8;
@@ -63,7 +62,7 @@ void reaction_preamble(int mode_word, int airborne, int subtype_word, int finish
     }
     if (g_current_controller->actor->field78 != 0x1D || g_current_controller->actor->tag != 0x40)
         func_80034658();
-    if (airborne && call_8002B690_actor(g_current_controller->actor) == 0x8000)
+    if (airborne && controller_motion_status(g_current_controller->actor) == MOTION_STATUS_ACTIVE)
         ((Process)airborne)();
     if (finish)
         ((Process)finish)();

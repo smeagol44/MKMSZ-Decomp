@@ -1,8 +1,8 @@
 #include "action_calls.h"
+#include "motion_status.h"
 
 extern void reaction_preamble(int, int, int, int);
 extern void animation_seek_before_terminator(void);
-extern int call_8002B690_actor(Actor *);
 extern void func_80031CA8(Controller *, byte *, int);
 extern void call_800328FC_live_a0(void);
 
@@ -31,12 +31,12 @@ void player_react_to_pulse(void)
         right = swap;
         offset = 0x3C00;
     }
-    if (call_8002B690_actor(player) == 0x8000) player->phase = 0x20000;
+    if (controller_motion_status(player) == MOTION_STATUS_ACTIVE) player->phase = 0x20000;
     /* Compare in facing order. The chase samples both positions again
      * after each wait. The final oscillation keeps the same step phase. */
     if (left < right) {
         do {
-            if (call_8002B690_actor(player) == 0x4000) player->phase = 0;
+            if (controller_motion_status(player) == MOTION_STATUS_CLEAR) player->phase = 0;
             x = player->x;
             target = (u32)attacker->actor->x + offset;
             distance = target - x;

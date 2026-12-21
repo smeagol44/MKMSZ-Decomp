@@ -1,9 +1,10 @@
 #include "action_calls.h"
+#include "motion_status.h"
 #include "paired_animation.h"
 extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
     animation_play_primary(u16, short);
 extern int func_80052788(Controller *, int, int), func_80055FBC(void),
-    func_8002B6F4(Controller *), func_8002B690(Actor *);
+    func_8002B6F4(Controller *);
 extern void func_80052EA8(void), func_80053A98(void),
     actor_align_animation_helper(Actor *, Actor *);
 extern void func_800572C4(Actor *), func_80057478(Actor *), func_80053410(void),
@@ -129,7 +130,7 @@ void func_80055B18(void)
     g_current_controller->actor->render |= 0x1000;
     g_current_controller->field6B8 = 0;
     func_80034658();
-    if (func_8002B690(g_current_controller->actor) == 0x4000) {
+    if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_CLEAR) {
         func_800328FC(g_current_controller->actor);
         return;
     }

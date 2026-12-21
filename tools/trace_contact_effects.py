@@ -9,7 +9,7 @@ from unicorn.mips_const import (UC_MIPS_REG_0, UC_MIPS_REG_A0, UC_MIPS_REG_PC,
 
 from behavior import Machine
 from census import walk
-from engine_contracts import ARGS, FREE_ACTOR, FREE_CONTROLLER, POOL, STRIDE, phys
+from engine_contracts import ARGS, CURRENT, FREE_ACTOR, FREE_CONTROLLER, POOL, STRIDE, Probe, phys
 from layout import DELTA, read_rom, require
 from paired_entries import call
 from ports import load_ps
@@ -219,6 +219,21 @@ def pressure(rom, air, failure, protect):
         handles(p, False)
 
 
+def query(rom):
+    refs = tail_references(rom, "global", 0x8002B690, 0x8002B694)
+    require(len(refs) == 10 and all("transfer to" in s for s in refs), "review motion calls")
+    p = Probe(rom)
+    p.put(CURRENT, POOL)
+    p.put(POOL + 0x6E0, SOURCE)
+    for marker in (0, 1, 0xFFFF, 0x8000):
+        p.put(POOL + 0x6B2, marker, 2)
+        for address in (SOURCE, POOL + 8, 0):
+            result, reads, writes = p.run(0x8002B690, args=(address,),
+                                          watch=(POOL, POOL + STRIDE))
+            require(reads == [0x6B2, 0x6B3] and not writes and
+                    result == (0x8000 if marker else 0x4000), "motion status")
+
+
 def early(rom):
     p = fixture(rom)
     p.put(POOL + 0x654, 0, 2)
@@ -239,6 +254,7 @@ if __name__ == "__main__":
     engines = (Machine(image[0x1000:0xB4FC0], False), Machine(load_ps(args.ps1_zip)[0], True))
     (left, nroles), (right, proles) = map(boundaries, engines)
     require(left == right, "three adjacent call profiles")
+    query(image)
     early(image)
     for airborne in (False, True):
         for facing in (False, True):

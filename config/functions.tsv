@@ -1465,7 +1465,7 @@ start	end	unit	name	status	compiler	scope
 800741EC	800742B8	segment_wp_800741ec	draw_inventory_names	match	gcc	global
 802F1A40	802F1AD0	prison_wp_802f1a40	prison_player_in_trigger	match	gcc	overlay_prison
 8003CD50	8003CD84	segment_wp_8003cd50	func_8003CD50	match	gcc	global
-8002B690	8002B6B0	segment_wp_8002b690	func_8002B690	match	gcc	global
+8002B690	8002B6B0	segment_wp_8002b690	controller_motion_status	match	gcc	global
 80053410	800534BC	segment_wp_80053410	func_80053410	match	gcc	global
 80027D50	80027E60	segment_wp_80027d50	func_80027D50	match	gcc	global
 800241B4	80024234	segment_wp_800241b4	func_800241B4	match	gcc	global

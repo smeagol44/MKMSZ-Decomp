@@ -1,8 +1,8 @@
 #include "action_calls.h"
+#include "motion_status.h"
 extern void animation_play_primary(u16, short), func_80053028(int, int, int, int);
 extern void func_800579D4(void), func_800541D4(void);
 extern void func_8005EDD4(void);
-extern int func_8002B690(Actor *);
 extern void player_set_horizontal_velocity(byte *, u32);
 
 void func_8004FD64(void)
@@ -12,7 +12,7 @@ void func_8004FD64(void)
         func_800328FC(actor);
     func_80053028(2, 0, 0, 0);
     func_800579D4();
-    if (func_8002B690(g_current_controller->actor) == 0x8000) {
+    if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_ACTIVE) {
         if ((int)g_current_controller->args[6] > 0) {
             actor->render |= 0x10;
             player_set_horizontal_velocity((byte *)actor, 0x32666);

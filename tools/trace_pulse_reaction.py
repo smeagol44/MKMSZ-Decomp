@@ -26,7 +26,7 @@ def exercise(rom, flip, airborne, approach, interrupt):
     p.put(OBJECT + 0x8C, 16*flip, 2)
     p.put(PARENT + 0x60, 0xDEADBEEF)
     waits, rates, clears = [], [], []
-    last = []
+    last, queries = [], []
 
     def at_code(cpu, pc, *_):
         if pc == 0x80031CA8:
@@ -47,6 +47,8 @@ def exercise(rom, flip, airborne, approach, interrupt):
                 p.put(SOURCE + 0x6BE, 4, 2)
             # Restore from the context just saved. No a0 stub at return.
             cpu.reg_write(UC_MIPS_REG_A0, PARENT + 8)
+        elif pc == 0x8002B690:
+            queries.append(cpu.reg_read(UC_MIPS_REG_A0))
         elif pc == 0x800328FC:
             last.append(cpu.reg_read(UC_MIPS_REG_A0))
 
@@ -63,6 +65,8 @@ def exercise(rom, flip, airborne, approach, interrupt):
     require(len(waits) == approach + (1 if interrupt else 20), "wait count")
     expected = offset + ((-0x400 if approach else 0x400) if interrupt else 0)
     require(p.get(OBJECT + 0x2C) == expected & MASK, "horizontal oscillation")
+    require(queries == [OBJECT] * (1 + approach) + [PARENT + 8],
+            "motion query accepts actor and forwarded context addresses")
     require(last == [PARENT + 8], "handoff must use the resumed context as a0")
     require(clears == [(n, 4, 0) for n in (0x20, 0x1C, 0x18, 0x60, 0x1C)], clears)
 
