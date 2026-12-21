@@ -2212,3 +2212,4 @@ start	end	unit	name	status	compiler	scope
 80039564	8003A2E4	particle_emitter	run_particle_emitter	match	gcc	global
 80043B18	80043DD4	armed_shot	grunt_fire_shot	match	gcc	global
 8008A500	8008A598	io_8008A500	ai_pcm_enqueue	match	gcc	global
+80028F3C	8002B05C	player_dispatch	player_process	match	gcc	global

@@ -217,8 +217,11 @@ class LocationTests(unittest.TestCase):
         with self.assertRaisesRegex(PlacementError, "owner extent"):
             gcc_data.for_row(dict(row, end="8002B060"))
         self.assertEqual(gcc_data.for_row(dict(row, start="80000450", end="80000460")), ())
-        # The production manifest has no row for this owner yet.
-        self.assertFalse(any(r["start"] == "80028F3C" for r in native.records()))
+        owner, = (r for r in native.records()
+                  if r["scope"] == "global" and r["start"] == "80028F3C")
+        self.assertEqual((owner["end"], owner["name"], owner["compiler"], owner["status"]),
+                         ("8002B05C", "player_process", "gcc", "match"))
+        self.assertEqual(gcc_data.for_row(owner), (v,))
 
 
 class DispatchDecoderTests(unittest.TestCase):

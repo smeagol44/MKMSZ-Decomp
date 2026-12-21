@@ -10,7 +10,7 @@ from native import records
 GROUPS = {
     "motion_combat": "geometry_height trigger_height trigger_limits projectile_tests player_tests approach_loops motion airborne_pair combat reaction_preamble combat_transitions history combat_followups facing player_status combat_defeats combat_launches hit_reactions player_throws projectile_rebounds combat_pulses pulse_reaction combat_flight ice_projectile actor_follower scene_reactions armed_projectile actor_separation combo_parser nearest_facing approach_reaction aerial_slam contact_reactions launch_reactions earth_encounter earth_attack uppercut rising_strike partner_flight airborne_strikes fall_transition earth_grab earth_recovery earth_encounter_end stage_collision rope_contact rope_wait encounter_walk earth_decision reaction_motion stage_path earth_approach prison_encounter path_target geometry_motion reaction_choice shinnok_actions local_position bridge_encounter_attacks earth_contact bridge_pose_swap encounter_contact actor_culling uppercut_particles debug_opponent encounter_region floor_margin encounter_overlap encounter_pose capture_offsets triple_limits stage_search paired_palette phased_contact armed_shot",
     "decisions": "decisions decision_calls decision_checks decision_ranges decision_tables decision_resume grunt_aim controller_decisions",
-    "animation_actions": "animation animation_leaves actions action_sequences control_actions sequence_actions timed_action check_input_records streams action_dispatch action_selectors",
+    "animation_actions": "player_dispatch animation animation_leaves actions action_sequences control_actions sequence_actions timed_action check_input_records streams action_dispatch action_selectors",
     "actor_process": "actors actor_transitions actor_lifecycle actor_stride controller controller_park controller_actions actor_spawn actor_pair step_controller actor_fields actor_callbacks process_launch process_calls character_spawn debris_processes effect_processes effect_waits scene_pushes stage_exits stage_start stage_start_w1 stage_dispatch stage_view_init splash_effect debris_motion life_transition shake_process opponent_camera stage_opponents fortress_start enemy_commands actor_update follow_actor slot_probe moving_slots",
     "graphics_resources": "texture_table resources texture_groups text effect_actions files descriptor actor_effects clone_effect scene_model model_quads upload_drain stage_gradients draw_nodes stage_lighting sprite_bands actor_sprite actor_strip color_scale prison_images glyph_text scene_parser scale_triples wind_flash draw_start display_setup display_swap scene_tree scene_vertices quad_offsets scene_faces scene_layers scene_clipped view_triangle view_point view_winding display_submit",
     "math": "engine_math split_vector axis_tests axis_value path_bases matrix_ops vector_root view_vector random_threshold",
@@ -64,7 +64,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "glyph_draw_fixed_text",
     "func_80031208", "func_8006EB8C",
     "func_8007AD84", "func_80035578",
-    "func_8002E538", "func_80033914", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
+    "player_process", "func_8002E538", "func_80033914", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
     "func_8006F9EC",
     "draw_brighten_quad_rgb", "func_80067DF0",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",

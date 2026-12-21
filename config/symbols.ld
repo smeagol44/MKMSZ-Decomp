@@ -1912,3 +1912,5 @@ field_8009FC64 = 0x8009FC64;
 ai_pcm_enqueue = 0x8008A500;
 func_80092E90 = 0x80092E90;
 ai_offset_pending = 0x800A8220;
+field_8009F9B8 = 0x8009F9B8;
+field_8009F9D0 = 0x8009F9D0;
