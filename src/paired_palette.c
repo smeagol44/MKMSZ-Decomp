@@ -1,5 +1,6 @@
 #include "target_access.h"
 #include "action_calls.h"
+#include "palette_slots.h"
 extern void animation_skip_phase(void);
 extern void actor_remove_attachments(void);
 extern void func_80034C8C(Actor *a, int *left, int *right);
@@ -9,9 +10,6 @@ extern void func_80064C18(int slot, int arg, int value);
 extern signed char func_80065200(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern int stage_id;
-
-typedef struct { short index, active, size, field6; } PaletteView;
-extern PaletteView actor_palette_table[];
 
 void run_paired_palette_sequence(void)
 {
@@ -68,15 +66,16 @@ void run_paired_palette_sequence(void)
         frame = 0;
         do {
             if (frame == 0) {
+                /* Signed selector relative to handles + 128. Zero handle reads handles[0]. */
                 register byte *base __asm__("$2") = actor->base + 0x4EBD0;
-                palette = palette_acquire(base + 4, 0x100, 0) - 0x80;
+                palette = palette_acquire(base + 4, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = palette;
-                actor->field80 = actor_palette_table[(short)palette].active;
+                actor->field80 = field_80290A00[(short)palette].active;
             }
             if (frame == 1) {
-                nextPalette = palette_acquire(actor->base + 0x4EA4C, 0x100, 0) - 0x80;
+                nextPalette = palette_acquire(actor->base + 0x4EA4C, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = nextPalette;
-                actor->field80 = actor_palette_table[(short)nextPalette].active;
+                actor->field80 = field_80290A00[(short)nextPalette].active;
                 current = g_current_controller->actor;
                 current->flags &= ~0x100;
             }

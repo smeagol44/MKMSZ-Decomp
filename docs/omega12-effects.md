@@ -14,7 +14,8 @@ consume the current controller's actor slot.
 and the owner/follower schedule. The new result closes the remaining
 unchecked owner-store issue under the [target address contract](../src/target_access.h).
 It gives no extra lifetime guarantee for a supplied template. A nonzero
-+6E0 must still identify a readable actor. The duplicate inherits
++6E0 must identify a live, readable actor disjoint from the allocator
+result. A stale pointer into the free list would violate the copy contract. The duplicate inherits
 +04 through +117, including the original bounds pointer. Its controller
 follows the global owner via +714.
 

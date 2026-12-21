@@ -110,7 +110,7 @@ void model_run_xz_quads(void)
     model.transform.z = (int)g_current_controller->args[0] >> 8;
     actor = actor_alloc();
     model.layer = player_actor->layer;
-    TARGET_AT(EffectModel *, actor, 0x98) = &model;
+    TARGET_AT(byte *, actor, 0x98) = (byte *)&model;
     TARGET_DELAY_SLOT_AT(u16, actor, 0x8C) = 0x80;
     if (actor) {
         actor_list_insert(actor, &active_actors);
@@ -217,7 +217,7 @@ void model_run_xy_quads(void)
     model.transform.z = (int)g_current_controller->args[0] >> 8;
     actor = actor_alloc();
     model.layer = player_actor->layer;
-    TARGET_AT(EffectModel *, actor, 0x98) = &model;
+    TARGET_AT(byte *, actor, 0x98) = (byte *)&model;
     TARGET_DELAY_SLOT_AT(u16, actor, 0x8C) = 0x80;
     if (actor) {
         actor_list_insert(actor, &active_actors);

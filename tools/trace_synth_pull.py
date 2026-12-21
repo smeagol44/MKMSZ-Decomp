@@ -261,6 +261,8 @@ if __name__ == "__main__":
     rom = read_rom(parser.parse_args().rom)
     p = Probe(rom)
     check_exponent(rom, p)
+    # Install the stock thread FCSR before exercising a zero duration.
+    p.run(0x80096800, args=(0x01000800,))
     check_ramp(p)
     check(p)
     print("Stock voice queue, source pulls, loop, tail, resampling, bypass, delay, exponent and ramp passed")

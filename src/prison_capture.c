@@ -6,7 +6,7 @@ extern byte field_8009F988[], field_802C1870[], *field_80291C10;
 extern int field_80111E0C;
 extern void func_802F0D54(void), func_80070488(void), func_802F0754(void);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_8005ED88(void), func_80064B98(int, int, int, int, int);
+extern void func_8005ED88(void), func_80064B98(int, unsigned, int, int, int);
 extern signed char func_80065200(int);
 
 /* Stock reloads the action between the two pairs of tests. */

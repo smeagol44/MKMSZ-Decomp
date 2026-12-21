@@ -11,7 +11,10 @@ This is independently reconstructed game-resident library code.
 
 [The C](../src/audio_800919F4.c) deliberately forms a reciprocal
 before testing the duration. The DIV.D at 80091A18 is in the branch
-delay slot. In the non-trapping target floating-point environment the
+delay slot. Boot at 8008EE78 and thread creation at 8008ECF8 set FCSR
+to 0x01000800. See CTC1 at 80096804, the save at 8008ED38 to thread
++12C and restore at 8009667C. Divide-by-zero traps are disabled
+(0x400 clear). Invalid-operation traps remain enabled (0x800). The
 zero-duration cases ignore its result and return either 7FFFFFFF
 or zero, depending on whether the ramp rises or stays level, or falls.
 Moving the division inside the nonzero path loses that operation.

@@ -101,7 +101,8 @@ A read-modify-write expression can have two operations. Do not use
 these counts as functions, executions, or a separate byte partition.
 Some entries also have [register constraints](register-constraints.md).
 
-The media-free test checks inventory drift. The private command
+The media-free test checks expression counts and file existence. A reviewer
+needs to check that each probe still covers its assigned sites. The private command
 recompiles every member of every listed unit, checks placement,
 relocations and full instruction equality, then runs the corresponding
 site probes against the identical original bytes. The particle test

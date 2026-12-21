@@ -76,3 +76,10 @@ back edges in the two Bridge loops leave their own restores at
 respective 0x50 and 0x48 frames with the saved registers in reverse,
 ending exactly at 802EE638 and 802EEAE0. Neither suffix has a
 separate Bridge entry. Both are part of their emitted bodies.
+
+The palette sequence uses the signed selector view in
+[palette_slots.h](../src/palette_slots.h). A zero acquisition result
+selects −128 relative to 80290A00, the address of handles[0] at
+80290600. This depends on the overlapping N64 linker symbols. A
+portable implementation should index the backing array explicitly.
+That spelling changed the emitted body to 724 bytes here.

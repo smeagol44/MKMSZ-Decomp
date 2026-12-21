@@ -20,3 +20,4 @@ overlay_prison	prison_urn	0	2	trace_prison_sequences	docs/omega12-prison.md
 overlay_prison	prison_urn_burst	1	1	trace_prison_sequences	docs/omega12-prison.md
 global	encounter_effects	4	0	trace_encounter_effects	docs/omega12-effects.md
 global	segment_wp_80032d28	2	0	trace_combo_rows	docs/omega12-stages.md
+global	model_effects	2	2	trace_model_effects	docs/omega12-models.md
