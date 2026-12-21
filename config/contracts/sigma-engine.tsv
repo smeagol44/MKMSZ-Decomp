@@ -21,10 +21,10 @@ signature	enemy_restart_on_chance	src/n64/resident/ai/decisions.c	tools/sigma_en
 signature	enemy_react_by_repetition	src/n64/resident/ai/segment_wp_8000b630.c	tools/sigma_engine.py	Player action halfword and a pointer to two entries. Returns only when the roll declines.
 signature	enemy_count_repeated_action	src/n64/resident/ai/segment_wp_8000b71c.c	tools/sigma_engine.py	Player action halfword. Leaves the count in args[1] and returns 2 for no match or 1 otherwise.
 signature	enemy_restart_if_strike_connects	src/n64/resident/ai/segment_wp_80008174.c	tools/sigma_engine.py	Strike record index and restart entry. Returns only when the query yields 0x4000.
-signature	decision_query_player_strike	src/n64/resident/ai/segment_wp_8000889c.c	tools/sigma_engine.py	No argument. Returns the query word of 8002BA04 for the player's +6C2 record.
-signature	enemy_idle_for	src/n64/resident/ai/segment_wp_80005df4.c	docs/sigma.md	Unsigned tick count. Returns after the count unless facing loss restarts the controller.
-signature	enemy_advance_until_near	src/n64/resident/ai/segment_wp_80004800.c	docs/sigma.md	Pointer to an unsigned tick count decremented in place and a signed pixel limit. Returns 2.
-signature	enemy_run_until_near	src/n64/resident/ai/segment_wp_800049dc.c	docs/sigma.md	Unsigned tick count and signed pixel limit. Returns 2 unless the pursuit flag ends the action.
+signature	decision_query_player_strike	src/n64/resident/ai/decision_queries.c	tools/sigma_engine.py	No argument. Returns the query word of 8002BA04 for the player's +6C2 record.
+signature	enemy_idle_for	src/n64/resident/ai/enemy_polling.c	docs/sigma.md	Unsigned tick count. Returns after the count unless facing loss restarts the controller.
+signature	enemy_advance_until_near	src/n64/resident/ai/enemy_approach.c	docs/sigma.md	Pointer to an unsigned tick count decremented in place and a signed pixel limit. Returns 2.
+signature	enemy_run_until_near	src/n64/resident/ai/enemy_approach.c	docs/sigma.md	Unsigned tick count and signed pixel limit. Returns 2 unless the pursuit flag ends the action.
 signature	enemy_retreat_until_far	src/n64/resident/ai/segment_wp_80004ba0.c	docs/sigma.md	Unsigned tick count and signed pixel limit. Returns 2.
 signature	enemy_floor_ahead	src/n64/resident/ai/floor_margin.c	docs/sigma.md	Unused first argument and a pixel margin. Returns 1 while floor remains ahead, otherwise 0.
 signature	action_exit	src/n64/resident/combat/segment_wp_800328fc.c	docs/sigma.md	Current actor. Never returns: every path restarts the controller.

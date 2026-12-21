@@ -117,9 +117,9 @@ The [checker](../tools/trace_scene_draw.py) tests a sufficient input
 domain for those bounds, including the extra rotations before projection.
 
 * For the 17 files the largest initial translation is 50,876. The
-  32-byte [animation frames](../src/n64/resident/render/segment_wp_800380ec.c) reach
-  47,107. For [relative](../src/n64/resident/render/segment_wp_800382dc.c)
-  [playback](../src/n64/resident/render/segment_wp_80038488.c), the maximum absolute
+  32-byte [animation frames](../src/n64/resident/render/scene_frames.c) reach
+  47,107. For [relative](../src/n64/resident/render/scene_frames.c)
+  [playback](../src/n64/resident/render/scene_frames.c), the maximum absolute
   origin plus the span of all frame translations per axis in the
   same file bounds every such combination by 97,763.
 * Allow a camera translation and an auxiliary actor position of

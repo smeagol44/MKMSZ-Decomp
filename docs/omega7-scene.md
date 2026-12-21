@@ -24,7 +24,7 @@ The census gives one caller, no open edges and 880 exclusive bytes.
   fields even on a culled face. It fills a visible quad before testing
   the 999-node limit. The masked bucket insertion follows
   [80017E80](../src/n64/resident/render/segment_wp_80017e80.c), including the texture
-  reload. [8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) consumes these lists.
+  reload. [8001EC20](../src/n64/resident/render/draw_buckets.c) consumes these lists.
 * GCC 2.7.2 -O2 -g reproduces the two pre-multiply gaps. Emitting
   the X edges in face order and loading the preceding depth with the
   next corner's X restores scheduling without fixed registers. The

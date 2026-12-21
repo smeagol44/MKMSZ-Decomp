@@ -2,6 +2,7 @@
 from collections import defaultdict
 from functools import cache
 from pathlib import Path
+import re
 
 from layout import require, rows
 
@@ -64,6 +65,31 @@ def validate(manifest, paths):
         folder = Path("src/n64") / owner(scopes[unit])
         require(path.is_relative_to(folder), f"{path} belongs under {folder}")
     return scopes
+
+
+def unit_migrations(path=Path("config/unit-migrations.tsv")):
+    """Allow only explicit, one-way regroupings of digest-pinned exact functions."""
+    result = {}
+    for row in rows(path):
+        key = row["scope"], row["start"]
+        require(key not in result and row["previous"] != row["unit"]
+                and all(row[k].isidentifier() for k in ("previous", "unit"))
+                and re.fullmatch("[0-9A-F]{8}", row["start"])
+                and re.fullmatch("[0-9a-f]{64}", row["sha256"]), f"bad unit migration {key}")
+        result[key] = row
+    return result
+
+
+def regrouped(before, after, digest, changes):
+    if before.get("unit") == after.get("unit"):
+        return before
+    key = before["scope"], before["start"]
+    change = changes.get(key)
+    require(change and before["status"] == "match"
+            and (before.get("unit"), after.get("unit"), digest) ==
+            (change["previous"], change["unit"], change["sha256"]),
+            f"unreviewed unit change {key}")
+    return dict(before, unit=after["unit"])
 
 
 if __name__ == "__main__":

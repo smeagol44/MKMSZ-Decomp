@@ -34,7 +34,7 @@ remain separate checks.
 
 | Entry | Source | Bindings and operands | Reason |
 |---|---|---|---|
-| global/800009AC | [display_submit_list](../src/n64/resident/render/display_submit.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
+| global/800009AC | [display_submit_list](../src/n64/resident/render/display_lists.c) | `size_index=$5` | Allocation. Hold the second slot read until the display-list size store. |
 | global/80000C5C | [display_swap_framebuffer](../src/n64/resident/render/display_swap.c) | `saved_pal=$5` | Allocation. Retain the prior PAL X scale until publication, no input in a1. |
 | global/80002588 | [scene_link_tables](../src/n64/resident/render/scene_parser.c) | `objects=$17 ::"r"(extras) ::"r"(objects) :"=r"(objects)::"memory" :::"memory" :::"memory" :::"memory" :::"memory" :::"memory"` | State. Bad magic skips the table assignment before 80002A90. Keep both pointers live and order five record publications. |
 | global/80002DC8 | [load_image_package](../src/n64/resident/render/texture_table.c) | `cursor=$16 size=$3 :"=r"(cursor) mid=$3 ::"r"(low) slotWidth=$17 extra=$7 :"=r"(slotWidth):"0"(slotWidth)` | State. The first image overwrites s0 in every stock table. Reuse v1 across flag and size calculations. Keep the low field early, the width across the branch and the fourth slot argument in a3. |
@@ -75,7 +75,7 @@ remain separate checks.
 | global/80039564 | [run_particle_emitter](../src/n64/resident/actors/particle_emitter.c) | `cap=$2` | Allocation. Use v0 for the common capacity behind the three arena size products. |
 | global/8003A694 | [func_8003A694](../src/n64/resident/render/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003A990 | [func_8003A990](../src/n64/resident/render/geometry_height.c) | `lo=$22 hi=$19 step=$21 floors=$20` | Allocation. Retain the bounds, increment and floor list through the two motion loops. |
-| global/8003AEE8 | [trigger_lock_window_to_floor](../src/n64/resident/world/trigger_height.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
+| global/8003AEE8 | [trigger_lock_window_to_floor](../src/n64/resident/world/trigger_window.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/8003C5CC | [pad_probe_accessory](../src/n64/resident/platform/pad_accessory.c) | `sp=$29 scratch=$8 volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory" volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory"` | State. SP changes to arena space for each accessory service. t0 holds the adjusted stack top. See [the ABI limits](omega11-process.md). |
 | global/80040BC8 | [emit_kind12_fragments](../src/n64/resident/actors/segment_wp_80040bc8.c) | `child=$5` | Allocation. Preserve the result in a1 across the direction write and the subsequent actor load at both sites. |
 | global/80040D08 | [run_kind12_defeat](../src/n64/resident/combat/kind12_defeat.c) | `emitter=$4` | Allocation. Keep the final clone in a0 while v0 carries the count and Y offset. |

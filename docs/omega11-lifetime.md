@@ -288,7 +288,7 @@ also distinguishes ordinary enemy commands from scripted encounters.
   entries. Controller exit returns to dispatch. The 80014308 setup
   instead returns to its caller after mutating global state.
 * 800385A0 tests the signed phase at player actor +18 every two ticks.
-  Above 180000 hex it requests the [fall transition](../src/n64/resident/world/fall_transition.c)
+  Above 180000 hex it requests the [fall transition](../src/n64/resident/world/player_fall.c)
   unless the Wind-specific gate is set. It never uses the player's Y
   coordinate to make this test.
 * 80071500 [interprets the stage command stream](../src/n64/resident/actors/enemy_commands.c)

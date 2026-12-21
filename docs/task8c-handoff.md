@@ -55,7 +55,7 @@ These are leads, not assignments.
 |---|---|---|---|---|
 | 8004E728 | 444 | 4 | proven: s5 = 8004E728 at 8005F90C, stored to +0x6F0 and passed through func_8002E078 to `install_action` (8002E0D4) | g_current_controller is loaded after actor->x, and `move s2,0` lands in the wrong call delay slot. Moving `flag = 0` fixes the slot but swaps s1/s2 |
 | fortress 802EFD2C | 108 | 6 | plausible: `jal` at 80056AF8 in func_80056A8C when the level index is nonzero (zero calls temple 802ECE5C) | the 729C pointer must stay in v1 across the join. No plain C form found. Also show controller states 0x12/0x1C occur only in level 9 |
-| 800009AC | 156 | 14 with volatile | proven: `jal` at 8001B544 | needs three reloads of D_80291C00. GCC 2.7.2 keeps the cached value across stores to other globals. Merged src/n64/resident/render/segment_wp_800008e4.c already declares `extern volatile int D_80291C00`; reusing that canonical declaration is a policy question for Mark |
+| 800009AC | 156 | 14 with volatile | proven: `jal` at 8001B544 | needs three reloads of D_80291C00. GCC 2.7.2 keeps the cached value across stores to other globals. Merged src/n64/resident/render/display_lists.c already declares `extern volatile int D_80291C00`; reusing that canonical declaration is a policy question for Mark |
 | 8003433C | 172 | 4 | none found | entry evidence first |
 | fortress 802ED550 | 428 | 31 | none found | entry evidence first |
 

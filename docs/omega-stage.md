@@ -63,7 +63,7 @@ and the next entry starts at the extended bound.
   record, frame source and byte flag index. Their record IDs are
   288, 289, 290 and 310. The last entry pairs 310 with 290.
   Compare the count at +0x3A and index at +0x44 in
-  [func_800382DC](../src/n64/resident/render/segment_wp_800382dc.c). The reverse test
+  [func_800382DC](../src/n64/resident/render/scene_frames.c). The reverse test
   reads the low half of the index at +0x46.
 * 802ED55C uses signed differences for both 100-unit proximity tests.
   Slot three can restart the scan without waiting when controller 2 or

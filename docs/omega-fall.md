@@ -28,6 +28,6 @@ place after the life handler returns.
 
 ```sh
 make census
-python3 tools/workbench.py check global 800361E4 800366B4 src/n64/resident/world/fall_transition.c --dir build/check-361E4
+python3 tools/workbench.py check global 800361E4 800366B4 src/n64/resident/world/player_fall.c --dir build/check-361E4
 python3 tools/trial.py "$ROM" fall_transition
 ```

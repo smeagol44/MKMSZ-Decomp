@@ -95,8 +95,8 @@ and `func_80028F3C` for precisely this entry. Pickup is just slot 22.
 * The input pointer at +638 supplies semantic controls. +68C carries the
   active direction here, even though [input history](../src/n64/resident/platform/input_history.c)
   uses that slot as a pointer. +704 tests the direction against facing.
-  The [forward](../src/n64/resident/actors/segment_wp_80030178.c) and
-  [backward](../src/n64/resident/actors/segment_wp_80030208.c) helpers publish signed speed
+  The [forward](../src/n64/resident/actors/actor_steps.c) and
+  [backward](../src/n64/resident/actors/actor_steps.c) helpers publish signed speed
   through +6F8. The selector passes through +6E4 and is copied to +680
   before +6E4 becomes an animation cursor. +67C captures the returned
   stream pointer. The exit computes the signed, shifted **address**

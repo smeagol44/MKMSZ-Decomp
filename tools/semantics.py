@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from source_tree import source as unit_source
+from source_tree import source as unit_source, unit_migrations
 
 from layout import require, rows
 
@@ -152,6 +152,10 @@ def measure(manifest):
         require(key in reviewed and matches[key]["name"] == m["name"]
                 and digests.get(m["scope"] + "/" + m["name"]) == m["sha256"],
                 f"stale migration or missing review {key}")
+    for key, move in unit_migrations().items():
+        require(key in matches and matches[key]["unit"] == move["unit"]
+                and digests.get(move["scope"] + "/" + matches[key]["name"]) == move["sha256"],
+                f"stale unit migration {key}")
     facts = contracts(sorted(CONTRACTS.glob("*.tsv")), matches)
     items = {}
     groups = {"scopes": defaultdict(list), "subsystems": defaultdict(list)}

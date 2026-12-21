@@ -123,7 +123,7 @@ A signed nonpositive halfword at controller +654 goes directly to
 the sound path, bypassing the byte write for action 101 hex.
 
 The transfer scan flags two resident calls to numerical address
-802F1D34. Both call the [Prison entry](../src/n64/overlays/prison/prison_segment_b.c).
+802F1D34. Both call the [Prison entry](../src/n64/overlays/prison/prison_trigger_zoom.c).
 8006DB28 runs inside the stage 4 arm of [8006D694](../src/n64/resident/world/stage_exits.c)
 and 8006F9F8 runs in the child of [Prison 802ED5C8](../src/n64/overlays/prison/prison_wp_802ed5c8.c).
 Apparent addresses at 8004875C and 80068E20 instead add constants

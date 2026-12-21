@@ -69,8 +69,8 @@ global	80030298	established	Animation	src/n64/resident/actors/animation_leaves.c
 global	800302AC	established	Animation	src/n64/resident/actors/animation_leaves.c	Sets the current period to six without touching the countdown.	-
 global	800302C0	partial	Animation	src/n64/resident/actors/animation_leaves.c	Copies the actor reference from controller +63C into argument word six.	Which counterpart that reference represents depends on the calling action.
 global	800302D4	partial	Animation	src/n64/resident/actors/animation_leaves.c	Copies the first attachment word from controller +648 into argument word six.	The consuming action and required attachment lifetime remain open.
-global	80030378	established	Animation	src/n64/resident/actors/segment_wp_80030378.c	Selects a primary stream and skips through the first zero word, leaving the cursor after it.	-
-global	800303D8	established	Animation	src/n64/resident/actors/segment_wp_800303d8.c	Advances the current cursor through and past the next zero terminator.	-
+global	80030378	established	Animation	src/n64/resident/actors/animation_phases.c	Selects a primary stream and skips through the first zero word, leaving the cursor after it.	-
+global	800303D8	established	Animation	src/n64/resident/actors/animation_phases.c	Advances the current cursor through and past the next zero terminator.	-
 global	8003044C	established	Animation	src/n64/resident/actors/segment_wp_8003044c.c	Scans through zero then backs up two words, leaving the cursor one word before the terminator.	-
 global	80030484	established	Animation	src/n64/resident/actors/streams.c	Selects a primary stream and runs one interpreter step for the current actor.	-
 global	80030E98	established	Animation	src/n64/resident/actors/streams.c	Selects a primary stream by signed index and plays the phase with the supplied wait.	-

@@ -127,8 +127,8 @@ for timing](omega5.md) covers a particular path through this interpreter.
 
 ## Movement, collision and resources
 
-* Trilogy 8000FBE8/8000FC80 and the N64 [forward](../src/n64/resident/actors/segment_wp_80030178.c)
-  and [backward](../src/n64/resident/actors/segment_wp_80030208.c) pair index four-byte
+* Trilogy 8000FBE8/8000FC80 and the N64 [forward](../src/n64/resident/actors/actor_steps.c)
+  and [backward](../src/n64/resident/actors/actor_steps.c) pair index four-byte
   records by actor kind, scale the second halfword by 16, reverse
   sign selection on facing mask 0x10, and return 1 or 2. MKMSZ also sets
   actions 0x305 and 0x307. No shared roster or table length follows.
@@ -141,7 +141,7 @@ for timing](omega5.md) covers a particular path through this interpreter.
   the high byte of +A at 8002CA30. Test exact depletion separately.
   The class gate at 8002BB40, alternate victim scan, geometry and
   stage-specific behavior require independent N64 evidence.
-* Trilogy 80082130 and [80001530](../src/n64/resident/platform/segment_wp_80001530.c) cap
+* Trilogy 80082130 and [80001530](../src/n64/resident/platform/pi_transfer.c) cap
   transfers at 0x6000, advance both addresses and poll the final node's
   0x8000 flag. Trilogy clears a callback field and advances by 0x20 bytes
   per node, MKMSZ by 0x1C. Neither the higher-level

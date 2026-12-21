@@ -1,7 +1,7 @@
 kind	identifier	source	evidence	contract
 field	Controller.field684	src/n64/include/actors.h	tools/trace_ice_slots.py	Word +684 links the controller sampled once by 8003FDD0. Other entries reuse it for unrelated payloads, including a Y coordinate at 80040A4C.
 field	Actor.render	src/n64/include/actors.h	tools/trace_ice_slots.py	Halfword +8C. 80046F74 inherits bit 0x10 from the input slot and ORs it with 0x40 for the new actor. Position arguments are independent.
-signature	spawn_effect_from_args	src/n64/resident/actors/segment_wp_80046f74.c	docs/omega13-ice.md	Seven o32 inputs from 8003FC04 and 80047160. Kind, selector index, +D8 value, width, height, texture output pointer and palette offset. Success returns through actor replacement and the optional output.
-signature	spawn_effect_from_actor	src/n64/resident/actors/segment_wp_80047160.c	docs/omega13-ice.md	80040A4C and 80040FEC pass four register and three stack arguments, forwarded to 80046F74 after position capture.
+signature	spawn_effect_from_args	src/n64/resident/actors/effect_spawn.c	docs/omega13-ice.md	Seven o32 inputs from 8003FC04 and 80047160. Kind, selector index, +D8 value, width, height, texture output pointer and palette offset. Success returns through actor replacement and the optional output.
+signature	spawn_effect_from_actor	src/n64/resident/actors/effect_spawn.c	docs/omega13-ice.md	80040A4C and 80040FEC pass four register and three stack arguments, forwarded to 80046F74 after position capture.
 field	Actor.layer	src/n64/include/actors.h	tools/trace_paired_hazards.py	Halfword +5C raised to 802C0FF0 plus one before burst publication and 8003B150 installation. Actor list insertion treats it as signed.
 field	Controller.args	src/n64/include/actors.h	docs/omega13-hazards.md	Eight word slots from +6FC through +718 inclusive. Class 0x15 inherits the two list pointers in args 6–7. The burst inherits top, bottom, Z and count in args 0–3.

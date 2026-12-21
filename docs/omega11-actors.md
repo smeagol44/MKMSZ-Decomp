@@ -156,7 +156,7 @@ and removes only its own actor when the latch clears.
   palette reference support all five actors. With file 60 the group
   releases at dispatch 53 and the remaining controller exits at 59.
 
-This explains the ordering in the [resident fall](../src/n64/resident/world/fall_transition.c)
+This explains the ordering in the [resident fall](../src/n64/resident/world/player_fall.c)
 and Temple bursts. The observed reuse window does not establish a visible
 artifact. There is no bound yet on coincident effects and other occupants
 at all 41 call sites. Keep the constructor in assembly. [Bridge 802F0D08](../src/n64/overlays/bridge/bridge_wp_802f0d08.c)

@@ -34,7 +34,7 @@ exclusive without register bindings or empty assembly.
   addresses across waits, requiring the appropriate bank to remain loaded.
 * Any primary within inclusive X distance 685 and Y distance 900
   wakes the entire set for a pass. Otherwise it waits two and rescans.
-  [800382DC](../src/n64/resident/render/segment_wp_800382dc.c) uses the first ID of
+  [800382DC](../src/n64/resident/render/scene_frames.c) uses the first ID of
   **each** list as that group's source. Contact and sound use primary
   results. The two lists do not share a source frame pointer.
 * A second Y check uses the advanced position. Frames 9 and 29

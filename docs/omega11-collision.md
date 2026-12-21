@@ -92,7 +92,7 @@ The [afterimage trial](../experiments/omega11/global_8005A198.c) matches
 allocation result. The ring fades 128 by 20 per iteration, so up to
 six copies survive between steps and the next allocation can transiently
 require a seventh. A 27-tick request runs 32 iterations in complete
-groups of eight unless cancelled. The [action](../src/n64/resident/combat/segment_wp_8005a7b4.c)
+groups of eight unless cancelled. The [action](../src/n64/resident/combat/freeze_contact.c)
 can shorten the request but the test happens only between groups.
 No universal actor reserve has been proved.
 

@@ -7,7 +7,7 @@ matched functions include the consecutive calls at 8000D2D8 and 8000D2E0.
 They supply no arguments or result use. The return at 8001BC10 and its
 delay slot end exactly at the next entry.
 
-* [800008E4](../src/n64/resident/render/segment_wp_800008e4.c) supplies the command pointer and
+* [800008E4](../src/n64/resident/render/display_lists.c) supplies the command pointer and
   volatile slot selector. Retry on nonzero is preserved. The cursor
   advances in 0x58-byte nodes with a slot stride of 0x157C0 (1,000 nodes).
   The final loop clears 1,024 bucket heads and their texture selectors at

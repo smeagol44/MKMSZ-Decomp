@@ -14,7 +14,7 @@ at 80012B7C for the higher selectors.
 The signed halfwords at 802F14E4 form 12 lift rows of ten bytes.
 The floor and trigger IDs run from 0 through 11 and 4 through 15
 respectively. The third field selects the 0x48-byte region, with
-base and frame coordinates as in [80038488](../src/n64/resident/render/segment_wp_80038488.c).
+base and frame coordinates as in [80038488](../src/n64/resident/render/scene_frames.c).
 The last two fields are filled here. The upper stop is twenty
 units above the original floor, while the lower stop includes
 the displacement. The two groups therefore travel 1,345 and

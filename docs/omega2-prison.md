@@ -91,7 +91,7 @@ assert struct.unpack_from(">I", rom, 0xCA504)[0] == 0x802F1D58
 The apparent writes to 802F1E40 and 802F1E42 in 8006D204 belong
 to the [Bridge actor route](omega-water-banks.md). Its 0x21 test
 rejects the Prison actor ID 0x1F set above. This resolves the
-bank conflict on the documented path. [The callback](../src/n64/overlays/prison/prison_zoom.c)
+bank conflict on the documented path. [The callback](../src/n64/overlays/prison/prison_trigger_zoom.c)
 retains the busy flag even on the default return. The integer at
 +6F8 is read by the existing 802F1AD0 in the same form. Both
 clone results are ignored. The four records establish static entry

@@ -35,8 +35,8 @@ field	Controller.companion_texture	src/n64/include/actors.h	docs/omega9-actors.m
 signature	pad_query_card_flag_clear	src/n64/resident/mixed/controller_io.c	docs/omega9-actors.md	One ignored pointer argument and a word return restricted to zero or one.
 signature	pad_check_pak	src/n64/resident/mixed/controller_io.c	docs/omega9-actors.md	The caller supplies a state pointer and compares the forwarded service result with ten.
 signature	pad_initialize_pulse_device	src/n64/resident/mixed/controller_io.c	docs/omega9-actors.md	The caller supplies a state pointer and tests the forwarded service result for zero.
-signature	actor_prepare_forward_step	src/n64/resident/actors/segment_wp_80030178.c	docs/omega9-actors.md	No inputs in argument registers. Returns forward selector one to the player dispatcher.
-signature	actor_prepare_backward_step	src/n64/resident/actors/segment_wp_80030208.c	docs/omega9-actors.md	No inputs in argument registers. Returns backward selector two to the player dispatcher.
+signature	actor_prepare_forward_step	src/n64/resident/actors/actor_steps.c	docs/omega9-actors.md	No inputs in argument registers. Returns forward selector one to the player dispatcher.
+signature	actor_prepare_backward_step	src/n64/resident/actors/actor_steps.c	docs/omega9-actors.md	No inputs in argument registers. Returns backward selector two to the player dispatcher.
 signature	animation_step_bounds_stream	src/n64/resident/actors/segment_wp_800317c8.c	docs/omega9-actors.md	Actor pointer in a0, status word in v0. The timed caller consumes its low half.
 signature	animation_store_frame_anchor	src/n64/resident/actors/segment_wp_8003196c.c	docs/omega9-actors.md	Frame pointer and render halfword. Returns offsets through controller argument slots four and five.
 signature	animation_bind_bounds_frame	src/n64/resident/actors/segment_wp_80031b00.c	docs/omega9-actors.md	Mode, bounds pointer and render halfword. Neither observed caller uses a return value.

@@ -22,6 +22,6 @@ field	EarthRegion.x	src/n64/include/earth_regions.h	tools/trace_earth_lift.py	Wo
 field	EarthRegion.y	src/n64/include/earth_regions.h	tools/trace_earth_lift.py	Word +30. Earth setup saves the initial region DD value for the lift and displaces it with DE through E0.
 field	EarthRegion.frame	src/n64/include/earth_regions.h	src/n64/overlays/earth/earth_first_lift.c	Word +44 is cleared on region 390 before the first advance. The later lift clears the corresponding word on region 40A before reversing from 390.
 field	RecordB8.field4	src/n64/include/trigger_switch.h	tools/trace_earth_lift.py	Floor Y at +4. Earth floor 11 moves with regions DD through E0 and supplies the proximity test to the lift and resident decisions.
-signature	draw_set_brightness	src/n64/resident/render/segment_wp_800615d8.c	tools/trace_stage_handoff.py	Low halfword of a0 copied to 577 entries. Callers consume no return.
+signature	draw_set_brightness	src/n64/resident/render/stage_fades.c	tools/trace_stage_handoff.py	Low halfword of a0 copied to 577 entries. Callers consume no return.
 signature	transition_to_mapped_stage	src/n64/resident/world/segment_wp_80035fc0.c	tools/trace_stage_handoff.py	Controller entry without register arguments. Inherited +6F4 selects the optional fade.
 signature	dispatch_stage_loader	src/n64/resident/world/stage_dispatch.c	tools/trace_stage_handoff.py	No register argument required. The selected stage is global. Ends through the controller exit boundary.

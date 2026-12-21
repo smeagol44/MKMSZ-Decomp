@@ -15,8 +15,8 @@ field	FileEntry.flag	src/n64/include/file_package.h	docs/omega9-resources.md	Onl
 type	PackagePhrase	src/n64/include/file_package.h	tools/trace_pi_transfer.py	Length and borrowed data address in eight bytes.
 field	PackagePhrase.length	src/n64/include/file_package.h	tools/trace_pi_transfer.py	Byte count at offset zero.
 field	PackagePhrase.data	src/n64/include/file_package.h	tools/trace_pi_transfer.py	Address of literal storage or the emitted prefix at +4.
-signature	pi_transfer_wait	src/n64/resident/platform/segment_wp_80001530.c	tools/trace_pi_transfer.py	Four argument words for device, DRAM, signed chunking length and flags. File callers consume no result.
-signature	pi_submit_transfer	src/n64/resident/platform/segment_wp_80001618.c	tools/trace_pi_transfer.py	Accepts the producer node pointer and returns it after insertion or start.
+signature	pi_transfer_wait	src/n64/resident/platform/pi_transfer.c	tools/trace_pi_transfer.py	Four argument words for device, DRAM, signed chunking length and flags. File callers consume no result.
+signature	pi_submit_transfer	src/n64/resident/platform/pi_transfer.c	tools/trace_pi_transfer.py	Accepts the producer node pointer and returns it after insertion or start.
 signature	deque_pop_front	src/n64/resident/runtime/deque.c	tools/trace_pi_transfer.py	One deque pointer, returns a detached head or null.
 signature	decode_package_codes	src/n64/resident/resources/package_decoder.c	docs/omega9-resources.md	Device start, size, byte output. Returns a word count which the loader discards.
 signature	file_unpacked_size	src/n64/resident/resources/segment_wp_80065ce0.c	docs/omega9-resources.md	One file ID. Returns a full word from the header or difference of table offsets.

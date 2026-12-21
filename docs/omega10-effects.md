@@ -371,7 +371,7 @@ It bypasses PS1 drawing between setup and the final wait in each loop.
   enter with no free record. If also last, the first failed child leaves
   no target for the +6F4 store at 800607A0. Neither the
   [8004F164 launch](../src/n64/resident/combat/hit_reactions.c) nor the
-  [two launches at 800566AC](../src/n64/resident/actors/segment_wp_800566ac.c) supplies
+  [two launches at 800566AC](../src/n64/resident/actors/uppercut_bursts.c) supplies
   Water's persistent successor proof. Exclude this combination or prove
   backing before admission. This is a conditional hazard, with no
   demonstration that gameplay reaches it.

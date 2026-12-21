@@ -22,7 +22,7 @@ on player controller +6B2. Otherwise the height pair updates directly.
 Both paths shift the unsigned height word and subtract the view offset
 modulo 2³². The word at 80111E24 aliases window +1C.
 
-[The GCC 2.7.2 -O2 source](../src/n64/resident/world/trigger_height.c) retains the existing
+[The GCC 2.7.2 -O2 source](../src/n64/resident/world/trigger_window.c) retains the existing
 plain declarations. A v0 binding keeps the table load ahead of the
 o32 index calculation. Empty memory inputs keep the two flag stores
 in order without introducing volatile declarations or executable code.

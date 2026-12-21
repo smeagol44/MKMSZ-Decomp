@@ -24,7 +24,7 @@ In the stock menu at 80073588, sp+10 holds a physical inventory index and
 sp+14 the visible row. 8007371C loads the ten-slot base into s5.
 800739CC–800739EC read the item from the physical slot and call the
 corresponding word in the 47-entry table at 800A6268. The
-[item-name loop](../src/n64/resident/ui/segment_wp_800741ec.c) independently indexes
+[item-name loop](../src/n64/resident/ui/inventory_panel.c) independently indexes
 800A633C with the live item. These tables and the
 [Wiki item catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Pickups-and-Item-Randomization.md)
 support the ID names in [inventory.h](../src/n64/include/inventory.h).
@@ -66,7 +66,7 @@ restores only the player actor directly.
 80073740, 80073754 and 80073764 pass the visible row, saved row and
 power index respectively to three highlight builders. At 80073B80 the
 [panel](../src/n64/resident/mixed/segment_8007_w4.c) receives a slot, power index and page
-selector. The [description helper](../src/n64/resident/ui/segment_wp_800742b8.c) looks
+selector. The [description helper](../src/n64/resident/ui/inventory_panel.c) looks
 up item descriptions through the live slot but indexes powers directly.
 The menu uses [shared draw nodes](../src/n64/include/draw_queue.h) for highlights
 and bars. Its sprite path converts a CPU palette handle into the draw

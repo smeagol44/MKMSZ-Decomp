@@ -4,7 +4,7 @@
 
 All three entries in [draw_nodes.c](../src/n64/resident/render/draw_nodes.c) have contiguous,
 unshared, closed ranges in the original census. The indirect call at
-8001ECC0 in [8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) supplies the current
+8001ECC0 in [8001EC20](../src/n64/resident/render/draw_buckets.c) supplies the current
 node in a0 and indexes 8009F708 by the unsigned halfword at +0x48.
 The first three words of this resident table (ROM 0xA0308) identify
 the entries independently of the compiler. The dispatcher is itself

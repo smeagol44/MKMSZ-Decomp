@@ -5,7 +5,7 @@ a project description. The only outside reference found by the
 [work-package scanner](../tools/workpkg.py) is the call at 80002570.
 After the PI worker starts, [80002540](../src/n64/resident/mixed/queue_setup.c) installs
 the shared byte-buffer pointer at 80112014, initializes the arena and display, calls
-[800615D8](../src/n64/resident/render/segment_wp_800615d8.c) to fill 0x241 halfwords
+[800615D8](../src/n64/resident/render/stage_fades.c) to fill 0x241 halfwords
 with 128, and calls this loop. The nominal zero return cannot be
 reached through the stock loop.
 

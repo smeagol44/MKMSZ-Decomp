@@ -63,7 +63,7 @@ The test exercises all three entries with and without a texture match at
 counts 998 and 999. The two searching functions have different linked
 hashes. Their shared behavior supplies no evidence of a historical name.
 
-[8001EC20](../src/n64/resident/render/segment_wp_8001ec20.c) runs the optional brightness pass
+[8001EC20](../src/n64/resident/render/draw_buckets.c) runs the optional brightness pass
 before the [three renderer paths](omega2-resident.md). At 8001D754 the old
 local color view began at +0x10 with RGB at +4. This matches the node's
 vertex base +8 and each vertex's RGB at +0xC. Four scale values exercise

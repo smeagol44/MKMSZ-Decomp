@@ -10,6 +10,7 @@ from layout import OUT, digest, layout, read_rom, require
 from native import records
 from progress import report
 from semantics import identity, migrations
+from source_tree import regrouped, unit_migrations
 
 
 # c4710c7, functions-O2.json from both mixed and external builds.
@@ -118,6 +119,7 @@ def renamed(row, target, changes):
 def growth(previous, current):
     """Preserve every previous output, distinguishing renames from promotions."""
     changes = migrations()
+    units = unit_migrations()
     require(previous and len(current) >= len(previous), "earlier report changed")
     validate_rows(previous)
     additions = current[len(previous):]
@@ -126,6 +128,7 @@ def growth(previous, current):
             before = promoted(before)
             require(before is not None, "earlier report changed")
             additions.append(after)
+        before = regrouped(before, after, before["sha256"], units)
         require(renamed(before, after["name"], changes) == after, "earlier report changed")
     validate_rows(current)
     counts, sizes = Counter(), Counter()
@@ -155,12 +158,14 @@ def check_intake(previous, manifest, digests):
     validate_rows(previous)
     require(len(previous) <= len(manifest), "previous report longer than manifest")
     changes = migrations()
+    units = unit_migrations()
     expected = []
     for row, spec in zip(previous, manifest):
         if row["status"] == "nonmatch" and spec.get("status") == "match":
             row = promoted(row)
             require(row is not None, "unrecognized fallback promotion")
         row = renamed(row, spec["name"], changes)
+        row = regrouped(row, spec, row["sha256"], units)
         expected.append(row)
         require(all(row.get(k) == value for k, value in spec.items()),
                 f"earlier manifest entry changed: {row['scope']}/{row['name']}")

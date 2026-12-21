@@ -30,7 +30,7 @@ it need not be exhaustive. For example:
   There is no basis for interpreting the controller's stack bytes as a
   live actor tag. The sampler is target-specific.
 - [Uppercut](../src/n64/resident/combat/uppercut_particles.c) starts
-  [800566AC](../src/n64/resident/actors/segment_wp_800566ac.c). Its repeated endpoints put
+  [800566AC](../src/n64/resident/actors/uppercut_bursts.c). Its repeated endpoints put
   both groups at one origin with unequal X biases depending on facing.
   The second group sees 800A1614 set to 0x10 before the launcher resets
   the global. Both groups can outlive the launcher.

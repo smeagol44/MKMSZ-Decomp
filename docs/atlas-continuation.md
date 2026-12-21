@@ -12,9 +12,13 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    The index resolves compiler keys under src/n64. Build, audit, promotion,
    evidence paths and tracker follow it. Placement, semantics, dashboard
    and tracker validation pass. Full tests and private comparisons pending.
-3. Next, trial compatible consolidations, retaining only exact groups. Compare
-   scoped manifests, historical reports and parsed definitions.
-4. Organize research, tests and supporting tools. Update navigation, evidence,
+3. **Grouping checkpoint.** 28 adjacent groups, 78 functions, 1,238
+   remaining units. Individual GCC trials linked to their original hashes.
+   See config/unit-migrations.tsv for every scoped transition. Preflight
+   against the base mixed report, dashboard, tracker and 22 focused tests
+   pass. Final mixed and SDK comparisons, tests and parsed diff still
+   require the closing verification record.
+4. Next, organize research, tests and supporting tools. Update navigation, evidence,
    tracker, project guidance and handoff. Run final verification and publish
    the campaign report before marking this PR ready.
 
