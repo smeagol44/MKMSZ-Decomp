@@ -2138,6 +2138,7 @@ start	end	unit	name	status	compiler	scope
 8005D9EC	8005DA5C	scale_triples	scale_single_byte_triple	match	gcc	global
 80001D3C	80001ED8	segment_wp_800019f0	pad_poll_mapped_buttons	match	gcc	global
 802EEB34	802EF784	water_level	water_update_level_and_platforms	match	gcc	overlay_water
+802EF784	802EFD78	water_spiral	water_draw_spiral	match	gcc	overlay_water
 80017E70	80017E80	segment_wp_80017e80	draw_current_node	match	gcc	global
 80017F54	80017F68	draw_nodes	draw_tile_address	match	gcc	global
 802EDF50	802EECAC	earth_monk	earth_run_flying_monk	match	gcc	overlay_earth

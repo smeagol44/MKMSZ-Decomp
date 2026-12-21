@@ -73,7 +73,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",
     "prison_play_intro",
     "pad_probe_accessory",
-    "water_scan_scene_triggers", "water_update_level_and_platforms", "water_patrol_contact_hazard",
+    "water_scan_scene_triggers", "water_update_level_and_platforms", "water_draw_spiral", "water_patrol_contact_hazard",
 }
 
 
