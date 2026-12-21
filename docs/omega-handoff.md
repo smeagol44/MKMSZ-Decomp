@@ -40,29 +40,35 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Last handoff · Omega XII
+### Last handoff · Omega XIII
 
-Check [#155](https://github.com/smeagol44/MKMSZ-Decomp/pull/155) before
-treating this work as merged. [XII](omega12.md) started at `5f16fbc`
-through Delta III. The tested production checkpoint is `0fa2708`.
-Compare both [matching](progress-history.tsv) and [semantic](../tracker/records/semantic-history.tsv)
-histories after a squash. Check the review disposition of each
-[target-specific access](omega12-low-access.md) before using it as a
-precedent. A proposal in the campaign branch carries no prior approval.
+Check [#156](https://github.com/smeagol44/MKMSZ-Decomp/pull/156) against
+`main` before continuing. [XIII](omega13.md) started at `58437a9`. The
+production checkpoint is `2027556`. After a squash compare both
+[matching](progress-history.tsv) and [semantic](../tracker/records/semantic-history.tsv)
+histories. Review #155 accepted XII's N64 access sites individually. Read
+Mark's decision for each new site before treating it as a precedent.
 
-**Start with the collision reloads.** Run the two commands in
-[the comparison](omega12-collision.md#reproduction) before editing.
-The stock frame, all direct calls and both translation directions now
-agree in the tested slices. The first differing branch mostly reflects a
-later size change. Trace the live vertex coordinates across the first
-transform call, especially the two missing stack reloads that repeat in
-the opposite direction. Require an improvement in both halves. A forced
-register that fixes the first mismatch can displace the address registers
-hundreds of instructions later. Compare against the 201 aligned edits,
-then replay both Fire and the [command sequences](omega12-contact.md).
-Keep the two clone sites separate. Match the request to its source
-controller and allocation generation. A temporarily marked player can
-look like the projectile.
+**First check for XIV.** Reproduce the [collision trial](omega13-collision.md#reproduction).
+Keep the raw diff and the pinned compiler's private `-dL` loop dump together.
+The useful question is why the forward three-target loop hoists vertex
+addresses 0–6 while leaving 7 local. Compare the lifetime of the translation
+base to the four stock saved registers. Reject a change that recovers one
+loop at the expense of the mirrored one. The two Y reloads now agree in
+both directions. Keep the unsigned shift and the assignment placement.
+Re-run both contact probes even if raw edits fall. One branch has a delay
+store where its counterpart has an ordinary store.
+
+**Choose independent controls.** For an interrupted effect log the saved
+controller generation, current actor slot, active/free membership, texture
+busy bit, palette active word and cache count. A cleared cache can coexist
+with live backing slots at [Temple handoff](omega13-stages.md). The
+[conditional nested quit](omega13-companions.md#isolating-a-live-resource-owner)
+gives the opposite ordering. Trace through the next owner before inferring
+a leak. Use the [model grid](omega13-model.md) as a positive control for
+late owner reloads and [Ice Clone](omega13-ice.md) for snapshot coordinates
+with a surviving actor link. Never cache either pointer at launch without
+checking the reload site.
 
 **Split allocation questions at the first use.** An attempted store
 to a fixed offset from a zero result can be measured even when the
@@ -75,7 +81,7 @@ In Earth the old successor can survive a failed allocation. In a
 belong to someone else. Track the live list, free list and allocation
 generation separately from the scheduler count.
 
-For any proposed exception run
+For a proposed access site run
 `make target-access ROM="$ROM" PS1="$PS1_ZIP"`. Audit the effective
 address, operand width, issuing PC and order for success, writable
 failure and protected failure. GCC 2.7.2 keeps volatile writes out of
@@ -104,7 +110,7 @@ SI publication, queue cursor and scheduler on a replayable movie.
 End-of-frame samples cannot establish that ordering. Follow a loss
 through the next stage before another inventory can overwrite the roots.
 Sixty-four initializer links produce 65 records. In isolation saved
-roots can overlap the live list. Ignore saved_next after saved_head
+roots can overlap the live list. Treat saved_next as historical after saved_head
 clears. See [XI's rosters](omega11-lifetime.md) for sleeper attribution.
 
 ## Choose a tractable batch
@@ -140,7 +146,7 @@ the decompilation needs to preserve.
 ## How to test a hypothesis
 
 * **Choose the next missing observation.** Refresh the [gap audit](omega6.md)
-  for binary work. Filter `build/remaining.tsv` by scope and entry. For semantic
+  with `python3 tools/gap_audit.py "$ROM" --goal 90`. Filter `build/remaining.tsv` by scope and entry. For semantic
   work start with exact rows lacking a review or with a specific open limit.
   The old note on global `8001A60C` is a good sanity check. The incoming s3
   question survived in the notes after [stock layer records](omega8-scene.md)
@@ -215,11 +221,10 @@ Never copy historical source into a trial or production implementation.
 
 | Question | Evidence that could change the decision |
 |---|---|
-| Can the [grid](omega12-models.md) use its saved owner after 60 waits? | Trace the original parent from launch to cleanup and force an interruption with immediate reuse. Distinguish the saved pointer, current generation and kind check. The same-length UV loop still needs register and scheduling work. |
-| Can the [Ice Clone contact](omega12-contact.md) bottom reload use a3? | Shorten the lifetime of v1 locally, then check both earlier multiply-high sequences. Pinning a3 for the function exchanged one discrepancy for two. Follow the kind-12 response through owner release. |
-| Can a burst finish with no child? | [The successor trial](omega11-process.md) needs a stock launch through the count update, including whether another job can occupy the successor and whether the child exits before decrementing. A count cap alone still permits a final request. |
-| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](omega2-parameters.md), [capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md) first. An explicit five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
-| Can the other collision helper move? | At `800304C0` the auxiliary actor stores need independent lifetime evidence. Check the indirect call at `80030700` against [callback operand bounds](https://github.com/smeagol44/MKMSZ-Decomp/blob/2996bbed1f0e058ece416a483ab008802281b45c/docs/midway-contracts.md#animation-dispatcher-and-timing). |
+| Can [Ice Clone](omega12-contact.md) use a3 at 80059EB8? | Compare GCC local register allocation before and after the saved-register spills. Even a block-local a3 binding moved both earlier MFHI results. See [the control](omega13-ice.md#bottom-reload). |
+| Can [800304C0](omega13-animation.md) be admitted? | Track live actors up to tokens 11 and 16 under interruption. A failed request can flow into copying, insertion and a later player-companion lookup. A first-store probe cannot settle this. |
+| Can released resources be reused on an actual stage route? | Start at the [Earth slot 6 gate](omega13-stages.md). Count actor generations through the delayed encounter including abandoned slots. A startup free count is insufficient. |
+| Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](omega2-parameters.md), [capacity failures](omega8-edit-space.md) or [marker activation](omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
 
 For a timing or lifetime investigation, log the process identity and
 count how many times the slot has been allocated. A pool address can
@@ -241,9 +246,9 @@ for any authorized full-system observations.
   shell can clear its special `PS1` variable.
 * Run `make quality AUDIT_BASE=...` against intake before freezing a
   large batch. In X the exact frame loop disagreed with eight storage
-  declarations. Starting with the shared base and restoring only the
-  interior labels needed for code generation resolved the disagreements.
-  [The camera views](../src/frame_camera.h) deliberately overlap.
+  declarations. In XIII a scalar/array disagreement for 800A4C80 led to
+  [a six-word region](omega13-collision.md#one-region-four-projection-paths).
+  Inspect all aliases by numeric address before changing a declaration.
   Register new units in [the subsystem map](../tools/coverage_map.py).
   A green treemap alone can still leave an unassigned group.
 * For a large rename, compile body edits under the old names first.

@@ -122,3 +122,17 @@ counter across a call can change the order of actor loads. See the
 bindings. The 188-byte spawner was already exact. Its revised spelling
 preserves even the redundant writes to an inherited slot and earns no
 new matching credit.
+
+## Bottom reload
+
+The [XII trial and command](omega12-contact.md) still give 644 bytes
+with two different instructions. At 80059EB8 and 80059EBC the load
+from SP+10 and the following comparison use v1 where the game uses a3.
+Limiting a register-bound Y local to a block from this load to the
+last test still moved both earlier MFHI results and their subtractions
+from a3 to t0. Tying the local to itself or retaining it with an empty
+input did not repair that trade. Using a volatile spilled bound or
+keeping the right edge alive through the final test also failed to
+improve on the baseline. Inspect allocation of the reload separately
+from the two divisions. The scheduler results above establish neither
+a matching implementation nor a capacity guarantee for this caller.
