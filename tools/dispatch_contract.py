@@ -6,7 +6,7 @@ It reads src/*.c and the generated assembly listings in build/*.s (run
 `make` first). With --rom it also reads the six resident input maps and the
 25-slot label vector. Nothing is written.
 
-It reports every producer of the selector:
+It reports the recognized direct producers of the selector:
 
 * C stores `->request = VALUE` (literal or expression);
 * assembly half/word/byte stores at offset 0x6DC/0x6DD, with the value
@@ -17,6 +17,11 @@ It reports every producer of the selector:
 
 The contract check (exit status 1 on failure) requires every constant
 producer and every map entry reachable by a constant id to be below 25.
+Missing or unparsed listings stop the scan (exit status 2).
+
+Scope: a textual scan of direct stores and constant arguments. It does not
+find computed or aliased stores, copies of a controller record, writes
+through stale pointers or runtime changes to the maps.
 """
 import argparse
 import json
@@ -41,7 +46,7 @@ WINDOW = 100              # listing lines searched back for an immediate
 C_STORE = re.compile(r"(?:->|\.)request\s*=(?!=)\s*([^;]+);")
 C_HISTORY = re.compile(HISTORY + r"\(\s*([^,\s]+)\s*,")
 C_MAP = re.compile(r"actor_set_input_map\(([^;]*?),\s*\(int\)\s*&?\s*(\w+)\s*\)")
-ASM = re.compile(r"^\s+(\w+(?:\.\w+)?)\s+(.*?)\s+#\s+([0-9A-F]{8})\s*$")
+ASM = re.compile(r"^\s+(\w+(?:\.\w+)*)\s+(.*?)\s+#\s+([0-9A-F]{8})\s*$")
 
 
 def literal(text):
@@ -51,8 +56,24 @@ def literal(text):
         return None
 
 
+class CensusError(ValueError):
+    """The inputs needed for a complete scan are missing or unreadable."""
+
+
+def cpu_units():
+    from layout import layout
+    return sorted({r.name for r in layout()[0] if r.role == "cpu"})
+
+
+def c_files(root=ROOT):
+    files = sorted((root / "src").glob("*.c"))
+    if not files:
+        raise CensusError(f"no C sources under {root / 'src'}")
+    return files
+
+
 def c_sources(root=ROOT):
-    for path in sorted((root / "src").glob("*.c")):
+    for path in c_files(root):
         for n, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
             yield path.relative_to(root).as_posix(), n, line
 
@@ -72,13 +93,33 @@ def c_census(root=ROOT):
     return stores, ids, maps
 
 
-def asm_lines(root=ROOT):
-    for path in sorted((root / "build").glob("*.s")):
-        for line in path.read_text(errors="replace").splitlines():
+SKIP = re.compile(r"^\s*(?:$|[.#]|\w+:\s*$)")
+
+
+def asm_lines(root=ROOT, units=None):
+    """Parsed instructions from every CPU listing; fails closed.
+
+    Each CPU region's build/<unit>.s must exist. Every line must be blank, a
+    label, a directive, a comment or a parsed instruction, and a listing with
+    no instruction must consist of .incbin directives only.
+    """
+    for unit in units if units is not None else cpu_units():
+        path = root / "build" / f"{unit}.s"
+        if not path.is_file():
+            raise CensusError(f"missing listing {path}; run make first")
+        count = incbin = 0
+        for n, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
             m = ASM.match(line)
             if m:
+                count += 1
                 ops = [o.strip() for o in m.group(2).split(",")]
                 yield path.name, int(m.group(3), 16), m.group(1), ops
+            elif SKIP.match(line):
+                incbin += line.strip().startswith(".incbin")
+            else:
+                raise CensusError(f"unparsed line {path.name}:{n}: {line.strip()}")
+        if not count and not incbin:
+            raise CensusError(f"listing {path.name} holds no code")
 
 
 def target(op):
@@ -107,9 +148,9 @@ def trace_immediate(block, reg):
     return None
 
 
-def asm_census(root=ROOT):
+def asm_census(root=ROOT, units=None):
     """Selector stores and actor_set_input_map arguments in the listings."""
-    lines = list(asm_lines(root))
+    lines = list(asm_lines(root, units))
     stores, maps, calls = [], [], []
     for i, (unit, pc, mnem, ops) in enumerate(lines):
         if mnem in ("sb", "sh", "sw") and len(ops) == 2 and re.match(r"0x6D[CD]\(", ops[1]):
@@ -144,6 +185,11 @@ def rom_tables(rom_path):
 def check(report):
     """Return a list of contract violations (empty when the census holds)."""
     bad = []
+    scanned = report.get("scanned") or {}
+    if not scanned.get("sources") or not scanned.get("listings"):
+        bad.append("incomplete scan: no C sources or no assembly listings")
+    if "global" in scanned.get("listings", ()) and not any(s["consumer"] for s in report["asm_stores"]):
+        bad.append("dispatcher's own selector clear at 80028F94 not found in global.s")
     for s in report["c_stores"]:
         if s["value"] is None and s["text"] != "request":
             bad.append(f"non-constant C store {s['where']}: {s['text']}")
@@ -165,10 +211,12 @@ def check(report):
     return bad
 
 
-def build(rom=None, root=ROOT):
+def build(rom=None, root=ROOT, units=None):
+    units = list(units if units is not None else cpu_units())
     c_stores, ids, c_maps = c_census(root)
-    a_stores, a_maps, a_ids = asm_census(root)
-    report = dict(c_stores=c_stores, history_ids=ids, c_maps=c_maps,
+    a_stores, a_maps, a_ids = asm_census(root, units)
+    report = dict(scanned=dict(sources=len(c_files(root)), listings=units),
+                  c_stores=c_stores, history_ids=ids, c_maps=c_maps,
                   asm_stores=a_stores, asm_maps=a_maps, asm_history_ids=a_ids)
     if rom:
         maps, vector = rom_tables(rom)
@@ -211,7 +259,11 @@ def main():
     p.add_argument("--rom")
     p.add_argument("--json", action="store_true")
     args = p.parse_args()
-    report = build(args.rom)
+    try:
+        report = build(args.rom)
+    except CensusError as e:
+        print(f"census incomplete: {e}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps(report, indent=1))
     else:

@@ -13,28 +13,30 @@ PYTHONPATH=tools python3 -m unittest tests/test_label_dispatch.py
 
 ## Result
 
-1. **The unguarded jump is a GCC computed goto, not a switch.** GCC 2.7.2
-   puts a bounds test (`sltu; beq default`) and a `.rodata` vector in front of
-   every C `switch`. A static array of label addresses with
-   `goto *actions[request]` produces neither: the jump is unguarded and cc1
-   places the initialized array in `.data`. That is the stock form exactly.
-   See "Entry form" below.
+1. **The unguarded jump is a GCC computed goto, not a switch.** In the
+   tested fixture, GCC 2.7.2 compiles a dense C `switch` to a bounds test
+   (`sltu; beq default`) and a `.rodata` vector. A static array of label
+   addresses with `goto *actions[request]` produces neither: the jump is
+   unguarded and cc1 places the initialized array in `.data`. That is the
+   stock form exactly. The fixture covers one dense switch, not every
+   `switch` form. See "Entry form" below.
 2. **A range proof isn't needed to match the routine.** Earlier campaigns
    ([PR 136](https://github.com/smeagol44/MKMSZ-Decomp/pull/136),
    [handoff](omega-handoff.md)) treated a proof that the selector stays in
    0–24 as the gate for production, because a `switch` would add a guard
    that the original lacks. The computed goto keeps the original unguarded
-   behaviour, so production adds no guard and no default case. The range
-   question is still worth answering for semantics. It no longer blocks a
-   match.
+   behaviour, so production adds no guard and no default case. This removes
+   a compiler-form obstacle only. It says nothing about the production
+   semantics of the selector: computed stores, aliasing and stale state are
+   still open, and the range question still matters for them.
 3. **Structured C for the whole 8,480 bytes** compiles to the stock entry
    sequence and vector form. It is 8,432 bytes long, with 242 instruction
    edits against the ROM (down from 496 for the first m2c-based draft). It
    is in [experiments/delta](../experiments/delta/player_dispatch.c), with no
    manifest row.
-4. **Selector contract.** All producers on current main write values from
-   {0–18, 20–24}, and every path into the jump either consumes the request or
-   bypasses the jump. The dispatcher installs its own input maps, so the
+4. **Selector contract.** Every recognized direct write and constant
+   argument on current main yields a value from {0–18, 20–24}, and every path
+   into the jump either consumes the request or bypasses the jump. The dispatcher installs its own input maps, so the
    current map decides which requests the next input event can post. Case 19
    is an internal re-entry label. Details below.
 
@@ -55,11 +57,12 @@ lw    $2, -0x5E8($1)       # 8009FA18[request]
 jr    $2
 ```
 
-* No compare against 25 exists. A `switch` always emits one
-  ([fixture](../tests/test_label_dispatch.py)).
+* No compare against 25 exists. The dense switch in the
+  [fixture](../tests/test_label_dispatch.py) emits one.
 * The vector at 8009FA18 lies in resident `.data` (8009A540–800A4410),
-  directly after the six input maps at 8009F988–8009FA17. Every ordinary GCC
-  switch vector in this ROM is in `.rodata` (from 800A9F90). A `.data` vector
+  directly after the six input maps at 8009F988–8009FA17. Every global
+  switch vector catalogued in `config/switches.tsv` is in `.rodata`, at
+  800A9F90 or above. A `.data` vector
   is what cc1 emits for a non-const static label array.
 * Inference, not verified: the maps and the label array were probably
   defined in the same translation unit as the routine. Nothing here names
@@ -90,9 +93,15 @@ a `.data` vector.
 ## Selector contract
 
 Run `python3 tools/dispatch_contract.py --rom "$ROM"` for the full listing.
-It scans `src/*.c` and the generated listings for every write at +0x6DC,
-every input-history call and every map installation. It exits non-zero if
+It scans `src/*.c` and the generated listing of every CPU region for direct
+writes at +0x6DC, input-history calls and map installations. It stops with
+status 2 if a listing is missing or has a line it can't parse, and exits 1 if
 any constant producer or reachable map entry is 25 or more.
+
+Scope: this is a textual scan of direct stores and constant arguments. It
+does not find computed or aliased stores, copies of a controller record,
+writes through stale pointers or runtime changes to the maps. The tables
+below are limited the same way.
 
 ### Consumer
 
@@ -102,13 +111,13 @@ any constant producer or reachable map entry is 25 or more.
 | gate clear, `c->field6B0 != 0` | held mode at 8002A6A0 | kept |
 | otherwise | `vector[request]` | cleared first |
 
-80028F3C is the only reader of +0x6DC in the census. `install_action`
+80028F3C is the only direct reader of +0x6DC in the census. `install_action`
 (80032CD4) resets the stack, sets `wait_ticks = 1` and clears `field6DE`, but
 leaves the request alone. Input history and both assembly producers install
 80028F3C right after the store. Most C stores are followed by an install or
 a resume too, but that wasn't checked site by site.
 
-### Producers on current main
+### Recognized direct producers on current main
 
 | Producer | Values |
 |---|---|
@@ -118,7 +127,7 @@ a resume too, but that wasn't checked site by site.
 | `controller_clone_alloc`, `fighter_start_dispatch` | 0 before first entry |
 | Input history 800155C0, 34 matched callers | `map[id]`, ids 0–11 only |
 
-No `sb` or `sw` touches +0x6DC/+0x6DD in the remaining assembly.
+No direct `sb` or `sw` at +0x6DC/+0x6DD appears in the remaining assembly.
 
 Input history writes only when all of these hold: `mode == 1`,
 `field_800EEC1C == 0`, `map[id] != 0`, the target controller's
@@ -220,7 +229,8 @@ GCC behaviour that helped, useful for other large GCC routines:
 2. Split the trial at the vector labels and work slot bodies separately with
    `tools/order_search.py`, starting with the fall loop and the distance test.
 3. For semantics, watch +0x6DC and both map pointers in a running image
-   across controller replacement and restart, as the handoff proposes. The
+   across controller replacement and restart, as the handoff proposes. That
+   is what can rule out computed stores, aliasing and stale state. The
    static census above says which values to expect at each point.
 
 ## Provenance

@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import native
-from dispatch_contract import ENTRY, INSTALL, check, trace_immediate
+from dispatch_contract import ENTRY, INSTALL, CensusError, check, trace_immediate
 import dispatch_contract
 from label_dispatch import check_vector_object, compile_trial
 
@@ -85,16 +85,43 @@ LISTING = """\
 
 
 class ContractCensusTest(unittest.TestCase):
-    def test_synthetic_tree(self):
+    def tree(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         (root / "src").mkdir()
         (root / "build").mkdir()
+        (root / "src" / "a.c").write_text("void g(void) {}\n")
+        (root / "build" / "overlay.s").write_text(LISTING)
+        return root
+
+    def test_fails_closed_without_complete_inputs(self):
+        empty = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with self.assertRaisesRegex(CensusError, "no C sources"):
+            dispatch_contract.build(root=empty, units=("overlay",))
+        root = self.tree()
+        with self.assertRaisesRegex(CensusError, "missing listing"):
+            dispatch_contract.build(root=root, units=("overlay", "global"))
+        (root / "build" / "overlay.s").write_text(LISTING + "    sh $2, 0x6DC($4)\n")
+        with self.assertRaisesRegex(CensusError, "unparsed line overlay.s:10"):
+            dispatch_contract.build(root=root, units=("overlay",))
+        (root / "build" / "overlay.s").write_text("overlay_x:\n")
+        with self.assertRaisesRegex(CensusError, "holds no code"):
+            dispatch_contract.build(root=root, units=("overlay",))
+
+    def test_check_rejects_unscanned_report(self):
+        empty = dict(c_stores=[], history_ids=[], c_maps=[], asm_stores=[], asm_maps=[], asm_history_ids=[])
+        self.assertRegex(check(empty)[0], "incomplete scan")
+        root = self.tree()
+        (root / "build" / "global.s").write_text(LISTING.replace("sh          $16", "sw          $16"))
+        report = dispatch_contract.build(root=root, units=("global",))
+        self.assertTrue(any("80028F94 not found" in b for b in check(report)))
+
+    def test_synthetic_tree(self):
+        root = self.tree()
         (root / "src" / "a.c").write_text(
             "void g(Controller *c) { c->request = 0x16; c->request == 3;\n"
             "    func_800155C0(11, h, 0, 1);\n"
             "    actor_set_input_map(c->actor, (int)field_8009FA00); }\n")
-        (root / "build" / "overlay.s").write_text(LISTING)
-        report = dispatch_contract.build(root=root)
+        report = dispatch_contract.build(root=root, units=("overlay",))
         self.assertEqual([s["value"] for s in report["c_stores"]], [0x16])
         self.assertEqual([i["value"] for i in report["history_ids"]], [11])
         self.assertEqual([m["address"] for m in report["c_maps"]], [0x8009FA00])
