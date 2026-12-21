@@ -428,8 +428,8 @@ start	end	unit	name	status	compiler	scope
 8004AB48	8004AB84	actor_effects	func_8004AB48	match	gcc	global
 80042BCC	80042C78	actor_effects	func_80042BCC	match	gcc	global
 80044F8C	80045048	actor_effects	func_80044F8C	match	gcc	global
-800456C8	80045774	actor_effects	func_800456C8	match	gcc	global
-8004817C	80048228	actor_effects	func_8004817C	match	gcc	global
+800456C8	80045774	actor_effects	prepare_detachable_projectile	match	gcc	global
+8004817C	80048228	actor_effects	spawn_projectile_trail	match	gcc	global
 8004889C	80048A5C	actor_effects	func_8004889C	match	gcc	global
 80040C84	80040D08	player_status	wait_for_pickup_handoff	match	gcc	global
 800447BC	80044874	player_status	func_800447BC	match	gcc	global
@@ -1396,7 +1396,7 @@ start	end	unit	name	status	compiler	scope
 80071394	800713E8	segment_wp_80071394	angle_from_q12_slope	match	gcc	global
 80047AD0	80047BC8	segment_wp_80047ad0	func_80047AD0	match	gcc	global
 800471C0	800472DC	segment_wp_800471c0	func_800471C0	match	gcc	global
-8004B71C	8004B82C	segment_wp_8004b71c	func_8004B71C	match	gcc	global
+8004B71C	8004B82C	segment_wp_8004b71c	find_floor_by_span	match	gcc	global
 80047D20	80047E10	segment_wp_80047d20	func_80047D20	match	gcc	global
 80047160	800471C0	segment_wp_80047160	func_80047160	match	gcc	global
 8004C920	8004C974	segment_wp_8004c920	func_8004C920	match	gcc	global

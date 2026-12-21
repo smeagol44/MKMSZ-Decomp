@@ -1,3 +1,4 @@
+#include "floor_search.h"
 #include "action_calls.h"
 #include "matrix_ops.h"
 #include "draw_queue.h"
@@ -11,8 +12,7 @@ extern PaletteView actor_palette_table[];
 extern int field_8009A918, field_8009FBF0, field_80111E48, field_802E8234, field_8009F6C4;
 extern int field_800B7598[3], field_802C191C[3];
 extern short field_800B75C8[3];
-typedef struct { int x, y; byte rest[0xB0]; } RoomPosition;
-extern RoomPosition *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 extern short field_802909C8, scheduler_mode, g_stage_selector;
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;
 extern int stage_id;
@@ -24,7 +24,6 @@ extern void scene_draw_model_in_range(Actor *);
 extern void queue_image_upload(int kind, byte *source, int slot, int count, int arg);
 extern void draw_emit_buckets(void);
 extern void transform_rotate_words(byte *, int *, int *);
-extern short func_8004B71C(int width, int x, int y);
 extern void transform_install_translation(void *), transform_install_rotation(void *), transform_copy_current(Transform *);
 extern void actor_draw_vertical_strip(Actor *), scene_draw_camera_leaf(Actor *), scene_draw_layer_sprites(Actor *);
 extern void actor_draw_flat_black_quad(Actor *, int), actor_draw_inverted_quad(Actor *, int), func_80024F74(Actor *);
@@ -289,7 +288,7 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                 if (a == player_actor) {
                     if (!g_player_controller->field6B0) {
                         if (stage_id == 9 && g_stage_selector < 8) {
-                            index = func_8004B71C(2, a->x >> 8, a->y >> 8);
+                            index = find_floor_by_span(2, a->x >> 8, a->y >> 8);
                             if (index != -1 && (int)(field_80111E48 + 0x7148U)
                                     <= (int)((u32)field_800C2568[index].y << 8))
                                 actor_draw_inverted_quad(a, 3);

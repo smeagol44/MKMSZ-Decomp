@@ -1,3 +1,4 @@
+#include "floor_search.h"
 #include "action_calls.h"
 #include "target_access.h"
 #include "effect_spawn.h"
@@ -7,7 +8,7 @@ extern int field_80111DB8, field_802C0FA4, field_802E7E08;
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int action, u16 mode);
 extern int func_80035088(Actor *a, int margin);
-extern void func_800472DC(void), func_8004817C(void);
+extern void func_800472DC(void), spawn_projectile_trail(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void player_set_horizontal_velocity(byte *data, u32 velocity);
 extern void texture_release(int id);
@@ -16,8 +17,7 @@ extern void func_80044AF8(void);
 extern void func_80064D78(int slot);
 extern void func_80064D08(int base, unsigned int count, int unused, int value);
 extern void animation_skip_phase(void);
-extern int func_8004B71C(int width, int x, int y);
-extern byte *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 
 /* The class 0x100 process reads its inherited position at +6F4..+6FC.
  * Each call snapshots the shared coordinates after allocation. Keep
@@ -148,9 +148,9 @@ void run_descending_projectile(void)
     int floor;
     Actor *a;
 
-    floor = func_8004B71C(48, g_current_controller->actor->x >> 8,
+    floor = find_floor_by_span(48, g_current_controller->actor->x >> 8,
                          g_current_controller->actor->y >> 8);
-    floor = TARGET_AT(u32, field_800C2568, (u32)floor * 0xB8 + 4) << 8;
+    floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
     func_80047160(g_current_controller->actor->field78, 2, 126, 40, 40, &texture, 0x2E66C);
     a = g_current_controller->actor;
     if (a->render & 0x10) {
@@ -217,7 +217,7 @@ void run_trailing_projectile(void)
         if (contact == 0x8000)
             break;
         if (++ticks == 3) {
-            controller_clone_alloc(0x800, func_8004817C);
+            controller_clone_alloc(0x800, spawn_projectile_trail);
             ticks = 0;
         }
         if (func_80035088(g_current_controller->actor, 150))
@@ -242,7 +242,7 @@ void run_trailing_projectile(void)
         TARGET_AT(int, impact, 0x6F4) = x;
         TARGET_AT(int, impact, 0x6F8) = y;
         TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
-        controller_clone_alloc(0x800, func_8004817C);
+        controller_clone_alloc(0x800, spawn_projectile_trail);
     }
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);

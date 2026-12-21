@@ -1,3 +1,5 @@
+#include "target_access.h"
+#include "floor_search.h"
 /* Task 8B W3: hand reconstructions in global code 0x80050000-0x8005FFFF.
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
@@ -196,9 +198,8 @@ typedef struct {
 } ControllerView680;
 extern byte *field_80111528, *field_80112008, *field_802C0FA0, *field_80111ED0, *field_802E7DC4;
 extern byte *field_802E823C, *field_802E83E4;
-extern byte *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 extern int field_8009A644[];
-extern int func_8004B71C(int, int, int);
 extern void func_8005E1FC(void);
 
 /* Observed: chooses a new animation base by a->field78 (0x15-0x18 and 0xF),
@@ -275,8 +276,8 @@ void func_80057478(Actor *a)
         g_current_controller->field6BC &= 1;
         g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
     } else if (id == 0xF) {
-        y = func_8004B71C(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
-        y = *(int *)(field_800C2568 + y * 0xB8 + 4) << 8;
+        y = find_floor_by_span(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
+        y = TARGET_AT(u32, field_800C2568, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
         a->base = field_802E7DC4;
         g_current_controller->actor->field78 = 0xE;
         animation_select_stream(0, 0);

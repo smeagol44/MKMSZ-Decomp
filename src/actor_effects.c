@@ -131,7 +131,7 @@ void func_80044F8C(void)
     controller_wait(5000);
 }
 
-void func_800456C8(void)
+void prepare_detachable_projectile(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
@@ -144,7 +144,7 @@ void func_800456C8(void)
     controller_wait(5000);
 }
 
-void func_8004817C(void)
+void spawn_projectile_trail(void)
 {
     int texture;
     func_80047160(g_current_controller->actor->field78, 6, 126, 40, 40, &texture, 0x2E66C);

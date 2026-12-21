@@ -26,3 +26,7 @@ overlay_fire	fire_player_walls	0	1	clone_stores	docs/omega13-audio.md
 global	kind12_defeat	3	4	trace_defeat_children	docs/omega13-ice.md
 global	segment_wp_80040bc8	2	2	trace_defeat_children	docs/omega13-ice.md
 global	impact_projectiles	9	4	trace_projectile_transfer	docs/omega13-lifetime.md
+global	segment_wp_80059070	1	0	trace_floor_search	docs/omega13-lifetime.md
+global	segment_wp_800594a8	1	0	trace_floor_search	docs/omega13-lifetime.md
+global	shinnok_actions	1	0	trace_floor_search	docs/omega13-lifetime.md
+global	segment_8005_w3	1	0	trace_floor_search	docs/omega13-lifetime.md

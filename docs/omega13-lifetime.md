@@ -170,3 +170,53 @@ or hardware reachability claim.
 python3 tools/trial.py "$ROM" impact_projectiles actor_effects effect_actions segment_wp_8004b71c segment_wp_80044964 model_effects
 python3 tools/trace_projectile_transfer.py "$ROM"
 ```
+
+## A floor query shared by drawing, combat and model effects
+
+8004B71C is now `find_floor_by_span`. The caller declarations share the
+[32-bit result and floor view](../src/floor_search.h), including the
+stage-9 reflected-actor branch which still keeps its local index narrow.
+A signed halfword index is sign-extended to the full return register.
+See [Omega II](omega2-combat.md#shinnok-action-loop) and the
+[Wiki's table F](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Data-Structures-and-Encodings.md#stock-floor-regions).
+
+This query differs from movement-floor selection. It spans X minus and
+plus arithmetic half-width. Equality at either endpoint passes. It
+requires an enabled row with base Y at or below the given Y in a
+downward-positive system. The smallest qualifying Y wins, with ties
+going to the earlier row. There is no Z comparison and intermediate
+points do not shape this height. The array view spans the storage
+available in one row, without assuming every eight-byte group is a
+point. Only two to four points occur in the original packages tested.
+The word at +94 can carry unrelated flags.
+
+[The search replay](../tools/trace_floor_search.py) compares all 325
+floor rows in twelve original geometry packages, with all records
+enabled synthetically. Four queries per row exercise both edges,
+a width of two and a width of 48. Five additional synthetic tests
+cover ties, odd widths, filtering and misses. The tests say nothing
+about which records are enabled at runtime.
+
+The projection helper at 80044964, Earth crush debris, ice flight and
+the reflected-actor branch each test for -1. Four more callers join
+800476C0 in consuming the preceding Y word unconditionally. These
+existing matches now use unsigned address formation and a volatile
+load. Their probes run from entry to the instruction after the read
+with a second-row hit, readable preceding word and protected preceding
+page. Each width, effective address, loaded value or fault PC is checked.
+
+| Entry | Load | Later use |
+|---|---|---|
+| 80048D90 | 80048E14 | Shinnok movement height |
+| 80057478, kind 15 decimal | 8005778C | Class 0x207 payload |
+| 80059070 | 800590D0 | Biased vertical motion threshold |
+| 800594A8 | 8005950C | Actor Y before tracking another actor |
+
+These accesses do not add binary coverage. The tests establish the
+word consumed on a miss. They do not validate later behavior with
+arbitrary preceding memory or any other unchecked inputs.
+
+```sh
+python3 tools/trace_floor_search.py "$ROM"
+python3 tools/trial.py "$ROM" actor_update actor_effects earth_crush ice_projectile impact_projectiles segment_8005_w3 segment_wp_80044964 segment_wp_8004b71c segment_wp_80059070 segment_wp_800594a8 shinnok_actions
+```

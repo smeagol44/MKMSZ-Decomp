@@ -1,6 +1,8 @@
+#include "target_access.h"
+#include "floor_search.h"
 #include "action_calls.h"
 
-extern byte *field_800C2568;
+extern FloorSearchRow *field_800C2568;
 extern u16 field_800A1028[];
 extern int func_80015F80(unsigned int n);
 extern void func_800471C0(int *speed, int target, int count);
@@ -11,7 +13,6 @@ extern void func_8004851C(void);
 extern int func_80048A5C(int arg0, int arg1);
 extern void func_80048B4C(int arg0, int arg1);
 extern void func_80048CF0(u32 a, u32 b);
-extern int func_8004B71C(int width, int x, int y);
 extern void func_80047E10(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -21,12 +22,12 @@ void func_80048D90(void)
     Actor *actor = g_current_controller->actor;
     int speed = -0x2800;
     int count = field_800A1028[difficulty];
-    int floor = func_8004B71C(48, actor->x >> 8, actor->y >> 8);
+    int floor = find_floor_by_span(48, actor->x >> 8, actor->y >> 8);
     int target, distance, i;
 
     /* The lookup can return -1. In that case the load still takes
      * place, at the target address 0xB4 bytes before the floor table. */
-    floor = *(u32 *)((u32)field_800C2568 + floor * 0xB8 + 4) << 8;
+    floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
     target = (u32)floor - 0x400;
 
     func_80032880(actor);

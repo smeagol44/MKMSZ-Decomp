@@ -1,3 +1,4 @@
+#include "floor_search.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 #include "target_access.h"
@@ -5,7 +6,6 @@ extern int field_802C0FF0, field_800C11A0;
 extern byte field_8009F988[];
 extern int actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern int func_8004B71C(int width, int x, int y);
 extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
 extern void func_80035578(void);
 
@@ -39,7 +39,7 @@ void earth_player_crush_debris(void)
     player_actor->flags &= ~0x10;
     player_actor->flags |= 0x20;
     /* Keep the temporary floor index, then publish the debris height. */
-    field_800C11A0 = func_8004B71C(0, SELF->actor->x >> 8, (SELF->actor->y >> 8) + 100);
+    field_800C11A0 = find_floor_by_span(0, SELF->actor->x >> 8, (SELF->actor->y >> 8) + 100);
     if (field_800C11A0 != -1)
         field_800C11A0 = (u32)field_800C2568[field_800C11A0].field4 << 8;
     else
