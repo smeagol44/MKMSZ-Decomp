@@ -99,15 +99,15 @@ void func_80043A20(void)
     animation_play_phase(5);
 }
 
-extern void func_80043B18(int, byte *, int);
+extern void grunt_fire_shot(int, byte *, int);
 extern byte field_800A0CF4[], field_800A0D94[], field_800A0E34[];
 extern byte field_800A0ED4[], field_800A0F74[];
 
-void func_80043DD4(void) { func_80043B18(4, field_800A0CF4, 0); }
-void func_80043E00(void) { func_80043B18(1, field_800A0D94, 0); }
-void func_80043E2C(void) { func_80043B18(2, field_800A0E34, 1); }
-void func_80043E58(void) { func_80043B18(5, field_800A0ED4, 1); }
-void func_80043E84(void) { func_80043B18(3, field_800A0F74, 2); }
+void func_80043DD4(void) { grunt_fire_shot(4, field_800A0CF4, 0); }
+void func_80043E00(void) { grunt_fire_shot(1, field_800A0D94, 0); }
+void func_80043E2C(void) { grunt_fire_shot(2, field_800A0E34, 1); }
+void func_80043E58(void) { grunt_fire_shot(5, field_800A0ED4, 1); }
+void func_80043E84(void) { grunt_fire_shot(3, field_800A0F74, 2); }
 
 static __inline__ void step(Actor *actor)
 {

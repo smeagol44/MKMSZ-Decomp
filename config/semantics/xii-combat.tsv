@@ -1,0 +1,2 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	80043B18	established	Enemy decisions	tools/trace_combat_stores.py	Armed attack. Selects a kind-specific record after three animation advances, passes parameters to class 0x806, applies recoil, then checks for the kind 24 change to 20 and second launch.	Requires live actor and valid table throughout the action. No general reserve assumed for either set of guest stores.
