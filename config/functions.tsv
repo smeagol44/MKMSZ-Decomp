@@ -419,7 +419,7 @@ start	end	unit	name	status	compiler	scope
 80063FC4	80064010	process_launch	func_80063FC4	match	gcc	global
 80031EF0	80031F70	facing	func_80031EF0	match	gcc	global
 8003F228	8003F3A4	actor_effects	func_8003F228	match	gcc	global
-80040FEC	80041094	actor_effects	func_80040FEC	match	gcc	global
+80040FEC	80041094	actor_effects	run_kind12_offset_effect	match	gcc	global
 80041B70	80041CA4	actor_effects	func_80041B70	match	gcc	global
 80042B90	80042BCC	actor_effects	func_80042B90	match	gcc	global
 80044AF8	80044B34	actor_effects	func_80044AF8	match	gcc	global
@@ -431,7 +431,7 @@ start	end	unit	name	status	compiler	scope
 800456C8	80045774	actor_effects	func_800456C8	match	gcc	global
 8004817C	80048228	actor_effects	func_8004817C	match	gcc	global
 8004889C	80048A5C	actor_effects	func_8004889C	match	gcc	global
-80040C84	80040D08	player_status	func_80040C84	match	gcc	global
+80040C84	80040D08	player_status	wait_for_pickup_handoff	match	gcc	global
 800447BC	80044874	player_status	func_800447BC	match	gcc	global
 80053520	80053674	player_status	func_80053520	match	gcc	global
 8006C27C	8006C370	player_status	func_8006C27C	match	gcc	global
@@ -1059,7 +1059,7 @@ start	end	unit	name	status	compiler	scope
 80047BC8	80047D20	segment_wp_80047bc8	func_80047BC8	match	gcc	global
 8004611C	8004621C	segment_wp_8004611c	func_8004611C	match	gcc	global
 80053E8C	80054038	segment_wp_80053e8c	func_80053E8C	match	gcc	global
-80040BC8	80040C84	segment_wp_80040bc8	func_80040BC8	match	gcc	global
+80040BC8	80040C84	segment_wp_80040bc8	emit_kind12_fragments	match	gcc	global
 80040970	80040A4C	segment_wp_80040970	func_80040970	match	gcc	global
 80054038	80054158	segment_wp_80054038	func_80054038	match	gcc	global
 802F0918	802F0AD0	temple_wp_802f0918	temple_launch_five_effects	match	gcc	overlay_temple
@@ -1295,7 +1295,7 @@ start	end	unit	name	status	compiler	scope
 80014FC0	80015088	segment_wp_80014fc0	inventory_press_handler	match	gcc	global
 80015504	80015530	segment_wp_80015504	func_80015504	match	gcc	global
 80036824	80036964	segment_wp_80036824	func_80036824	match	gcc	global
-8003C070	8003C1BC	segment_wp_8003c070	func_8003C070	match	gcc	global
+8003C070	8003C1BC	segment_wp_8003c070	track_actor_x_window	match	gcc	global
 800360F0	800361E4	segment_wp_800360f0	fall_clamp_player_to_trigger	match	gcc	global
 8003BE94	8003BF4C	segment_wp_8003be94	func_8003BE94	match	gcc	global
 8003C2A0	8003C2E8	segment_wp_8003c2a0	pad_check_card_flag_clear	match	gcc	global
@@ -1597,7 +1597,7 @@ start	end	unit	name	status	compiler	scope
 80054A08	80054B20	segment_wp_80054a08	func_80054A08	match	gcc	global
 80007B0C	80007C48	segment_wp_80007b0c	func_80007B0C	match	gcc	global
 80060D14	80060E68	segment_wp_80060d14	func_80060D14	match	gcc	global
-80040A4C	80040BC8	segment_wp_80040a4c	func_80040A4C	match	gcc	global
+80040A4C	80040BC8	segment_wp_80040a4c	run_kind12_fragment	match	gcc	global
 8005A5C0	8005A750	segment_wp_8005a5c0	func_8005A5C0	match	gcc	global
 80059070	80059208	segment_wp_80059070	func_80059070	match	gcc	global
 80008B48	80008CB0	segment_wp_80008b48	func_80008B48	match	gcc	global
@@ -2240,3 +2240,4 @@ start	end	unit	name	status	compiler	scope
 8008D2F0	8008D704	io_8008D2F0	pad_prepare_pulses	match	gcc	global
 80061700	80061F44	model_grid	model_run_fragment_grid	match	gcc	global
 802EEF98	802EF538	fire_player_walls	fire_scan_player_walls	match	gcc	overlay_fire
+80040D08	80040FEC	kind12_defeat	run_kind12_defeat	match	gcc	global

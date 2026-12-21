@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80046F74(int, int, int, int, int, int *, int);
+#include "effect_spawn.h"
 extern int func_80015F80(int);
 extern void player_set_horizontal_velocity(byte *, u32), texture_release(int);
 

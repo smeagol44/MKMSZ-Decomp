@@ -1,10 +1,10 @@
 #include "action_calls.h"
-extern void func_80047160(u16, int, int, int, int, int *, int);
+#include "effect_spawn.h"
 extern int func_80015F80(unsigned int n);
 extern void texture_release(int id);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void func_8005DEF4(void);
-void func_80040A4C(void)
+void run_kind12_fragment(void)
 {
     int texture;
     int vx, vy;

@@ -10,7 +10,7 @@ extern short field_802ECCC8, field_800C11B4, field_800C1F68, field_801AE47C;
 extern u16 field_800A5FA0;
 extern Controller *field_800C11DC;
 
-void func_80040C84(void)
+void wait_for_pickup_handoff(void)
 {
     do {
         controller_wait(1);

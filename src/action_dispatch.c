@@ -4,7 +4,7 @@
 extern Controller *field_801AE548;
 extern int stage_id;
 extern void overlay_target_802F2DA8(void);
-extern void func_80040D08(void), func_8003E5F8(void), func_80044874(void);
+extern void run_kind12_defeat(void), func_8003E5F8(void), func_80044874(void);
 extern void func_80053DA8(void), func_80053E8C(void), func_80054218(int);
 
 /* Resident code supplies an overlay address for selector 8. This is
@@ -15,7 +15,7 @@ void func_80056D50(void)
     int kind;
     if (g_current_controller == field_801AE548) field_801AE548 = 0;
     if (g_current_controller->actor->field78 == 12) {
-        RESUME_WITH_TARGET(func_80040D08);
+        RESUME_WITH_TARGET(run_kind12_defeat);
     }
     if (g_current_controller->actor->field78 == 11) {
         RESUME_WITH_TARGET(func_8003E5F8);

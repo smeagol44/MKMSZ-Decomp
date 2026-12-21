@@ -1,0 +1,5 @@
+kind	identifier	source	evidence	contract
+field	Controller.field684	src/actors.h	tools/trace_ice_slots.py	Word +684 links the controller sampled once by 8003FDD0. Other entries reuse it for unrelated payloads, including a Y coordinate at 80040A4C.
+field	Actor.render	src/actors.h	tools/trace_ice_slots.py	Halfword +8C. 80046F74 inherits bit 0x10 from the input slot and ORs it with 0x40 for the new actor. Position arguments are independent.
+signature	func_80046F74	src/segment_wp_80046f74.c	docs/omega13-ice.md	Seven o32 inputs from 8003FC04 and 80047160. Kind, selector index, +D8 value, width, height, texture output pointer and palette offset. Success returns through actor replacement and the optional output.
+signature	func_80047160	src/segment_wp_80047160.c	docs/omega13-ice.md	80040A4C and 80040FEC pass four register and three stack arguments, forwarded to 80046F74 after position capture.

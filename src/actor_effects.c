@@ -1,7 +1,7 @@
 #include "action_calls.h"
+#include "effect_spawn.h"
 #include "restart.h"
 
-extern void func_80047160(u16, int, int, int, int, int *, int);
 extern void func_80044964(int, int, int, int, int), func_80048604(void);
 extern void texture_release(int);
 
@@ -41,7 +41,7 @@ void func_8003F228(void)
     controller_wait(5000);
 }
 
-void func_80040FEC(void)
+void run_kind12_offset_effect(void)
 {
     int texture;
     func_80047160(12, 15, 0, 140, 110, &texture, 0x57A30);

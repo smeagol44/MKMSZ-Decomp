@@ -2,7 +2,8 @@
 extern void run_scattered_particle(void);
 
 /* Unlike emit_particles_at_owner, the emitter captures the starting
- * position once. The owner can move during the inter-particle waits. */
+ * position once. Each particle still inherits +6E0 and reads the old
+ * actor slot's render bit before allocating its own actor. */
 void emit_particles_at_snapshot(void)
 {
     Actor *a = g_current_controller->field684->actor;
