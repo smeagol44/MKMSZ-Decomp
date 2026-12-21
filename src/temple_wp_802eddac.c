@@ -3,7 +3,7 @@
 extern byte field_8009F988[];
 extern void func_8002B574(void);
 extern void func_80039564(void);
-extern void func_802EDA3C(void);
+extern void temple_play_intro(void);
 extern void func_8003BA64(void);
 extern void pickup_action(void);
 extern int D_802F19DC[];
@@ -21,7 +21,7 @@ void func_802EDDAC(void)
     actor_run_airborne_motion(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
     func_8003BA64();
     player_actor->flags &= 0xFFFF7FFF;
-    controller_clone_alloc(0x15, func_802EDA3C);
+    controller_clone_alloc(0x15, temple_play_intro);
     actor_clear_motion(player_actor);
     g_current_controller->request = 0;
     RESUME_WITH_TARGET(pickup_action);

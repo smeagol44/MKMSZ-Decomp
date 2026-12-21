@@ -1895,3 +1895,5 @@ field_802E7DD4 = 0x802E7DD4;
 frame_actions = 0x8009A9D4;
 path_state = 0x80111E30;
 frame_direction = 0x802E7DD0;
+temple_intro_line = 0x8009A8A4;
+particle_arena_payload = 0x802E7DE4;
