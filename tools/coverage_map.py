@@ -28,7 +28,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
-    "pad_probe_once",
+    "pad_probe_once", "fire_scan_player_walls",
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
     "view_winding_test",

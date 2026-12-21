@@ -2239,3 +2239,4 @@ start	end	unit	name	status	compiler	scope
 8008D160	8008D2F0	io_8008D160	pad_start_pulse	match	gcc	global
 8008D2F0	8008D704	io_8008D2F0	pad_prepare_pulses	match	gcc	global
 80061700	80061F44	model_grid	model_run_fragment_grid	match	gcc	global
+802EEF98	802EF538	fire_player_walls	fire_scan_player_walls	match	gcc	overlay_fire

@@ -84,3 +84,82 @@ reader, divider, CRC helpers, packet code and worker. CP0, timer
 submission, RAM transfers, SI operations and waits are synchronous
 substitutes. Ports 1–3 and service failures are synthetic. No runtime
 claim follows about arena capacity or the physical accessory.
+
+## A Fire wall hit starts two different clocks
+
+Fire 802ED38C starts the player wall process at 802EEF98. The 1,416-byte
+loop and 24-byte detached epilogue together match 1,440 bytes. The
+[Task 12](task12.md) trial supplied the initial C structure. The
+[stock probe](../tools/trace_fire_player.py) rechecks the back edge
+802EF518 → 802EEFBC, the six restore/return words starting at 802EF520
+and absence of other references to the delay word or tail before
+the opponent scanner at 802EF538. This admission revisits both
+[Task 13 holds](task13.md).
+
+* **Collision.** Both scanners index the same seven 60-byte blocks
+  in scene 3A using Fire table 802F10D0. The player scanner takes
+  a snapshot of player bounds, subtracting twice the signed +D8
+  term from vertical coordinates before the pixel conversion. Its
+  horizontal edges are 24 pixels either side of player X. For each
+  block it enables that index in 800C2458, the table consulted by
+  [resident block resolution](../src/stage_collision.c). On an
+  inclusive overlap with nonzero player health it clears that byte,
+  applies damage through the same mutable halfword on every hit,
+  installs input map 8009F988 and replaces the reaction. Covering the
+  full vertical interval selects the delayed stumble. The second
+  top comparison is retained even though the overlap gate excludes
+  that alternative for stable inputs.
+* **Scheduling.** The effect clone inherits the four fixed-point
+  edges with 0xD800 added to Y, then zero and eight. Its entry is
+  800604CC. The store of the current player actor to result +0x6E0
+  at 802EF454 runs in the 60-tick wait delay slot, even for a zero
+  result. The [linked caller replay](../tools/clone_stores.py) checks
+  success, a writable low page and a protected low page. Neither the
+  N64 mapping nor real exhaustion follows. The continuation increments
+  the stack index without retaining the effect pointer. It finishes
+  the scan with the old box and running minimum. The next snapshot
+  comes only after a separate two-tick wait. The disabled block is
+  re-enabled when that index is next visited.
+* **Audio.** Distance is the minimum absolute difference between left
+  edges, with an initial cap of 28,000. Right shift by four, saturation
+  at 127 and subtraction from 127 give level one at distance 2,031
+  and zero at 2,032. Vertical separation and health do not suppress
+  sound. Zero level stops descriptor 0x17A if active. Positive level
+  starts it unless already active, then overwrites only byte four of
+  the local packet and queues opcode 11 for tag 17.
+
+The 0x70 frame keeps sound at sp+0x40 through +0x53, separate from
+outgoing argument homes, the scan variables through +0x38, damage
+at +0x58 and saved registers from +0x60. As in
+[Water](omega10-water.md), the empty memory output captures existing
+bytes at the status boundary. It emits no initialization. On the
+inactive path the constructor overwrites the mask, level, pan and bend.
+On an initially active path even the mask comes from prior stack bytes.
+A port must preserve this distinction explicitly.
+
+The resident status query tests **sequence 0x1C1**. The receiver scans
+**tag 17** independently. The probe gives the stock query a synthetic
+loaded event and active slot, then runs the real queue writer, drain,
+tag scan and 80080ADC. With mask 0x10, track mask 0x81 and selector
+32, the MIPS shift selects bit zero and sets the track's deferred cleanup
+flag. Selector 33 clears it. A different tag prevents that update even
+with the same active sequence. A separate case queues a stop and gets
+status 3 **before** draining, because stop-pending does not change the
+status byte. These tests establish why a range assumption or a fresh
+stack initializer would change the contract. They do not establish a
+first active send during play. Both [selector shifts](omega2-parameters.md)
+remain in assembly.
+
+```sh
+python3 tools/trial.py "$ROM" fire_player_walls
+python3 tools/clone_stores.py "$ROM" --compare
+python3 tools/trace_fire_player.py "$ROM"
+```
+
+The last command checks 28 contacts across all seven original walls,
+including one-subpixel misses, 13 queue drains, retained setup and
+pending stop. It executes the original bounds helpers, damage, reaction
+replacement and clone insertion. Player, slot and stack inputs are
+synthetic. It returns from waits without advancing other processes,
+stubs the separate hit sound, RNG, synchronization and slot claim,
+and models no audio hardware.

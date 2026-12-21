@@ -22,3 +22,4 @@ global	model_effects	2	2	trace_model_effects	docs/omega12-models.md
 overlay_fire	fire_wall_contact	0	1	trace_fire_walls	docs/omega13-stages.md
 global	contact_burst	1	0	trace_burst_lifetime	docs/omega13-lifetime.md
 global	model_grid	1	1	trace_model_grid	docs/omega13-model.md
+overlay_fire	fire_player_walls	0	1	clone_stores	docs/omega13-audio.md
