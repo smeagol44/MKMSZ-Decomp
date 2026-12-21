@@ -1,5 +1,15 @@
 # Next assignments
 
+## Maintaining the Atlas layout
+
+Use [source ownership](architecture.md) when selecting a unit. First resolve
+a new candidate through its scoped peers and compiler profile. Group further
+only when that removes a real maintenance problem. Keep the six multi-scope
+units intact until each bank can be independently relinked. Follow the
+[Delta VI](campaigns/delta/delta6.md) host fixtures and
+[Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
+shared implementation. The matching priorities below remain open.
+
 ## After Omega XIII and Sigma
 
 Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/13/omega13.md),
@@ -66,7 +76,7 @@ Trace writers to the action slots and audio hook, then extend the other indirect
 ## Workflow for one function
 
 1. Verify the clean baseline and identify scope, start and exclusive end from independent evidence. Check the local Ghidra report for context. Use `python tools/draft.py "$ROM" ../m2c global 0x80075320 0x50` to inspect a current example. Treat generated types as guesses. The scratch assembly is regenerated from original words.
-2. Write reviewable C under src/. Add a row in config/functions.tsv. Begin with status nonmatch, a unique C label, and a compiler. Add only necessary linkage labels to config/symbols.ld or config/overlay_STAGE.ld. All functions in a GCC unit use the same flags. Use one function per exploratory IDO unit. Contiguous exact IDO functions can share a source file when their linked symbol boundaries agree at O2. The ELF uses the first symbol name. New data-emitting translation units need explicit placement support.
+2. Write reviewable C in the owning `src/n64/` directory. Add a row in config/functions.tsv. Begin with status nonmatch, a unique C label, and a compiler. Add only necessary linkage labels to config/symbols.ld or config/overlay_STAGE.ld. All functions in a GCC unit use the same flags. Use one function per exploratory IDO unit. Contiguous exact IDO functions can share a source file when their linked symbol boundaries agree at O2. The ELF uses the first symbol name. New data-emitting translation units need explicit placement support.
 3. Run `make matrix`. Check emitted length, first differing word offset, ELF relocations and control flow. Inspect build/c/NAME.elf immediately after the chosen optimization build. The matrix ends at O3. Run `make mixed` to return to O2.
 4. After exact comparison change the status to match. Confirm the linked hash against the original slice, then add the SHA-256 and scope/name to config/matches.sha256. Run `make census` and inspect changes to build/census.json against config/census.json. Update the snapshot only after explaining the differences. Run `make test verify`, `python tools/units.py` and `python tools/progress.py --census` and update the measurements. Reserve `make audit` and `make traces` for authorized emulation. CI compares compiled hashes with these reviewed records. Only a local build with the original ROM can establish full identity.
 5. Commit code, tooling and evidence only. Review the staged file list before opening the PR. Keep generated assets and private metadata external.

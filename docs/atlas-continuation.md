@@ -33,11 +33,18 @@ head. This draft is incomplete. Leave merging to the owner after Mark's review.
    CI suite failed on batch provenance and disassembly import order.
    This checkpoint fixes both and updates the census test identifier.
    Focused checks pass. Confirm the full suite and CI on the new head.
-7. **Still open.** Record the clean private comparisons, compare normalized
-   host and layout inventories, finish architecture and contributor guidance,
-   refresh handoff and tracker receipts, and publish the campaign report.
+7. **Package and guidance checkpoint.** The two failures were corrected
+   in `92174d3`. [All 377 tests](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50912218296)
+   and the tracker workflow passed. The [ownership guide](architecture.md),
+   agent instructions and roadmap describe placement, historical replay
+   and domain tests. One stale test reference inside the player dispatch
+   comment was corrected with identical preprocessed output.
+8. **Remaining.** Assembly and mixed comparisons on both sides pass.
+   Record external SDK results, the reproducible host inventory check,
+   tracker receipts, both handoffs and the campaign report. Keep the
+   branch in draft until the full closing checks pass.
 
 Resume with a separate clean worktree at the base. Run `make n64-check`
-there with private ROM and pinned ULTRA as in [targets](targets.md). Keep
-build/functions-O2.json outside both builds for PREVIOUS. No private input
-or generated ROM belongs in Git. Recheck main and open PRs on resumption.
+there with private ROM and pinned ULTRA as in [targets](targets.md).
+Keep `build/functions-O2.json` outside both builds for `PREVIOUS`.
+No private input or generated ROM belongs in Git. Recheck main and open PRs.

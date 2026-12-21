@@ -1,40 +1,84 @@
-# Platform boundaries and native PC feasibility
+# Architecture and source ownership
 
-**Decision proposed for review.** Keep one repository and three explicit
-platform identities. Preserve the N64 reconstruction as a reference.
-Give PS1 a separate build and analysis path. Reserve PC for future work
-on Linux and Windows. It has no executable, runtime or shared-engine
-dependency today. [Working entry points](targets.md) and
-[the source audit](engineering.md) accompany this proposal.
+Absolute Zero keeps the N64 matching implementation, PS1 research and
+host experiments in one repository. They have separate inputs and evidence
+standards. Start with the [target selector](targets.md) for builds and the
+[documentation index](README.md) for reports.
 
-## Alternatives
+## Find a function
 
-| Option | Strength | Cost and reason for the decision |
-|---|---|---|
-| Branch or fork per platform | Independent release cadence and clean native toolchains | Low startup cost. Ongoing cherry-picks and divergent metadata make it harder to reproduce a paired experiment. Reject while the same reviewers maintain all evidence. |
-| Move everything into a shared core with compile-time platform switches | A single apparent implementation of each system | High initial cost across 1,079 C units, include paths, compiler selectors, linker manifests and historical commands. Conditionalized layouts can silently change offsets. Reject until contracts are demonstrated. |
-| Keep the console layouts, add separate platform workflows and extract shared components by evidence | Existing projects and commands keep working. Each domain can advance independently. | Low initial cost. Some tools and declarations remain duplicated. Future extraction needs two independent consumers, ownership and regression evidence. Recommended. |
-| Run generated guest code under a host compatibility layer | Could preserve guest addresses and provide a differential reference before all algorithms are understood | Adds a dispatcher, service emulation, overlay lifetime and asset dependencies. Useful as a comparative experiment. A poor basis for assuming maintainable native source. Defer. |
+Look up the scope and start in [the manifest](../config/functions.tsv).
+The end is exclusive. The `unit` column selects the compiler input by its
+unique filename stem. For example, this finds the resident vector length
+helper and its Delta VI caller without guessing a directory.
 
-### Directory ownership
+```sh
+awk -F '\t' '$7=="global" && $1=="80037944"' config/functions.tsv
+git ls-files 'src/n64/*/vector_root.c'
+git grep -n vector_root -- tools/delta6_oracles.py
+```
 
-| Location | Rule and timing |
+In Python use `source_tree.source(unit, root)`. It indexes each checkout
+separately, including earlier flat revisions. Reject ambiguous names even
+across banks. Use the manifest scope for linking and the [semantic
+ledger](semantics.md) for evidence. A folder is a navigation aid. It
+cannot establish a signature, a field meaning or an original symbol.
+
+## Directory ownership
+
+| Location | Responsibility |
 |---|---|
-| Root Makefile, src, asm, config and tools | Keep the N64 layout and current paths. Only the N64 chain produces matching measurements. Keep GCC, IDO, relocation, BSS and SDK choices here. |
-| ps1, ps1/ghidra and ps1/task3 | Keep media validation, PS-X EXE reconstruction, sector and Ghidra analysis together. N64 requires Python. Only PS1-specific packages and the JDK are optional for N64. |
-| tests and ps1/test_* | Keep synthetic tests close to current owners. Separate host diagnostics, private media checks and evidence generation in CI. |
-| build and an external private analysis directory | Existing build outputs are disposable. Use isolated worktrees or distinct jobs. Preserve large Ghidra projects outside make clean. |
-| Future targets/pc and tests/host | Create only after review. Own OS, window, timing, device, file and build integration. The matching compilers must never include host device headers. |
-| Future shared/formats or shared/logic | Start with a second proven consumer. Accept bounded byte spans or typed values, explicit widths and documented error semantics. No ambient console globals, game addresses, SDL types or Ghidra dependency. |
+| [Resident](../src/n64/resident/) | Global units grouped by their main subject. Follow existing neighbors in actors, AI, audio, combat, inventory, math, platform, rendering, resources, runtime, save, UI and world. Use `mixed` for established cross-domain units and `unclassified` when evidence is insufficient. Address subdirectories in large families only help browsing. |
+| [Overlays](../src/n64/overlays/) | One stage per bank. For example, `overlay_fire` lives under `fire/`. A common VMA gives no reason to combine stage implementations. |
+| [Multiple scopes](../src/n64/multi_scope/) | Six inherited translation units with several linker scopes. Preserve each row's bank and review all peers before splitting. |
+| [Include](../src/n64/include/) | Unique, flat N64 header names. Use quoted basename includes. Keep private declarations local and introduce shared layouts only with producer and consumer evidence. |
+| [Assembly](../asm/) and [configuration](../config/) | Startup and context assembly, layout, symbols, compiler exceptions, accepted digests, semantic evidence and migrations. Keep generated listings and all media outside Git. |
+| [Tools](../tools/) and [probes](../tools/traces/README.md) | Build and audit entry points remain at the tool root. Run domain probes through `python3 tools/run_trace.py NAME`. Keep their imports inert and use package-qualified helper imports. |
+| [Tests](../tests/) and [experiments](../experiments/) | Put discoverable regressions under matching, toolchain, host, research or reporting. Keep BizHawk fixtures separate. Isolate campaign-specific trials and synthetic host fixtures in experiments. |
+| [PS1](../ps1/) | Private media validation, EXE assembly, sector re-encoding, scoped correspondences and [headless analysis](../ps1/ghidra/README.md). Preserve the independent `make ps1-test` suite. |
+| [Documentation](README.md) and [tracker](../tracker/README.md) | Current guidance at the documentation root, reusable engineering and research notes in their own folders, reports under `campaigns/<series>/`. Keep report stems unique for evidence links. Follow the [tracker contract](tracker.md). |
 
-Keep Make as a small dispatcher. Do not replace the period toolchain
-with CMake or combine host and console flags. A future host build can
-use CMake presets for Linux and Windows behind its own goal if the team
-chooses it. Split the Makefile into includes only when target recipes
-begin to duplicate policy. Stage any eventual path changes one subsystem
-at a time with compatibility goals, clean builds and historical replay.
+## Add or move an N64 unit
 
-### Evidence and input boundaries
+1. Establish the bank and interval first. For a new file, use
+   `source_tree.destination` for placement and `create_unit` in writers
+   so subsequent reads see the new source. Work packages place a new
+   resident unit in `unclassified/`. Move it to an established family
+   once supported. Keep a pure path move separate from source edits.
+2. Keep the stem when moving a file. Check profile exceptions, quoted
+   includes, linker symbols, test and host fixtures, evidence references
+   and [reporting groups](../tools/coverage_map.py). For directory changes
+   use a fresh reader process. Do not assume flat globs enumerate N64 code.
+3. Consider grouping only with a common purpose, compatible profiles and
+   reviewed declarations. Check ordering, local symbols, relocations,
+   scheduled instructions, BSS, switch vectors and callers. Preserve
+   isolation for units with conflicting declarations or coupled storage.
+   Use [whole-unit trials](engineering/unit-trials.md) for every peer.
+4. Record a reviewed key transition per affected scope and start in
+   [unit migrations](../config/unit-migrations.tsv). It pins the prior key,
+   new key and accepted machine-code digest. The validator supports one
+   forward transition per identity. A second regrouping needs a separate
+   design for replaying older reports. Keep [symbol renames](semantics.md)
+   independent. A directory move alone needs neither ledger.
+5. Run `python3 tools/source_tree.py`, the semantic and tracker checks,
+   `make test` and the [engineering audit](engineering.md). For migration
+   work compare the normalized compiler, layout and work-package inputs
+   as well as the [parsed definitions](../tools/semantic_diff.py). Use
+   [separate clean builds](targets.md) and retain the earlier report
+   outside both worktrees for `PREVIOUS`.
+
+## Platform direction
+
+The N64 chain owns the matching measurement. Keep host code and device
+headers out of its compilation. The [Delta VI fixtures](campaigns/delta/delta6.md)
+exercise bounded contracts on the host. The PC target remains reserved.
+Introduce shared code only with a second proven consumer, explicit widths,
+byte order and ownership. Keep game addresses and platform services at
+the boundary. Keep the root Makefile as a dispatcher and run concurrent
+jobs in separate worktrees. Keep long-lived Ghidra projects outside
+`build/`.
+
+## Evidence and input boundaries
 
 Use a tuple of platform, media digest, resident or stage scope and address
 for functions. For resources include package and local selector. Resolve
@@ -63,6 +107,15 @@ and stage-local resource indices as documented in the
 [canonical overlay research](https://github.com/smeagol44/MKMSZ-Randomizer/blob/09c96fd6dbd3e73ce7c227c7ab6708040158d4a9/wiki/ROM-Overlay-and-Resource-Map.md).
 Only version source, synthetic fixtures, schemas and reviewed evidence.
 No extracted packages, disc sectors, compiled assets or project databases.
+
+## Alternatives
+
+| Option | Strength | Cost and reason for the decision |
+|---|---|---|
+| Branch or fork per platform | Independent release cadence and clean native toolchains | Low startup cost. Ongoing cherry-picks and divergent metadata make it harder to reproduce a paired experiment. Reject while the same reviewers maintain all evidence. |
+| Move everything into a shared core with compile-time platform switches | A single apparent implementation of each system | High initial cost across 1,079 C units, include paths, compiler selectors, linker manifests and historical commands. Conditionalized layouts can silently change offsets. Reject until contracts are demonstrated. |
+| Keep the console layouts, add separate platform workflows and extract shared components by evidence | Existing projects and commands keep working. Each domain can advance independently. | Low initial cost. Some tools and declarations remain duplicated. Future extraction needs two independent consumers, ownership and regression evidence. Recommended. |
+| Run generated guest code under a host compatibility layer | Could preserve guest addresses and provide a differential reference before all algorithms are understood | Adds a dispatcher, service emulation, overlay lifetime and asset dependencies. Useful as a comparative experiment. A poor basis for assuming maintainable native source. Defer. |
 
 ## Native PC feasibility
 
