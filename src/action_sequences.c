@@ -1,4 +1,5 @@
 #include "actors.h"
+#include "damage.h"
 
 extern void controller_wait(int), animation_play_phase(u16);
 extern byte *animation_select_stream(u16, short);
@@ -76,13 +77,12 @@ void func_800437D8(void) { sample_action(48, 14, 2, 30); }
 void func_800438D4(void) { sample_action(48, 17, 0, 50); }
 
 extern int player_floor_test(void);
-extern void func_8002E1FC(Controller *, short *);
 extern void actor_install_reaction(int, Controller *);
 extern void func_80058884(void);
 
 void func_80043A20(void)
 {
-    short value = 15;
+    u16 damage = 15;
     func_80032880(g_current_controller->actor);
     animation_select_stream(1, 8);
     animation_play_phase(8);
@@ -92,7 +92,7 @@ void func_80043A20(void)
     func_800556A4();
     if (player_floor_test() == 0x4000) {
         func_80064B98(6, 2, 0, func_80064FA4(), g_player_controller->actor->field78);
-        func_8002E1FC(g_player_controller, &value);
+        controller_apply_damage(g_player_controller, &damage);
         actor_install_reaction((int)func_80058884, g_player_controller);
     }
     controller_wait(40);

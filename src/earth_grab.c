@@ -20,7 +20,7 @@ extern int func_800672B0(void);
 extern int func_80067754(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_80069408(void);
-extern void func_80069730(void);
+extern void earth_player_throw_reaction(void);
 extern int field_800A4C50[];
 extern short field_802C1ACA;
 
@@ -83,8 +83,8 @@ void func_80069A20(void)
                 player_actor->field4C += MIRRORED() ? -0x2AA : 0x2AA;
             if (frame == 44) {
                 g_player_controller->args[6] = 1;
-                g_player_controller->saved_entry = func_80069730;
-                actor_install_reaction((int)func_80069730, g_player_controller);
+                g_player_controller->saved_entry = earth_player_throw_reaction;
+                actor_install_reaction((int)earth_player_throw_reaction, g_player_controller);
             }
         }
         controller_wait(2);

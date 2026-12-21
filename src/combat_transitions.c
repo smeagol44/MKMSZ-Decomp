@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "motion_status.h"
 #include "paired_animation.h"
 extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
@@ -170,12 +171,12 @@ void func_80059BEC(void)
 }
 
 extern void actor_prioritize_current_draw(void);
-extern void func_8002E1FC(Controller *, short *), func_800556A4(void);
+extern void func_800556A4(void);
 extern void func_8005B754(void), actor_flip_facing(byte *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 void func_8005B000(void)
 {
-    short ticks;
+    u16 damage;
     Actor *a = g_current_controller->actor;
     throw_prepare_ground_pair(a);
     player_actor->flags |= 0x80;
@@ -188,15 +189,15 @@ void func_8005B000(void)
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
-    ticks = 15;
-    func_8002E1FC(g_player_controller, &ticks);
+    damage = 15;
+    controller_apply_damage(g_player_controller, &damage);
     func_800556A4();
     animation_play_paired_phase(5);
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
-    ticks = 15;
-    func_8002E1FC(g_player_controller, &ticks);
+    damage = 15;
+    controller_apply_damage(g_player_controller, &damage);
     func_800556A4();
     animation_play_paired_phase(5);
     player_actor->flags &= ~0x80;
@@ -236,14 +237,14 @@ extern void func_8002B74C(void), animation_skip_phase(void);
 
 void func_800405CC(void)
 {
-    short ticks = 30;
+    u16 damage = 30;
     Controller *child;
     int pass, step;
     field_802C194C = g_player_controller;
     pass = 0;
     throw_prepare_ground_pair(g_current_controller->actor);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, 10);
-    func_8002E1FC(g_player_controller, &ticks);
+    controller_apply_damage(g_player_controller, &damage);
     func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x144, 0, func_80064FA4());
     animation_select_stream(1, 0);

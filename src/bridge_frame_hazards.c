@@ -1,4 +1,5 @@
 #include "target_access.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 
@@ -9,7 +10,6 @@ extern u16 field_802F2200;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
-extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void reaction_delayed_stumble(void);
 
 #define CURRENT_TRIGGER scene_trigger[field_802F20EC[i]]
@@ -47,7 +47,7 @@ void bridge_scan_frame_hazards(void)
                 if (right >= x0 && left <= x1 && bottom >= y0 && top <= y1 &&
                     g_player_controller->field654 != 0) {
                     player_actor->render &= 0xFFEF;
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
                     actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                     g_current_controller->args[3] = 8;

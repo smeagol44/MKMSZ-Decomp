@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "scene_trigger.h"
 #include "water_patrol.h"
 
@@ -6,7 +7,6 @@ extern void animation_start_primary(short);
 extern byte field_8009F988[];
 extern int field_802C0FF0;
 extern int func_80015F80(unsigned int);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80034B6C(Actor *, int *);
 extern void func_800510D8(void);
 extern void func_80064C18(int, int, int);
@@ -129,7 +129,7 @@ void water_patrol_contact_hazard(void)
                 engaged = 0;
                 duration = 0;
             }
-            func_8002E1FC(g_player_controller, &damage);
+            controller_apply_damage(g_player_controller, &damage);
             actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
             func_80064C18(0xE7, 0, 0x3F);
             sound = func_80015F80(2) + 0x10D;
@@ -145,7 +145,7 @@ void water_patrol_contact_hazard(void)
         if ((((contact >> 1) & 1) & (duration >= 4)) &&
             ((other->field654 != 0) & (other_delay == 0))) {
             engaged = 0;
-            func_8002E1FC(other, &damage);
+            controller_apply_damage(other, &damage);
             func_80064C18(0xE7, 0, 0x3F);
             sound = func_80015F80(2) + 0x10D;
             func_80064C18(sound, 0, func_80065200(other->actor->x));

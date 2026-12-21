@@ -846,7 +846,7 @@ start	end	unit	name	status	compiler	scope
 800598BC	80059BEC	effect_processes	func_800598BC	match	gcc	global
 80052064	80052278	combat_launches	func_80052064	match	gcc	global
 80052278	8005248C	combat_launches	func_80052278	match	gcc	global
-80069730	80069A20	player_throws	func_80069730	match	gcc	global
+80069730	80069A20	player_throws	earth_player_throw_reaction	match	gcc	global
 8006CD58	8006D004	scene_pushes	func_8006CD58	match	gcc	global
 80057098	800572C4	combat_defeats	func_80057098	match	gcc	global
 8006A594	8006A798	scene_pushes	func_8006A594	match	gcc	global
@@ -1159,7 +1159,7 @@ start	end	unit	name	status	compiler	scope
 802F1AD0	802F1C6C	prison_wp_802f1ad0	prison_blend_trigger_zoom	match	gcc	overlay_prison
 802EE048	802EE25C	prison_wp_802ee048	func_802EE048	match	gcc	overlay_prison
 802EED58	802EEF04	prison_wp_802eed58	func_802EED58	match	gcc	overlay_prison
-8002E1FC	8002E2B8	segment_wp_8002e1fc	func_8002E1FC	match	gcc	global
+8002E1FC	8002E2B8	segment_wp_8002e1fc	controller_apply_damage	match	gcc	global
 8002FF50	80030064	segment_wp_8002ff50	func_8002FF50	match	gcc	global
 80030064	80030178	segment_wp_80030064	func_80030064	match	gcc	global
 8003AD68	8003AE20	segment_wp_8003ad68	func_8003AD68	match	gcc	global
@@ -1185,7 +1185,7 @@ start	end	unit	name	status	compiler	scope
 8006AE4C	8006AFA4	segment_wp_8006ae4c	func_8006AE4C	match	gcc	global
 8006AFA4	8006B118	segment_wp_8006afa4	earth_boss_lift_reaction	match	gcc	global
 8006B118	8006B2BC	segment_wp_8006b118	func_8006B118	match	gcc	global
-8006B2BC	8006B45C	segment_wp_8006b2bc	func_8006B2BC	match	gcc	global
+8006B2BC	8006B45C	segment_wp_8006b2bc	earth_check_throw_window	match	gcc	global
 8006BCD0	8006BE3C	segment_wp_8006bcd0	func_8006BCD0	match	gcc	global
 80049FF4	8004A0AC	segment_wp_80049ff4	func_80049FF4	match	gcc	global
 800466C0	80046834	segment_wp_800466c0	func_800466C0	match	gcc	global
@@ -1712,7 +1712,7 @@ start	end	unit	name	status	compiler	scope
 80035D34	80035F38	life_transition	func_80035D34	match	gcc	global
 8003DB74	8003DE58	rising_strike	func_8003DB74	match	gcc	global
 8000D260	8000D468	frontend_start	func_8000D260	match	gcc	global
-80068DC4	80069164	earth_attack	func_80068DC4	match	gcc	global
+80068DC4	80069164	earth_attack	earth_falling_fragment	match	gcc	global
 80069164	80069408	earth_attack	func_80069164	match	gcc	global
 802F08CC	802F0EBC	fire_omega_802f08cc	fire_cycle_trigger_effects	match	gcc	overlay_fire
 802F4BF8	802F4E2C	wind_push	func_802F4BF8	match	gcc	overlay_wind

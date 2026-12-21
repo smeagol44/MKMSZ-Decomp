@@ -1,10 +1,10 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
 #include "event_region.h"
 extern int field_8009A8DC;
 extern byte field_802C0C80;
-extern int func_8002E1FC(Controller *, u16 *);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_800650EC(int);
@@ -88,7 +88,7 @@ void func_802EF1AC(void)
                 if (!active) {
                     active = i + 1;
                     func_80064C18(0x117, 0, func_800650EC(REGION.x));
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     if (field_8009A8DC || field_802C0C80) {
                         if (!i) g_player_controller->args[6] = (field_80111FF8[regions[0]].x * 256) - 0x6400;
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;

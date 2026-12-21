@@ -1,9 +1,10 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "paired_animation.h"
 
 extern void actor_prioritize_current_draw(void);
 extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
-extern void func_8002E1FC(Controller *, short *), emit_particles_at_owner(void);
+extern void emit_particles_at_owner(void);
 extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern short field_802E83E0;
@@ -137,11 +138,11 @@ void func_8005B618(void)
 
 void func_8005B6BC(void)
 {
-    short ticks = 30;
+    u16 damage = 30;
     Actor *actor = g_current_controller->actor;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x9E666, -0xE199, 0x9666, 0xFFF, -1);
-    func_8002E1FC(g_current_controller, &ticks);
+    controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     g_current_controller->action = 0x304;
@@ -150,14 +151,14 @@ void func_8005B6BC(void)
 
 void func_8005B754(void)
 {
-    short ticks = 15;
+    u16 damage = 15;
     Actor *actor = g_current_controller->actor;
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
-    func_8002E1FC(g_current_controller, &ticks);
+    controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     func_800541D4();
@@ -165,14 +166,14 @@ void func_8005B754(void)
 
 void func_8005B828(void)
 {
-    short ticks = 40;
+    u16 damage = 40;
     Actor *actor = g_current_controller->actor;
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x48000, -0x5A3D7, 0x7851, 0xFFF, -1);
-    func_8002E1FC(g_current_controller, &ticks);
+    controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     func_800541D4();
@@ -180,14 +181,14 @@ void func_8005B828(void)
 
 void func_8005B8FC(void)
 {
-    short ticks = 30;
+    u16 damage = 30;
     Actor *actor = g_current_controller->actor;
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x48000, -0x3C28F, 0x7851, 0xFFF, -1);
-    func_8002E1FC(g_current_controller, &ticks);
+    controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     func_800541D4();
@@ -195,14 +196,14 @@ void func_8005B8FC(void)
 
 void func_8005B9D0(void)
 {
-    short ticks = 40;
+    u16 damage = 40;
     Actor *actor = g_current_controller->actor;
     gameplay_sfx_wrapper(16, 0, func_80064FA4());
     gameplay_sfx_wrapper(35, 0, func_80064FA4());
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x56666, -0x5A3D7, 0x7851, 0xFFF, -1);
-    func_8002E1FC(g_current_controller, &ticks);
+    controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     func_800541D4();

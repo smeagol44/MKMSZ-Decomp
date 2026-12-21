@@ -1,24 +1,27 @@
-#include "actors.h"
+#include "inventory.h"
+#include "paired_animation.h"
+#include "damage.h"
 extern int D_8009F740;
-int func_8002E1FC(Controller *c, u16 *damage)
+int controller_apply_damage(Controller *c, u16 *damage)
 {
     Actor *a = c->actor;
     if (D_8009F740 != 0 && c == g_player_controller)
         *damage = 0;
-    if (c->action == 0x504)
+    if (c->action == ACTION_HELD)
         *damage = 0;
     if (a->flags & 0x800)
         *damage >>= 1;
-    if (c->field6BC & 0x2000)
+    if (c->field6BC & PLAYER_FORMULA)
         *damage >>= 1;
-    if (c->field6BC & 0x4000)
+    if (c->field6BC & PLAYER_SHIELD)
         *damage = 0;
     if (c->actor->field78 == 0x1D)
         *damage = 0;
+    /* Keep the halfword wrap before the signed comparison. */
     c->field654 -= *damage;
     if ((short)c->field654 <= 0) {
         c->field654 = 0;
-        return 0x8000;
+        return DAMAGE_HP_DEPLETED;
     }
-    return 0x4000;
+    return DAMAGE_HP_REMAINING;
 }

@@ -1,4 +1,5 @@
 #include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 typedef struct {
     byte pad[0x2C];
@@ -28,7 +29,6 @@ extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), camera_shake_unit_amplitude(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
@@ -62,7 +62,7 @@ static inline void push_back(Controller *pc, int x)
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
 void func_802EEF04(void)
 {
-    short ticks;
+    u16 damage;
     u32 slot;
     int grabbed = 0;
     u16 hit = 0;
@@ -73,7 +73,7 @@ void func_802EEF04(void)
     Controller *c;
 
     slot = g_current_controller->args[6];
-    ticks = (difficulty + 2) * 4;
+    damage = (difficulty + 2) * 4;
     id = field_802F2448[slot];
     k = field_802F2454[slot];
     field_802F26E8[slot] = 1;
@@ -100,7 +100,7 @@ void func_802EEF04(void)
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
                     mask |= 1 << n;
-                    func_8002E1FC(c, &ticks);
+                    controller_apply_damage(c, &damage);
                     push_back(c, REC.field2C << 8);
                 }
             }
@@ -146,7 +146,7 @@ void func_802EEF04(void)
                 hit = 1;
                 install_action(g_player_controller, func_8005AA00);
             } else if (!grabbed) {
-                func_8002E1FC(g_player_controller, &ticks);
+                controller_apply_damage(g_player_controller, &damage);
                 grabbed = 1;
                 push_back(g_player_controller, REC.field2C << 8);
             }

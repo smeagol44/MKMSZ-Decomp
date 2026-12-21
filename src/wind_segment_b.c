@@ -1,18 +1,18 @@
 #include "action_calls.h"
+#include "damage.h"
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
-extern void func_8002E1FC(Controller *, short *);
 extern void func_800541D4(void);
 extern void func_800556A4(void);
 extern void func_80064D08(int, int, int, signed char);
 
 void overlay_wind_func_802F4194(void)
 {
-    short value;
+    u16 damage;
 
-    value = 0x14;
+    damage = 0x14;
     gameplay_sfx_wrapper(0x1E, 0, (int) func_80064FA4());
     func_80064D08(0xF4, 3, 0, func_80064FA4());
-    func_8002E1FC(g_current_controller, &value);
+    controller_apply_damage(g_current_controller, &damage);
     func_800556A4();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x73333, -0x1E147, 0x6947, 3, 0x1E);
@@ -22,8 +22,8 @@ void overlay_wind_func_802F4194(void)
     func_80064B00(0xA, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x10, 0, (int) func_80064FA4());
     func_800556A4();
-    value = 0xE;
-    func_8002E1FC(g_current_controller, &value);
+    damage = 0xE;
+    controller_apply_damage(g_current_controller, &damage);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x39999, -0x5A3D7, 0x6947, 5, 0x49);
     func_800556A4();
@@ -32,9 +32,9 @@ void overlay_wind_func_802F4194(void)
 
 void overlay_wind_func_802F432C(void)
 {
-    short value;
+    u16 damage;
 
-    value = 0x1E;
+    damage = 0x1E;
     func_80064D08(0xF4, 3, 0, func_80064FA4());
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x2B333, 0xF0A3D, 0x6947, 3, 0x49);
@@ -44,7 +44,7 @@ void overlay_wind_func_802F432C(void)
     gameplay_sfx_wrapper(0x10, 0, (int) func_80064FA4());
     func_80064B00(0xA, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_800556A4();
-    func_8002E1FC(g_current_controller, &value);
+    controller_apply_damage(g_current_controller, &damage);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x2B333, -0x875C2, 0x6947, 5, 0x49);
     func_800556A4();

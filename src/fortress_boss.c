@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "triples.h"
 #include "trigger_switch.h"
 #include "stage_sound.h"
@@ -12,7 +13,6 @@ extern Controller *field_801AE548;
 extern byte field_802C1870[];
 extern Actor *field_802C1900;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_800343E8(void);
 extern void func_80035578(void), func_80035FC0(void), camera_shake_unit_amplitude(void);
 extern void func_8004F034(void), func_80062E08(void);
@@ -66,7 +66,7 @@ static __inline__ int before_last(u32 *p, short frame)
 
 #define STRIKE(type) { \
     int x; \
-    func_8002E1FC(PLAYER, &damage); \
+    controller_apply_damage(PLAYER, &damage); \
     x = BOSS->x; \
     hit = type; \
     PLAYER->saved_entry = func_8004F034; \

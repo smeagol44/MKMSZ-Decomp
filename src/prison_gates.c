@@ -1,4 +1,5 @@
 #include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "stage_sound.h"
 #include "trigger_switch.h"
@@ -11,7 +12,6 @@ extern short field_802C1140;
 extern short field_802F26A0[2], field_802F26A4[2];
 extern short field_802F2712[2], field_802F2714, field_802F2716;
 extern void queue_texture_frame(byte *);
-extern int func_8002E1FC(Controller *, u16 *);
 extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
 extern void func_80064C18(int, int, int);
@@ -139,7 +139,7 @@ void prison_update_gate_panels(void)
                     if (!touching[j]) {
                         touching[j] = i + 1;
                         func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
-                        func_8002E1FC(c, &damage);
+                        controller_apply_damage(c, &damage);
                         /* Stock adds 1000 to the fixed value before shifting again. */
                         if (phase != 1)
                             c->args[6] = ((u32)c->actor->x + 1000) << 8;
@@ -159,7 +159,7 @@ void prison_update_gate_panels(void)
                 if (!playerContact) {
                     func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
                     playerContact = i + 1;
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     if (phase != 1)
                         g_player_controller->args[6] = FIXED(GATE(i).x);
                     else

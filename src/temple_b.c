@@ -1,4 +1,5 @@
 #include "model_grid.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "scene_trigger.h"
 /* Temple overlay functions. Struct views below cover only the observed
@@ -123,7 +124,6 @@ extern byte field_800C2458[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002E1FC(Controller *, short *);
 extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), func_8004E904(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern signed char func_80065200(int), func_800650EC(int);
@@ -162,7 +162,7 @@ static inline void push_back(Controller *pc, int x)
  * delay. Behaviour description is a hypothesis from the observed calls. */
 void func_802EFCC4(void)
 {
-    short ticks = (difficulty + 2) * 4;
+    u16 damage = (difficulty + 2) * 4;
     u32 delay;
     int hits = 0;
     int id = g_current_controller->args[6];
@@ -235,7 +235,7 @@ void func_802EFCC4(void)
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
                     mask |= 1 << n;
-                    func_8002E1FC(c, &ticks);
+                    controller_apply_damage(c, &damage);
                     PUSH_BACK(c);
                 }
             }
@@ -276,7 +276,7 @@ void func_802EFCC4(void)
                     install_action(g_player_controller, func_80036824);
                     pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 } else if (!grabbed) {
-                    func_8002E1FC(g_player_controller, &ticks);
+                    controller_apply_damage(g_player_controller, &damage);
                     grabbed = 1;
                     PUSH_BACK(g_player_controller);
                 }

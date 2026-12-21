@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 typedef struct {
     byte pad[0x44];
     int field44;
@@ -7,13 +8,13 @@ extern BridgeView *field_801AE460;
 extern byte field_800A132A;
 extern int bridge_802F2214, bridge_802F2138;
 extern int func_800672B0(void), func_802F1664(int *, int);
-extern void func_80067CD0(int, int), func_8002E1FC(Controller *, short *), reaction_uppercut_launch(void);
+extern void func_80067CD0(int, int), reaction_uppercut_launch(void);
 void func_802F1270(void)
 {
-    short value;
+    u16 damage;
     int triggered = 0, frame;
     u32 *stream, word;
-    value = 16;
+    damage = 16;
     func_80067CD0(bridge_802F2214, 5);
     stream = (u32 *)g_current_controller->stream;
     field_801AE460->field44 = 0;
@@ -21,7 +22,7 @@ void func_802F1270(void)
         frame = func_800672B0();
         if (((!triggered) & (frame >= 5)) && frame < 9 &&
             func_802F1664(&bridge_802F2138, 0) == 0x8000) {
-            func_8002E1FC(g_player_controller, &value);
+            controller_apply_damage(g_player_controller, &damage);
             field_800A132A = 1;
             triggered = 1;
             actor_install_reaction((int)reaction_uppercut_launch, g_player_controller);

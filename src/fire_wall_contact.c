@@ -1,9 +1,9 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "fire_wall.h"
 #include "target_access.h"
 
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
-extern int func_8002E1FC(Controller *, u16 *);
 extern void reaction_delayed_stumble(void), reaction_airborne_launch(void);
 extern void func_80064C18(int, int, int);
 
@@ -14,11 +14,11 @@ extern void func_80064C18(int, int, int);
 #define WALL_HIT(reaction) { \
     if (box_left + 24 < WALL.x) { \
         other->actor->render &= ~0x10; \
-        func_8002E1FC(other, &damage); \
+        controller_apply_damage(other, &damage); \
         actor_install_reaction((int)reaction, other); \
     } else { \
         other->actor->render |= 0x10; \
-        func_8002E1FC(other, &damage); \
+        controller_apply_damage(other, &damage); \
         actor_install_reaction((int)reaction, other); \
     } \
 }

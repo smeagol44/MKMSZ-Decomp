@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 
 typedef struct {
     byte pad[0x44];
@@ -20,7 +21,6 @@ extern void func_8006E82C(void), func_8006EA34(void), func_8006EB8C(void), func_
 
 extern int field_800A4D98[];
 extern void D_8004F468(void), func_8004F7F8(void);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_800672B0(void), func_80067754(void), func_8006C954(int *, short);
 
 /* Phase 2 selects the alternate frame step. The repeated frame check is in stock. */
@@ -49,7 +49,7 @@ void func_8006E82C(void)
                 g_player_controller->args[6] = field_802C1900->x;
                 if (g_player_controller->field6B2) {
                     damage = 16;
-                    func_8002E1FC(g_player_controller, &damage);
+                    controller_apply_damage(g_player_controller, &damage);
                     triggered = 1;
                     g_player_controller->args[7] = 1;
                     g_player_controller->saved_entry = D_8004F468;
@@ -59,7 +59,7 @@ void func_8006E82C(void)
                         triggered = 1;
                         phase = 1;
                         damage = 25;
-                        func_8002E1FC(g_player_controller, &damage);
+                        controller_apply_damage(g_player_controller, &damage);
                     }
                     g_player_controller->args[7] = frame;
                     g_player_controller->saved_entry = func_8004F7F8;

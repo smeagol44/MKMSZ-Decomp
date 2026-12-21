@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "stage_sound.h"
 #include "fire_wall.h"
 #include "target_access.h"
@@ -6,7 +7,6 @@
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
-extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void reaction_delayed_stumble(void);
 extern void reaction_airborne_launch(void);
 extern byte field_800C2458[];
@@ -17,12 +17,12 @@ extern byte field_800C2458[];
 #define PLAYER_HIT(target) \
     if ((box_left + 0x18) < WALL.x) { \
         player_actor->render &= 0xFFEF; \
-        func_8002E1FC(g_player_controller, &damage); \
+        controller_apply_damage(g_player_controller, &damage); \
         actor_set_input_map(g_player_controller->actor, (int) field_8009F988); \
         actor_install_reaction((int)target, g_player_controller); \
     } else { \
         player_actor->render |= 0x10; \
-        func_8002E1FC(g_player_controller, &damage); \
+        controller_apply_damage(g_player_controller, &damage); \
         actor_set_input_map(g_player_controller->actor, (int) field_8009F988); \
         actor_install_reaction((int)target, g_player_controller); \
     }

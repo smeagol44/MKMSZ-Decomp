@@ -15,7 +15,7 @@ extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
 extern int func_800665D0(short *, int, int, int, int);
 extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
-extern void func_8006B2BC(void), func_8006B45C(void);
+extern void earth_check_throw_window(void), func_8006B45C(void);
 
 #define SOUND() \
     sound = func_80016008(500) == 0x8000 ? 3 : 4; \
@@ -33,7 +33,7 @@ extern void func_8006B2BC(void), func_8006B45C(void);
     if (field_800C11CC->action == 0x700) { \
         SOUND(); \
         if (field_8010BCA0->frame == 5) \
-            install_action(field_800C11CC, func_8006B2BC); \
+            install_action(field_800C11CC, earth_check_throw_window); \
         break; \
     }
 

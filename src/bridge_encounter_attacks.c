@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 
 typedef struct { byte pad[0x2C]; int x, y; byte pad34[0x10]; int frame; } Pose;
 extern Controller *field_800C11DC;
@@ -18,7 +19,6 @@ extern struct {
     short field52[2];
 } bridge_802F1E40;
 extern int sfx_descriptor_status(int);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80015F80(unsigned int);
 extern void func_8004FD64(void), func_80053410(void);
 extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
@@ -124,7 +124,7 @@ void func_8006EB8C(void)
                     damage = 3;
                 else
                     damage = 5;
-                func_8002E1FC(g_player_controller, &damage);
+                controller_apply_damage(g_player_controller, &damage);
                 if (field_802C1900->x > player_actor->x)
                     g_player_controller->args[6] = -2;
                 else
@@ -175,7 +175,7 @@ void func_8006EEEC(void)
             if (g_player_controller->field654 && !(hits++ & 1)) {
                 HEIGHT(bridge_802F2204);
                 damage = (g_player_controller->action & 0xFFFE) == 0x700 ? 3 : 5;
-                if ((func_8002E1FC(g_player_controller, &damage) & 0xFFFF) == 0x8000)
+                if ((controller_apply_damage(g_player_controller, &damage) & 0xFFFF) == 0x8000)
                     install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action);
                 controller_clone_alloc(0x15, bridge_802F0D08);
             }

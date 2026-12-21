@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "stage_sound.h"
 
 typedef struct { byte pad[0x44]; int frame; } Pose;
@@ -22,7 +23,6 @@ extern short field_800ED938;
 extern int actor_top_fixed(Actor *a);
 extern int func_80015F80(unsigned int n);
 extern int func_80015FD8(int limit);
-extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_80053988(void);
 extern void func_80057980(void);
 extern int func_8005F368(int index, byte *source, int x, int y, int layer, int flags);
@@ -32,7 +32,7 @@ extern void palette_release(short id);
 extern byte *pickup_resources;
 extern void texture_release(int id);
 
-void func_80068DC4(void)
+void earth_falling_fragment(void)
 {
     u16 damage;
     short hit = 0;
@@ -63,7 +63,7 @@ void func_80068DC4(void)
                 damage = (difficulty + 2) * 2;
             }
             /* 8002E1FC may change the halfword before the comparison. */
-            func_8002E1FC(g_player_controller, &damage);
+            controller_apply_damage(g_player_controller, &damage);
             if (g_player_controller->field6B2) {
                 player_actor->phase += 0x2D1EB;
                 func_80064C18(0x11, 0, func_80064FA4());
@@ -116,7 +116,7 @@ void func_80069164(void)
             sfx_play_tagged(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
             if (!overlay_target_802EF288() && view_scale == 0x200) {
                 for (i = 0; i < 15; i++)
-                    controller_clone_alloc(0x15, func_80068DC4);
+                    controller_clone_alloc(0x15, earth_falling_fragment);
             }
             g_current_controller->args[6] = 6;
             controller_clone_alloc(0x15, func_8006BCD0);

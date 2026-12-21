@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 typedef struct {
     byte pad[0x44];
     int field44;
@@ -9,13 +10,13 @@ extern int field_802C1AB8;
 extern byte D_800A4DC8[];
 extern void D_8004F468(void);
 extern int func_800672B0(void), func_8006C954(byte *, int);
-extern void func_80067CD0(int, int), func_8002E1FC(Controller *, short *);
+extern void func_80067CD0(int, int);
 void func_8006EA34(void)
 {
-    short value;
+    u16 damage;
     int triggered = 0, frame;
     u32 *stream, word;
-    value = 16;
+    damage = 16;
     func_80067CD0(field_802C1AB8, 12);
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->field44 = 0;
@@ -23,7 +24,7 @@ void func_8006EA34(void)
         frame = func_800672B0();
         if (((!triggered) & (frame >= 12)) && frame < 17 &&
             func_8006C954(frame == 12 ? D_800A4DC8 : D_800A4DC8 + 0x18, 0) == 0x8000) {
-            func_8002E1FC(g_player_controller, &value);
+            controller_apply_damage(g_player_controller, &damage);
             triggered = 1;
             g_player_controller->args[6] = field_802C1900->x;
             g_player_controller->args[7] = 1;

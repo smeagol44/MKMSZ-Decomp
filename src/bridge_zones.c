@@ -1,4 +1,5 @@
 #include "target_access.h"
+#include "damage.h"
 #include "action_calls.h"
 #include "trigger_switch.h"
 
@@ -6,7 +7,6 @@ extern Trigger *scene_trigger;
 extern int actor_bottom_fixed(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern byte field_8009F988[];
-extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void reaction_delayed_stumble(void);
 
 extern short field_802F20D8[];
@@ -51,7 +51,7 @@ void bridge_scan_contact_zones(void)
             __asm__("" : "=r"(result) : "0"(result));
             if (!result) {
                 player_actor->render &= 0xFFEF;
-                func_8002E1FC(g_player_controller, &damage);
+                controller_apply_damage(g_player_controller, &damage);
                 actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
                 actor_install_reaction((int)reaction_delayed_stumble, g_player_controller);
                 g_current_controller->args[3] = 8;
@@ -89,7 +89,7 @@ void bridge_scan_contact_zones(void)
                 __asm__("" : "=r"(result) : "0"(result));
                 if (!result) {
                     target->actor->render &= 0xFFEF;
-                    func_8002E1FC(target, &damage);
+                    controller_apply_damage(target, &damage);
                     actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
                     actor_install_reaction((int)reaction_grid_launch, target);
                     g_current_controller->args[3] = 8;

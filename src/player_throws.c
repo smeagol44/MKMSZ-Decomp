@@ -1,16 +1,17 @@
 #include "action_calls.h"
+#include "damage.h"
 extern Actor *field_802C1900;
-extern void func_8002E1FC(Controller *, short *), camera_shake_unit_amplitude(void), func_80054218(int);
+extern void camera_shake_unit_amplitude(void), func_80054218(int);
 extern void func_800579D4(void), func_80069434(void), func_800695AC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
 /* The player is pushed away from the actor in field_802C1900 and back. */
-void func_80069730(void)
+void earth_player_throw_reaction(void)
 {
-    short mode;
+    u16 damage;
     if (g_player_controller->args[6]) {
         u16 render = player_actor->render;
-        mode = 0x32;
+        damage = 0x32;
         player_actor->field54 = 0;
         player_actor->field4C = 0;
         if (render & 0x20) player_actor->render = render ^ 0x30;
@@ -19,7 +20,7 @@ void func_80069730(void)
         else
             player_actor->fieldEC = 0;
     } else {
-        mode = 0x19;
+        damage = 0x19;
         gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
         func_800579D4();
         animation_select_stream(0, 0x2F);
@@ -29,11 +30,11 @@ void func_80069730(void)
                                    field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 13, 0xB47AE, 0x7851, 2, -1);
-    if (mode == 0x19) {
+    if ((short)damage == 0x19) {
         animation_select_stream(1, 8);
         animation_advance((byte *)g_current_controller->actor);
     }
-    func_8002E1FC(g_player_controller, &mode);
+    controller_apply_damage(g_player_controller, &damage);
     func_800579D4();
     gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
     g_current_controller->actor = (Actor *)1;

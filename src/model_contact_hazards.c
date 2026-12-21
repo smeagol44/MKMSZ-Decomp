@@ -1,4 +1,5 @@
 #include "action_calls.h"
+#include "damage.h"
 #include "stage_sound.h"
 #include "scene_playback.h"
 #include "target_access.h"
@@ -6,7 +7,6 @@
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
 extern int func_80015F80(unsigned int n);
-extern int func_8002E1FC(Controller *c, u16 *damage);
 extern void func_8003B150(void), func_8004EB70(void);
 extern signed char func_800650EC(int x);
 extern int sfx_descriptor_level(int slot);
@@ -102,7 +102,7 @@ void run_model_contact_hazards(void)
                         install_action(player, func_8003B150);
                     } else {
                         int x;
-                        func_8002E1FC(g_player_controller, &damage);
+                        controller_apply_damage(g_player_controller, &damage);
                         x = X(id);
                         g_player_controller->saved_entry = func_8004EB70;
                         g_player_controller->args[6] = (u32)x << 8;

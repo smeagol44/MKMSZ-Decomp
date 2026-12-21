@@ -1,4 +1,5 @@
 #include "stage_sound.h"
+#include "damage.h"
 #include "resource_calls.h"
 #include "stage_path.h"
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
@@ -82,7 +83,6 @@ extern short g_stage_selector;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int func_80015F80(int);
-extern int func_8002E1FC(Controller *, u16 *);
 extern int func_80034B6C(Actor *, Box *);
 extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
@@ -435,7 +435,7 @@ void func_802F08EC(void)
         box->field10 = 0x40;
         box->x += 0xE;
         if (g_stage_selector < 5 && func_80034B6C(player_actor, box) && box->x < limit) {
-            func_8002E1FC(g_player_controller, &damage);
+            controller_apply_damage(g_player_controller, &damage);
             field_800A132A = 1;
             g_player_controller->saved_entry = reaction_grid_launch;
             actor_install_reaction((int)reaction_uppercut_launch, g_player_controller);
