@@ -1,7 +1,8 @@
 """Replay move recognition and both cold contact requests in partial stock scenes.
 
 The environment, XP and pad samples are inputs. No writes to the command
-history after initialization, forced actions, positions or artificial slots.
+history after initialization or forced actions. Only the separate reaction
+test uses injected positions and a direct strike call.
 See docs/omega12-contact.md for the omitted stage and hardware services.
 """
 from argparse import ArgumentParser
@@ -15,8 +16,8 @@ from engine_contracts import (
 )
 from layout import read_rom, require
 from trace_fire_freeze import (
-    CLONE, CORE, EMITTER, FREEZE, PARTICLE, PLAYER, PLAYER_ACTOR, STUBS,
-    comparison, count_reachable, motion, setup_fire, x_position,
+    CLONE, CORE, DISPATCH, EMITTER, EXTRA, FREEZE, PARTICLE, PLAYER, PLAYER_ACTOR, STUBS,
+    comparison, count_reachable, motion, pair, place, setup_fire, x_position,
 )
 
 XP, INSTALL, EXIT = 0x8011200C, 0x80032CD4, 0x80028564
@@ -151,7 +152,77 @@ def run(rom, stage, walk, high, xp, draft=None):
     return requests, events, peak, p.get(XP), pending, live
 
 
+def fire_reaction(rom, draft):
+    """A stock kind-12 descriptor in a controlled non-query encounter."""
+    p, _, player, hero, boss, rival = pair(rom, draft)
+    p.put(CURRENT, boss)
+    place(p, rival, boss, 5)
+    table = p.get(0x800AF340 + 4 * p.get(rival + 0x78, 2))
+    strike = p.get(table + 12 * 4)
+    require(strike == 0x800B0090 and p.get(strike + 8, 2) == 0x2915 and
+            p.get(0x800A1190 + 4 * 0x29) == 0x80058A3C, "Fire strike")
+    require(p.get(player + 0x654, 2) == 166 and
+            p.run(CORE, args=(strike, 0), count=120000)[0] == 0x8000, "real strike")
+    require(p.get(player + 0x654, 2) == 126 and p.get(player + 0x63C) == rival and
+            p.get(player + 8) == p.get(player + 0x6F0) == 0x80058A3C, "reaction install")
+    # Park the attacker only after collision, for one scheduler pass.
+    p.put(boss + 0x6DA, 5000, 2)
+    events = []
+
+    def observe(_, pc, *_args):
+        node = p.get(CURRENT)
+        if pc == 0x8003FD30:
+            require(p.get(node + 0x680) == 7 and p.get(node + 0x684) == player, "live emitter")
+        elif pc != PARTICLE:
+            require(node == player, "reaction owner")
+        events.append(pc)
+
+    route = [0x80058A3C, 0x800321D0, 0x8003FD30, PARTICLE]
+    for pc in route:
+        p.cpu.hook_add(UC_HOOK_CODE, observe, begin=pc, end=pc)
+    p.put(EXTRA, 2, 2)
+    p.run(DISPATCH, stubs=SERVICES, count=300000)
+    require(events == route, ("reaction events", events))
+
+
+def clone_command(rom, last_use):
+    p, player, hero = scene(rom, 5, 3350, None)
+    p.put(0x800B7580, 400)  # clock reaches 383 on the LP pass
+    p.put(0x80111FD4, last_use)
+    events = []
+
+    def observe(_, pc, *_args):
+        if pc == 0x80059690:
+            require(p.reg(ARGS[0]) == 4 and p.get(0x800A14E0 + 4 * 4) == 0x80059750, "selector")
+        if pc == 0x80059750:
+            require(p.get(CURRENT) == player and p.get(player + 0x6F0) == pc, "clone owner")
+        if pc == 0x800598BC:
+            child = p.get(CURRENT)
+            require(p.get(child + 0x6D8, 2) == 0x204 and
+                    all(p.get(child + i) == p.get(player + i) for i in (0x63C, 0x640)), "links")
+        events.append(pc)
+
+    route = [0x8004A22C, 0x8003CF8C, 0x80059690, 0x80059750, 0x800598BC]
+    for pc in route:
+        p.cpu.hook_add(UC_HOOK_CODE, observe, begin=pc, end=pc)
+    for sample in [0] * 6 + [0x4000, 0x8000, 0x8040]:
+        for _ in range(2):
+            p.run(0x80015950, stubs={0x800707B4: sample})
+        p.run(0x800130F0, 0x80014220, count=600000, stubs=SERVICES)
+        motion(p, hero)
+    accept = 383 - last_use >= 320
+    require(p.get(0x802C0CE8) == 383 and p.get(0x80111FD4) == (383 if accept else last_use) and
+            p.get(player + 0x656, 2) == (70 if accept else 166), "cooldown")
+    require(events == (route if accept else route[:1]), ("clone events", events))
+
+
 def verify(rom, draft):
+    fire_reaction(rom, None)
+    if draft:
+        fire_reaction(rom, draft)
+    for last_use in (63, 64):
+        clone_command(rom, last_use)
+    print("PASS: Fire strike 12 to reaction 29 hex, Ice Clone at 319 and 320 ticks")
     for stage, walk, high, xp in ((5, 35, False, 20000), (5, 70, False, 20000),
                                   (5, 0, True, 20000), (7, 0, True, 20000), (7, 0, True, 3350)):
         result = run(rom, stage, walk, high, xp)

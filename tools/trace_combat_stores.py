@@ -45,13 +45,15 @@ def check(p, start, stubs, requests, stores, protected):
         calls.append((p.reg(ARGS[0]), p.reg(ARGS[1]), p.get(FREE_CONTROLLER)))
 
     def write(_, access, address, size, value, data):
-        # Ignore the allocator's own stores. It never writes these payloads.
-        if any(phys(base) + 0x63C <= phys(address) < phys(base) + 0x6A0
-               for base in (0, POOL, POOL + STRIDE)):
-            writes.append((p.reg(UC_MIPS_REG_PC), phys(address), size, value & MASK))
+        writes.append((p.reg(UC_MIPS_REG_PC), phys(address), size, value & MASK))
 
     p.cpu.hook_add(UC_HOOK_CODE, allocate, begin=CLONE + 4, end=CLONE + 4)
-    p.cpu.hook_add(UC_HOOK_MEM_WRITE, write)
+    # Only hook payload writes. A Unicorn MIPS store hook in a delay
+    # slot can cause the next PC hook to run twice. Count outgoing calls
+    # at their branch sites. Both immediate targets below start with a
+    # LUI into a caller-saved register, discarded by the modeled helper.
+    for base in (0, POOL, POOL + STRIDE):
+        p.cpu.hook_add(UC_HOOK_MEM_WRITE, write, begin=phys(base) + 0x63C, end=phys(base) + 0x69F)
     if protected:
         p.cpu.mem_protect(0, 0x1000, UC_PROT_READ | UC_PROT_EXEC)
         stop = next(i for i, (_, a, _) in enumerate(stores) if a < 0x1000)
@@ -129,12 +131,62 @@ def shot(rom, choice, kind, second, slots, protected):
         require(p.get(OBJECT + 0x8C, 2) == (0x150 if protected else 0x50), "post-store flags")
 
 
+def reaction(rom, player, slots, protected):
+    p = world(rom, slots)
+    owner = PARENT if player else STATE
+    p.put(PLAYER, owner)
+    p.put(PARENT + 0x63C, OBJECT + 0x200)
+    p.put(OBJECT + 0x78, 4, 2)
+    p.put(OBJECT + 0x278, 12, 2)
+    base = POOL if slots else 0
+    calls = []
+    stubs = dict.fromkeys((0x80064FA4, 0x80064B98, 0x80053028, 0x800556A4, 0x80064C18,
+                           0x80001F8C, 0x800321D0, 0x80064D78, 0x80054158), 0)
+    for pc in (0x80058A44, 0x80058A78, 0x80058AE8, 0x80058B40):
+        p.cpu.hook_add(UC_HOOK_CODE, lambda _, a, *_args: calls.append(a), begin=pc, end=pc)
+    check(p, 0x80058A3C, stubs, [(0x100, 0x8003FD30, base)],
+          [(0x80058AE4, base + 0x680, 7), (0x80058AEC, base + 0x684, owner)], protected)
+    expected = [0x80058A44, 0x80058A78]
+    if not protected:
+        expected += [0x80058AE8] + ([0x80058B40] if player else [])
+    require(calls == expected, "reaction services")
+
+
+def ice_clone(rom, facing, slots, protected):
+    p = world(rom, slots)
+    p.put(PLAYER, PARENT)
+    p.put(0x802E73DC, OBJECT)
+    p.put(OBJECT + 0x8C, facing, 2)
+    p.put(PARENT + 0x63C, OBJECT + 0x200)
+    p.put(PARENT + 0x640, STATE)
+    p.put(PARENT + 0x6E4, OBJECT + 0x400)
+    p.put(0x802C0CE8, 0x1234)
+    base = POOL if slots else 0
+    stubs = dict.fromkeys((0x8002B74C, 0x8002FE54, 0x800321D0, 0x80031EF0, 0x800304C0,
+                           WAIT, 0x800328FC), 0)
+    calls = []
+    for pc in (0x800597F0, 0x80059888):
+        p.cpu.hook_add(UC_HOOK_CODE, lambda _, a, *_args: calls.append(a), begin=pc, end=pc)
+    check(p, 0x80059750, stubs, [(0x204, 0x800598BC, base)],
+          [(0x800597E0, base + 0x63C, OBJECT + 0x200), (0x800597F4, base + 0x640, STATE)], protected)
+    require(p.get(0x80111FD4) == 0x1234 and p.get(0x802E7DFC) == 0x8009F988 and
+            p.get(PARENT + 0x6AA, 2) == (0x202 if protected else 0x304), "clone state")
+    require(calls == ([] if protected else [0x800597F0, 0x80059888]), "animation")
+    if not protected:
+        require(p.get(OBJECT + 0x14) == ((0x64CCC if facing else -0x64CCC) & MASK), "retreat")
+
+
 def verify(rom):
     for choice in range(5):
         for slots, protected in CASES:
             for kind in range(21, 25):
                 shot(rom, choice, kind, False, slots, protected)
             shot(rom, choice, 24, True, slots, protected)
+    for slots, protected in CASES:
+        for player in (False, True):
+            reaction(rom, player, slots, protected)
+            ice_clone(rom, int(player) * 16, slots, protected)
+    print("PASS: 12 reaction and Ice Clone fixtures including delay-slot stores")
     print("PASS: five shot wrappers, four rows, conditional second request, 75 fixtures")
 
 

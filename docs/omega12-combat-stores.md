@@ -36,3 +36,44 @@ when exercising this site. No general success or gameplay exhaustion
 assumption is required. Both allocation results are dead after these
 payloads. The [flight child](omega-armed-projectile.md) owns subsequent
 projectile behavior.
+
+## Two dispatch-table entries
+
+[The command probe](../tools/trace_contact_commands.py) resolves two
+pointer-only entries from the intake census. It runs each table reader
+and observes the transfer. Neither extent has shared words or an open
+edge. Both bodies are 364 bytes, ending at the next maintained entry.
+
+* **Global 80058A3C.** [XI's reverse query](omega11-collision.md) used
+  synthetic dimensions. Here the stock type-12 actor's strike table at
+  800AFFE0 has slot 12 pointing at 800B0090. Its reaction pair is 2915
+  hex. At the controlled placement X 0 and 5, a non-query call to
+  8002BADC takes the unblocked path. Player HP falls from 166 to 126.
+  The high byte indexes 800A1190, selecting the pointer at 800A1234.
+  The player receives this entry at +8 and +6F0. On dispatch it launches
+  **seven** attempts using the live owner at 8003FD30. This is a third
+  cold encounter effect, distinct from XI's two snapshot counts. The test
+  follows the first particle only. It supplies the strike call and relative
+  positions and parks the attacker for that dispatch. Actual AI selection,
+  controller availability and long-term owner lifetime remain open.
+* **Global 80059750.** The LP record at 800B0F0C matches Down, Back,
+  Back + LP in the stock command path. Clock 383 and previous stamp
+  64 fail the elapsed-time test. Stamp 63 accepts, charges 96 of 166
+  meter and reaches 8003CF8C. Its selector 4 enters 80059690, reading
+  800A14F0 and restarting at 80059750. This action updates the stamp
+  and passes target links to the class 0x204 child. The velocity argument
+  13 to 800321D0 leaves the facing-dependent retreat speed in place.
+  The child is observed entering 800598BC. Its complete lifetime is
+  outside this test. The initial clock, XP and previous stamp are inputs.
+
+The [store probe](../tools/trace_combat_stores.py) adds twelve controlled
+cases for these routines. The first stores are +680 at 80058AE4 and +63C
+at 800597E0. The second stores are in the call delay slots at 80058AEC
+and 800597F4. Making those slots volatile moves the writes before the
+calls and adds a nop. The target-specific delay-slot form is confined to
+those sites. The tests cover both input facings, the player identity
+branch and both outcomes for low memory. In Unicorn a write hook on a
+delay slot can repeat the next PC hook. Narrow the watch to the payload
+and count calls at the issuing instructions. The following stubs begin
+with writes to disposable caller-saved registers. The full command test
+runs independently without these write hooks.
