@@ -263,3 +263,71 @@ python3 tools/trace_earth_lift.py "$ROM"
 python3 tools/workbench.py --rom "$ROM" check overlay_earth 802EF3F0 802EFBE4 \
     experiments/omega13/overlay_earth_802EF3F0.c
 ```
+
+## A live list and an empty cache can coexist
+
+[The stage probe](../tools/trace_stage_handoff.py) follows the resident
+scheduler, mapped transition and loader dispatch to the **next entry**.
+It checks Temple through Bridge in stage ID order 0 → 1 → 3 → 2 → 5 →
+4 → 8 → 9 → 11. These are eight separate initialized fixtures. The last
+seven start transition with two other controllers and a nonzero fade
+request. Input, control reset, audio and display calls are substituted.
+A class 0x101 fade is requested after a 30-tick wait. The code polls
+the class, regardless of the result of the request. It then sanitizes
+inventory and publishes the negative mapped ID. The dispatcher normalizes
+the ID before selecting the loader.
+
+Temple starts instead at the real watcher with synthetic position inside
+two decoded triggers and action 0x308. Its controller launches transition
+without releasing its actor. At the first dispatcher boundary no player
+pointer remains, but the active actor still matches the inherited slot.
+At the next loader the cached palette source and reference count are
+zero while the actor is still listed and both resource slots are busy.
+There is no inference about survival **through** that loader or about
+normal play. Controller removal, actor removal, cache reset and backing
+slot release are four separate events.
+
+[Brightness](../src/draw_brightness.h) links the 0x101 waits to
+[vertex scaling](../src/segment_wp_8001d754.c) via the first halfword.
+The setter and both fade pairs traverse 577 entries. Each complete pass
+waits two ticks. A terminal value ends the process immediately even in
+the middle of the table. Only stage fade-in clears the table first.
+Injected panel values 1 and 127 respectively became 65529 and 135 on
+decreasing and increasing passes. Neither direction clamps. The tests
+check both outside guards. The other 576 elements have no inferred
+screen layout.
+
+### Three further exact trials withheld
+
+[Actor pressure checks](../tools/trace_stage_actor_holds.py) use original
+code with synthetic pools and controlled calls. They isolate the release
+logic from world motion. In the two Earth monk children the controller
+inherits an actor and a link to its parent. Construction replaces the
+actor slot. With no free actor the slot becomes zero, and cleanup still
+reads through it at 802ED2FC or 802ED73C. With reads allowed and the
+parent's live resource IDs deliberately planted at low address 0x9C,
+the child frees the parent's slots instead of its own. With a valid
+actor, the effect also avoids unlinking a successor when its parent link
+has already been cleared. The probe models the replacement stores at a
+wait. It does not claim a real timing window for the injected failure.
+
+Temple 802EF6DC would store through zero at 802EF768 and proceed to
+list insertion with a zero actor. On successful construction, leaving
+the watcher triggers direct palette free followed by reference release.
+A synthetic second holder keeps a cached reference while the backing
+slot becomes free. Acquiring for a different source can reuse the slot
+and count that residual reference. This differs from the transition
+case above. Neither pressure nor an extra holder has been demonstrated
+during ordinary play. These trials add **zero** coverage.
+
+```sh
+python3 tools/trace_stage_actor_holds.py "$ROM"
+python3 tools/trace_stage_handoff.py "$ROM"
+d=experiments/omega13
+python3 tools/workbench.py --rom "$ROM" check overlay_earth 802ED05C 802ED364 \
+    "$d/overlay_earth_802ED05C.c" --ld "$d/earth_monk.ld"
+python3 tools/workbench.py --rom "$ROM" check overlay_earth 802ED364 802ED7A4 \
+    "$d/overlay_earth_802ED364.c" --ld "$d/earth_monk.ld"
+python3 tools/workbench.py --rom "$ROM" check overlay_temple 802EF6DC 802EF890 \
+    "$d/overlay_temple_802EF6DC.c"
+```
