@@ -173,7 +173,7 @@ extern Strike **field_800AF340[];
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);                                  \
     child->field680 = count;                                                                           \
     child->field684 = target;                                                                          \
-    *(int *)child->pad688 = -0x3C00
+    child->field688 = -0x3C00
 
 int func_8002BADC(Strike *hit, u16 query)
 {
