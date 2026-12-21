@@ -83,3 +83,90 @@ python3 tools/trace_burst_contracts.py "$ROM"
 python3 tools/trace_burst_lifetime.py "$ROM"
 python3 tools/trial.py "$ROM" contact_burst segment_wp_8006085c segment_wp_800566ac uppercut_particles hit_reactions segment_wp_8004f280 bridge_frame_hazards bridge_zones contact_reactions earth_crush earth_floor_drop earth_platform prison_b temple_b wind_c
 ```
+
+## From partner handoff to projectile and model
+
+[Four more processes](../src/impact_projectiles.c) add 2,736 bytes.
+All use the per-kind table at 800AF340 identified in the
+[Wiki](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md).
+Their arguments to 8002BA04 select records by word index. A low-half
+result of 0x8000 takes the contact branch. This supplies no proof of
+the collision implementation. The model path extends the
+[previous XZ and XY tests](omega12-models.md).
+
+| Entry and strike index | Request PC | X, Y, Z store PCs | Following call with Z in its slot |
+|---|---|---|---|
+| 80045774, 19 | 80045968 | 8004598C, 80045990, 80045998 | 80030378 |
+| 80045C10, 20 then 21 then 22 | 80045CF0 | 80045D1C, 80045D20, 80045D28 | 80064FA4 |
+| 800476C0, 16 | 800478B0 | 800478D0, 800478D4, 800478DC | 80064FA4 |
+| 80048228, 12 | 8004848C | 800484B8, 800484BC, 800484C4 | 8002830C |
+
+At each site the class 0x100 clone result supplies the base. The parent
+reloads all three words from 80111DB8, 802E7E08 and 802C0FA4 before
+writing offsets +6F4, +6F8 and +6FC. Interleaving each load with a
+volatile store disturbed this schedule. Keeping separate local snapshots
+preserved it. Only the last store uses the delay-slot spelling. No
+subsequent parent operation reads through the result. In particular
+the second clone at 800484C0 takes its arguments from the current
+controller independently of the preceding clone result.
+
+[The probe](../tools/trace_projectile_transfer.py) runs each issuing
+process through texture release, actor removal and controller exit on
+success and with an empty free list and writable low page. With a
+protected page and no spare slot, each first word store faults before
+those releases. The cases check instruction, base, width, value and order
+in both facing directions. Healthy cases deny guest data access to the
+entire low page. The tests use file 93 with kind 27 and file 96 with
+kind 29, synthetic stage and actor state, and a supplied floor record.
+They substitute audio, contact and view-exit results. The scheduler,
+attachment and projectile constructors, animations, floor search, child
+models and resource calls are original. There is no world integration
+or hardware reachability claim.
+
+- **Transfer.** 80045BC8–80045BD0 loads the address 80045774 into a1
+  for 80032CD4. This is an entry even without a direct call or a clone
+  to that address. The replay runs 80045A0C from entry. The first child
+  (800456C8) publishes the new actor to owner +648 and stores the
+  controller and texture in actor +04 and +102. After seven paired steps,
+  the owner clears +648 and restarts the child instead of freeing it.
+  The restarted process uses the surviving texture after unlinking its
+  actor, with no intervening allocation. In the fixture that handoff is
+  on pass 30. The new child entry is independently bounded by the
+  preceding constructor return and the next called entry 80045A0C.
+  80045A0C itself still needs the child publication after a wait, like
+  [the two Omega XII holds](omega12-contacts.md).
+- **Timing.** The other entries are process requests at 80045EC0,
+  80047A58 and 800485AC, ending at the separately matched launchers
+  80045E88, 8004796C and 8004851C. On forty forced misses 80045C10
+  checks indices 20, 21 and then 22 thirty-eight times. On a hit it
+  aligns player X and advances for another 52 ticks. The descending
+  projectile uses 8004B71C with width 48. A miss still reads a word at
+  table minus 0xB4 at 80047734. With an earlier synthetic word of
+  0x300 it can finish on the next pass. Blocking that page faults before
+  construction. [Omega II](omega2-combat.md#shinnok-action-loop) explains
+  possible real locations of this word for the related 80048D90.
+- **Two kinds of reuse.** 80048228 asks for the color process first and
+  the trail second. Insertion at the head of the suffix reverses their
+  order. With a first-test hit the projectile releases its texture and
+  actor, then exits on pass 13. Still on pass 13, 8004817C inherits the
+  returned actor and reads its kind, position and facing before its own
+  allocation clears and reuses that slot. The color process starts
+  80060E68 on the projectile's former **controller** slot. Its projected
+  Y comes from the selected floor. A tick later 80061220 gets the
+  original Y. Three misses before a hit instead produce an additional
+  trail with a separate actor on pass 15.
+- **Reference ownership.** In 80047160 → 80046F74 the palette is
+  acquired before the actor. With kind 29 and file 96, both actor
+  exhaustion and a negative texture result leave one cache reference
+  at source base +2E670. The former clears +6E0. The latter returns
+  the actor with temporary slot 0x23 while the retired controller's
+  +6E0 still points there. A busy palette pool instead supplies zero
+  and the actor carries selector 0xFF80. Successful trail construction
+  increases that source's cache reference count again. The tested
+  processes release textures and actors without balancing these
+  references. This does not prove persistence across a cache reset.
+
+```sh
+python3 tools/trial.py "$ROM" impact_projectiles actor_effects effect_actions segment_wp_8004b71c segment_wp_80044964 model_effects
+python3 tools/trace_projectile_transfer.py "$ROM"
+```

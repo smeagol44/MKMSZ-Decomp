@@ -25,3 +25,4 @@ global	model_grid	1	1	trace_model_grid	docs/omega13-model.md
 overlay_fire	fire_player_walls	0	1	clone_stores	docs/omega13-audio.md
 global	kind12_defeat	3	4	trace_defeat_children	docs/omega13-ice.md
 global	segment_wp_80040bc8	2	2	trace_defeat_children	docs/omega13-ice.md
+global	impact_projectiles	9	4	trace_projectile_transfer	docs/omega13-lifetime.md

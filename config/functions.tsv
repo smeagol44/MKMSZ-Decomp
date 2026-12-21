@@ -2241,3 +2241,7 @@ start	end	unit	name	status	compiler	scope
 80061700	80061F44	model_grid	model_run_fragment_grid	match	gcc	global
 802EEF98	802EF538	fire_player_walls	fire_scan_player_walls	match	gcc	overlay_fire
 80040D08	80040FEC	kind12_defeat	run_kind12_defeat	match	gcc	global
+80045774	80045A0C	impact_projectiles	run_detached_projectile	match	gcc	global
+80045C10	80045E88	impact_projectiles	run_player_alignment_strike	match	gcc	global
+800476C0	8004796C	impact_projectiles	run_descending_projectile	match	gcc	global
+80048228	8004851C	impact_projectiles	run_trailing_projectile	match	gcc	global
