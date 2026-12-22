@@ -56,7 +56,7 @@ static void visits(void *ctx, uint32_t address, const char *name, unsigned count
 
 int main(void)
 {
-    FighterMedia m = {.floor_min = -400, .floor_max = 400, .idle_rate = 4, .forward = {4,4096}, .backward = {3,2048}};
+    FighterMedia m = {.size = FIGHTER_SIZE, .floor_min = -400, .floor_max = 400, .idle_rate = 4, .forward = {4,4096}, .backward = {3,2048}};
     m.words = calloc(FIGHTER_SIZE/4, 4);
     if (!m.words) return 1;
     /* Fabricated animation with six frames, a loop, a turn and a single

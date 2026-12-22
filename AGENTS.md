@@ -28,17 +28,17 @@ a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
-For [Aurora II](docs/campaigns/aurora/aurora2.md), select production
-definitions through the global matching manifest and review each change
-in `native/player/project.py`. Keep generated includes in the build tree.
-Use the owner's clean image locally, read-only. Run both `--verify` and a
-windowed `--replay` with `--rom`. Compare player changes against the
-[bounded instruction test](native/README.md#optional-comparison-with-the-original-instructions)
-and explain any first divergence before updating expectations. Also run
-the separate media-free replay. Record which services were replaced,
-which projections ran and which hardware remains untested. Keep images,
-game captures and private runs out of CI. Entry counts never establish
-new matches or independent readiness credit.
+For [native encounters](docs/campaigns/aurora/aurora3.md), select matching
+global definitions with `native/player/project.py` and keep its generated
+includes in the build tree. Preserve the owner-tested Aurora II movement
+path. With the owner's image read-only, run `--rom "$ROM"` with both
+`--solo` and `--duel` in headless `--verify` and windowed `--replay`.
+For actor, wait, contact or resource changes run the [private comparisons
+and stress tests](native/README.md#optional-comparison-with-the-original-instructions).
+Explain the first divergence before changing expectations. Keep the
+media-free CTests and Night Signal window run in CI. Keep images, game
+captures and private runs local. Distinguish projected function entries
+from independent readiness, matching and physical device checks.
 
 ## Omega campaigns
 

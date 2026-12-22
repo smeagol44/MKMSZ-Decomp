@@ -77,12 +77,21 @@ unmodified production units on the host. Native engineering is an active
 workstream ([current direction](current-approach.md#revision-22-december-2026)):
 [Aurora I](campaigns/aurora/aurora1.md) established the CMake shell in
 [native/](../native/README.md). [Aurora II](campaigns/aurora/aurora2.md)
-adds a private-media player route. The application owns one of two
-simulations per session. Both use the same 30 Hz clock and input queue.
-Night Signal uses the synthetic integrator. Temple runs a suspended player
-process, with a mailbox at waits and a single owner for all actor state.
-The presentation thread owns the scene, reads snapshots and submits a
-frame to SDL_GPU. ImGui diagnostics can be hidden independently. Keep
+adds a private-media player route. [Aurora III](campaigns/aurora/aurora3.md)
+retains that route and adds an encounter. Night Signal, solo and duel share
+the 30 Hz clock and input queue. Each session runs one simulation.
+
+In a duel the engine thread dispatches recovered controllers. An SDL
+semaphore pair per fighter permits exactly one process stack to run at
+a time. A wait returns ownership to the dispatcher. Replacement restarts
+only the selected stack. The outer mailbox publishes one pose after the
+whole list has run. No SDL type enters the recovered library.
+
+The session owns the authenticated banks, their palette references and
+the Temple geometry. Each fighter holds another palette reference until
+its stack has stopped. Join both stacks before unlinking actors and
+controllers. Cut interpolation on round changes. The presentation thread
+owns both texture caches and submits the scene through SDL_GPU. Keep
 placement rules and character validation free of platform tables and
 game resources.
 
@@ -274,7 +283,7 @@ not execute console code, exercise MSVC or certify any native target.
    on both candidates. Extract only pure calculations with verified
    equal semantics. Keep different implementations if load timing,
    signedness, aliasing or resource lifetime differs.
-4. **For wider native integration.** Use the [first player path](campaigns/aurora/aurora2.md)
+4. **For wider native integration.** Use the [two-fighter path](campaigns/aurora/aurora3.md)
    and the A–F dependency map to choose the next comparison. A native milestone
    needs OS-specific validation, deterministic state evidence and a
    documented asset requirement. A successful compile alone is insufficient.

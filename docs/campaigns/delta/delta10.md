@@ -9,7 +9,10 @@ layout or build input changes. The base is merged `main` at `7ccbfe4` (Delta IX,
 [#172](https://github.com/smeagol44/MKMSZ-Decomp/pull/172)), which includes
 Prism III ([#173](https://github.com/smeagol44/MKMSZ-Decomp/pull/173)) and
 Aurora II ([#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)). On that
-tree `make dependency-core` reproduces every Delta IX count. Each count below
+tree `make dependency-core` reproduces every Delta IX count. Aurora III
+([#174](https://github.com/smeagol44/MKMSZ-Decomp/pull/174)) merged afterwards at
+`605cef7`. It changes no file under `src/`, `config/`, `asm/` or `tools/`, so
+every measurement here holds for it unchanged. Each count below
 is a number of host ABIs, units, functions, calls or records. None is a
 percentage of a port, and the levels must not be added together.
 
@@ -354,7 +357,7 @@ here changes what they measure.
 
 | Rank | Blocker | Gain | What removes it |
 |---:|---|---|---|
-| 1 | The context switch (`context_save`, `_resume`, `_restart`, `_switch`) | +220 functions on top of the layer | a host scheduler model: an explicit state machine or fibers at the waits Aurora II already models; Astra's runtime is the consumer |
+| 1 | The context switch (`context_save`, `_resume`, `_restart`, `_switch`) | +220 functions on top of the layer | a host scheduler bound to these four keys. [Aurora III](../aurora/aurora3.md) already runs recovered dispatch and waits with SDL threads as suspended stacks in `native/`; binding its handoff to the context keys is the runtime owner's step |
 | 2 | 64-bit records | 944 units rejected at x86-64, ARM64 and macOS | ship a 32-bit layout build where the platform allows it, use the generated accessors in host code, or decide on compact handles for record pointers |
 | 3 | `animation_advance` and the other six core game functions | +148, then +825 together (Delta IX) | Opus |
 | 4 | 13 declaration disagreements WebAssembly rejects | needed for a WebAssembly build | matching review of 11 argument counts and one return class, in Opus's sources |
@@ -373,7 +376,8 @@ here changes what they measure.
 2. **Adopt the compatibility layer's contracts in the native runtime.** The
    layer is isolated on purpose; `native/` is Astra's. Its services, binding
    table and checks are written to be taken over or replaced service by
-   service. Start with the context switch, worth 220 functions.
+   service. Start with the context switch, worth 220 functions: Aurora III's
+   stack handoff is the natural provider.
 3. **Use the target's division, not C's.** Bind `func_800980A0` and
    `func_80098210` to `runtime64.c` or an equivalent that keeps `break 7`,
    `INT64_MIN / -1` and the inexact case.

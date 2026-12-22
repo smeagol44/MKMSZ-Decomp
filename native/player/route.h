@@ -24,4 +24,16 @@ static uint16_t route_at(unsigned tick)
         if (tick >= route[i].start && tick < route[i].end) word |= route[i].buttons;
     return word;
 }
+
+static uint16_t duel_at(unsigned tick)
+{
+    if (tick < 55) return KEY_BLOCK;
+    if (tick >= 60 && tick < 430) {
+        unsigned step = (tick-60)%30;
+        if (step < 10) return KEY_RIGHT;
+        if (step == 11) return KEY_HK;
+    }
+    if (tick >= 455 && tick < 485) return KEY_UP;
+    return 0;
+}
 #endif

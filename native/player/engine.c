@@ -1,18 +1,20 @@
 #include "engine.h"
-#include "host.h"
+#include "globals.h"
 #include <setjmp.h>
 #include <string.h>
 
-/* One player process per executable. Only its owner thread accesses these
- * objects. All transfers unwind to the same C thread, never through C++. */
+/* Single active engine. The dispatcher and process stacks hand off
+ * exclusive ownership. Every nonlocal transfer stays on its own thread. */
 static FighterMedia *media;
-static Controller player, history;
-static Actor actor;
-static Bounds bounds;
+static Controller solo, history;
+static Actor solo_actor;
+static Bounds solo_bounds;
 static PlayerPose pose;
 static Exchange exchange_tick;
 static void *client;
-static jmp_buf dispatch;
+static _Thread_local jmp_buf dispatch;
+static const StackOps *stacks;
+static StrikeProbe probe;
 static const char *failure;
 static bool install;
 static unsigned budget;
@@ -37,23 +39,31 @@ static void visit(unsigned i)
 }
 
 /* Context transfer at action_exit. Unknown targets must never silently
- * re-enter the main process. No enemies, stage triggers or audio device. */
+ * re-enter the main process. */
 static void pickup_action(void) { longjmp(dispatch, RESTART); }
 #define RESUME(entry) do { entry(); } while (0)
 static void install_action(Controller *c, Process target)
 {
-    if (c != &player || target != pickup_action) unsupported("install");
-    install = true;
+    if (c != g_player_controller || target != pickup_action) unsupported("install");
+    if (stacks) process_install(c, target);
+    else install = true;
 }
 
 static int animation_advance(byte *owner);
 static void controller_wait(int ticks);
 static void unpack_descriptor(Frame *frame, Actor *owner, u32 offset);
+static u16 func_8002BADC(int attack, u16 flags);
+static u16 checked_strike(int attack, u16 flags);
 static u16 func_8002BA04(int attack, u16 flags)
 {
-    (void)attack;
-    (void)flags;
     ++pose.hits_tested;
+    if (stacks) {
+        Controller *c = g_current_controller, *target = c->field640;
+        u16 hp = target->field654;
+        u16 result = checked_strike(attack, flags);
+        if (probe) probe(pose.tick, attack, c, target, hp, result);
+        return result;
+    }
     return 0x4000; /* No target in the training lane. */
 }
 static int throw_find_target(Actor *a, int range) { (void)a; (void)range; return 0x4000; }
@@ -69,18 +79,24 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 #define func_80064D08(a,b,c,d) gameplay_sfx_wrapper(a,b,d)
 #define controller_exit_current() unsupported("controller exit")
 #define throw_action_process() unsupported("throw")
-#define enemy_decide() unsupported("enemy")
+/* Return to the host sparring policy after a completed enemy action.
+ * Stage-specific decision interrupts and reward bookkeeping are disabled. */
+#define enemy_decide() pickup_action()
+/* This lane never spawns attached actors. */
+#define actor_remove_attachments() ((void)0)
+#define enemy_poll_reactions() ((void)0)
 #define func_802F5A98() unsupported("kind 8")
 #define fighter_fall_and_recover() unsupported("fall")
 #define fighter_defeat_process() unsupported("defeat")
-#define actor_face_opponent(a) unsupported("other actor")
-#define func_80056A8C() unsupported("enemy reset")
+/* No host work at these two unclassified pre/post-call sites. */
+#define func_800008D4() ((void)0)
+#define func_800008DC() ((void)0)
+#define combo_run(v) unsupported("combo continuation")
+#define func_80056A8C() ((void)0)
 #define func_800572C4(a) unsupported("defeat")
 #define func_80057478(a) unsupported("defeat")
 #define func_80035578() unsupported("defeat")
 #define func_80035528(v) unsupported("attached")
-#define player_kick_combo() unsupported("opponent kick")
-#define player_punch_combo() unsupported("opponent punch")
 #define animation_step_bounds_stream(a) unsupported("non-scripted actor")
 #define animation_find_cursor_word(c,a,b,d) (unsupported("attachment"), -1)
 
@@ -96,31 +112,40 @@ static Process move(u32 address)
     }
 }
 
+static FighterMedia *bank(const Actor *owner)
+{
+    return owner == player_actor ? media : media->opponent;
+}
+
 static void unpack_descriptor(Frame *frame, Actor *owner, u32 offset)
 {
-    if ((offset & 3) || offset < 4 || offset > FIGHTER_SIZE - 12)
+    if ((offset & 3) || offset < 4 || offset > bank(owner)->size - 12)
         unsupported("descriptor offset");
     u32 *p = (u32 *)(owner->base + offset);
     frame->offset = p[0];
     frame->dimensions = p[1];
     frame->dx = p[2] >> 16;
     frame->dy = (u16)p[2];
-    if (p[0] >= FIGHTER_SIZE || p[-1]) unsupported("alternate texture");
+    if (p[0] >= bank(owner)->size || p[-1]) unsupported("alternate texture");
 }
 
 static u32 word(void)
 {
-    ptrdiff_t off = player.stream - actor.base;
-    if ((off & 3) || off < 0 || off > FIGHTER_SIZE-4) unsupported("cursor");
-    player.stream += 4;
-    return media->words[off/4];
+    Controller *c = g_current_controller;
+    FighterMedia *m = bank(c->actor);
+    ptrdiff_t off = c->stream - c->actor->base;
+    if ((off & 3) || off < 0 || off > m->size-4) unsupported("cursor");
+    c->stream += 4;
+    return m->words[off/4];
 }
 
 /* 800304C0 remains assembly. Implement only the commands on the admitted
  * streams. Unsupported control transfers never become frame offsets. */
 static int animation_advance(byte *owner)
 {
-    if (owner != (byte *)&actor) unsupported("animation owner");
+    Actor *actor = g_current_controller->actor;
+    if (owner != (byte *)actor) unsupported("animation owner");
+    FighterMedia *m = bank(actor);
     for (int n = 0; n < 32; n++) {
         u32 token = word();
         int result = 0x4001;
@@ -128,8 +153,8 @@ static int animation_advance(byte *owner)
         case 0: return 0x4002;
         case 1:
             token = word();
-            if (token >= FIGHTER_SIZE) unsupported("stream jump");
-            player.stream = actor.base + token;
+            if (token >= m->size) unsupported("stream jump");
+            g_current_controller->stream = actor->base + token;
             continue;
         case 2: actor_flip_facing(owner); continue;
         case 5: token = word(); result = 0x8001; break;
@@ -139,9 +164,9 @@ static int animation_advance(byte *owner)
         case 9: actor_flip_vertical(owner); continue;
         default: break;
         }
-        if (token <= 16 || (token & 3) || token > FIGHTER_SIZE-8)
+        if (token <= 16 || (token & 3) || token > m->size-8)
             unsupported("animation command");
-        actor_render_descriptor_bind(&actor, media->words + token/4);
+        actor_render_descriptor_bind(actor, m->words + token/4);
         return result;
     }
     unsupported("cyclic controls");
@@ -154,26 +179,29 @@ static void accumulate(u32 v)
 
 static void snapshot(int wait)
 {
-    pose.action = player.action;
-    pose.timer = player.timer;
-    pose.period = player.field6A6;
-    pose.buttons = *player.input;
-    pose.x = actor.x;
-    pose.y = actor.y;
-    pose.vx = (int)actor.field14;
-    pose.vy = (int)actor.phase;
-    pose.flipped = (actor.render & ACTOR_FLIP_X) != 0;
-    pose.vertical = (actor.render & ACTOR_FLIP_Y) != 0;
-    pose.dx = bounds.dx;
-    pose.dy = bounds.dy;
-    pose.width = actor.width;
-    pose.height = actor.height;
-    pose.image = (u32)(bounds.pixels - actor.base);
-    pose.cursor = (u32)(player.stream - actor.base);
+    Controller *player = g_player_controller;
+    Actor *actor = player->actor;
+    Bounds *bounds = actor->bounds;
+    pose.action = player->action;
+    pose.timer = player->timer;
+    pose.period = player->field6A6;
+    pose.buttons = *player->input;
+    pose.x = actor->x;
+    pose.y = actor->y;
+    pose.vx = (int)actor->field14;
+    pose.vy = (int)actor->phase;
+    pose.flipped = (actor->render & ACTOR_FLIP_X) != 0;
+    pose.vertical = (actor->render & ACTOR_FLIP_Y) != 0;
+    pose.dx = bounds->dx;
+    pose.dy = bounds->dy;
+    pose.width = actor->width;
+    pose.height = actor->height;
+    pose.image = (u32)(bounds->pixels - actor->base);
+    pose.cursor = (u32)(player->stream - actor->base);
     pose.wait = (u16)wait;
     accumulate(pose.tick); accumulate(pose.action); accumulate(pose.buttons);
     accumulate(pose.x); accumulate(pose.y); accumulate(pose.vx); accumulate(pose.vy);
-    accumulate(actor.render); accumulate(pose.image); accumulate(pose.cursor);
+    accumulate(actor->render); accumulate(pose.image); accumulate(pose.cursor);
     accumulate(pose.timer); accumulate(pose.wait); accumulate(pose.request);
     accumulate(pose.hits_tested);
 }
@@ -182,34 +210,36 @@ static void snapshot(int wait)
  * 80017F80 shifts the velocity before the transform. With identity rotation
  * its translation is three times that shifted component. 80024BA8 advances
  * gravity twice. Floor collision at 80025ED4 is outside this build. */
-static void integrate(void)
+static void integrate(Controller *player)
 {
-    actor.field38 = actor.x;
-    actor.field3C = actor.y;
-    actor.x += 3 * ((int)actor.field14 >> 8);
-    actor.y += 3 * ((int)actor.phase >> 8);
-    player.side_contact = 0;
+    Actor *actor = player->actor;
+    actor->field38 = actor->x;
+    actor->field3C = actor->y;
+    actor->x += 3 * ((int)actor->field14 >> 8);
+    actor->y += 3 * ((int)actor->phase >> 8);
+    player->side_contact = 0;
     for (int i = 0; i < 2; i++)
-        if (media->walls[i].width && actor_resolve_block_contact(&media->walls[i], &actor, &player))
+        if (media->walls[i].width && actor_resolve_block_contact(&media->walls[i], actor, player))
             break;
-    if (player.side_contact) ++pose.contacts;
+    if (player->side_contact) ++pose.contacts;
     /* Keep the practice route inside floor 5, even above a short block. */
-    if (actor.x < media->floor_min*256) actor.x = media->floor_min*256;
-    if (actor.x > media->floor_max*256) actor.x = media->floor_max*256;
-    player.floor_y = 0;
-    if (actor.y > 0) actor.y = 0;
-    actor.phase += actor.step * 2;
+    if (actor->x < media->floor_min*256) actor->x = media->floor_min*256;
+    if (actor->x > media->floor_max*256) actor->x = media->floor_max*256;
+    player->floor_y = 0;
+    if (actor->y > 0) actor->y = 0;
+    actor->phase += actor->step * 2;
 }
 
 static void input(PlayerInput event)
 {
-    *player.input = event.buttons;
+    Controller *player = g_player_controller;
+    *player->input = event.buttons;
     const u16 buttons[] = { KEY_HP, KEY_LP, KEY_BLOCK, KEY_HK, KEY_LK, KEY_TURN };
     for (unsigned i = 0; i < COUNT(buttons); i++) {
         if (!(event.pressed & buttons[i])) continue;
         g_current_controller = &history;
         func_800155C0(i == 5 ? 11 : i, field_801AF3B0, 0, 1);
-        g_current_controller = &player;
+        g_current_controller = player;
         if (install) {
             install = false;
             longjmp(dispatch, RESTART);
@@ -220,6 +250,10 @@ static void input(PlayerInput event)
 static void controller_wait(int ticks)
 {
     if (ticks < 1 || ticks > 240) unsupported("wait duration");
+    if (stacks) {
+        process_wait(ticks);
+        return;
+    }
     for (; ticks; --ticks) {
         PlayerInput event = {0};
         snapshot(ticks);
@@ -227,12 +261,22 @@ static void controller_wait(int ticks)
         budget = 2048;
         ++pose.tick;
         field_802C0CE8 += 2;
-        integrate();
+        integrate(g_player_controller);
         input(event);
     }
 }
 
-const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *context)
+static void map_bank(FighterMedia *m, int kind)
+{
+    field_8009F84C[kind] = m->idle_rate;
+    field_8009F86C[kind] = m->forward;
+    field_8009F8E4[kind] = m->backward;
+    field_8009FB8C[kind] = m->sweep_ticks;
+    field_800AF340[kind] = m->strikes;
+    field_800A1150[kind] = m->close_punch;
+}
+
+static const char *prepare(FighterMedia *m, Exchange exchange, void *context)
 {
     if (!m || !m->words || !exchange) return "missing player resources";
     media = m;
@@ -245,11 +289,10 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
     field_801AF3B0[0] = 1;
     field_800BF2EC[1] = field_800BF308 = 0;
     field_802C0CE8 = field_800C1144 = field_802E824A = 0;
-    field_8009F84C[KIND] = m->idle_rate;
-    field_8009F86C[KIND] = m->forward;
-    field_8009F8E4[KIND] = m->backward;
-    field_8009FB8C[KIND] = m->sweep_ticks;
-    field_800AF340[KIND] = m->strikes;
+    map_bank(m, KIND);
+    field_802ECD90 = NULL;
+    actor_802E83DC = NULL;
+    field_802ECD88 = 0;
     for (int i = 0; i < 8; ++i)
         if (!(field_8009FB08[16+i] = move(m->moves[i]))) return "unresolved move address";
     for (int i = 0; i < 12; ++i) {
@@ -260,22 +303,41 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
     pose = (PlayerPose){0};
     pose.digest = 2166136261u;
     history = (Controller){0};
-    bounds = (Bounds){0};
-    actor = (Actor){0};
-    actor.base = (byte *)m->words;
-    actor.field78 = KIND;
-    actor.fieldD8 = m->standing_height;
-    actor.flags = ACTOR_SCRIPTED_ANIMATION;
-    actor.render = 0x40;
-    actor.bounds = &bounds;
-    player_actor = &actor;
-    player = (Controller){0};
-    player.type = 1;
-    player.actor = &actor;
-    player.input = &field_800BF2EC[1];
-    player.field654 = 1;
-    controller_sentinel.next = &player;
-    g_current_controller = g_player_controller = &player;
+    return NULL;
+}
+
+static void bind_fighter(Controller *c, Actor *a, Bounds *b, FighterMedia *m, int kind)
+{
+    *b = (Bounds){0};
+    a->base = (byte *)m->words;
+    a->field78 = kind;
+    a->fieldD8 = m->standing_height;
+    a->flags = ACTOR_SCRIPTED_ANIMATION;
+    a->render = 0x40;
+    a->bounds = b;
+    c->actor = a;
+    c->input = &field_800BF2EC[kind == KIND];
+    c->field654 = 1;
+}
+
+static void report_calls(Visit report, void *context)
+{
+    if (report)
+        for (unsigned i = 0; i < COUNT(symbols); ++i)
+            if (counts[i]) report(context, symbols[i].address, symbols[i].name, counts[i]);
+}
+
+const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *context)
+{
+    const char *error = prepare(m, exchange, context);
+    if (error) return error;
+    stacks = NULL;
+    solo_actor = (Actor){0};
+    solo = (Controller){.type = 1};
+    bind_fighter(&solo, &solo_actor, &solo_bounds, m, KIND);
+    player_actor = &solo_actor;
+    controller_sentinel.next = &solo;
+    g_current_controller = g_player_controller = &solo;
 
     /* Setjmp is the process restart boundary. Waits return normally unless
      * a new action is installed. No heap ownership on the suspended stack. */
@@ -289,12 +351,12 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
         break;
     case STOP:
     case FAILED:
-        if (report)
-            for (unsigned i = 0; i < COUNT(symbols); ++i)
-                if (counts[i]) report(context, symbols[i].address, symbols[i].name, counts[i]);
+        report_calls(report, context);
         return failure;
     }
-    pose.request = player.request;
+    pose.request = solo.request;
     player_process();
     return "unexpected process return";
 }
+
+#include "encounter.inc"
