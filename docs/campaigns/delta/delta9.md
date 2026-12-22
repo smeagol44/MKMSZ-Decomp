@@ -5,7 +5,10 @@ found, with tools that sort every blocker by what it takes to remove it. No
 file under `src/`, `config/` or `native/`, no manifest row, function, byte,
 layout or build input changes. The base is merged `main` at `3c0c3a9`
 (Delta VIII, [#170](https://github.com/smeagol44/MKMSZ-Decomp/pull/170)),
-which measures the same as Sigma III. Every count below is a number of units,
+which measures the same as Sigma III. Aurora II
+([#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)) merged
+afterwards at `a580562`. It changes no file under `src/` or `config/`, and its
+tree measures the same (§7). Every count below is a number of units,
 exact functions or bytes at one level. None is a percentage of a port, and
 the levels must not be added together.
 
@@ -63,8 +66,8 @@ the levels must not be added together.
    is a pointer, so 68 of `Actor`'s 69 members and 74 of `Controller`'s 75
    move at 64 bits (§6).
 10. **The tracker carries a dependency-core series** for Omega XIII, Atlas I,
-    Omega XIV, Aurora I, Sigma III and Delta VIII, and a native readiness row
-    for Delta VIII (§7). Ranked blockers and recommendations follow (§8, §9).
+    Omega XIV, Aurora I, Sigma III, Delta VIII and Aurora II, and native
+    readiness rows for Delta VIII and Aurora II (§7). Ranked blockers and recommendations follow (§8, §9).
 
 ## Reproduce
 
@@ -346,15 +349,18 @@ tree, so every row uses the same table.
 | Aurora I ([#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168)) | 363 | 110 | 831 / 835 | 1,320 | 1,326 / 1,326 | 30 (44,264 B) | 60 / 76 | 869 / 865 | both widths |
 | Sigma III ([#169](https://github.com/smeagol44/MKMSZ-Decomp/pull/169)) | 363 | 110 | 831 / 835 | 1,321 | 1,327 / 1,327 | 30 (44,264 B) | 60 / 76 | 870 / 866 | both widths |
 | Delta VIII ([#170](https://github.com/smeagol44/MKMSZ-Decomp/pull/170)) | 363 | 110 | 831 / 835 | 1,321 | 1,327 / 1,327 | 30 (44,264 B) | 60 / 76 | 870 / 866 | both widths |
+| Aurora II ([#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)) | 363 | 110 | 831 / 835 | 1,321 | 1,327 / 1,327 | 30 (44,264 B) | 60 / 76 | 870 / 866 | both widths |
 
 The per-function core and the ceiling barely move across these trees: Atlas I
 regrouped units, which changes the unit core (373 to 363) but not the code.
 At Omega XIV one fewer game function (644 B) is referenced, and Sigma III's
 Fire unit adds one closed function.
 
-A native readiness row for Delta VIII (method delta8-v1) was added with
-`native_readiness.py --at`. It equals the Sigma III row: Delta VIII changed no
-source.
+Native readiness rows for Delta VIII and Aurora II (method delta8-v1) were
+added with `native_readiness.py --at`. Both equal the Sigma III row: neither
+changed a source file, a manifest or the fixtures that the verified level
+reads. Every row in both tables was recorded, or re-recorded, by the
+fail-closed code of §Reproduce, so each comes from a complete measurement.
 
 ## 8. Remaining blockers, ranked by impact
 
@@ -377,11 +383,14 @@ others were artifacts of the earlier method.
 
 ## 9. Recommendations
 
-1. **Use the portability ceiling as Aurora's target, not the core.** 1,327
-   functions in 826 units link once a platform layer exists, without
-   recovering any more game code. A first
-   production library can be chosen from them, which strengthens Delta VIII's
-   proposed Aurora II item 5 (100 functions) considerably.
+1. **Use the portability ceiling to choose production code for a linked
+   native library, not the core.** 1,327 functions in 826 units link once a
+   platform layer exists, without recovering any more game code. Aurora II's
+   player projection is runtime evidence and earns no ladder credit; the
+   ceiling says which unmodified units could be linked beside it, and the
+   function graph names the platform services each one needs. Delta VIII's
+   proposed 100-function library remains a separate proposal, and the
+   ceiling shows it is well within reach.
 2. **Build the platform layer by service, ordered by gain.** The function
    graph names which routines each closed function needs; the report's
    `platform` keys group them. Cache maintenance and the interrupt routines
@@ -408,7 +417,7 @@ others were artifacts of the earlier method.
 |---|---|---|
 | `tools/native_readiness.py` | 1,222 / 831 / core 363, as Delta VIII | unchanged, not modified |
 | `tools/dependency_core.py --row` | — | full run at both widths, §1–6; AST read for 1,240 of 1,240 units; full-tree link passes at both widths |
-| `dependency_core.py --at`, six merged trees | — | ledger rows in §7 |
+| `dependency_core.py --at`, seven merged trees | — | ledger rows in §7, all re-recorded by the fail-closed code with identical values |
 | `tools/platform_identity.py --rom --scan` on the user's ROM (SHA-256 `9c18254a…ffc6`) | — | 14 of 14 rules verify, each rejects the other 13; no game routine matches |
 | `tests.host.test_dependency_core` | — | 25 passed: identity rules on synthetic routines, providers, graph, declarations, profile v2, a synthetic tree end to end, and partial evidence (one or every AST failing, links not run, partial options) refused as a ledger row |
 | `tests.host` (all host suites) | pass | 97 passed, 2 skipped (cc1) |
@@ -433,9 +442,10 @@ others were artifacts of the earlier method.
 * GCC 13.3 and Clang 18.1 on Linux x86-64 only. No 32-bit libgcc was
   available, so `__udivdi3` is a placeholder at -m32.
 
-Tracker: new dependency-core ledger with six rows (Omega XIII, Atlas I,
-Omega XIV, Aurora I, Sigma III, Delta VIII), generator 1.4 and a "Native
-dependency core" panel; one native readiness row for Delta VIII. No matching,
+Tracker: new dependency-core ledger with seven rows (Omega XIII, Atlas I,
+Omega XIV, Aurora I, Sigma III, Delta VIII, Aurora II), generator 1.4 and a
+"Native dependency core" panel; native readiness rows for Delta VIII and
+Aurora II. No matching,
 portability ledger or milestone change.
 
 ## Provenance
