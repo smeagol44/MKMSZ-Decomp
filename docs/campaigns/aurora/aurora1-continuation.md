@@ -16,3 +16,8 @@ Mark reviews. Do not merge. Keep all native code outside the N64 build.
 Next: draw and measure the synthetic scene, ImGui overlay and platform
 packages. Then portable placement and fighter contracts, verification,
 tracker and report. Keep hardware latency separate. Keep report stems unique.
+
+GPU checkpoint: SDL3 + ImGui Night Signal executed on Linux offscreen
+Vulkan (lavapipe), both compilers, 30/60/120/144/240/unlimited caps and
+clean replays. Trace a7755c63 throughout. See native/RUN.md. Check
+installed artifacts, CI window logs and Steam Runtime before reporting.

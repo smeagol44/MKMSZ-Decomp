@@ -54,3 +54,56 @@ jobs:
         run: cmake -S native -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL
       - run: cmake --build out --config Release --parallel 4
       - run: ctest --test-dir out -C Release -V
+      - run: cmake --install out --config Release --prefix package
+      - name: Preserve execute permission
+        if: runner.os == 'Linux'
+        run: tar -C package -czf aurora-linux-x64.tar.gz .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-${{ runner.os }}-x64-${{ matrix.cc }}
+          path: ${{ runner.os == 'Linux' && 'aurora-linux-x64.tar.gz' || 'package/' }}
+          if-no-files-found: error
+      - name: Execute window, Vulkan, HUD and clean replay
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python native/tests/window.py package/aurora evidence
+      - name: Execute window and both replays on Windows
+        if: runner.os == 'Windows'
+        run: python native/tests/window.py package/aurora.exe evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostic-${{ matrix.cc }}
+          path: evidence/
+          if-no-files-found: ignore
+
+  steam-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and execute inside Steam Linux Runtime 3 SDK
+        run: |
+          python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6
+          docker run --rm -v "$PWD:/work" -w /work \
+            registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest bash -ec '
+            export PATH=/work/sdk-tools/cmake/data/bin:$PATH
+            cmake -S native -B out -DCMAKE_BUILD_TYPE=Release
+            cmake --build out --parallel 4
+            ctest --test-dir out -V
+            cmake --install out --prefix package
+            tar -C package -czf aurora-steamrt3-x64.tar.gz .
+            SDL_VIDEODRIVER=offscreen python3 native/tests/window.py package/aurora evidence'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-steamrt3-x64
+          path: aurora-steamrt3-x64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostic-steamrt3
+          path: evidence/
+          if-no-files-found: ignore
