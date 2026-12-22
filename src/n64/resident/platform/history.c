@@ -4,23 +4,23 @@
 
 extern u32 field_802C0CF8[], field_801AF3B0[], field_800EEBC0[], field_802C0C20[];
 extern u16 field_802C198A[], field_80111C60[];
-u32 func_80032C5C(u32 **);
-u32 func_80032C2C(u32 *, u32 *);
+u32 input_history_press_ring(u32 **);
+u32 input_history_step_back(u32 *, u32 *);
 
 int func_8002B9D4(void)
 {
     u32 *table;
-    u32 index = func_80032C5C(&table);
-    return (int)func_80032C2C(&index, table);
+    u32 index = input_history_press_ring(&table);
+    return (int)input_history_step_back(&index, table);
 }
 
-u32 func_80032C2C(u32 *index, u32 *table)
+u32 input_history_step_back(u32 *index, u32 *table)
 {
     if (!--*index) *index = 22;
     return table[*index];
 }
 
-u32 func_80032C5C(u32 **out)
+u32 input_history_press_ring(u32 **out)
 {
     u32 *table = field_802C0CF8;
     if (g_current_controller->actor == player_actor) table = field_801AF3B0;
@@ -28,7 +28,7 @@ u32 func_80032C5C(u32 **out)
     return *table;
 }
 
-u32 func_80032C98(u32 **out)
+u32 input_history_release_ring(u32 **out)
 {
     u32 *table = field_800EEBC0;
     if (g_current_controller->actor == player_actor) table = field_802C0C20;
@@ -36,7 +36,7 @@ u32 func_80032C98(u32 **out)
     return *table;
 }
 
-void func_800536F8(void)
+void history_push_attack(void)
 {
     Controller *c = g_current_controller;
     u16 *values = field_802C198A;

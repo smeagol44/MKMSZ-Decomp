@@ -4,7 +4,7 @@ extern void animation_play_phase(u16 ticks);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void animation_skip_phase(void);
 extern int animation_advance(byte *);
-extern int func_8004CF3C(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 extern short field_800EEC20;
 extern short D_802C19D4;
 void func_8004CA70(void)
@@ -21,7 +21,7 @@ void func_8004CA70(void)
     *(short *)&a->y += 0xF0;
     do {
         controller_wait(1);
-        if ((u16)func_8004CF3C(a, 0x12) == 0x8000) {
+        if ((u16)strike_test_contact_by_index(a, 0x12) == 0x8000) {
             a->phase = 0x3C28F;
             animation_play_phase(3);
             projectile_remove_actor_and_exit(a);

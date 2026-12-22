@@ -3,7 +3,7 @@ extern Controller *controller_find_masked(u16 type, u16 mask);
 extern short field_800C11B2;
 extern Controller *field_802909E0;
 #define ABSD(a, b) (((a) - (b)) < 0 ? ((b) - (a)) : ((a) - (b)))
-int func_8004A514(void)
+int special_can_scripted_uppercut(void)
 {
     short i;
     Actor *found = 0;

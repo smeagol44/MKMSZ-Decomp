@@ -3,7 +3,7 @@
 #include "restart.h"
 
 extern void actor_remove_attachments(void), func_80034658(void), pickup_action(void);
-extern void approach_reaction(void), func_800536F8(void), func_8006D694(void);
+extern void approach_reaction(void), history_push_attack(void), func_8006D694(void);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_800C25BC;
 extern short field_802ECCC8, field_800C11B4, field_800C1F68, field_801AE47C;
@@ -68,7 +68,7 @@ void func_80053520(void)
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
-    func_800536F8();
+    history_push_attack();
 }
 
 void func_8006C27C(int amount)

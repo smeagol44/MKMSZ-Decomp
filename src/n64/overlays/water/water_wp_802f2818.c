@@ -1,10 +1,10 @@
 #include "actors.h"
-extern int func_80034B6C(Actor *a, int *r);
+extern int trigger_contains_actor(Actor *a, int *r);
 int func_802F2818(Actor *a, int *r) {
     int x = a->x >> 8;
     int y = a->y >> 8;
     int left, right, top, d, v;
-    if (func_80034B6C(a, r))
+    if (trigger_contains_actor(a, r))
         return 0x7F;
     left = r[0] - (r[3] >> 1);
     right = r[0] + (r[3] >> 1);

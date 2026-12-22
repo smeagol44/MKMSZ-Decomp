@@ -7,7 +7,7 @@ extern void func_80064D08(int, int, int, signed char);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16), animation_select_second_phase(int), animation_skip_phase(void);
 extern int animation_advance(byte *);
-extern void func_800471C0(u32, u32, int), func_80048A5C(u32, u32);
+extern void shinnok_hover_step(u32, u32, int), shinnok_turn_to_player(u32, u32);
 extern void wess_stop_sequence(int), wess_stop_all(void);
 
 void func_80028D10(void)
@@ -22,7 +22,7 @@ void func_80028D54(void)
     gameplay_sfx_wrapper(id, 0, func_80064FA4());
 }
 
-void func_8003E2B4(void)
+void enemy_play_vanish(void)
 {
     gameplay_sfx_wrapper(0xF7, 0, func_80064FA4());
     animation_select_stream(1, 0);
@@ -48,25 +48,25 @@ void func_80047480(u32 a, u32 b)
     animation_select_stream(1, 0);
     for (i = 0; i < 5; i++) {
         animation_advance((byte *)actor);
-        func_800471C0(a, b, 4);
+        shinnok_hover_step(a, b, 4);
     }
     animation_select_second_phase(65);
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)actor);
-        func_800471C0(a, b, 4);
+        shinnok_hover_step(a, b, 4);
     }
     animation_select_second_phase(65);
     animation_skip_phase();
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)actor);
-        func_800471C0(a, b, 4);
+        shinnok_hover_step(a, b, 4);
     }
     animation_select_second_phase(65);
     animation_skip_phase();
     animation_skip_phase();
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
-        func_800471C0(a, b, 4);
+        shinnok_hover_step(a, b, 4);
     }
     animation_select_stream(0, 0);
 }
@@ -77,9 +77,9 @@ void func_80048CF0(u32 a, u32 b)
     int i;
     func_80064D08(0x1D7, 3, 0, func_80064FA4());
     for (i = 0; i < 30; i++) {
-        func_80048A5C(a, b);
+        shinnok_turn_to_player(a, b);
         animation_advance((byte *)actor);
-        func_800471C0(a, b, 3);
+        shinnok_hover_step(a, b, 3);
     }
 }
 

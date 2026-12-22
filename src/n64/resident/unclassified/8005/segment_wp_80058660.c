@@ -3,13 +3,13 @@ extern void func_80053028(int, int, int, int);
 extern signed char func_80064FA4(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_80054158(void), func_800556A4(void);
+extern void fighter_land_hard(void), func_800556A4(void);
 void func_80058660(void)
 {
     Actor *actor = g_current_controller->actor;
     func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_800556A4();
-    func_80053028(0, (int)func_800533C8, 1, 0);
+    func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
     if (g_current_controller->field63C->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x48000);
     else
@@ -17,5 +17,5 @@ void func_80058660(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 13, -0x4B333, 0x6947, 5, 30);
     func_800556A4();
-    func_80054158();
+    fighter_land_hard();
 }

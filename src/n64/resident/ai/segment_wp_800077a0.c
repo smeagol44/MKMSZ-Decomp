@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80032880(Actor *a);
+extern void action_begin(Actor *a);
 extern void animation_select_stream(int, short);
 extern void func_80028C68(void);
 extern signed char func_80064FA4(void);
@@ -13,7 +13,7 @@ void func_800077A0(u16 action, u16 index, short anim)
 {
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6A6 = action;
-    func_80032880(actor);
+    action_begin(actor);
     animation_select_stream(0, anim);
     func_80028C68();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);

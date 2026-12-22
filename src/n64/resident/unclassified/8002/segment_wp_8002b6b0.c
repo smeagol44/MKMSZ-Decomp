@@ -1,6 +1,6 @@
 #include "actors.h"
-extern int func_80031DDC(Controller *);
-extern int func_8002B72C(Controller *, int);
-u16 func_8002B6B0(Controller *c) {
-    return func_8002B72C(c, (func_80031DDC(c) & 0xFFFF) == 0x8000 ? 0x2000 : 0x8000);
+extern int controller_opponent_side(Controller *);
+extern int controller_test_input(Controller *, int);
+u16 controller_test_toward_input(Controller *c) {
+    return controller_test_input(c, (controller_opponent_side(c) & 0xFFFF) == 0x8000 ? 0x2000 : 0x8000);
 }

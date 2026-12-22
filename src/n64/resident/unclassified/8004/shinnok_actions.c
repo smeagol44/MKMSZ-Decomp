@@ -5,19 +5,19 @@
 extern FloorSearchRow *field_800C2568;
 extern u16 field_800A1028[];
 extern int random_uniform(unsigned int n);
-extern void func_800471C0(int *speed, int target, int count);
+extern void shinnok_hover_step(int *speed, int target, int count);
 extern void func_80047414(int a, int b);
 extern void func_80047480(u32 a, u32 b);
 extern void func_8004796C(void);
 extern void func_8004851C(void);
-extern int func_80048A5C(int arg0, int arg1);
-extern void func_80048B4C(int arg0, int arg1);
+extern int shinnok_turn_to_player(int arg0, int arg1);
+extern void shinnok_adjust_distance(int arg0, int arg1);
 extern void func_80048CF0(u32 a, u32 b);
 extern void func_80047E10(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-void func_80048D90(void)
+void shinnok_decide(void)
 {
     Actor *actor = g_current_controller->actor;
     int speed = -0x2800;
@@ -30,7 +30,7 @@ void func_80048D90(void)
     floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
     target = (u32)floor - 0x400;
 
-    func_80032880(actor);
+    action_begin(actor);
     g_current_controller->field6B2 = 1;
     g_current_controller->field684 = 0;
     animation_select_stream(0, 0);
@@ -39,9 +39,9 @@ void func_80048D90(void)
     while (1) {
         /* The distance precedes movement and the optional response. */
         distance = ABS(actor->x - g_player_controller->actor->x) >> 8;
-        func_80048A5C((int)&speed, target);
+        shinnok_turn_to_player((int)&speed, target);
         animation_advance((byte *)actor);
-        func_800471C0(&speed, target, 3);
+        shinnok_hover_step(&speed, target, 3);
         if (g_current_controller->field684 == (Controller *)1) {
             if ((u32)random_uniform(1000) < 500)
                 func_80047480((u32)&speed, target);
@@ -53,7 +53,7 @@ void func_80048D90(void)
         case 2:
         case 3:
             if (distance < 250 || distance > 400)
-                func_80048B4C((int)&speed, target);
+                shinnok_adjust_distance((int)&speed, target);
             break;
         case 4:
         case 5:
@@ -78,7 +78,7 @@ void func_80048D90(void)
             i = 0;
             do {
                 animation_advance((byte *)actor);
-                func_800471C0(&speed, target, 3);
+                shinnok_hover_step(&speed, target, 3);
                 i++;
             } while (i < count && !g_current_controller->field684);
             break;

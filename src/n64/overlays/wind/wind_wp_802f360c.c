@@ -1,11 +1,11 @@
 #include "action_calls.h"
-extern int func_80031DDC(Controller *);
+extern int controller_opponent_side(Controller *);
 
 void func_802F360C(void)
 {
     Actor *actor = g_current_controller->actor;
     short desired = 0x10;
-    int side = (u16)func_80031DDC(g_current_controller);
+    int side = (u16)controller_opponent_side(g_current_controller);
     if (side == 0x8000) desired = 0;
     else if (!side) return;
     if ((u16)desired != (actor->render & 0x10)) {

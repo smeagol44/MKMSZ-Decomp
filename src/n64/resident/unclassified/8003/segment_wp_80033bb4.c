@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void actor_clear_motion(Actor *a);
-int func_80033BB4(Actor *a, int n)
+int fighter_hang_or_land(Actor *a, int n)
 {
     Controller *c;
     g_current_controller->field6B2 = 1;

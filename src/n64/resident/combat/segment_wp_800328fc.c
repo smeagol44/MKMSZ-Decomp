@@ -3,8 +3,8 @@
 #include "restart.h"
 void actor_clear_motion(Actor *a);
 void func_80032AF8(Controller *c);
-void func_80053D28(void);
-void func_80057098(void);
+void fighter_fall_and_recover(void);
+void fighter_defeat_process(void);
 extern void func_80032D28(void);
 extern void func_80056A8C(void);
 extern void pickup_action(void);
@@ -15,7 +15,7 @@ extern int field_800EEC1C;
 void action_exit(Actor *actor)
 {
     if ((controller_motion_status(actor) & 0xFFFF) == MOTION_STATUS_ACTIVE) {
-        func_80053D28();
+        fighter_fall_and_recover();
     }
     actor_clear_motion(actor);
     func_80032D28();
@@ -31,7 +31,7 @@ void action_exit(Actor *actor)
     } else {
         func_80056A8C();
         if (g_current_controller->field654 == 0) {
-            func_80057098();
+            fighter_defeat_process();
         } else {
             RESUME(enemy_decide);
         }

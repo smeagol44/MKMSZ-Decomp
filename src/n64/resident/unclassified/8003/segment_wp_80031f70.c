@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void actor_flip_facing(byte *actor);
-void func_80031F70(Actor *actor, int x)
+void actor_face_x(Actor *actor, int x)
 {
     int desired;
     if (x == actor->x)

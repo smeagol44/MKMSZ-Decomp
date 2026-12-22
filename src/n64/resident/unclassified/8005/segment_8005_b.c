@@ -2,7 +2,7 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 #include "restart.h"
-extern void func_800504C4(void);
+extern void hit_spawn_blood(void);
 extern void reaction_uppercut_launch(void);
 extern void func_800572C4(Actor *);
 extern void func_80057478(Actor *);
@@ -11,12 +11,12 @@ extern void func_8007CB84(Process *, ...);
 extern u32 saved_entry_count;
 extern void func_80053028(int, int, int, int);
 extern void func_800532F8(void);
-extern void func_80054FE8(void);
+extern void reaction_held_stagger(void);
 extern void func_800556A4(void);
 extern void func_80064D08(int, int, int, signed char);
-extern void func_800552FC(void);
+extern void reaction_heavy_launch(void);
 extern void func_80052E88(void);
-extern void func_800555B4(void);
+extern void reaction_long_launch(void);
 extern void func_80055C60(void);
 
 void func_800506A0(void)
@@ -25,7 +25,7 @@ void func_800506A0(void)
 
     func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
     func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
     temp_v1 = g_current_controller->actor;
@@ -39,12 +39,12 @@ void func_80054C44(void)
 
     func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
     func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800556A4();
     func_80053028(0, (int) func_800532F8, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
-    RESUME_WITH_TARGET(func_80054FE8);
+    RESUME_WITH_TARGET(reaction_held_stagger);
 }
 
 void func_80054D6C(void)
@@ -53,12 +53,12 @@ void func_80054D6C(void)
 
     func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
     func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800556A4();
     func_80053028(0, (int) func_800532F8, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
-    RESUME_WITH_TARGET(func_80054FE8);
+    RESUME_WITH_TARGET(reaction_held_stagger);
 }
 
 void func_80054E94(void)
@@ -71,12 +71,12 @@ void func_80054E94(void)
         gameplay_sfx_wrapper(0x14, 0, (int) func_80064FA4());
     }
     func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800556A4();
     func_80053028(0, (int) func_800532F8, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
-    RESUME_WITH_TARGET(func_80054FE8);
+    RESUME_WITH_TARGET(reaction_held_stagger);
 }
 
 void func_8005507C(void)
@@ -85,12 +85,12 @@ void func_8005507C(void)
 
     func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
     func_80064B98(2, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800556A4();
     func_80053028(0, (int) func_800532F8, 2, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
-    RESUME_WITH_TARGET(func_800552FC);
+    RESUME_WITH_TARGET(reaction_heavy_launch);
 }
 
 void func_800551A4(void)
@@ -103,18 +103,18 @@ void func_800551A4(void)
         gameplay_sfx_wrapper(0x14, 0, (int) func_80064FA4());
     }
     func_80064B98(6, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
-    func_800504C4();
+    hit_spawn_blood();
     func_800556A4();
     func_80053028(0, (int) func_800532F8, 2, (int) func_80052E88);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
-    RESUME_WITH_TARGET(func_800552FC);
+    RESUME_WITH_TARGET(reaction_heavy_launch);
 }
 
 void func_8005546C(void)
 {
 
-    RESUME(func_800555B4);
+    RESUME(reaction_long_launch);
 }
 
 void func_800554F4(void)
@@ -125,7 +125,7 @@ void func_800554F4(void)
     func_80057478(g_current_controller->actor);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 0x800;
-    RESUME_WITH_TARGET(func_800555B4);
+    RESUME_WITH_TARGET(reaction_long_launch);
 }
 
 void func_80055BD8(void)

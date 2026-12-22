@@ -1,6 +1,6 @@
 #include "actors.h"
 extern byte *animation_select_stream(u16, short);
-void func_80030318(short index)
+void animation_seek_secondary_terminator(short index)
 {
     Controller *c;
     byte *p;

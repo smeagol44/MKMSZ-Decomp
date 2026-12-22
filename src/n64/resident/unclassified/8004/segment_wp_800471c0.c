@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-void func_800471C0(int *speed, int target, int count)
+void shinnok_hover_step(int *speed, int target, int count)
 {
     Actor *a = g_current_controller->actor;
     int i, y;

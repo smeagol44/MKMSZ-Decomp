@@ -4,7 +4,7 @@ extern void enemy_end_action(void);
 extern void controller_wait(int ticks);
 extern void animation_start_primary(short index);
 extern void animation_play_phase(u16 ticks);
-extern void func_80032880(Actor *actor);
+extern void action_begin(Actor *actor);
 extern int animation_advance(byte *);
 extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
@@ -16,7 +16,7 @@ void func_80006BA4(void)
     Actor *a = g_current_controller->actor;
     int done = 0;
 
-    func_80032880(a);
+    action_begin(a);
     gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_start_primary(0xE);

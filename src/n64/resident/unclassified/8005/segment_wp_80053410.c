@@ -1,8 +1,8 @@
 #include "actors.h"
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
-extern void func_800541D4(void);
+extern void fighter_land_knockdown(void);
 
-void func_80053410(void)
+void reaction_knockdown(void)
 {
     if ((g_current_controller->field6BC & 0x200) && g_current_controller->field6CC >= 4) {
         g_current_controller->args[4] = 0;
@@ -11,5 +11,5 @@ void func_80053410(void)
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 0x32666, -0x5A3D7, 0x7851, 5, 0x1E);
     }
-    func_800541D4();
+    fighter_land_knockdown();
 }

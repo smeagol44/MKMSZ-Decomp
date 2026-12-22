@@ -5,10 +5,10 @@ extern u16 func_8002BA04(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
-extern void func_800341AC(Actor *actor);
+extern void fighter_fall_to_floor(Actor *actor);
 extern int *field_800AF340[];
 
-u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
+u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
 {
     Actor *a = g_current_controller->actor;
     a->step = step;
@@ -30,7 +30,7 @@ u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
             if (--count == 0) {
                 g_current_controller->field68C = 0;
                 g_current_controller->stream += 4;
-                func_800341AC(a);
+                fighter_fall_to_floor(a);
                 return 0x4000;
             }
         if ((int)a->phase < 0 || a->y < g_current_controller->floor_y)

@@ -2,7 +2,7 @@
 extern u32 field_802C0CF8[], field_801AF3B0[], field_800EEBC0[], field_802C0C20[];
 extern u16 field_800BF2EC, field_800BF2EE;
 extern volatile u32 field_802C0CE8;
-u32 func_80032C2C(u32 *index, u32 *table);
+u32 input_history_step_back(u32 *index, u32 *table);
 static inline int run(u16 *seq, u32 *table, u32 index, u16 limit, u16 frame, u16 last)
 {
     u16 want;
@@ -12,7 +12,7 @@ static inline int run(u16 *seq, u32 *table, u32 index, u16 limit, u16 frame, u16
             if ((u32)(frame - last) > limit) return 0x4000;
             return 0x8000;
         }
-        last = func_80032C2C(&index, table) >> 16 ? 0 : 0;
+        last = input_history_step_back(&index, table) >> 16 ? 0 : 0;
     }
 }
 int func_8004A888(u16 who, u16 mask, u16 *seq)
@@ -45,7 +45,7 @@ int func_8004A888(u16 who, u16 mask, u16 *seq)
             if ((u16)f2 - (u32)(u16)last > limit) return 0x4000;
             return 0x8000;
         }
-        last = func_80032C2C(&index, table);
+        last = input_history_step_back(&index, table);
         if (want != last >> 16) break;
     }
     return 0x4000;

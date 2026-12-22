@@ -1,7 +1,7 @@
 #include "actors.h"
 extern byte *animation_select_stream(u16 bank, short index);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern void func_80031EF0(Actor *actor);
+extern void actor_face_opponent(Actor *actor);
 extern int animation_advance(Actor *actor);
 extern void func_802F3698(int *vel, int target, int count);
 extern void func_802F3B20(u32 a, u32 b);
@@ -15,7 +15,7 @@ void func_802F3B94(int count, int *vel, int target) {
         else
             player_set_horizontal_velocity((byte *)a, -0x40000);
         count--;
-        func_80031EF0(a);
+        actor_face_opponent(a);
         animation_advance(a);
         func_802F3698(vel, target, 3);
         func_802F3B20((u32)vel, target);

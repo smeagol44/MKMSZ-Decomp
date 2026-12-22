@@ -1,14 +1,14 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void func_80032734(Controller *, Actor *, int);
+extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
 /* Argument 13 leaves that component alone. Both entries compute a
  * magnitude even though only 800321D0 uses it in its motion loop. */
 #define SET_MOTION() { \
     if (phase != 13) actor->phase = phase; \
     if (step != 13) actor->step = step; \
-    if (velocity != 13) func_80032734(g_current_controller, actor, velocity); \
+    if (velocity != 13) actor_set_velocity_from_opponent(g_current_controller, actor, velocity); \
     limit = 0; \
     if (velocity != 13) { \
         limit = velocity; \

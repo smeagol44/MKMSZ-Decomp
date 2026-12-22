@@ -2,13 +2,13 @@
 extern void func_80025230(void), animation_play_primary(u16, short), func_80053028(int, int, int, int);
 extern void func_800572C4(Actor *), func_80057478(Actor *), func_80057884(void),
     func_800579D4(void);
-extern void func_8005ED88(void), func_800546E8(void);
+extern void hit_blood_start(void), fighter_play_landing_sound(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int stage_id;
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern byte field_8009F988[];
 
-void func_8004E904(void)
+void reaction_hazard_hit(void)
 {
     Actor *actor = g_current_controller->actor;
     u32 flags = actor->flags;
@@ -18,7 +18,7 @@ void func_8004E904(void)
     g_current_controller->args[6] = actor->x;
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
-    controller_clone_alloc(0x15, func_8005ED88);
+    controller_clone_alloc(0x15, hit_blood_start);
     if (stage_id != 3)
         gameplay_sfx_wrapper(0x14, 0, func_80064FA4());
     else
@@ -36,7 +36,7 @@ void func_8004E904(void)
         player_set_horizontal_velocity((byte *)actor, -0x39999);
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
-        func_80054158();
+        fighter_land_hard();
         return;
     }
     if ((int)g_current_controller->actor->fieldE8 < 0) {
@@ -65,7 +65,7 @@ void func_8004EB70(void)
     g_current_controller->args[6] = actor->x;
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
-    controller_clone_alloc(0x15, func_8005ED88);
+    controller_clone_alloc(0x15, hit_blood_start);
     gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
     if (g_current_controller != g_player_controller)
         func_80057884();
@@ -80,7 +80,7 @@ void func_8004EB70(void)
         player_set_horizontal_velocity((byte *)actor, -0x39999);
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
-        func_80054158();
+        fighter_land_hard();
         return;
     }
     if ((int)g_current_controller->actor->fieldE8 < 0) {
@@ -130,7 +130,7 @@ void func_8004F034(void)
     }
     player_set_horizontal_velocity((byte *)actor, 0);
     if (!g_player_controller->field654) {
-        func_800546E8();
+        fighter_play_landing_sound();
         animation_select_second_phase(30);
         animation_play_phase(1);
         g_player_controller->action = 0x502;
@@ -138,5 +138,5 @@ void func_8004F034(void)
         field_800BF308 = 1;
         for (;;) controller_wait(2);
     }
-    func_80054158();
+    fighter_land_hard();
 }

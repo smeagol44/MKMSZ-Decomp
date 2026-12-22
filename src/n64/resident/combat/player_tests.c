@@ -1,13 +1,13 @@
 #include "action_calls.h"
 
-int func_8002B0D4(u32 kind)
+int actor_test_current_kind(u32 kind)
 {
     if (g_current_controller->actor->field78 == kind)
         return 0x8000;
     return 0x4000;
 }
 
-int func_8002B234(void)
+int player_wait_jump_direction(void)
 {
     int attempts = 3;
 

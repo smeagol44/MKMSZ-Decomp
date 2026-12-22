@@ -124,7 +124,7 @@ extern byte field_800C2458[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), func_8004E904(void);
+extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern signed char func_80065200(int), func_800650EC(int);
 extern void temple_launch_five_effects(int);
@@ -138,7 +138,7 @@ extern void temple_launch_five_effects(int);
      (REC.field2C + 100) << 8 >= actor_left_fixed(a) &&                                       \
      TRIG.y << 8 >= actor_top_fixed(a) - 0xD800 &&                                            \
      (TRIG.y - TRIG.height) << 8 <= actor_bottom_fixed(a) - 0xD800)
-/* Restart a controller at func_8004E904 with the trigger x as argument. */
+/* Restart a controller at reaction_hazard_hit with the trigger x as argument. */
 #define PUSH_BACK(ctrl) push_back(ctrl, TRIG.x << 8)
 /* field_80111FF8 viewed as an array of 0x48-byte records (see FaceSet above
  * for the other view of the same pointer). */
@@ -148,15 +148,15 @@ extern void temple_launch_five_effects(int);
 
 static inline void push_back(Controller *pc, int x)
 {
-    pc->saved_entry = func_8004E904;
+    pc->saved_entry = reaction_hazard_hit;
     pc->args[6] = x;
-    actor_install_reaction((int)func_8004E904, pc);
+    actor_install_reaction((int)reaction_hazard_hit, pc);
 }
 
 /* Process; args[6] selects record 0x137..0x13A (trigger 0x16..0x19), args[7]
  * is a height. Lowers the record and its trigger by that height, then loops:
  * wait until the player is level with it and within 100 units in x, raise it
- * in growing steps while removing (or pushing back with func_8004E904)
+ * in growing steps while removing (or pushing back with reaction_hazard_hit)
  * controllers whose box overlaps it, spawn effects and hit the player when
  * the player is inside the column, then lower it back after the actor-field
  * delay. Behaviour description is a hypothesis from the observed calls. */

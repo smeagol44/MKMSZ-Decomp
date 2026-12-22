@@ -1,10 +1,10 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern byte *animation_select_stream(u16 bank, short index);
-extern void func_8002FF18(void);
+extern void fighter_place_on_floor(void);
 extern int animation_advance(byte *);
-extern void func_80031EF0(Actor *actor);
-extern void func_800320A4(void);
+extern void actor_face_opponent(Actor *actor);
+extern void fighter_land_vertical_jump(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void action_exit(Actor *actor);
 extern void func_80054994(void);
@@ -23,7 +23,7 @@ void func_80054A08(void)
     animation_select_stream(0, 0x16);
     g_current_controller->stream += 4;
     animation_advance((byte *)a);
-    func_80031EF0(a);
+    actor_face_opponent(a);
     a->step = 0;
     a->phase = 0xFFF4B852;
     do {
@@ -31,10 +31,10 @@ void func_80054A08(void)
     } while (g_current_controller->floor_y < *(short *)&a->y);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(a, 0, a->phase, 0xF0A3, 0xFFF, -1);
-    func_8002FF18();
+    fighter_place_on_floor();
     g_current_controller->floor_y = *(short *)&a->y;
     g_current_controller->actor->flags &= ~0x100;
     func_80054994();
-    func_800320A4();
+    fighter_land_vertical_jump();
     action_exit(a);
 }

@@ -432,14 +432,15 @@ fighter-recompiler charter:
   kind or range are rejected. Target bindings must be objects; their contents
   stay opaque until a consumer interprets them.
 
-**Relation to Sigma II.** [Sigma II](https://github.com/smeagol44/MKMSZ-Decomp/pull/165),
-open while this report was written, proposes the engine-side character
+**Relation to Sigma II.** [Sigma II](../sigma/sigma2.md#recommended-character-framework-interfaces)
+(#165, merged while this report was in review) proposes the engine-side character
 interfaces (descriptor, animation bank, move definition, strike list, combo
 graph, special command and body, reactions, throws) and build rules such as
 validating every index and requiring a complete row per kind. This manifest
 is the portable container those interfaces would be filled from. If both
 merge, align the component list with Sigma II's move, special and strike
-vocabulary and add its first two build rules to the validator.
+vocabulary and add its first two build rules to the validator in the next
+step.
 
 The [example](../../../experiments/delta7/character/example.json) describes a
 generated 4 KiB byte pattern, not a game file. Five tests with 20 rejection

@@ -21,14 +21,14 @@ extern void func_80006B54(void);
 extern void func_8000A3B4(void);
 extern u32 field_8009A640;
 extern u32 field_802C0CE8;
-extern void func_8003E2B4(void);
-extern int func_80052810(Controller *, int, int);
-extern void func_8005AA28(void);
+extern void enemy_play_vanish(void);
+extern int fighter_wall_ahead(Controller *, int, int);
+extern void throw_run_by_kind(void);
 extern int player_floor_test(void);
-extern int func_8002E538(Actor *, int);
-extern int func_80031DDC(Controller *);
-extern void func_80041ABC(void);
-extern void func_80034C8C(Actor *, int *, int *);
+extern int throw_find_target(Actor *, int);
+extern int controller_opponent_side(Controller *);
+extern void enemy_teleport_dive(void);
+extern void actor_wall_distances(Actor *, int *, int *);
 
 void enemy_band_far(void)
 {
@@ -143,7 +143,7 @@ void func_8000BE7C(void)
         enemy_end_action();
     }
     field_8009A640 = field_802C0CE8;
-    func_8003E2B4();
+    enemy_play_vanish();
     enemy_end_action();
 }
 
@@ -152,9 +152,9 @@ void func_8000BF78(void)
     int temp_v0;
 
     temp_v0 = player_floor_test();
-    if ((temp_v0 == 0x4000) && ((func_8002E538(g_current_controller->actor, 0x50) & 0xFFFF) == 0x8000) && (func_80052810(g_current_controller, 0x104, 0) == temp_v0)) {
+    if ((temp_v0 == 0x4000) && ((throw_find_target(g_current_controller->actor, 0x50) & 0xFFFF) == 0x8000) && (fighter_wall_ahead(g_current_controller, 0x104, 0) == temp_v0)) {
         field_802C194C = g_player_controller;
-        func_8005AA28();
+        throw_run_by_kind();
     }
     enemy_end_action();
 }
@@ -165,14 +165,14 @@ void func_8000C354(void)
     int value2;
     int temp_v1;
 
-    func_80034C8C(g_current_controller->actor, &value1, &value2);
-    if (func_80031DDC(g_current_controller) == 0x4000) {
+    actor_wall_distances(g_current_controller->actor, &value1, &value2);
+    if (controller_opponent_side(g_current_controller) == 0x4000) {
         temp_v1 = value1;
         value1 = value2;
         value2 = temp_v1;
     }
     if ((value1 >= 0x141) && (value2 >= 0x227)) {
-        func_80041ABC();
+        enemy_teleport_dive();
     }
     enemy_end_action();
 }

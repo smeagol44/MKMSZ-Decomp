@@ -11,7 +11,7 @@ extern int func_80001890(void *, u16, u32, byte *, byte *, int *);
 extern int func_80001934(void *, u16, u32, byte *, byte *, int *);
 extern int pak_read_save_image(void *, int *, void *);
 extern int pak_write_save_image(void *, int *, void *);
-extern u32 func_8003C748(u32 *);
-extern void func_8003C780(u32 *);
+extern u32 save_checksum(u32 *);
+extern void save_initialize_buffer(u32 *);
 
 #endif

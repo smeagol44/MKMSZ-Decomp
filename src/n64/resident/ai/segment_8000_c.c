@@ -15,8 +15,8 @@ extern void func_800065A8(void);
 extern void func_80006F58(void);
 extern int func_800349C0(void);
 extern int player_floor_test(void);
-extern void func_8004D3A8(void);
-extern void func_8004D280(void);
+extern void player_punch_combo(void);
+extern void player_kick_combo(void);
 extern void func_80004F78(void);
 extern int enemy_level_chance(u32 *);
 extern void func_800082B4(void);
@@ -76,7 +76,7 @@ void func_800055F4(void)
 void func_8000567C(void)
 {
 
-    func_80031FB4(g_current_controller->args[7]);
+    fighter_vertical_jump(g_current_controller->args[7]);
     RESUME_WITH_TARGET(func_8000B56C);
 }
 
@@ -89,7 +89,7 @@ void func_80006464(void)
     if (((func_800349C0() & 0xFFFF) == 0x8000) && !(g_current_controller->field6BC & 0x20)) {
         RESUME_WITH_TARGET(func_800065A8);
     }
-    func_8004D3A8();
+    player_punch_combo();
     enemy_end_action();
 }
 
@@ -99,7 +99,7 @@ void func_800065A8(void)
     if (player_floor_test() == 0x8000) {
         RESUME(func_80006F58);
     }
-    func_8004D280();
+    player_kick_combo();
     enemy_end_action();
 }
 
@@ -260,7 +260,7 @@ void func_8000CDC0(void)
     func_80045E88();
     if (g_player_controller->action == 0x61E) {
         if (difficulty >= 7) {
-            func_80031FB4((u32) func_8000CD3C);
+            fighter_vertical_jump((u32) func_8000CD3C);
             enemy_end_action();
         } else {
             RESUME_WITH_TARGET(enemy_pursue);

@@ -19,7 +19,7 @@ extern int field_800BF298[2], field_80111E44[3];
 extern int field_802C0FF0;
 extern int field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5E40;
-extern void func_800320A4(void);
+extern void fighter_land_vertical_jump(void);
 extern short g_stage_selector;
 extern void overlay_earth_func_802F1ED8(void), pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
@@ -150,7 +150,7 @@ void earth_player_platform_launch(void)
     actor_clear_motion(player_actor);
     player_actor->y = SELF->floor_y < 30000 ? SELF->floor_y : player_actor->y;
     SELF->field6B2 = 0;
-    func_800320A4();
+    fighter_land_vertical_jump();
     if (PAIR) {
         field_8009FBE8 = 0;
         if (record == field_802F5BF4) {

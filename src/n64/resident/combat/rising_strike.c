@@ -8,7 +8,7 @@ extern void func_8003DEF4(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void texture_release(int id);
 
-void func_8003DB74(void)
+void enemy_rising_strike_process(void)
 {
     int texture;
     Controller *parent = (Controller *)g_current_controller->arg0;

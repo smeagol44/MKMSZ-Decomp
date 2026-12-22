@@ -1,7 +1,7 @@
 #include "target_access.h"
 #include "floor_search.h"
 #include "action_calls.h"
-extern void func_80053028(int, int, int, int), func_80053D28(void);
+extern void func_80053028(int, int, int, int), fighter_fall_and_recover(void);
 extern FloorSearchRow *field_800C2568;
 
 void func_80059070(void)
@@ -36,5 +36,5 @@ void func_80059070(void)
     }
     g_current_controller->field6B2 = 0;
     g_current_controller->action = 0;
-    func_80053D28();
+    fighter_fall_and_recover();
 }

@@ -12,14 +12,14 @@ extern void func_8004621C(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
-void func_80046318(void)
+void enemy_pulse_attack(void)
 {
     int hit = 0x4000;
     int pulse = 0;
     int tick = 0;
     Actor *actor = g_current_controller->actor;
 
-    func_80032880(actor);
+    action_begin(actor);
     animation_select_stream(1, 8);
     animation_play_phase(4);
     func_80064C18(0x1C9, 0, func_80064FA4());

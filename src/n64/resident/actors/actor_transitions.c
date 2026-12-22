@@ -5,10 +5,10 @@ extern int field_800EEC1C, field_802C0FF0, field_8009F748[];
 extern short field_802C1A04, field_800C11F8, field_802ECE18, field_800BF2EE;
 extern u16 field_8009FA7C[], field_802C184E, field_802ECCC4, field_802909C0, field_802C1BF8;
 extern Actor *actor_802E83DC;
-extern void func_8002FF50(void), func_8002E944(void), func_8002FE20(Actor *),
+extern void fighter_loop_idle(void), throw_action_process(void), fighter_set_start_x(Actor *),
     animation_start_primary(short);
-extern int func_80052788(Controller *, int, int);
-extern void func_800320A4(void);
+extern int fighter_wall_behind(Controller *, int, int);
+extern void fighter_land_vertical_jump(void);
 extern void dispatch_stage_loader(void);
 void actor_shift_x_with_kind_11_wrap(void)
 {
@@ -25,7 +25,7 @@ void actor_shift_x_with_kind_11_wrap(void)
 void func_80028DEC(void)
 {
     actor_clear_motion(g_current_controller->actor);
-    func_8002FF50();
+    fighter_loop_idle();
     if (field_800EEC1C) {
         actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
         field_800BF308 = 1;
@@ -37,12 +37,12 @@ void func_80028DEC(void)
     actor_set_input_map(g_current_controller->actor, (int)field_8009F9E8);
     field_800BF308 = 0;
 }
-void func_8002E884(Controller *c)
+void enemy_try_throw_counter(Controller *c)
 {
     if ((c->field6BC & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
-        c->action != 0x610 && func_80052788(c, 200, 1) != 0x8000) {
+        c->action != 0x610 && fighter_wall_behind(c, 200, 1) != 0x8000) {
         field_802C194C = g_player_controller;
-        actor_install_reaction((int)func_8002E944, c);
+        actor_install_reaction((int)throw_action_process, c);
         controller_wait(8);
         action_exit(g_current_controller->actor);
     }
@@ -55,11 +55,11 @@ void func_8002FC24(void)
     actor_802E83DC->tag = 2;
     actor_802E83DC->layer = field_802C0FF0;
     actor_802E83DC->fieldD8 = field_8009F748[actor_802E83DC->field78];
-    func_8002FE20(actor_802E83DC);
+    fighter_set_start_x(actor_802E83DC);
     g_current_controller->actor = actor_802E83DC;
     animation_start_primary(0);
 }
-void func_80031FB4(u32 entry)
+void fighter_vertical_jump(u32 entry)
 {
     gameplay_sfx_wrapper(0x13, 0, func_80064FA4());
     func_80064B00(8, 0, func_80064FA4(), g_current_controller->actor->field78);
@@ -69,10 +69,10 @@ void func_80031FB4(u32 entry)
     animation_advance((byte *)g_current_controller->actor);
     g_current_controller->args[4] = entry;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0xb47ae, 0x7851, 4, -1);
-    func_800320A4();
+    fighter_land_vertical_jump();
     action_exit(g_current_controller->actor);
 }
-void func_80035F38(void)
+void stage_reload_with_fade(void)
 {
     field_800C11F8 = 1;
     field_802ECE18 = 0x1a;

@@ -2,14 +2,14 @@
 #include "restart.h"
 extern void controller_wait(int);
 extern void func_80053028(int, int, int, int);
-extern void func_80053D28(void);
+extern void fighter_fall_and_recover(void);
 
 void func_802F448C(void)
 {
     Controller *partner = g_current_controller->field640;
     func_80053028(0, 0, 1, 0);
     for (;;) {
-        if (partner->action == 0x610) RESUME(func_80053D28);
+        if (partner->action == 0x610) RESUME(fighter_fall_and_recover);
         controller_wait(1);
     }
 }

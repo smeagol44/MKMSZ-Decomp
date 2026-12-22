@@ -40,7 +40,7 @@ int func_80079C88(Controller *c)
         controller_wait(1);
         remaining--;
     } while (remaining != -1);
-    status = func_8003C2E8(&field_800B9BE0);
+    status = save_read_buffer(&field_800B9BE0);
     if (!status) {
         if (func_80079F04() >= 0) return 2;
         return 1;

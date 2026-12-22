@@ -1,40 +1,40 @@
 #include "actors.h"
 void actor_clear_motion(Actor *a);
-void func_80031EF0(Actor *actor);
-void func_80032B48(void);
-extern Controller *func_80031D00(void);
+void actor_face_opponent(Actor *actor);
+void fighter_land_directional_jump(void);
+extern Controller *player_find_nearest_opponent(void);
 extern void func_80028C68(void);
-extern void func_8002B74C(void);
+extern void fighter_show_in_front(void);
 extern signed char func_80064FA4(void);
 extern void func_80064B98(int, int, int, int, int);
-extern u16 func_80033FC8(int, int, int, int, int);
-extern u16 func_80033BB4(Actor *, int);
-extern void func_800341AC(Actor *);
+extern u16 player_poll_air_strike(int, int, int, int, int);
+extern u16 fighter_hang_or_land(Actor *, int);
+extern void fighter_fall_to_floor(Actor *);
 
-void func_80033E48(void)
+void player_somersault_punch(void)
 {
     Actor *actor = g_current_controller->actor;
-    Controller *c = func_80031D00();
+    Controller *c = player_find_nearest_opponent();
     int d;
     if (c) {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
         if (ABS(c->actor->x - g_player_controller->actor->x) < 0x19000 || (c->field6BC & 0x200))
-            func_80031EF0(actor);
+            actor_face_opponent(actor);
     }
     func_80028C68();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     g_current_controller->field6C2 = 12;
     g_current_controller->action = 0x201;
     g_current_controller->args[2] = 4;
-    if (func_80033FC8(12, 16, 3, 0x7851, 0x18) == 0x8000) {
+    if (player_poll_air_strike(12, 16, 3, 0x7851, 0x18) == 0x8000) {
         g_current_controller->action = 0x60C;
         actor_clear_motion(actor);
-        if (func_80033BB4(actor, 8) == 0x4000) {
+        if (fighter_hang_or_land(actor, 8) == 0x4000) {
             g_current_controller->field68C = 0;
             actor->step = 0xB47A;
-            func_800341AC(actor);
+            fighter_fall_to_floor(actor);
         }
     }
     g_current_controller->action = 0x60C;
-    func_80032B48();
+    fighter_land_directional_jump();
 }

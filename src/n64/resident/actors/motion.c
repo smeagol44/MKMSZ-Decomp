@@ -38,7 +38,7 @@ void animation_play_phase_reverse(Actor *a, u16 delay)
     } while ((u32)g_current_controller->stream != g_current_controller->args[6]);
 }
 
-void func_800546E8(void)
+void fighter_play_landing_sound(void)
 {
     u16 id = g_current_controller->actor->field78;
     if ((id != 11) & (id != 29)) {

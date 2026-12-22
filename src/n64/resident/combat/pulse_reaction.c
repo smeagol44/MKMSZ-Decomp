@@ -3,7 +3,7 @@
 
 extern void reaction_preamble(int, int, int, int);
 extern void animation_seek_before_terminator(void);
-extern void func_80031CA8(Controller *, byte *, int);
+extern void actor_set_velocity_toward_opponent(Controller *, byte *, int);
 extern void call_800328FC_live_a0(void);
 
 void player_react_to_pulse(void)
@@ -43,7 +43,7 @@ void player_react_to_pulse(void)
             if (distance < 0) distance = x - target;
             rate = (u32)distance << 3;
             __asm__("" :: "r"(rate));
-            func_80031CA8(g_current_controller, (byte *)player, rate);
+            actor_set_velocity_toward_opponent(g_current_controller, (byte *)player, rate);
             controller_wait(1);
             g_current_controller->actor->x += step;
             {
@@ -61,7 +61,7 @@ void player_react_to_pulse(void)
         } while (1);
     }
     player->x = (u32)attacker->actor->x + offset;
-    func_80031EF0(player);
+    actor_face_opponent(player);
     ticks = 0;
     actor_clear_motion(player);
     do {

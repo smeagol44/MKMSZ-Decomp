@@ -7,23 +7,23 @@ extern void animation_select_second_phase(int);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void func_80064B98(int, int, int, int, int);
-extern int func_8004CF3C(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 extern void actor_clear_motion(Actor *);
-extern void func_80032880(Actor *);
-extern void func_80031CA8(Controller *, Actor *, int);
+extern void action_begin(Actor *);
+extern void actor_set_velocity_toward_opponent(Controller *, Actor *, int);
 
 void func_80043514(void)
 {
     Actor *actor = g_current_controller->actor;
     int pass, i, result = 0x4000;
-    func_80032880(actor);
+    action_begin(actor);
     pass = 0;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1, 0);
     actor->phase = 0xFFFA0000;
     actor->step = 0x6000;
     g_current_controller->field6B2 = 1;
-    func_80031CA8(g_current_controller, actor, 0x26000);
+    actor_set_velocity_toward_opponent(g_current_controller, actor, 0x26000);
     do {
         if (pass < 7) animation_advance((byte *)actor);
         i = 0;
@@ -31,10 +31,10 @@ void func_80043514(void)
             controller_wait(1);
             if (pass == 5 && result == 0x4000) {
                 gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
-                result = func_8004CF3C(g_current_controller->actor, 0xE) & 0xFFFF;
+                result = strike_test_contact_by_index(g_current_controller->actor, 0xE) & 0xFFFF;
             }
             if (pass == 6 && result == 0x4000)
-                result = func_8004CF3C(g_current_controller->actor, 0xF) & 0xFFFF;
+                result = strike_test_contact_by_index(g_current_controller->actor, 0xF) & 0xFFFF;
             i++;
         } while (i < 2);
         pass++;

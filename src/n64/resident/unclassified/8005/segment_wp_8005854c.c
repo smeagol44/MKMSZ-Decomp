@@ -7,7 +7,7 @@ void func_8005854C(void)
 {
     Actor *actor = g_current_controller->actor;
     func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    func_80053028(0, (int)func_800533C8, 1, 0);
+    func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
     if (g_current_controller->field63C->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x2B333);
     else
