@@ -87,14 +87,20 @@ jobs:
         run: |
           python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6
           docker run --rm -v "$PWD:/work" -w /work \
-            registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest bash -ec '
+            registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c bash -ec '
             export PATH=/work/sdk-tools/cmake/data/bin:$PATH
             cmake -S native -B out -DCMAKE_BUILD_TYPE=Release
             cmake --build out --parallel 4
             ctest --test-dir out -V
             cmake --install out --prefix package
             tar -C package -czf aurora-steamrt3-x64.tar.gz .
-            SDL_VIDEODRIVER=offscreen python3 native/tests/window.py package/aurora evidence'
+            # The bare SDK does not provide an active graphics stack.
+            # Install test services only after packaging the clean SDK build.
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 xauth xvfb
+            ls /usr/share/vulkan/icd.d
+            SDL_GPU_DRIVER=vulkan xvfb-run -a python3 native/tests/window.py package/aurora evidence'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -21,3 +21,8 @@ GPU checkpoint: SDL3 + ImGui Night Signal executed on Linux offscreen
 Vulkan (lavapipe), both compilers, 30/60/120/144/240/unlimited caps and
 clean replays. Trace a7755c63 throughout. See native/RUN.md. Check
 installed artifacts, CI window logs and Steam Runtime before reporting.
+
+[638b194](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50965468930):
+both Linux X11/Vulkan windows and Windows D3D12 ran with GPU captures,
+HUD on/off and matching digests. Bare Steam Runtime SDK executed CTest
+but had no SDL_GPU backend. Recheck with a test-only Mesa/Xvfb stack.
