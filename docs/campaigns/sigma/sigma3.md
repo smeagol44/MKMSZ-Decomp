@@ -261,7 +261,7 @@ representation.
 
 * What reads the buffers of files 25 and 20.
 * Whether a lever can be reached with a shortened pool in play.
-* 80025ED4 is not matched, so the floor carry rule rests on its assembly.
+* 80025ED4 was not matched then, so the floor carry rule rested on its assembly. [Sigma IV](sigma4.md#floor-contact-80025ed4) matched it.
 * No scenario covers interaction between processes, or timing.
 
 ## Reproduce

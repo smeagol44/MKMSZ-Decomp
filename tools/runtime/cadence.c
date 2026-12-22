@@ -1,4 +1,5 @@
 /* Headless cadence logger for the mupen64plus core. See docs/campaigns/prism/prism2.md.
+ * With --fight it logs the player and the nearest enemy (docs/campaigns/sigma/sigma4.md).
  *
  * One file serves as front end, video plugin and input plugin. The video
  * plugin draws nothing. At every vertical interrupt it copies a few words of
@@ -28,6 +29,7 @@ static unsigned *interrupts;
 static unsigned vi, limit;
 static FILE *log_file;
 static ptr_CoreDoCommand command;
+static int fight;
 
 /* Pad script: each entry holds a button word from its retrace onward. */
 static struct { unsigned at, buttons; } script[4096];
@@ -53,6 +55,37 @@ static void sample(void)
             live && owned ? (int)(word(control + 0x6E4) - word(player + 0x98)) : 0);
 }
 
+static int guest(unsigned a) { return a >= 0x80000400 && a < 0x80700000; }
+
+/* One fighter: controller, kind, type, position, velocity, flip, action, health,
+ * wait, blocked, process entry, then pose and stream as offsets in its bank. */
+static void fighter(unsigned control)
+{
+    unsigned actor = guest(control) ? word(control + 0x6E0) : 0, base, bounds;
+
+    if (!guest(actor)) {
+        fprintf(log_file, ",,,,,,,,,,,,,,");
+        return;
+    }
+    base = word(actor + 0x98);
+    bounds = word(actor + 0x7C);
+    fprintf(log_file, ",%08x,%d,%x,%d,%d,%d,%d,%d,%x,%d,%d,%x,%d,%d", control, half(actor + 0x78),
+            half(control + 0x6D8) & 0xFFFF, (int)word(actor + 0x2C), (int)word(actor + 0x30),
+            (int)word(actor + 0x14), (int)word(actor + 0x18), (word(actor + 0x8C) & 0x10) != 0,
+            half(control + 0x6AA) & 0xFFFF, half(control + 0x654), half(control + 0x6DA),
+            word(control + 8), guest(bounds) ? (int)(word(bounds) - base) : -1,
+            (int)(word(control + 0x6E4) - base));
+}
+
+static void sample_fight(void)
+{
+    fprintf(log_file, "%u,%d,%d,%d,%d,%d,%04x", vi, half(0x802ECD44), half(0x802ECE2C),
+            half(0x802ECE18), (int)word(0x8009A910), (int)word(0x8009A9D0), half(0x802E823A) & 0xFFFF);
+    fighter(word(0x802C1AC0));
+    fighter(word(0x802ECD90));                  /* nearest enemy */
+    fputc('\n', log_file);
+}
+
 /* Video plugin. */
 EXPORT int CALL InitiateGFX(GFX_INFO info) { ram = info.RDRAM; interrupts = info.MI_INTR_REG; return 1; }
 EXPORT int CALL RomOpen(void) { return 1; }
@@ -73,7 +106,8 @@ EXPORT void CALL FBWrite(unsigned a, unsigned s) { (void)a; (void)s; }
 EXPORT void CALL FBGetFrameBufferInfo(void *p) { (void)p; }
 EXPORT void CALL UpdateScreen(void)
 {
-    sample();
+    if (fight) sample_fight();
+    else sample();
     if (++vi == limit) command(M64CMD_STOP, 0, NULL);
 }
 
@@ -137,7 +171,7 @@ int main(int argc, char **argv)
     FILE *f;
 
     if (argc < 6) {
-        fprintf(stderr, "usage: %s CORE.so RSP.so ROM.z64 RETRACES LOG.csv [--cpo N] [RETRACE:BUTTONS ...]\n",
+        fprintf(stderr, "usage: %s CORE.so RSP.so ROM.z64 RETRACES LOG.csv [--fight] [--cpo N] [RETRACE:BUTTONS ...]\n",
                 argv[0]);
         return 2;
     }
@@ -154,8 +188,18 @@ int main(int argc, char **argv)
 
     limit = (unsigned)atoi(argv[4]);
     if (!(log_file = fopen(argv[5], "w"))) return 1;
-    fprintf(log_file, "frame,extra,mode,state,stage,demo,demo_index,draw,clock,"
-                      "x,y,z,vx,vy,action,random,stream\n");
+    for (i = 6; i < argc; i++) fight |= !strcmp(argv[i], "--fight");
+    if (fight) {
+        fprintf(log_file, "frame,extra,mode,state,stage,draw,random");
+        for (i = 0; i < 2; i++)
+            fprintf(log_file, ",%1$c_controller,%1$c_kind,%1$c_type,%1$c_x,%1$c_y,%1$c_vx,%1$c_vy,"
+                              "%1$c_flip,%1$c_action,%1$c_hp,%1$c_wait,%1$c_entry,%1$c_image,%1$c_stream",
+                    "pe"[i]);
+        fputc('\n', log_file);
+    } else {
+        fprintf(log_file, "frame,extra,mode,state,stage,demo,demo_index,draw,clock,"
+                          "x,y,z,vx,vy,action,random,stream\n");
+    }
     check(startup(0x020001, getenv("CADENCE_CONFIG"), NULL, NULL, debug, NULL, NULL), "startup");
     check(open_section("Core", &section), "configuration");
     emulator = 0;                       /* pure interpreter */

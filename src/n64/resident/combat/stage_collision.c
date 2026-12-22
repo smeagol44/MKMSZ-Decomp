@@ -1,25 +1,18 @@
-#include "floor_search.h"
+#include "floor_contact.h"
 #include "action_calls.h"
 #include "stage_path.h"
 #include "moving_record.h"
 #include "scene_block.h"
 
-typedef struct {
-    byte pad0[0x94];
-    u32 flags;
-    byte pad98[0x20];
-} Floor;
-
 extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
-extern Floor *scene_floors;
+extern ContactFloor *scene_floors;
 extern void func_80025230(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
-extern int func_80025ED4(Floor *, Actor *, Controller *, int);
 
-#define FLOOR_FLAGS(i) (*(u32 *)((u32)scene_floors + (i) * sizeof(Floor) + 0x94))
+#define FLOOR_FLAGS(i) (*(u32 *)((u32)scene_floors + (i) * sizeof(ContactFloor) + 0x94))
 #define WORD_AT(p, n) (*(int *)((byte *)(p) + (n)))
 
 void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
@@ -63,7 +56,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         D_802ECD80 = 0;
         for (i = 0; i < D_80290998; i++) {
             if (field_801AE580[i]) {
-                found = func_80025ED4(&scene_floors[i], actor, c, i);
+                found = actor_resolve_floor_contact(&scene_floors[i], actor, c, i);
                 if (found)
                     break;
             }

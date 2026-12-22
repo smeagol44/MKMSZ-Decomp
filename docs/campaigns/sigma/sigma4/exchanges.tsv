@@ -1,0 +1,61 @@
+move	gap	enemy	steps	actions	hit_step	hits	process	index	damage
+high punch	80	standing	13	303*1 10a*3 116*9	4	1	func_800515BC	09	16
+high punch	80	guarding	14	303*1 10a*4 116*9	5	1	func_80055BD8	47	3
+high punch	104	standing	11	303*1 101*10	4	1	func_80051F5C	02	11
+high punch	104	guarding	11	303*1 101*10	5	1	func_80055DD8	51	3
+low punch	80	standing	28	303*1 504*27	23	1	throw_wait_for_action_change	-	30
+low punch	80	guarding	28	303*1 504*27	23	1	throw_wait_for_action_change	-	30
+low punch	104	standing	11	303*1 102*10	-	0	-	-	-
+low punch	104	guarding	11	303*1 102*10	-	0	-	-	-
+high kick	80	standing	14	303*1 109*3 116*10	4	1	func_800515BC	09	18
+high kick	80	guarding	14	303*1 109*3 116*10	4	1	func_80055BD8	47	3
+high kick	104	standing	17	303*1 103*11 60b*5	4	1	reaction_light_stagger	00	24
+high kick	104	guarding	17	303*1 103*11 60b*5	4	1	func_80053828	46	5
+low kick	80	standing	14	303*1 109*3 116*10	4	1	func_800515BC	09	18
+low kick	80	guarding	14	303*1 109*3 116*10	4	1	func_80055BD8	47	3
+low kick	104	standing	17	303*1 104*11 60b*5	4	1	reaction_high_hit	01	21
+low kick	104	guarding	17	303*1 104*11 60b*5	4	1	func_80053828	46	4
+roundhouse	80	standing	16	303*1 105*9 000*6	6	1	reaction_grid_launch	0c	29
+roundhouse	80	guarding	16	303*1 105*9 000*6	6	1	func_80053858	41	4
+roundhouse	104	standing	16	303*1 105*9 000*6	6	1	reaction_grid_launch	0c	29
+roundhouse	104	guarding	15	303*1 105*8 000*6	-	0	-	-	-
+sweep	80	standing	14	303*1 109*3 116*10	4	1	func_800515BC	09	18
+sweep	80	guarding	14	303*1 109*3 116*10	4	1	func_80055BD8	47	3
+sweep	104	standing	20	303*1 10d*13 600*6	11	1	reaction_sweep	04	20
+sweep	104	guarding	20	303*1 10d*13 600*6	11	1	func_80053A08	43	3
+forward high kick	80	standing	14	303*1 109*3 116*10	4	1	func_800515BC	09	18
+forward high kick	80	guarding	14	303*1 109*3 116*10	4	1	func_80055BD8	47	3
+forward high kick	104	standing	17	303*1 103*11 60b*5	4	1	reaction_light_stagger	00	24
+forward high kick	104	guarding	17	303*1 103*11 60b*5	4	1	func_80053828	46	5
+forward low kick	80	standing	14	303*1 109*3 116*10	4	1	func_800515BC	09	18
+forward low kick	80	guarding	14	303*1 109*3 116*10	4	1	func_80055BD8	47	3
+forward low kick	104	standing	17	303*1 104*11 60b*5	4	1	reaction_high_hit	01	21
+forward low kick	104	guarding	17	303*1 104*11 60b*5	4	1	func_80053828	46	4
+uppercut	80	standing	37	303*1 302*14 10e*2 603*13 302*4 301*3	17	1	reaction_uppercut_launch	08	36
+uppercut	80	guarding	35	303*1 302*14 10e*2 603*8 302*7 301*3	17	1	func_80053758	42	9
+uppercut	104	standing	37	303*1 302*14 10e*2 603*13 302*4 301*3	17	1	reaction_uppercut_launch	08	36
+uppercut	104	guarding	35	303*1 302*14 10e*2 603*8 302*7 301*3	17	1	func_80053758	42	9
+crouch low punch	80	standing	43	303*1 302*12 108*3 000*3 302*13 301*3 503*8	16	1	func_80050050	05	6
+crouch low punch	80	guarding	35	303*1 302*12 108*3 000*3 302*13 301*3	16	1	func_80055D18	4a	2
+crouch low punch	104	standing	35	303*1 302*12 108*3 000*3 302*13 301*3	16	1	func_80050050	05	6
+crouch low punch	104	guarding	35	303*1 302*12 108*3 000*3 302*13 301*3	16	1	func_80055D18	4a	2
+crouch high kick	80	standing	35	303*1 302*12 106*4 60b*6 000*6 302*3 301*3	17	1	func_80050288	06	12
+crouch high kick	80	guarding	35	303*1 302*12 106*4 60b*6 000*6 302*3 301*3	17	1	func_80055D78	4b	3
+crouch high kick	104	standing	35	303*1 302*12 106*4 60b*6 000*6 302*3 301*3	17	1	func_80050288	06	12
+crouch high kick	104	guarding	35	303*1 302*12 106*4 60b*6 000*6 302*3 301*3	17	1	func_80055D78	4b	3
+crouch low kick	80	standing	35	303*1 302*12 107*3 60b*4 000*3 302*9 301*3	16	1	func_80050390	07	6
+crouch low kick	80	guarding	35	303*1 302*12 107*3 60b*4 000*3 302*9 301*3	16	1	func_80055D18	4a	2
+crouch low kick	104	standing	35	303*1 302*12 107*3 60b*4 000*3 302*9 301*3	16	1	func_80050390	07	6
+crouch low kick	104	guarding	35	303*1 302*12 107*3 60b*4 000*3 302*9 301*3	16	1	func_80055D18	4a	2
+jump punch	80	standing	31	303*1 30a*5 10c*15 609*8 304*2	21	1	func_800516B4	0b	16
+jump punch	80	guarding	30	303*1 30a*5 10c*12 609*10 304*2	18	1	func_80053858	41	5
+jump punch	104	standing	31	303*1 30a*5 10c*15 609*8 304*2	21	1	func_800516B4	0b	16
+jump punch	104	guarding	30	303*1 30a*5 10c*12 609*10 304*2	18	1	func_80053858	41	5
+jump kick	80	standing	31	303*1 30a*5 10b*16 609*7 304*2	22	1	func_800516B4	0b	19
+jump kick	80	guarding	31	303*1 30a*5 10b*13 609*10 304*2	19	1	func_80053858	41	6
+jump kick	104	standing	31	303*1 30a*5 10b*16 609*7 304*2	22	1	func_800516B4	0b	19
+jump kick	104	guarding	31	303*1 30a*5 10b*13 609*10 304*2	19	1	func_80053858	41	6
+forward jump punch	200	standing	28	303*1 305*1 308*5 201*20 304*1	-	0	-	-	-
+forward jump punch	200	guarding	28	303*1 305*1 308*5 201*20 304*1	-	0	-	-	-
+forward jump kick	200	standing	28	303*1 305*1 308*5 200*20 304*1	-	0	-	-	-
+forward jump kick	200	guarding	31	303*1 305*1 308*5 200*9 60c*14 304*1	16	1	func_80053858	41	7

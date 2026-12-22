@@ -16,7 +16,6 @@ from restarts import report as restart_report
 
 # Review annotations, never promotion rules. Scope is part of every key.
 NOTES = {
-    ("global", "80025ED4"): "reserved:task14",
     ("overlay_prison", "802F0754"): "allocation:omega10-prison",
     ("global", "80073588"): "shift:omega10-resident",
     ("global", "80080ADC"): "shift:omega2-parameters",

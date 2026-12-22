@@ -13,7 +13,7 @@ global	80009528	func_80009528	+30	+32	2	load	1
 global	800099B0	func_800099B0	+30	+32	2	load	1
 global	8000A3B4	func_8000A3B4	+30	+32	2	load	1
 global	8001BDA0	actor_render_descriptor_bind	+4	+6	2	load	1
-global	80025ED4	-	+97	+94	1	load	1
+global	80025ED4	actor_resolve_floor_contact	+97	+94	1	load	1
 global	80028BF4	animation_load_period	+2	+0	2	load	1
 global	80028F3C	player_process	+30	+32	2	load	1
 global	80028F3C	player_process	+6E6	+6E4	2	load	3
