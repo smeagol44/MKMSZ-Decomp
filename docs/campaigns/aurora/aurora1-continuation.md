@@ -26,3 +26,10 @@ installed artifacts, CI window logs and Steam Runtime before reporting.
 both Linux X11/Vulkan windows and Windows D3D12 ran with GPU captures,
 HUD on/off and matching digests. Bare Steam Runtime SDK executed CTest
 but had no SDL_GPU backend. Recheck with a test-only Mesa/Xvfb stack.
+
+Portable rules: CTest checks four AZP1 goldens. Optional comparison
+(`native/rules/README.md`) passed on both Linux compilers against
+MKMSZR 6c86468, both 85 and 92 checks. The catalog consumes only logical
+IDs, masks and power flags. Delta VI and native rules share the original
+SHA-256 helper. Clang core/rules ASan+UBSan passed (LSan unavailable).
+Next implement and validate the Sigma II fighter profile.
