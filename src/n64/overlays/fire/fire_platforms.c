@@ -30,7 +30,7 @@ extern void fire_hold_camera_window(void), sfx_stop_descriptor(int);
     controller_clone_alloc(id, entry); \
 }
 
-#define START(tag) func_80064EC8(0xA7, tag, 0, &fire_platform_sound.params)
+#define START(tag) sfx_play_tagged(0xA7, tag, 0, &fire_platform_sound.trigger)
 #define FINISH(word) { \
     while (word) controller_wait(2); \
     sfx_stop_descriptor(0xA7); \
