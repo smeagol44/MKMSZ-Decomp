@@ -35,3 +35,8 @@ SHA-256 helper. Clang core/rules ASan+UBSan passed (LSan unavailable).
 The Ventus fighter/1 profile exercises Sigma II index and complete-row
 checks. All four CTests pass on both Linux compilers. Delta VII 22/22.
 Next: close platform evidence and delivery, report, tracker, handoff.
+
+Launch and measure: native/README.md, RUN.md and native/tests/pacing.py.
+CMake core preset passed. The installed app's six compact sweeps passed
+frame/tick validation. CI now records percentiles and includes an explicit
+Xvfb startup bound in Steam Runtime. Check all four jobs before closeout.

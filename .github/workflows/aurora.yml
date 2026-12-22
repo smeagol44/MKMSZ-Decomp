@@ -6,6 +6,7 @@ on:
       - '.github/workflows/aurora.yml'
       - 'experiments/delta[67]/**'
       - 'tools/delta[67]*'
+      - 'tools/aurora_character.py'
       - 'src/n64/**'
   workflow_dispatch:
 permissions:
@@ -69,6 +70,12 @@ jobs:
       - name: Execute window and both replays on Windows
         if: runner.os == 'Windows'
         run: python native/tests/window.py package/aurora.exe evidence
+      - name: Record Linux submission intervals at six caps
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python native/tests/pacing.py package/aurora --sweep evidence
+      - name: Record Windows submission intervals at six caps
+        if: runner.os == 'Windows'
+        run: python native/tests/pacing.py package/aurora.exe --sweep evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -86,7 +93,7 @@ jobs:
       - name: Build and execute inside Steam Linux Runtime 3 SDK
         run: |
           python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6
-          docker run --rm -v "$PWD:/work" -w /work \
+          docker run --rm --init --shm-size=256m -v "$PWD:/work" -w /work \
             registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c bash -ec '
             export PATH=/work/sdk-tools/cmake/data/bin:$PATH
             cmake -S native -B out -DCMAKE_BUILD_TYPE=Release
@@ -99,8 +106,14 @@ jobs:
             export DEBIAN_FRONTEND=noninteractive
             apt-get update
             apt-get install -y --no-install-recommends mesa-vulkan-drivers libvulkan1 xauth xvfb
-            ls /usr/share/vulkan/icd.d
-            SDL_GPU_DRIVER=vulkan xvfb-run -a python3 native/tests/window.py package/aurora evidence'
+            export DISPLAY=:93 SDL_VIDEODRIVER=x11 SDL_GPU_DRIVER=vulkan
+            export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+            test -r "$VK_ICD_FILENAMES"
+            Xvfb :93 -screen 0 1440x900x24 -nolisten tcp &
+            for i in {1..50}; do test ! -S /tmp/.X11-unix/X93 || break; sleep 0.1; done
+            test -S /tmp/.X11-unix/X93
+            timeout 150 python3 -u native/tests/window.py package/aurora evidence
+            timeout 240 python3 -u native/tests/pacing.py package/aurora --sweep evidence'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

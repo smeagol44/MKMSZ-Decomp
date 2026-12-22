@@ -1,7 +1,7 @@
 # Aurora I · Night Signal
 
 Extract the entire directory. Linux and Steam Deck use `./aurora`. On
-Windows, run `aurora.exe` next to SDL3.dll. A Vulkan driver on Linux or
+Windows, run `aurora.exe` next to SDL3.dll with the Visual C++ x64 runtime installed. A Vulkan driver on Linux or
 D3D12/Vulkan on Windows is required. No console files are needed.
 
 | Action | Keyboard | SDL gamepad |
@@ -35,3 +35,24 @@ digest `a7755c63`. Check the reported submit rate separately. A target cap
 does not guarantee that many frames reach the display. Try `--compact`
 (640 × 360), or `--fps 0` to remove the cap. The default is 1280 × 720
 with a 120 FPS cap. For live input with logging use `./aurora --log live.csv`.
+
+## Device record
+
+Record OS, GPU, driver, display refresh and frame limiter, input device,
+connection, selected cap, fullscreen state and command. Move and flash,
+warp across the scene, unplug and reconnect the pad while holding a
+direction, resize, minimize and restore. Movement should stop on removal,
+a warp should snap, and a held flash should be immediate on the latched
+tick. Change settings without arguments, exit normally and reopen to check
+persistence. On Deck also check Steam Input in Gaming Mode and resume from
+sleep. Repeat with the overlay hidden.
+
+For physical latency, center the beacon. Record the physical switch
+indicator and the center of the display in one high-speed camera view
+(preferably 240 FPS or faster). Use an LED synchronized with contact
+closure where available. Count camera frames from closure to the first
+white flash, then multiply by 1000 divided by camera FPS. Report the
+device, method, camera rate, sample count, median, range and p95 over
+at least 20 spaced presses. Flag any mechanical proxy or rolling-shutter
+uncertainty. Keep keyboard and pad results separate. No pass threshold
+is set. A CSV submission time alone cannot measure this.
