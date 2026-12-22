@@ -20,6 +20,12 @@ aurora_warnings(wess_audio)
 add_executable(wess_render wess_render.c)
 target_link_libraries(wess_render PRIVATE wess_audio)
 aurora_warnings(wess_render)
+# The parent links the pinned SDL3 for --play. A POST_BUILD command must be
+# declared in the directory that creates the target.
+if(WIN32 AND AURORA_APP AND NOT AURORA_SYSTEM_SDL)
+  add_custom_command(TARGET wess_render POST_BUILD COMMAND ${CMAKE_COMMAND}
+    -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:wess_render>)
+endif()
 
 if(BUILD_TESTING)
   add_executable(wess_audio_test ../tests/wess_audio.c)
