@@ -40,3 +40,17 @@ jobs:
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\VsDevCmd.bat" -arch=amd64
           python -X utf8 native/tests/components.py clang-cl
+      - name: Configure Linux
+        if: runner.os == 'Linux'
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cc == 'gcc' && 'g++' || 'clang++' }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
+          cmake -S native -B out -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Configure Windows
+        if: runner.os == 'Windows'
+        run: cmake -S native -B out -G "Visual Studio 17 2022" -A x64 -T ClangCL
+      - run: cmake --build out --config Release --parallel 4
+      - run: ctest --test-dir out -C Release -V
