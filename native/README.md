@@ -106,6 +106,23 @@ exercise the GPU transfer path and introduce stalls. The separate sweep
 has no screenshots. Read the reported cadence as CPU submission intervals.
 It cannot establish scanout or physical latency.
 
+### Optional comparison with the original instructions
+
+After the Linux build, from the repository root, use the existing research
+environment with Unicorn 2.1.4. This separate private test needs neither
+a console compiler nor a GPU.
+
+```sh
+python3 native/tests/stock.py build/aurora-linux-gcc/player/player_trace "$ROM"
+```
+
+For Visual Studio the driver is `build/aurora-windows/player/Release/player_trace.exe`.
+The test passes the authenticated image through an in-memory pipe, then
+compares 20 fields at all 931 snapshots with execution of the cartridge's
+MIPS code. It also requires a deliberate missing floor refresh to diverge
+at tick 158. The two sides share a bounded scheduling and floor policy.
+There is no emulator in the installed application.
+
 ## Ownership
 
 * `core/` owns integer time, state and input. `rules/` is an independent

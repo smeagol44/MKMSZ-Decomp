@@ -60,3 +60,10 @@ loop in a private driver. The verifier uses mixed keyboard and pad events,
 the window replay uses direct masks. Both end at f33831c0. Seven CTests
 pass under GCC and sanitized Clang. Next test the new CI archives, update
 project guidance, tracker and report, and prepare #171 for Mark.
+
+Sixth checkpoint. With the commands in native/README.md the optional
+private MIPS comparison matched 931 snapshots × 20 fields under both
+GCC and sanitized Clang. The reference executes the stock animation VM.
+Omitting floor refresh diverged at tick 158. All three N64 builds and
+the full intake function report compared equal. Owner packages are
+from the successful 70a7f2b CI run. Later test drivers are never installed.
