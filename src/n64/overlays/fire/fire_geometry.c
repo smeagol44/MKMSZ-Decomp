@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "fire.h"
 
-extern void func_8003A694(void), func_8003ABF8(void);
+extern void geometry_group_follow_offset(void), geometry_offset_decrease_increase(void);
 
 void fire_launch_award_motion(void)
 {
@@ -26,7 +26,7 @@ void fire_launch_award_motion(void)
             g_current_controller->args[2] = floors;
             g_current_controller->args[3] = walls;
             g_current_controller->args[4] = extra;
-            *slot = controller_clone_alloc(0x32, func_8003A694);
+            *slot = controller_clone_alloc(0x32, geometry_group_follow_offset);
             slot++;
             n++;
             regions = start[n].regions;
@@ -46,7 +46,7 @@ void fire_launch_award_motion(void)
             g_current_controller->args[0] = -640;
             g_current_controller->args[1] = 6;
             g_current_controller->args[2] = (u32)&fire_gate_request;
-            controller_clone_alloc(0x34, func_8003ABF8);
+            controller_clone_alloc(0x34, geometry_offset_decrease_increase);
             controller_exit_current();
         }
         controller_wait(2);

@@ -13,12 +13,12 @@ void scene_play_frames_loop(void)
     int *src;
     ScenePlayback *target;
     target_id = g_current_controller->args[6];
-    count = field_80111FF8[target_id].frame_count;
+    count = scene_objects[target_id].frame_count;
     if (count < 2) controller_exit_current();
     for (;;) {
         for (i = 1; i < count; i++) {
-            src = field_80111FF8[target_id].frames + i * SCENE_FRAME_WORDS;
-            target = &field_80111FF8[target_id];
+            src = scene_objects[target_id].frames + i * SCENE_FRAME_WORDS;
+            target = &scene_objects[target_id];
             target->transform[0] = *src++;
             target->transform[1] = *src++;
             target->transform[2] = *src++;
@@ -38,7 +38,7 @@ int scene_advance_frame(int target_id)
     int i, off;
     int *src, *dst;
 
-    base = field_80111FF8;
+    base = scene_objects;
     off = target_id * sizeof(ScenePlayback);
     target = (ScenePlayback *)((unsigned)off + (unsigned)base);
     i = target->frame_index;
@@ -64,7 +64,7 @@ int scene_advance_from_source(int target_id, int source_id)
     int i;
     int *src, *dst;
 
-    base = field_80111FF8;
+    base = scene_objects;
     target = (ScenePlayback *)((unsigned)(target_id * sizeof(ScenePlayback)) + (unsigned)base);
     i = target->frame_index;
     source = (ScenePlayback *)((unsigned)(source_id * sizeof(ScenePlayback)) + (unsigned)base);
@@ -97,7 +97,7 @@ int scene_reverse_frame(int target_id)
     int i, off;
     int *src, *dst;
 
-    base = field_80111FF8;
+    base = scene_objects;
     off = target_id * sizeof(ScenePlayback);
     target = (ScenePlayback *)((unsigned)off + (unsigned)base);
     i = target->frame_index;
@@ -123,7 +123,7 @@ int scene_reverse_from_source(int target_id, int source_id)
     int i;
     int *src, *dst;
 
-    base = field_80111FF8;
+    base = scene_objects;
     target = (ScenePlayback *)((unsigned)(target_id * sizeof(ScenePlayback)) + (unsigned)base);
     i = target->frame_index;
     i--;

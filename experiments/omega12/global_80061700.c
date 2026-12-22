@@ -27,7 +27,7 @@ extern void transform_install_rotation(void *), transform_install_translation(vo
 extern void controller_remove(Controller *);
 extern int func_80015F80(unsigned), func_80015FD8(int);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern Transform view_matrix;
 
 #define COLOR(j) field_800B9620[i][j]
@@ -59,7 +59,7 @@ void func_80061700(void)
         owner->field654 = 0;
     if (field_800A1620)
         controller_exit_current();
-    gameplay_sfx_wrapper(0x34, 0, func_80065200(owner->actor->x));
+    gameplay_sfx_wrapper(0x34, 0, sfx_pan_at_fixed_x(owner->actor->x));
     owner->actor->flags |= 0x20;
     owner->actor->flags |= 0x100;
     field_800A1620 = (int)owner;

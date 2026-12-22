@@ -2,11 +2,11 @@
 #include "scene_trigger.h"
 #include "scene_floor.h"
 
-extern SceneFloor *field_800C2568;
+extern SceneFloor *scene_floors;
 extern int field_8009A914, view_scale;
 extern int field_8009FBF4, field_8009FBF8, field_8009FBFC;
 extern int field_8009FC04, field_8009FC08, field_8009FC0C, field_8009FC10;
-extern int field_802909EC;
+extern int stage_lower_bound;
 
 /* All three stages copy trigger fields to the same offsets in this prefix. */
 extern struct {

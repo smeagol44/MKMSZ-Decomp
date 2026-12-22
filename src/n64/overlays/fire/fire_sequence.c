@@ -5,15 +5,15 @@
 extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern Trigger *scene_trigger;
-extern void func_800627B0(int, int, int, int, int);
-extern void func_800649F8(void);
-extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
-extern signed char func_800650EC(int), func_80065200(int);
+extern void effect_burst_pair_in_box(int, int, int, int, int);
+extern void sfx_stop_all(void);
+extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
+extern signed char sfx_pan_at_world_x(int), sfx_pan_at_fixed_x(int);
 extern void wess_play_tagged_event_with_params(int, int, int);
 
 #define FIRST fire_emitter_first
 #define SECOND fire_emitter_second
-#define BURST(p) func_800627B0(((p).x - 16) * 256, ((p).x + 16) * 256, \
+#define BURST(p) effect_burst_pair_in_box(((p).x - 16) * 256, ((p).x + 16) * 256, \
                                ((p).y - 32) * 256, (p).y * 256, 9)
 #define START(p, i) \
     (p).x = scene_trigger[fire_jet_triggers[i]].x; \
@@ -22,7 +22,7 @@ extern void wess_play_tagged_event_with_params(int, int, int);
     (p).attempts = 6
 #define UPDATE_SOUND() do { \
     short distance; \
-    sound.trigger.pan = func_80065200(position); \
+    sound.trigger.pan = sfx_pan_at_fixed_x(position); \
     distance = (position >> 8) - (player_actor->x >> 8) < 0 ? \
         (player_actor->x >> 8) - (position >> 8) : (position >> 8) - (player_actor->x >> 8); \
     distance = (short)distance >> 3; \
@@ -44,7 +44,7 @@ void fire_run_paired_effect_sequence(void)
     fire_active_jets = 0;
     fire_jet_count = 0;
     playing = 0;
-    func_800649F8();
+    sfx_stop_all();
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
@@ -83,7 +83,7 @@ void fire_run_paired_effect_sequence(void)
             if (*sequence++) {
                 START(FIRST, 0);
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(FIRST.x));
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(FIRST.x));
                 position += FIRST.x;
                 count++;
                 fire_active_jets |= 1;
@@ -101,13 +101,13 @@ void fire_run_paired_effect_sequence(void)
                 }
 
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(x));
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(x));
                 fire_active_jets |= 2;
             }
             if (*sequence++) {
                 START(SECOND, 2);
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(SECOND.x));
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(SECOND.x));
                 position += SECOND.x;
                 count++;
                 fire_active_jets |= 4;

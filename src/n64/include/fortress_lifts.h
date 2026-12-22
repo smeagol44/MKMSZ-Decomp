@@ -20,13 +20,13 @@ typedef struct {
     short top, bottom;
 } Lift;
 
-extern FortressRegion *field_80111FF8;
-extern Trigger *field_802E729C;
+extern FortressRegion *scene_objects;
+extern Trigger *scene_blocks;
 extern Lift field_802F14E4[12];
 
 #define LIFT(i) field_802F14E4[i]
-#define LIFT_FLOOR(i) field_800C2568[LIFT(i).floor]
-#define LIFT_TRIGGER(i) field_802E729C[LIFT(i).trigger]
-#define LIFT_REGION(i) field_80111FF8[LIFT(i).region]
+#define LIFT_FLOOR(i) scene_floors[LIFT(i).floor]
+#define LIFT_TRIGGER(i) scene_blocks[LIFT(i).trigger]
+#define LIFT_REGION(i) scene_objects[LIFT(i).region]
 
 #endif

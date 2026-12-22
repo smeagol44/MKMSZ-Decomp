@@ -5,7 +5,7 @@
 /* Task 8B single-worker round 2: overlay_wind functions, in ROM order. */
 #include "action_calls.h"
 #include "scene_trigger.h"
-/* 0x48-byte records addressed through field_80111FF8 (layout as in
+/* 0x48-byte records addressed through scene_objects (layout as in
  * prison_wp_802ee048.c). +3C points to rows of eight words; words 5..7 of a
  * row line up with x, y and z. The short at byte +0xB8BA of the same block is
  * read as a loop bound. */
@@ -26,7 +26,7 @@ typedef struct {
 typedef struct {
     short index, arg;
 } RegionPair;
-/* 0xB8-byte records addressed through field_800C2568 (as in earth_b.c). */
+/* 0xB8-byte records addressed through scene_floors (as in earth_b.c). */
 typedef struct {
     int field0, field4, field8;
     byte padC[0xAC];
@@ -51,18 +51,18 @@ typedef struct {
     int field44, field48, field4C, field50, field54;
     byte pad58[0x28];
 } Record80;
-/* 0x3C-byte records addressed through field_802E729C (as in earth_b.c). */
+/* 0x3C-byte records addressed through scene_blocks (as in earth_b.c). */
 typedef struct {
     int field0, field4;
     byte pad8[0x34];
 } Record3C;
-extern Region *field_80111FF8;
-extern Record3C *field_802E729C;
+extern Region *scene_objects;
+extern Record3C *scene_blocks;
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
-extern RecordB8 *field_800C2568;
+extern RecordB8 *scene_floors;
 extern u16 field_800C2406;
-extern int field_802F6860, field_802909EC;
+extern int field_802F6860, stage_lower_bound;
 extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
 extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
 extern short field_802F6870;
@@ -75,7 +75,7 @@ extern u16 field_8009F71C;
 extern short field_802F5FEC[];
 extern RegionPair field_802F6088[], field_802F6090[];
 extern void scene_advance_from_source(int, int);
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern short field_802F5C58[], field_802F5C60[];
 extern byte field_802F69A8[];
 extern byte field_800A132A;
@@ -118,8 +118,8 @@ extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED
 extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
 extern void wind_scan_scene_triggers(void), func_802F24D0(void);
 
-#define REGION_COUNT (*(short *)((byte *)field_80111FF8 + 0xB8BA))
-#define REGION(i) field_80111FF8[i]
+#define REGION_COUNT (*(short *)((byte *)scene_objects + 0xB8BA))
+#define REGION(i) scene_objects[i]
 
 void wind_setup_stage_processes(void)
 {
@@ -133,7 +133,7 @@ void wind_setup_stage_processes(void)
     D_802ECE28 = 0;
     field_802F688A = 0;
     D_800C11FC = 0x80010000;
-    field_802909EC = 0x7F000000;
+    stage_lower_bound = 0x7F000000;
     D_801AE43C = 0x7FFF0000;
     field_8009FBF4 = 0xC8;
     field_8009FC00 = 0xC8;
@@ -172,7 +172,7 @@ void wind_setup_stage_processes(void)
         REGION(field_802F5F4C[2].index).y += 0x4E20;
         REGION(field_802F5F4C[3].index).y += 0x4E20;
         field_8009FC10 = 0x28A;
-        field_800C2568[14].field4 -= 0x9858;
+        scene_floors[14].field4 -= 0x9858;
         scene_trigger[22].active = 0;
         field_802C0FA8[1].active = 0;
     }
@@ -265,12 +265,12 @@ void wind_setup_stage_processes(void)
     D_800A5F50 = 2;
 }
 
-/* Copies x, y, z of a field_80111FF8 record into the first three words of a
- * field_800C2568 record. */
+/* Copies x, y, z of a scene_objects record into the first three words of a
+ * scene_floors record. */
 #define COPY_POS(dst, src)                                   \
-    field_800C2568[dst].field0 = field_80111FF8[src].x;      \
-    field_800C2568[dst].field4 = field_80111FF8[src].y;      \
-    field_800C2568[dst].field8 = field_80111FF8[src].z
+    scene_floors[dst].field0 = scene_objects[src].x;      \
+    scene_floors[dst].field4 = scene_objects[src].y;      \
+    scene_floors[dst].field8 = scene_objects[src].z
 
 void wind_scan_scene_triggers(void)
 {
@@ -281,13 +281,13 @@ void wind_scan_scene_triggers(void)
     for (;;) {
         controller_wait(2);
         if (player_actor != 0
-            && ((player_actor->y > field_802909EC + 0x40000 && field_802F6860 == 0)
+            && ((player_actor->y > stage_lower_bound + 0x40000 && field_802F6860 == 0)
                 || (player_actor->y > -0x7AF00 && field_802F6860 != 0)))
             func_80035D34(0x11);
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;
         trigger_window.min_y = D_800C11FC;
-        trigger_window.max_y = field_802909EC;
+        trigger_window.max_y = stage_lower_bound;
         COPY_POS(29, 523);
         COPY_POS(30, 530);
         COPY_POS(31, 537);
@@ -380,7 +380,7 @@ void func_802F08EC(void)
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
-    func_80064C18(0x6A, 0, 0x40);
+    sfx_play_panned(0x6A, 0, 0x40);
     n = 0;
     box->x -= 0xAC;
     for (;;) {
@@ -423,7 +423,7 @@ void func_802F08EC(void)
         dz[n] = REGION(field_802F5C58[i]).rows[15] - REGION(field_802F5C60[n]).z;
         n++;
         if (n == 0x1E && g_stage_selector < 5)
-            func_80064C18(0x6A, 0, 0x40);
+            sfx_play_panned(0x6A, 0, 0x40);
         if (n >= 0x4A)
             n = 0x49;
         if (count++ > 0x100) {
@@ -451,34 +451,34 @@ void func_802F24D0(void)
     first = 0;
     second = 0;
     for (i = 0; field_802F5FEC[i] != -1; i++)
-        field_80111FF8[field_802F5FEC[i]].field38 |= 0x100;
+        scene_objects[field_802F5FEC[i]].field38 |= 0x100;
     ((int *)scene_trigger)[0x8C0 / 4] = 0;
     field_8009F71C = 0;
     for (i = 0; field_802F6088[i].index != -1; i++) {
-        field_80111FF8[field_802F6088[i].index].field44 = 1;
-        field_80111FF8[field_802F6088[i].index].fieldC = field_80111FF8[field_802F6088[i].index].x;
-        field_80111FF8[field_802F6088[i].index].field10 = field_80111FF8[field_802F6088[i].index].y;
-        field_80111FF8[field_802F6088[i].index].field14 = field_80111FF8[field_802F6088[i].index].z;
+        scene_objects[field_802F6088[i].index].field44 = 1;
+        scene_objects[field_802F6088[i].index].fieldC = scene_objects[field_802F6088[i].index].x;
+        scene_objects[field_802F6088[i].index].field10 = scene_objects[field_802F6088[i].index].y;
+        scene_objects[field_802F6088[i].index].field14 = scene_objects[field_802F6088[i].index].z;
     }
     for (i = 0; field_802F6090[i].index != -1; i++) {
-        field_80111FF8[field_802F6090[i].index].field44 = 1;
-        field_80111FF8[field_802F6090[i].index].fieldC = field_80111FF8[field_802F6090[i].index].x;
-        field_80111FF8[field_802F6090[i].index].field10 = field_80111FF8[field_802F6090[i].index].y;
-        field_80111FF8[field_802F6090[i].index].field14 = field_80111FF8[field_802F6090[i].index].z;
+        scene_objects[field_802F6090[i].index].field44 = 1;
+        scene_objects[field_802F6090[i].index].fieldC = scene_objects[field_802F6090[i].index].x;
+        scene_objects[field_802F6090[i].index].field10 = scene_objects[field_802F6090[i].index].y;
+        scene_objects[field_802F6090[i].index].field14 = scene_objects[field_802F6090[i].index].z;
     }
     for (;;) {
         controller_wait(6);
         if (first & second)
             controller_exit_current();
         if ((stage_awards >> 1) & 1 & (first == 0)) {
-            func_80064C18(0x7A, 0, 0x40);
+            sfx_play_panned(0x7A, 0, 0x40);
             first = 1;
             for (i = 1; i < REGION_COUNT - 1; i++) {
                 if (i < 0x15)
-                    field_802E729C[19].field0 += 0xA;
+                    scene_blocks[19].field0 += 0xA;
                 if (i == 0x15) {
-                    field_802E729C[19].field0 -= 0xC8;
-                    field_802E729C[19].field4 -= 0x11F;
+                    scene_blocks[19].field0 -= 0xC8;
+                    scene_blocks[19].field4 -= 0x11F;
                 }
                 for (j = 0; field_802F6088[j].index != -1; j++)
                     scene_advance_from_source(field_802F6088[j].index, field_802F6088[j].arg);
@@ -486,14 +486,14 @@ void func_802F24D0(void)
             }
         }
         if ((stage_awards >> 2) & 1 & (second == 0)) {
-            func_80064C18(0x7A, 0, 0x40);
+            sfx_play_panned(0x7A, 0, 0x40);
             second = 1;
             for (i = 1; i < REGION_COUNT - 1; i++) {
                 if (i < 0x15)
-                    field_802E729C[20].field0 += 0xA;
+                    scene_blocks[20].field0 += 0xA;
                 if (i == 0x15) {
-                    field_802E729C[20].field0 -= 0xC8;
-                    field_802E729C[20].field4 -= 0x11F;
+                    scene_blocks[20].field0 -= 0xC8;
+                    scene_blocks[20].field4 -= 0x11F;
                 }
                 for (j = 0; field_802F6090[j].index != -1; j++)
                     scene_advance_from_source(field_802F6090[j].index, field_802F6090[j].arg);
@@ -513,7 +513,7 @@ extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void fighter_show_in_front(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void);
 extern void wess_stop_tag(int), transition_to_mapped_stage(void), func_802ED5E8(void);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
 
@@ -609,7 +609,7 @@ void func_802F2DA8(void)
     do {
         if (!(counter++ & 0xF)) {
             int n = random_uniform(2);
-            gameplay_sfx_wrapper(n + 0x6F, 0, func_800650EC(REGION(field_802F664C[0]).x));
+            gameplay_sfx_wrapper(n + 0x6F, 0, sfx_pan_at_world_x(REGION(field_802F664C[0]).x));
         }
         field_8009F71C += 4;
         if ((short)field_8009F71C > 0x80) {

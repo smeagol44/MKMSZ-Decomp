@@ -5,9 +5,9 @@
 
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void reaction_delayed_stumble(void), reaction_airborne_launch(void);
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 
-#define WALL field_802E729C[fire_rod_blocks[i]]
+#define WALL scene_blocks[fire_rod_blocks[i]]
 
 /* Keep both calls on each side. Factoring them after the render
  * update changes branch layout on GCC 2.7.2. */
@@ -57,7 +57,7 @@ void fire_scan_opponent_walls(void)
                     } else {
                         WALL_HIT(reaction_airborne_launch);
                     }
-                    func_80064C18(0x146, 0, 64);
+                    sfx_play_panned(0x146, 0, 64);
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;
                     g_current_controller->arg0 = zone_left * 256;

@@ -17,8 +17,8 @@ extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int func_800343E8(void);
 extern void func_80035578(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
 extern void func_8004F034(void), func_80062E08(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern void func_802ED39C(void);
@@ -61,7 +61,7 @@ static __inline__ int before_last(u32 *p, short frame)
 #define PLAY_SOUND(id) { \
     D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15; \
     D_802C1188.trigger.control15 = 1; \
-    sfx_play_tagged(id, 0, func_80065200(BOSS->x), &D_802C1188.trigger); \
+    sfx_play_tagged(id, 0, sfx_pan_at_fixed_x(BOSS->x), &D_802C1188.trigger); \
 }
 
 #define STRIKE(type) { \
@@ -106,7 +106,7 @@ void fortress_run_amulet_boss(void)
     texture_release((short)SELF->actor->texture_copy);
     SELF->actor->texture_copy = texture_acquire(0xAA, 0xC5);
     wess_stop_tag(1);
-    func_80064C18(0x1EB, 0, func_80065200(SELF->actor->x));
+    sfx_play_panned(0x1EB, 0, sfx_pan_at_fixed_x(SELF->actor->x));
     animation_play_phase(4);
     wess_play_tagged_event_with_params(0x248, 1, (int)field_802C1870);
 
@@ -124,7 +124,7 @@ void fortress_run_amulet_boss(void)
     SELF->field654 = field_800A5F8E[0];
     controller_clone_alloc(0x15, func_802ED39C);
 
-    func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
+    sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
     D_8011152C->frame = 0x12;
     func_80067CD0(field_802F1774, 1);
     func_80067C34();
@@ -224,7 +224,7 @@ void fortress_run_amulet_boss(void)
                 SELF->field654 = 0;
             if ((short)SELF->field654 <= 0)
                 break;
-            func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
+            sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
             field_802F1330 = 0;
             func_80067CD0(field_802F1774, 6);
             D_8011152C->frame = 0;
@@ -275,7 +275,7 @@ void fortress_run_amulet_boss(void)
             func_80067CD0(field_802F1774, 7);
             wess_stop_tag(1);
             wess_play_tagged_event_with_params(0x249, 1, (int)field_802C1870);
-            func_80064C18(0x1ED, 0, func_80065200(BOSS->x));
+            sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
         }
         stream = STREAM;
         if (BOSS->render & 0x10)
@@ -301,7 +301,7 @@ void fortress_run_amulet_boss(void)
     if ((short)SELF->field654 <= 0) {
         field_801AE548 = 0;
         BOSS->fieldAE = 0;
-        func_80064C18(0x22E, 0, func_80065200(BOSS->x));
+        sfx_play_panned(0x22E, 0, sfx_pan_at_fixed_x(BOSS->x));
         D_8011152C->frame = 0;
         func_80067CD0(field_802F1774, 8);
         func_80067C34();
@@ -320,7 +320,7 @@ void fortress_run_amulet_boss(void)
         controller_clone_alloc(0x15, transition_to_mapped_stage);
         controller_exit_current();
     }
-    func_80064C18(0x1EC, 0, func_80065200(BOSS->x));
+    sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
     D_8011152C->frame = 0;
     func_80067CD0(field_802F1774, 1);
     func_80067C34();

@@ -26,7 +26,7 @@ typedef struct {
 typedef struct { u16 x, y, z; } Vertex;
 typedef char check_vertex[sizeof(Vertex) == 6 ? 1 : -1];
 typedef char check_record48[sizeof(Record48) == 0x48 ? 1 : -1];
-extern Record48 *field_80111FF8;
+extern Record48 *scene_objects;
 extern Vertex **field_800BF28C;
 
 void earth_start_flying_monk_encounter(void)
@@ -38,11 +38,11 @@ void earth_start_flying_monk_encounter(void)
     controller_remove_masked(0x70, 0xFFFF);
     scene_trigger[11].active = 1;
     id = field_802F5C2C[0];
-    index = field_80111FF8[id].index;
+    index = scene_objects[id].index;
     field_800BF28C[id][*index].x = 0x2A;
     while ((int)player_actor->phase < 0)
         controller_wait(2);
-    index = field_80111FF8[id].index;
+    index = scene_objects[id].index;
     step = 0x30;
     for (i = 0; i < 3; i++) {
         field_800BF28C[id][*index].x += step;

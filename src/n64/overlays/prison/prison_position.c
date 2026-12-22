@@ -6,12 +6,12 @@ typedef struct {
     byte pad34[0x14];
 } Block;
 
-extern Block *field_80111FF8;
+extern Block *scene_objects;
 extern short field_802F26A0[2], field_802F2712[2];
 
 /* Re-read the slot and position after each wait. */
 #define SLOT (g_current_controller->arg0)
-#define POSITION field_80111FF8[field_802F26A0[SLOT]].field30
+#define POSITION scene_objects[field_802F26A0[SLOT]].field30
 
 void func_802F03A4(void)
 {

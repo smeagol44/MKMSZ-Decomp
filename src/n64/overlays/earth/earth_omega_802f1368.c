@@ -13,8 +13,8 @@ extern int field_800EEC1C;
 extern int field_80111E44[2];
 extern void transition_to_mapped_stage(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int), scene_reverse_from_source(int, int);
-extern void func_80064C18(int, int, int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_world_x(int);
 extern void wess_stop_tag(int), pickup_action(void);
 extern u16 g_stage_selector, pickup_state;
 extern Trigger *scene_trigger;
@@ -33,13 +33,13 @@ extern int field_802F5E40;
     controller_clone_alloc(0x53, earth_cycle_wall_spikes)
 #define START_SOUND(n) \
     field_80111EB8.trigger.flags = 0; \
-    sfx_play_tagged(0xA7, 10, func_800650EC(field_80111FF8[n].x), &field_80111EB8.trigger)
+    sfx_play_tagged(0xA7, 10, sfx_pan_at_world_x(scene_objects[n].x), &field_80111EB8.trigger)
 #define UPDATE_SOUND(n) \
-    field_80111EB8.trigger.pan = func_800650EC(field_80111FF8[n].x); \
+    field_80111EB8.trigger.pan = sfx_pan_at_world_x(scene_objects[n].x); \
     wess_queue_tag_update(10, &field_80111EB8)
 #define END_SOUND(n) \
     wess_stop_tag(10); \
-    func_80064C18(0xA8, 0, func_800650EC(field_80111FF8[n].x)); \
+    sfx_play_panned(0xA8, 0, sfx_pan_at_world_x(scene_objects[n].x)); \
     g_current_controller->args[6] = 1; \
     g_current_controller->args[7] = 2; \
     controller_clone_alloc(0x15, camera_shake_single_tick)
@@ -49,20 +49,20 @@ void earth_run_later_lift_sequence(void)
     int i, j, oldX, oldY, top, raised;
 
     if ((short)g_stage_selector >= 5) {
-        field_80111FF8[0x40A].frame = 0;
-        field_80111FF8[0x40A].initial_x = field_80111FF8[0x40A].x;
-        field_80111FF8[0x40A].initial_y = field_80111FF8[0x40A].y;
-        field_80111FF8[0x40A].initial_z = field_80111FF8[0x40A].z;
+        scene_objects[0x40A].frame = 0;
+        scene_objects[0x40A].initial_x = scene_objects[0x40A].x;
+        scene_objects[0x40A].initial_y = scene_objects[0x40A].y;
+        scene_objects[0x40A].initial_z = scene_objects[0x40A].z;
         scene_reverse_from_source(0x40A, 0x390);
-        field_802E729C[32].y = 0xDE1;
+        scene_blocks[32].y = 0xDE1;
         scene_trigger[12].active = 1;
         raised = (signed char)earth_802F5520;
         if (!raised)
             controller_clone_alloc(0x15, func_802EF3F0);
     }
     if ((short)g_stage_selector >= 6) {
-        field_80111FF8[0xD2].y -= 15;
-        field_80111FF8[0xDC].y -= 15;
+        scene_objects[0xD2].y -= 15;
+        scene_objects[0xDC].y -= 15;
         START_PAIR();
         for (i = 0; i < 15; i++) {
             for (j = 0; j < 4; j++)
@@ -71,15 +71,15 @@ void earth_run_later_lift_sequence(void)
         scene_trigger[11].active = 1;
         field_800C2458[0x13] = 0;
         field_801AE580[0x29] = 1;
-        field_80111FF8[0x394].y = -0xE80;
-        field_80111FF8[0x395].y = -0xE80;
-        field_80111FF8[0xD2].y -= 5000;
-        field_80111FF8[0xDC].y -= 5000;
+        scene_objects[0x394].y = -0xE80;
+        scene_objects[0x395].y = -0xE80;
+        scene_objects[0xD2].y -= 5000;
+        scene_objects[0xDC].y -= 5000;
         field_802F5E40 = 0;
-        field_802E729C[35].y -= 5000;
+        scene_blocks[35].y -= 5000;
     } else {
-        field_80111FF8[0xD2].y -= 15;
-        field_80111FF8[0xDC].y -= 15;
+        scene_objects[0xD2].y -= 15;
+        scene_objects[0xDC].y -= 15;
         while (!(stage_awards & 2))
             controller_wait(2);
         controller_wait(6);
@@ -96,11 +96,11 @@ void earth_run_later_lift_sequence(void)
         field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = scene_trigger[11].x * 256;
         trigger_window.y_mode = 1;
         oldY = field_80111E44[1];
-        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[14].y * 256 - field_8009A8E4;
+        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[14].y * 256 - field_8009A8E4;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
         controller_wait(60);
-        func_80064C18(0xCB, 0, 0x3F);
+        sfx_play_panned(0xCB, 0, 0x3F);
         for (i = 0; i < 15; i++) {
             for (j = 0; j < 4; j++)
                 scene_advance_frame(field_802F5974[j]);
@@ -120,22 +120,22 @@ void earth_run_later_lift_sequence(void)
         controller_wait(120);
         field_801AE580[0x29] = 1;
         field_800C2458[0x13] = 0;
-        field_80111FF8[0x394].y = -0xE80;
-        field_80111FF8[0x395].y = -0xE80;
+        scene_objects[0x394].y = -0xE80;
+        scene_objects[0x395].y = -0xE80;
         START_SOUND(0xD2);
         for (i = 0; i < 1000; i++) {
-            field_80111FF8[0xD2].y -= 5;
-            field_80111FF8[0xDC].y -= 5;
-            field_802E729C[35].y -= 5;
+            scene_objects[0xD2].y -= 5;
+            scene_objects[0xDC].y -= 5;
+            scene_blocks[35].y -= 5;
             UPDATE_SOUND(0xD2);
             if (!g_player_controller->field6B0 &&
-                player_actor->x < (field_80111FF8[0xD2].x + 0xAE) * 256 &&
-                player_actor->x > (field_80111FF8[0xD2].x - 0xAE) * 256) {
+                player_actor->x < (scene_objects[0xD2].x + 0xAE) * 256 &&
+                player_actor->x > (scene_objects[0xD2].x - 0xAE) * 256) {
                 top = (actor_top_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2;
-                if (top < field_80111FF8[0xD2].y + 0x67) {
+                if (top < scene_objects[0xD2].y + 0x67) {
                     int delta = top - 0x67;
                     player_actor->field3C = player_actor->y;
-                    player_actor->y += field_80111FF8[0xD2].y - delta;
+                    player_actor->y += scene_objects[0xD2].y - delta;
                     if ((int)player_actor->phase < 0)
                         player_actor->phase = 0;
                 }
@@ -148,11 +148,11 @@ void earth_run_later_lift_sequence(void)
         controller_wait(2);
     controller_wait(6);
     pickup_state = 0;
-    func_80064C18(0xA9, 0, func_800650EC(field_80111FF8[0x394].x));
+    sfx_play_panned(0xA9, 0, sfx_pan_at_world_x(scene_objects[0x394].x));
     START_SOUND(0x394);
     for (i = 0; i < 74; i++) {
-        field_80111FF8[0x394].y += 5;
-        field_80111FF8[0x395].y += 5;
+        scene_objects[0x394].y += 5;
+        scene_objects[0x395].y += 5;
         UPDATE_SOUND(0x394);
         controller_wait(1);
     }

@@ -40,24 +40,24 @@ void water_dispatch_trigger_event(Trigger *p)
         field_8009FBF0 = 1;
         break;
     case 1:
-        field_80111FF8[p->field1C].field38 = 4;
-        field_80111FF8[p->field20].field38 = 8;
-        field_80111FF8[p->field24].field38 = 6;
-        field_80111FF8[p->field28].field38 = 5;
-        field_80111FF8[p->field2C].field38 = 5;
-        if (p->field30) field_80111FF8[p->field30].field38 = 4;
-        if (p->field34) field_80111FF8[p->field34].field38 = 8;
-        if (p->field38) field_80111FF8[p->field38].field38 = 4;
+        scene_objects[p->field1C].field38 = 4;
+        scene_objects[p->field20].field38 = 8;
+        scene_objects[p->field24].field38 = 6;
+        scene_objects[p->field28].field38 = 5;
+        scene_objects[p->field2C].field38 = 5;
+        if (p->field30) scene_objects[p->field30].field38 = 4;
+        if (p->field34) scene_objects[p->field34].field38 = 8;
+        if (p->field38) scene_objects[p->field38].field38 = 4;
         break;
     case 2:
-        field_80111FF8[p->field1C].field38 = 8;
-        field_80111FF8[p->field20].field38 = 4;
-        field_80111FF8[p->field24].field38 = 4;
-        field_80111FF8[p->field28].field38 = 6;
-        field_80111FF8[p->field2C].field38 = 6;
-        if (p->field30) field_80111FF8[p->field30].field38 = 8;
-        if (p->field34) field_80111FF8[p->field34].field38 = 8;
-        if (p->field38) field_80111FF8[p->field38].field38 = 4;
+        scene_objects[p->field1C].field38 = 8;
+        scene_objects[p->field20].field38 = 4;
+        scene_objects[p->field24].field38 = 4;
+        scene_objects[p->field28].field38 = 6;
+        scene_objects[p->field2C].field38 = 6;
+        if (p->field30) scene_objects[p->field30].field38 = 8;
+        if (p->field34) scene_objects[p->field34].field38 = 8;
+        if (p->field38) scene_objects[p->field38].field38 = 4;
         break;
     case 3:
         field_802F2E78 = &scene_trigger[p->field20];
@@ -134,36 +134,36 @@ void water_dispatch_trigger_event(Trigger *p)
         D_802F297C = 1;
         break;
     case 16:
-        field_80111FF8[p->field1C].field38 = 4;
-        field_80111FF8[p->field20].field38 = 8;
-        field_80111FF8[p->field24].field38 = 4;
-        field_80111FF8[p->field28].field38 = 26;
-        field_80111FF8[p->field2C].field38 = 26;
+        scene_objects[p->field1C].field38 = 4;
+        scene_objects[p->field20].field38 = 8;
+        scene_objects[p->field24].field38 = 4;
+        scene_objects[p->field28].field38 = 26;
+        scene_objects[p->field2C].field38 = 26;
         /* The second store through field2C is conditional in the original. */
-        if (p->field2C) field_80111FF8[p->field2C].field38 = 4;
-        if (p->field30) field_80111FF8[p->field30].field38 = 4;
-        if (p->field34) field_80111FF8[p->field34].field38 = 8;
-        if (p->field38) field_80111FF8[p->field38].field38 = 4;
+        if (p->field2C) scene_objects[p->field2C].field38 = 4;
+        if (p->field30) scene_objects[p->field30].field38 = 4;
+        if (p->field34) scene_objects[p->field34].field38 = 8;
+        if (p->field38) scene_objects[p->field38].field38 = 4;
         break;
     case 17:
-        field_80111FF8[p->field1C].field38 = 6;
-        field_80111FF8[p->field20].field38 = 7;
-        field_80111FF8[p->field24].field38 = 8;
-        field_80111FF8[p->field28].field38 = 9;
-        field_80111FF8[p->field2C].field38 = 10;
-        if (p->field30) field_80111FF8[p->field30].field38 = 11;
-        if (p->field34) field_80111FF8[p->field34].field38 = 12;
-        if (p->field38) field_80111FF8[p->field38].field38 = 13;
+        scene_objects[p->field1C].field38 = 6;
+        scene_objects[p->field20].field38 = 7;
+        scene_objects[p->field24].field38 = 8;
+        scene_objects[p->field28].field38 = 9;
+        scene_objects[p->field2C].field38 = 10;
+        if (p->field30) scene_objects[p->field30].field38 = 11;
+        if (p->field34) scene_objects[p->field34].field38 = 12;
+        if (p->field38) scene_objects[p->field38].field38 = 13;
         break;
     case 18:
-        field_80111FF8[p->field1C].field38 = 20;
-        field_80111FF8[p->field20].field38 = 12;
-        field_80111FF8[p->field24].field38 = 11;
-        field_80111FF8[p->field28].field38 = 10;
-        field_80111FF8[p->field2C].field38 = 9;
-        if (p->field30) field_80111FF8[p->field30].field38 = 8;
-        if (p->field34) field_80111FF8[p->field34].field38 = 7;
-        if (p->field38) field_80111FF8[p->field38].field38 = 6;
+        scene_objects[p->field1C].field38 = 20;
+        scene_objects[p->field20].field38 = 12;
+        scene_objects[p->field24].field38 = 11;
+        scene_objects[p->field28].field38 = 10;
+        scene_objects[p->field2C].field38 = 9;
+        if (p->field30) scene_objects[p->field30].field38 = 8;
+        if (p->field34) scene_objects[p->field34].field38 = 7;
+        if (p->field38) scene_objects[p->field38].field38 = 6;
         break;
     case 19:
         if ((water_802F2980 != 0) && !(field_802F2E6C & 0x7FFF) && (field_802F2E9C == 0)) {
@@ -189,14 +189,14 @@ void water_dispatch_trigger_event(Trigger *p)
         field_802F2E84 |= 1;
         break;
     case 34:
-        field_80111FF8[p->field1C].field38 = 17;
-        field_80111FF8[p->field20].field38 = 4;
-        field_80111FF8[p->field24].field38 = 4;
-        field_80111FF8[p->field28].field38 = 6;
-        field_80111FF8[p->field2C].field38 = 15;
-        if (p->field30) field_80111FF8[p->field30].field38 = 15;
-        if (p->field34) field_80111FF8[p->field34].field38 = 8;
-        if (p->field38) field_80111FF8[p->field38].field38 = 4;
+        scene_objects[p->field1C].field38 = 17;
+        scene_objects[p->field20].field38 = 4;
+        scene_objects[p->field24].field38 = 4;
+        scene_objects[p->field28].field38 = 6;
+        scene_objects[p->field2C].field38 = 15;
+        if (p->field30) scene_objects[p->field30].field38 = 15;
+        if (p->field34) scene_objects[p->field34].field38 = 8;
+        if (p->field38) scene_objects[p->field38].field38 = 4;
         break;
     /* The bounded vector includes slot 64, which exits like the default. */
     case 64:

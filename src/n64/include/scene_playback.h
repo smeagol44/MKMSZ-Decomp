@@ -25,6 +25,6 @@ typedef struct {
     int frame_index;
 } ScenePlayback;
 
-extern ScenePlayback *field_80111FF8;
+extern ScenePlayback *scene_objects;
 
 #endif

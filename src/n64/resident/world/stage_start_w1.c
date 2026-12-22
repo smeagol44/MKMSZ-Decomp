@@ -30,7 +30,7 @@ extern int field_800EEC1C, field_8009A90C, stage_id, field_8009A9C8;
 extern int field_8009A618, field_8009A61C, field_8009A9D0, view_scale, view_divisor;
 extern int field_8009A630, field_8009A918, field_8009A91C, field_800BF298[];
 extern byte *field_80291C10, *field_80111EA8, *field_802E82B4, *field_802E6E40;
-extern Bounds *field_80111FF8;
+extern Bounds *scene_objects;
 extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808[];
 extern Actor *field_802C0DA0;
 extern Controller *field_801AE548;
@@ -59,7 +59,7 @@ typedef struct {
     int field71C;
 } ControllerTail;
 extern void func_80016D1C(void), func_8000E000(int), func_800798A8(void), func_8000D940(void);
-extern void release_transient_image_slots(void), func_800649F8(void), func_80017F78(int, int, int);
+extern void release_transient_image_slots(void), sfx_stop_all(void), func_80017F78(int, int, int);
 extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
@@ -145,7 +145,7 @@ void func_80011070(void)
     raw_file_load(0x41, second);
     field_80111EA8 = (byte *)arena_bump_alloc(file_unpacked_size(0x3B));
     raw_file_load(0x3B, field_80111EA8);
-    scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    scene_link_tables(first, second, &scene_objects, field_800BF28C, field_802C1B60);
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
@@ -186,7 +186,7 @@ void func_80011070(void)
     active_actors = field_802C0DA0 = actor_alloc();
     field_802E82AC = 0;
     for (i = 0; i < field_8009A630 && i < 256; i++)
-        if (((Record48 *)field_80111FF8)[i].size) field_802E82AC += ((Record48 *)field_80111FF8)[i].size;
+        if (((Record48 *)scene_objects)[i].size) field_802E82AC += ((Record48 *)scene_objects)[i].size;
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, &active_actors);
     g_player_controller = 0;
@@ -194,7 +194,7 @@ void func_80011070(void)
     field_802C0DA0->render = 0x80;
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
-    field_802C0DA0->bounds = field_80111FF8;
+    field_802C0DA0->bounds = scene_objects;
     func_8002EC78();
     scene_publish_layer_offsets(0);
     controller_clone_alloc(0x15, scene_animate_layer_actor);
@@ -282,7 +282,7 @@ void func_80011780(void)
     }
     wess_queue_music_level(field_800A5FA6 * 127 / 100);
     wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
-    func_800649F8();
+    sfx_stop_all();
     first = (byte *)arena_bump_alloc(file_unpacked_size(0x28));
     raw_file_load(0x28, first);
     field_802E82B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x29));
@@ -295,7 +295,7 @@ void func_80011780(void)
         field_802909AC = (byte *)arena_bump_alloc(file_unpacked_size(0x9A));
         raw_file_load(0x9A, field_802909AC);
     }
-    scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+    scene_link_tables(first, second, &scene_objects, field_800BF28C, field_802C1B60);
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
@@ -319,7 +319,7 @@ void func_80011780(void)
     field_802C0DA0->render = 0x80;
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
-    field_802C0DA0->bounds = field_80111FF8;
+    field_802C0DA0->bounds = scene_objects;
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
     palette_upload(field_8009A8AC, 0x100, 0x1C1, 0);
     g_player_controller = 0;

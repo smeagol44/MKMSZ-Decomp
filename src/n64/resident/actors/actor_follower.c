@@ -3,7 +3,7 @@
 extern u16 amulet_flag;
 extern int *field_800AF340[];
 extern u16 func_8002BA04(int a, u16 b);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
 /* 8000B8A0 supplies the owner, 8004889C saves the original actor and
@@ -32,7 +32,7 @@ void func_80048604(void)
         animation_select_stream(1, 5);
         if (projectile)
             g_current_controller->stream += 8;
-        func_80064C18(0x1E6, 0, func_80064FA4());
+        sfx_play_panned(0x1E6, 0, func_80064FA4());
         animation_rate_init(3);
         ticks = 0;
         cooldown = 0;
@@ -50,7 +50,7 @@ void func_80048604(void)
             if (cooldown == 0) {
                 if (func_8002BA04(field_800AF340[self->field78][0x18], 0) == 0x8000) {
                     cooldown = 10;
-                    func_80064C18(0x1E5, 0, func_80064FA4());
+                    sfx_play_panned(0x1E5, 0, func_80064FA4());
                     owner->field684 = (Controller *)1;
                 }
             } else {

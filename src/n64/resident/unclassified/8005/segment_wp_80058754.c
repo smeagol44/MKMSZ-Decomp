@@ -1,14 +1,14 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
 extern void func_800556A4(void);
 void func_80058754(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_80064C18(0x1CB, 0, func_80064FA4());
+    sfx_play_panned(0x1CB, 0, func_80064FA4());
     func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_800556A4();
     func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);

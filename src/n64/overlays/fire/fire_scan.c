@@ -20,12 +20,12 @@ void fire_scan_scene_triggers(void)
         ;
     for (;;) {
         controller_wait(2);
-        if (player_actor && player_actor->y > field_802909EC + 0x40000)
+        if (player_actor && player_actor->y > stage_lower_bound + 0x40000)
             func_80035D34(5);
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;
         trigger_window.min_y = field_800C11FC;
-        trigger_window.max_y = field_802909EC;
+        trigger_window.max_y = stage_lower_bound;
         old_x_mode = trigger_window.x_mode;
         old_y_mode = trigger_window.y_mode;
         field_800C2406 = 0;

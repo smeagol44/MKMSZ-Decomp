@@ -8,7 +8,7 @@ extern int field_802C0CE8;
 extern short D_80111FF4;
 extern EncounterRegion D_800A4C80;
 extern void func_8004F280(void);
-extern int func_80065200(int);
+extern int sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(int, int);
 void func_80069DBC(void)
 {
@@ -21,7 +21,7 @@ void func_80069DBC(void)
     stream = (u32 *)g_current_controller->stream;
     if (g_current_controller->action != 0x700)
         field_8010BCA0->frame = 0;
-    gameplay_sfx_wrapper(0xAD, 6, (signed char)func_80065200(field_802C1900->x));
+    gameplay_sfx_wrapper(0xAD, 6, (signed char)sfx_pan_at_fixed_x(field_802C1900->x));
     do {
         frame = encounter_pose_step_forward();
         if (((!triggered) & (frame >= 20)) && frame < 23 &&

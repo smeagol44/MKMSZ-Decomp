@@ -12,7 +12,7 @@ extern PaletteView actor_palette_table[];
 extern int field_8009A918, field_8009FBF0, field_80111E48, field_802E8234, field_8009F6C4;
 extern int field_800B7598[3], field_802C191C[3];
 extern short field_800B75C8[3];
-extern FloorSearchRow *field_800C2568;
+extern FloorSearchRow *scene_floors;
 extern short field_802909C8, scheduler_mode, g_stage_selector;
 extern int field_802C0F6C, field_802C0F70, field_802C0F74;
 extern int stage_id;
@@ -290,7 +290,7 @@ void actor_update_and_draw_list(void *unused, Actor **link)
                         if (stage_id == 9 && g_stage_selector < 8) {
                             index = find_floor_by_span(2, a->x >> 8, a->y >> 8);
                             if (index != -1 && (int)(field_80111E48 + 0x7148U)
-                                    <= (int)((u32)field_800C2568[index].y << 8))
+                                    <= (int)((u32)scene_floors[index].y << 8))
                                 actor_draw_inverted_quad(a, 3);
                         } else actor_draw_flat_black_quad(a, 6);
                     }

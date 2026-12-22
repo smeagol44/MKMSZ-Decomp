@@ -11,7 +11,7 @@ extern void reaction_airborne_launch(void);
 extern byte field_800C2458[];
 
 #define WALL_INDEX fire_rod_blocks[i]
-#define WALL field_802E729C[WALL_INDEX]
+#define WALL scene_blocks[WALL_INDEX]
 
 #define PLAYER_HIT(target) \
     if ((box_left + 0x18) < WALL.x) { \

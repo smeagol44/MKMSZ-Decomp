@@ -25,8 +25,8 @@ extern int field_802E7270;
 extern void func_8000D8DC(void);
 extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 extern void func_8006A594(void);
 extern void func_8006A798(void);
@@ -92,6 +92,6 @@ void func_8006A9C8(void)
     field_8010BCA0->frame = 0;
     g_current_controller->action = 0x303;
     func_80067CD0(field_802E829C, 0);
-    func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
+    sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
     RESUME_WITH_TARGET(func_8006A594);
 }

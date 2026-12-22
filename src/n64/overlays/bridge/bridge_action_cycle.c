@@ -7,7 +7,7 @@ extern int bridge_802F2214;
 extern Controller *bridge_802F2228;
 
 extern int func_800343E8(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void func_80067CD0(byte *base, int index);
 extern void func_802F023C(void);
 extern void func_802F02F8(void);
@@ -28,7 +28,7 @@ void func_802F059C(void)
         if (encounter_play_turn() == 0) {
             func_802F053C();
         }
-        func_80064C18(0x220, 0, 0x40);
+        sfx_play_panned(0x220, 0, 0x40);
         RESUME_WITH_TARGET(func_802F059C);
     }
     /* Action 0x502 keeps the loop running even when decrement wraps. */

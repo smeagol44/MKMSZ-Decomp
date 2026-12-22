@@ -5,7 +5,7 @@ extern void func_800008DC(void);
 extern int random_spread(int limit);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 
-void func_80064C18(int slot, int tag, int pan)
+void sfx_play_panned(int slot, int tag, int pan)
 {
     int unused[8];
     SoundTrigger *params = &D_802C1188.trigger;

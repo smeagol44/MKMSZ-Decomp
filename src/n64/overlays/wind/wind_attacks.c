@@ -57,7 +57,7 @@ stop:
 }
 
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void func_802F4BB4(int *v);
 
@@ -81,7 +81,7 @@ void func_802F5290(u32 velocity, u32 floor)
             func_802F3698((int *)velocity, floor + 0x1400, 1);
         }
     }
-    func_80064C18(0x76, 0, 0x40);
+    sfx_play_panned(0x76, 0, 0x40);
     animation_select_stream(1, 0xB);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
@@ -91,7 +91,7 @@ void func_802F5290(u32 velocity, u32 floor)
         push = -0x110000;
     else
         push = 0x110000;
-    func_80064C18(0x77, 0, 0x40);
+    sfx_play_panned(0x77, 0, 0x40);
     animation_select_stream(1, 0xC);
     g_current_controller->actor->flags |= 0x2000;
     g_current_controller->action = 0x117;

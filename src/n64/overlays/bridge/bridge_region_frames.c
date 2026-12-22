@@ -10,17 +10,17 @@ typedef struct {
     int index;
 } BridgeRegion;
 
-extern BridgeRegion *field_80111FF8;
+extern BridgeRegion *scene_objects;
 extern u16 field_802F2200;
 extern short field_802F20A8[], field_802F20C0[];
 extern short field_802F20FC[], field_802F2110[], field_802F2124[];
 
 extern int scene_advance_frame(int id);
 extern int scene_advance_from_source(int id, int other);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_800650EC(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_world_x(int x);
 
-#define REGION(table) field_80111FF8[table[i]]
+#define REGION(table) scene_objects[table[i]]
 #define SET_BASE(table) {                    \
     REGION(table).index = 1;                 \
     REGION(table).baseX = REGION(table).x;   \
@@ -31,7 +31,7 @@ extern signed char func_800650EC(int x);
 #define DIST(a, b) (DELTA(a, b) >= 0 ? DELTA(a, b) : DELTA(b, a))
 #define PLAY_START_SOUND(table, bit)         \
     if ((field_802F2200 & bit) && REGION(table).index == 1)\
-        func_80064C18(0x206, 0, func_800650EC(REGION(table).x))
+        sfx_play_panned(0x206, 0, sfx_pan_at_world_x(REGION(table).x))
 
 void bridge_animate_region_groups(void)
 {
@@ -56,7 +56,7 @@ void bridge_animate_region_groups(void)
             if (REGION(field_802F20A8).index == 1) {
                 distance = DIST(player_actor->x >> 8, REGION(field_802F20A8).x);
                 if (distance < 512)
-                    func_80064C18(0x222, 0, func_800650EC(REGION(field_802F20A8).x));
+                    sfx_play_panned(0x222, 0, sfx_pan_at_world_x(REGION(field_802F20A8).x));
             }
             scene_advance_from_source(field_802F20A8[i], 0x90);
         }

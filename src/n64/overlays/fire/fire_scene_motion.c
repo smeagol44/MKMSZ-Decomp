@@ -4,7 +4,7 @@
 
 extern int scene_advance_frame(int id), scene_advance_from_source(int id, int other);
 
-#define OBJECT(table) field_80111FF8[table[i]]
+#define OBJECT(table) scene_objects[table[i]]
 #define INIT(table) \
     for (i = 0; table[i] != -1; i++) { \
         OBJECT(table).frame_index = 1; \
@@ -13,7 +13,7 @@ extern int scene_advance_frame(int id), scene_advance_from_source(int id, int ot
         OBJECT(table).origin_z = OBJECT(table).transform[SCENE_Z]; \
     }
 
-void func_802EF930(void)
+void fire_animate_jets_and_rods(void)
 {
     int i;
 

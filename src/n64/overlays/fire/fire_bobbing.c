@@ -3,15 +3,15 @@
 #include "scene_floor.h"
 #include "scene_playback.h"
 
-extern SceneFloor *field_800C2568;
+extern SceneFloor *scene_floors;
 
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 
 #define ABS(d) ((d) < 0 ? -(d) : (d))
-#define FLOOR field_800C2568[id]
-#define OBJECT field_80111FF8[index]
+#define FLOOR scene_floors[id]
+#define OBJECT scene_objects[index]
 
-void func_802EDA64(void)
+void fire_run_bobbing_platform(void)
 {
     StageSound sound;
     int distance;
@@ -55,11 +55,11 @@ void func_802EDA64(void)
         if (distance > 127)
             distance = 127;
         distance = 127 - distance;
-        sound.trigger.pan = func_800650EC(x);
+        sound.trigger.pan = sfx_pan_at_world_x(x);
         sound.trigger.level = distance;
         wess_queue_tag_update(slot + 0x20, &sound);
         FLOOR.y = phase + baseY;
-        field_802E729C[block].y = FLOOR.y + 0x3F;
+        scene_blocks[block].y = FLOOR.y + 0x3F;
         FLOOR.step = step;
         FLOOR.flags |= 0x77;
         controller_wait(2);

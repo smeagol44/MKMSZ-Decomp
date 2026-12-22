@@ -6,8 +6,8 @@ extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern byte field_8009F988[];
 extern int field_802C0CE8;
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 extern void func_80069408(void);
 extern void earth_player_throw_reaction(void);
@@ -42,7 +42,7 @@ void func_80069A20(void)
             actor_set_input_map(player_actor, (int)field_8009F988);
             field_800BF308 = 1;
             caught = 1;
-            func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
+            sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
             if (MIRRORED())
                 player_actor->field54 = -10;
             else

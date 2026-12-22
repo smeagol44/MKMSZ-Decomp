@@ -10,15 +10,15 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
 extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
-extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), func_802EDA64(void);
-extern void func_802EDCE0(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
-extern void func_802EF930(void), func_802EEF98(void), fire_scan_opponent_walls(void);
+extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), fire_run_bobbing_platform(void);
+extern void fire_run_switch_platforms(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
+extern void fire_animate_jets_and_rods(void), func_802EEF98(void), fire_scan_opponent_walls(void);
 extern void fire_scan_player_jets(void), fire_scan_opponent_jets(void), fire_cycle_trigger_effects(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 
 extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC, field_8009FC00;
-extern int field_800C2564, *field_802C1790, D_8009FBEC;
+extern int fire_boss_route, *field_802C1790, D_8009FBEC;
 extern int field_802F18D4, field_802F18EC; /* cleared here, no other user in Fire */
 extern short field_802F18F8, D_800A5F50;
 extern u16 g_stage_selector;
@@ -34,7 +34,7 @@ extern Pickup fire_records[];
     g_current_controller->args[1] = (step); \
     g_current_controller->args[2] = (type); \
     g_current_controller->args[3] = (slot); \
-    controller_clone_alloc(id, func_802EDA64)
+    controller_clone_alloc(id, fire_run_bobbing_platform)
 
 void fire_setup_stage_processes(void)
 {
@@ -42,7 +42,7 @@ void fire_setup_stage_processes(void)
     short palette;
 
     field_800C11FC = 0x80100000;
-    field_802909EC = 0x7FF00000;
+    stage_lower_bound = 0x7FF00000;
     D_801AE43C = 0x7FF00000;
     field_8009FBF4 = 0x100;
     field_8009FC00 = 0x100;
@@ -54,7 +54,7 @@ void fire_setup_stage_processes(void)
     field_8009FC08 = 0;
     field_8009FC0C = 0;
     field_802F18F8 = 0;
-    field_800C2564 = 0;
+    fire_boss_route = 0;
     fire_bob_offset_0 = -0x4FE;
     fire_bob_offset_1 = -0x1FE;
     fire_bob_offset_2 = -0x4FE;
@@ -121,12 +121,12 @@ void fire_setup_stage_processes(void)
     START(0x1B, 31, fire_bob_offset_1, fire_bobbing_objects_1,  4, 0x25, 1);
     START(0x1C, 16, fire_bob_offset_2, fire_bobbing_objects_2, -4, 0x26, 2);
     g_current_controller->arg0 = (int)fire_platform_lists;
-    controller_clone_alloc(0x1D, func_802EDCE0);
+    controller_clone_alloc(0x1D, fire_run_switch_platforms);
     g_current_controller->arg0 = (int)fire_gate_lists;
     controller_clone_alloc(0x1E, fire_launch_award_motion);
     controller_clone_alloc(0x1F, fire_scan_scene_triggers);
     controller_clone_alloc(0x20, view_blend_process);
-    controller_clone_alloc(0x21, func_802EF930);
+    controller_clone_alloc(0x21, fire_animate_jets_and_rods);
     controller_clone_alloc(0x22, func_802EEF98);
     controller_clone_alloc(0x23, fire_scan_opponent_walls);
     controller_clone_alloc(0x24, fire_scan_player_jets);

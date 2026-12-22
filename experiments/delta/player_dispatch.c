@@ -73,7 +73,7 @@ extern void func_80035528(int), func_80035578(void);
 extern void func_8004D280(void), func_8004D3A8(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_80064B98(int, int, int, int, int);
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern void actor_flip_facing(Actor *);
 extern int actor_prepare_backward_step(void), actor_prepare_forward_step(void);
 extern void actor_setup_0(u16, short), actor_start_run(void);
@@ -131,7 +131,7 @@ a1:
             animation_select_stream(0, 0x2A);
             animation_play_phase(5);
             animation_play_phase(5);
-            func_80064C18(0x10, 0, func_80064FA4());
+            sfx_play_panned(0x10, 0, func_80064FA4());
             func_80064B00(0xA, 0, func_80064FA4(), CUR->actor->field78);
         }
         CUR->action = 0x502;
@@ -832,7 +832,7 @@ fall_loop:
     actor_set_input_map(actor, (int)field_8009F9B8);
     in = *CUR->input;
     if (in & 0x1000) {
-        func_80064C18(0xA0, 0, func_80064FA4());
+        sfx_play_panned(0xA0, 0, func_80064FA4());
         func_80064B00(8, 0, func_80064FA4(), CUR->actor->field78);
         if (CUR->actor->render & 0x10)
             goto fall_left;

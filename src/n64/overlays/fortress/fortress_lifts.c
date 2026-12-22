@@ -7,7 +7,7 @@ extern short field_8009FBE8;
 extern byte field_800BF2E4;
 extern int field_800EEC1C;
 
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern void pickup_action(void);
@@ -15,7 +15,7 @@ extern byte field_802F1730[5][5];
 
 #define WINDOW field_80111DF4.window
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define FLOOR_Y(i) LIFT_FLOOR(i).field4
+#define FLOOR_Y(i) LIFT_FLOOR(i).y
 #define PLAYER_X (player_actor->x >> 8)
 #define PLAYER_Y (player_actor->y >> 8)
 
@@ -36,8 +36,8 @@ void fortress_update_lifts(void)
 
     for (;;) {
         for (i = 0; i < 12; i++) {
-            left = LIFT_FLOOR(i).field0 + LIFT_FLOOR(i).field10;
-            right = LIFT_FLOOR(i).field0 + LIFT_FLOOR(i).field18;
+            left = LIFT_FLOOR(i).x + LIFT_FLOOR(i).left;
+            right = LIFT_FLOOR(i).x + LIFT_FLOOR(i).right;
             if (PLAYER_Y != FLOOR_Y(i) || PLAYER_X <= left || PLAYER_X >= right)
                 continue;
 
@@ -70,7 +70,7 @@ void fortress_update_lifts(void)
             field_8009FBE8 = 1;
             WINDOW.min_x = WINDOW.max_x = (u32)LIFT_REGION(i).x << 8;
             WINDOW.field0 = 0;
-            func_80064C18(0x1EE, 0x14, 0x3F);
+            sfx_play_panned(0x1EE, 0x14, 0x3F);
 
             do {
                 FLOOR_Y(i) += step;
@@ -88,7 +88,7 @@ void fortress_update_lifts(void)
                 if ((step == -5 && FLOOR_Y(i) == LIFT(i).top + 50) ||
                     (step == 5 && FLOOR_Y(i) == LIFT(i).bottom - 50)) {
                     wess_stop_tag(0x14);
-                    func_80064C18(0x1EF, 0, 0x3F);
+                    sfx_play_panned(0x1EF, 0, 0x3F);
                 }
             } while (FLOOR_Y(i) != LIFT(i).top && FLOOR_Y(i) != LIFT(i).bottom);
 

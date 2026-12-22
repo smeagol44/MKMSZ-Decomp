@@ -74,7 +74,7 @@ FIXED_REGISTERS = CONSTRAINED | {
     "glyph_draw_fixed_text",
     "actor_apply_local_displacement", "func_8006EB8C", "bridge_emit_attack_effects",
     "func_8007AD84", "func_80035578",
-    "player_process", "throw_find_target", "player_vertical_jump_attack", "func_8003A694", "func_8003A990", "trigger_lock_window_to_floor",
+    "player_process", "throw_find_target", "player_vertical_jump_attack", "geometry_group_follow_offset", "geometry_offset_increase_decrease", "trigger_lock_window_to_floor",
     "func_8006F9EC",
     "draw_brighten_quad_rgb", "func_80067DF0",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",

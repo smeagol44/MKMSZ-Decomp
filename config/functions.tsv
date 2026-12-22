@@ -300,7 +300,7 @@ start	end	unit	name	status	compiler	scope
 80063B74	80063BB4	combat_transitions	func_80063B74	match	gcc	global
 80063BB4	80063C3C	actions	func_80063BB4	match	gcc	global
 800649D8	800649F8	sequence_actions	func_800649D8	match	gcc	global
-800649F8	80064A18	sequence_actions	func_800649F8	match	gcc	global
+800649F8	80064A18	sequence_actions	sfx_stop_all	match	gcc	global
 80064E90	80064EC8	sequence_actions	sfx_descriptor_status	match	gcc	global
 80065388	800653A8	sequence_actions	sfx_descriptor_level	match	gcc	global
 80065D64	80065DF8	files	raw_file_load	match	gcc	global
@@ -838,7 +838,7 @@ start	end	unit	name	status	compiler	scope
 8000F004	8000F7D0	stage_start	func_8000F004	match	gcc	global
 8000F7D0	8000FF28	stage_start	func_8000F7D0	match	gcc	global
 8000FF28	800108FC	stage_start	func_8000FF28	match	gcc	global
-800108FC	80011070	stage_start	func_800108FC	match	gcc	global
+800108FC	80011070	stage_start	stage_start_fire	match	gcc	global
 8005DF48	8005E1FC	debris_processes	func_8005DF48	match	gcc	global
 8005E530	8005E7F4	debris_processes	func_8005E530	match	gcc	global
 8005E7F4	8005EAD4	debris_processes	func_8005E7F4	match	gcc	global
@@ -1076,7 +1076,7 @@ start	end	unit	name	status	compiler	scope
 800341AC	8003433C	segment_wp_800341ac	fighter_fall_to_floor	match	gcc	global
 800343E8	80034458	segment_wp_800343e8	func_800343E8	match	gcc	global
 800625DC	800627B0	segment_wp_800625dc	func_800625DC	match	gcc	global
-800627B0	80062908	segment_wp_800627b0	func_800627B0	match	gcc	global
+800627B0	80062908	segment_wp_800627b0	effect_burst_pair_in_box	match	gcc	global
 800328FC	80032AF8	segment_wp_800328fc	action_exit	match	gcc	global
 80031B00	80031C10	segment_wp_80031b00	animation_bind_bounds_frame	match	gcc	global
 80000B6C	80000C5C	segment_wp_80000b6c	display_handle_sp_completion	match	gcc	global
@@ -1125,10 +1125,10 @@ start	end	unit	name	status	compiler	scope
 802EEDD0	802EEED4	fortress_wp_802eedd0	fortress_setup_late_processes	match	gcc	overlay_fortress
 802ED39C	802ED478	fortress_wp_802ed39c	func_802ED39C	match	gcc	overlay_fortress
 800475D4	800476C0	segment_wp_800475d4	func_800475D4	match	gcc	global
-80065428	800655EC	segment_wp_80065428	func_80065428	match	gcc	global
-800655EC	80065668	segment_wp_800655ec	func_800655EC	match	gcc	global
+80065428	800655EC	segment_wp_80065428	fire_boss_setup	match	gcc	global
+800655EC	80065668	segment_wp_800655ec	fire_boss_music_and_target	match	gcc	global
 80064EC8	80064FA4	segment_wp_80064ec8	sfx_play_tagged	match	gcc	global
-80065200	80065318	segment_wp_80065200	func_80065200	match	gcc	global
+80065200	80065318	segment_wp_80065200	sfx_pan_at_fixed_x	match	gcc	global
 80045048	80045104	segment_wp_80045048	func_80045048	match	gcc	global
 80041CA4	80041E54	segment_wp_80041ca4	func_80041CA4	match	gcc	global
 80048B4C	80048CF0	segment_wp_80048b4c	shinnok_adjust_distance	match	gcc	global
@@ -1163,7 +1163,7 @@ start	end	unit	name	status	compiler	scope
 8002FF50	80030064	segment_wp_8002ff50	fighter_loop_idle	match	gcc	global
 80030064	80030178	segment_wp_80030064	func_80030064	match	gcc	global
 8003AD68	8003AE20	segment_wp_8003ad68	func_8003AD68	match	gcc	global
-8003ABF8	8003ACB0	segment_wp_8003abf8	func_8003ABF8	match	gcc	global
+8003ABF8	8003ACB0	segment_wp_8003abf8	geometry_offset_decrease_increase	match	gcc	global
 80051C90	80051DA0	segment_wp_80051c90	func_80051C90	match	gcc	global
 8004E530	8004E6A8	segment_wp_8004e530	reaction_light_stagger	match	gcc	global
 8005BBD8	8005BC54	segment_wp_8005bbd8	throw_wait_for_action_change	match	gcc	global
@@ -1202,7 +1202,7 @@ start	end	unit	name	status	compiler	scope
 8003E2FC	8003E448	segment_wp_8003e2fc	enemy_reappear_near_player	match	gcc	global
 80064A18	80064A38	segment_wp_80064a18	func_80064A18	match	gcc	global
 8004903C	800490CC	segment_wp_8004903c	continue_amulet_take	match	gcc	global
-800650EC	80065200	segment_wp_800650ec	func_800650EC	match	gcc	global
+800650EC	80065200	segment_wp_800650ec	sfx_pan_at_world_x	match	gcc	global
 80064FA4	800650EC	segment_wp_80064fa4	func_80064FA4	match	gcc	global
 80065CE0	80065D64	segment_wp_80065ce0	file_unpacked_size	match	gcc	global
 80006BA4	80006D9C	segment_wp_80006ba4	func_80006BA4	match	gcc	global
@@ -1297,7 +1297,7 @@ start	end	unit	name	status	compiler	scope
 80036824	80036964	segment_wp_80036824	func_80036824	match	gcc	global
 8003C070	8003C1BC	segment_wp_8003c070	track_actor_x_window	match	gcc	global
 800360F0	800361E4	player_fall	fall_clamp_player_to_trigger	match	gcc	global
-8003BE94	8003BF4C	segment_wp_8003be94	func_8003BE94	match	gcc	global
+8003BE94	8003BF4C	segment_wp_8003be94	boss_wait_for_defeat	match	gcc	global
 8003C2A0	8003C2E8	segment_wp_8003c2a0	pad_check_card_flag_clear	match	gcc	global
 80032734	8003278C	segment_wp_80032734	actor_set_velocity_from_opponent	match	gcc	global
 8000BB00	8000BBEC	segment_wp_8000bb00	func_8000BB00	match	gcc	global
@@ -1305,7 +1305,7 @@ start	end	unit	name	status	compiler	scope
 80064D78	80064DD0	segment_wp_80064d78	sfx_stop_descriptor	match	gcc	global
 8007078C	800707A4	segment_wp_8007078c	func_8007078C	match	gcc	global
 80064DD0	80064E90	segment_wp_80064dd0	sfx_play_at_level	match	gcc	global
-80064C18	80064D08	segment_wp_80064c18	func_80064C18	match	gcc	global
+80064C18	80064D08	segment_wp_80064c18	sfx_play_panned	match	gcc	global
 8005938C	800594A8	segment_wp_8005938c	func_8005938C	match	gcc	global
 80058754	80058884	segment_wp_80058754	func_80058754	match	gcc	global
 80051280	800513AC	segment_wp_80051280	reaction_delayed_stumble	match	gcc	global
@@ -1484,7 +1484,7 @@ start	end	unit	name	status	compiler	scope
 80064788	8006492C	segment_wp_80064788	scene_update_layer_origins	match	gcc	global
 8000A3E8	8000A41C	segment_wp_8000a3e8	func_8000A3E8	match	gcc	global
 80008AC4	80008AF8	segment_wp_80008ac4	decision_invert	match	gcc	global
-800719F0	80071B20	segment_wp_800719f0	func_800719F0	match	gcc	global
+800719F0	80071B20	segment_wp_800719f0	enemy_spawn_in_free_slot	match	gcc	global
 800383E8	80038488	scene_frames	scene_reverse_frame	match	gcc	global
 80000A48	80000A70	display_lists	display_wait_for_swap_idle	match	gcc	global
 8003CCA8	8003CCF8	segment_wp_8003cca8	input_buttons_equal	match	gcc	global
@@ -1522,7 +1522,7 @@ start	end	unit	name	status	compiler	scope
 800086E4	80008738	segment_wp_800086e4	func_800086E4	match	gcc	global
 80065C38	80065CD4	segment_wp_80065c38	func_80065C38	match	gcc	global
 8000353C	800036F4	segment_wp_8000353c	scene_index_face_vertices	match	gcc	global
-800653B0	80065428	segment_wp_800653b0	func_800653B0	match	gcc	global
+800653B0	80065428	segment_wp_800653b0	fire_boss_clamp_player	match	gcc	global
 8004A888	8004AA20	segment_wp_8004a888	func_8004A888	match	gcc	global
 80049E60	80049F90	segment_wp_80049e60	func_80049E60	match	gcc	global
 8004CE6C	8004CEA4	segment_wp_8004ce6c	func_8004CE6C	match	gcc	global
@@ -1683,7 +1683,7 @@ start	end	unit	name	status	compiler	scope
 80016D1C	80017024	stage_view_init	func_80016D1C	match	gcc	global
 8003D3D4	8003D814	aerial_slam	func_8003D3D4	match	gcc	global
 8007550C	80076088	password_screen	func_8007550C	match	gcc	global
-802EF930	802EFB68	fire_scene_motion	func_802EF930	match	gcc	overlay_fire
+802EF930	802EFB68	fire_scene_motion	fire_animate_jets_and_rods	match	gcc	overlay_fire
 802F1368	802F1BF4	earth_omega_802f1368	earth_run_later_lift_sequence	match	gcc	overlay_earth
 802EE34C	802EE6C4	fire_scan	fire_scan_scene_triggers	match	gcc	overlay_fire
 802ECE30	802ED4C8	prison_passage	prison_run_passage_sequence	match	gcc	overlay_prison
@@ -1705,7 +1705,7 @@ start	end	unit	name	status	compiler	scope
 80052898	80052C74	launch_reactions	reaction_grid_launch	match	gcc	global
 8004F7F8	8004FA74	contact_reactions	func_8004F7F8	match	gcc	global
 8006A9C8	8006AC7C	earth_encounter	func_8006A9C8	match	gcc	global
-802EDA64	802EDCE0	fire_bobbing	func_802EDA64	match	gcc	overlay_fire
+802EDA64	802EDCE0	fire_bobbing	fire_run_bobbing_platform	match	gcc	overlay_fire
 802ECE30	802ED448	fire_setup	fire_setup_stage_processes	match	gcc	overlay_fire
 8005EAD4	8005ED88	debris_motion	hit_blood_process	match	gcc	global
 8003354C	80033880	uppercut	player_uppercut	match	gcc	global
@@ -1745,7 +1745,7 @@ start	end	unit	name	status	compiler	scope
 80083C7C	80083CBC	audio_80083C7C	wess_leave_critical	match	ido	global
 8001D7F0	8001DA98	upload_drain	drain_image_uploads	match	gcc	global
 80037944	80037A24	vector_root	vector_length_estimate	match	gcc	global
-8001B57C	8001B928	stage_gradients	func_8001B57C	match	gcc	global
+8001B57C	8001B928	stage_gradients	draw_stage_gradient	match	gcc	global
 8007F258	8007F458	audio_8007F258	wess_apply_event_stop	match	ido	global
 8007F5E4	8007F7D0	audio_8007F5E4	wess_apply_global_stop	match	ido	global
 80081204	80081404	audio_80081204	wess_apply_tag_stop	match	ido	global
@@ -1846,7 +1846,7 @@ start	end	unit	name	status	compiler	scope
 8006F9EC	8006FFC8	prison_encounter	func_8006F9EC	match	gcc	global
 80025370	80025498	stage_collision	actor_pair_spans_block	match	gcc	global
 8002E538	8002E884	path_target	throw_find_target	match	gcc	global
-8003A694	8003A990	geometry_motion	func_8003A694	match	gcc	global
+8003A694	8003A990	geometry_motion	geometry_group_follow_offset	match	gcc	global
 80033914	80033BB4	reaction_choice	player_vertical_jump_attack	match	gcc	global
 8007AD84	8007AE18	save_status	func_8007AD84	match	gcc	global
 80048D90	8004903C	shinnok_actions	shinnok_decide	match	gcc	global
@@ -2006,7 +2006,7 @@ start	end	unit	name	status	compiler	scope
 80084E48	80084F34	audio_80084E48	wess_counter_jump	match	ido	global
 800850CC	8008510C	audio_800850CC	wess_write_counter	match	ido	global
 80087E94	80087F9C	audio_80087E94	wess_note_off	match	ido	global
-8003A990	8003ABF8	geometry_height	func_8003A990	match	gcc	global
+8003A990	8003ABF8	geometry_height	geometry_offset_increase_decrease	match	gcc	global
 800155C0	80015898	input_history	func_800155C0	match	gcc	global
 80002DC8	80003138	texture_table	load_image_package	match	gcc	global
 8007D9B0	8007D9DC	audio_8007D9B0	audio_shutdown	match	ido	global
@@ -2253,4 +2253,4 @@ start	end	unit	name	status	compiler	scope
 8008CED0	8008CFC4	io_8008CED0	pad_probe_port	match	gcc	global
 8008C260	8008C678	io_8008C260	pad_transfer_file	match	gcc	global
 80059D6C	80059FF0	ice_clone_contact	func_80059D6C	match	gcc	global
-802EDCE0	802EE210	fire_platforms	func_802EDCE0	match	gcc	overlay_fire
+802EDCE0	802EE210	fire_platforms	fire_run_switch_platforms	match	gcc	overlay_fire

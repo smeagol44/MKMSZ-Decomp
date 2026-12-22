@@ -7,8 +7,8 @@ extern Actor *field_802C1900;
 
 extern int random_uniform(unsigned int n);
 extern int func_800343E8(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067BF4(void);
 extern void func_80067CD0(byte *, int);
 extern void func_8006E2E0(void), func_8006E42C(void), func_8006E578(void), func_8006E6D4(void);
@@ -78,7 +78,7 @@ void func_8006F1CC(void)
     if (g_player_controller->action == 0x502) return;
 
     cue = random_uniform(3) + 0x209;
-    func_80064C18(cue, 0, func_80065200(field_802C1900->x));
+    sfx_play_panned(cue, 0, sfx_pan_at_fixed_x(field_802C1900->x));
     x = field_802C1900->x;
     distance = (int)((u32)x - player_actor->x);
     if (distance < 0) distance = (int)((u32)player_actor->x - x);

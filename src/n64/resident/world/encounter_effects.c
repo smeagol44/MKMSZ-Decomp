@@ -10,7 +10,7 @@ extern int stage_id;
 extern byte *field_802E6E50, *field_801114F0, *pickup_resources;
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int random_spread(int);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void camera_shake_single_tick(void);
 
 #define SCALED(word) ((u32)((int)((u32)(word) * 0x70) >> 8) << 8)
@@ -94,7 +94,7 @@ static __inline__ void emit_row(BurstOffset *rows, byte *source, int palette_off
     TARGET_AT(u16, SELF->actor, 0x8C) &= ~0x1000;
 }
 
-#define PAN() func_80065200(TARGET_AT(int, SELF->actor, 0x2C))
+#define PAN() sfx_pan_at_fixed_x(TARGET_AT(int, SELF->actor, 0x2C))
 
 /* The exit controller supplies 12 rows for Prison and Bridge, 13
  * for Earth. Only the Prison and Bridge parent polls this count. */

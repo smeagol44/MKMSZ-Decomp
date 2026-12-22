@@ -19,7 +19,7 @@ extern short field_8009A8CC;
 extern short field_800C255A;
 extern void *field_80111528;
 extern int field_80111E08[];
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern byte *field_80112008;
 extern byte *field_802C0FA0;
 extern byte *field_802C1998;
@@ -28,15 +28,15 @@ extern byte *field_802C1BFC;
 extern byte *field_802E7DC4;
 extern byte field_800C2458[];
 extern void func_8000D8DC(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_800650EC(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_world_x(int x);
 extern void wess_stop_sequence(int);
 extern short g_stage_selector;
 extern void pickup_presentation_spawn(void);
 extern int raw_file_load(int id, void *dst);
 extern Trigger *scene_trigger;
 extern short field_802C1140;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 
 /* This process treats +0x6F4, +0x6F8 and +0x6FC as integer slots. */
 #define ARG(i) (((ControllerArgs *)g_current_controller)->arg[i])
@@ -51,13 +51,13 @@ void prison_run_passage_sequence(void)
     trigger = ARG(2);
     do {
         controller_wait(2);
-        if ((player_actor->x >> 8) < (int)((u32)field_802E729C[slot].x - 203) || g_player_controller->field6B2)
+        if ((player_actor->x >> 8) < (int)((u32)scene_blocks[slot].x - 203) || g_player_controller->field6B2)
             continue;
         c = controller_find_masked(2, 0xFFFF);
-        if (c && (c->actor->x >> 8) <= field_802E729C[slot].x)
+        if (c && (c->actor->x >> 8) <= scene_blocks[slot].x)
             continue;
         c = controller_find_masked(3, 0xFFFF);
-        if (c && (c->actor->x >> 8) <= field_802E729C[slot].x)
+        if (c && (c->actor->x >> 8) <= scene_blocks[slot].x)
             continue;
         if (!controller_find_masked(0x806, 0xFFFF))
             break;
@@ -114,7 +114,7 @@ void prison_run_passage_sequence(void)
 
     distance = 0;
     step = 0;
-    func_80064C18(0x12B, 0, func_800650EC(field_80111FF8[id].x));
+    sfx_play_panned(0x12B, 0, sfx_pan_at_world_x(scene_objects[id].x));
     do {
         if (distance >= 108) {
             field_800C2458[slot] = 0;
@@ -124,7 +124,7 @@ void prison_run_passage_sequence(void)
         step += 2;
         if (distance + step > 218)
             step = 218 - distance;
-        field_80111FF8[id].z += (u32)step;
+        scene_objects[id].z += (u32)step;
         distance += step;
         controller_wait(2);
     } while (distance != 218);
@@ -139,17 +139,17 @@ void prison_run_passage_sequence(void)
         while (player_actor->x <= 0x25FA9B)
             controller_wait(2);
         field_800C2458[slot] = 1;
-        field_802E729C[slot].x -= 101U;
+        scene_blocks[slot].x -= 101U;
         scene_trigger[5].active = 1;
 
         distance = 0;
         step = 0;
-        func_80064C18(0x12B, 0, func_800650EC(field_80111FF8[id].x));
+        sfx_play_panned(0x12B, 0, sfx_pan_at_world_x(scene_objects[id].x));
         do {
             step += 2;
             if (distance + step > 218)
                 step = 218 - distance;
-            field_80111FF8[id].z -= (u32)step;
+            scene_objects[id].z -= (u32)step;
             distance += step;
             controller_wait(2);
         } while (distance != 218);

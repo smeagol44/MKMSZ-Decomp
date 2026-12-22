@@ -13,7 +13,7 @@ extern byte field_8009F988[];
 extern void reaction_delayed_stumble(void);
 
 #define CURRENT_TRIGGER scene_trigger[field_802F20EC[i]]
-#define REGION_WORD field_80111FF8[field_802F20F4[i]].frame_index
+#define REGION_WORD scene_objects[field_802F20F4[i]].frame_index
 
 void bridge_scan_frame_hazards(void)
 {

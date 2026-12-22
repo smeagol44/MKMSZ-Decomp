@@ -7,7 +7,7 @@ extern u16 func_8002BA04(int a, u16 b);
 extern int actor_left_view(Actor *a, int margin);
 extern void func_80045048(void);
 extern void func_80045104(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void texture_release(int id);
@@ -17,7 +17,7 @@ void func_800451B0(void)
     Actor *actor = g_current_controller->actor;
     int hit;
 
-    func_80064C18(0x1CD, 0, func_80064FA4());
+    sfx_play_panned(0x1CD, 0, func_80064FA4());
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x60000);
     else

@@ -7,22 +7,22 @@
 #include "event_region.h"
 
 struct Img;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 extern short field_802C1140;
 extern short field_802F26A0[2], field_802F26A4[2];
 extern short field_802F2712[2], field_802F2714, field_802F2716;
 extern void queue_texture_frame(byte *);
 extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_world_x(int);
 extern void func_802F03A4(void), prison_stage_capture(void);
 extern byte field_800C2458[];
 extern short field_801AE760, field_801AE764;
 
-#define PANEL(i) field_80111FF8[field_802F26A0[i]]
-#define GATE(i) field_80111FF8[field_802F26A4[i]]
-#define CENTER field_80111FF8[103].x
+#define PANEL(i) scene_objects[field_802F26A0[i]]
+#define GATE(i) scene_objects[field_802F26A4[i]]
+#define CENTER scene_objects[103].x
 #define PX (player_actor->x >> 8)
 #define FIXED(x) ((int)((u32)(x) << 8))
 #define ABS(n) ((n) < 0 ? -(n) : (n))
@@ -50,8 +50,8 @@ void prison_update_gate_panels(void)
     sound.trigger.level = 0;
     sound.trigger.pan = 0;
     wess_queue_tag_update(0x30, &sound);
-    field_802E729C[27].x += 216;
-    field_802E729C[28].x -= 40;
+    scene_blocks[27].x += 216;
+    scene_blocks[28].x -= 40;
     index_texture_frames(frames);
     field_802F2716 = 0;
     field_802F2714 = 0; /* Direct store to field_802F2712[1]. */
@@ -84,7 +84,7 @@ void prison_update_gate_panels(void)
             if (best > 127) best = 127;
             best = 127 - best;
             sound.trigger.level = best;
-            sound.trigger.pan = func_800650EC(PANEL(nearest).x);
+            sound.trigger.pan = sfx_pan_at_world_x(PANEL(nearest).x);
             wess_queue_tag_update(0x30, &sound);
         }
         if (advance) {
@@ -116,7 +116,7 @@ void prison_update_gate_panels(void)
                     controller_clone_alloc(0x15, func_802F03A4);
                     if (!i) {
                         field_800C2458[27] = 0;
-                        field_802E729C[27].x -= 176;
+                        scene_blocks[27].x -= 176;
                     }
                 }
                 if (field_802F2712[i] && PX > GATE(i).x) {
@@ -138,7 +138,7 @@ void prison_update_gate_panels(void)
                     FIXED(GATE(i).x) >= actor_left_fixed(c->actor)) {
                     if (!touching[j]) {
                         touching[j] = i + 1;
-                        func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
+                        sfx_play_panned(0x117, 0, sfx_pan_at_world_x(GATE(i).x));
                         controller_apply_damage(c, &damage);
                         /* Stock adds 1000 to the fixed value before shifting again. */
                         if (phase != 1)
@@ -157,7 +157,7 @@ void prison_update_gate_panels(void)
                 FIXED(GATE(i).x) >= actor_left_fixed(player_actor) &&
                 ((g_player_controller->action != 0x502) & (g_player_controller->action != 0x509))) {
                 if (!playerContact) {
-                    func_80064C18(0x117, 0, func_800650EC(GATE(i).x));
+                    sfx_play_panned(0x117, 0, sfx_pan_at_world_x(GATE(i).x));
                     playerContact = i + 1;
                     controller_apply_damage(g_player_controller, &damage);
                     if (phase != 1)

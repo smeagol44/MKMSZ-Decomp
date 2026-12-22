@@ -15,7 +15,7 @@ extern void func_80035578(void);
 extern void fall_clamp_player_to_trigger(void);
 extern void camera_shake_unit_amplitude(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void wess_stop_tag(int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern int stage_id;
@@ -46,7 +46,7 @@ void player_fall_transition(void)
 
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
-    func_80064C18(0xAA, 2, func_80064FA4());
+    sfx_play_panned(0xAA, 2, func_80064FA4());
     player_actor->flags |= 0x4000;
     if (stage_id == 0)
         field_801AE580[1] = 0;
@@ -90,7 +90,7 @@ void player_fall_transition(void)
     player_actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : player_actor->y;
     pad_schedule_pulses(10, 30, 30, 3, 0, 6, 5, 6);
     wess_stop_tag(2);
-    func_80064C18(16, 0, func_80064FA4());
+    sfx_play_panned(16, 0, func_80064FA4());
 
     dir = player_actor->render & 0x10 ? 1 : -1;
     effect = g_current_controller->args[6] == (u32)FALL_ALTERNATE_MODE ? field_800B1318 : field_800B12DC;

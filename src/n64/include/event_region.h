@@ -12,6 +12,6 @@ typedef struct {
     unsigned char pad3C[0xC];
 } EventRegion;
 
-extern EventRegion *field_80111FF8;
+extern EventRegion *scene_objects;
 
 #endif

@@ -10,14 +10,14 @@ extern u16 field_802ECD88;
 extern u16 func_8002BA04(int action, u16 mode);
 extern int actor_left_view(Actor *a, int margin);
 extern void model_launch_purple_quads(void), spawn_projectile_trail(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void player_set_horizontal_velocity(byte *data, u32 velocity);
 extern void texture_release(int id);
 
 extern void model_launch_green_quads(void);
 extern void func_80064D08(int base, unsigned int count, int unused, int value);
 extern void animation_skip_phase(void);
-extern FloorSearchRow *field_800C2568;
+extern FloorSearchRow *scene_floors;
 
 /* The class 0x100 process reads its inherited position at +6F4..+6FC.
  * Each call snapshots the shared coordinates after allocation. Keep
@@ -34,7 +34,7 @@ void run_detached_projectile(void)
     int contact;
     u32 acceleration;
 
-    func_80064C18(0x1CC, 0, func_80064FA4());
+    sfx_play_panned(0x1CC, 0, func_80064FA4());
     if (g_current_controller->actor->render & 0x10) {
         a->field14 = -0x20000;
         acceleration = -0x5000;
@@ -108,7 +108,7 @@ void run_player_alignment_strike(void)
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
-    func_80064C18(0x1C8, 0, func_80064FA4());
+    sfx_play_panned(0x1C8, 0, func_80064FA4());
     animation_select_stream(1, 7);
     do {
         animation_advance((byte *)g_current_controller->actor);
@@ -150,7 +150,7 @@ void run_descending_projectile(void)
 
     floor = find_floor_by_span(48, g_current_controller->actor->x >> 8,
                          g_current_controller->actor->y >> 8);
-    floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
+    floor = TARGET_AT(u32, scene_floors, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
     spawn_effect_from_actor(g_current_controller->actor->field78, 2, 126, 40, 40, &texture, 0x2E66C);
     a = g_current_controller->actor;
     if (a->render & 0x10) {
@@ -181,7 +181,7 @@ void run_descending_projectile(void)
     TARGET_AT(int, impact, 0x6F4) = x;
     TARGET_AT(int, impact, 0x6F8) = y;
     TARGET_DELAY_SLOT_AT(int, impact, 0x6FC) = z;
-    func_80064C18(0x1CB, 0, func_80064FA4());
+    sfx_play_panned(0x1CB, 0, func_80064FA4());
     animation_select_stream(1, 6);
     g_current_controller->actor->y += 0x3C00;
     animation_play_phase(2);
@@ -226,9 +226,9 @@ void run_trailing_projectile(void)
     if (contact == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
         if (field_802ECD88 == 1)
-            func_80064C18(0x1CA, 0, func_80064FA4());
+            sfx_play_panned(0x1CA, 0, func_80064FA4());
         else
-            func_80064C18(0x1CB, 0, func_80064FA4());
+            sfx_play_panned(0x1CB, 0, func_80064FA4());
         if (g_current_controller->actor->render & 0x10)
             field_80111DB8 = g_player_controller->actor->x + 0x1400;
         else

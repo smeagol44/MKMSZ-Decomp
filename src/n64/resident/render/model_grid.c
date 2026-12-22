@@ -14,7 +14,7 @@ extern void transform_install_rotation(void *), transform_install_translation(vo
 extern void controller_remove(Controller *);
 extern int random_uniform(unsigned), random_spread(int);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern Transform view_matrix;
 
 #define COLOR(j) model_grid_colors[i][j]
@@ -52,7 +52,7 @@ void model_run_fragment_grid(void)
         owner->field654 = 0;
     if (model_grid_gate)
         controller_exit_current();
-    gameplay_sfx_wrapper(0x34, 0, func_80065200(owner->actor->x));
+    gameplay_sfx_wrapper(0x34, 0, sfx_pan_at_fixed_x(owner->actor->x));
     owner->actor->flags |= 0x20;
     owner->actor->flags |= 0x100;
     model_grid_gate = (u32)owner;

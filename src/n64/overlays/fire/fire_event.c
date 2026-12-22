@@ -10,7 +10,7 @@ extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern void stage_reload_with_fade(void), pickup_action(void), controller_wait(int);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 /* Direct call at 802EE5F0 in Fire. */
 void fire_dispatch_trigger_event(Trigger *p)
 {
@@ -58,7 +58,7 @@ void fire_dispatch_trigger_event(Trigger *p)
                 n = 0x10;
             else
                 n = (n & 1) << 5;
-            func_80064C18(0x145, 0, 0x40);
+            sfx_play_panned(0x145, 0, 0x40);
             func_8005EF5C(3, field_800B12A0, player_actor->x + ((u32)random_spread(32) << 8),
                           player_actor->y - ((u32)random_uniform(16) << 8), player_actor->layer - 1, n);
         }

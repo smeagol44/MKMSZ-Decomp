@@ -1,6 +1,6 @@
 #include "action_calls.h"
 typedef struct { byte pad[0x30]; int y; byte pad34[0x14]; } Region;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern byte field_8009F988[];
 extern byte D_800B16C0[];
 extern byte *field_80291C10;
@@ -14,7 +14,7 @@ void func_80036824(void)
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);
     gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
-    while (field_80111FF8[g_player_controller->args[7]].y != g_player_controller->args[6])
+    while (scene_objects[g_player_controller->args[7]].y != g_player_controller->args[6])
         controller_wait(1);
     pal = palette_acquire(D_800B16C0, 0x100, 0);
     player_actor->palette = pal - 0x80;

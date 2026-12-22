@@ -15,7 +15,7 @@ extern void dispatch_stage_loader(void);
 extern void func_80017F78(int a, int b, int c);
 extern void reset_image_slots(void);
 extern void func_80035578(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern int sfx_descriptor_status(int slot);
 extern void wess_stop_all(void);
 extern void wess_queue_global_resume(int);
@@ -37,7 +37,7 @@ void func_80035D34(int state)
     if (reason != 0x1B) {
         actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
         field_800BF308 = 1;
-        func_80064C18(0xAA, 2, 0x40);
+        sfx_play_panned(0xAA, 2, 0x40);
         controller_clone_alloc(0x101, stage_fade_out);
         while (controller_find_masked(0x101, 0xFFFF) || sfx_descriptor_status(0xAA) == 3)
             controller_wait(2);

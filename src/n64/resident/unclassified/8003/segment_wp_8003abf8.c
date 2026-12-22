@@ -1,7 +1,7 @@
 #include "actors.h"
 void controller_exit_current(void);
 void controller_wait(int ticks);
-void func_8003ABF8(void)
+void geometry_offset_decrease_increase(void)
 {
     Controller *c = g_current_controller;
     Controller *t = (Controller *)c->arg0;

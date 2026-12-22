@@ -38,7 +38,7 @@ extern u16 field_800C2406;
 extern int field_80111E44[3];
 extern int field_802F60A4, field_802F60A8;
 extern void stage_reload_with_fade(void);
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern void transform_install_rotation(void *);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern void func_802F0700(void), func_802F08EC(void), wind_activate_trigger_37_with_sound(void);
@@ -50,7 +50,7 @@ extern int view_divisor;
 extern Transform view_matrix;
 extern signed char wind_802F60A0;
 extern void func_802EFEC8(void);
-extern Wall *field_802E729C;
+extern Wall *scene_blocks;
 extern short field_802F5FEC[], field_802F60A2, field_802F6870;
 extern int field_802F62E8;
 extern Particle field_802F6324, field_802F63A4, field_802F6424;
@@ -89,7 +89,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         view_scale = 0x320;
         view_divisor = 0x190;
         field_8009FC00 = 0x190;
-        func_800649F8();
+        sfx_stop_all();
         msg.mask = 0x100;
         msg.fieldB = 1;
         wess_play_tagged_event_with_params(0x217, 1, (int)&msg);
@@ -129,7 +129,7 @@ void wind_dispatch_trigger_event(Trigger *p)
             } else {
                 p->y -= 12;
                 for (i = 0; field_802F5FEC[i] > 0; i++)
-                    field_80111FF8[field_802F5FEC[i]].y -= 12;
+                    scene_objects[field_802F5FEC[i]].y -= 12;
             }
         } else if (p->field28 < 0) {
             if (p->y > p->field20) {
@@ -137,7 +137,7 @@ void wind_dispatch_trigger_event(Trigger *p)
             } else {
                 p->y += 12;
                 for (i = 0; field_802F5FEC[i] > 0; i++)
-                    field_80111FF8[field_802F5FEC[i]].y += 12;
+                    scene_objects[field_802F5FEC[i]].y += 12;
             }
         }
         scene_trigger[p->field2C].y = p->y;
@@ -190,7 +190,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         field_8009FC00 = 0xC8;
         field_8009A914 = 2;
         view_scale = 0x200;
-        func_800649F8();
+        sfx_stop_all();
         msg.mask = 0x100;
         msg.fieldB = 1;
         wess_play_tagged_event_with_params(0x216, 1, (int)&msg);
@@ -211,7 +211,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         view_scale = field_8009FC10 = scale;
         g_player_controller->actor->z = g_player_controller->actor->field40 =
             (u32)scene_trigger[p->field1C].z << 8;
-        field_802E729C[57].field14 = 1;
+        scene_blocks[57].field14 = 1;
         break;
     case 22:
         /* The second divide reloads width after the byte store. */

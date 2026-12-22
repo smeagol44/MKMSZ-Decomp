@@ -29,7 +29,7 @@ extern short field_80111FB8;
 extern unsigned char *field_80112014;
 extern short field_801AE45C;
 extern Controller *field_802909E0;
-extern int field_802909EC;
+extern int stage_lower_bound;
 extern byte field_802C0C80;
 extern short field_802C1A04;
 extern byte field_802C1B64;
@@ -81,7 +81,7 @@ void func_80016B10(void)
     D_8009FBEC = 1;
     field_802E7DE8 = 0;
     field_800C11FC = 0x80010000;
-    field_802909EC = 0x7FFF0000;
+    stage_lower_bound = 0x7FFF0000;
     D_800BF2E0 = 0x80010000;
     D_801AE43C = 0x7FFF0000;
     field_80111E1C = 0x80010000;

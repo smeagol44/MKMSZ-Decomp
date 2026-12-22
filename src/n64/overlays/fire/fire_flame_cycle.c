@@ -6,8 +6,8 @@ extern byte field_800B12A0[];
 extern Trigger *scene_trigger;
 extern int random_uniform(unsigned int);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
-extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
+extern signed char sfx_pan_at_world_x(int);
 
 #define ENABLED (fire_flame_cycle_enabled)
 #define TRIGGER(i) scene_trigger[fire_flame_rows[fire_flame_row][i]]
@@ -47,10 +47,10 @@ void fire_cycle_trigger_effects(void)
             skip = (u32)random_uniform(32) < 17;
             START(fire_emitter_first, 0);
             START(fire_emitter_second, 1);
-            func_80064C18(0x142, 0, func_800650EC(fire_emitter_second.x));
+            sfx_play_panned(0x142, 0, sfx_pan_at_world_x(fire_emitter_second.x));
             sfx_play_tagged(0x144, 10, 0, &sound.trigger);
             active = 1;
-            sound.trigger.pan = func_800650EC(fire_emitter_second.x);
+            sound.trigger.pan = sfx_pan_at_world_x(fire_emitter_second.x);
             wess_queue_tag_update(10, &sound);
             START(fire_emitter_third, 2);
         } else if (ENABLED) {
@@ -78,8 +78,8 @@ void fire_cycle_trigger_effects(void)
                 MOVE(fire_emitter_first, 0);
                 MOVE(fire_emitter_second, 1);
                 MOVE(fire_emitter_third, 2);
-                func_80064C18(0x142, 0, func_800650EC(fire_emitter_second.x));
-                sound.trigger.pan = func_800650EC(fire_emitter_second.x);
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(fire_emitter_second.x));
+                sound.trigger.pan = sfx_pan_at_world_x(fire_emitter_second.x);
                 wess_queue_tag_update(10, &sound);
             }
         }

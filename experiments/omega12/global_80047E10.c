@@ -8,7 +8,7 @@ extern void func_80044B34(int dx, int dy);
 extern void func_80047AD0(void);
 extern void func_80047BC8(void);
 extern void func_80047D20(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 
 void func_80047E10(void)
 {
@@ -57,7 +57,7 @@ void func_80047E10(void)
             controller_wait(3);
         } else {
             tick = 0;
-            func_80064C18(0x1E7, 0, (int) func_80064FA4());
+            sfx_play_panned(0x1E7, 0, (int) func_80064FA4());
             controller = controller_clone_alloc(0x800, func_80047AD0);
             parent = g_current_controller;
             /* Even if the request failed, attempt X, Y and parent in order. */

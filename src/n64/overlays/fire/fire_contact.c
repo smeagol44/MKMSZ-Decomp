@@ -6,8 +6,8 @@
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int random_uniform(unsigned int);
 extern void reaction_knockdown(void), reaction_thaw(void), pickup_action(void);
-extern void func_800627B0(int, int, int, int, int);
-extern void func_80064C18(int, int, int);
+extern void effect_burst_pair_in_box(int, int, int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern Trigger *scene_trigger;
 
 /* Individual volatile words reproduce the separate stack stores and
@@ -43,11 +43,11 @@ extern Trigger *scene_trigger;
 
 #define TOUCHING(c) (box_right >= zone_left && box_left <= zone_right && \
                      box_bottom >= zone_top && box_top <= zone_bottom && (c)->field654)
-#define BURST(n) func_800627B0((box_left + 16) * 256, (box_right - 16) * 256, \
+#define BURST(n) effect_burst_pair_in_box((box_left + 16) * 256, (box_right - 16) * 256, \
                                (box_top + 16) * 256, (box_bottom - 16) * 256, n)
 #define PLAYER_BURST(n) { \
     BURST(n); \
-    func_80064C18(0x146 + random_uniform(3), 0, 64); \
+    sfx_play_panned(0x146 + random_uniform(3), 0, 64); \
 }
 #define PLAYER_EXIT() { \
     install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action); \
@@ -92,9 +92,9 @@ void fire_scan_player_jets(void)
                     right = box_right;
                     top = box_top;
                     bottomEdge = box_bottom;
-                    func_800627B0((left + 16) * 256, (right - 16) * 256,
+                    effect_burst_pair_in_box((left + 16) * 256, (right - 16) * 256,
                                   (top + 16) * 256, (bottomEdge - 16) * 256, 12);
-                    func_80064C18(0x146 + random_uniform(3), 0, 64);
+                    sfx_play_panned(0x146 + random_uniform(3), 0, 64);
                 }
                 controller_wait(10);
             }
@@ -148,7 +148,7 @@ void fire_scan_opponent_jets(void)
                     right = box_right;
                     top = box_top;
                     bottomEdge = box_bottom;
-                    func_800627B0((left + 16) * 256, (right - 16) * 256,
+                    effect_burst_pair_in_box((left + 16) * 256, (right - 16) * 256,
                                   (top + 16) * 256, (bottomEdge - 16) * 256, 12);
                     controller_wait(160);
                 }

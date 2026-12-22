@@ -4,6 +4,6 @@
 #include "trigger_switch.h"
 
 /* The one floor Bridge moves. */
-#define PLATFORM field_800C2568[31]
+#define PLATFORM scene_floors[31]
 
 #endif

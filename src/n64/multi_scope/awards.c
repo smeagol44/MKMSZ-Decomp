@@ -8,7 +8,7 @@ extern void pickup_presentation_spawn(void);
 struct Controller;
 extern struct Controller *controller_clone_alloc(int, void (*)(void));
 extern void stage_key_crystal_award(int, int);
-extern int func_80065200(int);
+extern int sfx_pan_at_fixed_x(int);
 extern unsigned short g_stage_selector;
 extern byte *g_current_controller;
 extern byte *g_player_controller;
@@ -35,7 +35,7 @@ void fire_icon_award(int mode, int index)
         actor = *(byte **)(g_current_controller + 0x6E0);
         value = *(int *)(actor + 0x2C);
         g_stage_selector = index + 2;
-        gameplay_sfx_wrapper(0x3B, 0, (signed char)func_80065200(value));
+        gameplay_sfx_wrapper(0x3B, 0, (signed char)sfx_pan_at_fixed_x(value));
     }
 }
 
@@ -49,7 +49,7 @@ void water_icon_award(int mode, int index)
         if (index == 1)
             water_802F2980++;
         actor = *(byte **)(g_player_controller + 0x6E0);
-        gameplay_sfx_wrapper(0x3B, 0, (signed char)func_80065200(*(int *)(actor + 0x2C)));
+        gameplay_sfx_wrapper(0x3B, 0, (signed char)sfx_pan_at_fixed_x(*(int *)(actor + 0x2C)));
     }
 }
 
@@ -67,7 +67,7 @@ void earth_key_award(int mode, int index)
             earth_802F5E22 = 1;
         inventory_insert(index + 17);
         actor = *(byte **)(g_current_controller + 0x6E0);
-        gameplay_sfx_wrapper(0x3B, 0, (signed char)func_80065200(*(int *)(actor + 0x2C)));
+        gameplay_sfx_wrapper(0x3B, 0, (signed char)sfx_pan_at_fixed_x(*(int *)(actor + 0x2C)));
     }
 }
 

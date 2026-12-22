@@ -6,8 +6,8 @@ extern byte field_8009F988[];
 extern int field_800EEC1C, field_80111E08;
 extern byte *field_80291C10;
 extern int scene_advance_frame(int id), scene_reverse_frame(int id);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_800650EC(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_world_x(int x);
 extern void enemy_command_interpret(void);
 extern u16 g_stage_selector;
 extern void pickup_action(void), pickup_presentation_spawn(void);
@@ -30,8 +30,8 @@ typedef struct {
 
 typedef char check_region[sizeof(Region) == 0x48 ? 1 : -1];
 typedef char check_record3c[sizeof(Record3C) == 0x3C ? 1 : -1];
-extern Region *field_80111FF8;
-extern Record3C *field_802E729C;
+extern Region *scene_objects;
+extern Record3C *scene_blocks;
 
 /* Reusing offset first for the address of the stream word retains the
  * second base read at offset zero. The resulting offset gates motion. */
@@ -46,7 +46,7 @@ void earth_open_first_award_gate(void)
 {
     int offset, i, frame, saved4;
 
-    field_80111FF8[0x390].index = 0;
+    scene_objects[0x390].index = 0;
     scene_advance_frame(0x390);
     while (!(stage_awards & 1))
         controller_wait(2);
@@ -58,16 +58,16 @@ void earth_open_first_award_gate(void)
     actor_set_input_map(player_actor, (int)field_8009F988);
     controller_remove_masked(0x53, 0xFFFF);
     controller_remove_masked(0x70, 0xFFFF);
-    saved4 = field_802E729C[14].field4;
+    saved4 = scene_blocks[14].field4;
     i = 1;
-    func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x390].frame[5]));
-    for (; i < field_80111FF8[0x390].count - 1; i++) {
+    sfx_play_panned(0xCA, 0, sfx_pan_at_world_x(scene_objects[0x390].frame[5]));
+    for (; i < scene_objects[0x390].count - 1; i++) {
         frame = scene_advance_frame(0x390);
         if (frame < 21)
-            field_802E729C[14].field0 += 10;
+            scene_blocks[14].field0 += 10;
         if (frame == 21) {
-            field_802E729C[14].field0 -= 200;
-            field_802E729C[14].field4 -= 287;
+            scene_blocks[14].field0 -= 200;
+            scene_blocks[14].field4 -= 287;
         }
         if (((frame >= 6) & !offset) && g_player_controller->action == 0x303) {
             if (player_actor->render & 0x10) {
@@ -89,11 +89,11 @@ void earth_open_first_award_gate(void)
         PLAYER_STREAM(0, 3);
         player_set_horizontal_velocity((byte *)player_actor, 0);
     }
-    field_802E729C[14].field0 = 0x370;
-    field_802E729C[14].field4 = saved4;
-    field_80111FF8[0x54].field38 = field_80111FF8[0x391].field38 + 1;
-    func_80064C18(0xCA, 0, func_800650EC(field_80111FF8[0x390].frame[5]));
-    for (i = 1; i < field_80111FF8[0x390].count - 1; i++) {
+    scene_blocks[14].field0 = 0x370;
+    scene_blocks[14].field4 = saved4;
+    scene_objects[0x54].field38 = scene_objects[0x391].field38 + 1;
+    sfx_play_panned(0xCA, 0, sfx_pan_at_world_x(scene_objects[0x390].frame[5]));
+    for (i = 1; i < scene_objects[0x390].count - 1; i++) {
         scene_reverse_frame(0x390);
         controller_wait(4);
     }

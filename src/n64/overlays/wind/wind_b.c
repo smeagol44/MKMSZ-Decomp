@@ -19,9 +19,9 @@ extern void func_802F4194(void), func_802F432C(void), func_802F448C(void);
 
 /* ---- func_802F0E7C ---- */
 extern void scene_advance_frame(int, int), scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 
-/* 0x48-byte records addressed through field_80111FF8. */
+/* 0x48-byte records addressed through scene_objects. */
 typedef struct {
     byte pad0[0xC];
     int fieldC, field10, field14;
@@ -34,25 +34,25 @@ typedef struct {
 typedef struct {
     short id, arg;
 } Pair;
-extern Record48 *field_80111FF8;
-/* 0xB8-byte records addressed through field_800C2568. */
+extern Record48 *scene_objects;
+/* 0xB8-byte records addressed through scene_floors. */
 typedef struct {
     int field0, field4, field8;
     byte padC[0xAC];
 } RecordB8;
-extern RecordB8 *field_800C2568;
+extern RecordB8 *scene_floors;
 extern int field_8009A8F8, field_8009A8FC, field_800C25CC;
 extern int field_802F60A4, field_802F60A8;
 extern byte field_802F69A8[], field_802F69C8[];
 extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58[];
 
-#define REC(p) field_80111FF8[(p).id]
+#define REC(p) scene_objects[(p).id]
 /* Copies the position words (+2C/+30/+34) of 0x48-byte record src into the
  * first three words of 0xB8-byte record dst. */
 #define SYNC(dst, src)                                            \
-    field_800C2568[dst].field0 = field_80111FF8[src].field2C;     \
-    field_800C2568[dst].field4 = field_80111FF8[src].field30;     \
-    field_800C2568[dst].field8 = field_80111FF8[src].field34
+    scene_floors[dst].field0 = scene_objects[src].field2C;     \
+    scene_floors[dst].field4 = scene_objects[src].field30;     \
+    scene_floors[dst].field8 = scene_objects[src].field34
 
 /* Observed: marks the records named by four id/arg lists (field44 = 1, 0x1E
  * or 0x2E, copies +2C/+30/+34 into +C/+10/+14), then loops every two frames.
@@ -105,7 +105,7 @@ void func_802F0E7C(void)
         REC(field_802F5E58[i]).field44 = 1;
         REC(field_802F5E58[i]).fieldC = REC(field_802F5E58[i]).field2C;
         REC(field_802F5E58[i]).field10 = REC(field_802F5E58[i]).field30;
-        REC(field_802F5E58[i]).field14 = field_80111FF8[field_802F5E58[i].arg].field34;
+        REC(field_802F5E58[i]).field14 = scene_objects[field_802F5E58[i].arg].field34;
     }
     REC(field_802F5E58[5]).field44 = 0x1E;
     REC(field_802F5E58[6]).field44 = 0x1E;
@@ -199,7 +199,7 @@ void func_802F0E7C(void)
             else
                 scene_advance_from_source(field_802F5E58[i].id, field_802F5E58[i].arg);
             if (REC(field_802F5E58[i]).field44 == 5 && i % 5 == 0 && field_802F60A8 != 0)
-                gameplay_sfx_wrapper(0x73, 0, func_800650EC(REC(field_802F5E58[i]).field2C));
+                gameplay_sfx_wrapper(0x73, 0, sfx_pan_at_world_x(REC(field_802F5E58[i]).field2C));
         }
         i = 0;
         if (playing == 0 && field_802F60A4 != 0) {

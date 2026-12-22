@@ -42,12 +42,12 @@ void trigger_lock_window_to_floor(int index)
             __asm__("" : : "m"(field_80111E24), "m"(field_801114EC));
             field_80111E24 = 1;
             trigger_window.min_y = trigger_window.max_y =
-                ((u32)field_800C2568[t->field1C].y << 8) - field_8009A8E4;
+                ((u32)scene_floors[t->field1C].y << 8) - field_8009A8E4;
         }
     } else {
         field_802ECE1A = 1;
         field_80111E24 = 1;
         trigger_window.min_y = trigger_window.max_y =
-            ((u32)field_800C2568[t->field1C].y << 8) - field_8009A8E4;
+            ((u32)scene_floors[t->field1C].y << 8) - field_8009A8E4;
     }
 }

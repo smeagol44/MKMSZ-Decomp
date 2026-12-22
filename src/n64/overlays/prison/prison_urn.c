@@ -10,7 +10,7 @@ extern Trigger *scene_trigger;
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int scene_advance_frame(int);
 extern void camera_shake_single_tick(void), prison_urn_burst(void), func_802EF918(void);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern int random_spread(int);
 
 static __inline__ void start_impact(void)
@@ -24,20 +24,20 @@ void prison_run_urn_sequence(void)
     short frame, i, delay;
     int sound;
     for (i = 0x169; i < 0x16D; ++i)
-        field_80111FF8[i].frame_index = 1;
+        scene_objects[i].frame_index = 1;
     for (i = 0x164; i < 0x166; ++i)
-        field_80111FF8[i].frame_index = 0;
+        scene_objects[i].frame_index = 0;
     controller_wait(10);
     if (!field_801AE47C) {
         sound = random_permille(500) == 0x8000 ? 3 : 4;
-        gameplay_sfx_wrapper(sound, 0, func_80065200(player_actor->x));
+        gameplay_sfx_wrapper(sound, 0, sfx_pan_at_fixed_x(player_actor->x));
         start_impact();
         delay = 16;
         for (i = 1; i <= 20; ++i) {
             for (frame = 0x169; frame < 0x16D; ++frame)
                 scene_advance_frame(frame);
             if (i == 1 || i == 10)
-                gameplay_sfx_wrapper(0x230, 0, func_80065200(player_actor->x));
+                gameplay_sfx_wrapper(0x230, 0, sfx_pan_at_fixed_x(player_actor->x));
             if (i == 10) {
                 field_8009FBE8 = 0;
                 field_800EEC1C = 0;
@@ -51,8 +51,8 @@ void prison_run_urn_sequence(void)
     } else {
         scene_trigger[1].flags &= ~0x200;
         for (i = 0x169; i < 0x16D; ++i)
-            field_80111FF8[i].frame_index = 20;
-        gameplay_sfx_wrapper(0x1E, 0, func_80065200(player_actor->x));
+            scene_objects[i].frame_index = 20;
+        gameplay_sfx_wrapper(0x1E, 0, sfx_pan_at_fixed_x(player_actor->x));
         for (i = 0; i < 6; ++i) {
             start_impact();
             TARGET_DELAY_SLOT_AT(u32, g_current_controller->actor, 0x14) = random_spread(100000);
@@ -64,7 +64,7 @@ void prison_run_urn_sequence(void)
                 for (frame = 0x169; frame < 0x16D; ++frame)
                     scene_advance_frame(frame);
             if (i == 20)
-                gameplay_sfx_wrapper(0x230, 0, func_80065200(player_actor->x));
+                gameplay_sfx_wrapper(0x230, 0, sfx_pan_at_fixed_x(player_actor->x));
             if (i == 25) {
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 2;

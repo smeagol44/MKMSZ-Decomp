@@ -4,7 +4,7 @@
 
 extern byte *field_802E72C4;
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void palette_release(short), texture_release(int), func_80064C18(int, int, int);
+extern void palette_release(short), texture_release(int), sfx_play_panned(int, int, int);
 
 #define SELF g_current_controller
 #define CHILD SELF->actor
@@ -62,7 +62,7 @@ void func_802ED364(void)
                 g_player_controller->args[6] = monk->x;
                 g_player_controller->saved_entry = func_8004E904;
                 actor_install_reaction((int)func_8004E904, g_player_controller);
-                func_80064C18(0xC7, 0, func_80064FA4());
+                sfx_play_panned(0xC7, 0, func_80064FA4());
             }
             EMITTER.limits[0] = ABS(EMITTER.limits[0]);
             EMITTER.bounce_y = SELF->args[0];

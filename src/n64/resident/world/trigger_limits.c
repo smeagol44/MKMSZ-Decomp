@@ -1,7 +1,7 @@
 #include "trigger_switch.h"
 
 extern int D_802C0D58;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 extern signed char field_800C2458[];
 
 int func_80034BD0(Actor *actor, Trigger *box)
@@ -28,7 +28,7 @@ int func_80034D80(Actor *actor, int margin)
     int i;
 
     for (i = 0; i < D_802C0D58; i++) {
-        Trigger *box = &field_802E729C[i];
+        Trigger *box = &scene_blocks[i];
         int half;
         if (!field_800C2458[i])
             continue;

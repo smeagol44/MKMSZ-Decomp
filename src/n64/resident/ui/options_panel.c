@@ -15,7 +15,7 @@ extern volatile u16 field_800BF2EE[];
 extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern void func_800762BC(void);
 extern void func_800766BC(Controller *self);
@@ -50,18 +50,18 @@ void func_800762C4(Controller *self)
     for (;;) {
         if ((field_800BF2EE[0] & 0x4000) && !(prev & 0x4000)) {
             if (choice < 5) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 choice += 1;
             }
         }
         if ((field_800BF2EE[0] & 0x1000) && !(prev & 0x1000)) {
             if (choice > 0) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 choice -= 1;
             }
         }
         if ((field_800BF2EE[0] & 2) && !(prev & 2)) {
-            func_80064C18(0x1FD, 0, 0x3F);
+            sfx_play_panned(0x1FD, 0, 0x3F);
             switch (choice) {
             case 0:
                 func_8007739C(self);

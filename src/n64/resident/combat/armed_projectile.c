@@ -8,7 +8,7 @@ extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
 extern int actor_left_view(Actor *a, int margin);
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void texture_release(int id);
 
@@ -32,11 +32,11 @@ void grunt_shot_process(void)
     int r, g, b, i;
 
     if (kind == 0x15)
-        func_80064C18(0x126, 0, func_80064FA4());
+        sfx_play_panned(0x126, 0, func_80064FA4());
     if (kind == 0x17)
-        func_80064C18(0x22B, 0, func_80064FA4());
+        sfx_play_panned(0x22B, 0, func_80064FA4());
     else
-        func_80064C18(0x22C, 0, func_80064FA4());
+        sfx_play_panned(0x22C, 0, func_80064FA4());
 
     field_80111DB8 = g_current_controller->arg0;
     if (source->render & 0x10)
@@ -118,9 +118,9 @@ impact:
     if (kind == 0x16)
         sfx_stop_descriptor(0x127);
     if (kind == 0x18)
-        func_80064C18(1, 0, func_80064FA4());
+        sfx_play_panned(1, 0, func_80064FA4());
     else
-        func_80064C18(0x128, 0, func_80064FA4());
+        sfx_play_panned(0x128, 0, func_80064FA4());
     actor_clear_motion(ACTOR);
     animation_select_stream(1, 7);
     animation_play_phase(4);

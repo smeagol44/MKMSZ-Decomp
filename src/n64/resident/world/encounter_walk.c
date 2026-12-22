@@ -8,8 +8,8 @@ extern Actor *field_802C1900;
 extern int field_802C1928;
 extern byte *field_802C1AB8;
 extern int func_800343E8(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 /* At 8006E060 there is no argument setup. 8006E15C replaces a0 at
  * 8006E160 without reading it. */
@@ -46,8 +46,8 @@ void func_8006DCD4(void)
                (DISTANCE() > 0xF0A5 || frame != 37) &&
                (func_800343E8() & 0xFFFF) == 0x8000) {
             if ((frame == 17) | (frame == 33)) {
-                func_80064C18(0x208, 0, func_80065200(field_802C1900->x));
-                func_80064C18(0x22D, 0, func_80065200(field_802C1900->x));
+                sfx_play_panned(0x208, 0, sfx_pan_at_fixed_x(field_802C1900->x));
+                sfx_play_panned(0x22D, 0, sfx_pan_at_fixed_x(field_802C1900->x));
             }
             frame = encounter_pose_step_forward();
             if (frame == 37)
