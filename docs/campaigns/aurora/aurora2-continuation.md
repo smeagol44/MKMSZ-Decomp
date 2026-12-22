@@ -24,3 +24,14 @@ output cursors. Five CTests passed, including the generated two-tile
 control. A private differential check matched 121 distinct stock images
 under GCC with ASan and UBSan (leak detection off). Next connect the
 player process to the host scheduler and presentation.
+
+Second checkpoint. All three intake builds matched stock. The player
+library now projects input history, the dispatcher, locomotion, grounded
+and airborne attacks, recovery and descriptor binding. Six CTests pass.
+A private 720-tick probe gave identical GCC and Clang state logs and
+reached 88 resident bodies before counting the decoder. Three 50,000-tick
+GCC ASan/UBSan runs with mixed button states passed after adding aerial
+attacks. Reproduce using the forthcoming in-app route instead of relying
+on these exploratory observations. Host services still include waits,
+the supported script commands, simplified lane integration, no opponent
+and silent audio. Next add the SDL exchange and draw the live output.

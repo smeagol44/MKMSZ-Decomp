@@ -72,6 +72,7 @@ bool media_open(FighterMedia *m, const byte *rom, size_t size)
     for (int i = 0; i < FIGHTER_SIZE/4; i++) m->words[i] = be32(file + i*4);
     for (int i = 0; i < 64; i++) m->palette[i] = color(be16(file + palette + 4 + i*2));
     m->idle_rate = *resident(rom, 0x8009f84c + KIND, 1);
+    m->sweep_ticks = be16(resident(rom, 0x8009fb8c + 2*KIND, 2));
     m->forward = locomotion(resident(rom, 0x8009f86c + 4*KIND, 4));
     m->backward = locomotion(resident(rom, 0x8009f8e4 + 4*KIND, 4));
     for (int i = 0; i < 6; i++)

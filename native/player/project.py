@@ -39,3 +39,151 @@ decoder = changed(decoder, 'register int temp __asm__("$2")', 'int temp')
 decoder = changed(decoder, '(u32)out', '(uintptr_t)out', 4)
 decoder = changed(decoder, '(u32)second_row', '(uintptr_t)second_row')
 write("decoder.inc", decoder)
+
+# Each name must resolve to one matching global definition. Pull complete
+# bodies, never prototypes or unrelated functions from a grouped unit.
+NAMES = """
+func_800158DC func_80015898 func_800155C0
+input_history_step_back input_history_press_ring func_8002B9D4 func_8002B948 func_8002B0F8
+random_seed random_step random_word random_permille func_80028C68 func_80028CBC
+controller_find_masked player_find_nearest_opponent controller_opponent_side
+controller_test_input controller_test_back_input controller_motion_status controller_is_player
+player_opponent_in_close_range func_8002E41C actor_faces_actor
+actor_render_descriptor_bind actor_flip_facing actor_flip_vertical
+animation_select_stream animation_rate_init animation_rate_advance animation_start_primary
+animation_play_phase animation_play_phase_reverse actor_setup_0 animation_select_second_phase
+animation_skip_phase animation_seek_before_terminator
+actor_set_input_map actor_restore_normal_input player_set_horizontal_velocity
+actor_clear_motion actor_set_velocity_from_opponent actor_prepare_forward_step
+actor_prepare_backward_step actor_start_run fighter_loop_idle func_80028DEC
+player_enter_crouch player_rise_from_crouch player_enter_crouch_block
+fighter_enter_block player_leave_block func_80031C10 func_80031C7C
+func_80032AF8 func_80032D28 action_exit player_read_jump_direction func_8002B08C
+player_test_block_input func_8002EAFC actor_run_airborne_motion func_8002B640
+fighter_vertical_jump fighter_land_vertical_jump player_directional_jump
+player_directional_jump_tick fighter_land_directional_jump
+fighter_hang_or_land fighter_fall_to_floor player_poll_air_strike player_vertical_jump_attack
+player_somersault_kick player_somersault_punch
+fighter_show_in_front actor_prioritize_current_draw action_begin player_run_move
+action_run_strike_window player_run_standing_kick action_run_recovery
+player_move_high_kick player_move_low_kick player_move_crouch_punch
+player_move_crouch_high_kick player_move_crouch_low_kick player_move_uppercut
+player_move_sweep player_move_roundhouse player_high_kick player_low_kick
+player_crouch_punch player_crouch_high_kick player_crouch_low_kick player_uppercut
+player_sweep player_roundhouse player_process
+""".split()
+files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
+paths = {n: files[ROWS[n]["unit"]] for n in NAMES}
+units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
+
+
+def before(name, first, last):
+    text = units[paths[name]]
+    return text[text.index(first):text.index(last, text.index(first))]
+
+
+def definition(name):
+    text = units[paths[name]]
+    start, = re.finditer(r'^(?:\w+ +)+\**' + name + r'\([^;{}]*?\)\s*\{', text, re.M)
+    end = text.index('}', start.end())
+    if '\n' in text[start.end():end]:
+        end = text.index('\n}', start.end()) + 1
+    return text[start.start():end + 1]
+
+
+def project(name):
+    body = definition(name)
+    # No MIPS register placement or empty scheduling barriers on the host.
+    body = re.sub(r' __asm__\("\$\d+"\)', '', body).replace('register ', '')
+    body = re.sub(r'__asm__ (?:__volatile__)?\(""[^;]+;', '', body)
+    body = re.sub(r'__asm__\(""[^;]+;', '', body)
+    # Scratch words that temporarily contain streams must survive x64.
+    body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
+    body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    if name == 'player_set_horizontal_velocity':
+        body = changed(body, 'byte *data', 'void *data')
+    if name == 'actor_set_input_map':
+        body = changed(body, 'int input_map', 'u16 *input_map')
+    if name == 'player_process':
+        # Standard switch for ClangCL. Check all labels against the actual vector.
+        vector = re.search(r'static void \*actions\[\] = \{.*?\};', body, re.S)[0]
+        labels = re.findall(r'&&(slot\d+)', vector)
+        if labels != [f'slot{i}' for i in range(25)]:
+            raise ValueError('review request table')
+        body = changed(body, vector, '')
+        cases = ''.join(f'case {i}: goto {label};\n' for i, label in enumerate(labels))
+        body = changed(body, 'goto *actions[request];',
+                       'switch (request) {\n' + cases + 'default: unsupported("request"); }')
+        body = body.replace('(Controller *)', '')
+        body = changed(body, '(int)CUR->stream', '(int)(CUR->stream - actor->base)')
+        # +6E4 is a selector until animation_select_stream installs a pointer.
+        body = changed(body, 'CUR->stream = (byte *)', 'CUR->selector = ', 5)
+        body = changed(body, '(uintptr_t)CUR->stream', 'CUR->selector', 7)
+        body = changed(body, 'CUR->args[3] = CUR->selector;', 'CUR->args[3] = (uintptr_t)CUR->stream;')
+    if name in ('actor_prepare_forward_step', 'actor_prepare_backward_step'):
+        body = changed(body, '(struct Pickup *)speed', 'speed')
+    if name == 'actor_render_descriptor_bind':
+        body = changed(body, 'frame = (Frame *)*entry;\n    frame = (Frame *)((u32)frame + (u32)a->base);',
+                       'Frame native;\n    unpack_descriptor(&native, a, *entry);\n    frame = &native;')
+        body = changed(body, '((int *)frame)[-1]', '((u32 *)a->base)[*entry / 4 - 1]')
+    if name == 'fighter_loop_idle':
+        body = changed(body, '*(u32 * volatile *)&c->args[5]', 'SCAN(c)')
+        body = changed(body, '(u32 *)p[2]', '(u32 *)(c->actor->base + p[2])')
+    if name == 'player_vertical_jump_attack':
+        body = changed(body, 'switch ((u16)choice) {', 'switch ((u16)choice) {\n    default: unsupported("air choice");')
+    if name == 'player_poll_air_strike':
+        body = changed(body, '(Controller *)g_current_controller->args[2]', '(u32)g_current_controller->args[2]')
+        body = changed(body, 'g_current_controller->field68C = 0;', 'g_current_controller->on_tick = NULL;')
+    if name == 'fighter_fall_to_floor':
+        body = changed(body, '((Process)g_current_controller->field68C)()', 'g_current_controller->on_tick()')
+        body = changed(body, 'if (g_current_controller->field68C)', 'if (g_current_controller->on_tick)')
+        body = changed(body, 'g_current_controller->args[4] = 0;', 'g_current_controller->on_tick = NULL;')
+    if name == 'player_directional_jump':
+        body = changed(body, 'g_current_controller->args[4] = (u32)player_directional_jump_tick;',
+                       'g_current_controller->on_tick = player_directional_jump_tick;')
+    if name == 'fighter_vertical_jump':
+        body = changed(body, 'g_current_controller->args[4] = entry;',
+                       'if (entry) unsupported("jump callback");\n    g_current_controller->on_tick = NULL;')
+    if name == 'player_directional_jump_tick':
+        body = changed(body, '*(short *)&g_current_controller->actor->y', '(short)(g_current_controller->actor->y >> 16)')
+        body = changed(body, 'g_current_controller->field68C = 0;', 'g_current_controller->on_tick = NULL;')
+        body = changed(body, '(Process)g_current_controller->field680', 'NULL')
+    if name == 'actor_run_airborne_motion':
+        body = changed(body, '(Process)g_current_controller->field68C', 'g_current_controller->on_tick')
+    if name == 'func_800155C0':
+        body = changed(body, 'c->field68C = source;', 'c->input_source = source;')
+        body = changed(body, 'u32 handlers;', 'Process *handlers;')
+        body = changed(body, '*(Process *)(handlers + g_current_controller->actor->field78 * 4)',
+                       'handlers[g_current_controller->actor->field78]')
+        body = changed(body, 'controller_exit_current();', 'return;', 2)
+    # Reject paths which require other process types, addresses or effects.
+    # The comparisons and the ordinary player tails remain in the recovered C.
+    if name == 'func_80032D28':
+        body = changed(body, '    Controller *child;\n', '')
+        body = changed(body, before(name, '            controller_remove_masked', '\n        }\n        g_current_controller->field6CC'),
+                       '            unsupported("enemy reward");')
+    if name == 'player_uppercut':
+        body = changed(body, '    Controller *controller;\n', '')
+        body = changed(body, before(name, '        controller = field_802909E0;', '\n    }\n    g_current_controller->field6C2'),
+                       '        unsupported("scripted uppercut");')
+    return body
+
+
+macros = before('player_process', 'enum {', 'void player_process(')
+macros = changed(macros, '(u32)(a) - (u32)(b)', '(u32)(uintptr_t)(a) - (u32)(uintptr_t)(b)')
+motion = before('actor_run_airborne_motion', '#define SET_MOTION', 'extern u32 field_8009A8EC')
+motion = changed(motion, 'g_current_controller->field68C = (Controller *)g_current_controller->args[4];', '')
+helpers = before('fighter_show_in_front', 'static inline void show(', 'void fighter_show_in_front(')
+helpers += before('actor_prioritize_current_draw', 'static inline void reset_draw_order', 'void actor_prioritize_current_draw(')
+helpers += before('player_vertical_jump_attack', '#define CHOOSE', 'void player_vertical_jump_attack(')
+bodies = {n: project(n) for n in NAMES}
+declarations = ['static ' + b.partition('{')[0].rstrip() + ';' for b in bodies.values()]
+out = ['\n'.join(declarations), macros, motion, helpers]
+for i, (name, body) in enumerate(bodies.items()):
+    origin = paths[name].relative_to(ROOT).as_posix()
+    out.append(f'/* global {ROWS[name]["start"]} */\n#line 1 "{origin}"\nstatic ' +
+               body.replace('{', '{\n    visit(' + str(i) + ');', 1))
+write('resident.inc', '\n\n'.join(out) + '\n')
+write('symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in NAMES))
+write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[-9:-1]))
+(OUT/'sources.txt').write_text('\n'.join(str(p) for p in sorted(units)), encoding='utf-8')

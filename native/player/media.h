@@ -16,6 +16,7 @@ typedef struct {
     void *models;
     uint32_t palette[64];
     uint8_t idle_rate;
+    uint16_t sweep_ticks;
     Locomotion forward, backward;
     uint16_t maps[6][12];
     uint32_t moves[8];
