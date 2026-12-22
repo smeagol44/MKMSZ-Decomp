@@ -112,7 +112,7 @@ Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
-1. **The rest of the unchecked allocations.** Apply the [record rule](campaigns/omega/15/omega15.md#the-decision-mark-should-review-first)
+1. **The rest of the unchecked allocations.** Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
    to Prison 802F0754, Water 802EFD78 and 8006BE3C. Each needs a probe of every
    low byte before promotion. Then take the floor contact routine 80025ED4,
    the largest gap that a native ground step needs.

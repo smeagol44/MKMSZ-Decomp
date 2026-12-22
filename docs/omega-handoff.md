@@ -48,12 +48,12 @@ that held the dependency core, with fourteen more: 2,276 exact functions and
 753,908 of 811,908 bytes (92.86%). No core blocker is left in assembly.
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
-the [record rule](campaigns/omega/15/omega15.md#the-decision-mark-should-review-first).
-An unchecked allocation is no longer a reason to hold an exact body. Spell
-every later access with `TARGET_RECORD`, and add a probe that compares **all**
-low bytes in the filled, writable and protected modes. Try this next on Prison
-802F0754 (1,484 bytes), where the draft already has the shape. If a byte
-outside the named fields is touched, the source is wrong, not the probe.
+the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
+The owner approved it on 2026-12-22 **for pinned N64 matching C only**. It is
+neither native memory policy nor proof of occurrence in play. Spell every
+later access with `TARGET_RECORD`, and add a probe that compares **all** low
+bytes in the filled, writable and protected modes. Try Prison 802F0754
+(1,484 bytes) next.
 
 **Before binding a register,** try the [five source forms](campaigns/omega/15/omega15-shared.md#source-forms-that-settled-them).
 Reusing the selector pointer for its own offset removed six bindings. A

@@ -29,7 +29,14 @@ builds identical to the original.
 | 8005E1FC | 820 | [debris_processes](../../../../src/n64/resident/unclassified/8005/debris_processes.c) | Unchecked actor |
 | 8005FB60 | 860 | [mirrored_effect](../../../../src/n64/resident/actors/mirrored_effect.c) | Two unchecked actors |
 
-## The decision Mark should review first
+## The record rule
+
+**Approved by the owner on 2026-12-22, for pinned N64 matching C only**, from
+the catalog and the forced cases below
+([review](https://github.com/smeagol44/MKMSZ-Decomp/pull/176#issuecomment-7955359646)).
+The approval does not make a low guest address ordinary memory for a native
+build, and it is not proof that the case occurs in normal play. Native policy
+is unchanged.
 
 Twelve of these functions were already exact as trials, or became so quickly.
 They were held because stock code keeps using an allocation result that can
@@ -132,8 +139,9 @@ supplied is still 835, so none of this runs until the platform layer exists.
 Closing means that every reference has a body. It is not a behavior test.
 
 * **Matching C is not portable C.** `TARGET_RECORD` casts to a 32-bit
-  address. A host has two honest choices for a zero result: supply a guest
-  low page, or stop. Skipping the access changes the game.
+  address, and its approval covers the N64 build only. What a host does with a
+  zero result is a separate decision that this campaign does not make. Skipping
+  the access would differ from the original code.
 * **The strike core can replace a stand-in.** The Temple encounter runs a
   flat specialization of 8002BADC. The stock function now exists as C with
   the same callees. This campaign changed one rule in
