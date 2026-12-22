@@ -44,11 +44,15 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 ### Omega XIV · strike contact
 
 [Atlas I](campaigns/atlas/atlas1.md) merged at `63692ca`.
-[Omega XIV](campaigns/omega/14/omega14.md) proposes the 644-byte
+[Omega XIV](campaigns/omega/14/omega14.md) added the 644-byte
 [Ice Clone contact](campaigns/omega/14/ice.md) match in
 [#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-All three ROMs passed at `6244288`. Check disposition before counting it.
-Mark should review the three unchecked effect stores independently.
+The baseline was `0339c79`, including
+[Delta VII](campaigns/delta/delta7.md). Mark checked the three unchecked
+effect stores and [recommended merging `efe0ca1`](https://github.com/smeagol44/MKMSZ-Decomp/pull/164#pullrequestreview-6452113568)
+after independently rebuilding all three ROMs. The merge at `9e1fcae`
+has the same Git tree as `efe0ca1`. It brought main to 2,254 exact matches
+and 722,116 of 811,908 bytes (88.94%), leaving 8,604 bytes to 90%.
 [Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 [Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
