@@ -6,7 +6,7 @@ extern int field_800EEC1C, field_80111E44[3];
 extern short field_801AE4C0, g_stage_selector;
 extern int field_802F2E60, field_802F2E68, field_802F2E7C, field_802F2E80;
 extern int field_802F2E88, field_802F2E98, field_802F2E9C, field_802F2EAC;
-extern void func_80035F38(void), func_8003ABF8(void), func_8003A694(void);
+extern void stage_reload_with_fade(void), func_8003ABF8(void), func_8003A694(void);
 extern void func_8003A990(void), pickup_action(void);
 extern void func_80064C18(int, int, int);
 extern Trigger *scene_trigger;
@@ -191,7 +191,7 @@ void func_802F0A84(void)
             field_800C11F8 = ready;
             g_stage_selector++;
             field_801AE4C0 = g_player_controller->field654;
-            func_80035F38();
+            stage_reload_with_fade();
             install_action(g_player_controller, pickup_action);
         }
         controller_wait(2);

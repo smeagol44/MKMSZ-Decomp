@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80032880(Actor *);
+extern void action_begin(Actor *);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern void controller_wait(int);
@@ -16,7 +16,7 @@ extern View *field_800AF340[];
 void func_800429BC(void)
 {
     int state = 0x4000, i;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     func_80064D08(0x17f, 3, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1, 6);

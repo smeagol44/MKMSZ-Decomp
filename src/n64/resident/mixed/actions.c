@@ -9,17 +9,17 @@ extern int enemy_level_at_least_two(void);
 extern void func_80005B50(void), func_80005768(void), func_800057E8(void);
 extern void func_800062E8(void), func_800068A4(void), func_80007484(int, int, int);
 extern void enemy_turn_to_player(void), func_80007FF4(void), func_80043E00(void);
-extern void action_exit(Actor *), func_80032FBC(int), func_8003DA84(void);
-extern int func_8002E978(int, int, int, int, int, int);
+extern void action_exit(Actor *), player_run_move(int), enemy_launch_rising_strikes(void);
+extern int action_run_strike_window(int, int, int, int, int, int);
 extern void func_80063B74(Controller *);
-extern void func_800538A0(int);
+extern void reaction_block_standard(int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 
 void func_80005740(void);
 void enemy_end_action(void);
-void func_80032EFC(void);
-void func_800338E8(u16, u16);
+void player_move_uppercut(void);
+void action_run_recovery(u16, u16);
 
 int enemy_stop_motion(void)
 {
@@ -81,7 +81,7 @@ void func_80006854(void)
 
 void func_80006B54(void)
 {
-    func_80032EFC();
+    player_move_uppercut();
     enemy_end_action();
 }
 
@@ -104,7 +104,7 @@ void enemy_end_action(void)
 
 void func_8000BE30(void)
 {
-    if (!controller_find_masked(0x800, 0xFFFF)) func_8003DA84();
+    if (!controller_find_masked(0x800, 0xFFFF)) enemy_launch_rising_strikes();
     else controller_wait(1);
     enemy_end_action();
 }
@@ -118,14 +118,14 @@ void func_8000C628(void)
 
 void func_80014840(int index, void *base) { controller_exit_current(); }
 
-int func_8002B1F8(void)
+int player_read_jump_direction(void)
 {
     u16 buttons = *g_current_controller->input;
     if ((buttons & 0x3000) == 0x3000) return 1;
     return ((buttons & 0x9000) == 0x9000) * 2;
 }
 
-void func_8002B2B0(void)
+void player_rise_from_crouch(void)
 {
     g_current_controller->action = 0x301;
     actor_setup_0(2, 4);
@@ -140,23 +140,23 @@ void func_8002B640(void)
     }
 }
 
-void func_80032E9C(void) { func_80032FBC(11); }
-void func_80032EBC(void) { func_80032FBC(16); }
-void func_80032EDC(void) { func_80032FBC(23); }
-void func_80032EFC(void) { func_80032FBC(22); }
-void func_80032F1C(void) { func_80032FBC(21); }
-void func_80032F3C(void) { func_80032FBC(20); }
-void func_80032F5C(void) { func_80032FBC(19); }
-void func_80032F7C(void) { func_80032FBC(18); }
-void func_80032F9C(void) { func_80032FBC(17); }
+void func_80032E9C(void) { player_run_move(11); }
+void player_move_high_kick(void) { player_run_move(16); }
+void player_move_sweep(void) { player_run_move(23); }
+void player_move_uppercut(void) { player_run_move(22); }
+void player_move_crouch_low_kick(void) { player_run_move(21); }
+void player_move_crouch_high_kick(void) { player_run_move(20); }
+void player_move_crouch_punch(void) { player_run_move(19); }
+void player_move_roundhouse(void) { player_run_move(18); }
+void player_move_low_kick(void) { player_run_move(17); }
 
-void func_80033880(u16 a, u16 b, u16 c, u16 d)
+void player_run_standing_kick(u16 a, u16 b, u16 c, u16 d)
 {
-    if ((u16)func_8002E978(2, a, b, c, 6, d) == 0x8000) controller_wait(24);
-    func_800338E8(0x60B, 3);
+    if ((u16)action_run_strike_window(2, a, b, c, 6, d) == 0x8000) controller_wait(24);
+    action_run_recovery(0x60B, 3);
 }
 
-void func_800338E8(u16 action, u16 ticks)
+void action_run_recovery(u16 action, u16 ticks)
 {
     g_current_controller->action = action;
     animation_play_phase(ticks);
@@ -174,7 +174,7 @@ void actor_apply_second_velocity(Actor *a)
     a->field14 = g_current_controller->args[5];
 }
 
-void func_80053880(void) { func_800538A0(0); }
+void func_80053880(void) { reaction_block_standard(0); }
 
 void func_80063BB4(void)
 {

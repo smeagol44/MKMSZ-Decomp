@@ -19,7 +19,7 @@ void approach_reaction(void)
         other = controller_find_masked(i + 2, 0xFFFF);
         if (other) break;
     }
-    func_80031EF0(actor);
+    actor_face_opponent(actor);
     ticks = 0;
     animation_select_stream(0, 0);
     animation_rate_init(4);
@@ -29,7 +29,7 @@ void approach_reaction(void)
         controller_wait(1);
     } while ((other->action != 0x303) | ((int)ticks < 20));
 
-    func_80031EF0(actor);
+    actor_face_opponent(actor);
     animation_select_stream(0, 1);
     animation_rate_init(6);
     if (g_current_controller->actor->render & 0x10)

@@ -3,8 +3,8 @@
 extern short field_802E7DE8, difficulty, field_800A3148[];
 extern u32 field_800A405C[], field_8009FBF0;
 extern void controller_wait(int), enemy_end_action(void), enemy_band_near(void);
-extern void enemy_advance_until_near(short *, int), func_8004AA4C(int);
-extern void func_80032F7C(void), enemy_run_random_action(u32), func_80032D28(void);
+extern void enemy_advance_until_near(short *, int), special_transfer(int);
+extern void player_move_roundhouse(void), enemy_run_random_action(u32), func_80032D28(void);
 extern int func_80008740(void);
 extern void func_800063A8(int), func_8000BC54(Controller *, u16);
 extern void func_8007077C(int), actor_pool_reset(void);
@@ -27,13 +27,13 @@ void func_8000549C(void)
     short value = field_800A3148[c->actor->field78];
     c->arg0 = value;
     if (value < 0) enemy_approach();
-    else func_8004AA4C(value & 0xffff);
+    else special_transfer(value & 0xffff);
 }
 
 void func_80006A84(void)
 {
     u32 value = field_800A405C[g_current_controller->actor->field78];
-    func_80032F7C();
+    player_move_roundhouse();
     enemy_end_action();
     if ((u16)func_80008740() == 0x4000) enemy_end_action();
     enemy_run_random_action(value);

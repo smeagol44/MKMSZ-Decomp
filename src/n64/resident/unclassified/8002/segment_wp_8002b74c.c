@@ -16,7 +16,7 @@ static inline void show_player(Controller *c)
         show(c);
 }
 
-void func_8002B74C(void)
+void fighter_show_in_front(void)
 {
     Controller *c;
     int i;

@@ -1,23 +1,23 @@
 #include "actors.h"
 #include "restart.h"
 extern void func_80032D28(void);
-extern int func_80034A20(void);
-extern int func_80055FBC(void);
+extern int fighter_is_low(void);
+extern int controller_is_player(void);
 extern void func_80007B0C(void);
 extern void func_80028F3C(void);
 
-void func_80053A98(void)
+void reaction_block_return(void)
 {
     Controller *c;
     g_current_controller->field6CC = 0;
     g_current_controller->field6CA = 0;
     g_current_controller->xp_tally = 0;
     func_80032D28();
-    if ((u16)func_80055FBC() == 0x4000) {
+    if ((u16)controller_is_player() == 0x4000) {
         RESUME_WITH_TARGET(func_80007B0C);
         return;
     }
-    if ((u16)func_80034A20() == 0x8000) {
+    if ((u16)fighter_is_low() == 0x8000) {
         c = g_current_controller;
         c->request = 0x14;
         if ((u32)(c->type - 2) < 2)

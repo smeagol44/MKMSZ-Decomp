@@ -18,7 +18,7 @@ typedef struct {
 } Region;
 
 extern void controller_wait(int ticks);
-extern int func_800353D0(int x, int y, int z);
+extern int point_outside_view(int x, int y, int z);
 extern void func_80064C18(int slot, int arg, int value);
 extern Floor *D_800C2568;
 extern Region *field_80111FF8;
@@ -57,7 +57,7 @@ void func_802EE920(void) {
                 dy = 0x40;
             }
         }
-        if (func_800353D0(D_800C2568->x, D_800C2568->y, D_800C2568->z) == 0 && (frame & 0xF) == 0) {
+        if (point_outside_view(D_800C2568->x, D_800C2568->y, D_800C2568->z) == 0 && (frame & 0xF) == 0) {
             c = g_current_controller;
             f = D_800C2568;
             CI(0x704) = 0x20;

@@ -1,7 +1,7 @@
 #include "actors.h"
 #include "restart.h"
-extern void func_80032880(Actor *);
-extern void func_8002B74C(void);
+extern void action_begin(Actor *);
+extern void fighter_show_in_front(void);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern Controller *controller_clone_alloc(int, Process);
@@ -9,20 +9,20 @@ extern void controller_wait(int);
 extern int animation_advance(byte *);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void animation_rate_init(u16), animation_rate_advance(void);
-extern void func_800413DC(void);
+extern void enemy_spear_process(void);
 extern void enemy_select_band(void);
 
-void func_80041918(void)
+void enemy_throw_spear(void)
 {
     Actor *a = g_current_controller->actor;
     Controller *c;
     int d;
-    func_80032880(a);
+    action_begin(a);
     g_current_controller->action = 0x1D;
-    func_8002B74C();
+    fighter_show_in_front();
     animation_select_stream(1, 2);
     animation_play_phase(3);
-    c = controller_clone_alloc(0x800, func_800413DC);
+    c = controller_clone_alloc(0x800, enemy_spear_process);
     c->field680 = 0;
     c->field684 = g_current_controller;
     do {

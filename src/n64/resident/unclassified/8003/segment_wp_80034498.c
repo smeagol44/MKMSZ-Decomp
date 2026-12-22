@@ -1,5 +1,5 @@
 #include "actors.h"
-int func_80034498(Actor *a, Actor *b)
+int actor_faces_actor(Actor *a, Actor *b)
 {
     int facing = 0;
     if (a->fieldDC && b->fieldDC)

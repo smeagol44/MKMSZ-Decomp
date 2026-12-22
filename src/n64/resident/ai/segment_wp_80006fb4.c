@@ -5,14 +5,14 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_select_second_phase(short index);
 extern void animation_skip_phase(void);
 extern void animation_play_phase(u16 ticks);
-extern void func_80032880(Actor *actor);
+extern void action_begin(Actor *actor);
 extern int *field_800AF340[];
 
 void func_80006FB4(u16 count, u16 delay, u16 entry, short index)
 {
     Actor *actor = g_current_controller->actor;
     g_current_controller->field6A6 = delay;
-    func_80032880(actor);
+    action_begin(actor);
     animation_select_stream(0, index);
     for (;;) {
         animation_play_phase(3);

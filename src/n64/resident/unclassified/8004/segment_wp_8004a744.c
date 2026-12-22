@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-int func_8004A744(void)
+int special_any_opponent_frozen(void)
 {
     int i;
     Controller *c;

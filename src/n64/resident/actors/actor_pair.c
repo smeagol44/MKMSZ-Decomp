@@ -18,7 +18,7 @@ void actor_link_fighter_pair(void)
 void throw_prepare_secondary_pair(Actor *actor, short index, short other)
 {
     byte *stream;
-    func_80049F90(actor);
+    action_begin_special(actor);
     stream = g_current_controller->stream;
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, other);
     g_current_controller->stream = stream;

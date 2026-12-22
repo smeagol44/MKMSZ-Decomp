@@ -7,8 +7,8 @@ extern int field_80111DB8, field_8011200C, field_802C0FA4, field_802E7E08;
 extern byte field_800A130C[], field_800A132A, *field_80291C10;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void actor_shift_x_with_kind_11_wrap(void), func_80034658(void), func_80052E88(void);
-extern int func_80031DDC(Controller *), evaluate_power_tier(int);
-extern void func_80053028(int, int, int, int), func_800541D4(void), func_800556A4(void);
+extern int controller_opponent_side(Controller *), evaluate_power_tier(int);
+extern void func_80053028(int, int, int, int), fighter_land_knockdown(void), func_800556A4(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_8005FB60(void), func_80060A3C(void), model_run_xy_quads(void);
 extern void func_80061FB0(void);
@@ -89,7 +89,7 @@ void reaction_grid_launch(void)
     func_80064B98(6, 2, 0, func_80064FA4(), ACTOR->field78);
 
     launch_effects(0);
-    g_current_controller->stream = (byte *)func_80031DDC(g_current_controller);
+    g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     ARG(6) = ACTOR->x;
     ARG(7) = ACTOR->y;
     g_current_controller->arg0 = ACTOR->z;
@@ -97,7 +97,7 @@ void reaction_grid_launch(void)
     func_80053028(0, 0, 2, (int)func_80052E88);
     ARG(4) = 0;
     actor_run_airborne_motion(ACTOR, 0x56666, -0x875C2, 0x8EE1, 5, 30);
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
 void reaction_uppercut_launch(void)
@@ -124,7 +124,7 @@ void reaction_uppercut_launch(void)
         func_80053028(0, 0, 2, 0);
     else
         func_80053028(0, 0, 2, (int)func_80052E88);
-    g_current_controller->stream = (byte *)func_80031DDC(g_current_controller);
+    g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     ARG(6) = ACTOR->x;
     ARG(7) = ACTOR->y;
     g_current_controller->arg0 = ACTOR->z;
@@ -132,5 +132,5 @@ void reaction_uppercut_launch(void)
         controller_clone_alloc(0x15, func_8005FB60);
     ARG(4) = 0;
     actor_run_airborne_motion(ACTOR, 0x1CCCC, -0xF0A3D, 0x8EE1, 4, 30);
-    func_80054158();
+    fighter_land_hard();
 }

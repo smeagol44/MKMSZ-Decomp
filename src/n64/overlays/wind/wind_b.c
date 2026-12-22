@@ -4,12 +4,12 @@
 extern short field_802E83E0;
 extern u16 field_802ECD88;
 extern int random_uniform(int);
-extern void func_8002B74C(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
+extern void fighter_show_in_front(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_802F40B4(int, int), func_802F4128(int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern int func_8004CF3C(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 extern void func_802F4194(void), func_802F432C(void), func_802F448C(void);
 
 /* Wind overlay functions (Task 8B W5). Names are analysis labels. */
@@ -228,7 +228,7 @@ void func_802F0E7C(void)
 
 /* Observed: steers the actor toward a point 0x3C00 to the side of the player
  * and 0x1E00 above it, two frames per animation step, until both velocity
- * terms are within 0x4000 or func_8004CF3C returns 0x8000. Unless the result
+ * terms are within 0x4000 or strike_test_contact_by_index returns 0x8000. Unless the result
  * was 0x4000 (or field_802ECD88 == 1) it then drives a scripted sequence on
  * both controllers, picks one of two branches with random_uniform(1000) < 500,
  * and finally descends until y reaches the second argument - 0x1000.
@@ -255,7 +255,7 @@ void func_802F4578(int unused, int floor)
         do {
             if (state == 0x8000)
                 goto done;
-            state = func_8004CF3C(g_current_controller->actor, 0xB) & 0xFFFF;
+            state = strike_test_contact_by_index(g_current_controller->actor, 0xB) & 0xFFFF;
             if (state == 0x8000)
                 goto done;
             vx = (target_x - a->x) << 4;
@@ -282,7 +282,7 @@ done:
     actor_clear_motion(g_player_controller->actor);
     g_current_controller = self;
     g_current_controller = g_player_controller;
-    func_80031EF0(g_player_controller->actor);
+    actor_face_opponent(g_player_controller->actor);
     g_current_controller = self;
     field_802E83E0 = 0x3000;
     animation_select_stream(1, 8);
@@ -321,7 +321,7 @@ done:
         g_current_controller = g_player_controller;
         animation_select_stream(1, 0x16);
         g_current_controller = self;
-        func_8002B74C();
+        fighter_show_in_front();
         animation_advance((byte *)a);
         func_802F4128(0x1E, 0x50);
         controller_wait(8);

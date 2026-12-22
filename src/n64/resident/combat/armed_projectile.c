@@ -5,8 +5,8 @@ extern int D_800C244C, D_802909E8, D_802909F0, D_802C0FF4, D_802E8224;
 extern signed char field_800A0320;
 extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802C0FA4;
 extern int field_802C0FF0, field_802E7E08, field_800A0FC0[];
-extern int func_80035088(Actor *a, int margin);
-extern u16 func_8004CF3C(Actor *a, u16 index);
+extern int actor_left_view(Actor *a, int margin);
+extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
@@ -22,7 +22,7 @@ typedef struct {
 #define SHOT ((Shot *)g_current_controller)
 #define ACTOR (g_current_controller->actor)
 
-void func_80043EB0(void)
+void grunt_shot_process(void)
 {
     int texture;
     Actor *source = ACTOR;
@@ -106,12 +106,12 @@ void func_80043EB0(void)
         animation_advance((byte *)ACTOR);
         for (i = 0; i < 2; i++) {
             if (hit == 0x4000)
-                hit = func_8004CF3C(ACTOR, strike);
+                hit = strike_test_contact_by_index(ACTOR, strike);
             if (hit == 0x8000)
                 goto impact;
             controller_wait(1);
         }
-    } while (!*(byte *)&field_800A0320 && !func_80035088(ACTOR, 200));
+    } while (!*(byte *)&field_800A0320 && !actor_left_view(ACTOR, 200));
     goto release;
 
 impact:

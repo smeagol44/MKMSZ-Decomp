@@ -1,6 +1,6 @@
 #include "actors.h"
-extern int func_8002B72C(Controller *, int);
-int func_8002B6F4(Controller *c)
+extern int controller_test_input(Controller *, int);
+int controller_test_back_input(Controller *c)
 {
-    return func_8002B72C(c, (c->actor->render & 0x10) ? 0x2000 : 0x8000) & 0xFFFF;
+    return controller_test_input(c, (c->actor->render & 0x10) ? 0x2000 : 0x8000) & 0xFFFF;
 }

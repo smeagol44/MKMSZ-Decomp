@@ -8,7 +8,7 @@ extern byte field_802F18C0[];
 extern u32 stage_awards;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
-extern void func_80035F38(void), pickup_action(void), controller_wait(int);
+extern void stage_reload_with_fade(void), pickup_action(void), controller_wait(int);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern void func_80064C18(int slot, int arg, int value);
 /* Five consecutive halfword stores. Grouping the last four reproduces
@@ -41,7 +41,7 @@ void fire_dispatch_trigger_event(Trigger *p)
         g_stage_selector = 5;
         field_800C11F8 = 1;
         field_801AE4C0 = g_player_controller->field654;
-        func_80035F38();
+        stage_reload_with_fade();
         install_action(g_player_controller, pickup_action);
         p->active = 0;
         break;

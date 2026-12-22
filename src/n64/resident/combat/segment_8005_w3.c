@@ -8,7 +8,7 @@ extern void enemy_decide(void);
 extern void enemy_poll_reactions(void);
 extern void animation_seek_before_terminator(void);
 extern void func_80032D28(void);
-extern int func_80055FBC(void);
+extern int controller_is_player(void);
 extern void func_80056D50(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void pickup_action(void);
@@ -28,7 +28,7 @@ extern Actor *field_802C18F4;
 
 /* Observed: process body; arg0 selects an animation (passed as a short to
  * animation_select_stream) and 0x22 disables the input checks in the second loop. */
-void func_80054218(int arg0)
+void fighter_get_up(int arg0)
 {
     u16 id;
 
@@ -46,7 +46,7 @@ void func_80054218(int arg0)
     if (g_current_controller->actor->field78 == 0xC)
         func_80064D08(0x14B, 2, 0, func_80064FA4());
     func_80032D28();
-    if ((u16)func_80055FBC() == 0x4000) {
+    if ((u16)controller_is_player() == 0x4000) {
         animation_select_stream(0, arg0);
         animation_rate_init(2);
         while (1) {

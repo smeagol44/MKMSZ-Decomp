@@ -1,15 +1,15 @@
 #include "actors.h"
-extern int func_80031DDC(Controller *);
-extern void func_80034C8C(Actor *, int *, int *);
+extern int controller_opponent_side(Controller *);
+extern void actor_wall_distances(Actor *, int *, int *);
 
 /* Each caller also supplies a third word, unused by this routine. */
-int func_80052788(Controller *c, int limit, int arg2)
+int fighter_wall_behind(Controller *c, int limit, int arg2)
 {
     int value1;
     int value2;
 
-    func_80034C8C(g_current_controller->actor, &value1, &value2);
-    if (func_80031DDC(c) == 0x4000) {
+    actor_wall_distances(g_current_controller->actor, &value1, &value2);
+    if (controller_opponent_side(c) == 0x4000) {
         value1 = value2;
     }
     g_current_controller->arg0 = 0x40000;

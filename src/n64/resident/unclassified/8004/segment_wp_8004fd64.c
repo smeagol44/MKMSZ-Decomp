@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "motion_status.h"
 extern void animation_play_primary(u16, short), func_80053028(int, int, int, int);
-extern void func_800579D4(void), func_800541D4(void);
+extern void func_800579D4(void), fighter_land_knockdown(void);
 extern void func_8005EDD4(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
@@ -28,7 +28,7 @@ void func_8004FD64(void)
         controller_clone_alloc(0x15, func_8005EDD4);
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0x5A3D7, 0x7851, 5, 30);
-        func_800541D4();
+        fighter_land_knockdown();
     } else {
         if ((int)g_current_controller->args[6] > 0) {
             actor->render |= 0x10;

@@ -11,7 +11,7 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern byte *field_800AF340[];
 
-void func_8003E170(void)
+void enemy_ground_strike_process(void)
 {
     int texture;
     int i;

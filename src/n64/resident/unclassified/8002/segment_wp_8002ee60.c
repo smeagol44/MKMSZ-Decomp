@@ -2,7 +2,7 @@
 extern void func_80024650(Actor *, Actor **);
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void func_8002FC24(void);
-extern void func_8003BF4C(Actor *);
+extern void fighter_set_checkpoint_position(Actor *);
 extern void *fill_bytes_signed_count(void *dest, int value, int count);
 extern void fighter_start_dispatch(void);
 extern u16 field_800BF2EC[];
@@ -27,6 +27,6 @@ void func_8002EE60(void)
     field_802ECD90->floor_y = 0;
     field_802ECD90->input = field_800BF2EC;
     func_80024650(actor_802E83DC, &active_actors);
-    func_8003BF4C(actor_802E83DC);
+    fighter_set_checkpoint_position(actor_802E83DC);
     actor_802E83DC->field78 = 0xFFFF;
 }

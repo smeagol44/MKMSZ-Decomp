@@ -5,15 +5,15 @@ extern int random_uniform(int);
 extern void controller_wait(int ticks);
 extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
-extern void func_80031EF0(Actor *actor);
+extern void actor_face_opponent(Actor *actor);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 
-void func_8003E2FC(void)
+void enemy_reappear_near_player(void)
 {
     int dist = random_uniform(300) + 100;
     int i;
-    func_80031EF0(g_current_controller->actor);
+    actor_face_opponent(g_current_controller->actor);
     dist <<= 8;
     if (g_current_controller->actor->render & 0x10)
         g_current_controller->actor->x = g_player_controller->actor->x + dist;

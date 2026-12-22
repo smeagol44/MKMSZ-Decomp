@@ -139,7 +139,7 @@ int actor_pair_spans_block(Actor *a, Actor *b)
 }
 
 extern int field_802E722C, actor_top_fixed(Actor *);
-extern void func_80034B38(Actor *, int);
+extern void actor_reduce_block_push(Actor *, int);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define FIXED(x) ((int)((u32)(x) << 8))
@@ -219,7 +219,7 @@ int actor_resolve_block_contact(Block *block, Actor *actor, Controller *c)
             WORD_AT(c->field644, 0x660) = left - 1;
         }
         if (c->field6B2)
-            func_80034B38(actor, 0x10000);
+            actor_reduce_block_push(actor, 0x10000);
         return 1;
     }
     if (direction < 0 && actor->x < FIXED(right)) {
@@ -235,7 +235,7 @@ int actor_resolve_block_contact(Block *block, Actor *actor, Controller *c)
             WORD_AT(c->field644, 0x660) = right + 1;
         }
         if (c->field6B2)
-            func_80034B38(actor, 0x10000);
+            actor_reduce_block_push(actor, 0x10000);
         return 1;
     }
     return 0;

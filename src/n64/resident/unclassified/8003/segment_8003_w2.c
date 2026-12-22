@@ -92,7 +92,7 @@ void func_8003E5F8(void)
     frame = 0;
     if (g_current_controller->actor->flags & 0x20) {
         g_current_controller->actor->flags &= ~0x20;
-        func_80031EF0(g_current_controller->actor);
+        actor_face_opponent(g_current_controller->actor);
         actor = g_current_controller->actor;
         dx = 0xFA00;
         if (actor->render & 0x10)

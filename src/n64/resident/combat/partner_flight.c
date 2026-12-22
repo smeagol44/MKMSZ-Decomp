@@ -1,15 +1,15 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern int random_uniform(u32), func_80035088(Actor *, int);
+extern int random_uniform(u32), actor_left_view(Actor *, int);
 extern void func_80062448(void), func_800625DC(void), func_80064C18(int, int, int);
-extern u16 func_8004CF3C(Actor *, u16);
+extern u16 strike_test_contact_by_index(Actor *, u16);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 #define ACTOR (g_current_controller->actor)
 #define ARG(i) (g_current_controller->args[i])
 
-void func_8003F3A4(void)
+void enemy_staged_projectile_impact(void)
 {
     u32 saved = ARG(4);
     int texture = texture_acquire(68, 64);
@@ -51,7 +51,7 @@ void func_8003F3A4(void)
     controller_exit_current();
 }
 
-void func_8003F5FC(void)
+void enemy_staged_projectile_flight(void)
 {
     int i;
     int result = 0x4000;
@@ -79,16 +79,16 @@ void func_8003F5FC(void)
     ACTOR->phase = phase;
     do {
         if (result == 0x4000)
-            result = func_8004CF3C(ACTOR, strike);
+            result = strike_test_contact_by_index(ACTOR, strike);
         if (result == 0x8000) {
             actor_clear_motion(ACTOR);
             break;
         }
         animation_advance((byte *)ACTOR);
         controller_wait(1);
-    } while (!func_80035088(ACTOR, 300));
+    } while (!actor_left_view(ACTOR, 300));
     if (result == 0x8000) {
-        RESUME_WITH_TARGET(func_8003F3A4);
+        RESUME_WITH_TARGET(enemy_staged_projectile_impact);
     }
     texture_release(ACTOR->texture102);
     actor_list_remove(ACTOR, &active_actors);

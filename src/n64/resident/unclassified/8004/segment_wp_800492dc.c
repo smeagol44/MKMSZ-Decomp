@@ -1,8 +1,8 @@
 #include "action_calls.h"
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, int);
-extern void func_80031CA8(Controller *, Actor *, int);
-extern int func_8004CF3C(Actor *, int);
+extern void actor_set_velocity_toward_opponent(Controller *, Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 
 void func_800492DC(void)
 {
@@ -11,14 +11,14 @@ void func_800492DC(void)
     int i;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1, 0);
-    func_80031CA8(g_current_controller, a, 0x40000);
+    actor_set_velocity_toward_opponent(g_current_controller, a, 0x40000);
     for (i = 0; i < 20; i++) {
         if (!(i & 7))
             func_80064D08(0x17F, 3, 0, func_80064FA4());
         animation_advance((byte *)a);
         controller_wait(1);
         if (i >= 5)
-            r = (u16)func_8004CF3C(a, 0x10);
+            r = (u16)strike_test_contact_by_index(a, 0x10);
         if (r == 0x8000)
             break;
     }

@@ -7,7 +7,7 @@ typedef struct {
     int field68;
 } EffView;
 extern EffView *field_800AF340[];
-extern int func_8002BA04(int, int), func_80035088(Actor *, int);
+extern int func_8002BA04(int, int), actor_left_view(Actor *, int);
 extern void func_80047BC8(void), texture_release(int);
 extern void actor_list_remove(Actor *, Actor **);
 extern Actor *active_actors;
@@ -21,7 +21,7 @@ void func_80047D20(void)
     while ((r = func_8002BA04(field_800AF340[a->field78]->field5C, 0)) != 0x8000) {
         animation_rate_advance();
         controller_wait(1);
-        if (func_80035088(a, 0x46)) break;
+        if (actor_left_view(a, 0x46)) break;
     }
     if (r == 0x8000) func_80047BC8();
     texture_release(a->texture102);

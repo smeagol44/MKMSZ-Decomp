@@ -4,7 +4,7 @@
 extern int field_8009A8E4, field_80111E44[2];
 extern int D_802F5E30;
 extern int D_802F5E34;
-extern void func_800320A4(void);
+extern void fighter_land_vertical_jump(void);
 extern void func_802F2038(void), earth_cycle_wall_spikes(void);
 extern void controller_remove_masked(u16, u16);
 extern short field_802F5C2C[], field_802F5C58[];
@@ -42,7 +42,7 @@ void earth_reposition_and_restart_platforms(void)
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
-    func_800320A4();
+    fighter_land_vertical_jump();
     field_8009FBE8 = 0;
     g_current_controller->args[6] = (u32)field_802F5BF4;
     controller_clone_alloc(0x15, func_802F2038);

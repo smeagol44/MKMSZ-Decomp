@@ -3,10 +3,10 @@ extern void actor_prioritize_current_draw(void);
 extern void func_80034740(void);
 extern void func_80053520(void);
 extern void sfx_stop_descriptor(int slot);
-extern void func_80055B18(void);
+extern void reaction_thaw(void);
 extern void shinnok_amulet(void);
 
-void func_80055800(void)
+void reaction_freeze(void)
 {
     Actor *actor;
     Controller *controller;
@@ -48,7 +48,7 @@ void func_80055800(void)
                 g_current_controller->actor->channels[1][j]--;
             }
         }
-        func_80055B18();
+        reaction_thaw();
     }
     actor_clear_motion(actor);
     actor->flags |= 4;
@@ -61,5 +61,5 @@ void func_80055800(void)
     } else {
         controller_wait(0x100);
     }
-    func_80055B18();
+    reaction_thaw();
 }

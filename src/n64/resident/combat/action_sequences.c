@@ -8,16 +8,16 @@ extern void animation_select_second_phase(int), animation_skip_phase(void);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void func_80064B98(int, int, int, int, int);
-extern int func_8004CF3C(Actor *, int);
-extern void actor_clear_motion(Actor *), func_8002B74C(void);
+extern int strike_test_contact_by_index(Actor *, int);
+extern void actor_clear_motion(Actor *), fighter_show_in_front(void);
 extern void actor_set_input_map(Actor *, int);
 extern byte field_8009F988[];
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
-extern void camera_shake_single_tick(void), func_80049668(void), func_800432E0(void);
+extern void camera_shake_single_tick(void), func_80049668(void), enemy_projectile_with_rebound(void);
 void func_800556A4(void);
 
-void func_80032880(Actor *actor)
+void action_begin(Actor *actor)
 {
     int y;
     actor_clear_motion(actor);
@@ -25,7 +25,7 @@ void func_80032880(Actor *actor)
     if (y >= 30000) y = actor->y;
     actor->y = y;
     actor->flags |= 4;
-    func_8002B74C();
+    fighter_show_in_front();
     g_current_controller->field6BE |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
 }
@@ -38,11 +38,11 @@ static __inline__ void start_sound(void)
 static __inline__ void start_child(int index, int argument)
 {
     Controller *child;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     start_sound();
     animation_select_stream(1, index);
     animation_play_phase(5);
-    child = controller_clone_alloc(0x800, func_800432E0);
+    child = controller_clone_alloc(0x800, enemy_projectile_with_rebound);
     child->field698 = argument;
     animation_play_phase(5);
     controller_wait(30);
@@ -56,7 +56,7 @@ void func_8004323C(void) { start_child(1, 0x3000); }
 static __inline__ void sample_action(int sound, int index, int test, int delay)
 {
     int i, result = 0x4000;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     i = 0;
     start_sound();
     gameplay_sfx_wrapper(sound, 0, func_80064FA4());
@@ -64,7 +64,7 @@ static __inline__ void sample_action(int sound, int index, int test, int delay)
     animation_play_phase(3);
     do {
         if (result != 0x8000)
-            result = func_8004CF3C(g_current_controller->actor, test) & 0xFFFF;
+            result = strike_test_contact_by_index(g_current_controller->actor, test) & 0xFFFF;
         controller_wait(1);
         i++;
     } while (i < 5);
@@ -80,10 +80,10 @@ extern int player_floor_test(void);
 extern void actor_install_reaction(int, Controller *);
 extern void func_80058884(void);
 
-void func_80043A20(void)
+void enemy_ground_pound(void)
 {
     u16 damage = 15;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     animation_select_stream(1, 8);
     animation_play_phase(8);
     controller_wait(20);
@@ -136,7 +136,7 @@ void func_80049540(void)
     do {
         controller_wait(1);
         if (result == 0x4000)
-            result = func_8004CF3C(actor, 0x13) & 0xFFFF;
+            result = strike_test_contact_by_index(actor, 0x13) & 0xFFFF;
         i++;
     } while (i < 3);
     if (result == 0x8000) {
@@ -169,7 +169,7 @@ void func_80049940(void)
     Actor *actor = g_current_controller->actor;
     int result;
     begin(actor, 6);
-    func_8004CF3C(actor, 0x16);
+    strike_test_contact_by_index(actor, 0x16);
     controller_wait(4);
     start_sound();
     animation_select_second_phase(0x47);
@@ -177,7 +177,7 @@ void func_80049940(void)
     step(actor);
     step(actor);
     animation_advance((byte *)actor);
-    result = func_8004CF3C(actor, 0x17) & 0xFFFF;
+    result = strike_test_contact_by_index(actor, 0x17) & 0xFFFF;
     controller_wait(4);
     if (result == 0x8000) controller_wait(30);
     animation_select_second_phase(0x47);
@@ -189,14 +189,14 @@ void func_80049AA8(void)
 {
     Actor *actor = g_current_controller->actor;
     begin(actor, 4);
-    func_8004CF3C(actor, 0x14);
+    strike_test_contact_by_index(actor, 0x14);
     controller_wait(4);
     start_sound();
     animation_select_second_phase(0x45);
     step(actor);
     step(actor);
     animation_advance((byte *)actor);
-    func_8004CF3C(actor, 0x15);
+    strike_test_contact_by_index(actor, 0x15);
     controller_wait(4);
     animation_select_second_phase(0x45);
     animation_skip_phase();

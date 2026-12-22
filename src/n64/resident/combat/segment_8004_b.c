@@ -8,7 +8,7 @@ extern int evaluate_power_tier(int);
 extern int field_80111FD4;
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
 extern void actor_flip_and_offset(byte *actor, short x, short y);
-extern int func_8002B72C(Controller *, int);
+extern int controller_test_input(Controller *, int);
 
 int func_8004A22C(void)
 {
@@ -70,12 +70,12 @@ int func_8004DA94(void)
     return 0x4000;
 }
 
-int func_8004DAC4(void)
+int combo_test_up(void)
 {
-    return func_8002B72C(g_current_controller, 0x1000) & 0xFFFF;
+    return controller_test_input(g_current_controller, 0x1000) & 0xFFFF;
 }
 
-int func_8004DAEC(void)
+int combo_test_down(void)
 {
-    return func_8002B72C(g_current_controller, 0x4000) & 0xFFFF;
+    return controller_test_input(g_current_controller, 0x4000) & 0xFFFF;
 }

@@ -70,8 +70,12 @@ cannot establish a signature, a field meaning or an original symbol.
 ## Platform direction
 
 The N64 chain owns the matching measurement. Keep host code and device
-headers out of its compilation. The [Delta VI fixtures](campaigns/delta/delta6.md)
-exercise bounded contracts on the host. The PC target remains reserved.
+headers out of its compilation. The [Delta VI](campaigns/delta/delta6.md) and
+[Delta VII](campaigns/delta/delta7.md) fixtures exercise bounded contracts and
+unmodified production units on the host. Native engineering is an active
+workstream ([current direction](current-approach.md#revision-22-december-2026)):
+Aurora I builds an original shell, not a playable game. Delta VII recommends
+the stack and the acceptance criteria.
 Introduce shared code only with a second proven consumer, explicit widths,
 byte order and ownership. Keep game addresses and platform services at
 the boundary. Keep the root Makefile as a dispatcher and run concurrent
@@ -189,8 +193,10 @@ synthesizer or determine the correct mix.
 | [GLFW](https://www.glfw.org/docs/latest/) plus OpenGL or Vulkan and [miniaudio](https://miniaud.io/docs/manual/index.html) | Smaller window/input boundary and separate audio choice. OpenGL allows an early renderer experiment. Vulkan offers explicit resource control. | More integration and synchronization work. Compare driver variability, packaging, callback jitter and teardown. |
 | Native graphics and audio backends per OS | Precise platform controls and device diagnostics | Two implementations, divergent behavior and a larger validation matrix. Require a measured deficiency before adopting. |
 
-Defer library selection until the same fixture can compare correctness,
-cold start, latency and maintenance burden. No backend was benchmarked.
+[Delta VII](campaigns/delta/delta7.md#2-technology-assessment) compared SDL3, Dear
+ImGui, RmlUi, RT64, libultraship, N64ModernRuntime and RecompFrontend and
+prototyped the shell core with SDL2 and Dear ImGui. It recommends SDL3 with a
+renderer interface over SDL_GPU. No GPU backend was benchmarked.
 
 **ABI and platform tests.** Target Linux x86-64 GCC and Clang, then
 Windows x64 MSVC and clang-cl on the same original fixtures. Linux

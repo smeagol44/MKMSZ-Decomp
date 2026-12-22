@@ -19,7 +19,7 @@ typedef struct {
     int *rows;
     int field40, field44;
 } Region;
-/* Five words at g_current_controller->args[6]; func_80034B6C takes it. */
+/* Five words at g_current_controller->args[6]; trigger_contains_actor takes it. */
 typedef struct {
     int x, field4, field8, fieldC, field10;
 } Box;
@@ -83,7 +83,7 @@ extern short g_stage_selector;
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int random_uniform(int);
-extern int func_80034B6C(Actor *, Box *);
+extern int trigger_contains_actor(Actor *, Box *);
 extern void reaction_uppercut_launch(void), reaction_grid_launch(void);
 
 extern int field_8009FBF4, field_8009FBFC, field_8009FC00, field_8009FC04;
@@ -434,7 +434,7 @@ void func_802F08EC(void)
         box->fieldC = 0x40;
         box->field10 = 0x40;
         box->x += 0xE;
-        if (g_stage_selector < 5 && func_80034B6C(player_actor, box) && box->x < limit) {
+        if (g_stage_selector < 5 && trigger_contains_actor(player_actor, box) && box->x < limit) {
             controller_apply_damage(g_player_controller, &damage);
             field_800A132A = 1;
             g_player_controller->saved_entry = reaction_grid_launch;
@@ -504,13 +504,13 @@ void func_802F24D0(void)
 }
 
 extern void func_802F3698(int *, int, int), func_802F38E8(int *, int), func_802F448C(void);
-extern int func_8004CF3C(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8002B74C(void), camera_shake_single_tick(void), func_8005DF48(void);
+extern void fighter_show_in_front(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void);
 extern void wess_stop_tag(int), transition_to_mapped_stage(void), func_802ED5E8(void);
 extern signed char func_800650EC(int);
@@ -539,7 +539,7 @@ void func_802F2DA8(void)
     condition_met = 0;
     local20 = -0x4000;
     a->flags |= 4;
-    func_8002B74C();
+    fighter_show_in_front();
     flag = 0;
     g_current_controller->field6BE |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
@@ -743,7 +743,7 @@ void func_802F4E2C(int *arg0, int arg1)
         animation_advance((byte *)a);
         func_802F3698(arg0, arg1, 2);
         if (i >= 5)
-            result = func_8004CF3C(g_current_controller->actor, 0x10) & 0xFFFF;
+            result = strike_test_contact_by_index(g_current_controller->actor, 0x10) & 0xFFFF;
         if (result == 0x8000)
             break;
     }

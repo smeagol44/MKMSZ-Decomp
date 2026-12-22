@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "damage.h"
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
-extern void func_800541D4(void);
+extern void fighter_land_knockdown(void);
 extern void func_800556A4(void);
 extern void func_80064D08(int, int, int, signed char);
 
@@ -27,7 +27,7 @@ void overlay_wind_func_802F4194(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x39999, -0x5A3D7, 0x6947, 5, 0x49);
     func_800556A4();
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
 void overlay_wind_func_802F432C(void)
@@ -48,5 +48,5 @@ void overlay_wind_func_802F432C(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x2B333, -0x875C2, 0x6947, 5, 0x49);
     func_800556A4();
-    func_800541D4();
+    fighter_land_knockdown();
 }

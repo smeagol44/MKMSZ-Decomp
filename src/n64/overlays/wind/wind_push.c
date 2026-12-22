@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern u16 func_8004CF3C(Actor *a, u16 index);
+extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void func_802F4BB4(int *v);
@@ -13,7 +13,7 @@ void func_802F4BF8(void)
     int push;
     int result = 0x4000;
 
-    func_80032880(actor);
+    action_begin(actor);
     animation_select_stream(1, 6);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
@@ -42,7 +42,7 @@ void func_802F4BF8(void)
      * Only 0x8000 also ends the animation loop immediately. */
     for (i = 0; i < 50; i++) {
         if (result == 0x4000)
-            result = func_8004CF3C(g_current_controller->actor, 0xC);
+            result = strike_test_contact_by_index(g_current_controller->actor, 0xC);
         if (result == 0x8000)
             break;
         animation_advance((byte *)actor);

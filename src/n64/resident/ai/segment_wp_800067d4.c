@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void enemy_end_action(void);
-extern void func_80033CC8(void);
+extern void player_somersault_kick(void);
 void func_800067D4(void)
 {
     Actor *a = g_current_controller->actor;
@@ -11,6 +11,6 @@ void func_800067D4(void)
     } else {
         if (g_current_controller->args[0] < (u32)g_current_controller->records) return;
     }
-    func_80033CC8();
+    player_somersault_kick();
     enemy_end_action();
 }

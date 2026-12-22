@@ -549,7 +549,7 @@ void func_80077D48(void)
 
 /* Save-slot list. Returns through func_8007AD84 when pad_check_card_flag_clear or
    pad_probe_accessory report a status; shows a three-frame message, then
-   func_8003C2E8(&field_800B9BE0) (retrying while func_8007AD84 returns
+   save_read_buffer(&field_800B9BE0) (retrying while func_8007AD84 returns
    nonzero). The list is laid out by save_draw_list(w, x, y, ids), which
    returns the entry count; the extra last row leaves. Button 2 on an entry
    shows a message until field_800A0318 is set or button 2 is pressed, then
@@ -590,7 +590,7 @@ void func_8007816C(Controller *self)
             controller_wait(1);
             remaining--;
         } while (remaining != -1);
-        status = func_8003C2E8(&field_800B9BE0);
+        status = save_read_buffer(&field_800B9BE0);
         if (status == 0) {
             break;
         }
@@ -709,7 +709,7 @@ void func_80078A18(int slot)
 
 /* Creates a func_80077D48 controller (0x100) and, when field_802C0F94 == 1,
    polls pad_probe_accessory / func_8007AD84, then (pad_check_card_flag_clear and
-   func_8003C2E8(&field_800B9BE0) both zero) loads the settings from the
+   save_read_buffer(&field_800B9BE0) both zero) loads the settings from the
    occupied record with the largest sequence number: field_800A5FA8/difficulty,
    field_800A5FAA, field_800A5FAC, field_800A5FA4, field_800A5FA6,
    field_800A5FAE and eight shorts of field_801114C8. Then a two-entry menu:
@@ -735,7 +735,7 @@ void func_80078C40(void)
         do {
             status = pad_probe_accessory();
         } while (status >= 2 && func_8007AD84(status, c) == 0);
-        if (pad_check_card_flag_clear() == 0 && func_8003C2E8(&field_800B9BE0) == 0) {
+        if (pad_check_card_flag_clear() == 0 && save_read_buffer(&field_800B9BE0) == 0) {
             best = -1;
             max = -1;
             for (i = 0; i < 14; i++) {

@@ -258,8 +258,8 @@ portability:
 # Delta IV host diagnostics. Media-free. layout-probe also needs make setup.
 # delta6-experiments runs after portability-audit so its production ladder can
 # read the audit receipts. RANDOMIZER=<checkout> adds the MKMSZR comparison.
-.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments
-host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments
+.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments aurora-prototypes
+host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments
 
 portability-audit: portability
 	$(PYTHON) tools/portability_audit.py --objects $(if $(HOST_GCC),--cc "$(HOST_GCC)")
@@ -272,6 +272,14 @@ portability-experiments:
 
 delta6-experiments: | portability-audit
 	$(PYTHON) tools/delta6.py $(if $(RANDOMIZER),--randomizer "$(RANDOMIZER)")
+
+# Delta VII production probes, scheduling and lifetime fixtures. The Aurora
+# prototypes are separate because they need optional SDL2 and Dear ImGui.
+delta7-experiments:
+	$(PYTHON) tools/delta7.py
+
+aurora-prototypes:
+	$(PYTHON) tools/aurora_proto.py
 
 # Native synthetic fixtures only. Keep the reserved pc goal separate.
 PICKUP_CC ?= gcc

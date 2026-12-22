@@ -19,7 +19,7 @@ void player_freeze_on_contact(void)
     int i;
     volatile u16 *flag;
     g_current_controller->action = 30;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     g_player_controller->field656 -= 0x80;
     gameplay_sfx_wrapper(0x4C, 0, func_80064FA4());
     g_current_controller->arg0 = g_current_controller->actor->x;

@@ -3,7 +3,7 @@
 #include "action_calls.h"
 #include "restart.h"
 extern byte field_8009F988[];
-extern void func_8002B574(void);
+extern void player_directional_jump_tick(void);
 extern void func_8003BA64(void);
 extern void func_8007CB84(Process *, ...);
 extern void pickup_action(void);
@@ -15,7 +15,7 @@ void func_802ED658(void)
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     player_actor->flags &= ~0x20;
     g_current_controller->action = 0x308;
-    g_current_controller->args[4] = (u32) func_8002B574;
+    g_current_controller->args[4] = (u32) player_directional_jump_tick;
     g_current_controller->args[7] = 5;
     animation_select_stream(0U, 0x1A);
     g_current_controller->stream += 4;

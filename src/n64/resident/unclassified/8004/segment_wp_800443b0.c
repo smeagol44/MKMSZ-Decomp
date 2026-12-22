@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern int func_80031DDC(Controller *);
+extern int controller_opponent_side(Controller *);
 extern void func_8005FB60(void);
 extern void controller_remove_masked(u16 type, u16 mask);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
@@ -9,7 +9,7 @@ void func_800443B0(void)
     int i, flag;
     func_80064B00(12, 0, func_80064FA4(), g_current_controller->actor->field78);
     flag = 0;
-    g_current_controller->stream = (byte *)func_80031DDC(g_current_controller);
+    g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = g_current_controller->actor->x;
     g_current_controller->args[7] = g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;

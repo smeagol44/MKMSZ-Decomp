@@ -9,7 +9,7 @@ extern short field_800A15B8[];
 void throw_prepare_ground_pair(Actor *a)
 {
     Controller *saved, *c;
-    func_80032880(a);
+    action_begin(a);
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
@@ -27,7 +27,7 @@ void throw_prepare_ground_pair(Actor *a)
     saved->field63C = c->actor;
     c->actor->flags |= 0x100;
     g_current_controller = c;
-    func_80031EF0(c->actor);
+    actor_face_opponent(c->actor);
     func_80034658();
     func_80032D28();
     g_current_controller->actor->flags &= ~0x20;

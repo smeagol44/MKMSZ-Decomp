@@ -12,11 +12,11 @@ extern void enemy_poll_reactions(void);
 extern void func_8000B85C(int);
 extern void func_8000B898(void);
 extern void func_8000BB00(void);
-extern void func_8002FF50(void);
+extern void fighter_loop_idle(void);
 extern int func_800343E8(void);
-extern int func_80034A20(void);
+extern int fighter_is_low(void);
 extern void func_80048604(void);
-extern void func_80048D90(void);
+extern void shinnok_decide(void);
 extern void func_80054038(void);
 
 void enemy_decide(void)
@@ -25,7 +25,7 @@ void enemy_decide(void)
         if (g_current_controller->actor->tag == 0x40) {
             RESUME_WITH_TARGET(func_80048604);
         } else {
-            RESUME_WITH_TARGET(func_80048D90);
+            RESUME_WITH_TARGET(shinnok_decide);
         }
     }
     g_current_controller->saved_entry = enemy_decide;
@@ -39,12 +39,12 @@ void enemy_decide(void)
     func_8000B898();
     func_80054038();
     enemy_poll_reactions();
-    func_8002FF50();
+    fighter_loop_idle();
     if (!(g_player_controller->field6BC & 0x1000) && ((func_800343E8() & 0xFFFF) == 0x4000)) {
         RESUME_WITH_TARGET(enemy_turn_then_end);
     }
     func_8000B85C(0x10);
-    if ((func_80034A20() & 0xFFFF) == 0x8000) {
+    if ((fighter_is_low() & 0xFFFF) == 0x8000) {
         func_800062E8();
     }
     enemy_roll_idle();

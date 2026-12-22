@@ -173,8 +173,8 @@ function baseline() {
 }
 const pc = `<p class="warn">Linux and Windows · research only</p>
   <p>Native gameplay remains reserved. The pickup experiment tested two stages with synthetic fixtures and a modeled player response.</p>
-  <p>Delta VI ran synthetic fixtures and five unmodified production units on Linux x86-64 and i386 against independent oracles. That covers isolated contracts only.</p>
-  <p>Open work includes host pointer widths, media ownership, scheduling, timing and device integration. Windows ABI behavior is unmeasured.</p>
+  <p>Delta VI and VII ran synthetic fixtures and 17 unmodified production units on Linux x86-64 and i386 against independent oracles. That covers isolated contracts only.</p>
+  <p>Aurora I, an original application shell for Linux, Windows and Steam Deck, is the next native campaign. Windows objects build and link; Windows behavior is unmeasured. Open work includes host pointer widths, media ownership and device integration.</p>
   <p>${source("docs/architecture.md","Dependencies")} · ${source("docs/current-approach.md","Target policy")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;

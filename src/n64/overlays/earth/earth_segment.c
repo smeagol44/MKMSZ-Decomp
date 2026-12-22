@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern u16 field_800C2406;
-extern void func_800320A4(void);
-extern void func_80032B48(void);
+extern void fighter_land_vertical_jump(void);
+extern void fighter_land_directional_jump(void);
 
 /* Trigger slots 7..9 pass a scene record index in a0. Their targets
  * replace the use mask for this scan. The item handlers at 800720F0,
@@ -32,9 +32,9 @@ void func_802F1FDC(void)
     g_player_controller->field6B2 = 0;
     if (g_player_controller->action == 0x308)
 {
-        func_80032B48();
+        fighter_land_directional_jump();
     } else {
-        func_800320A4();
+        fighter_land_vertical_jump();
     }
     action_exit(player_actor);
 }

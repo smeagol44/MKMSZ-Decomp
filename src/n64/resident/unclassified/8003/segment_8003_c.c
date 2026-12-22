@@ -6,7 +6,7 @@ extern void animation_step_primary_at_word(u16 words, short index);
 extern void animation_step_secondary_at_word(u16 words, short index);
 extern int func_800343E8(void);
 extern void func_8003DE58(void);
-extern void func_8003E0DC(void);
+extern void enemy_launch_ground_strike(void);
 
 void func_8003D908(void)
 {
@@ -28,6 +28,6 @@ void func_8003D908(void)
         }
         animation_step_primary_at_word(2U, 0);
         controller_wait(4);
-        func_8003E0DC();
+        enemy_launch_ground_strike();
     }
 }

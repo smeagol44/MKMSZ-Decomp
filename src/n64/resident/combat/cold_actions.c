@@ -29,13 +29,13 @@ void fire_launch_reaction(void)
     actor_run_airborne_motion(g_current_controller->actor, 0x1CCCC, -0x10EB85, 0x7851, 5, 30);
     func_800556A4();
     sfx_stop_descriptor(0x143);
-    func_80054158();
+    fighter_land_hard();
 }
 
 extern int field_80111FD4;
 extern volatile u32 field_802C0CE8;
 extern byte field_8009F988[];
-extern void func_8002B74C(void), func_800598BC(void);
+extern void fighter_show_in_front(void), special_ice_clone_process(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
 void player_ice_clone(void)
@@ -47,7 +47,7 @@ void player_ice_clone(void)
 
     actor_clear_motion(actor);
     actor->flags |= 4;
-    func_8002B74C();
+    fighter_show_in_front();
     g_current_controller->field6BE |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x202;
@@ -55,7 +55,7 @@ void player_ice_clone(void)
 
     /* Forward both target links. The second store is in the stream
      * selector call delay slot, before the stream can advance. */
-    child = controller_clone_alloc(0x204, func_800598BC);
+    child = controller_clone_alloc(0x204, special_ice_clone_process);
     TARGET_AT(Actor *, child, 0x63C) = g_current_controller->field63C;
     TARGET_DELAY_SLOT_AT(Controller *, child, 0x640) = g_current_controller->field640;
 
@@ -74,7 +74,7 @@ void player_ice_clone(void)
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(mover, velocity, -0x60000, 0x7851, 3, -1);
     g_current_controller->action = 0x304;
-    func_80031EF0(actor);
+    actor_face_opponent(actor);
     animation_select_stream(0, 26);
     animation_advance((byte *)actor);
     controller_wait(3);

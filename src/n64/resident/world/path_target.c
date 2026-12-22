@@ -1,9 +1,9 @@
 #include "action_calls.h"
 #include "stage_path.h"
 
-extern void func_8002E884(Controller *c);
-extern int func_80034498(Actor *a, Actor *b);
-extern int func_80052788(Controller *c, int limit, int arg2);
+extern void enemy_try_throw_counter(Controller *c);
+extern int actor_faces_actor(Actor *a, Actor *b);
+extern int fighter_wall_behind(Controller *c, int limit, int arg2);
 extern int actor_pair_spans_block(Actor *, Actor *);
 extern u16 field_802C0C7C;
 
@@ -11,7 +11,7 @@ extern u16 field_802C0C7C;
 #define X(a) ((a)->x >> 8)
 #define Y(a) ((a)->y >> 8)
 
-int func_8002E538(Actor *actor, int input)
+int throw_find_target(Actor *actor, int input)
 {
     /* The full input stays in s0 through the first call. Only the
      * masked value in s3 survives the controller loop calls. */
@@ -23,7 +23,7 @@ int func_8002E538(Actor *actor, int input)
 
     if (field_802C0C7C)
         return 0x4000;
-    if (func_80052788(g_current_controller, 200, 1) == 0x8000)
+    if (fighter_wall_behind(g_current_controller, 200, 1) == 0x8000)
         return 0x4000;
     if (g_current_controller != g_player_controller) {
         if (g_player_controller->field6D2 != g_current_controller->field6D2)
@@ -68,14 +68,14 @@ int func_8002E538(Actor *actor, int input)
         }
         if (distance > max)
             continue;
-        if ((u16)func_80034498(g_current_controller->actor, other) == 0x4000)
+        if ((u16)actor_faces_actor(g_current_controller->actor, other) == 0x4000)
             continue;
-        if ((u16)func_80034498(other, g_current_controller->actor) == 0x4000)
+        if ((u16)actor_faces_actor(other, g_current_controller->actor) == 0x4000)
             continue;
         if (actor_pair_spans_block(other, g_current_controller->actor))
             return 0x4000;
         if (g_current_controller == g_player_controller)
-            func_8002E884(c);
+            enemy_try_throw_counter(c);
         if (c->field6C4 == 0x504)
             continue;
         if ((c->actor->field78 == 0xB) | (c->actor->field78 == 0x1D))

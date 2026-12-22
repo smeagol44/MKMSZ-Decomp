@@ -39,7 +39,7 @@ typedef char SaveFieldsSizeCheck[sizeof(SaveFields) == 0x800 ? 1 : -1];
 
 extern SaveBuffer field_800B9BE0;
 extern int save_draw_list(short *width, short *x, short *y, short *ids);
-extern int func_8003C2E8(SaveBuffer *);
-extern int func_8003C42C(SaveBuffer *);
+extern int save_read_buffer(SaveBuffer *);
+extern int save_write_buffer(SaveBuffer *);
 
 #endif

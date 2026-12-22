@@ -1,5 +1,5 @@
 #include "actors.h"
 
-void func_8004E0C0(void) {
+void reaction_wait_for_replacement(void) {
     for (;;) controller_wait(1);
 }

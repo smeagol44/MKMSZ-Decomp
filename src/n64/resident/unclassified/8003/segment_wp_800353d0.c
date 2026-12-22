@@ -3,7 +3,7 @@
 extern int view_scale, view_divisor;
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
 
-int func_800353D0(int x, int y, int z)
+int point_outside_view(int x, int y, int z)
 {
     int xlimit = view_scale * 160 / view_divisor;
     int ylimit = view_scale * 120 / view_divisor;

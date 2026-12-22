@@ -3,7 +3,7 @@
 #include "action_calls.h"
 #include "restart.h"
 extern byte field_8009F988[];
-extern void func_8002B74C(void);
+extern void fighter_show_in_front(void);
 extern void func_80034658(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_8007CB84(Process *, ...);
@@ -19,7 +19,7 @@ void func_802F5A98(void)
     actor_clear_motion(temp_s0);
     func_80034658();
     temp_s0->flags |= 4;
-    func_8002B74C();
+    fighter_show_in_front();
     g_current_controller->field6BE |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     g_current_controller->action = 0x117;

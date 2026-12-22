@@ -3,8 +3,8 @@
 
 extern byte *field_80111528, *field_802E823C;
 extern int field_8009A644[];
-extern void func_80043EB0(void), func_8005E1FC(void);
-extern void func_80032734(Controller *, Actor *, int);
+extern void grunt_shot_process(void), func_8005E1FC(void);
+extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
 typedef struct {
     u32 x, y, vx, vy, field50, field54, field4C;
@@ -22,7 +22,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
     ShotRecord *shot;
     Controller *child;
 
-    func_80032880(actor);
+    action_begin(actor);
     animation_select_stream(1, sequence);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)actor);
@@ -36,7 +36,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
     g_current_controller->arg0 = shot->offset_x;
     g_current_controller->records = (struct Pickup *)shot->offset_y;
     g_current_controller->args[0] = g_current_controller->actor->field78;
-    child = controller_clone_alloc(0x806, func_80043EB0);
+    child = controller_clone_alloc(0x806, grunt_shot_process);
     /* Preserve attempted guest stores even if the allocator returned zero. */
     TARGET_AT(u32, child, 0x680) = shot->x;
     TARGET_AT(u32, child, 0x684) = shot->y;
@@ -50,7 +50,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
 
     speed = shot->recoil;
     for (i = 0; i < 20; i++) {
-        func_80032734(g_current_controller, actor, speed);
+        actor_set_velocity_from_opponent(g_current_controller, actor, speed);
         speed -= speed >> 2;
         if (speed < 0) speed = 0;
         controller_wait(1);

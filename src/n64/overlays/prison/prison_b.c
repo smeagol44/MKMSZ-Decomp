@@ -29,7 +29,7 @@ extern short field_802F2448[], field_802F2454[];
 extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80035578(void), camera_shake_unit_amplitude(void), func_8004E904(void);
+extern void func_80035578(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
 extern signed char func_800650EC(int);
@@ -48,8 +48,8 @@ extern int scene_advance_from_source(int, int);
 static inline void push_back(Controller *pc, int x)
 {
     pc->args[6] = x;
-    pc->saved_entry = func_8004E904;
-    actor_install_reaction((int)func_8004E904, pc);
+    pc->saved_entry = reaction_hazard_hit;
+    actor_install_reaction((int)reaction_hazard_hit, pc);
 }
 
 /* Process (overlay_prison). args[6] is a slot: record id from field_802F2448,
@@ -57,7 +57,7 @@ static inline void push_back(Controller *pc, int x)
    r = scene_advance_from_source(id, 0x34) (hypothesis: an animation/state step of the
    record). While r == 0x10 the record's x +-0x4C column removes enemy
    controllers 2..3 inside it (effect clone spawn_contact_burst) or pushes them back
-   (func_8004E904), and does the same to the player, who on a hit gets effect
+   (reaction_hazard_hit), and does the same to the player, who on a hit gets effect
    clones, action 0x502 and the action func_8005AA00. Other r values move the
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
 void func_802EEF04(void)

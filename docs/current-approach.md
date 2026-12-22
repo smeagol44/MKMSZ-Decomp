@@ -1,8 +1,10 @@
 # Current approach — Absolute Zero
 
-Decision record, 18 December 2026. Owner, Decomp Helper, Mark and Omega reached
-agreement after Omega IV and the Omega V planning discussion. This is the
-current strategic direction, not authorization for an implementation campaign.
+Decision record, 18 December 2026, with the owner's
+[revision of 22 December 2026](#revision-22-december-2026). Owner, Decomp Helper,
+Mark and Omega reached agreement after Omega IV and the Omega V planning
+discussion. This is the current strategic direction, not authorization for an
+implementation campaign.
 Use it alongside [architecture](architecture.md), [engineering review](engineering.md)
 and [regression evidence](campaigns/omega/03/omega3-validation.md). Where older proposals differ,
 this record takes precedence for strategy; established verification rules remain intact.
@@ -84,3 +86,33 @@ This agreement supersedes the earlier eight-point planning proposal.
 Mark remains the independent technical reviewer. The owner approves assignments
 and merges. Revisit this decision record through a reviewed PR if new evidence
 or product preferences materially change it.
+
+## Revision, 22 December 2026
+
+The owner revised the priorities with the Operation Delta VII assignment.
+Where the sections above differ, this revision takes precedence for strategy.
+The evidence and engineering policy, the matching baseline, the review rules
+and the private-media rules are unchanged.
+
+1. **N64 first.** The N64 is the reference for research, for observed
+   behavior and for the presentation the native work aims at.
+2. **Native portability is an active engineering workstream.** It is no
+   longer limited to occasional bounded experiments. The first campaign,
+   Aurora I, builds an original application shell for Linux, Windows and
+   Steam Deck against the [acceptance criteria](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria).
+   It is still not a playable game, and it still shares tested contracts
+   before source.
+3. **Independent high-framerate rendering.** A fixed 30 Hz simulation with
+   presentation-only interpolation, as [Prism II](campaigns/prism/prism2.md#5-implications-for-high-framerate-rendering)
+   and [Delta VII](campaigns/delta/delta7.md#15-scheduling-responsiveness) measured.
+4. **Portable Randomizer and custom-character infrastructure.** Rules, solver,
+   settings and character descriptions become platform-independent; item
+   identity, persistence and assets stay in per-platform tables. Characters
+   use only resources the user supplies locally.
+5. **Selective PS1 research and presentation enhancements are deferred**
+   until the N64 foundations are more mature. PS1 work that answers an N64 or
+   Randomizer question remains possible on request.
+
+The PC row of the direction above now reads: a separate native engineering
+environment with an active workstream; original application shell first,
+playable game out of scope until separately approved.

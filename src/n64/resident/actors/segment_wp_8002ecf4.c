@@ -1,9 +1,9 @@
 #include "actors.h"
 extern int texture_acquire(short width, short height);
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_8002EF3C(void);
+extern void player_create_actor(void);
 extern void func_80034658(void);
-extern void func_8003BF4C(Actor *);
+extern void fighter_set_checkpoint_position(Actor *);
 extern void *fill_bytes_signed_count(void *dest, int value, int count);
 extern void fighter_start_dispatch(void);
 extern short field_800C11F8;
@@ -16,7 +16,7 @@ void player_create_controller(void)
     Controller *clone, *pc;
     u16 saved = g_current_controller->type;
     g_current_controller->type = 1;
-    func_8002EF3C();
+    player_create_actor();
     g_current_controller->type = saved;
     clone = controller_clone_alloc(1, fighter_start_dispatch);
     y = *(short *)&player_actor->y;
@@ -36,7 +36,7 @@ void player_create_controller(void)
     }
     g_player_controller->input = field_800BF2EE;
     actor_list_insert(player_actor, &active_actors);
-    func_8003BF4C(player_actor);
+    fighter_set_checkpoint_position(player_actor);
     pc = g_player_controller;
     player_actor->field78 = 4;
     player_actor->field14 = 0;
