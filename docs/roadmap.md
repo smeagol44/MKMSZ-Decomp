@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II, Prism II |
+| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks | Delta IV, VI, VII |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
@@ -45,7 +45,7 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XIV and Sigma II
+## After Omega XIV and Sigma III
 
 Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/14/omega14.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
@@ -74,6 +74,16 @@ The goal is rounded to an instruction. It changes no review rule.
 5. **Character framework.** Build on the [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces).
    Confirm the read-only claims about interrupted projectiles and mana spent
    on a refused special in a running game before relying on them.
+
+6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md). Take
+   Bridge next. Its text already matches, so the work is semantic. Then
+   sweep the 16 units that `tools/constraint_sweep.py` can free of every
+   binding, with a review of the state each one documents.
+7. **Pointer representation.** Every Fire unit compiles for ILP32 and none
+   for LP64, because of the `Controller` and `Actor` layouts. Decide between
+   handles and 32-bit guest addresses before porting any stage. Use the
+   [Fire host comparison](campaigns/sigma/sigma3.md#running-fires-c-on-a-host)
+   as the regression test.
 
 Older assignments and counts below describe their respective snapshots.
 
