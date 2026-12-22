@@ -171,11 +171,11 @@ function baseline() {
     `<p>The rebuilt EXE was substituted into the original track. Sector re-encoding preserved its filesystem. New disc authoring remains unverified.</p>
      <p>${source("ps1/README.md","EXE and track method")} · ${source("ps1/ghidra/README.md","Ghidra analysis")}</p>`;
 }
-const pc = `<p class="warn">Linux and Windows · research only</p>
-  <p>Native gameplay remains reserved. The pickup experiment tested two stages with synthetic fixtures and a modeled player response.</p>
-  <p>Delta VI and VII ran synthetic fixtures and 17 unmodified production units on Linux x86-64 and i386 against independent oracles. That covers isolated contracts only.</p>
-  <p>Aurora I, an original application shell for Linux, Windows and Steam Deck, is the next native campaign. Windows objects build and link; Windows behavior is unmeasured. Open work includes host pointer widths, media ownership and device integration.</p>
-  <p>${source("docs/architecture.md","Dependencies")} · ${source("docs/current-approach.md","Target policy")}</p>`;
+const pc = `<p class="warn">Aurora I · synthetic application</p>
+  <p>Night Signal ran on Linux with Vulkan and Windows with D3D12. The same 22 inputs produced 90 ticks and trace a7755c63 across eight schedules. The simulation advances at 30 Hz.</p>
+  <p>The SDK 3 package ran in Steam Runtime 4. Physical Deck controls and display tests are pending. Frame submission timing cannot establish input-to-photon latency.</p>
+  <p>Delta VI and VII tested isolated engine contracts. Aurora adds audio clock, activation, event bounds and sample alignment checks. The shell contains no game media or native gameplay.</p>
+  <p>${source("docs/campaigns/aurora/aurora1.md","Aurora evidence")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;
 const midway = receipt ? receipt.midway.map(([name,status,body,path])=>

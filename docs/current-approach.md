@@ -113,6 +113,6 @@ and the private-media rules are unchanged.
    until the N64 foundations are more mature. PS1 work that answers an N64 or
    Randomizer question remains possible on request.
 
-The PC row of the direction above now reads: a separate native engineering
-environment with an active workstream; original application shell first,
-playable game out of scope until separately approved.
+[Aurora I](campaigns/aurora/aurora1.md) implements this direction with a
+media-free shell and steady simulation. Console-like slowdown and playable
+game integration remain deferred pending separate decisions.

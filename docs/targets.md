@@ -15,7 +15,8 @@ directory contains shared scratch files and `make clean` removes it.
 | `make ps1-prepare` | Validate and extract the nine analysis scopes to `PS1_WORK` from supported local media. |
 | `make ps1-analyze PS1_SCOPE=bridge` | Run the configured [headless analyzer](../ps1/ghidra/README.md) on a prepared scope. Defaults to resident. Existing projects are protected. |
 | `make ps1-panel` | Requires both media, `MYTH` and Git history through 69bf2a5. Replays [the historical panel](../ps1/README.md#cross-platform-panel) including bounded emulation. |
-| `make pc` | Reserved. Returns failure without producing an artifact. |
+| `cmake -S native -B build/aurora` | Configure the [media-free shell](../native/README.md). Build with `cmake --build build/aurora --config Release` and test with `ctest --test-dir build/aurora -C Release`. |
+| `make pc` | Reserved for a future game target. The shell uses its own CMake project. |
 
 `PS1_PYTHON` selects a Python executable, defaulting to `PYTHON`. Use
 the appropriate environment for each goal. Set `PS1_WORK` to the same

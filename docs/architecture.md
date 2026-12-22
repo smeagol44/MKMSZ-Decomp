@@ -74,13 +74,30 @@ headers out of its compilation. The [Delta VI](campaigns/delta/delta6.md) and
 [Delta VII](campaigns/delta/delta7.md) fixtures exercise bounded contracts and
 unmodified production units on the host. Native engineering is an active
 workstream ([current direction](current-approach.md#revision-22-december-2026)):
-Aurora I builds an original shell, not a playable game. Delta VII recommends
-the stack and the acceptance criteria.
+[Aurora I](campaigns/aurora/aurora1.md) implements an original shell under
+[native/](../native/README.md). Build it directly with CMake. The reserved
+game target is unchanged. The shell runs a 30 Hz C11 simulation. A
+read-only frame and a logical drawing interface isolate SDL_GPU and Dear
+ImGui from simulation. The SDL3 adapter owns device input and preferences.
+Keep portable placement rules and character validation independently
+testable. Keep platform tables and local resources outside those contracts.
+Delta VII defines the acceptance criteria.
 Introduce shared code only with a second proven consumer, explicit widths,
 byte order and ownership. Keep game addresses and platform services at
 the boundary. Keep the root Makefile as a dispatcher and run concurrent
 jobs in separate worktrees. Keep long-lived Ghidra projects outside
 `build/`.
+
+### Native layout policy
+
+Keep all target ABI assertions unconditional. A host fixture must report
+the original rejection before it may run a separately labeled experiment
+with opaque types. Restrict that include path to a reviewed, layout-free
+leaf. The [inventory selection test](../native/tests/components.py) gives
+the leaf only forward declarations for actors. Field references and
+sizeof on those types are impossible. The other tests see the original
+headers. Never count this variant as an unmodified-header pass. Any
+production header split or assertion move needs separate matching review.
 
 ## Evidence and input boundaries
 

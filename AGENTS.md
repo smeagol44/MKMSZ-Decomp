@@ -15,6 +15,19 @@ and the [campaign archive](docs/README.md#campaign-archive). Keep original
 media, derived assets and generated builds out of Git. Preserve the separate
 PS1 and host workflows. Submit changes for independent review.
 
+## Native engineering
+
+Use [native/](native/README.md) for the standalone CMake build and
+[the device checklist](native/RUN.md) for owner verification. Keep the
+C11 simulation, renderer boundary, placement rules and host-only fixtures
+separate from N64 and PS1 builds. Preserve target layout assertions.
+Check the replay digest, timing oracle and CTest. For GPU or input work,
+execute the installed application and distinguish OS, graphics backend,
+container and physical device results. Never infer display latency from
+a submission log. Include no game assets in packages or CI. Keep dependency
+pins and notices with the native build. Owner approval is required before
+introducing a project license or GPL dependency.
+
 ## Omega campaigns
 
 Read [the Omega handoff](docs/omega-handoff.md) at intake. At the conclusion of every Omega campaign, update it in the closing PR, including research-only campaigns and early stops. Link the report, record what changed the next decision and leave a concrete restart point. Keep proposed work distinct from merged `main`.

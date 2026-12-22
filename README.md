@@ -28,6 +28,14 @@ Green is verified matching C; blue-gray is catalogued SDK/context assembly; ambe
 
 All 25 pickup entries match. All maintained C functions match. The full ROM and external library sources stay local.
 
+## Native shell
+
+[Build and run Night Signal](native/README.md) on Linux, Windows or
+Steam Deck. This original [Aurora I](docs/campaigns/aurora/aurora1.md)
+demonstration needs no game files. Its CMake project is independent of
+the N64 toolchain. Press F1 for metrics, F2 to change the presentation
+cap and F3 to switch interpolation.
+
 ## Build
 
 [Selectable targets and required inputs](docs/targets.md) cover the N64
