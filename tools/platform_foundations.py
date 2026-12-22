@@ -22,6 +22,7 @@ lines, apart from the pointer width and the boundary-record size check.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
 import os
@@ -112,14 +113,24 @@ def build(name, cfg, sources, work, extra=()):
     cc = cfg["cc"]
     if not shutil.which(cc):
         return None, f"{cc} not found"
-    objs = []
-    for i, (src, flags) in enumerate(sources):
+
+    # Delta XI: the objects are independent, so they compile in parallel. The first
+    # failure in source order is reported, as the serial loop reported it.
+    def compile_one(item):
+        i, (src, flags) = item
         obj = work / f"{name}-{i}.o"
         cmd = [cc, "-O2", "-std=gnu99", "-fcommon", "-w", *cfg["flags"], *extra, *flags, "-c", str(src), "-o", str(obj)]
         p = subprocess.run(cmd, capture_output=True, text=True)
         if p.returncode:
             return None, f"compile {Path(src).name}: " + (p.stderr.strip().splitlines() or ["failed"])[-1]
-        objs.append(str(obj))
+        return str(obj), None
+    with ThreadPoolExecutor(min(len(sources), os.cpu_count() or 2) or 1) as pool:
+        done = list(pool.map(compile_one, enumerate(sources)))
+    objs = []
+    for obj, err in done:
+        if err:
+            return None, err
+        objs.append(obj)
     out = work / (name + (".wasm" if cfg["run"] == "node" else ""))
     p = subprocess.run([cc, *cfg["link"], *objs, "-o", str(out)], capture_output=True, text=True)
     if p.returncode:
@@ -409,38 +420,69 @@ def report(result):
 # The whole campaign measurement, its ledger row and merged-tree history
 
 
-def foundations(root=ROOT, cc="gcc", jobs=None):
-    """Every Delta X measurement of one tree: ABIs, declarations, records, services, execution."""
+# The three independent shares of the campaign measurement. CI measures them on separate
+# runners and joins them with --combine (Delta XI); foundations() measures them in turn.
+PARTS = ("abi", "declarations", "services")
+
+
+def part(name, root=ROOT, cc="gcc", jobs=None):
+    """One share of foundations(): host ABIs; host declarations; or records, execution and services."""
     import dependency_core as dc
     import host_abi
     import host_declarations
     import target_records
     root = Path(root).resolve()
-    keys = host_abi.compat_services()
-    abi = host_abi.measure(root, cc, jobs)
-    decl = host_declarations.measure(root, cc, jobs)
-    recs = target_records.measure(None, root)
-    run = measure(None, None, root)
-    graph = dc.measure(root, cc, jobs, layouts=False, link=False, compat_keys=set(keys))
-    left = graph["widths"]["64"]["compat"]["platform_left"]
-    groups = {name: [k for k in left if test(k)] for name, test in GROUPS.items()}
-    graph = dc.measure(root, cc, jobs, layouts=False, link=False, compat_keys=set(keys), compat_groups=groups)
-    pairs = target_arith.vectors()
-    w = {b: graph["widths"][b] for b in ("32", "64")}
+    out = dict(schema=SCHEMA, method=METHOD, part=name)
+    if name == "abi":
+        out["host_abi"] = host_abi.measure(root, cc, jobs)
+    elif name == "declarations":
+        out["declarations"] = host_declarations.measure(root, cc, jobs)
+    elif name == "services":
+        keys = host_abi.compat_services()
+        out["records"] = target_records.measure(None, root)
+        out["execution"] = measure(None, None, root)
+        # The groups are drawn from the platform keys the layer leaves; one measurement
+        # yields both (Delta XI; it used to measure the tree twice).
+        graph = dc.measure(root, cc, jobs, layouts=False, link=False, compat_keys=set(keys),
+                           compat_groups=lambda left: {g: [k for k in left if test(k)] for g, test in GROUPS.items()})
+        left = graph["widths"]["64"]["compat"]["platform_left"]
+        groups = {g: [k for k in left if test(k)] for g, test in GROUPS.items()}
+        w = {b: graph["widths"][b] for b in ("32", "64")}
 
-    def scenario(width, prefix):
-        return next(x for x in width["scenarios"] if x["scenario"].startswith(prefix))
+        def scenario(width, prefix):
+            return next(x for x in width["scenarios"] if x["scenario"].startswith(prefix))
+        out["services"] = dict(keys=len(keys), platform_groups_left={g: len(v) for g, v in groups.items()},
+                               closed=dict(nothing=scenario(w["64"], "nothing"), layer=w["64"]["compat"],
+                                           ceiling=scenario(w["64"], "platform layer and")),
+                               closed_32=w["32"]["compat"]["functions"])
+        pairs = target_arith.vectors()
+        out["arith"] = dict(inputs=len(pairs),
+                            digest_signed=f"{target_arith.digest(target_arith.model_signed, pairs):016x}",
+                            digest_unsigned=f"{target_arith.digest(target_arith.model_unsigned, pairs):016x}",
+                            inexact_unsigned=sum(target_arith.outcome(target_arith.exact_unsigned, *p) !=
+                                                 target_arith.outcome(target_arith.model_unsigned, *p) for p in pairs))
+    else:
+        raise ValueError(f"unknown part {name}")
+    return out
+
+
+def assemble(parts):
+    """The campaign measurement from its three shares, each present once, of this schema and method."""
+    if sorted(parts) != sorted(PARTS):
+        raise ValueError(f"need exactly the parts {', '.join(PARTS)}; got {', '.join(sorted(parts)) or 'none'}")
+    for name, p in parts.items():
+        if p.get("part") != name or p.get("schema") != SCHEMA or p.get("method") != METHOD:
+            raise ValueError(f"part {name}: wrong part, schema or method")
+    abi = parts["abi"]["host_abi"]
+    s = parts["services"]
     return dict(schema=SCHEMA, method=METHOD, units=abi["units"], exact_functions=abi["exact_functions"],
-                compiler=abi["compiler"], clang=abi["clang"], host_abi=abi, declarations=decl, records=recs,
-                execution=run, services=dict(
-                    keys=len(keys), platform_groups_left={g: len(v) for g, v in groups.items()},
-                    closed=dict(nothing=scenario(w["64"], "nothing"), layer=w["64"]["compat"],
-                                ceiling=scenario(w["64"], "platform layer and")),
-                    closed_32=w["32"]["compat"]["functions"]),
-                arith=dict(inputs=len(pairs), digest_signed=f"{target_arith.digest(target_arith.model_signed, pairs):016x}",
-                           digest_unsigned=f"{target_arith.digest(target_arith.model_unsigned, pairs):016x}",
-                           inexact_unsigned=sum(target_arith.outcome(target_arith.exact_unsigned, *p) !=
-                                                target_arith.outcome(target_arith.model_unsigned, *p) for p in pairs)))
+                compiler=abi["compiler"], clang=abi["clang"], host_abi=abi, declarations=parts["declarations"]["declarations"],
+                records=s["records"], execution=s["execution"], services=s["services"], arith=s["arith"])
+
+
+def foundations(root=ROOT, cc="gcc", jobs=None):
+    """Every Delta X measurement of one tree: ABIs, declarations, records, services, execution."""
+    return assemble({name: part(name, root, cc, jobs) for name in PARTS})
 
 
 COUNTS = ["units", "exact_functions", "abis", "abis_target_layout", "abis_strict_layout", "compile_assert_32", "compile_assert_64",
@@ -595,20 +637,41 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--keep", type=Path, help="keep the build products in this directory")
     ap.add_argument("--all", action="store_true",
-                    help="every Delta X measurement: ABIs, declarations, records, services and execution (about 9 minutes)")
-    ap.add_argument("--row", action="store_true", help="with --all, print the ledger row as JSON")
+                    help="every Delta X measurement: ABIs, declarations, records, services and execution (about 6 minutes on four cores)")
+    ap.add_argument("--row", action="store_true", help="with --all or --combine, print the ledger row as JSON")
     ap.add_argument("--at", action="append", metavar="LABEL:PR:SHA",
                     help="measure a merged tree in a temporary worktree and write its ledger row")
+    ap.add_argument("--part", choices=PARTS,
+                    help="measure one share of --all and write it to --out (Delta XI: CI runs the shares in parallel)")
+    ap.add_argument("--combine", nargs="+", type=Path, metavar="PART_JSON",
+                    help="join the three --part files into the --all result; --row as with --all")
     ap.add_argument("--cc", default="gcc")
     ap.add_argument("--jobs", type=int)
     args = ap.parse_args(argv)
     if args.at:
         record(args.at, args.cc, args.jobs)
         return 0
-    if args.row and not args.all:
-        ap.error("--row needs --all")
-    if args.all:
-        result = foundations(ROOT, args.cc, args.jobs)
+    if args.part:
+        result = part(args.part, ROOT, args.cc, args.jobs)
+        out = args.out if args.out != OUT else Path(f"build/platform-foundations-{args.part}.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
+        print(f"part {args.part} -> {out}")
+        return 0
+    if args.row and not (args.all or args.combine):
+        ap.error("--row needs --all or --combine")
+    if args.all or args.combine:
+        if args.combine:
+            loaded = [json.loads(p.read_text()) for p in args.combine]
+            names = [p.get("part") for p in loaded]
+            if len(set(names)) != len(names):
+                ap.error(f"a part appears twice: {names}")
+            try:
+                result = assemble({p.get("part"): p for p in loaded})
+            except ValueError as e:
+                ap.error(str(e))
+        else:
+            result = foundations(ROOT, args.cc, args.jobs)
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
         print("\n".join(summary(result)))

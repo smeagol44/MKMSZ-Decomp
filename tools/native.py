@@ -320,8 +320,26 @@ def ido_unit(group, rows, opt, *, src=None):
                 int(first["start"], 16), symbols, opt, group)
 
 
-def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
-    """Keep full symbol visibility even when a diagnostic selects a few functions."""
+def _ordered(fn, items, jobs):
+    """fn over items in order: serially, or on `jobs` threads with every result kept in
+    input order and the first failure in input order raised (Delta XI)."""
+    if jobs <= 1:
+        return [fn(x) for x in items]
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(jobs) as pool:
+        futures = [pool.submit(fn, x) for x in items]
+        return [f.result() for f in futures]
+
+
+def compile_all(opt="-O2", *, vectors=None, only=None, sources=None, jobs=1):
+    """Keep full symbol visibility even when a diagnostic selects a few functions.
+
+    jobs > 1 compiles the units, then links the functions, on that many threads. Every
+    file a unit or a function writes in OUT carries its own unique name (the unit stem
+    while compiling, the function name while linking), the two phases do not overlap,
+    and the results are yielded in the same order as the serial path. The ROM builds
+    keep the default serial path.
+    """
     from gcc_data import for_row, verify
     OUT.mkdir(parents=True, exist_ok=True)
     rows = records()
@@ -331,27 +349,27 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
     units = {r["unit"] for r in rows if only is None or r["name"] in only}
     if sources and (only is None or not sources.keys() <= units):
         raise ValueError("source overrides require explicit diagnostic selection")
-    for unit in sorted(units):
+
+    def compile_one(unit):
         src = (sources or {}).get(unit)
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
             if len(group) > 1:
-                functions.update(ido_unit(group, rows, opt, src=src))
-                continue
+                return ido_unit(group, rows, opt, src=src)
             entry, = group
-            functions[entry["name"]] = src or unit_source(unit)
-            continue
+            return {entry["name"]: src or unit_source(unit)}
         tables = tuple(t for r in group for t in planned[r["name"]])
         if tables and len(group) != 1:
             raise ValueError(f"{unit} needs an isolated GCC data unit")
         bodies = dict(compile_unit(unit, opt, src=src, tables=tables))
         if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
             raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")
+        return bodies
+    for bodies in _ordered(compile_one, sorted(units), jobs):
         functions.update(bodies)
-    for r in rows:
+
+    def link_one(r):
         name = r["name"]
-        if only is not None and name not in only:
-            continue
         body = functions[name]
         tables = planned.get(name, ())
         addr = int(r["start"], 16)
@@ -359,8 +377,17 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None):
         peer = None
         if opt == "-O2" and block and block.peer:
             peer, = [item for item in rows if item["name"] == block.peer]
-        code = body if isinstance(body, bytes) else link(
+        return body if isinstance(body, bytes) else link(
             name, body, addr, symbols_for(r, rows), opt, tables=tables, peer=peer)
+    selected = [r for r in rows if only is None or r["name"] in only]
+    if jobs <= 1:
+        linked = (link_one(r) for r in selected)
+    else:
+        linked = iter(_ordered(link_one, selected, jobs))
+    for r, code in zip(selected, linked):
+        name = r["name"]
+        tables = planned.get(name, ())
+        addr = int(r["start"], 16)
         if tables and opt == "-O2" and r["status"] == "match":
             checked = verify(OUT / name, addr, code, tables)
             if vectors is not None:

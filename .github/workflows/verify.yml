@@ -1,7 +1,24 @@
 name: Verify without game files
-on: [push, pull_request]
+# Delta XI (docs/engineering/ci.md): one run per pull request revision, superseded runs
+# cancelled, and the three whole-tree report jobs reuse an earlier result only when every
+# tracked input except Markdown, and the runner's toolchain, are byte-identical. Main, the
+# weekly run and a manual run always measure afresh.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  # Only a pull request run may reuse a result. Every other run measures and stores.
+  REUSE: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-24.04
@@ -13,7 +30,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: sudo apt-get update && sudo apt-get install -y binutils-mips-linux-gnu qemu-user
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install the MIPS binutils and qemu
+        timeout-minutes: 8
+        run: bash tools/ci_apt.sh binutils-mips-linux-gnu qemu-user
       - run: python -m pip install -r requirements-research.txt
       - run: make setup
       - run: make test
@@ -21,6 +42,9 @@ jobs:
     # Delta VIII: compile, link and verified levels for every unit. Report only, media-free.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      JOB: native-readiness
+      RESULT: build/ci-results/native-readiness
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,18 +52,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-research.txt
       - run: gcc --version && clang --version
-      - run: python3 tools/native_readiness.py --row
+      - name: Fingerprint the inputs
+        id: inputs
+        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+      - name: Look for a result of identical inputs
+        id: cache
+        if: env.REUSE == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
+      - name: Reuse it
+        id: reused
+        if: steps.cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 tools/ci_inputs.py check --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT" && echo ok=true >> "$GITHUB_OUTPUT"
+      - name: Measure
+        if: steps.reused.outputs.ok != 'true'
+        run: |
+          set -o pipefail
+          rm -rf "$RESULT" && mkdir -p "$RESULT"
+          python3 tools/ci_inputs.py run --job "$JOB" -- tools/native_readiness.py --row 2>&1 | tee "$RESULT/summary.txt"
+          cp build/native-readiness.json build/ci/toolchain.txt "$RESULT/"
+          python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
+      - name: Keep the result for identical inputs
+        if: steps.reused.outputs.ok != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: native-readiness
-          path: build/native-readiness.json
+          path: ${{ env.RESULT }}/
           retention-days: 14
   dependency-core:
     # Delta IX: the dependency core per function, blockers classified, full-tree link. Report only, media-free.
+    # Its unit tests run with every other test in the verify job.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      JOB: dependency-core
+      RESULT: build/ci-results/dependency-core
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,19 +105,58 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-research.txt
       - run: gcc --version && clang --version
-      - run: PYTHONPATH=tools python3 -m unittest tests.host.test_dependency_core -v
-      - run: python3 tools/dependency_core.py --row
+      - name: Fingerprint the inputs
+        id: inputs
+        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+      - name: Look for a result of identical inputs
+        id: cache
+        if: env.REUSE == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
+      - name: Reuse it
+        id: reused
+        if: steps.cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 tools/ci_inputs.py check --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT" && echo ok=true >> "$GITHUB_OUTPUT"
+      - name: Measure
+        if: steps.reused.outputs.ok != 'true'
+        run: |
+          set -o pipefail
+          rm -rf "$RESULT" && mkdir -p "$RESULT"
+          python3 tools/ci_inputs.py run --job "$JOB" -- tools/dependency_core.py --row 2>&1 | tee "$RESULT/summary.txt"
+          cp build/dependency-core.json build/ci/toolchain.txt "$RESULT/"
+          python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
+      - name: Keep the result for identical inputs
+        if: steps.reused.outputs.ok != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: dependency-core
-          path: build/dependency-core.json
+          path: ${{ env.RESULT }}/
           retention-days: 14
-  platform-foundations:
+  platform-foundations-part:
     # Delta X: host ABIs, the compatibility layer on every ABI, host profile v3, record accessors. Report only, media-free.
+    # Delta XI measures its three independent shares on three runners; the platform-foundations
+    # job below joins them. Its unit tests run with every other test in the verify job.
+    name: platform-foundations (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [abi, declarations, services]
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
+    env:
+      JOB: platform-foundations-${{ matrix.part }}
+      RESULT: build/ci-results/platform-foundations-${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,13 +164,91 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-research.txt
-      - run: sudo apt-get update && sudo apt-get install -y lld llvm
+      - name: Install LLD and LLVM
+        timeout-minutes: 8
+        run: bash tools/ci_apt.sh lld llvm
       - run: gcc --version && clang --version && ld.lld --version && wasm-ld --version && llvm-nm --version && node --version
-      - run: PYTHONPATH=tools python3 -m unittest tests.host.test_platform_foundations -v
-      - run: python3 tools/platform_foundations.py --all --row
+      - name: Fingerprint the inputs
+        id: inputs
+        run: python3 tools/ci_inputs.py digest --job "$JOB" --dir build/ci | tee -a "$GITHUB_OUTPUT"
+      - name: Look for a result of identical inputs
+        id: cache
+        if: env.REUSE == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
+      - name: Reuse it
+        id: reused
+        if: steps.cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 tools/ci_inputs.py check --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT" && echo ok=true >> "$GITHUB_OUTPUT"
+      - name: Measure
+        if: steps.reused.outputs.ok != 'true'
+        run: |
+          set -o pipefail
+          rm -rf "$RESULT" && mkdir -p "$RESULT"
+          python3 tools/ci_inputs.py run --job "$JOB" -- tools/platform_foundations.py --part "${{ matrix.part }}" 2>&1 | tee "$RESULT/summary.txt"
+          cp "build/$JOB.json" build/ci/toolchain.txt "$RESULT/"
+          python3 tools/ci_inputs.py stamp --job "$JOB" --digest "${{ steps.inputs.outputs.digest }}" --dir "$RESULT"
+      - name: Keep the result for identical inputs
+        if: steps.reused.outputs.ok != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.RESULT }}
+          key: ${{ env.JOB }}-${{ steps.inputs.outputs.digest }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.JOB }}
+          path: ${{ env.RESULT }}/
+          retention-days: 14
+  platform-foundations:
+    # Joins the three parts into the result, summary, ledger row and pass or fail of
+    # `platform_foundations.py --all --row`.
+    needs: platform-foundations-part
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install -r requirements-research.txt
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: platform-foundations-*
+          path: build/ci-parts
+      - name: Join the parts
+        run: |
+          set -o pipefail
+          for d in build/ci-parts/*/; do echo "$d:"; cat "$d/provenance.json"; done
+          mkdir -p build/ci-results/platform-foundations
+          python3 tools/platform_foundations.py --combine build/ci-parts/*/platform-foundations-*.json --row 2>&1 \
+            | tee build/ci-results/platform-foundations/summary.txt
+          cp build/platform-foundations.json build/ci-results/platform-foundations/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: platform-foundations
-          path: build/platform-foundations.json
+          path: build/ci-results/platform-foundations/
           retention-days: 14
+  result:
+    # One stable check, green only when every job above succeeded (docs/engineering/ci.md).
+    name: verify-result
+    if: always()
+    needs: [verify, native-readiness, dependency-core, platform-foundations-part, platform-foundations]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "verify, native-readiness, dependency-core, platform-foundations parts, platform-foundations: $RESULTS"
+          for r in $RESULTS; do test "$r" = success; done
