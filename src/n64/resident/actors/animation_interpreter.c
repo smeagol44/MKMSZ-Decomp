@@ -14,6 +14,7 @@
 #include "target_access.h"
 
 extern Actor *actor_alloc(void);
+extern void actor_flip_facing(byte *), actor_flip_vertical(byte *);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *, Actor *);
 extern int func_80034510(byte *);

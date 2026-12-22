@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void actor_clear_motion(Actor *a);
 extern void fighter_loop_idle(void);
-extern void animation_advance(Actor *a);
+extern int animation_advance(Actor *a);
 void func_80008430(void)
 {
     actor_clear_motion(g_current_controller->actor);

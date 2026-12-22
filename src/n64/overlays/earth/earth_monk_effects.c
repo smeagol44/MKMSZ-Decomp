@@ -8,7 +8,8 @@
 #include "triples.h"
 #include "damage.h"
 
-extern byte *field_802E72C4;
+extern u32 field_802E72C4;
+#define BANK ((byte *)field_802E72C4)
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern void palette_release(short), texture_release(int), sfx_play_panned(int, int, int);
 
@@ -28,7 +29,7 @@ void func_802ED05C(void)
     short tick, outcome;
     register int palette_offset __asm__("$4") = 0x1098C;
 
-    palette = palette_acquire(field_802E72C4 + palette_offset, 256, 0);
+    palette = palette_acquire(BANK + palette_offset, 256, 0);
     if (palette < 0)
         controller_exit_current();
     texture = texture_acquire(110, 24);
@@ -36,10 +37,10 @@ void func_802ED05C(void)
         palette_release(palette);
         controller_exit_current();
     }
-    selector = (u32 *)field_802E72C4 + 11;
-    if (actor_from_selector(selector, 0, field_802E72C4, 1)) {
+    selector = (u32 *)BANK + 11;
+    if (actor_from_selector(selector, 0, BANK, 1)) {
         selector = (u32 *)*selector;
-        SELF->stream = field_802E72C4 + (u32)selector;
+        SELF->stream = BANK + (u32)selector;
         CHILD->texture_copy = texture;
         CHILD->palette = palette - 128;
         CHILD->render = 0x40;
@@ -99,7 +100,7 @@ void func_802ED364(void)
     monk = CHILD;
     damage = (difficulty + 2) * 4;
     palette_offset = 0x1098C;
-    palette = palette_acquire(field_802E72C4 + palette_offset, 256, 0);
+    palette = palette_acquire(BANK + palette_offset, 256, 0);
     if (palette < 0)
         controller_exit_current();
     texture = texture_acquire(104, 102);
@@ -107,10 +108,10 @@ void func_802ED364(void)
         palette_release(palette);
         controller_exit_current();
     }
-    selector = (u32 *)field_802E72C4 + 10;
-    if (actor_from_selector(selector, 0, field_802E72C4, 1)) {
+    selector = (u32 *)BANK + 10;
+    if (actor_from_selector(selector, 0, BANK, 1)) {
         selector = (u32 *)*selector;
-        SELF->stream = field_802E72C4 + (u32)selector;
+        SELF->stream = BANK + (u32)selector;
         CHILD->texture_copy = texture;
         CHILD->palette = palette - 128;
         CHILD->render = 0x40;

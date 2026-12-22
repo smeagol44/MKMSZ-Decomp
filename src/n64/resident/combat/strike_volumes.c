@@ -11,7 +11,7 @@
 #include "contact_bounds.h"
 #include "damage.h"
 
-typedef struct {
+typedef struct Strike {
     short x, y, width, height;
     u16 reaction, damage, flags, xp;
 } Strike;
@@ -40,6 +40,7 @@ extern short field_8010BCE8;
 extern byte field_802C0C80;
 extern int field_802E83D8, field_802C1BA0;
 extern u16 field_802ECD88;
+extern void award_scaled_experience(Controller *, u16);
 extern void emit_particles_at_snapshot(void), reaction_knockdown_off_ledge(void);
 /* Only the Bridge member of this overlay address has been reviewed. */
 extern int overlay_target_802F1B00(short *);
@@ -49,6 +50,8 @@ extern int stage_id;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern void actor_clear_20(void), actor_clear_2000(void);
 extern Transform field_800B8CC0;
+/* encounter_boxes.h declares these four as records. Reading them through
+ * record or cast forms changes the stock instructions here. */
 extern int field_802E71E8[3], field_802C1758[3];
 extern Corner field_802E7278[2], field_80111DD0[2];
 extern Corner field_800C2408[8], field_8010BCA8[8];

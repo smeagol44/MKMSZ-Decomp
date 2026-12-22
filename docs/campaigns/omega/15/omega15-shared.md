@@ -55,8 +55,9 @@ group that releases both handles through the actor on exit.
 0x12200 beside the source, on the side it faces. It is then moved inside the
 floor by at least 0x4800 from the first and last floor points. For up to 188
 passes it scans the four controllers 2 to 5. A fighter on that floor within
-0x4800 gets the hold reaction 8004E728 with the pass number and the X. A kind
-12 fighter ends the effect with a particle burst instead. Three stock facts:
+0x4800 gets the hold reaction 8004E728 with the pass number and the X. The
+effect ends early once the last held fighter leaves action 0x624. A kind 12
+fighter ends it with a particle burst instead. Three stock facts:
 
 * A failed texture request releases the palette and then **continues** with
   the negative handle. A failed palette request exits.
@@ -99,8 +100,8 @@ These are for GCC 2.7.2 at -O2. Each was found by a single changed statement.
   80060A3C and 80062010. A separate offset variable leaves two registers
   exchanged.
 * **`a & b` between two `!=` tests** keeps two `sltu` and an `and`. Written as
-  `if (!(...)) continue;` the compiler folds it to an `or`. Use nested
-  positive conditions.
+  `if (!(...)) continue;` the compiler folds it to an `or`. Use the positive
+  condition.
 * **Move the first use into a full expression.** In 8005F6D0,
   `scene_floors[floor_index].y` before `floor = &scene_floors[floor_index]`
   loads the table pointer early, as in the stock body.

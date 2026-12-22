@@ -11,8 +11,7 @@ from unicorn.mips_const import (
     UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_A2, UC_MIPS_REG_RA, UC_MIPS_REG_SP, UC_MIPS_REG_V0,
 )
 
-from clone_stores import CASES, Case, check as check_stores
-from engine_contracts import CURRENT, POOL, phys
+from engine_contracts import CURRENT, phys
 from layout import read_rom, require
 from traces.stages.trace_fire_freeze import CLONE, CORE, MASK, comparison, forward_contact, pair, place, reverse_contact
 
@@ -29,40 +28,6 @@ def check_calls(rom):
             and rom.count(pack(">I", jal)) == len(callers)
             and pack(">I", jal - (1 << 26)) not in rom and pack(">I", PROJECT) not in rom,
             "review additional projected point callers")
-
-
-def check_excluded(rom, draft):
-    # Compare linked words locally, without assuming equal function lengths.
-    from workbench import goal
-
-    for pc in (0x8002BFAC, 0x8002D0D8):
-        expected = goal(rom, "global", pc, pc + 8)
-        require(draft.count(expected) == 1 and draft.index(expected) % 4 == 0, "paired Y reload")
-
-    # The excluded trial has two contiguous runs one word early in
-    # the three-target path. Keep both as diagnostics, with no credit
-    # for shifted bytes. Revisit the displacement on any improvement.
-    for lo, hi in ((0x8002CE80, 0x8002D29C), (0x8002D2BC, 0x8002DC70)):
-        expected = goal(rom, "global", lo, hi)
-        require(draft[lo - CORE - 4:hi - CORE - 4] == expected,
-                ("three-target geometry", hex(lo)))
-
-    # Both clone tails have the same displacement from stock in this
-    # draft. Require every relative store PC, including the delay slot.
-    opcode = (3 << 26) | ((CLONE >> 2) & 0x3FFFFFF)
-    sites = [CORE + i for i in range(0, len(draft), 4) if unpack_from(">I", draft, i)[0] == opcode]
-    require(len(sites) == 2, "effect allocations")
-    by_site = {case.site: case for case in CASES if case.scope == "global"}
-    for pc, site in zip((0x8002DC54, 0x8002DF84), sites):
-        case = by_site[pc]
-        shift = site - pc
-        require(shift == -4, "recheck branch stop after code changes")
-        trial = Case("global", site, case.stop + shift,
-                     tuple((addr + shift, off, value) for addr, off, value in case.stores))
-        for head, protect in ((POOL, False), (0, False), (0, True)):
-            check_stores(rom, case, head, protect)
-            check_stores(rom, trial, head, protect, (CORE, draft))
-    print("PASS: two shifted geometry spans, Y reload pairs and both clone tails with free, empty and protected empty pools")
 
 
 def check_projection(rom, code):
@@ -265,15 +230,13 @@ def check_inset(rom):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rom")
-    parser.add_argument("--compare", action="store_true", help="repeat core checks against excluded C")
+    parser.add_argument("--compare", action="store_true", help="repeat core checks against the C body")
     args = parser.parse_args()
     rom = read_rom(args.rom)
     check_calls(rom)
     check_block(rom)
     check_inset(rom)
     for code in ([None, comparison(rom)] if args.compare else [None]):
-        if code:
-            check_excluded(rom, code)
         check_projection(rom, code)
         check_links(rom, code)
         check_flat_faces(rom, code)

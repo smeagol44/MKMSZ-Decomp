@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void animation_select_stream(int, int);
-extern void animation_advance(Actor *a);
+extern int animation_advance(Actor *a);
 extern void func_80028794(int);
 extern void enemy_poll_reactions(void);
 void func_800062E8(void)

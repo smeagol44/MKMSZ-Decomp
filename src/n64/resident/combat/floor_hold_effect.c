@@ -80,28 +80,31 @@ void func_8005F6D0(void)
     for (pass = 0; pass < 0xBC; pass++) {
         for (index = 0; index < 4; index++) {
             found = controller_find_masked(index + 2, 0xFFFF);
-            if (found) {
-            if ((found->action != 0x624) & (found->action != 0x503)) {
-            if ((found->action != 0x610) & (found->action != 0x502)) {
-            other = found->actor;
-            if (!(other->flags & 0x100) && !found->field6B2 && other->field78 != 11
-                && other->y == MADE->y - 0xD800) {
-            if (MADE->x - other->x >= 0 ? MADE->x - other->x < 0x4800 : other->x - MADE->x < 0x4800) {
-            if (found->actor->field78 == 12) { target = found; goto cold; }
-            target = found;
-            target->args[6] = pass;
-            target->args[7] = MADE->x;
-            target->saved_entry = func_8004E728;
-            actor_install_reaction((int)func_8004E728, target);
-}
-            } } } }
+            if (found && ((found->action != 0x624) & (found->action != 0x503)) &&
+                ((found->action != 0x610) & (found->action != 0x502))) {
+                other = found->actor;
+                if (!(other->flags & 0x100) && !found->field6B2 && other->field78 != 11 &&
+                    other->y == MADE->y - 0xD800 &&
+                    (MADE->x - other->x >= 0 ? MADE->x - other->x < 0x4800
+                                             : other->x - MADE->x < 0x4800)) {
+                    if (found->actor->field78 == 12) {
+                        target = found;
+                        goto shatter;
+                    }
+                    target = found;
+                    target->args[6] = pass;
+                    target->args[7] = MADE->x;
+                    target->saved_entry = func_8004E728;
+                    actor_install_reaction((int)func_8004E728, target);
+                }
+            }
         }
         controller_wait(2);
         if (target && target->action != 0x624)
             break;
     }
     goto finish;
-cold:
+shatter:
     sfx_play_panned(0x145, 0, func_80064FA4());
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);
     TARGET_RECORD(Controller, child)->field680 = 8;

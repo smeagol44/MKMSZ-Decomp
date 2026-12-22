@@ -12,7 +12,7 @@ extern short D_800C114E, field_8009FBE8;
 extern int field_802F5E28, field_802C0FF0, field_8009A8E4, field_8009A8D8;
 extern Controller *field_800C11CC;
 extern Trigger *scene_trigger;
-extern signed char earth_802F5520;
+extern signed char earth_802F5520; /* Other units declare a byte and cast. */
 extern byte *pickup_resources;
 extern u16 pickup_state;
 extern StageSound field_80111EB8;
@@ -155,7 +155,7 @@ void func_802EF3F0(void)
             RESTORE();
         }
         field_80111EB8.params.kind = 0;
-        func_80064EC8(0xC0, 11, 0, &field_80111EB8.params);
+        sfx_play_tagged(0xC0, 11, 0, &field_80111EB8.params);
         count = 0;
         delta = -2;
         while (LIFT.y > field_802F5E28 - 800) {

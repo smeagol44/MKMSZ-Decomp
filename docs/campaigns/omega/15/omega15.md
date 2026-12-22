@@ -1,1 +1,135 @@
-# Omega XV
+# Omega XV · Breaking the seven
+
+All **seven game functions** that [Delta IX](../../delta/delta9.md) named as
+blockers of the central dependency core now match and are in production C.
+So do **fourteen more** that the same work made reachable. The project passes
+the 90% matching milestone with every earlier match kept and all three ROM
+builds identical to the original.
+
+[Collision source form](omega15-collision.md) · [The other fourteen](omega15-shared.md)
+· [Handoff](../../../omega-handoff.md)
+
+## Result
+
+| Measure | Main at 7ccbfe4 | Omega XV |
+| --- | ---: | ---: |
+| Exact / maintained C functions | 2,255 / 2,255 | 2,276 / 2,276 |
+| Matching bytes of 811,908 | 723,444 | 753,908 |
+| Coverage | 89.10% | 92.86% |
+| Descriptive names | 1,285 | 1,288 |
+| Established / partial / unclassified | 1,679 / 251 / 325 | 1,703 / 248 / 325 |
+
+| Core blocker | Bytes | Unit | What had held it |
+| --- | ---: | --- | --- |
+| 800304C0 `animation_advance` | 2,520 | [animation_interpreter](../../../../src/n64/resident/actors/animation_interpreter.c) | Exact since Omega XIII, unchecked actor in commands 11 and 16 |
+| 8002BADC `strike_test_volumes` | 9,520 | [strike_volumes](../../../../src/n64/resident/combat/strike_volumes.c) | 103 aligned edits |
+| 80036964 `rope_run_motion` | 3,812 | [rope_motion](../../../../src/n64/resident/combat/rope_motion.c) | No exact trial, unchecked actor |
+| 80047E10 | 876 | [partner_sequences](../../../../src/n64/resident/combat/partner_sequences.c) | Partner read after a wait |
+| 80056A8C | 708 | [scripted_defeat](../../../../src/n64/resident/combat/scripted_defeat.c) | Nonmatching |
+| 8005E1FC | 820 | [debris_processes](../../../../src/n64/resident/unclassified/8005/debris_processes.c) | Unchecked actor |
+| 8005FB60 | 860 | [mirrored_effect](../../../../src/n64/resident/actors/mirrored_effect.c) | Two unchecked actors |
+
+## The decision Mark should review first
+
+Twelve of these functions were already exact as trials, or became so quickly.
+They were held because stock code keeps using an allocation result that can
+be zero. Omega XII allowed single accesses of that kind in production when the
+source spells the guest address and a probe covers the site. This campaign
+extends that rule from one word to a whole record:
+
+```c
+#define TARGET_RECORD(type, base) ((type *)(unsigned)(base))
+```
+
+* **Every** member access after an unchecked allocation goes through the
+  macro. None is an ordinary member of a pointer that the source treats as
+  valid.
+* The accesses are not volatile. The linked words show that each is issued.
+* Each use has a probe on the stock instructions in three modes: pool filled,
+  low page writable, low page protected. The probe compares **the complete
+  set** of low bytes that the function reads and writes with the fields named
+  in C, and the first faulting instruction.
+* The [catalog](../../../../config/target_access.tsv) has a `record` column.
+  `make target-access` rejects any uncounted use.
+
+The probes are `trace_unchecked_records` (48 cases),
+`trace_unchecked_stage_records` (15), `trace_unchecked_effects` (75) and the
+earlier `trace_partner_reload` and `clone_stores`.
+
+They do not show that an empty pool occurs in play, and they do not say what
+a console does with address zero. The Omega XIV finding stands: inserting a
+zero actor can detach the rest of the draw list. The C reproduces that
+because it is what the game does.
+
+## What the failure paths do
+
+| Function | With no free actor or controller |
+| --- | --- |
+| 800304C0, command 11 | Binds a frame and places a helper at address zero, then publishes zero in +714 and inserts it |
+| 800304C0, command 16 | Publishes zero in +650, then binds the companion there. The result is still 0x4001 |
+| 80036964 | Inserts zero **before** its first field write. A protected page faults inside `actor_list_insert` |
+| 80047E10 | Writes the child's parent and offset at 0x680 to 0x68B, then reads its partner from address 4 if +648 is zero |
+| 8005E1FC | Writes the piece at address zero. Texture and palette stay held if that faults |
+| 8005FB60 | Writes one or both actors at address zero. With both missing, the copy reads and writes the same record |
+
+80056A8C makes no unchecked access. It ignores the result of its clone.
+
+## Inherited state
+
+Two functions read a register that they never set on one path. Both have
+an explicit capture and a row in the [register
+inventory](../../../register-constraints.md).
+
+* **8005E1FC, s6.** Mode 1 assigns no vertical speed. Its second bounce
+  halves whatever the caller left in s6. The probe varies it.
+* **80036964, s7.** The reset height of the paired block is assigned only if
+  the working record has flag 0x8000 when the process starts. If the flag were
+  set later, the reset would use the incoming value. No writer of that kind
+  was found or ruled out.
+
+## Findings that change earlier records
+
+* 80056A8C calls its two stage routines by address. On stage 0 the addresses
+  resolve in Temple, otherwise in Fortress. The C keeps neutral names.
+* The three kind 0x1B decision wrappers 8000CEA4, 8000CECC and 8000CEF4 had an
+  unidentified callee. All three callees are now recovered, so the rows are
+  established.
+* Six register bindings of the monk, lift and Temple trials were unnecessary.
+  Reusing the selector pointer for its offset replaced them.
+
+## Remaining blockers
+
+58,000 bytes stay in assembly. None of the recovered functions depends on
+the seven any more. The gaps with the most value:
+
+| Function | Bytes | State |
+| --- | ---: | --- |
+| 80025ED4, floor contact | 3,228 | Exact length, 81 words differ. Needs the debug profile |
+| 8004BD28, full-mana special | see gap audit | No draft |
+| 80073588 | 1,892 | A shift by a value that can exceed the word |
+| Prison 802F0754 | 1,484 | Unchecked actor. The record rule should apply |
+| 8006BE3C | 648 | Four bytes long, needs captures of s1, s4 and s6 |
+| 80080ADC, 80082B7C, 80083694, 80084C44 | 2,000 and more | Audio parameters, see the [handoff](../../../omega-handoff.md) |
+| Water 802EFD78, Wind 802EFB68 | see gap audit | Clone and division reviews |
+
+## What this means for a native build
+
+DEPCORE
+
+* **Matching C is not portable C.** `TARGET_RECORD` casts to a 32-bit
+  address. A host has two honest choices for a zero result: supply a guest
+  low page, or stop. Skipping the access changes the game.
+* **The strike core can replace a stand-in.** The Temple encounter runs a
+  flat specialization of 8002BADC. The stock function now exists as C with
+  the same callees. This campaign changed one line of
+  [project.py](../../../../native/player/project.py) for the new name and
+  left the stand-in alone.
+* **`animation_advance` has one overlay-free dispatch** of 27 commands and
+  nine callbacks. A host needs `actor_alloc` and the four `transform_*`
+  routines for it, all recovered.
+* **80056A8C stays a stage boundary.** A host must decide per stage what the
+  two addresses mean.
+
+## Verification
+
+VERIFY

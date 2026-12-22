@@ -5,7 +5,7 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
 extern void action_begin(Actor *actor);
 extern void func_80028C68(void);
-extern void animation_advance(Actor *actor);
+extern int animation_advance(Actor *actor);
 extern signed char func_80064FA4(void);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 extern int *field_800AF340[];
