@@ -3,6 +3,7 @@
 The study itself runs through ``python3 tools/prism_report.py --rom ROM --ps1 ZIP``.
 These bodies are original and synthetic."""
 
+from types import SimpleNamespace
 import unittest
 
 import prism_atlas as atlas
@@ -133,11 +134,32 @@ class PairedRuns(unittest.TestCase):
 
     def test_single_edits_are_noticed(self):
         im, a, b = world(caller(P))
-        found = list(pairs.sensitivity(im, a, b, range(6), draws=8))
-        self.assertGreaterEqual(sum(seen for _, seen, *_ in found) / len(found), .8)
+        found = list(pairs.sensitivity(im, a, b, (range(3), range(3, 6)), draws=8))
+        self.assertGreaterEqual(sum(seen for _, _, seen, *_ in found) / len(found), .8)
+        self.assertTrue(all(every for _, small, every, *_ in found if small))
+
+
+def verdict(result, words=0, complete=True):
+    return pairs.Verdict(result, complete, 1, [], visited=(1 << words) - 1)
 
 
 class Report(unittest.TestCase):
+    def classified(self, small, wide):
+        """Class of a ten-word body for given small and wide verdicts."""
+        a = function("n64", N, (NOP,) * 8 + (RETURN, NOP))
+        b = function("ps1", P, (NOP,) * 8 + (RETURN, NOP))
+        study = SimpleNamespace(atlas=images([a], [b]).atlas, n64={a.key: a})
+        study.atlas.score[a.key] = 1.0
+        return report.classify(study, a.key, small + wide)
+
+    def test_wide_inputs_do_not_decide_the_class(self):
+        few, half = [verdict("agree", 2)] * 3, [verdict("agree", 5)] * 3
+        wide = [verdict("agree", 10), verdict("numbers", 10), *[verdict("agree", 10)] * 3]
+        self.assertEqual(self.classified(few, wide), "partial")
+        self.assertEqual(self.classified(half, wide), "same")
+        unfinished = [verdict("agree", 10, complete=False)] * 3
+        self.assertEqual(self.classified(unfinished, wide), "partial")
+
     def test_byte_swaps_need_both_shifts_and_both_masks(self):
         shift = [V0 << 16 | V1 << 11 | 24 << 6 | 2, V0 << 16 | V1 << 11 | 24 << 6]
         masks = [imm(12, V0, V0, 0xFF00), imm(15, V1, 0, 0xFF)]

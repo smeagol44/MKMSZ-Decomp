@@ -155,7 +155,7 @@ against the EXE and the eight overlays:
 * paired runs of both stock bodies ([prism_pairs.py](../tools/prism_pairs.py));
 * the [ledgers](prism3) and their controls
   ([prism_report.py](../tools/prism_report.py)). They cover every mapped N64
-  routine, the platform interface, differing constants, byte-order views and
+  routine, candidate platform seams, differing constants, byte-order views and
   overlay identity.
 
 Earlier panels and ledgers are unchanged and serve as a check on the map.

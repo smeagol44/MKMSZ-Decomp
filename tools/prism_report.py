@@ -1,4 +1,4 @@
-"""Prism III: shared engine code, platform code and the interface between them.
+"""Prism III: shared engine code, platform code and a candidate seam between them.
 
 Builds the correspondence map (prism_atlas), runs every pair on one synthetic
 world (prism_pairs) and writes the ledgers in ps1/prism3. Read-only for both
@@ -23,8 +23,8 @@ from prism_atlas import CARRIER, alignment, narrowed
 import prism_pairs as pairs_tool
 
 OUT = Path("ps1/prism3")
-SEEDS = range(8)
-TABLED = 3                                  # these inputs stay inside stock tables
+SMALL, WIDE = range(3), range(3, 8)        # classes use only the small synthetic inputs
+DECIDE = len(SMALL)                         # verdicts are listed small inputs first
 HALF = .5
 ORDER = "control", "numbers", "unknown", "agree", "stopped", "unstable"
 CLASSES = "same", "partial", "constants", "changed", "open", "replaced", "unpaired"
@@ -52,9 +52,14 @@ def worst(verdicts):
 STUDY = None
 
 
+def judged(images, a, b):
+    """Verdicts for the small and the wide inputs. Neither set influences the other."""
+    return [v for seeds in (SMALL, WIDE) for v in pairs_tool.compare(images, a, b, seeds)]
+
+
 def run_pair(key):
     s = STUDY
-    return key, pairs_tool.compare(s.images, s.n64[key], s.ps1[s.atlas.pairs[key]], SEEDS)
+    return key, judged(s.images, s.n64[key], s.ps1[s.atlas.pairs[key]])
 
 
 def parallel(work, items):
@@ -71,7 +76,7 @@ def swaps(f):
 
 
 def covered(study, key, verdicts):
-    """Share of the N64 body executed by inputs on which both sides agreed."""
+    """Share of the N64 body executed by those of the given inputs on which both sides agreed."""
     seen = 0
     for v in verdicts:
         if v.result == "agree":
@@ -80,12 +85,13 @@ def covered(study, key, verdicts):
 
 
 def classify(study, key, verdicts):
-    """One class per N64 body. The rules are in docs/campaigns/prism/prism3.md."""
+    """One class per N64 body, from the small inputs alone. The rules are in docs/campaigns/prism/prism3.md."""
     if key not in study.atlas.pairs:
         return "unpaired"
-    result = worst(verdicts[:TABLED])
+    verdicts = verdicts[:DECIDE]
+    result = worst(verdicts)
     alike = study.atlas.score[key] >= CARRIER
-    if (result == "agree" and any(v.complete for v in verdicts[:TABLED])
+    if (result == "agree" and any(v.complete for v in verdicts)
             and covered(study, key, verdicts) >= HALF):
         return "same"
     if not alike:
@@ -114,18 +120,19 @@ def correspondences(study, runs):
             ps1=f"{b[1]:08X}" if b else "-", ps1_bytes=g.size if b else "-",
             evidence=study.atlas.why.get(key, "-"),
             similarity=f"{study.atlas.score[key]:.2f}" if b else "-",
-            run=worst(v[:TABLED]) if b else "-", wide=worst(v) if b else "-",
-            covered=f"{covered(study, key, v):.2f}" if b else "-",
-            returned="yes" if b and any(x.complete for x in v) else "no" if b else "-",
-            entered=max(x.entered for x in v) if b else "-",
+            run=worst(v[:DECIDE]) if b else "-", wide=worst(v[DECIDE:]) if b else "-",
+            covered=f"{covered(study, key, v[:DECIDE]):.2f}" if b else "-",
+            covered_all=f"{covered(study, key, v):.2f}" if b else "-",
+            returned="yes" if b and any(x.complete for x in v[:DECIDE]) else "no" if b else "-",
+            entered=max(x.entered for x in v[:DECIDE]) if b else "-",
             note="little-endian data" if swaps(f) else "-")
 
 
 def interfaces(study, runs):
-    """Calls that shared code makes into bodies the other platform does not share.
+    """Direct calls from similar bodies into `replaced` or `unpaired` ones: a candidate seam.
 
-    Aligned call sites in similar bodies. `replaced` has a partner reached the
-    same way with another body, `none` has no PS1 body at the same site.
+    Chosen by body similarity alone, so game routines are listed too. `aligned`
+    counts the sites with a PS1 call at the same place. Indirect calls are not seen.
     """
     seam, sites = defaultdict(lambda: [set(), 0]), defaultdict(Counter)
     kind = {k: classify(study, k, runs.get(k)) for k in study.n64}
@@ -180,7 +187,7 @@ def constants(study, runs):
         if study.atlas.score[key] < CARRIER:
             continue
         left, right = literals(study.n64[key]), literals(study.ps1[study.atlas.pairs[key]])
-        for v in verdicts[:TABLED]:
+        for v in verdicts[:DECIDE]:
             for row in v.numbers:
                 x, y = row[-2:]
                 if x not in left or y not in right or x >> 28 == 8 or y >> 28 == 8:
@@ -361,32 +368,39 @@ def summary(records, group):
 
 def edited(key):
     s = STUDY
-    return list(pairs_tool.sensitivity(s.images, s.n64[key], s.ps1[s.atlas.pairs[key]], SEEDS))
+    return list(pairs_tool.sensitivity(s.images, s.n64[key], s.ps1[s.atlas.pairs[key]], (SMALL, WIDE)))
 
 
 def shuffled(pair):
     s = STUDY
     a, b = pair
-    v = pairs_tool.compare(s.images, s.n64[a], s.ps1[s.atlas.pairs[b]], SEEDS)
-    return all(x.result == "agree" for x in v)
+    v = judged(s.images, s.n64[a], s.ps1[s.atlas.pairs[b]])
+    return all(x.result == "agree" for x in v[:DECIDE]), all(x.result == "agree" for x in v)
 
 
 def controls(study, runs):
-    """How often one edit is noticed, and how often a wrong partner passes."""
+    """How often one edit is noticed, and how often a wrong partner passes.
+
+    Measured on pairs that agree and return for all eight inputs, once with the
+    small inputs that decide the class and once with all eight.
+    """
     good = [k for k in sorted(runs) if all(v.result == "agree" and v.complete for v in runs[k])]
-    tally = Counter((kind, seen) for found in parallel(edited, good) for kind, seen, *_ in found)
-    for kind in sorted({k for k, _ in tally}):
-        print(f"edited {kind:11} noticed {tally[kind, True]:4} of {tally[kind, True] + tally[kind, False]}")
+    tally = defaultdict(Counter)
+    for found in parallel(edited, good):
+        for kind, small, every, *_ in found:
+            tally[kind].update(total=1, small=small, every=every)
+    for kind, n in sorted(tally.items()):
+        print(f"edited {kind:11} noticed {n['small']:4} small, {n['every']:4} all, of {n['total']}")
     pools = defaultdict(list)
     for k in good:
         pools[k[0], study.n64[k].size // 64].append(k)
     wrong = [(k, p[(i + 1) % len(p)]) for p in pools.values() if len(p) > 1 for i, k in enumerate(p)]
-    passed = Counter()
-    for (a, _), ok in zip(wrong, parallel(shuffled, wrong)):
+    passed = defaultdict(Counter)
+    for (a, _), (small, every) in zip(wrong, parallel(shuffled, wrong)):
         band = "under 128 bytes" if study.n64[a].size < 128 else "128 bytes and more"
-        passed[band, ok] += 1
-    for band in sorted({b for b, _ in passed}):
-        print(f"wrong partner {band:18} accepted {passed[band, True]:3} of {passed[band, True] + passed[band, False]}")
+        passed[band].update(total=1, small=small, every=every)
+    for band, n in sorted(passed.items()):
+        print(f"wrong partner {band:18} accepted {n['small']:3} small, {n['every']:3} all, of {n['total']}")
     print("record accesses", dict(records(study)))
     for path, tally, off in earlier(study):
         print(path, dict(tally), *off, sep="  ")

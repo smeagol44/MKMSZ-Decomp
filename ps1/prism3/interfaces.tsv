@@ -33,6 +33,7 @@ global	8001C898	palette_free	56	Texture and palette	replaced	80029318	84	5	6	6
 global	8001C8D0	release_transient_image_slots	188	Texture and palette	replaced	8002936C	356	8	8	8
 global	8001CA38	reset_image_arena	40	Texture and palette	replaced	80029594	460	1	1	1
 global	8001CA60	func_8001CA60	8	Unclassified	replaced	80029760	108	2	2	2
+global	8001CA88	glyph_draw_aligned_text	1844	Glyph rendering	replaced	800297E0	1252	13	83	73
 global	8001D1BC	glyph_draw_fixed_text	564	Glyph rendering	replaced	80029CC4	660	7	60	60
 global	8001D3F0	func_8001D3F0	132	Glyph rendering	replaced	80029F58	604	1	2	2
 global	8001D474	func_8001D474	172	Glyph rendering	replaced	8002A1B4	656	1	1	1

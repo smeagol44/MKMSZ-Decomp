@@ -26,7 +26,8 @@ RETURN = 0xC0000000
 SHIFT = 0x300                              # controller private stack, N64 minus PS1
 CONTROLLER = range(0x638, 0x720)           # N64 controller words after that stack
 CONTEXT = range(0x10, 0x638), range(0x10, 0x338)   # saved registers and stack of a controller
-# Input profiles, by seed. Small numbers stay inside stock tables, wild ones test arithmetic.
+# Input profiles, by seed: three small ones, one mixed, then wild numbers that test arithmetic.
+# Small does not mean in range: no profile was checked against every stock table.
 PROFILES = ((0, 1, 2, 3), (1, 0, 4, 0xFFFFFFFF), tuple(range(30)), (0, 1, 7, 0x40, 0x100, 0xFFFFFE00),
             (0, 1, 2, 3, 5, 0xFFFFFFFF, 0x40, 0x100, 0x1234, 0xFFFFFE00, 0x8000, 0x2A0000))
 DICTIONARY = 5                             # from this seed on, also draw the bodies' own constants
@@ -846,12 +847,17 @@ def mutants(code, visited):
             yield i, "offset", w & 0xFFFF0000 | (w + 4) & 0xFFFF
 
 
-def sensitivity(images, a, b, seeds, draws=2):
-    """Does the comparison notice single edits to the PS1 body? (operator, noticed) pairs."""
-    runs = [execute(images, a, b, s) for s in seeds]
+def sensitivity(images, a, b, groups, draws=2):
+    """Does the comparison notice single edits to the PS1 body?
+
+    Yields the operator, whether the first group of seeds notices the edit, and
+    whether any group does. Edits are drawn from words the first group executes.
+    """
+    runs = [execute(images, a, b, s) for s in groups[0]]
     visited = set().union(*(r[1].visited for r in runs if r))
     pool = list(mutants(b.code, visited))
     for d in range(min(draws, len(pool))):
         i, kind, w = pool.pop(number("mutant", b.key, d) % len(pool))
         code = b.code[:i] + (w,) + b.code[i + 1:]
-        yield kind, any(v.result != "agree" for v in compare(images, a, b, seeds, code)), i, w
+        seen = [any(v.result != "agree" for v in compare(images, a, b, seeds, code)) for seeds in groups]
+        yield kind, seen[0], any(seen), i, w

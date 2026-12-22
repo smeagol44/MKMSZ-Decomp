@@ -90,7 +90,7 @@ accepted XII's access sites individually. Continue reviewing every new site.
 
 **PS1 as a second view.** Look a routine up in `ps1/prism3/correspondences.tsv`.
 [Prism III](campaigns/prism/prism3.md) pairs every unmatched game routine and
-lists the platform interface. Waits scale with retraces, movement does
+lists candidate platform seams. Waits scale with retraces, movement does
 not. [Cadence](campaigns/prism/prism2-runtime.md) still lacks PS1 and console
 observations. Ask before any emulator run.
 
