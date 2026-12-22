@@ -18,25 +18,31 @@ Production integration and any architectural commitment are left to Aurora IV.
 
 ## Result
 
-1. **The game's own display-list code now produces a complete graphics task
-   on a PC.** Nine unmodified matching units (`src/render/draw_start.c`,
-   `draw_nodes.c`, `draw_buckets.c`, `display_lists.c`,
-   `segment_wp_80001228.c` and four math units) compiled for i386 with
-   RDRAM mapped at `0x80000000` build a 616-byte task that calls the ROM's
-   two static lists. Walked in full it holds 137 commands of 31 kinds:
-   every command kind the matching emitters and the static lists can produce
-   (§1). GCC 13 and Clang 18 produce the same RDRAM bytes.
+1. **The game's recovered display-list code produces a complete graphics
+   task on a PC for a synthetic scene.** Nine matching units
+   (`src/n64/resident/render/draw_start.c`, `draw_nodes.c`,
+   `draw_buckets.c`, `display_lists.c`, `segment_wp_80001228.c` and four
+   math units), passed through the repository's host-profile transformation
+   and compiled for i386 with RDRAM mapped at `0x80000000`, build a 616-byte
+   task that calls the ROM's two stock static lists. Walked in full it holds
+   137 commands of 31 kinds: the opcodes the emitters write and the static
+   lists contain (§1). GCC 13 and Clang 18 produce the same RDRAM bytes. It
+   is not a real level, and it does not exercise every display-list
+   behaviour of the game.
 2. **The original F3DLX.Rej 1.21 microcode runs that task to completion.**
    Under the cxd4 RSP interpreter with paraLLEl-RDP it reaches its break,
    emits 106 RDP commands and one full sync. That framebuffer is the
-   reference for everything below (§2).
-3. **RT64 renders the frame correctly within dithering.** It identified the
+   reference for everything below (§2). The harness refuses a reference
+   that did not halt on a break, completed no full sync or left a partial
+   RDP command, and a comparison only uses a reference made in the same run.
+3. **RT64 is the strongest candidate in this test.** It identified the
    microcode itself as F3DEX with ReJ and LowP and drew all four objects in
-   place. 62.6% of pixels are exact, 93.2% are within one level of 31 in
-   every channel, no channel differs by more than 6 levels and 121 pixels
-   (one edge column and one corner) differ in coverage. Averaged over 4×4
-   blocks, which cancels the RDP's dither pattern, each object is within
-   0.1 to 0.64 levels (§3).
+   place. 62.6% of pixels are exact and 93.2% are within one level of 31 in
+   every channel. Where both images cover a pixel, no channel differs by
+   more than 6 levels; separately, 121 pixels (one edge column and one
+   corner) differ in coverage. Averaged over 4×4 blocks, each object is
+   within 0.1 to 0.64 levels. Those averages are consistent with dithering
+   but do not establish the cause of each difference (§3).
 4. **libultraship does not render the game's lists without a translation
    layer, and with one it misplaced the texture rectangle.** Fast3D expects
    64-bit host command words and host pointers. A 16-rewrite adapter got the
@@ -46,19 +52,22 @@ Production integration and any architectural commitment are left to Aurora IV.
    GPL-3.0, its native mode is compiled out, and it defines 23 of the game's
    44 public libultra entries. Its thread model is the mechanism Aurora
    already uses (§4, §5).
-6. **Aurora gets Direct3D 12 on Windows whenever the driver initializes and
-   has no fallback after that.** SDL 3.4 tries D3D12 before Vulkan, and
-   `native/app/sdl_gpu.cpp` names no driver. `SDL_GPU_DRIVER=vulkan` forces
-   Vulkan in the current build without a code change. A probe tool tests
-   each backend on a machine (§6).
+6. **Vulkan is a tested workaround for the Windows Direct3D 12 failure;
+   its root cause is unknown.** The reported duel failed on D3D12 three
+   times out of three and ran on Vulkan three times out of three. Aurora
+   gets D3D12 on Windows whenever the driver initializes, because SDL 3.4
+   tries it before Vulkan and `native/app/sdl_gpu.cpp` names no driver, and
+   it has no fallback after that. `SDL_GPU_DRIVER=vulkan` forces Vulkan in
+   the current build without a code change. A probe tool tests each backend
+   on a machine (§6).
 
 | Technology | Recommendation | Main reason |
 |---|---|---|
-| RT64 | **Partial adoption, staged**: an optional N64-faithful backend, not a replacement for SDL_GPU | Correct on the game's real microcode and lists; needs a 32-bit RDRAM arena, the native emitters and an SDL2/SDL3 decision |
+| RT64 | **Partial adoption, staged**: an optional N64-faithful backend, not a replacement for SDL_GPU | Closest to the original microcode on a synthetic frame; needs a real-scene check, a 32-bit RDRAM arena, the native emitters and an SDL2/SDL3 decision |
 | cxd4 + paraLLEl-RDP | **Adopt as verification tooling only** | CC0 and MIT, runs the original microcode, gives a reference image any renderer can be measured against |
 | libultraship | **Reject** as a foundation and as a renderer | Different command format, resource archive model, no Vulkan or D3D12 backend, and the worst result here |
 | ultramodern / librecomp | **Reject now**; revisit only with an owner licence decision | GPL-3.0, recompilation-only data model, same thread mechanism Aurora has, partial coverage |
-| SDL3 + SDL_GPU (existing) | **Keep**, add a driver policy | Vulkan works on all three of the owner's test paths; the D3D12 failure is a selection problem |
+| SDL3 + SDL_GPU (existing) | **Keep**, add a driver policy | Vulkan passed the reported Linux and Windows runs; D3D12 failed the Windows duel for a reason not yet known, and Aurora cannot fall back |
 
 ## Reproduce
 
@@ -88,8 +97,10 @@ command census, framebuffer hashes, timings and every comparison number.
 ## 1. The frame
 
 `frame/framegen.c` maps 8 MiB at `0x80000000` in an i386 process, so the
-game's KSEG0 arithmetic yields usable addresses, and links the nine matching
-units against a script that places each game symbol at its address from
+game's KSEG0 arithmetic yields usable addresses. `frame/build.py` compiles
+the nine matching units through the host profile that the native readiness
+tools use (the files under `src/` are not edited; the profile rewrites the
+compiled text for the host) and links them against a script that places each game symbol at its address from
 `config/symbols.ld`. It then calls the game's own functions:
 `draw_begin_frame`, four node builders, `draw_emit_buckets`,
 `display_submit_list` and `display_patch_graphics_task`, and appends the
@@ -112,8 +123,8 @@ bucket. Textures and palettes are generated, not extracted.
 | Not present | `G_SETZIMG`: the game draws without a depth buffer |
 | Without the ROM | 75 commands, 23 kinds; the static lists are replaced by `G_ENDDL` |
 
-The 31 kinds equal the union of the opcodes the matching emitters write and
-those in the two static lists; `tests/host/test_delta12.py` checks that
+The 31 kinds equal the union of the opcode literals in the matching emitters
+and the commands in the two static lists; `tests/host/test_delta12.py` checks that
 equality on every run. The image does not cover the game's real sprite banks,
 the camera or a full scene; it covers the command vocabulary.
 
@@ -134,8 +145,14 @@ with random RDP registers, and the yield poll must not time out.
 | Time per task, llvmpipe | 295 ms (CPU interpretation and CPU Vulkan) |
 | Framebuffer SHA-256 | `6cba89ba…1193` |
 
-This shows that our identification and our task are correct: the ROM's own
-microcode accepts the list the recovered C builds.
+This shows that the ROM's own microcode accepts and completes the list the
+recovered C builds for this scene. `lle_task` exits with an error and writes
+no framebuffer unless the RSP halted on a break, at least one full sync
+completed and no partial RDP command remained; `run.py` checks the same
+receipt, deletes every framebuffer an earlier run left, and compares only
+against a reference produced by the same invocation. With `--rom` it refuses
+any image whose SHA-256 is not the clean USA Rev. 0 digest in
+`tools/layout.py` and records that digest in `results.json`.
 
 ## 3. RT64 and libultraship against the reference
 
@@ -151,7 +168,7 @@ as segmented when bit 0 is set.
 |---|---|---|
 | Exact pixels | 48,112 (62.6%) | 46,192 (60.1%) |
 | Within 1/31 in every channel | 71,587 (93.2%) | 58,708 (76.4%) |
-| Largest channel difference | 6 | 31 |
+| Largest channel difference, pixels both cover | 6 | 31 |
 | Coverage differences | 121 | 4,363 |
 | Shaded quad, 4×4 block mean | 0.096 | 3.587 (overdrawn) |
 | CI8 quad | 0.291 | 1.185 |
@@ -161,8 +178,11 @@ as segmented when bit 0 is set.
 | First frame / mean, llvmpipe | 1.95 s / 13.5 ms | 45 ms / 16.1 ms |
 
 RT64 was repeatable byte for byte across runs, and disabling its post-blend
-noise changed nothing. Its remaining differences are the RDP dither pattern
-and one column at the left edge of the shaded quad, an edge-rule difference.
+noise changed nothing. Its colour differences (at most 6 of 31 levels where
+both images cover a pixel) average out over 4×4 blocks, which is what a
+different dither pattern would do, but the block means do not prove that
+cause. The 121 coverage differences are one column at the left edge of the
+shaded quad and a corner of the CI4 quad; their cause was not isolated.
 The first frame includes its shader compilation. libultraship's rectangle
 error was not isolated further: it may be in Fast3D's `G_TEXRECT` handling
 for F3DEX or in the adapter, and either way it is work the RT64 path does
@@ -171,8 +191,9 @@ GPU performance.
 
 RT64 identified the microcode independently of our fingerprint work: the
 XXH3 hashes of the text and data in RDRAM match its `F3DLX_1_21_REJ` entry,
-which upstream still marks as needing confirmation. This frame is that
-confirmation for the command kinds the game uses.
+which upstream still marks as needing confirmation. This frame is
+supporting evidence for that entry on the command kinds it contains, not a
+confirmation of every behaviour of the microcode.
 
 ## 4. Runtime services
 
@@ -225,18 +246,25 @@ Fit with Absolute Zero:
 
 ## 6. Direct3D 12 and Vulkan
 
-The owner's Linux and Windows Vulkan tests worked and Direct3D 12 failed on
-Windows. SDL 3.4 orders its backends Metal, D3D12, Vulkan and takes the first
+The reported Windows results are: the duel failed on Direct3D 12 three times
+out of three and ran on Vulkan three times out of three, the headless
+receipts passed, and the solo mode ran on D3D12. Linux Vulkan also passed.
+That establishes Vulkan as a tested workaround. It does not identify why the
+duel fails on D3D12, and nothing here reproduces it: this campaign had no
+Windows or Deck machine. What the code does show is why Aurora gets D3D12 at
+all. SDL 3.4 orders its backends Metal, D3D12, Vulkan and takes the first
 whose probe succeeds, unless `SDL_GPU_DRIVER` names one. Aurora calls
 `SDL_CreateGPUDevice(SPIRV | DXBC, false, NULL)` and gives up if claiming the
 window fails. So on Windows it gets D3D12 whenever the D3D12 probe passes,
-even if presentation then fails or misrenders, and never tries Vulkan.
+even if presentation then fails or misrenders, and never tries Vulkan. That
+explains the selection, not the failure.
 
 RT64 handles the same problem in code: in automatic mode on Windows it falls
 back to the other API when device creation fails, and it forces Vulkan for
 D3D12 drivers known to misbehave (older AMD, RDNA3 with high-precision
-colour, RDNA4, older NVIDIA). That list is evidence that D3D12 driver
-failures are a known class, not a defect in our renderer.
+colour, RDNA4, older NVIDIA). That list shows D3D12 driver problems are a
+known class for N64 renderers; whether Aurora's failure is one of them, or a
+defect in Aurora, is still open.
 
 `experiments/delta12/gpu/gpu_probe.c` creates each backend in the SDL build
 with Aurora's shader formats, claims a window and presents frames, and prints
@@ -246,14 +274,19 @@ Windows.
 
 ## 7. Recommendations for Aurora IV
 
+These are recommendations for Aurora IV to weigh. Neither the driver policy
+nor any RT64 work is approved for integration by this report.
+
 1. **Add a GPU driver policy to `sdl_gpu.cpp`.** Prefer Vulkan on Windows
    when it initializes, fall back to D3D12, accept `--gpu vulkan|d3d12|auto`,
    and log the chosen backend in the failure report `native/RUN.md` asks for.
-   Until then the owner can set `SDL_GPU_DRIVER=vulkan`. Run `gpu_probe` on
-   the Windows machine that failed and record its output.
+   Until then the owner can set `SDL_GPU_DRIVER=vulkan`. Further device
+   testing, including `gpu_probe` on the Windows machine that failed and any
+   Deck test, is deferred until a substantially playable build unless the
+   owner chooses otherwise.
 2. **Keep SDL_GPU and the sprite renderer as the default path.** Nothing
-   here shows they are wrong, and they carry the owner-tested Linux,
-   Windows and Deck results.
+   here shows they are wrong, and they carry the Linux and Windows results
+   reported so far. No physical Deck test has been confirmed.
 3. **Stage RT64 as an optional backend, gated on evidence.** In order:
    (a) run the render emitters inside the native build into a 32-bit RDRAM
    arena (they ran here only as an i386 process; at 64 bits their stored
@@ -277,9 +310,9 @@ Windows.
 | Check | `main` 129359c | This branch |
 |---|---|---|
 | Frame generator | — | 616-byte task, 137 commands, 31 kinds with the ROM; 75 commands, 23 kinds without; RDRAM identical with GCC 13.3 and Clang 18.1 |
-| `run.py` with the owner's image (SHA-256 `9c18254a…ffc6`, read only) | — | §2 and §3; `results.json` |
-| `tests.host.test_delta12` | — | 11 passed, the frame generator included: census walk, comparison metrics, SDK scan, recorded results and the media-free task |
-| `tests.host` (all host suites) | pass | pass, 151 tests, 2 skipped as on `main` |
+| `run.py` with the owner's image (SHA-256 `9c18254a…ffc6`, read only) | — | §2 and §3; `results.json`. Rerun after the reference checks were added: RDRAM and all three framebuffer hashes unchanged. A rerun with only `--rt64` into the same directory removed the old reference and compared nothing |
+| `tests.host.test_delta12` | — | 17 passed, the frame generator included: census walk, comparison metrics, SDK scan, recorded results, the media-free task, and negative controls for a stale or missing reference, an incomplete reference receipt and a wrong ROM image |
+| `tests.host` (all host suites) | pass | pass, 157 tests, 2 skipped as on `main` |
 | Tracker validation and tests | pass | `tracker_data.py --check` and `tests.reporting.test_tracker` pass with the new row; the documentation link test passes |
 | `progress_dashboard.py --check` | pass | pass, no metric change |
 | `make test` | Delta XI receipt | the same 2 failures and 154 import errors as `main`, all from modules this host lacks (`unicorn`, `pyelftools`, `rabbitizer`, `rapidfuzz`); installing them needs the owner's approval. Media-free CI installs them |
@@ -287,8 +320,10 @@ Windows.
 
 ## Limitations
 
-* One synthetic frame. It covers the command vocabulary, not the game's
-  scenes, sprite banks, camera, texture sizes or frame rate.
+* One synthetic frame, built by host-profile-transformed emitters and the
+  stock static lists. It covers the command vocabulary, not the game's
+  scenes, sprite banks, camera, texture sizes, frame rate or every
+  display-list behaviour.
 * The emitters ran as an i386 process. A 64-bit native build was not tried.
 * Linux x86-64 with Mesa llvmpipe only. No GPU, no Windows, no Metal and no
   D3D12 was exercised; every timing is CPU rendering.

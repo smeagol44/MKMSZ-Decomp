@@ -49,9 +49,9 @@
     "segment_words_dropped": 2,
     "vertices": 12
    },
-   "first_frame_ms": 44.762,
+   "first_frame_ms": 53.527,
    "framebuffer_sha256": "4044ee310f0f99bc2cb8e5ca1215bcbaa7d13f79f26e1f8fd30fd8ee7c8857ec",
-   "mean_frame_ms": 16.072,
+   "mean_frame_ms": 16.065,
    "versus_reference": {
     "boxes": {
      "ci4": {
@@ -93,14 +93,17 @@
   "lle": {
    "framebuffer_sha256": "6cba89ba6f8f20d2a4f8efcd75e7a8a6ef0d7c2975991cbab5c4ec0f8dd31193",
    "rdp_commands": 106.0,
+   "rdp_fullsyncs": 1,
+   "rdp_pending_words": 0,
    "rsp_broke": true,
-   "task_ms": 294.597
+   "rsp_halted": true,
+   "task_ms": 300.918
   },
   "rt64": {
-   "first_frame_ms": 1946.996,
+   "first_frame_ms": 2103.795,
    "framebuffer_sha256": "7439d741798d5cb72b4e81af7a6375a679efd4c8edc1bbca25114c376bf7e003",
    "gbi": "F3DEX LowP=1 NoN=0 ReJ=1",
-   "mean_frame_ms": 13.469,
+   "mean_frame_ms": 12.853,
    "versus_reference": {
     "boxes": {
      "ci4": {
@@ -141,6 +144,7 @@
   }
  },
  "rom": true,
+ "rom_sha256": "9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6",
  "task": [
   "00000001",
   "00000000",

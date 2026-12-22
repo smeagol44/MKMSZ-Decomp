@@ -27,6 +27,7 @@ def load(name, path):
 
 
 census = load("delta12_census", D12 / "frame/census.py")
+runner = load("delta12_run", D12 / "run.py")
 fbdiff = load("delta12_fbdiff", D12 / "compare/fbdiff.py")
 sdk = load("delta12_sdk", D12 / "sdk_coverage.py")
 
@@ -41,7 +42,13 @@ def can_link_i386():
         src.write_text("#include <stdio.h>\nint main(void){return puts(\"\")<0;}\n")
         r = subprocess.run(["gcc", "-m32", "-static", str(src), "-o", str(Path(tmp) / "t")],
                            capture_output=True)
-        return r.returncode == 0 and subprocess.run([str(Path(tmp) / "t")], capture_output=True).returncode == 0
+        if r.returncode:
+            return False
+        try:
+            # Some hosts compile i386 but cannot execute it: skip there.
+            return subprocess.run([str(Path(tmp) / "t")], capture_output=True, timeout=30).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            return False
 
 
 def image(words):
@@ -143,13 +150,63 @@ class Sdk(unittest.TestCase):
             self.assertEqual(sdk.recomp_wrappers(Path(tmp)), {"osAiSetFrequency"})
 
 
+COMPLETE = {"rsp_broke": True, "rsp_halted": True, "rdp_fullsyncs": 1, "rdp_pending_words": 0}
+
+
+class Reference(unittest.TestCase):
+    """Negative controls: a comparison needs a complete reference from the same run."""
+
+    def test_complete_receipt_passes(self):
+        runner.check_reference(dict(COMPLETE))
+
+    def test_incomplete_receipts_fail(self):
+        for key, bad in (("rsp_broke", False), ("rsp_halted", False), ("rdp_fullsyncs", 0),
+                         ("rdp_pending_words", 2)):
+            with self.subTest(key=key), self.assertRaises(SystemExit):
+                runner.check_reference({**COMPLETE, key: bad})
+        for key in COMPLETE:
+            with self.subTest(missing=key), self.assertRaises(SystemExit):
+                runner.check_reference({k: v for k, v in COMPLETE.items() if k != key})
+
+    def test_harness_lines_are_parsed(self):
+        info = runner.numbers("sp_status 00000203 broke 1 pc 0A4\nrdp_commands 106 fullsync 1\n"
+                              "halted 1 pending_words 0\ntask_ms 1.5\n")
+        self.assertEqual({k: info[k] for k in COMPLETE}, COMPLETE)
+
+    def test_stale_reference_is_never_compared(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for name in ("lle_fb.rgba5551", "rt64_fb.rgba5551", "rt64_fb_diff.png", "results.json"):
+                (out / name).write_bytes(b"\0\1" * 76800)
+            results = {"renderers": {"rt64": {}}}
+            runs = [("rt64", [], "rt64_fb")]
+            self.assertFalse(runner.compare_to_reference(out, results, runs))
+            self.assertNotIn("versus_reference", results["renderers"]["rt64"])
+            runner.clear_outputs(out)
+            self.assertEqual(sorted(p.name for p in out.iterdir()), [])
+
+    def test_missing_reference_framebuffer_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(SystemExit):
+                runner.compare_to_reference(Path(tmp), {"renderers": {"lle": {}}}, [("lle", [], "lle_fb")])
+
+    def test_rom_must_be_the_clean_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake = Path(tmp) / "fake.z64"
+            fake.write_bytes(bytes(1024))
+            with self.assertRaises(SystemExit):
+                runner.rom_digest(fake)
+
+
 class Recorded(unittest.TestCase):
     def test_results_are_consistent(self):
         r = json.loads((D12 / "results.json").read_text())
         self.assertTrue(r["rom"])
         self.assertEqual(r["command_kinds"], len(r["counts"]))
         self.assertEqual(r["commands"], sum(r["counts"].values()))
-        self.assertTrue(r["renderers"]["lle"]["rsp_broke"])
+        runner.check_reference(r["renderers"]["lle"])
+        layout = load("delta12_layout", ROOT / "tools/layout.py")
+        self.assertEqual(r["rom_sha256"], layout.SHA)
         self.assertEqual(r["renderers"]["rt64"]["gbi"], "F3DEX LowP=1 NoN=0 ReJ=1")
         for name in ("rt64", "libultraship"):
             v = r["renderers"][name]["versus_reference"]

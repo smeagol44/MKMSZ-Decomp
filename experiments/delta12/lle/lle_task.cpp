@@ -168,7 +168,15 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 0x20; i += 4) printf("imem %03X %08X\n", i, *reinterpret_cast<uint32_t *>(imem + i));
     }
     printf("rdp_commands %u fullsync %u\n", commands, fullsyncs);
+    printf("halted %d pending_words %zu\n", sp_status & 1, pending.size());
     printf("task_ms %.3f\n", std::chrono::duration<double, std::milli>(t1 - t0).count());
+    // A reference only counts if the task ended the way the microcode ends it:
+    // halted on a break, one full sync done and no partial RDP command left.
+    const bool complete = (sp_status & 3) == 3 && fullsyncs >= 1 && pending.empty();
+    if (!complete) {
+        fprintf(stderr, "incomplete reference: no framebuffer written\n");
+        return 4;
+    }
     std::ofstream fb(std::string(argv[3]) + "/lle_fb.rgba5551", std::ios::binary);
     for (uint32_t i = 0; i < 320 * 240 * 2; i++) fb.put(char(rdram[(0x300000 + i) ^ 3]));
     return 0;

@@ -26,10 +26,10 @@ priorities further down stay open and keep their rules.
    scheduling. Compare floor transitions around 80025ED4 and actor separation.
    Consult the handoff before changing any collision declaration.
 3. Compare the camera and depth order against reference frames privately.
-   RT64 rendered a real graphics task from the matching emitters within
-   dithering of the original microcode ([Delta XII](campaigns/delta/delta12.md)).
-   Follow its staged plan before committing to a renderer, and add a GPU
-   driver policy that prefers Vulkan on Windows.
+   RT64 came closest to the original microcode on a synthetic graphics task
+   built by the matching emitters ([Delta XII](campaigns/delta/delta12.md)).
+   Follow its staged plan, including a real-scene check, before committing
+   to a renderer. Consider a GPU driver policy that prefers Vulkan on Windows.
    Retain stable 30 Hz, independent presentation and the existing licenses.
    Optional slowdown, RmlUi and PS1 integration remain deferred.
 

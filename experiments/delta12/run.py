@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE / "frame"))
 sys.path.insert(0, str(HERE / "compare"))
 import census  # noqa: E402
@@ -55,11 +56,81 @@ def numbers(text):
     m = re.search(r"^sp_status ([0-9A-F]+) broke (\d)", text, re.M)
     if m:
         out["rsp_broke"] = m[2] == "1"
+    m = re.search(r"^rdp_commands \d+ fullsync (\d+)", text, re.M)
+    if m:
+        out["rdp_fullsyncs"] = int(m[1])
+    m = re.search(r"^halted (\d) pending_words (\d+)", text, re.M)
+    if m:
+        out["rsp_halted"] = m[1] == "1"
+        out["rdp_pending_words"] = int(m[2])
     m = re.search(r"^lists (\d+) commands (\d+) rewritten (\d+) vertices (\d+) segment_words_dropped (\d+)", text, re.M)
     if m:
         out["adapter"] = dict(zip(("lists", "commands", "rewritten", "vertices", "segment_words_dropped"),
                                   map(int, m.groups())))
     return out
+
+
+OUTPUTS = ("lle_fb", "rt64_fb", "lus_fb")
+
+
+def clear_outputs(out):
+    """Remove every framebuffer, picture and result an earlier run left, so a
+    comparison can only use what this invocation produced."""
+    for stem in OUTPUTS:
+        for suffix in (".rgba5551", ".png", "_diff.png"):
+            (out / f"{stem}{suffix}").unlink(missing_ok=True)
+    (out / "results.json").unlink(missing_ok=True)
+
+
+def check_reference(info):
+    """The reference counts only if the microcode ran to its end."""
+    problems = []
+    if info.get("rsp_broke") is not True:
+        problems.append("the RSP did not break")
+    if info.get("rsp_halted") is not True:
+        problems.append("the RSP did not halt")
+    if not info.get("rdp_fullsyncs"):
+        problems.append("no full sync")
+    if info.get("rdp_pending_words") != 0:
+        problems.append("a partial RDP command remained")
+    if problems:
+        raise SystemExit("incomplete reference: " + ", ".join(problems))
+
+
+def rom_digest(path):
+    """The whole image must be the clean USA Rev. 0 cartridge the layout names."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    from layout import SHA
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if digest != SHA:
+        raise SystemExit(f"{path} is not the clean USA Rev. 0 image (SHA-256 {digest})")
+    return digest
+
+
+def compare_to_reference(out, results, runs):
+    """Compare against a reference produced by this invocation only.
+
+    A reference framebuffer left in the directory by an earlier run is never
+    used: without an "lle" entry in this run's results nothing is compared."""
+    if "lle" not in results["renderers"]:
+        return False
+    reference = out / "lle_fb.rgba5551"
+    if not reference.exists():
+        raise SystemExit("the reference run wrote no framebuffer")
+    ref = fbdiff.pixels(reference)
+    for name, _, stem in runs:
+        if name == "lle":
+            continue
+        comparison, diff = fbdiff.compare(ref, fbdiff.pixels(out / f"{stem}.rgba5551"), 0x0001, BOXES)
+        results["renderers"][name]["versus_reference"] = comparison
+        try:
+            from PIL import Image
+            img = Image.new("RGB", (fbdiff.W, fbdiff.H))
+            img.putdata(diff)
+            img.resize((fbdiff.W * 2, fbdiff.H * 2), Image.NEAREST).save(out / f"{stem}_diff.png")
+        except ImportError:
+            pass
+    return True
 
 
 def main():
@@ -73,6 +144,9 @@ def main():
     ap.add_argument("--frames", type=int, default=30)
     args = ap.parse_args()
     out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    clear_outputs(out)
+    rom_sha256 = rom_digest(args.rom) if args.rom else None
     frame = out / "frame"
     cmd = [sys.executable, str(HERE / "frame/build.py"), "--out", str(frame)]
     if args.rom:
@@ -80,7 +154,7 @@ def main():
     run(cmd)
     ram, task = census.load(frame)
     _, counts = census.census(ram, task)
-    results = {"rom": bool(args.rom), "task_bytes": task[13], "command_kinds": len(counts),
+    results = {"rom": bool(args.rom), "rom_sha256": rom_sha256, "task_bytes": task[13], "command_kinds": len(counts),
                "commands": sum(counts.values()), "counts": counts, "renderers": {},
                "task": [f"{w:08X}" for w in task],
                "rdram_sha256": hashlib.sha256((frame / "rdram.bin").read_bytes()).hexdigest(),
@@ -100,25 +174,14 @@ def main():
                                       str(args.lus_shaders), str(args.frames)], "lus_fb"))
     for name, command, stem in runs:
         info = numbers(run(command, env))
+        if name == "lle":
+            check_reference(info)
         fb = out / f"{stem}.rgba5551"
         info["framebuffer_sha256"] = hashlib.sha256(fb.read_bytes()).hexdigest()
         fbimage.save(fbimage.decode(fb.read_bytes()), out / f"{stem}.png", 2)
         results["renderers"][name] = info
-    reference = out / "lle_fb.rgba5551"
-    if reference.exists():
-        ref = fbdiff.pixels(reference)
-        for name, _, stem in runs:
-            if name == "lle":
-                continue
-            comparison, diff = fbdiff.compare(ref, fbdiff.pixels(out / f"{stem}.rgba5551"), 0x0001, BOXES)
-            results["renderers"][name]["versus_reference"] = comparison
-            try:
-                from PIL import Image
-                img = Image.new("RGB", (fbdiff.W, fbdiff.H))
-                img.putdata(diff)
-                img.resize((fbdiff.W * 2, fbdiff.H * 2), Image.NEAREST).save(out / f"{stem}_diff.png")
-            except ImportError:
-                pass
+    if not compare_to_reference(out, results, runs) and runs:
+        print("No reference ran in this invocation, so nothing is compared.")
     (out / "results.json").write_text(json.dumps(results, indent=1, sort_keys=True) + "\n")
     print(json.dumps({k: v for k, v in results.items() if k != "counts"}, indent=1, sort_keys=True))
 

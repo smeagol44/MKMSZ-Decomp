@@ -7,7 +7,7 @@ provide at the pinned revision below.
 
 | Directory | What it does |
 |---|---|
-| `frame/` | Builds one graphics task with the game's own matching display-list emitters (`src/render/*`, `src/math/*`, unmodified) compiled for i386, with RDRAM mapped at `0x80000000`. Writes `rdram.bin` (4 MiB, console byte order as 32-bit words) and `task.txt` (the 16 OSTask words). `census.py` walks the task and counts command kinds. |
+| `frame/` | Builds one graphics task with the game's own matching display-list emitters (`src/n64/resident/render/*` and four math units, through the host profile; no file under `src/` is edited) compiled for i386, with RDRAM mapped at `0x80000000`. Writes `rdram.bin` (4 MiB, console byte order as 32-bit words) and `task.txt` (the 16 OSTask words). `census.py` walks the task and counts command kinds. |
 | `lle/` | Reference renderer: the original boot code and F3DLX.Rej 1.21 microcode run under the cxd4 RSP interpreter; the RDP commands they produce go to paraLLEl-RDP. |
 | `rt64/` | Feeds the same RDRAM and task to RT64's HLE interpreter and reads the framebuffer back from RDRAM. |
 | `lus/` | Feeds the task to libultraship's Fast3D through an adapter that rewrites it into Fast3D's host format. |
