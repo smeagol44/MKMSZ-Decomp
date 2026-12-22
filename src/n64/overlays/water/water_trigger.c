@@ -13,7 +13,7 @@ void water_apply_window_trigger(Trigger *trigger)
         break;
     case 16:
         if (!g_player_controller->field6B0) {
-            trigger_window.min_y = ((u32)field_800C2568[trigger->field1C].field4 - trigger->field20) << 8;
+            trigger_window.min_y = ((u32)field_800C2568[trigger->field1C].y - trigger->field20) << 8;
             trigger_window.y_mode = 1;
             trigger_window.field20 = trigger->field34;
             trigger_window.field24 = trigger->field38;

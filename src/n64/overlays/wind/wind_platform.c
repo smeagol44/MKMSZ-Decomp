@@ -75,23 +75,23 @@ void func_802EFEC8(void)
         i = 1;
         if (platform == 14) {
             do {
-                if ((player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field10 - 32) {
+                if ((player_actor->x >> 8) < field_800C2568[14].x + field_800C2568[14].left - 32) {
                     trigger->active = 1;
                     controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
-            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field18 + 32);
+            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[14].x + field_800C2568[14].right + 32);
             field_802C0FA8[1].active = 0;
         } else {
             do {
-                if ((player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field10 - 32) {
+                if ((player_actor->x >> 8) < field_800C2568[42].x + field_800C2568[42].left - 32) {
                     trigger->active = 1;
                     controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
-            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field18 + 32);
+            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[42].x + field_800C2568[42].right + 32);
         }
     } else {
         for (i = 0; (int)i < 30; i++) {
@@ -105,7 +105,7 @@ void func_802EFEC8(void)
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
                 scene_advance_frame(pairs[j].index);
-            field_800C2568[platform].field4 += step;
+            field_800C2568[platform].y += step;
             step += 42;
             controller_wait(2);
         }
@@ -113,7 +113,7 @@ void func_802EFEC8(void)
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
                 scene_advance_from_source(pairs[j].index, pairs[j].arg);
-            field_800C2568[platform].field4 += step;
+            field_800C2568[platform].y += step;
             step += 42;
             controller_wait(2);
         }

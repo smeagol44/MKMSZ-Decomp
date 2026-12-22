@@ -12,6 +12,8 @@ enum {
     FIRST_FRAME_Z
 };
 
+enum { SCENE_X = SCENE_FRAME_WORDS - 3, SCENE_Y, SCENE_Z }; /* words of transform */
+
 typedef struct {
     int pad0[3];
     int origin_x, origin_y, origin_z;

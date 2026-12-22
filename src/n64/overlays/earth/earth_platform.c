@@ -60,7 +60,7 @@ void earth_player_platform_launch(void)
         trigger_window.y_mode = 1;
         field_8009FBE8 = 1;
         field_80111E44[1] = trigger_window.min_y = trigger_window.max_y =
-            field_800C2568[20].field4 * 256 - field_8009A8E4;
+            field_800C2568[20].y * 256 - field_8009A8E4;
     }
     center = field_80111FF8[record[3]].x;
     field_800BF298[0] = record[12];

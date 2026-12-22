@@ -96,8 +96,8 @@ void earth_run_first_lift(void)
             if (top < PLATFORM.y + 0x67 &&
                 (g_player_controller->field6B2 || (int)player_actor->fieldE8 < 0)) {
                 if ((int)player_actor->fieldE8 < 0) {
-                    RecordB8 *p = &field_800C2568[~(int)player_actor->fieldE8];
-                    p->field94 &= ~0x800;
+                    SceneFloor *p = &field_800C2568[~(int)player_actor->fieldE8];
+                    p->flags &= ~0x800;
                     earth_player_reload->fieldE8 = 0;
                 }
                 delta = top - 0x67;
@@ -105,7 +105,7 @@ void earth_run_first_lift(void)
                 player_actor->y += PLATFORM.y - delta;
                 if ((int)player_actor->phase < 0)
                     player_actor->phase = 0;
-                floor = field_800C2568[13].field4 * 256;
+                floor = field_800C2568[13].y * 256;
                 if (player_actor->y > floor) {
                     g_player_controller->floor_y = floor;
                     player_actor->y = floor;
@@ -116,8 +116,8 @@ void earth_run_first_lift(void)
             }
             if (i == 0x3F0)
                 field_800C2458[0x14] = 0;
-            if (player_actor->y == field_800C2568[13].field4 * 256 && top < PLATFORM.y + 0x67) {
-                int y = field_800C2568[13].field4 - 0x67;
+            if (player_actor->y == field_800C2568[13].y * 256 && top < PLATFORM.y + 0x67) {
+                int y = field_800C2568[13].y - 0x67;
                 gap = (y - PLATFORM.y) >> 1;
                 if (gap < 0x43)
                     g_player_controller->args[6] = 2;

@@ -36,7 +36,7 @@ void earth_player_floor_drop(void)
     player_actor->flags &= ~0x10;
     trigger_window.x_mode = 1;
     field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = -0x198000;
-    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].field4 * 256 - field_8009A8E4;
+    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].y * 256 - field_8009A8E4;
     player_set_horizontal_velocity((byte *)player_actor, 0);
     if (player_actor->render & 0x10)
         player_actor->x = -0x198F00;

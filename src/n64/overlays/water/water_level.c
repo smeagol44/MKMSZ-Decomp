@@ -17,21 +17,11 @@ extern void transform_install_rotation(void *), transform_install_translation(vo
 extern int wess_event_status(int);
 extern Transform view_matrix;
 
-/* The platform branch reads the signed horizontal offsets of a 0xB8
- * floor row and writes the position of a separate 0x3C collision box. */
-typedef struct {
-    int x, y, z;
-    byte padC[4];
-    short left;
-    byte pad12[6];
-    short right;
-    byte pad1A[0x9E];
-} WaterFloor;
-typedef char check_water_floor[sizeof(WaterFloor) == sizeof(RecordB8) ? 1 : -1];
-
+/* The platform branch reads the signed horizontal offsets of a floor
+ * and writes the position of a separate 0x3C collision box. */
 enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
 
-#define FLOOR(i) (((WaterFloor *)field_800C2568)[i])
+#define FLOOR(i) field_800C2568[i]
 #define FIRST field_80111FF8[water->field1C]
 #define SECOND field_80111FF8[water->field20]
 #define TOP (water->y - (u32)water->height)

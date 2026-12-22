@@ -41,7 +41,7 @@ void earth_player_crush_debris(void)
     /* Keep the temporary floor index, then publish the debris height. */
     field_800C11A0 = find_floor_by_span(0, SELF->actor->x >> 8, (SELF->actor->y >> 8) + 100);
     if (field_800C11A0 != -1)
-        field_800C11A0 = (u32)field_800C2568[field_800C11A0].field4 << 8;
+        field_800C11A0 = (u32)field_800C2568[field_800C11A0].y << 8;
     else
         field_800C11A0 = g_player_controller->floor_y;
     SELF->arg0 = 0;

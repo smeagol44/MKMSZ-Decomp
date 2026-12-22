@@ -49,13 +49,13 @@ void func_8003A694(void)
     short *wallList = (short *)g_current_controller->args[3];
     int i, n;
     u32 x, y, z, delta;
-    register u32 previous __asm__("$16");
+    u32 previous;
 
     SAVE(field_800C2568, floorList, floors);
     SAVE(field_802E729C, wallList, walls);
     SAVE(field_80111FF8, regionList, regions);
     /* First delta uses the resumed s0. Subsequent passes use the last Y. */
-    __asm__("" : "=r"(previous));
+    ;
     for (;;) {
         x = g_current_controller->arg0;
         y = (u32)g_current_controller->records;

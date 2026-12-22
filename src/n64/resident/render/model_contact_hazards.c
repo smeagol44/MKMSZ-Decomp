@@ -15,9 +15,9 @@ extern int scene_advance_from_source(int target_id, int source_id);
 #define VOLUME(id) ((signed char)sfx_descriptor_level(id))
 #define FIXED(value) ((int)((u32)(value) << 8))
 #define MODEL(id) field_80111FF8[(id)]
-#define X(id) MODEL(id).transform[5]
-#define Y(id) MODEL(id).transform[6]
-#define Z(id) MODEL(id).transform[7]
+#define X(id) MODEL(id).transform[SCENE_X]
+#define Y(id) MODEL(id).transform[SCENE_Y]
+#define Z(id) MODEL(id).transform[SCENE_Z]
 #define DIST(a, b) (((a) - (b)) >= 0 ? (a) - (b) : (b) - (a))
 #define SAVE_ORIGIN(id) do {     \
     MODEL(id).origin_x = X(id);   \

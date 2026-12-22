@@ -73,7 +73,7 @@ void earth_setup_stage_processes(void)
         field_80111FF8[0xDF].y -= 800;
         field_80111FF8[0xE0].y -= 800;
         field_80111FF8[0xDD].y -= 800;
-        field_800C2568[11].field4 -= 800;
+        field_800C2568[11].y -= 800;
         field_802E729C[0x2E].y -= 800;
         field_802E729C[0x21].y -= 800;
         field_802E729C[0x2F].y -= 800;

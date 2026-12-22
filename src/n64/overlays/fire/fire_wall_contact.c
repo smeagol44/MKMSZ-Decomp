@@ -1,13 +1,13 @@
 #include "action_calls.h"
 #include "damage.h"
-#include "fire_wall.h"
+#include "fire.h"
 #include "target_access.h"
 
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void reaction_delayed_stumble(void), reaction_airborne_launch(void);
 extern void func_80064C18(int, int, int);
 
-#define WALL field_802E729C[field_802F10D0[i]]
+#define WALL field_802E729C[fire_rod_blocks[i]]
 
 /* Keep both calls on each side. Factoring them after the render
  * update changes branch layout on GCC 2.7.2. */

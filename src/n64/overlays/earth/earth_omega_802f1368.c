@@ -96,7 +96,7 @@ void earth_run_later_lift_sequence(void)
         field_80111E44[0] = trigger_window.max_x = trigger_window.min_x = scene_trigger[11].x * 256;
         trigger_window.y_mode = 1;
         oldY = field_80111E44[1];
-        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[14].field4 * 256 - field_8009A8E4;
+        field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[14].y * 256 - field_8009A8E4;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
         controller_wait(60);

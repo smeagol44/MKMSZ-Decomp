@@ -1,18 +1,8 @@
 #include "actors.h"
 #include "scene_trigger.h"
+#include "scene_floor.h"
 
-typedef struct {
-    int field0, field4, field8;
-    byte padC[4];
-    short field10;
-    byte pad12[6];
-    short field18;
-    byte pad1A[0x7A];
-    int field94;
-    byte pad98[0x20];
-} RecordB8;
-
-extern RecordB8 *field_800C2568;
+extern SceneFloor *field_800C2568;
 extern int field_8009A914, view_scale;
 extern int field_8009FBF4, field_8009FBF8, field_8009FBFC;
 extern int field_8009FC04, field_8009FC08, field_8009FC0C, field_8009FC10;

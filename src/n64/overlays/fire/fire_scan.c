@@ -1,11 +1,11 @@
 #include "action_calls.h"
 #include "trigger_switch.h"
+#include "fire.h"
 
 extern Trigger *scene_trigger;
 extern int scene_trigger_count, field_8009FBF0, D_800BF2E0, D_801AE43C, field_800C11FC;
 extern u16 field_800C2406;
-extern byte field_802F18C0[];
-extern short fire_802F1900, fire_802F18C4, field_802F18F8;
+extern short field_802F18F8; /* only ever cleared in Fire */
 extern void func_80035D34(int), fire_trigger_stub(void);
 extern void fire_dispatch_trigger_event(Trigger *), fire_apply_window_trigger(Trigger *);
 
@@ -29,9 +29,9 @@ void fire_scan_scene_triggers(void)
         old_x_mode = trigger_window.x_mode;
         old_y_mode = trigger_window.y_mode;
         field_800C2406 = 0;
-        fire_802F1900 = 0;
-        *(short *)field_802F18C0 = 0;
-        fire_802F18C4 = 0;
+        fire_on_hot_floor = 0;
+        fire_flame_cycle_enabled = 0;
+        fire_jet_count = 0;
         trigger_window.x_mode = 0;
         trigger_window.y_mode = 0;
         field_8009FBF8 = 0;
@@ -82,7 +82,7 @@ void fire_scan_scene_triggers(void)
             trigger_window.field0 = 0;
         if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.field0 > 0x300)
             trigger_window.field0 = 0;
-        if (!fire_802F1900 && field_802F18F8)
+        if (!fire_on_hot_floor && field_802F18F8)
             field_802F18F8 = 0;
     }
 }

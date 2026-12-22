@@ -1,7 +1,6 @@
 #include "action_calls.h"
 #include "damage.h"
-#include "stage_sound.h"
-#include "fire_wall.h"
+#include "fire.h"
 #include "target_access.h"
 
 extern int actor_bottom_fixed(Actor *a);
@@ -11,7 +10,7 @@ extern void reaction_delayed_stumble(void);
 extern void reaction_airborne_launch(void);
 extern byte field_800C2458[];
 
-#define WALL_INDEX field_802F10D0[i]
+#define WALL_INDEX fire_rod_blocks[i]
 #define WALL field_802E729C[WALL_INDEX]
 
 #define PLAYER_HIT(target) \
@@ -84,7 +83,6 @@ void fire_scan_player_walls(void)
         nearest = 127 - nearest;
         /* Carry the 20 bytes at sp+40 even if this is the first
          * positive update and status 3 bypasses sound setup. */
-        __asm__ __volatile__("" : "=m"(sound));
         if (nearest > 0) {
             if (sfx_descriptor_status(0x17A) != 3)
                 sfx_play_tagged(0x17A, 0x11, 0, &sound.trigger);
