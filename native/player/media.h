@@ -12,6 +12,13 @@ typedef struct {
 
 /* Logical values, not an emulated address space. Each pointer is host-owned. */
 typedef struct {
+    int x, y, z, width, height, field14;
+    uint32_t flags;
+} Block;
+typedef struct {
+    struct Temple *temple;
+    Block walls[2];
+    int floor_min, floor_max, standing_height;
     uint32_t *words;
     void *models;
     uint32_t palette[64];

@@ -9,8 +9,8 @@ file(STRINGS "${generated}/sources.txt" inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/project.py" "${n64}/include/fighter_image.h"
     "${n64}/../../config/functions.tsv" "${n64}/resident/render/fighter_decoder.c" ${inputs})
-add_library(recovered STATIC media.c engine.c)
-target_include_directories(recovered PUBLIC . PRIVATE "${generated}")
+add_library(recovered STATIC media.c engine.c temple.c)
+target_include_directories(recovered PUBLIC . PRIVATE "${generated}" "${n64}/include")
 aurora_warnings(recovered)
 if(BUILD_TESTING)
   add_executable(player_test ../tests/player.c)

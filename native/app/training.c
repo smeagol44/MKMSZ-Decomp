@@ -55,9 +55,10 @@ void training_close(Training *t)
             SDL_SignalSemaphore(t->resume);
         }
         SDL_WaitThread(t->thread, NULL);
+        temple_report(log_visit, t);
         if (t->decodes) log_visit(t, 0x80065e00, "decode_fighter_image_blocks", t->decodes);
-        printf("resident=%u decoded=%u ticks=%u digest=%08" PRIx32 " strike_checks=%u\n",
-               t->names, t->decodes, t->pose.tick, t->pose.digest, t->pose.hits_tested);
+        printf("resident=%u decoded=%u ticks=%u digest=%08" PRIx32 " strike_checks=%u contacts=%u\n",
+               t->names, t->decodes, t->pose.tick, t->pose.digest, t->pose.hits_tested, t->pose.contacts);
     }
     SDL_DestroySemaphore(t->resume);
     SDL_DestroySemaphore(t->ready);
@@ -142,13 +143,16 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
     /* Private regression receipt for this version of the route, not a
      * claim of agreement with an emulated or physical console. */
     if (t->replay && target == ROUTE_TICKS &&
-        (t->pose.tick != ROUTE_TICKS || t->pose.digest != 0x5497367d ||
-         t->pose.hits_tested != 72 || t->decodes != 247))
+        (t->pose.tick != ROUTE_TICKS || t->pose.digest != 0xf33831c0 ||
+         t->pose.hits_tested != 72 || t->decodes != 289 || t->pose.contacts != 10 ||
+         t->pose.x != -1102*256 || t->pose.y || t->pose.action != 0x303))
         return SDL_SetError("Player replay diverged");
     f->view = sim_view(clock, blend);
     double k = blend ? f->view.alpha : 1.0;
     f->view.x = (t->previous.x + (t->pose.x - t->previous.x)*k)/256.0;
     f->view.y = (t->previous.y + (t->pose.y - t->previous.y)*k)/256.0;
+    f->temple = temple_view(t->media.temple, (int)f->view.x);
+    if (!f->temple) return SDL_SetError("Empty or invalid Temple draw list");
     f->player = &t->pose;
     f->pixels = t->rgba;
     return true;
@@ -161,7 +165,17 @@ bool training_verify(const char *path)
     Simulation clock;
     Frame frame = {0};
     sim_init(&clock);
-    bool ok = training_advance(t, &clock, training_duration(), false, &frame);
+    bool ok = true;
+    unsigned smallest = QUAD_LIMIT, largest = 0;
+    for (unsigned tick = 0; ok && tick <= ROUTE_TICKS; ++tick) {
+        uint64_t ns = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
+        ok = training_advance(t, &clock, ns, false, &frame);
+        if (!ok) break;
+        unsigned quads = frame.temple->count;
+        if (quads < smallest) smallest = quads;
+        if (quads > largest) largest = quads;
+    }
+    if (ok) printf("Temple draw list ranges from %u to %u quads\n", smallest, largest);
     training_close(t);
     return ok;
 }

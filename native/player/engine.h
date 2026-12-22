@@ -11,7 +11,7 @@ typedef struct {
     uint16_t buttons, pressed;
 } PlayerInput;
 typedef struct {
-    uint32_t tick, digest, image, cursor, calls, hits_tested, sounds;
+    uint32_t tick, digest, image, cursor, calls, hits_tested, sounds, contacts;
     int x, y, vx, vy, dx, dy, width, height;
     uint16_t action, buttons, period, timer, wait, request;
     bool flipped, vertical;

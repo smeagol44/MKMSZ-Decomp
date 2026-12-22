@@ -84,6 +84,8 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 #define animation_step_bounds_stream(a) unsupported("non-scripted actor")
 #define animation_find_cursor_word(c,a,b,d) (unsupported("attachment"), -1)
 
+static int field_802E722C;
+#define FIXED(x) ((int)((u32)(x) << 8))
 #include "resident.inc"
 
 static Process move(u32 address)
@@ -186,8 +188,14 @@ static void integrate(void)
     actor.field3C = actor.y;
     actor.x += 3 * ((int)actor.field14 >> 8);
     actor.y += 3 * ((int)actor.phase >> 8);
-    if (actor.x < -384*256) actor.x = -384*256;
-    if (actor.x > 384*256) actor.x = 384*256;
+    player.side_contact = 0;
+    for (int i = 0; i < 2; i++)
+        if (media->walls[i].width && actor_resolve_block_contact(&media->walls[i], &actor, &player))
+            break;
+    if (player.side_contact) ++pose.contacts;
+    /* Keep the practice route inside floor 5, even above a short block. */
+    if (actor.x < media->floor_min*256) actor.x = media->floor_min*256;
+    if (actor.x > media->floor_max*256) actor.x = media->floor_max*256;
     player.floor_y = 0;
     if (actor.y > 0) actor.y = 0;
     actor.phase += actor.step * 2;
@@ -256,6 +264,7 @@ const char *player_run(FighterMedia *m, Exchange exchange, Visit report, void *c
     actor = (Actor){0};
     actor.base = (byte *)m->words;
     actor.field78 = KIND;
+    actor.fieldD8 = m->standing_height;
     actor.flags = ACTOR_SCRIPTED_ANIMATION;
     actor.render = 0x40;
     actor.bounds = &bounds;

@@ -1,4 +1,4 @@
-#include "media.h"
+#include "image.h"
 #include <stdlib.h>
 #include <string.h>
 #include "../rules/sha256.h"
@@ -8,22 +8,12 @@ typedef uint16_t u16;
 typedef uint32_t u32;
 #include "decoder.inc"
 
-static u16 be16(const byte *p) { return (u16)(p[0] * 256u + p[1]); }
-static u32 be32(const byte *p) { return ((u32)be16(p) << 16) | be16(p + 2); }
-
 /* Global addresses alone have this mapping. File 87 references are relative. */
 static const byte *resident(const byte *rom, u32 address, size_t n)
 {
     if (address < 0x80000400 || address > 0x800b43c0 || n > 0x800b43c0 - address)
         return NULL;
     return rom + (address - 0x7ffff400);
-}
-
-static unsigned channel(unsigned v) { return (v & 31) * 255 / 31; }
-static u32 color(u16 v)
-{
-    return channel(v) | channel(v >> 5) << 8 | channel(v >> 10) << 16 |
-           (v & 0x8000 ? 0xff000000u : 0);
 }
 
 static Locomotion locomotion(const byte *p)
@@ -34,6 +24,7 @@ static Locomotion locomotion(const byte *p)
 
 void media_close(FighterMedia *m)
 {
+    free(m->temple);
     free(m->words);
     free(m->models);
     memset(m, 0, sizeof(*m));
@@ -101,6 +92,11 @@ bool media_open(FighterMedia *m, const byte *rom, size_t size)
     }
     size_t header = 4 + sizeof(Model)*t->count;
     memcpy((byte *)t + header, raw + header, FIGHTER_SIZE - 0x14ac - header);
+    m->standing_height = (int)be32(resident(rom, 0x8009f748 + 4*KIND, 4));
+    if (!temple_load(m, rom)) {
+        media_close(m);
+        return false;
+    }
     return true;
 }
 

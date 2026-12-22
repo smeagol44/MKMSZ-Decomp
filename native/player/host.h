@@ -19,7 +19,7 @@ typedef struct {
     short dx, dy;
 } Bounds;
 typedef struct {
-    int x, y, field38, field3C;
+    int x, y, z, field38, field3C, fieldD8;
     short layer;
     u32 step, field14, phase, saved_velocity_x, flags, dimensions, fieldE8, fieldDC, fieldE0;
     u16 field78, fieldEC, fieldFA, render, width, height;
@@ -34,8 +34,8 @@ typedef struct Controller {
     u16 *input;
     u16 type, request, timer, action, field6A6, field654, field6BE, field6BC, field6C0;
     u16 field6CA, field6CC, xp_tally;
-    short field6B0, field6B2, field6C2, field6C8;
-    int field65C, field668, field66C, field678, field688, field69C, field6EC;
+    short side_contact, field6B0, field6B2, field6C2, field6C8;
+    int field65C, field660, field668, field66C, field678, field688, field69C, field6EC;
     int arg0, floor_y, records, selector;
     u32 field680, field68C, field684;
     short field6D4;

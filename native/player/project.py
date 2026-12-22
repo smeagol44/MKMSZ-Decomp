@@ -71,9 +71,15 @@ player_move_crouch_high_kick player_move_crouch_low_kick player_move_uppercut
 player_move_sweep player_move_roundhouse player_high_kick player_low_kick
 player_crouch_punch player_crouch_high_kick player_crouch_low_kick player_uppercut
 player_sweep player_roundhouse player_process
+actor_top_fixed actor_reduce_block_push actor_resolve_block_contact
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
-paths = {n: files[ROWS[n]["unit"]] for n in NAMES}
+SCENE = """
+copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
+emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
+transform_install_rotation transform_install_translation scene_project_vertices
+""".split()
+paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE}
 units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
 
 
@@ -100,6 +106,11 @@ def project(name):
     # Scratch words that temporarily contain streams must survive x64.
     body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
     body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    if name == 'actor_reduce_block_push':
+        body = changed(body, '*(int *)((byte *)a + 0x58)', 'a->saved_velocity_x')
+    if name == 'actor_resolve_block_contact':
+        body = changed(body, 'WORD_AT(c->field644, 0x65C)', 'c->field644->field65C', 4)
+        body = changed(body, 'WORD_AT(c->field644, 0x660)', 'c->field644->field660', 2)
     if name == 'player_set_horizontal_velocity':
         body = changed(body, 'byte *data', 'void *data')
     if name == 'actor_set_input_map':
@@ -181,9 +192,31 @@ declarations = ['static ' + b.partition('{')[0].rstrip() + ';' for b in bodies.v
 out = ['\n'.join(declarations), macros, motion, helpers]
 for i, (name, body) in enumerate(bodies.items()):
     origin = paths[name].relative_to(ROOT).as_posix()
-    out.append(f'/* global {ROWS[name]["start"]} */\n#line 1 "{origin}"\nstatic ' +
+    out.append(f'/* global {ROWS[name]["start"]} in {origin} */\nstatic ' +
                body.replace('{', '{\n    visit(' + str(i) + ');', 1))
 write('resident.inc', '\n\n'.join(out) + '\n')
 write('symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in NAMES))
-write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[-9:-1]))
+write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[NAMES.index('player_high_kick'):NAMES.index('player_process')]))
 (OUT/'sources.txt').write_text('\n'.join(str(p) for p in sorted(units)), encoding='utf-8')
+
+# Temple uses its own short-lived scratch allocations and one projection
+# matrix. The decoder and mesh builders never share a host pointer as u32.
+scene = [before('decode_package_codes', '#define READ_CODE', 'int decode_package_codes(')]
+for i, name in enumerate(SCENE):
+    b = project(name)
+    if name == 'decode_package_codes':
+        b = changed(b, '(u32 *)arena_bump_alloc(PACKAGE_CHUNK_BYTES)', 'chunk')
+        b = changed(b, 'arena_rewind((u32)buffer);', '')
+    if name == 'draw_brighten_quad_rgb':
+        b = changed(b, '(int)p < (int)end', 'p < end')
+    if name == 'scene_index_face_vertices':
+        b = changed(b, '(SceneVertex *)arena_bump_alloc(face_count * sizeof(SceneVertex) * 4)', 'mesh_output')
+        b = changed(b, 'arena_top_reallocate((u32)out, count * sizeof(SceneVertex));', '')
+    if name == 'scene_project_vertices':
+        b = changed(b, 'u32 scene_project_vertices', 'Projected *scene_project_vertices')
+        b = changed(b, '(Projected *)arena_bump_alloc(count * sizeof(Projected))', 'projected')
+        b = changed(b, '(Translation *)((u32)field_801114F8 + sizeof(field_801114F8))', '&translation')
+        b = changed(b, 'return (u32)out;', 'return out;')
+    scene.append(b.replace('{', '{\n    ++scene_calls[' + str(i) + '];', 1))
+write('temple.inc', '\n'.join(scene))
+write('temple_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in SCENE))

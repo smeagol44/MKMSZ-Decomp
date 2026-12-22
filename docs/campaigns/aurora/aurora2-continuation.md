@@ -44,3 +44,12 @@ caught a wrong palette assumption shared by two readers. Rechecked the
 BGR555 control bit and all 121 independent frame comparisons. No private
 images shipped. Next evaluate the scene data path and rerun the installed
 application. The separate Night Signal replay remains available.
+
+Fourth checkpoint. Temple replaces the temporary grid. The same command
+now covers 930 ticks, including an airborne left-wall contact. The private
+Linux verifier observed 110 named resident entries, 289 image decodes,
+72 strike checks, 10 wall contacts and f33831c0. Both orientations of the
+face test were inspected privately. Keep positive screen-space area for
+this host projection. The authenticated camera sweep produced nonempty
+lists for every integer along floor 5. Remaining tasks include testing
+packaged applications, extending automated coverage and final receipts.

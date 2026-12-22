@@ -13,7 +13,7 @@ struct Renderer {
     SDL_GPUTextureFormat format;
     bool claimed, platform, backend;
     const char *mode;
-    SDL_GPUTexture *actor;
+    SDL_GPUTexture *actor, *scenery;
     SDL_GPUTransferBuffer *upload;
     Uint32 image;
 };
@@ -22,6 +22,7 @@ void gpu_close(Renderer *r)
 {
     if (!r) return;
     if (r->device) SDL_WaitForGPUIdle(r->device);
+    if (r->scenery) SDL_ReleaseGPUTexture(r->device, r->scenery);
     if (r->actor) SDL_ReleaseGPUTexture(r->device, r->actor);
     if (r->upload) SDL_ReleaseGPUTransferBuffer(r->device, r->upload);
     if (r->backend) ImGui_ImplSDLGPU3_Shutdown();
@@ -98,41 +99,56 @@ struct Painter final : Canvas {
     }
 };
 
-static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f)
+static bool upload_texture(Renderer &r, SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *&texture,
+                           SDL_GPUTransferBuffer *&buffer, const Uint32 *pixels,
+                           int side, int width, int height)
 {
-    const PlayerPose &p = *f.player;
-    if (r.image == p.image) return true;
-    if (!r.actor) {
+    if (!texture) {
         SDL_GPUTextureCreateInfo info{};
         info.type = SDL_GPU_TEXTURETYPE_2D;
         info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
         info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
-        info.width = info.height = MAX_SIDE;
+        info.width = info.height = side;
         info.layer_count_or_depth = info.num_levels = 1;
-        r.actor = SDL_CreateGPUTexture(r.device, &info);
+        texture = SDL_CreateGPUTexture(r.device, &info);
         SDL_GPUTransferBufferCreateInfo buf{};
         buf.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-        buf.size = 4*MAX_SIDE*MAX_SIDE;
-        r.upload = SDL_CreateGPUTransferBuffer(r.device, &buf);
-        if (!r.actor || !r.upload) return false;
+        buf.size = 4*side*side;
+        buffer = SDL_CreateGPUTransferBuffer(r.device, &buf);
+        if (!texture || !buffer) return false;
     }
-    auto dst = static_cast<Uint32 *>(SDL_MapGPUTransferBuffer(r.device, r.upload, true));
+    auto dst = static_cast<Uint32 *>(SDL_MapGPUTransferBuffer(r.device, buffer, true));
     if (!dst) return false;
-    for (int y = 0; y < p.height; ++y)
-        SDL_memcpy(dst + y*MAX_SIDE, f.pixels + y*p.width, 4*p.width);
-    SDL_UnmapGPUTransferBuffer(r.device, r.upload);
+    for (int y = 0; y < height; ++y)
+        SDL_memcpy(dst + y*side, pixels + y*width, 4*width);
+    SDL_UnmapGPUTransferBuffer(r.device, buffer);
     SDL_GPUTextureTransferInfo src{};
-    src.transfer_buffer = r.upload;
-    src.pixels_per_row = src.rows_per_layer = MAX_SIDE;
+    src.transfer_buffer = buffer;
+    src.pixels_per_row = src.rows_per_layer = side;
     SDL_GPUTextureRegion region{};
-    region.texture = r.actor;
-    region.w = p.width;
-    region.h = p.height;
+    region.texture = texture;
+    region.w = width;
+    region.h = height;
     region.d = 1;
     auto copy = SDL_BeginGPUCopyPass(cmd);
     if (!copy) return false;
     SDL_UploadToGPUTexture(copy, &src, &region, true);
     SDL_EndGPUCopyPass(copy);
+    return true;
+}
+
+static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f)
+{
+    if (!r.scenery) {
+        SDL_GPUTransferBuffer *buffer = nullptr;
+        bool ok = upload_texture(r, cmd, r.scenery, buffer, f.temple->atlas,
+                                 ATLAS_SIDE, ATLAS_SIDE, ATLAS_SIDE);
+        if (buffer) SDL_ReleaseGPUTransferBuffer(r.device, buffer);
+        if (!ok) return false;
+    }
+    const PlayerPose &p = *f.player;
+    if (r.image == p.image) return true;
+    if (!upload_texture(r, cmd, r.actor, r.upload, f.pixels, MAX_SIDE, p.width, p.height)) return false;
     r.image = p.image;
     return true;
 }
@@ -144,25 +160,26 @@ static void practice(Painter &canvas, const Renderer &r, const Frame &f)
     auto xy = [&](float x, float y) { return canvas.xy({x,y}); };
     const float unit = 2.5f;
     const float foot = 590;
-    float x = 640 + float(f.view.x) * unit / 2;
+    float x = 640 + float(f.view.x - f.temple->camera_x) * unit / 2;
     float y = foot + float(f.view.y) * unit / 2;
-    canvas.wash({0,0},{1280,foot},0x071524ff,0x244158ff);
-    canvas.wash({0,foot},{1280,720},0x152e43ff,0x060e18ff);
-    for (int i = -8; i <= 8; ++i) {
-        float a = 640 + i*80.f;
-        canvas.line({a,0},{a,foot},0x9acfe419,1);
-        canvas.line({a,foot},{640+i*144.f,720},0x9acfe425,1);
-        canvas.line({a,foot-5},{a,foot+5},0x9acfe485,1);
+    auto &io = ImGui::GetPlatformIO();
+    list->AddCallback(io.DrawCallback_SetSamplerNearest, nullptr);
+    canvas.wash({0,0},{1280,720},0x171c24ff,0x35261dff);
+    list->PushTexture((ImTextureID)(intptr_t)r.scenery);
+    for (unsigned i = 0; i < f.temple->count; ++i) {
+        auto &quad = f.temple->quads[i];
+        list->PrimReserve(6,4);
+        auto base = list->_VtxCurrentIdx;
+        for (int index : {1,0,3,1,3,2}) list->PrimWriteIdx(ImDrawIdx(base + index));
+        for (auto &v : quad.p)
+            list->PrimWriteVtx(xy(640+unit*v.x,360+unit*v.y),
+                               {(v.u+.5f)/ATLAS_SIDE,(v.v+.5f)/ATLAS_SIDE},v.tint);
     }
-    for (int i = 0; i < 8; ++i)
-        canvas.line({0,foot-i*80.f},{1280,foot-i*80.f},0x9acfe419,1);
-    canvas.line({0,foot},{1280,foot},0x87c4e1a0,2);
+    list->PopTexture();
     list->AddEllipseFilled(xy(x,foot),{76*canvas.scale,8*canvas.scale},IM_COL32(0,0,0,124));
     float left = x - unit*p.dx;
     float top = y - unit*(116+p.dy);
     float u = float(p.width)/MAX_SIDE, v = float(p.height)/MAX_SIDE;
-    auto &io = ImGui::GetPlatformIO();
-    list->AddCallback(io.DrawCallback_SetSamplerNearest, nullptr);
     list->AddImage((ImTextureID)(intptr_t)r.actor, xy(left,top), xy(left+unit*p.width,top+unit*p.height),
                    {p.flipped ? u : 0, p.vertical ? v : 0}, {p.flipped ? 0 : u, p.vertical ? 0 : v});
     list->AddCallback(io.DrawCallback_SetSamplerLinear, nullptr);
@@ -201,7 +218,8 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
         ImGui::Text("Phase %u/%u   Wait %u", p.timer, p.period, p.wait);
         ImGui::Text("Stream 87 + %05X", p.cursor);
         ImGui::Text("X %6.1f   Y %6.1f", f.view.x, f.view.y);
-        ImGui::Text("Strike checks  %u", p.hits_tested);
+        ImGui::Text("Strikes %u   Wall %u", p.hits_tested, p.contacts);
+        ImGui::Text("Temple    %u quads", f.temple->count);
     }
     ImGui::TextColored(muted,"Trace  %08X", (unsigned)f.digest);
     ImGui::End();

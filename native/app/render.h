@@ -1,12 +1,13 @@
 #ifndef AURORA_RENDER_H
 #define AURORA_RENDER_H
 #include "simulation.h"
-#include "engine.h"
+#include "temple.h"
 
 /* Only presentation crosses this boundary. No device, backend or OS types. */
 typedef struct {
     View view;
     const PlayerPose *player;
+    const TempleView *temple;
     const uint32_t *pixels;
     uint64_t late, frames;
     uint32_t digest;

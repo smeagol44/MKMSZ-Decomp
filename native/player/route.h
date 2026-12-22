@@ -4,7 +4,7 @@
 
 /* Ticks are zero based. Each interval is half open. Values are host controls,
  * not a recorded game trace. Movement, poses and timing come from the engine. */
-enum { ROUTE_TICKS = 840 };
+enum { ROUTE_TICKS = 930 };
 static uint16_t route_at(unsigned tick)
 {
     static const struct { uint16_t start, end, buttons; } route[] = {
@@ -16,7 +16,8 @@ static uint16_t route_at(unsigned tick)
         {544,549,KEY_BLOCK}, {570,571,KEY_TURN}, {615,616,KEY_TURN},
         {640,641,KEY_HK|KEY_RIGHT}, {680,681,KEY_LK|KEY_RIGHT},
         {717,718,KEY_UP}, {721,722,KEY_HK}, {760,766,KEY_UP|KEY_LEFT},
-        {767,768,KEY_HP}, {800,806,KEY_UP|KEY_RIGHT}, {806,807,KEY_LK}
+        {767,768,KEY_HP}, {800,806,KEY_UP|KEY_RIGHT}, {806,807,KEY_LK},
+        {840,884,KEY_LEFT|KEY_RUN}, {884,894,KEY_LEFT|KEY_UP}
     };
     uint16_t word = 0;
     for (size_t i = 0; i < sizeof(route)/sizeof(route[0]); ++i)
