@@ -16,7 +16,7 @@ Read-only checks against private media. Nothing is written to the image.
   recognized, so the census is a lower bound.
 
 * ``strikes``: classify direct calls of the strike wrapper 8002BA04 by a1
-  (1 = query without contact, 0 = contact).
+  (1 = query, 0 = contact).
 
 Usage: python3 tools/sigma_engine.py ROM PS1_ZIP [--part rng|tables|engine|xref|strikes|all]
 """
@@ -631,7 +631,7 @@ def xref(rom, targets=FLAGS, regions=None):
 
 def strike_sites(rom, callee=0x8002BA04, regions=None):
     """Census of direct calls to the strike wrapper. a1 = 1 is a query
-    (no hit sound), 0 a contact request. Only immediates set in the delay
+    (effects can precede the mode test), 0 a contact request. Only immediates set in the delay
     slot or the four preceding instructions are recognized."""
     regions = regions if regions is not None else layout()[0]
     jal = 0x0C000000 | ((callee >> 2) & 0x3FFFFFF)

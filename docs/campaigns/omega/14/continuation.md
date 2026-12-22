@@ -9,8 +9,15 @@ and character source to Opus. Recheck open work before changing shared files.
 Intake manifest has 2,253 exact rows and 721,472 of 811,908 mapped bytes.
 90% needs 730,720 aligned bytes. No new credit at intake.
 
-Next, retain the full intake compiler report outside build and reproduce
-[the excluded strike trial](../13/omega13-collision.md#reproduction).
-Compare loop motion in both directions, then test ownership across the
-animation handoff. Check the [Omega handoff](../../../omega-handoff.md)
+The intake mixed report SHA-256 is
+`9ba0f33774f8a6fde876f1f6f3d4167fa0545863be8bbe5113450a816f3b4240`.
+The excluded strike trial reproduced at 9,512 bytes and 178 aligned edits.
+[All three AI queries](queries.md) now run through stock and trial.
+The kind-12 exception precedes the ordinary query return.
+
+Next, verify global 80059D6C. In the XII trial, put enemy bottom and
+right in a single eight-byte aligned pair, compare its members directly,
+drop the memory input and keep bottom live through the last test. This
+matched 644 bytes in isolation. Check both schedules and all target
+accesses before admission. Continue with actor pressure and loop motion. Check the [Omega handoff](../../../omega-handoff.md)
 for holds and the [tracker checklist](../../../tracker.md) before closing.
