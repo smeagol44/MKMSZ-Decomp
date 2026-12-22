@@ -1,0 +1,67 @@
+{
+ "format": "aurora-character/1",
+ "id": "example-frost",
+ "display_name": "Example Frost",
+ "sources": [
+  {
+   "id": "donor",
+   "platform": "n64",
+   "title": "synthetic test source",
+   "revision": "generated",
+   "size": 4096,
+   "sha256": "edc9983a5f8a590052203d12c58e8d367f7c694a8746b7b9ef87bcc8f5af9e9f"
+  }
+ ],
+ "resources": [
+  {
+   "id": "body",
+   "source": "donor",
+   "kind": "span",
+   "offset": 256,
+   "length": 1024,
+   "sha256": "583860e60cae1aad49d6cb0f5e604ade00da2d3cb4ae9b7b022ccf45c476d426",
+   "codec": "raw"
+  },
+  {
+   "id": "bolt",
+   "source": "donor",
+   "kind": "span",
+   "offset": 2048,
+   "length": 128,
+   "sha256": "485a94e53eba9717a5d8b7b4489cad92a752f1c5722e7dfd29dd164b7c438d11",
+   "codec": "raw"
+  }
+ ],
+ "moves": [
+  {
+   "id": "bolt-throw",
+   "input": "back,forward,low-punch",
+   "program": [
+    {
+     "op": "play_animation",
+     "slot": 35,
+     "loop": false
+    },
+    {
+     "op": "wait_ticks",
+     "ticks": 6
+    },
+    {
+     "op": "spawn_projectile",
+     "resource": "bolt",
+     "speed": 24,
+     "lifetime_ticks": 45
+    },
+    {
+     "op": "wait_until",
+     "event": "landed",
+     "timeout_ticks": 30
+    }
+   ]
+  }
+ ],
+ "targets": {
+  "n64-mkmszr": {},
+  "native": {}
+ }
+}
