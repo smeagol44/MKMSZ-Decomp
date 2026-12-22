@@ -123,8 +123,8 @@ at both pointer widths:
 | Game functions the core still needs | 7 | **0** |
 | Functions in the core | 110 | 193 |
 | Platform routines the core needs | 37 | 37 |
-| Functions that close once the platform and runtime are supplied | 1,327 | **2,246** |
-| Their bytes | 327,136 | 718,460 |
+| Functions that close once the platform and runtime are supplied | 1,327 | **2,255** |
+| Their bytes | 327,136 | 733,436 |
 | Unrecovered game functions that any C still reaches | 30 | 9 |
 
 The core grew because the new C is part of it. What closes with nothing
@@ -152,4 +152,16 @@ Closing means that every reference has a body. It is not a behavior test.
 
 ## Verification
 
-VERIFY
+| Check | Result |
+| --- | --- |
+| `make n64-check` against the Sigma III report | All three ROMs have SHA-256 `9c18254a…ffc6`. 2,276 of 2,276 match. All 2,255 earlier rows are unchanged |
+| `make target-access` | 49 units, 27 probes, every site counted |
+| Record probes | 48, 15 and 75 cases pass on stock instructions |
+| Unit tests by group | 478 run, 477 pass, 1 skipped because MinGW is not installed here |
+| `make quality` | 99 signature groups, as before. 59 object groups, up from 54 for the reason above |
+| `tools/dependency_core.py` | All 1,251 units compile under host profile v2. The full tree links at both widths |
+| Native tests without the SDL application | 7 of 7 pass |
+
+Not run: the game in a full-system emulator or on a console, and the native
+application window, whose SDL download is blocked here. Every probe uses
+supplied memory and supplied pool states.
