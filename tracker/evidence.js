@@ -214,11 +214,11 @@ function baseline() {
     `<p>The rebuilt EXE was substituted into the original track. Sector re-encoding preserved its filesystem. New disc authoring remains unverified.</p>
      <p>${source("ps1/README.md","EXE and track method")} · ${source("ps1/ghidra/README.md","Ghidra analysis")}</p>`;
 }
-const pc = `<p class="warn">Aurora I · synthetic application</p>
-  <p>Night Signal ran on Linux with Vulkan and Windows with D3D12. The same 22 inputs produced 90 ticks and trace a7755c63 across eight schedules. The simulation advances at 30 Hz.</p>
-  <p>The SDK 3 package ran in Steam Runtime 4. Physical Deck controls and display tests are pending. Frame submission timing cannot establish input-to-photon latency.</p>
-  <p>Delta VI and VII tested isolated engine contracts. Aurora adds audio clock, activation, event bounds and sample alignment checks. The shell contains no game media or native gameplay.</p>
-  <p>${source("docs/campaigns/aurora/aurora1.md","Aurora evidence")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
+const pc = `<p class="warn">Aurora II · Temple practice</p>
+  <p>The Linux player moves, jumps, guards and attacks in Temple using a local USA Rev. 0 image. The scene and fighter load in memory. Enemies, audio and full level play remain open.</p>
+  <p>The instruction comparison covers one route with shared floor and scheduling assumptions. Runtime entries are separate from the native readiness ladder.</p>
+  <p>Windows and Steam Runtime ran media-free window checks. The Windows player with local media, physical latency and Steam Deck controls still need device testing.</p>
+  <p>${source("docs/campaigns/aurora/aurora2.md","Execution report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;
 const midway = receipt ? receipt.midway.map(([name,status,body,path])=>

@@ -1,8 +1,81 @@
-# Aurora I · Night Signal
+# Absolute Zero · Aurora II
 
-Extract the entire directory. Linux and Steam Deck use `./aurora`. On
-Windows, run `aurora.exe` next to SDL3.dll with the Visual C++ x64 runtime installed. A Vulkan driver on Linux or
-D3D12/Vulkan on Windows is required. No console files are needed.
+## Play Temple practice
+
+Extract the whole archive into a writable, executable folder. Leave the
+SDL library next to the program. Use a Vulkan driver on Linux and D3D12
+or Vulkan on Windows. Windows also needs the x64 Visual C++ runtime.
+
+Supply your own clean, big-endian **USA Rev. 0** cartridge image (16 MiB).
+The program checks every byte against the revision digest before decoding
+and opens the file read-only. No ROM, textures or game media are included.
+
+* On Linux run `./aurora --rom "/path/to/MKMSZ.z64"`.
+* In Windows PowerShell run `.\aurora.exe --rom "D:\Games\MKMSZ.z64"`.
+  You can also drag the image onto the executable.
+* On Steam Deck extract the Steam Runtime build in Desktop Mode. Put
+  `MKMSZ.z64` beside `aurora` or specify the file with `--rom` and an
+  absolute path. Add the executable as a non-Steam game, set “Start In”
+  to its directory, choose a gamepad layout and leave Proton off.
+* A plain launch looks for **MKMSZ.z64** beside the executable. If
+  missing, Night Signal opens. Drop your image into that window to switch
+  to Temple. With command-line options always pass the image explicitly.
+
+Expect the blue fighter in a textured Temple room. This is one playable
+stretch of floor with two contact blocks. The level, enemies, damage,
+audio, pickups, specials, menus and saves are incomplete or absent.
+Normal attacks run their strike windows against an empty lane. The camera,
+depth order, sprite placement and lighting are approximations.
+
+| Temple action | Keyboard | Gamepad (Xbox labels) |
+|---|---|---|
+| Walk, crouch, jump | Arrows | Left stick or D-pad |
+| Directional jump | Up and a direction | Diagonal up |
+| Run | Left Shift and direction | LB and direction |
+| Turn around | C | Click right stick |
+| Guard | Space | RB |
+| High / low punch | A / Z | X / A |
+| High / low kick | S / X | Y / B |
+| Show or hide diagnostics | F1 | Start |
+| Cycle cap, interpolation, fullscreen | F2, F3, F11 | Use keyboard |
+| Quit | Escape | Back / View |
+
+Try walking both ways, turning, running left into the wall and jumping
+against it. Watch the X position stop and the wall count increase. Crouch
+and try each attack, then try an attack just after takeoff. The action,
+stream cursor, strike count and image should change. Check that releasing
+the controls, disconnecting the pad or switching focus clears held input.
+Check for missing surfaces, incorrect facing, animation hangs and clipping.
+On Deck check both modes, scaling, suspend and resume.
+
+## Check the recovered engine
+
+Substitute your own path and use `.\aurora.exe` in PowerShell.
+
+```sh
+./aurora --rom "/path/to/MKMSZ.z64" --verify
+./aurora --rom "/path/to/MKMSZ.z64" --replay --fps 60
+./aurora --rom "/path/to/MKMSZ.z64" --replay --fps 144 --no-overlay
+```
+
+The first command checks the input route, animation, collision and draw
+lists without opening a window. The second and third play 31 seconds of
+scripted input and close. Let them finish. Each should exit successfully
+and print the following final line. Scene projection calls vary with the
+presentation rate. The trace covers simulation state, not GPU pixels.
+
+```text
+resident=110 decoded=289 ticks=930 digest=f33831c0 strike_checks=72 contacts=10
+```
+
+On failure, send the OS, GPU and driver, refresh rate and limiter, input
+device, build name, command (omit private paths), observed action/tick and
+final console lines. Do not attach game data or screenshots. Capture and
+CSV logging are available only in the separate media-free mode.
+
+## Night Signal · Aurora I device test
+
+Launch without an image using `./aurora --fps 120` or `.\aurora.exe --fps 120`.
 
 | Action | Keyboard | SDL gamepad |
 |---|---|---|
