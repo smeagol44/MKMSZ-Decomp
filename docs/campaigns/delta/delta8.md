@@ -59,8 +59,9 @@ levels must not be added together.
    neighbors. Function sections remove that effect, which is why they are the
    headline link metric (§5).
 9. **The tracker now carries a same-method native readiness series** for
-   Omega XIII, Atlas I, Omega XIV and Aurora I (§6), and Aurora II has
-   concrete, ranked acceptance criteria (§8).
+   Omega XIII, Atlas I, Omega XIV and Aurora I (§6). Ranked priorities and
+   **proposed** Aurora II acceptance criteria await the owner's approval (§7,
+   §8). Nothing in them is adopted by this report.
 
 ## Reproduce
 
@@ -333,8 +334,9 @@ Function sections link all of them.
 `tracker/records/native-readiness.tsv` holds one row per merged tree and
 method, written only by `native_readiness.py --at`. Generator 1.3 reads it as
 the optional `native_readiness` field and shows a "Native readiness" panel.
-The [maintenance contract](../../tracker.md) asks for a row whenever a
-campaign changes what compiles, links or is verified.
+The [maintenance contract](../../tracker.md) now notes a proposal, pending the
+owner's approval, to add a row whenever a campaign changes what compiles,
+links or is verified.
 
 | Milestone | Units | Host profile | Link-closed units | Function sections | Verified -m32 / -m64 | Core units |
 |---|---:|---:|---:|---:|---:|---:|
@@ -347,16 +349,20 @@ The verified level comes from each tree's own fixtures: none at Omega XIII,
 Delta VI's five units by Atlas I, Delta VII's by Omega XIV and Aurora I's audio
 units last. Unit counts change at Atlas I because it regrouped 78 functions.
 
-## 7. Priorities
+## 7. Proposed priorities
 
-Ranked by measured impact on the core, then by cost:
+Proposed for the owner's decision, ranked by measured impact on the core,
+then by cost. Closing the whole core is a long-term goal. It is not a
+prerequisite for Aurora II or for a first native gameplay slice, which can
+start from code that already links.
+
 
 1. **Host platform layer (Aurora).** Map the 28 core routines onto the Aurora I
    shell: a cooperative scheduler for messages, threads, timers and the
    context switch on the 30 Hz tick; SDL input for controller queries; file
    storage for the Controller Pak; presentation events for VI; the renderer
    and audio boundaries for RSP tasks and the audio frequency. Exact gain: 37
-   units now, and required for the core.
+   units now, and needed before the core can close.
 2. **Declaration agreement (Aurora with matching review).** Ten symbols, all
    resolvable by review. Required for any combined link.
 3. **Target data image (Aurora).** A loader that resolves the 602 data symbols
@@ -370,10 +376,13 @@ Ranked by measured impact on the core, then by cost:
 6. **64-bit layout (Aurora, later).** Decide the host assertion policy using
    §4, then apply the address model to one `Controller` field family.
 
-## 8. Aurora II acceptance criteria
+## 8. Proposed Aurora II acceptance criteria
 
-Aurora II is the first campaign that runs production code inside the native
-build. It is done when every item has evidence and Mark has reviewed it.
+**Proposed, pending the owner's approval of an Aurora II brief.** The owner
+may change any count or item, or drop it. If approved, Aurora II would be the
+first campaign that runs production code inside the native build, and it
+would be done when every adopted item has evidence and Mark has reviewed it.
+None of these items makes the whole dependency core a prerequisite.
 
 **Preserved**
 
@@ -405,8 +414,9 @@ build. It is done when every item has evidence and Mark has reviewed it.
 
 **Platform and data**
 
-7. A written mapping of the 28 core libultra and context routines to shell
-   services, with host contract tests for message queue blocking and
+7. A written mapping of the libultra and context routines that the chosen
+   library reaches to shell services, with a plan for the rest of the 28 core
+   routines, and host contract tests for message queue blocking and
    non-blocking semantics, timers and time on the 30 Hz tick, and controller
    queries driven by the Aurora I input script.
 8. A data-image interface that resolves target data symbols by scope and
