@@ -1,0 +1,153 @@
+scope	n64	name	bytes	subsystem	kind	ps1	ps1_bytes	callers	sites	aligned
+global	800008D4	func_800008D4	8	Unclassified	replaced	8009FD34	16	9	14	14
+global	800008DC	func_800008DC	8	Unclassified	replaced	8009FD44	16	9	14	13
+global	80000A48	display_wait_for_swap_idle	40	Display scheduling	replaced	8009C6F8	108	10	10	10
+global	80000F3C	display_set_frame_callback	16	Display scheduling	replaced	80094858	52	1	1	1
+global	800019F0	pad_read_mapped_buttons	380	Controller input	unpaired	-	-	1	1	0
+global	80001F0C	pad_cancel_pulses	128	Controller input	unpaired	-	-	3	3	0
+global	80001F8C	pad_schedule_pulses	272	Controller input	unpaired	-	-	16	20	1
+global	8000339C	decode_image_type2	140	Embedded images	replaced	80021140	444	1	1	1
+global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212FC	636	1	1	1
+global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	1	1	0
+global	8000E000	func_8000E000	108	Unclassified	replaced	8002B4E8	172	9	11	10
+global	80017F68	func_80017F68	8	Unclassified	replaced	80021710	104	2	2	2
+global	80017F70	func_80017F70	8	Unclassified	unpaired	-	-	1	1	0
+global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	1	1	1
+global	80019228	scene_emit_model_quads	2556	Scene geometry	unpaired	-	-	1	1	0
+global	8001B53C	draw_submit_display_list	32	Display scheduling	replaced	80026CB8	60	1	1	1
+global	8001B55C	draw_initialize_display	32	Display scheduling	replaced	80086524	44	1	1	1
+global	8001B57C	draw_stage_gradient	940	Rendering	unpaired	-	-	1	1	0
+global	8001B928	draw_begin_frame	752	Draw queue	replaced	80027668	124	14	53	48
+global	8001BC4C	queue_texture_frame	76	Texture and palette	replaced	80027718	164	3	7	6
+global	8001BF70	init_texture_8bpp	232	Texture and palette	replaced	80027D30	736	6	6	6
+global	8001C058	install_texture_8bpp	84	Texture and palette	replaced	80028010	312	1	1	1
+global	8001C0AC	reserve_texture_8bpp	100	Texture and palette	replaced	80028148	256	1	1	1
+global	8001C1FC	install_texture_4bpp	84	Texture and palette	replaced	80028528	376	1	1	1
+global	8001C250	reserve_texture_4bpp	100	Texture and palette	replaced	800286A0	328	1	1	1
+global	8001C2B4	texture_acquire	368	Texture and palette	replaced	800287E8	836	41	51	50
+global	8001C424	texture_release	196	Texture and palette	replaced	80028B2C	256	69	72	72
+global	8001C4E8	palette_cache_reset	64	Texture and palette	replaced	80028C2C	84	3	3	3
+global	8001C6D0	palette_upload	332	Texture and palette	replaced	80028E64	772	21	35	34
+global	8001C81C	palette_new	124	Texture and palette	replaced	80029168	432	5	5	5
+global	8001C898	palette_free	56	Texture and palette	replaced	80029318	84	5	6	6
+global	8001C8D0	release_transient_image_slots	188	Texture and palette	replaced	8002936C	356	8	8	8
+global	8001CA38	reset_image_arena	40	Texture and palette	replaced	80029594	460	1	1	1
+global	8001CA60	func_8001CA60	8	Unclassified	replaced	80029760	108	2	2	2
+global	8001D1BC	glyph_draw_fixed_text	564	Glyph rendering	replaced	80029CC4	660	7	60	60
+global	8001D3F0	func_8001D3F0	132	Glyph rendering	replaced	80029F58	604	1	2	2
+global	8001D474	func_8001D474	172	Glyph rendering	replaced	8002A1B4	656	1	1	1
+global	8001D520	glyph_draw_at_cursor	460	Glyph rendering	replaced	8002A444	524	5	7	6
+global	8001D7F0	drain_image_uploads	680	Texture and palette	replaced	80026F94	1748	1	1	1
+global	8001EAE4	draw_submit_by_texture	212	Draw queue	unpaired	-	-	1	1	0
+global	8001EBB8	draw_prepend_node	104	Draw queue	unpaired	-	-	1	1	0
+global	8002018C	draw_peek_node	16	Draw queue	unpaired	-	-	2	2	0
+global	8002019C	draw_brighten_quad_rgb	304	Draw queue	unpaired	-	-	2	2	0
+global	800240F0	draw_clear_palette_first_color	24	Draw queue	unpaired	-	-	1	1	0
+global	80024108	set_texture_render_mode	48	Texture and palette	unpaired	-	-	1	1	0
+global	80024508	func_80024508	20	Scene geometry	unpaired	-	-	1	1	0
+global	80024754	transform_rotate_words	292	Transform math	replaced	8003414C	992	7	7	6
+global	80034A20	fighter_is_low	200	Player state	replaced	80047550	120	10	11	11
+global	80035D34	func_80035D34	516	Stage setup	replaced	80048844	552	5	5	5
+global	80037A24	camera_shake_process	604	Camera effects	replaced	8005395C	372	2	2	2
+global	8003C2A0	pad_check_card_flag_clear	72	Controller input	replaced	8009057C	276	1	1	1
+global	8003C2E8	save_read_buffer	324	Save storage	replaced	80090690	504	1	1	1
+global	8003C42C	save_write_buffer	416	Save storage	replaced	80090888	624	1	1	1
+global	8003C5CC	pad_probe_accessory	268	Controller input	unpaired	-	-	6	8	0
+global	80064930	func_80064930	8	Unclassified	replaced	80082D78	2728	11	14	13
+global	80064AA4	func_80064AA4	8	Unclassified	replaced	80083B8C	96	4	7	7
+global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	1	3	3
+global	80065D64	raw_file_load	148	File packages	replaced	800861D4	336	33	188	145
+global	80066360	arena_cold_init	48	Arena	replaced	80026CF4	672	1	1	1
+global	80067C34	func_80067C34	156	Stage encounters	replaced	80087C18	96	10	11	11
+global	80067CD0	func_80067CD0	72	Stage encounters	replaced	80087C78	32	35	51	51
+global	80069F5C	func_80069F5C	332	Unclassified	replaced	80089B6C	260	1	2	2
+global	8006A0A8	func_8006A0A8	332	Unclassified	replaced	80089C70	260	1	1	1
+global	8006A1F4	func_8006A1F4	352	Unclassified	replaced	80089D74	276	1	1	1
+global	8006E15C	func_8006E15C	388	Unclassified	replaced	8008E150	348	2	2	2
+global	8006E578	func_8006E578	348	Unclassified	replaced	8008E4B4	268	1	1	1
+global	8006E6D4	func_8006E6D4	344	Unclassified	replaced	8008E5C0	264	1	1	1
+global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	20	20	12
+global	8007077C	func_8007077C	8	Unclassified	replaced	800945E4	328	2	2	2
+global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	1	1	0
+global	800707DC	func_800707DC	8	Frame scheduling	replaced	8009BDEC	20	1	2	2
+global	800707EC	func_800707EC	8	Unclassified	replaced	8009BDD8	20	7	12	12
+global	800707FC	func_800707FC	8	Unclassified	replaced	8009BD24	40	2	6	6
+global	80070804	view_set_focal_length	36	Transform math	unpaired	-	-	1	1	0
+global	80070828	vector_normalize_q12_short	268	Transform math	replaced	80099F44	20	2	2	2
+global	80070934	vector_normalize_q12_word	244	Transform math	replaced	80099F58	44	3	9	8
+global	80070A28	transform_multiply_rotation	264	Transform math	replaced	8009A158	268	1	1	1
+global	80070C44	transform_rotation_xyz	324	Transform math	replaced	8009A678	652	3	11	8
+global	80070D88	transform_rotation_yxz	324	Transform math	replaced	8009A908	652	13	13	13
+global	80070ECC	transform_current_point	260	Transform math	replaced	8009A648	40	4	35	28
+global	80070FD0	view_project_packed_point	184	Transform math	unpaired	-	-	1	1	0
+global	80071088	transform_install_translation	104	Transform math	replaced	8009A478	32	14	18	14
+global	800710F0	transform_install_rotation	256	Transform math	replaced	8009A418	48	15	21	17
+global	800712E4	angle_sine_q12	88	Transform math	replaced	80099754	60	3	3	3
+global	8007133C	angle_sine_q12_alt	88	Transform math	replaced	80099A6C	312	2	5	5
+global	80071394	angle_from_q12_slope	84	Transform math	replaced	80099CC4	212	1	2	2
+global	80071440	angle_cosine_q12_alt	88	Transform math	replaced	80099820	160	3	3	3
+global	80071498	sqrt_unsigned_via_float	100	Transform math	replaced	80099E28	132	5	10	10
+global	80073CEC	draw_ui_texture	244	Inventory display	replaced	8004A920	552	16	178	172
+global	80073DE0	draw_ui_texture_with_handle	148	Inventory display	replaced	8004AB48	396	1	12	12
+global	800743A8	draw_inventory_row_blue	376	Inventory display	replaced	8004B1F4	288	1	1	1
+global	80074520	draw_inventory_row_green	376	Inventory display	replaced	8004B314	288	1	1	1
+global	80074698	draw_power_selection	360	Inventory display	replaced	8004B434	276	1	1	1
+global	80074800	draw_inventory_mana_bar	488	Inventory display	replaced	8004B548	516	1	1	1
+global	800749E8	draw_inventory_health_bar	936	Inventory display	replaced	8004B74C	836	1	1	1
+global	800750F0	draw_power_strip	560	Experience	replaced	8004BDAC	448	1	1	1
+global	800762BC	func_800762BC	8	Unclassified	replaced	8004D1E4	108	2	2	1
+global	80077A28	func_80077A28	400	Unclassified	replaced	8004EB18	432	2	4	4
+global	80077BB8	func_80077BB8	400	Unclassified	replaced	8004ECC8	432	1	2	1
+global	8007816C	func_8007816C	1364	Unclassified	replaced	8004F278	1632	1	1	1
+global	8007AD84	func_8007AD84	148	Unclassified	replaced	80090BCC	272	2	2	1
+global	8007B690	func_8007B690	1144	Unclassified	replaced	80050E94	336	1	1	1
+global	8007DD64	wess_system_ready	36	Audio	unpaired	-	-	1	1	0
+global	8007DDAC	wess_has_event	116	Audio	replaced	800AA7E4	112	3	3	2
+global	8007F5E4	wess_apply_global_stop	492	Audio	unpaired	-	-	1	1	0
+global	8007FADC	wess_apply_sfx_level	480	Audio	replaced	800A2674	20	1	1	1
+global	8007FCBC	wess_queue_music_level	60	Audio	unpaired	-	-	12	17	0
+global	8007FD28	wess_apply_music_level	476	Audio	unpaired	-	-	1	1	0
+global	8007FF14	wess_set_pan_mode	16	Audio	unpaired	-	-	3	3	0
+global	8007FF30	wess_resume_track	80	Audio	replaced	800A2DFC	76	2	2	1
+global	8007FF80	wess_pause_track	80	Audio	replaced	800A2E48	64	2	2	2
+global	8007FFD0	wess_queue_event_pause	200	Audio	unpaired	-	-	1	1	1
+global	800802A4	wess_queue_event_resume	184	Audio	unpaired	-	-	1	1	1
+global	800804F4	wess_queue_global_pause	184	Audio	unpaired	-	-	1	1	1
+global	800807D4	wess_queue_global_resume	168	Audio	unpaired	-	-	2	2	2
+global	80080A88	wess_play_tagged_event_with_params	84	Audio	replaced	800A350C	76	30	38	38
+global	80080D40	wess_queue_tag_update	76	Audio	replaced	800A37A0	388	22	36	36
+global	80083BFC	func_80083BFC	8	Audio	replaced	800A3CD8	32	1	1	1
+global	80083C20	wess_disable_playback	12	Audio	replaced	800A3D10	16	2	2	2
+global	80083CBC	wess_tick_rate	8	Audio	unpaired	-	-	1	1	0
+global	80083CC4	wess_compute_track_step	116	Audio	replaced	800A3E54	164	1	1	1
+global	80083D38	wess_tick_service	132	Audio	unpaired	800A40A8	172	1	1	1
+global	80083DBC	wess_set_timer_flag	24	Audio	unpaired	800A40A8	172	1	1	1
+global	80083DD4	wess_clear_timer_flag	12	Audio	replaced	800A4180	148	1	1	1
+global	80083DEC	wess_open_rom_stream	20	Audio	replaced	800A4214	48	1	1	1
+global	80083E9C	wess_close_stream_stub	8	Audio	replaced	800A42C0	40	1	1	1
+global	800845D0	wess_append_opcode	88	Audio	unpaired	-	-	1	1	0
+global	80084628	wess_append_payload	172	Audio	unpaired	-	-	1	1	0
+global	800846D4	wess_read_payload	68	Audio	replaced	8009FD74	12	2	2	1
+global	80084860	wess_decode_delta	84	Audio	unpaired	-	-	1	1	0
+global	80086344	wess_start_voice	836	Audio	replaced	800A5F00	1712	1	1	1
+global	8008789C	wess_release_voice	200	Audio	unpaired	800A7C88	172	1	1	1
+global	80087AD8	wess_select_voice	572	Audio	replaced	800A7D34	560	1	1	1
+global	80087FA0	wess_report_event_error	56	Audio	unpaired	-	-	1	1	0
+global	80088CC0	-	32	Unclassified	unpaired	-	-	1	1	0
+global	80088CE0	-	32	Unclassified	unpaired	-	-	1	1	1
+global	80088D2C	synth_detach	48	Audio	unpaired	-	-	1	1	0
+global	8008B220	pad_begin_read	176	Controller input	replaced	800960FC	640	1	1	1
+global	8008CB60	pad_open_pak	432	Controller input	unpaired	-	-	1	1	0
+global	8008CD10	osPfsRepairId	436	Nintendo 64 SDK	replaced	80096EFC	364	1	1	1
+global	8008D2F0	pad_prepare_pulses	1044	Controller input	unpaired	-	-	1	1	0
+global	8008E880	-	88	Unclassified	replaced	8009F35C	2140	3	4	2
+global	8008E910	-	12	Unclassified	replaced	8009FE30	56	1	2	1
+global	8008E920	-	96	Unclassified	replaced	80098090	32	1	1	1
+global	8008E980	-	176	Unclassified	unpaired	-	-	8	8	0
+global	8008EA30	-	116	Unclassified	unpaired	-	-	8	8	0
+global	8008EB50	-	160	Unclassified	unpaired	-	-	1	2	0
+global	8008F320	osSendMesg	304	Nintendo 64 SDK	unpaired	-	-	1	1	0
+global	800980A0	-	168	Unclassified	replaced	80093F3C	152	2	2	2
+overlay_bridge	802ED530	bridge_reset_pickups	36	Stage pickups	unpaired	-	-	1	1	0
+overlay_bridge	802F1538	func_802F1538	300	Unclassified, stage overlay	replaced	80135A30	764	1	2	2
+overlay_wind	802F5290	func_802F5290	676	Unclassified, stage overlay	replaced	8013AC98	1880	1	1	1

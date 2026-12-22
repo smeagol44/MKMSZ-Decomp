@@ -88,11 +88,11 @@ post-merge baseline for future additions. Use [the probe catalog](../tools/trace
 and [report index](README.md) to translate old commands. Review #155
 accepted XII's access sites individually. Continue reviewing every new site.
 
-[Prism I](campaigns/prism/prism1.md) and [II](campaigns/prism/prism2.md) established
-shared arithmetic and tables. Waits scale with retraces, movement does
-not. Check timing claims on each platform. [Cadence](campaigns/prism/prism2-runtime.md)
-still needs independent PS1 and console observations. Prism II's emulator
-permission was campaign-specific.
+**PS1 as a second view.** Look a routine up in `ps1/prism3/correspondences.tsv`.
+[Prism III](campaigns/prism/prism3.md) pairs every unmatched game routine and
+lists the platform interface. Waits scale with retraces, movement does
+not. [Cadence](campaigns/prism/prism2-runtime.md) still lacks PS1 and console
+observations. Ask before any emulator run.
 
 **First check after XIV.** Reproduce the [excluded collision trial](campaigns/omega/14/omega14-collision.md#reproduce)
 and keep its raw diff beside the private loop and allocator dumps.

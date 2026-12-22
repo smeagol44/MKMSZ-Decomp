@@ -12,7 +12,7 @@ priorities further down stay open and keep their rules.
 | 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks, then the [proposed Aurora II brief](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria), pending the owner's approval | Delta IV, VI, VII, [VIII](campaigns/delta/delta8.md) |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
-| 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
+| 5 | **PS1, selective** | Use the [platform interface](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
 ### Native readiness after Delta VIII
 
