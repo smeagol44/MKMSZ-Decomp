@@ -7,7 +7,7 @@ extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
 extern void queue_texture_frame(byte *);
 extern void index_texture_frames(struct Img **);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void wess_stop_tag(int);
 
 void func_8006C0D0(void)
@@ -32,13 +32,13 @@ void func_8006C0D0(void)
     }
     while (field_802C1900->z) controller_wait(2);
     sound.trigger.flags = 0;
-    sfx_play_tagged(0x12F, 0x31, func_80065200(field_802C1900->x), &sound.trigger);
+    sfx_play_tagged(0x12F, 0x31, sfx_pan_at_fixed_x(field_802C1900->x), &sound.trigger);
     while (field_8009A8DC && *(short *)&field_800C11DC->field654) {
         for (i = 0; i < 3; i++) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(2);
         }
-        sound.trigger.pan = func_80065200(field_802C1900->x);
+        sound.trigger.pan = sfx_pan_at_fixed_x(field_802C1900->x);
         wess_queue_tag_update(0x31, &sound);
     }
     wess_stop_tag(0x31);

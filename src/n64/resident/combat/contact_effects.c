@@ -5,7 +5,7 @@
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int random_spread(int);
 extern void fighter_land_knockdown(void), func_800579D4(void);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void reaction_preamble(int, int, int, int);
@@ -16,7 +16,7 @@ static inline void create_contact_effect(Actor *source)
 {
     /* A zero actor requests a new group. */
     CURRENT->actor = 0;
-    gameplay_sfx_wrapper(0x145, 0, func_80065200(source->x));
+    gameplay_sfx_wrapper(0x145, 0, sfx_pan_at_fixed_x(source->x));
     effect_create_actor(3, pickup_resources + 0x42D0,
         (u32)source->x + ((source->render & 0x10) ? -0x1E00 : 0x1E00),
         CURRENT->args[7] - 0xA800, 0, 0);

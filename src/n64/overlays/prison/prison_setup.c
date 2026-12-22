@@ -14,11 +14,11 @@ typedef struct {
     int arg[3];
 } ControllerArgs;
 
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern int *field_802C1790, field_8009A630;
 extern short field_802C1140, field_800EEB7C, g_stage_selector, field_8009A8CC;
 extern byte field_800C2458[], field_801AE580[];
-extern Trigger *scene_trigger, *field_802E729C;
+extern Trigger *scene_trigger, *scene_blocks;
 extern Pickup prison_records[];
 extern u16 field_802F26D0[];
 extern byte field_802F2460[], field_802F2510[], field_802F24B8[], field_802F2568[], field_802F25C0[];
@@ -57,7 +57,7 @@ void prison_setup_stage_processes(void)
         p[i] = value;
     /* Keep the last positive-count region in argument 6. */
     for (i = 0; i < field_8009A630; i++)
-        if (field_80111FF8[i].count > 0)
+        if (scene_objects[i].count > 0)
             g_current_controller->args[6] = i;
 
     field_800C2458[31] = 0;
@@ -76,7 +76,7 @@ void prison_setup_stage_processes(void)
         START_PASSAGE(0xE1, 17, 4);
         field_800C2458[10] = 0;
         scene_trigger[2].active = 0;
-        field_80111FF8[14].z += 218U;
+        scene_objects[14].z += 218U;
         /* The selector is read again after the clone. */
         if (g_stage_selector == 2)
             field_802C1140 = 2;
@@ -84,15 +84,15 @@ void prison_setup_stage_processes(void)
     if (g_stage_selector == 3) {
         START_PASSAGE(0x4C, 18, 6);
         field_802C1140 = 4;
-        field_802E729C[17].x -= 101U;
+        scene_blocks[17].x -= 101U;
         scene_trigger[5].active = 1;
     }
     if (g_stage_selector == 4) {
-        field_802E729C[17].x -= 101U;
+        scene_blocks[17].x -= 101U;
         scene_trigger[5].active = 1;
         field_800C2458[18] = 0;
         scene_trigger[6].active = 0;
-        field_80111FF8[76].z += 218U;
+        scene_objects[76].z += 218U;
         field_802C1140 = 8;
     }
     if (g_stage_selector == 5) {

@@ -18,8 +18,8 @@ typedef struct {
     byte pad[0x6F4];
     int word[10];
 } ControllerArgs;
-extern Block *field_80111FF8;
-extern Trigger *field_802E729C;
+extern Block *scene_objects;
+extern Trigger *scene_blocks;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
 extern int field_800C11A0;
@@ -32,12 +32,12 @@ extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_80035578(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern void func_8005AA00(void);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 extern int scene_advance_from_source(int, int);
 
 #define DIST(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
-#define REC field_80111FF8[id]
-#define TRIG field_802E729C[k]
+#define REC scene_objects[id]
+#define TRIG scene_blocks[k]
 #define ARG(i) (((ControllerArgs *)g_current_controller)->word[i])
 #define OVERLAPS(a)                                                                           \
     (REC.field30 - 0x32 <= (a->y >> 8) &&                                                     \
@@ -87,7 +87,7 @@ void func_802EEF04(void)
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (INSIDE(c->actor)) {
-                    gameplay_sfx_wrapper(0x1A, 0, func_800650EC(REC.field2C));
+                    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.field2C));
                     ARG(5) = 9;
                     ARG(4) = c->actor->z;
                     ARG(0) = actor_left_fixed(c->actor);
@@ -109,7 +109,7 @@ void func_802EEF04(void)
             g_player_controller->action != 0x509) {
             if (INSIDE(player_actor)) {
                 int sum, half;
-                gameplay_sfx_wrapper(0x1A, 0, func_800650EC(REC.field2C));
+                gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.field2C));
                 player_actor->flags |= 0x8020;
                 ARG(5) = 0x12;
                 field_802C0FF0 = 6;
@@ -153,7 +153,7 @@ void func_802EEF04(void)
         }
         if (r == 0x10 && DIST(REC.field2C, player_actor->x >> 8) < 1000) {
             field_800C2458[k] = 1;
-            gameplay_sfx_wrapper(0x114, 0, func_800650EC(REC.field2C));
+            gameplay_sfx_wrapper(0x114, 0, sfx_pan_at_world_x(REC.field2C));
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
             controller_clone_alloc(0x15, camera_shake_unit_amplitude);

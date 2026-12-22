@@ -1,5 +1,5 @@
 #include "actors.h"
-extern void func_80064C18(int id, int b, int c);
+extern void sfx_play_panned(int id, int b, int c);
 extern short *field_800A3054[];
 extern short field_800A2E9C[];
 extern short field_800A2E70[];
@@ -18,5 +18,5 @@ void func_80064B00(int idx, int b, int c, int kind)
             if (D_8009A910 == 4) tbl = field_800A2E18;
         }
     }
-    if (tbl[idx] != 0) func_80064C18(tbl[idx], b, c);
+    if (tbl[idx] != 0) sfx_play_panned(tbl[idx], b, c);
 }

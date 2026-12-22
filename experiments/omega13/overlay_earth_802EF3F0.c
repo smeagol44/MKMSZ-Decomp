@@ -18,30 +18,30 @@ extern int palette_new(byte *, short, short), texture_acquire(short, short);
 extern void palette_release(short), texture_release(int);
 extern void earth_oscillate_slot6_velocity(void), player_process(void);
 extern void earth_wait_to_enable_trigger_9(void), camera_shake_single_tick(void);
-extern void func_80064C18(int, int, int), wess_stop_tag(int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int), wess_stop_tag(int);
+extern signed char sfx_pan_at_world_x(int);
 extern int earth_check_boss_lift_contact(void), earth_player_near_lift_y(void);
 
 extern int field_80111E0C;
 
 #define WINDOW (*(TriggerWindow *)((u32)mode - 0x10))
 #define SELF g_current_controller
-#define LIFT field_80111FF8[0xDD]
+#define LIFT scene_objects[0xDD]
 #define SHIFT(delta) { \
-    field_80111FF8[0xDE].y += delta; \
-    field_80111FF8[0xDF].y += delta; \
-    field_80111FF8[0xE0].y += delta; \
+    scene_objects[0xDE].y += delta; \
+    scene_objects[0xDF].y += delta; \
+    scene_objects[0xE0].y += delta; \
     LIFT.y += delta; \
-    field_800C2568[11].field4 += delta; \
-    field_802E729C[46].y += delta; \
-    field_802E729C[33].y += delta; \
-    field_802E729C[47].y += delta; \
+    scene_floors[11].y += delta; \
+    scene_blocks[46].y += delta; \
+    scene_blocks[33].y += delta; \
+    scene_blocks[47].y += delta; \
 }
 #define SHAKE(ticks) { \
     SELF->args[6] = one; \
     SELF->args[7] = ticks; \
     controller_clone_alloc(0x15, camera_shake_single_tick); \
-    func_80064C18(0xBB, 0, func_800650EC(LIFT.x)); \
+    sfx_play_panned(0xBB, 0, sfx_pan_at_world_x(LIFT.x)); \
 }
 #define RESTORE() { \
     field_8009A8E4 = 0x9400; \
@@ -68,13 +68,13 @@ void func_802EF3F0(void)
     register int *mode __asm__("$19");
 
     D_800C114E = 0xDD;
-    field_802E729C[46].y += 8;
-    field_802E729C[46].height -= 8;
-    field_802E729C[33].y += 8;
-    field_802E729C[33].height -= 8;
-    field_802E729C[33].width -= 76;
-    field_802E729C[47].y += 8;
-    field_802E729C[47].height -= 8;
+    scene_blocks[46].y += 8;
+    scene_blocks[46].height -= 8;
+    scene_blocks[33].y += 8;
+    scene_blocks[33].height -= 8;
+    scene_blocks[33].width -= 76;
+    scene_blocks[47].y += 8;
+    scene_blocks[47].height -= 8;
     /* Direct allocation bypasses cache. The later release is cached. */
     palette = palette_new(pickup_resources + 0x116C, 256, 0);
     texture = texture_acquire(22, 23);
@@ -126,7 +126,7 @@ void func_802EF3F0(void)
             view_scale = 0x480;
         }
         delta = 16;
-        func_80064C18(0xC1, 11, func_800650EC(LIFT.x));
+        sfx_play_panned(0xC1, 11, sfx_pan_at_world_x(LIFT.x));
         while (LIFT.y < field_802F5E28) {
             if (LIFT.y + delta > field_802F5E28)
                 delta = field_802F5E28 - LIFT.y;

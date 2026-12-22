@@ -1,20 +1,18 @@
 #include "action_calls.h"
 #include "damage.h"
 #include "trigger_switch.h"
+#include "fire.h"
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
-extern byte field_802F18C0[];
-extern short field_802F18C2, field_802F18CE, field_802F16E4[][3];
-extern short fire_802F18C4, fire_802F18C6[4];
 extern int random_uniform(unsigned int);
 extern void reaction_knockdown(void), reaction_thaw(void), pickup_action(void);
-extern void func_800627B0(int, int, int, int, int);
-extern void func_80064C18(int, int, int);
+extern void effect_burst_pair_in_box(int, int, int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern Trigger *scene_trigger;
 
 /* Individual volatile words reproduce the separate stack stores and
  * reloads. Shift to whole units after both fixed-point bounds calls. */
-#define ACTOR_BOX(a) do { \
+#define ACTOR_BOX(a) { \
     box_left = (a)->x - 0x1800; \
     box_right = (a)->x + 0x1800; \
     box_top = actor_top_fixed(a) - (a)->fieldD8 * 512; \
@@ -23,49 +21,49 @@ extern Trigger *scene_trigger;
     box_right >>= 8; \
     box_top >>= 8; \
     bottom = box_bottom; \
-    enabled = *(short *)field_802F18C0; \
+    enabled = fire_flame_cycle_enabled; \
     box_bottom = bottom >> 8; \
-} while (0)
+}
 
-#define CENTER scene_trigger[field_802F16E4[field_802F18CE][1]]
-#define CENTER_BOX() do { \
+#define CENTER scene_trigger[fire_flame_rows[fire_flame_row][1]]
+#define CENTER_BOX() { \
     zone_left = CENTER.x - 128; \
     zone_right = CENTER.x + 128; \
     zone_top = CENTER.y - 192; \
     zone_bottom = CENTER.y + 192; \
-} while (0)
+}
 
-#define JET(i) scene_trigger[fire_802F18C6[i]]
-#define JET_BOX(i) do { \
+#define JET(i) scene_trigger[fire_jet_triggers[i]]
+#define JET_BOX(i) { \
     zone_left = JET(i).x - 40; \
     zone_right = JET(i).x + 40; \
     zone_top = JET(i).y - 192; \
     zone_bottom = JET(i).y; \
-} while (0)
+}
 
 #define TOUCHING(c) (box_right >= zone_left && box_left <= zone_right && \
                      box_bottom >= zone_top && box_top <= zone_bottom && (c)->field654)
-#define BURST(n) func_800627B0((box_left + 16) * 256, (box_right - 16) * 256, \
+#define BURST(n) effect_burst_pair_in_box((box_left + 16) * 256, (box_right - 16) * 256, \
                                (box_top + 16) * 256, (box_bottom - 16) * 256, n)
-#define PLAYER_BURST(n) do { \
+#define PLAYER_BURST(n) { \
     BURST(n); \
-    func_80064C18(0x146 + random_uniform(3), 0, 64); \
-} while (0)
-#define PLAYER_EXIT() do { \
+    sfx_play_panned(0x146 + random_uniform(3), 0, 64); \
+}
+#define PLAYER_EXIT() { \
     install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action); \
     controller_wait(1000); \
-} while (0)
-#define PLAYER_JET(i) do { \
-    if (field_802F18C2 & (1 << (i))) { \
+}
+#define PLAYER_JET(i) { \
+    if (fire_active_jets & (1 << (i))) { \
         JET_BOX(i); \
         if (TOUCHING(g_player_controller)) { \
             if (!(++hits & 7)) \
                 PLAYER_BURST(4); \
-            if ((u16)controller_apply_damage(g_player_controller, &jetDamage) == fatal) \
+            if ((u16)controller_apply_damage(g_player_controller, &jetDamage) == 0x8000) \
                 PLAYER_EXIT(); \
         } \
     } \
-} while (0)
+}
 
 void fire_scan_player_jets(void)
 {
@@ -77,7 +75,6 @@ void fire_scan_player_jets(void)
 
     /* First hit increments incoming s0. Preserve it across all waits. */
     register unsigned hits __asm__("$16");
-    register int fatal __asm__("$17") = 0x8000;
 
     /* 8002E1FC may change either value. Never reset per iteration. */
     centerDamage = 14;
@@ -88,7 +85,7 @@ void fire_scan_player_jets(void)
         if (enabled) {
             CENTER_BOX();
             if (TOUCHING(g_player_controller)) {
-                if ((u16)controller_apply_damage(g_player_controller, &centerDamage) == fatal) {
+                if ((u16)controller_apply_damage(g_player_controller, &centerDamage) == 0x8000) {
                     PLAYER_EXIT();
                 } else {
                     controller_wait(8);
@@ -96,14 +93,14 @@ void fire_scan_player_jets(void)
                     right = box_right;
                     top = box_top;
                     bottomEdge = box_bottom;
-                    func_800627B0((left + 16) * 256, (right - 16) * 256,
+                    effect_burst_pair_in_box((left + 16) * 256, (right - 16) * 256,
                                   (top + 16) * 256, (bottomEdge - 16) * 256, 12);
-                    func_80064C18(0x146 + random_uniform(3), 0, 64);
+                    sfx_play_panned(0x146 + random_uniform(3), 0, 64);
                 }
                 controller_wait(10);
             }
         }
-        if (fire_802F18C4 && field_802F18C2) {
+        if (fire_jet_count && fire_active_jets) {
             PLAYER_JET(0);
             PLAYER_JET(1);
             PLAYER_JET(2);
@@ -113,8 +110,8 @@ void fire_scan_player_jets(void)
     }
 }
 
-#define OTHER_JET(i) do { \
-    if (field_802F18C2 & (1 << (i))) { \
+#define OTHER_JET(i) { \
+    if (fire_active_jets & (1 << (i))) { \
         JET_BOX(i); \
         if (TOUCHING(other)) { \
             if (!(++hits & 7)) \
@@ -124,7 +121,7 @@ void fire_scan_player_jets(void)
             controller_apply_damage(other, &jetDamage); \
         } \
     } \
-} while (0)
+}
 
 void fire_scan_opponent_jets(void)
 {
@@ -155,12 +152,12 @@ void fire_scan_opponent_jets(void)
                     right = box_right;
                     top = box_top;
                     bottomEdge = box_bottom;
-                    func_800627B0((left + 16) * 256, (right - 16) * 256,
+                    effect_burst_pair_in_box((left + 16) * 256, (right - 16) * 256,
                                   (top + 16) * 256, (bottomEdge - 16) * 256, 12);
                     controller_wait(160);
                 }
             }
-            if (fire_802F18C4 && field_802F18C2) {
+            if (fire_jet_count && fire_active_jets) {
                 OTHER_JET(0);
                 OTHER_JET(1);
                 OTHER_JET(2);

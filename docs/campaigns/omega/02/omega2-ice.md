@@ -274,7 +274,7 @@ respectively. The subtraction at 8004B3C4 is described above.
 
 After each two-tick wait a fall beyond the lower limit plus 10000 hex
 clears 800A5FA0 and calls [80035D34](../../../../src/n64/resident/unclassified/8003/life_transition.c) with 1.
-Like the [Fire scan](../../../../src/n64/overlays/fire/fire_omega_802ee34c.c), this process restores
+Like the [Fire scan](../../../../src/n64/overlays/fire/fire_scan.c), this process restores
 the window before traversing the list. Bridge uses inclusive XY bounds
 without a Z check. The upper two bits of the low halfword select
 the stub, a skip, [802ED888](../../../../src/n64/overlays/bridge/bridge_event.c) or

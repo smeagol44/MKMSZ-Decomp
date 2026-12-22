@@ -23,7 +23,7 @@ extern int field_802E82AC;
 extern void func_8000D080(void);
 extern void func_80017F78(int a, int b, int c);
 extern void draw_begin_frame(void);
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
 extern void func_800707EC(void *);
@@ -93,7 +93,7 @@ void func_8000D940(void)
     field_802E82AC = 0;
     g_player_controller = 0;
     player_actor = 0;
-    func_800649F8();
+    sfx_stop_all();
     field_8009A91C = 0;
     field_8009A9D0 = 1;
     field_800C255A = 1;

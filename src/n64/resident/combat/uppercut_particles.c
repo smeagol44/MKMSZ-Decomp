@@ -6,8 +6,8 @@ extern byte field_800B1808[];
 extern short field_800C11B2;
 extern int field_802C0FF0;
 extern void run_particle_emitter(void), launch_uppercut_bursts(void), func_80056420(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void wess_stop_tag(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_upload(byte *, int, short, short);
@@ -52,19 +52,19 @@ void func_80056780(void)
     g_current_controller->arg0 = (int)&field_800A1458;
     controller_clone_alloc(0x15, run_particle_emitter);
     controller_wait(2);
-    func_80064C18(0x46, 3, func_80065200(actor->x));
+    sfx_play_panned(0x46, 3, sfx_pan_at_fixed_x(actor->x));
     controller_wait(300);
     field_800A1458.threshold = 0;
     wess_stop_tag(3);
     if (stage_id == 0) {
-        func_80064C18(0x40, 0, 0x3F);
+        sfx_play_panned(0x40, 0, 0x3F);
         overlay_target_802ECEEC();
     } else {
         overlay_target_802EFD98();
     }
     actor->layer = field_802C0FF0 - 1;
     animation_play_phase(6);
-    func_80064C18(0x10, 0, func_80064FA4());
+    sfx_play_panned(0x10, 0, func_80064FA4());
     if (stage_id == 0)
         field_800C11B2 = 0;
     g_current_controller->arg0 = actor->x + (actor->render & 0x10 ? -0xD6C0u : 0xD6C0u);

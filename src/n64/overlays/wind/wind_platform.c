@@ -14,16 +14,16 @@ typedef struct {
     short index, arg;
 } RegionPair;
 
-extern WindRegion *field_80111FF8;
+extern WindRegion *scene_objects;
 extern RegionPair field_802F5F24[], field_802F5F38[], field_802F5F4C[], field_802F5F60[];
 extern RegionPair field_802F5F74[], field_802F5F88[], field_802F5F9C[], field_802F5FB0[];
 extern RegionPair field_802F5FC4[], field_802F5FD8[];
 extern int random_spread(int limit);
 extern int scene_advance_frame(int id);
 extern int scene_advance_from_source(int id, int other);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 
-#define REGION(j) field_80111FF8[pairs[j].index]
+#define REGION(j) scene_objects[pairs[j].index]
 #define SHAKE_REGIONS()                                                        \
     for (j = 0; pairs[j].index != -1; j++) {                                   \
         REGION(j).x = REGION(j).base_x + random_spread(2);                    \
@@ -62,10 +62,10 @@ void func_802EFEC8(void)
         REGION(j).base_y = REGION(j).y;
         REGION(j).base_z = REGION(j).z;
     }
-    func_80064C18(0x69, 0, 0x40);
+    sfx_play_panned(0x69, 0, 0x40);
     for (j = 0; pairs[j].index != -1; j++)
         REGION(j).field44 = 1;
-    func_80064C18(0x6A, 0, 0x40);
+    sfx_play_panned(0x6A, 0, 0x40);
     if (g_current_controller->args[6] == 0) {
         for (i = 0; (int)i < 30; i++) {
             SHAKE_REGIONS()
@@ -75,23 +75,23 @@ void func_802EFEC8(void)
         i = 1;
         if (platform == 14) {
             do {
-                if ((player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field10 - 32) {
+                if ((player_actor->x >> 8) < scene_floors[14].x + scene_floors[14].left - 32) {
                     trigger->active = 1;
                     controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
-            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[14].field0 + field_800C2568[14].field18 + 32);
+            } while ((int)i++ < 30 || (player_actor->x >> 8) < scene_floors[14].x + scene_floors[14].right + 32);
             field_802C0FA8[1].active = 0;
         } else {
             do {
-                if ((player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field10 - 32) {
+                if ((player_actor->x >> 8) < scene_floors[42].x + scene_floors[42].left - 32) {
                     trigger->active = 1;
                     controller_exit_current();
                 }
                 SHAKE_REGIONS()
                 controller_wait(4);
-            } while ((int)i++ < 30 || (player_actor->x >> 8) < field_800C2568[42].field0 + field_800C2568[42].field18 + 32);
+            } while ((int)i++ < 30 || (player_actor->x >> 8) < scene_floors[42].x + scene_floors[42].right + 32);
         }
     } else {
         for (i = 0; (int)i < 30; i++) {
@@ -99,13 +99,13 @@ void func_802EFEC8(void)
             controller_wait(4);
         }
     }
-    func_80064C18(0x6B, 0, 0x40);
+    sfx_play_panned(0x6B, 0, 0x40);
     step = 0;
     if (g_current_controller->args[6] == 0) {
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
                 scene_advance_frame(pairs[j].index);
-            field_800C2568[platform].field4 += step;
+            scene_floors[platform].y += step;
             step += 42;
             controller_wait(2);
         }
@@ -113,12 +113,12 @@ void func_802EFEC8(void)
         for (i = 0; (int)i < 43; i++) {
             for (j = 0; pairs[j].index != -1; j++)
                 scene_advance_from_source(pairs[j].index, pairs[j].arg);
-            field_800C2568[platform].field4 += step;
+            scene_floors[platform].y += step;
             step += 42;
             controller_wait(2);
         }
     }
-    func_80064C18(0x6B, 0, 0x40);
+    sfx_play_panned(0x6B, 0, 0x40);
     step = 16;
     for (i = 0; (int)i < 45; i++) {
         for (j = 0; pairs[j].index != -1; j++)

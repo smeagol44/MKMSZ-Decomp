@@ -7,7 +7,7 @@ extern int player_read_jump_direction(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int), player_directional_jump_tick(void);
 extern byte field_8009F988[], field_800B1318[];
 extern Trigger *scene_trigger;
-extern byte *field_800C2568;
+extern byte *scene_floors;
 extern signed char field_801AE581, field_801AE589;
 extern short field_801AE728;
 extern u16 g_stage_selector;
@@ -65,7 +65,7 @@ void temple_run_trigger_13_action(void)
                 player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
             }
             if (*g_player_controller->input & 0x2000) {
-                floor_table = field_800C2568;
+                floor_table = scene_floors;
                 *(int *)((byte *)scene_trigger + TRIGGER_ACTIVE_OFFSET(22)) = 0;
                 *(int *)((byte *)scene_trigger + TRIGGER_ACTIVE_OFFSET(27)) = 0;
                 field_801AE589 = 1;

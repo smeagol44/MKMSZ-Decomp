@@ -9,8 +9,8 @@ extern int field_800BF358;
 extern int field_802C1928;
 extern Actor *field_802C19C8;
 extern int func_800343E8(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 extern void func_802F053C(void);
 extern void func_802F059C(void);
@@ -30,8 +30,8 @@ void func_802F18E0(void)
         step = -0x83A;
 
     sound = random_permille(500) == 0x8000 ? 3 : 4;
-    func_80064C18(sound, 0, func_80065200(field_802C19C8->x));
-    func_80064C18(0x220, 0, func_80065200(field_802C19C8->x));
+    sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C19C8->x));
+    sfx_play_panned(0x220, 0, sfx_pan_at_fixed_x(field_802C19C8->x));
     func_80067CD0((byte *)bridge_802F2214, 7);
     field_801AE460->frame = 0;
     stream = (u32 *)g_current_controller->stream;

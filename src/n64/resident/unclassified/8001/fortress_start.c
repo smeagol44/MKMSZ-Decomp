@@ -31,7 +31,7 @@ extern byte *field_80291C10, *pickup_resources, *field_80111EA8, *field_802E82B4
 extern byte *field_801AE714, *field_802C1BFC, *field_800C271C, *field_802E7DC4, *field_802E83E4;
 extern byte *field_800C255C, *field_800C25B8, *field_802C19C0;
 extern u32 field_802E822C;
-extern Bounds *field_80111FF8, *field_8011152C;
+extern Bounds *scene_objects, *field_8011152C;
 extern byte field_800BF28C[], field_802C1B60[], field_800B182C[], field_800B1808[], field_8009A8AC[];
 extern byte field_802C1A00[], field_802E82A0[], field_800B33A8[], field_800B3C88[];
 extern byte *field_800C11E4;
@@ -154,7 +154,7 @@ void func_8001205C(void)
         LOAD(0x44, first);
         LOAD(0x45, field_802E82B4);
         LOAD(0x48, second);
-        scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+        scene_link_tables(first, second, &scene_objects, field_800BF28C, field_802C1B60);
         switch (g_stage_selector) {
         case 2:
             if (field_802E6E54 & 1) goto common;
@@ -178,7 +178,7 @@ common:
         LOAD(0x6B, first);
         LOAD(0x6C, field_802E82B4);
         LOAD(0x6F, second);
-        scene_link_tables(first, second, &field_80111FF8, field_800BF28C, field_802C1B60);
+        scene_link_tables(first, second, &scene_objects, field_800BF28C, field_802C1B60);
     }
 
     draw_begin_frame();
@@ -194,7 +194,7 @@ common:
     field_802C0DA0->render = 0x80;
     field_802C0DA0->field8E = 1;
     field_802C0DA0->base = field_802E6E40;
-    field_802C0DA0->bounds = field_80111FF8;
+    field_802C0DA0->bounds = scene_objects;
     func_8002EC78();
     if (ENCOUNTER)
         player_actor->render ^= 0x10;

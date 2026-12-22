@@ -69,7 +69,7 @@ void water_scan_scene_triggers(void)
             int min_x = D_800BF2E0;
             int max_x = D_801AE43C;
             int min_y = field_800C11FC;
-            int max_y = field_802909EC;
+            int max_y = stage_lower_bound;
             /* Load the four bounds before either previous value. */
             __asm__("" : : : "memory");
             previousX = WINDOW.x_mode;

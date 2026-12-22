@@ -2,7 +2,7 @@
 #include "floor_search.h"
 #include "action_calls.h"
 
-extern FloorSearchRow *field_800C2568;
+extern FloorSearchRow *scene_floors;
 extern u16 field_800A1028[];
 extern int random_uniform(unsigned int n);
 extern void shinnok_hover_step(int *speed, int target, int count);
@@ -27,7 +27,7 @@ void shinnok_decide(void)
 
     /* The lookup can return -1. In that case the load still takes
      * place, at the target address 0xB4 bytes before the floor table. */
-    floor = TARGET_AT(u32, field_800C2568, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
+    floor = TARGET_AT(u32, scene_floors, (u32)floor * sizeof(FloorSearchRow) + 4) << 8;
     target = (u32)floor - 0x400;
 
     action_begin(actor);

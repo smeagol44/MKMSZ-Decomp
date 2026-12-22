@@ -28,9 +28,9 @@ extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630;
 extern int field_8009FBF0;
 extern byte field_800A43EC[];
-extern int field_800C2564;
+extern int fire_boss_route;
 extern int field_800EEC1C;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern byte *field_80291C10;
 extern int *field_802C1790;
 extern byte field_802C1870[];
@@ -39,7 +39,7 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern void func_80036964(void);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern void func_80064AA4(int, int);
 extern void func_80064AD4(int, u32);
 extern void func_80065C38(void);
@@ -129,7 +129,7 @@ void func_80065668(void)
         raw_file_load(0x3C, pickup_resources);
         RESET_FLAGS();
         for (i = 0; i < field_8009A630; i++) {
-            if (field_80111FF8[i].field3A > 0) {
+            if (scene_objects[i].field3A > 0) {
                 g_current_controller->args[6] = i;
                 controller_clone_alloc(0x15, scene_play_frames_loop);
             }
@@ -159,11 +159,11 @@ void func_80065668(void)
         controller_clone_alloc(0x15, func_802EE34C);
         controller_clone_alloc(0x15, func_80065C38);
     }
-    func_800649F8();
+    sfx_stop_all();
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
     wess_play_tagged_event_with_params(0x22E, 1, (int)field_802C1870);
-    field_800C2564 = 1;
+    fire_boss_route = 1;
     g_current_controller->arg0 = (int)field_800A43EC;
     controller_clone_alloc(0x15, func_802EDCE0);
 }

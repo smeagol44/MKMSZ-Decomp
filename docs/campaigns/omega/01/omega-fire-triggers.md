@@ -20,5 +20,5 @@ reference to the delay word or tail, checked with the helpers from
 `tools/workpkg.py`. The entire 888-byte unit was compared.
 
 ```sh
-python3 tools/workbench.py check overlay_fire 802EE34C 802EE6C4 src/n64/overlays/fire/fire_omega_802ee34c.c --dir build/check-802EE34C
+python3 tools/workbench.py check overlay_fire 802EE34C 802EE6C4 src/n64/overlays/fire/fire_scan.c --dir build/check-802EE34C
 ```

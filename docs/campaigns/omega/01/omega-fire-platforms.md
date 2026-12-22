@@ -35,5 +35,5 @@ have no visible references under the helpers in `tools/workpkg.py`.
 Compared the entire function including the detached return.
 
 ```sh
-python3 tools/workbench.py check overlay_fire 802EDA64 802EDCE0 src/n64/overlays/fire/fire_omega_802eda64.c --dir build/check-802EDA64
+python3 tools/workbench.py check overlay_fire 802EDA64 802EDCE0 src/n64/overlays/fire/fire_bobbing.c --dir build/check-802EDA64
 ```

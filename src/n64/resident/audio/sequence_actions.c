@@ -89,7 +89,7 @@ void func_80057AD0(void)
 }
 
 void func_800649D8(int id) { wess_stop_sequence(id); }
-void func_800649F8(void) { wess_stop_all(); }
+void sfx_stop_all(void) { wess_stop_all(); }
 
 /* All six direct callers compare the forwarded result with 3.
  * Call sites: global 80035E08 / 8006D20C, water 802EEE2C,

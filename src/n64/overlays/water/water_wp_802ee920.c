@@ -19,9 +19,9 @@ typedef struct {
 
 extern void controller_wait(int ticks);
 extern int point_outside_view(int x, int y, int z);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern Floor *D_800C2568;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern byte *D_802E729C;
 extern short D_802F2948[];
 
@@ -45,7 +45,7 @@ void func_802EE920(void) {
 
     offset = 0;
     step = 4;
-    func_80064C18(0xE4, 0, 0);
+    sfx_play_panned(0xE4, 0, 0);
     unused[0] = -0x90;
     for (;;) {
         dy = 0x28;
@@ -76,7 +76,7 @@ void func_802EE920(void) {
             CI(0x700) = 9;
             CI(0x70C) = 0x14;
         }
-        regions = field_80111FF8;
+        regions = scene_objects;
         stage = D_802E729C;
         f2 = D_800C2568;
         i0 = D_802F2948[0];

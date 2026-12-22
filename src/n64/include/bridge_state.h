@@ -1,6 +1,6 @@
 #include "event_region.h"
 
-/* D_802E729C is the Bridge linker alias for field_802E729C. */
+/* D_802E729C is the Bridge linker alias for scene_blocks. */
 typedef struct {
     unsigned char pad0[0x13C];
     int field13C;

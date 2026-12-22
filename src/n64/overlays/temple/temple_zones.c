@@ -96,14 +96,14 @@ void temple_scan_scene_triggers(void)
                 if (ZONE.flags & 0x200) {
                     field_80111E24 = 1;
                     field_80111E1C = field_80111E20 =
-                        ((u32)field_800C2568[ZONE.field1C].field4 << 8) - field_8009A8E4 - 0x1200;
+                        ((u32)scene_floors[ZONE.field1C].y << 8) - field_8009A8E4 - 0x1200;
                 } else if (ZONE.flags & 0x100) {
                     trigger_set_window_min_x(i);
                     if (old_right)
                         field_80111E08 = 0;
                     left = 1;
                     if (i == 3)
-                        field_80111E20 = ((u32)field_800C2568[4].field4 << 8) - field_8009A8E4 - 0x1200;
+                        field_80111E20 = ((u32)scene_floors[4].y << 8) - field_8009A8E4 - 0x1200;
                 } else if (ZONE.flags & 0x400) {
                     trigger_set_window_max_x(i);
                     right = 1;

@@ -21,7 +21,7 @@ extern struct {
 extern int sfx_descriptor_status(int);
 extern int random_uniform(unsigned int);
 extern void func_8004FD64(void), reaction_knockdown(void);
-extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
+extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern void func_80067CD0(byte *, int);
 extern void pickup_action(void);
 extern void bridge_802F0D08(void), bridge_802F0DF8(void);
@@ -70,7 +70,7 @@ void func_8006D204(void)
     int shift;
 
     if (sfx_descriptor_status(0x211) != 3)
-        func_80064C18(0x211, 0, 0);
+        sfx_play_panned(0x211, 0, 0);
     bridge_802F1E40.field0[0] = -190;
     bridge_802F1E40.field0[1] = 90;
     bridge_802F1E40.field0[2] = 0;
@@ -136,9 +136,9 @@ void func_8006EB8C(void)
         }
         if (!(tick++ & 1)) {
             if (!(pulse++ & 1))
-                func_80064C18(0x216, 0, 0);
+                sfx_play_panned(0x216, 0, 0);
             if (!(pulse & 3))
-                func_80064C18(random_uniform(3) + 0x218, 0, 0);
+                sfx_play_panned(random_uniform(3) + 0x218, 0, 0);
             field_802C1010 = 1;
             controller_clone_alloc(0x15, func_8006D004);
         }

@@ -9,7 +9,7 @@ extern byte *field_802E829C;
 extern short D_800C114E, D_800C25A2;
 extern byte field_802C1193[];
 extern int func_800343E8(void), overlay_target_802EF288(void);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
 extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
 extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
@@ -67,7 +67,7 @@ void func_80067DF0(void)
                 controller_clone_alloc(0x15, camera_shake_unit_amplitude);
                 D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
                 D_802C1188.trigger.control15 = 1;
-                sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+                sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
                 if (frame == 24)
                     g_current_controller->args[6] = 6;
                 else
@@ -76,8 +76,8 @@ void func_80067DF0(void)
                 g_current_controller->actor = field_802C1900;
             }
             if ((u32)(frame - 25) >= 6 && (u32)(frame - 55) >= 6) {
-                if (ABS(((field_802C1900->x + step) >> 8) - field_80111FF8[D_800C114E].x) < 166 &&
-                    field_80111FF8[D_800C114E].y >
+                if (ABS(((field_802C1900->x + step) >> 8) - scene_objects[D_800C114E].x) < 166 &&
+                    scene_objects[D_800C114E].y >
                     ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
                     if (random_permille(500) == 0x8000) {
                         func_80069164();
@@ -119,7 +119,7 @@ void func_80067DF0(void)
             controller_clone_alloc(0x15, camera_shake_unit_amplitude);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             field_802C1193[0] = 1;
-            sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+            sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
             g_current_controller->args[6] = 11;
             controller_clone_alloc(0x15, func_8006BCD0);
             g_current_controller->actor = field_802C1900;

@@ -220,7 +220,7 @@ contracts](../../tasks/task13.md) are unchanged.
   texture group, three moving records, eighteen other Fire launches
   and seven resident launches add 32. File 38 contains ten frames in
   one slot. File 3A contains 56 walls, 36 floors and three moving
-  records. [Setup](../../../../src/n64/overlays/fire/fire_omega_802ece30.c) and [the parser](../../../../src/n64/resident/render/scene_parser.c)
+  records. [Setup](../../../../src/n64/overlays/fire/fire_setup.c) and [the parser](../../../../src/n64/resident/render/scene_parser.c)
   give the count on both fresh and reused banks. The loader exits,
   leaving at most 34.
 * Newest runs first. The seven resident children do not clone before
@@ -286,7 +286,7 @@ sites. These constraints belong only to the two excluded trials.
 ```sh
 python3 tools/run_trace.py fire_geometry "$ROM"
 python3 tools/run_trace.py geometry_sound "$ROM"
-python3 tools/trial.py "$ROM" fire_omega_802ece30 fire_camera fire_event fire \
+python3 tools/trial.py "$ROM" fire_setup fire_camera fire_event fire \
     geometry_height geometry_motion segment_wp_8003abf8 segment_wp_80065428 debug_opponent \
     stage_start stage_dispatch controller rising_strike
 python3 tools/register_constraints.py

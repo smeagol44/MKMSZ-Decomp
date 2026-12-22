@@ -9,7 +9,7 @@ extern int *field_802C1790;
 extern int field_8009FC54, field_802F19E8;
 extern short field_800C11B2, field_802C1A8C, field_8009FBE8, g_stage_selector;
 extern byte field_800C2458[], field_801AE580[], *pickup_resources;
-extern Trigger *scene_trigger, *field_802E729C;
+extern Trigger *scene_trigger, *scene_blocks;
 extern struct Pickup temple_records[];
 extern void launch_texture_groups(int), func_800366B4(void);
 extern int palette_acquire(byte *, short, short);
@@ -61,9 +61,9 @@ void temple_setup_stage_processes(void)
             field_801AE720[i].value = 0;
     if (g_stage_selector == 5) {
         scene_trigger[0].flags &= ~0x80;
-        field_802E729C[16].y -= 870U;
-        field_80111FF8[296].y -= 870U;
-        field_80111FF8[330].y -= 870U;
+        scene_blocks[16].y -= 870U;
+        scene_objects[296].y -= 870U;
+        scene_objects[330].y -= 870U;
         controller_clone_alloc(0x15, temple_watch_exit_triggers);
     }
 

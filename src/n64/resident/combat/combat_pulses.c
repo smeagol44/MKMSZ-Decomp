@@ -9,7 +9,7 @@ extern void animation_skip_phase(void);
 extern void player_react_to_pulse(void);
 extern void func_8004611C(void);
 extern void func_8004621C(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
 void enemy_pulse_attack(void)
@@ -22,7 +22,7 @@ void enemy_pulse_attack(void)
     action_begin(actor);
     animation_select_stream(1, 8);
     animation_play_phase(4);
-    func_80064C18(0x1C9, 0, func_80064FA4());
+    sfx_play_panned(0x1C9, 0, func_80064FA4());
     do {
         if (++pulse == 4) {
             controller_clone_alloc(0x800, func_8004621C);

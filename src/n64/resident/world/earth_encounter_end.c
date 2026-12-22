@@ -18,8 +18,8 @@ extern byte *field_801AE470, *field_802E829C;
 extern Actor *field_802C1900;
 extern int field_802E7270;
 extern void func_8000D8DC(void), camera_shake_single_tick(void);
-extern void func_80064AA4(int, int), func_80064ABC(int), func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void func_80064AA4(int, int), func_80064ABC(int), sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067C34(void), func_80067CD0(byte *, int), func_8006D388(void);
 extern int wess_event_status(int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
@@ -41,8 +41,8 @@ void finish_earth_encounter(void)
     actor_set_input_map(player_actor, (int)field_8009F988);
     field_800C11CC->action = 0x503;
     field_800BF308 = 1;
-    func_80064C18(0x14, 0, func_80065200(field_802C1900->x));
-    func_80064C18(0xAE, 6, func_80065200(field_802C1900->x));
+    sfx_play_panned(0x14, 0, sfx_pan_at_fixed_x(field_802C1900->x));
+    sfx_play_panned(0xAE, 6, sfx_pan_at_fixed_x(field_802C1900->x));
     func_80067CD0(field_802E829C, 20);
     field_8009FBE8 = 1;
     field_8010BCA0->frame = 0;
@@ -72,11 +72,11 @@ void finish_earth_encounter(void)
             controller_clone_alloc(0x15, camera_shake_single_tick);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             D_802C1188.trigger.control15 = 1;
-            sfx_play_tagged(0xBB, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+            sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             /* The second write uses the same message byte via a direct address. */
             field_802C1193[0] = 1;
-            sfx_play_tagged(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+            sfx_play_tagged(0xBA, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
             g_current_controller->args[6] = frame;
             g_current_controller->actor = field_802C1900;
         }

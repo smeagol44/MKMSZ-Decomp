@@ -1,6 +1,6 @@
 #include "floor_search.h"
 #include "action_calls.h"
-extern FloorSearchRow *field_800C2568;
+extern FloorSearchRow *scene_floors;
 extern int D_802909E8, D_802C0FF4, D_800C244C, D_802E8224, D_802909F0;
 extern void model_run_xz_quads(void), model_run_xy_quads(void);
 
@@ -19,7 +19,7 @@ void model_request_floor_and_xy_quads(int red, int green, int blue, int radius, 
         D_802E8224 = 6;
         D_802909F0 = 0x18;
         g_current_controller->arg0 = x;
-        g_current_controller->records = (struct Pickup *)((u32)field_800C2568[idx].y << 8);
+        g_current_controller->records = (struct Pickup *)((u32)scene_floors[idx].y << 8);
         g_current_controller->args[0] = z;
         g_current_controller->args[2] = red;
         g_current_controller->args[3] = green;

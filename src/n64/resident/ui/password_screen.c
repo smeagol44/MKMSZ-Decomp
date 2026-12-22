@@ -25,7 +25,7 @@ extern void func_8000D260(void);
 extern void func_8000E000(short mode);
 extern void func_80017F70(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern int func_80075488(char *s, int i, int d);
 extern void func_80076088(void);
@@ -66,11 +66,11 @@ void func_8007550C(Controller *self)
         BACKDROP();
         if (!confirm) {
             if (PRESSED(1)) {
-                func_80064C18(0x1FD, 0, 0x3F);
+                sfx_play_panned(0x1FD, 0, 0x3F);
                 return;
             }
             if (PRESSED(0x4000)) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 saved = cursor;
                 cursor = 6;
                 confirm = 1;
@@ -78,36 +78,36 @@ void func_8007550C(Controller *self)
             /* Independent of the confirmation edge above. A simultaneous
              * character change can still reach code[6] on this frame. */
             if (PRESSED(0x8000)) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 if (cursor > 0)
                     cursor--;
                 else
                     cursor = 5;
             } else if (PRESSED(0x2000)) {
                 if (cursor < 5) {
-                    func_80064C18(0x1FC, 0, 0x3F);
+                    sfx_play_panned(0x1FC, 0, 0x3F);
                     cursor++;
                 } else {
                     cursor = 0;
                 }
             } else if (PRESSED(0x10)) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 code[cursor] = func_80075488(code, cursor, -1);
             } else if (PRESSED(0x40)) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 code[cursor] = func_80075488(code, cursor, 1);
             }
         } else {
             if (PRESSED(1)) {
-                func_80064C18(0x1FD, 0, 0x3F);
+                sfx_play_panned(0x1FD, 0, 0x3F);
                 return;
             }
             if (PRESSED(0x1000)) {
-                func_80064C18(0x1FC, 0, 0x3F);
+                sfx_play_panned(0x1FC, 0, 0x3F);
                 cursor = saved;
                 confirm = 0;
             } else if (PRESSED(2)) {
-                func_80064C18(0x1FD, 0, 0x3F);
+                sfx_play_panned(0x1FD, 0, 0x3F);
                 break;
             }
         }
@@ -179,7 +179,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('G', 'T', 'T', 'B', 'H', 'R')) {
         field_800A5FAA = 1000;
-        func_80064C18(0x142, 0, 0x3F);
+        sfx_play_panned(0x142, 0, 0x3F);
     }
     if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
         wess_stop_all();
@@ -189,7 +189,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('T', 'D', 'F', 'C', 'L', 'T')) {
         D_8009F740 = 1;
-        func_80064C18(0x63, 0, 0x3F);
+        sfx_play_panned(0x63, 0, 0x3F);
     }
     if (CODE('N', 'X', 'C', 'V', 'S', 'Z')) {
         int slot;
@@ -197,7 +197,7 @@ void func_8007550C(Controller *self)
         /* This changes the default template for subsequent loads. */
         for (slot = 9; slot >= 0; slot--)
             g_default_inventory_template[slot] = item;
-        func_80064C18(0x142, 0, 0x3F);
+        sfx_play_panned(0x142, 0, 0x3F);
     }
     if (CODE('Z', 'C', 'H', 'R', 'R', 'Y')) {
         if (difficulty < 2) {

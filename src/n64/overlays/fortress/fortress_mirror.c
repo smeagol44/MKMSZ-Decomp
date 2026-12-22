@@ -11,7 +11,7 @@ extern byte field_8009F988[], field_8009F9E8[];
 extern void run_particle_emitter(void), func_802EE968(void), pickup_action(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void effect_create_actor(int, byte *, int, int, int, int);
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 
 /* A failed request leaves +6E0 zero. Both calls still read and write
  * the render halfword, then read X before restoring the resource base. */
@@ -23,7 +23,7 @@ extern signed char func_80065200(int);
     TARGET_AT(u16, g_current_controller->actor, 0x8C) &= ~0x1000; \
     sound_x = TARGET_AT(int, g_current_controller->actor, 0x2C); \
     pickup_resources = saved; \
-    gameplay_sfx_wrapper(0x1E9, 0, func_80065200(sound_x)); \
+    gameplay_sfx_wrapper(0x1E9, 0, sfx_pan_at_fixed_x(sound_x)); \
 }
 
 void fortress_run_mirrored_effects(void)

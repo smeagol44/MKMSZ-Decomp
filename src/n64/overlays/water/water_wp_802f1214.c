@@ -6,7 +6,7 @@ typedef struct {
     short field38;
     byte pad3A[0xE];
 } Region;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern int D_802F297C;
 extern short D_802F2954[];
 
@@ -19,9 +19,9 @@ void func_802F1214(void)
     for (;;) {
         if (D_802F297C != prev) {
             if (D_802F297C) {
-                for (j = 0; list[j] >= 0; j++) field_80111FF8[list[j]].field38 = 3;
+                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].field38 = 3;
             } else {
-                for (j = 0; list[j] >= 0; j++) field_80111FF8[list[j]].field38 = 14;
+                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].field38 = 14;
             }
             prev = D_802F297C;
         }

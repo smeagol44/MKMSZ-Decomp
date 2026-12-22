@@ -12,28 +12,18 @@ extern int field_802F2E88, water_max_heights[3];
 extern int point_outside_view(int, int, int);
 extern int func_802F2818(Actor *, int *);
 extern short g_stage_selector;
-extern Trigger *scene_trigger, *field_802E729C;
+extern Trigger *scene_trigger, *scene_blocks;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern int wess_event_status(int);
 extern Transform view_matrix;
 
-/* The platform branch reads the signed horizontal offsets of a 0xB8
- * floor row and writes the position of a separate 0x3C collision box. */
-typedef struct {
-    int x, y, z;
-    byte padC[4];
-    short left;
-    byte pad12[6];
-    short right;
-    byte pad1A[0x9E];
-} WaterFloor;
-typedef char check_water_floor[sizeof(WaterFloor) == sizeof(RecordB8) ? 1 : -1];
-
+/* The platform branch reads the signed horizontal offsets of a floor
+ * and writes the position of a separate 0x3C collision box. */
 enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
 
-#define FLOOR(i) (((WaterFloor *)field_800C2568)[i])
-#define FIRST field_80111FF8[water->field1C]
-#define SECOND field_80111FF8[water->field20]
+#define FLOOR(i) scene_floors[i]
+#define FIRST scene_objects[water->field1C]
+#define SECOND scene_objects[water->field20]
 #define TOP (water->y - (u32)water->height)
 #define ON_FLOOR(row) ((player_actor->y >> 8) == (row).y && \
     (player_actor->x >> 8) >= (int)((row).x + (u32)(row).left) && \
@@ -101,7 +91,7 @@ void water_update_level_and_platforms(void)
      * bytes at sp+18. Keep the controller reload ahead of initialization.
      * frame_gap reserves an unused spill slot without a load or store. */
     __asm__ __volatile__("" : "=g"(tick), "=m"(sound), "=g"(frame_gap) : "r"(owner));
-    regions = field_80111FF8;
+    regions = scene_objects;
     area = (u32)owner->records;
     flags = (int *)owner->args[1];
     index = owner->args[0];
@@ -247,9 +237,9 @@ void water_update_level_and_platforms(void)
             SECOND.y = TOP - 32;
         }
         if (water->field38 == -1)
-            PLATFORM(FLOOR(35), field_802E729C[69], 96);
+            PLATFORM(FLOOR(35), scene_blocks[69], 96);
         if (water->field38 == -2)
-            PLATFORM(FLOOR(36), field_802E729C[70], 108);
+            PLATFORM(FLOOR(36), scene_blocks[70], 108);
 
         if (*flags & LEVEL_DRAW) {
             int pos;

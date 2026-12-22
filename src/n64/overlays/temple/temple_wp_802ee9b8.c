@@ -4,7 +4,7 @@
 
 extern int field_80111E44[3];
 extern int field_80111E48;
-extern signed char func_80065200(int x);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern Trigger *scene_trigger;
@@ -43,7 +43,7 @@ void temple_update_map_area_audio(void)
             return;
         }
         if (ACTIVE) {
-            field_802F1A88.trigger.pan = func_80065200(g_current_controller->actor->x);
+            field_802F1A88.trigger.pan = sfx_pan_at_fixed_x(g_current_controller->actor->x);
             field_802F1A88.trigger.level = LEVEL;
             wess_queue_tag_update(8, &field_802F1A88);
         }

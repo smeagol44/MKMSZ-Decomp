@@ -7,7 +7,7 @@ extern u16 func_8002BA04(int, u16);
 extern void animation_seek_before_terminator(void), fighter_land_and_exit(void);
 extern int strike_target_is_airborne(void), actor_left_view(Actor *, int);
 extern void actor_set_velocity_toward_opponent(Controller *, byte *, int);
-extern void func_80064D08(int, u32, int, int), func_80064C18(int, int, int);
+extern void func_80064D08(int, u32, int, int), sfx_play_panned(int, int, int);
 extern void texture_release(int), func_80042C78(void);
 
 #define ACTOR (g_current_controller->actor)
@@ -103,7 +103,7 @@ void func_80042DB8(void)
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {
-        func_80064C18(0x1AF, 0, func_80064FA4());
+        sfx_play_panned(0x1AF, 0, func_80064FA4());
         RESUME_WITH_TARGET(func_80042C78);
     }
     texture_release(ACTOR->texture102);

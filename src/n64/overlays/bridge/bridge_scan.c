@@ -29,17 +29,17 @@ void bridge_scan_scene_triggers(void)
 {
     int i, old_x_mode, old_y_mode, x_mode_changed;
 
-    field_802909EC = 0xBB800;
+    stage_lower_bound = 0xBB800;
     for (;;) {
         controller_wait(2);
-        if (player_actor && player_actor->y > field_802909EC + 0x10000) {
+        if (player_actor && player_actor->y > stage_lower_bound + 0x10000) {
             field_800A5FA0 = 0;
             func_80035D34(1);
         }
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;
         trigger_window.min_y = field_800C11FC;
-        trigger_window.max_y = field_802909EC;
+        trigger_window.max_y = stage_lower_bound;
         old_x_mode = trigger_window.x_mode;
         old_y_mode = trigger_window.y_mode;
         field_800C2406 = 0;

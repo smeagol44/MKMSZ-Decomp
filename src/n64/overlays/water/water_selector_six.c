@@ -8,7 +8,7 @@ extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630, field_8009FC00, field_8009FC10;
 extern int field_800C11FC, field_800EEC1C;
 extern Controller *field_801AE548;
-extern int field_802909EC;
+extern int stage_lower_bound;
 extern int *field_802C1790;
 extern byte field_802C1870[];
 extern int field_802E72C8;
@@ -17,7 +17,7 @@ extern void set_texture_render_mode(int slot, u32 mode);
 extern u32 func_80024508(short index, u32 base);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
-extern void watch_player_fall(void), func_8003BE94(void), func_800649F8(void), func_80071B20(void);
+extern void watch_player_fall(void), boss_wait_for_defeat(void), sfx_stop_all(void), func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void water_scan_scene_triggers(void);
 extern short g_stage_selector;
@@ -39,7 +39,7 @@ void water_setup_selector_six(void)
     field_800EEC1C = 0;
     field_800BF308 = 0;
     field_800C11FC = 0x80010000;
-    field_802909EC = 0x7FFF0000;
+    stage_lower_bound = 0x7FFF0000;
     D_801AE43C = 0x7FFF0000;
     D_800BF2E0 = 0x80010000;
     view_divisor = 0x100;
@@ -84,7 +84,7 @@ void water_setup_selector_six(void)
     for (i = 0; i < field_8009A630; i++) {
         /* Keep the stride product first for GCC. Playback supplies the
          * frame count, geometry the first face of the same object. */
-        region = (ScenePlayback *)((u32)i * sizeof(*region) + (u32)field_80111FF8);
+        region = (ScenePlayback *)((u32)i * sizeof(*region) + (u32)scene_objects);
         if (region->frame_count > 0) {
             if (g_stage_selector == 6) {
                 index = ((SceneObject *)region)->faces[0].corners[0].value;
@@ -96,10 +96,10 @@ void water_setup_selector_six(void)
         }
     }
     controller_clone_alloc(0x1E, water_scan_scene_triggers);
-    func_800649F8();
+    sfx_stop_all();
     *(int *)field_802C1870 = 0x100;
     field_802C1870[11] = 1;
     wess_play_tagged_event_with_params(0x228, 1, (int)field_802C1870);
     controller_clone_alloc(0x15, watch_player_fall);
-    controller_clone_alloc(0x50, func_8003BE94);
+    controller_clone_alloc(0x50, boss_wait_for_defeat);
 }

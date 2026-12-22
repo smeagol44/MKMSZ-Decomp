@@ -6,9 +6,9 @@ extern int bridge_802F1E64;
 extern Controller *bridge_802F2228;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
-extern signed char func_80065200(int x);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_802F1768(void);
 extern void func_802F18E0(void);
 
@@ -45,7 +45,7 @@ int bridge_process_pose_strike(short *box)
         D_802F220C = 1;
     play:
         sound = random_permille(500) == 0x8000 ? 3 : 4;
-        func_80064C18(sound, 0, func_80065200(field_802C19C8->x));
+        sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C19C8->x));
         break;
     case 0x105:
     case 0x10B:

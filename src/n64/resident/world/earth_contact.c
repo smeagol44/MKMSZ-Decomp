@@ -5,21 +5,21 @@
 extern short field_800ED938;
 extern Controller *field_800C11CC, *earth_controller_reload;
 extern Actor *field_802C1900;
-extern void func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
 extern void earth_check_throw_window(void), func_8006B45C(void);
 
 #define SOUND() \
     sound = random_permille(500) == 0x8000 ? 3 : 4; \
-    func_80064C18(sound, 0, func_80065200(field_802C1900->x))
+    sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C1900->x))
 
 #define DIRECT() \
     earth_boss_apply_damage(1); \
     SOUND(); \
     second = 0xB0; \
     if (random_permille(500) == 0x8000) second = 0xAF; \
-    func_80064C18(second, 6, func_80065200(field_802C1900->x))
+    sfx_play_panned(second, 6, sfx_pan_at_fixed_x(field_802C1900->x))
 
 /* Both switch helpers break out of the case when they handle the action. */
 #define CHECK_700() \

@@ -17,11 +17,11 @@ extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8000D8DC(void), camera_shake_single_tick(void), reaction_hazard_hit(void), run_particle_emitter(void);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), func_802F1F00(void);
 extern void func_802F1FDC(void), earth_player_platform_launch(void);
 
-/* 0x48-byte records addressed through field_80111FF8. */
+/* 0x48-byte records addressed through scene_objects. */
 typedef struct {
     byte pad0[0xC];
     int fieldC, field10, field14;
@@ -31,7 +31,7 @@ typedef struct {
     byte pad3C[8];
     int field44;
 } Record48;
-/* 0xB8-byte records addressed through field_800C2568. */
+/* 0xB8-byte records addressed through scene_floors. */
 typedef struct {
     int field0, field4;
     byte pad8[8];
@@ -40,32 +40,32 @@ typedef struct {
     short field18;
     byte pad1A[0x9E];
 } RecordB8;
-/* 0x3C-byte records addressed through field_802E729C. */
+/* 0x3C-byte records addressed through scene_blocks. */
 typedef struct {
     byte pad0[0x10];
     int field10;
     byte pad14[0x28];
 } Record3C;
-extern Record48 *field_80111FF8;
-extern RecordB8 *field_800C2568;
-extern Record3C *field_802E729C;
+extern Record48 *scene_objects;
+extern RecordB8 *scene_floors;
+extern Record3C *scene_blocks;
 extern u32 field_802E72C4;
 extern ParticleEmitter field_802F5C98, field_802F5D18;
 extern int field_802F59CC[], field_802F5A84[], field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5AB8, field_802F59D8, field_802F5AD0;
 extern short field_802F5DD8[];
 
-#define NEAR_X(n, d) (((player_actor->x >> 8) - field_80111FF8[n].field2C) >= 0                \
-                         ? ((player_actor->x >> 8) - field_80111FF8[n].field2C) < (d)          \
-                         : (field_80111FF8[n].field2C - (player_actor->x >> 8)) < (d))
-#define ABS_X(n) ((player_actor->x >> 8) - field_80111FF8[n].field2C >= 0              \
-                    ? (player_actor->x >> 8) - field_80111FF8[n].field2C                   \
-                    : field_80111FF8[n].field2C - (player_actor->x >> 8))
-#define NEAR_Y(n, d) (((player_actor->y >> 8) - field_80111FF8[n].field30) >= 0                \
-                         ? ((player_actor->y >> 8) - field_80111FF8[n].field30) < (d)          \
-                         : (field_80111FF8[n].field30 - (player_actor->y >> 8)) < (d))
+#define NEAR_X(n, d) (((player_actor->x >> 8) - scene_objects[n].field2C) >= 0                \
+                         ? ((player_actor->x >> 8) - scene_objects[n].field2C) < (d)          \
+                         : (scene_objects[n].field2C - (player_actor->x >> 8)) < (d))
+#define ABS_X(n) ((player_actor->x >> 8) - scene_objects[n].field2C >= 0              \
+                    ? (player_actor->x >> 8) - scene_objects[n].field2C                   \
+                    : scene_objects[n].field2C - (player_actor->x >> 8))
+#define NEAR_Y(n, d) (((player_actor->y >> 8) - scene_objects[n].field30) >= 0                \
+                         ? ((player_actor->y >> 8) - scene_objects[n].field30) < (d)          \
+                         : (scene_objects[n].field30 - (player_actor->y >> 8)) < (d))
 #define LIFT_OVERLAP() ((actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9))          \
-                        - ((field_80111FF8[r[4]].field30 + 0x11) << 8))
+                        - ((scene_objects[r[4]].field30 + 0x11) << 8))
 
 void func_802F2038(void)
 {
@@ -86,16 +86,16 @@ void func_802F2038(void)
     if (r == field_802F5BBC || r == field_802F5BF4)
         controller_wait(0x3C);
     i = 3;
-    left = field_800C2568[r[1]].field0 + field_800C2568[r[1]].field10;
-    right = field_800C2568[r[1]].field0 + field_800C2568[r[1]].field18;
+    left = scene_floors[r[1]].field0 + scene_floors[r[1]].field10;
+    right = scene_floors[r[1]].field0 + scene_floors[r[1]].field18;
     if (r[3] != 0) {
         do {
             if (i == 4)
                 i += !r[0];
-            field_80111FF8[r[i]].field44 = 0;
-            field_80111FF8[r[i]].fieldC = field_80111FF8[r[i]].field2C;
-            field_80111FF8[r[i]].field10 = field_80111FF8[r[i]].field30;
-            field_80111FF8[r[i]].field14 = field_80111FF8[r[i]].field34;
+            scene_objects[r[i]].field44 = 0;
+            scene_objects[r[i]].fieldC = scene_objects[r[i]].field2C;
+            scene_objects[r[i]].field10 = scene_objects[r[i]].field30;
+            scene_objects[r[i]].field14 = scene_objects[r[i]].field34;
             i++;
         } while (r[i] != 0);
     }
@@ -107,16 +107,16 @@ void func_802F2038(void)
             p = &r[3];
             q = &field_802F5A84[3];
             do {
-                field_80111FF8[*p].field44 = t;
+                scene_objects[*p].field44 = t;
                 result = scene_advance_from_source(*p++, *q++);
             } while (*p != 0);
         }
         i = result;
         for (result = 0x15; result < i + 1; result++) {
             k = result - 0x15;
-            field_800C2568[r[1]].field4 += field_802F5DD8[k];
+            scene_floors[r[1]].field4 += field_802F5DD8[k];
         }
-        field_802E729C[r[2]].field10 += 0x200;
+        scene_blocks[r[2]].field10 += 0x200;
         controller_wait(0x3C);
         result = i;
         i = 3;
@@ -130,7 +130,7 @@ void func_802F2038(void)
             }
             controller_wait(1);
         } while (i);
-        field_802E729C[r[2]].field10 -= 0x200;
+        scene_blocks[r[2]].field10 -= 0x200;
     }
     i = 3;
     if (r == field_802F5AC4) {
@@ -182,7 +182,7 @@ void func_802F2038(void)
         n = r[3];
         if (g_player_controller->action == 0x502)
             controller_exit_current();
-        if ((result == field_80111FF8[tbl[3]].field3A - 1) | (result == 0)) {
+        if ((result == scene_objects[tbl[3]].field3A - 1) | (result == 0)) {
             while (ABS_X(n) > 0x190 || !NEAR_Y(n, 0xC9))
                 controller_wait(1);
         }
@@ -206,28 +206,28 @@ void func_802F2038(void)
         }
         if (result == 0x15) {
             dropped = 0;
-            gameplay_sfx_wrapper(0xA9, 0, func_800650EC(field_80111FF8[r[3]].field2C));
+            gameplay_sfx_wrapper(0xA9, 0, sfx_pan_at_world_x(scene_objects[r[3]].field2C));
         }
         if (result == 0x2A)
-            gameplay_sfx_wrapper(0xB2, 0, func_800650EC(field_80111FF8[r[3]].field2C));
+            gameplay_sfx_wrapper(0xB2, 0, sfx_pan_at_world_x(scene_objects[r[3]].field2C));
         if (r[0] && result == 0x1D)
-            gameplay_sfx_wrapper(0xA2, 0, func_800650EC(field_80111FF8[r[3]].field2C));
+            gameplay_sfx_wrapper(0xA2, 0, sfx_pan_at_world_x(scene_objects[r[3]].field2C));
         if ((result >= 0x15 && result <= 0x1F) || result >= 0x2A) {
             k = result - 0x15;
             if (k >= 0xC)
                 k = result - 0x1F;
-            if ((player_actor->y >> 8) == field_800C2568[r[1]].field4) {
+            if ((player_actor->y >> 8) == scene_floors[r[1]].field4) {
                 if (left < (player_actor->x >> 8) && (player_actor->x >> 8) < right)
                     player_actor->y += field_802F5DD8[k] << 8;
             }
-            field_800C2568[r[1]].field4 += field_802F5DD8[k];
+            scene_floors[r[1]].field4 += field_802F5DD8[k];
         }
         if (result == 0x1F) {
             if (r[0] != 0) {
                 g_current_controller->args[6] = 1;
                 g_current_controller->args[7] = 1;
                 controller_clone_alloc(0x15, camera_shake_single_tick);
-            } else if ((player_actor->y >> 8) == field_800C2568[r[1]].field4) {
+            } else if ((player_actor->y >> 8) == scene_floors[r[1]].field4) {
                 actor_set_input_map(player_actor, (int)field_8009F988);
                 field_800BF308 = 1;
                 actor_clear_motion(player_actor);
@@ -246,7 +246,7 @@ void func_802F2038(void)
         if (!sp2C) {
             if (left < (player_actor->x >> 8) && (player_actor->x >> 8) < right) {
                 if (r[0] && !dropped && g_player_controller->field6B2 != 0 &&
-                    actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9) < (field_80111FF8[r[4]].field30 + 0x11) << 8) {
+                    actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9) < (scene_objects[r[4]].field30 + 0x11) << 8) {
                     player_actor->y -= LIFT_OVERLAP();
                     player_actor->field3C -= LIFT_OVERLAP();
                     if ((int)player_actor->phase < 0)
@@ -256,17 +256,17 @@ void func_802F2038(void)
                     (g_player_controller->action != 0x308 ||
                      ((d = animation_find_cursor_word(g_player_controller, 0, 0x1A, 2)) == -1 &&
                       animation_find_cursor_word(g_player_controller, 0, 0x1B, 2) == d)) &&
-                    actor_bottom_fixed(player_actor) - (player_actor->fieldD8 << nine) > field_800C2568[r[1]].field4 << 8) {
+                    actor_bottom_fixed(player_actor) - (player_actor->fieldD8 << nine) > scene_floors[r[1]].field4 << 8) {
                     actor_clear_motion(player_actor);
-                    player_actor->y = player_actor->field3C = field_800C2568[r[1]].field4 << 8;
+                    player_actor->y = player_actor->field3C = scene_floors[r[1]].field4 << 8;
                     install_action(g_player_controller, func_802F1FDC);
                 }
                 if (r[0] && result >= 0x1D && result < 0x20) {
-                    int dy = (player_actor->y >> 8) - field_800C2568[r[1]].field4;
-                    if (dy >= 0 ? dy < 0x190 : field_800C2568[r[1]].field4 - (player_actor->y >> 8) < 0x190) {
+                    int dy = (player_actor->y >> 8) - scene_floors[r[1]].field4;
+                    if (dy >= 0 ? dy < 0x190 : scene_floors[r[1]].field4 - (player_actor->y >> 8) < 0x190) {
                         if ((player_actor->x >> 8) > left + 0x32 && (player_actor->x >> 8) < right - 0x32) {
                             if (result >= 0x1D && result <= 0x1E &&
-                                (player_actor->y >> 8) == field_800C2568[r[1]].field4) {
+                                (player_actor->y >> 8) == scene_floors[r[1]].field4) {
                                 actor_clear_motion(player_actor);
                                 actor_set_input_map(player_actor, (int)field_8009F988);
                                 field_800BF308 = 1;
@@ -274,14 +274,14 @@ void func_802F2038(void)
                                 install_action(g_player_controller, func_802F1F00);
                             }
                             if (result == 0x1F) {
-                                g_player_controller->args[1] = field_800C2568[r[1]].field4 << 8;
+                                g_player_controller->args[1] = scene_floors[r[1]].field4 << 8;
                                 install_action(g_player_controller, earth_player_crush_debris);
                                 controller_exit_current();
                             }
                         } else {
                             g_player_controller->field6B2 = 1;
                             controller_apply_damage(g_player_controller, &damage);
-                            g_player_controller->args[6] = field_800C2568[r[1]].field0 << 8;
+                            g_player_controller->args[6] = scene_floors[r[1]].field0 << 8;
                             dropped = 1;
                             g_player_controller->saved_entry = reaction_hazard_hit;
                             actor_install_reaction((int)reaction_hazard_hit, g_player_controller);

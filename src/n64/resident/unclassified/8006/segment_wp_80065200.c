@@ -3,7 +3,7 @@
 extern int view_scale, view_divisor;
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
 
-signed char func_80065200(int x)
+signed char sfx_pan_at_fixed_x(int x)
 {
     Vec input, out;
     int width, pan;

@@ -91,7 +91,7 @@ about which launches succeed in play.
 All units on this page use the existing overlay GCC profile.
 
 ```sh
-python3 tools/trial.py "$ROM" fire_camera fire_omega_802ece30 stage_reset
+python3 tools/trial.py "$ROM" fire_camera fire_setup stage_reset
 ```
 
 ## Earth 802F1ED8–802F1F00 · 40 bytes

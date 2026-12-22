@@ -15,7 +15,7 @@ extern short field_802C1140;
 extern short field_802F155C[], field_802F1584[];
 extern Pickup fortress_records[];
 
-#define NODE(i) field_80111FF8[field_802F15AC[i]]
+#define NODE(i) scene_objects[field_802F15AC[i]]
 
 void fortress_setup_stage_processes(void)
 {
@@ -34,9 +34,9 @@ void fortress_setup_stage_processes(void)
     D_8009A8E0 = 0;
     for (i = 0; i < 12; i++) {
         dy = i < 9 ? 0x52D : 0x546;
-        LIFT(i).top = LIFT_FLOOR(i).field4 - 20;
-        LIFT_FLOOR(i).field4 += dy;
-        LIFT(i).bottom = LIFT_FLOOR(i).field4;
+        LIFT(i).top = LIFT_FLOOR(i).y - 20;
+        LIFT_FLOOR(i).y += dy;
+        LIFT(i).bottom = LIFT_FLOOR(i).y;
         LIFT_TRIGGER(i).y += 19 + dy;
         LIFT_TRIGGER(i).height -= 8;
         LIFT_TRIGGER(i).width += 30;

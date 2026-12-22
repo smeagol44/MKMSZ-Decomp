@@ -80,7 +80,7 @@ void bridge_setup_stage_processes(void)
     field_8009FC10 = 0x285;
     field_80111DF0.width = 0x40;
     field_800C11FC = 0x80100000;
-    field_802909EC = 0x7FF00000;
+    stage_lower_bound = 0x7FF00000;
     D_800BF2E0 = 0x80100000;
     D_801AE43C = 0x7FF00000;
     if (field_802E72C8) {

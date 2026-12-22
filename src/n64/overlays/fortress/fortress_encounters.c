@@ -20,8 +20,8 @@ extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, i
 extern void func_80063BB4(void);
 extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
-extern void func_80064C18(int, int, int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_world_x(int);
 extern void enemy_command_interpret(void);
 extern void wess_stop_all(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
@@ -39,8 +39,8 @@ extern Pickup fortress_records[];
 #define PLAYER_X (player_actor->x >> 8)
 #define OTHER_X (other->actor->x >> 8)
 #define ACTION g_player_controller->action
-#define LIMIT (field_80111FF8[field_802F15AC[0]].field3A - 1)
-#define SOUND_ARG func_800650EC(field_80111FF8[ROOM.first].y)
+#define LIMIT (scene_objects[field_802F15AC[0]].field3A - 1)
+#define SOUND_ARG sfx_pan_at_world_x(scene_objects[ROOM.first].y)
 
 void fortress_run_three_encounters(void)
 {
@@ -85,13 +85,13 @@ void fortress_run_three_encounters(void)
                     controller_wait(2);
                 g_player_controller->request = 0;
                 install_action(g_player_controller, pickup_action);
-                func_80064C18(0x1F1, 0, SOUND_ARG);
+                sfx_play_panned(0x1F1, 0, SOUND_ARG);
                 for (frame = 1; frame < LIMIT; frame++) {
                     scene_reverse_from_source(ROOM.first, ROOM.first_source);
                     scene_reverse_from_source(ROOM.second, ROOM.second_source);
                     controller_wait(2);
                 }
-                func_80064C18(0x1F2, 0, SOUND_ARG);
+                sfx_play_panned(0x1F2, 0, SOUND_ARG);
                 wess_stop_all();
                 field_802C1B64 = 1;
                 func_80063BB4();
@@ -193,8 +193,8 @@ void fortress_run_three_encounters(void)
             field_802C1140 = 8;
             field_800EEC1C = 0;
             field_800C2458[ROOM.trigger] = 0;
-            func_80064C18(0x1F0, 0, SOUND_ARG);
-            func_80064C18(0x1F1, 0, SOUND_ARG);
+            sfx_play_panned(0x1F0, 0, SOUND_ARG);
+            sfx_play_panned(0x1F1, 0, SOUND_ARG);
             for (frame = 1; frame < LIMIT; frame++) {
                 scene_advance_from_source(ROOM.first, ROOM.first_source);
                 scene_advance_from_source(ROOM.second, ROOM.second_source);

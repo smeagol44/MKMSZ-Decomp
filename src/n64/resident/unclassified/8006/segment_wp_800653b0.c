@@ -1,7 +1,7 @@
 #include "actors.h"
 void controller_wait(int ticks);
 extern Actor *player_actor;
-void func_800653B0(void)
+void fire_boss_clamp_player(void)
 {
     for (;;) {
         if (player_actor->x > 0x35900) player_actor->x = 0x35900;

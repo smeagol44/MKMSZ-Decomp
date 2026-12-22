@@ -34,16 +34,16 @@ extern void func_8002B74C(void), func_80037CA0(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void), func_800604CC(void);
 extern void func_80080A88(int, int, int), func_80081148(int);
 extern void func_80035FC0(void), func_802ED5E8(void);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 extern void func_802F3698(int *, int, int);
 
-/* 0x48-byte records addressed through field_80111FF8; only +2C is read here. */
+/* 0x48-byte records addressed through scene_objects; only +2C is read here. */
 typedef struct {
     byte pad0[0x2C];
     int field2C, field30, field34;
     byte pad38[0x10];
 } Record48;
-extern Record48 *field_80111FF8;
+extern Record48 *scene_objects;
 
 /* Seven 0x80-byte records at 802F62B0 + n * 0x80 (other wind code passes
  * their addresses). Separate symbols: each access here uses its own %hi.
@@ -148,7 +148,7 @@ void func_802F2DA8(void)
     do {
         if (!(counter++ & 0xF)) {
             int n = func_80015F80(2);
-            gameplay_sfx_wrapper(n + 0x6F, 0, func_800650EC(field_80111FF8[field_802F664C].field2C));
+            gameplay_sfx_wrapper(n + 0x6F, 0, sfx_pan_at_world_x(scene_objects[field_802F664C].field2C));
         }
         field_8009F71C += 4;
         if ((short)field_8009F71C > 0x80) {

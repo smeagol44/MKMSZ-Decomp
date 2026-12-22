@@ -4,7 +4,7 @@
 
 extern byte *field_802E72C4;
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void palette_release(short), texture_release(int), func_80064C18(int, int, int);
+extern void palette_release(short), texture_release(int), sfx_play_panned(int, int, int);
 
 #define SELF g_current_controller
 #define CHILD SELF->actor
@@ -47,7 +47,7 @@ void func_802ED05C(void)
         CHILD->fieldD8 = 108;
         CHILD->flags = 0x2002;
         actor_list_insert(CHILD, &active_actors);
-        func_80064C18(0xC8, 0, func_80064FA4());
+        sfx_play_panned(0xC8, 0, func_80064FA4());
         animation_rate_init(1);
         field_802F5D9C = -52;
         outcome = 0x4000;

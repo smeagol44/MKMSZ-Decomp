@@ -15,7 +15,7 @@ extern int stage_id;
 extern void func_802F02C0(void);
 extern void controller_remove_masked(u16, u16);
 extern int field_8009A8E4;
-extern byte *field_800C2568;
+extern byte *scene_floors;
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern Trigger *scene_trigger;
 extern void func_80035D34(int);
@@ -134,7 +134,7 @@ void trigger_apply_prison_height_limit(int trigger_index)
         player = (byte *)player_actor;
         /* This subtype indexes the 0xB8-byte floor records with its first
          * payload word. field_80111E20 is trigger_window.max_y. */
-        max_y = (*(int *)(field_800C2568 + scene_trigger[trigger_index].field1C * 0xB8 + 4) << 8) - origin;
+        max_y = (*(int *)(scene_floors + scene_trigger[trigger_index].field1C * 0xB8 + 4) << 8) - origin;
         field_80111E20 = max_y;
         if ((max_y < ((*(int *)(player + 0x30) - origin) - 0x6E00)) && (g_player_controller->action != 0x30F)) {
             player_set_horizontal_velocity((byte *) player, 0U);

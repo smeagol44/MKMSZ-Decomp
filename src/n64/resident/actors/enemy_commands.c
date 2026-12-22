@@ -8,7 +8,7 @@ extern int field_8009A9C8, field_800A1690;
 extern struct Pickup *field_800B9BDC;
 extern int *field_800C11E4;
 extern short field_802C1140;
-extern int func_800719F0(short index, short kind);
+extern int enemy_spawn_in_free_slot(short index, short kind);
 extern int view_divisor, view_scale, view_offset, field_8009A948;
 extern signed char field_802F60A0;
 
@@ -107,7 +107,7 @@ void enemy_command_interpret(void)
                 slot = &field_801AE720[index];
                 if (field_801AE720[index].value > 0 &&
                     (short)field_801AE720[index].count < field_801AE720[index].limit &&
-                    field_801AE720[index].delay <= 0 && func_800719F0(index, kind_high >> 16)) {
+                    field_801AE720[index].delay <= 0 && enemy_spawn_in_free_slot(index, kind_high >> 16)) {
                     slot->value = field_801AE720[index].value - 1;
                     slot->count = field_801AE720[index].count + 1;
                     field_801AE720[index].delay = delay;

@@ -37,7 +37,6 @@ NOTES = {
     ("global", "80056420"): "allocation:delta5",
     ("global", "80062010"): "allocation:delta5",
     ("global", "8005E1FC"): "allocation:omega13-lifetime",
-    ("overlay_fire", "802EDCE0"): "capacity:omega11-fire",
     ("overlay_water", "802EFD78"): "allocation:omega11-water",
     ("overlay_wind", "802EFB68"): "division+clone:omega11-holds",
     ("global", "8006BE3C"): "allocation:omega11-holds",

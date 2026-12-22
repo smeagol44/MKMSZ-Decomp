@@ -13,7 +13,7 @@ extern void earth_boss_lift_reaction(void);
 /* Scale pose 1 Y by 224/256 and truncate to whole units before
  * adding it to actor Y. Preserve the low word of each operation. */
 #define SCALED_Y(y) ((u32)((int)((u32)(y) * 0xE0) >> 8) << 8)
-#define LIFT field_80111FF8[D_800C114E]
+#define LIFT scene_objects[D_800C114E]
 
 int earth_check_boss_lift_contact(void)
 {
