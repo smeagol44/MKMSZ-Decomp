@@ -86,9 +86,16 @@ GitHub `ubuntu-24.04` runners, wall time from a run's start to its last job.
 | [51097898488](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51097898488) | `main` after #175 | 15:17 | 5:12 | 2:51 | 4:53 | 15:12 |
 | [51113495152](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51113495152) | #177 first revision | 4:46 | 4:36 | 1:43 | 2:56 | 3:19 slowest part + 0:16 join |
 | [51115077878](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51115077878) | #177, processes in the test compile | 3:54 | 3:43 | 2:17 | 2:04 | 3:01 slowest part + 0:13 join |
+| [51116481412](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51116481412) | #177, Markdown only | 4:32 | 4:21, of which 1:50 a slow package download | 0:11 reused | 0:16 reused | 0:26 reused parts + 0:12 join |
+| [51118036475](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51118036475) | #177, package cache added | 5:12 | 4:13 | 1:39 | 2:49 | 4:48 slowest part + 0:11 join |
 
 `test_c_relocations` took 146 s before, 134 s with threads (the link spends
 most of its time in Python reading ELF files) and 62 s with four processes.
+The same work can take twice as long on one GitHub runner as on another: the
+`abi` measurement took 2 min 13 s in run 51115077878 and 4 min 21 s in run
+51118036475. In
+run 51116481412 a mirror delivered 12.7 MB of packages at 127 kB/s, which is
+why downloaded packages are now kept per runner image.
 
 Locally, on four cores (GCC 13.3, Clang 18.1, LLD 18, Node.js 22, Python 3.13):
 

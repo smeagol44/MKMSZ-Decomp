@@ -77,11 +77,15 @@ draft revisions ([#177](https://github.com/smeagol44/MKMSZ-Decomp/pull/177)).
 | | Before | After, code changed | After, Markdown only |
 |---|---|---|---|
 | Runs per pushed revision | 2 (push and pull request) | 1 | 1 |
-| Whole run | 14 min 20 s (push copy 17 min 52 s) | 3 min 54 s | see [Delta XI](../campaigns/delta/delta11.md#measurements) |
-| `verify` | 4 min 34 s | 3 min 43 s | the same |
-| `native-readiness` | 2 min 48 s | 2 min 17 s | reused |
-| `dependency-core` | 4 min 47 s | 2 min 4 s | reused |
-| `platform-foundations` | 14 min 17 s | 3 min 1 s slowest part, 13 s join | reused parts, join |
+| Whole run | 14 min 20 s (push copy 17 min 52 s) | 3 min 54 s to 5 min 12 s | 4 min 32 s, of which 1 min 50 s a slow package download |
+| `verify` | 4 min 34 s | 3 min 43 s to 4 min 36 s | the same as with code |
+| `native-readiness` | 2 min 48 s | 1 min 39 s to 2 min 17 s | reused, 11 s |
+| `dependency-core` | 4 min 47 s | 2 min 4 s to 2 min 56 s | reused, 16 s |
+| `platform-foundations` | 14 min 17 s | slowest part 3 min 1 s to 4 min 48 s, then a 13 s join | reused parts, 26 s, then the join |
+
+Run-to-run variation on GitHub's runners is large: the same `abi` measurement
+took 2 min 13 s in one run and 4 min 21 s in a later one. The individual runs are
+listed in [Delta XI](../campaigns/delta/delta11.md#measurements).
 
 ## Running the checks locally
 
