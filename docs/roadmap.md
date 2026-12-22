@@ -12,7 +12,7 @@ priorities further down stay open and keep their rules.
 | 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
-| 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
+| 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
 ### From Temple practice to interacting actors
 
