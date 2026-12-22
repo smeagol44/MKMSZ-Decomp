@@ -10,7 +10,8 @@ from layout import read_rom, require, rows
 from traces import catalog as trace_catalog
 
 CATALOG = Path("config/target_access.tsv")
-ACCESS = re.compile(r"\bTARGET_(DELAY_SLOT_)?AT\s*\(")
+ACCESS = re.compile(r"\bTARGET_(AT|DELAY_SLOT_AT|RECORD)\s*\(")
+FORMS = {"AT": "volatile", "DELAY_SLOT_AT": "delay", "RECORD": "record"}
 
 
 def inventory(manifest, catalog, source=Path("src")):
@@ -22,7 +23,7 @@ def inventory(manifest, catalog, source=Path("src")):
     for path in source.rglob("*.c"):
         counts = Counter(ACCESS.findall(path.read_text()))
         if counts:
-            found[path.stem] = counts[""], counts["DELAY_SLOT_"]
+            found[path.stem] = tuple(counts[form] for form in FORMS)
     expected = {}
     probes = set()
     traces = trace_catalog()
@@ -31,7 +32,7 @@ def inventory(manifest, catalog, source=Path("src")):
         require(unit in by_unit and unit not in expected, ("unknown or duplicate unit", unit))
         require(all(x["scope"] == r["scope"] and x["status"] == "match" and
                     x["compiler"] == "gcc" for x in by_unit[unit]), ("scope or profile", unit))
-        expected[unit] = int(r["volatile"]), int(r["delay"])
+        expected[unit] = tuple(int(r[column]) for column in FORMS.values())
         probe = r["probe"]
         require(re.fullmatch(r"\w+", probe) and
                 (probe[6:] in traces if probe.startswith("trace_") else

@@ -392,35 +392,14 @@ def ice_blast(rom, separation, draft=None):
 
 
 def comparison(rom):
-    """Build an excluded C trial. Run it only in fresh, isolated CPU models."""
-    from pathlib import Path
-    from struct import iter_unpack
-    from tempfile import TemporaryDirectory
-
-    import native
+    """Compile the maintained unit. Its linked words must be the stock ones."""
+    from trial import compile_selected
     from workbench import goal
 
-    folder = Path("experiments/omega11")
-    name = "func_8002BADC"
-    prior = native.OUT
-    try:
-        with TemporaryDirectory() as tmp:
-            native.OUT = Path(tmp)
-            row = dict(scope="global", start=f"{CORE:08X}", name=name)
-            links = native.symbols_for(row, [r for r in native.records() if r["name"] != name])
-            links += (folder / "collision.ld").read_text()
-            body = dict(native.compile_unit("trial", "-O2", folder / "global_8002BADC.c"))[name]
-            draft = native.link(name, body, CORE, links, "-O2")
-    finally:
-        native.OUT = prior
-    stock = goal(rom, "global", CORE, 0x8002E00C)
-
-    def calls(data):
-        return [word for word, in iter_unpack(">I", data) if word >> 26 == 3]
-
-    require(len(draft) <= len(stock) and calls(stock) == calls(draft), "trial layout or JAL targets")
-    print(f"Collision trial only: {len(draft)}/{len(stock)} bytes, {len(calls(stock))} ordered calls")
-    return draft
+    (_, body), = compile_selected(rom, ["strike_volumes"])
+    require(body == goal(rom, "global", CORE, 0x8002E00C), "strike volume body differs")
+    print(f"Maintained strike volumes: {len(body)} exact bytes")
+    return body
 
 
 def projectile_cases(rom, draft):
@@ -446,7 +425,7 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("rom")
     parser.add_argument("--verbose", action="store_true")
-    parser.add_argument("--compare", action="store_true", help="also compile and compare the excluded C draft")
+    parser.add_argument("--compare", action="store_true", help="also compile the maintained C and run its linked words")
     args = parser.parse_args()
     rom = read_rom(args.rom)
     draft = comparison(rom) if args.compare else None

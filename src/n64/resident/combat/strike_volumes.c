@@ -207,12 +207,12 @@ extern Strike **field_800AF340[];
     CENTER(defense, 0);                                                                                \
     CENTER(defense, 1);                                                                                \
     CENTER(defense, 2)
-#define COLD_EFFECT(count, last_store)                                                                 \
+/* The clone request is not checked. Both callers add the last word. */
+#define COLD_EFFECT(count)                                                                             \
     field_8010BCE8 = 0x145;                                                                            \
     child = controller_clone_alloc(0x28, emit_particles_at_snapshot);                                  \
     TARGET_AT(u32, child, 0x680) = count;                                                              \
-    TARGET_AT(Controller *, child, 0x684) = target;                                                    \
-    last_store(int, child, 0x688) = -0x3C00
+    TARGET_AT(Controller *, child, 0x684) = target
 
 u16 strike_test_volumes(Strike *hit, u16 query)
 {
@@ -339,7 +339,8 @@ targets:
             continue;
         if (target->action == 0x610 && PLAYER->action == 0x1E) continue;
         if (target->actor->field78 == 12 && PLAYER->action == 0x1E) {
-            COLD_EFFECT(5, TARGET_DELAY_SLOT_AT);
+            COLD_EFFECT(5);
+            TARGET_DELAY_SLOT_AT(int, child, 0x688) = -0x3C00;
             continue;
         }
         if (target->action == 0x50B && PLAYER->action == 0x215) continue;
@@ -389,7 +390,8 @@ targets:
             }
 skip_reaction:
             if (target->actor->field78 == 12 && source->tag == 0x700) {
-                COLD_EFFECT(8, TARGET_AT);
+                COLD_EFFECT(8);
+                TARGET_AT(int, child, 0x688) = -0x3C00;
             }
             hits++;
         }

@@ -8,7 +8,7 @@
 
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
-extern void func_80036964(void), launch_texture_groups(int), watch_player_fall(void), run_particle_emitter(void);
+extern void rope_run_motion(void), launch_texture_groups(int), watch_player_fall(void), run_particle_emitter(void);
 extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), water_draw_spiral(void), func_802EE920(void), func_802EFD78(void);
 extern void func_802F0A84(void), func_802F1214(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
@@ -104,7 +104,7 @@ void water_setup_stage_processes(void)
             D_80111530[i].h = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
-        controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
     }
     scene_objects[833].y -= 1000U;
     scene_objects[834].y -= 1000U;

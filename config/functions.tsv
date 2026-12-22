@@ -2262,3 +2262,8 @@ start	end	unit	name	status	compiler	scope
 80047E10	8004817C	partner_sequences	func_80047E10	match	gcc	global
 80056A8C	80056D50	scripted_defeat	func_80056A8C	match	gcc	global
 8005FB60	8005FEBC	mirrored_effect	func_8005FB60	match	gcc	global
+802ED05C	802ED364	earth_monk_effects	func_802ED05C	match	gcc	overlay_earth
+802ED364	802ED7A4	earth_monk_effects	func_802ED364	match	gcc	overlay_earth
+802EF3F0	802EFBE4	earth_boss_lift	func_802EF3F0	match	gcc	overlay_earth
+802EF6DC	802EF890	temple_slot6_actor	func_802EF6DC	match	gcc	overlay_temple
+8005A198	8005A3DC	player_trail	func_8005A198	match	gcc	global

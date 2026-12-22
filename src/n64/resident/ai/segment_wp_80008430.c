@@ -1,13 +1,13 @@
 #include "actors.h"
 extern void actor_clear_motion(Actor *a);
 extern void fighter_loop_idle(void);
-extern void func_800304C0(Actor *a);
+extern void animation_advance(Actor *a);
 void func_80008430(void)
 {
     actor_clear_motion(g_current_controller->actor);
     g_current_controller->args[3] = (u32)g_current_controller->stream;
     fighter_loop_idle();
-    func_800304C0(g_current_controller->actor);
+    animation_advance(g_current_controller->actor);
     g_current_controller->stream -= 4;
     while (*(u32 *)g_current_controller->stream == 8)
         g_current_controller->stream += 20;

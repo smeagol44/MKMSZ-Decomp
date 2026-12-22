@@ -112,7 +112,7 @@ extern void wind_restore_selector_triggers(void), wind_reset_pickups(void), inve
 extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
-extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
+extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(void);
 extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
 extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
 extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
@@ -200,7 +200,7 @@ void wind_setup_stage_processes(void)
                 D_80111530[i].h = 1;
             g_current_controller->args[6] = i;
             g_current_controller->args[7] = (u32)&D_80111530[i];
-            controller_clone_alloc((u16)(i + 0x180), func_80036964);
+            controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
         }
         controller_clone_alloc(0x16, func_802F0E7C);
         controller_clone_alloc(0x4C, func_802F1D70);
