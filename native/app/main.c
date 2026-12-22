@@ -1,5 +1,6 @@
 #include "platform.h"
 #include "replay.h"
+#include "training.h"
 #include "sdl_gpu.h"
 #include <SDL3/SDL_main.h>
 #include <inttypes.h>
@@ -8,8 +9,8 @@
 
 typedef struct {
     Settings prefs;
-    const char *log, *capture;
-    bool replay, compact;
+    const char *log, *capture, *rom;
+    bool replay, compact, verify;
 } Options;
 
 static bool options(int argc, char **argv, Options *o)
@@ -17,6 +18,9 @@ static bool options(int argc, char **argv, Options *o)
     for (int i = 1; i < argc; ++i) {
         const char *arg = argv[i];
         if (!strcmp(arg, "--replay")) o->replay = true;
+        else if (!strcmp(arg, "--rom") && i+1 < argc && !o->rom) o->rom = argv[++i];
+        else if (!strcmp(arg, "--verify")) o->verify = true;
+        else if (arg[0] != '-' && !o->rom) o->rom = arg;
         else if (!strcmp(arg, "--compact")) o->compact = true;
         else if (!strcmp(arg, "--no-overlay")) o->prefs.overlay = false;
         else if (!strcmp(arg, "--latest")) o->prefs.blend = false;
@@ -25,6 +29,8 @@ static bool options(int argc, char **argv, Options *o)
         else if (!strcmp(arg, "--fps") && i+1 < argc && parse_cap(argv[i+1], &o->prefs.cap)) ++i;
         else return false;
     }
+    if (o->verify && !o->rom) return false;
+    if (o->rom && (o->log || o->capture)) return false;
     return !o->log || !o->capture || strcmp(o->log, o->capture);
 }
 
@@ -53,8 +59,8 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
         e->gbutton.which == SDL_GetGamepadID(d->pad)) {
         switch (e->gbutton.button) {
         case SDL_GAMEPAD_BUTTON_START: key = SDL_SCANCODE_F1; break;
-        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: key = SDL_SCANCODE_F2; break;
-        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: key = SDL_SCANCODE_F3; break;
+        case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F2; break;
+        case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER: if (!d->player) key = SDL_SCANCODE_F3; break;
         case SDL_GAMEPAD_BUTTON_BACK: key = SDL_SCANCODE_ESCAPE; break;
         }
     }
@@ -71,17 +77,19 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
     return true;
 }
 
-static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log)
+static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *game)
 {
     Settings *p = &o->prefs;
     Devices d = {0};
+    d.player = game != NULL;
+    uint64_t end = game ? training_duration() : REPLAY_END;
     Simulation sim;
     sim_init(&sim);
     Frame f = {0};
     if (!o->replay) open_pad(&d);
     if (log) fputs("frame,sample_ns,submit_ns,interval_ns,tick,steps,alpha,cut,late,cap,digest\n", log);
     d.origin = SDL_GetTicksNS();
-    if (o->replay && !inject_replay(&sim, d.origin))
+    if (!game && o->replay && !inject_replay(&sim, d.origin))
         return SDL_SetError("SDL replay input mismatch");
     uint64_t last = 0, first = 0, pace_start = d.origin, slot = 0;
     bool ok = true, done = false;
@@ -103,16 +111,18 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
             }
         }
         if (done) break;
-        if (o->replay && now >= REPLAY_END) {
-            now = REPLAY_END;
+        if (o->replay && now >= end) {
+            now = end;
             done = true;
         }
         uint64_t prior = sim.tick;
-        if (!sim_advance(&sim, now)) {
+        if (game) {
+            if (!training_advance(game, &sim, now, p->blend, &f)) { ok = false; break; }
+        } else if (!sim_advance(&sim, now)) {
             ok = SDL_SetError("Clock moved backwards");
             break;
         }
-        f.view = sim_view(&sim, p->blend);
+        if (!game) f.view = sim_view(&sim, p->blend);
         f.digest = sim.digest;
         f.late = sim.late;
         f.blend = p->blend;
@@ -159,7 +169,9 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
            " digest=%08" PRIx32 "\n", f.frames,
            last > first ? (double)(f.frames-1)*SECOND_NS/(last-first) : 0.0,
            sim.tick, sim.late, sim.digest);
-    if (ok && o->replay && (sim.tick != 90 || sim.consumed != REPLAY_COUNT ||
+    if (game && o->replay && ok && (sim.tick != complete_ticks(end) || f.frames < 2))
+        return SDL_SetError("Incomplete player replay");
+    if (!game && ok && o->replay && (sim.tick != 90 || sim.consumed != REPLAY_COUNT ||
         sim.digest != REPLAY_DIGEST || sim.late || f.frames < 2 || o->capture))
         return SDL_SetError("Incomplete replay or trace mismatch");
     return ok;
@@ -175,21 +187,39 @@ int main(int argc, char **argv)
     SDL_free(dir);
     // Scripted and command-line runs never overwrite interactive preferences.
     if (argc == 1 && path) load_settings(path, &o.prefs);
+    char local[4096];
+    const char *base = SDL_GetBasePath();
+    if (argc == 1 && base && (size_t)SDL_snprintf(local, sizeof local, "%sMKMSZ.z64", base) < sizeof local &&
+        SDL_GetPathInfo(local, NULL)) o.rom = local;
     if (!options(argc, argv, &o)) {
+        puts("aurora --rom MKMSZ.z64 [--replay | --verify] [--fps N] [--no-overlay]");
         puts("aurora [--replay] [--fps 0|30|60|90|120|144|165|240|360] "
              "[--compact] [--no-overlay] [--latest] [--log FILE.csv] [--capture FILE.png]");
         SDL_free(path);
         return argc == 2 && !strcmp(argv[1], "--help") ? 0 : 2;
     }
+    if (o.verify) {
+        SDL_free(path);
+        bool good = training_verify(o.rom);
+        if (!good) SDL_Log("Verification: %s", SDL_GetError());
+        return good ? 0 : 1;
+    }
     FILE *log = o.log ? fopen(o.log, "w") : NULL;
     if (o.log && !log) { perror(o.log); SDL_free(path); return 1; }
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
+    Training *game = ok && o.rom ? training_open(o.rom, o.replay, o.replay) : NULL;
+    if (o.rom && !game) {
+        SDL_Log("Player: %s", SDL_GetError());
+        if (argc == 1) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), NULL);
+        ok = false;
+    }
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
-    SDL_Window *window = ok ? SDL_CreateWindow("Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    SDL_Window *window = ok ? SDL_CreateWindow(game ? "Absolute Zero  /  Player practice" : "Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
     if (window) SDL_SetWindowMinimumSize(window, 640, 360);
     Renderer *r = window ? gpu_open(window) : NULL;
-    ok = r && session(window, r, &o, log);
+    ok = r && session(window, r, &o, log, game);
+    training_close(game);
     if (!ok) SDL_Log("Aurora: %s", SDL_GetError());
     if (log && fclose(log)) { perror(o.log); ok = false; }
     if (ok && argc == 1 && (!path || !save_settings(path, &o.prefs))) {

@@ -35,3 +35,12 @@ attacks. Reproduce using the forthcoming in-app route instead of relying
 on these exploratory observations. Host services still include waits,
 the supported script commands, simplified lane integration, no opponent
 and silent audio. Next add the SDL exchange and draw the live output.
+
+Third checkpoint. Use `aurora --rom <path> --verify` for the private call
+inventory and `--replay` for the same 840-tick route with a window.
+Omit both for live controls. The 60/120/144 Linux offscreen Vulkan runs
+agreed on 5497367d, 247 decodes and 72 miss queries. Private visual review
+caught a wrong palette assumption shared by two readers. Rechecked the
+BGR555 control bit and all 121 independent frame comparisons. No private
+images shipped. Next evaluate the scene data path and rerun the installed
+application. The separate Night Signal replay remains available.

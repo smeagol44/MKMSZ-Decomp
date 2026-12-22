@@ -63,7 +63,14 @@ static const struct { unsigned action; SDL_Scancode key; SDL_GamepadButton pad; 
     { UPWARD, SDL_SCANCODE_UP, SDL_GAMEPAD_BUTTON_DPAD_UP },
     { DOWNWARD, SDL_SCANCODE_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN },
     { PULSE, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_SOUTH },
-    { WARP, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_WEST }
+    { WARP, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_WEST },
+    { HIGH_PUNCH, SDL_SCANCODE_A, SDL_GAMEPAD_BUTTON_WEST },
+    { LOW_PUNCH, SDL_SCANCODE_Z, SDL_GAMEPAD_BUTTON_SOUTH },
+    { HIGH_KICK, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH },
+    { LOW_KICK, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST },
+    { TURN_BUTTON, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK },
+    { RUN_BUTTON, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER },
+    { BLOCK_BUTTON, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER }
 };
 
 void open_pad(Devices *d)
@@ -117,6 +124,8 @@ bool route_input(Devices *d, const SDL_Event *e, Simulation *s)
         bool key = e->type == SDL_EVENT_KEY_DOWN || e->type == SDL_EVENT_KEY_UP;
         bool pad = e->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN || e->type == SDL_EVENT_GAMEPAD_BUTTON_UP;
         for (size_t i = 0; i < SDL_arraysize(bindings); ++i) {
+            unsigned action = bindings[i].action;
+            if (action > DOWNWARD && (action >= RUN_BUTTON) != d->player) continue;
             if (key && !e->key.repeat && e->key.scancode == bindings[i].key)
                 return sim_input(s, (Input){ns, KEYS, bindings[i].action, e->key.down});
             if (pad && id == e->gbutton.which && e->gbutton.button == bindings[i].pad)

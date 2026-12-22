@@ -13,12 +13,17 @@ struct Renderer {
     SDL_GPUTextureFormat format;
     bool claimed, platform, backend;
     const char *mode;
+    SDL_GPUTexture *actor;
+    SDL_GPUTransferBuffer *upload;
+    Uint32 image;
 };
 
 void gpu_close(Renderer *r)
 {
     if (!r) return;
     if (r->device) SDL_WaitForGPUIdle(r->device);
+    if (r->actor) SDL_ReleaseGPUTexture(r->device, r->actor);
+    if (r->upload) SDL_ReleaseGPUTransferBuffer(r->device, r->upload);
     if (r->backend) ImGui_ImplSDLGPU3_Shutdown();
     if (r->platform) ImGui_ImplSDL3_Shutdown();
     if (ImGui::GetCurrentContext()) ImGui::DestroyContext();
@@ -93,6 +98,76 @@ struct Painter final : Canvas {
     }
 };
 
+static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f)
+{
+    const PlayerPose &p = *f.player;
+    if (r.image == p.image) return true;
+    if (!r.actor) {
+        SDL_GPUTextureCreateInfo info{};
+        info.type = SDL_GPU_TEXTURETYPE_2D;
+        info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        info.width = info.height = MAX_SIDE;
+        info.layer_count_or_depth = info.num_levels = 1;
+        r.actor = SDL_CreateGPUTexture(r.device, &info);
+        SDL_GPUTransferBufferCreateInfo buf{};
+        buf.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        buf.size = 4*MAX_SIDE*MAX_SIDE;
+        r.upload = SDL_CreateGPUTransferBuffer(r.device, &buf);
+        if (!r.actor || !r.upload) return false;
+    }
+    auto dst = static_cast<Uint32 *>(SDL_MapGPUTransferBuffer(r.device, r.upload, true));
+    if (!dst) return false;
+    for (int y = 0; y < p.height; ++y)
+        SDL_memcpy(dst + y*MAX_SIDE, f.pixels + y*p.width, 4*p.width);
+    SDL_UnmapGPUTransferBuffer(r.device, r.upload);
+    SDL_GPUTextureTransferInfo src{};
+    src.transfer_buffer = r.upload;
+    src.pixels_per_row = src.rows_per_layer = MAX_SIDE;
+    SDL_GPUTextureRegion region{};
+    region.texture = r.actor;
+    region.w = p.width;
+    region.h = p.height;
+    region.d = 1;
+    auto copy = SDL_BeginGPUCopyPass(cmd);
+    if (!copy) return false;
+    SDL_UploadToGPUTexture(copy, &src, &region, true);
+    SDL_EndGPUCopyPass(copy);
+    r.image = p.image;
+    return true;
+}
+
+static void practice(Painter &canvas, const Renderer &r, const Frame &f)
+{
+    auto &p = *f.player;
+    auto list = canvas.list;
+    auto xy = [&](float x, float y) { return canvas.xy({x,y}); };
+    const float unit = 2.5f;
+    const float foot = 590;
+    float x = 640 + float(f.view.x) * unit / 2;
+    float y = foot + float(f.view.y) * unit / 2;
+    canvas.wash({0,0},{1280,foot},0x071524ff,0x244158ff);
+    canvas.wash({0,foot},{1280,720},0x152e43ff,0x060e18ff);
+    for (int i = -8; i <= 8; ++i) {
+        float a = 640 + i*80.f;
+        canvas.line({a,0},{a,foot},0x9acfe419,1);
+        canvas.line({a,foot},{640+i*144.f,720},0x9acfe425,1);
+        canvas.line({a,foot-5},{a,foot+5},0x9acfe485,1);
+    }
+    for (int i = 0; i < 8; ++i)
+        canvas.line({0,foot-i*80.f},{1280,foot-i*80.f},0x9acfe419,1);
+    canvas.line({0,foot},{1280,foot},0x87c4e1a0,2);
+    list->AddEllipseFilled(xy(x,foot),{76*canvas.scale,8*canvas.scale},IM_COL32(0,0,0,124));
+    float left = x - unit*p.dx;
+    float top = y - unit*(116+p.dy);
+    float u = float(p.width)/MAX_SIDE, v = float(p.height)/MAX_SIDE;
+    auto &io = ImGui::GetPlatformIO();
+    list->AddCallback(io.DrawCallback_SetSamplerNearest, nullptr);
+    list->AddImage((ImTextureID)(intptr_t)r.actor, xy(left,top), xy(left+unit*p.width,top+unit*p.height),
+                   {p.flipped ? u : 0, p.vertical ? v : 0}, {p.flipped ? 0 : u, p.vertical ? 0 : v});
+    list->AddCallback(io.DrawCallback_SetSamplerLinear, nullptr);
+}
+
 void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
 {
     const ImVec4 mint(.45f,1,.86f,1), white(.95f,.97f,1,1), muted(.65f,.77f,.87f,1);
@@ -107,7 +182,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
     ImGui::SetNextWindowPos({16,16});
     ImGui::Begin("Timing", nullptr, flags);
-    ImGui::TextColored(mint,"AURORA  /  NIGHT SIGNAL");
+    ImGui::TextColored(mint,"%s", f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
     ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
@@ -120,11 +195,27 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::TextColored(mint,"30 Hz   /   tick %llu", (unsigned long long)f.view.tick);
     ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
     ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
+    if (f.player) {
+        const auto &p = *f.player;
+        ImGui::TextColored(mint, "Action %03X   Pad %04X", p.action, p.buttons);
+        ImGui::Text("Phase %u/%u   Wait %u", p.timer, p.period, p.wait);
+        ImGui::Text("Stream 87 + %05X", p.cursor);
+        ImGui::Text("X %6.1f   Y %6.1f", f.view.x, f.view.y);
+        ImGui::Text("Strike checks  %u", p.hits_tested);
+    }
     ImGui::TextColored(muted,"Trace  %08X", (unsigned)f.digest);
     ImGui::End();
     ImGui::SetNextWindowPos({size.x*.5f,size.y-14}, ImGuiCond_Always, {.5f,1});
     ImGui::Begin("Controls", nullptr, flags);
-    if (f.pad) {
+    if (f.player) {
+        if (f.pad) {
+            ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");
+            ImGui::TextColored(muted, "LB  Run    RB  Block    R3  Turn    Start  HUD");
+        } else {
+            ImGui::TextUnformatted("Arrows  Move     A/Z  Punch     S/X  Kick     C  Turn");
+            ImGui::TextColored(muted,"Shift  Run    Space  Block    F1  HUD    Esc  Quit");
+        }
+    } else if (f.pad) {
         ImGui::TextUnformatted("Stick / D-pad  Move     A  Flash     X  Warp");
         ImGui::TextColored(muted,"Start  HUD    RB  Cap    LB  Blend    Back  Quit");
     } else {
@@ -209,11 +300,16 @@ Present present(Renderer *r, const Frame *f, const char *capture)
         SDL_SubmitGPUCommandBuffer(cmd);
         return PRESENT_FAILED;
     }
+    if (f->player && !upload_player(*r, cmd, *f)) {
+        SDL_SubmitGPUCommandBuffer(cmd);
+        return PRESENT_FAILED;
+    }
     ImGui_ImplSDLGPU3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     Painter painter;
-    night_signal(painter, f->view);
+    if (f->player) practice(painter, *r, *f);
+    else night_signal(painter, f->view);
     if (f->overlay) telemetry(*f, *r, painter.size);
     ImGui::Render();
     auto draw = ImGui::GetDrawData();

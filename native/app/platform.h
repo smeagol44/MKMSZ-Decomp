@@ -12,6 +12,7 @@ typedef struct {
     SDL_Gamepad *pad;
     int axes[2];
     uint64_t origin;
+    bool player;
 } Devices;
 
 Settings defaults(void);

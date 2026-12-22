@@ -22,8 +22,8 @@ static const byte *resident(const byte *rom, u32 address, size_t n)
 static unsigned channel(unsigned v) { return (v & 31) * 255 / 31; }
 static u32 color(u16 v)
 {
-    return channel(v >> 11) | channel(v >> 6) << 8 | channel(v >> 1) << 16 |
-           (v & 1 ? 0xff000000u : 0);
+    return channel(v) | channel(v >> 5) << 8 | channel(v >> 10) << 16 |
+           (v & 0x8000 ? 0xff000000u : 0);
 }
 
 static Locomotion locomotion(const byte *p)
