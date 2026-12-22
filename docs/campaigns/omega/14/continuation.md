@@ -18,13 +18,19 @@ The kind-12 exception precedes the ordinary query return.
 [Ice Clone contact](ice.md) matched as a paired local, including all
 three guest writes. The catalog, census, history and graphics now
 reflect 2,254 exact functions and 722,116 bytes. Its 16 contact fixtures
-and scheduler controls passed. Full-tree verification is still pending.
-Require all three builds against the retained 63692ca report, target
-access, quality, tests and tracker checks before requesting review.
-
+and scheduler controls passed.
 [Delayed Earth ownership](omega14-actors.md) now covers both file 87
 commands with real palettes, forced pressure and address reuse. All
-eight cases pass. Four exact trials remain excluded. Continue with the
-[loop investigation](../13/omega13-collision.md) and finish verification,
-tracker receipts, compact technical handoff and the report in this PR.
-The production checkpoint is 624428891579c46507dd10f9f3345cdb15565f21.
+eight cases pass. Four exact trials remain excluded.
+
+[Collision](omega14-collision.md) now fits at 9,516 bytes and 103
+aligned edits. Keep it excluded. Both directions, actual AI entries,
+the two shifted spans and both effect tails passed. Start any further
+compiler work at 8002BC28 and compare the same reload in the mirror.
+
+Production checkpoint 624428891579c46507dd10f9f3345cdb15565f21 passed
+all three ROM comparisons, retained-report preservation, target access,
+quality, 377 tests and the selector audits. Both linked reports hash to
+`fabdb7ad9472ce0cce2634c8ad904e419bdf6503a522903cff76fe10ef766d83`.
+Close with tracker receipts, compact handoff, campaign report and PR
+review request. Recheck main and shared-file ownership first.

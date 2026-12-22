@@ -2,7 +2,7 @@
  * 8002BADC. Field meanings, geometry and caller contracts remain under
  * review. The two COLD_EFFECT requests can yield zero. Model the guest
  * store attempts, including the first path's final branch delay slot.
- * See docs/campaigns/omega/13/omega13-collision.md for differential checks and limits. */
+ * See docs/campaigns/omega/14/omega14-collision.md for differential checks and limits. */
 #include "action_calls.h"
 #include "matrix_ops.h"
 #include "target_access.h"
@@ -79,7 +79,7 @@ extern Strike **field_800AF340[];
  * reloads both spilled Y values for unsigned doubling by shift. */
 #define ROTATE(c, v, i, publish)                                                                       \
     transform_current_point((c)[i], (v)[i], (publish) ? scratch_ptr : &scratch)
-#define VOLUME(actor, c, v, h, span, r, publish)                                                       \
+#define VOLUME(actor, c, v, h, span, r, publish, finish)                                               \
     MATRIX.x = (actor)->x >> 8;                                                                        \
     MATRIX.y = ((actor)->y >> 8) - 216;                                                                \
     MATRIX.z = (actor)->z >> 8;                                                                        \
@@ -126,6 +126,8 @@ extern Strike **field_800AF340[];
     ROTATE(c, v, 1, publish);                                                                          \
     ROTATE(c, v, 2, publish);                                                                          \
     ROTATE(c, v, 3, publish);                                                                          \
+    finish(c, v, h, publish)
+#define REGULAR_FACES(c, v, h, publish)                                                                \
     ROTATE(c, v, 4, publish);                                                                          \
     ROTATE(c, v, 5, publish);                                                                          \
     ROTATE(c, v, 6, publish);                                                                          \
@@ -136,6 +138,30 @@ extern Strike **field_800AF340[];
     FACE(v, h, 3, 5, 4, 7);                                                                            \
     FACE(v, h, 4, 4, 5, 0);                                                                            \
     FACE(v, h, 5, 3, 2, 6)
+/* In the attack path use the saved pointers as inputs to the normals.
+ * The anchor copies still come from the fixed vertex array. The tied
+ * input keeps the initialized hull pointer in s0 for all six calls. */
+#define KEEP_VERTEX(c, v, n)                                                                           \
+    vert##n = (v)[n];                                                                                  \
+    transform_current_point((c)[n], vert##n, scratch_ptr)
+#define STRIKE_FACE(v, h, i, k, a, b, c)                                                               \
+    normal_from_three_points(a, b, c, hull->normal[i]);                                                \
+    (h).point[i][0] = (v)[k][0];                                                                       \
+    (h).point[i][1] = (v)[k][1];                                                                       \
+    (h).point[i][2] = (v)[k][2]
+#define STRIKE_FACES(c, v, h, publish)                                                                 \
+    KEEP_VERTEX(c, v, 4);                                                                              \
+    KEEP_VERTEX(c, v, 5);                                                                              \
+    KEEP_VERTEX(c, v, 6);                                                                              \
+    KEEP_VERTEX(c, v, 7);                                                                              \
+    hull = &(h);                                                                                       \
+    __asm__("" : "=r"(hull) : "0"(hull));                                                              \
+    STRIKE_FACE(v, h, 0, 0, (v)[0], (v)[1], (v)[2]);                                                   \
+    STRIKE_FACE(v, h, 1, 1, (v)[1], vert5, vert6);                                                     \
+    STRIKE_FACE(v, h, 2, 4, vert4, (v)[0], (v)[3]);                                                    \
+    STRIKE_FACE(v, h, 3, 5, vert5, vert4, vert7);                                                      \
+    STRIKE_FACE(v, h, 4, 4, vert4, vert5, (v)[0]);                                                     \
+    STRIKE_FACE(v, h, 5, 3, (v)[3], (v)[2], vert6)
 #define CENTER(v, k)                                                                                   \
     (v)[8][k] = 0;                                                                                     \
     for (j = 0; j < 8; j++)                                                                            \
@@ -172,7 +198,7 @@ extern Strike **field_800AF340[];
     bodyHi.p.x = BODY[1][0];                                                                           \
     bodyHi.p.y = BODY[1][1];                                                                           \
     {                                                                                                  \
-        int x = source->x >> 8;                                                                        \
+        register int x __asm__("$3") = source->x >> 8;                                                 \
         __asm__("" : : "r"(bodyLo.p.x), "r"(bodyHi.p.y) : "memory");                                   \
         BLOW_CENTER[0] = x;                                                                            \
     }                                                                                                  \
@@ -187,10 +213,10 @@ extern Strike **field_800AF340[];
     blowHi.p.x = BLOW[1][0] = BLOW[0][0] + hit->width * 90 / 100;                                      \
     blowHi.p.y = BLOW[1][1] = BLOW[0][1] + hit->height * 94 / 100;                                     \
     BLOW[1][2] = 0
-#define GEOMETRY(target, adjust, attack, defense)                                                      \
+#define GEOMETRY(target, adjust, attack, defense, finish)                                              \
     BOUNDS(target, adjust);                                                                            \
-    VOLUME(source, field_800C2408, attack, BH, blow, attack_radius, adjust);                           \
-    VOLUME((target)->actor, field_8010BCA8, defense, TH, body, body_radius, adjust);                   \
+    VOLUME(source, field_800C2408, attack, BH, blow, attack_radius, adjust, finish);                   \
+    VOLUME((target)->actor, field_8010BCA8, defense, TH, body, body_radius, adjust, REGULAR_FACES);    \
     CENTER(attack, 0);                                                                                 \
     CENTER(attack, 1);                                                                                 \
     CENTER(attack, 2);                                                                                 \
@@ -210,6 +236,13 @@ int func_8002BADC(Strike *hit, u16 query)
     short angles[4];
     BoundsPoint firstPoint, lastPoint;
     int scratch;
+    /* Only the attack in the three-target loop retains the last four
+     * vertex addresses across the normal calls. */
+    register ContactHull *hull __asm__("$16");
+    register int *vert4 __asm__("$18");
+    register int *vert5 __asm__("$17");
+    register int *vert6 __asm__("$19");
+    register int *vert7 __asm__("$20");
     /* Only the class 1 / 0x700 branch carries this pointer in s6. */
     register int *scratch_ptr __asm__("$22");
 
@@ -229,14 +262,14 @@ int func_8002BADC(Strike *hit, u16 query)
     register Controller *active __asm__("$4") = CURRENT;
 
     source = active->actor;
-    if (((u32)hit >> 28) != 8) return 0x4000;
+    if (((u32)hit >> 28) != 8) goto miss;
     if (!PLAYER) return 8;
     hits = 0;
     if ((active->type != 1) & (active->type != 0x700)) {
         field_802ECD88 = 0;
         if (PLAYER->actor->flags & 0x100) return 0x4000;
         __asm__("" : : "r"(source) : "memory");
-        GEOMETRY(PLAYER, 0, field_800EEC30, field_800C1270);
+        GEOMETRY(PLAYER, 0, field_800EEC30, field_800C1270, REGULAR_FACES);
         contact = 0;
         for (i = 0; i < 9; i++)
             if (contact_hull_contains_xy(field_800EEC30[i], &TH)) {
@@ -248,7 +281,7 @@ int func_8002BADC(Strike *hit, u16 query)
                 contact = 1;
                 break;
             }
-        if (!contact) return 0x4000;
+        if (!contact) goto miss;
         if (hit->reaction == 6 && PLAYER->action == 0x302) return 0x4000;
         if (actor_pair_spans_block(PLAYER->actor, CURRENT->actor)) return 0x4000;
         if (query == 1) return 0x8000;
@@ -287,6 +320,13 @@ int func_8002BADC(Strike *hit, u16 query)
     if (field_8009A8D8 && earth_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
     if (field_8009A8DC && encounter_process_pose_strike((short *)hit) == 0x8000) return 0x8000;
     if (field_802C0C80 && overlay_target_802F1B00((short *)hit) == 0x8000) return 0x8000;
+    goto targets;
+miss:
+    /* Retain the shared early exit beside the overlay returns. */
+    __asm__("");
+    return 0x4000;
+targets:
+    scratch_ptr = &scratch;
     for (i = 0; i < 3; i++) {
         target = controller_find_masked(i + 2, 0xFFFF);
         if (!target) {
@@ -303,8 +343,8 @@ int func_8002BADC(Strike *hit, u16 query)
                                          : player_actor->x < target->actor->x)
             continue;
         __asm__("" : : "r"(source) : "memory");
-        scratch_ptr = &scratch;
-        GEOMETRY(target, 1, field_802C1078, field_800EECD8);
+
+        GEOMETRY(target, 1, field_802C1078, field_800EECD8, STRIKE_FACES);
         contact = 0;
         dx = field_802C1078[8][0] - field_800EECD8[8][0];
         dy = field_802C1078[8][1] - field_800EECD8[8][1];
