@@ -1,5 +1,6 @@
 /* Demonstration output. The writer never replaces an existing file, so it
- * cannot overwrite the supplied image or an earlier render. */
+ * cannot overwrite the supplied image or an earlier render. The early check
+ * only gives a clear error; the exclusive open is the guarantee. */
 #include "wess.h"
 
 #include <stdio.h>
@@ -17,7 +18,8 @@ int wess_output_available(const char *path)
 int wess_write_wav(const char *path, const int16_t *pcm, size_t frames, int rate)
 {
     if (!path || !wess_output_available(path) || frames > 0x3FFFFFF0u / 4) return 0;
-    FILE *f = fopen(path, "wb");
+    /* C11 exclusive creation: fails if the path appeared after the check. */
+    FILE *f = fopen(path, "wbx");
     if (!f) return 0;
     uint32_t bytes = (uint32_t)(frames * 4);
     fwrite("RIFF", 1, 4, f); put32(f, 36 + bytes); fwrite("WAVEfmt ", 1, 8, f);
