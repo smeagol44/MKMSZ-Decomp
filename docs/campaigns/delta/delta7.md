@@ -423,6 +423,15 @@ fighter-recompiler charter:
 * **Strict validation.** Unknown keys, case-colliding identifiers, spans
   outside their source and references to undeclared resources are rejected.
 
+**Relation to Sigma II.** [Sigma II](https://github.com/smeagol44/MKMSZ-Decomp/pull/165),
+open while this report was written, proposes the engine-side character
+interfaces (descriptor, animation bank, move definition, strike list, combo
+graph, special command and body, reactions, throws) and build rules such as
+validating every index and requiring a complete row per kind. This manifest
+is the portable container those interfaces would be filled from. If both
+merge, align the component list with Sigma II's move, special and strike
+vocabulary and add its first two build rules to the validator.
+
 The [example](../../../experiments/delta7/character/example.json) describes a
 generated 4 KiB byte pattern, not a game file. Four tests, one with six
 rejection cases, cover resolution, tampering, cache keys and validation. What this does not settle: codecs from
