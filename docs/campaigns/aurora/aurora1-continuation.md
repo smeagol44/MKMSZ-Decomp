@@ -40,3 +40,7 @@ Launch and measure: native/README.md, RUN.md and native/tests/pacing.py.
 CMake core preset passed. The installed app's six compact sweeps passed
 frame/tick validation. CI now records percentiles and includes an explicit
 Xvfb startup bound in Steam Runtime. Check all four jobs before closeout.
+
+17f4f36: all four tests pass inside the SDK 3 container, but SDL_GPU
+rejects its Mesa 20.3 lavapipe. Preserve this limitation. Re-test the
+unchanged SDK 3 archive in the pinned Steam Runtime 4 graphics environment.
