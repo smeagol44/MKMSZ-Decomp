@@ -26,3 +26,6 @@ Component checkpoint: `python3 native/tests/components.py gcc` and
 `clang-19` pass on x64 Linux. Target assertions remain mandatory.
 Inventory selection has an explicitly separate opaque-header experiment
 only after verifying the stock rejection. Check CI for Windows execution.
+[Windows x64 clang-cl, GCC and Clang on Linux](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/50964197501)
+executed all twelve fixtures at cca2b68. Tracker discovery needs unique
+report stems. Use this filename, never just continuation.md.
