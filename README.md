@@ -28,12 +28,21 @@ Green is verified matching C; blue-gray is catalogued SDK/context assembly; ambe
 
 All 25 pickup entries match. All maintained C functions match. The full ROM and external library sources stay local.
 
-## Native shell
+## Native application
 
-[Build and run Night Signal](native/README.md) on Linux, Windows or
-Steam Deck. This original [Aurora I](docs/campaigns/aurora/aurora1.md)
-demonstration needs no game files. Its CMake project is independent of
-the N64 toolchain. Press F1 for metrics, F2 to change the presentation
+[Build Absolute Zero](native/README.md) for Linux, Windows or Steam Deck.
+[Aurora II](docs/campaigns/aurora/aurora2.md) runs the recovered player in
+a section of Temple. Use your own clean USA Rev. 0 image locally.
+
+```sh
+./aurora --rom "/path/to/MKMSZ.z64"
+```
+
+[Controls and verification](native/RUN.md) include a 31-second replay
+and a headless check. Enemies, audio and complete level play remain open.
+Night Signal is the separate media-free [Aurora I](docs/campaigns/aurora/aurora1.md)
+timing demo. The CMake build needs no game media or matching toolchain.
+Press F1 for metrics, F2 to change the presentation
 cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
 measures how much of the recovered C compiles, links and is verified on a
 host, and proposes the next native steps.

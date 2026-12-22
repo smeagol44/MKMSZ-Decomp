@@ -36,6 +36,7 @@ cannot establish a signature, a field meaning or an original symbol.
 | [Tools](../tools/) and [probes](../tools/traces/README.md) | Build and audit entry points remain at the tool root. Run domain probes through `python3 tools/run_trace.py NAME`. Keep their imports inert and use package-qualified helper imports. |
 | [Tests](../tests/) and [experiments](../experiments/) | Put discoverable regressions under matching, toolchain, host, research or reporting. Keep BizHawk fixtures separate. Isolate campaign-specific trials and synthetic host fixtures in experiments. |
 | [PS1](../ps1/) | Private media validation, EXE assembly, sector re-encoding, scoped correspondences and [headless analysis](../ps1/ghidra/README.md). Preserve the independent `make ps1-test` suite. |
+| [Native application](../native/README.md) | Project selected resident definitions into the private build tree. Keep native data readers, process waits, SDL and GPU code outside the N64 build. |
 | [Documentation](README.md) and [tracker](../tracker/README.md) | Current guidance at the documentation root, reusable engineering and research notes in their own folders, reports under `campaigns/<series>/`. Keep report stems unique for evidence links. Follow the [tracker contract](tracker.md). |
 
 ## Add or move an N64 unit
@@ -74,14 +75,17 @@ headers out of its compilation. The [Delta VI](campaigns/delta/delta6.md) and
 [Delta VII](campaigns/delta/delta7.md) fixtures exercise bounded contracts and
 unmodified production units on the host. Native engineering is an active
 workstream ([current direction](current-approach.md#revision-22-december-2026)):
-[Aurora I](campaigns/aurora/aurora1.md) implements an original shell under
-[native/](../native/README.md). Build it directly with CMake. The reserved
-game target is unchanged. The shell runs a 30 Hz C11 simulation. A
-read-only frame and a logical drawing interface isolate SDL_GPU and Dear
-ImGui from simulation. The SDL3 adapter owns device input and preferences.
-Keep portable placement rules and character validation independently
-testable. Keep platform tables and local resources outside those contracts.
-Delta VII defines the acceptance criteria.
+[Aurora I](campaigns/aurora/aurora1.md) established the CMake shell in
+[native/](../native/README.md). [Aurora II](campaigns/aurora/aurora2.md)
+adds a private-media player route. The application owns one of two
+simulations per session. Both use the same 30 Hz clock and input queue.
+Night Signal uses the synthetic integrator. Temple runs a suspended player
+process, with a mailbox at waits and a single owner for all actor state.
+The presentation thread owns the scene, reads snapshots and submits a
+frame to SDL_GPU. ImGui diagnostics can be hidden independently. Keep
+placement rules and character validation free of platform tables and
+game resources.
+
 [Delta VIII](campaigns/delta/delta8.md) measures compile, link and verified
 readiness for every unit and ranks the shared blockers. Its host profile
 lives in a temporary copy and never changes production files.
@@ -101,6 +105,15 @@ the leaf only forward declarations for actors. Field references and
 sizeof on those types are impossible. The other tests see the original
 headers. Never count this variant as an unmodified-header pass. Any
 production header split or assertion move needs separate matching review.
+
+The [player projection](../native/player/project.py) is a separate host
+implementation path. It selects matching source bodies, adapts target
+operations explicitly and binds named fields to private host types.
+Do not reinterpret target memory as those structs. Retain the original
+source and headers unchanged. Report dynamic entries separately from
+unmodified unit compilation and oracle-based unit verification. The
+[stock comparison](../native/tests/stock.py) checks behavior under
+declared service assumptions.
 
 ## Evidence and input boundaries
 
@@ -247,8 +260,8 @@ not execute console code, exercise MSVC or certify any native target.
    on both candidates. Extract only pure calculations with verified
    equal semantics. Keep different implementations if load timing,
    signedness, aliasing or resource lifetime differs.
-4. **After explicit native-target approval.** Build the synthetic A–D
-   checks, then the E comparisons and finally F. A native milestone
+4. **For wider native integration.** Use the [first player path](campaigns/aurora/aurora2.md)
+   and the A–F dependency map to choose the next comparison. A native milestone
    needs OS-specific validation, deterministic state evidence and a
    documented asset requirement. A successful compile alone is insufficient.
 

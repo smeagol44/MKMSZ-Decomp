@@ -43,13 +43,11 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 
 ### Sigma III · Fire, the reference overlay
 
-[Sigma III](campaigns/sigma/sigma3.md) started at `57b89dc` and is proposed
-in [#169](https://github.com/smeagol44/MKMSZ-Decomp/pull/169). Check its merge
-status first. It matched 802EDCE0, the last open Fire function, and gave every
-Fire function a name and an established contract. That brings the tree to 2,255
-exact matches and 723,444 of 811,908 bytes (89.10%), leaving 7,276 to 90%.
-802EDCE0 rests on a reviewed low-page load, so read
-[that argument](campaigns/sigma/sigma3.md#fire-802edce0) first.
+[Sigma III](campaigns/sigma/sigma3.md) merged as #169 at `c0d2251`.
+All Fire functions now have names and established contracts. Review the
+[low-page load](campaigns/sigma/sigma3.md#fire-802edce0) for 802EDCE0.
+[Delta VIII](campaigns/delta/delta8.md) merged at `3c0c3a9` with 2,255
+exact matches and 723,444 of 811,908 bytes (89.10%), 7,276 short of 90%.
 
 **First check for the next overlay.** Run `python3 tools/overlay_host.py "$ROM"`.
 All 27 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
@@ -58,14 +56,14 @@ binding, replace `do { } while (0)` in macros with braces. Keep captures of
 incoming state even when the bytes match without them. Floors flagged 0x77 pass a step at
 +B4 to the unmatched contact routine 80025ED4.
 
-### Aurora I · native checkpoint
+### Aurora II · native checkpoint
 
-[Aurora I](campaigns/aurora/aurora1.md) merged in
-[#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168) at `57b89dc`.
-[Night Signal](../native/README.md) is a separate CMake application.
-Reproduce `--replay` with trace `a7755c63` and collect the
-[physical input and Deck records](../native/RUN.md#device-record).
-Keep AZP1 and fighter/1 contracts independent of any commercial data.
+[Temple practice](campaigns/aurora/aurora2.md) projects 80028F3C and
+resident callees into the [CMake build](../native/README.md).
+Use `--rom "$ROM" --verify` (930 ticks, f33831c0) and compare stock
+instructions before changing waits or movement. Floor, target, audio
+and scheduling services remain bounded. Preserve the separate Night
+Signal replay (a7755c63) and [device checks](../native/RUN.md).
 
 ### Omega XIV · strike contact
 
