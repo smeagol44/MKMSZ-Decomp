@@ -69,6 +69,27 @@ function portabilityPanel() {
     Layouts are compared with the pinned GCC 2.7.2 target compiler. Every type that differs at -m64 contains a pointer. ${source("tracker/records/portability-history.tsv","Ledger")}</p>`;
 }
 
+function nativePanel() {
+  const rows = data.native_readiness;
+  if (!rows) return unknown;
+  const last = rows[rows.length-1];
+  const shown = rows.slice(-6).reverse();
+  const cell = (r,level) => `${fmt(r[level+"_32"])} / ${fmt(r[level+"_64"])}`;
+  return `<p>${source("docs/campaigns/delta/delta8.md","Delta VIII")} places every C unit on separate levels at -m32 / -m64
+    (${esc(last.method)} · ${esc(last.compiler)}). Units at a level, not a percentage of a port.</p>` +
+    tableOf(["Milestone","Units","Compile as-is","Host profile","Link-closed","Linked","Clean","Behavior-verified"],
+      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,fmt(r.units),cell(r,"compile_as_is"),cell(r,"compile_host"),
+        cell(r,"link_closed"),cell(r,"linked"),cell(r,"link_closed_clean"),cell(r,"behavior_verified")])) +
+    metrics([["Core cycle",`${fmt(last.core_units)} units · ${fmt(last.core_bytes)} B`],
+      ["It needs",`${fmt(last.core_missing_code)} functions · ${fmt(last.core_missing_sdk)} libultra · ${fmt(last.core_missing_c)} C99 units`],
+      ["Cross-unit declaration mismatches",fmt(last.lto_mismatches_64)],
+      ["Records differing at -m64",fmt(last.layout_divergent_64)]]) +
+    `<p>Host profile: register bindings and barrier clobbers removed, layout assertions isolated, in a temporary copy only.
+    Link-closed: every transitive reference resolves to compiled C, target data or the host runtime; GNU ld then links the set
+    with data placeholders. Nothing is executed except the behavior fixtures. Clean: no pointer-width, alignment,
+    layout or platform flag. ${source("tracker/records/native-readiness.tsv","Ledger")}</p>`;
+}
+
 const reasons = {
   clone:"Unchecked controller clone store", "clone+sound":"Clone store and first sound message",
   capacity:"Controller capacity after isolation", successor:"List successor after a failed clone",
@@ -188,7 +209,8 @@ $("platforms").innerHTML =
   panel("Midway comparisons",midway) +
   panel("Behavioral evidence",behavior,"six") +
   panel("ABI and host portability",auditPanel(),"six") +
-  panel("Host portability diagnostics",portabilityPanel(),"six");
+  panel("Host portability diagnostics",portabilityPanel(),"six") +
+  panel("Native readiness",nativePanel(),"twelve");
 
 function campaigns() {
   const groups = new Map();
@@ -217,7 +239,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.
@@ -225,7 +247,7 @@ $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <p>Only production matches count toward mapped CPU bytes. Assembly, fallback C and unresolved ranges remain uncredited.
   Overlay addresses repeat across stages. The same address belongs to a different interval in each scope.
   Historical tests apply only to their documented inputs. An unknown value or dash does not imply zero.</p>
-  <p>Full-system parity, a complete data denominator and research attribution remain unmeasured. Only host portability diagnostics have a repeated same-method series.
+  <p>Full-system parity, a complete data denominator and research attribution remain unmeasured. Only host portability diagnostics and the native readiness ladder have repeated same-method series.
   This snapshot contains no effort estimates or combined platform score.</p>
   <div class="keyline">${[
     ["config/functions.tsv","C manifest"],["config/layout.tsv","ROM layout"],["config/overlays.tsv","Overlays"],

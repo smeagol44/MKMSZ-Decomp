@@ -82,6 +82,9 @@ ImGui from simulation. The SDL3 adapter owns device input and preferences.
 Keep portable placement rules and character validation independently
 testable. Keep platform tables and local resources outside those contracts.
 Delta VII defines the acceptance criteria.
+[Delta VIII](campaigns/delta/delta8.md) measures compile, link and verified
+readiness for every unit and ranks the shared blockers. Its host profile
+lives in a temporary copy and never changes production files.
 Introduce shared code only with a second proven consumer, explicit widths,
 byte order and ownership. Keep game addresses and platform services at
 the boundary. Keep the root Makefile as a dispatcher and run concurrent

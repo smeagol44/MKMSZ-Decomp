@@ -11,6 +11,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import delta6
 import delta7
 
+# Unmodified production units exercised by the audio fixture. Read by
+# tools/native_readiness.py for the behavior-verified level.
+AUDIO_UNITS = tuple(f"src/n64/resident/audio/audio_{unit}.c" for unit in ("clock", "enable", "index", "rate"))
+
 
 def audio(bits, mutant=""):
     def f32(x):
@@ -38,9 +42,7 @@ def run(cc, tmp):
              ["-std=c11", "-O2", "-msse2", "-ffp-contract=off", "-fno-math-errno"])
     print(cc, *flags, flush=True)
     probes = {**delta6.FIXTURE_SET, **delta7.FIXTURE_SET,
-              "audio": (["native/tests/audio.c", *[
-                  f"src/n64/resident/audio/audio_{unit}.c"
-                  for unit in ("clock", "enable", "index", "rate")]], audio)}
+              "audio": (["native/tests/audio.c", *AUDIO_UNITS], audio)}
     for name, (sources, oracle, *_) in probes.items():
         exe = tmp / (name + ".exe")
         include = ["-I" + str(ROOT / path) for path in ("experiments/delta6", "src/n64/include")]

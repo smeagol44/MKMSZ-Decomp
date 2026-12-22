@@ -137,6 +137,22 @@ class TrackerTests(unittest.TestCase):
             with patch.object(tracker, "rows", side_effect=edited):
                 self.assertIsNone(tracker.optional("broken portability", tracker.portability), field)
 
+    def test_native_readiness_history_is_validated(self):
+        rows = tracker.native_readiness()
+        self.assertTrue(rows and all(r["linked_64"] <= r["link_closed_64"] <= r["compile_host_64"] <= r["units"]
+                                     for r in rows))
+        self.assertTrue(all(r["function_closed_functions_64"] >= r["link_closed_functions_64"] for r in rows))
+        original = tracker.rows
+        for field, value in (("pr", "0"), ("method", "delta 8"), ("link_closed_64", "99999"),
+                             ("revision", "57b89dc"), ("function_closed_functions_32", "1")):
+            def edited(path, field=field, value=value):
+                result = original(path)
+                if Path(path) == tracker.NATIVE:
+                    result[0] = dict(result[0], **{field: value})
+                return result
+            with patch.object(tracker, "rows", side_effect=edited):
+                self.assertIsNone(tracker.optional("broken native readiness", tracker.native_readiness), field)
+
     def test_public_metadata_is_limited_to_this_revision(self):
         expected = self.data["sha"]
         runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},

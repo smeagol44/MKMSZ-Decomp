@@ -34,7 +34,9 @@ All 25 pickup entries match. All maintained C functions match. The full ROM and 
 Steam Deck. This original [Aurora I](docs/campaigns/aurora/aurora1.md)
 demonstration needs no game files. Its CMake project is independent of
 the N64 toolchain. Press F1 for metrics, F2 to change the presentation
-cap and F3 to switch interpolation.
+cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
+measures how much of the recovered C compiles, links and is verified on a
+host, and what Aurora II needs next.
 
 ## Build
 
