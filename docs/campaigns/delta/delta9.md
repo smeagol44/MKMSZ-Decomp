@@ -80,8 +80,12 @@ make platform-identity ROM=baserom.z64     # verify them against your own ROM, n
 PYTHONPATH=tools python3 -m unittest tests.host.test_dependency_core -v
 ```
 
-Without Clang or with `--no-layouts`, the member-level layout and declaration
-evidence is unavailable and `--row` and `--at` refuse to write a ledger row.
+The measurement fails closed. The report states for how many units Clang's
+AST was read; layout and declaration evidence counts as measured only when it
+was read for every unit. `--row` and `--at` write a ledger row only from a
+complete measurement: every AST read and both links run at both widths. They
+refuse otherwise, and `--row` refuses `--no-link` and `--no-layouts` outright.
+On `3c0c3a9` the AST was read for all 1,240 units.
 
 ## Baseline
 
@@ -403,11 +407,11 @@ others were artifacts of the earlier method.
 | Check | `main` 3c0c3a9 | This branch |
 |---|---|---|
 | `tools/native_readiness.py` | 1,222 / 831 / core 363, as Delta VIII | unchanged, not modified |
-| `tools/dependency_core.py` | — | full run at both widths, §1–6; full-tree link passes at both widths |
+| `tools/dependency_core.py --row` | — | full run at both widths, §1–6; AST read for 1,240 of 1,240 units; full-tree link passes at both widths |
 | `dependency_core.py --at`, six merged trees | — | ledger rows in §7 |
 | `tools/platform_identity.py --rom --scan` on the user's ROM (SHA-256 `9c18254a…ffc6`) | — | 14 of 14 rules verify, each rejects the other 13; no game routine matches |
-| `tests.host.test_dependency_core` | — | 21 passed: identity rules on synthetic routines, providers, graph, declarations, profile v2, a synthetic tree end to end |
-| `tests.host` (all host suites) | pass | 93 passed, 2 skipped (cc1) |
+| `tests.host.test_dependency_core` | — | 25 passed: identity rules on synthetic routines, providers, graph, declarations, profile v2, a synthetic tree end to end, and partial evidence (one or every AST failing, links not run, partial options) refused as a ledger row |
+| `tests.host` (all host suites) | pass | 97 passed, 2 skipped (cc1) |
 | Tracker validation and tests | pass | `tracker_data.py --check`, the static build and the new panel rendered from it pass; tracker tests pass, including the new ledger validation; the Chrome smoke test runs in the tracker workflow |
 | `progress_dashboard.py --check` | pass | pass, no metric change |
 | `make test` | Aurora I receipt | 190 loaded here; 150 errors and 2 failures, all from `unicorn`, `pyelftools`, `rabbitizer` and `rapidfuzz`, which this host lacks and whose installation needs the owner's approval. Every test that imports passed, including the host, tracker and documentation suites. Media-free CI installs them |

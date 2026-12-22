@@ -261,9 +261,54 @@ class MeasureTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("clang"), "needs Clang for layouts and declarations")
     def test_ledger_row(self):
+        self.assertEqual(self.result["ast"]["failed"], [])
+        self.assertEqual(self.result["ast"]["ok"], self.result["units"])
         row = dc.history_row(self.result)
         self.assertEqual(set(row), set(dc.COUNTS))
         self.assertEqual(row["full_link_64"], 1)
+
+
+@unittest.skipUnless(gcc_widths() and shutil.which("clang"), "needs host GCC with -m32 and -m64 and Clang")
+class IncompleteEvidenceTests(unittest.TestCase):
+    """Mark's review of 529f2c38: partial evidence must never produce a ledger row."""
+
+    def test_a_failed_ast_withholds_the_row(self):
+        from unittest.mock import patch
+        real = dc.ast_pass
+        temp, root = tree()
+        with temp, patch.object(dc, "ast_pass", side_effect=lambda clang, r, rel, records:
+                                None if rel.stem == "e" else real(clang, r, rel, records)):
+            result = dc.measure(root, "gcc", 2, link=False)
+        self.assertEqual(result["evidence"], "partial")
+        self.assertEqual(result["ast"]["failed"], ["src/n64/resident/beta/e.c"])
+        self.assertEqual(result["ast"]["ok"], result["units"] - 1)
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            dc.history_row(result)
+
+    def test_every_ast_failing_withholds_the_row(self):
+        from unittest.mock import patch
+        temp, root = tree()
+        with temp, patch.object(dc, "ast_pass", return_value=None):
+            result = dc.measure(root, "gcc", 2, link=False)
+        self.assertEqual(result["ast"]["ok"], 0)
+        self.assertNotEqual(result["evidence"], "measured")
+        with self.assertRaises(ValueError):
+            dc.history_row(result)
+
+    def test_links_not_run_withhold_the_row(self):
+        temp, root = tree()
+        with temp:
+            result = dc.measure(root, "gcc", 2, link=False)
+        self.assertEqual((result["evidence"], result["links"]), ("measured", "not run"))
+        self.assertIsNone(result["widths"]["64"]["full_link"], "not run, not a failure")
+        with self.assertRaisesRegex(ValueError, "links not measured"):
+            dc.history_row(result)
+
+    def test_row_refuses_partial_options(self):
+        for flags in (["--row", "--no-link"], ["--row", "--no-layouts"]):
+            with self.assertRaises(SystemExit) as e:
+                dc.main(flags)
+            self.assertEqual(e.exception.code, 2, flags)
 
 
 if __name__ == "__main__":

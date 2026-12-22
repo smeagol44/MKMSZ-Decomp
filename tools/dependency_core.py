@@ -1030,6 +1030,11 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True):
             result["widths"][str(bits)] = wres
         result["prototypes"] = prototypes
 
+    # Layout and declaration evidence counts only when Clang read every unit. A unit
+    # whose AST failed would be silently missing from both aggregates.
+    failed_ast = sorted(rel for rel in units if uses.get(rel) is None) if layout and clang else sorted(units)
+    result["ast"] = dict(units=len(units), ok=len(units) - len(failed_ast), failed=failed_ast)
+    complete = bool(layout and uses) and not failed_ast
     if layout and uses:
         result["layout"] = member_layout(layout, uses)
         result["declarations"] = declaration_agreement(uses, layout)
@@ -1039,7 +1044,8 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True):
             if lto:
                 lto["also_in_ast"] = sorted(set(lto["symbols"]) & ast)
                 lto["only_lto"] = sorted(set(lto["symbols"]) - ast)
-    result["evidence"] = "measured" if layout and uses else "unavailable"
+    result["evidence"] = "measured" if complete else "partial" if layout and uses else "unavailable"
+    result["links"] = "measured" if link else "not run"
     return result
 
 
@@ -1060,8 +1066,19 @@ FIELDS = ["milestone", "pr", "revision", "method", "compiler", "clang", *COUNTS]
 
 
 def history_row(result):
-    if result.get("evidence") != "measured":
-        raise ValueError("layout and declaration evidence unavailable: no ledger row")
+    """The ledger row for one complete measurement. Partial evidence never makes a row.
+
+    Refused when Clang's AST failed for any unit (layout and declaration counts would
+    silently omit it), when the links were not run (full_link would read as a failure),
+    or when a full-tree or LTO link result is missing at either width.
+    """
+    ast = result.get("ast") or {}
+    if result.get("evidence") != "measured" or ast.get("failed") or ast.get("ok") != result.get("units"):
+        raise ValueError(f"layout and declaration evidence incomplete (AST {ast.get('ok')} of {result.get('units')} "
+                         f"units): no ledger row")
+    if result.get("links") != "measured" or any(not result["widths"][b].get("full_link") or
+                                                 not result["widths"][b].get("lto") for b in ("32", "64")):
+        raise ValueError("links not measured at both widths: no ledger row")
     w32, w64 = result["widths"]["32"], result["widths"]["64"]
 
     def sc(w, prefix):
@@ -1091,8 +1108,8 @@ def history_row(result):
         decl_hazard_64=sum(d["verdict"]["64"] in HAZARD_VERDICTS for d in decls),
         layout_record_units_64=result["layout"]["64"]["record_level_units"],
         layout_member_units_64=result["layout"]["64"]["member_level_units"],
-        full_link_32=int(bool(w32["full_link"] and w32["full_link"]["ok"])),
-        full_link_64=int(bool(w64["full_link"] and w64["full_link"]["ok"])))
+        full_link_32=int(w32["full_link"]["ok"]),
+        full_link_64=int(w64["full_link"]["ok"]))
 
 
 def read_history():
@@ -1138,6 +1155,10 @@ def record(specs, cc, jobs):
 def report(result):
     out = [f"Dependency core {result['method']} · {result['compiler']} · {result['units']} units, "
            f"{result['exact_functions']} exact functions"]
+    ast = result.get("ast") or {}
+    out.append(f"Clang AST read for {ast.get('ok')} of {ast.get('units')} units; layout and declaration evidence "
+               f"{result.get('evidence')}" + (f"; failed: {', '.join(ast['failed'][:8])}" if ast.get("failed") else "")
+               + f"; links {result.get('links')}")
     for bits in ("32", "64"):
         w = result["widths"][bits]
         c = w["compile"]
@@ -1193,6 +1214,8 @@ def main(argv=None):
     ap.add_argument("--at", action="append", metavar="LABEL:PR:SHA",
                     help="measure a merged tree in a temporary worktree and write its ledger row")
     args = ap.parse_args(argv)
+    if args.row and (args.no_link or args.no_layouts):
+        ap.error("--row needs the full measurement: drop --no-link and --no-layouts")
     if args.at:
         record(args.at, args.cc, args.jobs)
         return 0
@@ -1203,7 +1226,11 @@ def main(argv=None):
     out.write_text(json.dumps(result, indent=1, sort_keys=True, default=sorted) + "\n")
     print(report(result))
     if args.row:
-        print(json.dumps(history_row(result), sort_keys=True))
+        try:
+            print(json.dumps(history_row(result), sort_keys=True))
+        except ValueError as e:
+            print(f"no ledger row: {e}", file=sys.stderr)
+            return 1
     print(out)
     return 0
 
