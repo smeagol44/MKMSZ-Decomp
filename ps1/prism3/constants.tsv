@@ -1,0 +1,146 @@
+role	target	name	place	n64	ps1	functions	users
+argument	80002588	scene_link_tables	a1	2	1	global:8001205C	1
+argument	8001BF70	init_texture_8bpp	a2	1	0	global:800366B4	1
+argument	8001C528	palette_acquire	a0	285012	235016	global:800598BC	1
+argument	8001C528	palette_acquire	a0	358964	438088	global:80028A24	1
+argument	8001CA68	presentation_setup	a0	20	10	global:800728B0	1
+argument	8001CA88	glyph_draw_aligned_text	a1	160	22	global:800766BC	1
+argument	8001CA88	glyph_draw_aligned_text	a2	85	210	global:800766BC	1
+argument	8002830C	controller_clone_alloc	a0	21	85	global:8006B824	1
+argument	8002830C	controller_clone_alloc	a0	519	21	global:800572C4	1
+argument	80028794	controller_wait	a0	1	5	global:8004D4C0	1
+argument	80028794	controller_wait	a0	4	2	water:802F1ED8	1
+argument	80028794	controller_wait	a0	64	8	global:8000E0E0 global:8000E800 global:8000F7D0 global:8000FF28	7
+argument	8003823C	scene_advance_frame	a0	552	560	bridge:802F00C8	1
+argument	80044964	model_request_floor_and_xy_quads	a0	128	0	global:8004AB0C global:8004AB48	2
+argument	80044964	model_request_floor_and_xy_quads	a1	128	32	global:8004AB0C global:8004AB48	2
+argument	80044964	model_request_floor_and_xy_quads	a2	192	64	global:8004AB0C global:8004AB48	2
+argument	8004D1BC	action_begin_by_mode	a1	34	26	global:8004AB84	1
+argument	80065CE0	file_unpacked_size	a0	37	40	fire:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	39	42	bridge:802ECE78	1
+argument	80065CE0	file_unpacked_size	a0	45	47	bridge:802F088C	1
+argument	80065CE0	file_unpacked_size	a0	49	50	global:8000E800	1
+argument	80065CE0	file_unpacked_size	a0	50	53	global:8000E800	1
+argument	80065CE0	file_unpacked_size	a0	60	59	fire:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	66	64	global:8001205C	1
+argument	80065CE0	file_unpacked_size	a0	68	66	global:8001205C	1
+argument	80065CE0	file_unpacked_size	a0	72	31	global:8001205C	1
+argument	80065CE0	file_unpacked_size	a0	74	71	global:8000FF28	1
+argument	80065CE0	file_unpacked_size	a0	75	74	global:8000FF28	1
+argument	80065CE0	file_unpacked_size	a0	80	76	global:8006A9C8	1
+argument	80065CE0	file_unpacked_size	a0	84	78	global:8006F9EC global:800701D8	2
+argument	80065CE0	file_unpacked_size	a0	85	80	global:8006F9EC	1
+argument	80065CE0	file_unpacked_size	a0	86	79	global:8006F870	1
+argument	80065CE0	file_unpacked_size	a0	94	84	global:80014308	1
+argument	80065CE0	file_unpacked_size	a0	95	85	global:8000D260 global:8000D6B0	2
+argument	80065CE0	file_unpacked_size	a0	97	87	global:8000E0E0	1
+argument	80065CE0	file_unpacked_size	a0	98	90	global:8000E0E0	1
+argument	80065CE0	file_unpacked_size	a0	117	103	water:802ECE30 water:802ED0F8	2
+argument	80065CE0	file_unpacked_size	a0	129	113	wind:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	135	144	global:8000D260 global:8000D6B0	2
+argument	80065CE0	file_unpacked_size	a0	139	148	wind:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	140	149	water:802ED0F8	1
+argument	80065CE0	file_unpacked_size	a0	141	150	water:802ED0F8	1
+argument	80065CE0	file_unpacked_size	a0	142	151	bridge:802ED554 bridge:802F0ACC	2
+argument	80065CE0	file_unpacked_size	a0	145	154	bridge:802ED554 bridge:802F0ACC	2
+argument	80065CE0	file_unpacked_size	a0	151	160	water:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	152	161	water:802ECE30	1
+argument	80065CE0	file_unpacked_size	a0	153	162	global:8002F00C	1
+argument	80065CE0	file_unpacked_size	a0	172	118	global:80065668	1
+argument	80065CE0	file_unpacked_size	a0	190	179	global:80065668	1
+argument	80065D64	raw_file_load	a0	37	40	fire:802ECE30	1
+argument	80065D64	raw_file_load	a0	39	42	bridge:802ECE78	1
+argument	80065D64	raw_file_load	a0	45	47	bridge:802F088C	1
+argument	80065D64	raw_file_load	a0	49	50	global:8000E800	1
+argument	80065D64	raw_file_load	a0	50	53	global:8000E800	1
+argument	80065D64	raw_file_load	a0	60	59	fire:802ECE30	1
+argument	80065D64	raw_file_load	a0	66	64	global:8001205C	1
+argument	80065D64	raw_file_load	a0	68	66	global:8001205C	1
+argument	80065D64	raw_file_load	a0	72	31	global:8001205C	1
+argument	80065D64	raw_file_load	a0	74	71	global:8000FF28	1
+argument	80065D64	raw_file_load	a0	75	74	global:8000FF28	1
+argument	80065D64	raw_file_load	a0	80	76	global:8006A9C8	1
+argument	80065D64	raw_file_load	a0	84	78	global:8006F9EC global:800701D8	2
+argument	80065D64	raw_file_load	a0	85	80	global:8006F9EC	1
+argument	80065D64	raw_file_load	a0	86	79	global:8006F870	1
+argument	80065D64	raw_file_load	a0	94	84	global:80014308	1
+argument	80065D64	raw_file_load	a0	95	85	global:8000D260 global:8000D6B0	2
+argument	80065D64	raw_file_load	a0	97	87	global:8000E0E0	1
+argument	80065D64	raw_file_load	a0	98	90	global:8000E0E0	1
+argument	80065D64	raw_file_load	a0	117	103	water:802ECE30 water:802ED0F8	2
+argument	80065D64	raw_file_load	a0	129	113	wind:802ECE30	1
+argument	80065D64	raw_file_load	a0	135	144	global:8000D260 global:8000D6B0	2
+argument	80065D64	raw_file_load	a0	139	148	wind:802ECE30	1
+argument	80065D64	raw_file_load	a0	140	149	water:802ED0F8	1
+argument	80065D64	raw_file_load	a0	141	150	water:802ED0F8	1
+argument	80065D64	raw_file_load	a0	142	151	bridge:802ED554 bridge:802F0ACC	2
+argument	80065D64	raw_file_load	a0	145	154	bridge:802ED554 bridge:802F0ACC	2
+argument	80065D64	raw_file_load	a0	151	160	water:802ECE30	1
+argument	80065D64	raw_file_load	a0	152	161	water:802ECE30	1
+argument	80065D64	raw_file_load	a0	153	162	global:8002F00C	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	14	4	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	45	35	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	46	36	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	57	47	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	67	57	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	77	67	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	87	77	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	97	87	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	107	97	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	117	107	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	127	117	global:800728B0	1
+argument	80073DE0	draw_ui_texture_with_handle	a3	137	127	global:800728B0	1
+argument	80074800	draw_inventory_mana_bar	a1	48	38	global:800728B0	1
+argument	800749E8	draw_inventory_health_bar	a1	47	37	global:800728B0	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	534	532	wind:802ECE30 wind:802F0700	2
+argument	80080A88	wess_play_tagged_event_with_params	a0	536	534	wind:802ED7A0	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	544	542	global:8006B824	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	550	548	water:802F24E8	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	551	549	water:802F24E8	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	552	550	water:802ECE30	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	553	551	global:8003E5F8	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	557	555	fire:802ED448	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	558	556	global:800655EC global:80065668	2
+argument	80080A88	wess_play_tagged_event_with_params	a0	559	557	global:80040D08	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	570	568	bridge:802ECE30	1
+argument	80080A88	wess_play_tagged_event_with_params	a0	578	576	global:8003354C	1
+argument	802EF288	-	a1	1	0	global:8006881C	1
+store	8009A8CC	-	-	1	0	global:80078A18	1
+store	8009A9D0	-	-	1	0	global:80016B10 global:80016D1C	2
+store	800A5FA8	-	-	1	0	global:80078A18	1
+store	800A5FAC	-	-	1	0	global:80078A18	1
+store	800B9DE8	-	-	3	0	global:8007A430	1
+store	800B9DEC	-	-	2	0	global:8007A430	1
+store	800B9DF0	-	-	3	0	global:8007A430	1
+store	800B9DF4	-	-	0	2	global:8007A430	1
+store	800B9E04	-	-	0	1	global:8007A430	1
+store	800B9E08	-	-	2	1	global:8007A430	1
+store	800C25B8	-	-	1	2	global:8001205C	1
+store	801114C8	-	-	1	0	global:80078A18	1
+store	801114CC	-	-	1	0	global:80078A18	1
+store	801AE45C	-	-	0	1	global:80078A18	1
+store	802ECE18	-	-	7	2	global:80017024	1
+store	802F2208	-	-	2	0	bridge:802ECE78	1
+store	802F2210	-	-	2	0	bridge:802ECE78	1
+store	802F2210	-	-	3	0	bridge:802ECE78	1
+store	802F2218	-	-	0	1	bridge:802ECE78	1
+store	802F2220	-	-	2	0	bridge:802ECE78	1
+store	802F2224	-	-	3	0	bridge:802ECE78	1
+store	802F2224	-	-	16	0	bridge:802ECE78	1
+store	record	-	+0	0	1	global:80087380	1
+store	record	-	+0	0	42	earth:802F071C	1
+store	record	-	+102	1	0	global:8005A198	1
+store	record	-	+2	0	8	global:80077850	1
+store	record	-	+5E	2	0	global:8005EF5C	1
+store	record	-	+64	2	8194	global:80038ACC	1
+store	record	-	+68	16	3	global:80036964	1
+store	record	-	+6A8	0	1	global:8004D4C0	1
+store	record	-	+6A8	1	16	global:8004D4C0	1
+store	record	-	+6E4	3976	3956	global:8004AB84 global:8004BA4C global:8004BB64	3
+store	record	-	+6F4	0	1	global:8004D4C0	1
+store	record	-	+6F8	574	572	global:8003354C	1
+store	record	-	+80	4	0	global:80044CB4 water:802F1ED8	2
+store	record	-	+80	65535	1	global:8004BD28	1
+store	record	-	+8E	1	0	global:8005A198	1
+store	record	-	+F8	0	3	global:8006085C	1
+store	record	-	+FA	3	0	global:8006085C	1

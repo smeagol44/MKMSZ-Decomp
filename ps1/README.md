@@ -145,3 +145,17 @@ They do not change the panel, the Task 3 rows or the N64 status.
   ([prism_textures.py](../tools/prism_textures.py));
 * a [pairing ledger](prism2/correspondences.tsv) of 139 rows, and
   [runtime tests](../docs/campaigns/prism/prism2-runtime.md) that still need the owner.
+
+## Prism III — shared engine and platform seams
+
+[Prism III](../docs/campaigns/prism/prism3.md) maps the whole N64 program
+against the EXE and the eight overlays:
+
+* one correspondence map ([prism_atlas.py](../tools/prism_atlas.py));
+* paired runs of both stock bodies ([prism_pairs.py](../tools/prism_pairs.py));
+* the [ledgers](prism3) and their controls
+  ([prism_report.py](../tools/prism_report.py)). They cover every mapped N64
+  routine, candidate platform seams, differing constants, byte-order views and
+  overlay identity.
+
+Earlier panels and ledgers are unchanged and serve as a check on the map.

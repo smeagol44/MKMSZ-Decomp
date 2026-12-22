@@ -8,7 +8,10 @@ layout or build input changes. The base is merged `main` at `3c0c3a9`
 which measures the same as Sigma III. Aurora II
 ([#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)) merged
 afterwards at `a580562`. It changes no file under `src/` or `config/`, and its
-tree measures the same (§7). Every count below is a number of units,
+tree measures the same (§7). Prism III
+([#173](https://github.com/smeagol44/MKMSZ-Decomp/pull/173)) then merged at
+`31e1db1`; it changes only PS1 data, Prism tools and documentation, none of
+which either readiness tool reads, so it has no row of its own. Every count below is a number of units,
 exact functions or bytes at one level. None is a percentage of a port, and
 the levels must not be added together.
 
