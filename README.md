@@ -52,7 +52,9 @@ breaks its dependency core down into game code, all recovered since Omega XV,
 and the platform work a host can do now. [Delta X](docs/campaigns/delta/delta10.md)
 builds that platform work: six of the eleven host ABIs it measured compile the
 whole tree with the target's record sizes and offsets, and a tested
-compatibility layer runs on x86, x86-64 and WebAssembly.
+compatibility layer runs on x86, x86-64 and WebAssembly. [Delta XII](docs/campaigns/delta/delta12.md)
+runs a frame from the game's own display-list code on the original microcode
+and compares RT64 and libultraship against it, with recommendations for Aurora IV.
 
 ## Build
 

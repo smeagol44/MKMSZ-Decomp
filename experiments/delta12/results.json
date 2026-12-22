@@ -1,0 +1,167 @@
+{
+ "command_kinds": 31,
+ "commands": 137,
+ "counts": {
+  "G_CLEARGEOMETRYMODE": 2,
+  "G_DL": 3,
+  "G_ENDDL": 4,
+  "G_FILLRECT": 1,
+  "G_LOADTILE": 3,
+  "G_LOADTLUT": 3,
+  "G_MOVEMEM": 2,
+  "G_MOVEWORD": 10,
+  "G_MTX": 2,
+  "G_RDPFULLSYNC": 1,
+  "G_RDPHALF_1": 1,
+  "G_RDPHALF_2": 1,
+  "G_RDPLOADSYNC": 6,
+  "G_RDPPIPESYNC": 11,
+  "G_RDPTILESYNC": 3,
+  "G_SETCIMG": 1,
+  "G_SETCOMBINE": 5,
+  "G_SETFILLCOLOR": 1,
+  "G_SETFOGCOLOR": 2,
+  "G_SETGEOMETRYMODE": 2,
+  "G_SETOTHERMODE_H": 28,
+  "G_SETOTHERMODE_L": 10,
+  "G_SETPRIMCOLOR": 3,
+  "G_SETSCISSOR": 3,
+  "G_SETTILE": 9,
+  "G_SETTILESIZE": 3,
+  "G_SETTIMG": 6,
+  "G_TEXRECT": 1,
+  "G_TEXTURE": 4,
+  "G_TRI2": 3,
+  "G_VTX": 3
+ },
+ "host": {
+  "machine": "x86_64",
+  "note": "Linux x86-64 container, Mesa llvmpipe (Vulkan and OpenGL) under Xvfb; timings are CPU-rendered",
+  "system": "Linux"
+ },
+ "rdram_sha256": "cb8e8d9fabecd90d016ab49b0a068ac003200c52792786fe81a90b35d503560e",
+ "renderers": {
+  "libultraship": {
+   "adapter": {
+    "commands": 111,
+    "lists": 3,
+    "rewritten": 16,
+    "segment_words_dropped": 2,
+    "vertices": 12
+   },
+   "first_frame_ms": 53.527,
+   "framebuffer_sha256": "4044ee310f0f99bc2cb8e5ca1215bcbaa7d13f79f26e1f8fd30fd8ee7c8857ec",
+   "mean_frame_ms": 16.065,
+   "versus_reference": {
+    "boxes": {
+     "ci4": {
+      "block4_mean_abs": 0.39,
+      "coverage_mismatch": 1,
+      "exact": 5483,
+      "max_channel_delta": 12,
+      "pixels": 10304
+     },
+     "ci8": {
+      "block4_mean_abs": 1.185,
+      "coverage_mismatch": 0,
+      "exact": 148,
+      "max_channel_delta": 12,
+      "pixels": 9600
+     },
+     "rect": {
+      "block4_mean_abs": 15.852,
+      "coverage_mismatch": 4096,
+      "exact": 0,
+      "max_channel_delta": 0,
+      "pixels": 4096
+     },
+     "shaded": {
+      "block4_mean_abs": 3.587,
+      "coverage_mismatch": 0,
+      "exact": 3328,
+      "max_channel_delta": 31,
+      "pixels": 13920
+     }
+    },
+    "coverage_mismatch": 4363,
+    "exact": 46192,
+    "max_channel_delta": 31,
+    "pixels": 76800,
+    "within_1": 58708
+   }
+  },
+  "lle": {
+   "framebuffer_sha256": "6cba89ba6f8f20d2a4f8efcd75e7a8a6ef0d7c2975991cbab5c4ec0f8dd31193",
+   "rdp_commands": 106.0,
+   "rdp_fullsyncs": 1,
+   "rdp_pending_words": 0,
+   "rsp_broke": true,
+   "rsp_halted": true,
+   "task_ms": 300.918
+  },
+  "rt64": {
+   "first_frame_ms": 2103.795,
+   "framebuffer_sha256": "7439d741798d5cb72b4e81af7a6375a679efd4c8edc1bbca25114c376bf7e003",
+   "gbi": "F3DEX LowP=1 NoN=0 ReJ=1",
+   "mean_frame_ms": 12.853,
+   "versus_reference": {
+    "boxes": {
+     "ci4": {
+      "block4_mean_abs": 0.402,
+      "coverage_mismatch": 0,
+      "exact": 4721,
+      "max_channel_delta": 4,
+      "pixels": 10304
+     },
+     "ci8": {
+      "block4_mean_abs": 0.291,
+      "coverage_mismatch": 0,
+      "exact": 1159,
+      "max_channel_delta": 6,
+      "pixels": 9600
+     },
+     "rect": {
+      "block4_mean_abs": 0.64,
+      "coverage_mismatch": 0,
+      "exact": 1132,
+      "max_channel_delta": 2,
+      "pixels": 4096
+     },
+     "shaded": {
+      "block4_mean_abs": 0.096,
+      "coverage_mismatch": 0,
+      "exact": 3830,
+      "max_channel_delta": 2,
+      "pixels": 13920
+     }
+    },
+    "coverage_mismatch": 121,
+    "exact": 48112,
+    "max_channel_delta": 6,
+    "pixels": 76800,
+    "within_1": 71587
+   }
+  }
+ },
+ "rom": true,
+ "rom_sha256": "9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6",
+ "task": [
+  "00000001",
+  "00000000",
+  "80098270",
+  "000000D0",
+  "80099160",
+  "00001000",
+  "800A9790",
+  "00000800",
+  "800C0380",
+  "00000400",
+  "800A6F60",
+  "800A7F60",
+  "80291C20",
+  "00000268",
+  "800C1350",
+  "00000C00"
+ ],
+ "task_bytes": 616
+}
