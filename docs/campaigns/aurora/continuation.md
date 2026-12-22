@@ -9,7 +9,10 @@ Intake complete. No N64 source, build or media changes permitted here.
 Use a separate native build, fixed 30 Hz and synthetic inputs only.
 Next checkpoints in order of dependency:
 
-1. Test core clock, timestamp queue, replay, interpolation and responsiveness.
+1. Core replay and all 128 responsiveness cases pass on Linux GCC and
+   Clang (ASan/UBSan with leak detection unavailable). Trace a7755c63.
+   Run `cmake -S native -B build/clock`, build and run CTest there.
+   SDL3 3.4.22 with lavapipe can claim an offscreen Vulkan window here.
 2. Run SDL3, GPU, developer overlay, controls and preferences. Package for
    Linux, Deck and Windows. Separate execution from linking.
 3. Extend component checks, portable placement and fighter contracts.
