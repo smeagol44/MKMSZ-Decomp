@@ -122,7 +122,7 @@ global	800086E4	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Return
 global	80008740	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Returns 0x8000 when the player action is 0x503.	-
 global	800087A4	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Returns 0x8000 when the player action class is 0x100 or 0x200.	-
 global	80008818	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Returns 0x8000 when the player's retained horizontal velocity (+58) is nonzero and points toward the current enemy.	-
-global	8000889C	established	Enemy decisions	tools/sigma_engine.py	Makes the player current and queries the player's strike record selected by +6C2 without contact, then restores the controller and actor. Returns the query result.	One of three query sites in the image.
+global	8000889C	established	Enemy decisions	tools/sigma_engine.py	Makes the player current and queries the player's strike record selected by +6C2, then restores the controller and actor. Returns the query result.	A kind-12 effect can precede the mode check. See docs/campaigns/omega/14/queries.md.
 global	80008920	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Returns 0x8000 when the player action class is not 0x200 or the player is within 110 pixels.	-
 global	800089A8	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Returns 0x8000 when the player action class is not 0x200 or the player is within 150 pixels.	-
 global	80008A30	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	Evaluates the constant predicate 80008AF8 with the player current. Always 0x4000.	Purpose inferred from control flow only.

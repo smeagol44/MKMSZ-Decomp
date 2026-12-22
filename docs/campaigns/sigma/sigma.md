@@ -134,7 +134,7 @@ kind 7 → 80009490, 8 → 8000C450, 11 → 8000BF38, 27 → 8000CCFC,
 ### Collision queries (Strike contact)
 
 `8002BA04` wraps the collision core `8002BADC`. Its second argument
-selects the mode: 0 requests contact and 1 queries without contact. A
+selects the mode: 0 requests contact and 1 queries the strike. A
 census of direct calls (`--part strikes`) finds 73 sites, with 70 contacts and
 3 queries. All three queries are in the decision engine:
 
@@ -260,8 +260,8 @@ Reference census (`--part xref`, direct forms only):
    Every external use goes through the wrapper's a1 mode.
 2. Of 73 recognized wrapper calls, 70 request contact. The 3 queries are
    all AI decisions, using records 0/4/8, the player's `+6C2` and record 8.
-   A matching change to 8002BADC must preserve the query path, which has no
-   hit side effects. Test both modes.
+   Test both modes. [Omega XIV](../omega/14/queries.md) found a kind-12
+   effect and sound request before the ordinary query exit.
 3. `8000889C` makes the player the current controller for its query and then
    restores the controller and actor. A collision trial must not cache the current controller
    across the call.

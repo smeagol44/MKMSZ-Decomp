@@ -1,0 +1,3 @@
+scope	start	class	subsystem	evidence	contract	limits
+global	8002BA04	established	Strike contact	docs/campaigns/omega/14/queries.md	Reset the pending sound halfword and publish the core result at 80111EA6. Outside the three encounter gates also request nonnegative pending sound after the call.	Mode 1 can create an effect and post sound even with result 0x4000. The direct-call census does not exclude computed entries.
+global	80059D6C	established	Strike contact	docs/campaigns/omega/14/ice.md	Test the expanded clone against classes 2 to 5. Return 0x8000 on first inclusive overlap, else 0x4000. Kind 12 requests an emitter, kind 29 skips reaction.	Three unchecked guest stores. The protected failure fixture stops on the first. Later particle facing can reflect actor reuse.

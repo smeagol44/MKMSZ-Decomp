@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
 <title id="title">Absolute Zero — function treemap</title>
-<desc id="desc">88.8613% matching C. 2,253 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
+<desc id="desc">88.9406% matching C. 2,254 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
 <style>.tile{stroke:#101d2d;stroke-width:.35;stroke-opacity:.8}.tile:hover{stroke:#fff;stroke-width:2;stroke-opacity:1}.scope{fill:none;stroke:#b6c9dc;stroke-width:1.6;pointer-events:none}.scope-label{fill:#fff;font-size:18px;font-weight:700;paint-order:stroke;stroke:#101d2d;stroke-width:4;stroke-linejoin:round;pointer-events:none}</style>
 <rect x="1" y="1" width="1438" height="848" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf5">
 <text x="24" y="32" font-size="15" letter-spacing="2" fill="#9fb3c8">ABSOLUTE ZERO / FUNCTION TREEMAP</text>
-<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">88.86%</text>
-<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,253 matching functions</text>
-<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">721,472 / 811,908 mapped CPU bytes</text>
-<g><title>Resident: 545,664 / 622,192 bytes (87.70%)</title>
+<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">88.94%</text>
+<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,254 matching functions</text>
+<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">722,116 / 811,908 mapped CPU bytes</text>
+<g><title>Resident: 546,308 / 622,192 bytes (87.80%)</title>
 <rect class="tile" x="24.00000" y="100.00000" width="118.78950" height="85.18890" fill="#39495d"><title>Unresolved range · global · 0x8002BADC–0x8002E00C · 9,520 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="24.00000" y="185.18890" width="118.78950" height="75.88255" fill="#36b89a"><title>player_process · global · 0x80028F3C–0x8002B05C · 8,480 bytes · Matching C · player_dispatch</title></rect>
 <rect class="tile" x="142.78950" y="100.00000" width="81.31747" height="87.79119" fill="#36b89a"><title>gameplay_hud · global · 0x8005BFB0–0x8005D9EC · 6,716 bytes · Matching C · gameplay_hud</title></rect>
@@ -226,7 +226,7 @@
 <rect class="tile" x="522.35311" y="584.61186" width="34.50726" height="19.96129" fill="#36b89a"><title>transform_split_words · global · 0x80024878–0x80024B00 · 648 bytes · Matching C · split_vector</title></rect>
 <rect class="tile" x="487.42114" y="604.57315" width="34.82711" height="19.77797" fill="#36b89a"><title>func_80079A00 · global · 0x80079A00–0x80079C88 · 648 bytes · Matching C · pad_menus</title></rect>
 <rect class="tile" x="487.42114" y="624.35112" width="34.82711" height="19.77797" fill="#36b89a"><title>func_8007AA44 · global · 0x8007AA44–0x8007ACCC · 648 bytes · Matching C · stage_panel</title></rect>
-<rect class="tile" x="522.24825" y="604.57315" width="34.61212" height="19.77797" fill="#39495d"><title>Unresolved range · global · 0x80059D6C–0x80059FF0 · 644 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="522.24825" y="604.57315" width="34.61212" height="19.77797" fill="#36b89a"><title>func_80059D6C · global · 0x80059D6C–0x80059FF0 · 644 bytes · Matching C · ice_clone_contact</title></rect>
 <rect class="tile" x="522.24825" y="624.35112" width="34.61212" height="19.77797" fill="#39495d"><title>Unresolved range · global · 0x80062010–0x80062294 · 644 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="424.65876" y="644.12909" width="20.86607" height="32.60343" fill="#36b89a"><title>grunt_select_ranged_aim · global · 0x8000C6D8–0x8000C958 · 640 bytes · Matching C · grunt_aim</title></rect>
 <rect class="tile" x="445.52484" y="644.12909" width="20.86607" height="32.60343" fill="#36b89a"><title>dispatch_stage_loader · global · 0x80016080–0x80016300 · 640 bytes · Matching C · stage_dispatch</title></rect>

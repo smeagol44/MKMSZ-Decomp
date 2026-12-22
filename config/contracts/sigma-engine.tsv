@@ -7,7 +7,7 @@ field	Controller.field6A4	src/n64/include/actors.h	tools/sigma_engine.py	Last pl
 field	Controller.field698	src/n64/include/actors.h	tools/sigma_engine.py	enemy_poll_reactions copies args[6] here before calling a reaction entry. Reaction entries that decline copy it back.
 field	Controller.field694	src/n64/include/actors.h	tools/sigma_engine.py	enemy_poll_reactions copies args[7] here before calling a reaction entry. Reaction entries that decline copy it back.
 field	Controller.field6D2	src/n64/include/actors.h	docs/campaigns/sigma/sigma.md	Floor segment index. enemy_floor_ahead reads the 0xB8-byte segment at 800C2568 + 0xB8 * index. With trait 0x400 the decision engine idles and skips reactions while the enemy and player indices differ.
-field	Controller.field6C2	src/n64/include/actors.h	tools/sigma_engine.py	Index of the player's strike record that decision_query_player_strike queries without contact (8002BA04 with a1 = 1).
+field	Controller.field6C2	src/n64/include/actors.h	tools/sigma_engine.py	Index of the player's strike record that decision_query_player_strike queries via 8002BA04 with a1 = 1. The mode leaves earlier kind-12 effects possible.
 field	Controller.saved_entry	src/n64/include/actors.h	tools/sigma_engine.py	Restart bookkeeping word. enemy_poll_reactions ORs bit 30 into it on every poll and the wait loops record their own entry here.
 signature	random_seed	src/n64/resident/math/engine_math.c	tools/sigma_engine.py	Two signed halfword seeds. No result. Model-checked against the PS1 counterpart 80032B78.
 signature	random_step	src/n64/resident/math/segment_wp_80015ea4.c	tools/sigma_engine.py	No argument. Returns the new 16-bit state value sign-extended.

@@ -2252,3 +2252,4 @@ start	end	unit	name	status	compiler	scope
 8008CB60	8008CD10	io_8008CB60	pad_open_pak	match	gcc	global
 8008CED0	8008CFC4	io_8008CED0	pad_probe_port	match	gcc	global
 8008C260	8008C678	io_8008C260	pad_transfer_file	match	gcc	global
+80059D6C	80059FF0	ice_clone_contact	func_80059D6C	match	gcc	global

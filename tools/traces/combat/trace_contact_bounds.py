@@ -39,6 +39,14 @@ def check_excluded(rom, draft):
         expected = goal(rom, "global", pc, pc + 8)
         require(draft.count(expected) == 1 and draft.index(expected) % 4 == 0, "paired Y reload")
 
+    # The excluded trial has two contiguous runs one word early in
+    # the three-target path. Keep both as diagnostics, with no credit
+    # for shifted bytes. Revisit the displacement on any improvement.
+    for lo, hi in ((0x8002CE80, 0x8002D29C), (0x8002D2BC, 0x8002DC70)):
+        expected = goal(rom, "global", lo, hi)
+        require(draft[lo - CORE - 4:hi - CORE - 4] == expected,
+                ("three-target geometry", hex(lo)))
+
     # Both clone tails have the same displacement from stock in this
     # draft. Require every relative store PC, including the delay slot.
     opcode = (3 << 26) | ((CLONE >> 2) & 0x3FFFFFF)
@@ -48,13 +56,13 @@ def check_excluded(rom, draft):
     for pc, site in zip((0x8002DC54, 0x8002DF84), sites):
         case = by_site[pc]
         shift = site - pc
-        require(shift == -8, "recheck branch stop after code changes")
+        require(shift == -4, "recheck branch stop after code changes")
         trial = Case("global", site, case.stop + shift,
                      tuple((addr + shift, off, value) for addr, off, value in case.stores))
         for head, protect in ((POOL, False), (0, False), (0, True)):
             check_stores(rom, case, head, protect)
             check_stores(rom, trial, head, protect, (CORE, draft))
-    print("PASS: Y reload pairs and both clone tails with free, empty and protected empty pools")
+    print("PASS: two shifted geometry spans, Y reload pairs and both clone tails with free, empty and protected empty pools")
 
 
 def check_projection(rom, code):

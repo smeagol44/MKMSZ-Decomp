@@ -48,23 +48,21 @@ shared implementation. The matching priorities below remain open.
 
 ## After Omega XIII and Sigma II
 
-Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/13/omega13.md),
+Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/14/omega14.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
 [individual target accesses](campaigns/omega/12/omega12-low-access.md).
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
-1. **Paired collision loops.** Reproduce [8002BADC](campaigns/omega/13/omega13-collision.md).
-   Investigate the lifetime of the translation base and the fourth through
-   seventh vertex addresses before register allocation. Preserve both
-   directions, the 108 calls and the two distinct failure schedules.
-   Sigma found only two direct callers, both in the `8002BA04` wrapper.
-   Test the 3 query sites (a1 = 1) as well as the 70 contact sites.
-2. **Live actor demand.** Connect the [script interpreter](campaigns/omega/13/omega13-animation.md)
-   to [Earth and Temple creation](campaigns/omega/13/omega13-stages.md), the [attachment
-   waits](campaigns/omega/13/omega13-lifetime.md) and [resource handoff](campaigns/omega/13/omega13-companions.md).
-   Measure generation changes at the allocation site and at every later use.
-   Investigate ordinary stock reachability before lifting a hold.
+1. **Paired collision loops.** Reproduce [8002BADC](campaigns/omega/14/omega14-collision.md).
+   Resolve the source and Y reloads around 8002BC28 in both directions.
+   Preserve the two recovered spans, both clone schedules and all 108 calls.
+   Replay the [three real AI queries](campaigns/omega/14/queries.md)
+   including the kind-12 side effect on a miss.
+2. **Live actor demand.** Extend the [delayed Earth fixture](campaigns/omega/14/omega14-actors.md)
+   with the actual trigger and concurrent monks and emitters. Account for
+   each allocation, release and subsequent link through attachment waits.
+   Separate forced saturation from ordinary reachability.
 3. **Independent observations.** Check [reverse pose wrap](campaigns/omega/13/omega13-collision.md)
    with naturally produced velocities. For [nested pause](campaigns/omega/11/omega11-bizhawk.md)
    capture the actual interrupt and input queue order. Keep the forced
