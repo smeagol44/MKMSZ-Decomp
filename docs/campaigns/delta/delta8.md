@@ -184,8 +184,9 @@ The two decisions, applied to a temporary copy only:
 The 18 C99 units (12 with implicit declarations, 4 with integer conversions
 and 2 with incompatible pointers) need real prototypes. Under GCC 2.7.2 a prototype can
 change argument promotion, so each fix is a matching change with a ROM check.
-They compile with relaxed flags, so the link analysis uses their real
-references but never counts them.
+They compile with the inverse flags (`-Wno-error=implicit-function-declaration`
+and its siblings, needed because GCC 14 makes these errors by default), so the
+link analysis uses their real references but never counts them.
 
 ## 3. Linking
 
@@ -448,7 +449,7 @@ assets, RT64, PS1 work, a project license or GPL dependency (owner decision).
 | `make portability-audit` (GCC 13.3) | 114 / 946 objects rejected | not affected |
 | `tools/native_readiness.py` | — | full run, links pass at both widths; §1–5 |
 | `native_readiness.py --at` for five merged trees | — | ledger rows above; the Sigma III row is the merged base of this PR |
-| `tests.host.test_native_readiness` | — | 15 passed, 13 of them with Clang hidden from `PATH` (two layout tests skip); `test_portability_audit`, `test_delta6`, `test_delta7`, `test_object_audit` pass (2 skipped without cc1) |
+| `tests.host.test_native_readiness` | — | 16 passed, 14 of them with Clang hidden from `PATH` (two layout tests skip); `test_portability_audit`, `test_delta6`, `test_delta7`, `test_object_audit` pass (2 skipped without cc1) |
 | Delta VI, Delta VII and Aurora I component fixtures | pass at their receipts | `delta6.py`: 11 of 11 configurations, 8 of 8 mutants, 10 of 10 misuse cases; `delta7.py`: 17 / 29 at 64 bits and 18 / 31 at 32 bits, 7 of 7 oracle mutants; `native/tests/components.py` with GCC and Clang: all 12 fixtures pass, audio mutants caught |
 | Tracker validation, tests and static preview | pass | `tracker_data.py --check`, 19 tracker tests and the preview build pass; the Chrome smoke test runs in the tracker workflow |
 | `progress_dashboard.py --check` | pass | pass, no metric change |

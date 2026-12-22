@@ -231,6 +231,22 @@ def mirror(root, dest):
 # Compilation
 
 
+def relaxed_flags(cc):
+    """Inverse of the GCC 14 C99 errors, as far as this compiler knows them.
+
+    Dropping the explicit -Werror= flags is not enough on GCC 14, where these
+    are errors by default. Used only for relaxed objects, which never count.
+    """
+    flags = []
+    for strict in portability.STRICT_C:
+        flag = strict.replace("-Werror=", "-Wno-error=")
+        p = subprocess.run([cc, flag, "-fsyntax-only", "-x", "c", "-"], input="int x;",
+                           capture_output=True, text=True)
+        if p.returncode == 0 and not p.stderr:
+            flags.append(flag)
+    return flags
+
+
 def diagnostics(stderr):
     """Entries of GCC's -fdiagnostics-format=json output.
 
@@ -899,6 +915,7 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
     units = inventory(root)
     targets = target_symbols(root)
     strict = portability.strict_flags(cc)
+    relaxed = relaxed_flags(cc)
     version = subprocess.check_output([cc, "--version"], text=True).splitlines()[0]
     clang = shutil.which("clang")
     clang_version = subprocess.check_output([clang, "--version"], text=True).splitlines()[0] if clang else None
@@ -957,7 +974,7 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
                     continue
                 if per[rel]["widths"][str(bits)]["host_errors"] == ["c-strictness"]:
                     obj = work / f"relaxed{bits}" / (Path(rel).stem + ".o")
-                    if compile_unit(cc, bits, tree, rel, obj, [])[0]:
+                    if compile_unit(cc, bits, tree, rel, obj, relaxed)[0]:
                         objects[rel] = symbols(obj)
                         pending.add(rel)
                         continue
@@ -987,7 +1004,7 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
             # Function granularity: the same units compiled with one section per function and object.
             def sectioned(rel):
                 obj = work / f"sec{bits}" / (Path(rel).stem + ".o")
-                ok = compile_unit(cc, bits, tree, rel, obj, [] if rel in pending else strict, SECTION_FLAGS)[0]
+                ok = compile_unit(cc, bits, tree, rel, obj, relaxed if rel in pending else strict, SECTION_FLAGS)[0]
                 return rel, (section_graph(obj) if ok else None), obj
             with ThreadPoolExecutor(jobs) as pool:
                 sec_done = list(pool.map(sectioned, sorted(objects)))

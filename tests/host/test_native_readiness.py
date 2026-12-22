@@ -118,6 +118,14 @@ class TransformTests(unittest.TestCase):
             with self.assertRaises(RuntimeError, msg=bad):
                 nr.diagnostics(bad)
 
+    @unittest.skipUnless(shutil.which("gcc"), "needs host GCC")
+    def test_relaxed_flags_invert_the_c99_errors(self):
+        import portability
+        relaxed = nr.relaxed_flags("gcc")
+        self.assertTrue(relaxed)
+        self.assertEqual({f.replace("-Wno-error=", "-Werror=") for f in relaxed}, set(portability.strict_flags("gcc")),
+                         "GCC 14 makes these errors by default, so dropping -Werror= is not enough")
+
     def test_base_type(self):
         self.assertEqual(nr.base_type("const struct Actor *"), "Actor")
         self.assertEqual(nr.base_type("volatile Controller"), "Controller")
