@@ -47,7 +47,10 @@ cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
 measures how much of the recovered C compiles, links and is verified on a
 host, and proposes the next native steps. [Delta IX](docs/campaigns/delta/delta9.md)
 breaks its dependency core down into the game code still to recover and the
-platform work a host can do now.
+platform work a host can do now. [Delta X](docs/campaigns/delta/delta10.md)
+builds that platform work: every 32-bit host ABI compiles the whole tree with
+the target's records, and a tested compatibility layer runs on x86, x86-64 and
+WebAssembly.
 
 ## Build
 

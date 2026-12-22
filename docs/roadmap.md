@@ -9,7 +9,7 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
@@ -70,6 +70,26 @@ the 18 (3,228 B). The ranked recommendations, for the owner's decision:
 4. Fix the 76 declaration hazards at -m64 with one canonical declaration per
    symbol, the five narrow returns first.
 5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
+
+### Platform foundations after Delta X
+
+[Delta X](campaigns/delta/delta10.md) turns the Delta IX findings into host
+tools. Every 32-bit host ABI it measured with o32 records (Linux x86 with
+`-malign-double`, x32, 32-bit ARM, Windows x86 through MinGW, WebAssembly)
+compiles all 1,240 units with every layout assertion in force; every 64-bit
+ABI rejects 944. A compatibility layer for 41 platform keys passes its oracles
+on five ABIs, and with it 1,066 exact functions link-closed, against 835. The
+target's 64-bit division is inexact for one class of inputs, which a host must
+reproduce. Host profile v3 removes every narrow and ignored return without
+changing what callers pass. The ranked recommendations, for the owner's decision:
+
+1. Make a 32-bit layout build the first native configuration; keep x86-64
+   code to the generated record accessors.
+2. Adopt the layer's contracts in the native runtime, service by service,
+   starting with the context switch (+220 functions).
+3. Bind the two division helpers to the target's algorithm, not C's operator.
+4. Send the 13 declaration disagreements that WebAssembly rejects to matching
+   review, and add size assertions for the three sequence records.
 
 ### After the first shell
 

@@ -168,6 +168,21 @@ class TrackerTests(unittest.TestCase):
             with patch.object(tracker, "rows", side_effect=edited):
                 self.assertIsNone(tracker.optional("broken dependency core", tracker.dependency_core), field)
 
+    def test_platform_foundations_history_is_validated(self):
+        rows = tracker.platform_foundations()
+        self.assertTrue(rows and all(r["closed_none_64"] <= r["closed_compat_64"] <= r["closed_ceiling_64"] for r in rows))
+        self.assertTrue(all(r["wasm_mismatch_v3"] <= r["wasm_mismatch_v2"] for r in rows))
+        original = tracker.rows
+        for field, value in (("pr", "0"), ("method", "delta 10"), ("closed_compat_64", "99999"),
+                             ("revision", "7ccbfe4"), ("wasm_mismatch_v3", "999"), ("links_32", "99")):
+            def edited(path, field=field, value=value):
+                result = original(path)
+                if Path(path) == tracker.PLATFORM:
+                    result[0] = dict(result[0], **{field: value})
+                return result
+            with patch.object(tracker, "rows", side_effect=edited):
+                self.assertIsNone(tracker.optional("broken platform foundations", tracker.platform_foundations), field)
+
     def test_public_metadata_is_limited_to_this_revision(self):
         expected = self.data["sha"]
         runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},

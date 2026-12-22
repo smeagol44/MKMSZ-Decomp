@@ -92,7 +92,12 @@ lives in a temporary copy and never changes production files.
 [Delta IX](campaigns/delta/delta9.md) measures the dependency core per
 function and classifies each blocker as reverse engineering, portability or
 a measurement artifact; host profile v2 adds generated prototypes to the same
-temporary copy.
+temporary copy. [Delta X](campaigns/delta/delta10.md) measures each host ABI
+with the layout assertions left in force, adds host profile v3 (declarations
+that keep each caller's conversions), a compatibility layer in
+[experiments/delta10](../experiments/delta10/README.md) and generated record
+accessors for hosts whose records differ. The layer is isolated: the native
+runtime may adopt or replace it service by service.
 Introduce shared code only with a second proven consumer, explicit widths,
 byte order and ownership. Keep game addresses and platform services at
 the boundary. Keep the root Makefile as a dispatcher and run concurrent
@@ -101,7 +106,12 @@ jobs in separate worktrees. Keep long-lived Ghidra projects outside
 
 ### Native layout policy
 
-Keep all target ABI assertions unconditional. A host fixture must report
+Keep all target ABI assertions unconditional. A 32-bit host ABI whose records
+equal o32 compiles every unit with them ([Delta X](campaigns/delta/delta10.md#1-host-abis)):
+Linux x86 needs `-malign-double`, Windows x86 needs MinGW with
+`-mno-ms-bitfields`. On a 64-bit host, read target memory through the
+generated accessors and a 32-bit target address, never through the original
+structs or a host pointer. A host fixture must report
 the original rejection before it may run a separately labeled experiment
 with opaque types. Restrict that include path to a reviewed, layout-free
 leaf. The [inventory selection test](../native/tests/components.py) gives

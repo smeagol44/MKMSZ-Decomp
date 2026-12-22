@@ -154,7 +154,8 @@ def probes(names, aggregates, offset):
 
 
 def comm(asm):
-    return {m[1]: int(m[2]) for m in re.finditer(r"^\s*\.(?:l?comm)\s+(\w+),\s*(\d+)", asm, re.M)}
+    # COFF and Mach-O targets prefix C names with an underscore.
+    return {m[1]: int(m[2]) for m in re.finditer(r"^\s*\.(?:l?comm)\s+_?(\w+),\s*(\d+)", asm, re.M)}
 
 
 def run_cc1(cc1, src, text):
@@ -184,8 +185,10 @@ CLANG_TARGET = ["-target", "mips-unknown-linux-gnu", "-std=gnu99", "-ffreestandi
                 "-fcommon", "-w", "-S", "-o", "-"]
 
 
-def run_clang_target(clang, src, text):
-    p = subprocess.run([clang, *CLANG_TARGET, f"-I{src}", "-x", "c", "-"], input=text,
+def run_clang_target(clang, src, text, argv=None):
+    """Clang's layout for big-endian o32 MIPS, or for the target that argv names (Delta X)."""
+    argv = CLANG_TARGET if argv is None else [*argv, *CLANG_TARGET[2:]]
+    p = subprocess.run([clang, *argv, f"-I{src}", "-x", "c", "-"], input=text,
                        capture_output=True, text=True)
     if p.returncode:
         raise subprocess.CalledProcessError(p.returncode, clang, p.stdout, p.stderr)
@@ -209,7 +212,8 @@ def hosts_for(root):
     return units, includes
 
 
-def probe(root, cc1=None, cc="gcc", clang_target=None):
+def probe(root, cc1=None, cc="gcc", clang_target=None, abis=None):
+    """abis: optional {name: clang target arguments}, measured with clang_target (Delta X host ABI matrix)."""
     src_dir = root / "src"
     headers = src_dir / "n64/include" if (src_dir / "n64").is_dir() else src_dir
     found = assertions(root)
@@ -268,6 +272,9 @@ def probe(root, cc1=None, cc="gcc", clang_target=None):
             if clang_target:
                 row["target_clang"] = measure(comm(run_clang_target(clang_target, tmp, host_text)),
                                               wanted, aggregates)
+                for abi, argv in (abis or {}).items():
+                    row[abi] = measure(comm(run_clang_target(clang_target, tmp, host_text, argv)),
+                                       wanted, aggregates)
             for n in wanted:
                 key = n if n not in results else f"{n}@{origin}"
                 results[key] = dict(file=origin, name=n, kind=aggregates[n]["kind"],
