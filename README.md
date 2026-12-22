@@ -49,7 +49,10 @@ cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
 measures how much of the recovered C compiles, links and is verified on a
 host, and proposes the next native steps. [Delta IX](docs/campaigns/delta/delta9.md)
 breaks its dependency core down into game code, all recovered since Omega XV,
-and the platform work a host can do now.
+and the platform work a host can do now. [Delta X](docs/campaigns/delta/delta10.md)
+builds that platform work: six of the eleven host ABIs it measured compile the
+whole tree with the target's record sizes and offsets, and a tested
+compatibility layer runs on x86, x86-64 and WebAssembly.
 
 ## Build
 

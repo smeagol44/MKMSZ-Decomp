@@ -258,7 +258,7 @@ portability:
 # Delta IV host diagnostics. Media-free. layout-probe also needs make setup.
 # delta6-experiments runs after portability-audit so its production ladder can
 # read the audit receipts. RANDOMIZER=<checkout> adds the MKMSZR comparison.
-.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments aurora-prototypes native-readiness dependency-core platform-identity
+.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments aurora-prototypes native-readiness dependency-core platform-identity platform-foundations target-arith
 host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments native-readiness dependency-core
 
 portability-audit: portability
@@ -292,6 +292,15 @@ dependency-core:
 # Delta IX: check the platform identities against your own ROM (nothing is written).
 platform-identity:
 	$(PYTHON) tools/platform_identity.py --rom $(ROM) --scan
+
+# Delta X: host ABIs, the compatibility layer on every ABI, host profile v3 and record accessors.
+# Needs Clang, LLD and Node.js. Media-free.
+platform-foundations:
+	$(PYTHON) tools/platform_foundations.py --all $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+# Delta X: the target's 64-bit division helpers from your own ROM against their contract (nothing is written).
+target-arith:
+	$(PYTHON) tools/target_arith.py --rom $(ROM)
 
 # Native synthetic fixtures only. Keep the reserved pc goal separate.
 PICKUP_CC ?= gcc

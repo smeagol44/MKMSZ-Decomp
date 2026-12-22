@@ -56,3 +56,24 @@ jobs:
           name: dependency-core
           path: build/dependency-core.json
           retention-days: 14
+  platform-foundations:
+    # Delta X: host ABIs, the compatibility layer on every ABI, host profile v3, record accessors. Report only, media-free.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-research.txt
+      - run: sudo apt-get update && sudo apt-get install -y lld llvm
+      - run: gcc --version && clang --version && ld.lld --version && wasm-ld --version && llvm-nm --version && node --version
+      - run: PYTHONPATH=tools python3 -m unittest tests.host.test_platform_foundations -v
+      - run: python3 tools/platform_foundations.py --all --row
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: platform-foundations
+          path: build/platform-foundations.json
+          retention-days: 14

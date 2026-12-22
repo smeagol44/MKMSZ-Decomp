@@ -395,6 +395,42 @@ def dependency_core():
     return result
 
 
+PLATFORM = SITE / "records/platform-foundations.tsv"
+PLATFORM_COUNTS = ("units", "exact_functions", "abis", "abis_target_layout", "abis_strict_layout", "compile_assert_32", "compile_assert_64",
+                   "links_32", "records_moved_64", "compat_keys", "compat_symbols_linked", "platform_placeholders_left",
+                   "closed_none_64", "closed_compat_64", "closed_compat_bytes_64", "closed_ceiling_64",
+                   "decl_rewritten", "decl_hazard_v2_32", "decl_hazard_v3_32", "decl_hazard_v2_64", "decl_hazard_v3_64",
+                   "wasm_mismatch_v2", "wasm_mismatch_v3", "lto_v2_32", "lto_v3_32", "record_types", "record_members",
+                   "record_native_reads", "exec_configs", "exec_production_lines", "arith_inputs", "arith_inexact")
+
+
+def platform_foundations():
+    """Host platform foundations from tools/platform_foundations.py --at, one merged tree and method per row."""
+    result, seen = [], set()
+    for r in rows(PLATFORM):
+        require(set(r) == {"milestone", "pr", "revision", "method", "compiler", "clang", *PLATFORM_COUNTS},
+                "platform foundations fields")
+        require(re.fullmatch(r"[\w .-]{1,40}", r["milestone"]) and re.fullmatch(r"[1-9]\d*", r["pr"]) and
+                re.fullmatch("[a-f0-9]{40}", r["revision"]) and re.fullmatch(r"[\w.-]{1,32}", r["method"]) and
+                r["compiler"] and r["clang"] and (r["revision"], r["method"]) not in seen,
+                "platform foundations provenance")
+        seen.add((r["revision"], r["method"]))
+        c = {k: int(r[k]) for k in PLATFORM_COUNTS}
+        require(all(v >= 0 for v in c.values()) and
+                c["abis_strict_layout"] <= c["abis_target_layout"] <= c["abis"] and
+                c["links_32"] <= c["abis_target_layout"] and
+                c["compile_assert_64"] <= c["compile_assert_32"] <= c["units"] and
+                c["closed_none_64"] <= c["closed_compat_64"] <= c["closed_ceiling_64"] <= c["exact_functions"] and
+                c["decl_hazard_v3_32"] <= c["decl_hazard_v2_32"] and c["decl_hazard_v3_64"] <= c["decl_hazard_v2_64"] and
+                c["wasm_mismatch_v3"] <= c["wasm_mismatch_v2"] and c["lto_v3_32"] <= c["lto_v2_32"] and
+                c["record_native_reads"] <= c["record_members"] and c["compat_symbols_linked"] > 0 and
+                c["arith_inexact"] <= c["arith_inputs"], "platform foundations counts")
+        result.append(dict(milestone=r["milestone"], pr=int(r["pr"]), revision=r["revision"], method=r["method"],
+                           compiler=r["compiler"], clang=r["clang"], **c))
+    require(result, "empty platform foundations history")
+    return result
+
+
 def receipts():
     data = json.loads((SITE / "records/evidence.json").read_text())
     require(set(data) == {"build", "suite", "regression", "audit", "behavior", "midway"}, "receipt groups")
@@ -470,7 +506,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.4", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.5", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
@@ -482,6 +518,7 @@ def snapshot(published=False, enrich=False):
                 receipts=optional("receipts", receipts), portability=optional("portability", portability),
                 native_readiness=optional("native readiness", native_readiness),
                 dependency_core=optional("dependency core", dependency_core),
+                platform_foundations=optional("platform foundations", platform_foundations),
                 activity=optional("GitHub", lambda: github(sha)) if enrich else None)
 
 

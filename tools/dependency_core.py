@@ -832,7 +832,9 @@ def frontier_sizes(root, canon):
     return sizes
 
 
-def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True):
+def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True, compat_keys=None, compat_groups=None):
+    """compat_keys: optional platform keys a host layer implements (Delta X); adds a "compat" scenario.
+    compat_groups: optional {name: keys} of further services, each measured on top of the layer."""
     root = Path(root).resolve()
     jobs = jobs or os.cpu_count() or 2
     units = nr.inventory(root)
@@ -1013,6 +1015,16 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True):
                 full["providers_by_class"] = {k: sorted(v) for k, v in sorted(by_class.items()) if k != "target-data"}
             lto = lto_all(cc, bits, tree2, [r for r in graphs["2"]], flags2, work) if link else None
 
+            if compat_keys is not None:
+                keys = set(compat_keys)
+                wres["compat"] = dict(
+                    keys=len(keys), **tally(closed_nodes(hard2, deps2, (), keys), exact2),
+                    with_reverse=tally(closed_nodes(hard2, deps2, (), keys | core_keys), exact2),
+                    core_platform_left=sorted(set(core2["needs"].get(PLATFORM, [])) - keys),
+                    core_runtime_left=sorted(set(core2["needs"].get(RUNTIME, [])) - keys),
+                    platform_left=sorted({k for h in hard2.values() for c, k in h if c in (PLATFORM, RUNTIME)} - keys),
+                    groups={g: tally(closed_nodes(hard2, deps2, (), keys | set(more)), exact2)
+                            for g, more in (compat_groups or {}).items()})
             wres.update(
                 compile=dict(v1=len(objects1) - len(pending1), v1_pending=sorted(pending1),
                              v2=len(graphs["2"]), failed_v2=sorted(failed2),

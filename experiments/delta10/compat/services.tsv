@@ -1,0 +1,42 @@
+key	symbol	model
+global:8008E980	osInvalDCache	no-op, host caches are coherent
+global:8008EA30	osInvalICache	no-op, host code is not loaded by DMA
+global:8008EBF0	osWritebackDCache	no-op
+global:8008EC70	osWritebackDCacheAll	no-op
+global:8008EAB0	__osDisableInt	enable flag, returns the previous state
+global:8008EAD0	__osRestoreInt	restores the enable flag
+global:80088CC0	__osDisableInt	the audio library's copy
+global:80088CE0	__osRestoreInt	the audio library's copy
+global:8008E920	osGetIntMask	interrupt mask model
+global:8008EB50	osSetIntMask	interrupt mask model, returns the previous mask
+global:8008E910	osGetCount	virtual Count at 46,875,000 Hz
+global:8008E880	compat_sprintf	integer, character and string conversions; others fail closed
+sdk:osGetTime	osGetTime	virtual Count, 64 bits
+sdk:osRecvMesg	osRecvMesg	libultra queue; blocking on empty calls the host hook, then reports would-block
+sdk:osSendMesg	osSendMesg	libultra queue; full queue returns -1
+sdk:osSetEventMesg	osSetEventMesg	event registry, raised by the host
+sdk:osSetTimer	osSetTimer	timers fired by compat_advance
+sdk:osViSetEvent	osViSetEvent	retrace message every n NTSC fields
+sdk:osViSetMode	osViSetMode	recorded for the presentation layer
+sdk:osViBlack	osViBlack	recorded
+sdk:osViSwapBuffer	osViSwapBuffer	recorded
+sdk:osViSetSpecialFeatures	osViSetSpecialFeatures	recorded
+sdk:osAiSetFrequency	osAiSetFrequency	libultra's DAC rate from the NTSC VI clock
+sdk:osAiGetLength	osAiGetLength	remaining bytes reported by the host mixer
+sdk:__osAiDeviceBusy	__osAiDeviceBusy	never busy
+sdk:__osSiDeviceBusy	__osSiDeviceBusy	never busy
+sdk:__osSpDeviceBusy	__osSpDeviceBusy	never busy
+sdk:osSpTaskLoad	osSpTaskLoad	recorded; the host renderer or mixer runs the task
+sdk:osSpTaskStartGo	osSpTaskStartGo	recorded
+sdk:osSpTaskYield	osSpTaskYield	recorded
+sdk:osSpTaskYielded	osSpTaskYielded	never yielded
+sdk:osContStartQuery	osContStartQuery	completes at once through the given queue
+sdk:osContGetQuery	osContGetQuery	standard controllers present
+sdk:osContGetReadData	osContGetReadData	pad states injected by the host
+sdk:osContSetCh	osContSetCh	channel count, at most 4
+sdk:osPiStartDma	osPiStartDma	reads from a registered cartridge image; out of range fails closed
+sdk:osVirtualToPhysical	osVirtualToPhysical	registered regions only; unmapped returns FFFFFFFF
+sdk:osCreateMesgQueue	osCreateMesgQueue	libultra queue
+sdk:osJamMesg	osJamMesg	libultra queue, front insertion
+global:800980A0	func_800980A0	the target's signed 64-bit division, step for step
+global:80098210	func_80098210	the target's unsigned 64-bit division, step for step

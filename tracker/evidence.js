@@ -112,6 +112,29 @@ function dependencyPanel() {
     definition. Gains for reverse engineering are upper bounds. Nothing is executed. ${source("tracker/records/dependency-core.tsv","Ledger")}</p>`;
 }
 
+function foundationsPanel() {
+  const rows = data.platform_foundations;
+  if (!rows) return unknown;
+  const last = rows[rows.length-1];
+  const shown = rows.slice(-6).reverse();
+  return `<p>${source("docs/campaigns/delta/delta10.md","Delta X")} turns the readiness findings into host tools and runs them
+    (${esc(last.method)} · ${esc(last.compiler)}). Counts of host ABIs, units, functions or calls, not a percentage of a port.</p>` +
+    tableOf(["Milestone","ABIs with o32 sizes and offsets (and alignment)","Compile, assertions in force","Link-closed: none / layer / ceiling","Declaration hazards v2 → v3","WebAssembly call mismatches"],
+      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,`${fmt(r.abis_target_layout)} (${fmt(r.abis_strict_layout)}) of ${fmt(r.abis)}`,
+        `${fmt(r.compile_assert_32)} / ${fmt(r.compile_assert_64)} units`,
+        `${fmt(r.closed_none_64)} / ${fmt(r.closed_compat_64)} / ${fmt(r.closed_ceiling_64)}`,
+        `${fmt(r.decl_hazard_v2_64)} → ${fmt(r.decl_hazard_v3_64)}`,`${fmt(r.wasm_mismatch_v2)} → ${fmt(r.wasm_mismatch_v3)}`])) +
+    metrics([["Compatibility layer",`${fmt(last.compat_keys)} platform keys · ${fmt(last.compat_symbols_linked)} labels linked · ${fmt(last.platform_placeholders_left)} placeholders left`],
+      ["Records moving at 64 bits",`${fmt(last.records_moved_64)} · accessors for ${fmt(last.record_types)} records, ${fmt(last.record_members)} members`],
+      ["Executed on",`${fmt(last.exec_configs)} ABIs, WebAssembly included · production probe ${fmt(last.exec_production_lines)} lines`],
+      ["Division helpers",`${fmt(last.arith_inputs)} inputs · ${fmt(last.arith_inexact)} quotients where the target is inexact`]]) +
+    `<p>ABIs measured with Clang record layouts: the first figure counts the same sizes and member offsets as o32, the one in
+    brackets also the same alignment. Compile with assertions in force: the smallest count over ABIs whose sizes and offsets equal o32, then x86-64.
+    A link binds unresolved platform symbols to placeholders; it is not executable game compatibility. Layer: the compatibility layer's
+    services; ceiling: every platform routine and runtime helper. Host profile v3 rewrites declarations only where callers keep passing what they
+    passed. Nothing here is gameplay evidence. ${source("tracker/records/platform-foundations.tsv","Ledger")}</p>`;
+}
+
 const reasons = {
   clone:"Unchecked controller clone store", "clone+sound":"Clone store and first sound message",
   capacity:"Controller capacity after isolation", successor:"List successor after a failed clone",
@@ -233,7 +256,8 @@ $("platforms").innerHTML =
   panel("ABI and host portability",auditPanel(),"six") +
   panel("Host portability diagnostics",portabilityPanel(),"six") +
   panel("Native readiness",nativePanel(),"twelve") +
-  panel("Native dependency core",dependencyPanel(),"twelve");
+  panel("Native dependency core",dependencyPanel(),"twelve") +
+  panel("Host platform foundations",foundationsPanel(),"twelve");
 
 function campaigns() {
   const groups = new Map();
@@ -262,7 +286,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.
