@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | Omega XIV from the [handoff](omega-handoff.md); keep the three builds identical | Omega XIII, Sigma, Sigma II, Prism II |
+| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II, Prism II |
 | 2 | **Aurora: native engineering** | Aurora I, an original application shell on Linux, Windows and Steam Deck, against the [acceptance criteria](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria) | Delta IV, VI, VII |
 | 3 | **High-framerate rendering** | Inside Aurora I: synthetic scene, interpolation, cut flags, responsiveness bounds | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Platform-independent catalog, placement table specification, run-state record, character manifest schema | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
@@ -46,7 +46,7 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XIII and Sigma II
+## After Omega XIV and Sigma II
 
 Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/14/omega14.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
