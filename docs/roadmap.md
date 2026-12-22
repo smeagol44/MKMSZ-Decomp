@@ -1,5 +1,41 @@
 # Next assignments
 
+## Strategic roadmap from 22 December 2026
+
+The owner's [revised priorities](current-approach.md#revision-22-december-2026)
+order the work below. Each line is a workstream, not a schedule. Matching
+priorities further down stay open and keep their rules.
+
+| Order | Workstream | Next step | Evidence it builds on |
+|---|---|---|---|
+| 1 | **N64 research and presentation reference** | Omega XIV from the [handoff](omega-handoff.md); keep the three builds identical | Omega XIII, Sigma, Sigma II, Prism II |
+| 2 | **Aurora: native engineering** | Aurora I, an original application shell on Linux, Windows and Steam Deck, against the [acceptance criteria](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria) | Delta IV, VI, VII |
+| 3 | **High-framerate rendering** | Inside Aurora I: synthetic scene, interpolation, cut flags, responsiveness bounds | Prism II §5, Delta VII §1.5 |
+| 4 | **Portable Randomizer and characters** | Platform-independent catalog, placement table specification, run-state record, character manifest schema | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
+| 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
+
+### Aurora I in brief
+
+Recommended stack ([Delta VII §2.5](campaigns/delta/delta7.md#25-recommended-stack-for-the-aurora-shell)):
+our own C11 simulation core, SDL3 for platform and input, a renderer interface
+over SDL_GPU, Dear ImGui for developer tools, RmlUi for player menus later and
+RT64 only as a later optional backend. Owner decisions needed: the project
+license before any GPL-3.0 dependency, and whether to offer a console-like
+slowdown mode. Out of scope: a playable game, original assets, PS1 and RT64
+integration.
+
+### Component validation, continuing
+
+1. Run the Delta VI and VII fixtures on Windows x64, which were only built and
+   linked so far, and on a big-endian host.
+2. Extend the production host probe to one more no-diagnostic subsystem with
+   independent oracles. Audio is the largest candidate (182 of the
+   240 units).
+3. Decide the host policy for layout assertions before any source change
+   (Delta VII §1.3). `inventory_selection.c` is the test case.
+4. Pin floating-point flags. The 6 binary32 lines of Delta VII are the
+   regression.
+
 ## Maintaining the Atlas layout
 
 Use [source ownership](architecture.md) when selecting a unit. First resolve
