@@ -15,15 +15,15 @@ serial compile path. How the workflows run now is in
 
 ## Result
 
-1. **A pull request revision is checked in about 4 minutes instead of 14 to
-   18.** Delta X's last revision took 14 min 20 s; Delta XI's code revisions
-   took 4 min 46 s and 3 min 54 s (§[Measurements](#measurements)).
-2. **A Markdown-only revision reuses the three report results** when the rest
-   of the tree is unchanged, so only the unit tests and the tracker run in full.
+1. **A pull request revision is checked in about 3 to 5 minutes instead of 14
+   to 18.** Delta X's last revision took 14 min 20 s. With the final workflow a
+   code revision of Delta XI took 3 min 25 s (§[Measurements](#measurements)).
+2. **A Markdown-only revision reuses the report results** when the rest of the
+   tree is unchanged, so only the unit tests and the tracker run in full.
 3. **Each pushed revision runs once.** `verify.yml` ran on the push and again
    on the pull request; 88 duplicate push runs were recorded in the 19 hours
    before this campaign. Superseded pull request runs are now cancelled.
-4. **Runner time per revision fell from about 54 to about 17 minutes**, so
+4. **Runner time per revision fell from about 59 to about 18 minutes**, so
    parallel pull requests queue less.
 
 ## Where the time went
@@ -94,6 +94,7 @@ GitHub `ubuntu-24.04` runners, wall time from a run's start to its last job.
 | [51115077878](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51115077878) | #177, processes in the test compile | 3:54 | 3:43 | 2:17 | 2:04 | 3:01 slowest part + 0:13 join |
 | [51116481412](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51116481412) | #177, Markdown only | 4:32 | 4:21, of which 1:50 a slow package download | 0:11 reused | 0:16 reused | 0:26 reused parts + 0:12 join |
 | [51118036475](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51118036475) | #177, package cache added | 5:12 | 4:13 | 1:39 | 2:49 | 4:48 slowest part + 0:11 join |
+| [51122296187](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51122296187) | #177, final workflow: tests in two shards | 3:25 | 2:04 and 2:42 | 1:31 | 2:51 | 3:01 slowest part + 0:11 join |
 
 `test_c_relocations` took 146 s before, 134 s with threads (the link spends
 most of its time in Python reading ELF files) and 62 s with four processes.
@@ -123,10 +124,11 @@ Locally, on four cores (GCC 13.3, Clang 18.1, LLD 18, Node.js 22, Python 3.13):
   differ between any two runs, before this campaign as well: the hubs are
   counted over a set, so ties follow string hash order. No ledger column uses
   the hubs. Fixing the order is left to the report's owner.
-- `make test` passes in CI: 522 tests, the 511 of Delta X and the 11 new ones,
-  with the same two skips as before (MinGW is not installed; one fixture needs
-  LLD, which the verify shards do not install). It includes the compile and
-  digest check of all 2,276 matches in worker processes.
+- The tests of `make test` pass in CI: 524, the 511 of Delta X and 13 new ones,
+  85 in the toolchain shard and 439 in the other, with the same two skips as
+  before (MinGW is not installed; one fixture needs LLD, which the verify
+  shards do not install). They include the compile and digest check of all
+  2,276 matches in worker processes.
 - Every fresh report measurement in CI ran under the audit and read no
   Markdown file.
 
