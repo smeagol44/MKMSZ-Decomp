@@ -258,8 +258,8 @@ portability:
 # Delta IV host diagnostics. Media-free. layout-probe also needs make setup.
 # delta6-experiments runs after portability-audit so its production ladder can
 # read the audit receipts. RANDOMIZER=<checkout> adds the MKMSZR comparison.
-.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments aurora-prototypes native-readiness
-host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments native-readiness
+.PHONY: host-diagnostics portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments aurora-prototypes native-readiness dependency-core platform-identity
+host-diagnostics: portability-audit layout-probe portability-experiments delta6-experiments delta7-experiments native-readiness dependency-core
 
 portability-audit: portability
 	$(PYTHON) tools/portability_audit.py --objects $(if $(HOST_GCC),--cc "$(HOST_GCC)")
@@ -284,6 +284,14 @@ aurora-prototypes:
 # Delta VIII: compile, link and verified levels for every unit. Media-free; Clang adds target layouts.
 native-readiness:
 	$(PYTHON) tools/native_readiness.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+# Delta IX: the dependency core per function, blockers classified. Media-free.
+dependency-core:
+	$(PYTHON) tools/dependency_core.py $(if $(HOST_GCC),--cc "$(HOST_GCC)")
+
+# Delta IX: check the platform identities against your own ROM (nothing is written).
+platform-identity:
+	$(PYTHON) tools/platform_identity.py --rom $(ROM) --scan
 
 # Native synthetic fixtures only. Keep the reserved pc goal separate.
 PICKUP_CC ?= gcc

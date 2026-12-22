@@ -36,3 +36,23 @@ jobs:
           name: native-readiness
           path: build/native-readiness.json
           retention-days: 14
+  dependency-core:
+    # Delta IX: the dependency core per function, blockers classified, full-tree link. Report only, media-free.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-research.txt
+      - run: gcc --version && clang --version
+      - run: PYTHONPATH=tools python3 -m unittest tests.host.test_dependency_core -v
+      - run: python3 tools/dependency_core.py --row
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dependency-core
+          path: build/dependency-core.json
+          retention-days: 14

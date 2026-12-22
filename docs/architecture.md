@@ -85,6 +85,10 @@ Delta VII defines the acceptance criteria.
 [Delta VIII](campaigns/delta/delta8.md) measures compile, link and verified
 readiness for every unit and ranks the shared blockers. Its host profile
 lives in a temporary copy and never changes production files.
+[Delta IX](campaigns/delta/delta9.md) measures the dependency core per
+function and classifies each blocker as reverse engineering, portability or
+a measurement artifact; host profile v2 adds generated prototypes to the same
+temporary copy.
 Introduce shared code only with a second proven consumer, explicit widths,
 byte order and ownership. Keep game addresses and platform services at
 the boundary. Keep the root Makefile as a dispatcher and run concurrent

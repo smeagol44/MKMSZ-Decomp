@@ -356,6 +356,45 @@ def native_readiness():
     return result
 
 
+DEPENDENCY = SITE / "records/dependency-core.tsv"
+DEPENDENCY_COUNTS = ("units", "exact_functions", "exact_bytes", "compile_v1_64", "compile_v2_32", "compile_v2_64",
+                     "unit_core_units", "unit_core_functions", "unit_core_labels", "unit_core_distinct",
+                     "unit_core_reverse", "unit_core_platform", "unit_core_runtime", "unit_core_c99",
+                     "function_core_functions", "function_core_bytes", "function_core_reverse",
+                     "function_core_platform", "closed_v1_64", "closed_v2_64", "closed_platform_64",
+                     "closed_ceiling_32", "closed_ceiling_64", "closed_ceiling_bytes_64", "closed_all_64",
+                     "reverse_total", "reverse_total_bytes", "decl_disagreements", "decl_hazard_32", "decl_hazard_64",
+                     "layout_record_units_64", "layout_member_units_64", "full_link_32", "full_link_64")
+
+
+def dependency_core():
+    """Dependency core at function granularity from tools/dependency_core.py --at, one merged tree and method per row."""
+    result, seen = [], set()
+    for r in rows(DEPENDENCY):
+        require(set(r) == {"milestone", "pr", "revision", "method", "compiler", "clang", *DEPENDENCY_COUNTS},
+                "dependency core fields")
+        require(re.fullmatch(r"[\w .-]{1,40}", r["milestone"]) and re.fullmatch(r"[1-9]\d*", r["pr"]) and
+                re.fullmatch("[a-f0-9]{40}", r["revision"]) and re.fullmatch(r"[\w.-]{1,32}", r["method"]) and
+                r["compiler"] and r["clang"] and (r["revision"], r["method"]) not in seen, "dependency core provenance")
+        seen.add((r["revision"], r["method"]))
+        c = {k: int(r[k]) for k in DEPENDENCY_COUNTS}
+        require(all(v >= 0 for v in c.values()) and c["full_link_32"] in (0, 1) and c["full_link_64"] in (0, 1) and
+                c["compile_v1_64"] <= c["compile_v2_64"] <= c["units"] and c["compile_v2_32"] <= c["units"] and
+                c["unit_core_units"] <= c["units"] and c["unit_core_distinct"] <= c["unit_core_labels"] and
+                c["unit_core_reverse"] + c["unit_core_platform"] + c["unit_core_runtime"] + c["unit_core_c99"]
+                <= c["unit_core_distinct"] and
+                c["function_core_functions"] <= c["unit_core_functions"] <= c["exact_functions"] and
+                c["closed_v1_64"] <= c["closed_v2_64"] <= c["closed_platform_64"] <= c["closed_ceiling_64"]
+                <= c["closed_all_64"] <= c["exact_functions"] and c["closed_ceiling_32"] <= c["exact_functions"] and
+                c["closed_ceiling_bytes_64"] <= c["exact_bytes"] and
+                c["decl_hazard_32"] <= c["decl_disagreements"] and c["decl_hazard_64"] <= c["decl_disagreements"] and
+                c["layout_member_units_64"] <= c["layout_record_units_64"] <= c["units"], "dependency core counts")
+        result.append(dict(milestone=r["milestone"], pr=int(r["pr"]), revision=r["revision"], method=r["method"],
+                           compiler=r["compiler"], clang=r["clang"], **c))
+    require(result, "empty dependency core history")
+    return result
+
+
 def receipts():
     data = json.loads((SITE / "records/evidence.json").read_text())
     require(set(data) == {"build", "suite", "regression", "audit", "behavior", "midway"}, "receipt groups")
@@ -431,7 +470,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.3", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.4", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
@@ -442,6 +481,7 @@ def snapshot(published=False, enrich=False):
                 holds=optional("holds", lambda: holds(remaining)), pairs=optional("pairs", lambda: pairs(remaining)),
                 receipts=optional("receipts", receipts), portability=optional("portability", portability),
                 native_readiness=optional("native readiness", native_readiness),
+                dependency_core=optional("dependency core", dependency_core),
                 activity=optional("GitHub", lambda: github(sha)) if enrich else None)
 
 

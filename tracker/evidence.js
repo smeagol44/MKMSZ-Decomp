@@ -90,6 +90,28 @@ function nativePanel() {
     layout or platform flag. ${source("tracker/records/native-readiness.tsv","Ledger")}</p>`;
 }
 
+function dependencyPanel() {
+  const rows = data.dependency_core;
+  if (!rows) return unknown;
+  const last = rows[rows.length-1];
+  const shown = rows.slice(-6).reverse();
+  return `<p>${source("docs/campaigns/delta/delta9.md","Delta IX")} measures the dependency core per function and sorts
+    every blocker into reverse engineering, portability (platform layer, compiler runtime, generated prototypes) or a
+    measurement artifact (${esc(last.method)} · ${esc(last.compiler)}). Exact functions at -m64 unless marked, not a percentage of a port.</p>` +
+    tableOf(["Milestone","Unit core","Function core","Link-closed","Platform layer","Portability ceiling","Game code referenced"],
+      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,`${fmt(r.unit_core_units)} units`,`${fmt(r.function_core_functions)} fns`,
+        fmt(r.closed_v2_64),fmt(r.closed_platform_64),fmt(r.closed_ceiling_64),`${fmt(r.reverse_total)} fns · ${fmt(r.reverse_total_bytes)} B`])) +
+    metrics([["Unit core needs",`${fmt(last.unit_core_reverse)} game functions · ${fmt(last.unit_core_platform)} platform · ${fmt(last.unit_core_runtime)} runtime · ${fmt(last.unit_core_c99)} C99`],
+      ["Function core needs",`${fmt(last.function_core_reverse)} game functions · ${fmt(last.function_core_platform)} platform routines`],
+      ["Compile, host profile v2",`${fmt(last.compile_v2_32)} / ${fmt(last.compile_v2_64)} units`],
+      ["Declaration hazards",`${fmt(last.decl_hazard_32)} / ${fmt(last.decl_hazard_64)} of ${fmt(last.decl_disagreements)} names`],
+      ["Layout use at -m64, record / member",`${fmt(last.layout_record_units_64)} / ${fmt(last.layout_member_units_64)} units`],
+      ["Full-tree link -m32 / -m64",`${last.full_link_32 ? "links" : "fails"} / ${last.full_link_64 ? "links" : "fails"}`]]) +
+    `<p>Platform layer: libultra, the C library, interrupt and context routines, including routines identified by structure in the user's ROM.
+    Portability ceiling: the platform layer and the compiler runtime helpers. Host profile v2 adds prototypes generated from each callee's
+    definition. Gains for reverse engineering are upper bounds. Nothing is executed. ${source("tracker/records/dependency-core.tsv","Ledger")}</p>`;
+}
+
 const reasons = {
   clone:"Unchecked controller clone store", "clone+sound":"Clone store and first sound message",
   capacity:"Controller capacity after isolation", successor:"List successor after a failed clone",
@@ -210,7 +232,8 @@ $("platforms").innerHTML =
   panel("Behavioral evidence",behavior,"six") +
   panel("ABI and host portability",auditPanel(),"six") +
   panel("Host portability diagnostics",portabilityPanel(),"six") +
-  panel("Native readiness",nativePanel(),"twelve");
+  panel("Native readiness",nativePanel(),"twelve") +
+  panel("Native dependency core",dependencyPanel(),"twelve");
 
 function campaigns() {
   const groups = new Map();
@@ -239,7 +262,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.
