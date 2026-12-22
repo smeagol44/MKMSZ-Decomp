@@ -1,0 +1,42 @@
+{
+  "format": "aurora-character/1",
+  "id": "ventus",
+  "display_name": "Ventus",
+  "sources": [
+    {"id":"wind-test", "platform":"native", "title":"Synthetic pattern", "revision":"1", "size":4096,
+     "sha256":"edc9983a5f8a590052203d12c58e8d367f7c694a8746b7b9ef87bcc8f5af9e9f"}
+  ],
+  "resources": [
+    {"id":"rig", "source":"wind-test", "kind":"span", "offset":256, "length":1024, "codec":"raw",
+     "sha256":"583860e60cae1aad49d6cb0f5e604ade00da2d3cb4ae9b7b022ccf45c476d426"},
+    {"id":"gust", "source":"wind-test", "kind":"span", "offset":2048, "length":128, "codec":"raw",
+     "sha256":"485a94e53eba9717a5d8b7b4489cad92a752f1c5722e7dfd29dd164b7c438d11"}
+  ],
+  "moves": [
+    {"id":"tap", "input":"light", "program":[
+      {"op":"play_animation", "slot":1, "loop":false},
+      {"op":"wait_ticks", "ticks":3},
+      {"op":"strike_box", "x":12, "y":-4, "w":9, "h":8, "damage":2}
+    ]},
+    {"id":"crosswind", "input":"down,forward,light", "program":[
+      {"op":"play_animation", "slot":2, "loop":false},
+      {"op":"wait_ticks", "ticks":5},
+      {"op":"spawn_projectile", "resource":"gust", "speed":11, "lifetime_ticks":24},
+      {"op":"wait_until", "event":"animation_end", "timeout_ticks":12}
+    ]}
+  ],
+  "targets": {
+    "native": {
+      "profile":"fighter/1",
+      "animations":["rig", "rig", "gust"],
+      "sounds":[],
+      "strikes":[{"move":0, "step":2}],
+      "combos":[{"from":0, "to":1}],
+      "specials":[{"move":1, "minimum_tier":1, "mana_on_entry":3, "cleanup":"release-and-restore"}],
+      "reactions":[{"slot":0, "ticks":4}],
+      "throws":[{"slot":1, "victim_slot":0, "release_tick":7}],
+      "kinds":[{"kind":0, "idle":0, "move":0, "strike":0, "combo":0, "special":0,
+                "reaction":0, "throw":0, "enemy_move":1}]
+    }
+  }
+}

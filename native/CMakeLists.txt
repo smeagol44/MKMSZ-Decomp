@@ -31,6 +31,7 @@ if(BUILD_TESTING)
   target_link_libraries(schedule PRIVATE aurora_core)
   aurora_warnings(schedule)
   add_test(NAME schedules COMMAND schedule)
+  add_test(NAME fighter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/fighter_test.py")
 endif()
 
 option(AURORA_APP "Build SDL3 application and platform checks" ON)

@@ -32,4 +32,6 @@ Portable rules: CTest checks four AZP1 goldens. Optional comparison
 MKMSZR 6c86468, both 85 and 92 checks. The catalog consumes only logical
 IDs, masks and power flags. Delta VI and native rules share the original
 SHA-256 helper. Clang core/rules ASan+UBSan passed (LSan unavailable).
-Next implement and validate the Sigma II fighter profile.
+The Ventus fighter/1 profile exercises Sigma II index and complete-row
+checks. All four CTests pass on both Linux compilers. Delta VII 22/22.
+Next: close platform evidence and delivery, report, tracker, handoff.
