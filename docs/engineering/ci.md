@@ -6,7 +6,7 @@ measured them and made them faster without removing a check.
 
 | Workflow | When it runs | Jobs |
 |---|---|---|
-| [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
+| [Verify without game files](../../.github/workflows/verify.yml) | every pull request revision; every push to `main`; Mondays at 05:23 UTC; by hand | `verify (toolchain)`, `verify (other)`, `native-readiness`, `dependency-core`, `platform-foundations (abi)`, `(declarations)`, `(services)`, `platform-foundations`, `verify-result` |
 | [Absolute Zero tracker](../../.github/workflows/tracker.yml) | every pull request revision; every push to `main` | `validate`; `publish` on `main` only |
 | [Aurora native checks](../../.github/workflows/aurora.yml) | pull requests that touch `native/`, `src/n64/` or the Delta VI and VII tools | three compiler contracts, `steam-runtime` |
 
@@ -17,10 +17,13 @@ workflow by hand with **Run workflow**, which always measures afresh.
 
 ## What each job checks
 
-- `verify`: `make setup` and `make test`, every unit test in `tests/`. This
-  includes the compile and link of all exact matches against
-  `config/matches.sha256` (`test_c_relocations`), which runs in four worker
-  processes and compares every function's digest as before.
+- `verify (toolchain)`, `verify (other)`: `make setup`, then the unit tests of
+  `make test` in two shards on two runners. [tools/ci_tests.py](../../tools/ci_tests.py)
+  partitions exactly the tests `make test` discovers: `tests/toolchain`, and
+  every other test, including any new package and any module that fails to
+  import. The toolchain shard includes the compile and link of all exact
+  matches against `config/matches.sha256` (`test_c_relocations`), which runs in
+  four worker processes and compares every function's digest as before.
 - `native-readiness`, `dependency-core`: the Delta VIII and IX whole-tree
   reports with their ledger rows (`--row`).
 - `platform-foundations (abi)`, `(declarations)`, `(services)`: the three
@@ -60,7 +63,7 @@ The rules that keep a reused result from hiding a regression:
    started by hand always measure and then store their results. GitHub limits a
    pull request to its own stored results and those of `main`, so one pull
    request never sees another's.
-5. **`verify` never reuses.** The unit tests read Markdown (the link check and
+5. **The unit tests never reuse.** The unit tests read Markdown (the link check and
    the tracker tests), so they run on every revision.
 
 A typical case: a review correction to a report on a pull request whose code
@@ -90,7 +93,7 @@ listed in [Delta XI](../campaigns/delta/delta11.md#measurements).
 ## Running the checks locally
 
 ```sh
-make test                                   # what verify runs, after make setup
+make test                                   # what the two verify shards run, after make setup
 python3 tools/native_readiness.py --row
 python3 tools/dependency_core.py --row
 python3 tools/platform_foundations.py --all --row        # about 6 minutes on four cores

@@ -69,11 +69,17 @@ because `apt-get` stalled on a mirror.
   ([rules](../../engineering/ci.md#reuse-of-an-identical-result)).
   [tests/host/test_ci_inputs.py](../../../tests/host/test_ci_inputs.py) covers
   the digest, the reuse check and the audit.
+- **Two test shards.** [tools/ci_tests.py](../../../tools/ci_tests.py) runs the
+  tests of `make test` as two shards on two runners: `tests/toolchain`, and
+  every other test, with new packages and failed imports in the second.
+  [tests/reporting/test_ci_tests.py](../../../tests/reporting/test_ci_tests.py)
+  checks that the shards cover every discovered test once. `make test` stays
+  the local command.
 - **One required check.** `verify-result` is green only when every verify job
   succeeded.
 - **No duplicate tests.** The report jobs no longer rerun
   `test_dependency_core` and `test_platform_foundations`, which `make test`
-  already runs in `verify`.
+  already runs in the verify shards.
 
 ## Measurements
 
@@ -119,7 +125,7 @@ Locally, on four cores (GCC 13.3, Clang 18.1, LLD 18, Node.js 22, Python 3.13):
   the hubs. Fixing the order is left to the report's owner.
 - `make test` passes in CI: 522 tests, the 511 of Delta X and the 11 new ones,
   with the same two skips as before (MinGW is not installed; one fixture needs
-  LLD, which the verify job does not install). It includes the compile and
+  LLD, which the verify shards do not install). It includes the compile and
   digest check of all 2,276 matches in worker processes.
 - Every fresh report measurement in CI ran under the audit and read no
   Markdown file.
@@ -130,8 +136,6 @@ Locally, on four cores (GCC 13.3, Clang 18.1, LLD 18, Node.js 22, Python 3.13):
   then measures, which is the safe direction.
 - The digest records tool versions, not every system library. The runner image
   version stands for the rest, and the weekly run measures each new image.
-- `verify` is now the longest job. Sharding `make test` across runners could
-  save about another minute; it was left out to keep one test command.
 - The Aurora workflow was not changed. It runs only on native paths and took
   about 3 minutes.
 

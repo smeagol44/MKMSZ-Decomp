@@ -15,6 +15,10 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+# `python -m unittest` puts the working directory, the repository root, first on the path,
+# so test modules can import `tests.…`. Mirror it.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 NAMED = {"toolchain": ("toolchain",)}
 SHARDS = (*NAMED, "other")
 
