@@ -80,9 +80,10 @@ layer is now the limit: without it the count stays at 835.
 [Delta X](campaigns/delta/delta10.md) turns the Delta IX findings into host
 tools. Each host ABI it measured with o32 record sizes, offsets and alignment
 (Linux x86 with `-malign-double`, x32, 32-bit ARM, Windows x86 through MinGW,
-WebAssembly) compiles all 1,240 units with every layout assertion in force; every 64-bit
-ABI rejects 944. A compatibility layer for 41 platform keys passes its oracles
-on five ABIs, and with it 1,066 exact functions link-closed, against 835. The
+WebAssembly) compiles all 1,251 units of the Omega XV tree with every layout
+assertion in force; every 64-bit ABI rejects 955. A compatibility layer for 41
+platform keys passes its oracles on five ABIs, and with it 1,066 exact
+functions link-closed, against 835 with none and 2,255 at the ceiling. The
 target's 64-bit division is inexact for one class of inputs, which a host must
 reproduce. Host profile v3 removes every narrow and ignored return without
 changing what callers pass. The ranked recommendations are proposals for the
@@ -91,7 +92,7 @@ owner's decision and do not replace Aurora's current native configuration:
 1. Make a 32-bit layout build the first native configuration; keep x86-64
    code to the generated record accessors.
 2. Adopt the layer's contracts in the native runtime, service by service,
-   starting with the context switch (+220 functions), which Aurora III's
+   starting with the context switch (+380 functions), which Aurora III's
    stack handoff could provide.
 3. Bind the two division helpers to the target's algorithm, not C's operator.
 4. Send the 13 declaration disagreements that WebAssembly rejects to matching

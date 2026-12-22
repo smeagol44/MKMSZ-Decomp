@@ -12,7 +12,11 @@ Aurora II ([#171](https://github.com/smeagol44/MKMSZ-Decomp/pull/171)). On that
 tree `make dependency-core` reproduces every Delta IX count. Aurora III
 ([#174](https://github.com/smeagol44/MKMSZ-Decomp/pull/174)) merged afterwards at
 `605cef7`. It changes no file under `src/`, `config/`, `asm/` or `tools/`, so
-every measurement here holds for it unchanged. Each count below
+every measurement here holds for it unchanged. Omega XV
+([#176](https://github.com/smeagol44/MKMSZ-Decomp/pull/176)) merged at `7059f65`
+during review and changes the manifest, 32 units and the dependency graph.
+Sections 1 to 6 report the Delta IX tree, kept as the historical row; the
+same measurement of the Omega XV tree is a separate row (§7.1). Each count below
 is a number of host ABIs, units, functions, calls or records. None is a
 percentage of a port, and the levels must not be added together.
 
@@ -57,7 +61,9 @@ percentage of a port, and the levels must not be added together.
    labels bound to its routines and 27 platform placeholders left. The
    portability ceiling stays 1,327. Of the remaining services, the context
    switch is worth 220 more functions, Controller Pak storage 23, and threads
-   and managers none by themselves (§4).
+   and managers none by themselves (§4). On the Omega XV tree the layer still
+   closes 1,066 of 2,276, the ceiling rises to 2,255 and the context switch is
+   worth 380 (§7.1).
 6. **Host profile v3 fixes declarations without changing what callers pass.**
    It rewrites 128 declarations in 98 files of a temporary copy, and all
    1,240 units still compile at both widths. Narrow returns (5) and ignored
@@ -95,10 +101,8 @@ python3 tools/platform_foundations.py --all --row   # the ledger row of this tre
 PYTHONPATH=tools python3 -m unittest tests.host.test_platform_foundations -v
 ```
 
-`--row` and `--at` write a row only from a complete measurement: every ABI
-available, the three cross links present, both declaration profiles measured
-with their WebAssembly links, the execution and record checks passing on at
-least three ABIs and the link against the layer present. They refuse otherwise.
+`--row` and `--at` write a row only from a complete measurement (§7). They
+refuse otherwise.
 
 ## Baseline
 
@@ -369,18 +373,50 @@ checks and oracles come from the checkout that records the row.
 |---|---:|---:|---:|---:|---:|
 | Delta IX ([#172](https://github.com/smeagol44/MKMSZ-Decomp/pull/172)) | 6 (5) of 11 | 1,240 / 296 | 835 / 1,066 / 1,327 | 76 → 70 | 26 → 13 |
 
-Only the Delta IX tree is recorded: Prism III and Aurora II change no unit,
-header or manifest the measurement reads, and this campaign changes none.
-The native readiness and dependency-core ledgers keep their rows; nothing
-here changes what they measure.
+| Omega XV ([#176](https://github.com/smeagol44/MKMSZ-Decomp/pull/176)) | 6 (5) of 11 | 1,251 / 296 | 835 / 1,066 / 2,255 | 80 → 74 | 26 → 13 |
+
+Prism III and Aurora II change no unit, header or manifest the measurement
+reads, and this campaign changes none, so they have no row of their own. The
+native readiness and dependency-core ledgers keep their rows; nothing here
+changes what they measure.
+
+### 7.1 The Omega XV tree
+
+The Delta IX row stays as recorded. The Omega XV row was measured afterwards
+with `--at "Omega XV:176:7059f655…"` in a temporary worktree of the merge
+commit, with the same tools, checks and oracles, and passed the same
+completeness gate.
+
+| Measure | Delta IX `7ccbfe4` | Omega XV `7059f65` |
+|---|---:|---:|
+| Exact functions / units | 2,255 / 1,240 | 2,276 / 1,251 |
+| Units compiling with assertions in force, 32-bit / x86-64 | 1,240 / 296 | 1,251 / 296 |
+| ABIs with o32 sizes and offsets (and alignment) | 6 (5) | 6 (5) |
+| Link-closed: none / layer / ceiling | 835 / 1,066 / 1,327 | 835 / 1,066 / 2,255 |
+| The layer and the context switch | 1,286 (+220) | 1,446 (+380) |
+| The layer and Controller Pak storage | 1,089 (+23) | 1,089 (+23) |
+| Declarations rewritten by profile v3 | 128 | 130 |
+| Hazards v2 → v3, -m32 / -m64 | 60 → 54 / 76 → 70 | 64 → 58 / 80 → 74 |
+| LTO mismatches v2 → v3, -m32 | 118 → 110 | 123 → 115 |
+| WebAssembly call mismatches v2 → v3 | 26 → 13 | 26 → 13 |
+| Records, members, native reads | 146, 1,149, 1,084 | 146, 1,149, 1,084 |
+| Execution: ABIs, production probe lines | 5, 465 | 5, 465 |
+
+Omega XV recovers every game function the core still needed, so the ceiling
+almost doubles. The layer's own count does not move: the newly closable
+functions wait on platform services the layer leaves out. The context switch
+is now worth 380 functions, and the core's remaining platform needs are the
+same 21 keys, the context switch (3) and Controller Pak storage (18). The new
+units add four declaration hazards at each width under v2, and v3 removes six
+at each width as before.
 
 ## 8. Remaining blockers, ranked by impact
 
 | Rank | Blocker | Gain | What removes it |
 |---:|---|---|---|
-| 1 | The context switch (`context_save`, `_resume`, `_restart`, `_switch`) | +220 functions on top of the layer | a host scheduler bound to these four keys. [Aurora III](../aurora/aurora3.md) already runs recovered dispatch and waits with SDL threads as suspended stacks in `native/`; binding its handoff to the context keys is the runtime owner's step |
-| 2 | 64-bit records | 944 units rejected at x86-64, ARM64 and macOS | ship a 32-bit layout build where the platform allows it, use the generated accessors in host code, or decide on compact handles for record pointers |
-| 3 | `animation_advance` and the other six core game functions | +148, then +825 together (Delta IX) | Opus |
+| 1 | The context switch (`context_save`, `_resume`, `_restart`, `_switch`) | +380 functions on top of the layer on the Omega XV tree (+220 at Delta IX) | a host scheduler bound to these four keys. [Aurora III](../aurora/aurora3.md) already runs recovered dispatch and waits with SDL threads as suspended stacks in `native/`; binding its handoff to the context keys is the runtime owner's step |
+| 2 | 64-bit records | 955 units rejected at x86-64, ARM64 and macOS on the Omega XV tree (944 at Delta IX) | ship a 32-bit layout build where the platform allows it, use the generated accessors in host code, or decide on compact handles for record pointers |
+| 3 | `animation_advance` and the other six core game functions | +148, then +825 together (Delta IX) | recovered in Omega XV; the ceiling rose from 1,327 to 2,255 (§7.1) |
 | 4 | 13 declaration disagreements WebAssembly rejects | needed for a WebAssembly build | matching review of 11 argument counts and one return class, in Opus's sources |
 | 5 | Controller Pak storage (17 keys) | +23 functions, and saves | an `osPfs` layer over host files, after a format check against real pak images |
 | 6 | Three bit-field records under Microsoft's layout | silent difference in an MSVC build | size assertions for the sequence records (matching review), or MinGW only |
@@ -400,7 +436,8 @@ current working native configuration or authorizes a change to `native/`.
 2. **Adopt the compatibility layer's contracts in the native runtime.** The
    layer is isolated on purpose; `native/` is Astra's. Its services, binding
    table and checks are written to be taken over or replaced service by
-   service. Start with the context switch, worth 220 functions: Aurora III's
+   service. Start with the context switch, worth 380 functions on the Omega XV
+   tree (220 at Delta IX): Aurora III's
    stack handoff is the natural provider.
 3. **Use the target's division, not C's.** Bind `func_800980A0` and
    `func_80098210` to `runtime64.c` or an equivalent that keeps `break 7`,
@@ -425,7 +462,7 @@ current working native configuration or authorizes a change to `native/`.
 | `tools/platform_foundations.py` | — | layer (33 oracle lines, coincident events included) and production probe pass on five ABIs; x32 built, not run (kernel); whole-matrix certification complete |
 | `tools/host_declarations.py` | — | §5; 1,240 units compile under v3 at both widths |
 | `tools/target_records.py` | — | §6, passes |
-| `platform_foundations.py --at` | — | one ledger row, §7 |
+| `platform_foundations.py --at` | — | two ledger rows, §7: Delta IX (historical) and Omega XV `7059f65`, both through the completeness gate |
 | `tests.host.test_platform_foundations` | — | 32 passed: contract, interpreter, layer, oracles, ABI helpers, profile v3 planning and rewriting, record generation, faults, ledger checks with negative controls for incomplete measurements |
 | `tests.host` (all host suites) | pass | pass |
 | Tracker validation and tests | pass | `tracker_data.py --check`, static build and tracker tests pass, with the new ledger validation |
@@ -452,7 +489,8 @@ current working native configuration or authorizes a change to `native/`.
 * GCC 13.3, Clang 18.1, LLD 18 and Node.js 22 on Linux x86-64 only. No
   Windows, ARM or x32 binary was executed.
 
-Tracker: new platform-foundations ledger with one row (Delta IX tree),
+Tracker: new platform-foundations ledger with two rows (the Delta IX tree, kept
+as historical evidence, and the Omega XV tree),
 generator 1.5 and a "Host platform foundations" panel. No matching,
 portability, native readiness or dependency-core row changes.
 
