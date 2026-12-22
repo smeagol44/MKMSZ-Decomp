@@ -12,7 +12,7 @@ extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void
 extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), fire_run_bobbing_platform(void);
 extern void fire_run_switch_platforms(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
-extern void fire_animate_jets_and_rods(void), func_802EEF98(void), fire_scan_opponent_walls(void);
+extern void fire_animate_jets_and_rods(void), fire_scan_player_walls(void), fire_scan_opponent_walls(void);
 extern void fire_scan_player_jets(void), fire_scan_opponent_jets(void), fire_cycle_trigger_effects(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
@@ -127,7 +127,7 @@ void fire_setup_stage_processes(void)
     controller_clone_alloc(0x1F, fire_scan_scene_triggers);
     controller_clone_alloc(0x20, view_blend_process);
     controller_clone_alloc(0x21, fire_animate_jets_and_rods);
-    controller_clone_alloc(0x22, func_802EEF98);
+    controller_clone_alloc(0x22, fire_scan_player_walls);
     controller_clone_alloc(0x23, fire_scan_opponent_walls);
     controller_clone_alloc(0x24, fire_scan_player_jets);
     controller_clone_alloc(0x25, fire_scan_opponent_jets);

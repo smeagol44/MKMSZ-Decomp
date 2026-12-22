@@ -1,6 +1,5 @@
 field_800C2560 = 0x800C2560;
 field_801AE578 = 0x801AE578;
-func_802EEF98 = 0x802EEF98;
 fire_rod_blocks = 0x802F10D0;
 fire_jet_objects = 0x802F10E0;
 fire_rod_objects = 0x802F1110;

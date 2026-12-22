@@ -28,7 +28,7 @@ CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_8
 
 
 FIXED_REGISTERS = CONSTRAINED | {
-    "pad_probe_once", "fire_scan_player_walls",
+    "pad_probe_once",
     "pad_open_pak", "pad_probe_port",
     "prison_stage_capture", "prison_urn_burst",
     "bridge_scan_contact_zones",
@@ -74,12 +74,12 @@ FIXED_REGISTERS = CONSTRAINED | {
     "glyph_draw_fixed_text",
     "actor_apply_local_displacement", "func_8006EB8C", "bridge_emit_attack_effects",
     "func_8007AD84", "func_80035578",
-    "player_process", "throw_find_target", "player_vertical_jump_attack", "geometry_group_follow_offset", "geometry_offset_increase_decrease", "trigger_lock_window_to_floor",
+    "player_process", "throw_find_target", "player_vertical_jump_attack", "trigger_lock_window_to_floor",
     "func_8006F9EC",
     "draw_brighten_quad_rgb", "func_80067DF0",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",
-    "fire_launch_award_motion", "temple_play_intro",
-    "func_8006DCD4", "func_8004F468", "fire_scan_player_jets", "fire_scan_opponent_jets",
+    "temple_play_intro",
+    "func_8006DCD4", "func_8004F468",
     "func_8000D260", "func_80069A20", "func_8006A594",
     "animation_run_variant_effect", "launch_staged_projectile", "func_80062294", "func_800625DC",
     "launch_texture_groups", "scene_publish_layer_offsets", "func_802ECE5C", "func_802F2DA8",

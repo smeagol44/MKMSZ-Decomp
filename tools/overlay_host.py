@@ -476,7 +476,7 @@ def host_build(names, code, folder, cc, opt, mutant=None):
             (wanted if line.split()[-2] == "U" else defined).add(line.split()[-1])
         objects.append(str(path))
     missing = sorted(wanted - defined)
-    data = [name for name in missing if names[name] not in code or name == "func_802EEF98"]
+    data = [name for name in missing if names[name] not in code]
     alias = {name: code[names[name]] for name in data if names[name] in code}
     data = [name for name in data if name not in alias]
     stubs = [name for name in missing if name not in data and name not in alias]

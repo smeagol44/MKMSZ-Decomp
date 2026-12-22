@@ -1,5 +1,10 @@
-/* Held trial. A shortened pool can leave an unguarded camera target
- * empty. See docs/campaigns/omega/11/omega11-fire.md. */
+/* Three lever driven platforms. The boss arena reuses the entry with its
+ * own list table and only moves the first group.
+ *
+ * Every camera request reads the target's floor list without a null
+ * check, as the original does. With the ordinary controller pool every
+ * clone succeeds. With a shortened pool the read goes to low memory.
+ * See docs/campaigns/sigma/sigma3.md. */
 #include "action_calls.h"
 #include "target_access.h"
 #include "trigger_switch.h"

@@ -11,7 +11,7 @@
 /* 802F10D0. Lists of halfword indices end at -1, except the seven blocks. */
 extern short fire_rod_blocks[7];     /* collision block of each spiked rod */
 extern short fire_jet_objects[];     /* scene objects, first entry included */
-extern short fire_rod_objects[];     /* the rod models, in block order */
+extern short fire_rod_objects[];     /* the rod models, in another order */
 
 /* Three emitters set up at stage start and moved to whichever jet or
  * flame row is active. The sequence only uses the first two. A fourth
