@@ -21,8 +21,8 @@ The classification identifies the most restrictive portability concern.
   Empty templates emit no instructions and do not initialize registers
   or memory. Ports must model the incoming bits explicitly where consumed.
   No particular startup value or reachability follows from a static match.
-  See [actor and pad state](campaigns/omega/02/omega2-resident.md)
-  and [frame and pulse inputs](campaigns/omega/02/omega2-earth.md).
+  See [actor and pad state](campaigns/omega/02/omega2-resident.md), [frame and pulse inputs](campaigns/omega/02/omega2-earth.md)
+  and [Fire counters](campaigns/omega/02/omega2-flame.md).
 
 Run `python3 tools/register_constraints.py` from the repository root.
 It preprocesses maintained translation units with the build's cpp flags,
@@ -32,11 +32,12 @@ and direct local helper calls, without proving inlining or semantics.
 Review new helper patterns manually. Runtime evidence and byte comparison
 remain separate checks.
 
-[Sigma III](campaigns/sigma/sigma3.md) removed the six entries of Fire and
-its shared geometry motion. They match without any binding. Where such a
-unit read incoming machine state, the C source now has a local without an
-initial value, which a port must still replace with a chosen value.
-`python3 tools/constraint_sweep.py ROM` repeats the search for others.
+[Sigma III](campaigns/sigma/sigma3.md) removed the constraints of two
+functions whose inputs are all initialized, Fire 802EE210 and global
+8003A990, and one binding of Fire 802EFB68. Captures of incoming state stay:
+a match without one only shows what this compiler does with an indeterminate
+local. `python3 tools/constraint_sweep.py ROM` lists other bindings that the
+bytes do not need and marks the units that hold incoming state.
 
 | Entry | Source | Bindings and operands | Reason |
 |---|---|---|---|
@@ -79,6 +80,7 @@ initial value, which a port must still replace with a chosen value.
 | global/80035578 | [func_80035578](../src/n64/resident/unclassified/8003/continue_panel.c) | `mode=$23 previous=$20 :"=r"(previous) held=$3 :"=r"(held):"0"(held)` | State. Compare against incoming s4. Tie the second pad sample before zero extension. |
 | global/80037CD0 | [launch_texture_groups](../src/n64/resident/render/texture_groups.c) | `next_frame×2 width=$5 q=$6 h=$3` | Allocation. Keep width, cursor and height consistent at both header advances. |
 | global/80039564 | [run_particle_emitter](../src/n64/resident/actors/particle_emitter.c) | `cap=$2` | Allocation. Use v0 for the common capacity behind the three arena size products. |
+| global/8003A694 | [geometry_group_follow_offset](../src/n64/resident/render/geometry_motion.c) | `previous=$16 :"=r"(previous)` | State. Resumed s0 supplies prior Y for the first delta. |
 | global/8003AEE8 | [trigger_lock_window_to_floor](../src/n64/resident/world/trigger_window.c) | `base=$2 ::"m"(field_80111E24),"m"(field_801114EC)` | Lifetime. Load the table into v0 and keep the flag store ahead of the window word. |
 | global/8003C5CC | [pad_probe_accessory](../src/n64/resident/platform/pad_accessory.c) | `sp=$29 scratch=$8 volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory" volatile:"=r"(sp) volatile:"=r"(scratch):"0"(scratch) volatile::"r"(sp):"memory" volatile:"=r"(sp)::"memory" volatile::"r"(sp):"memory"` | State. SP changes to arena space for each accessory service. t0 holds the adjusted stack top. See [the ABI limits](campaigns/omega/11/omega11-process.md). |
 | global/80040BC8 | [emit_kind12_fragments](../src/n64/resident/actors/segment_wp_80040bc8.c) | `child=$5` | Allocation. Preserve the result in a1 across the direction write and the subsequent actor load at both sites. |
@@ -135,6 +137,9 @@ initial value, which a port must still replace with a chosen value.
 | overlay_bridge/802F0E84 | [func_802F0E84](../src/n64/overlays/bridge/bridge_ranged.c) | `delta=$2 set_display_x×1 x=$2 self=$2` | Allocation. Reuse v0 for delta and separate projected X and controller lifetimes. |
 | overlay_earth/802EECF8 | [earth_run_encounter_gate](../src/n64/overlays/earth/earth_encounter_gate.c) | `previous=$17 :"=r"(previous)` | State. Counts at most two bypass the frame writes before reversal. |
 | overlay_earth/802F2F94 | [earth_player_platform_launch](../src/n64/overlays/earth/earth_platform.c) | `delta=$4` | Allocation. Keep the two signed steering increments in a0 inside their respective input branches. |
+| overlay_fire/802EEF98 | [fire_scan_player_walls](../src/n64/overlays/fire/fire_player_walls.c) | `volatile:"=m"(sound)` | State. Retain all twenty stack bytes at sp+40 before the status test. The active path replaces only byte four. |
+| overlay_fire/802EFB68 | [fire_scan_player_jets](../src/n64/overlays/fire/fire_contact.c) | `hits=$16 :"=r"(hits) ::"r"(hits)` | State. Initial s0 sets the every-eighth-hit phase. Keep the final count live across the loop. |
+| overlay_fire/802F02A8 | [fire_scan_opponent_jets](../src/n64/overlays/fire/fire_contact.c) | `hits=$17 amount=$18 :"=r"(hits) ::"r"(hits)` | State. Initial s1 sets the every-eighth-hit phase. Retain the count and bind the amount separately. |
 | overlay_fortress/802EF304 | [fortress_process_award_changes](../src/n64/overlays/fortress/fortress_awards.c) | `y=$19 x=$20 :"=r"(x),"=r"(y) prior_awards×1 previous=$3 :"=r"(previous):"0"(state)` | State. Preserve carried s4 and s3 on award 4. Compare the prior masked word via v1. |
 | overlay_fortress/802EFD2C | [fortress_place_trigger_23](../src/n64/overlays/fortress/fortress_death_trigger.c) | `triggers=$3` | Allocation. Keep the trigger base in v1 while a0 carries the actor X coordinate. |
 | overlay_prison/802ED990 | [prison_play_intro](../src/n64/overlays/prison/prison_intro.c) | `palette_offset=$4` | Allocation. Keep the offset in a0 and load the resource base into v0 for the first palette call. |

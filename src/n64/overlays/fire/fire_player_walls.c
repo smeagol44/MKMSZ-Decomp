@@ -81,9 +81,9 @@ void fire_scan_player_walls(void)
         nearest >>= 4;
         if (nearest >= 128) nearest = 127;
         nearest = 127 - nearest;
-        /* sound has no initial value. If the first positive update finds
-         * status 3, setup is skipped and the message bytes are whatever
-         * the stack held. A port must choose a value here. */
+        /* Carry the 20 bytes at sp+40 even if this is the first
+         * positive update and status 3 bypasses sound setup. */
+        __asm__ __volatile__("" : "=m"(sound));
         if (nearest > 0) {
             if (sfx_descriptor_status(0x17A) != 3)
                 sfx_play_tagged(0x17A, 0x11, 0, &sound.trigger);

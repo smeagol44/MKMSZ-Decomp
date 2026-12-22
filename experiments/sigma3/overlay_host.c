@@ -1,4 +1,4 @@
-/* Run one unmodified overlay process on a 32-bit little-endian host.
+/* Run one overlay process on a 32-bit little-endian host.
  *
  * tools/overlay_host.py generates the stub table, links every N64 data
  * symbol at its own address and supplies the memory image. This file holds
@@ -23,6 +23,11 @@ static Poke *pokes;
 static unsigned watch_count, poke_count, limit, tick, next_poke;
 static unsigned rng = 1, clones, arena = ARENA_BASE;
 static unsigned char *before;
+static unsigned saved[8], stack_byte;
+
+/* Machine state that the N64 process inherits. Each capture asks once. */
+unsigned overlay_host_register(int i) { return saved[i]; }
+void overlay_host_stack(void *p, unsigned size) { memset(p, stack_byte, size); }
 
 static unsigned load(unsigned address, unsigned size)
 {
@@ -167,16 +172,19 @@ int main(int argc, char **argv)
     image = slurp(argv[1], &size);
     if (size != SIZE) return 3;
     memcpy((void *)BASE, image, SIZE);
-    /* entry, tick limit, watch count, poke count, watches (address, size), pokes */
+    /* entry, tick limit, watch count, poke count, s0 to s7, stack byte,
+     * watches (address, size), pokes */
     header = slurp(argv[2], &size);
     limit = header[1]; watch_count = header[2]; poke_count = header[3];
+    memcpy(saved, header + 4, sizeof(saved));
+    stack_byte = header[12];
     watches = malloc((watch_count + 1) * sizeof(*watches));
     for (i = 0; i < watch_count; i++) {
-        watches[i].address = header[4 + 2 * i];
-        watches[i].size = header[5 + 2 * i];
+        watches[i].address = header[13 + 2 * i];
+        watches[i].size = header[14 + 2 * i];
         watches[i].last = load(watches[i].address, watches[i].size);
     }
-    pokes = (Poke *)(header + 4 + 2 * watch_count);
+    pokes = (Poke *)(header + 13 + 2 * watch_count);
     before = image;
     apply();
     for (i = 0; i < FUNCTION_COUNT; i++)

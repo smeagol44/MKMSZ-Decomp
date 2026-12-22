@@ -12,6 +12,12 @@ GCC 2.7.2 emits loop notes for do { } while (0). flow.c weights register
 references by loop depth, so the wrapper alone can reorder global allocation.
 Exact means every peer in the unit still matches the stock words.
 
+Exact is not enough to remove a constraint. One classified State in
+docs/register-constraints.md records an input that the N64 process inherits.
+Without it the C reads an indeterminate local, and only this compiler makes the
+result look right. The report marks units that hold such a function. Keep
+their captures and consider only the remaining bindings.
+
     python3 tools/constraint_sweep.py ROM [UNIT ...] [-j 4] [--keep DIR]
 """
 import argparse
@@ -116,6 +122,12 @@ def sweep(job):
     return unit, len(every), "greedy", gone, remove(text, gone)
 
 
+def state_units():
+    owners = {(r["scope"], r["start"]): r["unit"] for r in rows("config/functions.tsv")}
+    found = re.findall(r"(?m)^\| (\w+)/(\w+) \|.*\| State\. ", Path("docs/register-constraints.md").read_text())
+    return {owners[key] for key in found}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("rom")
@@ -126,16 +138,20 @@ def main():
     owners = {r["name"]: r["unit"] for r in rows("config/functions.tsv")}
     units = args.unit or sorted({owners[n] for n in FIXED_REGISTERS})
     total = removed = 0
+    state, free = state_units(), 0
     with ProcessPoolExecutor(args.j, initializer=silence) as pool:
         for unit, count, how, gone, text in pool.map(sweep, [(args.rom, u) for u in units]):
             total += count
             removed += len(gone)
             if gone or how == "baseline differs":
-                print(f"{unit}\t{how}\t{len(gone)}/{count}", flush=True)
+                note = "\tholds incoming state, review first" if unit in state else ""
+                print(f"{unit}\t{how}\t{len(gone)}/{count}{note}", flush=True)
+            free += bool(count) and len(gone) == count and unit not in state
             if gone and args.keep:
                 args.keep.mkdir(parents=True, exist_ok=True)
                 (args.keep / (unit + ".c")).write_text(text)
-    print(f"{removed} of {total} constraints removable in {len(units)} units")
+    print(f"{removed} of {total} constraints removable in {len(units)} units. "
+          f"{free} units can lose all of theirs and hold no incoming state.")
 
 
 if __name__ == "__main__":

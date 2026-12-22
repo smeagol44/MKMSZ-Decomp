@@ -49,11 +49,13 @@ void geometry_group_follow_offset(void)
     short *wallList = (short *)g_current_controller->args[3];
     int i, n;
     u32 x, y, z, delta;
-    u32 previous; /* no initial value, so the first floor step is arbitrary */
+    register u32 previous __asm__("$16");
 
     SAVE(scene_floors, floorList, floors);
     SAVE(scene_blocks, wallList, walls);
     SAVE(scene_objects, regionList, regions);
+    /* First delta uses the resumed s0. Subsequent passes use the last Y. */
+    __asm__("" : "=r"(previous));
     for (;;) {
         x = g_current_controller->arg0;
         y = (u32)g_current_controller->records;

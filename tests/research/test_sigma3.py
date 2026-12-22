@@ -5,7 +5,7 @@ import unittest
 
 from argument_order import scan
 from constraint_sweep import braces, remove, spans
-from overlay_host import SERVICES, MUTANTS, UNITS, normalized, symbols
+from overlay_host import MUTANTS, SERVICES, UNITS, explicit_inputs, normalized, symbols
 from sigma3_fire import BASE, Fire, table
 from source_tree import source
 
@@ -59,6 +59,15 @@ class HostComparisonTests(unittest.TestCase):
             self.assertNotEqual(old, new)
             self.assertEqual(source(unit).read_text().count(old), 1, (unit, old))
 
+
+    def test_captures_become_inputs_of_the_right_register(self):
+        f = 'void {}(void)\n{{\n    register unsigned n __asm__("${}");\n    __asm__("" : "=r"(n));\n    __asm__("" : : "r"(n));\n}}\n'
+        text = explicit_inputs(f.format("a", 16) + f.format("b", 17))
+        self.assertLess(text.index("n = overlay_host_register(0);"), text.index("n = overlay_host_register(1);"))
+        self.assertNotIn("__asm__", text)
+        self.assertEqual(explicit_inputs("int a;\n"), "int a;\n")
+        with self.assertRaises(ValueError):
+            explicit_inputs('void a(void) { __asm__("nop"); }')
 
     def test_only_writes_between_calls_are_unordered(self):
         self.assertEqual(normalized(["w 2", "w 1", "c 9", "w 4", "w 3"]), ["w 1", "w 2", "c 9", "w 3", "w 4"])

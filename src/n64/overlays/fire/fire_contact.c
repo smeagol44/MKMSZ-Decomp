@@ -74,12 +74,13 @@ void fire_scan_player_jets(void)
     u16 centerDamage, jetDamage;
 
     /* First hit increments incoming s0. Preserve it across all waits. */
-    unsigned hits;
+    register unsigned hits __asm__("$16");
 
     /* 8002E1FC may change either value. Never reset per iteration. */
     centerDamage = 14;
     jetDamage = 3;
     for (;;) {
+        __asm__("" : "=r"(hits));
         ACTOR_BOX(player_actor);
         if (enabled) {
             CENTER_BOX();
@@ -104,6 +105,7 @@ void fire_scan_player_jets(void)
             PLAYER_JET(1);
             PLAYER_JET(2);
         }
+        __asm__("" : : "r"(hits));
         controller_wait(2);
     }
 }
@@ -113,7 +115,7 @@ void fire_scan_player_jets(void)
         JET_BOX(i); \
         if (TOUCHING(other)) { \
             if (!(++hits & 7)) \
-                BURST(4); \
+                BURST(amount); \
             if (other->action == 0x610) \
                 actor_install_reaction((int)reaction_thaw, other); \
             controller_apply_damage(other, &jetDamage); \
@@ -131,12 +133,14 @@ void fire_scan_opponent_jets(void)
 
     Controller *other;
     /* The second process uses s1. The lookup leaves it intact. */
-    unsigned hits;
+    register unsigned hits __asm__("$17");
+    register int amount __asm__("$18") = 4;
 
     centerDamage = 36;
     jetDamage = 2;
     for (;;) {
         other = controller_find_masked(2, 0xFFFF);
+        __asm__("" : "=r"(hits));
         if (other) {
             ACTOR_BOX(other->actor);
             if (enabled) {
@@ -159,6 +163,7 @@ void fire_scan_opponent_jets(void)
                 OTHER_JET(2);
             }
         }
+        __asm__("" : : "r"(hits));
         controller_wait(2);
     }
 }

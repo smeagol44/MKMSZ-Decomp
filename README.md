@@ -14,8 +14,8 @@ Green is verified matching C; blue-gray is catalogued SDK/context assembly; ambe
 
 | Mixed build source | Bytes |
 |---|---:|
-| Matching C without fixed registers, excluding the SDK queue | 610,540 |
-| Matching C with fixed registers | 112,868 |
+| Matching C without fixed registers, excluding the SDK queue | 604,908 |
+| Matching C with fixed registers | 118,500 |
 | Local matching implementation of the SDK queue | 36 |
 | Maintained startup and context assembly, including 20 bytes of alignment | 424 |
 | Nonmatching C retained as generated assembly | 0 |
