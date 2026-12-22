@@ -46,7 +46,7 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XIII and Sigma II
+## After Omega XIV and Sigma II
 
 Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/14/omega14.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the

@@ -1,20 +1,20 @@
 {
   "build": {
-    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
+    "revision": "efe0ca19a7d8d6487164b167c5680d5f38017331",
     "pr": 164,
-    "observed": "2026-12-22T01:32:15Z",
-    "method": "make n64-check · USA Rev. 0 · Omega XIV with retained Atlas I 63692ca report",
+    "observed": "2026-12-22T02:43:48Z",
+    "method": "make n64-check · USA Rev. 0 · fresh main 0339c79 and integrated XIV efe0ca1 · verify_growth against main and retained XIV 6244288",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "2,253 intake rows preserved and one 644-byte Ice Clone match added"]
+    "checks": ["Mixed and external reports agree in both trees", "Census and dashboard passed", "All 2,253 main rows preserved and one 644-byte Ice Clone match added", "All 2,254 prior XIV rows retained through 197 reviewed renames"]
   },
   "suite": {
-    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
-    "observed": "2026-12-22T01:29:10Z",
-    "run": 50943532948,
-    "method": "make test · local Python unittest counts and time · same revision passed media-free CI",
-    "passed": 377,
+    "revision": "efe0ca19a7d8d6487164b167c5680d5f38017331",
+    "observed": "2026-12-22T02:40:03Z",
+    "run": 50954667211,
+    "method": "make test · local unittest counts and time · MinGW-w64 unavailable · media-free CI passed on the same tree",
+    "passed": 408,
     "failed": 0,
-    "skipped": 0,
+    "skipped": 1,
     "errors": 0
   },
   "regression": {
@@ -27,7 +27,7 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
+    "revision": "efe0ca19a7d8d6487164b167c5680d5f38017331",
     "report": "docs/campaigns/omega/14/omega14.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
     "units": 1239,

@@ -28,13 +28,17 @@ aligned edits. Keep it excluded. Both directions, actual AI entries,
 the two shifted spans and both effect tails passed. Start any further
 compiler work at 8002BC28 and compare the same reload in the mirror.
 
-Production checkpoint 624428891579c46507dd10f9f3345cdb15565f21 passed
-all three ROM comparisons, retained-report preservation, target access,
-quality, 377 tests and the selector audits. Both linked reports hash to
+The pre-integration checkpoint `6244288` passed all three ROM
+comparisons. Both linked reports hash to
 `fabdb7ad9472ce0cce2634c8ad904e419bdf6503a522903cff76fe10ef766d83`.
-[Campaign report](omega14.md) and [handoff](../../../omega-handoff.md)
-carry the decisions and checks. Next action is Mark's independent
-review of 80059F8C, 80059F94 and 80059F98. Keep collision and all
-four actor trials excluded. If Sigma II lands first, reconcile the
-README and semantic history, regenerate graphics and repeat the
-checks from a fresh merged intake. Do not merge this PR.
+[PR #164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164) now
+includes main at `0339c79` through Sigma II and Delta VII. The README
+includes both campaigns. The XIV semantic checkpoint follows Sigma II
+and both graphics have been regenerated. Keep the 197 scoped renames.
+
+[Mark recommended a merge commit](https://github.com/smeagol44/MKMSZ-Decomp/pull/164#pullrequestreview-6452113568)
+after checking the three guest stores and independently rebuilding
+`efe0ca1`. The [report](omega14.md#verification-record) and
+[handoff](../../../omega-handoff.md) cover the combined results.
+Keep collision and all four actor trials excluded. Check disposition
+before starting another campaign. Leave the merge to the owner.

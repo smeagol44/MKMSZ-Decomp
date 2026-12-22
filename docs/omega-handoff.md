@@ -47,8 +47,11 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 [Omega XIV](campaigns/omega/14/omega14.md) proposes the 644-byte
 [Ice Clone contact](campaigns/omega/14/ice.md) match in
 [#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-All three ROMs passed at `6244288`. Check disposition before counting it.
-Mark should review the three unchecked effect stores independently.
+The branch incorporates main at `0339c79`, including
+[Delta VII](campaigns/delta/delta7.md). Mark checked the three unchecked
+effect stores and [recommended merging `efe0ca1`](https://github.com/smeagol44/MKMSZ-Decomp/pull/164#pullrequestreview-6452113568)
+after independently rebuilding all three ROMs. Check #164's disposition
+before counting its 2,254 matches and 722,116 bytes as merged.
 [Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 [Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
