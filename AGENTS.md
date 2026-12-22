@@ -28,6 +28,18 @@ a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
+For [Aurora II](docs/campaigns/aurora/aurora2.md), select production
+definitions through the global matching manifest and review each change
+in `native/player/project.py`. Keep generated includes in the build tree.
+Use the owner's clean image locally, read-only. Run both `--verify` and a
+windowed `--replay` with `--rom`. Compare player changes against the
+[bounded instruction test](native/README.md#optional-comparison-with-the-original-instructions)
+and explain any first divergence before updating expectations. Also run
+the separate media-free replay. Record which services were replaced,
+which projections ran and which hardware remains untested. Keep images,
+game captures and private runs out of CI. Entry counts never establish
+new matches or independent readiness credit.
+
 ## Omega campaigns
 
 Read [the Omega handoff](docs/omega-handoff.md) at intake. At the conclusion of every Omega campaign, update it in the closing PR, including research-only campaigns and early stops. Link the report, record what changed the next decision and leave a concrete restart point. Keep proposed work distinct from merged `main`.
