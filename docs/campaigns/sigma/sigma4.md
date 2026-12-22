@@ -283,7 +283,7 @@ right. It should not carry over the 0xB8-byte layout.
 |---|---|
 | `make n64-check` against the `129359c` report | All three ROMs have SHA-256 `9c18254a…ffc6`. 2,277 of 2,277 match. All 2,276 earlier rows are unchanged |
 | `fight_reference --check` | All four tables reproduce |
-| Unit tests, one process per file | 538 run, 537 pass, 1 skipped because MinGW is not installed here |
+| Unit tests, one process per file | 567 run, 566 pass, 1 skipped because MinGW is not installed here |
 | `floor_records.py`, `floor_contact` | As described under [floor contact](#floor-contact-80025ed4) |
 | `make quality` | 99 signature groups and 59 object groups, as before |
 | `prism_report.py` | Six rows change their name or subsystem. No class changes |
