@@ -202,3 +202,29 @@ class CharacterManifestTests(unittest.TestCase):
         broken(lambda m: m["moves"][0]["program"][1].update(ticks=6.5))                  # no floats
         broken(lambda m: m["moves"][0]["program"].append({"op": "poke_address", "addr": 1}))
         broken(lambda m: m["moves"][0]["program"][2].update(resource="missing"))
+
+    def test_review_cases_are_rejected(self):
+        """Mark's three accepted edits, plus missing and malformed parameters."""
+        def broken(edit):
+            m = json.loads(json.dumps(self.manifest))
+            edit(m)
+            with self.assertRaises(self.ac.ManifestError):
+                self.ac.validate(m)
+        broken(lambda m: m["moves"][0]["program"].__setitem__(2, {"op": "spawn_projectile"}))
+        broken(lambda m: m["targets"].update(native=7))
+        broken(lambda m: m.update(id="example-frost\n"))
+        broken(lambda m: m["sources"][0].update(id="donor\n"))
+        broken(lambda m: m["moves"][0]["program"][0].pop("loop"))                     # missing parameter
+        broken(lambda m: m["moves"][0]["program"][0].update(loop=1))                  # bool expected
+        broken(lambda m: m["moves"][0]["program"][1].update(ticks=-1))                # u16 range
+        broken(lambda m: m["moves"][0]["program"][1].update(ticks=True))              # bool is not an integer
+        broken(lambda m: m["moves"][0]["program"][2].update(speed=40000))             # s16 range
+        broken(lambda m: m["moves"][0]["program"][3].update(event="teleported"))     # unknown event
+        broken(lambda m: m["resources"][0].update(codec="lz"))
+        broken(lambda m: m["sources"][0].update(sha256=m["sources"][0]["sha256"] + "\n"))
+        broken(lambda m: m.update(display_name="Bad\nName"))
+        broken(lambda m: m["moves"][0].pop("input"))
+        # Opaque target bindings are accepted when they are objects.
+        m = json.loads(json.dumps(self.manifest))
+        m["targets"]["native"] = {"anything": [1, 2]}
+        self.assertIs(self.ac.validate(m), m)

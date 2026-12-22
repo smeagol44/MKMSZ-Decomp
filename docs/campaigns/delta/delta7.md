@@ -32,10 +32,11 @@ them is a percentage of a native port, and they must not be added together.
    contraction all reproduce exact arithmetic instead of binary32 in those 6
    lines. The split-word transform depends on 32-bit wrap of a dot product
    (§1.4).
-4. **Interpolation costs exactly one tick of the "full new state", and
-   nothing else.** A new pose and the first motion appear at the same frame
-   whether the display draws the latest state or interpolates. The full new
-   state arrives 33.3 ms later with interpolation, at every display rate. A
+4. **Interpolation delays motion, not discrete feedback.** A new pose
+   appears at the same frame whether the display draws the latest state or
+   interpolates. The first motion appears up to one display frame later with
+   interpolation (mean 29.2 against 34.4 ms at 60 Hz), and the full new state
+   33.3 ms later, at every display rate. A
    frame timestamp that rounds down by under a nanosecond shows the previous
    tick; at 30 Hz two of every three frames land just before their boundary
    (§1.5).
@@ -229,9 +230,13 @@ Worst cases and 75 and 120 Hz are in `build/delta7.json`. Findings:
 
 * **Discrete feedback costs nothing extra.** Pose, palette or sound cues read
   the current state, so they appear at the same frame under both policies.
-* **First motion is nearly free; the full state costs one tick.** With
-  interpolation the drawn position starts moving one frame after the boundary
-  and reaches the new state 33.3 ms later. That is the price of smooth motion.
+* **First motion costs up to one display frame; the full state costs one
+  tick.** With interpolation the drawn position does not move on a frame that
+  lands exactly on the tick boundary (blend factor 0), so motion starts one
+  display frame later there: 10.4 ms more on average at 30 Hz, 5.2 ms at
+  60 Hz and 2.6 ms or less at 75 Hz and above. The drawn position reaches the
+  new state 33.3 ms after the latest-state policy shows it. That is the price
+  of smooth motion.
 * **Higher display rates approach the floor of half a tick (16.7 ms mean)
   plus the input's position in its tick.** They do not remove the tick.
 * **Frame time rounding matters at exact multiples.** At 30 Hz, frame times
@@ -420,8 +425,12 @@ fighter-recompiler charter:
   animation, wait, spawn a projectile, strike, wait until landed) with integer
   parameters. Addresses, floats and unknown components are rejected. Each
   target lowers components itself.
-* **Strict validation.** Unknown keys, case-colliding identifiers, spans
-  outside their source and references to undeclared resources are rejected.
+* **Strict validation.** Unknown keys, identifiers outside
+  `[a-z0-9][a-z0-9-]*` (matched in full, so a trailing newline fails),
+  case-colliding identifiers, spans outside their source, references to
+  undeclared resources, missing component parameters and values of the wrong
+  kind or range are rejected. Target bindings must be objects; their contents
+  stay opaque until a consumer interprets them.
 
 **Relation to Sigma II.** [Sigma II](https://github.com/smeagol44/MKMSZ-Decomp/pull/165),
 open while this report was written, proposes the engine-side character
@@ -433,8 +442,8 @@ merge, align the component list with Sigma II's move, special and strike
 vocabulary and add its first two build rules to the validator.
 
 The [example](../../../experiments/delta7/character/example.json) describes a
-generated 4 KiB byte pattern, not a game file. Four tests, one with six
-rejection cases, cover resolution, tampering, cache keys and validation. What this does not settle: codecs from
+generated 4 KiB byte pattern, not a game file. Five tests with 20 rejection
+cases cover resolution, tampering, cache keys and validation. What this does not settle: codecs from
 donor formats to native assets, which stay per platform; and whether a given
 external resource is one the user is entitled to use, which is the user's
 responsibility and is why the tools only read local files and never fetch or
@@ -469,9 +478,11 @@ and Mark has reviewed it.
 
 **Preserved**
 
-1. 2,253 exact functions, 721,472 matching bytes and three stock-identical
-   ROM builds, verified on the merged tree. No `src/` change unless reviewed
-   separately under the matching rules.
+1. The accepted intake baseline of Aurora I's base revision (2,253 exact
+   functions and 721,472 matching bytes on `63692ca`; more if later matching
+   campaigns such as Omega XIV merge first), with no function or digest lost,
+   and three stock-identical ROM builds verified on the merged tree. No
+   `src/` change unless reviewed separately under the matching rules.
 2. No game media, extracted asset or derived content in Git, builds or CI.
 
 **Shell**
@@ -487,8 +498,12 @@ and Mark has reviewed it.
 6. A synthetic scene (no game data) is drawn through the renderer interface
    over SDL_GPU at the display rate. Positions interpolate, discrete state
    does not, nothing blends across a cut, and a frame-pacing log is recorded.
-7. Measured responsiveness stays within the closed-form bounds of §1.5 on
-   each platform.
+7. Two separate responsiveness records. (a) A deterministic schedule check:
+   the shell's own frame and tick arithmetic reproduces the closed-form
+   latencies of §1.5 on each platform. (b) A real-platform measurement of
+   input-to-photon latency on each platform, reported with its method. The
+   closed form does not bound OS, compositor, driver or display latency, so
+   (b) is a measurement with no pass threshold until the owner sets one.
 8. A Dear ImGui developer overlay leaves the simulation digest unchanged.
 
 **Components and portability**
@@ -524,7 +539,7 @@ integration (a separate spike may follow), and any change to the N64 build.
 | `tools/delta6.py` | 11 of 11 configurations, all fixtures, 8 of 8 mutants, 10 of 10 misuse, production probe | unchanged and identical |
 | `tools/delta7.py` | — | 12 configurations built, 11 executed; every fixture matches its oracle in every executed configuration; selection rejected at 64 bits as expected; 4 of 4 fixture mutants and 7 of 7 oracle mutants caught; UBSan reports the out-of-range conversion; no failures |
 | `tools/aurora_proto.py` | — | core, SDL2 and Dear ImGui prototypes pass; Windows link only |
-| `tests.host.test_delta7` | — | 21 passed |
+| `tests.host.test_delta7` | — | 22 passed |
 | `tests.host.test_delta6`, `test_portability_audit`, `test_object_audit` | pass | pass |
 | Tracker validation and tests | pass | pass (one evidence row, native panel text) |
 | `progress_dashboard.py --check` | pass | pass, no metric change |
