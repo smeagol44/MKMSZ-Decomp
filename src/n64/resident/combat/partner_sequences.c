@@ -1,4 +1,4 @@
-/* Two attack sequences that drive a partner effect through +648.
+/* Six attack sequences that drive a partner effect through +648.
  *
  * The clone request is not checked. Its link words are stored through a
  * possibly zero result, and the partner read after the first wait is only
@@ -9,8 +9,12 @@
 #include "palette_slots.h"
 
 #define PARTNER TARGET_RECORD(Actor, other)
+#define CHILD TARGET_RECORD(Controller, saved)
+#define STRIKES field_800AF340[g_current_controller->actor->field78]
 
 extern int *field_800AF340[];
+extern int field_80111DB8, field_802C0FA4, field_802E7E08;
+extern u16 field_802ECD88;
 extern int palette_acquire(byte *source, short count, short mode);
 extern int random_uniform(unsigned int n);
 extern int stage_id;
@@ -21,9 +25,15 @@ extern void actor_step_with_partner(int dx, int dy);
 extern void actor_wall_distances(Actor *a, int *left, int *right);
 extern void animation_skip_phase(void);
 extern void func_80044BEC(void);
+extern void func_80044F8C(void), func_80045048(void), func_80045104(void), func_800451B0(void);
+extern void func_800465E0(void), func_800466C0(void), func_80046834(void);
 extern void func_80047AD0(void);
 extern void func_80047BC8(void);
 extern void func_80047D20(void);
+extern void func_8005AAE4(void);
+extern void func_80064B98(int, int, int, int, int);
+extern void model_launch_green_quads(void), prepare_detachable_projectile(void);
+extern void run_detached_projectile(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 
 void func_80044CB4(void)
@@ -107,6 +117,224 @@ void func_80044CB4(void)
         } while (frame < 3);
     }
     actor_remove_attachments();
+}
+
+void func_800453C8(void)
+{
+    Actor *actor;
+    Actor *other;
+    Controller *saved;
+
+    actor = g_current_controller->actor;
+    action_begin(actor);
+    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    animation_select_stream(1, 2);
+    animation_advance((byte *)actor);
+    saved = controller_clone_alloc(0x800, func_80044F8C);
+    TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)g_current_controller;
+    controller_wait(2);
+    animation_select_stream(1, 2);
+    saved = g_current_controller;
+    other = saved->field648;
+    g_current_controller = PARTNER->field4;
+    animation_select_stream(1, 3);
+    g_current_controller = saved;
+    sfx_play_panned(2, 0, func_80064FA4());
+    actor_step_with_partner(0, 0);
+    controller_wait(4);
+    actor_step_with_partner(0, 0);
+    controller_wait(4);
+    actor_step_with_partner(0, 0);
+    controller_wait(4);
+    if (actor->render & 0x10)
+        field_80111DB8 = actor->x - 0x5A00;
+    else
+        field_80111DB8 = actor->x + 0x5A00;
+    field_802E7E08 = g_current_controller->actor->y - 0x9000;
+    field_802C0FA4 = g_current_controller->actor->z;
+    saved = controller_clone_alloc(0x100, model_launch_green_quads);
+    CHILD->arg0 = field_80111DB8;
+    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->args[0] = field_802C0FA4;
+    if (func_8002BA04(STRIKES[0x10], 0) != 0x8000 &&
+        (actor_step_with_partner(0, 0), controller_wait(4),
+         func_8002BA04(STRIKES[0x11], 0) != 0x8000)) {
+        actor_step_with_partner(0, 0);
+        controller_wait(4);
+        g_current_controller->field648 = 0;
+        install_action(PARTNER->field4, func_800451B0);
+    } else {
+        g_current_controller->field648 = 0;
+        if (field_802ECD88 == 1)
+            install_action(PARTNER->field4, func_80045048);
+        else
+            install_action(PARTNER->field4, func_80045104);
+    }
+    animation_advance((byte *)actor);
+    controller_wait(0x3C);
+    animation_select_second_phase(0x43);
+    animation_play_phase(3);
+}
+
+void func_80045A0C(void)
+{
+    Actor *actor;
+    Actor *other;
+    Controller *saved;
+    int tick;
+
+    actor = g_current_controller->actor;
+    action_begin(actor);
+    tick = 0;
+    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    animation_select_stream(1, 4);
+    animation_advance((byte *)actor);
+    saved = controller_clone_alloc(0x800, prepare_detachable_projectile);
+    TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)g_current_controller;
+    controller_wait(2);
+    animation_select_stream(1, 4);
+    saved = g_current_controller;
+    other = saved->field648;
+    g_current_controller = PARTNER->field4;
+    animation_select_stream(1, 5);
+    g_current_controller = saved;
+    do {
+        actor_step_with_partner(0, 0);
+        controller_wait(4);
+        if (!(tick++ & 1))
+            sfx_play_panned(0x13, 0, func_80064FA4());
+    } while (tick < 7);
+    if (actor->render & 0x10)
+        field_80111DB8 = actor->x - 0x5000;
+    else
+        field_80111DB8 = actor->x + 0x5000;
+    field_802E7E08 = g_current_controller->actor->y - 0x8000;
+    field_802C0FA4 = g_current_controller->actor->z;
+    saved = controller_clone_alloc(0x100, model_launch_green_quads);
+    CHILD->arg0 = field_80111DB8;
+    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->args[0] = field_802C0FA4;
+    g_current_controller->field648 = 0;
+    install_action(PARTNER->field4, run_detached_projectile);
+    controller_wait(0x3C);
+    animation_select_second_phase(0x45);
+    animation_play_phase(3);
+}
+
+/* The caller passes a value. This body never reads it. */
+void func_800469B0(int ticks)
+{
+    Actor *actor;
+    Actor *other;
+    Actor *current;
+    Controller *saved, *parent;
+
+    actor = g_current_controller->actor;
+    action_begin_special(actor);
+    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    animation_select_stream(1, 9);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    sfx_play_panned(0x1C3, 0, func_80064FA4());
+    saved = controller_clone_alloc(0x800, func_800465E0);
+    parent = g_current_controller;
+    TARGET_AT(int, saved, 0x684) = 0x6E00;
+    TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)parent;
+    controller_wait(2);
+    current = g_current_controller->actor;
+    if (current->render & 0x10)
+        field_80111DB8 = current->x - 0x9600;
+    else
+        field_80111DB8 = current->x + 0x9600;
+    field_802E7E08 = g_current_controller->actor->y - 0xC000;
+    field_802C0FA4 = g_current_controller->actor->z;
+    saved = controller_clone_alloc(0x100, model_launch_green_quads);
+    CHILD->arg0 = field_80111DB8;
+    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->args[0] = field_802C0FA4;
+    saved = g_current_controller;
+    other = saved->field648;
+    g_current_controller = PARTNER->field4;
+    animation_select_stream(1, 10);
+    g_current_controller = saved;
+    actor_step_with_partner(0x6E00, 0);
+    controller_wait(3);
+    actor_step_with_partner(0x6E00, 0);
+    controller_wait(3);
+    if (func_8002BA04(STRIKES[27], 0) != 0x8000 &&
+        (actor_step_with_partner(0x6E00, 0), controller_wait(3),
+         func_8002BA04(STRIKES[28], 0) != 0x8000)) {
+        g_current_controller->field648 = 0;
+        install_action(PARTNER->field4, func_80046834);
+    } else {
+        g_current_controller->field648 = 0;
+        install_action(PARTNER->field4, func_800466C0);
+    }
+    controller_wait(0x3C);
+    func_8005AAE4();
+}
+
+void func_80046C94(void)
+{
+    Actor *actor;
+    Actor *other;
+    Actor *current;
+    Controller *saved, *parent;
+
+    actor = g_current_controller->actor;
+    action_begin(actor);
+    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    animation_select_stream(1, 11);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    controller_wait(3);
+    animation_advance((byte *)actor);
+    sfx_play_panned(0x1C3, 0, func_80064FA4());
+    saved = controller_clone_alloc(0x800, func_800465E0);
+    parent = g_current_controller;
+    TARGET_AT(int, saved, 0x684) = 0;
+    TARGET_DELAY_SLOT_AT(u32, saved, 0x680) = (u32)parent;
+    controller_wait(2);
+    current = g_current_controller->actor;
+    if (current->render & 0x10)
+        field_80111DB8 = current->x - 0x2800;
+    else
+        field_80111DB8 = current->x + 0x2800;
+    field_802E7E08 = g_current_controller->actor->y - 0xB800;
+    field_802C0FA4 = g_current_controller->actor->z;
+    saved = controller_clone_alloc(0x100, model_launch_green_quads);
+    CHILD->arg0 = field_80111DB8;
+    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->args[0] = field_802C0FA4;
+    saved = g_current_controller;
+    other = saved->field648;
+    g_current_controller = PARTNER->field4;
+    animation_select_stream(1, 10);
+    g_current_controller = saved;
+    actor_step_with_partner(0, 0);
+    controller_wait(3);
+    actor_step_with_partner(0, 0);
+    controller_wait(3);
+    if (func_8002BA04(STRIKES[24], 0) != 0x8000 &&
+        (actor_step_with_partner(0, 0), controller_wait(3),
+         func_8002BA04(STRIKES[25], 0) != 0x8000)) {
+        g_current_controller->field648 = 0;
+        install_action(PARTNER->field4, func_80046834);
+    } else {
+        g_current_controller->field648 = 0;
+        install_action(PARTNER->field4, func_800466C0);
+    }
+    controller_wait(0x32);
+    animation_select_second_phase(0x4C);
+    animation_play_phase(4);
 }
 
 void func_80047E10(void)

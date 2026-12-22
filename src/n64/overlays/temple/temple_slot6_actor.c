@@ -18,10 +18,9 @@ extern void palette_release(short);
 Actor *func_802EF6DC(void)
 {
     int palette, texture;
-    u32 *table;
-    register u32 offset __asm__("$2");
+    u32 *selector;
     register u32 palette_offset __asm__("$4") = 0xCE5C;
-    register Controller *owner __asm__("$4");
+    Controller *owner;
     byte *source = pickup_resources + palette_offset;
 
     palette = palette_acquire(source, 256, 0);
@@ -32,11 +31,11 @@ Actor *func_802EF6DC(void)
         palette_release(palette);
         return 0;
     }
-    table = (u32 *)pickup_resources;
-    actor_from_selector(&table[6], 0, pickup_resources, 1);
+    selector = (u32 *)pickup_resources + 6;
+    actor_from_selector(selector, 0, pickup_resources, 1);
     owner = SELF;
-    offset = table[6];
-    owner->stream = pickup_resources + offset;
+    selector = (u32 *)*selector;
+    owner->stream = pickup_resources + (u32)selector;
     OWNED->texture_copy = texture;
     OWNED->palette = palette - 128;
     OWNED->x = -0xD8000;

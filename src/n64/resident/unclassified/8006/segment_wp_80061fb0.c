@@ -1,5 +1,15 @@
-#include "actors.h"
+#include "action_calls.h"
+#include "target_access.h"
+extern int field_800A1610, field_802C0FF0;
+extern byte *field_8010BCF0;
+extern int palette_acquire(byte *source, short count, short mode);
+extern void palette_release(short id);
+extern int texture_acquire(short width, short height);
+extern void texture_release(int id);
+
+#define OWN TARGET_RECORD(Actor, g_current_controller->actor)
 extern void hit_blood_start(void), func_80062010(void);
+
 void func_80061FB0(void)
 {
     Controller *c = g_current_controller;
@@ -9,4 +19,65 @@ void func_80061FB0(void)
         c->args[7] += 0x1800;
         controller_clone_alloc(0x15, func_80062010);
     }
+}
+
+/* The one-actor form of 8005FB60. The package actor is not checked. See
+ * docs/campaigns/omega/15/omega15-shared.md. */
+void func_80062010(void)
+{
+    byte *base;
+    int side, palette, texture;
+    byte unused[16];
+    u16 render;
+
+    if (field_800A1610 >= 5)
+        controller_exit_current();
+    side = (int)g_current_controller->stream;
+    {
+        register int colors __asm__("$4") = 0x8738;
+        palette = palette_acquire(field_8010BCF0 + colors, 0x100, 0);
+    }
+    if (palette < 0)
+        controller_exit_current();
+    texture = texture_acquire(0x4C, 0x40);
+    if (texture < 0) {
+        palette_release(palette);
+        controller_exit_current();
+    }
+    base = field_8010BCF0;
+    field_800A1610++;
+    actor_from_selector((u32 *)base, 0, base, 1);
+    OWN->texture_copy = texture;
+    OWN->y = g_current_controller->args[7];
+    OWN->x = g_current_controller->args[6];
+    OWN->z = g_current_controller->arg0;
+    OWN->field14 = -0x40000;
+    OWN->render = 0x1040;
+    if (side == 0x4000) {
+        OWN->x = g_current_controller->args[6];
+        OWN->field14 = 0x40000;
+        OWN->render |= 0x10;
+    } else if (side != 0x8000) {
+        OWN->field14 = side;
+        render = OWN->render;
+        if (side >= 0)
+            render |= 0x10;
+        OWN->render = render;
+    }
+    OWN->phase = -0x1000;
+    g_current_controller->floor_y = 0xE000;
+    OWN->flags = 0x2002;
+    OWN->layer = field_802C0FF0 - 1;
+    OWN->palette = palette - 128;
+    OWN->fieldD8 = 0x6C;
+    base = (byte *)*(int *)base;
+    g_current_controller->stream = field_8010BCF0 + (int)base;
+    actor_list_insert(g_current_controller->actor, &active_actors);
+    while ((animation_advance((byte *)g_current_controller->actor) & 3) != 2)
+        controller_wait(2);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release(texture);
+    palette_release(palette);
+    field_800A1610--;
+    controller_exit_current();
 }

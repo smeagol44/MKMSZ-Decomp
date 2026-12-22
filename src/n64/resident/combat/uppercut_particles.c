@@ -1,11 +1,12 @@
 #include "triples.h"
 #include "action_calls.h"
+#include "target_access.h"
 
 extern int D_8009FBEC;
 extern byte field_800B1808[];
 extern short field_800C11B2;
 extern int field_802C0FF0;
-extern void run_particle_emitter(void), launch_uppercut_bursts(void), func_80056420(void);
+extern void run_particle_emitter(void), launch_uppercut_bursts(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void wess_stop_tag(int);
@@ -13,10 +14,59 @@ extern int palette_acquire(byte *, short, short);
 extern void palette_upload(byte *, int, short, short);
 extern byte *pickup_resources;
 extern int stage_id;
+extern byte D_800B16C0[], *field_80291C10;
+extern Controller *volatile field_802C18F4;
+extern void palette_release(short);
+extern int texture_acquire(short, short);
+extern void texture_release(int);
 /* Resident calls go to Temple and Fortress respectively on the stock routes. */
 extern void overlay_target_802ECEEC(void), overlay_target_802EFD98(void);
 
 extern ParticleEmitter field_800A1458;
+
+#define MADE TARGET_RECORD(Actor, actor)
+#define OWN TARGET_RECORD(Actor, g_current_controller->actor)
+
+/* A still actor at the launcher's position. It stays until the controller
+ * at 802C18F4 is gone. The package actor is not checked. See
+ * docs/campaigns/omega/15/omega15-shared.md. */
+void func_80056420(void)
+{
+    Actor *actor;
+    byte *base;
+    int palette, texture;
+    u32 *selector;
+
+    palette = palette_acquire(D_800B16C0, 0x100, 0);
+    if (palette < 0)
+        controller_exit_current();
+    texture = texture_acquire(0x65, 0x16);
+    if (texture < 0) {
+        palette_release(palette);
+        controller_exit_current();
+    }
+    base = field_80291C10;
+    selector = (u32 *)(base + 0xFC4);
+    actor = actor_from_selector(selector, 0, base, 1);
+    selector = (u32 *)*selector;
+    g_current_controller->stream = field_80291C10 + (u32)selector;
+    MADE->texture_copy = texture;
+    MADE->palette = palette - 128;
+    MADE->x = g_current_controller->arg0;
+    MADE->y = (int)g_current_controller->records;
+    MADE->layer = g_current_controller->args[0];
+    MADE->fieldD8 = 0x6C;
+    MADE->render = 0x1040;
+    MADE->flags = 2;
+    actor_list_insert(actor, &active_actors);
+    animation_play_phase(8);
+    while (field_802C18F4)
+        controller_wait(2);
+    actor_list_remove(g_current_controller->actor, &active_actors);
+    texture_release((short)OWN->texture_copy);
+    palette_release(OWN->palette + 128);
+    controller_exit_current();
+}
 
 void func_80056780(void)
 {

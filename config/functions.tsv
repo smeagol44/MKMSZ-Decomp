@@ -2267,3 +2267,11 @@ start	end	unit	name	status	compiler	scope
 802EF3F0	802EFBE4	earth_boss_lift	func_802EF3F0	match	gcc	overlay_earth
 802EF6DC	802EF890	temple_slot6_actor	func_802EF6DC	match	gcc	overlay_temple
 8005A198	8005A3DC	player_trail	func_8005A198	match	gcc	global
+800453C8	800456C8	partner_sequences	func_800453C8	match	gcc	global
+80045A0C	80045C10	partner_sequences	func_80045A0C	match	gcc	global
+800469B0	80046C94	partner_sequences	func_800469B0	match	gcc	global
+80046C94	80046F74	partner_sequences	func_80046C94	match	gcc	global
+80056420	800565B4	uppercut_particles	func_80056420	match	gcc	global
+8005F6D0	8005FB60	floor_hold_effect	func_8005F6D0	match	gcc	global
+80060A3C	80060D14	segment_wp_80060d14	func_80060A3C	match	gcc	global
+80062010	80062294	segment_wp_80061fb0	func_80062010	match	gcc	global

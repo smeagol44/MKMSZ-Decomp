@@ -62,14 +62,13 @@ extern int field_80111E0C;
 void func_802EF3F0(void)
 {
     Controller *child;
-    /* GCC 2.7.2 schedules the three window invariants across slot setup.
-     * The current owner and slot stream offset use a2 and a3 locally. */
+    /* GCC 2.7.2 schedules the three window invariants across slot setup. */
     register int normal __asm__("$20");
     register int one __asm__("$21");
-    register Controller *owner __asm__("$6");
+    Controller *owner;
     int palette, texture, delta, count;
     u32 *table;
-    register u32 offset __asm__("$7");
+    u32 offset;
     register int *mode __asm__("$19");
 
     D_800C114E = 0xDD;

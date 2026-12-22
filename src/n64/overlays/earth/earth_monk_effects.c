@@ -24,7 +24,7 @@ void func_802ED05C(void)
 {
     Actor *monk = CHILD;
     int palette, texture, offset;
-    u32 *table;
+    u32 *selector;
     short tick, outcome;
     register int palette_offset __asm__("$4") = 0x1098C;
 
@@ -36,10 +36,10 @@ void func_802ED05C(void)
         palette_release(palette);
         controller_exit_current();
     }
-    table = (u32 *)field_802E72C4;
-    if (actor_from_selector(&table[11], 0, field_802E72C4, 1)) {
-        register u32 stream __asm__("$4") = table[11];
-        SELF->stream = field_802E72C4 + stream;
+    selector = (u32 *)field_802E72C4 + 11;
+    if (actor_from_selector(selector, 0, field_802E72C4, 1)) {
+        selector = (u32 *)*selector;
+        SELF->stream = field_802E72C4 + (u32)selector;
         CHILD->texture_copy = texture;
         CHILD->palette = palette - 128;
         CHILD->render = 0x40;
@@ -91,7 +91,7 @@ void func_802ED364(void)
 {
     Actor *monk;
     int palette, texture;
-    u32 *table;
+    u32 *selector;
     short tick;
     u16 damage;
     register int palette_offset __asm__("$4");
@@ -107,10 +107,10 @@ void func_802ED364(void)
         palette_release(palette);
         controller_exit_current();
     }
-    table = (u32 *)field_802E72C4;
-    if (actor_from_selector(&table[10], 0, field_802E72C4, 1)) {
-        register u32 stream __asm__("$6") = table[10];
-        SELF->stream = field_802E72C4 + stream;
+    selector = (u32 *)field_802E72C4 + 10;
+    if (actor_from_selector(selector, 0, field_802E72C4, 1)) {
+        selector = (u32 *)*selector;
+        SELF->stream = field_802E72C4 + (u32)selector;
         CHILD->texture_copy = texture;
         CHILD->palette = palette - 128;
         CHILD->render = 0x40;
