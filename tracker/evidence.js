@@ -214,11 +214,11 @@ function baseline() {
     `<p>The rebuilt EXE was substituted into the original track. Sector re-encoding preserved its filesystem. New disc authoring remains unverified.</p>
      <p>${source("ps1/README.md","EXE and track method")} · ${source("ps1/ghidra/README.md","Ghidra analysis")}</p>`;
 }
-const pc = `<p class="warn">Aurora II · Temple practice</p>
-  <p>The Linux player moves, jumps, guards and attacks in Temple using a local USA Rev. 0 image. The scene and fighter load in memory. Enemies, audio and full level play remain open.</p>
-  <p>The instruction comparison covers one route with shared floor and scheduling assumptions. Runtime entries are separate from the native readiness ladder.</p>
-  <p>Windows and Steam Runtime ran media-free window checks. The Windows player with local media, physical latency and Steam Deck controls still need device testing.</p>
-  <p>${source("docs/campaigns/aurora/aurora2.md","Execution report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
+const pc = `<p class="warn">Aurora III · Temple sparring</p>
+  <p>A local USA Rev. 0 image supplies both fighters. The native dispatcher runs their approach, attacks, blocks, damage and palette lifetimes. A practice policy controls spacing, recovery and round resets.</p>
+  <p>Two routes entered 162 projected functions. Stock instruction checks cover solo poses and individual strike outcomes from supplied actor states. Full encounter equivalence remains open.</p>
+  <p>The owner tested Aurora II on Linux. Aurora III still needs device checks for controls, latency and presentation, especially Windows with local media and physical Steam Deck.</p>
+  <p>${source("docs/campaigns/aurora/aurora3.md","Encounter report")} · ${source("native/README.md","Build")} · ${source("native/RUN.md","Device checklist")}</p>`;
 const behavior = receipt ? receipt.behavior.map(([name,target,body,method,path])=>
   note(name+" · "+target,body,source(path,method))).join("") : unknown;
 const midway = receipt ? receipt.midway.map(([name,status,body,path])=>

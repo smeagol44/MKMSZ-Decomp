@@ -9,22 +9,22 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Temple sparring](campaigns/aurora/aurora3.md) runs interacting fighters. Compare reaction continuations, moving ground and camera ownership. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
-### From Temple practice to interacting actors
+### After the first encounter
 
-1. Check [Aurora II](campaigns/aurora/aurora2.md) on the owner's Linux,
-   Windows and Deck devices. Use the [device checklist](../native/RUN.md)
-   for Steam Input, sleep, physical latency and frame caps. Keep the
-   [Aurora I](campaigns/aurora/aurora1.md) media-free timing comparison.
-2. Preserve the [wait-by-wait reference](../native/tests/stock.py).
-   Establish which actor owns each update before adding an opponent.
-   Compare one real target and strike outcome. Replace the constant floor
-   service with evidence for 80025ED4 and its callers. Check the handoff
-   before changing any contact or collision declaration.
+1. Preserve the owner-tested Aurora II Linux path. Verify the
+   [encounter](campaigns/aurora/aurora3.md) with the [device checklist](../native/RUN.md)
+   on Linux, Windows and Deck, including Steam Input, sleep and latency.
+   Retain Night Signal as a media-free timing comparison.
+2. Keep [solo snapshots](../native/tests/stock.py) and the
+   [strike comparison](../native/tests/contacts.py) independent. Follow
+   one strike through block, airborne reaction and wake-up under stock
+   scheduling. Compare floor transitions around 80025ED4 and actor separation.
+   Consult the handoff before changing any collision declaration.
 3. Compare the camera and depth order against reference frames privately.
    Test RT64 with an actual graphics task before committing to a renderer.
    Retain stable 30 Hz, independent presentation and the existing licenses.
@@ -33,9 +33,9 @@ priorities further down stay open and keep their rules.
 ### Native readiness after Delta VIII
 
 The [Delta VIII proposals](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria)
-remain a separate portability backlog. The owner's Aurora II assignment
-prioritized interactive execution. Its projected entry count grants no
-unmodified-unit credit. Keep the [merged-tree readiness ledger](../tracker/records/native-readiness.tsv)
+remain a separate portability backlog. Aurora II and III prioritize
+interactive execution. Their projected entries grant no unmodified-unit
+credit. Keep the [merged-tree readiness ledger](../tracker/records/native-readiness.tsv)
 separate from runtime evidence. The Sigma III row reports 1,222 compiling
 units under the host profile at each width, 831 function-level link-closed
 matches and 21 independently verified units at 64 bits.
