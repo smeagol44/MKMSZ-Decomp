@@ -15,9 +15,14 @@ The excluded strike trial reproduced at 9,512 bytes and 178 aligned edits.
 [All three AI queries](queries.md) now run through stock and trial.
 The kind-12 exception precedes the ordinary query return.
 
-Next, verify global 80059D6C. In the XII trial, put enemy bottom and
-right in a single eight-byte aligned pair, compare its members directly,
-drop the memory input and keep bottom live through the last test. This
-matched 644 bytes in isolation. Check both schedules and all target
-accesses before admission. Continue with actor pressure and loop motion. Check the [Omega handoff](../../../omega-handoff.md)
-for holds and the [tracker checklist](../../../tracker.md) before closing.
+[Ice Clone contact](ice.md) matched as a paired local, including all
+three guest writes. The catalog, census, history and graphics now
+reflect 2,254 exact functions and 722,116 bytes. Its 16 contact fixtures
+and scheduler controls passed. Full-tree verification is still pending.
+Require all three builds against the retained 63692ca report, target
+access, quality, tests and tracker checks before requesting review.
+
+Next, trace actor generations for 800304C0 and Earth slot 6. Continue
+[the loop investigation](../13/omega13-collision.md) from the private
+-dL dump. A variant that fixes only one direction is insufficient.
+Update the technical handoff and close the campaign in this PR.

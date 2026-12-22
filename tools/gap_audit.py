@@ -19,7 +19,6 @@ NOTES = {
     ("global", "80025ED4"): "reserved:task14",
     ("global", "80056A8C"): "reserved:omega2",
     ("global", "8002BADC"): "compiler+clone:omega13-collision",
-    ("global", "80059D6C"): "compiler+owner:omega13-ice",
     ("global", "80044CB4"): "partner:omega12-contacts",
     ("global", "80047E10"): "partner:omega12-contacts",
     ("global", "80036964"): "replacement-actor:omega10-combat",
