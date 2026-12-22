@@ -14,6 +14,7 @@ static Exchange exchange_tick;
 static void *client;
 static _Thread_local jmp_buf dispatch;
 static const StackOps *stacks;
+static StrikeProbe probe;
 static const char *failure;
 static bool install;
 static unsigned budget;
@@ -56,7 +57,13 @@ static u16 checked_strike(int attack, u16 flags);
 static u16 func_8002BA04(int attack, u16 flags)
 {
     ++pose.hits_tested;
-    if (stacks) return checked_strike(attack, flags);
+    if (stacks) {
+        Controller *c = g_current_controller, *target = c->field640;
+        u16 hp = target->field654;
+        u16 result = checked_strike(attack, flags);
+        if (probe) probe(pose.tick, attack, c, target, hp, result);
+        return result;
+    }
     return 0x4000; /* No target in the training lane. */
 }
 static int throw_find_target(Actor *a, int range) { (void)a; (void)range; return 0x4000; }
@@ -81,7 +88,7 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 #define func_802F5A98() unsupported("kind 8")
 #define fighter_fall_and_recover() unsupported("fall")
 #define fighter_defeat_process() unsupported("defeat")
-/* The title's pre/post device synchronization has no host work. */
+/* No host work at these two unclassified pre/post-call sites. */
 #define func_800008D4() ((void)0)
 #define func_800008DC() ((void)0)
 #define combo_run(v) unsupported("combo continuation")

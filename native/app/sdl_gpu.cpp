@@ -253,23 +253,24 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     const auto flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
     bool duel = f.player && f.player->round;
-    float top = duel && size.x < 1150 ? 106 : 16;
+    bool small = duel && size.x < 1150;
+    float top = small ? 8 + size.y/7 : 16;
     ImGui::SetNextWindowPos({16,top});
     ImGui::Begin("Timing", nullptr, flags);
     ImGui::TextColored(mint,"%s", duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
-    ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
+    if (!small) ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
                      nullptr, 0, std::max(20.f, f.peak_ms), {198,32});
-    ImGui::TextColored(muted,"Peak %5.2f ms   Cap %s", f.peak_ms, f.cap ? std::to_string(f.cap).c_str() : "off");
-    ImGui::Text("%s  /  %s", SDL_GetGPUDeviceDriver(r.device), r.mode);
+    if (!small) ImGui::TextColored(muted,"Peak %5.2f ms   Cap %s", f.peak_ms, f.cap ? std::to_string(f.cap).c_str() : "off");
+    if (!small) ImGui::Text("%s  /  %s", SDL_GetGPUDeviceDriver(r.device), r.mode);
     ImGui::End();
     ImGui::SetNextWindowPos({size.x-16,top}, ImGuiCond_Always, {1,0});
     ImGui::Begin("State", nullptr, flags);
     ImGui::TextColored(mint,"30 Hz   /   tick %llu", (unsigned long long)f.view.tick);
-    ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
-    ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
-    if (f.player) {
+    if (!small) ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
+    if (!small) ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
+    if (f.player && !small) {
         const auto &p = *f.player;
         ImGui::TextColored(mint, "Action %03X   Pad %04X", p.action, p.buttons);
         ImGui::Text("Phase %u/%u   Wait %u", p.timer, p.period, p.wait);
@@ -281,6 +282,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
             ImGui::Text("Hits %u/%u   Blocks %u/%u",p.hits[0],p.hits[1],p.guards[0],p.guards[1]);
             ImGui::Text("Live %u   Released %u",p.processes,p.retirements);
             ImGui::Text("Handoffs %u",p.switches);
+            ImGui::Text("Palette refs %u", p.references);
             ImGui::Text("XP %u    Tier %u", p.xp, p.tier);
         } else ImGui::Text("Temple    %u quads", f.temple->count);
     }
@@ -288,7 +290,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::End();
     ImGui::SetNextWindowPos({size.x*.5f,size.y-14}, ImGuiCond_Always, {.5f,1});
     ImGui::Begin("Controls", nullptr, flags);
-    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to play Temple practice");
+    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to spar in the Temple");
     if (f.player) {
         if (f.pad) {
             ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");

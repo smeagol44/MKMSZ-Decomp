@@ -1,5 +1,5 @@
-#ifndef AURORA_PROCESS_H
-#define AURORA_PROCESS_H
+#ifndef AURORA_SCHEDULER_H
+#define AURORA_SCHEDULER_H
 #include "host.h"
 #include "engine.h"
 
@@ -22,4 +22,10 @@ int retain_palette(FighterMedia *bank);
 void release_palette(int selector);
 unsigned palette_refs(void);
 short palette_active(unsigned selector);
+
+/* Private in-process observation for differential tests. Controllers are
+ * borrowed during the callback and must never be retained. */
+typedef void (*StrikeProbe)(unsigned tick, int attack, const Controller *source,
+                            const Controller *target, u16 before, u16 result);
+const char *observe_encounter(FighterMedia *, const StackOps *, Exchange, Visit, void *, StrikeProbe);
 #endif

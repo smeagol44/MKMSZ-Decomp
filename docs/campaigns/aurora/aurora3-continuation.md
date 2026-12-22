@@ -55,3 +55,11 @@ releases and two uploads. Nine CTests pass with GCC and Clang sanitizers,
 including repeated six-round synthetic encounters and partial startup
 failure. Run `out/encounter_test "$ROM"` privately for 80,000 more ticks.
 Next compare contact decisions with stock instructions and package.
+
+## Checkpoint 6
+
+Stock contact differential now agrees for 8,214 queries and detects a
+displaced victim. The KO hold marks the loser protected. Final duel
+receipt 6d82f43a. Renamed the private process header to avoid shadowing
+the Windows CRT. Test candidate archives from this checkpoint, confirm
+preservation, then publish the report, tracker and review summary.

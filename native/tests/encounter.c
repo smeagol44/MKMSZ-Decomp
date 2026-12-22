@@ -1,7 +1,7 @@
 /* Media-free stack, scheduler and ownership regression. With a local image
  * argument, additionally run one repeated solo input tape and three seeded
  * mixed-input sequences against both real animation banks. */
-#include "process.h"
+#include "scheduler.h"
 #include "route.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -77,10 +77,10 @@ static bool observe(void *context, const PlayerPose *p, PlayerInput *next)
     return true;
 }
 
-static int run(FighterMedia *m, unsigned seed, unsigned *digest)
+static int run(FighterMedia *m, unsigned seed, unsigned *digest, StrikeProbe probe)
 {
     Run r = {.media = m, .seed = seed, .random = seed, .limit = seed ? STEPS : 750};
-    const char *error = encounter_run(m, &sdl_stacks, observe, report, &r);
+    const char *error = observe_encounter(m, &sdl_stacks, observe, report, &r, probe);
     if (error || r.line) {
         fprintf(stderr,"tick %u line %d %s\n",r.tick,r.line,error ? error : "pose");
         return 1;
@@ -90,7 +90,7 @@ static int run(FighterMedia *m, unsigned seed, unsigned *digest)
     CHECK(r.uploads == 2 && r.acquired == r.spawns+2 && r.released == r.acquired);
     CHECK(r.damage == r.hits + r.blocks && r.hits && r.blocks);
     CHECK(!controller_count && !palette_refs() && !m->bound_colors && !m->opponent->bound_colors);
-    printf("seed=%u ticks=%u rounds=%u hits=%u guards=%u digest=%08x\n",
+    if (!probe) printf("seed=%u ticks=%u rounds=%u hits=%u guards=%u digest=%08x\n",
            seed,r.limit,r.rounds,r.hits,r.blocks,r.digest);
     if (*digest) CHECK(*digest == r.digest);
     *digest = r.digest;
@@ -128,20 +128,47 @@ static void *fail_second(void (*entry)(void *), void *arg)
     return ++starts == 2 ? NULL : sdl_stacks.start(entry, arg);
 }
 
+/* Numeric records go directly to contacts.py in the private test only.
+ * Sample the transforms at the strike call, before either actor resumes. */
+static void contact(unsigned tick, int attack, const Controller *source,
+                    const Controller *target, u16 hp, u16 result)
+{
+    printf("%u %u %u %u %u %u", tick, source->type, (unsigned)attack, hp, result, target->field654);
+    const Controller *pair[] = {source, target};
+    for (int i = 0; i < 2; ++i) {
+        const Controller *c = pair[i];
+        const Actor *a = c->actor;
+        printf(" %d %d %u %u %u %u %d %d %u %u %d %u", a->x, a->y, a->render, a->flags,
+               a->width, a->height, a->bounds->dx, a->bounds->dy, c->action,
+               c->field6BC, c->floor_y, *c->input);
+    }
+    putchar('\n');
+}
+
+static bool tape(void *context, const PlayerPose *p, PlayerInput *next)
+{
+    (void)context;
+    if (p->tick == 4*ROUTE_TICKS) return false;
+    next->buttons = p->tick < ROUTE_TICKS ? duel_at(p->tick) : route_at(p->tick % ROUTE_TICKS);
+    next->pressed = next->buttons & ~p->buttons;
+    return true;
+}
+
 int main(int argc, char **argv)
 {
     FighterMedia m = {0};
-    if (argc == 2) {
+    if (argc == 2 || (argc == 3 && !strcmp(argv[2], "--contacts"))) {
         FILE *file = fopen(argv[1], "rb");
         uint8_t *rom = malloc(ROM_SIZE);
         CHECK(file && rom && fread(rom,1,ROM_SIZE,file) == ROM_SIZE && fgetc(file) == EOF);
         fclose(file);
         CHECK(media_open(&m, rom, ROM_SIZE));
         free(rom);
+        if (argc == 3) CHECK(!observe_encounter(&m, &sdl_stacks, tape, NULL, NULL, contact));
         unsigned seeds[] = {1,2,3,1234};
         for (int i = 0; i < 4; ++i) {
             unsigned digest = 0;
-            CHECK(!run(&m, seeds[i], &digest));
+            CHECK(!run(&m, seeds[i], &digest, argc == 3 ? contact : NULL));
         }
     } else {
         m.opponent = calloc(1,sizeof(*m.opponent));
@@ -152,7 +179,7 @@ int main(int argc, char **argv)
         const char *err = encounter_run(&m, &failing, observe, NULL, &r);
         CHECK(err && !strcmp(err,"stack allocation") && !r.tick && !controller_count && !palette_refs());
         unsigned digest = 0;
-        CHECK(!run(&m, 0, &digest) && !run(&m, 0, &digest));
+        CHECK(!run(&m, 0, &digest, NULL) && !run(&m, 0, &digest, NULL));
     }
     media_close(&m);
     return 0;

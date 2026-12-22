@@ -1,11 +1,15 @@
-# Aurora II · first native execution
+# Aurora III · native Temple encounter
 
-[Temple practice](RUN.md) runs a selected player process and Temple
+[Temple practice](RUN.md) runs two interacting fighter processes and the Temple
 projection from this checkout in the Aurora SDL3 application. Use a clean
 USA Rev. 0 big-endian image locally. The executable accepts
 `--rom "/path/to/MKMSZ.z64"`, a positional path, or a file drop into the
 interactive Night Signal window. Plain launches first look beside the
 binary for `MKMSZ.z64`. See [controls, checks and limits](RUN.md).
+
+The default interactive mode is a two-fighter encounter. Add `--solo` to
+play Aurora II. For scripted tests specify `--duel` to exercise the
+encounter. A script without a mode keeps its original behavior.
 
 Night Signal remains the media-free timing demo. No cartridge data or
 period tools are needed to build, run CTest or execute that path.
@@ -82,7 +86,7 @@ Leave Proton disabled for this test.
 
 ## Verify
 
-Run `aurora --rom <path> --verify` locally to see every recovered address
+Run `aurora --rom <path> --duel --verify` locally to see every recovered address
 entered during the script and its call count. Use `--replay` in place of
 `--verify` to exercise the GPU path. These checks are private. Never add
 a ROM or captures to CI, Git or the install directory used for packaging.
@@ -114,6 +118,8 @@ a console compiler nor a GPU.
 
 ```sh
 python3 native/tests/stock.py build/aurora-linux-gcc/player/player_trace "$ROM"
+build/aurora-linux-gcc/encounter_test "$ROM"
+python3 native/tests/contacts.py build/aurora-linux-gcc/encounter_test "$ROM"
 ```
 
 For Visual Studio the driver is `build/aurora-windows/player/Release/player_trace.exe`.
@@ -121,7 +127,12 @@ The test passes the authenticated image through an in-memory pipe, then
 compares 20 fields at all 931 snapshots with execution of the cartridge's
 MIPS code. It also requires a deliberate missing floor refresh to diverge
 at tick 158. The two sides share a bounded scheduling and floor policy.
-There is no emulator in the installed application.
+The optional encounter driver runs four 20,000-tick stress sequences.
+The contact comparison pipes numeric preconditions to stock 8002BADC
+for 8,214 independent trials, including a separate duel and solo-input
+tape. It checks the return, target health and reaction installation. The
+guest receives native transforms and button state. This is a component
+comparison. There is no emulator in the installed application.
 
 ## Ownership
 
@@ -132,8 +143,11 @@ There is no emulator in the installed application.
   `Canvas`. Only `sdl_gpu.cpp` owns GPU resources and ImGui integration.
 * `player/project.py` selects matching global C definitions by manifest
   name and emits reviewable includes in the build tree. `player/engine.c`
-  owns one suspended process, `media.c` the authenticated data reader,
-  `temple.c` the scene, and `app/training.c` the SDL handoff. The host
+  owns the solo path and shared hooks. `player/encounter.inc` owns the
+  sparring policy. `process.c` owns the dispatcher, pools and palettes.
+  `media.c` authenticates and decodes the banks, `temple.c` builds the
+  scene, `app/stacks.c` supplies exclusive stacks and `app/training.c`
+  hands snapshots to the renderer. The host
   types in `player/host.h` have no target layout guarantees. Keep changes
   there and in explicit projections, never in matching code for host use.
 * `tests/` also checks unmodified production units in separate

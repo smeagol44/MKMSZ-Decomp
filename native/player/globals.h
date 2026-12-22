@@ -1,6 +1,6 @@
 #ifndef AURORA_GLOBALS_H
 #define AURORA_GLOBALS_H
-#include "process.h"
+#include "scheduler.h"
 
 typedef struct { u32 offset, dimensions; u16 dx, dy; } Frame;
 typedef struct { u16 field2; short draw_w, draw_h; } TextureView;

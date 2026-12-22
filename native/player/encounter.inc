@@ -59,7 +59,6 @@ static bool intersects(Actor *a, Actor *b, const Strike *s)
 static void reaction(void);
 static u16 func_8002BADC(int attack, u16 flags)
 {
-
     Controller *c = g_current_controller;
     int side = side_of(c), victim = 1-side;
     Fighter *f = &arena.side[victim];
@@ -111,6 +110,9 @@ static void reaction(void)
         c->field6CC = 0;
     }
     if (!c->field654) {
+        /* Close the victim's contact window for the knockout hold. A
+         * second strike in a multi-hit sequence can still reach this actor. */
+        a->flags |= 0x100;
         c->action = 0x502;
         actor_set_velocity_from_opponent(c, a, 0x30000);
         animation_play_primary(2, 31);
@@ -172,6 +174,7 @@ static void spar(void)
             animation_rate_advance();
             controller_wait(1);
         }
+        if (!g_player_controller->field654) continue;
         if (separation() > 106) {
             u16 count = 120;
             enemy_advance_until_near(&count, 107);
@@ -338,7 +341,8 @@ static void observe(void)
     accumulate(c->action); accumulate(c->wait_ticks); accumulate(pose.opponent.image);
 }
 
-const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchange, Visit report, void *context)
+const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exchange,
+                              Visit report, void *context, StrikeProbe check)
 {
     if (!ops || !m || !m->opponent || !m->opponent->words) return "missing opponent or stacks";
     const char *error = prepare(m, exchange, context);
@@ -347,6 +351,7 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
     for (int i = 0; i < 4; ++i)
         if (!(near_actions.entry[i+1] = near_action(m->opponent->near_actions[i])))
             return "unresolved opponent action";
+    probe = check;
     stacks = ops;
     map_bank(m->opponent, 0);
     field_8011200C = 0;
@@ -397,6 +402,12 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
     if (!failure && (controller_count || arena.draw || palette_refs())) failure = "leaked encounter resources";
     report_calls(report, context);
     if (report) process_report(report, context);
+    probe = NULL;
     stacks = NULL;
     return failure;
+}
+
+const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchange, Visit report, void *context)
+{
+    return observe_encounter(m, ops, exchange, report, context, NULL);
 }

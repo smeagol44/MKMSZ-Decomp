@@ -66,7 +66,7 @@ void training_close(Training *t)
                t->names, t->decodes, t->pose.tick, t->pose.digest, t->pose.hits_tested, t->pose.contacts);
         if (t->duel) {
             PlayerPose *p = &t->pose;
-            printf("round=%u hp=%u/%u hits=%u/%u guards=%u/%u wins=%u/%u switches=%u retired=%u\n",
+            printf("round=%u hp=%u/%u hits=%u/%u guards=%u/%u wins=%u/%u switches=%u retired_before_close=%u\n",
                    p->round,p->hp[0],p->hp[1],p->hits[0],p->hits[1],p->guards[0],p->guards[1],
                    p->wins[0],p->wins[1],p->switches,p->retirements);
         }
@@ -166,7 +166,17 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
          t->pose.hits_tested != 72 || t->decodes != 289 || t->pose.contacts != 10 ||
          t->pose.x != -1102*256 || t->pose.y || t->pose.action != 0x303))
         return SDL_SetError("Player replay diverged");
+    if (t->duel && (t->replay || t->verify) && target == ROUTE_TICKS) {
+        const PlayerPose *p = &t->pose;
+        if (p->tick != ROUTE_TICKS || p->digest != 0x6d82f43a || t->decodes != 446 ||
+            p->hits_tested != 19 || p->hits[0] != 5 || p->hits[1] != 12 ||
+            p->guards[0] != 1 || p->guards[1] != 1 || p->wins[0] != 1 || p->wins[1] != 1 ||
+            p->round != 3 || p->retirements != 4 || p->processes != 2 ||
+            p->references != 4 || p->switches != 1200)
+            return SDL_SetError("Encounter replay diverged");
+    }
     f->view = sim_view(clock, blend);
+    if (t->pose.round != t->previous.round) f->view.cut = true;
     double k = blend && t->pose.round == t->previous.round ? f->view.alpha : 1.0;
     f->view.x = (t->previous.x + (t->pose.x - t->previous.x)*k)/256.0;
     f->view.y = (t->previous.y + (t->pose.y - t->previous.y)*k)/256.0;

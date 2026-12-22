@@ -1,4 +1,4 @@
-#include "process.h"
+#include "scheduler.h"
 #include <stdio.h>
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"process check at %d\n",__LINE__); return 1; } } while (0)
