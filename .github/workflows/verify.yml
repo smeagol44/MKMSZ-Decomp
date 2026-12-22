@@ -21,6 +21,13 @@ env:
   REUSE: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
+    # make test, as two shards on two runners (tools/ci_tests.py): tests/toolchain, and
+    # every other test. Together they are exactly the tests make test discovers.
+    name: verify (${{ matrix.shard }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [toolchain, other]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -45,7 +52,8 @@ jobs:
         run: APT_DEBS="$HOME/apt-debs" bash tools/ci_apt.sh binutils-mips-linux-gnu qemu-user
       - run: python -m pip install -r requirements-research.txt
       - run: make setup
-      - run: make test
+      - name: make test, shard ${{ matrix.shard }}
+        run: PYTHONPATH=tools python3 tools/ci_tests.py --shard "${{ matrix.shard }}"
   native-readiness:
     # Delta VIII: compile, link and verified levels for every unit. Report only, media-free.
     runs-on: ubuntu-24.04
@@ -266,5 +274,5 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "verify, native-readiness, dependency-core, platform-foundations parts, platform-foundations: $RESULTS"
+          echo "verify shards, native-readiness, dependency-core, platform-foundations parts, platform-foundations: $RESULTS"
           for r in $RESULTS; do test "$r" = success; done
