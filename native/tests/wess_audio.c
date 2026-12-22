@@ -65,7 +65,7 @@ static uint8_t *image_with_event(size_t *size, int16_t loop_state[16])
     return m;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     /* Projected resident numerics. */
     CHECK(wess_samples_for_usec(22047, 8333) == 184);
@@ -138,6 +138,19 @@ int main(void)
     /* Retired on the first tick whose millisecond clock passes 41 + 250. */
     CHECK(log_ops[6].tick == 35);
     CHECK(energy > 1e6 && !synth.voices[0].active && !wess_busy(&seq));
+
+    /* Output contract: the writer refuses an existing file and leaves it intact. */
+    const char *path = argc > 1 ? argv[1] : "wess_audio_test.wav";
+    remove(path);
+    int16_t tone[8] = {1, -1, 2, -2, 3, -3, 4, -4};
+    CHECK(wess_output_available(path) && wess_write_wav(path, tone, 4, WESS_OUTPUT_RATE));
+    CHECK(!wess_output_available(path) && !wess_write_wav(path, tone + 2, 2, WESS_OUTPUT_RATE));
+    FILE *f = fopen(path, "rb");
+    long length = -1;
+    if (f) { fseek(f, 0, SEEK_END); length = ftell(f); fclose(f); }
+    CHECK(length == 44 + 16);
+    remove(path);
+    CHECK(wess_synth_prepare(&synth) && synth.pcm[0] && synth.pcm_length[0] == 32);
 
     wess_synth_free(&synth);
     wess_bank_free(&bank);

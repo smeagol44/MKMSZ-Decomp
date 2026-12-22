@@ -14,6 +14,7 @@ the integration plan for Aurora IV.
 | [wess_sequencer.c](wess_sequencer.c) | The WESS N64 driver above the synthesizer, one function per matched resident routine |
 | [wess_synth.c](wess_synth.c) | Host renderer that replaces libultra's synthesizer and the RSP |
 | [project.py](project.py), [recovered.c](recovered.c) | Seven matching resident bodies compiled unchanged, with their constants |
+| [wess_wav.c](wess_wav.c) | WAV writer that never replaces an existing file |
 | [wess_render.c](wess_render.c) | Private tool: list, verify, trace, render WAV or play through SDL3 |
 
 ## Build and check
@@ -31,8 +32,13 @@ ctest --test-dir ../build/aurora-linux-gcc -R wess_audio --output-on-failure
 ## Private demonstration
 
 Use your own clean USA Rev. 0 big-endian image. The tool refuses any other
-digest unless `--any-image` is given. It never writes the image. Keep the
-WAV files on your machine.
+digest and opens the image read-only. A WAV path that already exists is
+refused before anything is read, so the image or an earlier render can't be
+overwritten. Keep the WAV files on your machine.
+
+The bank reader is not a general or validated parser for arbitrary files.
+It is supported only on the verified clean image, and its layout checks
+catch mistakes, not hostile input. CTest checks both refusals.
 
 ```sh
 R=build/aurora-linux-gcc/audio/wess_render
@@ -62,6 +68,8 @@ python3 tools/native_audio_reuse.py
 
 ## Limits
 
+* `wess_synth_apply` decodes a waveform the first time it starts, which
+  allocates. Call `wess_synth_prepare` before any real-time use.
 * Pause, resume, tag updates, master level messages and the other queued
   game messages are not implemented yet. Plain plays and gameplay sound
   descriptors are.

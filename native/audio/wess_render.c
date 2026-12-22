@@ -7,7 +7,9 @@
  *   wess_render --rom IMAGE --sfx 12 --pan 40 --wav hit.wav  (gameplay sound descriptor)
  *   wess_render --rom IMAGE --event 1 --play          (SDL3 builds only)
  *
- * The image is read-only. Output files are for the owner's machine only.
+ * Only the clean USA Rev. 0 big-endian image is accepted, checked by its
+ * SHA-256. The image is opened read-only and a WAV file is never written
+ * over an existing file. Output files are for the owner's machine only.
  * --trace prints the synthesizer calls in the format of the stock oracle
  * (tools/traces/audio/trace_native_audio.py). */
 #include "wess.h"
@@ -67,21 +69,6 @@ static uint8_t *read_file(const char *path, size_t *size)
     return data;
 }
 
-static void put16(FILE *f, unsigned v) { fputc((int)(v & 255), f); fputc((int)(v >> 8 & 255), f); }
-static void put32(FILE *f, uint32_t v) { put16(f, v & 0xFFFF); put16(f, v >> 16); }
-
-static int write_wav(const char *path, const int16_t *pcm, size_t frames, int rate)
-{
-    FILE *f = fopen(path, "wb");
-    if (!f) return 0;
-    uint32_t bytes = (uint32_t)(frames * 4);
-    fwrite("RIFF", 1, 4, f); put32(f, 36 + bytes); fwrite("WAVEfmt ", 1, 8, f);
-    put32(f, 16); put16(f, 1); put16(f, 2); put32(f, (uint32_t)rate); put32(f, (uint32_t)rate * 4);
-    put16(f, 4); put16(f, 16); fwrite("data", 1, 4, f); put32(f, bytes);
-    for (size_t i = 0; i < frames * 2; i++) put16(f, (uint16_t)pcm[i]);
-    return fclose(f) == 0;
-}
-
 static int verify(const WessBank *bank)
 {
     long samples = 0;
@@ -117,7 +104,7 @@ static int verify(const WessBank *bank)
 int main(int argc, char **argv)
 {
     const char *rom = NULL, *wav = NULL;
-    int events[16], sfx[16], event_count = 0, sfx_count = 0, pan = 64, list = 0, check = 0, trace = 0, play = 0, any = 0;
+    int events[16], sfx[16], event_count = 0, sfx_count = 0, pan = 64, list = 0, check = 0, trace = 0, play = 0;
     double seconds = 0;
     int ticks = 0;
     for (int i = 1; i < argc; i++) {
@@ -132,16 +119,19 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--verify")) check = 1;
         else if (!strcmp(argv[i], "--trace")) trace = 1;
         else if (!strcmp(argv[i], "--play")) play = 1;
-        else if (!strcmp(argv[i], "--any-image")) any = 1;
         else { fprintf(stderr, "unknown argument %s\n", argv[i]); return 2; }
     }
     if (!rom) { fprintf(stderr, "usage: wess_render --rom IMAGE [--list|--verify|--event N ...]\n"); return 2; }
+    if (wav && !wess_output_available(wav)) {
+        fprintf(stderr, "%s already exists; choose a new output file\n", wav);
+        return 1;
+    }
     size_t size;
     uint8_t *image = read_file(rom, &size);
     if (!image) { fprintf(stderr, "cannot read %s\n", rom); return 1; }
     char digest[65];
     sha256_hex(image, size, digest);
-    if (strcmp(digest, wess_stock_sha256) && !any) {
+    if (strcmp(digest, wess_stock_sha256)) {
         fprintf(stderr, "image SHA-256 %s is not the clean USA Rev. 0 big-endian image\n", digest);
         return 1;
     }
@@ -163,7 +153,7 @@ int main(int argc, char **argv)
         WessSequencer seq;
         Sink s = {NULL, trace};
         if (wav || play) {
-            if (!wess_synth_init(&synth, &bank, WESS_OUTPUT_RATE)) return 1;
+            if (!wess_synth_init(&synth, &bank, WESS_OUTPUT_RATE) || !wess_synth_prepare(&synth)) return 1;
             s.synth = &synth;
         }
         wess_sequencer_init(&seq, &bank, sink, &s);
@@ -190,7 +180,7 @@ int main(int argc, char **argv)
             frames += (size_t)tick_samples;
         }
         if (wav && pcm) {
-            if (!write_wav(wav, pcm, frames, WESS_OUTPUT_RATE)) { fprintf(stderr, "cannot write %s\n", wav); status = 1; }
+            if (!wess_write_wav(wav, pcm, frames, WESS_OUTPUT_RATE)) { fprintf(stderr, "cannot write %s\n", wav); status = 1; }
             else fprintf(stderr, "wrote %.2f s to %s\n", (double)frames / WESS_OUTPUT_RATE, wav);
         }
         if (play && pcm) {

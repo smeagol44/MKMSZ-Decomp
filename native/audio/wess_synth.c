@@ -39,6 +39,13 @@ static const int16_t *wave_pcm(WessSynth *synth, int wave, int *length)
     return synth->pcm[wave];
 }
 
+int wess_synth_prepare(WessSynth *synth)
+{
+    int ok = 1, length;
+    for (int i = 0; i < synth->bank->wave_count; i++) ok &= wave_pcm(synth, i, &length) != NULL;
+    return ok;
+}
+
 static int targets(const WessSynth *synth, const WessSynthVoice *v, int b)
 {
     return v->level * synth->bank->pan_gain[b ? 127 - v->pan : v->pan] >> 15;

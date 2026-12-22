@@ -77,7 +77,10 @@ typedef struct {
     WessSfx sfx[WESS_SFX_COUNT];
 } WessBank;
 
-/* The stock image's SHA-256. The loader checks layout, not the digest. */
+/* The stock image's SHA-256. The reader is not a validated interface for
+ * arbitrary input: it is supported only on the clean USA Rev. 0 big-endian
+ * image, which callers must verify by this digest before loading. Its
+ * layout checks guard against mistakes, not against hostile files. */
 extern const char wess_stock_sha256[65];
 int wess_bank_load(WessBank *bank, const uint8_t *image, size_t size, char *error, size_t length);
 void wess_bank_free(WessBank *bank);
@@ -213,10 +216,18 @@ typedef struct {
 } WessSynth;
 
 int wess_synth_init(WessSynth *synth, const WessBank *bank, int output_rate);
+/* Decode every waveform now. Call it before real-time use: otherwise the
+ * first start of a waveform allocates and decodes inside wess_synth_apply. */
+int wess_synth_prepare(WessSynth *synth);
 void wess_synth_free(WessSynth *synth);
 void wess_synth_apply(WessSynth *synth, const WessOp *op);
 /* Mix frames of interleaved stereo at output_rate, adding to out. */
 void wess_synth_render(WessSynth *synth, float *out, int frames);
+
+/* ---- Demonstration output -------------------------------------------- */
+/* Zero if path already exists. The writer never replaces a file. */
+int wess_output_available(const char *path);
+int wess_write_wav(const char *path, const int16_t *pcm, size_t frames, int rate);
 
 /* ---- Recovered numerics projected from matched resident C ------------- */
 unsigned char *wess_decode_delta(unsigned char *stream, unsigned *delta);

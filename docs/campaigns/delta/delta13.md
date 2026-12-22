@@ -35,8 +35,9 @@ byte, manifest row, layout or ROM build input changes. The new library is
 4. **A working demonstration plays original audio from the owner's image.**
    `wess_render` renders any event or gameplay sound to a WAV file at
    22,047 Hz or plays it through SDL3. Thirty seconds of a 14-track music
-   event render in 0.5 s on one core. Nothing from the image is committed
-   (§4).
+   event render in 0.5 s on one core. It accepts only the verified clean
+   image and never writes over an existing file. Nothing from the image is
+   committed (§4).
 5. **Reuse is high above the synthesizer and low below it.** Thirty driver
    routines are mirrored one function per matched routine and verified by
    the oracle. Seven pure routines compile unchanged from matching C. The
@@ -135,8 +136,12 @@ stock configuration has none.
 
 ## 4. Demonstration
 
-[`wess_render`](../../../native/audio/wess_render.c) checks the image's
-SHA-256, loads the bank and runs the sequencer and renderer tick by tick.
+[`wess_render`](../../../native/audio/wess_render.c) refuses any image but
+the clean one by its SHA-256, refuses an output path that already exists,
+predecodes every waveform and runs the sequencer and renderer tick by tick.
+The bank reader is supported only on that verified image. It is not a
+validated parser for arbitrary input, and its layout checks catch mistakes,
+not hostile files. Two CTests check the refusals with a dummy file.
 
 ```sh
 R=build/aurora-linux-gcc/audio/wess_render
@@ -190,26 +195,32 @@ at full scale and saturates 1,028 of its 1.3 million samples.
 
 1. **Load once from the image Aurora already has.** Call `wess_bank_load`
    on the bytes behind `--rom`. Nothing new needs to be shipped.
-2. **Run the driver on the audio clock, as the original does.** Open an
+2. **Prepare everything before the callback starts.** Call
+   `wess_synth_prepare` at load time. Otherwise the first start of each
+   waveform allocates and decodes inside the real-time callback. The
+   callback must not allocate, decode, take locks or touch files.
+3. **Run the driver on the audio clock, as the original does.** Open an
    SDL3 audio stream at 22,047 Hz stereo. In its callback call `wess_tick`
    and render 184 frames per tick. SDL converts the rate. This keeps tempo,
    releases and ramps tied to output samples rather than render frames,
-   which is Echo I's clock-mapped strategy taken one step further.
-3. **Hook the gameplay sound call.** The Aurora III player currently stubs
+   which is Echo I's clock-mapped strategy taken one step further. Keep the
+   bounded command queue, PCM generation and timing receipts as separate
+   pieces with separate checks.
+4. **Hook the gameplay sound call.** The Aurora III player currently stubs
    `gameplay_sfx_wrapper` (`native/player/engine.c`). Post its descriptor,
    pan and the two spreads from the simulation's own generator into a
    single-producer queue stamped with the tick end time, and drain it into
    `wess_play_sfx` inside the callback. Echo I's timestamp mapping decides
    which callback tick receives each command.
-4. **Add the queued game messages next.** The stock game reaches the driver
+5. **Add the queued game messages next.** The stock game reaches the driver
    through message opcodes 0–14 drained at each tick (stop all, stop, sound
    and music levels, track change, note, pause and resume, stop tag, tag
    update, ramps). Their senders are matched C. Mirror them with the same
    oracle before music changes and pausing go live.
-5. **Keep the equivalence probe in the loop.** Run `native_audio --all` and
+6. **Keep the equivalence probe in the loop.** Run `native_audio --all` and
    `--all --sfx` privately whenever the sequencer changes. The media-free
    `wess_audio` CTest covers the synthetic path in CI.
-6. **Calibrate the renderer before calling it faithful.** Compare a render
+7. **Calibrate the renderer before calling it faithful.** Compare a render
    with an emulator capture of the same event (Echo I, experiment 2) for
    level, onset and spectrum, then decide whether to reproduce the RSP
    resampler and envelope rounding.
@@ -224,7 +235,8 @@ at full scale and saturates 1,028 of its 1.3 million samples.
   once. Synthesizer unit priority is not modeled.
 * Queued game messages, pause and resume, tag updates and the four held
   routines are not implemented.
-* The equivalence covers calls into the synthesizer, not audio output. The
+* The equivalence covers calls into the synthesizer under the oracle's
+  modeled conditions. It says nothing about PCM or device fidelity. The
   oracle stubs the synthesizer, so allocation always succeeds there and in
   the native sequencer.
 * No physical device, latency, stereo placement or Steam Deck run was made.
@@ -234,7 +246,7 @@ at full scale and saturates 1,028 of its 1.3 million samples.
 
 | Check | Result |
 |---|---|
-| `ctest` with `-DAURORA_APP=OFF` (GCC 13.3, Ninja) | 8 of 8, including `wess_audio` |
+| `ctest` with `-DAURORA_APP=OFF` (GCC 13.3, Ninja) | 10 of 10, including `wess_audio` and the two refusal checks |
 | `wess_render` with the pinned SDL 3.4.22, disk driver | played event audio to the disk file |
 | Audio sources with GCC 13.3 and Clang 18.1, `-Wall -Wextra -Wpedantic` | no warnings |
 | `native_audio --all --ticks 1440` and `--all --sfx --ticks 720` | 590 of 590 and 564 of 564 identical |
