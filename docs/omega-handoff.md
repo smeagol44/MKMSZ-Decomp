@@ -41,12 +41,15 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Atlas I · source organization
+### Omega XIV · strike contact
 
-[Atlas I](campaigns/atlas/atlas1.md) is PR #163 against `3483f6a`. Check
-whether it has merged before using these paths. It retains 2,253 exact
-functions and 721,472 of 811,908 bytes. [XIII](campaigns/omega/13/omega13.md)
-remains the latest matching campaign. [Sigma](campaigns/sigma/sigma.md)
+[Atlas I](campaigns/atlas/atlas1.md) merged at `63692ca`.
+[Omega XIV](campaigns/omega/14/omega14.md) proposes the 644-byte
+[Ice Clone contact](campaigns/omega/14/ice.md) match in
+[#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
+All three ROMs passed at `6244288`. Check disposition before counting it.
+Mark should review the three unchecked effect stores independently.
+[Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
@@ -63,22 +66,23 @@ not. Check timing claims on each platform. [Cadence](campaigns/prism/prism2-runt
 still needs independent PS1 and console observations. Prism II's emulator
 permission was campaign-specific.
 
-**Sigma inputs for XIV.** `8002BADC` has only two direct callers, both
-in `8002BA04`. Of the wrapper's 73 recognized calls, 70 request contact
-(a1 = 0). The 3 queries (a1 = 1) are AI decisions at `80008174`,
-`8000889C` and `8000B34C`. `8000889C` swaps the player in as the current
-controller. A collision change must preserve both modes. The AI probes
-(`--part engine`) can serve as a behavioral regression for them.
+**First check after XIV.** Reproduce the [excluded collision trial](campaigns/omega/14/omega14-collision.md#reproduce)
+and keep its raw diff beside the private loop and allocator dumps.
+Begin at 8002BC28, where the controller competes with the first Y
+reload. Trace source SP+6C versus body X SP+84 through 8002BCF8
+and compare the other expansion at 8002CDF8. Retaining four vertex
+addresses through the normal calls solved most of the three-target
+loop. The trial still has 103 aligned edits. Protect the two runs
+one word early, then check absolute placement and both directions.
+Retire the displacement checks only after remeasuring their ranges
+and both clone tails. Code larger than the interval cannot run in place.
 
-**First check for XIV.** Reproduce the [collision trial](campaigns/omega/13/omega13-collision.md#reproduction).
-Keep the raw diff and the pinned compiler's private `-dL` loop dump together.
-The useful question is why the forward three-target loop hoists vertex
-addresses 0–6 while leaving 7 local. Compare the lifetime of the translation
-base to the four stock saved registers. Reject a change that recovers one
-loop at the expense of the mirrored one. The two Y reloads now agree in
-both directions. Keep the unsigned shift and the assignment placement.
-Re-run both contact probes even if raw edits fall. One branch has a delay
-store where its counterpart has an ordinary store.
+**Query effects.** The [three AI entries](campaigns/omega/14/queries.md)
+exercise the real wrapper and core. A kind-12 branch can emit and
+request sound even on a 4000 result. For every change rerun
+`contact_bounds`, `strike_queries` and `fire_freeze` with `--compare`.
+Hold placement and facing independently. The position snapshot
+can belong to the opponent while facing keeps following the hero.
 
 **Choose independent controls.** For an interrupted effect log the saved
 controller generation, current actor slot, active/free membership, texture
@@ -228,9 +232,8 @@ Never copy historical source into a trial or production implementation.
 
 | Question | Evidence that could change the decision |
 |---|---|
-| Can [Ice Clone](campaigns/omega/12/omega12-contact.md) use a3 at 80059EB8? | Compare GCC local register allocation before and after the saved-register spills. Even a block-local a3 binding moved both earlier MFHI results. See [the control](campaigns/omega/13/omega13-ice.md#bottom-reload). |
-| Can [800304C0](campaigns/omega/13/omega13-animation.md) be admitted? | Track live actors up to tokens 11 and 16 under interruption. A failed request can flow into copying, insertion and a later player-companion lookup. A first-store probe cannot settle this. |
-| Can released resources be reused on an actual stage route? | Start at the [Earth slot 6 gate](campaigns/omega/13/omega13-stages.md). Count actor generations through the delayed encounter including abandoned slots. A startup free count is insufficient. |
+| Can [800304C0](campaigns/omega/14/omega14-actors.md) be admitted? | Bound simultaneous demand through commands 11 and 16. On a writable low page a failed insertion detached all 23 actors in the isolated runs. The ordinary caller can still return success. |
+| Can [Earth slot 6](campaigns/omega/14/omega14-actors.md) reuse an actor in play? | Restore the trigger, monks and emitters omitted by the delayed gate fixture. Track every generation across its 298 ticks and check which links survive. The forced recycle and 21-actor detached suffix establish consequences only. |
 | Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](campaigns/omega/02/omega2-parameters.md), [capacity failures](campaigns/omega/08/omega8-edit-space.md) or [marker activation](campaigns/omega/08/omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
 
 For a timing or lifetime investigation, log the process identity and

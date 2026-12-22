@@ -1,17 +1,17 @@
 {
   "build": {
-    "revision": "99764acac710488db302cd752513f1f55fc60a03",
-    "pr": 163,
-    "observed": "2026-12-21T22:25:08Z",
-    "method": "make n64-check · USA Rev. 0 · Atlas I with retained 3483f6a report",
+    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
+    "pr": 164,
+    "observed": "2026-12-22T01:32:15Z",
+    "method": "make n64-check · USA Rev. 0 · Omega XIV with retained Atlas I 63692ca report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "2,253 intake rows preserved, including 78 digest-pinned unit changes"]
+    "checks": ["Mixed and external reports agree", "Census and dashboard passed", "2,253 intake rows preserved and one 644-byte Ice Clone match added"]
   },
   "suite": {
-    "revision": "92174d336bd9fb24bd1618015e4ddabdc41603b9",
-    "observed": "2026-12-21T22:21:22Z",
-    "run": 50912218296,
-    "method": "make test · media-free · Python unittest",
+    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
+    "observed": "2026-12-22T01:29:10Z",
+    "run": 50943532948,
+    "method": "make test · local Python unittest counts and time · same revision passed media-free CI",
     "passed": 377,
     "failed": 0,
     "skipped": 0,
@@ -27,15 +27,15 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "924f7a7ef0ad8fc20e8267cc4fbb532e5d95b4c8",
-    "report": "docs/campaigns/atlas/atlas1.md",
+    "revision": "624428891579c46507dd10f9f3345cdb15565f21",
+    "report": "docs/campaigns/omega/14/omega14.md",
     "method": "make quality · GCC 14.2.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1238,
+    "units": 1239,
     "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 54, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [18, 942],
-      "Pointer to integer": [0, 879],
-      "Integer to pointer": [0, 881],
+      "Rejected units": [18, 943],
+      "Pointer to integer": [0, 884],
+      "Integer to pointer": [0, 884],
       "Strict alignment": [457, 483],
       "Implicit declarations": [18, 18],
       "Incompatible pointers": [6, 6],
@@ -74,6 +74,8 @@
     ["Waiting companion", "N64", "Normal rejoin releases the texture. A supplied late release strands the effect. Title resets slots separately. Ordinary timing remains unverified.", "Conditional quit · Omega XIII", "docs/campaigns/omega/13/omega13-companions.md"],
     ["Reaction bounds", "N64 ↔ PS1", "Three adjacent call profiles, four paired executions and 32 N64 pressure cases. No live caller established for the middle entry.", "Comparative and synthetic · Omega XIII", "docs/campaigns/omega/13/omega13-contact-effects.md"],
     ["Pak transfers", "N64", "A 64-block read attempted 24 mirror writes using supplied device responses. No hardware fault frequency inferred.", "Synthetic device · Omega XIII", "docs/campaigns/omega/13/omega13-audio.md"],
+    ["Strike queries", "N64", "Three AI entries, 13 fixtures on stock and trial. A kind-12 miss requested sound and an emitter. No ordinary encounter route inferred.", "Bounded MIPS · Omega XIV", "docs/campaigns/omega/14/queries.md"],
+    ["Actor reuse", "N64", "Eight controlled cases. A failed insertion detached 21 of 25 actors on writable low memory in the delayed gate. No hardware or natural exhaustion claim.", "Synthetic pressure · Omega XIV", "docs/campaigns/omega/14/omega14-actors.md"],
     ["Simulation cadence", "N64 ↔ PS1", "Wait, phase and rate rules agreed with one model: 72 dispatches per platform, 24 paired phase and 24 paired rate cases. Live cadence and gameplay equivalence unverified.", "Bounded MIPS · Prism I", "docs/campaigns/prism/prism1.md"],
     ["Gameplay data", "N64 ↔ PS1", "26 of 28 character banks agree as aligned 4-byte groups under a byte swap; 84 of 84 pickup records agree in non-pointer words. Not field-decoded. Bridge differs.", "Static comparison · Prism I", "docs/campaigns/prism/prism1.md"],
     ["Movement and waits", "N64 ↔ PS1", "400 motion cases, 240 fixed or following camera cases, jump arcs and wait distances agree. Curved camera sections differ by up to 82 px while turning. Full gameplay equivalence unverified.", "Bounded MIPS · Prism II", "docs/campaigns/prism/prism2.md"],

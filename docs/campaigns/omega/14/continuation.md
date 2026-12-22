@@ -32,5 +32,9 @@ Production checkpoint 624428891579c46507dd10f9f3345cdb15565f21 passed
 all three ROM comparisons, retained-report preservation, target access,
 quality, 377 tests and the selector audits. Both linked reports hash to
 `fabdb7ad9472ce0cce2634c8ad904e419bdf6503a522903cff76fe10ef766d83`.
-Close with tracker receipts, compact handoff, campaign report and PR
-review request. Recheck main and shared-file ownership first.
+[Campaign report](omega14.md) and [handoff](../../../omega-handoff.md)
+carry the decisions and checks. Next action is Mark's independent
+review of 80059F8C, 80059F94 and 80059F98. Keep collision and all
+four actor trials excluded. If Sigma II lands first, reconcile the
+README and semantic history, regenerate graphics and repeat the
+checks from a fresh merged intake. Do not merge this PR.
