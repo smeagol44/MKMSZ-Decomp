@@ -36,8 +36,8 @@ from sigma_engine import (ACTOR, CTRL, CURRENT, K0, KINDS, MASK, NO, PACTOR, PLA
                           setup, word)
 
 CODE_START, CODE_END = 0x80000400, 0x800946B0
-IDLE = 0x8007CB84           # scheduler restart: a0 = &controller->entry
-WAIT = 0x80028794
+RESTART = 0x8007CB84           # scheduler restart: a0 = &controller->entry
+WAIT, FLIP = 0x80028794, 0x8003188C
 PLAYER_STATE = 0x80028F3C
 ENEMY_ROOT = 0x80003B54
 
@@ -67,7 +67,7 @@ KIND_TABLES = {  # name: (address, element size)
 # Functions
 PREAMBLE, AWAY, TOWARD, SET_VX, AIR = 0x80053028, 0x80032734, 0x80031CA8, 0x8002B1EC, 0x800321D0
 SELECT, SECOND, PRIMARY, START = 0x8002FE54, 0x80030378, 0x80030E98, 0x80030484
-STRIKE, WINDOW, DAMAGE, RELEASE = 0x8002BA04, 0x8002E978, 0x8002E1FC, 0x8005BB30
+STRIKE, WINDOW, DAMAGE, LET_GO = 0x8002BA04, 0x8002E978, 0x8002E1FC, 0x8005BB30
 STUMBLE, BLOCK_STUN, BLOCK_SHAKE = 0x800534BC, 0x80053A4C, 0x80053C0C
 HARD, KNOCKDOWN, GETUP, EXIT, THAW = 0x80054158, 0x800541D4, 0x80054218, 0x800328FC, 0x80055B18
 TIER, FIND, INSTALL = 0x80074FBC, 0x80028510, 0x80032CD4
@@ -108,6 +108,11 @@ def special_records(img, addr):
                         left=words[7:7 + words[7:].index(0)]))
         addr += 0x2C
     return out
+
+
+def packed(value):
+    """Combo animation halfword: table (0 primary, 1 secondary), slot, phase."""
+    return value >> 15, value >> 8 & 0x7F, value & 0xFF
 
 
 def combo_alternatives(img, addr, bound=16):
@@ -234,7 +239,7 @@ def shallow(m, start, *args, entries=(), allow=(), returns=None, stops=(), waits
     Execution ends at ``stops``, at a scheduler restart or after ``waits``."""
     log, cpu, count = [], m.cpu, [0]
     returns = returns or {}
-    stops = set(stops) | {IDLE}
+    stops = set(stops) | {RESTART}
     allow = set(allow) | {start}
 
     def hook(uc, pc, size, data):
@@ -332,7 +337,7 @@ def reaction_entry(m, entries, start, kind=14, attacker=4):
                 seen["shake"] = True
             elif callee in LANDINGS:
                 seen["land"] = callee
-            elif callee == IDLE:
+            elif callee == RESTART:
                 target = word(m, (word(m, CURRENT) & 0x3FFFFF) + 8)
                 seen["chain"].append(target)
                 if target != PLAYER_STATE:
@@ -371,7 +376,7 @@ def catalog(rom, info):
             return NO
 
         _, log, _ = shallow(m, target, entries=entries, returns={DAMAGE: damage}, stops=(EXIT,))
-        release = [a[0] for pc, a in log if pc == RELEASE]
+        release = [a[0] for pc, a in log if pc == LET_GO]
         require(len(release) == 1, ("one release per throw", kind, release))
         fighters(m, 14, kind)
         _, tail, _ = shallow(m, release[0], entries=entries, returns={DAMAGE: damage}, stops=(KNOCKDOWN,))
@@ -385,14 +390,14 @@ def catalog(rom, info):
 # Primitive probes
 
 
-PRESS, RELEASE_RING = 0x801AF3B0, 0x802C0C20
+PRESS_RING, RELEASE_RING = 0x801AF3B0, 0x802C0C20
 DATA_CURSOR = 0x184000
 NOW, BUTTONS, STAGE, FACE_LEFT = 0x802C0CE8, 0x800BF2EE, 0x8009A910, 0x10
 
 
 def put_history(m, tokens, times, newest=5):
     """Newest first in slots 1..22 of the player's ring for this token class."""
-    ring = RELEASE_RING if tokens and tokens[0] >= 6 else PRESS
+    ring = RELEASE_RING if tokens and tokens[0] >= 6 else PRESS_RING
     m.cpu.mem_write(ring & 0x3FFFFF, b"\0" * 0x60)
     word(m, ring, newest)
     index = newest
@@ -596,7 +601,6 @@ def geometry(rom):
     return cases
 
 
-FLIP = 0x8003188C
 
 
 def action_start(rom, entries):
@@ -643,7 +647,7 @@ def get_up(rom, entries):
             word(m, DATA_CURSOR, 1)
             _, log, _ = shallow(m, GETUP, slot, entries=entries, returns={0x80055FBC: YES},
                                 stops=(EXIT,), waits=3)
-            restarted = [a for pc, a in log if pc == IDLE]
+            restarted = [a for pc, a in log if pc == RESTART]
             require(bool(restarted) == (request is not None), ("get-up restart", slot, held))
             if request is not None:
                 require(read_half(m, PLAYER + 0x6DC) == request, "get-up request")
@@ -659,7 +663,7 @@ def get_up(rom, entries):
                 return 0
             _, log, _ = shallow(m, GETUP, slot, entries=entries, stops=(EXIT,), waits=6,
                                 returns={0x80055FBC: YES, 0x8003174C: press})
-            got = read_half(m, PLAYER + 0x6DC) if any(pc == IDLE for pc, _ in log) else None
+            got = read_half(m, PLAYER + 0x6DC) if any(pc == RESTART for pc, _ in log) else None
             require(got == (request if slot == 0x21 else None), ("late get-up request", slot, late, got))
             cases += 1
         fighters(m, 14)
@@ -748,6 +752,70 @@ def reaction_rows(info, cat, names):
     return out
 
 
+def packed_name(value):
+    table, slot, phase = packed(value)
+    return f"{'S' if table else 'P'}{slot:X}.{phase}"
+
+
+def combo_rows(info):
+    """One row per record. A node is one link target with its alternatives, so a
+    record that is both an alternative and a target appears twice."""
+    out = []
+    for name, graphs in info["combos"].items():
+        for kind, graph in graphs.items():
+            for node, addr in enumerate(graph):
+                for r in graph[addr]:
+                    if r["animation"] == 0x1111:
+                        link, animation = f"process {r['link']:08X}", "-"
+                    else:
+                        link = f"{r['link']:08X}" if r["link"] & K0 else f"end, wait {r['link']}"
+                        animation = packed_name(r["animation"])
+                    out.append((name, f"{kind:X}", str(node), f"{r['addr']:08X}", EVENTS[r["event"]],
+                                str(r["window"]), animation, str(r["rate"]), f"{r['strike']}",
+                                str(r["test"] or "-"), packed_name(r["recovery"]), link))
+    return out
+
+
+def special_rows(info, names):
+    out = []
+    for name, records in info["records"].items():
+        for r in records:
+            out.append((name, f"{r['addr']:08X}", f"{r['masks'][0]:02X}/{r['masks'][1]:02X}",
+                        " ".join(map(str, r["right"])) or "-", " ".join(map(str, r["left"])) or "-",
+                        str(r["limit"]), str(r["mode"]),
+                        f"{names.get(r['test'], '-')} {r['test']:08X}" if r["test"] else "-",
+                        f"{names.get(r['entry'], 'assembly')} {r['entry']:08X}"))
+    return out
+
+
+def table(title, header, rows):
+    lines = [f"\n## {title}\n", "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    return "\n".join(lines + ["| " + " | ".join(map(str, r)) + " |" for r in rows])
+
+
+def markdown(info, cat, names):
+    strikes = info["strikes"]
+    kinds = [(f"{k:X}", len(strikes[k]) or "-",
+              "yes" if k in info["combos"]["punch"] else "-", "yes" if k in info["combos"]["kick"] else "-",
+              names.get(info["throws"][k], "-") if info["throws"][k] else "-",
+              *(f"{info['kinds'][n][k]:X}" for n in KIND_TABLES)) for k in range(KINDS)]
+    return "\n".join((
+        table("Reactions", ("Index", "Routine", "Name", "Mode/subtype", "Motion", "Slots", "End", "Kinds"),
+              reaction_rows(info, cat, names)),
+        table("Special-move records", ("Table", "Record", "Masks", "Right", "Left", "Limit", "Mode", "Test", "Entry"),
+              special_rows(info, names)),
+        table("Ordinary moves with a strike window", ("Move", "Routine", "Action", "Slot", "Strike", "Period", "Polls"),
+              [(i, names[v["entry"]], f"{v['action']:X}", f"{v['slot']:X}", v["strike"], v["rate"], v["polls"])
+               for i, v in cat["moves"].items()]),
+        table("Combo records", ("Opener", "Kind", "Node", "Record", "Event", "Window", "Animation", "Period",
+                                "Strike", "Test", "Recovery", "Link"), combo_rows(info)),
+        table("Throws", ("Kind", "Routine", "Release process", "Damage", "Launch"),
+              [(f"{k:X}", names[v["entry"]], names[v["release"]], " + ".join(map(str, v["damage"])),
+                ", ".join(fixed(x) for x in v["launch"])) for k, v in cat["throws"].items()]),
+        table("Kind-indexed tables (hexadecimal values)", ("Kind", "Strikes", "HP combo", "Kick combo", "Throw",
+                                                          *KIND_TABLES), kinds)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -775,17 +843,7 @@ def main():
                         if (cat["reactions"][info["reactions"][r["reaction"]]]["preamble"] or (0, 0, 0))[2] > 2})
         print(f"  player strike reactions with a preamble subtype above 2: {[hex(r) for r in risky]}")
         if args.markdown:
-            print("\n| Index | Routine | Name | Mode/subtype | Motion | Slots | End | Kinds |\n"
-                  "|---|---|---|---|---|---|---|---|")
-            for row in reaction_rows(info, cat, names):
-                print("| " + " | ".join(row) + " |")
-            print()
-            for i, v in cat["moves"].items():
-                print(f"| {i} | {names[v['entry']]} | {v['action']:X} | {v['slot']:X} | {v['strike']} | "
-                      f"{v['rate']} | {v['polls']} |")
-            for k, v in cat["throws"].items():
-                print(f"| {k:X} | {names[v['entry']]} | {names[v['release']]} | {v['damage']} | "
-                      f"{', '.join(fixed(x) for x in v['launch'])} |")
+            print(markdown(info, cat, names))
     if args.part in ("probe", "all"):
         result = probe(rom, info)
         print(f"PASS probe: {sum(result.values())} cases")

@@ -10,7 +10,7 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XIII and Sigma
+## After Omega XIII and Sigma II
 
 Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/13/omega13.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
@@ -34,8 +34,13 @@ The goal is rounded to an instruction. It changes no review rule.
    capture the actual interrupt and input queue order. Keep the forced
    timing and slot-reuse controls separate.
 4. **Semantic follow-ups.** Pair the PS1 decision engine from the
-   [random routines](campaigns/sigma/sigma.md#shared-random-generator-engine-math). Identify
-   move table 8009FB08 and the callees behind Sigma's 80 partial rows.
+   [random routines](campaigns/sigma/sigma.md#shared-random-generator-engine-math).
+   Sigma II identified move table 8009FB08 and most callees behind Sigma's
+   partial rows. The three kind 0x1B attacks 80044CB4, 800453C8 and 80046C94
+   and the full-mana special 8004BD28 still need matching C.
+5. **Character framework.** Build on the [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces).
+   Confirm the read-only claims about interrupted projectiles and mana spent
+   on a refused special in a running game before relying on them.
 
 Older assignments and counts below describe their respective snapshots.
 
