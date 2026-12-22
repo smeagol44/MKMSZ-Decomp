@@ -198,6 +198,24 @@ class Reference(unittest.TestCase):
                 runner.rom_digest(fake)
 
 
+class Namespace(unittest.TestCase):
+    """Loading the Delta XII helpers must not change which modules the rest of
+    `make test` imports (a shadowed tools/census.py broke the toolchain tests)."""
+
+    def test_canonical_census_still_resolves(self):
+        import importlib.util
+        import sys
+        load("delta12_namespace_run", D12 / "run.py")
+        for entry in sys.path:
+            self.assertNotIn("experiments/delta12", entry.replace("\\", "/"))
+        loaded = sys.modules.get("census")
+        if loaded is not None:
+            self.assertEqual(Path(loaded.__file__).resolve(), ROOT / "tools/census.py")
+        spec = importlib.util.find_spec("census")
+        self.assertIsNotNone(spec)
+        self.assertEqual(Path(spec.origin).resolve(), ROOT / "tools/census.py")
+
+
 class Recorded(unittest.TestCase):
     def test_results_are_consistent(self):
         r = json.loads((D12 / "results.json").read_text())
