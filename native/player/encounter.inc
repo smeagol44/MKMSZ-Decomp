@@ -10,6 +10,7 @@ typedef struct {
 static struct {
     Fighter side[2];
     Actor *draw;
+    int palettes[2];
     bool stopping;
     unsigned pattern;
 } arena;
@@ -236,7 +237,10 @@ static void retire(void)
     for (int i = 1; i >= 0; --i) {
         Controller *c = arena.side[i].controller;
         if (!c) continue;
-        if (c->actor) actor_list_remove(c->actor, &arena.draw);
+        if (c->actor) {
+            if (c->actor->palette) release_palette(c->actor->palette);
+            actor_list_remove(c->actor, &arena.draw);
+        }
         controller_remove(c);
         /* Clear private scratch while preserving the returned free link. */
         *c = (Controller){.next = c->next};
@@ -270,6 +274,10 @@ static void spawn(void)
         c->actor = actor_alloc();
         if (!c->actor) unsupported("actor pool");
         bind_fighter(c, c->actor, &f->bounds, i ? media->opponent : media, i ? 0 : KIND);
+        int selector = retain_palette(i ? media->opponent : media);
+        if (selector < 0) unsupported("palette pool");
+        c->actor->palette = (u16)selector;
+        if (selector != arena.palettes[i]) unsupported("palette ownership");
         c->actor->x = (i ? 155 : -155)*256;
         if (i) c->actor->render |= ACTOR_FLIP_X;
         c->field654 = ROUND_HP;
@@ -314,6 +322,7 @@ static void observe(void)
     Bounds *b = a->bounds;
     snapshot(g_player_controller->wait_ticks);
     pose.processes = controller_count;
+    pose.references = palette_refs();
     pose.xp = field_8011200C;
     accumulate(pose.xp); accumulate(pose.tier); accumulate(pose.chain);
     pose.opponent = (OpponentPose){
@@ -345,7 +354,12 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
     field_8009F7C0[0] = m->opponent->xp_scale;
     memset(&arena, 0, sizeof(arena));
     process_init(transfer);
+    /* Two session references keep the banks resident across rounds. Each
+     * actor borrows another reference for exactly its own lifetime. */
     if (!setjmp(dispatch)) {
+        arena.palettes[0] = retain_palette(m);
+        arena.palettes[1] = retain_palette(m->opponent);
+        if (arena.palettes[0] < 0 || arena.palettes[1] < 0) unsupported("session palettes");
         budget = 2048;
         random_seed(17, 31);
         spawn();
@@ -363,7 +377,7 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
             field_802C0CE8 += 2;
             if (pose.round_delay && !--pose.round_delay) {
                 retire();
-                if (controller_count || arena.draw) { failure = "live round resources"; break; }
+                if (controller_count || arena.draw || palette_refs() != 2) { failure = "live round resources"; break; }
                 spawn();
                 continue;
             }
@@ -377,7 +391,10 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
         }
     }
     retire();
-    if (!failure && (controller_count || arena.draw)) failure = "leaked encounter resources";
+    for (int i = 0; i < 2; ++i)
+        if (arena.palettes[i] > 0) release_palette(arena.palettes[i]);
+    m->bound_colors = m->opponent->bound_colors = NULL;
+    if (!failure && (controller_count || arena.draw || palette_refs())) failure = "leaked encounter resources";
     report_calls(report, context);
     if (report) process_report(report, context);
     stacks = NULL;

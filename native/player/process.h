@@ -18,4 +18,8 @@ void process_wait(int ticks);
 Actor *actor_alloc(void);
 void actor_list_insert(Actor *actor, Actor **head);
 void actor_list_remove(Actor *actor, Actor **head);
+int retain_palette(FighterMedia *bank);
+void release_palette(int selector);
+unsigned palette_refs(void);
+short palette_active(unsigned selector);
 #endif

@@ -4,7 +4,6 @@
 
 typedef struct { u32 offset, dimensions; u16 dx, dy; } Frame;
 typedef struct { u16 field2; short draw_w, draw_h; } TextureView;
-typedef struct { short active; } PaletteView;
 enum {
     ACTOR_FLIP_X = 0x10, ACTOR_FLIP_Y = 0x20, ACTOR_SCRIPTED_ANIMATION = 2,
     ANIMATION_PRIMARY = 0, ANIMATION_SECOND_TABLE = 0x104, ANIMATION_LONG_PERIOD = 0xfff
@@ -49,7 +48,6 @@ static byte field_802C0C80;
 static Actor *field_802C19C8, *field_802C1900, *actor_802E83DC, *player_actor;
 static Controller *g_player_controller, *field_802ECD90, *field_802909E0;
 static TextureView textures[1];
-static PaletteView actor_palette_table[1];
 static struct { int f14; } field_80111FF0[1];
 
 typedef struct { u32 y, x; } ContactPointYX;

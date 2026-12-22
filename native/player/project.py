@@ -94,6 +94,7 @@ POOL = """
 controller_pool_init controller_clone_alloc controller_remove func_80028834
 controller_dispatch controller_wait install_action fill_bytes_signed_count
 actor_alloc actor_list_insert actor_list_remove
+palette_cache_reset palette_upload palette_new palette_free palette_acquire palette_release
 """.split()
 paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE + POOL}
 units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
@@ -184,6 +185,7 @@ def project(name):
         body = changed(body, 'frame = (Frame *)*entry;\n    frame = (Frame *)((u32)frame + (u32)a->base);',
                        'Frame native;\n    unpack_descriptor(&native, a, *entry);\n    frame = &native;')
         body = changed(body, '((int *)frame)[-1]', '((u32 *)a->base)[*entry / 4 - 1]')
+        body = changed(body, 'actor_palette_table[(short)a->palette].active', 'palette_active(a->palette)')
     if name == 'fighter_loop_idle':
         body = changed(body, '*(u32 * volatile *)&c->args[5]', 'SCAN(c)')
         body = changed(body, '(u32 *)p[2]', '(u32 *)(c->actor->base + p[2])')
@@ -270,6 +272,11 @@ for i, name in enumerate(SCENE):
     scene.append(b.replace('{', '{\n    ++scene_calls[' + str(i) + '];', 1))
 write('temple.inc', '\n'.join(scene))
 write('temple_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in SCENE))
+
+# The source pointer is native width in the cache. Handle/selector layout
+# and constants stay shared with the target.
+palette = source('palette_slots.h')
+write('palette_types.inc', palette[palette.index('enum {'):palette.index('typedef char check_palette_cache')])
 
 # The host has its own stacks. Keep the pool, wait counter, list and dispatch
 # decisions, replacing only context operations and the o32 stack addresses.

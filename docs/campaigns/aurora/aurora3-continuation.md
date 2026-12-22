@@ -46,3 +46,12 @@ The ROM route now wins once per side and blocks both ways. Four 20,000-
 tick ASan+UBSan runs passed after fixing interrupted landings and repeated
 hits. Keep these paths in tests. Next bind palette handles, add CI fixtures,
 finalize route receipts and owner packages.
+
+## Checkpoint 5
+
+Recovered palette cache, upload bookkeeping and last-reference release
+feed both decoders. The headless route records eight retains, eight
+releases and two uploads. Nine CTests pass with GCC and Clang sanitizers,
+including repeated six-round synthetic encounters and partial startup
+failure. Run `out/encounter_test "$ROM"` privately for 80,000 more ticks.
+Next compare contact decisions with stock instructions and package.

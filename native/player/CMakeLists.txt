@@ -7,7 +7,7 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/pro
                 COMMAND_ERROR_IS_FATAL ANY)
 file(STRINGS "${generated}/sources.txt" inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/project.py" "${n64}/include/fighter_image.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/project.py" "${n64}/include/fighter_image.h" "${n64}/include/palette_slots.h"
     "${n64}/../../config/functions.tsv" "${n64}/resident/render/fighter_decoder.c" ${inputs})
 add_library(recovered STATIC media.c engine.c temple.c process.c)
 target_include_directories(recovered PUBLIC . PRIVATE "${generated}" "${n64}/include")

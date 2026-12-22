@@ -151,12 +151,13 @@ bool media_frame(const FighterMedia *m, u32 off, int w, int h, u32 *rgba)
     /* The original loop advances both row cursors after the last tile. */
     u32 indices[MAX_SIDE*(MAX_SIDE+2)/4];
     decode_fighter_image_blocks(m->models, image+3, (int)image[2], indices);
+    const uint32_t *colors = m->bound_colors ? m->bound_colors : m->palette;
     for (int y = 0; y < h; ++y)
         for (int x = 0; x < w; ++x) {
             u32 word = indices[(y*pitch+x)/4];
             unsigned index = (word >> (24 - (x&3)*8)) & 255;
             if (index >= 64) return false;
-            rgba[y*w+x] = m->palette[index];
+            rgba[y*w+x] = colors[index];
         }
     return true;
 }

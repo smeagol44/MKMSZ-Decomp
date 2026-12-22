@@ -30,6 +30,7 @@ typedef struct FighterMedia {
     uint32_t *words;
     void *models;
     uint32_t palette[64];
+    const uint32_t *bound_colors;
     uint8_t idle_rate;
     uint16_t sweep_ticks;
     Locomotion forward, backward;

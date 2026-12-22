@@ -21,7 +21,7 @@ typedef struct {
     OpponentPose opponent;
     uint32_t round, hits[2], guards[2], wins[2], switches, retirements;
     uint16_t xp, tier, chain;
-    uint16_t hp[2], impact[2], round_delay, processes;
+    uint16_t hp[2], impact[2], round_delay, processes, references;
     bool guarded[2];
     uint32_t tick, digest, image, cursor, calls, hits_tested, sounds, contacts;
     int x, y, vx, vy, dx, dy, width, height;

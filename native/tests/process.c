@@ -18,6 +18,21 @@ static void step(Controller *c, bool yielding)
 int main(void)
 {
     process_init(step);
+    FighterMedia bank = {0}, other = {0};
+    bank.palette[1] = 7;
+    int one = retain_palette(&bank), two = retain_palette(&other);
+    CHECK(one > 0 && two != one && two > 0 && palette_refs() == 2);
+    bank.palette[1] = 9;
+    CHECK(retain_palette(&bank) == one && palette_refs() == 3);
+    CHECK(bank.bound_colors[1] == 7 && other.bound_colors[1] == 0);
+    release_palette(one);
+    CHECK(palette_active(one) == one);
+    release_palette(one);
+    CHECK(palette_active(one) == -1);
+    CHECK(retain_palette(&bank) == one && bank.bound_colors[1] == 9);
+    release_palette(one);
+    release_palette(two);
+    CHECK(!palette_refs());
     Controller *a = controller_clone_alloc(1, first);
     CHECK(a && controller_count == 1);
     g_current_controller = a;
