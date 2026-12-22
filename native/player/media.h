@@ -1,0 +1,28 @@
+#ifndef AURORA_MEDIA_H
+#define AURORA_MEDIA_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+enum { ROM_SIZE = 0x1000000, FIGHTER_SIZE = 0x459e0, KIND = 4, MAX_SIDE = 256 };
+typedef struct {
+    short period, speed;
+} Locomotion;
+
+/* Logical values, not an emulated address space. Each pointer is host-owned. */
+typedef struct {
+    uint32_t *words;
+    void *models;
+    uint32_t palette[64];
+    uint8_t idle_rate;
+    Locomotion forward, backward;
+    uint16_t maps[6][12];
+    uint32_t moves[8];
+    int strikes[16];
+} FighterMedia;
+
+bool media_open(FighterMedia *media, const uint8_t *rom, size_t size);
+void media_close(FighterMedia *media);
+bool media_frame(const FighterMedia *media, uint32_t offset, int w, int h, uint32_t *rgba);
+#endif

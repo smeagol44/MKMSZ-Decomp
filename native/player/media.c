@@ -1,0 +1,126 @@
+#include "media.h"
+#include <stdlib.h>
+#include <string.h>
+#include "../rules/sha256.h"
+
+typedef uint8_t byte;
+typedef uint16_t u16;
+typedef uint32_t u32;
+#include "decoder.inc"
+
+static u16 be16(const byte *p) { return (u16)(p[0] * 256u + p[1]); }
+static u32 be32(const byte *p) { return ((u32)be16(p) << 16) | be16(p + 2); }
+
+/* Global addresses alone have this mapping. File 87 references are relative. */
+static const byte *resident(const byte *rom, u32 address, size_t n)
+{
+    if (address < 0x80000400 || address > 0x800b43c0 || n > 0x800b43c0 - address)
+        return NULL;
+    return rom + (address - 0x7ffff400);
+}
+
+static unsigned channel(unsigned v) { return (v & 31) * 255 / 31; }
+static u32 color(u16 v)
+{
+    return channel(v >> 11) | channel(v >> 6) << 8 | channel(v >> 1) << 16 |
+           (v & 1 ? 0xff000000u : 0);
+}
+
+static Locomotion locomotion(const byte *p)
+{
+    Locomotion result = {(short)be16(p), (short)be16(p + 2)};
+    return result;
+}
+
+void media_close(FighterMedia *m)
+{
+    free(m->words);
+    free(m->models);
+    memset(m, 0, sizeof(*m));
+}
+
+/* This is deliberately a single revision reader. No image or extracted
+ * file is ever written. The decoder is entered only with authenticated
+ * streams and dictionary bytes from the same in-memory snapshot. */
+bool media_open(FighterMedia *m, const byte *rom, size_t size)
+{
+    static const byte stock[32] = {
+        0x9c,0x18,0x25,0x4a,0xbf,0x67,0x22,0xb9,0x5a,0xa7,0x82,0xfc,0xd3,0x10,0xbd,0x95,
+        0xf6,0xbc,0xf1,0x47,0xda,0x66,0xbe,0xb7,0x7c,0xe3,0x2c,0xa9,0x06,0x73,0xff,0xc6
+    };
+    Sha sha;
+    byte digest[32];
+    memset(m, 0, sizeof(*m));
+    if (!rom || size != ROM_SIZE) return false;
+    sha_init(&sha);
+    sha_add(&sha, rom, ROM_SIZE);
+    sha_end(&sha, digest);
+    if (memcmp(stock, digest, sizeof(stock))) return false;
+
+    const byte *file = rom + 0x748920;
+    const byte *raw = file + 0x14ac;
+    u32 palette = be32(resident(rom, 0x800b13d0 + 4*KIND, 4));
+    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*KIND, 4)), 64);
+    if (!strikes || palette > FIGHTER_SIZE - 132 || be32(file + palette) != 64 ||
+        be16(raw) != 2 || be16(raw + 2) != 4) return false;
+    m->words = malloc(FIGHTER_SIZE);
+    m->models = malloc(FIGHTER_SIZE - 0x14ac);
+    if (!m->words || !m->models) {
+        media_close(m);
+        return false;
+    }
+    for (int i = 0; i < FIGHTER_SIZE/4; i++) m->words[i] = be32(file + i*4);
+    for (int i = 0; i < 64; i++) m->palette[i] = color(be16(file + palette + 4 + i*2));
+    m->idle_rate = *resident(rom, 0x8009f84c + KIND, 1);
+    m->forward = locomotion(resident(rom, 0x8009f86c + 4*KIND, 4));
+    m->backward = locomotion(resident(rom, 0x8009f8e4 + 4*KIND, 4));
+    for (int i = 0; i < 6; i++)
+        for (int j = 0; j < 12; j++)
+            m->maps[i][j] = be16(resident(rom, 0x8009f988 + i*24 + j*2, 2));
+    for (int i = 0; i < 8; i++)
+        m->moves[i] = be32(resident(rom, 0x8009fb08 + (i+16)*4, 4));
+    for (int i = 0; i < 16; i++) m->strikes[i] = (int)be32(strikes + i*4);
+
+    Table *t = m->models;
+    t->rows = be16(raw);
+    t->count = be16(raw+2);
+    for (int i = 0; i < t->count; i++) {
+        Model *v = &t->models[i];
+        const byte *p = raw + 4 + i*sizeof(Model);
+        v->pattern = (int)be32(p);
+        v->depth = be16(p+4);
+        for (int j = 0; j < 13; j++) {
+            v->pattern_widths[j] = be16(p+6+j*2);
+            v->pattern_base[j] = (int)be32(p+40+j*4);
+        }
+        for (int j = 0; j < 3; j++) {
+            v->run_widths[j] = be16(p+32+j*2);
+            v->run_base[j] = (int)be32(p+92+j*4);
+        }
+    }
+    size_t header = 4 + sizeof(Model)*t->count;
+    memcpy((byte *)t + header, raw + header, FIGHTER_SIZE - 0x14ac - header);
+    return true;
+}
+
+bool media_frame(const FighterMedia *m, u32 off, int w, int h, u32 *rgba)
+{
+    if ((off & 3) || off > FIGHTER_SIZE - 20 || w <= 0 || h <= 0 ||
+        w > MAX_SIDE || h > MAX_SIDE || !m->words || !rgba) return false;
+    u32 *image = m->words + off/4;
+    int pitch = (w+3)&~3;
+    if (image[0] != 0x05000000 || off + image[1] != 0x14ac ||
+        image[2] != ((u32)((h+1)&~1) << 16 | (u32)pitch) || (image[3] >> 26) >= 4)
+        return false;
+    /* The original loop advances both row cursors after the last tile. */
+    u32 indices[MAX_SIDE*(MAX_SIDE+2)/4];
+    decode_fighter_image_blocks(m->models, image+3, (int)image[2], indices);
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            u32 word = indices[(y*pitch+x)/4];
+            unsigned index = (word >> (24 - (x&3)*8)) & 255;
+            if (index >= 64) return false;
+            rgba[y*w+x] = m->palette[index];
+        }
+    return true;
+}

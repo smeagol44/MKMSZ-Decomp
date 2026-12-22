@@ -14,6 +14,8 @@ function(aurora_warnings target)
   endif()
 endfunction()
 
+add_subdirectory(player)
+
 add_library(aurora_core STATIC core/simulation.c)
 target_include_directories(aurora_core PUBLIC core)
 aurora_warnings(aurora_core)
