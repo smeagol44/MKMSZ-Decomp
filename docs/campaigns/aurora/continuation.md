@@ -21,3 +21,8 @@ Next checkpoints in order of dependency:
 
 Keep this file short. Replace completed steps with commands and tested
 revision pointers. Never infer physical display latency from a schedule.
+
+Component checkpoint: `python3 native/tests/components.py gcc` and
+`clang-19` pass on x64 Linux. Target assertions remain mandatory.
+Inventory selection has an explicitly separate opaque-header experiment
+only after verifying the stock rejection. Check CI for Windows execution.
