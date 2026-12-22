@@ -76,9 +76,15 @@ actor_face_opponent func_80008590 animation_play_primary player_punch_combo play
 actor_left_pixels actor_right_pixels actor_top_pixels actor_bottom_pixels contact_inset_horizontal
 player_floor_test linked_block_input_test strike_test_action_block strike_test_input_block
 controller_apply_damage func_8002BA04
+award_scaled_experience evaluate_power_tier actor_install_reaction history_push_attack func_80053520 func_80053674
+random_uniform controller_other_player_action func_800343E8 func_8000B898
+enemy_floor_ahead enemy_stop_motion enemy_advance_until_near enemy_turn_to_player
+enemy_turn_then_end enemy_run_random_action enemy_end_action
+func_80006A84 func_80006EBC func_80006E88 func_80006B7C func_80007140 func_80007610
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
 files['special'] = SRC / 'multi_scope/special.c'
+files['stubs'] = SRC / 'multi_scope/stubs.c'
 SCENE = """
 copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
 emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
@@ -116,6 +122,33 @@ def project(name):
     # Scratch words that temporarily contain streams must survive x64.
     body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
     body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    if name == 'award_scaled_experience':
+        body = changed(body, 'TARGET_AT(int, controller_clone_alloc(0x100, show_new_power), 0x680) = new_tier;',
+                       'pose.tier = new_tier;')
+    if name == 'actor_install_reaction':
+        body = changed(body, 'int value', 'Process value')
+        body = changed(body, 'func_80032CD4(c, value, value)', 'process_install(c, value)')
+    if name == 'enemy_floor_ahead':
+        # The only admitted floor was validated and decoded in temple.c.
+        body = changed(body, 'u32 table = (u32)scene_floors;\n    int index = c->field6D2;\n    '
+                       'u32 floor = index * 0xB8 + table;\n    u32 base = *(u32 *)floor;\n    ',
+                       'int base;\n    ')
+        body = changed(body, 'base + *(short *)(floor + 0x10) + (u32)offset',
+                       'media->floor_min + offset')
+        body = changed(body, before(name, '        u32 last =', '        crossed = (int)base'),
+                       '        base = media->floor_max - offset;\n')
+    if name == 'enemy_advance_until_near':
+        body = changed(body, 'saved_entry = (Process)enemy_advance_until_near',
+                       'saved_advance = enemy_advance_until_near')
+    if name == 'enemy_run_random_action':
+        body = changed(body, 'u16 *table', 'const Choices *table')
+        body = changed(body, '((void (**)(void))table)[random_uniform(table[1])',
+                       'table->entry[random_uniform(table->count)')
+    if name == 'func_80006A84':
+        # enemy_end_action transfers away permanently on our admitted path.
+        body = changed(body, '    u32 value = field_800A405C[g_current_controller->actor->field78];\n', '')
+        body = changed(body, before(name, '    if ((u16)func_80008740', '\n}'),
+                       '    unsupported("roundhouse returned");')
     if name == 'func_8002BA04':
         body = changed(body, 'func_8002BA04(', 'checked_strike(')
     if name == 'player_punch_combo':
@@ -185,8 +218,9 @@ def project(name):
     # The comparisons and the ordinary player tails remain in the recovered C.
     if name == 'func_80032D28':
         body = changed(body, '    Controller *child;\n', '')
-        body = changed(body, before(name, '            controller_remove_masked', '\n        }\n        g_current_controller->field6CC'),
-                       '            unsupported("enemy reward");')
+        body = changed(body, '            controller_remove_masked(0x4E, 0xFFFF);', '')
+        body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->field6CC'),
+                       '            pose.chain = c->field6CC;')
     if name == 'player_uppercut':
         body = changed(body, '    Controller *controller;\n', '')
         body = changed(body, before(name, '        controller = field_802909E0;', '\n    }\n    g_current_controller->field6C2'),
@@ -211,6 +245,8 @@ for i, (name, body) in enumerate(bodies.items()):
 write('resident.inc', '\n\n'.join(out) + '\n')
 write('symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in NAMES))
 write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[NAMES.index('player_high_kick'):NAMES.index('player_process')]))
+write('choices.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n'
+                              for n in NAMES[NAMES.index('func_80006A84'):NAMES.index('func_80007140')]))
 (OUT/'sources.txt').write_text('\n'.join(str(p) for p in sorted(units)), encoding='utf-8')
 
 # Temple uses its own short-lived scratch allocations and one projection

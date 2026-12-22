@@ -37,3 +37,12 @@ offscreen Vulkan and completed the 60-cap replay (4223b766 at this
 checkpoint). File 88 needs a separate zero-index transparency policy.
 Full stock intake and Clang ASan/UBSan encounter passed. Next exercise
 the kind-0 action table, add media-free CI, finish releases and evidence.
+
+## Checkpoint 4
+
+Replaced the fixed kick with recovered enemy advance, turn, selection
+through the four kind-0 near actions, reaction setup and XP accounting.
+The ROM route now wins once per side and blocks both ways. Four 20,000-
+tick ASan+UBSan runs passed after fixing interrupted landings and repeated
+hits. Keep these paths in tests. Next bind palette handles, add CI fixtures,
+finalize route receipts and owner packages.

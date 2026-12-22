@@ -21,7 +21,7 @@ typedef struct {
 typedef struct Actor {
     struct Actor *next;
     u32 scale;
-    u16 field90;
+    u16 field90, fieldFC, fieldFE, field100;
     int x, y, z, field38, field3C, fieldD8;
     short layer;
     u32 step, field14, phase, saved_velocity_x, flags, dimensions, fieldE8, fieldDC, fieldE0;
@@ -33,7 +33,9 @@ typedef struct Actor {
 } Actor;
 typedef struct Controller {
     struct Controller *next, *field640, *field644, *input_source;
-    Process entry;
+    Process entry, saved_entry;
+    int (*saved_advance)(u16 *, short);
+    short field6A0;
     bool fresh;
     int field14;
     int64_t field628, field630;
@@ -42,7 +44,7 @@ typedef struct Controller {
     Actor *actor, *field63C;
     u16 *input;
     u16 type, request, timer, action, field6A6, field654, field6BE, field6BC, field6C0;
-    u16 field6CA, field6CC, xp_tally;
+    u16 field6CA, field6CC, field6C4, xp_tally;
     short side_contact, field6B0, field6B2, field6C2, field6C8;
     int field65C, field660, field668, field66C, field678, field688, field69C, field6EC;
     int arg0, floor_y, records, selector;

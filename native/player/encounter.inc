@@ -58,7 +58,7 @@ static bool intersects(Actor *a, Actor *b, const Strike *s)
 static void reaction(void);
 static u16 func_8002BADC(int attack, u16 flags)
 {
-    (void)flags;
+
     Controller *c = g_current_controller;
     int side = side_of(c), victim = 1-side;
     Fighter *f = &arena.side[victim];
@@ -72,21 +72,27 @@ static u16 func_8002BADC(int attack, u16 flags)
     field_802ECD88 = 0;
     if (!c->field654 || !other->field654 || (b->flags & 0x100) ||
         (a->render & ACTOR_FLIP_X ? b->x > a->x : b->x < a->x) ||
+        (side && s->reaction == 6 && other->action == 0x302) ||
         !intersects(a, b, s)) return 0x4000;
+    if (flags == 1) return 0x8000;
+    actor_set_input_map(b, field_8009F988);
+    other->field6C4 = c->action;
     short low;
     int guard = side ? strike_test_input_block(&low, s->flags)
                      : strike_test_action_block(other, &low, s->flags);
-    f->blocked = guard == 0x8000 && (s->damage & 255) < other->field654;
+    f->blocked = guard == 0x8000 && (!side || (s->damage & 255) < other->field654);
     u16 damage = f->blocked ? (s->damage & 255) : s->damage >> 8;
     field_802ECD88 = f->blocked;
     controller_apply_damage(other, &damage);
+    if (!side) award_scaled_experience(other, f->blocked ? s->xp & 255 : s->xp >> 8);
     if (f->blocked) ++pose.guards[victim];
     else ++pose.hits[side];
     pose.impact[victim] = 8;
     pose.guarded[victim] = f->blocked;
     f->reacting = true;
     other->request = 0;
-    process_install(other, reaction);
+    if (f->blocked) process_install(other, reaction);
+    else actor_install_reaction(reaction, other);
     return 0x8000;
 }
 
@@ -97,9 +103,12 @@ static void reaction(void)
     Controller *c = g_current_controller;
     Fighter *f = &arena.side[side_of(c)];
     Actor *a = c->actor;
-    actor_clear_motion(a);
     c->on_tick = NULL;
-    actor_face_opponent(a);
+    func_80053674();
+    if (f->blocked) {
+        ++c->field6CA;
+        c->field6CC = 0;
+    }
     if (!c->field654) {
         c->action = 0x502;
         actor_set_velocity_from_opponent(c, a, 0x30000);
@@ -108,7 +117,7 @@ static void reaction(void)
         a->y = 0;
         for (;;) controller_wait(1);
     }
-    c->action = f->blocked ? 0x700 : 0x500;
+    c->action = f->blocked ? 0x700 : 0x503;
     actor_set_velocity_from_opponent(c, a, f->blocked ? 0x2b333 : 0x1cccc);
     if (f->blocked) {
         animation_start_primary(12);
@@ -117,10 +126,13 @@ static void reaction(void)
         animation_play_primary(2, 28);
     }
     actor_clear_motion(a);
-    if (a->y < 0) {
+    if (a->y < 0 || c->field6B2) {
+        /* An interrupted airborne process never reaches its own landing
+         * tail. Complete that transition on the replacement stack. */
         a->step = 0x7851;
-        while (a->y < 0) controller_wait(1);
-        actor_clear_motion(a);
+        animation_select_stream(0, 30);
+        animation_rate_init(5);
+        fighter_fall_to_floor(a);
     }
     f->reacting = false;
     func_80032D28();
@@ -134,8 +146,16 @@ static int separation(void)
     return distance < 0 ? -distance : distance;
 }
 
-/* A readable sparring policy drives actual walk, guard, kick and recovery
- * routines. It does not select an unverified stage-specific enemy script. */
+static Process near_action(u32 address)
+{
+    switch (address) {
+#include "choices.inc"
+    default: return NULL;
+    }
+}
+
+/* Host pacing and guard frequency. Let the stock approach loop measure
+ * range, then use the kind-0 near table and one-based random selector. */
 static void spar(void)
 {
     Controller *c = g_current_controller;
@@ -143,7 +163,7 @@ static void spar(void)
     for (;;) {
         actor_clear_motion(a);
         func_80032D28();
-        actor_face_opponent(a);
+        enemy_turn_to_player();
         c->action = 0x303;
         animation_select_stream(0, 0);
         animation_rate_init(field_8009F84C[0]);
@@ -151,21 +171,17 @@ static void spar(void)
             animation_rate_advance();
             controller_wait(1);
         }
-        while (separation() > 114) {
-            actor_face_opponent(a);
-            func_80008590();
-            do {
-                animation_rate_advance();
-                controller_wait(1);
-            } while (separation() > 114);
+        if (separation() > 106) {
+            u16 count = 120;
+            enemy_advance_until_near(&count, 107);
+            if (separation() > 115) continue;
         }
-        actor_clear_motion(a);
         actor_face_opponent(a);
         if (++arena.pattern % 3 == 0) {
             fighter_enter_block();
             controller_wait(14);
         } else {
-            player_high_kick();
+            enemy_run_random_action(&near_actions);
         }
     }
 }
@@ -237,6 +253,8 @@ static void spawn(void)
     arena.pattern = 0;
     ++pose.round;
     history = (Controller){0};
+    memset(field_802C198A, 0, sizeof(field_802C198A));
+    memset(field_80111C60, 0, sizeof(field_80111C60));
     field_800BF2EC[0] = field_800BF2EC[1] = field_800BF308 = field_802ECD88 = 0;
     memset(field_801AF3B0, 0, sizeof(field_801AF3B0));
     field_801AF3B0[0] = 1;
@@ -296,6 +314,8 @@ static void observe(void)
     Bounds *b = a->bounds;
     snapshot(g_player_controller->wait_ticks);
     pose.processes = controller_count;
+    pose.xp = field_8011200C;
+    accumulate(pose.xp); accumulate(pose.tier); accumulate(pose.chain);
     pose.opponent = (OpponentPose){
         a->x, a->y, b->dx, b->dy, a->width, a->height, (u32)(b->pixels-a->base),
         c->action, c->wait_ticks, (a->render & ACTOR_FLIP_X) != 0, (a->render & ACTOR_FLIP_Y) != 0
@@ -314,8 +334,15 @@ const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchang
     if (!ops || !m || !m->opponent || !m->opponent->words) return "missing opponent or stacks";
     const char *error = prepare(m, exchange, context);
     if (error) return error;
+    near_actions.count = 4;
+    for (int i = 0; i < 4; ++i)
+        if (!(near_actions.entry[i+1] = near_action(m->opponent->near_actions[i])))
+            return "unresolved opponent action";
     stacks = ops;
     map_bank(m->opponent, 0);
+    field_8011200C = 0;
+    field_800A63FC[0] = m->xp_cap;
+    field_8009F7C0[0] = m->opponent->xp_scale;
     memset(&arena, 0, sizeof(arena));
     process_init(transfer);
     if (!setjmp(dispatch)) {

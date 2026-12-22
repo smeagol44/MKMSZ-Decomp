@@ -66,6 +66,13 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
             m->maps[i][j] = be16(resident(rom, 0x8009f988 + i*24 + j*2, 2));
     for (int i = 0; i < 8; i++)
         m->moves[i] = be32(resident(rom, 0x8009fb08 + (i+16)*4, 4));
+    if (kind == 0) {
+        const byte *actions = resident(rom, be32(resident(rom, 0x800a370c, 4)), 20);
+        if (!actions || be32(actions) != 4) return false;
+        for (int i = 0; i < 4; ++i) m->near_actions[i] = be32(actions + 4*(i+1));
+    }
+    m->xp_cap = be16(resident(rom, 0x800a63fc, 2));
+    m->xp_scale = be32(resident(rom, 0x8009f7c0 + 4*kind, 4));
     m->close_punch = *resident(rom, 0x800a1150 + kind, 1);
     for (int i = 0; i < 16; i++) {
         u32 address = be32(strikes + i*4);

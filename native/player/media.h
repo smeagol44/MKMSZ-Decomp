@@ -25,6 +25,7 @@ typedef struct FighterMedia {
     uint32_t size, model_offset;
     struct Temple *temple;
     Block walls[2];
+    int xp_scale, xp_cap;
     int floor_min, floor_max, standing_height;
     uint32_t *words;
     void *models;
@@ -33,7 +34,7 @@ typedef struct FighterMedia {
     uint16_t sweep_ticks;
     Locomotion forward, backward;
     uint16_t maps[6][12];
-    uint32_t moves[8];
+    uint32_t moves[8], near_actions[4];
     int strikes[16];
     Strike records[16];
     uint8_t close_punch;

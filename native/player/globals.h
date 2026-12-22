@@ -11,7 +11,11 @@ enum {
 };
 #define ANIMATION_PERIOD(c) ((c)->field6A6)
 #define FIELD6D4(c) ((c)->field6D4)
-static int stage_id;
+static int stage_id, field_8011200C, field_802C1BA4, field_8009F7C0[KIND+1];
+static short field_800A63FC[1];
+static short field_802E7DE8;
+typedef struct { u16 count; Process entry[5]; } Choices;
+static Choices near_actions;
 #define SAVED(c) ((c)->idle_saved)
 #define SCAN(c) ((c)->idle_scan)
 #define func_80028510 controller_find_masked
@@ -50,10 +54,12 @@ static struct { int f14; } field_80111FF0[1];
 
 typedef struct { u32 y, x; } ContactPointYX;
 enum {
+    PLAYER_EYE = 0x1000, ITEM_USE_EYE = 1,
     ACTION_HELD = 0x504, PLAYER_FORMULA = 0x2000, PLAYER_SHIELD = 0x4000,
     DAMAGE_HP_REMAINING = 0x4000, DAMAGE_HP_DEPLETED = 0x8000,
     STRIKE_INSET_X = 1, STRIKE_BYPASS_STANDING_BLOCK = 2
 };
+static u16 field_802C198A[6], field_80111C60[6], field_800A5FA0;
 static int D_8009F740, field_800C0938, field_8010BCE8;
 static u16 field_80111EA6;
 static byte field_800A1150[KIND+1];

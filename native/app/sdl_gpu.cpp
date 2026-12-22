@@ -281,6 +281,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
             ImGui::Text("Hits %u/%u   Blocks %u/%u",p.hits[0],p.hits[1],p.guards[0],p.guards[1]);
             ImGui::Text("Live %u   Released %u",p.processes,p.retirements);
             ImGui::Text("Handoffs %u",p.switches);
+            ImGui::Text("XP %u    Tier %u", p.xp, p.tier);
         } else ImGui::Text("Temple    %u quads", f.temple->count);
     }
     ImGui::TextColored(muted,"Trace  %08X", (unsigned)f.digest);
