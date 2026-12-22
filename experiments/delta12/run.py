@@ -16,6 +16,7 @@ holds the resident ROM image. Commit only results.json, which holds counts.
 """
 import argparse
 import hashlib
+import importlib.util
 import platform
 import json
 import os
@@ -26,11 +27,21 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(HERE / "frame"))
-sys.path.insert(0, str(HERE / "compare"))
-import census  # noqa: E402
-import fbdiff  # noqa: E402
-import fbimage  # noqa: E402
+
+
+def _load(name, path):
+    """Load a helper under a private name. Nothing is added to sys.path or
+    registered under a plain name, so importing this module cannot shadow
+    the repository's own tools (tools/census.py among them)."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+census = _load("delta12_run_census", HERE / "frame/census.py")
+fbdiff = _load("delta12_run_fbdiff", HERE / "compare/fbdiff.py")
+fbimage = _load("delta12_run_fbimage", HERE / "compare/fbimage.py")
 
 # Screen boxes of the four objects in framegen.c's scene, one pixel inside.
 BOXES = [("shaded", (12, 20, 128, 140)), ("ci8", (152, 20, 248, 120)),
@@ -99,8 +110,7 @@ def check_reference(info):
 
 def rom_digest(path):
     """The whole image must be the clean USA Rev. 0 cartridge the layout names."""
-    sys.path.insert(0, str(ROOT / "tools"))
-    from layout import SHA
+    SHA = _load("delta12_run_layout", ROOT / "tools/layout.py").SHA
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != SHA:
         raise SystemExit(f"{path} is not the clean USA Rev. 0 image (SHA-256 {digest})")
