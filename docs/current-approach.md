@@ -122,3 +122,12 @@ media-free path for CI. Prioritize observable behavior, direct instruction
 comparisons where possible and honest service boundaries. Preserve steady
 30 Hz simulation, independent presentation, unchanged matching inputs and
 private media. Console-like slowdown remains deferred.
+
+### Aurora III · interacting processes
+
+The owner confirmed Aurora II movement and high-rate presentation on
+Linux. Keep that solo regression alongside [two-fighter practice](campaigns/aurora/aurora3.md).
+The stock strike comparison starts from supplied actor states. Next
+reduce the host role in selecting those states, especially reaction
+entry, floor transitions and the enemy decision loop. The original
+N64 build and native readiness work retain separate acceptance tests.

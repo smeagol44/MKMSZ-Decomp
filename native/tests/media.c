@@ -26,6 +26,8 @@ int main(void)
     m.models = malloc(sizeof(model));
     CHECK(m.models);
     memcpy(m.models, model, sizeof(model));
+    m.size = sizeof(words);
+    m.model_offset = 0x14ac;
     m.words = words;
     for (int i = 0; i < 4; ++i) m.palette[i] = i * 9;
     uint32_t out[16];

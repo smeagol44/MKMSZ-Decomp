@@ -72,14 +72,31 @@ player_move_sweep player_move_roundhouse player_high_kick player_low_kick
 player_crouch_punch player_crouch_high_kick player_crouch_low_kick player_uppercut
 player_sweep player_roundhouse player_process
 actor_top_fixed actor_reduce_block_push actor_resolve_block_contact
+actor_face_opponent func_80008590 animation_play_primary player_punch_combo player_kick_combo
+actor_left_pixels actor_right_pixels actor_top_pixels actor_bottom_pixels contact_inset_horizontal
+player_floor_test linked_block_input_test strike_test_action_block strike_test_input_block
+controller_apply_damage func_8002BA04
+award_scaled_experience evaluate_power_tier actor_install_reaction history_push_attack func_80053520 func_80053674
+random_uniform controller_other_player_action func_800343E8 func_8000B898
+enemy_floor_ahead enemy_stop_motion enemy_advance_until_near enemy_turn_to_player
+enemy_turn_then_end enemy_run_random_action enemy_end_action
+func_80006A84 func_80006EBC func_80006E88 func_80006B7C func_80007140 func_80007610
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
+files['special'] = SRC / 'multi_scope/special.c'
+files['stubs'] = SRC / 'multi_scope/stubs.c'
 SCENE = """
 copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
 emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
 transform_install_rotation transform_install_translation scene_project_vertices
 """.split()
-paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE}
+POOL = """
+controller_pool_init controller_clone_alloc controller_remove func_80028834
+controller_dispatch controller_wait install_action fill_bytes_signed_count
+actor_alloc actor_list_insert actor_list_remove
+palette_cache_reset palette_upload palette_new palette_free palette_acquire palette_release
+""".split()
+paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE + POOL}
 units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
 
 
@@ -106,6 +123,37 @@ def project(name):
     # Scratch words that temporarily contain streams must survive x64.
     body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
     body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    if name == 'award_scaled_experience':
+        body = changed(body, 'TARGET_AT(int, controller_clone_alloc(0x100, show_new_power), 0x680) = new_tier;',
+                       'pose.tier = new_tier;')
+    if name == 'actor_install_reaction':
+        body = changed(body, 'int value', 'Process value')
+        body = changed(body, 'func_80032CD4(c, value, value)', 'process_install(c, value)')
+    if name == 'enemy_floor_ahead':
+        # The only admitted floor was validated and decoded in temple.c.
+        body = changed(body, 'u32 table = (u32)scene_floors;\n    int index = c->field6D2;\n    '
+                       'u32 floor = index * 0xB8 + table;\n    u32 base = *(u32 *)floor;\n    ',
+                       'int base;\n    ')
+        body = changed(body, 'base + *(short *)(floor + 0x10) + (u32)offset',
+                       'media->floor_min + offset')
+        body = changed(body, before(name, '        u32 last =', '        crossed = (int)base'),
+                       '        base = media->floor_max - offset;\n')
+    if name == 'enemy_advance_until_near':
+        body = changed(body, 'saved_entry = (Process)enemy_advance_until_near',
+                       'saved_advance = enemy_advance_until_near')
+    if name == 'enemy_run_random_action':
+        body = changed(body, 'u16 *table', 'const Choices *table')
+        body = changed(body, '((void (**)(void))table)[random_uniform(table[1])',
+                       'table->entry[random_uniform(table->count)')
+    if name == 'func_80006A84':
+        # enemy_end_action transfers away permanently on our admitted path.
+        body = changed(body, '    u32 value = field_800A405C[g_current_controller->actor->field78];\n', '')
+        body = changed(body, before(name, '    if ((u16)func_80008740', '\n}'),
+                       '    unsupported("roundhouse returned");')
+    if name == 'func_8002BA04':
+        body = changed(body, 'func_8002BA04(', 'checked_strike(')
+    if name == 'player_punch_combo':
+        body = changed(body, 'is_zero(D_802909E6)', '(!D_802909E6)')
     if name == 'actor_reduce_block_push':
         body = changed(body, '*(int *)((byte *)a + 0x58)', 'a->saved_velocity_x')
     if name == 'actor_resolve_block_contact':
@@ -137,6 +185,7 @@ def project(name):
         body = changed(body, 'frame = (Frame *)*entry;\n    frame = (Frame *)((u32)frame + (u32)a->base);',
                        'Frame native;\n    unpack_descriptor(&native, a, *entry);\n    frame = &native;')
         body = changed(body, '((int *)frame)[-1]', '((u32 *)a->base)[*entry / 4 - 1]')
+        body = changed(body, 'actor_palette_table[(short)a->palette].active', 'palette_active(a->palette)')
     if name == 'fighter_loop_idle':
         body = changed(body, '*(u32 * volatile *)&c->args[5]', 'SCAN(c)')
         body = changed(body, '(u32 *)p[2]', '(u32 *)(c->actor->base + p[2])')
@@ -171,8 +220,9 @@ def project(name):
     # The comparisons and the ordinary player tails remain in the recovered C.
     if name == 'func_80032D28':
         body = changed(body, '    Controller *child;\n', '')
-        body = changed(body, before(name, '            controller_remove_masked', '\n        }\n        g_current_controller->field6CC'),
-                       '            unsupported("enemy reward");')
+        body = changed(body, '            controller_remove_masked(0x4E, 0xFFFF);', '')
+        body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->field6CC'),
+                       '            pose.chain = c->field6CC;')
     if name == 'player_uppercut':
         body = changed(body, '    Controller *controller;\n', '')
         body = changed(body, before(name, '        controller = field_802909E0;', '\n    }\n    g_current_controller->field6C2'),
@@ -197,6 +247,8 @@ for i, (name, body) in enumerate(bodies.items()):
 write('resident.inc', '\n\n'.join(out) + '\n')
 write('symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in NAMES))
 write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[NAMES.index('player_high_kick'):NAMES.index('player_process')]))
+write('choices.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n'
+                              for n in NAMES[NAMES.index('func_80006A84'):NAMES.index('func_80007140')]))
 (OUT/'sources.txt').write_text('\n'.join(str(p) for p in sorted(units)), encoding='utf-8')
 
 # Temple uses its own short-lived scratch allocations and one projection
@@ -220,3 +272,30 @@ for i, name in enumerate(SCENE):
     scene.append(b.replace('{', '{\n    ++scene_calls[' + str(i) + '];', 1))
 write('temple.inc', '\n'.join(scene))
 write('temple_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in SCENE))
+
+# The source pointer is native width in the cache. Handle/selector layout
+# and constants stay shared with the target.
+palette = source('palette_slots.h')
+write('palette_types.inc', palette[palette.index('enum {'):palette.index('typedef char check_palette_cache')])
+
+# The host has its own stacks. Keep the pool, wait counter, list and dispatch
+# decisions, replacing only context operations and the o32 stack addresses.
+pool = [before('controller_dispatch', 'enum {\n    SCHEDULER_RESTRICTED_MODE', '/* Reload the cursor')]
+for i, name in enumerate(POOL):
+    b = project(name)
+    if name == 'controller_pool_init':
+        b = changed(b, 'context_save(scheduler_context);', '')
+    if name == 'controller_clone_alloc':
+        b = changed(b, 'child->saved = child->sp = (byte *)child + 0x628;', 'child->fresh = true;')
+    if name == 'install_action':
+        b = changed(b, 'p->saved = p->sp = (byte *)p + 0x620;', 'p->fresh = true;')
+        b = changed(b, 'void install_action(', 'void process_install(')
+    if name == 'controller_dispatch':
+        b = changed(b, 'func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);',
+                    'dispatch_to(g_current_controller, false);', 2)
+    if name == 'controller_wait':
+        b = changed(b, 'void controller_wait(', 'void process_wait(')
+        b = changed(b, 'func_8007CAF8(scheduler_context, &c->entry);', 'dispatch_to(c, true);')
+    pool.append(b.replace('{', '{\n    ++pool_calls[' + str(i) + '];', 1))
+write('process.inc', '\n'.join(pool))
+write('process_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in POOL))

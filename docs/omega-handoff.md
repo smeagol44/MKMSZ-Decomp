@@ -56,14 +56,14 @@ binding, replace `do { } while (0)` in macros with braces. Keep captures of
 incoming state even when the bytes match without them. Floors flagged 0x77 pass a step at
 +B4 to the unmatched contact routine 80025ED4.
 
-### Aurora II · native checkpoint
+### Aurora III · native checkpoint
 
-[Temple practice](campaigns/aurora/aurora2.md) projects 80028F3C and
-resident callees into the [CMake build](../native/README.md).
-Use `--rom "$ROM" --verify` (930 ticks, f33831c0) and compare stock
-instructions before changing waits or movement. Floor, target, audio
-and scheduling services remain bounded. Preserve the separate Night
-Signal replay (a7755c63) and [device checks](../native/RUN.md).
+[Temple encounter](campaigns/aurora/aurora3.md) dispatches two fighters
+with recovered approach, contact helpers, damage and palette lifetimes.
+Keep owner-tested solo f33831c0, duel 6d82f43a and Night Signal a7755c63.
+Run [both instruction comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
+Next verify full reactions, active floor and timing on [devices](../native/RUN.md).
+Flat contact samples grant no matching credit.
 
 ### Omega XIV · strike contact
 
