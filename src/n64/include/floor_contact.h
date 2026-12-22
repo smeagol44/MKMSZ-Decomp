@@ -4,13 +4,17 @@
 #include "floor_search.h"
 
 /* The contact view of one scene floor, 0xB8 bytes. Points run from the
- * left end to the right end as signed offsets from x and y. The largest
- * stored count is not established, so sixteen is what fits before +90. */
+ * left end to the right end as signed offsets from x and y.
+ *
+ * All 325 stock floors store two to four points, and the entry after the
+ * last one is zero. The search reads that entry when no point lies to the
+ * right of the actor, so five entries bound every access. No recognized
+ * code changes the count or the points. tools/floor_records.py checks this. */
 typedef struct {
     int x, y, z;
     int point_count;
-    FloorPoint points[16];
-    byte pad90[4];
+    FloorPoint points[5];
+    byte pad38[0x5C];
     u32 flags;
     int field98;
     byte pad9C[0x10];

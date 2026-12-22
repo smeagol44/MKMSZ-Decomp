@@ -207,9 +207,64 @@ different. The match needs no register binding. Four forms closed it:
   height pair, then the step and speed.
 * **Name the comparison before the second test**: `far = depth + 16 < ABS(…)`.
 
-The [source](../../../src/n64/resident/combat/floor_contact.c) keeps two
-original oddities. One path copies a stack word that may be unwritten, and
-nothing reads the copy. A search past the last point uses the entry after it.
+The [source](../../../src/n64/resident/combat/floor_contact.c) keeps three
+original oddities. Exact bytes do not explain them, so each was checked on
+its own.
+
+### The entry after the last point
+
+The height search ends at the count when no point lies to the right of the
+actor, and stock then reads the entry there. This happens at the exact right
+end, in the 32 pixel grab margin, and for carried or hanging actors, which
+skip the horizontal limits.
+
+[`floor_records.py`](../../../tools/floor_records.py) reads all twelve
+collision files that stage code loads:
+
+| Fact | Result |
+|---|---|
+| Floors | 325 |
+| Stored points | 2 on 319 floors, 3 on five, 4 on one |
+| Entry after the last point | Offsets of zero on every floor, so the height is the floor's own |
+| Recognized stores to a floor record | 96, at +00, +04, +08, +94 and +B4. None reaches the count at +0C or the points |
+
+Five entries therefore bound every access, and `ContactFloor` declares five.
+None of them lies in the unexplained part of the record. The store search
+follows registers, stack slots and arguments from the table pointer
+800C2568. It does not follow a pointer kept in other memory, or a DMA.
+
+### Two stale stack reads
+
+* **The copy at 800265E0.** The standing path copies `delta.x` to `dir.x`,
+  and `delta` is unwritten unless a pull ran first. 111 instructions can
+  follow the copy. None of them loads the word, calls a function or forms a
+  stack address, so nothing can observe it.
+* **A pull toward the exact center.** The vector routine leaves its output
+  unwritten for a zero vector. Stock then multiplies the stale direction by a
+  distance of zero.
+
+### Comparison with stock
+
+`python3 tools/run_trace.py floor_contact "$ROM"` runs 4,131 synthetic cases
+on seven stock floors with two, three and four points, and on copies of four of
+them whose next entry is not zero. They cover both ends, one pixel either
+side, the grab margin and far outside, for free, carried and hanging actors.
+
+| Check | Result |
+|---|---|
+| Stock with two different stack fills | Same result, records and calls. The fill reaches the copy in 650 cases |
+| Reads of the entry after the last point | 253 free, 165 carried, 110 hanging. None goes further |
+| Production C as a 32-bit host program with array bounds checks | 4,131 of 4,131 agree, with zeroed and with patterned automatic storage |
+| Control with four declared entries | The bounds check stops the program |
+| Stock instructions executed | 782 of 807 |
+
+The cases show what the routine does with these inputs. They do not show
+which inputs occur in play.
+
+**Limit for a native build.** This source is a matching representation. A
+native version should drop the copy at 800265E0, give the direction a value
+before the pull, and use the floor's own height when no point lies to the
+right. It should not carry over the 0xB8-byte layout.
 
 ## What this does not show
 
@@ -229,6 +284,7 @@ nothing reads the copy. A search past the last point uses the entry after it.
 | `make n64-check` against the `129359c` report | All three ROMs have SHA-256 `9c18254a…ffc6`. 2,277 of 2,277 match. All 2,276 earlier rows are unchanged |
 | `fight_reference --check` | All four tables reproduce |
 | Unit tests, one process per file | 538 run, 537 pass, 1 skipped because MinGW is not installed here |
+| `floor_records.py`, `floor_contact` | As described under [floor contact](#floor-contact-80025ed4) |
 | `make quality` | 99 signature groups and 59 object groups, as before |
 | `prism_report.py` | Six rows change their name or subsystem. No class changes |
 | Native tests without the SDL application | 7 of 7 pass. No file under `native/` changed |

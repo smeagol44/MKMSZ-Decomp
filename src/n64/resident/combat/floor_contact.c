@@ -119,8 +119,10 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
     } else if (~e != index)
         return 0;
 search:
-    /* Past the last point the loop leaves i equal to the count, and stock
-     * reads the entry there. */
+    /* With no point to the right, i ends at the count and stock reads the
+     * entry there: at the exact right end, in the grab margin, and for a
+     * carried or hanging actor. Every stock floor holds zero there, so y is
+     * the floor's own height. */
     for (i = 0; i < f->point_count; i++) {
         if (pos.x < f->x + f->points[i].dx)
             break;
@@ -156,7 +158,8 @@ search:
         if (FLOOR_RIGHT(f) < pos.x)
             return 0;
         /* delta may be unwritten here, so stock can copy a stale stack
-         * word. Nothing reads dir afterwards. */
+         * word. No later instruction reads the copy. It is kept only to
+         * match the N64 code: a native version should drop it. */
         dir.x = delta.x;
         dir.y = 0;
         dir.z = 0;
