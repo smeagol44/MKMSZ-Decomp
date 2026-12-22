@@ -53,6 +53,10 @@ tests bounded host contracts. Seek independent timing and ownership
 evidence before recommending shared code or a native target. These
 investigations leave the next campaign to the owner.
 
+For audio, start with [Echo I](campaigns/echo/echo1.md). Sagat’s synthetic
+timing experiments and the private SN64 header check inform future work.
+Physical latency and format details remain open. No new assignment for Sagat.
+
 ## Campaign execution and review logistics
 
 The owner has experienced significant friction from campaigns producing many separate or stacked PRs, each requiring review, rebase, renewed CI and another review. Reducing that manual overhead is an outstanding process priority.

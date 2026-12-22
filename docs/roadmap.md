@@ -33,6 +33,9 @@ priorities further down stay open and keep their rules.
    Retain stable 30 Hz, independent presentation and the existing licenses.
    Optional slowdown, RmlUi and PS1 integration remain deferred.
 
+For future audio work, see [Echo I](campaigns/echo/echo1.md) for the offline
+latency sweep, WESS evidence and stereo device checks still needed.
+
 ### Native readiness after Delta VIII
 
 The [Delta VIII proposals](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria)
