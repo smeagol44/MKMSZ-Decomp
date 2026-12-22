@@ -193,7 +193,7 @@ short reading.
    camera requests.
 
 `python3 tools/constraint_sweep.py ROM` applies the first two mechanically. On
-this tree @@ constraints are removable, and 16 units can
+this tree 88 of 335 constraints are removable, and 16 units can
 lose all of theirs. Those units were left alone. Each removal needs a review of
 the state it documents.
 
