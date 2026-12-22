@@ -15,7 +15,9 @@ struct Renderer {
     const char *mode;
     SDL_GPUTexture *actor, *scenery;
     SDL_GPUTransferBuffer *upload;
-    Uint32 image;
+    SDL_GPUTexture *foe;
+    SDL_GPUTransferBuffer *foe_upload;
+    Uint32 image, foe_image;
 };
 
 void gpu_close(Renderer *r)
@@ -23,6 +25,8 @@ void gpu_close(Renderer *r)
     if (!r) return;
     if (r->device) SDL_WaitForGPUIdle(r->device);
     if (r->scenery) SDL_ReleaseGPUTexture(r->device, r->scenery);
+    if (r->foe) SDL_ReleaseGPUTexture(r->device, r->foe);
+    if (r->foe_upload) SDL_ReleaseGPUTransferBuffer(r->device, r->foe_upload);
     if (r->actor) SDL_ReleaseGPUTexture(r->device, r->actor);
     if (r->upload) SDL_ReleaseGPUTransferBuffer(r->device, r->upload);
     if (r->backend) ImGui_ImplSDLGPU3_Shutdown();
@@ -147,6 +151,12 @@ static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f
         if (!ok) return false;
     }
     const PlayerPose &p = *f.player;
+    const auto &o = p.opponent;
+    if (p.round && r.foe_image != o.image) {
+        if (!upload_texture(r, cmd, r.foe, r.foe_upload, f.opponent_pixels, MAX_SIDE, o.width, o.height))
+            return false;
+        r.foe_image = o.image;
+    }
     if (r.image == p.image) return true;
     if (!upload_texture(r, cmd, r.actor, r.upload, f.pixels, MAX_SIDE, p.width, p.height)) return false;
     r.image = p.image;
@@ -176,13 +186,58 @@ static void practice(Painter &canvas, const Renderer &r, const Frame &f)
                                {(v.u+.5f)/ATLAS_SIDE,(v.v+.5f)/ATLAS_SIDE},v.tint);
     }
     list->PopTexture();
-    list->AddEllipseFilled(xy(x,foot),{76*canvas.scale,8*canvas.scale},IM_COL32(0,0,0,124));
-    float left = x - unit*p.dx;
-    float top = y - unit*(116+p.dy);
-    float u = float(p.width)/MAX_SIDE, v = float(p.height)/MAX_SIDE;
-    list->AddImage((ImTextureID)(intptr_t)r.actor, xy(left,top), xy(left+unit*p.width,top+unit*p.height),
-                   {p.flipped ? u : 0, p.vertical ? v : 0}, {p.flipped ? 0 : u, p.vertical ? 0 : v});
+    auto fighter = [&](const auto &pose, SDL_GPUTexture *texture, float cx, float cy) {
+        list->AddEllipseFilled(xy(cx,foot),{76*canvas.scale,8*canvas.scale},IM_COL32(0,0,0,124));
+        float left = cx - unit*pose.dx, top = cy - unit*(116+pose.dy);
+        float u = float(pose.width)/MAX_SIDE, v = float(pose.height)/MAX_SIDE;
+        list->AddImage((ImTextureID)(intptr_t)texture, xy(left,top),
+                       xy(left+unit*pose.width,top+unit*pose.height),
+                       {pose.flipped ? u : 0, pose.vertical ? v : 0},
+                       {pose.flipped ? 0 : u, pose.vertical ? 0 : v});
+    };
+    float foe = 640 + float(f.foe_x - f.temple->camera_x) * unit / 2;
+    if (p.round) fighter(p.opponent, r.foe, foe, foot + float(f.foe_y) * unit / 2);
+    fighter(p, r.actor, x, y);
     list->AddCallback(io.DrawCallback_SetSamplerLinear, nullptr);
+    if (!p.round) return;
+
+    // Keep the fight readable with the development overlay hidden.
+    auto label = [&](float center, float baseline, float height, ImU32 color, const std::string &text) {
+        float pixels = height*canvas.scale;
+        auto font = ImGui::GetFont();
+        float half = font->CalcTextSizeA(pixels, 10000, 0, text.c_str()).x*.5f;
+        auto at = xy(center,baseline);
+        list->AddText(font, pixels, {at.x-half,at.y}, color, text.c_str());
+    };
+    const auto white = IM_COL32(239,243,247,255);
+    const auto panel = IM_COL32(7,13,21,223);
+    list->AddRectFilled(xy(292,21),xy(988,100),panel,8*canvas.scale);
+    for (int i = 0; i < 2; ++i) {
+        float start = i ? 700 : 580, span = i ? 268 : -268;
+        auto tint = i ? IM_COL32(255,174,92,255) : IM_COL32(99,217,255,255);
+        auto bar = [&](float end, ImU32 color) {
+            list->AddRectFilled(xy(std::min(start,end),64),xy(std::max(start,end),79),color);
+        };
+        bar(start+span, IM_COL32(58,64,76,255));
+        if (p.hp[i]) bar(start+span*p.hp[i]/ROUND_HP, p.impact[i]>5 ? white : tint);
+        for (int j = 1; j < 10; ++j) {
+            float at = start+span*j/10;
+            list->AddLine(xy(at,75),xy(at,79),panel);
+        }
+        label(start+span*.5f,33,20,tint, (i ? "OPPONENT   " : "SUB-ZERO   ") + std::to_string(p.hp[i]));
+        label(start+span*.5f,82,14,white, "WINS  " + std::to_string(p.wins[i]));
+        if (p.impact[i]) {
+            float at = i ? foe : x;
+            auto flash = p.guarded[i] ? IM_COL32(141,240,255,255) : IM_COL32(255,226,147,255);
+            label(at, 248+2*p.impact[i], 21, flash, p.guarded[i] ? "BLOCK" : "HIT");
+        }
+    }
+    label(640,34,15,white,"ROUND");
+    label(640,52,32,white,std::to_string(p.round));
+    if (p.round_delay) {
+        list->AddRectFilled(xy(510,152),xy(770,201),panel,6*canvas.scale);
+        label(640,163,24,white,p.hp[0] ? "ROUND WON" : "ROUND LOST");
+    }
 }
 
 void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
@@ -197,9 +252,11 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0);
     const auto flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
-    ImGui::SetNextWindowPos({16,16});
+    bool duel = f.player && f.player->round;
+    float top = duel && size.x < 1150 ? 106 : 16;
+    ImGui::SetNextWindowPos({16,top});
     ImGui::Begin("Timing", nullptr, flags);
-    ImGui::TextColored(mint,"%s", f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
+    ImGui::TextColored(mint,"%s", duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
     ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
@@ -207,7 +264,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::TextColored(muted,"Peak %5.2f ms   Cap %s", f.peak_ms, f.cap ? std::to_string(f.cap).c_str() : "off");
     ImGui::Text("%s  /  %s", SDL_GetGPUDeviceDriver(r.device), r.mode);
     ImGui::End();
-    ImGui::SetNextWindowPos({size.x-16,16}, ImGuiCond_Always, {1,0});
+    ImGui::SetNextWindowPos({size.x-16,top}, ImGuiCond_Always, {1,0});
     ImGui::Begin("State", nullptr, flags);
     ImGui::TextColored(mint,"30 Hz   /   tick %llu", (unsigned long long)f.view.tick);
     ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
@@ -219,7 +276,12 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
         ImGui::Text("Stream 87 + %05X", p.cursor);
         ImGui::Text("X %6.1f   Y %6.1f", f.view.x, f.view.y);
         ImGui::Text("Strikes %u   Wall %u", p.hits_tested, p.contacts);
-        ImGui::Text("Temple    %u quads", f.temple->count);
+        if (duel) {
+            ImGui::TextColored(mint,"Opponent %03X   Wait %u",p.opponent.action,p.opponent.wait);
+            ImGui::Text("Hits %u/%u   Blocks %u/%u",p.hits[0],p.hits[1],p.guards[0],p.guards[1]);
+            ImGui::Text("Live %u   Released %u",p.processes,p.retirements);
+            ImGui::Text("Handoffs %u",p.switches);
+        } else ImGui::Text("Temple    %u quads", f.temple->count);
     }
     ImGui::TextColored(muted,"Trace  %08X", (unsigned)f.digest);
     ImGui::End();

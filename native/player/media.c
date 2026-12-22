@@ -51,7 +51,12 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
         return false;
     }
     for (u32 i = 0; i < size/4; i++) m->words[i] = be32(file + i*4);
-    for (int i = 0; i < 64; i++) m->palette[i] = color(be16(file + palette + 4 + i*2));
+    /* File 88 has varying control bits. Use a host color key for that
+     * bank only, preserving the player bank's original alpha path. */
+    for (int i = 0; i < 64; i++) {
+        m->palette[i] = color(be16(file + palette + 4 + i*2));
+        if (!kind && i) m->palette[i] |= 0xff000000u;
+    }
     m->idle_rate = *resident(rom, 0x8009f84c + kind, 1);
     m->sweep_ticks = be16(resident(rom, 0x8009fb8c + 2*kind, 2));
     m->forward = locomotion(resident(rom, 0x8009f86c + 4*kind, 4));

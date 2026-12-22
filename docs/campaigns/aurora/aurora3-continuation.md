@@ -28,3 +28,12 @@ ROM banks. Solo differential still green. This checkpoint exposes the
 engine through the SDL mailbox. Next draw the second snapshot, test a
 two-sided route, stress cancellation/reuse and record final receipts.
 Flat spans, sparring choices and reactions are host policies.
+
+## Checkpoint 3
+
+Live ROM launches now show both fighters, camera tracking, health, guards
+and round outcomes. Keep --solo for the old lane. Verified visually on
+offscreen Vulkan and completed the 60-cap replay (4223b766 at this
+checkpoint). File 88 needs a separate zero-index transparency policy.
+Full stock intake and Clang ASan/UBSan encounter passed. Next exercise
+the kind-0 action table, add media-free CI, finish releases and evidence.
