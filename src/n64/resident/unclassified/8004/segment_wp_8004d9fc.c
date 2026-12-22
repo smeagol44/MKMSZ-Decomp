@@ -4,7 +4,7 @@ extern short field_802E7E04[];
 extern short field_800C11D0[];
 extern short field_800C1240[];
 extern short field_800C11EE[];
-void func_8004D9FC(void)
+void combo_clear_presses(void)
 {
     g_current_controller->arg0 = player_actor != g_current_controller->actor;
     field_802E8294[g_current_controller->arg0] = 0;

@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-void func_80044B34(int dx, int dy)
+void actor_step_with_partner(int dx, int dy)
 {
     Controller *saved;
     Actor *partner;

@@ -5,12 +5,12 @@ extern void animation_rate_advance(void);
 extern int actor_outside_padded_view(Actor *a);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void func_8004CE6C(int);
-extern int func_8004CF3C(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 extern signed char func_80064FA4(void);
 extern void wess_queue_tag_update(int value, void *record);
 extern byte field_802C1B88[];
 
-int func_8004CC50(Actor *actor, u16 arg)
+int projectile_run_flight(Actor *actor, u16 arg)
 {
     int n = 0x40;
     u16 r;
@@ -28,7 +28,7 @@ int func_8004CC50(Actor *actor, u16 arg)
         if (g_current_controller->field680)
             ((Process)g_current_controller->field680)();
         func_8004CE6C(arg);
-        r = func_8004CF3C(actor, arg);
+        r = strike_test_contact_by_index(actor, arg);
         set_actor_channels(g_current_controller->actor, n * 2);
     } while (r == 0x4000);
     return r;

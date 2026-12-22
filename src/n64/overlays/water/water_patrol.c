@@ -7,7 +7,7 @@ extern void animation_start_primary(short);
 extern byte field_8009F988[];
 extern int field_802C0FF0;
 extern int random_uniform(unsigned int);
-extern int func_80034B6C(Actor *, int *);
+extern int trigger_contains_actor(Actor *, int *);
 extern void func_800510D8(void);
 extern void func_80064C18(int, int, int);
 extern signed char func_80065200(int);
@@ -86,11 +86,11 @@ void water_patrol_contact_hazard(void)
         /* Player takes precedence. Only a successful type-two lookup
          * can set bit 1 and reach the second reaction below. */
         contact = 0;
-        if (func_80034B6C(player_actor, (int *)&scene_trigger[id]) && !player_delay) {
+        if (trigger_contains_actor(player_actor, (int *)&scene_trigger[id]) && !player_delay) {
             contact |= 1;
         } else {
             other = controller_find_masked(2, 0xFFFF);
-            if (other && func_80034B6C(other->actor, (int *)&scene_trigger[id]) && !other_delay)
+            if (other && trigger_contains_actor(other->actor, (int *)&scene_trigger[id]) && !other_delay)
                 contact |= 2;
         }
 
@@ -159,7 +159,7 @@ void water_patrol_contact_hazard(void)
             other_delay = 60;
         }
         controller_wait(2);
-        if (func_80034B6C(player_actor, (int *)&scene_trigger[test]) && (phase & 1))
+        if (trigger_contains_actor(player_actor, (int *)&scene_trigger[test]) && (phase & 1))
             animation_advance((byte *)SELF);
         phase++;
     }

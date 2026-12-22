@@ -6,8 +6,8 @@
 extern void actor_prioritize_current_draw(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void texture_release(int);
-extern int func_80035088(Actor *, int);
-extern int func_8004CF3C(Actor *, int);
+extern int actor_left_view(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
 extern u16 field_802ECD88;
 
 extern short field_80111F98;
@@ -19,11 +19,11 @@ extern int func_8002BA04(int, int);
 extern void animation_play_primary(u16, short);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void model_launch_short_ice_quads(void), func_80060A3C(void);
-extern void func_8004B524(void);
-extern void func_8004B584(int, int, int, int);
-extern void func_8004B82C(void), func_8004BB64(void);
+extern void special_ice_finish(void);
+extern void special_ice_point_blank(int, int, int, int);
+extern void func_8004B82C(void), special_ice_impact_process(void);
 extern void launch_staged_projectile(Process);
-extern void func_8004D1BC(int, int, int, Actor *);
+extern void action_begin_by_mode(int, int, int, Actor *);
 extern void wess_stop_sequence(int);
 extern int wess_tag_status(int);
 
@@ -54,7 +54,7 @@ extern void player_set_horizontal_velocity(byte *, int);
     if (!(tick & 7))                                                        \
         func_80064D08(0x182, 3, 0, func_80064FA4());                        \
     if (hit == 0x4000)                                                      \
-        hit = func_8004CF3C(g_current_controller->actor, test) & 0xFFFF;    \
+        hit = strike_test_contact_by_index(g_current_controller->actor, test) & 0xFFFF;    \
     if (hit == 0x8000) {                                                    \
         if (field_802ECD88 == 1)                                            \
             goto bounce;                                                    \
@@ -69,7 +69,7 @@ extern void player_set_horizontal_velocity(byte *, int);
  * leaves 0x4000; 0x8000 snaps next to the player and either calls
  * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
  * Ends with field680 = 1 and resource release. */
-void func_800413DC(void)
+void enemy_spear_process(void)
 {
     int texture;
     Actor *self = g_current_controller->actor;
@@ -108,7 +108,7 @@ void func_800413DC(void)
             hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][sel], 0);
         if (hit == 0x8000)
             goto landed;
-    } while (!func_80035088(g_current_controller->actor, 0x2BC));
+    } while (!actor_left_view(g_current_controller->actor, 0x2BC));
     goto done;
 landed:
     actor_clear_motion(g_current_controller->actor);
@@ -158,8 +158,8 @@ done:
 
 /* Observed: spawns an effect actor (spawn_effect_from_actor, texture slot returned via
  * pointer), then runs five timed movement phases (7, 20, 20, 20 frames, then
- * until func_80035088(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
- * Every 8th frame plays cue 0x182; func_8004CF3C is polled until it reports
+ * until actor_left_view(actor, 0xA0) is non-zero) mirrored by args[1] == 0x10.
+ * Every 8th frame plays cue 0x182; strike_test_contact_by_index is polled until it reports
  * something other than 0x4000, and 0x8000 ends the flight: field_802ECD88 == 1
  * gives a 40-frame bounce, otherwise cue 0x185 and a 40-frame fall.  The 0x8000
  * test sits in every loop (GCC cross-jumps them; the constant 1 is reloaded per
@@ -261,7 +261,7 @@ void func_80041E54(void)
         animation_advance((byte *)g_current_controller->actor);
         g_current_controller->actor->field14 += dx;
         controller_wait(1);
-    } while (!func_80035088(g_current_controller->actor, 0xA0));
+    } while (!actor_left_view(g_current_controller->actor, 0xA0));
     goto done;
 bounce:
     animation_select_stream(1, 1);
@@ -294,7 +294,7 @@ done:
  * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
  * others reset to 0) sets offsets, spawns func_80060A3C and model_launch_short_ice_quads
  * clones at the computed position, sets up the field648 actor, and runs a
- * fixed animation/wait sequence before func_8004B524.  The 0x688 store must
+ * fixed animation/wait sequence before special_ice_finish.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
  * launch_staged_projectile process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
 void func_8004AB84(void)
@@ -322,9 +322,9 @@ void func_8004AB84(void)
         g_current_controller->field656 -= 0x20;
     }
     if (field_80111F98 == 2)
-        func_8004D1BC(1, 0x22, 0, self);
+        action_begin_by_mode(1, 0x22, 0, self);
     else
-        func_8004D1BC(1, 0x1A, 0, self);
+        action_begin_by_mode(1, 0x1A, 0, self);
     field_800BF308 = 1;
     switch (field_80111F98) {
     case 1:
@@ -410,7 +410,7 @@ void func_8004AB84(void)
     }
     actor_apply_local_displacement((byte *)g_current_controller->field648, dx, dy);
     if (field_80111F98 == 0) {
-        func_8004B584(7, 0x12, -0x48, 0x2D);
+        special_ice_point_blank(7, 0x12, -0x48, 0x2D);
     } else {
         saved_actor = g_current_controller->actor;
         g_current_controller->actor = (Actor *)g_current_controller->args[6];
@@ -421,7 +421,7 @@ void func_8004AB84(void)
         g_current_controller->actor->tag = 0x700;
         state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
         if (state == 0x8000)
-            launch_staged_projectile(func_8004BB64);
+            launch_staged_projectile(special_ice_impact_process);
         else
             launch_staged_projectile(func_8004B82C);
         g_current_controller->actor->tag = 0;
@@ -441,5 +441,5 @@ void func_8004AB84(void)
     controller_wait(5);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5);
-    func_8004B524();
+    special_ice_finish();
 }

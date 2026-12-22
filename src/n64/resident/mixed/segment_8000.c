@@ -16,19 +16,19 @@ extern int func_80008740(void);
 extern void enemy_poll_until_no(int, int (*)());
 extern void enemy_poll_until_yes(int, Process);
 extern void func_80009B84();
-extern void func_80033E48(void);
-extern void func_80033CC8(void);
-extern void func_80033914(int);
+extern void player_somersault_punch(void);
+extern void player_somersault_kick(void);
+extern void player_vertical_jump_attack(int);
 extern void func_80006A84(void);
 extern void func_80007F0C(void);
 extern void func_80006B7C(void);
 extern void enemy_restart_if_strike_connects(int, Process);
 extern void func_80007A4C(int);
-extern void func_80032810(void);
+extern void fighter_enter_block(void);
 extern void func_80007AAC(int);
 extern int func_800343E8(void);
 extern int decision_invert(int (*)());
-extern void func_8004AA4C(int);
+extern void special_transfer(int);
 extern void func_80005430(void);
 extern void func_800080A4(void);
 extern int func_8000A3E8();
@@ -41,9 +41,9 @@ extern u32 field_8009A7F0;
 extern void func_8000AFA8(Controller *);
 extern u32 field_8009A824;
 extern u32 field_802C0CE8;
-extern void func_8003E2B4(void);
+extern void enemy_play_vanish(void);
 extern u32 field_8009A640;
-extern void func_8003FA08(Actor *);
+extern void enemy_launch_raised_projectile(Actor *);
 extern void func_802F5A98(void);
 extern void func_802F4BF8(void);
 extern void func_800469B0(int);
@@ -119,7 +119,7 @@ void func_80006110(void)
         var_v0 = temp_v1 - temp_a0;
     }
     if (var_v0 < 0x74) {
-        func_80033E48();
+        player_somersault_punch();
         enemy_end_action();
     }
 }
@@ -138,7 +138,7 @@ void func_80006178(void)
         var_v0 = temp_v1 - temp_a0;
     }
     if (var_v0 < 0xA1) {
-        func_80033CC8();
+        player_somersault_kick();
         enemy_end_action();
     }
 }
@@ -159,7 +159,7 @@ void func_80006934(void)
         }
     } else if ((temp_v1 - temp_a0) < 0x12C) {
 block_4:
-        func_80033CC8();
+        player_somersault_kick();
         enemy_end_action();
     }
 }
@@ -178,7 +178,7 @@ void func_80006A24(void)
         var_v0 = temp_v1 - temp_a0;
     }
     if (var_v0 < 0x173) {
-        func_80033914(1);
+        player_vertical_jump_attack(1);
     }
 }
 
@@ -208,8 +208,8 @@ void func_800082B4(void)
         func_80007A4C(0x80);
         enemy_end_action();
     }
-    func_80031EF0(g_current_controller->actor);
-    func_80032810();
+    actor_face_opponent(g_current_controller->actor);
+    fighter_enter_block();
     func_80007AAC(0x100);
     enemy_end_action();
 }
@@ -217,7 +217,7 @@ void func_800082B4(void)
 void func_80008320(void)
 {
     actor_clear_motion(g_current_controller->actor);
-    func_80031EF0(g_current_controller->actor);
+    actor_face_opponent(g_current_controller->actor);
     animation_select_stream(0U, 6);
     g_current_controller->action = 0x701;
     animation_play_phase(3U);
@@ -232,7 +232,7 @@ int func_80008668(void)
 
 void func_80008E9C(int arg0)
 {
-    func_8004AA4C(arg0 & 0xFFFF);
+    special_transfer(arg0 & 0xFFFF);
     enemy_end_action();
 }
 
@@ -344,7 +344,7 @@ void func_8000AEF8(void)
 void func_8000BED8(void)
 {
     field_8009A640 = field_802C0CE8;
-    func_8003E2B4();
+    enemy_play_vanish();
     enemy_end_action();
 }
 
@@ -354,7 +354,7 @@ void func_8000BF38(void)
 
     temp_a0 = g_current_controller->actor;
     temp_a0->flags &= ~0x20;
-    func_8003FA08(temp_a0);
+    enemy_launch_raised_projectile(temp_a0);
     enemy_end_action();
 }
 
@@ -386,7 +386,7 @@ void func_8000CD3C(void)
 
 void func_8000CD90(void)
 {
-    func_80031FB4((u32) &func_8000CD3C);
+    fighter_vertical_jump((u32) &func_8000CD3C);
     enemy_end_action();
 }
 

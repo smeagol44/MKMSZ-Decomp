@@ -8,7 +8,7 @@ extern int *field_800AF340[];
 extern int field_80111DB8, field_802C0FA4, field_802E7E08;
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int action, u16 mode);
-extern int func_80035088(Actor *a, int margin);
+extern int actor_left_view(Actor *a, int margin);
 extern void model_launch_purple_quads(void), spawn_projectile_trail(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void player_set_horizontal_velocity(byte *data, u32 velocity);
@@ -51,7 +51,7 @@ void run_detached_projectile(void)
             break;
         animation_rate_advance();
         controller_wait(1);
-    } while (!func_80035088(g_current_controller->actor, 160));
+    } while (!actor_left_view(g_current_controller->actor, 160));
     sfx_stop_descriptor(0x1CC);
     if (contact == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
@@ -220,7 +220,7 @@ void run_trailing_projectile(void)
             controller_clone_alloc(0x800, spawn_projectile_trail);
             ticks = 0;
         }
-        if (func_80035088(g_current_controller->actor, 150))
+        if (actor_left_view(g_current_controller->actor, 150))
             break;
     }
     if (contact == 0x8000) {

@@ -1,16 +1,16 @@
 #include "action_calls.h"
-extern void func_8003F228(void), func_8003F3A4(void), func_8003F5FC(void);
+extern void func_8003F228(void), enemy_staged_projectile_impact(void), enemy_staged_projectile_flight(void);
 extern int func_8002BA04(int, int);
-extern void func_80044B34(int, int);
+extern void actor_step_with_partner(int, int);
 extern byte *field_800AF340[];
 
-void func_8003F820(void)
+void enemy_launch_ground_projectile(void)
 {
     Actor *a = g_current_controller->actor;
     Controller *saved;
     Actor *partner;
     int i;
-    func_80032880(a);
+    action_begin(a);
     animation_select_stream(1, 10);
     animation_advance((byte *)a);
     controller_wait(6);
@@ -27,23 +27,23 @@ void func_8003F820(void)
     animation_select_stream(1, 5);
     g_current_controller = saved;
     for (i = 0; i < 3; i++) {
-        func_80044B34(0x6E00, 0);
+        actor_step_with_partner(0x6E00, 0);
         controller_wait(2);
     }
-    func_80044B34(0x6E00, 0);
+    actor_step_with_partner(0x6E00, 0);
     controller_wait(2);
     if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x38), 0) & 0xFFFF) != 0x8000) {
-        func_80044B34(0x6E00, 0);
+        actor_step_with_partner(0x6E00, 0);
         controller_wait(2);
         if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x38), 0) & 0xFFFF) != 0x8000) {
             g_current_controller->field648 = 0;
-            install_action(partner->field4, func_8003F5FC);
+            install_action(partner->field4, enemy_staged_projectile_flight);
             controller_wait(60);
             goto end;
         }
     }
     g_current_controller->field648 = 0;
-    install_action(partner->field4, func_8003F3A4);
+    install_action(partner->field4, enemy_staged_projectile_impact);
     controller_wait(30);
 end:
     animation_select_second_phase(0x4B);

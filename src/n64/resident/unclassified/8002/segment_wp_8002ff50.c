@@ -4,7 +4,7 @@ extern void func_80031724(u16 period);
 extern byte field_8009F84C[];
 #define SAVED(c) (*(byte **)&(c)->args[3])
 #define SCAN(c) (*(u32 **)&(c)->args[5])
-void func_8002FF50(void)
+void fighter_loop_idle(void)
 {
     Controller *c;
     u32 *p;

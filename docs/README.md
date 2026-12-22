@@ -25,7 +25,7 @@ works. Run commands from the repository root unless a report says otherwise.
 | Omega I–VI | [I](campaigns/omega/01/omega.md) · [II](campaigns/omega/02/omega2.md) · [III validation](campaigns/omega/03/omega3-validation.md) · [IV](campaigns/omega/04/omega4.md) · [V](campaigns/omega/05/omega5.md) · [VI](campaigns/omega/06/omega6.md) |
 | Omega VII–XIII | [VII](campaigns/omega/07/omega7.md) · [VIII](campaigns/omega/08/omega8.md) · [IX](campaigns/omega/09/omega9.md) · [X](campaigns/omega/10/omega10.md) · [XI](campaigns/omega/11/omega11.md) · [XII](campaigns/omega/12/omega12.md) · [XIII](campaigns/omega/13/omega13.md) |
 | Atlas | [Source organization and verification](campaigns/atlas/atlas1.md) |
-| Sigma | [Enemy decisions](campaigns/sigma/sigma.md) |
+| Sigma | [Enemy decisions](campaigns/sigma/sigma.md) · [II, character systems](campaigns/sigma/sigma2.md) · [Character catalog](campaigns/sigma/sigma2-catalog.md) |
 | Delta | [Dispatch](campaigns/delta/delta-dispatch.md) · [II](campaigns/delta/delta2.md) · [III](campaigns/delta/delta3.md) · [IV](campaigns/delta/delta4.md) · [V](campaigns/delta/delta5.md) · [VI](campaigns/delta/delta6.md) |
 | Prism | [PS1 foundations](campaigns/prism/prism1.md) · [Time and motion](campaigns/prism/prism2.md) · [Runtime procedure](campaigns/prism/prism2-runtime.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

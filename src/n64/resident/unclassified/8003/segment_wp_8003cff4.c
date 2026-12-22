@@ -8,14 +8,14 @@ extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *src, Actor *dst);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
 
-void func_8003CFF4(void)
+void enemy_grab_and_throw(void)
 {
     Actor *actor;
     Controller *controller;
 
     actor = g_current_controller->actor;
     g_current_controller->action = 0x504;
-    func_80032880(actor);
+    action_begin(actor);
     func_80064B00(0xB, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1U, 0);
     animation_play_phase(4U);
@@ -37,7 +37,7 @@ void func_8003CFF4(void)
             g_player_controller->field6B2 = 1;
             actor_apply_local_displacement((byte *)g_player_controller->actor, 0x78, -0x10);
             g_current_controller = g_player_controller;
-            func_80031EF0(g_player_controller->actor);
+            actor_face_opponent(g_player_controller->actor);
             g_current_controller = controller;
             controller_wait(0x14);
             actor_apply_local_displacement((byte *)g_player_controller->actor, 0x19, -0x28);

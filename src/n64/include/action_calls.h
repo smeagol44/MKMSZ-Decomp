@@ -4,8 +4,8 @@
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
 extern void controller_wait(int), controller_remove(Controller *), controller_exit_current(void);
-extern void actor_clear_motion(Actor *), func_80031EF0(Actor *), action_exit(Actor *);
-extern void func_80032880(Actor *), animation_select_second_phase(short), animation_play_phase(u16);
+extern void actor_clear_motion(Actor *), actor_face_opponent(Actor *), action_exit(Actor *);
+extern void action_begin(Actor *), animation_select_second_phase(short), animation_play_phase(u16);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void actor_set_input_map(Actor *, int), actor_install_reaction(int, Controller *);
 extern byte *animation_select_stream(u16, short);
@@ -21,8 +21,8 @@ extern Controller *field_802C194C;
 extern void func_80009BB4(void), enemy_block(void), func_8000814C(void);
 extern void func_800057E8(void), enemy_idle_random(void), func_800069B0(void), func_80007FF4(void);
 extern int enemy_engage_chance(void);
-extern void func_80031FB4(u32), func_80049F90(Actor *), func_800533C8(void);
-extern void func_800534BC(void), func_80054158(void);
+extern void fighter_vertical_jump(u32), action_begin_special(Actor *), reaction_airborne_knockdown(void);
+extern void reaction_stumble(void), fighter_land_hard(void);
 extern void func_80005B50(void), func_80005ABC(void), enemy_end_action(void);
 /* Reads +6F4..+708 as x1, x2, y1, y2, z, requested count.
  * The optional record in +6E0 is sampled only for its halfword at +78. */

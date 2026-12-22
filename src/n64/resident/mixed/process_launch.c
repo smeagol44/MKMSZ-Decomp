@@ -3,7 +3,7 @@
 
 extern void enemy_start_kind_cameras(void), pickup_action(void), func_8003FE88(void);
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
-extern void func_8005EAD4(void), texture_release(int), palette_release(short);
+extern void hit_blood_process(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
 extern Actor *actor_alloc(void);
 extern byte field_802C1870[], *field_801AF418;
@@ -53,19 +53,19 @@ void actor_flip_and_offset(byte *actor, short x, short y)
     actor_apply_local_displacement(actor, x, y);
 }
 
-void func_8005ED88(void)
+void hit_blood_start(void)
 {
     Controller *c;
     if (field_800A1610 >= 5) controller_exit_current();
     c = g_current_controller;
     c->records = (struct Pickup *)0x50000;
     c->args[0] = -0x1000;
-    func_8005EAD4();
+    hit_blood_process();
 }
 
 void func_8005EDD4(void)
 {
-    func_8005EAD4();
+    hit_blood_process();
 }
 
 /* 8005EF5C sets +708 before scheduling. The duplicate children read this

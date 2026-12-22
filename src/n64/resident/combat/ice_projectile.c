@@ -4,8 +4,8 @@
 
 extern short field_80111F98;
 extern byte *field_80291C10;
-extern void func_8004BB64(void);
-extern int func_8004CC50(Actor *actor, u16 arg);
+extern void special_ice_impact_process(void);
+extern int projectile_run_flight(Actor *actor, u16 arg);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
 extern void func_8005F6D0(void);
@@ -21,7 +21,7 @@ void func_8004B82C(void)
     if (field_80111F98 == 0) {
         projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x90000, 4);
         g_current_controller->args[4] = 0;
-        func_8004CC50(g_current_controller->actor, 0x13);
+        projectile_run_flight(g_current_controller->actor, 0x13);
     } else {
         projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x65D2C, 4);
         if (field_80111F98 == 1) {
@@ -30,7 +30,7 @@ void func_8004B82C(void)
                 vx = -vx;
             g_current_controller->actor->phase = vx;
             g_current_controller->args[4] = 0;
-            func_8004CC50(g_current_controller->actor, 0x15);
+            projectile_run_flight(g_current_controller->actor, 0x15);
         } else {
             x = g_current_controller->actor->x >> 8;
             if (g_current_controller->actor->render & 0x10)
@@ -52,8 +52,8 @@ void func_8004B82C(void)
                 vx = -vx;
             g_current_controller->actor->phase = vx;
             g_current_controller->args[4] = 0;
-            func_8004CC50(g_current_controller->actor, 0x16);
+            projectile_run_flight(g_current_controller->actor, 0x16);
         }
     }
-    RESUME_WITH_TARGET(func_8004BB64);
+    RESUME_WITH_TARGET(special_ice_impact_process);
 }

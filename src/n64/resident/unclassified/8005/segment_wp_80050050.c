@@ -3,12 +3,12 @@ extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
 extern void func_800572C4(Actor *);
 extern void func_80053028(int, int, int, int);
-extern void func_80032734(Controller *, Actor *, int);
-extern int func_80034A20(void);
+extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
+extern int fighter_is_low(void);
 extern void animation_play_primary(u16 ticks, short index);
 extern void actor_clear_motion(Actor *a);
 extern void action_exit(Actor *);
-extern int func_80055FBC(void);
+extern int controller_is_player(void);
 extern void func_80050198(void);
 extern void func_80052E88(void);
 void func_80050050(void)
@@ -17,15 +17,15 @@ void func_80050050(void)
     func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_800572C4(g_current_controller->actor);
     func_80053028(0, (int)func_80050198, 1, (int)func_80052E88);
-    func_80032734(g_current_controller, g_current_controller->actor, 0x48000);
-    if ((func_80034A20() & 0xFFFF) == 0x8000) {
+    actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);
+    if ((fighter_is_low() & 0xFFFF) == 0x8000) {
         animation_play_primary(3, 7);
     } else {
         animation_play_primary(3, 0x1D);
     }
     actor_clear_motion(g_current_controller->actor);
     action_exit(g_current_controller->actor);
-    if ((func_80055FBC() & 0xFFFF) == 0x8000) {
+    if ((controller_is_player() & 0xFFFF) == 0x8000) {
         action_exit(g_current_controller->actor);
     }
 }

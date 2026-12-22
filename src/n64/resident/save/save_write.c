@@ -1,6 +1,6 @@
 #include "save_io.h"
 
-int func_8003C42C(SaveBuffer *data)
+int save_write_buffer(SaveBuffer *data)
 {
     int step = 0;
     int status;

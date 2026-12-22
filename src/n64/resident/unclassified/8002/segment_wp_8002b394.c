@@ -4,19 +4,19 @@ extern void actor_set_input_map(Actor *, int);
 extern void actor_clear_motion(Actor *);
 extern byte *animation_select_stream(u16, short);
 extern void animation_seek_before_terminator(void);
-extern int func_80031DDC(Controller *);
+extern int controller_opponent_side(Controller *);
 extern void action_exit(Actor *);
-extern void func_80032B48(void);
+extern void fighter_land_directional_jump(void);
 extern void func_80064B00(int, int, int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
-extern void func_8002B574(void);
+extern void player_directional_jump_tick(void);
 extern byte field_8009F988[];
 extern byte D_8009F9A0[];
 extern short D_800C11A8;
 
-void func_8002B394(u16 front, u16 back, int speed, int alt)
+void player_directional_jump(u16 front, u16 back, int speed, int alt)
 {
     Actor *actor;
     u16 duration;
@@ -37,10 +37,10 @@ void func_8002B394(u16 front, u16 back, int speed, int alt)
     if (g_current_controller->action != 0x30D)
         actor_set_input_map(g_current_controller->actor, (int)D_8009F9A0);
     g_current_controller->action = 0x308;
-    if ((func_80031DDC(g_current_controller) & 0xFFFF) == 0x8000) speed = -speed;
-    g_current_controller->args[4] = (u32)func_8002B574;
+    if ((controller_opponent_side(g_current_controller) & 0xFFFF) == 0x8000) speed = -speed;
+    g_current_controller->args[4] = (u32)player_directional_jump_tick;
     g_current_controller->args[7] = 5;
     actor_run_airborne_motion(actor, speed, -0xB47AE, 0x7851, 2, duration);
-    func_80032B48();
+    fighter_land_directional_jump();
     action_exit(actor);
 }

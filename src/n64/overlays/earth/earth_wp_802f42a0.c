@@ -11,7 +11,7 @@ extern int field_80111E44[];
 extern int field_80111E48[];
 extern int D_802F5E30;
 extern int D_802F5E34;
-extern void func_800320A4(void);
+extern void fighter_land_vertical_jump(void);
 extern void func_802F2038(void);
 extern byte D_802F5BBC[];
 
@@ -33,7 +33,7 @@ void func_802F42A0(void)
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
-    func_800320A4();
+    fighter_land_vertical_jump();
     g_current_controller->args[6] = (u32)D_802F5BBC;
     controller_clone_alloc(0x15, func_802F2038);
     action_exit(player_actor);

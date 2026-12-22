@@ -2,14 +2,14 @@
 #include "damage.h"
 #include "motion_status.h"
 #include "paired_animation.h"
-extern void func_80053028(int, int, int, int), func_80032734(Controller *, Actor *, int),
+extern void func_80053028(int, int, int, int), actor_set_velocity_from_opponent(Controller *, Actor *, int),
     animation_play_primary(u16, short);
-extern int func_80052788(Controller *, int, int), func_80055FBC(void),
-    func_8002B6F4(Controller *);
-extern void func_80052EA8(void), func_80053A98(void),
+extern int fighter_wall_behind(Controller *, int, int), controller_is_player(void),
+    controller_test_back_input(Controller *);
+extern void action_pushback_process(void), reaction_block_return(void),
     actor_align_animation_helper(Actor *, Actor *);
-extern void func_800572C4(Actor *), func_80057478(Actor *), func_80053410(void),
-    func_80053520(void), func_80031F70(Actor *, u32);
+extern void func_800572C4(Actor *), func_80057478(Actor *), reaction_knockdown(void),
+    func_80053520(void), actor_face_x(Actor *, u32);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short), texture_release(int);
 extern byte *pickup_resources, field_800B1358[];
@@ -19,38 +19,38 @@ typedef struct {
     byte pad2[6];
 } CounterView;
 extern CounterView field_801AE724[];
-extern void func_800546E8(void), func_80054038(void), func_80054218(int), func_80034658(void),
-    func_800541D4(void);
+extern void fighter_play_landing_sound(void), func_80054038(void), fighter_get_up(int), func_80034658(void),
+    fighter_land_knockdown(void);
 extern void func_8004BA4C(void);
-void func_8005163C(void)
+void reaction_run_light_stagger(void)
 {
-    func_80053028(0, (int)func_800533C8, 0, 0);
+    func_80053028(0, (int)reaction_airborne_knockdown, 0, 0);
     g_current_controller->actor->flags |= 4;
-    func_80032734(g_current_controller, g_current_controller->actor, 0x1cccc);
+    actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x1cccc);
     animation_play_primary(4, 28);
     action_exit(g_current_controller->actor);
 }
-void func_80052700(int threshold)
+void reaction_push_attacker_from_corner(int threshold)
 {
     int limit = 130;
     if (g_current_controller->actor->field78 == 11) limit = 260;
-    if ((u16)func_80052788(g_current_controller, limit, 0) == 0x8000 &&
+    if ((u16)fighter_wall_behind(g_current_controller, limit, 0) == 0x8000 &&
         g_current_controller->field6CC >= (u32)(u16)threshold)
-        install_action(g_current_controller->field640, func_80052EA8);
+        install_action(g_current_controller->field640, action_pushback_process);
 }
-void func_80052D78(int first, int second)
+void reaction_limit_hit_streak(int first, int second)
 {
     int threshold = second;
-    if ((u16)func_80055FBC() == 0x8000 && func_8002B6F4(g_current_controller) == 0x4000)
+    if ((u16)controller_is_player() == 0x8000 && controller_test_back_input(g_current_controller) == 0x4000)
         threshold = first;
     if (g_current_controller->field6CA >= (u32)(u16)threshold) {
-        if ((u16)func_80052788(g_current_controller, 130, 0) == 0x4000) {
+        if ((u16)fighter_wall_behind(g_current_controller, 130, 0) == 0x4000) {
             g_current_controller->arg0 = 0x34333;
-            func_800534BC();
+            reaction_stumble();
             return;
         }
-        actor_restart_linked_action(0, func_80052EA8);
-        func_80053A98();
+        actor_restart_linked_action(0, action_pushback_process);
+        reaction_block_return();
     }
 }
 void func_80052FD8(void)
@@ -63,16 +63,16 @@ void func_80052FD8(void)
         actor_align_animation_helper(c->actor, other);
     }
 }
-void func_800533C8(void)
+void reaction_airborne_knockdown(void)
 {
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
-    func_80053410();
+    reaction_knockdown();
 }
-void func_800534BC(void)
+void reaction_stumble(void)
 {
     func_800572C4(g_current_controller->actor);
-    func_80032734(g_current_controller, g_current_controller->actor,
+    actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor,
                   g_current_controller->arg0);
     animation_play_primary(6, 32);
     action_exit(g_current_controller->actor);
@@ -81,7 +81,7 @@ void func_800536B0(void)
 {
     Actor *a = g_current_controller->actor;
     func_80053520();
-    func_80031F70(a, g_current_controller->args[6]);
+    actor_face_x(a, g_current_controller->args[6]);
 }
 void func_80053CCC(int duration)
 {
@@ -90,12 +90,12 @@ void func_80053CCC(int duration)
     controller_wait((u16)duration);
     g_current_controller->field6DE = 0;
 }
-void func_80053D28(void)
+void fighter_fall_and_recover(void)
 {
     func_80057478(g_current_controller->actor);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, 0, 0x7851, 5, 30);
-    if (g_current_controller->actor->field78 != 29) func_80054158();
+    if (g_current_controller->actor->field78 != 29) fighter_land_hard();
 }
 void func_80053DA8(void)
 {
@@ -113,9 +113,9 @@ void func_80053DA8(void)
     actor_list_remove(a, &active_actors);
     controller_exit_current();
 }
-void func_80054158(void)
+void fighter_land_hard(void)
 {
-    func_800546E8();
+    fighter_play_landing_sound();
     animation_select_second_phase(30);
     animation_play_phase(4);
     controller_wait(3);
@@ -124,9 +124,9 @@ void func_80054158(void)
         action_exit(player_actor);
     }
     func_80054038();
-    func_80054218(0x21);
+    fighter_get_up(0x21);
 }
-void func_80055B18(void)
+void reaction_thaw(void)
 {
     g_current_controller->actor->render |= 0x1000;
     g_current_controller->field6B8 = 0;
@@ -139,13 +139,13 @@ void func_80055B18(void)
     func_80057478(g_current_controller->actor);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, 0xf0a3, 0x7851, 5, 30);
-    func_800541D4();
+    fighter_land_knockdown();
 }
 void func_80055E54(int threshold)
 {
     u16 saved = g_current_controller->field6CC;
     g_current_controller->field6CC = g_current_controller->field6CA;
-    func_80052700((u16)threshold);
+    reaction_push_attacker_from_corner((u16)threshold);
     g_current_controller->field6CC = saved;
 }
 void func_80055F08(void)
@@ -157,7 +157,7 @@ void func_80055F08(void)
         g_current_controller->field6DE = 0;
     } while (controller_other_player_action(g_current_controller) == g_current_controller->args[7]);
 }
-void func_80059BEC(void)
+void special_ice_clone_shatter(void)
 {
     g_current_controller->arg0 = g_current_controller->actor->x;
     g_current_controller->records =
@@ -172,7 +172,7 @@ void func_80059BEC(void)
 
 extern void actor_prioritize_current_draw(void);
 extern void func_800556A4(void);
-extern void func_8005B754(void), actor_flip_facing(byte *);
+extern void throw_victim_launch_15(void), actor_flip_facing(byte *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 void func_8005B000(void)
 {
@@ -201,7 +201,7 @@ void func_8005B000(void)
     func_800556A4();
     animation_play_paired_phase(5);
     player_actor->flags &= ~0x80;
-    throw_release_partner(func_8005B754);
+    throw_release_partner(throw_victim_launch_15);
     controller_wait(12);
     animation_advance((byte *)a);
     controller_wait(5);
@@ -233,7 +233,7 @@ void func_80063B74(Controller *c)
 }
 
 extern void emit_particles_at_owner(void), func_80040520(void), sfx_stop_descriptor(int);
-extern void func_8002B74C(void), animation_skip_phase(void);
+extern void fighter_show_in_front(void), animation_skip_phase(void);
 
 void func_800405CC(void)
 {
@@ -250,7 +250,7 @@ void func_800405CC(void)
     animation_select_stream(1, 0);
     animation_play_phase(3);
     controller_wait(3);
-    func_8002B74C();
+    fighter_show_in_front();
     animation_play_paired_phase(7);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, 32) + 28;
     gameplay_sfx_wrapper(0x15E, 0, func_80064FA4());
@@ -276,7 +276,7 @@ void func_800405CC(void)
     controller_wait(30);
 }
 
-extern void func_80057AD0(void), func_80053C0C(int, int, int);
+extern void func_80057AD0(void), reaction_block_shake(int, int, int);
 
 void func_80057D64(void)
 {
@@ -286,27 +286,27 @@ void func_80057D64(void)
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 5;
     child->field684 = g_player_controller;
-    func_80032734(g_current_controller, g_current_controller->actor, 0x64CCC);
-    func_80053C0C(12, 3, 2);
+    actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x64CCC);
+    reaction_block_shake(12, 3, 2);
     g_current_controller->arg0 = 0x39999;
-    func_800534BC();
+    reaction_stumble();
 }
 
 #include "restart.h"
-extern void func_8004E2D4(void), func_8004E3F0(void), func_80051B10(void);
+extern void reaction_knockdown_back(void), reaction_knockdown_off_ledge(void), reaction_sweep_fall(void);
 extern void func_80064D08(int, int, int, signed char);
 extern int texture_acquire(short, short);
 extern void enemy_poll_reactions(void);
 extern void func_80062448(void);
 
-void func_800518AC(void)
+void reaction_sweep(void)
 {
     if (g_current_controller->actor->field78 == 8 ||
         (g_current_controller != g_player_controller && !g_current_controller->field654)) {
-        RESUME_WITH_TARGET(func_8004E2D4);
+        RESUME_WITH_TARGET(reaction_knockdown_back);
     }
     if (g_current_controller->action == 0x30F) {
-        RESUME_WITH_TARGET(func_8004E3F0);
+        RESUME_WITH_TARGET(reaction_knockdown_off_ledge);
     }
     if (g_current_controller->field63C->field78 == 15)
         func_80064D08(0x185, 3, 0, func_80064FA4());
@@ -315,11 +315,11 @@ void func_800518AC(void)
     func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
-    func_80053028(0, (int)func_800533C8, 2, 0);
-    RESUME_WITH_TARGET(func_80051B10);
+    func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
+    RESUME_WITH_TARGET(reaction_sweep_fall);
 }
 
-void func_80051B10(void)
+void reaction_sweep_fall(void)
 {
     if (g_current_controller->actor->field78 == 11) {
         int texture = texture_acquire(64, 64);
@@ -337,8 +337,8 @@ void func_80051B10(void)
         }
     }
     animation_play_primary(5, 31);
-    func_800546E8();
-    if ((u16)func_80055FBC() == 0x4000) {
+    fighter_play_landing_sound();
+    if ((u16)controller_is_player() == 0x4000) {
         g_current_controller->field6A4 = 0;
         if (g_current_controller->actor->field78 == 11) {
             animation_play_phase(3);
@@ -354,12 +354,12 @@ void func_80051B10(void)
         animation_play_phase(4);
     }
     func_80054038();
-    func_80054218(34);
+    fighter_get_up(34);
 }
 
 extern void func_80064B98(int, int, int, int, int);
 
-void func_8004E2D4(void)
+void reaction_knockdown_back(void)
 {
     Actor *actor = g_current_controller->actor;
     func_800572C4(actor);
@@ -368,13 +368,13 @@ void func_8004E2D4(void)
     func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
     func_80053028(0, 0, 2, 0);
     g_current_controller->action = 0x50B;
-    func_80032734(g_current_controller, actor, 0x39999);
+    actor_set_velocity_from_opponent(g_current_controller, actor, 0x39999);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x32666, -0x5A3D7, 0x5A3D, 4, 30);
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
-void func_8004E3F0(void)
+void reaction_knockdown_off_ledge(void)
 {
     Controller *c = g_current_controller;
     Actor *actor = c->actor;
@@ -394,7 +394,7 @@ void func_8004E3F0(void)
     actor->flags |= 0x100;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 0x59999, -0x5A3D7, 0x5A3D, 4, 30);
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
 extern byte *field_8010BCF0;

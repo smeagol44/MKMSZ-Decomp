@@ -35,7 +35,7 @@ void func_8002EC78(void)
     func_80034658();
 }
 
-void func_8002FE20(Actor *actor)
+void fighter_set_start_x(Actor *actor)
 {
     u16 x = field_802909A4;
     int offset = 86;
@@ -47,7 +47,7 @@ void func_8002FE20(Actor *actor)
     *(u16 *)&actor->x = x + offset;
 }
 
-void func_8002FF18(void)
+void fighter_place_on_floor(void)
 {
     Actor *a = g_current_controller->actor;
     a->y = (field_800EEC20 - field_8009FACC[a->field78]) * 256;

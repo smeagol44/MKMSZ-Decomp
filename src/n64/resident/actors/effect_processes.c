@@ -2,7 +2,7 @@
 #include "action_calls.h"
 #include "restart.h"
 extern void animation_skip_phase(void), animation_play_secondary(u16, short), actor_apply_local_displacement(byte *, int, int);
-extern void launch_staged_projectile(Process), func_8004D1BC(int, int, int, Actor *);
+extern void launch_staged_projectile(Process), action_begin_by_mode(int, int, int, Actor *);
 extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
 extern int wess_tag_status(int);
 extern byte field_8009FA00[];
@@ -10,7 +10,7 @@ extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802E7E08;
 extern short field_80111F98;
 extern byte field_802C1B88[];
 
-void func_8004B1D0(void)
+void special_air_ice_shot(void)
 {
     Actor *actor = g_current_controller->actor;
     Actor *saved;
@@ -22,7 +22,7 @@ void func_8004B1D0(void)
         RESUME_WITH_TARGET(func_80049FF4);
     }
     g_current_controller->field656 -= 0x20;
-    func_8004D1BC(0, 0x20, 0, actor);
+    action_begin_by_mode(0, 0x20, 0, actor);
     field_800BF308 = 1;
     animation_play_secondary(4, 12);
     field_80111DB8 = 0x7000;
@@ -61,12 +61,12 @@ extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
 extern void actor_align_animation_helper(Actor *, Actor *), func_80034740(Actor *);
-extern void func_80059BEC(void), func_80059C80(int);
+extern void special_ice_clone_shatter(void), special_ice_clone_shake(int);
 extern int func_80059D6C(void);
 extern int field_800B8CE0;
 extern byte *field_80291C10;
 
-void func_800598BC(void)
+void special_ice_clone_process(void)
 {
     byte *base = field_80291C10;
     Actor *source = g_current_controller->actor;
@@ -109,8 +109,8 @@ void func_800598BC(void)
     i = 0x2A;
     do {
         controller_wait(1);
-        if ((u16)func_80059D6C() == 0x8000) RESUME(func_80059BEC);
+        if ((u16)func_80059D6C() == 0x8000) RESUME(special_ice_clone_shatter);
     } while (--i > 0);
-    func_80059C80(6);
-    RESUME_WITH_TARGET(func_80059BEC);
+    special_ice_clone_shake(6);
+    RESUME_WITH_TARGET(special_ice_clone_shatter);
 }

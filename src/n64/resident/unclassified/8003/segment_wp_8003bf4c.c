@@ -7,7 +7,7 @@ extern int stage_id;
 extern short g_stage_selector;
 extern int field_802C0FF0;
 extern int D_802C19D8;
-void func_8003BF4C(Actor *a)
+void fighter_set_checkpoint_position(Actor *a)
 {
     if (g_stage_selector >= 2) {
         int w;

@@ -2,7 +2,7 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 extern byte field_8009F988[];
-extern void func_800320A4(void);
+extern void fighter_land_vertical_jump(void);
 extern void func_80034658(void);
 extern void func_800572C4(Actor *);
 extern void func_80057478(Actor *);
@@ -31,7 +31,7 @@ void func_80025230(void)
         animation_advance((byte *) g_current_controller->actor);
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, -1);
-        func_800320A4();
+        fighter_land_vertical_jump();
     }
     action_exit(g_current_controller->actor);
 }

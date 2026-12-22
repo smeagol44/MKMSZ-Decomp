@@ -1,9 +1,9 @@
 #include "action_calls.h"
 extern short D_802ECD80;
 extern void actor_render_descriptor_bind(Actor *a, u32 *entry);
-extern Controller *func_80031D00(void);
+extern Controller *player_find_nearest_opponent(void);
 
-void func_800320A4(void)
+void fighter_land_vertical_jump(void)
 {
     u32 *p;
     Controller *c;
@@ -25,7 +25,7 @@ void func_800320A4(void)
     off = *p;
     actor_render_descriptor_bind(g_current_controller->actor, (u32 *)(g_current_controller->actor->base + off));
     controller_wait(3);
-    c = func_80031D00();
+    c = player_find_nearest_opponent();
     if (c && (c->field6BC & 0x200))
-        func_80031EF0(g_current_controller->actor);
+        actor_face_opponent(g_current_controller->actor);
 }

@@ -13,7 +13,7 @@ void reaction_delayed_stumble(void)
         func_80064B00(16, 0, func_80064FA4(), g_current_controller->actor->field78);
     else
         func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
-    reaction_preamble(0, (int)func_800533C8, 0, 0);
+    reaction_preamble(0, (int)reaction_airborne_knockdown, 0, 0);
     controller_wait(8);
     if (g_current_controller->actor->render & 0x10)
         g_current_controller->arg0 = 0x56666;

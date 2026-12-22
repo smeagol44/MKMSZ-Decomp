@@ -1,5 +1,5 @@
 #include "actors.h"
-int func_80034B6C(Actor *a, int *box)
+int trigger_contains_actor(Actor *a, int *box)
 {
     int x = a->x >> 8;
     int y = a->y >> 8;

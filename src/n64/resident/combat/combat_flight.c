@@ -4,7 +4,7 @@
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
 extern u16 func_8002BA04(int a, u16 b);
-extern int func_80035088(Actor *a, int margin);
+extern int actor_left_view(Actor *a, int margin);
 extern void func_80045048(void);
 extern void func_80045104(void);
 extern void func_80064C18(int slot, int arg, int value);
@@ -29,7 +29,7 @@ void func_800451B0(void)
             break;
         animation_rate_advance();
         controller_wait(1);
-    } while (!func_80035088(actor, 60));
+    } while (!actor_left_view(actor, 60));
 
     if (hit == 0x8000) {
         if (field_802ECD88 == 1) {

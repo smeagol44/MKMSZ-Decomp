@@ -3,13 +3,13 @@
 #include "paired_animation.h"
 
 extern void actor_prioritize_current_draw(void);
-extern void actor_flip_facing(byte *), func_800556A4(void), func_800541D4(void);
+extern void actor_flip_facing(byte *), func_800556A4(void), fighter_land_knockdown(void);
 extern void emit_particles_at_owner(void);
 extern void func_80064D08(int, int, int, signed char), animation_seek_before_terminator(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern short field_802E83E0;
-void func_8005B6BC(void), func_8005B754(void), func_8005B828(void);
-void func_8005B8FC(void), func_8005B9D0(void);
+void throw_victim_slide_out(void), throw_victim_launch_15(void), throw_victim_launch_40_short(void);
+void throw_victim_launch_30(void), throw_victim_launch_40(void);
 
 void throw_pause_after_first_pose(void)
 {
@@ -23,7 +23,7 @@ void throw_pause_after_first_pose(void)
     actor_prioritize_current_draw();
     animation_play_paired_phase(6);
     player_actor->flags &= ~0x80;
-    throw_release_partner(func_8005B8FC);
+    throw_release_partner(throw_victim_launch_30);
     controller_wait(0xC);
     animation_advance((byte *)actor);
     controller_wait(5);
@@ -39,7 +39,7 @@ void func_8005B2CC(void)
     actor_prioritize_current_draw();
     controller_wait(3);
     animation_play_paired_phase(6);
-    throw_release_partner(func_8005B8FC);
+    throw_release_partner(throw_victim_launch_30);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
@@ -61,7 +61,7 @@ void func_8005B350(void)
     controller_wait(8);
     actor_prioritize_current_draw();
     animation_play_paired_phase(4);
-    throw_release_partner(func_8005B828);
+    throw_release_partner(throw_victim_launch_40_short);
     controller_wait(0x1E);
     animation_play_phase(3U);
     actor_flip_facing((byte *)actor);
@@ -80,7 +80,7 @@ void func_8005B424(void)
     actor_prioritize_current_draw();
     animation_play_paired_phase(7);
     player_actor->flags &= ~0x80;
-    throw_release_partner(func_8005B8FC);
+    throw_release_partner(throw_victim_launch_30);
     animation_advance((byte *)actor);
     controller_wait(5);
     action_exit(actor);
@@ -97,7 +97,7 @@ void func_8005B4D8(void)
     actor_prioritize_current_draw();
     animation_play_paired_phase(4);
     player_actor->flags &= ~0x80;
-    throw_release_partner(func_8005B6BC);
+    throw_release_partner(throw_victim_slide_out);
     animation_play_phase(4);
     actor_flip_facing((byte *)actor);
     action_exit(actor);
@@ -113,7 +113,7 @@ void func_8005B584(void)
     animation_play_paired_phase(4);
     controller_wait(0x14);
     animation_play_paired_phase(4);
-    throw_release_partner(func_8005B9D0);
+    throw_release_partner(throw_victim_launch_40);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
@@ -129,14 +129,14 @@ void func_8005B618(void)
     actor_prioritize_current_draw();
     animation_play_paired_phase(6);
     player_actor->flags &= ~0x80;
-    throw_release_partner(func_8005B8FC);
+    throw_release_partner(throw_victim_launch_30);
     controller_wait(0x1E);
     animation_play_phase(3);
     actor_flip_facing((byte *)actor);
     action_exit(actor);
 }
 
-void func_8005B6BC(void)
+void throw_victim_slide_out(void)
 {
     u16 damage = 30;
     Actor *actor = g_current_controller->actor;
@@ -146,10 +146,10 @@ void func_8005B6BC(void)
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
     g_current_controller->action = 0x304;
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
-void func_8005B754(void)
+void throw_victim_launch_15(void)
 {
     u16 damage = 15;
     Actor *actor = g_current_controller->actor;
@@ -161,10 +161,10 @@ void func_8005B754(void)
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
-void func_8005B828(void)
+void throw_victim_launch_40_short(void)
 {
     u16 damage = 40;
     Actor *actor = g_current_controller->actor;
@@ -176,10 +176,10 @@ void func_8005B828(void)
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
-void func_8005B8FC(void)
+void throw_victim_launch_30(void)
 {
     u16 damage = 30;
     Actor *actor = g_current_controller->actor;
@@ -191,10 +191,10 @@ void func_8005B8FC(void)
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
-void func_8005B9D0(void)
+void throw_victim_launch_40(void)
 {
     u16 damage = 40;
     Actor *actor = g_current_controller->actor;
@@ -206,7 +206,7 @@ void func_8005B9D0(void)
     controller_apply_damage(g_current_controller, &damage);
     actor_flip_facing((byte *)actor);
     field_802E83E0 = 0;
-    func_800541D4();
+    fighter_land_knockdown();
 }
 
 void func_8005BAA4(void)

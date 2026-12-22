@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
 extern void controller_wait(int ticks);
-extern void func_80035F38(void);
+extern void stage_reload_with_fade(void);
 extern short g_stage_selector;
 extern short field_800C11F8;
 extern int field_802E72C8;
@@ -19,6 +19,6 @@ void func_802ECEA4(void)
         g_stage_selector = 9;
         field_800C11F8 = 1;
         D_801AE4C0 = g_player_controller->field654;
-        func_80035F38();
+        stage_reload_with_fade();
     }
 }

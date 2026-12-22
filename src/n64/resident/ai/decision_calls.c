@@ -22,21 +22,21 @@ extern void func_8000B208(int value);
 extern void enemy_play_stream_with_reactions(int ticks);
 extern void enemy_end_action(void);
 extern void func_8000B898(void);
-extern void func_8002B2B0(void);
-extern void func_80032EBC(void);
-extern void func_80032EDC(void);
-extern void func_80032F9C(void);
-extern void func_80033CC8(void);
-extern void func_80033E48(void);
+extern void player_rise_from_crouch(void);
+extern void player_move_high_kick(void);
+extern void player_move_sweep(void);
+extern void player_move_low_kick(void);
+extern void player_somersault_kick(void);
+extern void player_somersault_punch(void);
 extern void func_8003D3D4(void);
-extern void func_8003E0DC(void);
-extern void func_8003F820(void);
+extern void enemy_launch_ground_strike(void);
+extern void enemy_launch_ground_projectile(void);
 extern void func_8003FFC4(void);
 extern void func_80040164(void);
-extern void func_80040380(void);
+extern void enemy_teleport_beside_player(void);
 extern void func_8004078C(void);
-extern void func_80041918(void);
-extern void func_80042590(void);
+extern void enemy_throw_spear(void);
+extern void enemy_throw_looping_projectile(void);
 extern void func_80042690(void);
 extern void func_800427A8(void);
 extern void func_800429BC(void);
@@ -72,31 +72,31 @@ void func_80005718(void)
 
 void func_80005A6C(void)
 {
-    func_80033E48();
+    player_somersault_punch();
     enemy_end_action();
 }
 
 void func_80005A94(void)
 {
-    func_80033CC8();
+    player_somersault_kick();
     enemy_end_action();
 }
 
 void func_80006654(void)
 {
-    func_80032F9C();
+    player_move_low_kick();
     enemy_end_action();
 }
 
 void func_80006B7C(void)
 {
-    func_80032EBC();
+    player_move_high_kick();
     enemy_end_action();
 }
 
 void func_80006D9C(void)
 {
-    func_80032EDC();
+    player_move_sweep();
     enemy_end_action();
 }
 
@@ -157,7 +157,7 @@ void func_80006F8C(void)
 void func_80007A1C(void)
 {
     func_80007A4C(0x80);
-    func_8002B2B0();
+    player_rise_from_crouch();
     enemy_end_action();
 }
 
@@ -201,13 +201,13 @@ void func_8000B56C(void)
 
 void func_8000BE08(void)
 {
-    func_8003E0DC();
+    enemy_launch_ground_strike();
     enemy_end_action();
 }
 
 void func_8000BF10(void)
 {
-    func_8003F820();
+    enemy_launch_ground_projectile();
     enemy_end_action();
 }
 
@@ -219,7 +219,7 @@ void func_8000C008(void)
 
 void func_8000C030(void)
 {
-    func_80040380();
+    enemy_teleport_beside_player();
     enemy_end_action();
 }
 
@@ -232,7 +232,7 @@ void func_8000C0BC(void)
 void func_8000C0E4(void) { func_8004078C(); }
 void func_8000C104(void)
 {
-    func_80042590();
+    enemy_throw_looping_projectile();
     enemy_end_action();
 }
 
@@ -299,7 +299,7 @@ void func_8000C29C(void)
 
 void func_8000C3E0(void)
 {
-    func_80041918();
+    enemy_throw_spear();
     enemy_end_action();
 }
 

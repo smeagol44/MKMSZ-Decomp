@@ -1,8 +1,8 @@
 #include "actors.h"
 
-extern int func_8002B6F4(Controller *c);
+extern int controller_test_back_input(Controller *c);
 extern void func_80032AF8(Controller *c);
-extern u16 func_8003CCA8(Actor *a, int x, int y);
+extern u16 input_buttons_equal(Actor *a, int x, int y);
 extern void func_80049D14(int a, void *b);
 extern int evaluate_power_tier(int v);
 extern void D_8005A5C0(void);
@@ -11,15 +11,15 @@ extern int field_8011200C;
 extern int field_802C0CE8;
 extern int field_802E7230;
 
-void func_8003CAF4(void)
+void special_try_super_slide(void)
 {
     u16 action;
 
-    if (func_8002B6F4(g_current_controller) == 0x4000)
+    if (controller_test_back_input(g_current_controller) == 0x4000)
         return;
     if (evaluate_power_tier(field_8011200C) < 7)
         return;
-    if (func_8003CCA8(g_current_controller->actor, 0x98, 0x98) == 0x4000)
+    if (input_buttons_equal(g_current_controller->actor, 0x98, 0x98) == 0x4000)
         return;
     action = g_player_controller->action;
     if (action == 0x215) return;

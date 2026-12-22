@@ -2,7 +2,7 @@
 extern Process field_800A132C[];
 /* Register view. The maintained callee consumes just the first word. */
 extern void func_80054650(int, int, int);
-extern void func_80032734(Controller *, Actor *, int);
+extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void func_80053028(int, int, int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern void call_800328FC_live_a0(void);
@@ -29,7 +29,7 @@ void func_80058F9C(void)
     g_current_controller->action = 0x61D;
     animation_select_second_phase(0x20);
     ticks = 0;
-    func_80032734(g_current_controller, g_current_controller->actor, 0x30000);
+    actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x30000);
     animation_rate_init(3U);
     do {
         ticks += 1;

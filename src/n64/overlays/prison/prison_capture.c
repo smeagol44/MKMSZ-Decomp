@@ -6,7 +6,7 @@ extern byte field_8009F988[], field_802C1870[], *field_80291C10;
 extern int field_80111E0C;
 extern void func_802F0D54(void), func_80070488(void), func_802F0754(void);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_8005ED88(void), func_80064B98(int, unsigned, int, int, int);
+extern void hit_blood_start(void), func_80064B98(int, unsigned, int, int, int);
 extern signed char func_80065200(int);
 
 /* Stock reloads the action between the two pairs of tests. */
@@ -65,7 +65,7 @@ void prison_stage_capture(void)
     g_current_controller->arg0 = player_actor->z;
     func_80064B00(0x10, 0, func_80065200(player_actor->x), g_player_controller->actor->field78);
     func_80064B98(6, 2, 0, func_80065200(player_actor->x), g_player_controller->actor->field78);
-    child = controller_clone_alloc(0x15, func_8005ED88);
+    child = controller_clone_alloc(0x15, hit_blood_start);
     hero = player_actor;
     base = field_80291C10;
     TARGET_AT(Actor *, child, 0x6E0) = hero;

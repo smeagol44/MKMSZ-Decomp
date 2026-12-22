@@ -7,7 +7,7 @@ extern void enemy_end_action(void);
 extern void func_8000B898(void);
 extern void controller_wait(int ticks);
 extern void animation_rate_advance(void);
-extern void func_80031EF0(Actor *actor);
+extern void actor_face_opponent(Actor *actor);
 extern void enemy_poll_reactions(void);
 extern int enemy_floor_ahead(int, int);
 extern int func_800343E8(void);
@@ -19,7 +19,7 @@ int enemy_advance_until_near(u16 *count, short limit)
 {
     int a, b, d;
     g_current_controller->saved_entry = (Process)enemy_advance_until_near;
-    func_80031EF0(g_current_controller->actor);
+    actor_face_opponent(g_current_controller->actor);
     if (enemy_floor_ahead(-(int)g_current_controller->field6A0, 0x60)) {
         func_80008590();
         do {

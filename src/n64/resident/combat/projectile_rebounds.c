@@ -2,14 +2,14 @@
 #include "action_calls.h"
 
 extern u16 field_802ECD88;
-extern int func_80035088(Actor *a, int margin);
-extern u16 func_8004CF3C(Actor *a, u16 index);
+extern int actor_left_view(Actor *a, int margin);
+extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void func_80064C18(int slot, int arg, int value);
 extern void texture_release(int id);
 
 /* Both processes latch a hit and can reverse direction once. The collision
  * test stops at 0x8000 even if field_802ECD88 delays the rebound. */
-void func_800432E0(void)
+void enemy_projectile_with_rebound(void)
 {
     int texture;
     int tick, reversed, hit;
@@ -31,7 +31,7 @@ void func_800432E0(void)
         if (!(tick & 3))
             func_80064C18(0x204, 0, func_80064FA4());
         if (hit != 0x8000)
-            hit = func_8004CF3C(g_current_controller->actor, 0x10);
+            hit = strike_test_contact_by_index(g_current_controller->actor, 0x10);
         if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
             g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
             g_current_controller->actor->field14 = -g_current_controller->actor->field14;
@@ -44,7 +44,7 @@ void func_800432E0(void)
         tick++;
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);
-    } while (!func_80035088(g_current_controller->actor, 180));
+    } while (!actor_left_view(g_current_controller->actor, 180));
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();
@@ -71,7 +71,7 @@ void func_80049668(void)
     tick = 0;
     do {
         if (hit != 0x8000)
-            hit = func_8004CF3C(g_current_controller->actor, 0x11);
+            hit = strike_test_contact_by_index(g_current_controller->actor, 0x11);
         if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
             g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
             g_current_controller->actor->field14 = -g_current_controller->actor->field14;
@@ -85,7 +85,7 @@ void func_80049668(void)
         controller_wait(1);
         if (!(tick & 7))
             func_80064C18(2, 0, func_80064FA4());
-    } while (!func_80035088(g_current_controller->actor, 200));
+    } while (!actor_left_view(g_current_controller->actor, 200));
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(texture);
     controller_exit_current();

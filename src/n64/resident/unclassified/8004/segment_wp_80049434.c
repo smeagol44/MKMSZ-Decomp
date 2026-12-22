@@ -5,8 +5,8 @@ extern int animation_advance(byte *);
 extern void animation_select_second_phase(int);
 extern signed char func_80064FA4(void);
 extern void func_80064B98(int, int, int, int, int);
-extern int func_8004CF3C(Actor *, int);
-extern void func_80032734(Controller *, Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
+extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
 void func_80049434(void)
 {
@@ -14,7 +14,7 @@ void func_80049434(void)
     Actor *actor = g_current_controller->actor;
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1, 1);
-    func_80032734(g_current_controller, actor, 0x10000);
+    actor_set_velocity_from_opponent(g_current_controller, actor, 0x10000);
     i = 0;
     do {
         animation_advance((byte *)actor);
@@ -25,7 +25,7 @@ void func_80049434(void)
     for (i = 0; i < 3; i++) {
         controller_wait(1);
         if (result == 0x8000) continue;
-        result = func_8004CF3C(actor, 0x12) & 0xFFFF;
+        result = strike_test_contact_by_index(actor, 0x12) & 0xFFFF;
     }
     animation_select_second_phase(0x42);
     animation_play_phase(4);

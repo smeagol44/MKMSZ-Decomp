@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_8002B574(void);
+extern void player_directional_jump_tick(void);
 extern void func_8003BA64(void);
 extern void transition_to_mapped_stage(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
@@ -10,7 +10,7 @@ void func_802EF918(void)
     int off;
 
     g_current_controller->action = 0x308;
-    g_current_controller->args[4] = (u32)func_8002B574;
+    g_current_controller->args[4] = (u32)player_directional_jump_tick;
     g_current_controller->args[7] = 5;
     actor_run_airborne_motion(player_actor, 0x3C28F, -0xD28F5, 0x7851, 2, 0x1A);
     func_8003BA64();

@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_800546E8(void);
+extern void fighter_play_landing_sound(void);
 
 void func_8005ABD0(void)
 {
@@ -9,5 +9,5 @@ void func_8005ABD0(void)
     actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : actor->y;
     animation_select_second_phase(0x1E);
     animation_advance((byte *) actor);
-    func_800546E8();
+    fighter_play_landing_sound();
 }

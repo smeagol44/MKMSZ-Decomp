@@ -7,7 +7,7 @@ extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
 extern void animation_play_primary(u16, short), func_8003B150(void), func_8004F6A0(void);
 
-extern void func_8005ED88(void), func_8005EDD4(void);
+extern void hit_blood_start(void), func_8005EDD4(void);
 extern int random_uniform(unsigned int), random_spread(int);
 
 void func_8004F468(void)
@@ -43,7 +43,7 @@ void func_8004F468(void)
         g_current_controller->args[6] = actor->x;
         g_current_controller->args[7] = actor->y;
         g_current_controller->arg0 = g_current_controller->actor->z;
-        controller_clone_alloc(0x15, func_8005ED88);
+        controller_clone_alloc(0x15, hit_blood_start);
     } else {
         for (i = 0; i < 4; i++) {
             g_current_controller->stream = (byte *)(actor->render & 0x10 ? 0x4000 : 0x8000);
@@ -64,7 +64,7 @@ void func_8004F468(void)
     }
     controller->args[4] = 0;
     actor_run_airborne_motion(controller->actor, 13, vertical, 0x8EE1, 4, 30);
-    func_80054158();
+    fighter_land_hard();
 }
 
 void func_8004F7F8(void)

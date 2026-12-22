@@ -1,7 +1,7 @@
 #include "trigger_switch.h"
 #include "event_region.h"
 
-extern int func_80034C00(int, Trigger *);
+extern int trigger_contains_y(int, Trigger *);
 
 extern void actor_set_input_map(Actor *, int);
 extern short field_800BF308;
@@ -77,7 +77,7 @@ void water_dispatch_trigger_event(Trigger *p)
         }
         break;
     case 5:
-        if (func_80034C00((actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9)) - 0x1000, p) != 0) {
+        if (trigger_contains_y((actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9)) - 0x1000, p) != 0) {
             field_802F2E94 = p->x;
             field_802F2E8C = p->y - p->height;
             field_802F2EA4 = p->y;

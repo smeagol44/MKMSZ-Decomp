@@ -16,7 +16,7 @@ typedef struct {
     int field680, field684, field688;
 } ControllerWords680;
 
-void func_8004BB64(void)
+void special_ice_impact_process(void)
 {
     Actor *self;
     byte *saved_stream;

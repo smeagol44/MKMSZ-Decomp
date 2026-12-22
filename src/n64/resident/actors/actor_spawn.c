@@ -5,7 +5,7 @@
 extern void *fill_bytes_signed_count(void *, int, int);
 extern int random_uniform(int), func_800343E8(void);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
-extern void func_8002FE20(Actor *), animation_start_primary(short), func_80031C10(void);
+extern void fighter_set_start_x(Actor *), animation_start_primary(short), func_80031C10(void);
 extern void func_800039AC(void), fighter_wait_by_rope(void);
 extern byte *field_800C25B4;
 extern int field_802C0FF0, field_8009F748[];
@@ -38,7 +38,7 @@ void func_8002F00C(void)
     actor->fieldD8 = field_8009F748[actor->field78];
     actor->layer = field_802C0FF0;
     actor->texture_copy = 0x21;
-    func_8002FE20(actor);
+    fighter_set_start_x(actor);
     animation_start_primary(0);
     actor_list_insert(actor, &active_actors);
     actor->palette = 4;
@@ -83,7 +83,7 @@ void func_8002F264(void)
     actor->fieldD8 = field_8009F748[actor->field78];
     actor->texture_copy = texture;
     actor->layer = field_802C0FF0;
-    func_8002FE20(actor);
+    fighter_set_start_x(actor);
     animation_start_primary(0);
     actor_list_insert(actor, &active_actors);
     g_current_controller->field6BC = 0;
@@ -123,7 +123,7 @@ void func_8002F264(void)
  * is unused here. Keep the fifth at the caller's stack offset 0x10. */
 extern int palette_acquire(byte *, short, short);
 extern int field_800B13D0[];
-extern void func_8002FF18(void);
+extern void fighter_place_on_floor(void);
 
 Actor *fighter_create_from_selector(u16 kind, u16 variant, int unused, byte *base, int arg4)
 {
@@ -142,7 +142,7 @@ Actor *fighter_create_from_selector(u16 kind, u16 variant, int unused, byte *bas
     actor->render |= 0x40;
     if (kind != 12) flags |= variant << 4;
     actor->flags |= (u16)flags;
-    func_8002FF18();
+    fighter_place_on_floor();
     g_current_controller->field6BE = 0;
     return actor;
 }

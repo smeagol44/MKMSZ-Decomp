@@ -13,11 +13,11 @@ extern void func_80064D08(int, int, int, signed char);
 extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
 extern void player_set_horizontal_velocity(Actor *, u32);
-extern void func_80028C68(void), func_80032880(Actor *);
+extern void func_80028C68(void), action_begin(Actor *);
 extern short field_802ECCC8, field_800C11B4;
 extern byte field_8009F988[], field_8009F9E8[];
 
-void func_8002B2E4(void)
+void player_enter_crouch(void)
 {
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
@@ -27,7 +27,7 @@ void func_8002B2E4(void)
     animation_play_phase(2);
 }
 
-void func_8002B344(void)
+void player_enter_crouch_block(void)
 {
     actor_clear_motion(g_current_controller->actor);
     animation_select_stream(0, 6);
@@ -83,7 +83,7 @@ void func_80031C10(void)
 
 void func_80032AF8(Controller *c);
 
-void func_80032810(void)
+void fighter_enter_block(void)
 {
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
@@ -157,7 +157,7 @@ void func_80034740(void)
 #undef RESET_CHANNEL
 }
 
-extern int func_80034A20(void);
+extern int fighter_is_low(void);
 int func_800349C0(void)
 {
     Controller *current = g_current_controller;
@@ -165,7 +165,7 @@ int func_800349C0(void)
     int result;
     g_current_controller = g_player_controller;
     g_current_controller->actor = g_player_controller->actor;
-    result = func_80034A20() & 0xFFFF;
+    result = fighter_is_low() & 0xFFFF;
     g_current_controller = current;
     current->actor = a;
     return result;
@@ -187,7 +187,7 @@ void func_80035528(int start)
     animation_advance((byte *)g_current_controller->actor);
 }
 
-extern void func_80062294(void), func_8003E170(void), enemy_end_action(void);
+extern void func_80062294(void), enemy_ground_strike_process(void), enemy_end_action(void);
 void func_8003DE58(void)
 {
     int id = texture_acquire(76, 64);
@@ -204,12 +204,12 @@ void func_8003DE58(void)
     }
 }
 
-void func_8003E0DC(void)
+void enemy_launch_ground_strike(void)
 {
     func_80064D08(0x107, 5, 0, func_80064FA4());
     animation_select_stream(1, 2);
     animation_play_phase(3);
-    controller_clone_alloc(0x800, func_8003E170);
+    controller_clone_alloc(0x800, enemy_ground_strike_process);
     animation_select_stream(1, 2);
     animation_skip_phase();
     animation_play_phase(3);
@@ -218,14 +218,14 @@ void func_8003E0DC(void)
     enemy_end_action();
 }
 
-extern int func_8002E978(int, int, int, int, int, int);
+extern int action_run_strike_window(int, int, int, int, int, int);
 extern u16 field_802ECD88;
 extern void func_80032D28(void);
 
 void func_8003FFC4(void)
 {
     Actor *a = g_current_controller->actor;
-    func_80032880(a);
+    action_begin(a);
     func_80064D08(0x14B, 2, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_start_primary(0x4B);
@@ -233,7 +233,7 @@ void func_8003FFC4(void)
     animation_advance((byte *)a);
     controller_wait(1);
     g_current_controller->field6C2 = 12;
-    func_8002E978(0, 2, 0x10E, 0x4B, 1, 12);
+    action_run_strike_window(0, 2, 0x10E, 0x4B, 1, 12);
     g_current_controller->action = 0x603;
     if (field_802ECD88 == 1) controller_wait(10);
     g_current_controller->action = 0x603;

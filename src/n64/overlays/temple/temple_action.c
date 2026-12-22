@@ -2,9 +2,9 @@
 #include "scene_trigger.h"
 extern void temple_rearm_trigger_13(void), temple_802EDFBC(void), temple_blend_trigger_action_vertices(void);
 extern void pickup_presentation_spawn(void), func_8002B08C(void), func_8003BA64(void);
-extern void func_8002B394(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
-extern int func_8002B1F8(void);
-extern void func_8005EF5C(int, byte *, int, int, int, int), func_8002B574(void);
+extern void player_directional_jump(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
+extern int player_read_jump_direction(void);
+extern void func_8005EF5C(int, byte *, int, int, int, int), player_directional_jump_tick(void);
 extern byte field_8009F988[], field_800B1318[];
 extern Trigger *scene_trigger;
 extern byte *field_800C2568;
@@ -55,14 +55,14 @@ void temple_run_trigger_13_action(void)
     if (*(u32 *)g_current_controller->stream != 0) {
         do {
             animation_rate_advance();
-            if (func_8002B1F8() == 2) {
+            if (player_read_jump_direction() == 2) {
                 field_800BF308 = 0;
                 g_current_controller->action = 0x303;
                 controller_clone_alloc(0x15, temple_rearm_trigger_13);
                 controller_clone_alloc(0x15, temple_802EDFBC);
                 gameplay_sfx_wrapper(0x2C, 0, func_80064FA4());
                 func_8002B08C();
-                func_8002B394(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
+                player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
             }
             if (*g_player_controller->input & 0x2000) {
                 floor_table = field_800C2568;
@@ -76,7 +76,7 @@ void temple_run_trigger_13_action(void)
                 g_player_controller->action = 0x308;
                 player_actor->flags &= ~0x10;
                 controller_clone_alloc(0x15, temple_blend_trigger_action_vertices);
-                g_player_controller->args[4] = (u32) &func_8002B574;
+                g_player_controller->args[4] = (u32) &player_directional_jump_tick;
                 g_player_controller->args[7] = 5;
                 player_set_horizontal_velocity((byte *) player_actor, 0x19333U);
                 actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, side);

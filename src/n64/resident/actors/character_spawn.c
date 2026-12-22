@@ -3,7 +3,7 @@
 
 extern void *fill_bytes_signed_count(void *, int, int);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
-extern void func_8002FE20(Actor *), animation_start_primary(short);
+extern void fighter_set_start_x(Actor *), animation_start_primary(short);
 extern void func_800039AC(void), fighter_wait_by_rope(void);
 extern int field_802C0FF0, field_8009F748[];
 extern Controller *field_801AE548;
@@ -53,7 +53,7 @@ void func_80071B20(void)
     actor->fieldD8 = field_8009F748[actor->field78];
     actor->layer = field_802C0FF0;
     actor->texture_copy = texture;
-    func_8002FE20(actor);
+    fighter_set_start_x(actor);
     actor_list_insert(actor, &active_actors);
     g_current_controller->field6BC = 0;
     if ((short)mode == 1) g_current_controller->field6BC = 0x400;
