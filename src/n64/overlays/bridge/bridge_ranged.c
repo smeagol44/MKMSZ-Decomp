@@ -5,7 +5,7 @@ extern int D_802F2204;
 extern int bridge_802F2214;
 extern Controller *bridge_802F2228;
 extern Actor *field_802C19C8;
-extern void func_80053410(void);
+extern void reaction_knockdown(void);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern int sfx_descriptor_status(int slot);
@@ -119,7 +119,7 @@ void func_802F0E84(void)
             else
                 damage = 5;
             if ((u16)controller_apply_damage(g_player_controller, &damage) == 0x8000)
-                install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action);
+                install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action);
             controller_clone_alloc(0x15, func_802F0D08);
         }
         controller_wait(2);

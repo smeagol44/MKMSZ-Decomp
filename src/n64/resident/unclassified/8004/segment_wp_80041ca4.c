@@ -2,8 +2,8 @@
 #include "action_calls.h"
 extern void texture_release(int);
 extern void actor_prioritize_current_draw(void);
-extern int func_8004CF3C(Actor *, int);
-extern int func_80035088(Actor *, int);
+extern int strike_test_contact_by_index(Actor *, int);
+extern int actor_left_view(Actor *, int);
 extern void func_80064D08(int, int, int, signed char);
 
 void func_80041CA4(void)
@@ -27,14 +27,14 @@ void func_80041CA4(void)
     i = 0;
     do {
         if (result == 0x4000)
-            result = func_8004CF3C(g_current_controller->actor, 0x11) & 0xFFFF;
+            result = strike_test_contact_by_index(g_current_controller->actor, 0x11) & 0xFFFF;
         animation_advance((byte *)g_current_controller->actor);
         i++;
         controller_wait(1);
         g_current_controller->actor->field14 += dx;
         if (!(i & 7))
             func_80064D08(0x182, 3, 0, func_80064FA4());
-    } while (!func_80035088(g_current_controller->actor, 0x8C));
+    } while (!actor_left_view(g_current_controller->actor, 0x8C));
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();

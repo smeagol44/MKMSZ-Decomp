@@ -1,6 +1,6 @@
 #include "trigger_switch.h"
 
-int func_80034C00(int y, Trigger *s)
+int trigger_contains_y(int y, Trigger *s)
 {
     y >>= 8;
     if (s->y >= y)

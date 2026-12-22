@@ -3,22 +3,22 @@
 #include "action_view.h"
 extern byte field_8009F988[];
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
-extern int func_800400E4(void), func_8002BA04(int, int);
+extern int func_800400E4(void), strike_test_contact(int, int);
 extern void func_80040224(void), func_80041B70(void), func_800412A0(void), func_80041E54(void),
     run_player_alignment_strike(void);
 extern void func_800475D4(void), run_descending_projectile(void), run_trailing_projectile(void),
-    func_8004BB64(void), func_8004CA70(void);
-extern void func_800471C0(int, int, int), func_80044B34(int, int), actor_remove_attachments(void),
-    func_8002B74C(void);
+    special_ice_impact_process(void), func_8004CA70(void);
+extern void shinnok_hover_step(int, int, int), actor_step_with_partner(int, int), actor_remove_attachments(void),
+    fighter_show_in_front(void);
 extern void actor_flip_facing(byte *), launch_staged_projectile(Process),
-    func_8004D1BC(int, int, int, Actor *);
+    action_begin_by_mode(int, int, int, Actor *);
 extern void animation_play_secondary(u16, short), actor_setup_1(u16, short);
 extern void texture_release(int);
 
 void func_80040164(void)
 {
     int i;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     gameplay_sfx_wrapper(0x151, 0, func_80064FA4());
     if (!func_800400E4()) func_80064D08(0x164, 5, 0, func_80064FA4());
     controller_clone_alloc(0x800, func_80040224);
@@ -47,11 +47,11 @@ void func_80041328(void)
         a->y = (u32)a->y + 256;
     }
 }
-void func_80041ABC(void)
+void enemy_teleport_dive(void)
 {
     Actor *a = g_current_controller->actor;
-    func_80049F90(a);
-    func_80031EF0(a);
+    action_begin_special(a);
+    actor_face_opponent(a);
     actor_flip_facing((byte *)a);
     gameplay_sfx_wrapper(0x13f, 0, func_80064FA4());
     controller_clone_alloc(0x800, func_80041B70);
@@ -59,9 +59,9 @@ void func_80041ABC(void)
     actor_run_airborne_motion(a, 0x90000, -0x4b333, 0x4b33, 3, 0x41);
     action_exit(a);
 }
-void func_80042590(void)
+void enemy_throw_looping_projectile(void)
 {
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     func_80064D08(0x190, 2, 0, func_80064FA4());
     animation_select_stream(1, 0);
     animation_play_phase(5);
@@ -73,14 +73,14 @@ void func_80042590(void)
 void func_80042690(void)
 {
     int state = 0x4000, i = 0;
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     func_80064D08(0x17f, 3, 0, func_80064FA4());
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1, 5);
     animation_play_phase(3);
     do {
         if (state == 0x4000)
-            state = (u16)func_8002BA04(
+            state = (u16)strike_test_contact(
                 field_800AF340[g_current_controller->actor->field78]->field54, 0);
         controller_wait(1);
     } while (++i < 5);
@@ -88,7 +88,7 @@ void func_80042690(void)
 }
 void func_80045E88(void)
 {
-    func_80032880(g_current_controller->actor);
+    action_begin(g_current_controller->actor);
     animation_select_stream(1, 6);
     animation_play_phase(4);
     controller_clone_alloc(0x800, run_player_alignment_strike)->field680 = (u32)g_current_controller;
@@ -119,7 +119,7 @@ void func_80047414(int a, int b)
     int i;
     controller_clone_alloc(0x800, func_80047318);
     for (i = 0; i < 5; i++)
-        func_800471C0(a, b, 2);
+        shinnok_hover_step(a, b, 2);
 }
 void func_8004796C(void)
 {
@@ -140,11 +140,11 @@ void func_8004796C(void)
     g_current_controller = saved;
     animation_select_stream(1, 1);
     do {
-        func_80044B34(-512, 512);
+        actor_step_with_partner(-512, 512);
         controller_wait(2);
     } while (++i < 7);
     controller_clone_alloc(0x800, run_descending_projectile)->field680 = (u32)g_current_controller;
-    func_80044B34(-512, 512);
+    actor_step_with_partner(-512, 512);
     g_current_controller->action = 0;
     controller_wait(24);
     actor_remove_attachments();
@@ -174,21 +174,21 @@ void func_8004851C(void)
     animation_play_phase(3);
     animation_select_stream(0, 0);
 }
-void func_80049F90(Actor *a)
+void action_begin_special(Actor *a)
 {
     actor_clear_motion(a);
-    func_80031EF0(a);
+    actor_face_opponent(a);
     a->flags |= 4;
-    func_8002B74C();
+    fighter_show_in_front();
     g_current_controller->field6BE |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
 }
-void func_8004B524(void)
+void special_ice_finish(void)
 {
     field_800BF308 = 0;
     action_exit(g_current_controller->actor);
 }
-void func_8004B584(void)
+void special_ice_point_blank(void)
 {
     Actor *updated;
     Actor *other = (Actor *)g_current_controller->args[6],
@@ -197,7 +197,7 @@ void func_8004B584(void)
     animation_advance((byte *)other);
     g_current_controller->actor = saved;
     saved->tag = 0x700;
-    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field60, 0) ==
+    if ((u16)strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field60, 0) ==
         0x4000) {
         g_current_controller->actor->tag = 0;
         controller_wait(2);
@@ -208,7 +208,7 @@ void func_8004B584(void)
     g_current_controller->actor = updated;
     updated->flags |= 0x20;
     g_current_controller->actor = saved;
-    launch_staged_projectile(func_8004BB64);
+    launch_staged_projectile(special_ice_impact_process);
     animation_advance((byte *)g_current_controller->actor);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(2);
@@ -222,12 +222,12 @@ void func_8004B584(void)
     controller_wait(5);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(5);
-    func_8004B524();
+    special_ice_finish();
 }
 void func_8004C9F0(void)
 {
     Actor *a = g_current_controller->actor;
-    func_8004D1BC(1, 6, 0, a);
+    action_begin_by_mode(1, 6, 0, a);
     animation_play_secondary(3, 0);
     animation_play_phase(2);
     launch_staged_projectile(func_8004CA70);

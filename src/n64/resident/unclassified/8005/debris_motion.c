@@ -8,7 +8,7 @@ extern void palette_release(short);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
 
-void func_8005EAD4(void)
+void hit_blood_process(void)
 {
     byte gap[16]; /* Unidentified stack interval below the saved registers. */
     Actor *source = g_current_controller->actor;

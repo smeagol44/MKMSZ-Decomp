@@ -13,7 +13,7 @@ extern int view_scale, field_80111E18, field_800EEC1C;
 extern u32 saved_entry_count;
 extern Process saved_entries[];
 extern void controller_remove_masked(u16, u16), pickup_action(void);
-extern void func_80034658(void), func_800546E8(void), func_8005480C(u16, u16);
+extern void func_80034658(void), fighter_play_landing_sound(void), func_8005480C(u16, u16);
 extern void continue_amulet_take(void), func_8007CB84(Process *, Process);
 
 /* A missing player controller reports the same code as a grounded player. */
@@ -61,7 +61,7 @@ void shinnok_amulet(void)
         g_current_controller->field6B8 = 0;
         g_current_controller->actor->flags |= 0x100;
         func_80034658();
-        func_800546E8();
+        fighter_play_landing_sound();
         func_8005480C(3, 1);
         controller_wait(4);
         field_800EEC1C = taken;

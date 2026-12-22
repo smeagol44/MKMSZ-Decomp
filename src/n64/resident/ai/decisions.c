@@ -16,16 +16,16 @@ extern u16 field_802C19CE;
 extern void enemy_restart_on_chance(Decision *), enemy_run_random_action(u32);
 extern int player_floor_test(void), enemy_level_chance(u32 *), func_800349C0(void),
     func_800086B4(void);
-extern int random_uniform(int), func_800343E8(void), func_80008AF8(void), func_80034458(void),
+extern int random_uniform(int), func_800343E8(void), func_80008AF8(void), player_faces_current(void),
     decision_query_player_strike(void);
 extern void func_8000BE30(void), func_80004DF4(void), func_800055CC(void), func_800057C0(void);
 extern void func_80006934(void), func_80005934(void), func_80006F8C(void), func_800067D4(void);
 extern void func_80005718(void), func_80006A24(void), enemy_poll_reactions(void), enemy_select_band(void);
-extern void func_80008394(void), func_80006A84(void), func_80006B54(void), func_80032810(void);
-extern void func_8002B2E4(void), func_80009C50(void), func_800062C0(void);
+extern void func_80008394(void), func_80006A84(void), func_80006B54(void), fighter_enter_block(void);
+extern void player_enter_crouch(void), func_80009C50(void), func_800062C0(void);
 extern void enemy_idle_for(int), func_80007A4C(int), enemy_restart_if_strike_connects(int, Process),
     enemy_react_by_repetition(u16, u32 *);
-extern void func_8002B394(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
+extern void player_directional_jump(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
 #include "restart.h"
 
 void enemy_band_close(void)
@@ -96,7 +96,7 @@ void func_80005768(void)
     func_80005B50();
     g_current_controller->args[4] = entry;
     g_current_controller->field680 = entry;
-    func_8002B394(g_current_controller->arg0, (u32)g_current_controller->records,
+    player_directional_jump(g_current_controller->arg0, (u32)g_current_controller->records,
                   g_current_controller->args[7], g_current_controller->args[4]);
 }
 void func_800057E8(void)
@@ -104,7 +104,7 @@ void func_800057E8(void)
     u32 entry = g_current_controller->args[4];
     func_80005ABC();
     g_current_controller->field680 = entry;
-    func_8002B394(g_current_controller->arg0, (u32)g_current_controller->records,
+    player_directional_jump(g_current_controller->arg0, (u32)g_current_controller->records,
                   g_current_controller->args[7], g_current_controller->args[4]);
 }
 void func_800058D0(void)
@@ -167,7 +167,7 @@ void func_800069B0(void)
 {
     if (g_current_controller->actor->render & 0x100) enemy_end_action();
     if (g_current_controller->field6BC & 0x10) enemy_end_action();
-    func_80031FB4((u32)func_80006A24);
+    fighter_vertical_jump((u32)func_80006A24);
     enemy_end_action();
 }
 void enemy_restart_on_chance(Decision *decision)
@@ -215,7 +215,7 @@ void func_80007FF4(void)
 {
     g_current_controller->action = 0x302;
     actor_clear_motion(g_current_controller->actor);
-    func_80031EF0(g_current_controller->actor);
+    actor_face_opponent(g_current_controller->actor);
     animation_select_stream(0, 4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(1);
@@ -237,8 +237,8 @@ void enemy_block(void)
         func_80007A4C(0x80);
         enemy_end_action();
     }
-    func_80031EF0(g_current_controller->actor);
-    func_80032810();
+    actor_face_opponent(g_current_controller->actor);
+    fighter_enter_block();
     func_80007A4C(0x80);
     enemy_end_action();
 }
@@ -319,7 +319,7 @@ distant:
 void func_80009A8C(void)
 {
     if (g_current_controller->field6BC & 8) RESUME(func_80008394);
-    func_8002B2E4();
+    player_enter_crouch();
     func_80009BB4();
     func_80009C50();
     func_800062C0();
@@ -399,7 +399,7 @@ void func_8000AC44(void)
 
 void func_8000B0E4(int value)
 {
-    if (func_80034458() != 0x4000) {
+    if (player_faces_current() != 0x4000) {
         int x = g_current_controller->actor->x >> 8, px = g_player_controller->actor->x >> 8;
         int distance = x - px;
         if (distance < 0) distance = px - x;

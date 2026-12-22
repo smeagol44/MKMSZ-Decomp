@@ -1,15 +1,15 @@
 #include "action_calls.h"
-extern void func_80034C8C(Actor *a, int *left, int *right);
+extern void actor_wall_distances(Actor *a, int *left, int *right);
 extern int func_800400E4(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_8003FF70(void);
-void func_80040380(void)
+void enemy_teleport_beside_player(void)
 {
     int left, right;
     Actor *a;
     int i;
     a = g_current_controller->actor;
-    func_80032880(a);
+    action_begin(a);
     g_current_controller->actor->field14 = 0;
     g_current_controller->actor->phase = 0xFFF80000;
     g_current_controller->actor->step = 0xFFFF0000;
@@ -25,7 +25,7 @@ void func_80040380(void)
     controller_wait(0x28);
     actor_clear_motion(a);
     a->y = g_current_controller->field694;
-    func_80034C8C(g_player_controller->actor, &left, &right);
+    actor_wall_distances(g_player_controller->actor, &left, &right);
     { Actor *pa = g_player_controller->actor;
     if (a->x < pa->x) {
         if (right < 0x1F5) a->x = pa->x - 0xAA00; else a->x = pa->x + 0xAA00;
@@ -33,7 +33,7 @@ void func_80040380(void)
         if (left >= 0x1F5) a->x = pa->x - 0xAA00; else a->x = pa->x + 0xAA00;
     }
     }
-    func_80031EF0(a);
+    actor_face_opponent(a);
     animation_select_stream(0, 0x21);
     animation_play_phase(1);
 }

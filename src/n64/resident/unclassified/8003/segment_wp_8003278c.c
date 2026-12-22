@@ -5,7 +5,7 @@ extern void animation_seek_before_terminator(void);
 extern int animation_advance(byte *);
 
 
-void func_8003278C(void)
+void player_leave_block(void)
 {
     byte *stream, *later;
     g_current_controller->action = 0;

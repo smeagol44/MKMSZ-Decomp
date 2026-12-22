@@ -1,7 +1,7 @@
 #include "actors.h"
 extern int field_802C0FF0;
 extern void actor_align_animation_helper(Actor *, Actor *);
-Actor *func_8004D05C(Actor *a, int arg1, int arg2, Controller *owner)
+Actor *projectile_stage_actor(Actor *a, int arg1, int arg2, Controller *owner)
 {
     Controller *g = g_current_controller;
     Actor *prev = g->actor;

@@ -1,11 +1,11 @@
 #include "actors.h"
-extern int func_80055FBC(void);
+extern int controller_is_player(void);
 extern void func_8002B640(void);
 extern void actor_set_input_map(Actor *, int);
 extern byte field_8009F988[];
-void func_8002B574(void)
+void player_directional_jump_tick(void)
 {
-    if (func_80055FBC() == 0x4000) {
+    if (controller_is_player() == 0x4000) {
         Process f = (Process)g_current_controller->field680;
         if (f) f();
     } else {

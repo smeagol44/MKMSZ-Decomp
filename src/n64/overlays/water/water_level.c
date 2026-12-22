@@ -9,7 +9,7 @@ extern void draw_prepend_node(int);
 extern short field_8009FBE8;
 extern int field_80111E1C, field_80111E20, field_80111E48;
 extern int field_802F2E88, water_max_heights[3];
-extern int func_800353D0(int, int, int);
+extern int point_outside_view(int, int, int);
 extern int func_802F2818(Actor *, int *);
 extern short g_stage_selector;
 extern Trigger *scene_trigger, *field_802E729C;
@@ -56,7 +56,7 @@ enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
     surface = TOP; \
     (row).y = surface - 32; \
     (box).y = surface + 0x88; \
-    if (!func_800353D0((row).x, (row).y, (row).z) && !(tick & 15)) { \
+    if (!point_outside_view((row).x, (row).y, (row).z) && !(tick & 15)) { \
         Controller *c = g_current_controller; \
         c->args[2] = 0x20; \
         c->arg0 = (u32)(row).x << 8; \

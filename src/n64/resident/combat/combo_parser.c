@@ -24,16 +24,16 @@ extern u32 field_800A1170[];
 #define EXTRA_BUTTONS (g_current_controller->args[0])
 #define PREVIOUS_EVENT (g_current_controller->args[6])
 
-u16 func_8004D764(int *cursor);
+u16 combo_match_input(int *cursor);
 
-extern u16 func_8002BA04(int, u16);
-extern void func_8004D9A8(u16), func_8004D9FC(void), func_80052EA8(void);
-extern int func_8004DB90(void), func_80052810(Controller *, int, int), func_80055FBC(void);
+extern u16 strike_test_contact(int, u16);
+extern void combo_select_animation(u16), combo_clear_presses(void), action_pushback_process(void);
+extern int strike_target_is_airborne(void), fighter_wall_ahead(Controller *, int, int), controller_is_player(void);
 extern int field_800B0D48[];
 
 #define CURRENT ((ComboRecord *)cursor)
 
-void func_8004D4C0(int cursor)
+void combo_run(int cursor)
 {
     /* The original compares this fixed mode to 2 before polling. */
     u16 mode = 1;
@@ -42,10 +42,10 @@ void func_8004D4C0(int cursor)
 
     PREVIOUS_EVENT = 0;
     g_current_controller->action = 0x116;
-    func_8004D9FC();
+    combo_clear_presses();
 next_record:
     g_current_controller->arg0 = CURRENT->window & 0xFF;
-    if (func_80055FBC() == 0x4000) {
+    if (controller_is_player() == 0x4000) {
         controller_wait(4);
     } else if ((short)mode != 2) {
         g_current_controller->timer = g_current_controller->arg0;
@@ -53,7 +53,7 @@ next_record:
         g_current_controller->timer -= 3;
         do {
             controller_wait(1);
-            result = func_8004D764(&cursor);
+            result = combo_match_input(&cursor);
             if (result == 0x8000)
                 break;
             g_current_controller->timer -= 3;
@@ -63,16 +63,16 @@ next_record:
             goto recovery;
         }
     }
-    if (func_8004DB90() == 0x4000)
+    if (strike_target_is_airborne() == 0x4000)
         actor_clear_motion(g_current_controller->field63C);
-    func_8004D9FC();
+    combo_clear_presses();
     PREVIOUS_EVENT = g_current_controller->field71C;
     /* The sentinel record carries a process entry in place of a link. */
     if (CURRENT->animation == 0x1111)
         ((Process)CURRENT->next)();
-    func_8004D9A8(CURRENT->animation);
+    combo_select_animation(CURRENT->animation);
     animation_play_phase(CURRENT->timing >> 8);
-    if (func_8002BA04(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
+    if (strike_test_contact(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
         g_current_controller->args[5] = cursor;
         delay = CURRENT->next;
         if (delay < 0) {
@@ -86,15 +86,15 @@ next_record:
     }
 recovery:
     controller_wait(delay);
-    func_8004D9A8(CURRENT->recovery);
-    if ((u16)func_80052810(g_current_controller, 210, 0) == 0x8000) {
-        RESUME_WITH_TARGET(func_80052EA8);
+    combo_select_animation(CURRENT->recovery);
+    if ((u16)fighter_wall_ahead(g_current_controller, 210, 0) == 0x8000) {
+        RESUME_WITH_TARGET(action_pushback_process);
     }
     animation_play_phase(4);
     action_exit(g_current_controller->actor);
 }
 
-u16 func_8004D764(int *cursor)
+u16 combo_match_input(int *cursor)
 {
     ComboRecord *record = (ComboRecord *)*cursor;
     u16 *history;

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "damage.h"
 extern Actor *field_802C1900;
-extern void camera_shake_unit_amplitude(void), func_80054218(int);
+extern void camera_shake_unit_amplitude(void), fighter_get_up(int);
 extern void func_800579D4(void), func_80069434(void), func_800695AC(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
@@ -56,5 +56,5 @@ void earth_player_throw_reaction(void)
         action_exit(player_actor);
     }
     field_800BF308 = 0;
-    func_80054218(0x21);
+    fighter_get_up(0x21);
 }

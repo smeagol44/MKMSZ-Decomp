@@ -2,10 +2,10 @@
 
 extern u32 field_800C11D8;
 extern int random_uniform(unsigned int), func_800343E8(void);
-extern void actor_start_run(void), func_8002FF50(void), func_8002FB08(void);
+extern void actor_start_run(void), fighter_loop_idle(void), func_8002FB08(void);
 extern void func_80031C10(void), func_80034658(void);
-extern void func_80032E9C(void), func_80032EBC(void);
-extern void func_80032F7C(void), func_80032F9C(void);
+extern void func_80032E9C(void), player_move_high_kick(void);
+extern void player_move_roundhouse(void), player_move_low_kick(void);
 
 static __inline__ int distance(Actor *actor)
 {
@@ -34,7 +34,7 @@ void func_8002F5CC(void)
     g_current_controller->action = 0;
     for (;;) {
         random_uniform(32);
-        func_8002FF50();
+        fighter_loop_idle();
         actor_clear_motion(actor);
         while (field_800C11D8 || !g_player_controller)
             advance();
@@ -70,15 +70,15 @@ void func_8002F5CC(void)
         check_facing();
         choice_or_ticks = random_uniform(256);
         if (choice_or_ticks > 180)
-            func_80032F9C();
+            player_move_low_kick();
         else if (choice_or_ticks > 120)
-            func_80032EBC();
+            player_move_high_kick();
         else if (choice_or_ticks > 64)
             func_80032E9C();
         else
-            func_80032F7C();
+            player_move_roundhouse();
         choice_or_ticks = random_uniform(256);
-        func_8002FF50();
+        fighter_loop_idle();
         while (choice_or_ticks--)
             advance();
     }
@@ -94,7 +94,7 @@ void func_8002F8C4(void)
     g_current_controller->action = 0;
     for (;;) {
         random_uniform(32);
-        func_8002FF50();
+        fighter_loop_idle();
         actor_clear_motion(actor);
         while (field_800C11D8 || !g_player_controller)
             advance();
@@ -127,7 +127,7 @@ void func_8002F8C4(void)
         actor_clear_motion(actor);
         func_8002FB08();
         ticks = random_uniform(256);
-        func_8002FF50();
+        fighter_loop_idle();
         while (ticks--)
             advance();
     }

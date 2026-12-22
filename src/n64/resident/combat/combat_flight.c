@@ -3,8 +3,8 @@
 
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
-extern u16 func_8002BA04(int a, u16 b);
-extern int func_80035088(Actor *a, int margin);
+extern u16 strike_test_contact(int a, u16 b);
+extern int actor_left_view(Actor *a, int margin);
 extern void func_80045048(void);
 extern void func_80045104(void);
 extern void func_80064C18(int slot, int arg, int value);
@@ -24,12 +24,12 @@ void func_800451B0(void)
         player_set_horizontal_velocity((byte *)actor, 0x60000);
     animation_rate_init(2);
     do {
-        hit = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0);
+        hit = strike_test_contact(field_800AF340[g_current_controller->actor->field78][0x12], 0);
         if (hit == 0x8000)
             break;
         animation_rate_advance();
         controller_wait(1);
-    } while (!func_80035088(actor, 60));
+    } while (!actor_left_view(actor, 60));
 
     if (hit == 0x8000) {
         if (field_802ECD88 == 1) {

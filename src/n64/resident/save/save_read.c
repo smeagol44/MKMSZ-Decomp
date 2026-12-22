@@ -1,6 +1,6 @@
 #include "save_io.h"
 
-int func_8003C2E8(SaveBuffer *data)
+int save_read_buffer(SaveBuffer *data)
 {
     int step = 0;
     int status;
@@ -21,7 +21,7 @@ int func_8003C2E8(SaveBuffer *data)
             case 3:
             case 4: return 6;
             case 5:
-                func_8003C780(data->words);
+                save_initialize_buffer(data->words);
                 return 0;
             default: return 1;
             }
@@ -30,13 +30,13 @@ int func_8003C2E8(SaveBuffer *data)
             status = pak_read_save_image(field_801AE688, &file_no, data);
             switch (status) {
             case 0:
-                sum = func_8003C748(data->words);
+                sum = save_checksum(data->words);
                 return sum != data->fields.checksum ? 4 : 0;
             case 2: return 5;
             case 3:
             case 4: return 6;
             case 5:
-                func_8003C780(data->words);
+                save_initialize_buffer(data->words);
                 return 0;
             case 6: return 4;
             default: return 1;

@@ -1,8 +1,8 @@
 kind	identifier	source	evidence	contract
 type	TriggerRecord	src/n64/include/action_trigger.h	docs/campaigns/omega/10/omega10-combat.md	44-byte input record used by the scans at 8004A0E0 and 8004A7B0.
-field	TriggerRecord.mask0	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	First side mask and zero record terminator.
-field	TriggerRecord.mask1	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Second side mask at +2 when the side is nonzero.
-field	TriggerRecord.kind	src/n64/include/action_trigger.h	src/n64/resident/platform/segment_wp_8004a0e0.c	Word at +4 selects the action dispatch path in 8004A0E0.
+field	TriggerRecord.mask0	src/n64/include/action_trigger.h	tools/sigma2_characters.py	Action buttons the first side may hold. The scan refuses the record when a held button lies outside the mask and does not require the masked buttons. Zero ends the table.
+field	TriggerRecord.mask1	src/n64/include/action_trigger.h	tools/sigma2_characters.py	The same mask at +2 for actor 802E83DC, the second side.
+field	TriggerRecord.kind	src/n64/include/action_trigger.h	tools/sigma2_characters.py	Word at +4 passed as the mode of 80049D14 by 8004A0E0. Mode 0 refuses an owner with airborne motion or an attachment. Mode 1 only refuses the +6BE reaction bits 0x1C.
 field	TriggerRecord.test	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Optional callback at +8. A low half of 0x4000 requests controller exit.
 field	TriggerRecord.entry	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Callback at +C invoked directly on the successful scan path.
 field	TriggerRecord.list	src/n64/include/action_trigger.h	src/n64/resident/combat/check_input_records.c	Input sequence halfwords starting at +10 within the 44-byte stride.

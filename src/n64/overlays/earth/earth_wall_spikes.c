@@ -6,7 +6,7 @@
 extern int actor_bottom_fixed(Actor *);
 extern void earth_rope_hit_reaction(void);
 extern void func_80032AF8(Controller *);
-extern void func_8005ED88(void);
+extern void hit_blood_start(void);
 extern void player_fall_transition(void);
 
 #define SELF g_current_controller
@@ -63,7 +63,7 @@ void earth_cycle_wall_spikes(void)
                         SELF->args[6] = player_actor->x;
                         SELF->args[7] = (u32)(y + 216) << 8;
                         SELF->arg0 = player_actor->z;
-                        child = controller_clone_alloc(0x15, func_8005ED88);
+                        child = controller_clone_alloc(0x15, hit_blood_start);
                         player = player_actor;
                         target = g_player_controller;
                         /* Even exhaustion issues the write before the

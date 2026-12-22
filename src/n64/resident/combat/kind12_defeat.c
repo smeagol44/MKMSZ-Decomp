@@ -40,7 +40,7 @@ void run_kind12_defeat(void)
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x22F, 1, (int)field_802C1870);
-    func_80032880(actor);
+    action_begin(actor);
     func_80064D08(0x14B, 2U, 0, func_80064FA4());
     animation_select_stream(0U, 0x21);
     animation_play_phase(2U);

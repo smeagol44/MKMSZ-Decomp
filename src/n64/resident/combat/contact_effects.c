@@ -4,7 +4,7 @@
 
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int random_spread(int);
-extern void func_800541D4(void), func_800579D4(void);
+extern void fighter_land_knockdown(void), func_800579D4(void);
 extern signed char func_80065200(int);
 extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
@@ -44,7 +44,7 @@ void reaction_emit_contact_effects(void)
         CURRENT->actor = source;
         CURRENT->args[4] = 0;
         actor_run_airborne_motion(CURRENT->actor, 0x10333, -0x5A3D7, 0x7851, 5, 30);
-        func_800541D4();
+        fighter_land_knockdown();
     } else {
         if ((int)CURRENT->args[6] > 0) {
             source->render |= 0x10;

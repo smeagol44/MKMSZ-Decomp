@@ -4,8 +4,8 @@
 #include "animation_frames.h"
 /* Both argument registers are zero-extended at this site. */
 extern void animation_step_primary_at_word(u16, u16);
-extern int func_8002E978(int, int, int, int, int, int);
-extern void func_800338E8(u16 action, u16 ticks);
+extern int action_run_strike_window(int, int, int, int, int, int);
+extern void action_run_recovery(u16 action, u16 ticks);
 extern void func_80064B98(int, int, int, int, int);
 extern u16 field_8009FB8C[];
 extern u16 g_stage_selector;
@@ -53,19 +53,19 @@ retry:
     controller_wait(ticks & 0xFFFF);
 }
 
-void func_80033408(void)
+void player_sweep(void)
 {
     Actor *actor;
 
     actor = g_current_controller->actor;
-    func_80032880(actor);
+    action_begin(actor);
     gameplay_sfx_wrapper(0x12, 0, (int) func_80064FA4());
     func_80064B98(0, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
     g_current_controller->field6C2 = 0xD;
-    if ((func_8002E978(2, (int) field_8009FB8C[actor->field78], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
+    if ((action_run_strike_window(2, (int) field_8009FB8C[actor->field78], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
         controller_wait(0xA);
     }
-    func_800338E8(0U, 4U);
+    action_run_recovery(0U, 4U);
 }
 
 /* No active dispatch slot identified. Only the signed +0A test is

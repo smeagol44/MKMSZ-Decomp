@@ -15,7 +15,7 @@ extern char field_800AECD4[], field_800AECDC[], field_800AECE4[], field_800AECEC
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern int func_80079F04(void), func_8007AD84(int, Controller *);
-extern u32 func_8003C748(u32 *);
+extern u32 save_checksum(u32 *);
 extern int func_8008E880(char *, char *, ...);
 
 #define SAVE field_800B9BE0.fields
@@ -91,7 +91,7 @@ int func_8007A430(Controller *menu)
     RECORD.f78 = field_801AE45C;
     /* Stock repeats the +0x60 store here, before computing the checksum. */
     RECORD.f60 = field_800A5FA6;
-    SAVE.checksum = func_8003C748(field_800B9BE0.words);
+    SAVE.checksum = save_checksum(field_800B9BE0.words);
     remaining = 2;
     do {
         draw_ui_texture(field_800B20B4, 0x3B6, 0, 0, 0);
@@ -102,7 +102,7 @@ int func_8007A430(Controller *menu)
         controller_wait(1);
         remaining--;
     } while (remaining != -1);
-    status = func_8003C42C(&field_800B9BE0);
+    status = save_write_buffer(&field_800B9BE0);
     if (status == 0) {
         for (;;) {
             if ((PAD & 2) && !(prev & 2)) {

@@ -10,7 +10,7 @@ typedef struct Platform {
 extern int D_802C0D58;
 extern Platform *D_802E729C;
 extern signed char field_800C2458[];
-void func_80034C8C(Actor *a, int *left, int *right)
+void actor_wall_distances(Actor *a, int *left, int *right)
 {
     int best_l = 100000;
     int best_r = 100000;

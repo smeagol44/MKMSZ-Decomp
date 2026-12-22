@@ -6,8 +6,8 @@ extern int actor_top_fixed(Actor *);
 extern int field_802F2E8C;
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
-extern int func_80034B6C(Actor *, int *);
-extern int func_80034C00(int, Trigger *);
+extern int trigger_contains_actor(Actor *, int *);
+extern int trigger_contains_y(int, Trigger *);
 extern void func_80064C18(int slot, int arg, int value);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
@@ -59,9 +59,9 @@ void water_watch_actor_splashes(void)
             actor->render &= ~0x800;
             for (i = 0; i < scene_trigger_count; i++) {
                 if ((scene_trigger[i].flags & 0xFFF0) == 0x8050
-                        && func_80034B6C(actor, (int *)&scene_trigger[i])
+                        && trigger_contains_actor(actor, (int *)&scene_trigger[i])
                         && scene_trigger[i].active
-                        && func_80034C00((u32)actor_bottom_fixed(actor) - 0x12600, &scene_trigger[i])) {
+                        && trigger_contains_y((u32)actor_bottom_fixed(actor) - 0x12600, &scene_trigger[i])) {
                     surface = (u32)scene_trigger[i].y - scene_trigger[i].height;
                     actor->render |= 0x800;
                     actor->fieldEC = 10;

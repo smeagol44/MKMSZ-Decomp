@@ -26,7 +26,7 @@ void func_802F3CBC(int *velocity, int target)
             player_set_horizontal_velocity((byte *)actor, -speed);
         else
             player_set_horizontal_velocity((byte *)actor, speed);
-        func_80031EF0(actor);
+        actor_face_opponent(actor);
         animation_advance((byte *)actor);
         func_802F3698(velocity, target, 3);
         func_802F3B20((u32)velocity, target);

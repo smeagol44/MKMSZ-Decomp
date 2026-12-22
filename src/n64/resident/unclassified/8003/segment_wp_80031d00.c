@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-Controller *func_80031D00(void)
+Controller *player_find_nearest_opponent(void)
 {
     Controller *found = 0;
     int best = 0x7FFFFFFF;

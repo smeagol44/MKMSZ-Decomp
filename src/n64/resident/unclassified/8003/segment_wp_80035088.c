@@ -3,7 +3,7 @@
 extern int view_scale, view_divisor;
 extern struct { byte matrix[20]; Vec offset; } view_matrix;
 
-int func_80035088(Actor *a, int margin)
+int actor_left_view(Actor *a, int margin)
 {
     int xlimit = view_scale * 160 / view_divisor;
     int ylimit = view_scale * 120 / view_divisor;

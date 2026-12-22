@@ -6,7 +6,7 @@ extern void animation_play_primary(u16 ticks, short index);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void action_exit(Actor *);
 extern void func_80053028(int, int, int, int);
-extern void func_80054158(void);
+extern void fighter_land_hard(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char func_80064FA4(void);
 extern byte D_802F535C[];
@@ -35,7 +35,7 @@ void func_8004E12C(void)
         }
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
-        func_80054158();
+        fighter_land_hard();
     }
     action_exit(a);
 }

@@ -1,5 +1,5 @@
 #include "actors.h"
-u32 func_8003C748(u32 *data) {
+u32 save_checksum(u32 *data) {
     u32 sum = 0;
     u32 saved = data[0x16];
     u32 i;

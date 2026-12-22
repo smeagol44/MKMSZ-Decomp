@@ -5,7 +5,7 @@ extern Controller *field_801AE548;
 extern int stage_id;
 extern void overlay_target_802F2DA8(void);
 extern void run_kind12_defeat(void), func_8003E5F8(void), func_80044874(void);
-extern void func_80053DA8(void), func_80053E8C(void), func_80054218(int);
+extern void func_80053DA8(void), func_80053E8C(void), fighter_get_up(int);
 
 /* Resident code supplies an overlay address for selector 8. This is
  * a numeric target, without assuming which package is resident. */
@@ -39,5 +39,5 @@ void func_80056D50(void)
     controller_wait(900);
     g_current_controller->action = 0x503;
     g_current_controller->field654 = 41;
-    func_80054218(33);
+    fighter_get_up(33);
 }

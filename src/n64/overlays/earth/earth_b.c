@@ -14,7 +14,7 @@ extern byte *field_801AE470;
 extern byte field_801AE580[];
 extern u16 g_stage_selector;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8000D8DC(void), camera_shake_single_tick(void), func_8004E904(void), run_particle_emitter(void);
+extern void func_8000D8DC(void), camera_shake_single_tick(void), reaction_hazard_hit(void), run_particle_emitter(void);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char func_800650EC(int);
@@ -283,8 +283,8 @@ void func_802F2038(void)
                             controller_apply_damage(g_player_controller, &damage);
                             g_player_controller->args[6] = field_800C2568[r[1]].field0 << 8;
                             dropped = 1;
-                            g_player_controller->saved_entry = func_8004E904;
-                            actor_install_reaction((int)func_8004E904, g_player_controller);
+                            g_player_controller->saved_entry = reaction_hazard_hit;
+                            actor_install_reaction((int)reaction_hazard_hit, g_player_controller);
                             pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
                         }
                     }

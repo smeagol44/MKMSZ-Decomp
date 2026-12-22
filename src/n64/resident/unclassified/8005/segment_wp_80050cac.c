@@ -3,7 +3,7 @@ extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_80053028(int, int, int, int);
 extern void func_800556A4(void);
-extern int func_80031DDC(Controller *);
+extern int controller_opponent_side(Controller *);
 
 void func_80050CAC(void)
 {
@@ -13,7 +13,7 @@ void func_80050CAC(void)
     func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
     func_800556A4();
     func_80053028(0, 0, 4, 0);
-    g_current_controller->stream = func_80031DDC(g_current_controller);
+    g_current_controller->stream = controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = (u32) g_current_controller->actor->x;
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
@@ -21,5 +21,5 @@ void func_80050CAC(void)
     temp_v1->flags |= 0x800;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x24000, -0xF0A3D, 0x8EE1, 4, 0x1E);
-    func_80054158();
+    fighter_land_hard();
 }

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_80042BCC(void), func_80042C78(void), func_80042DB8(void);
-extern int func_8002BA04(int, int);
-extern void func_80044B34(int, int);
+extern int strike_test_contact(int, int);
+extern void actor_step_with_partner(int, int);
 extern void func_80064B98(int, int, int, signed char, u16);
 extern byte *field_800AF340[];
 
@@ -11,7 +11,7 @@ void func_80042FD4(void)
     Controller *c;
     Actor *partner;
     int i;
-    func_80032880(a);
+    action_begin(a);
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     gameplay_sfx_wrapper(0x1AE, 0, func_80064FA4());
     animation_select_stream(1, 0);
@@ -21,12 +21,12 @@ void func_80042FD4(void)
     c = controller_clone_alloc(0x800, func_80042BCC);
     c->field680 = (u32)g_current_controller;
     controller_wait(3);
-    func_80044B34(0, 0);
+    actor_step_with_partner(0, 0);
     controller_wait(3);
     for (i = 0; i < 4; i++) {
-        func_80044B34(0, 0);
+        actor_step_with_partner(0, 0);
         controller_wait(1);
-        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x58), 0) & 0xFFFF) == 0x8000)
+        if ((strike_test_contact(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x58), 0) & 0xFFFF) == 0x8000)
             goto hit;
         controller_wait(3);
     }

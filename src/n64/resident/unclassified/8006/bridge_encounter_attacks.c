@@ -20,7 +20,7 @@ extern struct {
 } bridge_802F1E40;
 extern int sfx_descriptor_status(int);
 extern int random_uniform(unsigned int);
-extern void func_8004FD64(void), func_80053410(void);
+extern void func_8004FD64(void), reaction_knockdown(void);
 extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
 extern void func_80067CD0(byte *, int);
 extern void pickup_action(void);
@@ -175,7 +175,7 @@ void func_8006EEEC(void)
                 HEIGHT(bridge_802F2204);
                 damage = (g_player_controller->action & 0xFFFE) == 0x700 ? 3 : 5;
                 if ((controller_apply_damage(g_player_controller, &damage) & 0xFFFF) == 0x8000)
-                    install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action);
+                    install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action);
                 controller_clone_alloc(0x15, bridge_802F0D08);
             }
         }

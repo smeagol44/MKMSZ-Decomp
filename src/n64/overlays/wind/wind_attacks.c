@@ -3,7 +3,7 @@
 
 extern int *field_800AF340[];
 extern void func_80028C68(void);
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_test_contact(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void func_80064D08(int base, unsigned int n, int arg, int value);
 extern void func_802F3698(int *vel, int target, int count);
@@ -24,7 +24,7 @@ void func_802F38E8(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 func_802F3698(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->field78][0x3C / 4], 0);
+                result = strike_test_contact(field_800AF340[actor->field78][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }
@@ -35,7 +35,7 @@ void func_802F38E8(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 func_802F3698(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->field78][0x3C / 4], 0);
+                result = strike_test_contact(field_800AF340[actor->field78][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }
@@ -56,7 +56,7 @@ stop:
     animation_select_stream(1, 0);
 }
 
-extern u16 func_8004CF3C(Actor *a, u16 index);
+extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void func_802F4BB4(int *v);
@@ -97,7 +97,7 @@ void func_802F5290(u32 velocity, u32 floor)
     g_current_controller->action = 0x117;
     for (i = 0; i < 50; i++) {
         if (result == 0x4000)
-            result = func_8004CF3C(g_current_controller->actor, 0xC);
+            result = strike_test_contact_by_index(g_current_controller->actor, 0xC);
         if (result == 0x8000)
             break;
         animation_advance((byte *)actor);

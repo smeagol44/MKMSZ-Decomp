@@ -17,7 +17,7 @@ extern byte *animation_select_stream(u16, short);
 extern void animation_select_second_phase(short), animation_play_phase(u16);
 extern void animation_rate_init(u16), animation_rate_advance(void);
 extern int animation_advance(byte *);
-extern void func_80031FB4(u32), func_80064B00(int, int, int, int);
+extern void fighter_vertical_jump(u32), func_80064B00(int, int, int, int);
 extern signed char func_80064FA4(void);
 extern short field_800BF308;
 extern int field_800EEC1C;
@@ -30,24 +30,24 @@ extern byte field_8009F9D0[], field_8009F9E8[], field_8009FA00[];
 extern u16 pickup_state;
 
 extern void func_80028C68(void), func_80028DEC(void), func_8002B08C(void);
-extern int func_8002B16C(void), func_8002B1F8(void);
-extern void func_8002B2B0(void), func_8002B2E4(void), func_8002B344(void);
-extern void func_8002B394(u16, u16, int, int);
-extern int func_8002B6F4(Controller *);
-extern void func_8002B74C(void);
-extern u16 func_8002BA04(int, u16);
-extern int func_8002E300(void), func_8002E41C(void), func_8002E538(Actor *, int);
-extern void func_8002E944(void);
-extern void func_8002FF50(void);
+extern int player_test_block_input(void), player_read_jump_direction(void);
+extern void player_rise_from_crouch(void), player_enter_crouch(void), player_enter_crouch_block(void);
+extern void player_directional_jump(u16, u16, int, int);
+extern int controller_test_back_input(Controller *);
+extern void fighter_show_in_front(void);
+extern u16 strike_test_contact(int, u16);
+extern int player_opponent_in_close_range(void), func_8002E41C(void), throw_find_target(Actor *, int);
+extern void throw_action_process(void);
+extern void fighter_loop_idle(void);
 extern void func_80031C10(void), func_80031C7C(void);
-extern Controller *func_80031D00(void);
-extern void func_800320A4(void), func_8003278C(void), func_80032810(void);
+extern Controller *player_find_nearest_opponent(void);
+extern void fighter_land_vertical_jump(void), player_leave_block(void), fighter_enter_block(void);
 extern void func_80032AF8(Controller *);
-extern void func_80032EBC(void), func_80032EDC(void), func_80032EFC(void), func_80032F1C(void);
-extern void func_80032F3C(void), func_80032F5C(void), func_80032F7C(void), func_80032F9C(void);
-extern void func_800338E8(u16, u16), func_80033914(int), func_80033CC8(void), func_80033E48(void);
+extern void player_move_high_kick(void), player_move_sweep(void), player_move_uppercut(void), player_move_crouch_low_kick(void);
+extern void player_move_crouch_high_kick(void), player_move_crouch_punch(void), player_move_roundhouse(void), player_move_low_kick(void);
+extern void action_run_recovery(u16, u16), player_vertical_jump_attack(int), player_somersault_kick(void), player_somersault_punch(void);
 extern void func_80035528(int), func_80035578(void);
-extern void func_8004D280(void), func_8004D3A8(void);
+extern void player_kick_combo(void), player_punch_combo(void);
 extern void func_800572C4(Actor *), func_80057478(Actor *);
 extern void func_80064B98(int, u32, int, int, int);
 extern void func_80064C18(int, int, int);
@@ -83,7 +83,7 @@ enum {
 #define NEXT_WORD(c) (*(u32 *)(((c)->stream += 4) - 4))
 
 #define CHECK_LUNGE() {                       \
-    int direction = func_8002B1F8();          \
+    int direction = player_read_jump_direction();          \
     if (direction == 1) goto lunge_1;         \
     if (direction == 2) goto lunge_2;         \
 }
@@ -177,12 +177,12 @@ slot1:
     if (*CUR->input & DOWN)
         goto slot17;
     CUR->field6C0 = 0;
-    func_8002FF50();
+    fighter_loop_idle();
     for (;;) {
         if (field_802C1A04 == 0)
             goto restart;
         controller_wait(1);
-        if ((u16)func_8002B16C() == 0x8000)
+        if ((u16)player_test_block_input() == 0x8000)
             goto slot11;
         input_bits = *CUR->input;
         if (input_bits & RIGHT)
@@ -285,7 +285,7 @@ contact_step:
         controller_wait(1);
         CHECK_LUNGE();
         animation_rate_advance();
-        other = func_80031D00();
+        other = player_find_nearest_opponent();
         if (other == 0)
             break;
         if (AXIS_DISTANCE(other->actor->x, g_player_controller->actor->x) > 0x6400)
@@ -353,7 +353,7 @@ slot16:
     CHECK_LUNGE();
     actor_set_input_map(actor, (int)field_8009FA00);
     CUR->args[6] = field_800EEC20 - (short)(actor->y >> 16);
-    func_80031FB4(0);
+    fighter_vertical_jump(0);
     action_exit(actor);
     animation_select_stream(0, 4);
     CUR->stream += 8;
@@ -374,24 +374,24 @@ slot17:
         goto end;
     }
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_8002B2E4();
+    player_enter_crouch();
 slot18:
     actor_set_input_map(actor, (int)field_8009F9D0);
 crouch:
     CUR->action = 0x302;
     controller_wait(1);
     CUR->field6C0++;
-    if ((u16)func_8002B16C() == 0x8000)
+    if ((u16)player_test_block_input() == 0x8000)
         goto slot6;
     if (*CUR->input & DOWN)
         goto crouch;
 slot19:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_8002B2B0();
+    player_rise_from_crouch();
     goto end;
 slot6:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_8002B344();
+    player_enter_crouch_block();
 slot20:
     controller_wait(1);
     if (*CUR->input & TURN) {
@@ -406,7 +406,7 @@ slot20:
         goto slot19;
     CUR->action = 0x701;
     CUR->field6C0++;
-    if ((u16)func_8002B16C() == 0x8000)
+    if ((u16)player_test_block_input() == 0x8000)
         goto slot20;
     CUR->action = 0x302;
     actor_setup_0(3, 6);
@@ -422,9 +422,9 @@ lunge_2:
     CUR->actor->field3C = CUR->actor->y;
     func_8002B08C();
     if ((u16)func_8002EAFC(actor) == 0x8000)
-        func_8002B394(0x1A, 0x1B, 0xFFF9B334, 0xFFF9B334);
+        player_directional_jump(0x1A, 0x1B, 0xFFF9B334, 0xFFF9B334);
     else
-        func_8002B394(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
+        player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
     goto end;
 lunge_1:
     field_802ECCC8 = 0;
@@ -434,13 +434,13 @@ lunge_1:
     CUR->actor->field3C = CUR->actor->y;
     func_8002B08C();
     if ((u16)func_8002EAFC(actor) == 0x8000)
-        func_8002B394(0x1B, 0x1A, 0x64CCC, 0x64CCC);
+        player_directional_jump(0x1B, 0x1A, 0x64CCC, 0x64CCC);
     else
-        func_8002B394(0x1B, 0x1A, 0x39999, 0x64CCC);
+        player_directional_jump(0x1B, 0x1A, 0x39999, 0x64CCC);
     goto end;
 slot11:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80032810();
+    fighter_enter_block();
 slot21:
     controller_wait(1);
     input_bits = *CUR->input;
@@ -454,9 +454,9 @@ slot21:
     } else {
         turn_latch = 0;
     }
-    if ((u16)func_8002B16C() == 0x8000)
+    if ((u16)player_test_block_input() == 0x8000)
         goto slot21;
-    func_8003278C();
+    player_leave_block();
     goto end;
 slot23:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
@@ -473,7 +473,7 @@ slot22:
     if (pickup_state == 0)
         goto slot1;
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_8002B74C();
+    fighter_show_in_front();
     actor_clear_motion(actor);
     if (pickup_state != 0x30C)
         goto end;
@@ -494,8 +494,8 @@ slot22:
     }
 slot9:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_8002B74C();
-    if ((u16)func_8002E300() == 0x8000)
+    fighter_show_in_front();
+    if ((u16)player_opponent_in_close_range() == 0x8000)
         goto move_4D3A8;
     actor_clear_motion(actor);
     animation_select_stream(0, 0xE);
@@ -542,7 +542,7 @@ strike_101_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
+            strike_test_contact(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto finish;
@@ -568,14 +568,14 @@ cancel_tail:
     animation_play_phase(2);
     goto end;
 move_4D3A8:
-    func_8004D3A8();
+    player_punch_combo();
     goto end;
 slot10:
     actor_clear_motion(actor);
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    if ((u16)func_8002E538(actor, 0x50) == 0x8000)
-        RESUME(func_8002E944);
-    func_8002B74C();
+    if ((u16)throw_find_target(actor, 0x50) == 0x8000)
+        RESUME(throw_action_process);
+    fighter_show_in_front();
     animation_select_stream(0, 0xF);
 strike_102_first:
     CUR->field688 = func_8002B9D4();
@@ -590,7 +590,7 @@ strike_102_first:
     }
     CUR->args[6] = 1;
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
+            strike_test_contact(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto cancel;
@@ -619,7 +619,7 @@ strike_102_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
+            strike_test_contact(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto finish;
@@ -642,39 +642,39 @@ finish:
     goto cancel_tail;
 slot4:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80032EFC();
+    player_move_uppercut();
     goto end;
 slot5:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80032F5C();
+    player_move_crouch_punch();
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
 slot12:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    if ((u16)func_8002B6F4(CUR) == 0x8000) {
-        func_80032EDC();
+    if ((u16)controller_test_back_input(CUR) == 0x8000) {
+        player_move_sweep();
         goto end;
     }
     if ((u16)func_8002E41C() == 0x8000)
         goto move_4D280;
-    func_80032EBC();
+    player_move_high_kick();
     goto end;
 slot13:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
     if ((u16)func_8002E41C() == 0x8000)
         goto move_4D280;
-    if ((u16)func_8002B6F4(CUR) == 0x8000) {
-        func_80032F7C();
+    if ((u16)controller_test_back_input(CUR) == 0x8000) {
+        player_move_roundhouse();
         goto end;
     }
-    func_80032F9C();
+    player_move_low_kick();
     goto end;
 move_4D280:
-    func_8004D280();
+    player_kick_combo();
     goto end;
 slot7:
-    func_80032F3C();
+    player_move_crouch_high_kick();
     /* The low half is sampled before the action store. A ternary here
      * changes the lhu/andi pair and its a0 placement. */
     delay_selector = CUR->arg0;
@@ -683,35 +683,35 @@ slot7:
         controller_wait(16);
     else
         controller_wait(8);
-    func_800338E8(0, 4);
+    action_run_recovery(0, 4);
     CUR->field6C0 += 0x26;
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
 slot8:
-    func_80032F1C();
+    player_move_crouch_low_kick();
     CUR->action = 0x60B;
     controller_wait(10);
-    func_800338E8(0, 2);
+    action_run_recovery(0, 2);
     CUR->field6C0 += 8;
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
 slot2:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80033E48();
+    player_somersault_punch();
     goto end;
 slot3:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80033CC8();
+    player_somersault_kick();
     goto end;
 slot14:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80033914(0);
+    player_vertical_jump_attack(0);
     goto end;
 slot15:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80033914(1);
+    player_vertical_jump_attack(1);
     goto end;
 launch_negative_x:
     /* Keep this arm's a0 setup local instead of sharing it with
@@ -765,7 +765,7 @@ attached:
                     player_actor->x -= 0x2800U;
                 player_actor->layer = field_802C0FF0;
                 player_actor->field38 = player_actor->x;
-                func_8002FF50();
+                fighter_loop_idle();
                 animation_advance((byte *)CUR->actor);
                 goto end;
             }
@@ -904,7 +904,7 @@ launch_from_30F:
     actor_set_input_map(CUR->actor, (int)D_8009F9A0);
     field_800BF308 = 0;
     actor_run_airborne_motion(CUR->actor, 0xD, 0xFFF0F5C3, 0x7851, 2, -1);
-    func_800320A4();
+    fighter_land_vertical_jump();
     action_exit(CUR->actor);
 end:
     action_exit(actor);

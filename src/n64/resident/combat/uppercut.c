@@ -6,7 +6,7 @@ extern byte field_802C1870[];
 extern Actor *field_802C18F4;
 extern u16 field_802ECD88;
 extern void func_80028CBC(void);
-extern int func_8002E978(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
+extern int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
 extern void animation_start_primary(short index);
 extern void func_80032D28(void);
 extern void func_800334F4(void);
@@ -18,13 +18,13 @@ extern void wess_stop_tag(int);
 extern int stage_id;
 extern void func_80056780(void);
 
-void func_8003354C(void)
+void player_uppercut(void)
 {
     Actor *actor = g_current_controller->actor;
     Controller *controller;
     u16 result;
 
-    func_80032880(actor);
+    action_begin(actor);
     func_80028CBC();
     func_80064B98(0, 2U, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_start_primary(0xB);
@@ -74,7 +74,7 @@ void func_8003354C(void)
         field_800BF308 = 0;
     }
     g_current_controller->field6C2 = 8;
-    result = func_8002E978(0U, 2U, 0x10EU, 0xB, 1U, 8U) & 0xFFFF;
+    result = action_run_strike_window(0U, 2U, 0x10EU, 0xB, 1U, 8U) & 0xFFFF;
     g_current_controller->action = 0x603;
     if (result == 0x4000) {
         controller_wait(10);

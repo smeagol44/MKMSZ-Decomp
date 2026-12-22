@@ -37,7 +37,7 @@ extern short field_800C11F8, field_801AE4C0;
 extern u16 field_800C2406;
 extern int field_80111E44[3];
 extern int field_802F60A4, field_802F60A8;
-extern void func_80035F38(void);
+extern void stage_reload_with_fade(void);
 extern void func_800649F8(void);
 extern void transform_install_rotation(void *);
 extern void wess_play_tagged_event_with_params(int, int, int);
@@ -79,7 +79,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         g_stage_selector = 9;
         field_800C11F8 = 1;
         field_801AE4C0 = g_player_controller->field654;
-        func_80035F38();
+        stage_reload_with_fade();
         break;
     case 3:
         angles[0] = angles[1] = angles[2] = 0;

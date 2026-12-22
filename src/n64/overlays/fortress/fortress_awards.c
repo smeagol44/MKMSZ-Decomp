@@ -4,7 +4,7 @@ extern short field_800C11F8, field_801AE45C, field_801AE4C0, g_stage_selector;
 extern int field_8011200C, field_802E72C8;
 extern u32 lives, stage_awards;
 extern byte field_800B1BD0[];
-extern void func_80035578(void), func_80035F38(void);
+extern void func_80035578(void), stage_reload_with_fade(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern void pickup_presentation_spawn(void);
 
@@ -72,7 +72,7 @@ void fortress_process_award_changes(void)
                     lives = 0;
                     func_80035578();
                 } else {
-                    func_80035F38();
+                    stage_reload_with_fade();
                 }
                 break;
             default:

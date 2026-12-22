@@ -3,7 +3,7 @@
 extern byte field_8009F988[];
 extern byte D_8009F9B8[];
 extern void animation_start_primary(short);
-extern void func_8002B2E4(void);
+extern void player_enter_crouch(void);
 extern void pickup_action(void);
 extern signed char D_800EED7A;
 extern signed char D_802ECE28;
@@ -44,7 +44,7 @@ void func_802EDA98(void)
         a->x += 0xC400;
     else
         a->x -= 0xC400;
-    func_8002B2E4();
+    player_enter_crouch();
     field_800BF308 = 0;
     RESUME_WITH_TARGET(pickup_action);
 }

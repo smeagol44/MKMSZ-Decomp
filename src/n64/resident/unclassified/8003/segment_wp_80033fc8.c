@@ -1,14 +1,14 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void actor_clear_motion(Actor *a);
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_test_contact(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
-extern void func_800341AC(Actor *actor);
+extern void fighter_fall_to_floor(Actor *actor);
 extern int *field_800AF340[];
 
-u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
+u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
 {
     Actor *a = g_current_controller->actor;
     a->step = step;
@@ -24,13 +24,13 @@ u16 func_80033FC8(u16 idx, u16 count, u16 rate, u32 step, short anim)
             if (*(u32 *)g_current_controller->stream == 0) {
                 if (a->y >= g_current_controller->floor_y)
                     goto done;
-                if (func_8002BA04(field_800AF340[a->field78][idx], 0) == 0x8000)
+                if (strike_test_contact(field_800AF340[a->field78][idx], 0) == 0x8000)
                     return 0x8000;
             }
             if (--count == 0) {
                 g_current_controller->field68C = 0;
                 g_current_controller->stream += 4;
-                func_800341AC(a);
+                fighter_fall_to_floor(a);
                 return 0x4000;
             }
         if ((int)a->phase < 0 || a->y < g_current_controller->floor_y)

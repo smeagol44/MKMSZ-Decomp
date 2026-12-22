@@ -7,7 +7,7 @@ extern byte field_802F18C0[];
 extern short field_802F18C2, field_802F18CE, field_802F16E4[][3];
 extern short fire_802F18C4, fire_802F18C6[4];
 extern int random_uniform(unsigned int);
-extern void func_80053410(void), func_80055B18(void), pickup_action(void);
+extern void reaction_knockdown(void), reaction_thaw(void), pickup_action(void);
 extern void func_800627B0(int, int, int, int, int);
 extern void func_80064C18(int, int, int);
 extern Trigger *scene_trigger;
@@ -52,7 +52,7 @@ extern Trigger *scene_trigger;
     func_80064C18(0x146 + random_uniform(3), 0, 64); \
 } while (0)
 #define PLAYER_EXIT() do { \
-    install_action(g_player_controller, g_player_controller->field6B2 ? func_80053410 : pickup_action); \
+    install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action); \
     controller_wait(1000); \
 } while (0)
 #define PLAYER_JET(i) do { \
@@ -120,7 +120,7 @@ void fire_scan_player_jets(void)
             if (!(++hits & 7)) \
                 BURST(amount); \
             if (other->action == 0x610) \
-                actor_install_reaction((int)func_80055B18, other); \
+                actor_install_reaction((int)reaction_thaw, other); \
             controller_apply_damage(other, &jetDamage); \
         } \
     } \
