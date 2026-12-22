@@ -9,32 +9,31 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II, Prism II |
-| 2 | **Aurora: native engineering** | Aurora I, an original application shell on Linux, Windows and Steam Deck, against the [acceptance criteria](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria) | Delta IV, VI, VII |
-| 3 | **High-framerate rendering** | Inside Aurora I: synthetic scene, interpolation, cut flags, responsiveness bounds | Prism II §5, Delta VII §1.5 |
-| 4 | **Portable Randomizer and characters** | Platform-independent catalog, placement table specification, run-state record, character manifest schema | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
+| 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks | Delta IV, VI, VII |
+| 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
+| 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
 
-### Aurora I in brief
+### After the first shell
 
-Recommended stack ([Delta VII §2.5](campaigns/delta/delta7.md#25-recommended-stack-for-the-aurora-shell)):
-our own C11 simulation core, SDL3 for platform and input, a renderer interface
-over SDL_GPU, Dear ImGui for developer tools, RmlUi for player menus later and
-RT64 only as a later optional backend. Owner decisions needed: the project
-license before any GPL-3.0 dependency, and whether to offer a console-like
-slowdown mode. Out of scope: a playable game, original assets, PS1 and RT64
-integration.
+[Delta VII §5](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria)
+still requires device measurements and Mark's review. Follow the
+[owner checklist](../native/RUN.md). Compare physical input, frame caps,
+Steam Input, suspend and compositor behavior. Retain steady 30 Hz. Defer
+optional slowdown, RmlUi, RT64, gameplay integration and PS1 work.
+No project license has been chosen.
 
 ### Component validation, continuing
 
-1. Run the Delta VI and VII fixtures on Windows x64, which were only built and
-   linked so far, and on a big-endian host.
-2. Extend the production host probe to one more no-diagnostic subsystem with
-   independent oracles. Audio is the largest candidate (182 of the
-   240 units).
-3. Decide the host policy for layout assertions before any source change
-   (Delta VII §1.3). `inventory_selection.c` is the test case.
-4. Pin floating-point flags. The 6 binary32 lines of Delta VII are the
-   regression.
+1. Keep executing the x64 Delta VI, VII and audio probes on Linux and
+   Windows with contraction disabled. Extend to big-endian hosts when
+   available. Preserve the six sensitive binary32 results.
+2. Review [host layout isolation](architecture.md#native-layout-policy)
+   before any production header change. Follow audio clock evidence
+   with queue ownership and lifetime probes before mixing real audio.
+3. Review stable item IDs, the platform mapper and atomic grant/save
+   semantics. Exercise cancellation at each wait in the synthetic fighter
+   before admitting an external donor. Never check in donor data.
 
 ## Maintaining the Atlas layout
 

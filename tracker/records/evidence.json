@@ -1,20 +1,20 @@
 {
   "build": {
-    "revision": "efe0ca19a7d8d6487164b167c5680d5f38017331",
-    "pr": 164,
-    "observed": "2026-12-22T02:43:48Z",
-    "method": "make n64-check · USA Rev. 0 · fresh main 0339c79 and integrated XIV efe0ca1 · verify_growth against main and retained XIV 6244288",
+    "revision": "48d2136b3ea21ef69da3661906f686edf9b06070",
+    "pr": 168,
+    "observed": "2026-12-22T04:00:42Z",
+    "method": "make n64-check · Aurora I · USA Rev. 0 · unchanged N64 inputs from 3496034 · PREVIOUS against retained intake",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["Mixed and external reports agree in both trees", "Census and dashboard passed", "All 2,253 main rows preserved and one 644-byte Ice Clone match added", "All 2,254 prior XIV rows retained through 197 reviewed renames"]
+    "checks": ["All three ROM comparisons passed twice", "Mixed, external and retained intake reports byte-identical", "All 2,254 matches and 722,116 bytes preserved", "Census, dashboard and source ownership passed"]
   },
   "suite": {
-    "revision": "efe0ca19a7d8d6487164b167c5680d5f38017331",
-    "observed": "2026-12-22T02:40:03Z",
-    "run": 50954667211,
-    "method": "make test · local unittest counts and time · MinGW-w64 unavailable · media-free CI passed on the same tree",
-    "passed": 408,
+    "revision": "0c5bd95c86d7ef8709f2b615db3347d642665cd6",
+    "observed": "2026-12-22T04:03:13Z",
+    "run": 50966809052,
+    "method": "make test · local x64 GCC, Clang and MinGW available · LSan disabled · separate media-free CI passed",
+    "passed": 409,
     "failed": 0,
-    "skipped": 1,
+    "skipped": 0,
     "errors": 0
   },
   "regression": {
@@ -83,7 +83,8 @@
     ["Enemy data", "N64 ↔ PS1", "9 of 10 enemy streams agree command for command; PS1 Wind has one extra spawn. 561 decision slots agree and pair 108 routines, whose bodies were mostly not executed.", "Static and bounded · Prism II", "docs/campaigns/prism/prism2.md"],
     ["Stage textures", "PS1", "14 TXD and 14 TSQ files read to their last byte. All 15,069 stage faces name a valid texture, palette and coordinates. No image was rendered.", "Static format check · Prism II", "docs/campaigns/prism/prism2.md"],
     ["Host contracts", "Native (Linux)", "5 unmodified src/ units (7 functions) and 4 synthetic fixtures matched independent oracles in 11 x86-64 and i386 configurations. Floating point differed under x87 and FMA. Windows and big-endian hosts not run.", "Host execution · Delta VI", "docs/campaigns/delta/delta6.md"],
-    ["Host contracts II", "Native (Linux, Windows build)", "12 more unmodified src/ units (22 functions at 64 bits, 24 at 32) matched recorded contracts in 11 x86-64 and i386 configurations; one is rejected at 64 bits only by a layout assertion. Windows x64 built and linked, not executed. Synthetic scheduling and lifetime fixtures passed.", "Host execution · Delta VII", "docs/campaigns/delta/delta7.md"]
+    ["Host contracts II", "Native (Linux, Windows build)", "12 more unmodified src/ units (22 functions at 64 bits, 24 at 32) matched recorded contracts in 11 x86-64 and i386 configurations; one is rejected at 64 bits only by a layout assertion. Windows x64 built and linked, not executed. Synthetic scheduling and lifetime fixtures passed.", "Host execution · Delta VII", "docs/campaigns/delta/delta7.md"],
+    ["Night Signal", "Native x64", "Linux, Windows and a Steam Runtime container ran the 30 Hz synthetic application with and without the HUD. Four more global audio units matched host oracles. Physical latency remains unmeasured.", "Window, trace and component probes · Aurora I", "docs/campaigns/aurora/aurora1.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/campaigns/omega/08/omega8-audio.md"],

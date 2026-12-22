@@ -41,6 +41,18 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Aurora I · native checkpoint
+
+[First native foundations](campaigns/aurora/aurora1.md) is proposed in
+[#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168) on `3496034`.
+Check merge and review status first. [Night Signal](../native/README.md)
+is a separate CMake application. Reproduce `--replay` with a 30 Hz
+simulation, 90 ticks and trace `a7755c63`. Require a real GPU submission
+and compare HUD on/off. Retain unconditional layout checks. Inventory
+selection is a distinct opaque-header experiment. Next collect the
+[physical input and Deck records](../native/RUN.md#device-record).
+Keep AZP1 and fighter/1 contracts independent of any commercial data.
+
 ### Omega XIV · strike contact
 
 [Atlas I](campaigns/atlas/atlas1.md) merged at `63692ca`.
