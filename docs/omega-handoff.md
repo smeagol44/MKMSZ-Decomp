@@ -21,9 +21,6 @@ it teaches a decision the next lead will still face.
    reservations. Use a clean worktree at that SHA. Check [#68](https://github.com/smeagol44/MKMSZ-Decomp/issues/68)
    and the [scoped notes](../tools/gap_audit.py) before assigning work.
    A stale work-package exclusion or an idle branch alone cannot settle ownership.
-   [Delta V](campaigns/delta/delta5.md) folded the open Omega VII and VIII research PRs
-   (#118, #122, #135, #136) into `main`. Their live leads are gap-audit
-   notes now, not branches.
 2. Run the read-only checks below from the repository root. Substitute the
    bank and **start** of interest. The same address can be the previous
    function's exclusive end, or identify different code in another bank.
@@ -41,11 +38,27 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Sigma IV · combat timing
+
+[Sigma IV](campaigns/sigma/sigma4.md) explains the owner's Aurora III
+feedback. Stock charges **three** ticks per step to every wait and Aurora
+charges one. `native/tests/stock.py` shares that rule, so its agreement is
+not evidence for timing. Aurora IV must land the charge together with the
+stock reaction table, because the custom reaction only has the right length
+by accident. Follow the [suggested order](campaigns/sigma/sigma4.md#suggested-order).
+
+**First checks.** `python3 tools/run_trace.py fight_reference "$ROM" --check docs/campaigns/sigma/sigma4`
+reproduces the reference tables, and `native_cadence "$ROM"` scores the
+current native core against them. Each takes about a minute. When a probe
+compares native and stock code, let the stock side keep its own clock.
+
+Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
+the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
+
 ### Omega XV · the seven core blockers
 
 [Omega XV](campaigns/omega/15/omega15.md) matched all seven game functions
-that held the dependency core, with fourteen more: 2,276 exact functions and
-753,908 of 811,908 bytes (92.86%). No core blocker is left in assembly.
+that held the dependency core, with fourteen more. No core blocker is left in assembly.
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
 the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
@@ -67,7 +80,7 @@ All Fire functions have names and established [contracts](campaigns/sigma/sigma3
 For the next overlay run `python3 tools/overlay_host.py "$ROM"`. All 27
 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
 starting with Bridge, whose text already matches. Floors flagged 0x77 pass a
-step at +B4 to the unmatched contact routine 80025ED4.
+step at +B4 to the [floor contact](../src/n64/resident/combat/floor_contact.c).
 
 ### Aurora III · native checkpoint
 

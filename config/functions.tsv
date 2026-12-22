@@ -2275,3 +2275,4 @@ start	end	unit	name	status	compiler	scope
 8005F6D0	8005FB60	floor_hold_effect	func_8005F6D0	match	gcc	global
 80060A3C	80060D14	segment_wp_80060d14	func_80060A3C	match	gcc	global
 80062010	80062294	segment_wp_80061fb0	func_80062010	match	gcc	global
+80025ED4	80026B70	floor_contact	actor_resolve_floor_contact	match	gcc	global

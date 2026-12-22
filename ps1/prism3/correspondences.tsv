@@ -403,7 +403,7 @@ global	80015594	func_80015594	44	Unclassified	same	8003237C	44	order	1.00	agree	
 global	800155C0	func_800155C0	728	Unclassified	partial	800323A8	776	shape	0.99	agree	agree	0.49	0.49	yes	0	-
 global	80015898	func_80015898	60	Unclassified	same	800326B0	60	call	1.00	agree	agree	0.93	1.00	yes	0	-
 global	800158DC	func_800158DC	116	Unclassified	same	800326F4	108	call	0.77	agree	agree	1.00	1.00	yes	0	-
-global	80015950	func_80015950	1088	Unclassified	partial	80032760	856	call	0.80	agree	agree	0.62	0.62	no	0	-
+global	80015950	func_80015950	1088	Frame scheduling	partial	80032760	856	call	0.80	agree	agree	0.62	0.62	no	0	-
 global	80015D90	func_80015D90	100	Unclassified	same	80032AB8	108	call	1.00	agree	agree	0.60	0.72	yes	0	-
 global	80015DF4	func_80015DF4	80	Unclassified	same	80032B24	84	call	0.95	agree	agree	1.00	1.00	yes	0	-
 global	80015E44	random_seed	96	Engine math	same	80032B78	68	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -520,12 +520,12 @@ global	80024B00	actor_list_remove	76	Actor lifecycle	same	8003478C	88	call	0.86	
 global	80024B4C	actor_remove_tagged	92	Actor lifecycle	same	800347E4	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80024BA8	actor_update_stage_contacts	972	Collision	same	80034850	1044	shape	0.93	agree	agree	0.64	0.70	yes	0	-
 global	80024F74	func_80024F74	700	Unclassified	same	80034C64	692	order	0.76	agree	agree	0.90	0.98	yes	0	-
-global	80025230	func_80025230	320	Unclassified	same	80034F18	348	shape	0.97	agree	agree	0.89	0.89	yes	0	-
+global	80025230	func_80025230	320	Player state	same	80034F18	348	shape	0.97	agree	agree	0.89	0.89	yes	0	-
 global	80025370	actor_pair_spans_block	296	Collision	partial	80035074	320	call	0.78	agree	agree	0.27	0.85	yes	0	-
 global	80025498	actor_resolve_block_contact	1124	Collision	changed	800351B4	1152	shape	0.84	control	control	0.00	0.00	no	0	-
 global	800258FC	actor_check_rope_contact	1356	Collision	partial	80035634	1420	shape	0.93	agree	agree	0.12	0.15	yes	0	-
-global	80025E48	func_80025E48	140	Unclassified	same	80035BC0	140	call	1.00	agree	agree	0.71	0.71	yes	0	-
-global	80025ED4	-	3228	Unclassified	partial	80035C4C	3304	shape	0.87	agree	agree	0.08	0.08	yes	0	-
+global	80025E48	func_80025E48	140	Player state	same	80035BC0	140	call	1.00	agree	agree	0.71	0.71	yes	0	-
+global	80025ED4	actor_resolve_floor_contact	3228	Collision	partial	80035C4C	3304	shape	0.87	agree	agree	0.08	0.08	yes	0	-
 global	80026B70	path_load_bezier_basis_q8	88	Stage paths	same	80036934	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80026BC8	path_load_bspline_numerator_q13	96	Stage paths	same	8003698C	96	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80026C28	path_load_catmull_rom_numerator_q13	100	Stage paths	same	800369EC	100	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -571,7 +571,7 @@ global	80028CBC	func_80028CBC	84	Unclassified	same	8003A3EC	80	call	0.89	agree	a
 global	80028D10	func_80028D10	68	Unclassified	same	8003A43C	64	order	0.88	agree	agree	1.00	1.00	yes	0	-
 global	80028D54	func_80028D54	84	Unclassified	same	8003A47C	80	order	0.65	agree	agree	1.00	1.00	yes	0	-
 global	80028DA8	func_80028DA8	68	Unclassified	same	8003A4CC	68	order	1.00	agree	agree	0.88	0.88	yes	0	-
-global	80028DEC	func_80028DEC	192	Unclassified	same	8003A510	204	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80028DEC	func_80028DEC	192	Player state	same	8003A510	204	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80028EAC	fighter_start_dispatch	144	Process scheduling	same	8003A5DC	152	call	1.00	agree	agree	0.72	0.72	yes	0	-
 global	80028F3C	player_process	8480	Player state	partial	8003A674	9564	shape	0.93	agree	agree	0.10	0.19	no	0	-
 global	8002B05C	actor_set_input_map	48	Actor motion	same	8003CBD0	52	call	1.00	agree	agree	0.67	0.67	yes	0	-
@@ -1547,7 +1547,7 @@ global	80071498	sqrt_unsigned_via_float	100	Transform math	replaced	80099E28	132
 global	80071500	enemy_command_interpret	1216	Actor lifecycle	changed	8003955C	1216	shape	0.97	control	agree	0.36	0.38	yes	0	-
 global	800719C0	enemy_state_reset	48	Unclassified	same	80039A1C	32	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800719F0	enemy_spawn_in_free_slot	304	Stage encounters	same	80039A3C	276	shape	0.92	agree	agree	0.54	0.54	yes	0	-
-global	80071B20	func_80071B20	1068	Unclassified	open	80039B50	1092	shape	0.93	unknown	numbers	0.00	0.18	yes	0	-
+global	80071B20	func_80071B20	1068	Stage encounters	open	80039B50	1092	shape	0.93	unknown	numbers	0.00	0.18	yes	0	-
 global	80071F50	inventory_keep_item	8	Inventory	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80071F58	inventory_consume_item	8	Inventory	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80071F60	use_herbs	52	Inventory	same	80048C14	60	order	1.00	agree	agree	0.85	1.00	yes	0	-

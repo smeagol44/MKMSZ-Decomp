@@ -1,5 +1,10 @@
 # Task 14 — PS1-assisted reconstruction of global 80025ED4
 
+> **Superseded on 2026-12-22.** [Sigma IV](../sigma/sigma4.md#floor-contact-80025ed4)
+> matched the function. The source is
+> [floor_contact.c](../../../src/n64/resident/combat/floor_contact.c). This page
+> and its experiment stay as the record of the earlier attempt.
+
 Baseline `fa926c7` (main after #65). Single worker, no subagents.
 
 **Result: research reconstruction, not a match.** No function is promoted and

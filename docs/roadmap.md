@@ -23,7 +23,9 @@ priorities further down stay open and keep their rules.
 2. Keep [solo snapshots](../native/tests/stock.py) and the
    [strike comparison](../native/tests/contacts.py) independent. Follow
    one strike through block, airborne reaction and wake-up under stock
-   scheduling. Compare floor transitions around 80025ED4 and actor separation.
+   scheduling. [Sigma IV](campaigns/sigma/sigma4.md) supplies the measured
+   waits, reactions and guards, and the order to apply them. Then compare
+   floor transitions around 80025ED4 and actor separation.
    Consult the handoff before changing any collision declaration.
 3. Compare the camera and depth order against reference frames privately.
    Test RT64 with an actual graphics task before committing to a renderer.
@@ -60,8 +62,8 @@ With a host platform layer and the runtime helpers, 1,327 exact functions
 link-closed (the portability ceiling), against 831 today. These counts
 refine the Delta VIII figures above: of its 25 missing functions, 18 are game
 code, and its 9 C99 blockers need no matching change for a host build.
-80025ED4, which Aurora II's constant floor service stands in for, is one of
-the 18 (3,228 B). The ranked recommendations, for the owner's decision:
+80025ED4, which Aurora II's constant floor service stands in for, was one of
+the 18 (3,228 B) and is matching C since [Sigma IV](campaigns/sigma/sigma4.md). The ranked recommendations, for the owner's decision:
 
 1. Build the platform layer by service; it alone adds 486 functions.
 2. Done in [Omega XV](campaigns/omega/15/omega15.md): `animation_advance`
@@ -137,8 +139,8 @@ The goal is rounded to an instruction. It changes no review rule.
 
 1. **The rest of the unchecked allocations.** Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
    to Prison 802F0754, Water 802EFD78 and 8006BE3C. Each needs a probe of every
-   low byte before promotion. Then take the floor contact routine 80025ED4,
-   the largest gap that a native ground step needs.
+   low byte before promotion. The floor contact routine 80025ED4 is done in
+   [Sigma IV](campaigns/sigma/sigma4.md).
 2. **Live actor demand.** Extend the [delayed Earth fixture](campaigns/omega/14/omega14-actors.md)
    with the actual trigger and concurrent monks and emitters. Account for
    each allocation, release and subsequent link through attachment waits.

@@ -1,0 +1,347 @@
+index	process	victim	steps	actions	slots	dx	rise
+00	reaction_light_stagger	player	13	503*13	0:28 0:0	-183.1	0.0
+00	reaction_light_stagger	crouching player	13	503*13	0:28 0:4	-183.1	0.0
+00	reaction_light_stagger	enemy	13	503*13	0:28 0:0 0:1	183.0	0.0
+00	reaction_light_stagger	sweeping enemy	13	503*13	0:28 0:0 0:1	183.0	0.0
+01	reaction_high_hit	player	8	503*8	0:29 0:0	-108.0	0.0
+01	reaction_high_hit	crouching player	16	503*16	0:7 0:29 0:4	-216.0	0.0
+01	reaction_high_hit	enemy	8	503*8	0:29 0:0 0:1	108.0	0.0
+01	reaction_high_hit	sweeping enemy	8	503*8	0:29 0:0 0:1	108.0	0.0
+02	func_80051F5C	player	8	503*8	0:28 0:0	-6.0	0.0
+02	func_80051F5C	crouching player	8	503*8	0:28 0:4	-6.0	0.0
+02	func_80051F5C	enemy	8	503*8	0:28 0:0 0:15	6.0	0.0
+02	func_80051F5C	sweeping enemy	8	503*8	0:28 0:0 0:15	0.0	0.0
+03	func_8005248C	player	8	503*8	0:29 0:0	-6.0	0.0
+03	func_8005248C	crouching player	4	503*4	0:7 0:4	-6.0	0.0
+03	func_8005248C	enemy	8	503*8	0:29 0:0 0:15	6.0	0.0
+03	func_8005248C	sweeping enemy	8	503*8	0:29 0:0 0:15	0.0	0.0
+04	reaction_sweep	player	27	503*14 000*13	0:31 0:34 0:0	-6.0	0.0
+04	reaction_sweep	crouching player	14	503*14	0:31 0:4	-6.0	0.0
+04	reaction_sweep	enemy	31	503*17 000*14	0:31 0:34 0:0 0:15	6.0	0.0
+04	reaction_sweep	sweeping enemy	31	503*17 000*14	0:31 0:34 0:0 0:15	0.0	0.0
+05	func_80050050	player	4	503*4	0:29 0:0	-54.0	0.0
+05	func_80050050	crouching player	4	503*4	0:7 0:4	-54.0	0.0
+05	func_80050050	enemy	4	503*4	0:29 0:0 0:15	54.0	0.0
+05	func_80050050	sweeping enemy	4	503*4	0:29 0:0 0:14	54.0	0.0
+06	func_80050288	player	4	503*4	0:29 0:0	-59.4	0.0
+06	func_80050288	crouching player	4	503*4	0:7 0:4	-59.4	0.0
+06	func_80050288	enemy	4	503*4	0:29 0:0 0:14	59.4	0.0
+06	func_80050288	sweeping enemy	4	503*4	0:29 0:0 0:14	59.4	0.0
+07	func_80050390	player	4	503*4	0:29 0:0	-43.2	0.0
+07	func_80050390	crouching player	4	503*4	0:7 0:4	-43.2	0.0
+07	func_80050390	enemy	4	503*4	0:29 0:0 0:15	43.2	0.0
+07	func_80050390	sweeping enemy	4	503*4	0:29 0:0 0:15	43.2	0.0
+08	reaction_uppercut_launch	player	41	503*30 000*11	0:30 0:30 0:33 0:0	-143.5	281.9
+08	reaction_uppercut_launch	crouching player	30	503*30	0:30 0:30 0:4	-143.5	281.9
+08	reaction_uppercut_launch	enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	143.2	281.9
+08	reaction_uppercut_launch	sweeping enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	145.5	281.9
+09	func_800515BC	player	8	503*8	0:28 0:0	-40.8	0.0
+09	func_800515BC	crouching player	8	503*8	0:28 0:4	-40.8	0.0
+09	func_800515BC	enemy	8	503*8	0:28 0:0 0:15	40.7	0.0
+09	func_800515BC	sweeping enemy	8	503*8	0:28 0:0 0:15	43.1	0.0
+0a	func_80051C90	player	32	507*21 000*11	0:30 0:30 0:33 0:0	-137.9	79.0
+0a	func_80051C90	crouching player	21	507*21	0:30 0:30 0:4	-137.9	79.0
+0a	func_80051C90	enemy	32	507*20 000*12	0:30 0:30 0:33 0:0 0:1	132.6	79.0
+0a	func_80051C90	sweeping enemy	32	507*20 000*12	0:30 0:30 0:33 0:0 0:1	137.7	79.0
+0b	func_800516B4	player	8	503*8	0:28 0:0	-40.8	0.0
+0b	func_800516B4	crouching player	8	503*8	0:28 0:4	-40.8	0.0
+0b	func_800516B4	enemy	8	503*8	0:28 0:0 0:15	40.7	0.0
+0b	func_800516B4	sweeping enemy	8	503*8	0:28 0:0 0:15	43.1	0.0
+0c	reaction_grid_launch	player	30	503*19 000*11	0:30 0:30 0:33 0:0	-259.3	83.9
+0c	reaction_grid_launch	crouching player	19	503*19	0:30 0:30 0:4	-259.3	83.9
+0c	reaction_grid_launch	enemy	31	503*19 000*12	0:30 0:30 0:33 0:0 0:43	259.1	83.9
+0c	reaction_grid_launch	sweeping enemy	31	503*19 000*12	0:30 0:30 0:33 0:0 0:43	259.1	83.9
+0d	reaction_wait_for_replacement	player	-	no end	-	-	-
+0d	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+0d	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+0d	reaction_wait_for_replacement	sweeping enemy	-	no end	-	-	-
+0e	func_8005507C	player	31	503*20 000*11	0:30 0:30 0:33 0:0	-183.7	79.0
+0e	func_8005507C	crouching player	20	503*20	0:30 0:30 0:4	-183.7	79.0
+0e	func_8005507C	enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:1	183.5	79.0
+0e	func_8005507C	sweeping enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:1	183.5	79.0
+0f	func_80054C44	player	9	503*9	0:28 0:0	-73.0	0.0
+0f	func_80054C44	crouching player	9	503*9	0:28 0:4	-73.0	0.0
+0f	func_80054C44	enemy	9	503*9	0:28 0:0 0:14	67.8	0.0
+0f	func_80054C44	sweeping enemy	9	503*9	0:28 0:0 0:1	72.9	0.0
+10	func_80054B20	player	9	503*9	0:28 0:0	-6.0	0.0
+10	func_80054B20	crouching player	9	503*9	0:28 0:4	-6.0	0.0
+10	func_80054B20	enemy	9	503*9	0:28 0:0 0:15	6.0	0.0
+10	func_80054B20	sweeping enemy	9	503*9	0:28 0:0 0:15	0.0	0.0
+11	func_80054E94	player	9	503*9	0:28 0:0	-73.0	0.0
+11	func_80054E94	crouching player	9	503*9	0:28 0:4	-73.0	0.0
+11	func_80054E94	enemy	9	503*9	0:28 0:0 0:14	67.8	0.0
+11	func_80054E94	sweeping enemy	9	503*9	0:28 0:0 0:1	72.9	0.0
+12	func_800551A4	player	31	503*20 000*11	0:30 0:30 0:33 0:0	-183.7	79.0
+12	func_800551A4	crouching player	20	503*20	0:30 0:30 0:4	-183.7	79.0
+12	func_800551A4	enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:1	183.5	79.0
+12	func_800551A4	sweeping enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:1	183.5	79.0
+13	func_80055364	player	34	503*23 000*11	0:30 0:30 0:33 0:0	-105.6	116.2
+13	func_80055364	crouching player	23	503*23	0:30 0:30 0:4	-105.6	116.2
+13	func_80055364	enemy	35	503*23 000*12	0:30 0:30 0:33 0:0 0:1	105.4	116.2
+13	func_80055364	sweeping enemy	35	503*23 000*12	0:30 0:30 0:33 0:0 0:1	107.8	116.2
+14	func_800554F4	player	31	503*20 000*11	0:30 0:30 0:33 0:0	-459.0	79.0
+14	func_800554F4	crouching player	20	503*20	0:30 0:30 0:4	-459.0	79.0
+14	func_800554F4	enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:43	459.0	79.0
+14	func_800554F4	sweeping enemy	32	503*20 000*12	0:30 0:30 0:33 0:0 0:43	459.0	79.0
+15	func_800506A0	player	41	503*30 000*11	0:30 0:30 0:33 0:0	-143.5	281.9
+15	func_800506A0	crouching player	30	503*30	0:30 0:30 0:4	-143.5	281.9
+15	func_800506A0	enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	143.2	281.9
+15	func_800506A0	sweeping enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	145.5	281.9
+16	func_80054D6C	player	9	503*9	0:28 0:0	-73.0	0.0
+16	func_80054D6C	crouching player	9	503*9	0:28 0:4	-73.0	0.0
+16	func_80054D6C	enemy	9	503*9	0:28 0:0 0:14	67.8	0.0
+16	func_80054D6C	sweeping enemy	9	503*9	0:28 0:0 0:1	72.9	0.0
+17	func_80050590	player	47	503*36 000*11	0:30 0:30 0:33 0:0	-89.6	253.9
+17	func_80050590	crouching player	36	503*36	0:30 0:30 0:4	-89.6	253.9
+17	func_80050590	enemy	48	503*36 000*12	0:30 0:30 0:33 0:0 0:1	89.6	253.9
+17	func_80050590	sweeping enemy	48	503*36 000*12	0:30 0:30 0:33 0:0 0:1	88.9	253.9
+18	func_8004E12C	player	-	outside the lab	-	-	-
+18	func_8004E12C	crouching player	-	outside the lab	-	-	-
+18	func_8004E12C	enemy	-	outside the lab	-	-	-
+18	func_8004E12C	sweeping enemy	-	outside the lab	-	-	-
+19	reaction_light_stagger	player	13	503*13	0:28 0:0	-183.1	0.0
+19	reaction_light_stagger	crouching player	13	503*13	0:28 0:4	-183.1	0.0
+19	reaction_light_stagger	enemy	13	503*13	0:28 0:0 0:1	183.0	0.0
+19	reaction_light_stagger	sweeping enemy	13	503*13	0:28 0:0 0:1	183.0	0.0
+1a	func_80057B04	player	25	503*14 000*11	0:30 0:30 0:33 0:0	-118.9	34.4
+1a	func_80057B04	crouching player	14	503*14	0:30 0:30 0:4	-118.9	34.4
+1a	func_80057B04	enemy	26	503*14 000*12	0:30 0:30 0:33 0:0 0:1	118.7	34.4
+1a	func_80057B04	sweeping enemy	26	503*14 000*12	0:30 0:30 0:33 0:0 0:1	118.7	34.4
+1b	func_80057DFC	player	24	503*24	0:32 0:0	-72.0	0.0
+1b	func_80057DFC	crouching player	24	503*24	0:32 0:4	-72.0	0.0
+1b	func_80057DFC	enemy	24	503*24	0:32 0:0 0:15	72.0	0.0
+1b	func_80057DFC	sweeping enemy	24	503*24	0:32 0:0 0:43	72.0	0.0
+1c	func_80057FE8	player	-	outside the lab	-	-	-
+1c	func_80057FE8	crouching player	-	outside the lab	-	-	-
+1c	func_80057FE8	enemy	-	outside the lab	-	-	-
+1c	func_80057FE8	sweeping enemy	-	outside the lab	-	-	-
+1d	func_80057EDC	player	33	503*22 000*11	0:30 0:30 0:33 0:0	-342.0	128.5
+1d	func_80057EDC	crouching player	22	503*22	0:30 0:30 0:4	-342.0	128.5
+1d	func_80057EDC	enemy	34	503*22 000*12	0:30 0:30 0:33 0:0 0:43	342.0	128.5
+1d	func_80057EDC	sweeping enemy	34	503*22 000*12	0:30 0:30 0:33 0:0 0:43	342.0	128.5
+1e	func_80057FF0	player	12	503*12	0:32 0:0	-129.7	0.0
+1e	func_80057FF0	crouching player	12	503*12	0:32 0:4	-129.7	0.0
+1e	func_80057FF0	enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+1e	func_80057FF0	sweeping enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+1f	func_80058134	player	12	503*12	0:32 0:0	-129.7	0.0
+1f	func_80058134	crouching player	12	503*12	0:32 0:4	-129.7	0.0
+1f	func_80058134	enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+1f	func_80058134	sweeping enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+20	func_800581E4	player	20	503*20	0:29 0:32 0:0	-183.8	0.0
+20	func_800581E4	crouching player	20	503*20	0:29 0:32 0:4	-183.8	0.0
+20	func_800581E4	enemy	20	503*20	0:29 0:32 0:0 0:1	183.5	0.0
+20	func_800581E4	sweeping enemy	20	503*20	0:29 0:32 0:0 0:1	183.5	0.0
+21	func_80058354	player	20	503*20	0:29 0:32 0:0	-194.5	0.0
+21	func_80058354	crouching player	20	503*20	0:29 0:32 0:4	-194.5	0.0
+21	func_80058354	enemy	20	503*20	0:29 0:32 0:0 0:1	194.2	0.0
+21	func_80058354	sweeping enemy	20	503*20	0:29 0:32 0:0 0:1	194.2	0.0
+22	func_800584C0	player	-	no end	-	-	-
+22	func_800584C0	crouching player	-	no end	-	-	-
+22	func_800584C0	enemy	-	no end	-	-	-
+22	func_800584C0	sweeping enemy	-	no end	-	-	-
+23	reaction_wait_for_replacement	player	-	no end	-	-	-
+23	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+23	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+23	reaction_wait_for_replacement	sweeping enemy	-	no end	-	-	-
+24	func_80058884	player	12	503*12	0:32 0:0	-85.5	0.0
+24	func_80058884	crouching player	12	503*12	0:32 0:4	-85.5	0.0
+24	func_80058884	enemy	12	503*12	0:32 0:0 0:1	85.5	0.0
+24	func_80058884	sweeping enemy	12	503*12	0:32 0:0 0:1	90.0	0.0
+25	func_80057C14	player	25	503*14 000*11	0:30 0:30 0:33 0:0	25.2	34.4
+25	func_80057C14	crouching player	14	503*14	0:30 0:30 0:4	25.2	34.4
+25	func_80057C14	enemy	26	503*14 000*12	0:30 0:30 0:33 0:0 0:15	-16.2	34.4
+25	func_80057C14	sweeping enemy	26	503*14 000*12	0:30 0:30 0:33 0:0 0:15	-22.2	34.4
+26	func_800588F4	player	-	no end	-	-	-
+26	func_800588F4	crouching player	-	no end	-	-	-
+26	func_800588F4	enemy	-	no end	-	-	-
+26	func_800588F4	sweeping enemy	-	no end	-	-	-
+27	func_80051DA0	player	32	507*21 000*11	0:30 0:30 0:33 0:0	-137.9	79.0
+27	func_80051DA0	crouching player	21	507*21	0:30 0:30 0:4	-137.9	79.0
+27	func_80051DA0	enemy	32	507*20 000*12	0:30 0:30 0:33 0:0 0:1	132.6	79.0
+27	func_80051DA0	sweeping enemy	32	507*20 000*12	0:30 0:30 0:33 0:0 0:1	137.7	79.0
+28	func_80058930	player	25	503*14 000*11	0:30 0:74 0:33 0:0	-207.9	42.3
+28	func_80058930	crouching player	14	503*14	0:30 0:74 0:4	-207.9	42.3
+28	func_80058930	enemy	-	outside the lab	-	-	-
+28	func_80058930	sweeping enemy	-	outside the lab	-	-	-
+29	fire_launch_reaction	player	51	503*40 000*11	0:30 0:30 0:33 0:0	-197.5	431.6
+29	fire_launch_reaction	crouching player	40	503*40	0:30 0:30 0:4	-197.5	431.6
+29	fire_launch_reaction	enemy	52	503*40 000*12	0:30 0:30 0:33 0:0 0:0	197.1	431.6
+29	fire_launch_reaction	sweeping enemy	52	503*40 000*12	0:30 0:30 0:33 0:0 0:0	199.5	431.6
+2a	func_80058BA8	player	12	503*12	0:32 0:0	-97.3	0.0
+2a	func_80058BA8	crouching player	12	503*12	0:32 0:4	-97.3	0.0
+2a	func_80058BA8	enemy	12	503*12	0:32 0:0 0:1	92.1	0.0
+2a	func_80058BA8	sweeping enemy	12	503*12	0:32 0:0 0:1	97.2	0.0
+2b	reaction_wait_for_replacement	player	-	no end	-	-	-
+2b	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+2b	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+2b	reaction_wait_for_replacement	sweeping enemy	-	no end	-	-	-
+2c	reaction_freeze	player	86	610*86	0:0	-117.0	0.0
+2c	reaction_freeze	crouching player	86	610*86	0:4	-105.0	0.0
+2c	reaction_freeze	enemy	86	610*86	0:0 0:0	6.0	0.0
+2c	reaction_freeze	sweeping enemy	86	610*86	0:0 0:0	0.0	0.0
+2d	reaction_knockdown_back	player	31	50b*20 000*11	0:30 0:30 0:33 0:0	-141.4	59.3
+2d	reaction_knockdown_back	crouching player	20	50b*20	0:30 0:30 0:4	-160.8	59.3
+2d	reaction_knockdown_back	enemy	32	50b*20 000*12	0:30 0:30 0:33 0:0 0:1	160.6	59.3
+2d	reaction_knockdown_back	sweeping enemy	32	50b*20 000*12	0:30 0:30 0:33 0:0 0:1	160.6	59.3
+2e	func_80052064	player	13	000*13	0:28 0:28 0:0	-89.7	0.0
+2e	func_80052064	crouching player	13	000*13	0:28 0:28 0:4	-89.7	0.0
+2e	func_80052064	enemy	13	000*13	0:28 0:28 0:0 0:0	89.6	0.0
+2e	func_80052064	sweeping enemy	13	000*13	0:28 0:28 0:0 0:0	89.6	0.0
+2f	func_80052278	player	13	000*13	0:28 0:28 0:0	-215.2	0.0
+2f	func_80052278	crouching player	13	000*13	0:28 0:28 0:4	-215.2	0.0
+2f	func_80052278	enemy	13	000*13	0:28 0:28 0:0 0:0	215.1	0.0
+2f	func_80052278	sweeping enemy	13	000*13	0:28 0:28 0:0 0:0	215.1	0.0
+30	func_8005854C	player	20	503*20	0:29 0:32 0:0	-129.7	0.0
+30	func_8005854C	crouching player	20	503*20	0:29 0:32 0:4	-129.7	0.0
+30	func_8005854C	enemy	20	503*20	0:29 0:32 0:0 0:1	124.4	0.0
+30	func_8005854C	sweeping enemy	20	503*20	0:29 0:32 0:0 0:1	129.5	0.0
+31	func_80058660	player	26	503*15 000*11	0:30 0:30 0:33 0:0	-162.0	33.5
+31	func_80058660	crouching player	15	503*15	0:30 0:30 0:4	-162.0	33.5
+31	func_80058660	enemy	27	503*15 000*12	0:30 0:30 0:33 0:0 0:1	162.0	33.5
+31	func_80058660	sweeping enemy	27	503*15 000*12	0:30 0:30 0:33 0:0 0:1	162.0	33.5
+32	func_80058754	player	20	503*20	0:29 0:32 0:0	-248.4	0.0
+32	func_80058754	crouching player	20	503*20	0:29 0:32 0:4	-248.4	0.0
+32	func_80058754	enemy	20	503*20	0:29 0:32 0:0 0:43	248.3	0.0
+32	func_80058754	sweeping enemy	20	503*20	0:29 0:32 0:0 0:43	248.3	0.0
+33	func_80050DBC	player	45	503*34 000*11	0:30 0:30 0:33 0:0	-165.1	359.6
+33	func_80050DBC	crouching player	34	503*34	0:30 0:30 0:4	-165.1	359.6
+33	func_80050DBC	enemy	46	503*34 000*12	0:30 0:30 0:33 0:0 0:1	164.7	359.6
+33	func_80050DBC	sweeping enemy	46	503*34 000*12	0:30 0:30 0:33 0:0 0:1	167.1	359.6
+34	func_80050ECC	player	41	503*30 000*11	0:49 0:30 0:33 0:0	-3.0	281.9
+34	func_80050ECC	crouching player	30	503*30	0:49 0:30 0:4	-6.0	281.9
+34	func_80050ECC	enemy	-	outside the lab	-	-	-
+34	func_80050ECC	sweeping enemy	-	outside the lab	-	-	-
+35	func_80051028	player	12	503*12	0:32 0:0	-129.7	0.0
+35	func_80051028	crouching player	12	503*12	0:32 0:4	-129.7	0.0
+35	func_80051028	enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+35	func_80051028	sweeping enemy	12	503*12	0:32 0:0 0:1	129.5	0.0
+36	func_80058C60	player	30	503*19 000*11	0:30 0:30 0:33 0:0	-259.3	83.9
+36	func_80058C60	crouching player	19	503*19	0:30 0:30 0:4	-259.3	83.9
+36	func_80058C60	enemy	31	503*19 000*12	0:30 0:30 0:33 0:0 0:43	259.1	83.9
+36	func_80058C60	sweeping enemy	31	503*19 000*12	0:30 0:30 0:33 0:0 0:43	259.1	83.9
+37	func_80058D88	player	8	503*8	0:29 0:0	-64.9	0.0
+37	func_80058D88	crouching player	8	503*8	0:29 0:4	-64.9	0.0
+37	func_80058D88	enemy	8	503*8	0:29 0:0 0:14	59.7	0.0
+37	func_80058D88	sweeping enemy	8	503*8	0:29 0:0 0:14	64.8	0.0
+38	func_80058EB0	player	36	61e*22 000*14	0:46 0:30 0:33 0:0	182.9	109.3
+38	func_80058EB0	crouching player	25	61e*22 000*3	0:46 0:30 0:4	182.9	109.3
+38	func_80058EB0	enemy	-	outside the lab	-	-	-
+38	func_80058EB0	sweeping enemy	-	outside the lab	-	-	-
+39	func_80058F9C	player	20	61d*20	0:32 0:0	-180.0	0.0
+39	func_80058F9C	crouching player	20	61d*20	0:32 0:4	-180.0	0.0
+39	func_80058F9C	enemy	20	61d*20	0:32 0:0 0:1	180.0	0.0
+39	func_80058F9C	sweeping enemy	20	61d*20	0:32 0:0 0:1	180.0	0.0
+3a	func_80059070	player	86	61e*58 000*28	0:49 0:30 0:30 0:33 0:0	-6.0	224.8
+3a	func_80059070	crouching player	75	61e*58 000*17	0:49 0:30 0:30 0:4	-6.0	224.8
+3a	func_80059070	enemy	-	outside the lab	-	-	-
+3a	func_80059070	sweeping enemy	-	outside the lab	-	-	-
+3b	player_react_to_pulse	player	-	outside the lab	-	-	-
+3b	player_react_to_pulse	crouching player	-	outside the lab	-	-	-
+3b	player_react_to_pulse	enemy	-	outside the lab	-	-	-
+3b	player_react_to_pulse	sweeping enemy	-	outside the lab	-	-	-
+3c	func_80059208	player	26	503*15 000*11	0:30 0:30 0:33 0:0	-162.0	33.5
+3c	func_80059208	crouching player	15	503*15	0:30 0:30 0:4	-162.0	33.5
+3c	func_80059208	enemy	27	503*15 000*12	0:30 0:30 0:33 0:0 0:1	162.0	33.5
+3c	func_80059208	sweeping enemy	27	503*15 000*12	0:30 0:30 0:33 0:0 0:1	162.0	33.5
+3d	func_800594A8	player	2	503*2	0:32 0:0	60.0	0.0
+3d	func_800594A8	crouching player	2	503*2	0:32 0:4	60.0	0.0
+3d	func_800594A8	enemy	2	503*2	0:32 0:0 0:15	-60.0	0.0
+3d	func_800594A8	sweeping enemy	2	503*2	0:32 0:0 0:3	-75.0	0.0
+3e	func_80051548	player	8	503*8	0:28 0:0	-40.8	0.0
+3e	func_80051548	crouching player	8	503*8	0:28 0:4	-40.8	0.0
+3e	func_80051548	enemy	8	503*8	0:28 0:0 0:15	40.7	0.0
+3e	func_80051548	sweeping enemy	8	503*8	0:28 0:0 0:15	43.1	0.0
+3f	func_80050CAC	player	41	503*30 000*11	0:30 0:30 0:33 0:0	-178.5	281.9
+3f	func_80050CAC	crouching player	30	503*30	0:30 0:30 0:4	-178.5	281.9
+3f	func_80050CAC	enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	178.5	281.9
+3f	func_80050CAC	sweeping enemy	42	503*30 000*12	0:30 0:30 0:33 0:0 0:1	182.2	281.9
+40	func_80053988	player	4	700*4	0:12	-6.0	0.0
+40	func_80053988	crouching player	4	701*4	0:6	-6.0	0.0
+40	func_80053988	enemy	4	700*4	0:12 0:12	0.0	0.0
+41	func_80053858	player	12	700*12	0:12	-97.3	0.0
+41	func_80053858	crouching player	12	701*12	0:6	-97.3	0.0
+41	func_80053858	enemy	12	700*12	0:12 0:12	97.2	0.0
+42	func_80053758	player	16	700*16	0:12	-216.0	0.0
+42	func_80053758	crouching player	16	701*16	0:6	-216.0	0.0
+42	func_80053758	enemy	16	700*16	0:12 0:12	216.0	0.0
+43	func_80053A08	player	8	700*8	0:12	-72.0	0.0
+43	func_80053A08	crouching player	8	701*8	0:6	-72.0	0.0
+43	func_80053A08	enemy	8	700*8	0:12 0:12	72.0	0.0
+44	func_80053880	player	12	700*12	0:12	-97.3	0.0
+44	func_80053880	crouching player	12	701*12	0:6	-97.3	0.0
+44	func_80053880	enemy	12	700*12	0:12 0:12	97.2	0.0
+45	func_800539CC	player	4	700*4	0:12	-6.0	0.0
+45	func_800539CC	crouching player	4	701*4	0:6	-6.0	0.0
+45	func_800539CC	enemy	4	700*4	0:12 0:12	0.0	0.0
+46	func_80053828	player	12	700*12	0:12	-97.3	0.0
+46	func_80053828	crouching player	12	701*12	0:6	-97.3	0.0
+46	func_80053828	enemy	12	700*12	0:12 0:12	97.2	0.0
+47	func_80055BD8	player	12	700*12	0:12	-154.0	0.0
+47	func_80055BD8	crouching player	12	701*12	0:6	-154.0	0.0
+47	func_80055BD8	enemy	12	700*12	0:12 0:12	153.8	0.0
+48	func_80055E9C	player	12	700*12	0:32 0:0	-129.7	0.0
+48	func_80055E9C	crouching player	12	701*12	0:32 0:4	-129.7	0.0
+48	func_80055E9C	enemy	12	700*12	0:32 0:0 0:1	129.5	0.0
+49	reaction_wait_for_replacement	player	-	no end	-	-	-
+49	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+49	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+4a	func_80055D18	player	12	700*12	0:12	-97.3	0.0
+4a	func_80055D18	crouching player	12	701*12	0:6	-97.3	0.0
+4a	func_80055D18	enemy	12	700*12	0:12 0:12	97.2	0.0
+4b	func_80055D78	player	12	700*12	0:12	-97.3	0.0
+4b	func_80055D78	crouching player	12	701*12	0:6	-97.3	0.0
+4b	func_80055D78	enemy	12	700*12	0:12 0:12	97.2	0.0
+4c	reaction_wait_for_replacement	player	-	no end	-	-	-
+4c	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+4c	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+4d	reaction_wait_for_replacement	player	-	no end	-	-	-
+4d	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+4d	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+4e	reaction_wait_for_replacement	player	-	no end	-	-	-
+4e	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+4e	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+4f	func_80055C60	player	12	700*12	0:12	-154.0	0.0
+4f	func_80055C60	crouching player	12	701*12	0:6	-154.0	0.0
+4f	func_80055C60	enemy	12	700*12	0:12 0:12	153.8	0.0
+50	func_80053948	player	12	700*12	0:12	-6.0	0.0
+50	func_80053948	crouching player	12	701*12	0:6	-6.0	0.0
+50	func_80053948	enemy	12	700*12	0:12 0:12	0.0	0.0
+51	func_80055DD8	player	12	700*12	0:12	-97.3	0.0
+51	func_80055DD8	crouching player	12	701*12	0:6	-97.3	0.0
+51	func_80055DD8	enemy	12	700*12	0:12 0:12	97.2	0.0
+52	func_80055CBC	player	12	700*12	0:12	-186.3	0.0
+52	func_80055CBC	crouching player	12	701*12	0:6	-186.3	0.0
+52	func_80055CBC	enemy	12	700*12	0:12 0:12	186.2	0.0
+53	reaction_wait_for_replacement	player	-	no end	-	-	-
+53	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+53	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+54	reaction_wait_for_replacement	player	-	no end	-	-	-
+54	reaction_wait_for_replacement	crouching player	-	no end	-	-	-
+54	reaction_wait_for_replacement	enemy	-	no end	-	-	-
+55	func_800537B4	player	18	700*18	0:12 0:32 0:0	-243.1	0.0
+55	func_800537B4	crouching player	18	701*18	0:12 0:32 0:4	-243.1	0.0
+55	func_800537B4	enemy	18	700*18	0:12 0:32 0:0 0:43	242.9	0.0
+56	func_80057D64	player	18	700*18	0:12 0:32 0:0	-243.1	0.0
+56	func_80057D64	crouching player	18	701*18	0:12 0:32 0:4	-243.1	0.0
+56	func_80057D64	enemy	18	700*18	0:12 0:32 0:0 0:43	242.9	0.0
+57	func_80057EDC	player	33	503*22 000*11	0:30 0:30 0:33 0:0	-342.0	128.5
+57	func_80057EDC	crouching player	22	503*22	0:30 0:30 0:4	-342.0	128.5
+57	func_80057EDC	enemy	34	503*22 000*12	0:30 0:30 0:33 0:0 0:43	342.0	128.5
+58	func_800584C0	player	-	no end	-	-	-
+58	func_800584C0	crouching player	-	no end	-	-	-
+58	func_800584C0	enemy	-	no end	-	-	-
+59	func_800538F0	player	12	700*12	0:12	31.4	0.0
+59	func_800538F0	crouching player	12	701*12	0:6	28.5	0.0
+59	func_800538F0	enemy	12	700*12	0:12 0:12	-19.5	0.0
+5a	func_80059070	player	86	61e*58 000*28	0:49 0:30 0:30 0:33 0:0	-6.0	224.8
+5a	func_80059070	crouching player	75	61e*58 000*17	0:49 0:30 0:30 0:4	-6.0	224.8
+5a	func_80059070	enemy	-	outside the lab	-	-	-
+5b	func_8004E12C	player	-	outside the lab	-	-	-
+5b	func_8004E12C	crouching player	-	outside the lab	-	-	-
+5b	func_8004E12C	enemy	-	outside the lab	-	-	-
+5d	func_800592D8	player	8	503*8	0:28 0:0	-40.8	0.0
+5d	func_800592D8	crouching player	8	503*8	0:28 0:4	-40.8	0.0
+5d	func_800592D8	enemy	8	503*8	0:28 0:0 0:15	43.1	0.0
+5e	func_8005938C	player	13	503*13	0:28 0:0	-183.1	0.0
+5e	func_8005938C	crouching player	13	503*13	0:28 0:4	-183.1	0.0
+5e	func_8005938C	enemy	13	503*13	0:28 0:0 0:1	183.0	0.0

@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
 <title id="title">Absolute Zero — function treemap</title>
-<desc id="desc">92.8563% matching C. 2,276 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
+<desc id="desc">93.2539% matching C. 2,277 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
 <style>.tile{stroke:#101d2d;stroke-width:.35;stroke-opacity:.8}.tile:hover{stroke:#fff;stroke-width:2;stroke-opacity:1}.scope{fill:none;stroke:#b6c9dc;stroke-width:1.6;pointer-events:none}.scope-label{fill:#fff;font-size:18px;font-weight:700;paint-order:stroke;stroke:#101d2d;stroke-width:4;stroke-linejoin:round;pointer-events:none}</style>
 <rect x="1" y="1" width="1438" height="848" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf5">
 <text x="24" y="32" font-size="15" letter-spacing="2" fill="#9fb3c8">ABSOLUTE ZERO / FUNCTION TREEMAP</text>
-<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">92.86%</text>
-<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,276 matching functions</text>
-<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">753,908 / 811,908 mapped CPU bytes</text>
-<g><title>Resident: 572,436 / 622,192 bytes (92.00%)</title>
+<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">93.25%</text>
+<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,277 matching functions</text>
+<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">757,136 / 811,908 mapped CPU bytes</text>
+<g><title>Resident: 575,664 / 622,192 bytes (92.52%)</title>
 <rect class="tile" x="24.00000" y="100.00000" width="119.37699" height="84.76965" fill="#36b89a"><title>strike_test_volumes · global · 0x8002BADC–0x8002E00C · 9,520 bytes · Matching C · strike_volumes</title></rect>
 <rect class="tile" x="24.00000" y="184.76965" width="119.37699" height="75.50910" fill="#36b89a"><title>player_process · global · 0x80028F3C–0x8002B05C · 8,480 bytes · Matching C · player_dispatch</title></rect>
 <rect class="tile" x="143.37699" y="100.00000" width="81.71964" height="87.35914" fill="#36b89a"><title>gameplay_hud · global · 0x8005BFB0–0x8005D9EC · 6,716 bytes · Matching C · gameplay_hud</title></rect>
@@ -20,7 +20,7 @@
 <rect class="tile" x="24.00000" y="322.92383" width="42.29746" height="86.85275" fill="#36b89a"><title>run_particle_emitter · global · 0x80039564–0x8003A2E4 · 3,456 bytes · Matching C · particle_emitter</title></rect>
 <rect class="tile" x="66.29746" y="322.92383" width="81.70655" height="44.07686" fill="#36b89a"><title>actor_update_and_draw_list · global · 0x80017F80–0x80018CBC · 3,388 bytes · Matching C · actor_update</title></rect>
 <rect class="tile" x="66.29746" y="367.00069" width="81.70655" height="42.77589" fill="#36b89a"><title>draw_inventory_panel · global · 0x800728B0–0x80073588 · 3,288 bytes · Matching C · segment_8007_w4</title></rect>
-<rect class="tile" x="148.00401" y="260.27876" width="49.79746" height="68.90496" fill="#39495d"><title>Unresolved range · global · 0x80025ED4–0x80026B70 · 3,228 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="148.00401" y="260.27876" width="49.79746" height="68.90496" fill="#36b89a"><title>actor_resolve_floor_contact · global · 0x80025ED4–0x80026B70 · 3,228 bytes · Matching C · floor_contact</title></rect>
 <rect class="tile" x="197.80147" y="260.27876" width="47.26747" height="68.90496" fill="#39495d"><title>Unresolved range · global · 0x8004BD28–0x8004C920 · 3,064 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="245.06894" y="260.27876" width="45.53968" height="68.90496" fill="#36b89a"><title>func_8003E5F8 · global · 0x8003E5F8–0x8003F180 · 2,952 bytes · Matching C · segment_8003_w2</title></rect>
 <rect class="tile" x="148.00401" y="329.18372" width="74.54692" height="41.92198" fill="#36b89a"><title>func_8007550C · global · 0x8007550C–0x80076088 · 2,940 bytes · Matching C · password_screen</title></rect>
@@ -2274,7 +2274,7 @@
 <rect class="tile" x="1087.86429" y="717.03847" width="2.87142" height="1.48077" fill="#39495d"><title>Unresolved range · global · 0x8009532C–0x80095330 · 4 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="tile" x="1087.86429" y="718.51923" width="2.87142" height="1.48077" fill="#39495d"><title>Unresolved range · global · 0x8009694C–0x80096950 · 4 bytes · Unresolved / other mapped bytes</title></rect>
 <rect class="scope" x="24.00000" y="100.00000" width="1066.73572" height="620.00000"/>
-<text class="scope-label" x="29.00000" y="121.00000">Resident 92%</text>
+<text class="scope-label" x="29.00000" y="121.00000">Resident 93%</text>
 </g>
 <g><title>Wind: 34,892 / 36,352 bytes (95.98%)</title>
 <rect class="tile" x="1090.73572" y="100.00000" width="51.00327" height="79.78074" fill="#36b89a"><title>func_802F0E7C · overlay_wind · 0x802F0E7C–0x802F1D70 · 3,828 bytes · Matching C · wind_b</title></rect>
