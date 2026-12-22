@@ -3,7 +3,7 @@
 
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
-extern u16 strike_test_contact(int, u16);
+extern u16 func_8002BA04(int, u16);
 extern void animation_seek_before_terminator(void), fighter_land_and_exit(void);
 extern int strike_target_is_airborne(void), actor_left_view(Actor *, int);
 extern void actor_set_velocity_toward_opponent(Controller *, byte *, int);
@@ -17,7 +17,7 @@ void func_80041094(void)
 {
     Actor *actor = ACTOR;
 
-    if (strike_test_contact(field_800AF340[actor->field78][0x18], 0) != 0x4000) {
+    if (func_8002BA04(field_800AF340[actor->field78][0x18], 0) != 0x4000) {
         animation_seek_before_terminator();
         animation_advance((byte *)actor);
         if (field_802ECD88) {
@@ -68,9 +68,9 @@ void func_800427A8(void)
             if (frame == 7)
                 func_80064D08(0x17F, 3, 0, func_80064FA4());
             if ((frame == 8) & (result == 0x4000))
-                result = strike_test_contact(field_800AF340[ACTOR->field78][0x12], 0);
+                result = func_8002BA04(field_800AF340[ACTOR->field78][0x12], 0);
             if ((frame == 9) & (result == 0x4000))
-                result = strike_test_contact(field_800AF340[ACTOR->field78][0x10], 0);
+                result = func_8002BA04(field_800AF340[ACTOR->field78][0x10], 0);
         }
         frame++;
     } while (actor->y < g_current_controller->floor_y);
@@ -99,7 +99,7 @@ void func_80042DB8(void)
         animation_rate_advance();
         controller_wait(1);
         if (result == 0x4000)
-            result = strike_test_contact(field_800AF340[ACTOR->field78][0x11], 0);
+            result = func_8002BA04(field_800AF340[ACTOR->field78][0x11], 0);
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {

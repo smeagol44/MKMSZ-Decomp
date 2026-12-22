@@ -50,7 +50,7 @@ remains the latest matching campaign. [Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 [Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
 8002B000–80061000 and lists the [stock character tables](campaigns/sigma/sigma2-catalog.md).
-It renamed 198 functions. Look up old `func_` labels by address.
+It renamed 197 functions. Look up old `func_` labels by address.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
 the manifest, then the unique unit stem under `src/n64`. Use

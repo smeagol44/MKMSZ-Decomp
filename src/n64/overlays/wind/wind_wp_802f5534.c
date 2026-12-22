@@ -4,7 +4,7 @@ typedef struct {
     int field38;
 } ActionView38;
 extern ActionView38 *field_800AF340[];
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void func_80064B98(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern u16 field_802ECD88;
@@ -26,7 +26,7 @@ void func_802F5534(int *unused_velocity, int unused_target)
     a->phase = 0x3C000;
     do {
         controller_wait(1);
-        r = strike_test_contact(field_800AF340[a->field78]->field38, 0);
+        r = func_8002BA04(field_800AF340[a->field78]->field38, 0);
         if (r == 0x8000) break;
     } while (++i < 14);
     if (r == 0x8000 && !field_802ECD88) {

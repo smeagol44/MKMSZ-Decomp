@@ -1,6 +1,6 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
-extern int strike_test_contact(int id, int mode);
+extern int func_8002BA04(int id, int mode);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
 extern void action_begin(Actor *actor);
@@ -18,12 +18,12 @@ void func_80007140(u16 delay, u16 entry, int unused, short index)
     func_80028C68();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_play_phase((u16)delay);
-    if ((u16)strike_test_contact(field_800AF340[actor->field78][(u16)entry], 0) == 0x8000) controller_wait(8);
+    if ((u16)func_8002BA04(field_800AF340[actor->field78][(u16)entry], 0) == 0x8000) controller_wait(8);
     else controller_wait(4);
     func_80028C68();
     func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_play_phase((u16)delay);
-    if ((u16)strike_test_contact(field_800AF340[actor->field78][(u16)entry], 0) == 0x8000) controller_wait(8);
+    if ((u16)func_8002BA04(field_800AF340[actor->field78][(u16)entry], 0) == 0x8000) controller_wait(8);
     else controller_wait(4);
     animation_play_phase((u16)delay);
 }

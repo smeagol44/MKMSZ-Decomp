@@ -10,7 +10,7 @@ extern volatile u16 field_800BF2EE;
 extern short field_802E83E0;
 extern void func_8004BA4C(void), func_8005A198(void);
 extern void actor_start_run(void), func_80034658(void), func_80034740(void);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern int evaluate_power_tier(int n);
 extern int field_8011200C;
 
@@ -34,7 +34,7 @@ void player_freeze_on_contact(void)
     func_80034740();
     for (i = 0; (flag = &field_800BF2EE, *flag & 0x10) && i < 30; i++) {
         animation_rate_advance();
-        if ((u16)strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field50, 0) == 0x8000) {
+        if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field50, 0) == 0x8000) {
             g_current_controller->arg0 = g_current_controller->actor->x;
             g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
             g_current_controller->args[0] = g_current_controller->actor->z;

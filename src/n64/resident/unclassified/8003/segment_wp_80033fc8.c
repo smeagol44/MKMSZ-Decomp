@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void actor_clear_motion(Actor *a);
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
@@ -24,7 +24,7 @@ u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
             if (*(u32 *)g_current_controller->stream == 0) {
                 if (a->y >= g_current_controller->floor_y)
                     goto done;
-                if (strike_test_contact(field_800AF340[a->field78][idx], 0) == 0x8000)
+                if (func_8002BA04(field_800AF340[a->field78][idx], 0) == 0x8000)
                     return 0x8000;
             }
             if (--count == 0) {

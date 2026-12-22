@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern int func_800400E4(void);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void func_80064D08(int, int, int, signed char);
 extern void actor_step_with_partner(int, int);
 extern void actor_remove_attachments(void), animation_skip_phase(void);
@@ -26,7 +26,7 @@ void func_8004078C(void)
         actor_step_with_partner(0x5C00, 0);
         for (j = 0; j < 2; j++) {
             if (result == 0x4000)
-                result = (u16)strike_test_contact(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x38), 0);
+                result = (u16)func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x38), 0);
             if (result == 0x8000) break;
             controller_wait(1);
         }

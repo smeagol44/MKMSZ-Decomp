@@ -8,7 +8,7 @@ extern int field_8009A8DC;
 extern byte field_802C0C80;
 extern short field_8010BCE8;
 extern u16 field_80111EA6;
-u16 strike_test_contact(int a, u16 b)
+u16 func_8002BA04(int a, u16 b)
 {
     field_8010BCE8 = -1;
     if (field_8009A8D8 || field_8009A8DC || field_802C0C80)

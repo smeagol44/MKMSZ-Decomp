@@ -2,7 +2,7 @@
 #include "action_view.h"
 extern short field_802E83E0;
 extern u16 field_802ECD88;
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern void animation_seek_before_terminator(void);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *src, Actor *dst);
@@ -19,7 +19,7 @@ void enemy_grab_and_throw(void)
     func_80064B00(0xB, 0, func_80064FA4(), g_current_controller->actor->field78);
     animation_select_stream(1U, 0);
     animation_play_phase(4U);
-    if ((strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field44, 0U) & 0xFFFF) == 0x8000) {
+    if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field44, 0U) & 0xFFFF) == 0x8000) {
         actor_clear_motion(g_player_controller->actor);
         if (field_802ECD88 == 0) {
             actor->flags |= 0x100;
@@ -60,7 +60,7 @@ void enemy_grab_and_throw(void)
             player_actor->flags &= ~0x80;
             actor->flags &= ~0x100;
             field_802E83E0 = 0;
-            strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field48, 0U);
+            func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field48, 0U);
             animation_play_phase(4U);
             controller_wait(0x1E);
             animation_play_phase(4U);

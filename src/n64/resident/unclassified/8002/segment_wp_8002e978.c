@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void actor_prioritize_current_draw(void);
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_play_phase(u16 ticks);
 extern void action_begin(Actor *actor);
@@ -34,7 +34,7 @@ int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 c
     g_current_controller->action = action;
     animation_play_phase(ticks);
     do {
-        if (strike_test_contact(field_800AF340[actor->field78][sel], 0) == 0x8000)
+        if (func_8002BA04(field_800AF340[actor->field78][sel], 0) == 0x8000)
             return 0x8000;
         controller_wait(1);
     } while (--count);

@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void animation_step_secondary_at_word(u16 words, short index);
 extern void special_slide_recover(Actor *actor);
 extern byte *field_800AF340[];
@@ -21,7 +21,7 @@ void special_slide(void)
         controller_wait(1);
         animation_rate_advance();
         if (g_current_controller->args[6] < 21 &&
-            (strike_test_contact(*(int *)(field_800AF340[a->field78] + 0x40), 0) & 0xFFFF) == 0x8000) {
+            (func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x40), 0) & 0xFFFF) == 0x8000) {
             if (field_802ECD88) break;
             animation_step_secondary_at_word(2, 2);
             player_set_horizontal_velocity((byte *)a, (int)a->field14 >> 1);

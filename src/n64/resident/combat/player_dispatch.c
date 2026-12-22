@@ -35,7 +35,7 @@ extern void player_rise_from_crouch(void), player_enter_crouch(void), player_ent
 extern void player_directional_jump(u16, u16, int, int);
 extern int controller_test_back_input(Controller *);
 extern void fighter_show_in_front(void);
-extern u16 strike_test_contact(int, u16);
+extern u16 func_8002BA04(int, u16);
 extern int player_opponent_in_close_range(void), func_8002E41C(void), throw_find_target(Actor *, int);
 extern void throw_action_process(void);
 extern void fighter_loop_idle(void);
@@ -542,7 +542,7 @@ strike_101_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            strike_test_contact(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
+            func_8002BA04(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto finish;
@@ -590,7 +590,7 @@ strike_102_first:
     }
     CUR->args[6] = 1;
     sample_result = (u16)func_8002B948(5,
-            strike_test_contact(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
+            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto cancel;
@@ -619,7 +619,7 @@ strike_102_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            strike_test_contact(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
+            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto finish;

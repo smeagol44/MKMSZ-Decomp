@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_80042BCC(void), func_80042C78(void), func_80042DB8(void);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void actor_step_with_partner(int, int);
 extern void func_80064B98(int, int, int, signed char, u16);
 extern byte *field_800AF340[];
@@ -26,7 +26,7 @@ void func_80042FD4(void)
     for (i = 0; i < 4; i++) {
         actor_step_with_partner(0, 0);
         controller_wait(1);
-        if ((strike_test_contact(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x58), 0) & 0xFFFF) == 0x8000)
+        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x58), 0) & 0xFFFF) == 0x8000)
             goto hit;
         controller_wait(3);
     }

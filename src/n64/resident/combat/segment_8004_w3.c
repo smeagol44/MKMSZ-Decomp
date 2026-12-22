@@ -15,7 +15,7 @@ extern int field_80111DB8, field_802E7E08, field_802C0FA4;
 extern int mirror_frame_ticks, field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void animation_play_primary(u16, short);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void model_launch_short_ice_quads(void), func_80060A3C(void);
@@ -65,7 +65,7 @@ extern void player_set_horizontal_velocity(byte *, int);
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
  * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
- * is 0x610) of field_800AF340[field78] is tested with strike_test_contact until it
+ * is 0x610) of field_800AF340[field78] is tested with func_8002BA04 until it
  * leaves 0x4000; 0x8000 snaps next to the player and either calls
  * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
  * Ends with field680 = 1 and resource release. */
@@ -105,7 +105,7 @@ void enemy_spear_process(void)
         if (d > 0x1F400 || owner->action == 0x610)
             sel = 0x17;
         if (hit == 0x4000)
-            hit = (u16)strike_test_contact(field_800AF340[g_current_controller->actor->field78][sel], 0);
+            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][sel], 0);
         if (hit == 0x8000)
             goto landed;
     } while (!actor_left_view(g_current_controller->actor, 0x2BC));
@@ -296,7 +296,7 @@ done:
  * clones at the computed position, sets up the field648 actor, and runs a
  * fixed animation/wait sequence before special_ice_finish.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
- * launch_staged_projectile process by strike_test_contact == 0x8000 with two calls (cross-jumped). */
+ * launch_staged_projectile process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
 void func_8004AB84(void)
 {
     Actor *self = g_current_controller->actor;
@@ -419,7 +419,7 @@ void func_8004AB84(void)
     }
     if (field_80111F98 == 1) {
         g_current_controller->actor->tag = 0x700;
-        state = strike_test_contact(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
+        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
         if (state == 0x8000)
             launch_staged_projectile(special_ice_impact_process);
         else

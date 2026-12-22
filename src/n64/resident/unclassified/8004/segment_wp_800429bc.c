@@ -5,7 +5,7 @@ extern void animation_play_phase(u16);
 extern void controller_wait(int);
 extern signed char func_80064FA4(void);
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 typedef struct {
     byte pad[0x4C];
     int field4C;
@@ -23,7 +23,7 @@ void func_800429BC(void)
     animation_play_phase(4);
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
-            state = (u16)strike_test_contact(
+            state = (u16)func_8002BA04(
                 field_800AF340[g_current_controller->actor->field78]->field4C, 0);
         controller_wait(1);
     }
@@ -33,7 +33,7 @@ void func_800429BC(void)
     state = 0x4000;
     for (i = 0; i < 5; i++) {
         if (state == 0x4000)
-            state = (u16)strike_test_contact(
+            state = (u16)func_8002BA04(
                 field_800AF340[g_current_controller->actor->field78]->field50, 0);
         controller_wait(1);
     }

@@ -1,7 +1,7 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
 extern int *field_800AF340[];
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void func_8003DE58(void);
 extern void func_8003DEF4(void);
@@ -28,7 +28,7 @@ void enemy_rising_strike_process(void)
     controller_wait(4);
     for (i = 0; i < 6; i++) {
         if (((!hit) & (i >= 3)) &&
-            strike_test_contact(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
+            func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
             hit = 1;
             func_8003DEF4();
             parent->records = (struct Pickup *)1;
@@ -48,7 +48,7 @@ void enemy_rising_strike_process(void)
             g_current_controller->actor->step = 0x7851;
             g_current_controller->actor->phase = 0xFFF4B852;
             if (!hit &&
-                strike_test_contact(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
+                func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
                 hit = 1;
                 func_8003DEF4();
                 parent->records = (struct Pickup *)1;

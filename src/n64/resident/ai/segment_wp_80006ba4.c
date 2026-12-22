@@ -9,7 +9,7 @@ extern int animation_advance(byte *);
 extern void func_80064B98(int, int, int, int, int);
 extern signed char func_80064FA4(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void enemy_idle_for(int);
 void func_80006BA4(void)
 {
@@ -23,7 +23,7 @@ void func_80006BA4(void)
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
-    if ((u16)strike_test_contact(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+    if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
         controller_wait(4);
         animation_play_phase(4);
         controller_wait(0x10);
@@ -32,7 +32,7 @@ void func_80006BA4(void)
         controller_wait(4);
     if (!done) {
         animation_advance((byte *)g_current_controller->actor);
-        if ((u16)strike_test_contact(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+        if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
             animation_play_phase(4);
             controller_wait(0x10);
             done = 1;
@@ -40,7 +40,7 @@ void func_80006BA4(void)
             controller_wait(4);
         if (!done) {
             animation_advance((byte *)g_current_controller->actor);
-            if ((u16)strike_test_contact(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+            if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
                 done = 1;
                 controller_wait(0x10);
             } else

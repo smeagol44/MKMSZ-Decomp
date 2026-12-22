@@ -1369,7 +1369,7 @@ start	end	unit	name	status	compiler	scope
 80031CA8	80031D00	segment_wp_80031ca8	actor_set_velocity_toward_opponent	match	gcc	global
 80031DDC	80031EBC	segment_wp_80031ddc	controller_opponent_side	match	gcc	global
 80031EBC	80031EF0	segment_wp_80031ebc	func_80031EBC	match	gcc	global
-8002BA04	8002BADC	segment_wp_8002ba04	strike_test_contact	match	gcc	global
+8002BA04	8002BADC	segment_wp_8002ba04	func_8002BA04	match	gcc	global
 8002E00C	8002E078	segment_wp_8002e00c	func_8002E00C	match	gcc	global
 802EF918	802EFA80	prison_wp_802ef918	func_802EF918	match	gcc	overlay_prison
 802F0D54	802F0D84	prison_wp_802f0d54	func_802F0D54	match	gcc	overlay_prison

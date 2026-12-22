@@ -3,7 +3,7 @@
 #include "action_view.h"
 extern byte field_8009F988[];
 extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
-extern int func_800400E4(void), strike_test_contact(int, int);
+extern int func_800400E4(void), func_8002BA04(int, int);
 extern void func_80040224(void), func_80041B70(void), func_800412A0(void), func_80041E54(void),
     run_player_alignment_strike(void);
 extern void func_800475D4(void), run_descending_projectile(void), run_trailing_projectile(void),
@@ -80,7 +80,7 @@ void func_80042690(void)
     animation_play_phase(3);
     do {
         if (state == 0x4000)
-            state = (u16)strike_test_contact(
+            state = (u16)func_8002BA04(
                 field_800AF340[g_current_controller->actor->field78]->field54, 0);
         controller_wait(1);
     } while (++i < 5);
@@ -197,7 +197,7 @@ void special_ice_point_blank(void)
     animation_advance((byte *)other);
     g_current_controller->actor = saved;
     saved->tag = 0x700;
-    if ((u16)strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field60, 0) ==
+    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field60, 0) ==
         0x4000) {
         g_current_controller->actor->tag = 0;
         controller_wait(2);

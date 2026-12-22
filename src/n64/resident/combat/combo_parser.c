@@ -26,7 +26,7 @@ extern u32 field_800A1170[];
 
 u16 combo_match_input(int *cursor);
 
-extern u16 strike_test_contact(int, u16);
+extern u16 func_8002BA04(int, u16);
 extern void combo_select_animation(u16), combo_clear_presses(void), action_pushback_process(void);
 extern int strike_target_is_airborne(void), fighter_wall_ahead(Controller *, int, int), controller_is_player(void);
 extern int field_800B0D48[];
@@ -72,7 +72,7 @@ next_record:
         ((Process)CURRENT->next)();
     combo_select_animation(CURRENT->animation);
     animation_play_phase(CURRENT->timing >> 8);
-    if (strike_test_contact(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
+    if (func_8002BA04(field_800B0D48[CURRENT->strike >> 8], 0) == 0x8000) {
         g_current_controller->args[5] = cursor;
         delay = CURRENT->next;
         if (delay < 0) {

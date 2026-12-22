@@ -6,7 +6,7 @@ typedef struct {
 extern ActionView40 *field_800AF340[];
 extern short field_802E83E0;
 extern void player_set_horizontal_velocity(byte *, u32);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void func_8005A198(void), special_slide_recover(Actor *);
 
 void special_super_slide(void)
@@ -36,7 +36,7 @@ void special_super_slide(void)
             controller_clone_alloc(0x123, func_8005A198);
         }
         if (g_current_controller->args[6] < 33)
-            strike_test_contact(field_800AF340[a->field78]->field40, 0);
+            func_8002BA04(field_800AF340[a->field78]->field40, 0);
         i++;
     } while (--g_current_controller->args[6] && a->field14);
     special_slide_recover(a);

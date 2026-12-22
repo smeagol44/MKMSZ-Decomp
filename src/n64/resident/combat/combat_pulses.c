@@ -4,7 +4,7 @@
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
 extern void enemy_select_band(void);
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void player_react_to_pulse(void);
 extern void func_8004611C(void);
@@ -30,7 +30,7 @@ void enemy_pulse_attack(void)
         }
         controller_wait(1);
         if (hit == 0x4000)
-            hit = strike_test_contact(field_800AF340[actor->field78][0x17], 0);
+            hit = func_8002BA04(field_800AF340[actor->field78][0x17], 0);
         if (hit == 0x8000 && field_802ECD88 == 0) {
             g_player_controller->field680 = (u32)g_current_controller;
             actor_install_reaction((int)player_react_to_pulse, g_player_controller);
@@ -47,7 +47,7 @@ void enemy_pulse_attack(void)
             pulse = 0;
         }
         if (hit == 0x4000) {
-            hit = strike_test_contact(field_800AF340[actor->field78][0x17], 0);
+            hit = func_8002BA04(field_800AF340[actor->field78][0x17], 0);
             if (hit == 0x8000 && field_802ECD88 == 0) {
                 g_player_controller->field680 = (u32)g_current_controller;
                 actor_install_reaction((int)player_react_to_pulse, g_player_controller);

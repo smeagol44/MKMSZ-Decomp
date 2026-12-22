@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_8003F228(void), enemy_staged_projectile_impact(void), enemy_staged_projectile_flight(void);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void actor_step_with_partner(int, int);
 extern byte *field_800AF340[];
 
@@ -34,10 +34,10 @@ void enemy_launch_raised_projectile(void)
     }
     actor_step_with_partner(0x2300, 0x2800);
     controller_wait(1);
-    if ((strike_test_contact(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
+    if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
         actor_step_with_partner(0x2300, 0x2800);
         controller_wait(1);
-        if ((strike_test_contact(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
+        if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
             g_current_controller->field648 = 0;
             install_action(partner->field4, enemy_staged_projectile_flight);
             controller_wait(50);

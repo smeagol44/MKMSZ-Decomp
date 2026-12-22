@@ -2,7 +2,7 @@
 
 extern u16 amulet_flag;
 extern int *field_800AF340[];
-extern u16 strike_test_contact(int a, u16 b);
+extern u16 func_8002BA04(int a, u16 b);
 extern void func_80064C18(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
@@ -48,7 +48,7 @@ void func_80048604(void)
             animation_rate_advance();
             controller_wait(1);
             if (cooldown == 0) {
-                if (strike_test_contact(field_800AF340[self->field78][0x18], 0) == 0x8000) {
+                if (func_8002BA04(field_800AF340[self->field78][0x18], 0) == 0x8000) {
                     cooldown = 10;
                     func_80064C18(0x1E5, 0, func_80064FA4());
                     owner->field684 = (Controller *)1;

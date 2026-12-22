@@ -780,7 +780,7 @@
 <rect class="tile" x="766.93757" y="553.58652" width="20.54665" height="11.38167" fill="#36b89a"><title>func_8007C370 · global · 0x8007C370–0x8007C44C · 220 bytes · Matching C · segment_wp_8007c370</title></rect>
 <rect class="tile" x="787.48422" y="527.02930" width="12.29017" height="19.02781" fill="#36b89a"><title>synth_pull_aux_bus · global · 0x80090EC0–0x80090F9C · 220 bytes · Matching C · audio_80090EC0</title></rect>
 <rect class="tile" x="799.77439" y="527.02930" width="12.06671" height="19.02781" fill="#36b89a"><title>pi_submit_transfer · global · 0x80001618–0x800016F0 · 216 bytes · Matching C · pi_transfer</title></rect>
-<rect class="tile" x="811.84111" y="527.02930" width="12.06671" height="19.02781" fill="#36b89a"><title>strike_test_contact · global · 0x8002BA04–0x8002BADC · 216 bytes · Matching C · segment_wp_8002ba04</title></rect>
+<rect class="tile" x="811.84111" y="527.02930" width="12.06671" height="19.02781" fill="#36b89a"><title>func_8002BA04 · global · 0x8002BA04–0x8002BADC · 216 bytes · Matching C · segment_wp_8002ba04</title></rect>
 <rect class="tile" x="787.48422" y="546.05711" width="12.14120" height="18.91108" fill="#36b89a"><title>func_8004A22C · global · 0x8004A22C–0x8004A304 · 216 bytes · Matching C · segment_8004_b</title></rect>
 <rect class="tile" x="799.62542" y="546.05711" width="12.14120" height="18.91108" fill="#36b89a"><title>check_input_records · global · 0x8004A7B0–0x8004A888 · 216 bytes · Matching C · check_input_records</title></rect>
 <rect class="tile" x="811.76662" y="546.05711" width="12.14120" height="18.91108" fill="#36b89a"><title>func_800516B4 · global · 0x800516B4–0x8005178C · 216 bytes · Matching C · segment_8005</title></rect>

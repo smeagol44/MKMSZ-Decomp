@@ -1,8 +1,9 @@
 # Operation Sigma II · Character Systems
 
-Sigma II is a semantic campaign. It adds no matching bytes. It reviews the
-513 exact functions from `8002B000` up to `80061000` that had no ledger row:
-player moves, combat, specials, combos, reactions, throws, kind-specific
+Sigma II is a semantic campaign. It adds no matching bytes. It reviews
+512 of the 513 exact functions from `8002B000` up to `80061000` that had no
+ledger row. The remaining one, the strike wrapper 8002BA04, belongs to Omega
+XIV. The reviewed functions are player moves, combat, specials, combos, reactions, throws, kind-specific
 attacks and the shared pieces they use. It then describes how those parts
 interact, and which of their interfaces an independent custom-character
 framework can rely on.
@@ -19,14 +20,14 @@ Generated tables: [character catalog](sigma2-catalog.md). Ledger: the five
 |---|---:|---:|---:|
 | Exact functions | 2,253 | 2,253 | 0 |
 | Matching C bytes | 721,472 / 811,908 (88.86%) | 721,472 / 811,908 (88.86%) | 0 |
-| Descriptive names | 1,070 | 1,268 | +198 |
-| Established | 1,124 (354,556 B) | 1,658 (473,800 B) | +534 (+119,244 B) |
+| Descriptive names | 1,070 | 1,267 | +197 |
+| Established | 1,124 (354,556 B) | 1,657 (473,584 B) | +533 (+119,028 B) |
 | Partial | 276 (87,212 B) | 255 (84,656 B) | −21 (−2,556 B) |
-| Unclassified | 853 (279,704 B) | 340 (163,016 B) | −513 (−116,688 B) |
+| Unclassified | 853 (279,704 B) | 341 (163,232 B) | −512 (−116,472 B) |
 | Types / fields / signatures | 93 / 440 / 234 | 94 / 450 / 260 | +1 / +10 / +26 |
 
-Established rows now cover 65.7% of the matching C bytes, or 58.4% of all
-mapped CPU bytes. Of the 513 new rows, 490 are established and 23 partial.
+Established rows now cover 65.6% of the matching C bytes, or 58.3% of all
+mapped CPU bytes. Of the 512 new rows, 489 are established and 23 partial.
 Another 44 existing rows moved from partial to established, 41 of them Sigma
 rows whose callee is now identified. The renames change spelling only.
 
@@ -86,7 +87,7 @@ move ── action_begin ── animation slot ── strike record ── 8002B
 ## Recovered subsystems
 
 Every function has its own row. This table gives the reasoning per family.
-The [function index](sigma2-catalog.md#function-index) lists all 513 addresses.
+The [function index](sigma2-catalog.md#function-index) lists all 512 addresses.
 
 | Family | Main addresses | Basis |
 |---|---|---|
@@ -319,6 +320,16 @@ For SMRE, the special command, move definition and special body
 are the natural output targets, since they need no change to the state machine.
 Existing Wiki work on the component catalog already targets several
 of the same routines.
+
+## Coordination with Omega XIV
+
+Omega XIV (PR #164, open at the time of writing) owns 8002BADC, its wrapper 8002BA04
+and the Ice Clone contact 80059D6C. Sigma II changes no source body, and has
+no ledger row or new name for those three.
+
+XIV's trace shows that the wrapper's query mode is **not** free of side effects.
+A kind 0xC opponent in the right state can start an effect on a query. A framework
+must not use mode 1 as a harmless range check.
 
 ## Hazards found
 

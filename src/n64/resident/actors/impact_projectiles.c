@@ -7,7 +7,7 @@ extern int *field_800AF340[];
 
 extern int field_80111DB8, field_802C0FA4, field_802E7E08;
 extern u16 field_802ECD88;
-extern u16 strike_test_contact(int action, u16 mode);
+extern u16 func_8002BA04(int action, u16 mode);
 extern int actor_left_view(Actor *a, int margin);
 extern void model_launch_purple_quads(void), spawn_projectile_trail(void);
 extern void func_80064C18(int slot, int arg, int value);
@@ -46,7 +46,7 @@ void run_detached_projectile(void)
     animation_rate_init(2);
     do {
         player_set_horizontal_velocity((byte *)a, a->field14 + acceleration);
-        contact = strike_test_contact(field_800AF340[g_current_controller->actor->field78][19], 0);
+        contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][19], 0);
         if (contact == 0x8000)
             break;
         animation_rate_advance();
@@ -115,7 +115,7 @@ void run_player_alignment_strike(void)
         controller_wait(3);
         index = ticks == 0 ? 20 : ticks != 1 ? 22 : 21;
         if (index)
-            contact = strike_test_contact(field_800AF340[g_current_controller->actor->field78][index], 0);
+            contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][index], 0);
         ticks++;
         if (contact == 0x8000)
             break;
@@ -164,7 +164,7 @@ void run_descending_projectile(void)
     g_current_controller->actor->phase = 0x80000;
     animation_select_second_phase(0x43);
     animation_rate_init(3);
-    while (strike_test_contact(field_800AF340[g_current_controller->actor->field78][16], 0) != 0x8000) {
+    while (func_8002BA04(field_800AF340[g_current_controller->actor->field78][16], 0) != 0x8000) {
         animation_rate_advance();
         controller_wait(1);
         if (g_current_controller->actor->y >= (int)((u32)floor + 0xA000))
@@ -213,7 +213,7 @@ void run_trailing_projectile(void)
     ticks = 0;
     for (;;) {
         controller_wait(1);
-        contact = strike_test_contact(field_800AF340[g_current_controller->actor->field78][12], 0);
+        contact = func_8002BA04(field_800AF340[g_current_controller->actor->field78][12], 0);
         if (contact == 0x8000)
             break;
         if (++ticks == 3) {

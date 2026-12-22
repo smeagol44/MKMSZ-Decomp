@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "action_view.h"
 extern void actor_flip_facing(byte *actor);
-extern int strike_test_contact(int, int);
+extern int func_8002BA04(int, int);
 extern void animation_step_primary_at_word(u16 words, short index);
 extern void animation_step_secondary_at_word(u16 words, short index);
 extern int func_800343E8(void);
@@ -17,7 +17,7 @@ void func_8003D908(void)
     gameplay_sfx_wrapper(0xF7, 0, (int) func_80064FA4());
     animation_select_stream(1U, 1);
     animation_play_phase(2U);
-    strike_test_contact(field_800AF340[g_current_controller->actor->field78]->field4C, 0);
+    func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field4C, 0);
     animation_step_secondary_at_word(6U, 1);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0x70000, 0x7851, 4, -1);

@@ -2,7 +2,7 @@
 #include "restart.h"
 
 extern void func_80006A84(void), func_80007F0C(void);
-extern u16 strike_test_contact(int, u16);
+extern u16 func_8002BA04(int, u16);
 extern int *field_800AF340[];
 extern void func_80006B54(void), func_80006D9C(void), func_80045A0C(void);
 
@@ -12,7 +12,7 @@ void func_8000B34C(void)
     if (controller_other_player_action(g_current_controller) == 0x104) {
         RESUME_WITH_TARGET(enemy_block);
     }
-    if ((u16)strike_test_contact(field_800AF340[g_current_controller->actor->field78][8], 1) == 0x8000) {
+    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][8], 1) == 0x8000) {
         if (!(g_current_controller->field6BC & 8)) {
             RESUME_WITH_TARGET(func_80007F0C);
         } else {
