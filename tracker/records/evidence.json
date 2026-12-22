@@ -1,11 +1,11 @@
 {
   "build": {
-    "revision": "8921938f22fc757283796ab88410e3ec715dd422",
-    "pr": 176,
-    "observed": "2026-12-22T14:34:01Z",
-    "method": "make n64-check · Omega XV · USA Rev. 0 · PREVIOUS against the Sigma III report",
+    "revision": "1375ddf69b02b9dbb74ffd65ce1dc198440b7a8f",
+    "pr": 179,
+    "observed": "2026-12-22T20:52:23Z",
+    "method": "make n64-check · Sigma IV · USA Rev. 0 · PREVIOUS against the 129359c report",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,276 matches and 753,908 bytes, with all 2,255 earlier matches preserved", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,276 earlier matches preserved", "Census, dashboard and label vector passed"]
   },
   "suite": {
     "revision": "d58c1d0e02681a095afa5dbfbc098d59ae7dd4e6",
@@ -27,13 +27,13 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "d58c1d0e02681a095afa5dbfbc098d59ae7dd4e6",
-    "report": "docs/campaigns/omega/15/omega15.md",
+    "revision": "1375ddf69b02b9dbb74ffd65ce1dc198440b7a8f",
+    "report": "docs/campaigns/sigma/sigma4.md",
     "method": "make quality · GCC 13.3.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1251,
+    "units": 1252,
     "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 59, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [17, 955],
+      "Rejected units": [17, 956],
       "Pointer to integer": [0, 1217],
       "Integer to pointer": [0, 1204],
       "Strict alignment": [480, 506],

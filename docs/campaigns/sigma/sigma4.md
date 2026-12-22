@@ -224,4 +224,14 @@ nothing reads the copy. A search past the last point uses the entry after it.
 
 ## Verification
 
-VERIFICATION
+| Check | Result |
+|---|---|
+| `make n64-check` against the `129359c` report | All three ROMs have SHA-256 `9c18254a…ffc6`. 2,277 of 2,277 match. All 2,276 earlier rows are unchanged |
+| `fight_reference --check` | All four tables reproduce |
+| Unit tests, one process per file | 538 run, 537 pass, 1 skipped because MinGW is not installed here |
+| `make quality` | 99 signature groups and 59 object groups, as before |
+| `prism_report.py` | Six rows change their name or subsystem. No class changes |
+| Native tests without the SDL application | 7 of 7 pass. No file under `native/` changed |
+
+Not run: a console, the native application window, and any PS1 code beyond
+the paired report.
