@@ -4,7 +4,11 @@ A reproducible assessment of how far the recovered C is from running natively,
 and what stands in the way. No file under `src/`, no manifest row, function,
 byte, layout or build input changes. The base is merged `main` at `57b89dc`
 (Aurora I, [#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168)), which
-measures the same as Omega XIV. Every count below is a number of units,
+measures the same as Omega XIV. After Sigma III
+([#169](https://github.com/smeagol44/MKMSZ-Decomp/pull/169)) merged, the
+measurement was repeated on `c0d2251`: Fire adds one unit and one exact
+function, both compiling, and 290 units now depend on the core. Every link,
+clean, verified and core figure below is unchanged (§6). Every count below is a number of units,
 functions or bytes at one level. None is a percentage of a port, and the
 levels must not be added together.
 
@@ -59,7 +63,7 @@ levels must not be added together.
    neighbors. Function sections remove that effect, which is why they are the
    headline link metric (§5).
 9. **The tracker now carries a same-method native readiness series** for
-   Omega XIII, Atlas I, Omega XIV and Aurora I (§6). Ranked priorities and
+   Omega XIII, Atlas I, Omega XIV, Aurora I and Sigma III (§6). Ranked priorities and
    **proposed** Aurora II acceptance criteria await the owner's approval (§7,
    §8). Nothing in them is adopted by this report.
 
@@ -344,6 +348,7 @@ links or is verified.
 | Atlas I ([#163](https://github.com/smeagol44/MKMSZ-Decomp/pull/163)) | 1,238 | 1,220 | 372 (533 functions) | 831 functions, 155,340 B | 5 / 5 | 363 |
 | Omega XIV ([#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164)) | 1,239 | 1,221 | 372 (533 functions) | 831 functions, 155,340 B | 18 / 17 | 363 |
 | Aurora I ([#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168)) | 1,239 | 1,221 | 372 (533 functions) | 831 functions, 155,340 B | 18 / 21 | 363 |
+| Sigma III ([#169](https://github.com/smeagol44/MKMSZ-Decomp/pull/169)) | 1,240 | 1,222 | 372 (533 functions) | 831 functions, 155,340 B | 18 / 21 | 363 |
 
 The verified level comes from each tree's own fixtures: none at Omega XIII,
 Delta VI's five units by Atlas I, Delta VII's by Omega XIV and Aurora I's audio
@@ -442,7 +447,7 @@ assets, RT64, PS1 work, a project license or GPL dependency (owner decision).
 |---|---|---|
 | `make portability-audit` (GCC 13.3) | 114 / 946 objects rejected | not affected |
 | `tools/native_readiness.py` | — | full run, links pass at both widths; §1–5 |
-| `native_readiness.py --at` for four milestones | — | ledger rows above |
+| `native_readiness.py --at` for five merged trees | — | ledger rows above; the Sigma III row is the merged base of this PR |
 | `tests.host.test_native_readiness` | — | 14 passed; `test_portability_audit`, `test_delta6`, `test_delta7`, `test_object_audit` pass (2 skipped without cc1) |
 | Delta VI, Delta VII and Aurora I component fixtures | pass at their receipts | `delta6.py`: 11 of 11 configurations, 8 of 8 mutants, 10 of 10 misuse cases; `delta7.py`: 17 / 29 at 64 bits and 18 / 31 at 32 bits, 7 of 7 oracle mutants; `native/tests/components.py` with GCC and Clang: all 12 fixtures pass, audio mutants caught |
 | Tracker validation, tests and static preview | pass | `tracker_data.py --check`, 19 tracker tests and the preview build pass; the Chrome smoke test runs in the tracker workflow |
@@ -469,8 +474,8 @@ assets, RT64, PS1 work, a project license or GPL dependency (owner decision).
 * Behavior-verified counts come from the fixtures' declared units. They were
   last executed as the Verification table states, not by this tool.
 
-Tracker: new native readiness ledger with four rows (Omega XIII, Atlas I,
-Omega XIV, Aurora I), generator 1.3 and a "Native readiness" panel. No
+Tracker: new native readiness ledger with five rows (Omega XIII, Atlas I,
+Omega XIV, Aurora I, Sigma III), generator 1.3 and a "Native readiness" panel. No
 matching, portability ledger or milestone change.
 
 ## Provenance
