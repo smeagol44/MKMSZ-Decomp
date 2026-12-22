@@ -12,7 +12,7 @@ extern void func_80032D28(void);
 extern void func_800334F4(void);
 extern void func_8005601C(void);
 extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wess_stop_tag(int);
 extern int stage_id;
@@ -53,7 +53,7 @@ void player_uppercut(void)
             field_802C18F4->x = player_actor->x + (player_actor->render & 0x10 ? -0x58F9u : 0x58F9u);
             field_802C18F4->y = player_actor->y + 0x1DBCu;
         }
-        func_80064C18(0x1A, 0, func_80064FA4());
+        sfx_play_panned(0x1A, 0, func_80064FA4());
         controller_wait(2);
         controller_wait(0xB4);
         g_current_controller->stream += 8;

@@ -96,7 +96,7 @@ or epilogue, no ownership clash, and the next entry at 802EF930.
 The linked 1,016 bytes include that tail.
 
 ```sh
-python3 tools/trial.py "$ROM" fire_wall_contact fire_omega_802ece30 stage_collision
+python3 tools/trial.py "$ROM" fire_wall_contact fire_setup stage_collision
 python3 tools/run_trace.py fire_walls "$ROM"
 ```
 
@@ -143,7 +143,7 @@ the stock scene coordinates. The step after that short wait performs
 a fresh lookup.
 
 ```sh
-python3 tools/trial.py "$ROM" fire_contact fire_omega_802ece30 fire_wall_contact \
+python3 tools/trial.py "$ROM" fire_contact fire_setup fire_wall_contact \
     bridge_zones bridge_frame_hazards segment_wp_80051280 segment_8005
 python3 tools/register_constraints.py
 ```

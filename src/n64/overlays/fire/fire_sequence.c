@@ -1,31 +1,28 @@
 #include "action_calls.h"
-#include "stage_sound.h"
 #include "trigger_switch.h"
-#include "fire_particle.h"
+#include "fire.h"
 
-extern byte field_802C1870[], field_802F18C0[];
+extern byte field_802C1870[];
 extern signed char field_802C187B;
-extern short fire_802F18C4, fire_802F18C6[4], field_802F18C2;
-extern short field_802F17B0[], field_802F17C4[], field_802F17F8[];
 extern Trigger *scene_trigger;
-extern void func_800627B0(int, int, int, int, int);
-extern void func_800649F8(void);
-extern void func_80064C18(int, int, int), sfx_stop_descriptor(int);
-extern signed char func_800650EC(int), func_80065200(int);
+extern void effect_burst_pair_in_box(int, int, int, int, int);
+extern void sfx_stop_all(void);
+extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
+extern signed char sfx_pan_at_world_x(int), sfx_pan_at_fixed_x(int);
 extern void wess_play_tagged_event_with_params(int, int, int);
 
-#define FIRST field_802F1148
-#define SECOND field_802F11C8
-#define BURST(p) func_800627B0(((p).x - 16) * 256, ((p).x + 16) * 256, \
+#define FIRST fire_emitter_first
+#define SECOND fire_emitter_second
+#define BURST(p) effect_burst_pair_in_box(((p).x - 16) * 256, ((p).x + 16) * 256, \
                                ((p).y - 32) * 256, (p).y * 256, 9)
 #define START(p, i) \
-    (p).x = scene_trigger[fire_802F18C6[i]].x; \
-    (p).y = scene_trigger[fire_802F18C6[i]].y; \
-    (p).z = scene_trigger[fire_802F18C6[i]].z; \
-    (p).field3C = 6
+    (p).x = scene_trigger[fire_jet_triggers[i]].x; \
+    (p).y = scene_trigger[fire_jet_triggers[i]].y; \
+    (p).z = scene_trigger[fire_jet_triggers[i]].z; \
+    (p).attempts = 6
 #define UPDATE_SOUND() do { \
     short distance; \
-    sound.trigger.pan = func_80065200(position); \
+    sound.trigger.pan = sfx_pan_at_fixed_x(position); \
     distance = (position >> 8) - (player_actor->x >> 8) < 0 ? \
         (player_actor->x >> 8) - (position >> 8) : (position >> 8) - (player_actor->x >> 8); \
     distance = (short)distance >> 3; \
@@ -44,56 +41,56 @@ void fire_run_paired_effect_sequence(void)
     /* Entry clears the selector before the first pass through the idle arm. */
     int more;
 
-    field_802F18C2 = 0;
-    fire_802F18C4 = 0;
+    fire_active_jets = 0;
+    fire_jet_count = 0;
     playing = 0;
-    func_800649F8();
+    sfx_stop_all();
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     sequence = 0;
     for (;;) {
-        if (!fire_802F18C4) {
-            field_802F18C2 = 0;
+        if (!fire_jet_count) {
+            fire_active_jets = 0;
             sequence = 0;
             more = 0;
             if (playing) {
                 playing = 0;
                 sfx_stop_descriptor(0x144);
             }
-            if (!*(short *)field_802F18C0) {
-                if (FIRST.field3C)
+            if (!fire_flame_cycle_enabled) {
+                if (FIRST.attempts)
                     BURST(FIRST);
-                FIRST.field3C = 0;
-                if (SECOND.field3C)
+                FIRST.attempts = 0;
+                if (SECOND.attempts)
                     BURST(SECOND);
-                SECOND.field3C = 0;
+                SECOND.attempts = 0;
             }
         } else {
-            field_802F18C2 = 0;
+            fire_active_jets = 0;
             if (!more) {
-                if (fire_802F18C4 == 1)
-                    sequence = field_802F17B0;
-                else if (fire_802F18C4 == 2)
-                    sequence = field_802F17C4;
+                if (fire_jet_count == 1)
+                    sequence = fire_jet_steps_1;
+                else if (fire_jet_count == 2)
+                    sequence = fire_jet_steps_2;
                 else
-                    sequence = field_802F17F8;
+                    sequence = fire_jet_steps_3;
             }
-            FIRST.field3C++;
-            SECOND.field3C++;
+            FIRST.attempts++;
+            SECOND.attempts++;
             position = 0;
             count = 0;
             if (*sequence++) {
                 START(FIRST, 0);
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(FIRST.x));
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(FIRST.x));
                 position += FIRST.x;
                 count++;
-                field_802F18C2 |= 1;
+                fire_active_jets |= 1;
             }
             if (*sequence++) {
                 count++;
-                if (!FIRST.field3C) {
+                if (!FIRST.attempts) {
                     START(FIRST, 1);
                     x = FIRST.x;
                     position += x;
@@ -104,41 +101,41 @@ void fire_run_paired_effect_sequence(void)
                 }
 
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(x));
-                field_802F18C2 |= 2;
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(x));
+                fire_active_jets |= 2;
             }
             if (*sequence++) {
                 START(SECOND, 2);
                 controller_wait(10);
-                func_80064C18(0x142, 0, func_800650EC(SECOND.x));
+                sfx_play_panned(0x142, 0, sfx_pan_at_world_x(SECOND.x));
                 position += SECOND.x;
                 count++;
-                field_802F18C2 |= 4;
+                fire_active_jets |= 4;
             }
             if (count)
                 position /= count;
             position *= 256;
-            if ((field_802F18C2 != 0) & !playing) {
+            if ((fire_active_jets != 0) & !playing) {
                 playing = 1;
                 sfx_play_tagged(0x144, 9, 0, &sound.trigger);
-            } else if (field_802F18C2) {
+            } else if (fire_active_jets) {
                 UPDATE_SOUND();
             } else if (playing) {
                 playing = 0;
                 sfx_stop_descriptor(0x144);
             }
-            if (FIRST.field3C > 6)
+            if (FIRST.attempts > 6)
                 BURST(FIRST);
-            if (SECOND.field3C > 6)
+            if (SECOND.attempts > 6)
                 BURST(SECOND);
-            if (FIRST.field3C != 6)
-                FIRST.field3C = 0;
-            if (SECOND.field3C != 6)
-                SECOND.field3C = 0;
+            if (FIRST.attempts != 6)
+                FIRST.attempts = 0;
+            if (SECOND.attempts != 6)
+                SECOND.attempts = 0;
             ticks = *sequence++;
             more = *sequence++;
             while (ticks-- > 0) {
-                if (field_802F18C2)
+                if (fire_active_jets)
                     UPDATE_SOUND();
                 controller_wait(2);
             }

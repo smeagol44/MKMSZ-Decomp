@@ -62,21 +62,21 @@ void earth_setup_stage_processes(void)
     field_801AE580[0x29] = 0;
     func_800366B4();
     for (i = 0; i < 4; i++)
-        field_80111FF8[field_802F5974[i]].frame = 0;
+        scene_objects[field_802F5974[i]].frame = 0;
     field_802F5E40 = 1;
     /* Slot 6 restores these eight Y coordinates together. Save the
      * unshifted origin before applying the 800-unit offset. */
-    field_802F5E28 = field_80111FF8[0xDD].y;
+    field_802F5E28 = scene_objects[0xDD].y;
     raised = (signed char)earth_802F5520;
     if (!raised) {
-        field_80111FF8[0xDE].y -= 800;
-        field_80111FF8[0xDF].y -= 800;
-        field_80111FF8[0xE0].y -= 800;
-        field_80111FF8[0xDD].y -= 800;
-        field_800C2568[11].field4 -= 800;
-        field_802E729C[0x2E].y -= 800;
-        field_802E729C[0x21].y -= 800;
-        field_802E729C[0x2F].y -= 800;
+        scene_objects[0xDE].y -= 800;
+        scene_objects[0xDF].y -= 800;
+        scene_objects[0xE0].y -= 800;
+        scene_objects[0xDD].y -= 800;
+        scene_floors[11].y -= 800;
+        scene_blocks[0x2E].y -= 800;
+        scene_blocks[0x21].y -= 800;
+        scene_blocks[0x2F].y -= 800;
     }
     scene_trigger[12].active = 0;
     controller_clone_alloc(0x15, earth_scan_scene_triggers);

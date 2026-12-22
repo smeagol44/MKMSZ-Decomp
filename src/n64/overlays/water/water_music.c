@@ -2,7 +2,7 @@
 
 extern short field_800A5FA6;
 extern byte field_802C1870[];
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern void wess_queue_music_level(signed char value);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wess_stop_tag(int);
@@ -28,7 +28,7 @@ static inline void play_track(int id)
 
 void water_alternate_music_tracks(void)
 {
-    func_800649F8();
+    sfx_stop_all();
     for (;;) {
         play_track(0x227);
         play_track(0x226);

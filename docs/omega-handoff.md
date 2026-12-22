@@ -41,15 +41,29 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Sigma III · Fire, the reference overlay
+
+[Sigma III](campaigns/sigma/sigma3.md) started at `57b89dc` and is proposed
+in [#169](https://github.com/smeagol44/MKMSZ-Decomp/pull/169). Check its merge
+status first. It matched 802EDCE0, the last open Fire function, and gave every
+Fire function a name and an established contract. That brings the tree to 2,255
+exact matches and 723,444 of 811,908 bytes (89.10%), leaving 7,276 to 90%.
+802EDCE0 rests on a reviewed low-page load, so read
+[that argument](campaigns/sigma/sigma3.md#fire-802edce0) first.
+
+**First check for the next overlay.** Run `python3 tools/overlay_host.py "$ROM"`.
+All 27 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
+starting with Bridge, whose text already matches. Before adding a register
+binding, replace `do { } while (0)` in macros with braces. Keep captures of
+incoming state even when the bytes match without them. Floors flagged 0x77 pass a step at
++B4 to the unmatched contact routine 80025ED4.
+
 ### Aurora I · native checkpoint
 
-[First native foundations](campaigns/aurora/aurora1.md) is proposed in
-[#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168) on `3496034`.
-Check merge and review status first. [Night Signal](../native/README.md)
-is a separate CMake application. Reproduce `--replay` with a 30 Hz
-simulation, 90 ticks and trace `a7755c63`. Require a real GPU submission
-and compare HUD on/off. Retain unconditional layout checks. Inventory
-selection is a distinct opaque-header experiment. Next collect the
+[Aurora I](campaigns/aurora/aurora1.md) merged in
+[#168](https://github.com/smeagol44/MKMSZ-Decomp/pull/168) at `57b89dc`.
+[Night Signal](../native/README.md) is a separate CMake application.
+Reproduce `--replay` with trace `a7755c63` and collect the
 [physical input and Deck records](../native/RUN.md#device-record).
 Keep AZP1 and fighter/1 contracts independent of any commercial data.
 
@@ -59,12 +73,7 @@ Keep AZP1 and fighter/1 contracts independent of any commercial data.
 [Omega XIV](campaigns/omega/14/omega14.md) added the 644-byte
 [Ice Clone contact](campaigns/omega/14/ice.md) match in
 [#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-The baseline was `0339c79`, including
-[Delta VII](campaigns/delta/delta7.md). Mark checked the three unchecked
-effect stores and [recommended merging `efe0ca1`](https://github.com/smeagol44/MKMSZ-Decomp/pull/164#pullrequestreview-6452113568)
-after independently rebuilding all three ROMs. The merge at `9e1fcae`
-has the same Git tree as `efe0ca1`. It brought main to 2,254 exact matches
-and 722,116 of 811,908 bytes (88.94%), leaving 8,604 bytes to 90%.
+Mark checked its three unchecked effect stores.
 [Sigma](campaigns/sigma/sigma.md)
 classified the resident enemy decisions and shared random generator.
 [Sigma II](campaigns/sigma/sigma2.md) classified the character systems in

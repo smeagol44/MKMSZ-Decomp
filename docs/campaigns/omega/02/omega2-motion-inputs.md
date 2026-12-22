@@ -42,7 +42,7 @@ tables give these bounds per child.
 | Fire 802EE284 | Fire 802F1768 | 1 | 1 | 0 | 1 |
 | Water 802F0B04 | Water 802F2C10 | 6 | 2 | 0 | 1 |
 
-See fire_omega_802ece30.c and segment_wp_80065428.c for the Fire
+See fire_setup.c and segment_wp_80065428.c for the Fire
 setup. Water supplies its table at 802ED4C0. Each list fits the
 observed space between the local copy areas at sp+0x10, sp+0x40,
 sp+0xA0 and the first saved register at sp+0xB0. These capacities

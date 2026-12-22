@@ -6,7 +6,7 @@ extern int bridge_802F2214;
 extern Controller *bridge_802F2228;
 extern Actor *field_802C19C8;
 extern void reaction_knockdown(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern int sfx_descriptor_status(int slot);
 extern void func_80067CD0(byte *base, int index);
@@ -79,7 +79,7 @@ void func_802F0E84(void)
         frame = encounter_pose_step_forward();
         if (frame == 12) {
             if (sfx_descriptor_status(0x21C) != 3)
-                func_80064C18(0x21C, 0, 0x40);
+                sfx_play_panned(0x21C, 0, 0x40);
             field_802F1E28.field18 = 200;
             if (g_current_controller->actor->render & 0x10)
                 field_802F1E28.field18 = -200;

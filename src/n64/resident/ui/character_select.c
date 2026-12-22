@@ -27,7 +27,7 @@ extern void load_image_package(byte *);
 extern void func_8000D080(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern int file_unpacked_size(int i);
 extern void func_800707CC(int x, int y, int size);
 extern void func_800707EC(void *info);
@@ -154,7 +154,7 @@ void func_8000D6B0(void)
     g_player_controller = 0;
     player_actor = 0;
     controller_clone_alloc(0x15, func_8000D468);
-    func_800649F8();
+    sfx_stop_all();
     field_8009A91C = 0;
     field_8009A9D0 = 1;
     controller_exit_current();

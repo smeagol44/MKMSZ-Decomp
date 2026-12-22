@@ -8,7 +8,7 @@ extern byte *field_802E829C;
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
 extern void camera_shake_single_tick(void);
 extern void func_8004E6A8(void);
-extern signed char func_80065200(int x);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 extern void func_8006BCD0(void);
 /* The resident call selects the Earth overlay's proximity test on the
@@ -24,7 +24,7 @@ extern int random_spread(int limit);
 extern void func_80053988(void);
 extern void func_80057980(void);
 extern int func_8005F368(int index, byte *source, int x, int y, int layer, int flags);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void func_80068D14(void);
 extern void palette_release(short id);
 extern byte *pickup_resources;
@@ -64,7 +64,7 @@ void earth_falling_fragment(void)
             controller_apply_damage(g_player_controller, &damage);
             if (g_player_controller->field6B2) {
                 player_actor->phase += 0x2D1EB;
-                func_80064C18(0x11, 0, func_80064FA4());
+                sfx_play_panned(0x11, 0, func_80064FA4());
                 func_80057980();
             } else if ((short)damage == 4) {
                 g_player_controller->saved_entry = func_80053988;
@@ -82,7 +82,7 @@ void earth_falling_fragment(void)
     g_current_controller->actor->phase = 0;
     if (!hit) g_current_controller->actor->y = 0xF0000;
     sound = random_uniform(4) + 0xBB;
-    func_80064C18(sound, 0, func_80064FA4());
+    sfx_play_panned(sound, 0, func_80064FA4());
     g_current_controller->stream = pickup_resources + ((u32 *)pickup_resources)[12];
     animation_play_phase(4);
     actor_list_remove(g_current_controller->actor, &active_actors);
@@ -111,7 +111,7 @@ void func_80069164(void)
             controller_clone_alloc(0x15, camera_shake_single_tick);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             D_802C1188.trigger.control15 = 1;
-            sfx_play_tagged(0xBA, 0, func_80065200(field_802C1900->x), &D_802C1188.trigger);
+            sfx_play_tagged(0xBA, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
             if (!overlay_target_802EF288() && view_scale == 0x200) {
                 for (i = 0; i < 15; i++)
                     controller_clone_alloc(0x15, earth_falling_fragment);

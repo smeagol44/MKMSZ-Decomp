@@ -10,7 +10,7 @@ typedef struct {
 typedef struct {
     short index, arg;
 } RegionPair;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern RegionPair D_802F2400[];
 extern void scene_advance_from_source(int, int);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -21,29 +21,29 @@ void func_802EE048(void)
     int found;
     int d;
 
-    field_80111FF8[334].x += 150;
-    field_80111FF8[337].x += 150;
+    scene_objects[334].x += 150;
+    scene_objects[337].x += 150;
     found = 0;
     for (i = 0; D_802F2400[i].index != -1; i++) {
-        field_80111FF8[D_802F2400[i].index].field44 = 0;
-        field_80111FF8[D_802F2400[i].index].fieldC = field_80111FF8[D_802F2400[i].index].x;
-        field_80111FF8[D_802F2400[i].index].field10 = field_80111FF8[D_802F2400[i].index].y;
-        field_80111FF8[D_802F2400[i].index].field14 = field_80111FF8[D_802F2400[i].index].field34;
+        scene_objects[D_802F2400[i].index].field44 = 0;
+        scene_objects[D_802F2400[i].index].fieldC = scene_objects[D_802F2400[i].index].x;
+        scene_objects[D_802F2400[i].index].field10 = scene_objects[D_802F2400[i].index].y;
+        scene_objects[D_802F2400[i].index].field14 = scene_objects[D_802F2400[i].index].field34;
     }
-    field_80111FF8[334].field44 = 30;
-    field_80111FF8[337].field44 = 30;
+    scene_objects[334].field44 = 30;
+    scene_objects[337].field44 = 30;
     for (;;) {
         for (i = 0; D_802F2400[i].index != -1; i++) {
             if (D_802F2400[i].index == 330) {
-                d = field_80111FF8[330].fieldC - (player_actor->x >> 8);
+                d = scene_objects[330].fieldC - (player_actor->x >> 8);
                 if (!found) {
-                    if (field_80111FF8[330].field44 == 15 - (d >> 5) || field_80111FF8[330].field44 == (d >> 5) + 42)
+                    if (scene_objects[330].field44 == 15 - (d >> 5) || scene_objects[330].field44 == (d >> 5) + 42)
                         found = 1;
                 } else if (ABS(d) >= 0x1A0) {
                     found = 0;
                 } else {
-                    field_80111FF8[330].field44 = 15 - (d >> 5);
-                    field_80111FF8[336].field44 = 15 - (d >> 5);
+                    scene_objects[330].field44 = 15 - (d >> 5);
+                    scene_objects[336].field44 = 15 - (d >> 5);
                 }
             }
             scene_advance_from_source(D_802F2400[i].index, D_802F2400[i].arg);

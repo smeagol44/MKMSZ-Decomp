@@ -8,7 +8,7 @@ extern signed char field_802C187B;
 extern int field_802F6860;
 extern void run_particle_emitter(void);
 extern void func_80063BB4(void);
-extern void func_800649F8(void);
+extern void sfx_stop_all(void);
 extern void func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_802EDCEC(void);
@@ -63,7 +63,7 @@ void func_802ED7A0(void)
     field_8009FC00 = 0xC8;
     model_grid_gate = MODEL_GRID_INHIBIT;
     view_scale = 0x200;
-    func_800649F8();
+    sfx_stop_all();
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x218, 1, (int)field_802C1870);

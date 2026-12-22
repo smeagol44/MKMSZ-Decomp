@@ -8,9 +8,9 @@ argument.
 
 ## First allocation after loader exit
 
-[Fire setup](../../../../src/n64/overlays/fire/fire_omega_802ece30.c) requests 802EE210 at 802ED34C.
+[Fire setup](../../../../src/n64/overlays/fire/fire_setup.c) requests 802EE210 at 802ED34C.
 It passes 802F1768 in controller +6F4. This is a single 12-byte triple,
-followed by three zero words. [GeometryLists](../../../../src/n64/overlays/fire/fire_geometry.c)
+followed by three zero words. [GeometryLists](../../../../src/n64/include/fire.h)
 names its words in order of the copies to +700, +704 and +708. The
 [consumer](../../../../src/n64/resident/render/geometry_motion.c) saves and updates the indicated
 regions, floors and walls. See [the checked list lengths](../02/omega2-motion-inputs.md).
@@ -38,7 +38,7 @@ state survives a retry.
   are −642, −642, 9474, 20421 and 42474. No wall indexed by 802F10D0
   lies within 24 + 42 units of any spawn. The player process and the
   moving geometry have yet to run.
-* Fresh setup clears 802F18C0 through 802F192F. On reuse the [scanner](../../../../src/n64/overlays/fire/fire_omega_802ee34c.c)
+* Fresh setup clears 802F18C0 through 802F192F. On reuse the [scanner](../../../../src/n64/overlays/fire/fire_scan.c)
   waits before clearing the jet count. Only [event subtype 3](../../../../src/n64/overlays/fire/fire_event.c)
   supplies those indices. Records 13, 14, 23, 27, 30, 32, 35, 39 and
   42 supply all stock groups. Even testing all three mask bits, the
@@ -100,11 +100,16 @@ still reproduces under **artificial** simultaneous contacts.
 ```sh
 python3 tools/run_trace.py fire_geometry "$ROM"
 python3 tools/run_trace.py geometry_sound "$ROM"
-python3 tools/trial.py "$ROM" fire_geometry fire_omega_802ece30
+python3 tools/trial.py "$ROM" fire_geometry fire_setup
 python3 tools/register_constraints.py
 ```
 
 ## Withheld platform trial
+
+[Sigma III](../../sigma/sigma3.md#fire-802edce0) later admitted this
+function. The [probe](../../../../tools/traces/stages/trace_fire_geometry.py) now
+executes the three loads against readable and protected low pages. The
+text below records the state of this campaign.
 
 The [excluded C trial](../../../../experiments/omega11/overlay_fire_802EDCE0.c)
 reproduces all 1,328 bytes, including the detached restore described

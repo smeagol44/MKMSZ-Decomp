@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_exit_current(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void func_80060A3C(void);
 extern void model_launch_long_ice_quads(void);
 extern byte field_802C1B88[];
@@ -20,7 +20,7 @@ void func_8004BA4C(void)
     int a, b;
 
     g_current_controller->field69C = 0x100;
-    func_80064C18(1, 0, field_802C1B88[5]);
+    sfx_play_panned(1, 0, field_802C1B88[5]);
     c = g_current_controller;
     stream = c->stream;
     a = c->arg0;

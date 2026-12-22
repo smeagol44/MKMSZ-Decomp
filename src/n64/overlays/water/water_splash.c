@@ -8,7 +8,7 @@ extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
 extern int trigger_contains_actor(Actor *, int *);
 extern int trigger_contains_y(int, Trigger *);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 extern void func_8005FEBC(void);
@@ -85,17 +85,17 @@ void water_watch_actor_splashes(void)
                             x = (u32)x + 0x1200;
                         if (controller->action == 0x30E) {
                             SPLASH(x, ((u32)surface << 8), 8, 0x14);
-                            func_80064C18(0xDD, 0, 0x3F);
+                            sfx_play_panned(0xDD, 0, 0x3F);
                             ARG(0) = (u32)x + 0x2000;
                             ARG(1) = (((u32)surface - 20) << 8);
                             ARG(3) = 6;
                             ARG(6) = 0x15;
                             controller_clone_alloc(0x15, func_8005FEBC);
-                            func_80064C18(0xDE, 0, 0x3F);
+                            sfx_play_panned(0xDE, 0, 0x3F);
                             REPEAT_SPLASH((u32)x - 0x2000, 6);
                         } else {
                             SPLASH(x, ((u32)surface << 8), 9, 0x15);
-                            func_80064C18(0xDF, 0, 0x3F);
+                            sfx_play_panned(0xDF, 0, 0x3F);
                             controller_wait(2);
                             ARG(0) = (u32)x + 0x1800;
                             ARG(1) = (((u32)surface - 10) << 8);
@@ -110,7 +110,7 @@ void water_watch_actor_splashes(void)
                         && (int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
                     x = actor->x;
                     x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
-                    func_80064C18(0xDD, 0, 0x3F);
+                    sfx_play_panned(0xDD, 0, 0x3F);
                     dx = dy = 0;
                     for (i = 0; i < 4; i++) {
                         SPLASH((u32)x + dx, (((u32)surface << 8) + dy), 6, 0x14);

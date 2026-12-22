@@ -10,6 +10,6 @@ typedef struct {
     byte pad1C[0x20];
 } Block;
 typedef char check_block_stride[sizeof(Block) == 0x3C ? 1 : -1];
-extern Block *field_802E729C;
+extern Block *scene_blocks;
 
 #endif

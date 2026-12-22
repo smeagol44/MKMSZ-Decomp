@@ -4,7 +4,7 @@
 
 /* Same 0xB8 record stride as wind_c.c. */
 typedef struct { int field0, field4, field8; byte padC[0xAC]; } RecordB8;
-extern RecordB8 *field_800C2568;
+extern RecordB8 *scene_floors;
 extern void wind_activate_trigger_37_with_sound(void);
 extern void func_802F08EC(void);
 extern short g_stage_selector;
@@ -21,21 +21,21 @@ void wind_restore_selector_triggers(void)
 
     if (g_stage_selector >= 8) {
         for (i = 0; field_802F5F60[i].index != -1; i++) {
-            field_80111FF8[field_802F5F60[i].index].y += 32000;
-            field_80111FF8[field_802F5F74[i].index].y += 32000;
-            field_80111FF8[field_802F5F88[i].index].y += 32000;
-            field_80111FF8[field_802F5F9C[i].index].y += 32000;
-            field_80111FF8[field_802F5FB0[i].index].y += 32000;
-            field_80111FF8[field_802F5FC4[i].index].y += 32000;
-            field_80111FF8[field_802F5FD8[i].index].y += 32000;
+            scene_objects[field_802F5F60[i].index].y += 32000;
+            scene_objects[field_802F5F74[i].index].y += 32000;
+            scene_objects[field_802F5F88[i].index].y += 32000;
+            scene_objects[field_802F5F9C[i].index].y += 32000;
+            scene_objects[field_802F5FB0[i].index].y += 32000;
+            scene_objects[field_802F5FC4[i].index].y += 32000;
+            scene_objects[field_802F5FD8[i].index].y += 32000;
         }
-        field_800C2568[42].field4 += 32000;
-        field_800C2568[43].field4 += 32000;
-        field_800C2568[44].field4 += 32000;
-        field_800C2568[45].field4 += 32000;
-        field_800C2568[46].field4 += 32000;
-        field_800C2568[47].field4 += 32000;
-        field_800C2568[48].field4 += 32000;
+        scene_floors[42].field4 += 32000;
+        scene_floors[43].field4 += 32000;
+        scene_floors[44].field4 += 32000;
+        scene_floors[45].field4 += 32000;
+        scene_floors[46].field4 += 32000;
+        scene_floors[47].field4 += 32000;
+        scene_floors[48].field4 += 32000;
         return;
     }
     if (stage_awards & 1) {

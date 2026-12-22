@@ -11,7 +11,7 @@ extern void player_fall_transition(void);
 
 #define SELF g_current_controller
 #define X (player_actor->x >> 8)
-#define REGION field_80111FF8[*cursor]
+#define REGION scene_objects[*cursor]
 #define DISTANCE(a, b) ((a) - (b) >= 0 ? (a) - (b) : (b) - (a))
 
 void earth_cycle_wall_spikes(void)
@@ -27,14 +27,14 @@ void earth_cycle_wall_spikes(void)
     ids = (short *)SELF->args[6];
     SELF->actor = player_actor;
     id = *ids;
-    index = field_80111FF8[id].index;
+    index = scene_objects[id].index;
     field_800BF28C[id][*index].x = 0x2A;
     if (difficulty < 3)
         controller_exit_current();
     if (SELF->args[7])
         controller_wait((u16)SELF->args[7]);
     for (;;) {
-        index = field_80111FF8[id].index;
+        index = scene_objects[id].index;
         step = 48;
         for (i = 0; i < 3; i++) {
             field_800BF28C[id][*index].x += step;
@@ -50,7 +50,7 @@ void earth_cycle_wall_spikes(void)
                     short region = *cursor;
                     if (!region)
                         break;
-                    y = field_80111FF8[region].y;
+                    y = scene_objects[region].y;
                     bottom = (actor_bottom_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2;
                     if (g_player_controller->field6B0 && (u32)(bottom - y - 22) < 205 &&
                         DISTANCE(REGION.x, X) < 500 &&

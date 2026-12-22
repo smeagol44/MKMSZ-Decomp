@@ -21,14 +21,14 @@ typedef struct {
 extern short field_800C11B2;
 extern int field_800EEC1C;
 extern int field_80111E08[];
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern Controller *field_801AE548;
 extern byte *field_80291C10;
 extern int scene_advance_from_source(int id, int other);
 extern int scene_reverse_from_source(int id, int other);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_800650EC(int x);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_world_x(int x);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void wess_stop_tag(int);
 extern short g_stage_selector;
 extern void pickup_action(void);
@@ -36,7 +36,7 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern Trigger *scene_trigger;
 extern byte D_801AE583[];
 extern short field_802C1140;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 extern RegionEntry field_802F1A5C[4];
 extern byte field_800C2458[];
 
@@ -49,8 +49,8 @@ extern Controller *field_802909E0;
 extern void func_80063BB4(void);
 
 #define ENTRY(i) field_802F1A5C[i]
-#define REC(i) field_80111FF8[ENTRY(i).id]
-#define LIMIT(i) (field_80111FF8[ENTRY(i).other].count - 1)
+#define REC(i) scene_objects[ENTRY(i).id]
+#define LIMIT(i) (scene_objects[ENTRY(i).other].count - 1)
 #define GATE ENTRY(3)
 #define MOVING REC(3)
 #define READY (player_actor->x <= -0x177000 && \
@@ -74,10 +74,10 @@ void temple_run_final_gate(void)
     scene_trigger[28].active = 0;
     g_player_controller->request = 0;
     install_action(g_player_controller, pickup_action);
-    field_802E729C[21].height += 900U;
+    scene_blocks[21].height += 900U;
     D_801AE583[0] = 0;
     if (g_stage_selector != 3) {
-        func_80064C18(0x3C, 10, func_800650EC(MOVING.x));
+        sfx_play_panned(0x3C, 10, sfx_pan_at_world_x(MOVING.x));
         step = MOVING.step.pair.lo;
         while (step >= 2) {
             step = scene_reverse_from_source(GATE.id, GATE.other);
@@ -124,10 +124,10 @@ void temple_run_final_gate(void)
     field_801AE548 = controller;
     if (g_stage_selector != 3) {
         controller_wait(60);
-        func_80064C18(0x44, 0, func_80065200(controller->actor->x));
+        sfx_play_panned(0x44, 0, sfx_pan_at_fixed_x(controller->actor->x));
         controller_wait(180);
     }
-    func_80064C18(0x3F, 0, 0x3F);
+    sfx_play_panned(0x3F, 0, 0x3F);
     controller_wait(60);
     g_stage_selector = 3;
     model_grid_gate = MODEL_GRID_INHIBIT;
@@ -144,7 +144,7 @@ void temple_run_final_gate(void)
     field_800EEC1C = 1;
     g_player_controller->request = 0;
     install_action(g_player_controller, pickup_action);
-    func_80064C18(0x3C, 10, func_800650EC(MOVING.x));
+    sfx_play_panned(0x3C, 10, sfx_pan_at_world_x(MOVING.x));
     MOVING.step.index = 0;
     step = 0;
     while (step < LIMIT(3)) {
@@ -194,7 +194,7 @@ void temple_monitor_gates(void)
                 if (action == 0x303 || action == 0x305 || action == 0x307 || action == 0x30E) {
                     if (i == 3 && (controller_find_masked(2, 0xFFFF) || controller_find_masked(3, 0xFFFF)))
                         break;
-                    func_80064C18(0x3C, 10, func_800650EC(REC(i).x));
+                    sfx_play_panned(0x3C, 10, sfx_pan_at_world_x(REC(i).x));
                     field_800EEC1C = 1;
                     g_player_controller->request = 0;
                     install_action(g_player_controller, pickup_action);

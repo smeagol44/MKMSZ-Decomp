@@ -6,11 +6,11 @@ typedef struct {
     int x, y;
     byte pad34[0x14];
 } Region;
-extern Region *field_80111FF8;
+extern Region *scene_objects;
 extern Trigger *scene_trigger;
 extern int field_80111E0C, D_8009A8F8, D_800C25CC;
 typedef struct { byte pad0[0x6D0]; int field6D0; } Stage729C;
-extern Stage729C *field_802E729C;
+extern Stage729C *scene_blocks;
 extern short field_802F5C30[];
 extern byte field_802F69A8[];
 extern void camera_shake_unit_amplitude(void);
@@ -36,7 +36,7 @@ void func_802F0700(void)
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     gameplay_sfx_wrapper(0x6A, 0, 0x40);
     controller_wait(0x3C);
-    field_802E729C->field6D0 += 0x200;
+    scene_blocks->field6D0 += 0x200;
     scene_trigger[62].active = 0;
     p = &field_80111E0C;
     saved = *p;
@@ -49,7 +49,7 @@ void func_802F0700(void)
     step = 0x10;
     for (i = 0; i < 45; i++) {
         for (j = 0; field_802F5C30[j] != -1; j++)
-            field_80111FF8[field_802F5C30[j]].y += step;
+            scene_objects[field_802F5C30[j]].y += step;
         step += 4;
         controller_wait(2);
     }

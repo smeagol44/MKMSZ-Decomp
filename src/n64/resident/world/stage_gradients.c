@@ -29,7 +29,7 @@ extern int field_8009F6C0;
     p->v[n].b = color[n][2];                \
     p->v[n].a = 0xFF
 
-void func_8001B57C(void)
+void draw_stage_gradient(void)
 {
     byte color[4][4];
     Prim *p;

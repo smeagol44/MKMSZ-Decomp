@@ -50,7 +50,7 @@ extern short field_802ECE18;
 extern void pad_request_sample(void);
 extern void func_8001459C(void);
 extern void func_800145D8(void);
-extern void func_8001B57C(void);
+extern void draw_stage_gradient(void);
 extern void func_80064930(void);
 extern void func_8007077C(int value);
 extern void func_80070784(int);
@@ -467,7 +467,7 @@ void game_frame_loop(void)
             INSTALL_VIEW();
         }
         if (field_8009A9D0) {
-            func_8001B57C();
+            draw_stage_gradient();
             actor_update_and_draw_list(&field_802C1968, &active_actors);
             display_wait_for_swap_idle(0);
             field_80111F9C = field_802E7DC0;

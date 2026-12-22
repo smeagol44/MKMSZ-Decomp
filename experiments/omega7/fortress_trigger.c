@@ -1,10 +1,10 @@
 #include "trigger_switch.h"
 
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 
 void func_802EFD2C(void)
 {
-    register Trigger *s __asm__("$3") = field_802E729C;
+    register Trigger *s __asm__("$3") = scene_blocks;
     Actor *a;
     int x;
     s[23].width = 0x80;
@@ -16,5 +16,5 @@ void func_802EFD2C(void)
     else
         x += 0x3A;
     s[23].x = x;
-    field_802E729C[23].y = g_current_controller->actor->y >> 8;
+    scene_blocks[23].y = g_current_controller->actor->y >> 8;
 }

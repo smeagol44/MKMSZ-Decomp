@@ -86,8 +86,8 @@ def fields(body):
                         "sequence_state->table->entries")
     body = body.replace("M2C_FIELD(((arg0 * 0x3C) + scene_trigger), int *, 0x1C)",
                         "scene_trigger[arg0 * 15 + 7]")
-    body = body.replace("M2C_FIELD(((scene_trigger[arg0 * 15 + 7] * 0xB8) + field_800C2568), int *, 4)",
-                        "*(int *)(field_800C2568 + scene_trigger[arg0 * 15 + 7] * 0xB8 + 4)")
+    body = body.replace("M2C_FIELD(((scene_trigger[arg0 * 15 + 7] * 0xB8) + scene_floors), int *, 4)",
+                        "*(int *)(scene_floors + scene_trigger[arg0 * 15 + 7] * 0xB8 + 4)")
     return FIELD.sub(access, body)
 
 

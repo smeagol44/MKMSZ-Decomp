@@ -4,7 +4,7 @@ extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern byte field_800B12A0[];
 
 /* All twelve Fire calls supply a fifth stack word. This entry ignores it. */
-void func_800627B0(int x0, int x1, int y0, int y1, int unused)
+void effect_burst_pair_in_box(int x0, int x1, int y0, int y1, int unused)
 {
     int cx = x0 + ((x1 - x0) >> 1);
     int cy = y0 + ((y1 - y0) >> 1);

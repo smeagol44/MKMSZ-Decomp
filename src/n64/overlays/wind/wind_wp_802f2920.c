@@ -3,7 +3,7 @@
 extern Trigger *scene_trigger;
 extern short field_8009F71C;
 extern int random_uniform(int);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 
 void wind_activate_trigger_37_with_sound(void)
 {
@@ -22,7 +22,7 @@ void wind_activate_trigger_37_with_sound(void)
              scene_trigger[37].x - (player_actor->x >> 8) :
              (player_actor->x >> 8) - scene_trigger[37].x) < 0x5DC) {
             r = random_uniform(2);
-            gameplay_sfx_wrapper(r + 0x6F, 0, func_800650EC(scene_trigger[37].x));
+            gameplay_sfx_wrapper(r + 0x6F, 0, sfx_pan_at_world_x(scene_trigger[37].x));
         }
         controller_wait(30);
     }

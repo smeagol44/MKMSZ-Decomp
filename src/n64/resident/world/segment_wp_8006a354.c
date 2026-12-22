@@ -2,7 +2,7 @@
 #include "actors.h"
 #include "encounter_pose.h"
 extern int func_800343E8(void);
-extern signed char func_80065200(int x);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_8002830C(int a, void *b);
 extern void controller_wait(int ticks);
 extern int D_8009A8D8;
@@ -34,7 +34,7 @@ int encounter_play_turn(void)
             func_8002830C(0x15, D_80037C80);
             D_802C1188.trigger.flags = TRACK_PARAM_CONTROL15;
             D_802C1188.trigger.control15 = 1;
-            sfx_play_tagged(0xBB, 0, func_80065200(D_802C1900->x), &D_802C1188);
+            sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(D_802C1900->x), &D_802C1188);
             if (frame == 32)
                 g_current_controller->args[6] = 6;
             else

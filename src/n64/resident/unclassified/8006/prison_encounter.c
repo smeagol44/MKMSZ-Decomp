@@ -30,8 +30,8 @@ extern void func_8000D8DC(void);
 extern int func_800343E8(void);
 extern void launch_texture_groups(int);
 extern void func_80063BB4(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067BF4(void);
 extern void func_80067C34(void);
 extern void func_80067CD0(byte *base, int index);
@@ -107,7 +107,7 @@ void func_8006F9EC(void)
         func_80067C34();
         field_802ECD70->frame = 0;
         func_80067CD0(field_802C1AB8, 0);
-        func_80064C18(0xAC, 6, func_80065200(field_802C1900->x));
+        sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
         for (i = 0; i < 15; i++) {
             encounter_pose_step_forward();
             controller_wait(4);
@@ -117,8 +117,8 @@ void func_8006F9EC(void)
         while ((field_802C1900->z > 1) | (frame != 37)) {
             frame = encounter_pose_step_forward();
             if ((frame == 17) | (frame == 33)) {
-                func_80064C18(0x208, 0, func_80065200(field_802C1900->x));
-                func_80064C18(0x22D, 0, func_80065200(field_802C1900->x));
+                sfx_play_panned(0x208, 0, sfx_pan_at_fixed_x(field_802C1900->x));
+                sfx_play_panned(0x22D, 0, sfx_pan_at_fixed_x(field_802C1900->x));
             }
             if (frame == 37)
                 field_802ECD70->frame = 5;

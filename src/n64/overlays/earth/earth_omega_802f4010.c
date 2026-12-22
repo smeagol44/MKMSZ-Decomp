@@ -38,7 +38,7 @@ void earth_reposition_and_restart_platforms(void)
     trigger_window.x_mode = 1;
     D_802F5E30 = -0x2FE00;
     field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = player_actor->field38 = player_actor->x;
-    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = field_800C2568[20].field4 * 256 - field_8009A8E4;
+    field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[20].y * 256 - field_8009A8E4;
     player_actor->y = player_actor->field3C = -100000;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);

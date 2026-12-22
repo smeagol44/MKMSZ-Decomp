@@ -33,7 +33,7 @@ typedef struct {
     Vertex *field514, *field518;
 } VertexSet;
 extern VertexSet *field_800BF28C;
-extern FaceSet *field_80111FF8;
+extern FaceSet *scene_objects;
 extern Trigger *scene_trigger;
 
 /* Corner k, component j of face i. */
@@ -65,11 +65,11 @@ void temple_blend_trigger_action_vertices(void)
         }
         controller_wait(2);
     }
-    count = field_80111FF8->field5B68.count;
-    dst = field_80111FF8->field5B68.faces;
-    from = field_80111FF8->field5BB0.faces;
-    to = field_80111FF8->field5A00.faces;
-    if (count != field_80111FF8->field5BB0.count || count != field_80111FF8->field5A00.count)
+    count = scene_objects->field5B68.count;
+    dst = scene_objects->field5B68.faces;
+    from = scene_objects->field5BB0.faces;
+    to = scene_objects->field5A00.faces;
+    if (count != scene_objects->field5BB0.count || count != scene_objects->field5A00.count)
         controller_exit_current();
     n = 3;
     t = 0;
@@ -117,7 +117,7 @@ typedef struct {
     byte pad[0x6F4];
     int word[10];
 } ControllerArgs;
-extern WallBox *field_802E729C;
+extern WallBox *scene_blocks;
 extern Record *field_80111FF0;
 extern CounterView field_801AE724[];
 extern byte field_800C2458[];
@@ -126,7 +126,7 @@ extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_80035578(void), func_80036824(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
-extern signed char func_80065200(int), func_800650EC(int);
+extern signed char sfx_pan_at_fixed_x(int), sfx_pan_at_world_x(int);
 extern void temple_launch_five_effects(int);
 
 #define ABS(v) ((v) < 0 ? -(v) : (v))
@@ -140,10 +140,10 @@ extern void temple_launch_five_effects(int);
      (TRIG.y - TRIG.height) << 8 <= actor_bottom_fixed(a) - 0xD800)
 /* Restart a controller at reaction_hazard_hit with the trigger x as argument. */
 #define PUSH_BACK(ctrl) push_back(ctrl, TRIG.x << 8)
-/* field_80111FF8 viewed as an array of 0x48-byte records (see FaceSet above
+/* scene_objects viewed as an array of 0x48-byte records (see FaceSet above
  * for the other view of the same pointer). */
-#define REC (((Block *)field_80111FF8)[id])
-#define TRIG field_802E729C[k]
+#define REC (((Block *)scene_objects)[id])
+#define TRIG scene_blocks[k]
 #define ARG(i) (((ControllerArgs *)g_current_controller)->word[i])
 
 static inline void push_back(Controller *pc, int x)
@@ -229,7 +229,7 @@ void func_802EFCC4(void)
                     ARG(2) = actor_top_fixed(c->actor);
                     ARG(3) = actor_bottom_fixed(c->actor);
                     controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
-                    gameplay_sfx_wrapper(0x1A, 0, func_80065200(c->actor->x));
+                    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_fixed_x(c->actor->x));
                     field_801AE724[c->actor->fieldF8].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
@@ -288,7 +288,7 @@ void func_802EFCC4(void)
         temple_launch_five_effects(id);
         g_current_controller->actor = (Actor *)1;
         g_current_controller->args[6] = 1;
-        gameplay_sfx_wrapper(0x16, 0, func_800650EC(REC.field2C));
+        gameplay_sfx_wrapper(0x16, 0, sfx_pan_at_world_x(REC.field2C));
         controller_clone_alloc(0x15, camera_shake_unit_amplitude);
         REC.field30 = top;
         TRIG.y = ty;
@@ -298,7 +298,7 @@ void func_802EFCC4(void)
             controller_wait(2);
         }
         controller_wait((u16)delay);
-        gameplay_sfx_wrapper(0x15, 0, func_800650EC(REC.field2C));
+        gameplay_sfx_wrapper(0x15, 0, sfx_pan_at_world_x(REC.field2C));
         do {
             controller_wait(1);
             d = 0xFF;

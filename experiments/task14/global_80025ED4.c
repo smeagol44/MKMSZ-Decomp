@@ -7,11 +7,11 @@
  *            experiments/task14/global_80025ED4.c --debug --ld experiments/task14/links.ld
  */
 #include "action_calls.h"
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern int func_80071498(unsigned int);
 extern void func_80070934(int *in, int *out);
 extern int stage_id;
-extern int field_802C1884, field_802909EC, field_80111E20;
+extern int field_802C1884, stage_lower_bound, field_80111E20;
 extern void func_80025E48(void);
 
 /* Element of the 0xB8-byte array at D_800C2568 (see src/n64/resident/world/segment_wp_80027d50.c).
@@ -206,7 +206,7 @@ search:
         a->fieldAC = 0x1000;
         c->field6D2 = index;
         if ((f->flags & 0x4000) && c == g_player_controller) {
-            field_802909EC = f->fieldAC << 8;
+            stage_lower_bound = f->fieldAC << 8;
             if (f->field98 == 0)
                 field_80111E20 = f->fieldAC << 8;
         }
@@ -289,7 +289,7 @@ search:
             a->fieldB0 = 0;
             a->fieldAE = 0;
             a->fieldE8 = ~index;
-            func_80064C18(0x13, 0, func_80064FA4());
+            sfx_play_panned(0x13, 0, func_80064FA4());
             g_current_controller = saved;
             install_action(c, func_80025E48);
             return 1;

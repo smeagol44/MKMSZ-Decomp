@@ -9,8 +9,8 @@ extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern int func_800343E8(void);
 extern void camera_shake_unit_amplitude(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
 extern void func_80068BB4(void), func_8006A548(void), func_8006A594(void);
 extern void earth_boss_apply_damage(int), func_8006BCD0(void);
@@ -30,7 +30,7 @@ void func_8006B45C(void)
             sound = 3;
         else
             sound = 4;
-        func_80064C18(sound, 0, func_80065200(field_802C1900->x));
+        sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C1900->x));
         func_80068BB4();
     } else {
         field_802C184C++;
@@ -40,8 +40,8 @@ void func_8006B45C(void)
         field_800C11CC->action = 0x503;
         if (field_800C11CC->arg0 > 0)
             step = -0x6AA;
-        func_80064C18(0x14, 0, func_80065200(field_802C1900->x));
-        func_80064C18(0xAE, 6, func_80065200(field_802C1900->x));
+        sfx_play_panned(0x14, 0, sfx_pan_at_fixed_x(field_802C1900->x));
+        sfx_play_panned(0xAE, 6, sfx_pan_at_fixed_x(field_802C1900->x));
         func_80067CD0(field_802E829C, 17);
         field_8010BCA0->frame = 0;
         stream = (u32 *)g_current_controller->stream;
@@ -51,7 +51,7 @@ void func_8006B45C(void)
                 g_current_controller->actor = (Actor *)1;
                 g_current_controller->args[6] = 1;
                 controller_clone_alloc(0x15, camera_shake_unit_amplitude);
-                func_80064C18(0xBB, 0, func_80065200(field_802C1900->x));
+                sfx_play_panned(0xBB, 0, sfx_pan_at_fixed_x(field_802C1900->x));
                 if (frame == 35)
                     g_current_controller->args[6] = 6;
                 else
@@ -60,8 +60,8 @@ void func_8006B45C(void)
                 g_current_controller->actor = field_802C1900;
             }
             if (frame >= 5 &&
-                (ABS(((field_802C1900->x + step) >> 8) - field_80111FF8[D_800C114E].x) > 0xA6 ||
-                 field_80111FF8[D_800C114E].y <
+                (ABS(((field_802C1900->x + step) >> 8) - scene_objects[D_800C114E].x) > 0xA6 ||
+                 scene_objects[D_800C114E].y <
                     ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20)) {
                 int x = field_802C1900->x + step;
                 if ((u32)x - 0x1B125B <= 0x83CA4)

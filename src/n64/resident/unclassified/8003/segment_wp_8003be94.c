@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void transition_to_mapped_stage(void);
 extern Controller *controller_find_masked(u16, u16);
-void func_8003BE94(void)
+void boss_wait_for_defeat(void)
 {
     Controller *c;
     controller_wait(60);

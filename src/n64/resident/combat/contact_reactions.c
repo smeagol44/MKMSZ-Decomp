@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void func_80053028(int, int, int, int), func_800579D4(void), func_80064C18(int, int, int);
+extern void func_80053028(int, int, int, int), func_800579D4(void), sfx_play_panned(int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
@@ -24,10 +24,10 @@ void func_8004F468(void)
 
     func_80053028(2, 0, 0, 0);
     if (mode == 1) {
-        func_80064C18(0x130, 0, func_80064FA4());
+        sfx_play_panned(0x130, 0, func_80064FA4());
     } else {
-        func_80064C18(0xB9, 0, func_80064FA4());
-        func_80064C18(0xA8, 0, func_80064FA4());
+        sfx_play_panned(0xB9, 0, func_80064FA4());
+        sfx_play_panned(0xA8, 0, func_80064FA4());
     }
     func_800579D4();
     if (mode == 0)
@@ -74,7 +74,7 @@ void func_8004F7F8(void)
     Actor *actor = g_current_controller->actor;
 
     func_80053028(2, 0, 0, 0);
-    func_80064C18(0x131, 0, func_80064FA4());
+    sfx_play_panned(0x131, 0, func_80064FA4());
     func_800579D4();
     if (frame < 13) {
         if (actor->render & 0x10)

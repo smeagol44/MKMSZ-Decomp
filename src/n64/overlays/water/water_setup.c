@@ -60,7 +60,7 @@ void water_setup_stage_processes(void)
     field_802F2E70 = 0;
     field_802F2E90 = 0;
     field_800C11FC = 0x80010000;
-    field_802909EC = 0x7FFF0000;
+    stage_lower_bound = 0x7FFF0000;
     D_800BF2E0 = 0x80010000;
     D_801AE43C = 0x7FFF0000;
     if (field_802E72C8) {
@@ -106,8 +106,8 @@ void water_setup_stage_processes(void)
         g_current_controller->args[7] = (u32)&D_80111530[i];
         controller_clone_alloc((u16)(i + 0x180), func_80036964);
     }
-    field_80111FF8[833].y -= 1000U;
-    field_80111FF8[834].y -= 1000U;
+    scene_objects[833].y -= 1000U;
+    scene_objects[834].y -= 1000U;
     controller_clone_alloc(0x15, water_scan_scene_triggers);
     controller_clone_alloc(0x15, water_draw_spiral);
     controller_clone_alloc(0x15, func_802EE920);

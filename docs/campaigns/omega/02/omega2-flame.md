@@ -68,7 +68,7 @@ tools, following [the build instructions](../../../../README.md#build).
 
 ```sh
 make census
-for unit in wind_contact wind_c fire_sequence fire_omega_802ece30 segment_wp_800627b0
+for unit in wind_contact wind_c fire_sequence fire_setup segment_wp_800627b0
 do
     python3 tools/trial.py baserom.z64 "$unit"
 done

@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Controller *controller_clone_alloc(int, Process);
 extern void projectile_remove_actor_and_exit(Actor *actor);
-extern void func_80064C18(int, int, int);
+extern void sfx_play_panned(int, int, int);
 extern short field_80111F98;
 extern int field_80111DB8, field_802E7E08, field_802C0FA4;
 extern int mirror_frame_ticks;
@@ -26,7 +26,7 @@ void special_ice_impact_process(void)
 
     g_current_controller->field69C = 0x100;
     self = g_current_controller->actor;
-    func_80064C18(1, 0, field_802C1B88[5]);
+    sfx_play_panned(1, 0, field_802C1B88[5]);
     g_current_controller->action = 0x500;
     a = g_current_controller->actor;
     a->phase = 0;

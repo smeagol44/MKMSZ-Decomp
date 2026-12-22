@@ -89,8 +89,8 @@ void wind_apply_window_trigger(Trigger *trigger)
             field_80111DF0.width = 0;
         break;
     case 15:
-        trigger_window.max_y = ((u32)field_800C2568[trigger->field1C].field4 - trigger->field20) << 8;
-        trigger_window.min_y = ((u32)field_800C2568[trigger->field1C].field4 - trigger->field20) << 8;
+        trigger_window.max_y = ((u32)scene_floors[trigger->field1C].y - trigger->field20) << 8;
+        trigger_window.min_y = ((u32)scene_floors[trigger->field1C].y - trigger->field20) << 8;
         trigger_window.y_mode = 1;
         trigger_window.field20 = trigger->field34;
         trigger_window.field24 = trigger->field38;

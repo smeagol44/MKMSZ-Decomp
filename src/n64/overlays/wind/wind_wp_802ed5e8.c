@@ -2,8 +2,8 @@
 extern int random_uniform(unsigned int n);
 extern void controller_exit_current(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_800650EC(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_world_x(int x);
 extern short field_8009F71C;
 extern int field_8009FBF0;
 extern int field_800EEC1C;
@@ -25,7 +25,7 @@ void func_802ED5E8(void)
         if (field_8009F71C > 0) {
             if (!(i++ & 0xF) && field_8009F71C >= 25) {
                 r = random_uniform(2);
-                func_80064C18(r + 0x6F, 0, func_800650EC((u32)g_current_controller->records >> 8));
+                sfx_play_panned(r + 0x6F, 0, sfx_pan_at_world_x((u32)g_current_controller->records >> 8));
             }
             field_8009F71C--;
         }

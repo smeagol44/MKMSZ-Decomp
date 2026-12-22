@@ -2,7 +2,7 @@
 #include "restart.h"
 
 extern int random_uniform(u32), actor_left_view(Actor *, int);
-extern void func_80062448(void), func_800625DC(void), func_80064C18(int, int, int);
+extern void func_80062448(void), func_800625DC(void), sfx_play_panned(int, int, int);
 extern u16 strike_test_contact_by_index(Actor *, u16);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
@@ -43,7 +43,7 @@ void enemy_staged_projectile_impact(void)
         ARG(2) = (random_uniform(0x1000) - 0x800u) << 8;
         controller_clone_alloc(0x100, func_800625DC);
     }
-    func_80064C18(0xFD, 0, func_80064FA4());
+    sfx_play_panned(0xFD, 0, func_80064FA4());
     animation_select_second_phase(70);
     animation_play_phase(3);
     texture_release(ACTOR->texture102);
@@ -67,7 +67,7 @@ void enemy_staged_projectile_flight(void)
         phase = -0x60000;
         strike = 21;
     }
-    func_80064C18(0xF0, 0, func_80064FA4());
+    sfx_play_panned(0xF0, 0, func_80064FA4());
     for (i = 0; i < 5; i++) {
         animation_advance((byte *)ACTOR);
         controller_wait(2);

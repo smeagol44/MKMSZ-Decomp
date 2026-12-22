@@ -9,15 +9,15 @@ typedef struct {
     short right;
     byte pad1A[0x9E];
 } Room;
-extern Room *field_800C2568;
+extern Room *scene_floors;
 extern int field_8009A8E4, field_802F5E2C, D_802F5E30, D_802F5E34;
 extern short field_8009FBE8, D_802F597C[];
 extern byte field_8009F988[], field_801AE580[], field_802F5E20[];
 struct Img;
 extern void index_texture_frames(struct Img **);
 extern void queue_texture_frame(byte *), camera_shake_single_tick(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_world_x(int);
 extern int func_802F49D4(void);
 extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), func_802F42A0(void), earth_player_floor_drop(void);
 
@@ -25,7 +25,7 @@ extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart
     g_current_controller->args[6] = 3; \
     g_current_controller->args[7] = 1; \
     controller_clone_alloc(0x15, camera_shake_single_tick)
-#define ROOM field_800C2568[id]
+#define ROOM scene_floors[id]
 #define X (player_actor->x >> 8)
 #define ABS(d) ((d) < 0 ? -(d) : (d))
 #define WAIT_FOR_ACTION() \
@@ -45,11 +45,11 @@ void earth_cycle_floor_transition_frames(void)
                controller_find_masked(2, 0xFFFF))
             controller_wait(1);
         SHAKE();
-        func_80064C18(0xA5, 0, func_800650EC(ROOM.x));
+        sfx_play_panned(0xA5, 0, sfx_pan_at_world_x(ROOM.x));
         controller_wait(60);
         if ((i = func_802F49D4()) != 0)
             id = i;
-        func_80064C18(0xA6, 0, func_800650EC(ROOM.x));
+        sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(ROOM.x));
         for (i = 1; i < 5; i++) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(10);
@@ -110,12 +110,12 @@ void earth_cycle_floor_transition_frames(void)
             }
             controller_wait(1);
         }
-        if (ABS(X - field_800C2568[30].x) < 210) {
+        if (ABS(X - scene_floors[30].x) < 210) {
             SHAKE();
-            func_80064C18(0xA6, 0, func_800650EC(field_800C2568[30].x));
+            sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(scene_floors[30].x));
         } else if ((id = func_802F49D4()) != 0) {
             SHAKE();
-            func_80064C18(0xA6, 0, func_800650EC(ROOM.x));
+            sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(ROOM.x));
         }
         for (i = 0; D_802F597C[i]; i++)
             field_801AE580[D_802F597C[i]] = 1;

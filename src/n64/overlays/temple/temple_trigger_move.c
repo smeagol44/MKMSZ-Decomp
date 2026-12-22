@@ -11,14 +11,14 @@ extern short field_8009FBE8;
 extern short field_800BF286;
 extern int field_800EEC1C;
 extern short field_801114EC;
-extern Region *field_80111FF8;
-extern void func_80064C18(int slot, int arg, int value);
+extern Region *scene_objects;
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void temple_watch_exit_triggers(void);
 extern short g_stage_selector;
 extern void pickup_action(void);
 extern u16 pickup_state;
 extern Trigger *scene_trigger;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 
 void temple_move_map_trigger_regions(void)
 {
@@ -62,16 +62,16 @@ void temple_move_map_trigger_regions(void)
         trigger_window.y = trigger_window.min_y = trigger_window.max_y = -0xB3A00;
         g_player_controller->request = 0;
         install_action(g_player_controller, pickup_action);
-        func_80064C18(0x38, 0, 0x3F);
+        sfx_play_panned(0x38, 0, 0x3F);
         for (x = 0; x < 10; x++) {
-            field_802E729C[16].y -= 14U;
-            field_80111FF8[296].y -= 14U;
-            field_80111FF8[330].y -= 14U;
+            scene_blocks[16].y -= 14U;
+            scene_objects[296].y -= 14U;
+            scene_objects[330].y -= 14U;
             controller_wait(4);
         }
-        field_802E729C[16].y -= 730U;
-        field_80111FF8[296].y -= 730U;
-        field_80111FF8[330].y -= 730U;
+        scene_blocks[16].y -= 730U;
+        scene_objects[296].y -= 730U;
+        scene_objects[330].y -= 730U;
         controller_wait(60);
         field_8009FBE8 = 0;
         trigger_window.x_mode = 0;

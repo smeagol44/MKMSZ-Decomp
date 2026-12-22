@@ -16,7 +16,7 @@ extern int D_800B9BD4;
 extern int D_800B9BD8;
 extern int D_802ECD7C;
 
-int func_800719F0(short a, short b)
+int enemy_spawn_in_free_slot(short a, short b)
 {
     int i;
     u16 id;

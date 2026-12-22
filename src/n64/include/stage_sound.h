@@ -42,5 +42,4 @@ extern void sfx_play_at_level(int slot, int tag, int pan, int level);
 extern int sfx_descriptor_status(int slot);
 extern void sfx_stop_descriptor(int slot);
 extern void wess_queue_tag_update(int, void *);
-extern void func_80064EC8(int, int, int, SoundParams *);
 #endif

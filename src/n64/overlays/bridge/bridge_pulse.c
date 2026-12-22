@@ -6,7 +6,7 @@ extern signed char D_800C2458[];
 /* Bridge 802EF1AC passes the slot in arg0 and the two index lists in
  * the next words. Keep the slot reads on both sides of the Y update. */
 #define STEP(delta, enabled)                                                    \
-    field_80111FF8[regions[g_current_controller->arg0]].y += (u32)(delta);           \
+    scene_objects[regions[g_current_controller->arg0]].y += (u32)(delta);           \
     D_800C2458[ids[g_current_controller->arg0]] = (enabled)
 
 void func_802EF810(void)

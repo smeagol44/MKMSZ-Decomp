@@ -8,16 +8,16 @@ extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
 extern int random_uniform(unsigned int n);
 extern void func_8003B150(void), func_8004EB70(void);
-extern signed char func_800650EC(int x);
+extern signed char sfx_pan_at_world_x(int x);
 extern int sfx_descriptor_level(int slot);
 extern int scene_advance_from_source(int target_id, int source_id);
 
 #define VOLUME(id) ((signed char)sfx_descriptor_level(id))
 #define FIXED(value) ((int)((u32)(value) << 8))
-#define MODEL(id) field_80111FF8[(id)]
-#define X(id) MODEL(id).transform[5]
-#define Y(id) MODEL(id).transform[6]
-#define Z(id) MODEL(id).transform[7]
+#define MODEL(id) scene_objects[(id)]
+#define X(id) MODEL(id).transform[SCENE_X]
+#define Y(id) MODEL(id).transform[SCENE_Y]
+#define Z(id) MODEL(id).transform[SCENE_Z]
 #define DIST(a, b) (((a) - (b)) >= 0 ? (a) - (b) : (b) - (a))
 #define SAVE_ORIGIN(id) do {     \
     MODEL(id).origin_x = X(id);   \
@@ -70,14 +70,14 @@ void run_model_contact_hazards(void)
                     int falloff = distance - 150;
                     level = (range - falloff) >> 2;
                     if (level > VOLUME(0x30)) level = VOLUME(0x30);
-                    sfx_play_at_level(0x30, 0, func_800650EC(X(id)), level);
+                    sfx_play_at_level(0x30, 0, sfx_pan_at_world_x(X(id)), level);
                 }
                 if (distance < VOLUME(0x1D) * 4 + 150 && frame == 29) {
                     int range = VOLUME(0x1D) * 4;
                     int falloff = distance - 150;
                     level = (range - falloff) >> 2;
                     if (level > VOLUME(0x1D)) level = VOLUME(0x1D);
-                    sfx_play_at_level(0xAB, 0, func_800650EC(X(id)), level);
+                    sfx_play_at_level(0xAB, 0, sfx_pan_at_world_x(X(id)), level);
                 }
 
                 if (((((unsigned)frame - 9 < 2) | (frame == 29)) || frame == 30) &&

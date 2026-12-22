@@ -6,8 +6,8 @@ extern void actor_remove_attachments(void);
 extern void func_80034C8C(Actor *a, int *left, int *right);
 extern void func_80044B34(int dx, int dy);
 extern void func_80044BEC(void);
-extern void func_80064C18(int slot, int arg, int value);
-extern signed char func_80065200(int x);
+extern void sfx_play_panned(int slot, int arg, int value);
+extern signed char sfx_pan_at_fixed_x(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern int stage_id;
 
@@ -32,7 +32,7 @@ void func_80044CB4(void)
     animation_select_stream(1U, 0);
     animation_play_phase(2U);
     tick = 0;
-    func_80064C18(0x1E9, 0, (int) func_80065200(g_current_controller->actor->x));
+    sfx_play_panned(0x1E9, 0, (int) sfx_pan_at_fixed_x(g_current_controller->actor->x));
     /* The parent link is stored in the delay slot of the first wait. */
     TARGET_DELAY_SLOT_AT(u32, controller_clone_alloc(0x800, func_80044BEC), 0x680) =
         (u32)g_current_controller;

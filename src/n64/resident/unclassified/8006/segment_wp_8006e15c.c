@@ -2,7 +2,7 @@
 #include "encounter_pose.h"
 extern Actor *field_802C1900;
 extern int field_802C1AB8;
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(int, int);
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
@@ -14,7 +14,7 @@ void func_8006E15C(short state)
     func_80067CD0(field_802C1AB8, 8);
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->frame = 0;
-    gameplay_sfx_wrapper(0x209, 0, func_80065200(field_802C1900->x));
+    gameplay_sfx_wrapper(0x209, 0, sfx_pan_at_fixed_x(field_802C1900->x));
     do {
         if (!flag) {
             if (frame < 3)

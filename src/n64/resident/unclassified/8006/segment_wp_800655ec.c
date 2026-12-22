@@ -7,7 +7,7 @@ extern void wess_play_tagged_event_with_params(int, int, int);
 extern byte field_802C1870[];
 extern Controller *field_801AE548;
 
-void func_800655EC(void)
+void fire_boss_music_and_target(void)
 {
     Controller *c;
     controller_wait(60);

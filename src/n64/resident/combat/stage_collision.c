@@ -13,13 +13,13 @@ typedef struct {
 extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
-extern Floor *field_800C2568;
+extern Floor *scene_floors;
 extern void func_80025230(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
 extern int func_80025ED4(Floor *, Actor *, Controller *, int);
 
-#define FLOOR_FLAGS(i) (*(u32 *)((u32)field_800C2568 + (i) * sizeof(Floor) + 0x94))
+#define FLOOR_FLAGS(i) (*(u32 *)((u32)scene_floors + (i) * sizeof(Floor) + 0x94))
 #define WORD_AT(p, n) (*(int *)((byte *)(p) + (n)))
 
 void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
@@ -63,7 +63,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         D_802ECD80 = 0;
         for (i = 0; i < D_80290998; i++) {
             if (field_801AE580[i]) {
-                found = func_80025ED4(&field_800C2568[i], actor, c, i);
+                found = func_80025ED4(&scene_floors[i], actor, c, i);
                 if (found)
                     break;
             }
@@ -92,7 +92,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
     c->side_contact = 0;
     if (!(actor->flags & 0x8000)) {
         for (i = 0; i < D_802C0D58; i++) {
-            if (field_800C2458[i] && actor_resolve_block_contact(&field_802E729C[i], actor, c))
+            if (field_800C2458[i] && actor_resolve_block_contact(&scene_blocks[i], actor, c))
                 break;
         }
     }
@@ -114,12 +114,12 @@ int actor_pair_spans_block(Actor *a, Actor *b)
     for (i = 0; i < D_802C0D58; i++) {
         if (!field_800C2458[i])
             continue;
-        right = field_802E729C[i].x;
-        top = field_802E729C[i].y;
-        left = right - (field_802E729C[i].width >> 1);
-        right = right + (field_802E729C[i].width >> 1);
+        right = scene_blocks[i].x;
+        top = scene_blocks[i].y;
+        left = right - (scene_blocks[i].width >> 1);
+        right = right + (scene_blocks[i].width >> 1);
         bottom = top;
-        top = top - field_802E729C[i].height;
+        top = top - scene_blocks[i].height;
         if ((a->y >> 8) < top || (a->y >> 8) > bottom)
             continue;
         if ((b->y >> 8) < top || (b->y >> 8) > bottom)

@@ -1,7 +1,6 @@
 #include "action_calls.h"
 #include "damage.h"
-#include "stage_sound.h"
-#include "fire_wall.h"
+#include "fire.h"
 #include "target_access.h"
 
 extern int actor_bottom_fixed(Actor *a);
@@ -11,8 +10,8 @@ extern void reaction_delayed_stumble(void);
 extern void reaction_airborne_launch(void);
 extern byte field_800C2458[];
 
-#define WALL_INDEX field_802F10D0[i]
-#define WALL field_802E729C[WALL_INDEX]
+#define WALL_INDEX fire_rod_blocks[i]
+#define WALL scene_blocks[WALL_INDEX]
 
 #define PLAYER_HIT(target) \
     if ((box_left + 0x18) < WALL.x) { \

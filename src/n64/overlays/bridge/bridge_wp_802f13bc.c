@@ -5,7 +5,7 @@ extern Actor *D_802C19C8;
 extern int bridge_802F2214;
 extern EncounterRegion bridge_802F2138;
 extern void func_8004F280(void);
-extern int func_80065200(int);
+extern int sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(int, int);
 void func_802F13BC(void)
 {
@@ -13,7 +13,7 @@ void func_802F13BC(void)
     int triggered = 0, frame;
     u32 *stream, word;
     damage = 16;
-    gameplay_sfx_wrapper(0x227, 0, (signed char)func_80065200(D_802C19C8->x));
+    gameplay_sfx_wrapper(0x227, 0, (signed char)sfx_pan_at_fixed_x(D_802C19C8->x));
     func_80067CD0(bridge_802F2214, 6);
     stream = (u32 *)g_current_controller->stream;
     field_801AE460->frame = 0;

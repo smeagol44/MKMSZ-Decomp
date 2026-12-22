@@ -6,7 +6,7 @@ extern volatile u16 field_800BF2EE[];
 extern u16 field_802ECE18;
 extern short field_800C11AA, scheduler_mode;
 extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_text(byte *text, int x, int y, int spacing, byte *sheet);
 extern void func_80077A28(int x, int y, int w, int h);
 extern void wess_queue_global_pause(int, int);
@@ -18,11 +18,11 @@ extern byte field_800AA394[], field_800AA39C[], field_800AA3A0[];
 #define CENTER(text, y) draw_ui_text(text, 160 - text_width((signed char *)text, 2) / 2, y, 2, field_800B1E20)
 #define MOVE_CHOICE() do { \
     if (PRESS(0x1000)) { \
-        func_80064C18(0x1FC, 0, 63); \
+        sfx_play_panned(0x1FC, 0, 63); \
         if (choice > 0) choice--; \
     } \
     if (PRESS(0x4000)) { \
-        func_80064C18(0x1FC, 0, 63); \
+        sfx_play_panned(0x1FC, 0, 63); \
         if (choice < 1) choice++; \
     } \
 } while (0)
@@ -59,7 +59,7 @@ void pause_menu_process(void)
             CENTER(field_800AA38C, 115);
             MOVE_CHOICE();
             if (PRESS(2)) {
-                func_80064C18(0x1FD, 0, 63);
+                sfx_play_panned(0x1FD, 0, 63);
                 page = choice == 0 ? 0 : 2;
             }
             if (choice == 0) func_80077A28(125, 99, 70, 10);
@@ -70,7 +70,7 @@ void pause_menu_process(void)
             CENTER(field_800AA3A0, 135);
             MOVE_CHOICE();
             if (PRESS(2)) {
-                func_80064C18(0x1FD, 0, 63);
+                sfx_play_panned(0x1FD, 0, 63);
                 if (choice == 0) {
                     field_802ECE18 = 6;
                     /* Only the current active chain participates in this sweep. */

@@ -6,14 +6,14 @@
 extern int field_8009A8DC;
 extern byte field_802C0C80;
 extern void func_8004E8E4(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_800650EC(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_world_x(int);
 extern void func_802EF810(void);
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 extern signed char D_800C2458[];
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define REGION field_80111FF8[regions[i]]
-#define TRIGGER field_802E729C[ids[i]]
+#define REGION scene_objects[regions[i]]
+#define TRIGGER scene_blocks[ids[i]]
 void func_802EF1AC(void)
 {
     short state[2];
@@ -34,9 +34,9 @@ void func_802EF1AC(void)
     state[1] = modes[1];
     regions = (short *)g_current_controller->records;
     ids = (short *)g_current_controller->args[0];
-    y = field_80111FF8[regions[0]].y;
-    if (modes[0] == 2) field_80111FF8[regions[0]].y += 10000;
-    if (modes[1] == 2) field_80111FF8[regions[1]].y += 10000;
+    y = scene_objects[regions[0]].y;
+    if (modes[0] == 2) scene_objects[regions[0]].y += 10000;
+    if (modes[1] == 2) scene_objects[regions[1]].y += 10000;
     for (;;) {
         distance = 400000;
         for (i = 0; i < 2; i++) {
@@ -75,10 +75,10 @@ void func_802EF1AC(void)
         } else {
             if (distance > 127) distance = 127;
             distance = 127 - distance;
-            if (ABS(field_80111FF8[regions[nearest]].y - (player_actor->y >> 8)) > 300)
+            if (ABS(scene_objects[regions[nearest]].y - (player_actor->y >> 8)) > 300)
                 sound.trigger.level = 0;
             else sound.trigger.level = distance;
-            sound.trigger.pan = func_800650EC(field_80111FF8[regions[nearest]].x);
+            sound.trigger.pan = sfx_pan_at_world_x(scene_objects[regions[nearest]].x);
             wess_queue_tag_update(g_current_controller->args[1] + 0x30, &sound);
         }
         for (i = 0; i < 2; i++) {
@@ -87,10 +87,10 @@ void func_802EF1AC(void)
                 ((g_player_controller->action != 0x502) & (g_player_controller->action != 0x509))) {
                 if (!active) {
                     active = i + 1;
-                    func_80064C18(0x117, 0, func_800650EC(REGION.x));
+                    sfx_play_panned(0x117, 0, sfx_pan_at_world_x(REGION.x));
                     controller_apply_damage(g_player_controller, &damage);
                     if (field_8009A8DC || field_802C0C80) {
-                        if (!i) g_player_controller->args[6] = (field_80111FF8[regions[0]].x * 256) - 0x6400;
+                        if (!i) g_player_controller->args[6] = (scene_objects[regions[0]].x * 256) - 0x6400;
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;
                     } else g_player_controller->args[6] = REGION.x * 256;
                     g_player_controller->saved_entry = func_8004E8E4;

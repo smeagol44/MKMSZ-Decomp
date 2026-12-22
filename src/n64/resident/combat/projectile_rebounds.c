@@ -4,7 +4,7 @@
 extern u16 field_802ECD88;
 extern int actor_left_view(Actor *a, int margin);
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern void texture_release(int id);
 
 /* Both processes latch a hit and can reverse direction once. The collision
@@ -29,7 +29,7 @@ void enemy_projectile_with_rebound(void)
     tick = 0;
     do {
         if (!(tick & 3))
-            func_80064C18(0x204, 0, func_80064FA4());
+            sfx_play_panned(0x204, 0, func_80064FA4());
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x10);
         if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
@@ -55,7 +55,7 @@ void func_80049668(void)
     int texture;
     int tick, reversed, hit;
 
-    func_80064C18(0x12, 0, func_80064FA4());
+    sfx_play_panned(0x12, 0, func_80064FA4());
     spawn_effect_from_actor(g_current_controller->actor->field78, 3, 0x46, 40, 40, &texture, 0x372F8);
     reversed = 0;
     hit = 0x4000;
@@ -84,7 +84,7 @@ void func_80049668(void)
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);
         if (!(tick & 7))
-            func_80064C18(2, 0, func_80064FA4());
+            sfx_play_panned(2, 0, func_80064FA4());
     } while (!actor_left_view(g_current_controller->actor, 200));
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(texture);

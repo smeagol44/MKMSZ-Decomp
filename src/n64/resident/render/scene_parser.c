@@ -3,7 +3,7 @@
 extern int D_80290998, D_80291C04, D_802C0D58;
 extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630;
-extern byte *field_800C2568;
+extern byte *scene_floors;
 extern byte *field_802E6E40;
 extern int display_wait_for_swap_idle(int), func_80003138(unsigned char *message);
 extern int func_8001CA60(void);
@@ -15,7 +15,7 @@ extern byte field_800A9FA8;
 extern void *field_80111FF0;
 extern int field_801AE6F0;
 extern int field_802E7238;
-extern byte *field_802E729C;
+extern byte *scene_blocks;
 extern void *field_802E7DA4;
 
 typedef struct {
@@ -137,8 +137,8 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
         geometry += 4;
         if (magic == 0x112233) {
             int last;
-            LINK_RECORDS(D_802C0D58, field_802E729C, 60);
-            LINK_RECORDS(D_80290998, field_800C2568, 184);
+            LINK_RECORDS(D_802C0D58, scene_blocks, 60);
+            LINK_RECORDS(D_80290998, scene_floors, 184);
             LINK_RECORDS(D_80291C04, field_80111FF0, 184);
             LINK_RECORDS(scene_trigger_count, scene_trigger, 60);
             LINK_RECORDS(field_802E7238, field_802E7DA4, 24);

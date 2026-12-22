@@ -13,9 +13,9 @@ extern void func_80064D78(int slot);
 extern int func_80064E90(int slot);
 extern short field_802F10D0[];
 extern byte field_800C2458[];
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 #define INDEX field_802F10D0[i]
-#define REC field_802E729C[INDEX]
+#define REC scene_blocks[INDEX]
 
 #define REACT(target) \
     if ((left + 0x18) < REC.x) { \

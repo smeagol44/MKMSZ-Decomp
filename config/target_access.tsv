@@ -33,3 +33,4 @@ global	contact_effects	4	0	trace_contact_effects	docs/campaigns/omega/13/omega13
 global	model_contact_hazards	0	1	trace_paired_hazards	docs/campaigns/omega/13/omega13-hazards.md
 global	segment_8005_w3	14	0	trace_disarm	docs/campaigns/omega/13/omega13-lifetime.md
 global	ice_clone_contact	3	0	trace_combat_stores	docs/campaigns/omega/14/ice.md
+overlay_fire	fire_platforms	1	0	trace_fire_geometry	docs/campaigns/sigma/sigma3.md

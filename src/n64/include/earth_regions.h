@@ -18,7 +18,7 @@ typedef struct {
 typedef struct { u16 x, y, z; } EarthVertex;
 typedef char check_vertex[sizeof(EarthVertex) == 6 ? 1 : -1];
 typedef char check_region[sizeof(EarthRegion) == 0x48 ? 1 : -1];
-extern EarthRegion *field_80111FF8;
+extern EarthRegion *scene_objects;
 extern EarthVertex **field_800BF28C;
 
 #endif

@@ -43,7 +43,7 @@ exact including the stage dispatcher's checked table. Those bytes
 are already in the baseline.
 
 ```sh
-python3 tools/workbench.py check overlay_fire 802ECE30 802ED448 src/n64/overlays/fire/fire_omega_802ece30.c --name overlay_fire_func_802ECE30 --dir build/check-802ECE30
+python3 tools/workbench.py check overlay_fire 802ECE30 802ED448 src/n64/overlays/fire/fire_setup.c --name overlay_fire_func_802ECE30 --dir build/check-802ECE30
 python3 tools/workbench.py check global 8001BF70 8001C058 src/n64/resident/render/texture_8bpp.c --dir build/check-8001BF70
 python3 tools/workbench.py check global 8001C6D0 8001C81C src/n64/resident/render/resources.c --name palette_upload --dir build/check-8001C6D0
 ```

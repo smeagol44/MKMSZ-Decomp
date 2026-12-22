@@ -4,14 +4,14 @@ extern void controller_wait(int ticks);
 extern void actor_set_input_map(Actor *a, int value);
 extern void scene_advance_from_source(int, int);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_800650EC(int);
+extern signed char sfx_pan_at_world_x(int);
 extern void pickup_action(void);
 extern void D_80062D60(void);
 extern void D_802EECAC(void);
 extern byte field_8009F988[];
 extern byte field_8009F9E8[];
 extern short field_800BF308;
-extern byte *field_80111FF8;
+extern byte *scene_objects;
 extern unsigned short g_stage_selector;
 extern byte *D_802E729C;
 
@@ -30,8 +30,8 @@ void func_802EF0AC(void)
     field_800BF308 = 1;
     flag = 1;
     install_action(g_player_controller, D_802EECAC);
-    gameplay_sfx_wrapper(0xCA, 0, func_800650EC(*(int *)(field_80111FF8 + 0x122FC)));
-    for (i = 1; i < *(short *)(field_80111FF8 + 0x100BA) - 1; i++) {
+    gameplay_sfx_wrapper(0xCA, 0, sfx_pan_at_world_x(*(int *)(scene_objects + 0x122FC)));
+    for (i = 1; i < *(short *)(scene_objects + 0x100BA) - 1; i++) {
         scene_advance_from_source(0x40A, 0x390);
         controller_wait(4);
     }

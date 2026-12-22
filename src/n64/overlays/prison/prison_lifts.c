@@ -7,13 +7,13 @@
 
 extern int field_8009A8E4, field_802C0FF0;
 extern short field_8009FBE8;
-extern signed char func_800650EC(int x);
+extern signed char sfx_pan_at_world_x(int x);
 extern int palette_acquire(byte *source, short count, short mode);
 extern byte *pickup_resources;
 extern u32 stage_awards;
 extern void wess_stop_tag(int tag);
 extern short field_802C0D56;
-extern Trigger *field_802E729C;
+extern Trigger *scene_blocks;
 
 typedef struct { int selector, x, y, bit; } LiftSign;
 typedef struct {
@@ -41,13 +41,13 @@ typedef char check_lift[sizeof(Lift) == 0x58 ? 1 : -1];
 #define OWNER prison_lift_owners.owner[SIGN.selector - 4]
 #define ACTOR g_current_controller->actor
 #define COPY(a) (*(Presentation *)((byte *)(a) + 0x60))
-#define MESH field_80111FF8[lift->mesh]
-#define FLOOR field_800C2568[lift->floor]
-#define WALL field_802E729C[lift->wall]
+#define MESH scene_objects[lift->mesh]
+#define FLOOR scene_floors[lift->floor]
+#define WALL scene_blocks[lift->wall]
 #define ABS(a) ((a) >= 0 ? (a) : -(a))
 #define X (player_actor->x >> 8)
 #define Y (player_actor->y >> 8)
-#define OVER (X >= FLOOR.field0 + FLOOR.field10 && X <= FLOOR.field0 + FLOOR.field18)
+#define OVER (X >= FLOOR.x + FLOOR.left && X <= FLOOR.x + FLOOR.right)
 #define PRESENT(j) (actors[j] && (short)actors[j]->palette == bright - 0x80)
 #define PAD (*g_player_controller->input)
 #define TARGET lift->y[next]
@@ -142,9 +142,9 @@ void prison_run_lift(void)
                 }
             }
             controller_wait(2);
-        } while (!next && !(Y == FLOOR.field4 && OVER));
+        } while (!next && !(Y == FLOOR.y && OVER));
         if (!next) {
-            while (Y == FLOOR.field4 && OVER) {
+            while (Y == FLOOR.y && OVER) {
                 if ((PAD & 0x22) == 0x22 && current + 1 < 3 && PRESENT(current + 1)) next = current + 2;
                 if ((PAD & 0x82) == 0x82 && current - 1 >= 0 && PRESENT(current - 1)) next = current;
                 controller_wait(2);
@@ -156,26 +156,26 @@ void prison_run_lift(void)
         step = 0;
         if (current < next) step = -lift->speed;
         if (next < current) step = lift->speed;
-        gameplay_sfx_wrapper(0x12C, 0, func_800650EC(MESH.x));
+        gameplay_sfx_wrapper(0x12C, 0, sfx_pan_at_world_x(MESH.x));
         sound.trigger.flags = 0;
         /* Address the camera through max_y, also reading bias_y and height. */
         camera = (byte *)&field_80111DF0 + 0x30;
-        sfx_play_tagged(0x12D, 20, func_800650EC(MESH.x), &sound.trigger);
-        while ((step < 0 && FLOOR.field4 > TARGET) || (step > 0 && FLOOR.field4 < TARGET)) {
-            if ((step < 0 && FLOOR.field4 + step < TARGET) ||
-                (step > 0 && FLOOR.field4 + step > TARGET))
-                step = TARGET - FLOOR.field4;
+        sfx_play_tagged(0x12D, 20, sfx_pan_at_world_x(MESH.x), &sound.trigger);
+        while ((step < 0 && FLOOR.y > TARGET) || (step > 0 && FLOOR.y < TARGET)) {
+            if ((step < 0 && FLOOR.y + step < TARGET) ||
+                (step > 0 && FLOOR.y + step > TARGET))
+                step = TARGET - FLOOR.y;
             distance = ABS(MESH.x - X) >> 3;
             if (distance >= 128) sound.trigger.level = 0;
             else sound.trigger.level = 127 - distance;
-            sound.trigger.pan = func_800650EC(MESH.x);
+            sound.trigger.pan = sfx_pan_at_world_x(MESH.x);
             wess_queue_tag_update(20, &sound);
             MESH.y += step;
-            field_80111FF8[lift->other].y += step;
-            FLOOR.field4 += step;
+            scene_objects[lift->other].y += step;
+            FLOOR.y += step;
             WALL.y += step;
             if (!field_8009FBE8)
-                *(int *)camera = ((u32)FLOOR.field4 << 8) - field_8009A8E4
+                *(int *)camera = ((u32)FLOOR.y << 8) - field_8009A8E4
                                - *(int *)(camera - 0x24) - ((u32)*(int *)(camera - 0x2C) << 7);
             for (i = 0; i < 3; i++)
                 if (actors[i]) actors[i]->y += (u32)step << 8;

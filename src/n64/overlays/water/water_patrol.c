@@ -9,8 +9,8 @@ extern int field_802C0FF0;
 extern int random_uniform(unsigned int);
 extern int trigger_contains_actor(Actor *, int *);
 extern void func_800510D8(void);
-extern void func_80064C18(int, int, int);
-extern signed char func_80065200(int);
+extern void sfx_play_panned(int, int, int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern int palette_acquire(byte *, short, short);
 extern byte *pickup_resources;
 extern Trigger *scene_trigger;
@@ -131,9 +131,9 @@ void water_patrol_contact_hazard(void)
             }
             controller_apply_damage(g_player_controller, &damage);
             actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
-            func_80064C18(0xE7, 0, 0x3F);
+            sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
-            func_80064C18(sound, 0, func_80065200(player_actor->x));
+            sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(player_actor->x));
             actor_install_reaction((int)func_800510D8, g_player_controller);
             g_current_controller->arg0 = 6;
             g_current_controller->records = (struct Pickup *)player_actor;
@@ -146,9 +146,9 @@ void water_patrol_contact_hazard(void)
             ((other->field654 != 0) & (other_delay == 0))) {
             engaged = 0;
             controller_apply_damage(other, &damage);
-            func_80064C18(0xE7, 0, 0x3F);
+            sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
-            func_80064C18(sound, 0, func_80065200(other->actor->x));
+            sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(other->actor->x));
             actor_install_reaction((int)func_800510D8, other);
             duration = 0;
             g_current_controller->arg0 = 6;

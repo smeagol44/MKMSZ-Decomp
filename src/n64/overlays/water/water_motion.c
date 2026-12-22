@@ -6,9 +6,9 @@ extern int field_800EEC1C, field_80111E44[3];
 extern short field_801AE4C0, g_stage_selector;
 extern int field_802F2E60, field_802F2E68, field_802F2E7C, field_802F2E80;
 extern int field_802F2E88, field_802F2E98, field_802F2E9C, field_802F2EAC;
-extern void stage_reload_with_fade(void), func_8003ABF8(void), func_8003A694(void);
-extern void func_8003A990(void), pickup_action(void);
-extern void func_80064C18(int, int, int);
+extern void stage_reload_with_fade(void), geometry_offset_decrease_increase(void), geometry_group_follow_offset(void);
+extern void geometry_offset_increase_decrease(void), pickup_action(void);
+extern void sfx_play_panned(int, int, int);
 extern Trigger *scene_trigger;
 extern signed char water_802F2980;
 
@@ -60,7 +60,7 @@ void func_802F0A84(void)
             g_current_controller->args[2] = floors;
             g_current_controller->args[3] = walls;
             g_current_controller->args[4] = step;
-            *next++ = controller_clone_alloc(0x15, func_8003A694);
+            *next++ = controller_clone_alloc(0x15, geometry_group_follow_offset);
             lists += 3;
             regions = lists[0];
             floors = lists[1];
@@ -72,12 +72,12 @@ void func_802F0A84(void)
      * Its completion wait then blocks the accesses below. */
     if (g_stage_selector < 4) {
         field_802F2E7C = 2;
-        MOVE(0, -0x100, 6, field_802F2E7C, 0x15, func_8003ABF8);
+        MOVE(0, -0x100, 6, field_802F2E7C, 0x15, geometry_offset_decrease_increase);
     }
     while (field_802F2E7C)
         controller_wait(2);
     field_802F2E7C = 2;
-    MOVE(2, -0x100, 6, field_802F2E7C, 0x15, func_8003ABF8);
+    MOVE(2, -0x100, 6, field_802F2E7C, 0x15, geometry_offset_decrease_increase);
     while (field_802F2E7C)
         controller_wait(2);
     if (g_stage_selector < 4)
@@ -95,19 +95,19 @@ void func_802F0A84(void)
             ADD_Y(0, 300);
             controller_wait(45);
             field_802F2E7C = busy;
-            MOVE(0, 0, 3, field_802F2E7C, 0x4A, func_8003A990);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(0, 0, 3, field_802F2E7C, 0x4A, geometry_offset_increase_decrease);
+            sfx_play_panned(0xE8, 0, 0x3F);
         }
         if (field_802F2E98 == ready) {
             field_802F2E98 = busy;
-            MOVE(1, distance, speed, field_802F2E98, 0x15, func_8003ABF8);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(1, distance, speed, field_802F2E98, 0x15, geometry_offset_decrease_increase);
+            sfx_play_panned(0xE8, 0, 0x3F);
         }
         if (field_802F2E88 == ready) {
             field_802F2E9C = ready;
             field_802F2E88 = busy;
-            MOVE(3, distance, speed, field_802F2E88, 0x15, func_8003ABF8);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(3, distance, speed, field_802F2E88, 0x15, geometry_offset_decrease_increase);
+            sfx_play_panned(0xE8, 0, 0x3F);
             while (field_802F2E88)
                 controller_wait(2);
             ADD_Y(3, -3000);
@@ -116,8 +116,8 @@ void func_802F0A84(void)
                 ADD_Y(3, 3000);
                 controller_wait(2);
                 field_802F2E88 = busy;
-                MOVE(3, 0, speed, field_802F2E88, 0x15, func_8003A990);
-                func_80064C18(0xE8, 0, 0x3F);
+                MOVE(3, 0, speed, field_802F2E88, 0x15, geometry_offset_increase_decrease);
+                sfx_play_panned(0xE8, 0, 0x3F);
                 while (field_802F2E88)
                     controller_wait(2);
                 field_802F2E9C = 0;
@@ -168,23 +168,23 @@ void func_802F0A84(void)
             AT(view, 0x30) = y;
             while (field_802F2E60)
                 controller_wait(2);
-            MOVE(4, distance, speed, field_802F2E80, 0x15, func_8003ABF8);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(4, distance, speed, field_802F2E80, 0x15, geometry_offset_decrease_increase);
+            sfx_play_panned(0xE8, 0, 0x3F);
             while (field_802F2E80)
                 controller_wait(2);
             ADD_Y(4, -3000);
         }
         if (field_802F2EAC == ready) {
             field_802F2EAC = busy;
-            MOVE(5, -0x180, 8, field_802F2EAC, 0x15, func_8003ABF8);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(5, -0x180, 8, field_802F2EAC, 0x15, geometry_offset_decrease_increase);
+            sfx_play_panned(0xE8, 0, 0x3F);
             while (field_802F2EAC)
                 controller_wait(2);
             while (!field_802F2E68)
                 controller_wait(2);
             field_802F2EAC = busy;
-            MOVE(5, 0, 8, field_802F2EAC, 0x15, func_8003A990);
-            func_80064C18(0xE8, 0, 0x3F);
+            MOVE(5, 0, 8, field_802F2EAC, 0x15, geometry_offset_increase_decrease);
+            sfx_play_panned(0xE8, 0, 0x3F);
             while (field_802F2EAC)
                 controller_wait(2);
             g_current_controller->arg0 = ready;

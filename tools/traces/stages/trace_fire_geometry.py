@@ -3,7 +3,7 @@ from argparse import ArgumentParser
 from collections import Counter
 from struct import unpack_from
 
-from unicorn import UC_HOOK_CODE
+from unicorn import UC_ERR_READ_PROT, UC_HOOK_CODE, UC_PROT_EXEC, UcError
 from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_S0, UC_MIPS_REG_V0
 
 from engine_contracts import (
@@ -229,8 +229,13 @@ def startup(rom, prior, selector, first, hot, slots, *, event=None, optional=Tru
     require(bool(p.get(FREE_CONTROLLER)) == (expected < slots), "free head")
 
 
-def missing_target(rom, index):
-    """Inject a switch for the first missing child. Stop before the floor-list load."""
+def missing_target(rom, index, page):
+    """Inject a switch for the first missing child, then attempt its floor-list load.
+
+    The load is the first operation of the request. With the low page
+    protected nothing else happens. With synthetic readable contents the
+    camera uses whatever list address they supply.
+    """
     p = Probe(rom)
     tables(p, rom)
     p.put(CURRENT, PARENT)
@@ -242,9 +247,41 @@ def missing_target(rom, index):
         head = POOL + i * STRIDE
     p.put(FREE_CONTROLLER, head)
     load = (0x802EDE28, 0x802EDF4C, 0x802EE0CC)[index]
-    p.run(PLATFORMS, end=load, stubs={0x80064EC8: 0})
-    require(p.get(load) == 0x8C470704 and p.reg(UC_MIPS_REG_V0) == 0, "missing floor owner")
-    require(p.get(STACK - 0x48 + 0x10 + index * 4) == 0, "missing target slot")
+    require(p.get(load) == 0x8C470704, "lw a3, 0x704(v0)")
+    seen, spare = [], POOL + 8 * STRIDE
+    p.put(spare, 0)
+
+    def visit(cpu, pc, *_):
+        require(p.reg(UC_MIPS_REG_V0) == 0, "missing floor owner")
+        require(p.get(STACK - 0x48 + 0x10 + index * 4) == 0, "missing target slot")
+        seen.append(p.get(PARENT + 0x6F4))
+        # The pool was exhausted when the children were requested. Return
+        # a slot now so that a camera request after the load is visible.
+        p.put(FREE_CONTROLLER, spare)
+
+    p.cpu.hook_add(UC_HOOK_CODE, visit, begin=load, end=load)
+    fake = 0x80318000
+    p.put(fake, 5, 2)
+    p.put(0x704, fake)
+    if page == "-":
+        p.cpu.mem_protect(0, 4096, UC_PROT_EXEC)
+    try:
+        p.run(PLATFORMS, end=(0x802EDE9C, 0x802EDFC0, 0x802EE154)[index], stubs={0x80064EC8: 0}, count=50000)
+        require(page == "r", "protected load completed")
+    except UcError as error:
+        require(page == "-" and error.errno == UC_ERR_READ_PROT and
+                p.reg(UC_MIPS_REG_PC) == load, ("unexpected fault", index, error))
+    require(len(seen) == 1, "one attempted load")
+    if page == "-":
+        require(p.get(PARENT + 0x6F4) == seen[0] and p.get(FREE_CONTROLLER) == spare,
+                "no effect after the attempted load")
+        return
+    child = spare
+    floor = p.get(0x800C2568) + 5 * 184
+    require(p.get(child + 8) == CAMERA and p.get(child + 0x6F4) == 30, "camera request")
+    for offset, delta in ((0, 0x6000), (4, 0xA000)):
+        expected = (p.get(floor + offset) << 8) - (delta if index == 2 else 0)
+        require(p.get(child + 0x6F8 + offset) == expected & 0xFFFFFFFF, "synthetic floor")
 
 
 def trigger(rom, index, spare):
@@ -325,5 +362,6 @@ if __name__ == "__main__":
         for remaining in range(4):
             trigger(stock, switch, remaining)
     for missing in range(3):
-        missing_target(stock, missing)
-    print("Fire geometry passed 5 startup, 45 spawn/group, 41 capacity, 16 trigger and 3 missing-target cases")
+        for low_page in "r-":
+            missing_target(stock, missing, low_page)
+    print("Fire geometry passed 5 startup, 45 spawn/group, 41 capacity, 16 trigger and 6 missing-target cases")

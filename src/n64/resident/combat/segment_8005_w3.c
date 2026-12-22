@@ -16,7 +16,7 @@ extern void func_80056A8C(void);
 extern int field_800A141C;
 
 extern int field_802C0FF0;
-extern signed char func_80065200(int);
+extern signed char sfx_pan_at_fixed_x(int);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
 extern byte *pickup_resources;
@@ -176,7 +176,7 @@ void func_8005601C(void)
         animation_rate_advance();
         controller_wait(2);
     } while (field_802C18F4->y < limit);
-    gameplay_sfx_wrapper(0x36, 0, func_80065200(field_802C18F4->x));
+    gameplay_sfx_wrapper(0x36, 0, sfx_pan_at_fixed_x(field_802C18F4->x));
     field_802C18F4->field14 = 0;
     field_802C18F4->phase = 0;
     field_802C18F4->step = 0;
@@ -191,7 +191,7 @@ void func_8005601C(void)
 
 extern byte *field_80111528, *field_80112008, *field_802C0FA0, *field_80111ED0, *field_802E7DC4;
 extern byte *field_802E823C, *field_802E83E4;
-extern FloorSearchRow *field_800C2568;
+extern FloorSearchRow *scene_floors;
 extern int field_8009A644[];
 extern void func_8005E1FC(void);
 
@@ -284,7 +284,7 @@ publish:
         owner->field6BC |= field_8009A644[owner->actor->field78];
     } else if (id == 0xF) {
         y = find_floor_by_span(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
-        y = TARGET_AT(u32, field_800C2568, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
+        y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
         a->base = field_802E7DC4;
         g_current_controller->actor->field78 = 0xE;
         animation_select_stream(0, 0);

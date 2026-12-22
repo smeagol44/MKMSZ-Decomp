@@ -6,7 +6,7 @@ extern int field_802C0FF0;
 extern u32 field_802E72C4;
 extern short field_802F5E38;
 extern int random_spread(int limit);
-extern void func_80064C18(int slot, int arg, int value);
+extern void sfx_play_panned(int slot, int arg, int value);
 extern short g_stage_selector;
 extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
@@ -201,7 +201,7 @@ void earth_run_flying_monk(void)
         MONK->step = 0;
         wess_stop_tag(variant + 3);
         if (NEAR_PLAYER)
-            func_80064C18(0xB3, variant + 3, func_80064FA4());
+            sfx_play_panned(0xB3, variant + 3, func_80064FA4());
         offset = table[2];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < fade_frames * 2; i++) {
@@ -223,7 +223,7 @@ void earth_run_flying_monk(void)
         MONK->x = (u32)origin + random_spread(radius);
         MONK->y = g_current_controller->args[0] << 8;
         if (NEAR_PLAYER)
-            func_80064C18(0xB3, variant + 3, func_80064FA4());
+            sfx_play_panned(0xB3, variant + 3, func_80064FA4());
 
         offset = table[3];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
