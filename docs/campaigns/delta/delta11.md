@@ -2,8 +2,8 @@
 
 A pull request waited 14 to 18 minutes for its checks, and a one-line review
 correction waited as long again. This campaign measured where that time went
-and removed it without removing a check. Every report the CI produces is the
-same as before, byte for byte where the tools are deterministic. The base is
+and removed it without removing a check. Every report the CI produces holds
+the same data as before. The base is
 merged `main` at `65d7c49` (Delta X,
 [#175](https://github.com/smeagol44/MKMSZ-Decomp/pull/175)), which includes
 Aurora III ([#174](https://github.com/smeagol44/MKMSZ-Decomp/pull/174)) and
@@ -19,7 +19,8 @@ serial compile path. How the workflows run now is in
    to 18.** Delta X's last revision took 14 min 20 s. With the final workflow a
    code revision of Delta XI took 3 min 25 s (§[Measurements](#measurements)).
 2. **A Markdown-only revision reuses the report results** when the rest of the
-   tree is unchanged, so only the unit tests and the tracker run in full.
+   tree is unchanged, so only the unit tests and the tracker run in full. The
+   measured one took 2 min 35 s.
 3. **Each pushed revision runs once.** `verify.yml` ran on the push and again
    on the pull request; 88 duplicate push runs were recorded in the 19 hours
    before this campaign. Superseded pull request runs are now cancelled.
@@ -45,8 +46,10 @@ because `apt-get` stalled on a mirror.
   `main`, weekly and by hand. A newer push cancels its pull request's running
   checks, in `verify.yml` and `tracker.yml`. Runs on `main` are never cancelled.
 - **Package installs.** [tools/ci_apt.sh](../../../tools/ci_apt.sh) installs the
-  same packages with network timeouts and three attempts. `pip` downloads are
-  cached by `setup-python`.
+  same packages with network timeouts and three attempts, and keeps the
+  downloaded files per runner image; apt still reads fresh package lists and
+  checks each kept file against them. `pip` downloads are cached by
+  `setup-python`.
 - **Parallel reads.** `host_abi.link_abi` reads the symbol and WebAssembly
   kind tables of its objects in parallel. `native_readiness` and
   `dependency_core` read each object's symbols in the compile worker.
@@ -95,6 +98,7 @@ GitHub `ubuntu-24.04` runners, wall time from a run's start to its last job.
 | [51116481412](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51116481412) | #177, Markdown only | 4:32 | 4:21, of which 1:50 a slow package download | 0:11 reused | 0:16 reused | 0:26 reused parts + 0:12 join |
 | [51118036475](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51118036475) | #177, package cache added | 5:12 | 4:13 | 1:39 | 2:49 | 4:48 slowest part + 0:11 join |
 | [51122296187](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51122296187) | #177, final workflow: tests in two shards | 3:25 | 2:04 and 2:42 | 1:31 | 2:51 | 3:01 slowest part + 0:11 join |
+| [51123225843](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51123225843) | #177, final workflow, Markdown only | 2:35 | 2:09 and 2:23 | 0:15 reused | 0:27 reused | 0:56 slowest reused part + 0:13 join |
 
 `test_c_relocations` took 146 s before, 134 s with threads (the link spends
 most of its time in Python reading ELF files) and 62 s with four processes.

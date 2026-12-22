@@ -77,16 +77,16 @@ Wall time from the start of a pull request run to its last job, on GitHub's
 ([#175](https://github.com/smeagol44/MKMSZ-Decomp/pull/175), run 51092990475).
 After: the final workflow on Delta XI's pull request
 ([#177](https://github.com/smeagol44/MKMSZ-Decomp/pull/177)), run 51122296187 for
-a code change and the run named in Delta XI for a Markdown-only change.
+a code change and run 51123225843 for a Markdown-only change.
 
 | | Before | After, code changed | After, Markdown only |
 |---|---|---|---|
 | Runs per pushed revision | 2 (push and pull request) | 1 | 1 |
-| Whole run | 14 min 20 s (push copy 17 min 52 s) | 3 min 25 s | measured below |
-| Unit tests | 4 min 34 s | 2 min 42 s, two shards | the same as with code |
-| `native-readiness` | 2 min 48 s | 1 min 31 s | reused |
-| `dependency-core` | 4 min 47 s | 2 min 51 s | reused |
-| `platform-foundations` | 14 min 17 s | 3 min 1 s slowest part, then an 11 s join | reused parts, then the join |
+| Whole run | 14 min 20 s (push copy 17 min 52 s) | 3 min 25 s | 2 min 35 s |
+| Unit tests | 4 min 34 s | 2 min 42 s, two shards | 2 min 23 s, two shards |
+| `native-readiness` | 2 min 48 s | 1 min 31 s | reused, 15 s |
+| `dependency-core` | 4 min 47 s | 2 min 51 s | reused, 27 s |
+| `platform-foundations` | 14 min 17 s | 3 min 1 s slowest part, then an 11 s join | reused parts, 21 to 56 s, then a 13 s join |
 
 Run-to-run variation on GitHub's runners is large: the same `abi` measurement
 took 2 min 13 s in one run and 4 min 21 s in a later one. Every run is listed in
