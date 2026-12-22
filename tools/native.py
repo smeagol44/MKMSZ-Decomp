@@ -320,21 +320,43 @@ def ido_unit(group, rows, opt, *, src=None):
                 int(first["start"], 16), symbols, opt, group)
 
 
+_PENDING = None   # (function, items) of the pool being forked; see _ordered
+
+
+def _call(i):
+    fn, items = _PENDING
+    return fn(items[i])
+
+
 def _ordered(fn, items, jobs):
-    """fn over items in order: serially, or on `jobs` threads with every result kept in
-    input order and the first failure in input order raised (Delta XI)."""
-    if jobs <= 1:
+    """fn over items, results in input order (Delta XI).
+
+    jobs > 1 forks that many worker processes, since linking spends most of its time
+    in Python reading ELF files. Each worker inherits fn and the items, receives only
+    an index and returns a picklable result. The first failure in input order is
+    raised, as on the serial path. Without fork (Windows) the path stays serial.
+    """
+    global _PENDING
+    if jobs <= 1 or len(items) < 2:
         return [fn(x) for x in items]
-    from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(jobs) as pool:
-        futures = [pool.submit(fn, x) for x in items]
-        return [f.result() for f in futures]
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+    try:
+        context = multiprocessing.get_context("fork")
+    except ValueError:
+        return [fn(x) for x in items]
+    _PENDING = (fn, items)
+    try:
+        with ProcessPoolExecutor(jobs, mp_context=context) as pool:
+            return list(pool.map(_call, range(len(items)), chunksize=4))
+    finally:
+        _PENDING = None
 
 
 def compile_all(opt="-O2", *, vectors=None, only=None, sources=None, jobs=1):
     """Keep full symbol visibility even when a diagnostic selects a few functions.
 
-    jobs > 1 compiles the units, then links the functions, on that many threads. Every
+    jobs > 1 compiles the units, then links the functions, in that many processes. Every
     file a unit or a function writes in OUT carries its own unique name (the unit stem
     while compiling, the function name while linking), the two phases do not overlap,
     and the results are yielded in the same order as the serial path. The ROM builds
@@ -355,18 +377,23 @@ def compile_all(opt="-O2", *, vectors=None, only=None, sources=None, jobs=1):
         group = [r for r in rows if r["unit"] == unit]
         if {r["compiler"] for r in group} == {"ido"}:
             if len(group) > 1:
-                return ido_unit(group, rows, opt, src=src)
+                parts = ido_unit(group, rows, opt, src=src)
+                # A worker's rows are copies: hand the linked starts back with the code.
+                return parts, {r["name"]: r["linked_start"] for r in group if "linked_start" in r}
             entry, = group
-            return {entry["name"]: src or unit_source(unit)}
+            return {entry["name"]: src or unit_source(unit)}, {}
         tables = tuple(t for r in group for t in planned[r["name"]])
         if tables and len(group) != 1:
             raise ValueError(f"{unit} needs an isolated GCC data unit")
         bodies = dict(compile_unit(unit, opt, src=src, tables=tables))
         if set(bodies) != {r["name"] for r in rows if r["unit"] == unit}:
             raise ValueError(f"unexpected functions in {unit}: {bodies.keys()}")
-        return bodies
-    for bodies in _ordered(compile_one, sorted(units), jobs):
+        return bodies, {}
+    by_name = {r["name"]: r for r in rows}
+    for bodies, linked in _ordered(compile_one, sorted(units), jobs):
         functions.update(bodies)
+        for name, start in linked.items():
+            by_name[name]["linked_start"] = start
 
     def link_one(r):
         name = r["name"]

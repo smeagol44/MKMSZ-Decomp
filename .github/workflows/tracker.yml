@@ -9,6 +9,12 @@ on:
 permissions:
   contents: read
 
+# Delta XI: a new push to a pull request cancels its superseded tracker check. Main runs are
+# never cancelled; the publish job keeps its own pages group.
+concurrency:
+  group: tracker-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate:
     runs-on: ubuntu-24.04
