@@ -15,6 +15,7 @@ function(aurora_warnings target)
 endfunction()
 
 add_subdirectory(player)
+add_subdirectory(audio)
 
 add_library(aurora_core STATIC core/simulation.c)
 target_include_directories(aurora_core PUBLIC core)
@@ -89,6 +90,10 @@ function(copy_sdl target)
       -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:${target}>)
   endif()
 endfunction()
+# The private audio demonstration can play through the pinned SDL3.
+target_link_libraries(wess_render PRIVATE SDL3::SDL3)
+target_compile_definitions(wess_render PRIVATE WESS_WITH_SDL)
+copy_sdl(wess_render)
 if(BUILD_TESTING)
   copy_sdl(platform_test)
   add_executable(encounter_test tests/encounter.c app/stacks.c)
