@@ -22,10 +22,10 @@ NOTES = {
     ("global", "80044CB4"): "partner:omega12-contacts",
     ("global", "80047E10"): "partner:omega12-contacts",
     ("global", "80036964"): "replacement-actor:omega10-combat",
-    ("global", "800304C0"): "allocation:omega13-animation",
+    ("global", "800304C0"): "allocation:omega14-actors",
     ("global", "80045A0C"): "partner:omega13-lifetime",
     ("global", "80060A3C"): "allocation:omega13-companions",
-    ("overlay_earth", "802EF3F0"): "allocation:omega13-stages",
+    ("overlay_earth", "802EF3F0"): "allocation:omega14-actors",
     ("overlay_temple", "802EF6DC"): "allocation:omega13-stages",
     ("global", "8005A198"): "allocation:omega11-collision",
     ("overlay_prison", "802F0754"): "allocation:omega10-prison",
@@ -41,8 +41,8 @@ NOTES = {
     ("overlay_water", "802EFD78"): "allocation:omega11-water",
     ("overlay_wind", "802EFB68"): "division+clone:omega11-holds",
     ("global", "8006BE3C"): "allocation:omega11-holds",
-    ("overlay_earth", "802ED05C"): "allocation:omega13-stages",
-    ("overlay_earth", "802ED364"): "allocation:omega13-stages",
+    ("overlay_earth", "802ED05C"): "allocation:omega14-actors",
+    ("overlay_earth", "802ED364"): "allocation:omega14-actors",
 }
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",
              "80080D40": "sound"}

@@ -22,7 +22,9 @@ and scheduler controls passed. Full-tree verification is still pending.
 Require all three builds against the retained 63692ca report, target
 access, quality, tests and tracker checks before requesting review.
 
-Next, trace actor generations for 800304C0 and Earth slot 6. Continue
-[the loop investigation](../13/omega13-collision.md) from the private
--dL dump. A variant that fixes only one direction is insufficient.
-Update the technical handoff and close the campaign in this PR.
+[Delayed Earth ownership](omega14-actors.md) now covers both file 87
+commands with real palettes, forced pressure and address reuse. All
+eight cases pass. Four exact trials remain excluded. Continue with the
+[loop investigation](../13/omega13-collision.md) and finish verification,
+tracker receipts, compact technical handoff and the report in this PR.
+The production checkpoint is 624428891579c46507dd10f9f3345cdb15565f21.
