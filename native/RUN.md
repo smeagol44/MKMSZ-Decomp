@@ -1,4 +1,4 @@
-# Absolute Zero · Aurora II
+# Absolute Zero · Aurora III
 
 ## Play Temple practice
 
@@ -21,11 +21,18 @@ and opens the file read-only. No ROM, textures or game media are included.
   missing, Night Signal opens. Drop your image into that window to switch
   to Temple. With command-line options always pass the image explicitly.
 
-Expect the blue fighter in a textured Temple room. This is one playable
-stretch of floor with two contact blocks. The level, enemies, damage,
-audio, pickups, specials, menus and saves are incomplete or absent.
-Normal attacks run their strike windows against an empty lane. The camera,
-depth order, sprite placement and lighting are approximations.
+**A live ROM launch starts a sparring match.** Face the staff fighter,
+hold guard through the opening attack, then release it and step in for a
+kick. Land hits to interrupt the opponent. Watch the health bars, hit or
+block feedback, and round score. At zero health the loser falls. After
+52 ticks both fighters return at full health. Use F1 to hide diagnostics
+without hiding the score. Add `--solo` for Aurora II's empty practice lane.
+
+This is one stretch of Temple. Approach, attacks and damage use recovered
+code. Sparring decisions, contact geometry, recoil, knockouts, camera and
+round rules include host adaptations. No story progression, full enemy
+AI, audio, specials, throws, pickups, menus or saves. XP here lasts only
+for this session and unlocks no moves.
 
 | Temple action | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -40,7 +47,12 @@ depth order, sprite placement and lighting are approximations.
 | Cycle cap, interpolation, fullscreen | F2, F3, F11 | Use keyboard |
 | Quit | Escape | Back / View |
 
-Try walking both ways, turning, running left into the wall and jumping
+Try a jump past the opponent, turn, and attack as you land. Compare a
+guarded kick with an unguarded one. Try losing a round, then win one.
+Between rounds the release counter should advance by two, the live count
+stay at two and the palette reference count return to four.
+
+In solo mode try walking both ways, turning, running left into the wall and jumping
 against it. Watch the X position stop and the wall count increase. Crouch
 and try each attack, then try an attack just after takeoff. The action,
 stream cursor, strike count and image should change. Check that releasing
@@ -50,23 +62,25 @@ On Deck check both modes, scaling, suspend and resume.
 
 ## Check the recovered engine
 
-Substitute your own path and use `.\aurora.exe` in PowerShell.
+Use your own path and substitute `.\aurora.exe` in PowerShell.
 
 ```sh
-./aurora --rom "/path/to/MKMSZ.z64" --verify
-./aurora --rom "/path/to/MKMSZ.z64" --replay --fps 60
-./aurora --rom "/path/to/MKMSZ.z64" --replay --fps 144 --no-overlay
+./aurora --rom "/path/to/MKMSZ.z64" --duel --verify
+./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 60
+./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 144 --no-overlay
+./aurora --rom "/path/to/MKMSZ.z64" --solo --verify
 ```
 
-The first command checks the input route, animation, collision and draw
-lists without opening a window. The second and third play 31 seconds of
-scripted input and close. Let them finish. Each should exit successfully
-and print the following final line. Scene projection calls vary with the
-presentation rate. The trace covers simulation state, not GPU pixels.
+Verification runs headless through scripted keyboard and pad events.
+Each window replay lasts 31 seconds. Let it close on its own. For
+backwards compatibility `--verify` and `--replay` without a mode select
+solo when a ROM is supplied. The simulation receipts should agree at
+different presentation rates. GPU output and scene call counts can vary.
 
-```text
-resident=110 decoded=289 ticks=930 digest=f33831c0 strike_checks=72 contacts=10
-```
+| Mode | Ticks | Digest | Expected outcome |
+|---|---:|---|---|
+| Duel | 930 | `6d82f43a` | Round 3, score 1–1, hits 5/12, guards 1/1, 446 decodes, 1,200 handoffs |
+| Solo | 930 | `f33831c0` | 72 strike checks, 10 wall contacts, 289 decodes |
 
 On failure, send the OS, GPU and driver, refresh rate and limiter, input
 device, build name, command (omit private paths), observed action/tick and
