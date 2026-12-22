@@ -254,11 +254,122 @@ class Records(unittest.TestCase):
             self.assertEqual(out, ["faults 1", "b0 17", "b6 0", "read 0000000011223344", "past 0000000000000000"])
 
 
+def complete_measurement():
+    """A synthetic measurement with every part present, for the ledger-row gate."""
+    import copy
+    units = 10
+    names = ["gcc-m32", "gcc-m32-align-double", "gcc-x32", "gcc-m64", "windows-i686-mingw", "windows-i686-msvc",
+             "windows-x86_64", "linux-armv7", "linux-aarch64", "macos-arm64", "wasm32"]
+    link = dict(ok=True, objects=units, duplicate_definitions=[], implemented_symbols=40,
+                placeholders_by_class={"platform": 27})
+    abis = {n: dict(available=True, compiled=units) for n in names}
+    for n in pf.REQUIRED_LINKS:
+        abis[n]["link"] = dict(link)
+    abis["gcc-m32-align-double"]["link_compat"] = dict(link)
+    moved = {"gcc-m64": 9, "windows-i686-msvc": 3, "windows-x86_64": 9, "linux-aarch64": 9, "macos-arm64": 9}
+    layouts = {n: dict(moved=moved.get(n, 0), alignment_only=2 if n == "gcc-m32" else 0) for n in names}
+    evidence = {t: dict(ast_failed=0, hazards={"32": 5, "64": 6}, lto_32=3, lto_32_linked=True, lto_32_objects=units,
+                        wasm=dict(ok=True, objects=units, c_signature_mismatches=["f"])) for t in ("v2", "v3")}
+    run_entry = dict(compat=dict(built=True, ran=True, oracle_agree=33, oracle_lines=33, format_agree=10, format_cases=10),
+                     production=dict(built=True, ran=True, oracle_agree=465, oracle_lines=465))
+    configs = {n: copy.deepcopy(run_entry) for n in pf.CERTIFIED}
+    configs["gcc-x32"] = dict(compat=dict(built=True, ran=False), production=dict(built=True, ran=False))
+    execution = dict(passed=True, reference=dict(available=True, cases=10), configs=configs,
+                     cross_abi={c: dict(configs=list(pf.CERTIFIED), identical=True) for c in ("compat", "production")})
+    execution["missing"] = pf.completeness(execution, list(pf.CONFIGS))
+    execution["complete"] = not execution["missing"]
+    closed = dict(nothing=dict(functions=1), layer=dict(functions=2, bytes=8), ceiling=dict(functions=3))
+    return dict(units=units, exact_functions=20, host_abi=dict(abis=abis, layouts=dict(abis=layouts)),
+                declarations=dict(units=units, ast_failed=[], rewritten=4, evidence=evidence),
+                records=dict(passed=True, records=5, members=50, native={"gcc-m32-align-double": dict(members=40)}),
+                execution=execution, services=dict(keys=41, closed=closed),
+                arith=dict(inputs=13187, inexact_unsigned=1436))
+
+
 class LedgerRow(unittest.TestCase):
     def test_partial_measurements_are_refused(self):
         with self.assertRaises((ValueError, KeyError)):
             pf.history_row(dict(host_abi=dict(abis={"wasm32": dict(available=False)},
                                              layouts=dict(abis={"wasm32": dict(moved=0)}))))
+
+    def test_complete_measurement_gives_a_row(self):
+        row = pf.history_row(complete_measurement())
+        self.assertEqual(set(row), set(pf.COUNTS))
+        self.assertEqual(row["abis_target_layout"], 6)     # size and member offsets as o32
+        self.assertEqual(row["abis_strict_layout"], 5)     # and the same alignment
+        self.assertEqual(row["exec_configs"], len(pf.CERTIFIED))
+
+    def test_incomplete_measurements_give_no_row(self):
+        """Negative controls: each missing or failed part alone refuses the row."""
+        def wasm_failed(r):
+            for t in ("v2", "v3"):
+                r["declarations"]["evidence"][t]["wasm"] = dict(ok=False, objects=0, c_signature_mismatches=[])
+
+        def intake_failed(r):
+            r["declarations"]["ast_failed"] = ["src/n64/a.c"]
+
+        def lto_missing(r):
+            del r["declarations"]["evidence"]["v3"]["lto_32"]
+
+        def lto_failed(r):
+            r["declarations"]["evidence"]["v2"]["lto_32_linked"] = False
+
+        def lto_partial(r):
+            r["declarations"]["evidence"]["v2"]["lto_32_objects"] = 3
+
+        def wasm_partial(r):
+            r["declarations"]["evidence"]["v3"]["wasm"]["objects"] = 9
+
+        def profile_missing(r):
+            del r["declarations"]["evidence"]["v3"]
+
+        def compat_only(r):
+            for n in pf.CERTIFIED:
+                r["execution"]["configs"][n]["production"] = dict(built=True, ran=False)
+            r["execution"]["missing"] = pf.completeness(r["execution"], list(pf.CONFIGS))
+            r["execution"]["complete"] = not r["execution"]["missing"]
+
+        def hosted_pair_only(r):
+            for n in pf.CERTIFIED:
+                if n != "gcc-m64":
+                    r["execution"]["configs"][n] = dict(compat=dict(built=False), production=dict(built=False))
+            r["execution"]["cross_abi"] = {c: dict(configs=["gcc-m64"], identical=True) for c in ("compat", "production")}
+            r["execution"]["missing"] = pf.completeness(r["execution"], list(pf.CONFIGS))
+            r["execution"]["complete"] = not r["execution"]["missing"]
+
+        def no_reference(r):
+            r["execution"]["reference"] = dict(available=False, cases=0)
+            r["execution"]["missing"] = pf.completeness(r["execution"], list(pf.CONFIGS))
+            r["execution"]["complete"] = not r["execution"]["missing"]
+
+        def cross_link_failed(r):
+            r["host_abi"]["abis"]["windows-i686-msvc"]["link"]["ok"] = False
+
+        def cross_link_missing(r):
+            del r["host_abi"]["abis"]["linux-armv7"]["link"]
+
+        def compat_link_duplicated(r):
+            r["host_abi"]["abis"]["gcc-m32-align-double"]["link_compat"]["duplicate_definitions"] = ["osRecvMesg"]
+
+        for broken in (wasm_failed, intake_failed, lto_missing, lto_failed, lto_partial, wasm_partial, profile_missing,
+                       compat_only, hosted_pair_only, no_reference, cross_link_failed, cross_link_missing,
+                       compat_link_duplicated):
+            with self.subTest(broken.__name__):
+                r = complete_measurement()
+                broken(r)
+                self.assertTrue(pf.row_problems(r))
+                with self.assertRaises(ValueError):
+                    pf.history_row(r)
+
+    def test_partial_execution_is_labelled(self):
+        r = complete_measurement()["execution"]
+        r["configs"] = {"gcc-m64": r["configs"]["gcc-m64"]}
+        r["cross_abi"] = {c: dict(configs=["gcc-m64"], identical=True) for c in ("compat", "production")}
+        r.update(services=41, arith_inputs=13187)
+        r["missing"] = pf.completeness(r, ["gcc-m64"])
+        r["complete"] = False
+        self.assertTrue(r["missing"])
+        self.assertIn("PARTIAL", pf.report(r)[-1])
 
     def test_ledger_rows_have_every_field(self):
         for r in pf.read_history():
@@ -267,6 +378,7 @@ class LedgerRow(unittest.TestCase):
             self.assertLessEqual(int(r["closed_compat_64"]), int(r["closed_ceiling_64"]))
             self.assertLessEqual(int(r["decl_hazard_v3_64"]), int(r["decl_hazard_v2_64"]))
             self.assertLessEqual(int(r["wasm_mismatch_v3"]), int(r["wasm_mismatch_v2"]))
+            self.assertLessEqual(int(r["abis_strict_layout"]), int(r["abis_target_layout"]))
 
 
 if __name__ == "__main__":

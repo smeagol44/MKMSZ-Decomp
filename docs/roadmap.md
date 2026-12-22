@@ -74,14 +74,15 @@ the 18 (3,228 B). The ranked recommendations, for the owner's decision:
 ### Platform foundations after Delta X
 
 [Delta X](campaigns/delta/delta10.md) turns the Delta IX findings into host
-tools. Every 32-bit host ABI it measured with o32 records (Linux x86 with
-`-malign-double`, x32, 32-bit ARM, Windows x86 through MinGW, WebAssembly)
-compiles all 1,240 units with every layout assertion in force; every 64-bit
+tools. Each host ABI it measured with o32 record sizes, offsets and alignment
+(Linux x86 with `-malign-double`, x32, 32-bit ARM, Windows x86 through MinGW,
+WebAssembly) compiles all 1,240 units with every layout assertion in force; every 64-bit
 ABI rejects 944. A compatibility layer for 41 platform keys passes its oracles
 on five ABIs, and with it 1,066 exact functions link-closed, against 835. The
 target's 64-bit division is inexact for one class of inputs, which a host must
 reproduce. Host profile v3 removes every narrow and ignored return without
-changing what callers pass. The ranked recommendations, for the owner's decision:
+changing what callers pass. The ranked recommendations are proposals for the
+owner's decision and do not replace Aurora's current native configuration:
 
 1. Make a 32-bit layout build the first native configuration; keep x86-64
    code to the generated record accessors.

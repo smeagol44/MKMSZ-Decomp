@@ -396,7 +396,7 @@ def dependency_core():
 
 
 PLATFORM = SITE / "records/platform-foundations.tsv"
-PLATFORM_COUNTS = ("units", "exact_functions", "abis", "abis_target_layout", "compile_assert_32", "compile_assert_64",
+PLATFORM_COUNTS = ("units", "exact_functions", "abis", "abis_target_layout", "abis_strict_layout", "compile_assert_32", "compile_assert_64",
                    "links_32", "records_moved_64", "compat_keys", "compat_symbols_linked", "platform_placeholders_left",
                    "closed_none_64", "closed_compat_64", "closed_compat_bytes_64", "closed_ceiling_64",
                    "decl_rewritten", "decl_hazard_v2_32", "decl_hazard_v3_32", "decl_hazard_v2_64", "decl_hazard_v3_64",
@@ -417,7 +417,8 @@ def platform_foundations():
         seen.add((r["revision"], r["method"]))
         c = {k: int(r[k]) for k in PLATFORM_COUNTS}
         require(all(v >= 0 for v in c.values()) and
-                c["abis_target_layout"] <= c["abis"] and c["links_32"] <= c["abis_target_layout"] and
+                c["abis_strict_layout"] <= c["abis_target_layout"] <= c["abis"] and
+                c["links_32"] <= c["abis_target_layout"] and
                 c["compile_assert_64"] <= c["compile_assert_32"] <= c["units"] and
                 c["closed_none_64"] <= c["closed_compat_64"] <= c["closed_ceiling_64"] <= c["exact_functions"] and
                 c["decl_hazard_v3_32"] <= c["decl_hazard_v2_32"] and c["decl_hazard_v3_64"] <= c["decl_hazard_v2_64"] and

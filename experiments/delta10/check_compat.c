@@ -94,6 +94,76 @@ static void check_time(void)
     line_i("time ai_frequency_22050", osAiSetFrequency(22050));
 }
 
+/* Events that fall on one count: two one-shot timers and a periodic timer due on a
+ * VI field, with a retrace message every field. Delivered all at once, in the
+ * model's order, however the advance is split. */
+static OSTimer co_timers[3];
+static OSMesg co_slots[32];
+static OSMesgQueue co_q;
+
+static void co_setup(void)
+{
+    compat_reset();
+    osCreateMesgQueue(&co_q, co_slots, 32);
+    osViSetEvent(&co_q, (OSMesg)(uintptr_t)100, 1);
+    osSetTimer(&co_timers[0], 781250, 0, &co_q, (OSMesg)(uintptr_t)201);
+    osSetTimer(&co_timers[1], 781250, 0, &co_q, (OSMesg)(uintptr_t)202);
+    osSetTimer(&co_timers[2], 781250, 781250, &co_q, (OSMesg)(uintptr_t)203);
+}
+
+/* "messages | frames | count" after the advance, as one comparable value. */
+static uint64_t co_receipt(int print, const char *key)
+{
+    OSMesg m;
+    uint64_t h = 0xCBF29CE484222325ull;
+    if (print) out_s(key);
+    while (osRecvMesg(&co_q, &m, OS_MESG_NOBLOCK) == 0) {
+        if (print) { out_c(' '); out_u((uintptr_t)m); }
+        h = (h ^ (uintptr_t)m) * 0x100000001B3ull;
+    }
+    if (print) { out_s(" | "); out_u(compat.vi_frames); out_s(" | "); out_u(compat.count); out_nl(); }
+    h = (h ^ compat.vi_frames) * 0x100000001B3ull;
+    return (h ^ compat.count) * 0x100000001B3ull;
+}
+
+static void check_coincident(void)
+{
+    static const uint32_t pieces[] = {0, 1, 781249, 0, 390625, 390625, 781250, 5};
+    uint64_t combined;
+    int equal;
+    co_setup();
+    compat_advance(781250);
+    line_i("coincident queued_at_boundary", co_q.validCount);
+    co_receipt(1, "coincident first_boundary");
+    compat_advance(1);
+    line_i("coincident queued_after_one_more", co_q.validCount);
+
+    co_setup();
+    compat_advance(2343755);
+    combined = co_receipt(1, "coincident combined");
+    co_setup();
+    for (unsigned i = 0; i < sizeof pieces / sizeof pieces[0]; i++)
+        compat_advance(pieces[i]);
+    equal = co_receipt(0, 0) == combined;
+    co_setup();
+    for (unsigned i = 0; i < 24; i++)
+        compat_advance(97657);
+    compat_advance(2343755 - 24ull * 97657);
+    equal = equal && co_receipt(0, 0) == combined;
+    co_setup();
+    for (unsigned i = 0; i < 2343755u; i++)
+        compat_advance(1);
+    line_i("coincident split_equal", equal && co_receipt(0, 0) == combined);
+
+    /* A timer set to expire now fires on the next advance, even of zero counts. */
+    compat_reset();
+    osCreateMesgQueue(&co_q, co_slots, 32);
+    compat_advance(781250);
+    osSetTimer(&co_timers[0], 0, 0, &co_q, (OSMesg)(uintptr_t)204);
+    compat_advance(0);
+    line_i("coincident due_now", co_q.validCount);
+}
+
 static void check_devices(void)
 {
     static uint8_t image[256], dst[16];
@@ -167,6 +237,7 @@ int delta10_main(void)
     check_arith();
     check_messages();
     check_time();
+    check_coincident();
     check_devices();
     compat_reset();
 #endif

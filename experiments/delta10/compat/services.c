@@ -146,34 +146,54 @@ int osSetTimer(OSTimer *t, OSTime countdown, OSTime interval, OSMesgQueue *mq, O
 
 #define COUNTS_PER_FIELD (COMPAT_COUNT_HZ / 60u)    /* NTSC: 781,250 counts per field */
 
+/* Fires every event due in (count, count + counts], endpoint included, in time order.
+ * Events due at the same count are all delivered at that instant, in a fixed order:
+ * timers first, oldest osSetTimer() first, then the VI field. A periodic timer is
+ * rescheduled after it fires, so it fires once per instant. A timer set to expire at
+ * the current count fires on the next call, including compat_advance(0). The result
+ * depends only on the total advanced: splitting an advance changes nothing. This is a
+ * model of the event order, not of hardware timing. */
+static void fire_timer(OSTimer *t)
+{
+    osSendMesg(t->mq, t->msg, OS_MESG_NOBLOCK);
+    if (t->interval) {
+        t->value += t->interval;
+    } else {
+        if (t->prev) t->prev->next = t->next; else timers = t->next;
+        if (t->next) t->next->prev = t->prev;
+        t->next = t->prev = 0;
+    }
+}
+
 void compat_advance(uint64_t counts)
 {
-    uint64_t end = compat.count + counts, next_field;
-    while (compat.count < end) {
-        OSTimer *t, *due = 0;
-        uint64_t step = end;
-        next_field = (compat.count / COUNTS_PER_FIELD + 1) * COUNTS_PER_FIELD;
-        if (next_field < step)
-            step = next_field;
+    uint64_t end = compat.count + counts;
+    for (;;) {
+        OSTimer *t, *oldest;
+        uint64_t at = (compat.count / COUNTS_PER_FIELD + 1) * COUNTS_PER_FIELD;
+        int field;
         for (t = timers; t; t = t->next)
-            if (t->value < step || (t->value == step && !due)) {
-                step = t->value;
-                due = t;
-            }
-        if (step < compat.count)
-            step = compat.count;
-        compat.count = step;
-        if (due && due->value == step) {
-            osSendMesg(due->mq, due->msg, OS_MESG_NOBLOCK);
-            if (due->interval) {
-                due->value += due->interval;
-            } else {
-                if (due->prev) due->prev->next = due->next; else timers = due->next;
-                if (due->next) due->next->prev = due->prev;
-            }
-            continue;
+            if (t->value < at)
+                at = t->value;
+        if (at < compat.count)
+            at = compat.count;          /* a timer that expired at the current count */
+        if (at > end)
+            break;
+        compat.count = at;
+        /* Timers due now, oldest first. The list holds the newest first, so walk
+         * from the tail; a periodic timer's new value is later, so it is not due again. */
+        for (;;) {
+            oldest = 0;
+            for (t = timers; t; t = t->next)
+                if (t->value <= at)
+                    oldest = t;
+            if (!oldest)
+                break;
+            fire_timer(oldest);
         }
-        if (step == next_field) {
+        field = at != 0 && at % COUNTS_PER_FIELD == 0 && at > compat.last_field;
+        if (field) {
+            compat.last_field = at;
             compat.vi_frames++;
             if (retrace.mq && --retrace.left == 0) {
                 retrace.left = retrace.every;
@@ -181,6 +201,7 @@ void compat_advance(uint64_t counts)
             }
         }
     }
+    compat.count = end;
 }
 
 /* Video: requests are recorded for the presentation layer. */

@@ -74,8 +74,13 @@ CONFIGS = {
                          free=True, run="node",
                          note="WebAssembly under Node.js; -fno-common, since Clang 18's back end crashes on common symbols"),
     "gcc-x32": dict(cc="gcc", flags=["-mx32", "-DDELTA10_X32", *FREE], link=["-mx32", *FREE, "-no-pie"],
-                    free=True, run="native", note="freestanding x32; runs only where the kernel enables x32"),
+                    free=True, run="native", optional_run=True,
+                    note="freestanding x32; runs only where the kernel enables x32"),
 }
+# The whole-matrix certification: every configuration here must build and run both
+# checks, and an optional_run configuration must at least build both. A run of fewer
+# configurations (--config) still reports agreement, labelled partial.
+CERTIFIED = [n for n, c in CONFIGS.items() if not c.get("optional_run")]
 
 NODE_RUNNER = r"""
 const fs = require('fs');
@@ -156,6 +161,38 @@ def ai_frequency(freq):
     return -1 if dac < 132 else clock // dac
 
 
+FIELD = 46875000 // 60      # counts per NTSC field
+
+
+def event_receipts(timers, retrace_every, total):
+    """The messages, fields and count after advancing `total` counts from zero.
+
+    Written independently of compat/services.c: every event time up to and including
+    `total` is listed, then sorted by time; at one time, timers come first in the
+    order they were set, then the field. `timers` holds (first, interval, message).
+    """
+    events = []
+    for order, (first, interval, msg) in enumerate(timers):
+        t = first
+        while t <= total:
+            events.append((t, 0, order, msg))
+            if not interval:
+                break
+            t += interval
+    events += [(k * FIELD, 1, 0, None) for k in range(1, total // FIELD + 1)]
+    msgs, frames, left = [], 0, retrace_every
+    for t, kind, order, msg in sorted(events):
+        if kind == 0:
+            msgs.append(msg)
+        else:
+            frames += 1
+            left -= 1
+            if left == 0:
+                left = retrace_every
+                msgs.append(100)
+    return msgs, frames, total
+
+
 def compat_oracle(pointer_bits):
     pairs = target_arith.vectors()
     traps = sum(isinstance(target_arith.outcome(target_arith.model_signed, *p), str) for p in pairs)
@@ -178,6 +215,7 @@ def compat_oracle(pointer_bits):
         "time frames 4",
         f"time ai_frequency_32000 {ai_frequency(32000)}",
         f"time ai_frequency_22050 {ai_frequency(22050)}",
+        *coincident_oracle(),
         "pi dma 0",
         f"pi sum {sum(image[16:32])}",
         "pi message 1",
@@ -191,6 +229,18 @@ def compat_oracle(pointer_bits):
         "int mask_now 0000000000000401",
         f"layout boundary_records_wrong {0 if pointer_bits == 32 else 'nonzero'}",
     ]
+
+
+def coincident_oracle():
+    timers = [(FIELD, 0, 201), (FIELD, 0, 202), (FIELD, FIELD, 203)]
+
+    def text(key, receipt):
+        msgs, frames, count = receipt
+        return f"{key} {' '.join(map(str, msgs))} | {frames} | {count}"
+    first = event_receipts(timers, 1, FIELD)
+    return [f"coincident queued_at_boundary {len(first[0])}", text("coincident first_boundary", first),
+            "coincident queued_after_one_more 0", text("coincident combined", event_receipts(timers, 1, 3 * FIELD + 5)),
+            "coincident split_equal 1", "coincident due_now 1"]
 
 
 def compare(lines, oracle):
@@ -294,12 +344,39 @@ def measure(configs=None, keep=None, root=ROOT):
             first = per[names[0]] if names else []
             result["cross_abi"][check] = dict(configs=names, identical=all(per[n] == first for n in names))
     ran = [(n, c) for n, e in result["configs"].items() for c in ("compat", "production") if e.get(c, {}).get("ran")]
-    result["passed"] = bool(ran) and all(
+    result["missing"] = completeness(result, chosen)
+    result["complete"] = not result["missing"]
+    result["passed"] = bool(ran) and result["reference"]["available"] and all(
         result["configs"][n][c]["oracle_agree"] == result["configs"][n][c]["oracle_lines"]
         and (c != "compat" or (result["configs"][n][c]["format_agree"] == result["configs"][n][c]["format_cases"]
                                and result["configs"][n][c]["fail_closed"]))
         for n, c in ran) and all(v["identical"] for v in result["cross_abi"].values())
     return result
+
+
+def completeness(result, chosen):
+    """What a whole-matrix certification still lacks; empty when nothing is missing."""
+    missing = []
+    if not result["reference"]["available"] or result["reference"]["cases"] == 0:
+        missing.append("the C library reference for sprintf did not run")
+    for name in CONFIGS:
+        if name not in chosen:
+            missing.append(f"{name}: not measured")
+            continue
+        e = result["configs"][name]
+        for check in ("compat", "production"):
+            c = e.get(check, {})
+            need = "built" if CONFIGS[name].get("optional_run") else "ran"
+            if not c.get(need):
+                missing.append(f"{name} {check}: {'not built' if not c.get('built') else 'not run'}")
+            elif c.get("ran") and not c.get("oracle_lines"):
+                missing.append(f"{name} {check}: no oracle lines")
+    cross = result.get("cross_abi", {})
+    for check in ("compat", "production"):
+        seen = set(cross.get(check, {}).get("configs", []))
+        if not set(CERTIFIED) <= seen:
+            missing.append(f"{check} output not compared across {', '.join(sorted(set(CERTIFIED) - seen))}")
+    return missing
 
 
 def report(result):
@@ -319,7 +396,12 @@ def report(result):
         lines.append(f"  {name:22s} " + "; ".join(parts))
     for check, v in result["cross_abi"].items():
         lines.append(f"  {check} identical across {', '.join(v['configs'])}: {v['identical']}")
-    lines.append("PASS" if result["passed"] else "FAIL")
+    if not result["passed"]:
+        lines.append("FAIL")
+    elif result.get("complete"):
+        lines.append("PASS")
+    else:
+        lines.append("PASS on what ran; PARTIAL, not the whole-matrix certification: " + "; ".join(result["missing"]))
     return lines
 
 
@@ -361,7 +443,7 @@ def foundations(root=ROOT, cc="gcc", jobs=None):
                                                 target_arith.outcome(target_arith.model_unsigned, *p) for p in pairs)))
 
 
-COUNTS = ["units", "exact_functions", "abis", "abis_target_layout", "compile_assert_32", "compile_assert_64",
+COUNTS = ["units", "exact_functions", "abis", "abis_target_layout", "abis_strict_layout", "compile_assert_32", "compile_assert_64",
           "links_32", "records_moved_64", "compat_keys", "compat_symbols_linked", "platform_placeholders_left",
           "closed_none_64", "closed_compat_64", "closed_compat_bytes_64", "closed_ceiling_64",
           "decl_rewritten", "decl_hazard_v2_32", "decl_hazard_v3_32", "decl_hazard_v2_64", "decl_hazard_v3_64",
@@ -370,29 +452,87 @@ COUNTS = ["units", "exact_functions", "abis", "abis_target_layout", "compile_ass
 FIELDS = ["milestone", "pr", "revision", "method", "compiler", "clang", *COUNTS]
 
 
+# Full-tree links the ledger row stands on: every 32-bit ABI with o32 member offsets,
+# the 32-bit Windows ABIs and WebAssembly.
+REQUIRED_LINKS = ["gcc-m32", "gcc-m32-align-double", "gcc-x32", "linux-armv7", "windows-i686-mingw",
+                  "windows-i686-msvc", "wasm32"]
+
+
+def row_problems(r):
+    """Every reason a measurement cannot be a ledger row; empty for a complete one.
+
+    Fails closed: a measurement that is missing, failed, or present only as an empty
+    default counts as a problem, never as zero.
+    """
+    problems = []
+    units = r.get("units") or 0
+    if not units:
+        problems.append("no units measured")
+    abis = r["host_abi"]["abis"]
+    problems += [f"{n}: ABI not available" for n, a in abis.items() if not a.get("available")]
+    for name in REQUIRED_LINKS:
+        link = abis.get(name, {}).get("link") or {}
+        if not link.get("ok") or link.get("objects") != units:
+            problems.append(f"{name}: full-tree link missing, failed or partial")
+        elif link.get("duplicate_definitions"):
+            problems.append(f"{name}: duplicate definitions in the full-tree link")
+    compat_link = abis.get("gcc-m32-align-double", {}).get("link_compat") or {}
+    if not compat_link.get("ok") or compat_link.get("duplicate_definitions"):
+        problems.append("link against the compatibility layer missing, failed or duplicated")
+
+    d = r["declarations"]
+    if d.get("ast_failed") is None or d["ast_failed"]:
+        problems.append(f"declaration intake: AST missing for {len(d.get('ast_failed') or []) or 'unknown'} units")
+    if d.get("units") != units:
+        problems.append("declaration intake did not cover every unit")
+    for tag in ("v2", "v3"):
+        ev = d.get("evidence", {}).get(tag)
+        if not ev:
+            problems.append(f"profile {tag}: not measured")
+            continue
+        if ev.get("ast_failed") != 0:
+            problems.append(f"profile {tag}: AST failed or missing")
+        w = ev.get("wasm") or {}
+        if not w.get("ok") or w.get("objects") != units or "c_signature_mismatches" not in w:
+            problems.append(f"profile {tag}: WebAssembly link failed or covered {w.get('objects', 0)} of {units} objects")
+        if ev.get("lto_32") is None or not ev.get("lto_32_linked") or ev.get("lto_32_objects") != units:
+            problems.append(f"profile {tag}: LTO missing, failed or partial "
+                            f"({ev.get('lto_32_objects', 0)} of {units} objects)")
+
+    rec = r["records"]
+    if not rec.get("passed") or not rec.get("native", {}).get("gcc-m32-align-double", {}).get("members"):
+        problems.append("record accessors did not pass natively")
+
+    run = r["execution"]
+    if not run.get("passed"):
+        problems.append("execution checks disagree with their oracles")
+    if not run.get("complete"):
+        problems += [f"execution: {m}" for m in run.get("missing") or ["completeness not established"]]
+    for name in CERTIFIED:
+        e = run["configs"].get(name, {})
+        if not (e.get("compat", {}).get("ran") and e.get("production", {}).get("ran")):
+            problems.append(f"execution: {name} did not run both the layer and the production probe")
+    return problems
+
+
 def history_row(r):
     """The ledger row of a complete measurement. Refuses a partial one."""
+    problems = row_problems(r)
+    if problems:
+        raise ValueError("no ledger row: " + "; ".join(problems))
     abis = r["host_abi"]["abis"]
     lay = r["host_abi"]["layouts"]["abis"]
-    if any(not a["available"] for a in abis.values()):
-        raise ValueError("an ABI was not available: no ledger row")
-    for name in ("gcc-m32-align-double", "windows-i686-mingw", "wasm32"):
-        if not abis[name].get("link", {}).get("ok"):
-            raise ValueError(f"{name}: full-tree link missing: no ledger row")
     ev = r["declarations"]["evidence"]
-    if any(ev[t].get("wasm") is None or ev[t].get("ast_failed") for t in ("v2", "v3")):
-        raise ValueError("declaration evidence incomplete: no ledger row")
     run = r["execution"]
-    ran = {n: e for n, e in run["configs"].items() if e.get("compat", {}).get("ran")}
-    if not run["passed"] or not r["records"]["passed"] or len(ran) < 3:
-        raise ValueError("execution checks did not pass: no ledger row")
-    compat_link = abis["gcc-m32-align-double"].get("link_compat") or {}
-    if not compat_link.get("ok"):
-        raise ValueError("link against the compatibility layer missing: no ledger row")
+    ran = {n: run["configs"][n] for n in CERTIFIED}
+    compat_link = abis["gcc-m32-align-double"]["link_compat"]
+    # Same size and member offsets as o32; strict also requires the same alignment.
     thirty_two = [n for n in abis if lay[n]["moved"] == 0]
+    strict = [n for n in thirty_two if lay[n]["alignment_only"] == 0]
     closed = r["services"]["closed"]
     return dict(
         units=r["units"], exact_functions=r["exact_functions"], abis=len(abis), abis_target_layout=len(thirty_two),
+        abis_strict_layout=len(strict),
         compile_assert_32=min(abis[n]["compiled"] for n in thirty_two),
         compile_assert_64=abis["gcc-m64"]["compiled"],
         links_32=sum(bool(abis[n].get("link", {}).get("ok")) for n in thirty_two),
@@ -409,7 +549,7 @@ def history_row(r):
         lto_v2_32=ev["v2"]["lto_32"], lto_v3_32=ev["v3"]["lto_32"],
         record_types=r["records"]["records"], record_members=r["records"]["members"],
         record_native_reads=r["records"]["native"]["gcc-m32-align-double"]["members"],
-        exec_configs=len(ran), exec_production_lines=min(e["production"]["oracle_lines"] for e in ran.values()),
+        exec_configs=len(ran), exec_production_lines=min(e["production"]["oracle_agree"] for e in ran.values()),
         arith_inputs=r["arith"]["inputs"], arith_inexact=r["arith"]["inexact_unsigned"])
 
 
@@ -478,7 +618,7 @@ def main(argv=None):
             except ValueError as e:
                 print(f"no ledger row: {e}", file=sys.stderr)
                 return 1
-        return 0 if result["execution"]["passed"] and result["records"]["passed"] else 1
+        return 0 if result["execution"]["passed"] and result["execution"]["complete"] and result["records"]["passed"] else 1
     result = measure(args.config, args.keep)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")

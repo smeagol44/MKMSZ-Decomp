@@ -18,12 +18,16 @@ percentage of a port, and the levels must not be added together.
 
 ## Result
 
-1. **Every 32-bit host ABI builds the whole tree with the target's records.**
-   Clang's layouts of all 166 records agree with big-endian o32 on Linux x86
-   with `-malign-double`, x32, 32-bit ARM, WebAssembly and Windows x86
-   through MinGW. All 1,240 units compile on each of them with every
-   layout assertion in force, and the whole tree links for Linux x86, x32,
-   ARM, Windows x86 and WebAssembly. Every 64-bit ABI moves the same 69
+1. **Six of the eleven measured host ABIs build the whole tree with the
+   target's record sizes and member offsets; five also match its alignment.**
+   Clang's layouts of all 166 records agree with big-endian o32 in size,
+   member offset and alignment on Linux x86 with `-malign-double`, x32,
+   32-bit ARM, WebAssembly and Windows x86 through MinGW. Plain Linux x86
+   has the same sizes and offsets but aligns two records differently. All
+   1,240 units compile on each of the six with every layout assertion in
+   force, and the whole tree's placeholder link succeeds for Linux x86, x32,
+   ARM, Windows x86 and WebAssembly. A placeholder link shows that references
+   resolve; it is not executable game compatibility. Every 64-bit ABI moves the same 69
    records, and 944 units are rejected there by their own assertions (§1).
 2. **Two alignment and bit-field details decide the 32-bit picture.** The
    i386 System V ABI aligns `long long` to 4, so `Controller` and `Corner`
@@ -48,7 +52,8 @@ percentage of a port, and the levels must not be added together.
    WebAssembly under Node.js. The same five ABIs run Delta VI's production
    probe with the layer's division helper and agree on all 465 oracle lines (§3).
 5. **With real services, 1,066 exact functions link-closed, against 835 with
-   none.** The whole tree links against the layer at every 32-bit ABI, with 40
+   none.** The whole tree links against the layer on Linux x86 with
+   `-malign-double`, the ledger's reference link, with 40
    labels bound to its routines and 27 platform placeholders left. The
    portability ceiling stays 1,327. Of the remaining services, the context
    switch is worth 220 more functions, Controller Pak storage 23, and threads
@@ -132,8 +137,8 @@ links the result with classified placeholders.
 At 64 bits all 944 rejections are layout
 assertions: `check_actor` and `check_controller` alone reject 884 units, and 37
 of the asserted sizes differ. The placeholder links bind 65 platform symbols,
-32 game functions, 2 runtime helpers and 1,651 data symbols at every 32-bit
-ABI, plus each host's own runtime (`__aeabi_*` on ARM, `_aulldiv` and
+32 game functions, 2 runtime helpers and 1,651 data symbols at every measured
+32-bit ABI that links, plus each host's own runtime (`__aeabi_*` on ARM, `_aulldiv` and
 `_fltused` on Microsoft's ABI).
 
 ### 1.2 What the 32-bit rows mean
@@ -205,7 +210,7 @@ library's `sprintf` and its floating point, and the target's routine has none.
 | Count, time (2) | a virtual Count at 46,875,000 Hz, advanced only by the host |
 | `sprintf` | libultra's integer, character and string conversions; anything else writes `?` and counts an error |
 | Message queues (4) | libultra semantics; a blocking receive on an empty queue calls the host's hook, then reports would-block |
-| Events, timers, VI retrace (3) | fired by the host's clock, NTSC fields every 781,250 counts |
+| Events, timers, VI retrace (3) | fired by the host's clock, NTSC fields every 781,250 counts. An advance delivers every event due up to and including its end; events due at one count are all delivered at that instant, timers in the order they were set and then the field, so a split advance delivers exactly what one combined advance does |
 | VI, AI, SP (12) | recorded for the presentation and audio layers; `osAiSetFrequency` follows libultra's single-precision DAC rate |
 | Controllers (4) | pad states injected by the host; queries complete at once |
 | PI DMA, address model (2) | reads from a registered cartridge image, out of range fails closed; unmapped addresses return `FFFFFFFF` |
@@ -214,16 +219,26 @@ library's `sprintf` and its floating point, and the target's routine has none.
 [check_compat.c](../../../experiments/delta10/check_compat.c) checks the layer
 against oracles stated in [platform_foundations.py](../../../tools/platform_foundations.py):
 the division digests, queue order and results, timer and retrace order over
-3,200,000 counts, controller, DMA, address and interrupt results, and ten
-`sprintf` cases against the host C library.
+3,200,000 counts, events that fall on one count (two one-shot timers and a
+periodic timer due on a field, with a retrace message every field) against an
+independent event list in Python, the same receipts after an advance split
+three ways, controller, DMA, address and interrupt results, and ten `sprintf`
+cases against the host C library. The coincident-event lines fail on the
+first version of this layer, which lost the field and deferred one timer.
+
+A run counts as the whole-matrix certification only when the C library
+reference ran and every configuration but x32 built and ran both the layer
+and the production probe, with the output compared across all of them; x32
+must build. A run of fewer configurations still reports agreement, labelled
+partial.
 
 | ABI | Layer: oracle lines | `sprintf` vs C library | Fail-closed format | Production probe |
 |---|---:|---:|---|---:|
-| GCC x86-64, hosted | 27 / 27 | 10 / 10 | yes | 465 / 465 |
-| GCC i386 | 27 / 27 | 10 / 10 | yes | 465 / 465 |
-| GCC i386 `-malign-double` | 27 / 27 | 10 / 10 | yes | 465 / 465 |
-| Clang i386 | 27 / 27 | 10 / 10 | yes | 465 / 465 |
-| Clang wasm32, Node.js | 27 / 27 | 10 / 10 | yes | 465 / 465 |
+| GCC x86-64, hosted | 33 / 33 | 10 / 10 | yes | 465 / 465 |
+| GCC i386 | 33 / 33 | 10 / 10 | yes | 465 / 465 |
+| GCC i386 `-malign-double` | 33 / 33 | 10 / 10 | yes | 465 / 465 |
+| Clang i386 | 33 / 33 | 10 / 10 | yes | 465 / 465 |
+| Clang wasm32, Node.js | 33 / 33 | 10 / 10 | yes | 465 / 465 |
 | GCC x32 | built, not run here | | | built, not run here |
 
 Every ABI that ran printed the same lines, apart from the pointer width and
@@ -339,14 +354,20 @@ consumer that binds named fields to private host types.
 ## 7. Tracker and history
 
 `tracker/records/platform-foundations.tsv` holds one row per merged tree and
-method, written only by `platform_foundations.py --at`. Generator 1.5 reads it
+method, written only by `platform_foundations.py --at`. It refuses a row unless
+every part is present and succeeded: the declaration intake covers every unit,
+both profiles have a complete AST, a full-object WebAssembly link and LTO over
+every object, the required cross-ABI links and the link against the layer
+succeed without duplicates, and execution is the whole-matrix certification
+above. A missing or failed part is never counted as zero; the host tests hold
+negative controls for each. Generator 1.5 reads it
 as the optional `platform_foundations` field and shows a "Host platform
 foundations" panel after "Native dependency core". The compatibility layer,
 checks and oracles come from the checkout that records the row.
 
-| Milestone | Target-layout ABIs | Compile, assertions in force (32 / 64) | Link-closed: none / layer / ceiling | Hazards v2 → v3 (-m64) | WebAssembly call mismatches |
+| Milestone | ABIs with o32 sizes and offsets (and alignment) | Compile, assertions in force (32 / 64) | Link-closed: none / layer / ceiling | Hazards v2 → v3 (-m64) | WebAssembly call mismatches |
 |---|---:|---:|---:|---:|---:|
-| Delta IX ([#172](https://github.com/smeagol44/MKMSZ-Decomp/pull/172)) | 6 of 11 | 1,240 / 296 | 835 / 1,066 / 1,327 | 76 → 70 | 26 → 13 |
+| Delta IX ([#172](https://github.com/smeagol44/MKMSZ-Decomp/pull/172)) | 6 (5) of 11 | 1,240 / 296 | 835 / 1,066 / 1,327 | 76 → 70 | 26 → 13 |
 
 Only the Delta IX tree is recorded: Prism III and Aurora II change no unit,
 header or manifest the measurement reads, and this campaign changes none.
@@ -366,6 +387,9 @@ here changes what they measure.
 | 7 | Threads, managers, `osInitialize` | none until boot code closes | the scheduler of rank 1 |
 
 ## 9. Recommendations
+
+These are proposals for the owner's decision. None of them replaces Aurora's
+current working native configuration or authorizes a change to `native/`.
 
 1. **Make a 32-bit layout build the first native configuration.** Linux x86
    with `-malign-double`, Windows x86 through MinGW with
@@ -398,11 +422,11 @@ here changes what they measure.
 | `tools/dependency_core.py` (Delta IX method) | 835 / 1,321 / 1,327, hazards 60 / 76 | identical; the optional layer scenario is off by default and the ledger is unchanged |
 | `tools/host_abi.py`, 11 ABIs | — | §1; layout control against GCC passes |
 | `tools/target_arith.py --rom` on the user's ROM (SHA-256 `9c18254a…ffc6`) | — | 13,187 of 13,187 for both helpers |
-| `tools/platform_foundations.py` | — | layer and production probe pass on five ABIs; x32 built, not run (kernel) |
+| `tools/platform_foundations.py` | — | layer (33 oracle lines, coincident events included) and production probe pass on five ABIs; x32 built, not run (kernel); whole-matrix certification complete |
 | `tools/host_declarations.py` | — | §5; 1,240 units compile under v3 at both widths |
 | `tools/target_records.py` | — | §6, passes |
 | `platform_foundations.py --at` | — | one ledger row, §7 |
-| `tests.host.test_platform_foundations` | — | 29 passed: contract, interpreter, layer, oracles, ABI helpers, profile v3 planning and rewriting, record generation, faults, ledger checks |
+| `tests.host.test_platform_foundations` | — | 32 passed: contract, interpreter, layer, oracles, ABI helpers, profile v3 planning and rewriting, record generation, faults, ledger checks with negative controls for incomplete measurements |
 | `tests.host` (all host suites) | pass | pass |
 | Tracker validation and tests | pass | `tracker_data.py --check`, static build and tracker tests pass, with the new ledger validation |
 | `progress_dashboard.py --check` | pass | pass, no metric change |

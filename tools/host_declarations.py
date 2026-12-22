@@ -419,6 +419,8 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True):
                 lto = dc.lto_all(cc, 32, tree, list(units), flags2, work / f"lto-{tag}")
                 evidence[tag]["lto_32"] = len(lto["symbols"])
                 evidence[tag]["lto_32_symbols"] = lto["symbols"]
+                evidence[tag]["lto_32_objects"] = lto["objects"]
+                evidence[tag]["lto_32_linked"] = lto["linked"]
                 evidence[tag]["wasm"] = wasm_signatures(tree, units, jobs, work / f"wasm-{tag}")
     result.update(ast_failed=failed_ast, definitions=len(definitions), platform_signatures=len(platform),
                   disagreeing_functions=len(disagreeing), planned=len(rewrites),

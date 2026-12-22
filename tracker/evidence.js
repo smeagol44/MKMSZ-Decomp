@@ -119,8 +119,8 @@ function foundationsPanel() {
   const shown = rows.slice(-6).reverse();
   return `<p>${source("docs/campaigns/delta/delta10.md","Delta X")} turns the readiness findings into host tools and runs them
     (${esc(last.method)} · ${esc(last.compiler)}). Counts of host ABIs, units, functions or calls, not a percentage of a port.</p>` +
-    tableOf(["Milestone","Target layout ABIs","Compile, assertions in force","Link-closed: none / layer / ceiling","Declaration hazards v2 → v3","WebAssembly call mismatches"],
-      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,`${fmt(r.abis_target_layout)} of ${fmt(r.abis)}`,
+    tableOf(["Milestone","ABIs with o32 sizes and offsets (and alignment)","Compile, assertions in force","Link-closed: none / layer / ceiling","Declaration hazards v2 → v3","WebAssembly call mismatches"],
+      shown.map(r=>[`${esc(r.milestone)} ${pr(r.pr)}`,`${fmt(r.abis_target_layout)} (${fmt(r.abis_strict_layout)}) of ${fmt(r.abis)}`,
         `${fmt(r.compile_assert_32)} / ${fmt(r.compile_assert_64)} units`,
         `${fmt(r.closed_none_64)} / ${fmt(r.closed_compat_64)} / ${fmt(r.closed_ceiling_64)}`,
         `${fmt(r.decl_hazard_v2_64)} → ${fmt(r.decl_hazard_v3_64)}`,`${fmt(r.wasm_mismatch_v2)} → ${fmt(r.wasm_mismatch_v3)}`])) +
@@ -128,7 +128,9 @@ function foundationsPanel() {
       ["Records moving at 64 bits",`${fmt(last.records_moved_64)} · accessors for ${fmt(last.record_types)} records, ${fmt(last.record_members)} members`],
       ["Executed on",`${fmt(last.exec_configs)} ABIs, WebAssembly included · production probe ${fmt(last.exec_production_lines)} lines`],
       ["Division helpers",`${fmt(last.arith_inputs)} inputs · ${fmt(last.arith_inexact)} quotients where the target is inexact`]]) +
-    `<p>Compile with assertions in force: the smallest count over ABIs whose records equal o32, then x86-64. Layer: the compatibility layer's
+    `<p>ABIs measured with Clang record layouts: the first figure counts the same sizes and member offsets as o32, the one in
+    brackets also the same alignment. Compile with assertions in force: the smallest count over ABIs whose sizes and offsets equal o32, then x86-64.
+    A link binds unresolved platform symbols to placeholders; it is not executable game compatibility. Layer: the compatibility layer's
     services; ceiling: every platform routine and runtime helper. Host profile v3 rewrites declarations only where callers keep passing what they
     passed. Nothing here is gameplay evidence. ${source("tracker/records/platform-foundations.tsv","Ledger")}</p>`;
 }

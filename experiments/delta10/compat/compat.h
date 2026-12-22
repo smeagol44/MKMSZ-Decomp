@@ -9,7 +9,10 @@
  * the sizes. The model is single-threaded and deterministic:
  *
  *   time         a virtual Count register at 46,875,000 Hz, advanced only by
- *                compat_advance(); timers and the VI retrace fire from it
+ *                compat_advance(); timers and the VI retrace fire from it, every
+ *                event due at one count at that instant (timers in the order
+ *                they were set, then the field), the endpoint included, so a
+ *                split advance delivers what one combined advance does
  *   interrupts   an enable flag and a mask, saved and restored as libultra does
  *   messages     libultra queue semantics; a blocking receive on an empty queue
  *                calls compat_block_hook (the host's scheduler) and, if the queue
@@ -113,6 +116,7 @@ extern void (*compat_trap_handler)(int code);
 /* The host side of the layer. */
 typedef struct {
     uint64_t count;                     /* virtual Count, 46,875,000 Hz */
+    uint64_t last_field;                /* count of the last VI field delivered */
     uint32_t int_enabled, int_mask;
     uint32_t would_block, format_errors, unmapped;
     uint32_t vi_frames, vi_black, vi_features, vi_mode_sets, vi_swaps;
@@ -125,7 +129,7 @@ typedef struct {
 extern CompatState compat;
 
 void compat_reset(void);
-void compat_advance(uint64_t counts);                       /* fires timers and VI retraces */
+void compat_advance(uint64_t counts);                       /* fires timers and VI retraces due in (count, count + counts] */
 void compat_raise(OSEvent e);                               /* delivers a registered event message */
 void compat_set_pad(int channel, uint16_t buttons, int8_t x, int8_t y);
 void compat_set_cart(const uint8_t *image, uint32_t size);  /* PI DMA source, read-only */
