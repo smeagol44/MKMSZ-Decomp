@@ -320,6 +320,42 @@ def portability():
     return result
 
 
+NATIVE = SITE / "records/native-readiness.tsv"
+NATIVE_LEVELS = ("compile_as_is", "compile_host", "link_closed", "linked", "link_closed_clean", "behavior_verified")
+NATIVE_COUNTS = ("units", "exact_functions", "exact_bytes",
+                 *(f"{level}_{bits}" for level in NATIVE_LEVELS for bits in (32, 64)),
+                 *(f"link_closed_{what}_{bits}" for what in ("functions", "bytes") for bits in (32, 64)),
+                 *(f"function_closed_{what}_{bits}" for what in ("functions", "bytes", "clean_functions")
+                   for bits in (32, 64)),
+                 "core_units", "core_bytes", "core_missing_code", "core_missing_sdk", "core_missing_c",
+                 "lto_mismatches_32", "lto_mismatches_64", "layout_divergent_32", "layout_divergent_64")
+
+
+def native_readiness():
+    """Native readiness ladder from tools/native_readiness.py --at, one merged tree and method per row."""
+    result, seen = [], set()
+    for r in rows(NATIVE):
+        require(set(r) == {"milestone", "pr", "revision", "method", "compiler", "clang", *NATIVE_COUNTS},
+                "native readiness fields")
+        require(re.fullmatch(r"[\w .-]{1,40}", r["milestone"]) and re.fullmatch(r"[1-9]\d*", r["pr"]) and
+                re.fullmatch("[a-f0-9]{40}", r["revision"]) and re.fullmatch(r"[\w.-]{1,32}", r["method"]) and
+                r["compiler"] and (r["revision"], r["method"]) not in seen, "native readiness provenance")
+        seen.add((r["revision"], r["method"]))
+        c = {k: int(r[k]) for k in NATIVE_COUNTS}
+        require(all(v >= 0 for v in c.values()) and c["core_units"] <= c["units"] and
+                all(c[f"linked_{b}"] <= c[f"link_closed_{b}"] <= c[f"compile_host_{b}"] <= c["units"] and
+                    c[f"link_closed_clean_{b}"] <= c[f"link_closed_{b}"] and
+                    c[f"compile_as_is_{b}"] <= c["units"] and c[f"behavior_verified_{b}"] <= c["units"] and
+                    c[f"link_closed_bytes_{b}"] <= c[f"function_closed_bytes_{b}"] <= c["exact_bytes"] and
+                    c[f"link_closed_functions_{b}"] <= c[f"function_closed_functions_{b}"] <= c["exact_functions"] and
+                    c[f"function_closed_clean_functions_{b}"] <= c[f"function_closed_functions_{b}"]
+                    for b in (32, 64)), "native readiness counts")
+        result.append(dict(milestone=r["milestone"], pr=int(r["pr"]), revision=r["revision"], method=r["method"],
+                           compiler=r["compiler"], clang=r["clang"] or None, **c))
+    require(result, "empty native readiness history")
+    return result
+
+
 def receipts():
     data = json.loads((SITE / "records/evidence.json").read_text())
     require(set(data) == {"build", "suite", "regression", "audit", "behavior", "midway"}, "receipt groups")
@@ -395,7 +431,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.2", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.3", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
@@ -405,6 +441,7 @@ def snapshot(published=False, enrich=False):
                 pickup=optional("pickup", lambda: pickup(manifest)), switches=optional("switches", switches),
                 holds=optional("holds", lambda: holds(remaining)), pairs=optional("pairs", lambda: pairs(remaining)),
                 receipts=optional("receipts", receipts), portability=optional("portability", portability),
+                native_readiness=optional("native readiness", native_readiness),
                 activity=optional("GitHub", lambda: github(sha)) if enrich else None)
 
 

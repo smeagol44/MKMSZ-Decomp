@@ -51,6 +51,7 @@ code,.mono,time {font-family:var(--mono);font-size:12px}
 .grid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
 .grid+.grid {margin-top:14px}
 article,footer {min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:19px 20px}
+.twelve {grid-column:1 / -1}
 .eight {grid-column:span 8}
 .six {grid-column:span 6}
 .four {grid-column:span 4}

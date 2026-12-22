@@ -9,10 +9,35 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks | Delta IV, VI, VII |
+| 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks, then the [proposed Aurora II brief](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria), pending the owner's approval | Delta IV, VI, VII, [VIII](campaigns/delta/delta8.md) |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
+
+### Native readiness after Delta VIII
+
+[Delta VIII](campaigns/delta/delta8.md) measures every unit at three levels.
+Under a host profile 1,221 units compile at both widths, 831 exact functions
+link-closed at function granularity and 21 units are behavior-verified. One
+mutually dependent core of 363 units needs 25 unrecovered functions, 28
+libultra and context routines and 9 C99 fixes together. Delta VIII proposes,
+for the owner's approval, an Aurora II that builds the first production
+library in the native tree against
+[proposed criteria](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria).
+Closing the core is a long-term goal, not a gate. The proposal in brief:
+
+1. Map the 28 core platform routines onto the shell's scheduler, input,
+   storage, presentation and audio boundaries, with contract tests.
+2. Resolve the ten cross-unit declaration mismatches under matching review.
+3. Supply target data from the user's image by scope and address.
+4. Build at least 100 clean link-closed functions from unmodified `src/`
+   and verify at least 20 more units with independent oracles.
+5. Hand the 9 core C99 units and 25 core functions to their matching owners.
+   Several are already listed below.
+
+Also proposed, not yet a requirement: record a native readiness row with
+`python3 tools/native_readiness.py --at` when a campaign changes what
+compiles, links or is verified.
 
 ### After the first shell
 

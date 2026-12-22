@@ -6,6 +6,9 @@ type's size, alignment and member offsets. Compilers report those sizes in
 their `.comm` directives, so nothing is linked or executed:
 
 * target: the pinned GCC 2.7.2 cc1 used for N64 matching (-mips3 -mgp32)
+* target_clang: optionally, Clang for big-endian o32 MIPS, a reference that
+  needs no pinned toolchain (Delta VIII). With cc1 present, cc1 stays the
+  reference and the two are compared.
 * host:   GCC -m32 and -m64
 
 The comparison covers sizes, alignment and the offsets of named members.
@@ -20,6 +23,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -176,6 +180,18 @@ def run_host(cc, bits, src, text):
     return p.stdout
 
 
+CLANG_TARGET = ["-target", "mips-unknown-linux-gnu", "-std=gnu99", "-ffreestanding", "-nostdinc",
+                "-fcommon", "-w", "-S", "-o", "-"]
+
+
+def run_clang_target(clang, src, text):
+    p = subprocess.run([clang, *CLANG_TARGET, f"-I{src}", "-x", "c", "-"], input=text,
+                       capture_output=True, text=True)
+    if p.returncode:
+        raise subprocess.CalledProcessError(p.returncode, clang, p.stdout, p.stderr)
+    return p.stdout
+
+
 def measure(values, names, aggregates):
     out = {}
     for i, name in enumerate(names):
@@ -193,7 +209,7 @@ def hosts_for(root):
     return units, includes
 
 
-def probe(root, cc1=None, cc="gcc"):
+def probe(root, cc1=None, cc="gcc", clang_target=None):
     src_dir = root / "src"
     headers = src_dir / "n64/include" if (src_dir / "n64").is_dir() else src_dir
     found = assertions(root)
@@ -249,6 +265,9 @@ def probe(root, cc1=None, cc="gcc"):
                 target_text = text + probes(wanted, aggregates,
                                             lambda t, f: f"((unsigned long)&(({t} *)0)->{f})")
                 row["target"] = measure(comm(run_cc1(cc1, tmp, target_text)), wanted, aggregates)
+            if clang_target:
+                row["target_clang"] = measure(comm(run_clang_target(clang_target, tmp, host_text)),
+                                              wanted, aggregates)
             for n in wanted:
                 key = n if n not in results else f"{n}@{origin}"
                 results[key] = dict(file=origin, name=n, kind=aggregates[n]["kind"],
@@ -272,9 +291,11 @@ def first_difference(a, b, members):
 
 
 def compare(results, found):
-    reference = "target" if any("target" in r for r in results.values()) else "m32"
+    present = {abi for r in results.values() for abi in ("target", "target_clang") if abi in r}
+    reference = "target" if "target" in present else "target_clang" if present else "m32"
     summary = dict(reference=reference, types=len(results))
-    for abi in ("m32", "m64"):
+    abis = ("m32", "m64", "target_clang") if reference == "target" and "target_clang" in present else ("m32", "m64")
+    for abi in abis:
         same = [n for n, r in results.items() if r[abi]["size"] == r[reference]["size"]
                 and r[abi]["offsets"] == r[reference]["offsets"] and r[abi]["align"] == r[reference]["align"]]
         summary[abi] = dict(identical=len(same), different=len(results) - len(same))
@@ -292,7 +313,7 @@ def compare(results, found):
             r = results.get(f"{t}@{a['file']}") or results.get(t)
             checked.append(dict(assertion=a["name"], file=a["file"], type=t, expected=size, gated=a["gated"],
                                 **{abi: (r[abi]["size"] if r and abi in r else None)
-                                   for abi in ("target", "m32", "m64")}))
+                                   for abi in ("target", "target_clang", "m32", "m64")}))
     summary["assertions"] = dict(
         sites=len(found), gated=sum(a["gated"] for a in found),
         sizes=len(checked), unresolved=sum(c[reference] is None for c in checked),
@@ -309,6 +330,8 @@ def main():
     parser.add_argument("--cc1", default=os.path.join(os.getenv("MK_GCC", ".toolchain"), "cc1"),
                         help="pinned GCC 2.7.2 cc1; use --no-target to skip")
     parser.add_argument("--no-target", action="store_true")
+    parser.add_argument("--clang-target", nargs="?", const="clang", default=None, metavar="CLANG",
+                        help="also measure big-endian o32 MIPS with Clang; the reference without cc1")
     parser.add_argument("-o", "--output", default="build/layout-probe.json")
     args = parser.parse_args()
     root = Path(".")
@@ -317,7 +340,10 @@ def main():
     cc1 = None if args.no_target else Path(args.cc1)
     if cc1 and not cc1.is_file():
         parser.error(f"{cc1} not found: run make setup or pass --no-target")
-    result = probe(root, cc1, args.cc)
+    clang = shutil.which(args.clang_target) if args.clang_target else None
+    if args.clang_target and not clang:
+        parser.error(f"{args.clang_target} not found")
+    result = probe(root, cc1, args.cc, clang)
     out = Path(args.output)
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")

@@ -32,7 +32,7 @@ This must be a small part of normal PR workflow, not a separate assignment or pe
 | Semantic hold created/cleared or retested | Update reason, disposition, scoped function, evidence and impact bytes if known. Honor existing holds until independent evidence resolves them. |
 | Compiler constraints, quality, ABI or portability | Update relevant audit receipt when actually measured; note tool/compiler/flags, SHA and limits. Compare only like methodology. |
 | Test/CI/build executed | Record actual pass/fail/skipped/error, suite/method, tested SHA/tree and time if known; distinguish media-free, private-media, synthetic and full-system verification. Not run is not passed. |
-| Native PC experiment | Record bounded results and dependencies; don't claim native gameplay readiness without actual evidence. |
+| Native PC experiment | Record bounded results and dependencies; don't claim native gameplay readiness without actual evidence. Proposed by [Delta VIII](campaigns/delta/delta8.md), pending the owner's approval: when a campaign changes what compiles, links or is behavior-verified on a host, add a native readiness row with `python3 tools/native_readiness.py --at LABEL:PR:SHA` for the merged tree. |
 | Tracker UI/schema/generator/deploy | Run tracker tests and local preview, update maintenance instructions if semantics/commands change. Preserve backwards compatibility or document migration. |
 | Unrelated/docs-only | Usually "Tracker: no metric impact." No duplicate history rows or expensive private-media reruns merely for tracker. |
 
