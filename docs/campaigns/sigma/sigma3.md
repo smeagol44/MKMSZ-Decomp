@@ -18,7 +18,7 @@ and [`config/contracts/sigma3-fire.tsv`](../../../config/contracts/sigma3-fire.t
 | Exact functions | 2,254 | 2,255 | +1 |
 | Matching C bytes | 722,116 (88.94%) | 723,444 (89.10%) | +1,328 |
 | Fire functions, exact and total | 20 of 21 | 21 of 21 | +1 |
-| Functions with register or empty assembly constraints | 116 (119,432 B) | 110 (112,868 B) | −6 (−6,564 B) |
+| Functions with register or empty assembly constraints | 116 (119,432 B) | 114 (118,500 B) | −2 (−932 B) |
 | Established contracts | 1,659 (474,444 B) | 1,679 (485,396 B) | +20 (+10,952 B) |
 | Partial | 255 (84,656 B) | 251 (81,644 B) | −4 |
 | Unclassified | 340 (163,016 B) | 325 (156,404 B) | −15 |
@@ -56,15 +56,22 @@ Two things changed.
    load occurs, before any camera request. With a readable page the camera
    uses whatever list address that page supplies.
 
+These cases force exhaustion. They describe what the original does then, not
+whether a player can get there on stock hardware.
+
 An ordinary pool never misses. All platform targets need 37 reachable
 controllers, or 38 with the optional process. The only recorded route below
 that is the conditional [staged quit](../omega/11/omega11-lifetime.md#fire-after-quit),
 which leaves 34 to 36. Nothing here shows a player can then reach a lever.
 
-**For review:** this is a judgment that the C expresses the original
-behavior in both cases. The later motion request also passes the zero target
-on. The motion process then uses it as the original does, and was matched
-earlier under its own review.
+**The handoff downstream is separate.** If the camera load returns, the parent
+still passes the zero target to the motion process in +6F4. That process,
+8003A990 or 8003ABF8, reads its floor list at 0x704 and then reads and
+**writes** the offset at 0x6F8, through an ordinary pointer. No probe here
+executes it with a zero target. The ledger records this limit.
+
+**For review:** admission is a judgment that the C expresses the original
+behavior in both page cases, with the handoff left as a stated limit.
 
 ## What the stage does
 
@@ -144,33 +151,42 @@ stage_start_fire (800108FC)
 ## Running Fire's C on a host
 
 `tools/overlay_host.py` compiles 20 production units with `clang -m32` and
-links each of 88 N64 data symbols at its own address. Nothing in the source
-changes. The byte order is handled without type information: the ROM run
+links each of 88 N64 data symbols at its own address. The only source change
+is at four reviewed captures of inherited machine state: s0 or s1 in the two
+jet scans, s0 in the follow process and 20 stack bytes in the rod scan. A host
+has no such state, so the build turns each into an explicit input. The byte order is handled without type information: the ROM run
 records the width of every guest access, and those widths alone decide how the
 image is swapped.
 
 | Check | Result |
 |---|---|
-| 26 scenarios, up to 3,600 passes each, `-O1` and `-O2` | Same calls, arguments and guest writes |
+| 27 scenarios, up to 3,600 passes each, `-O1` and `-O2`, inherited state all zero | Same calls, arguments and guest writes |
+| The same 27 with nonzero s0 to s7 and every free stack byte 0x5A | Same |
+| Nonzero state for the ROM, zero for the host | The six scenarios that use a capture differ, no other |
 | Eight deliberate source errors | All eight noticed |
 | Guest cells accessed with two different widths | None |
 | `gcc -m32` instead of clang | Differs where one call draws two random numbers |
 
 Services such as sound, rendering, damage and allocation are one deterministic
-model on both sides. The result covers stage logic only.
+model on both sides. The result covers stage logic in these scenarios and
+these two starting states. It is not a proof for arbitrary initial state, and
+it is not a native port. Of the 20 inherited sound bytes it compares the six
+that the model prints.
 
 ### Portability assessment
 
-Fire's logic is ready for an ILP32 little-endian target with a left-to-right
-compiler. It is **not** ready for x86-64 or for a real native game.
+In the modeled scenarios Fire's logic behaves the same on an ILP32
+little-endian target with a left-to-right compiler, once the inherited state is
+an explicit input. That is evidence for a port, not readiness. It is **not**
+ready for x86-64 or for a real native game.
 
 | Blocker | Scope | What removes it |
 |---|---|---|
-| 64-bit pointers | All 20 units compile at `-m32` and none at `-m64`. The first failure is the `Controller` and `Actor` size checks. | A decision for the whole engine: handles or 32-bit guest pointers. Not a Fire task. |
+| 64-bit pointers | All 20 units compile at `-m32`, two of them only after their register captures become inputs. None compiles at `-m64`. The first failure is the `Controller` and `Actor` size checks. | A decision for the whole engine: handles or 32-bit guest pointers. Not a Fire task. |
 | Pointers in integer words | `arg0`, `records` and `args` carry pointers, integers and entries. | A typed launch record per process class. The catalog and ledger list what each takes. |
 | Big-endian data | Overlay `.data` and scene files are raw words and halfwords. | A decoder per table. The widths recorded here can check it. |
 | Random draws in argument lists | Nine sites in five units: one in Fire's trigger events, two in the burst helper it calls, six elsewhere. | Evaluate into locals. Then no compiler choice matters. |
-| Locals without a value | Burst phase in both jet scans, first floor step, sound message bytes. | Choose zero and document it. The host comparison uses zero on both sides. |
+| Inherited registers and stack | Burst phase in both jet scans, first floor step, sound message bytes. | An explicit input per process, as in the host comparison. Choosing zero instead changes behavior and needs an owner decision. |
 | Unchecked allocation results | `TARGET_AT` and delay-slot stores after a failed clone. | Define a policy for a full pool. |
 | Cooperative waits | Every process assumes it is not interrupted between waits. | Any scheduler with the same dispatch order. |
 | State across a retry | See the lifecycle. | Keep it, or list the values a reset must define. |
@@ -183,19 +199,20 @@ short reading.
 
 1. **`do { } while (0)` is not neutral.** GCC 2.7.2 records it as a loop, and
    register priority depends on loop depth. Plain braces in the macros removed
-   bindings in both jet scans and the platform height process.
-2. **Incoming register values are plain uninitialized locals.** The jet scans
-   and the follow process matched without a single binding once the variable
-   was declared and not set. This states the original defect more honestly
-   than an assembly operand. It is still indeterminate C.
+   four bindings in the platform height process and one in the player jet scan.
+2. **A match does not show that a capture is unnecessary.** The jet scans, the
+   follow process and the rod scan also match with a plain uninitialized local.
+   That C is indeterminate, so only this compiler preserves the input. The
+   captures stay, and a test with zero state alone cannot tell the difference.
 3. **Reuse a function-scope variable** where the original reuses a register
    for a second purpose. In 802EDCE0 the floor list variable also serves the
    camera requests.
 
-`python3 tools/constraint_sweep.py ROM` applies the first two mechanically. On
-this tree 88 of 335 constraints are removable, and 16 units can
-lose all of theirs. Those units were left alone. Each removal needs a review of
-the state it documents.
+`python3 tools/constraint_sweep.py ROM` tests removals mechanically. On this
+tree the bytes do not need 98 of 345 constraints. Most of the units involved
+hold incoming state, and the tool marks them. Only four can lose everything
+without that question: `audio_8009151C`, `audio_8009207C`, `audio_80092D20` and
+`scene_clipped`. They were left alone.
 
 **Unicorn 2.1:** a memory hook that fires in a branch delay slot makes the
 first instruction at the target run twice. Decode load and store sites and use
@@ -209,6 +226,8 @@ Do one overlay per campaign, in this order.
    original access the C cannot express. If it is an access after a failed
    allocation, use the reviewed accessor and execute the failure path.
 2. **Sweep constraints** in the overlay and in the resident code it launches.
+   Remove only those whose inputs are initialized. Keep every capture of
+   incoming state.
 3. **Decode before naming.** Copy `sigma3_fire.py`. The scene file layout and
    the trigger routes are shared. Only the subtype table and the overlay's own
    lists differ. Require each list to agree with the scene.
@@ -217,7 +236,8 @@ Do one overlay per campaign, in this order.
 5. **Follow each resident callee until it has a contract.** Much of the
    remaining work is shared. It gets cheaper with every stage.
 6. **Extend the host comparison.** Add the units, entry points and scenarios.
-   Include mutants. A comparison that notices no error proves nothing.
+   Include mutants and nonzero incoming state. A comparison that notices no
+   error proves nothing.
 7. **Record what stays open** as limits in the ledger.
 
 | Overlay | Bytes still open | Established, of all functions | Suggested order and reason |
@@ -234,7 +254,7 @@ Open bytes are mapped overlay text without matching C.
 
 For native work, do **not** port Fire next. Settle the pointer representation
 first, on `Controller` and `Actor`, because every overlay fails there. After
-that Fire is the test: its 26 scenarios give an expected trace for any new
+that Fire is the test: its 27 scenarios give an expected trace for any new
 representation.
 
 ## Open questions

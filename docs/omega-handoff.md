@@ -52,11 +52,10 @@ exact matches and 723,444 of 811,908 bytes (89.10%), leaving 7,276 to 90%.
 [that argument](campaigns/sigma/sigma3.md#fire-802edce0) first.
 
 **First check for the next overlay.** Run `python3 tools/overlay_host.py "$ROM"`.
-All 26 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
+All 27 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
 starting with Bridge, whose text already matches. Before adding a register
-binding, replace `do { } while (0)` in macros with braces and try a plain local
-without an initial value. The [sweep](../tools/constraint_sweep.py) found 16
-more units that need no binding at all. Floors flagged 0x77 pass a step at
+binding, replace `do { } while (0)` in macros with braces. Keep captures of
+incoming state even when the bytes match without them. Floors flagged 0x77 pass a step at
 +B4 to the unmatched contact routine 80025ED4.
 
 ### Aurora I · native checkpoint

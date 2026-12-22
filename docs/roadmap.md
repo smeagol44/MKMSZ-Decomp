@@ -77,8 +77,8 @@ The goal is rounded to an instruction. It changes no review rule.
 
 6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md). Take
    Bridge next. Its text already matches, so the work is semantic. Then
-   sweep the 16 units that `tools/constraint_sweep.py` can free of every
-   binding, with a review of the state each one documents.
+   review the four units that `tools/constraint_sweep.py` can free of every
+   binding without touching a capture of incoming state.
 7. **Pointer representation.** Every Fire unit compiles for ILP32 and none
    for LP64, because of the `Controller` and `Actor` layouts. Decide between
    handles and 32-bit guest addresses before porting any stage. Use the
