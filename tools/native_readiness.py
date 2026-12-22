@@ -286,6 +286,7 @@ def record_layouts(root, cc):
 
 
 TYPE_NAME = re.compile(r"(?:\b(?:struct|union|const|volatile)\s+)*([A-Za-z_]\w*)")
+OFFSETOF = re.compile(r"(?:__builtin_offsetof|offsetof)\s*\(\s*(?:(?:struct|union|const|volatile)\s+)*([A-Za-z_]\w*)\s*,")
 
 
 def base_type(qual):
@@ -310,8 +311,21 @@ def record_uses(clang, root, rel, records):
         return None
     tree = json.loads(p.stdout)
     target = str(rel)
-    access, reinterpret = set(), set()
+    access, reinterpret, unresolved = set(), set(), []
     state = {"file": None}
+    texts = {}
+
+    def offsetof_record(node):
+        begin = (node.get("range") or {}).get("begin") or {}
+        loc = begin.get("spellingLoc", begin)
+        path = loc.get("file") or state["file"]
+        if path is None or "offset" not in loc:
+            return None
+        if path not in texts:
+            f = Path(root) / path
+            texts[path] = f.read_text(errors="replace") if f.is_file() else ""
+        m = OFFSETOF.match(texts[path], loc["offset"])
+        return m[1] if m else None
 
     def note(node):
         for key in ("loc", "range"):
@@ -346,8 +360,13 @@ def record_uses(clang, root, rel, records):
                 if r:
                     access.add(r)
             elif kind == "OffsetOfExpr":
-                r = record_of(t)
-                access.add(r) if r else None
+                # Clang's JSON gives only the integer result type, not the queried record.
+                # Read the record from the spelled source; a failure leaves the unit unmeasured.
+                r = offsetof_record(node)
+                if r in records:
+                    access.add(r)
+                else:
+                    unresolved.append("offsetof")
             elif kind == "BinaryOperator" and node.get("opcode") in ("+", "-", "+=", "-=") and t.endswith("*"):
                 r = record_of(t)
                 if r:
@@ -372,7 +391,7 @@ def record_uses(clang, root, rel, records):
             any(c.get("kind") == "CompoundStmt" for c in top.get("inner", ()))
         if own:
             walk(top, True)
-    return dict(access=sorted(access), reinterpret=sorted(reinterpret))
+    return dict(access=sorted(access), reinterpret=sorted(reinterpret), unresolved=len(unresolved))
 
 
 # ---------------------------------------------------------------------------
@@ -882,6 +901,8 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
                 elif first:
                     divergent[bits].add(t["name"])
     uses = {}
+    # Layout evidence needs both the record layouts and Clang's AST of every unit.
+    layout_measured = bool(layout and clang and layout["summary"]["reference"] == "target_clang")
     if layout and clang:
         with ThreadPoolExecutor(jobs) as pool:
             for rel, u in zip(units, pool.map(lambda r: record_uses(clang, root, Path(r), records), units)):
@@ -997,15 +1018,17 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
         for bits in WIDTHS:
             w = data["widths"][str(bits)]
             flags = set(w.get("hazards", {}))
-            if u is None and layout and clang:
+            # Without layout evidence a unit can never count as clean.
+            if not layout_measured or u is None or u.get("unresolved"):
                 flags.add("layout-unmeasured")
-            elif u:
+            if u:
                 if set(u["access"]) & divergent[bits]:
                     flags.add("divergent-layout")
                 if set(u["reinterpret"]):
                     flags.add("reinterpret-cast")
             w["hazard_flags"] = sorted(flags)
     result["layouts"] = layout["summary"] if layout else None
+    result["layout_evidence"] = "measured" if layout_measured else "unavailable"
     result["unit_detail"] = per
     result["inventory"] = {rel: dict(stem=u["stem"], subsystem=u["subsystem"], functions=len(u["functions"]),
                                      bytes=u["bytes"]) for rel, u in units.items()}
@@ -1134,7 +1157,12 @@ FIELDS = ["milestone", "pr", "revision", "method", "compiler", "clang", *COUNTS]
 
 
 def history_row(result):
-    """The tracker ledger row (tracker/records/native-readiness.tsv) for one measurement."""
+    """The tracker ledger row (tracker/records/native-readiness.tsv) for one measurement.
+
+    The clean counts need layout evidence, so a run without it has no ledger row.
+    """
+    if result.get("layout_evidence") != "measured":
+        raise ValueError("layout evidence unavailable: clean counts are not measured, so there is no ledger row")
     lad = result["summary"]["ladder"]
     row = dict(units=result["units"], exact_functions=lad["64"]["source"]["functions"],
                exact_bytes=lad["64"]["source"]["bytes"])
@@ -1192,6 +1220,8 @@ def record(specs, cc, jobs):
 
 def report(result):
     lines = [f"Native readiness {result['method']} · {result['compiler']} · {result['units']} units"]
+    if result.get("layout_evidence") != "measured":
+        lines.append("Layout evidence unavailable: every unit is flagged layout-unmeasured and no unit counts as clean.")
     lad = result["summary"]["ladder"]
     names = [("source", "C units"), ("compile_as_is", "compile, unmodified"),
              ("compile_host", "compile, host profile"), ("compile_host_clean", "  and no hazard or platform flag"),
@@ -1257,7 +1287,11 @@ def main(argv=None):
     out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     print(report(result))
     if args.row:
-        print(json.dumps(history_row(result), sort_keys=True))
+        try:
+            print(json.dumps(history_row(result), sort_keys=True))
+        except ValueError as exc:
+            print(f"no ledger row: {exc}", file=sys.stderr)
+            return 3
     print(out)
     return 0
 

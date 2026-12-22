@@ -20,6 +20,7 @@ def gcc_widths():
 
 HEADER = """typedef struct { void *link; int kind; } Rec;
 typedef char check_rec[sizeof(Rec) == 8 ? 1 : -1];
+typedef struct { int first; int second; } Prim;
 extern int g_data;
 """
 
@@ -34,6 +35,11 @@ UNITS = {
                          "__asm__(\"\" : : \"r\"(r) : \"$17\"); return r; }\n",
     # e includes the asserted pointer-bearing record and reads it.
     "resident/beta/e.c": '#include "rec.h"\nint e_kind(Rec *r) { return r->kind; }\n',
+    # offsetof of a member after a pointer differs at -m64; a primitive-only record does not;
+    # an anonymous record cannot be resolved from the source and stays unmeasured.
+    "resident/beta/l.c": '#include "rec.h"\nunsigned long l_off(void) { return __builtin_offsetof(Rec, kind); }\n',
+    "resident/beta/m.c": '#include "rec.h"\nunsigned long m_off(void) { return __builtin_offsetof(Prim, second); }\n',
+    "resident/beta/n.c": "unsigned long n_off(void) { return __builtin_offsetof(struct { char *p; int q; }, q); }\n",
     # f fails GCC 14's implicit declaration error; g defines what it calls.
     "resident/beta/f.c": "int f_call(void) { return g_def(); }\n",
     "resident/beta/g.c": "int g_def(void) { return 3; }\n",
@@ -50,7 +56,7 @@ UNITS = {
 
 FUNCTIONS = [("a", "a_add"), ("b", "b_mul"), ("c", "c_call"), ("d", "d_reg"), ("e", "e_kind"),
              ("f", "f_call"), ("g", "g_def"), ("h", "h_fn"), ("i", "i_fn"),
-             ("j", "j_ok"), ("j", "j_bad"), ("k", "k_use")]
+             ("j", "j_ok"), ("j", "j_bad"), ("k", "k_use"), ("l", "l_off"), ("m", "m_off"), ("n", "n_off")]
 
 
 def tree():
@@ -215,6 +221,29 @@ class MeasureTests(unittest.TestCase):
         self.assertNotIn("divergent-layout", self.unit("b", 64)["hazard_flags"],
                          "including the header is not a use")
         self.assertEqual(self.result["layouts"]["reference"], "target_clang")
+        self.assertEqual(self.result["layout_evidence"], "measured")
+
+    @unittest.skipUnless(shutil.which("clang"), "needs clang for target layouts")
+    def test_offsetof_reads_the_queried_record(self):
+        self.assertIn("divergent-layout", self.unit("l", 64)["hazard_flags"], "member after a pointer")
+        self.assertNotIn("divergent-layout", self.unit("l", 32)["hazard_flags"])
+        self.assertEqual(self.unit("m", 64)["hazard_flags"], [], "primitive-only control is clean")
+        self.assertIn("layout-unmeasured", self.unit("n", 64)["hazard_flags"], "unresolvable record")
+        self.assertIn("layout-unmeasured", self.unit("n", 32)["hazard_flags"])
+
+    def test_without_layout_evidence_nothing_is_clean(self):
+        result = nr.measure(self.root, "gcc", 2, link=False, lto=False, layouts=False)
+        self.assertEqual(result["layout_evidence"], "unavailable")
+        for bits in ("32", "64"):
+            lad = result["summary"]["ladder"][bits]
+            self.assertEqual(lad["compile_host_clean"]["units"], 0)
+            self.assertEqual(lad["link_closed_clean"]["units"], 0)
+            self.assertEqual(lad["function_link_closed_clean"]["functions"], 0)
+            self.assertGreater(lad["link_closed"]["units"], 0, "plain link counts are still reported")
+        self.assertTrue(all("layout-unmeasured" in d["widths"]["64"]["hazard_flags"]
+                            for d in result["unit_detail"].values()))
+        with self.assertRaises(ValueError):
+            nr.history_row(result)
 
 
 if __name__ == "__main__":
