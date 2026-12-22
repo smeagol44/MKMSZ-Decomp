@@ -11,7 +11,6 @@ field_802F1A74 = 0x802F1A74;
 field_802F1A7C = 0x802F1A7C;
 func_800361E4 = 0x800361E4;
 func_802EF5E4 = 0x802EF5E4;
-func_802EF6DC = 0x802EF6DC;
 /* Task 8B W6 */
 temple_launch_five_effects = 0x802F0918;
 D_802F19DC = 0x802F19DC;

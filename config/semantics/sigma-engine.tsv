@@ -241,9 +241,9 @@ global	8000CCFC	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs t
 global	8000CD3C	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	In-air callback: calls 800469B0 when the player is no more than 0x8200 below.	Purpose inferred from control flow only.
 global	8000CD90	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	Jumps with in-air callback 8000CD3C.	No recognized direct, pointer or table reference.
 global	8000CDC0	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Kind 0x1B entry. Runs the alignment strike. For player action 0x61E jumps with callback 8000CD3C at difficulty 7 or more, or pursues. Ends the action.	Referenced as mid-band list kinds 27.
-global	8000CEA4	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs 80046C94 and ends the action.	Callee unidentified. Referenced as mid-band list kinds 27.
-global	8000CECC	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs 80044CB4 and ends the action.	Callee unidentified. Referenced as mid-band list kinds 27.
-global	8000CEF4	partial	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs 800453C8 and ends the action.	Callee unidentified. Referenced as mid-band list kinds 27.
+global	8000CEA4	established	Enemy decisions	docs/campaigns/omega/15/omega15-shared.md	Runs 80046C94 and ends the action.	Referenced as mid-band list kinds 27.
+global	8000CECC	established	Enemy decisions	docs/campaigns/omega/15/omega15-shared.md	Runs 80044CB4 and ends the action.	Referenced as mid-band list kinds 27.
+global	8000CEF4	established	Enemy decisions	docs/campaigns/omega/15/omega15-shared.md	Runs 800453C8 and ends the action.	Referenced as mid-band list kinds 27.
 global	8000CF1C	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs the kind 0x1C dash 800492DC and ends the action.	Referenced as mid-band list kinds 28; kind 28 process word (8009A73C).
 global	8000CF44	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs the kind 0x1C record 19 strike 80049540 and ends the action.	Referenced as near-band list kinds 28.
 global	8000CF6C	established	Enemy decisions	docs/campaigns/sigma/sigma.md	Runs the kind 0x1C thrown attack 800498A8 and ends the action.	Referenced as mid-band list kinds 28.

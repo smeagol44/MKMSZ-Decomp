@@ -17,7 +17,7 @@ typedef struct {
 
 extern int embedded_image_decode_dispatch(byte *p);
 extern int palette_acquire(byte *, short, short);
-extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
+extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
@@ -154,7 +154,7 @@ void bridge_setup_stage_processes(void)
             D_80111530[i].h = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
-        controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
     }
 
     controller_clone_alloc(0x15, bridge_start_delayed_track);

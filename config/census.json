@@ -1,18 +1,18 @@
 {
   "global": {
     "entries": {
-      "confirmed": 2090,
-      "direct_or_documented": 67,
+      "confirmed": 2107,
+      "direct_or_documented": 50,
       "address": 5,
       "after_return": 70
     },
     "bytes": {
-      "confirmed_root_flow": 566264,
+      "confirmed_root_flow": 592340,
       "startup_alignment": 20,
       "detached_return": 1788,
       "zero_candidate": 1220,
       "weak_flow": 9200,
-      "direct_root_flow": 43304,
+      "direct_root_flow": 17228,
       "detached_duplicate": 16,
       "shared": 380
     },
@@ -31,10 +31,10 @@
       "cross_branch": 2,
       "boundary": 1
     },
-    "strong": 566644,
+    "strong": 592720,
     "direct": 609948,
-    "linked_roots": 2146,
-    "linked_bytes": 598704
+    "linked_roots": 2154,
+    "linked_bytes": 607668
   },
   "overlay_water": {
     "entries": {
@@ -125,13 +125,11 @@
   },
   "overlay_temple": {
     "entries": {
-      "confirmed": 27,
-      "direct_or_documented": 1
+      "confirmed": 28
     },
     "bytes": {
-      "confirmed_root_flow": 18312,
-      "detached_return": 228,
-      "direct_root_flow": 436
+      "confirmed_root_flow": 18748,
+      "detached_return": 228
     },
     "edges": {
       "branch": 240,
@@ -139,7 +137,7 @@
       "jump": 49,
       "call": 286
     },
-    "strong": 18312,
+    "strong": 18748,
     "direct": 18748,
     "linked_roots": 28,
     "linked_bytes": 18748
@@ -171,12 +169,10 @@
   },
   "overlay_earth": {
     "entries": {
-      "confirmed": 46,
-      "direct_or_documented": 3
+      "confirmed": 49
     },
     "bytes": {
-      "confirmed_root_flow": 30316,
-      "direct_root_flow": 3848,
+      "confirmed_root_flow": 34164,
       "detached_return": 368
     },
     "edges": {
@@ -186,10 +182,10 @@
       "jump": 93,
       "jalr": 1
     },
-    "strong": 30316,
+    "strong": 34164,
     "direct": 34164,
-    "linked_roots": 46,
-    "linked_bytes": 30316
+    "linked_roots": 49,
+    "linked_bytes": 34164
   },
   "overlay_fire": {
     "entries": {
@@ -214,18 +210,18 @@
   },
   "total": {
     "entries": {
-      "confirmed": 2341,
-      "direct_or_documented": 76,
+      "confirmed": 2362,
+      "direct_or_documented": 55,
       "address": 5,
       "after_return": 72
     },
     "bytes": {
-      "confirmed_root_flow": 740588,
+      "confirmed_root_flow": 770948,
       "startup_alignment": 20,
       "detached_return": 4748,
       "zero_candidate": 1220,
       "weak_flow": 9796,
-      "direct_root_flow": 55140,
+      "direct_root_flow": 24780,
       "detached_duplicate": 16,
       "shared": 380
     },
@@ -244,13 +240,13 @@
       "cross_branch": 2,
       "boundary": 1
     },
-    "strong": 740968,
+    "strong": 771328,
     "direct": 796108,
-    "linked_roots": 2398,
-    "linked_bytes": 773464,
-    "reviewed_functions": 2338,
-    "reviewed_bytes": 743608,
-    "matching_outside_flow": 4496,
+    "linked_roots": 2409,
+    "linked_bytes": 786276,
+    "reviewed_functions": 2359,
+    "reviewed_bytes": 774072,
+    "matching_outside_flow": 4600,
     "flow_bytes": 805904
   }
 }

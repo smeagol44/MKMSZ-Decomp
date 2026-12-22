@@ -8,7 +8,7 @@ extern int actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[], field_800C2458[];
 extern short field_802F5C2C[], field_802F5C58[];
-extern void func_80035578(void), func_80036964(void), camera_shake_single_tick(void);
+extern void func_80035578(void), rope_run_motion(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
@@ -43,7 +43,7 @@ extern ViewB8 *field_80111FF0, D_80111530[];
     field_80111FF0->field42 -= 0x1356; \
     g_current_controller->args[6] = 0; \
     g_current_controller->args[7] = (u32)D_80111530; \
-    controller_clone_alloc(0x180, func_80036964); \
+    controller_clone_alloc(0x180, rope_run_motion); \
     controller_clone_alloc(0x15, earth_run_later_lift_sequence); \
     controller_exit_current()
 

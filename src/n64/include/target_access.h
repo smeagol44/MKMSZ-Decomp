@@ -16,4 +16,14 @@
 #define TARGET_DELAY_SLOT_AT(type, base, offset) \
     (*(type *)((unsigned)(base) + (unsigned)(offset)))
 
+/* A whole record at a guest address that can be zero. Use it for every
+ * member access that follows an unchecked allocation, so that no access
+ * is an ordinary member of a pointer the source treats as valid. The
+ * accesses keep the scheduling of member accesses and are not volatile:
+ * the linked words, not the language, show that each one is issued.
+ * Each use needs a probe that lists the instructions reached from a zero
+ * base. A host must supply guest memory here or stop.
+ * See docs/campaigns/omega/15/omega15.md. */
+#define TARGET_RECORD(type, base) ((type *)(unsigned)(base))
+
 #endif

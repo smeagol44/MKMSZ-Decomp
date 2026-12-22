@@ -20,14 +20,14 @@ global	80028F3C	player_process	+6E6	+6E4	2	load	3
 global	80028F3C	player_process	+6F4	+6F6	2	load	4
 global	80028F3C	player_process	+6F6	+6F4	2	load	2
 global	8002B574	player_directional_jump_tick	+30	+32	2	load	1
-global	8002BADC	-	+9	+8	1	load	3
-global	8002BADC	-	+B	+A	1	load	2
-global	8002BADC	-	+F	+E	1	load	1
+global	8002BADC	strike_test_volumes	+9	+8	1	load	3
+global	8002BADC	strike_test_volumes	+B	+A	1	load	2
+global	8002BADC	strike_test_volumes	+F	+E	1	load	1
 global	8002ECF4	player_create_controller	+30	+32	2	load	1
 global	8002EE60	func_8002EE60	+30	+32	2	load	1
 global	8002F264	func_8002F264	+30	+32	2	store	1
 global	8002FE20	fighter_set_start_x	+2C	+2E	2	store	1
-global	800304C0	-	+2	+0	2	load	1
+global	800304C0	animation_advance	+2	+0	2	load	1
 global	800311C4	func_800311C4	+30	+32	2	load	1
 global	800311C4	func_800311C4	+30	+32	2	store	1
 global	80031394	actor_align_animation_helper	+2C	+2E	2	load	2
@@ -69,7 +69,7 @@ global	80054880	func_80054880	+30	+32	2	load	1
 global	80054A08	func_80054A08	+2C	+2E	2	store	1
 global	80054A08	func_80054A08	+30	+32	2	load	2
 global	80054A08	func_80054A08	+30	+32	2	store	1
-global	8005F6D0	-	+6F6	+6F4	2	load	1
+global	8005F6D0	func_8005F6D0	+6F6	+6F4	2	load	1
 global	80060E68	model_run_xz_quads	+707	+704	1	load	2
 global	80060E68	model_run_xz_quads	+70B	+708	1	load	2
 global	80060E68	model_run_xz_quads	+70F	+70C	1	load	2
