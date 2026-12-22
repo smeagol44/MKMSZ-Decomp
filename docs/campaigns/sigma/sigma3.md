@@ -1,7 +1,7 @@
 # Operation Sigma III · Fire, the reference overlay
 
-Every function and every nontrivial data object of the Fire overlay now has
-matching C, a reviewed contract and a descriptive name. The campaign then ran
+Every function of the Fire overlay now has matching C, a reviewed contract
+and a descriptive name. The data its code reads is named too. The campaign then ran
 that C, unmodified, on a 32-bit host against the ROM's own machine code. This
 report gives the findings, their limits and a procedure for the other seven
 stage overlays.
@@ -120,8 +120,8 @@ stage_start_fire (800108FC)
   award bits set it opens object 588 and block 22 by 640. The last step
   returns to −636, not to −640.
 * **Flame jets.** Nine trigger groups name one to three jets. The number
-  selects a step table. Two emitters serve three jets, because no stock step
-  burns all three.
+  selects a step table. Two emitters serve the three jets. That is enough,
+  since no stock step burns all three.
 * **Hot floor.** Ten strips take one health every eighth pass. A comparison
   with bit 14 of the player's flags exempts the player in that state.
 * **Backdrop.** Event 0 hides the layer sprites and skips the gradient
@@ -169,7 +169,7 @@ compiler. It is **not** ready for x86-64 or for a real native game.
 | 64-bit pointers | All 20 units compile at `-m32` and none at `-m64`. The first failure is the `Controller` and `Actor` size checks. | A decision for the whole engine: handles or 32-bit guest pointers. Not a Fire task. |
 | Pointers in integer words | `arg0`, `records` and `args` carry pointers, integers and entries. | A typed launch record per process class. The catalog and ledger list what each takes. |
 | Big-endian data | Overlay `.data` and scene files are raw words and halfwords. | A decoder per table. The widths recorded here can check it. |
-| Random draws in argument lists | Nine sites in five units, one of them in Fire's trigger events. | Evaluate into locals. Then no compiler choice matters. |
+| Random draws in argument lists | Nine sites in five units: one in Fire's trigger events, two in the burst helper it calls, six elsewhere. | Evaluate into locals. Then no compiler choice matters. |
 | Locals without a value | Burst phase in both jet scans, first floor step, sound message bytes. | Choose zero and document it. The host comparison uses zero on both sides. |
 | Unchecked allocation results | `TARGET_AT` and delay-slot stores after a failed clone. | Define a policy for a full pool. |
 | Cooperative waits | Every process assumes it is not interrupted between waits. | Any scheduler with the same dispatch order. |
