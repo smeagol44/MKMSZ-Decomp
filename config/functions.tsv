@@ -840,7 +840,6 @@ start	end	unit	name	status	compiler	scope
 8000FF28	800108FC	stage_start	func_8000FF28	match	gcc	global
 800108FC	80011070	stage_start	stage_start_fire	match	gcc	global
 8005DF48	8005E1FC	debris_processes	func_8005DF48	match	gcc	global
-8005E1FC	8005E530	debris_processes	func_8005E1FC	match	gcc	global
 8005E530	8005E7F4	debris_processes	func_8005E530	match	gcc	global
 8005E7F4	8005EAD4	debris_processes	func_8005E7F4	match	gcc	global
 8004B1D0	8004B524	effect_processes	special_air_ice_shot	match	gcc	global
@@ -2255,6 +2254,7 @@ start	end	unit	name	status	compiler	scope
 8008C260	8008C678	io_8008C260	pad_transfer_file	match	gcc	global
 80059D6C	80059FF0	ice_clone_contact	func_80059D6C	match	gcc	global
 802EDCE0	802EE210	fire_platforms	fire_run_switch_platforms	match	gcc	overlay_fire
+8005E1FC	8005E530	debris_processes	func_8005E1FC	match	gcc	global
 800304C0	80030E98	animation_interpreter	animation_advance	match	gcc	global
 8002BADC	8002E00C	strike_volumes	strike_test_volumes	match	gcc	global
 80036964	80037848	rope_motion	rope_run_motion	match	gcc	global
