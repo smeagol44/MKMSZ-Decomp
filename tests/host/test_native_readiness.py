@@ -109,6 +109,15 @@ class TransformTests(unittest.TestCase):
         self.assertEqual(nr.classify_ref("sqrtf", {}, set(), {}), "host-runtime")
         self.assertEqual(nr.classify_ref("sinf", {}, set(), {"sinf": dict(kind="target-code")}), "target-code")
 
+    def test_successive_diagnostic_arrays(self):
+        self.assertEqual(nr.diagnostics(""), [])
+        self.assertEqual(nr.diagnostics("[]\n[]\n"), [], "GCC 14 prints one array per context")
+        two = nr.diagnostics('[]\n[{"kind": "error", "message": "invalid register name"}]\n')
+        self.assertEqual([e["kind"] for e in two], ["error"])
+        for bad in ("cc1: internal compiler error", "[]\ntrailing text", '{"kind": "error"}', "[1]"):
+            with self.assertRaises(RuntimeError, msg=bad):
+                nr.diagnostics(bad)
+
     def test_base_type(self):
         self.assertEqual(nr.base_type("const struct Actor *"), "Actor")
         self.assertEqual(nr.base_type("volatile Controller"), "Controller")
@@ -209,10 +218,14 @@ class MeasureTests(unittest.TestCase):
             self.assertLessEqual(lad[bits]["linked"]["units"], lad[bits]["link_closed"]["units"])
             self.assertLessEqual(lad[bits]["link_closed"]["units"], lad[bits]["compile_host"]["units"])
             self.assertEqual(lad[bits]["behavior_verified"]["units"], 0, "no fixtures in this tree")
-        row = nr.history_row(self.result)
-        self.assertEqual(set(row), set(nr.COUNTS))
         import tracker_data
         self.assertEqual(tuple(nr.COUNTS), tracker_data.NATIVE_COUNTS, "tracker and tool agree on the ledger")
+        if self.result["layout_evidence"] == "measured":
+            self.assertEqual(set(nr.history_row(self.result)), set(nr.COUNTS))
+        else:
+            # Without Clang the clean counts are unmeasured, so the tool refuses a ledger row.
+            with self.assertRaises(ValueError):
+                nr.history_row(self.result)
 
     @unittest.skipUnless(shutil.which("clang"), "needs clang for target layouts")
     def test_layout_hazard_only_where_the_record_is_used(self):

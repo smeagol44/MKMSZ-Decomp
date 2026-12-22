@@ -231,6 +231,28 @@ def mirror(root, dest):
 # Compilation
 
 
+def diagnostics(stderr):
+    """Entries of GCC's -fdiagnostics-format=json output.
+
+    GCC 13 writes one array. GCC 14 writes one array per diagnostic context, so a
+    clean compile can print "[]\n[]\n". Accept successive arrays separated by
+    whitespace and nothing else: any other output fails closed.
+    """
+    decoder, entries, i, n = json.JSONDecoder(), [], 0, len(stderr)
+    while True:
+        while i < n and stderr[i].isspace():
+            i += 1
+        if i == n:
+            return entries
+        try:
+            value, i = decoder.raw_decode(stderr, i)
+        except ValueError as e:
+            raise RuntimeError(f"unsupported compiler diagnostics: {stderr[:400]}") from e
+        if not isinstance(value, list) or not all(isinstance(x, dict) for x in value):
+            raise RuntimeError(f"unsupported compiler diagnostics: {stderr[:400]}")
+        entries.extend(value)
+
+
 def compile_unit(cc, bits, tree, rel, obj, strict, extra=()):
     """Compile tree/rel to obj. Returns (ok, error categories, hazard sites)."""
     obj.parent.mkdir(parents=True, exist_ok=True)
@@ -239,7 +261,7 @@ def compile_unit(cc, bits, tree, rel, obj, strict, extra=()):
     p = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, LC_ALL="C"))
     errors, hazards = set(), Counter()
     seen = set()
-    for entry in (json.loads(p.stderr) if p.stderr.strip() else []):
+    for entry in diagnostics(p.stderr):
         kind = entry["kind"]
         option = entry.get("option", "").replace("-Werror=", "-W")
         loc = (entry.get("locations") or [{}])[0].get("caret", {})
