@@ -834,7 +834,8 @@ def frontier_sizes(root, canon):
 
 def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True, compat_keys=None, compat_groups=None):
     """compat_keys: optional platform keys a host layer implements (Delta X); adds a "compat" scenario.
-    compat_groups: optional {name: keys} of further services, each measured on top of the layer."""
+    compat_groups: optional {name: keys} of further services, each measured on top of the layer, or a
+    function of the width's platform_left giving that mapping (Delta XI: one measurement, not two)."""
     root = Path(root).resolve()
     jobs = jobs or os.cpu_count() or 2
     units = nr.inventory(root)
@@ -880,22 +881,26 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True, compat
             wres = {}
             # Host profile v1, as Delta VIII measures it.
             def v1(rel):
+                # Delta XI: the symbol table and the relaxed retry are read in the worker,
+                # not one unit at a time afterwards. Same objects, same order of results.
                 obj = work / f"h1_{bits}" / (Path(rel).stem + ".o")
                 ok, errs, _ = nr.compile_unit(cc, bits, tree1, rel, obj, strict)
-                return rel, ok, errs, obj
+                if ok:
+                    return rel, ok, errs, nr.symbols(obj), False
+                if errs == ["c-strictness"]:
+                    o = work / f"rx_{bits}" / (Path(rel).stem + ".o")
+                    if nr.compile_unit(cc, bits, tree1, rel, o, relaxed)[0]:
+                        return rel, ok, errs, nr.symbols(o), True
+                return rel, ok, errs, None, False
             with ThreadPoolExecutor(jobs) as pool:
                 first = list(pool.map(v1, units))
             objects1, pending1, failed1 = {}, set(), {}
-            for rel, ok, errs, obj in first:
+            for rel, ok, errs, syms, relaxed_ok in first:
                 if ok:
-                    objects1[rel] = nr.symbols(obj)
-                elif errs == ["c-strictness"]:
-                    o = work / f"rx_{bits}" / (Path(rel).stem + ".o")
-                    if nr.compile_unit(cc, bits, tree1, rel, o, relaxed)[0]:
-                        objects1[rel] = nr.symbols(o)
-                        pending1.add(rel)
-                        continue
-                    failed1[rel] = errs
+                    objects1[rel] = syms
+                elif relaxed_ok:
+                    objects1[rel] = syms
+                    pending1.add(rel)
                 else:
                     failed1[rel] = errs
             definer = {}
@@ -996,8 +1001,9 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True, compat
             lib = nr.libgcc(cc, bits)[0]
             if link and objs2:
                 undefined, defined = set(), set()
-                for o in objs2:
-                    d, u = nr.symbols(o)
+                with ThreadPoolExecutor(jobs) as pool:
+                    tables = list(pool.map(nr.symbols, objs2))
+                for d, u in tables:
                     defined |= d
                     undefined |= u
                 alias_bind = {a: t for a, t in aliases.items() if a in undefined and t in defined and a not in defined}
@@ -1017,14 +1023,16 @@ def measure(root=Path("."), cc="gcc", jobs=None, layouts=True, link=True, compat
 
             if compat_keys is not None:
                 keys = set(compat_keys)
+                platform_left = sorted({k for h in hard2.values() for c, k in h if c in (PLATFORM, RUNTIME)} - keys)
+                groups = compat_groups(platform_left) if callable(compat_groups) else (compat_groups or {})
                 wres["compat"] = dict(
                     keys=len(keys), **tally(closed_nodes(hard2, deps2, (), keys), exact2),
                     with_reverse=tally(closed_nodes(hard2, deps2, (), keys | core_keys), exact2),
                     core_platform_left=sorted(set(core2["needs"].get(PLATFORM, [])) - keys),
                     core_runtime_left=sorted(set(core2["needs"].get(RUNTIME, [])) - keys),
-                    platform_left=sorted({k for h in hard2.values() for c, k in h if c in (PLATFORM, RUNTIME)} - keys),
+                    platform_left=platform_left,
                     groups={g: tally(closed_nodes(hard2, deps2, (), keys | set(more)), exact2)
-                            for g, more in (compat_groups or {}).items()})
+                            for g, more in groups.items()})
             wres.update(
                 compile=dict(v1=len(objects1) - len(pending1), v1_pending=sorted(pending1),
                              v2=len(graphs["2"]), failed_v2=sorted(failed2),

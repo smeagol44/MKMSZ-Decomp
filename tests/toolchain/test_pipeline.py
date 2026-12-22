@@ -1,5 +1,6 @@
 """Synthetic and digest-only checks. No game images required."""
 import hashlib
+import os
 import struct
 import tempfile
 import unittest
@@ -46,7 +47,8 @@ class ToolchainTest(unittest.TestCase):
     def test_c_relocations(self):
         expected = dict(reversed(line.split()) for line in Path("config/matches.sha256").read_text().splitlines())
         actual = {}
-        for r, data in compile_all():
+        # Delta XI: the same compile and link of every match, on every core.
+        for r, data in compile_all(jobs=os.cpu_count() or 2):
             key = r["scope"]+"/"+r["name"]
             if r["status"] == "match":
                 self.assertEqual(len(data), int(r["end"], 16)-int(r["start"], 16), key)

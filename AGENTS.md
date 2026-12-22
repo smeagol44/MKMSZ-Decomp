@@ -9,6 +9,7 @@ multi-scope and include layout under `src/n64/`. Keep path moves separate
 from grouping. Preserve profiles and digests, verify every peer and check
 host tools, evidence links and fixtures. Run `python3 tools/source_tree.py`.
 Use [the build checks](docs/targets.md) with a retained baseline for source changes.
+[CI](docs/engineering/ci.md) reuses a report only for identical non-Markdown inputs.
 
 Use [domain probes](tools/traces/README.md), the corresponding test package
 and the [campaign archive](docs/README.md#campaign-archive). Keep original

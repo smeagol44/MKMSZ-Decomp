@@ -254,6 +254,12 @@ def nm(obj, underscore):
     return defined, undefined
 
 
+def symbol_tables(objs, underscore):
+    """nm() of each object, in order, read in parallel (Delta XI)."""
+    with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+        return list(pool.map(lambda o: nm(o, underscore), objs))
+
+
 # Compiler runtime of the host ABI: MSVC's 64-bit division and floating point marker, ARM EABI helpers.
 HOST_HELPERS = {"_aulldiv", "_aullrem", "_alldiv", "_allrem", "_allmul", "_allshl", "_allshr", "_aullshr",
                 "_fltused", "memcpy", "memset", "memmove", "memcmp"}
@@ -317,14 +323,12 @@ def link_abi(abi, cc, objs, canon, aliases, work, compat=None, tag=""):
     the placeholders of the platform keys it implements, through each label the code uses."""
     services, extra = compat or ({}, [])
     defined, undefined = set(), set()
-    for o in extra:
-        d, u = nm(o, abi.underscore)
+    for d, u in symbol_tables(extra, abi.underscore):
         defined |= d
         undefined |= u
     provided_by_compat = set(defined)
     produced_refs = set()
-    for o in objs:
-        d, u = nm(o, abi.underscore)
+    for d, u in symbol_tables(objs, abi.underscore):
         defined |= d
         undefined |= u
         produced_refs |= u
@@ -356,9 +360,10 @@ def link_abi(abi, cc, objs, canon, aliases, work, compat=None, tag=""):
         by_class["alias"] = len(bind_alias)
         bind_alias = {}
         uses = defaultdict(set)
-        for o in objs:
-            for sym, k in wasm_kinds(o).items():
-                uses[sym].add(k)
+        with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+            for kinds_of in pool.map(wasm_kinds, objs):
+                for sym, k in kinds_of.items():
+                    uses[sym].add(k)
         kinds = {sym: ("FUNCTION" if "FUNCTION" in k else "DATA") for sym, k in uses.items()}
         mixed = sorted(sym for sym, k in uses.items() if len(k) > 1)
     src = work / f"placeholders-{abi.name}{tag}.c"

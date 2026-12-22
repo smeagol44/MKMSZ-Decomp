@@ -10,6 +10,7 @@ Read historical results against their tested revision.
 |---|---|
 | What counts as matching? | [Reconstruction](engineering/reconstruction.md), [engineering review](engineering.md), [trial procedure](engineering/unit-trials.md) |
 | Why must a file compile alone? | [IDO storage](engineering/ido-bss.md), [register constraints](register-constraints.md), [held boundaries](research/held-boundaries.md) |
+| What does CI check, and when? | [CI reference](engineering/ci.md) |
 | How is evidence recorded? | [Semantic review](semantics.md), [tracker contract](tracker.md), [milestones](progress-history.tsv) |
 | What do we know about other engines? | [Source register](research/sources.md), [Midway](research/midway.md), [archives](research/midway-archive.md), [contracts](research/midway-contracts.md), [ports](research/ports.md) |
 | Where are runtime results? | [Runtime notes](research/runtime.md), [probe catalog](../tools/traces/README.md), [PS1 research](../ps1/README.md) |
@@ -29,6 +30,6 @@ works. Run commands from the repository root unless a report says otherwise.
 | Aurora | [I, first native foundations](campaigns/aurora/aurora1.md) · [II, first native execution](campaigns/aurora/aurora2.md) · [III, interacting fighters](campaigns/aurora/aurora3.md) · [Build and test](../native/README.md) |
 | Atlas | [Source organization and verification](campaigns/atlas/atlas1.md) |
 | Sigma | [Enemy decisions](campaigns/sigma/sigma.md) · [II, character systems](campaigns/sigma/sigma2.md) · [Character catalog](campaigns/sigma/sigma2-catalog.md) · [III, Fire reference overlay](campaigns/sigma/sigma3.md) · [Fire catalog](campaigns/sigma/sigma3-fire-catalog.md) |
-| Delta | [Dispatch](campaigns/delta/delta-dispatch.md) · [II](campaigns/delta/delta2.md) · [III](campaigns/delta/delta3.md) · [IV](campaigns/delta/delta4.md) · [V](campaigns/delta/delta5.md) · [VI](campaigns/delta/delta6.md) · [VII](campaigns/delta/delta7.md) · [VIII](campaigns/delta/delta8.md) · [IX](campaigns/delta/delta9.md) · [X](campaigns/delta/delta10.md) |
+| Delta | [Dispatch](campaigns/delta/delta-dispatch.md) · [II](campaigns/delta/delta2.md) · [III](campaigns/delta/delta3.md) · [IV](campaigns/delta/delta4.md) · [V](campaigns/delta/delta5.md) · [VI](campaigns/delta/delta6.md) · [VII](campaigns/delta/delta7.md) · [VIII](campaigns/delta/delta8.md) · [IX](campaigns/delta/delta9.md) · [X](campaigns/delta/delta10.md) · [XI, CI acceleration](campaigns/delta/delta11.md) |
 | Prism | [PS1 foundations](campaigns/prism/prism1.md) · [Time and motion](campaigns/prism/prism2.md) · [Runtime procedure](campaigns/prism/prism2-runtime.md) · [Shared engine and platform seams](campaigns/prism/prism3.md) |
 | Earlier work | [Numbered tasks](campaigns/tasks/) · [Task 8B](campaigns/tasks/task8b/README.md) · [Task 13](campaigns/tasks/task13.md) |

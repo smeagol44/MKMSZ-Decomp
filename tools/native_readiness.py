@@ -957,25 +957,33 @@ def measure(root=Path("."), cc="gcc", jobs=None, link=True, lto=True, layouts=Tr
                 asis = compile_unit(cc, bits, root, rel, work / f"asis{bits}" / (Path(rel).stem + ".o"), strict)
                 obj = work / f"host{bits}" / (Path(rel).stem + ".o")
                 host = compile_unit(cc, bits, tree, rel, obj, strict)
-                return rel, asis, host, obj
+                # Delta XI: symbol tables and the relaxed retry below are read in the
+                # worker. The objects and the insertion order of `objects` are unchanged.
+                syms = symbols(obj) if host[0] else None
+                retry = None
+                if not host[0] and host[1] == ["c-strictness"]:
+                    o = work / f"relaxed{bits}" / (Path(rel).stem + ".o")
+                    retry = symbols(o) if compile_unit(cc, bits, tree, rel, o, relaxed)[0] else None
+                return rel, asis, host, syms, retry
             with ThreadPoolExecutor(jobs) as pool:
                 compiled = list(pool.map(both, units))
             objects, uncompiled, pending = {}, set(), set()
-            for rel, asis, host, obj in compiled:
+            retried = {}
+            for rel, asis, host, syms, retry in compiled:
                 w = per[rel]["widths"].setdefault(str(bits), {})
                 w["compile_as_is"], w["as_is_errors"] = asis[0], asis[1]
                 w["compile_host"], w["host_errors"], w["hazards"] = host
                 if host[0]:
-                    objects[rel] = symbols(obj)
+                    objects[rel] = syms
+                retried[rel] = retry
             # A unit that fails only GCC 14's default C99 errors still yields an object
             # without them. It joins the graph as a provider, blocked until it compiles.
             for rel in units:
                 if rel in objects:
                     continue
                 if per[rel]["widths"][str(bits)]["host_errors"] == ["c-strictness"]:
-                    obj = work / f"relaxed{bits}" / (Path(rel).stem + ".o")
-                    if compile_unit(cc, bits, tree, rel, obj, relaxed)[0]:
-                        objects[rel] = symbols(obj)
+                    if retried[rel] is not None:
+                        objects[rel] = retried[rel]
                         pending.add(rel)
                         continue
                 uncompiled |= set(units[rel]["functions"])

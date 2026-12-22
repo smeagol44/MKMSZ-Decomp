@@ -19,6 +19,7 @@ can be compiled. Production sources are never modified. See docs/campaigns/delta
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -272,9 +273,13 @@ def probe(root, cc1=None, cc="gcc", clang_target=None, abis=None):
             if clang_target:
                 row["target_clang"] = measure(comm(run_clang_target(clang_target, tmp, host_text)),
                                               wanted, aggregates)
-                for abi, argv in (abis or {}).items():
-                    row[abi] = measure(comm(run_clang_target(clang_target, tmp, host_text, argv)),
-                                       wanted, aggregates)
+                # Delta XI: the ABIs are independent probes of one text; run them together.
+                if abis:
+                    with ThreadPoolExecutor(min(len(abis), os.cpu_count() or 2)) as pool:
+                        outs = list(pool.map(lambda argv: run_clang_target(clang_target, tmp, host_text, argv),
+                                             abis.values()))
+                    for abi, asm in zip(abis, outs):
+                        row[abi] = measure(comm(asm), wanted, aggregates)
             for n in wanted:
                 key = n if n not in results else f"{n}@{origin}"
                 results[key] = dict(file=origin, name=n, kind=aggregates[n]["kind"],
