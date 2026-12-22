@@ -71,6 +71,10 @@ the 18 (3,228 B). The ranked recommendations, for the owner's decision:
    symbol, the five narrow returns first.
 5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
 
+After Omega XV the core needs no more game code. With the same platform layer
+and runtime helpers 2,246 functions close, against 1,327 above. The platform
+layer is now the limit: without it the count stays at 835.
+
 ### After the first shell
 
 Use the Aurora I beacon for physical input latency, then test locomotion

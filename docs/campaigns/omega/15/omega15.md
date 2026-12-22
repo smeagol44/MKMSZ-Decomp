@@ -65,7 +65,7 @@ because it is what the game does.
 
 | Function | With no free actor or controller |
 | --- | --- |
-| 800304C0, command 11 | Binds a frame and places a helper at address zero, then publishes zero in +714 and inserts it |
+| 800304C0, command 11 | Fills the helper at address zero, publishes zero in +714 and inserts it |
 | 800304C0, command 16 | Publishes zero in +650, then binds the companion there. The result is still 0x4001 |
 | 80036964 | Inserts zero **before** its first field write. A protected page faults inside `actor_list_insert` |
 | 80047E10 | Writes the child's parent and offset at 0x680 to 0x68B, then reads its partner from address 4 if +648 is zero |
@@ -99,36 +99,56 @@ inventory](../../../register-constraints.md).
 
 ## Remaining blockers
 
-58,000 bytes stay in assembly. None of the recovered functions depends on
-the seven any more. The gaps with the most value:
+58,000 bytes are not yet C: 37,836 of unresolved game and audio code, 19,820
+of SDK and 344 of context routines. No recovered function waits on the seven
+any more. The gaps with the most value:
 
 | Function | Bytes | State |
 | --- | ---: | --- |
 | 80025ED4, floor contact | 3,228 | Exact length, 81 words differ. Needs the debug profile |
-| 8004BD28, full-mana special | see gap audit | No draft |
+| 8004BD28, full-mana special | 3,064 | No draft |
 | 80073588 | 1,892 | A shift by a value that can exceed the word |
 | Prison 802F0754 | 1,484 | Unchecked actor. The record rule should apply |
-| 8006BE3C | 648 | Four bytes long, needs captures of s1, s4 and s6 |
-| 80080ADC, 80082B7C, 80083694, 80084C44 | 2,000 and more | Audio parameters, see the [handoff](../../../omega-handoff.md) |
-| Water 802EFD78, Wind 802EFB68 | see gap audit | Clone and division reviews |
+| 8006BE3C | 648 | [Near miss](../../../../experiments/omega15/global_8006BE3C.c), four bytes long. Needs captures of s1, s4 and s6 |
+| 80080ADC, 80082B7C, 80083694, 80084C44 | 2,764 | Audio parameters, see the [handoff](../../../omega-handoff.md) |
+| Water 802EFD78, Wind 802EFB68 | 3,340 and 820 | Clone and division reviews |
 
 ## What this means for a native build
 
-DEPCORE
+The seven are gone from the dependency core. `tools/dependency_core.py` gives,
+at both pointer widths:
+
+| Measure | Delta IX | Now |
+| --- | ---: | ---: |
+| Game functions the core still needs | 7 | **0** |
+| Functions in the core | 110 | 193 |
+| Platform routines the core needs | 37 | 37 |
+| Functions that close once the platform and runtime are supplied | 1,327 | **2,246** |
+| Their bytes | 327,136 | 718,460 |
+| Unrecovered game functions that any C still reaches | 30 | 9 |
+
+The core grew because the new C is part of it. What closes with nothing
+supplied is still 835, so none of this runs until the platform layer exists.
+Closing means that every reference has a body. It is not a behavior test.
 
 * **Matching C is not portable C.** `TARGET_RECORD` casts to a 32-bit
   address. A host has two honest choices for a zero result: supply a guest
   low page, or stop. Skipping the access changes the game.
 * **The strike core can replace a stand-in.** The Temple encounter runs a
   flat specialization of 8002BADC. The stock function now exists as C with
-  the same callees. This campaign changed one line of
+  the same callees. This campaign changed one rule in
   [project.py](../../../../native/player/project.py) for the new name and
   left the stand-in alone.
-* **`animation_advance` has one overlay-free dispatch** of 27 commands and
-  nine callbacks. A host needs `actor_alloc` and the four `transform_*`
-  routines for it, all recovered.
+* **`animation_advance` handles commands 1 to 16 itself.** Command 6
+  calls through the callback table at 8009F95C. A host needs
+  `actor_alloc` and the four `transform_*` routines for it, all recovered.
 * **80056A8C stays a stage boundary.** A host must decide per stage what the
   two addresses mean.
+* **Five objects now have two views.** 80111DD0, 802C1758, 802E71E8 and
+  802E7278 are arrays in the strike core and records in `encounter_boxes.h`.
+  Earth 802F5520 is signed in one unit and unsigned in another. The forms
+  tried to unify them changed the instructions, so both stay. A host needs
+  one definition for each.
 
 ## Verification
 
