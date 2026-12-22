@@ -69,14 +69,17 @@ and, for target layouts, Clang. No ROM, pinned toolchain or private media:
 
 ```sh
 make native-readiness                     # build/native-readiness.json, about two minutes
-python3 tools/native_readiness.py --no-layouts      # without Clang
+python3 tools/native_readiness.py --no-layouts      # compile and link levels only
 python3 tools/native_readiness.py --at "Aurora I:168:57b89dc252e115962ccd752a5d8e11b18d11aa28"
 python3 tools/layout_probe.py --no-target --clang-target   # o32 reference without cc1
 PYTHONPATH=tools python3 -m unittest tests.host.test_native_readiness -v
 ```
 
-`--at` measures a merged tree in a temporary worktree with that tree's own
-fixture lists and writes its row to the
+Without Clang or with `--no-layouts` the layout evidence is unavailable:
+every unit is flagged `layout-unmeasured`, every clean count is zero, and
+neither `--row` nor `--at` writes a ledger row. Compile and link counts are
+still reported. `--at` measures a merged tree in a temporary worktree with
+that tree's own fixture lists and writes its row to the
 [ledger](../../../tracker/records/native-readiness.tsv).
 
 ## Baseline
@@ -129,7 +132,11 @@ Flags are never folded into a level.
 * **Differing layout:** the unit's own function bodies access a member, index
   or copy, take `sizeof` of, or do pointer arithmetic over a record whose host
   size or member offsets differ from the Clang o32 target. Clang's AST of the
-  unmodified unit decides this. Including a header is not a use.
+  unmodified unit decides this. Including a header is not a use. Clang's JSON
+  omits the record an `offsetof` queries, so the tool reads it from the
+  spelled source; an `offsetof` it cannot resolve marks the unit
+  `layout-unmeasured`, which keeps it out of every clean count. Production
+  source has no `offsetof` today, and every unit's layout use was resolved.
   Alignment-only differences (`Controller` and `Corner` at -m32) are listed
   but not flagged.
 * **Reinterpretation:** a cast to a pointer to a record from an integer or a
@@ -426,7 +433,7 @@ assets, RT64, PS1 work, a project license or GPL dependency (owner decision).
 | `make portability-audit` (GCC 13.3) | 114 / 946 objects rejected | not affected |
 | `tools/native_readiness.py` | — | full run, links pass at both widths; §1–5 |
 | `native_readiness.py --at` for four milestones | — | ledger rows above |
-| `tests.host.test_native_readiness` | — | 12 passed; `test_portability_audit`, `test_delta6`, `test_delta7`, `test_object_audit` pass (2 skipped without cc1) |
+| `tests.host.test_native_readiness` | — | 14 passed; `test_portability_audit`, `test_delta6`, `test_delta7`, `test_object_audit` pass (2 skipped without cc1) |
 | Delta VI, Delta VII and Aurora I component fixtures | pass at their receipts | `delta6.py`: 11 of 11 configurations, 8 of 8 mutants, 10 of 10 misuse cases; `delta7.py`: 17 / 29 at 64 bits and 18 / 31 at 32 bits, 7 of 7 oracle mutants; `native/tests/components.py` with GCC and Clang: all 12 fixtures pass, audio mutants caught |
 | Tracker validation, tests and static preview | pass | `tracker_data.py --check`, 19 tracker tests and the preview build pass; the Chrome smoke test runs in the tracker workflow |
 | `progress_dashboard.py --check` | pass | pass, no metric change |
@@ -441,7 +448,9 @@ assets, RT64, PS1 work, a project license or GPL dependency (owner decision).
   calls, are invisible to the graph. Such callees can be missing at run time.
 * The what-if gains for unrecovered code assume each recovered function brings
   no new missing reference.
-* Layout use is read from Clang's AST of the unmodified unit. Accesses inside
+* Layout use is read from Clang's AST of the unmodified unit. A use the AST
+  does not express, such as a hand-computed byte offset into a record, is
+  invisible except through the pointer-width and alignment flags. Accesses inside
   macros from other headers count where they expand. Byte order is a hazard
   only where the flags detect reinterpretation or alignment casts; other
   reads of big-endian data are not detected.
