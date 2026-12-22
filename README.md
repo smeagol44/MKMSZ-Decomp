@@ -45,7 +45,9 @@ timing demo. The CMake build needs no game media or matching toolchain.
 Press F1 for metrics, F2 to change the presentation
 cap and F3 to switch interpolation. [Delta VIII](docs/campaigns/delta/delta8.md)
 measures how much of the recovered C compiles, links and is verified on a
-host, and proposes the next native steps.
+host, and proposes the next native steps. [Delta IX](docs/campaigns/delta/delta9.md)
+breaks its dependency core down into the game code still to recover and the
+platform work a host can do now.
 
 ## Build
 

@@ -153,6 +153,21 @@ class TrackerTests(unittest.TestCase):
             with patch.object(tracker, "rows", side_effect=edited):
                 self.assertIsNone(tracker.optional("broken native readiness", tracker.native_readiness), field)
 
+    def test_dependency_core_history_is_validated(self):
+        rows = tracker.dependency_core()
+        self.assertTrue(rows and all(r["closed_v2_64"] <= r["closed_ceiling_64"] <= r["closed_all_64"] for r in rows))
+        self.assertTrue(all(r["function_core_functions"] <= r["unit_core_functions"] for r in rows))
+        original = tracker.rows
+        for field, value in (("pr", "0"), ("method", "delta 9"), ("closed_ceiling_64", "99999"),
+                             ("revision", "3c0c3a9"), ("full_link_64", "2"), ("unit_core_distinct", "999")):
+            def edited(path, field=field, value=value):
+                result = original(path)
+                if Path(path) == tracker.DEPENDENCY:
+                    result[0] = dict(result[0], **{field: value})
+                return result
+            with patch.object(tracker, "rows", side_effect=edited):
+                self.assertIsNone(tracker.optional("broken dependency core", tracker.dependency_core), field)
+
     def test_public_metadata_is_limited_to_this_revision(self):
         expected = self.data["sha"]
         runs = [{"head_sha": expected, "id": 7, "conclusion": "success", "actor": "private"},

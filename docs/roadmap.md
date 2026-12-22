@@ -9,7 +9,7 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
@@ -48,6 +48,28 @@ identified by the Delta VIII profile. For a merged-tree ladder change
 follow [tracker guidance](tracker.md). The proposed command is
 `python3 tools/native_readiness.py --at` when a campaign changes what
 compiles, links or is verified.
+
+### Dependency core after Delta IX
+
+[Delta IX](campaigns/delta/delta9.md) measures the core per function: 110
+functions that need 7 game functions and 37 platform routines. Of Delta VIII's
+62 core needs, 18 are game code still to recover; the rest are platform
+routines (five of them libultra and libc routines the manifests did not name),
+a runtime helper and the 9 C99 units, which compile under host profile v2.
+With a host platform layer and the runtime helpers, 1,327 exact functions
+link-closed (the portability ceiling), against 831 today. These counts
+refine the Delta VIII figures above: of its 25 missing functions, 18 are game
+code, and its 9 C99 blockers need no matching change for a host build.
+80025ED4, which Aurora II's constant floor service stands in for, is one of
+the 18 (3,228 B). The ranked recommendations, for the owner's decision:
+
+1. Build the platform layer by service; it alone adds 486 functions.
+2. Ask Opus for `animation_advance` (800304C0) first: it is the sole missing
+   piece for 148 functions. The other six core functions pay off together.
+3. Add the 12 identified platform routines to the SDK manifests in a reviewed change.
+4. Fix the 76 declaration hazards at -m64 with one canonical declaration per
+   symbol, the five narrow returns first.
+5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
 
 ### After the first shell
 

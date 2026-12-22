@@ -1,0 +1,15 @@
+scope	address	size	class	name	rule	host
+global	80088CC0	32	interrupt	audio library interrupt disable	__osDisableInt	host critical section (no-op on a single-threaded scheduler)
+global	80088CE0	32	interrupt	audio library interrupt restore	__osRestoreInt	host critical section end
+global	8008E880	88	libc	sprintf	sprintf	host vsprintf after a format contract check
+global	8008E910	12	libultra	osGetCount	osGetCount	host monotonic counter at the target Count rate
+global	8008E920	96	libultra	osGetIntMask	osGetIntMask	platform layer interrupt mask model
+global	8008E980	176	libultra	osInvalDCache	osInvalDCache	no-op: host caches are coherent
+global	8008EA30	116	libultra	osInvalICache	osInvalICache	no-op: host code is not loaded by DMA
+global	8008EAB0	32	libultra	__osDisableInt	__osDisableInt	host critical section
+global	8008EAD0	28	libultra	__osRestoreInt	__osRestoreInt	host critical section end
+global	8008EB50	160	libultra	osSetIntMask	osSetIntMask	platform layer interrupt mask model
+global	8008EBF0	116	libultra	osWritebackDCache	osWritebackDCache	no-op: host caches are coherent
+global	8008EC70	40	libultra	osWritebackDCacheAll	osWritebackDCacheAll	no-op: host caches are coherent
+global	800980A0	168	runtime	signed 64-bit division	signed-divide-64	C division of long long, after a fixture confirms rounding and the zero divisor
+global	80098210	24	runtime	unsigned 64-bit division front end	unsigned-divide-64	C operator on unsigned long long, after a fixture confirms quotient or remainder
