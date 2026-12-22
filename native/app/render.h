@@ -8,7 +8,8 @@ typedef struct {
     View view;
     const PlayerPose *player;
     const TempleView *temple;
-    const uint32_t *pixels;
+    const uint32_t *pixels, *opponent_pixels;
+    double foe_x, foe_y;
     uint64_t late, frames;
     uint32_t digest;
     unsigned cap;

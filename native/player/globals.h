@@ -47,4 +47,16 @@ static Controller *g_player_controller, *field_802ECD90, *field_802909E0;
 static TextureView textures[1];
 static PaletteView actor_palette_table[1];
 static struct { int f14; } field_80111FF0[1];
+
+typedef struct { u32 y, x; } ContactPointYX;
+enum {
+    ACTION_HELD = 0x504, PLAYER_FORMULA = 0x2000, PLAYER_SHIELD = 0x4000,
+    DAMAGE_HP_REMAINING = 0x4000, DAMAGE_HP_DEPLETED = 0x8000,
+    STRIKE_INSET_X = 1, STRIKE_BYPASS_STANDING_BLOCK = 2
+};
+static int D_8009F740, field_800C0938, field_8010BCE8;
+static u16 field_80111EA6;
+static byte field_800A1150[KIND+1];
+/* No continuation chains are installed in this practice mode. */
+static int field_800A1060[KIND+1], field_800A10D8[KIND+1], D_802909E6;
 #endif

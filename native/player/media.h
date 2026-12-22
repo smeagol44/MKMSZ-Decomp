@@ -16,6 +16,13 @@ typedef struct {
     uint32_t flags;
 } Block;
 typedef struct {
+    int16_t x, y, w, h;
+    uint16_t reaction, damage, flags, xp;
+} Strike;
+
+typedef struct FighterMedia {
+    struct FighterMedia *opponent;
+    uint32_t size, model_offset;
     struct Temple *temple;
     Block walls[2];
     int floor_min, floor_max, standing_height;
@@ -28,6 +35,8 @@ typedef struct {
     uint16_t maps[6][12];
     uint32_t moves[8];
     int strikes[16];
+    Strike records[16];
+    uint8_t close_punch;
 } FighterMedia;
 
 bool media_open(FighterMedia *media, const uint8_t *rom, size_t size);

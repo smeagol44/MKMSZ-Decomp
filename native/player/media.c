@@ -8,7 +8,7 @@ typedef uint16_t u16;
 typedef uint32_t u32;
 #include "decoder.inc"
 
-/* Global addresses alone have this mapping. File 87 references are relative. */
+/* Global addresses alone have this mapping. Fighter references are relative. */
 static const byte *resident(const byte *rom, u32 address, size_t n)
 {
     if (address < 0x80000400 || address > 0x800b43c0 || n > 0x800b43c0 - address)
@@ -24,10 +24,76 @@ static Locomotion locomotion(const byte *p)
 
 void media_close(FighterMedia *m)
 {
+    if (m->opponent) {
+        media_close(m->opponent);
+        free(m->opponent);
+    }
     free(m->temple);
     free(m->words);
     free(m->models);
     memset(m, 0, sizeof(*m));
+}
+
+static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *file,
+                      u32 size, u32 offset, int models)
+{
+    m->size = size;
+    m->model_offset = offset;
+    const byte *raw = file + offset;
+    u32 palette = be32(resident(rom, 0x800b13d0 + 4*kind, 4));
+    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*kind, 4)), 64);
+    if (!strikes || palette > size - 132 || be32(file + palette) != 64 ||
+        be16(raw) != 2 || be16(raw + 2) != models) return false;
+    m->words = malloc(size);
+    m->models = malloc(size - offset);
+    if (!m->words || !m->models) {
+        media_close(m);
+        return false;
+    }
+    for (u32 i = 0; i < size/4; i++) m->words[i] = be32(file + i*4);
+    for (int i = 0; i < 64; i++) m->palette[i] = color(be16(file + palette + 4 + i*2));
+    m->idle_rate = *resident(rom, 0x8009f84c + kind, 1);
+    m->sweep_ticks = be16(resident(rom, 0x8009fb8c + 2*kind, 2));
+    m->forward = locomotion(resident(rom, 0x8009f86c + 4*kind, 4));
+    m->backward = locomotion(resident(rom, 0x8009f8e4 + 4*kind, 4));
+    for (int i = 0; i < 6; i++)
+        for (int j = 0; j < 12; j++)
+            m->maps[i][j] = be16(resident(rom, 0x8009f988 + i*24 + j*2, 2));
+    for (int i = 0; i < 8; i++)
+        m->moves[i] = be32(resident(rom, 0x8009fb08 + (i+16)*4, 4));
+    m->close_punch = *resident(rom, 0x800a1150 + kind, 1);
+    for (int i = 0; i < 16; i++) {
+        u32 address = be32(strikes + i*4);
+        const byte *p = resident(rom, address, 16);
+        if (!p) return false;
+        m->strikes[i] = (int)address;
+        m->records[i] = (Strike){
+            (short)be16(p), (short)be16(p+2), (short)be16(p+4), (short)be16(p+6),
+            be16(p+8), be16(p+10), be16(p+12), be16(p+14)
+        };
+    }
+
+    Table *t = m->models;
+    t->rows = be16(raw);
+    t->count = be16(raw+2);
+    for (int i = 0; i < t->count; i++) {
+        Model *v = &t->models[i];
+        const byte *p = raw + 4 + i*sizeof(Model);
+        v->pattern = (int)be32(p);
+        v->depth = be16(p+4);
+        for (int j = 0; j < 13; j++) {
+            v->pattern_widths[j] = be16(p+6+j*2);
+            v->pattern_base[j] = (int)be32(p+40+j*4);
+        }
+        for (int j = 0; j < 3; j++) {
+            v->run_widths[j] = be16(p+32+j*2);
+            v->run_base[j] = (int)be32(p+92+j*4);
+        }
+    }
+    size_t header = 4 + sizeof(Model)*t->count;
+    memcpy((byte *)t + header, raw + header, size - offset - header);
+    m->standing_height = (int)be32(resident(rom, 0x8009f748 + 4*kind, 4));
+    return true;
 }
 
 /* This is deliberately a single revision reader. No image or extracted
@@ -48,52 +114,13 @@ bool media_open(FighterMedia *m, const byte *rom, size_t size)
     sha_end(&sha, digest);
     if (memcmp(stock, digest, sizeof(stock))) return false;
 
-    const byte *file = rom + 0x748920;
-    const byte *raw = file + 0x14ac;
-    u32 palette = be32(resident(rom, 0x800b13d0 + 4*KIND, 4));
-    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*KIND, 4)), 64);
-    if (!strikes || palette > FIGHTER_SIZE - 132 || be32(file + palette) != 64 ||
-        be16(raw) != 2 || be16(raw + 2) != 4) return false;
-    m->words = malloc(FIGHTER_SIZE);
-    m->models = malloc(FIGHTER_SIZE - 0x14ac);
-    if (!m->words || !m->models) {
-        media_close(m);
-        return false;
-    }
-    for (int i = 0; i < FIGHTER_SIZE/4; i++) m->words[i] = be32(file + i*4);
-    for (int i = 0; i < 64; i++) m->palette[i] = color(be16(file + palette + 4 + i*2));
-    m->idle_rate = *resident(rom, 0x8009f84c + KIND, 1);
-    m->sweep_ticks = be16(resident(rom, 0x8009fb8c + 2*KIND, 2));
-    m->forward = locomotion(resident(rom, 0x8009f86c + 4*KIND, 4));
-    m->backward = locomotion(resident(rom, 0x8009f8e4 + 4*KIND, 4));
-    for (int i = 0; i < 6; i++)
-        for (int j = 0; j < 12; j++)
-            m->maps[i][j] = be16(resident(rom, 0x8009f988 + i*24 + j*2, 2));
-    for (int i = 0; i < 8; i++)
-        m->moves[i] = be32(resident(rom, 0x8009fb08 + (i+16)*4, 4));
-    for (int i = 0; i < 16; i++) m->strikes[i] = (int)be32(strikes + i*4);
-
-    Table *t = m->models;
-    t->rows = be16(raw);
-    t->count = be16(raw+2);
-    for (int i = 0; i < t->count; i++) {
-        Model *v = &t->models[i];
-        const byte *p = raw + 4 + i*sizeof(Model);
-        v->pattern = (int)be32(p);
-        v->depth = be16(p+4);
-        for (int j = 0; j < 13; j++) {
-            v->pattern_widths[j] = be16(p+6+j*2);
-            v->pattern_base[j] = (int)be32(p+40+j*4);
-        }
-        for (int j = 0; j < 3; j++) {
-            v->run_widths[j] = be16(p+32+j*2);
-            v->run_base[j] = (int)be32(p+92+j*4);
-        }
-    }
-    size_t header = 4 + sizeof(Model)*t->count;
-    memcpy((byte *)t + header, raw + header, FIGHTER_SIZE - 0x14ac - header);
-    m->standing_height = (int)be32(resident(rom, 0x8009f748 + 4*KIND, 4));
-    if (!temple_load(m, rom)) {
+    /* File 87 (kind 4) and file 88 (kind 0). Keep independent bases,
+     * dictionaries and palettes even when descriptor offsets coincide. */
+    m->opponent = calloc(1, sizeof(*m));
+    if (!m->opponent ||
+        !load_bank(m, rom, KIND, rom + 0x748920, FIGHTER_SIZE, 0x14ac, 4) ||
+        !load_bank(m->opponent, rom, 0, rom + 0x6baec0, 0x225b0, 0x4c8, 2) ||
+        !temple_load(m, rom)) {
         media_close(m);
         return false;
     }
@@ -102,12 +129,12 @@ bool media_open(FighterMedia *m, const byte *rom, size_t size)
 
 bool media_frame(const FighterMedia *m, u32 off, int w, int h, u32 *rgba)
 {
-    if ((off & 3) || off > FIGHTER_SIZE - 20 || w <= 0 || h <= 0 ||
+    if ((off & 3) || m->size < 20 || off > m->size - 20 || w <= 0 || h <= 0 ||
         w > MAX_SIDE || h > MAX_SIDE || !m->words || !rgba) return false;
     u32 *image = m->words + off/4;
     int pitch = (w+3)&~3;
-    if (image[0] != 0x05000000 || off + image[1] != 0x14ac ||
-        image[2] != ((u32)((h+1)&~1) << 16 | (u32)pitch) || (image[3] >> 26) >= 4)
+    if (image[0] != 0x05000000 || off + image[1] != m->model_offset ||
+        image[2] != ((u32)((h+1)&~1) << 16 | (u32)pitch) || (image[3] >> 26) >= (u32)((Table *)m->models)->count)
         return false;
     /* The original loop advances both row cursors after the last tile. */
     u32 indices[MAX_SIDE*(MAX_SIDE+2)/4];

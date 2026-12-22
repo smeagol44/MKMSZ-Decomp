@@ -1,0 +1,358 @@
+/* Included once by engine.c, alongside the private projected functions.
+ * Two suspended C stacks, one owner at a time. No controller, stack local
+ * or pointer into a bank escapes into a presentation snapshot. */
+typedef struct {
+    Controller *controller;
+    Bounds bounds;
+    void *stack;
+    bool reacting, blocked;
+} Fighter;
+static struct {
+    Fighter side[2];
+    Actor *draw;
+    bool stopping;
+    unsigned pattern;
+} arena;
+
+static int side_of(const Controller *c)
+{
+    return c == g_player_controller ? 0 : 1;
+}
+
+/* Flat, zero-yaw specialization of the spans in the 8002BADC study.
+ * Shared vertical origin (-216) cancels. Keep the two local truncations
+ * before doubling. An inclusive rectangle is an explicit host policy at
+ * the edges, where the target hull can depend on prior stack contents. */
+typedef struct { int x, y, w, h; } Rect;
+
+static bool samples(Rect a, Rect b)
+{
+    int x = a.x - b.x, y = a.y - b.y;
+    return (((unsigned)x <= (unsigned)b.w || (unsigned)(x+a.w) <= (unsigned)b.w) &&
+            ((unsigned)y <= (unsigned)b.h || (unsigned)(y+a.h) <= (unsigned)b.h)) ||
+           ((unsigned)(x+a.w/2) <= (unsigned)b.w && (unsigned)(y+a.h/2) <= (unsigned)b.h);
+}
+
+static bool intersects(Actor *a, Actor *b, const Strike *s)
+{
+    int bx = b->x >> 8, by = b->y >> 8;
+    ContactPointYX lo = {actor_top_pixels(b), actor_left_pixels(b)};
+    ContactPointYX hi = {actor_bottom_pixels(b), actor_right_pixels(b)};
+    int width = hi.x - lo.x;
+    if (!b->field78) width *= 2;
+    contact_inset_horizontal(&lo, &hi, (short)width, s->flags);
+    int x = a->render & ACTOR_FLIP_X ? -s->x : s->x - s->w;
+    Rect blow = {(a->x >> 8) + 2*(x*90/100), (a->y >> 8) + 2*(s->y*94/100),
+                 2*(s->w*90/100), 2*(s->h*94/100)};
+    Rect body = {2*(int)lo.x - bx, 2*(int)lo.y - by,
+                 2*(int)(hi.x-lo.x), 2*(int)(hi.y-lo.y)};
+    if (a == player_actor) {
+        int dx = blow.x + blow.w/2 - body.x - body.w/2;
+        int dy = blow.y + blow.h/2 - body.y - body.h/2;
+        int radius = blow.w/4 + body.w/4;
+        if (dx*dx + dy*dy < radius*radius) return true;
+    }
+    return samples(blow, body) || samples(body, blow);
+}
+
+static void reaction(void);
+static u16 func_8002BADC(int attack, u16 flags)
+{
+    (void)flags;
+    Controller *c = g_current_controller;
+    int side = side_of(c), victim = 1-side;
+    Fighter *f = &arena.side[victim];
+    Controller *other = f->controller;
+    Actor *a = c->actor, *b = other->actor;
+    const FighterMedia *m = bank(a);
+    const Strike *s = NULL;
+    for (int i = 0; i < 16; ++i)
+        if (m->strikes[i] == attack) { s = &m->records[i]; break; }
+    if (!s) unsupported("unbound strike");
+    field_802ECD88 = 0;
+    if (!c->field654 || !other->field654 || (b->flags & 0x100) ||
+        (a->render & ACTOR_FLIP_X ? b->x > a->x : b->x < a->x) ||
+        !intersects(a, b, s)) return 0x4000;
+    short low;
+    int guard = side ? strike_test_input_block(&low, s->flags)
+                     : strike_test_action_block(other, &low, s->flags);
+    f->blocked = guard == 0x8000 && (s->damage & 255) < other->field654;
+    u16 damage = f->blocked ? (s->damage & 255) : s->damage >> 8;
+    field_802ECD88 = f->blocked;
+    controller_apply_damage(other, &damage);
+    if (f->blocked) ++pose.guards[victim];
+    else ++pose.hits[side];
+    pose.impact[victim] = 8;
+    pose.guarded[victim] = f->blocked;
+    f->reacting = true;
+    other->request = 0;
+    process_install(other, reaction);
+    return 0x8000;
+}
+
+/* Practice responses. These use the corresponding bank streams and motion
+ * helpers, without claiming the original reaction table or airborne AI. */
+static void reaction(void)
+{
+    Controller *c = g_current_controller;
+    Fighter *f = &arena.side[side_of(c)];
+    Actor *a = c->actor;
+    actor_clear_motion(a);
+    c->on_tick = NULL;
+    actor_face_opponent(a);
+    if (!c->field654) {
+        c->action = 0x502;
+        actor_set_velocity_from_opponent(c, a, 0x30000);
+        animation_play_primary(2, 31);
+        actor_clear_motion(a);
+        a->y = 0;
+        for (;;) controller_wait(1);
+    }
+    c->action = f->blocked ? 0x700 : 0x500;
+    actor_set_velocity_from_opponent(c, a, f->blocked ? 0x2b333 : 0x1cccc);
+    if (f->blocked) {
+        animation_start_primary(12);
+        controller_wait(5);
+    } else {
+        animation_play_primary(2, 28);
+    }
+    actor_clear_motion(a);
+    if (a->y < 0) {
+        a->step = 0x7851;
+        while (a->y < 0) controller_wait(1);
+        actor_clear_motion(a);
+    }
+    f->reacting = false;
+    func_80032D28();
+    c->request = 1;
+    pickup_action();
+}
+
+static int separation(void)
+{
+    int distance = (player_actor->x - actor_802E83DC->x) >> 8;
+    return distance < 0 ? -distance : distance;
+}
+
+/* A readable sparring policy drives actual walk, guard, kick and recovery
+ * routines. It does not select an unverified stage-specific enemy script. */
+static void spar(void)
+{
+    Controller *c = g_current_controller;
+    Actor *a = c->actor;
+    for (;;) {
+        actor_clear_motion(a);
+        func_80032D28();
+        actor_face_opponent(a);
+        c->action = 0x303;
+        animation_select_stream(0, 0);
+        animation_rate_init(field_8009F84C[0]);
+        for (int i = 0; i < 12; ++i) {
+            animation_rate_advance();
+            controller_wait(1);
+        }
+        while (separation() > 114) {
+            actor_face_opponent(a);
+            func_80008590();
+            do {
+                animation_rate_advance();
+                controller_wait(1);
+            } while (separation() > 114);
+        }
+        actor_clear_motion(a);
+        actor_face_opponent(a);
+        if (++arena.pattern % 3 == 0) {
+            fighter_enter_block();
+            controller_wait(14);
+        } else {
+            player_high_kick();
+        }
+    }
+}
+
+static void transfer(Controller *c, bool yielding)
+{
+    Fighter *f = &arena.side[side_of(c)];
+    if (c != f->controller) unsupported("unknown controller");
+    if (yielding) {
+        stacks->yield(f->stack);
+        if (arena.stopping) longjmp(dispatch, STOP);
+        if (c->fresh) longjmp(dispatch, RESTART);
+    } else {
+        ++pose.switches;
+        budget = 2048;
+        stacks->resume(f->stack);
+        if (failure) longjmp(dispatch, FAILED);
+    }
+}
+
+static void run_stack(void *opaque)
+{
+    Fighter *f = opaque;
+    if (arena.stopping) return;
+    switch (setjmp(dispatch)) {
+    case STOP:
+    case FAILED:
+        return;
+    case 0:
+        animation_start_primary(0);
+        break;
+    case RESTART:
+        break;
+    }
+    Controller *c = f->controller;
+    Process entry = c->fresh ? c->entry : (c == g_player_controller ? player_process : spar);
+    c->fresh = false;
+    if (c == g_player_controller) pose.request = c->request;
+    entry();
+    unsupported("process returned");
+}
+
+static void retire(void)
+{
+    arena.stopping = true;
+    for (int i = 1; i >= 0; --i) {
+        Fighter *f = &arena.side[i];
+        if (f->stack) stacks->destroy(f->stack);
+        f->stack = NULL;
+    }
+    g_current_controller = &controller_sentinel;
+    for (int i = 1; i >= 0; --i) {
+        Controller *c = arena.side[i].controller;
+        if (!c) continue;
+        if (c->actor) actor_list_remove(c->actor, &arena.draw);
+        controller_remove(c);
+        /* Clear private scratch while preserving the returned free link. */
+        *c = (Controller){.next = c->next};
+        arena.side[i].controller = NULL;
+        ++pose.retirements;
+    }
+    g_player_controller = field_802ECD90 = NULL;
+    player_actor = actor_802E83DC = NULL;
+}
+
+static void spawn(void)
+{
+    arena.stopping = false;
+    arena.pattern = 0;
+    ++pose.round;
+    history = (Controller){0};
+    field_800BF2EC[0] = field_800BF2EC[1] = field_800BF308 = field_802ECD88 = 0;
+    memset(field_801AF3B0, 0, sizeof(field_801AF3B0));
+    field_801AF3B0[0] = 1;
+    memset(arena.side, 0, sizeof(arena.side));
+    g_current_controller = &controller_sentinel;
+    for (int i = 0; i < 2; ++i) {
+        Fighter *f = &arena.side[i];
+        Controller *c = controller_clone_alloc(1+i, i ? spar : player_process);
+        if (!c) unsupported("controller pool");
+        f->controller = c;
+        /* Clone inherits the parent's stream and actor. Never retire that
+         * borrowed actor if the independent allocation fails. */
+        c->actor = actor_alloc();
+        if (!c->actor) unsupported("actor pool");
+        bind_fighter(c, c->actor, &f->bounds, i ? media->opponent : media, i ? 0 : KIND);
+        c->actor->x = (i ? 155 : -155)*256;
+        if (i) c->actor->render |= ACTOR_FLIP_X;
+        c->field654 = ROUND_HP;
+        c->field6BE = c->action = c->field6BC = c->field6CC = 0;
+        c->floor_y = 0;
+        actor_list_insert(c->actor, &arena.draw);
+        g_current_controller = c;
+        f->stack = stacks->start(run_stack, f);
+        if (!f->stack) unsupported("stack allocation");
+        pose.impact[i] = 0;
+    }
+    g_player_controller = arena.side[0].controller;
+    field_802ECD90 = arena.side[1].controller;
+    player_actor = g_player_controller->actor;
+    actor_802E83DC = field_802ECD90->actor;
+    g_player_controller->field640 = field_802ECD90;
+    field_802ECD90->field640 = g_player_controller;
+    g_player_controller->field63C = actor_802E83DC;
+    field_802ECD90->field63C = player_actor;
+}
+
+/* Grounded bodies share a lane. Allow jumping through, stop overlap on
+ * landing and keep both actors within the same camera span. */
+static void constrain(void)
+{
+    Actor *a = player_actor, *b = actor_802E83DC;
+    if (a->x > b->x) { Actor *tmp = a; a = b; b = tmp; }
+    int gap = b->x - a->x;
+    if (gap > 720*256) player_actor->x = actor_802E83DC->x + (a == player_actor ? -720 : 720)*256;
+    if (a->y < -130*256 || b->y < -130*256 || gap >= 74*256) return;
+    int left = (a->x + b->x - 74*256)/2;
+    if (left < media->floor_min*256) left = media->floor_min*256;
+    if (left > (media->floor_max-74)*256) left = (media->floor_max-74)*256;
+    a->x = left;
+    b->x = left + 74*256;
+}
+
+static void observe(void)
+{
+    Controller *c = field_802ECD90;
+    Actor *a = c->actor;
+    Bounds *b = a->bounds;
+    snapshot(g_player_controller->wait_ticks);
+    pose.processes = controller_count;
+    pose.opponent = (OpponentPose){
+        a->x, a->y, b->dx, b->dy, a->width, a->height, (u32)(b->pixels-a->base),
+        c->action, c->wait_ticks, (a->render & ACTOR_FLIP_X) != 0, (a->render & ACTOR_FLIP_Y) != 0
+    };
+    for (int i = 0; i < 2; ++i) {
+        pose.hp[i] = arena.side[i].controller->field654;
+        accumulate(pose.hp[i]); accumulate(pose.hits[i]); accumulate(pose.guards[i]);
+    }
+    accumulate(pose.round); accumulate(pose.round_delay); accumulate(pose.switches);
+    accumulate(a->x); accumulate(a->y); accumulate(a->render);
+    accumulate(c->action); accumulate(c->wait_ticks); accumulate(pose.opponent.image);
+}
+
+const char *encounter_run(FighterMedia *m, const StackOps *ops, Exchange exchange, Visit report, void *context)
+{
+    if (!ops || !m || !m->opponent || !m->opponent->words) return "missing opponent or stacks";
+    const char *error = prepare(m, exchange, context);
+    if (error) return error;
+    stacks = ops;
+    map_bank(m->opponent, 0);
+    memset(&arena, 0, sizeof(arena));
+    process_init(transfer);
+    if (!setjmp(dispatch)) {
+        budget = 2048;
+        random_seed(17, 31);
+        spawn();
+        for (;;) {
+            controller_dispatch();
+            if (!pose.round_delay && (!g_player_controller->field654 || !field_802ECD90->field654)) {
+                ++pose.wins[g_player_controller->field654 ? 0 : 1];
+                pose.round_delay = 52;
+            }
+            observe();
+            PlayerInput event = {0};
+            if (!exchange(client, &pose, &event)) break;
+            budget = 2048;
+            ++pose.tick;
+            field_802C0CE8 += 2;
+            if (pose.round_delay && !--pose.round_delay) {
+                retire();
+                if (controller_count || arena.draw) { failure = "live round resources"; break; }
+                spawn();
+                continue;
+            }
+            for (int i = 0; i < 2; ++i) {
+                if (pose.impact[i]) --pose.impact[i];
+                integrate(arena.side[i].controller);
+            }
+            constrain();
+            if (!pose.round_delay && !arena.side[0].reacting) input(event);
+            else *g_player_controller->input = event.buttons;
+        }
+    }
+    retire();
+    if (!failure && (controller_count || arena.draw)) failure = "leaked encounter resources";
+    report_calls(report, context);
+    if (report) process_report(report, context);
+    stacks = NULL;
+    return failure;
+}

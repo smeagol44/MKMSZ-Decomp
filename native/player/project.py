@@ -72,8 +72,13 @@ player_move_sweep player_move_roundhouse player_high_kick player_low_kick
 player_crouch_punch player_crouch_high_kick player_crouch_low_kick player_uppercut
 player_sweep player_roundhouse player_process
 actor_top_fixed actor_reduce_block_push actor_resolve_block_contact
+actor_face_opponent func_80008590 animation_play_primary player_punch_combo player_kick_combo
+actor_left_pixels actor_right_pixels actor_top_pixels actor_bottom_pixels contact_inset_horizontal
+player_floor_test linked_block_input_test strike_test_action_block strike_test_input_block
+controller_apply_damage func_8002BA04
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
+files['special'] = SRC / 'multi_scope/special.c'
 SCENE = """
 copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
 emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
@@ -111,6 +116,10 @@ def project(name):
     # Scratch words that temporarily contain streams must survive x64.
     body = re.sub(r'\(u32\)((?:CUR|g_current_controller)->stream)', r'(uintptr_t)\1', body)
     body = body.replace('(int)field_8009F', 'field_8009F').replace('(int)D_8009F', 'D_8009F')
+    if name == 'func_8002BA04':
+        body = changed(body, 'func_8002BA04(', 'checked_strike(')
+    if name == 'player_punch_combo':
+        body = changed(body, 'is_zero(D_802909E6)', '(!D_802909E6)')
     if name == 'actor_reduce_block_push':
         body = changed(body, '*(int *)((byte *)a + 0x58)', 'a->saved_velocity_x')
     if name == 'actor_resolve_block_contact':

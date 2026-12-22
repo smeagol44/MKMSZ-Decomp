@@ -19,3 +19,12 @@ controller dispatcher, wait/install, unlink and actor pool tests pass
 alongside the original seven CTests. Solo verification and the 931-stock-
 snapshot differential still pass. Next connect the two stack contexts,
 bind the second local fighter bank, then exercise contact and retirement.
+
+## Checkpoint 2
+
+The new headless `--rom "$ROM" --duel --verify` has run through 931
+dispatches, two knockouts, three pairs of allocations/removals and both
+ROM banks. Solo differential still green. This checkpoint exposes the
+engine through the SDL mailbox. Next draw the second snapshot, test a
+two-sided route, stress cancellation/reuse and record final receipts.
+Flat spans, sparring choices and reactions are host policies.

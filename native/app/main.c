@@ -10,7 +10,7 @@
 typedef struct {
     Settings prefs;
     const char *log, *capture, *rom;
-    bool replay, compact, verify;
+    bool replay, compact, verify, duel, solo;
 } Options;
 
 static bool options(int argc, char **argv, Options *o)
@@ -18,6 +18,8 @@ static bool options(int argc, char **argv, Options *o)
     for (int i = 1; i < argc; ++i) {
         const char *arg = argv[i];
         if (!strcmp(arg, "--replay")) o->replay = true;
+        else if (!strcmp(arg, "--duel")) o->duel = true;
+        else if (!strcmp(arg, "--solo")) o->solo = true;
         else if (!strcmp(arg, "--rom") && i+1 < argc && !o->rom) o->rom = argv[++i];
         else if (!strcmp(arg, "--verify")) o->verify = true;
         else if (arg[0] != '-' && !o->rom) o->rom = arg;
@@ -29,7 +31,9 @@ static bool options(int argc, char **argv, Options *o)
         else if (!strcmp(arg, "--fps") && i+1 < argc && parse_cap(argv[i+1], &o->prefs.cap)) ++i;
         else return false;
     }
-    if (o->verify && !o->rom) return false;
+    if ((o->verify || o->solo || o->duel) && !o->rom) return false;
+    if (o->duel && o->solo) return false;
+    if (o->rom && !o->solo && !o->verify && !o->replay) o->duel = true;
     if (o->rom && (o->log || o->capture)) return false;
     return !o->log || !o->capture || strcmp(o->log, o->capture);
 }
@@ -102,7 +106,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         while (SDL_PollEvent(&e)) {
             gpu_event(&e);
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
-                Training *next = training_open(e.drop.data, false, false);
+                Training *next = training_open(e.drop.data, false, false, true);
                 if (!next) {
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), window);
                     continue;
@@ -204,7 +208,7 @@ int main(int argc, char **argv)
     if (argc == 1 && base && (size_t)SDL_snprintf(local, sizeof local, "%sMKMSZ.z64", base) < sizeof local &&
         SDL_GetPathInfo(local, NULL)) o.rom = local;
     if (!options(argc, argv, &o)) {
-        puts("aurora --rom MKMSZ.z64 [--replay | --verify] [--fps N] [--no-overlay]");
+        puts("aurora --rom MKMSZ.z64 [--solo | --duel] [--replay | --verify] [--fps N] [--no-overlay]");
         puts("aurora [--replay] [--fps 0|30|60|90|120|144|165|240|360] "
              "[--compact] [--no-overlay] [--latest] [--log FILE.csv] [--capture FILE.png]");
         SDL_free(path);
@@ -212,14 +216,14 @@ int main(int argc, char **argv)
     }
     if (o.verify) {
         SDL_free(path);
-        bool good = training_verify(o.rom);
+        bool good = training_verify(o.rom, o.duel);
         if (!good) SDL_Log("Verification: %s", SDL_GetError());
         return good ? 0 : 1;
     }
     FILE *log = o.log ? fopen(o.log, "w") : NULL;
     if (o.log && !log) { perror(o.log); SDL_free(path); return 1; }
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
-    Training *game = ok && o.rom ? training_open(o.rom, o.replay, false) : NULL;
+    Training *game = ok && o.rom ? training_open(o.rom, o.replay, false, o.duel) : NULL;
     if (o.rom && !game) {
         SDL_Log("Player: %s", SDL_GetError());
         if (argc == 1) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), NULL);
