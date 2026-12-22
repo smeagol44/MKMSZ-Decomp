@@ -9,44 +9,52 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | Close the [Aurora I](campaigns/aurora/aurora1.md) hardware and independent review checks, then the [proposed Aurora II brief](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria), pending the owner's approval | Delta IV, VI, VII, [VIII](campaigns/delta/delta8.md) |
+| 2 | **Aurora: native engineering** | [Temple practice](campaigns/aurora/aurora2.md) runs the recovered player. Verify owner devices and compare a real second process, floor and contact path. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Deferred. Prism III items only when they answer an N64 or Randomizer question | Prism I, II |
 
+### From Temple practice to interacting actors
+
+1. Check [Aurora II](campaigns/aurora/aurora2.md) on the owner's Linux,
+   Windows and Deck devices. Use the [device checklist](../native/RUN.md)
+   for Steam Input, sleep, physical latency and frame caps. Keep the
+   [Aurora I](campaigns/aurora/aurora1.md) media-free timing comparison.
+2. Preserve the [wait-by-wait reference](../native/tests/stock.py).
+   Establish which actor owns each update before adding an opponent.
+   Compare one real target and strike outcome. Replace the constant floor
+   service with evidence for 80025ED4 and its callers. Check the handoff
+   before changing any contact or collision declaration.
+3. Compare the camera and depth order against reference frames privately.
+   Test RT64 with an actual graphics task before committing to a renderer.
+   Retain stable 30 Hz, independent presentation and the existing licenses.
+   Optional slowdown, RmlUi and PS1 integration remain deferred.
+
 ### Native readiness after Delta VIII
 
-[Delta VIII](campaigns/delta/delta8.md) measures every unit at three levels.
-Under a host profile 1,221 units compile at both widths, 831 exact functions
-link-closed at function granularity and 21 units are behavior-verified. One
-mutually dependent core of 363 units needs 25 unrecovered functions, 28
-libultra and context routines and 9 C99 fixes together. Delta VIII proposes,
-for the owner's approval, an Aurora II that builds the first production
-library in the native tree against
-[proposed criteria](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria).
-Closing the core is a long-term goal, not a gate. The proposal in brief:
+The [Delta VIII proposals](campaigns/delta/delta8.md#8-proposed-aurora-ii-acceptance-criteria)
+remain a separate portability backlog. The owner's Aurora II assignment
+prioritized interactive execution. Its projected entry count grants no
+unmodified-unit credit. Keep the [merged-tree readiness ledger](../tracker/records/native-readiness.tsv)
+separate from runtime evidence. The Sigma III row reports 1,222 compiling
+units under the host profile at each width, 831 function-level link-closed
+matches and 21 independently verified units at 64 bits.
 
-1. Map the 28 core platform routines onto the shell's scheduler, input,
-   storage, presentation and audio boundaries, with contract tests.
-2. Resolve the ten cross-unit declaration mismatches under matching review.
-3. Supply target data from the user's image by scope and address.
-4. Build at least 100 clean link-closed functions from unmodified `src/`
-   and verify at least 20 more units with independent oracles.
-5. Hand the 9 core C99 units and 25 core functions to their matching owners.
-   Several are already listed below.
-
-Also proposed, not yet a requirement: record a native readiness row with
+Continue the 28 platform and context services, ten LTO declaration
+mismatches, scoped data resolution, clean function links and independent
+unit oracles under their respective owners. Preserve separate matching
+review for the 9 C99 blockers and 25 missing functions in the shared core
+identified by the Delta VIII profile. For a merged-tree ladder change
+follow [tracker guidance](tracker.md). The proposed command is
 `python3 tools/native_readiness.py --at` when a campaign changes what
 compiles, links or is verified.
 
 ### After the first shell
 
-[Delta VII §5](campaigns/delta/delta7.md#5-aurora-i-acceptance-criteria)
-still requires device measurements and Mark's review. Follow the
-[owner checklist](../native/RUN.md). Compare physical input, frame caps,
-Steam Input, suspend and compositor behavior. Retain steady 30 Hz. Defer
-optional slowdown, RmlUi, RT64, gameplay integration and PS1 work.
-No project license has been chosen.
+Use the Aurora I beacon for physical input latency, then test locomotion
+and attack responses in Temple. The beacon isolates device and display
+timing from game waits. Report both paths separately. See the
+[device record](../native/RUN.md#device-record).
 
 ### Component validation, continuing
 

@@ -13,12 +13,18 @@ struct Renderer {
     SDL_GPUTextureFormat format;
     bool claimed, platform, backend;
     const char *mode;
+    SDL_GPUTexture *actor, *scenery;
+    SDL_GPUTransferBuffer *upload;
+    Uint32 image;
 };
 
 void gpu_close(Renderer *r)
 {
     if (!r) return;
     if (r->device) SDL_WaitForGPUIdle(r->device);
+    if (r->scenery) SDL_ReleaseGPUTexture(r->device, r->scenery);
+    if (r->actor) SDL_ReleaseGPUTexture(r->device, r->actor);
+    if (r->upload) SDL_ReleaseGPUTransferBuffer(r->device, r->upload);
     if (r->backend) ImGui_ImplSDLGPU3_Shutdown();
     if (r->platform) ImGui_ImplSDL3_Shutdown();
     if (ImGui::GetCurrentContext()) ImGui::DestroyContext();
@@ -93,6 +99,92 @@ struct Painter final : Canvas {
     }
 };
 
+static bool upload_texture(Renderer &r, SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *&texture,
+                           SDL_GPUTransferBuffer *&buffer, const Uint32 *pixels,
+                           int side, int width, int height)
+{
+    if (!texture) {
+        SDL_GPUTextureCreateInfo info{};
+        info.type = SDL_GPU_TEXTURETYPE_2D;
+        info.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        info.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        info.width = info.height = side;
+        info.layer_count_or_depth = info.num_levels = 1;
+        texture = SDL_CreateGPUTexture(r.device, &info);
+        SDL_GPUTransferBufferCreateInfo buf{};
+        buf.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        buf.size = 4*side*side;
+        buffer = SDL_CreateGPUTransferBuffer(r.device, &buf);
+        if (!texture || !buffer) return false;
+    }
+    auto dst = static_cast<Uint32 *>(SDL_MapGPUTransferBuffer(r.device, buffer, true));
+    if (!dst) return false;
+    for (int y = 0; y < height; ++y)
+        SDL_memcpy(dst + y*side, pixels + y*width, 4*width);
+    SDL_UnmapGPUTransferBuffer(r.device, buffer);
+    SDL_GPUTextureTransferInfo src{};
+    src.transfer_buffer = buffer;
+    src.pixels_per_row = src.rows_per_layer = side;
+    SDL_GPUTextureRegion region{};
+    region.texture = texture;
+    region.w = width;
+    region.h = height;
+    region.d = 1;
+    auto copy = SDL_BeginGPUCopyPass(cmd);
+    if (!copy) return false;
+    SDL_UploadToGPUTexture(copy, &src, &region, true);
+    SDL_EndGPUCopyPass(copy);
+    return true;
+}
+
+static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f)
+{
+    if (!r.scenery) {
+        SDL_GPUTransferBuffer *buffer = nullptr;
+        bool ok = upload_texture(r, cmd, r.scenery, buffer, f.temple->atlas,
+                                 ATLAS_SIDE, ATLAS_SIDE, ATLAS_SIDE);
+        if (buffer) SDL_ReleaseGPUTransferBuffer(r.device, buffer);
+        if (!ok) return false;
+    }
+    const PlayerPose &p = *f.player;
+    if (r.image == p.image) return true;
+    if (!upload_texture(r, cmd, r.actor, r.upload, f.pixels, MAX_SIDE, p.width, p.height)) return false;
+    r.image = p.image;
+    return true;
+}
+
+static void practice(Painter &canvas, const Renderer &r, const Frame &f)
+{
+    auto &p = *f.player;
+    auto list = canvas.list;
+    auto xy = [&](float x, float y) { return canvas.xy({x,y}); };
+    const float unit = 2.5f;
+    const float foot = 590;
+    float x = 640 + float(f.view.x - f.temple->camera_x) * unit / 2;
+    float y = foot + float(f.view.y) * unit / 2;
+    auto &io = ImGui::GetPlatformIO();
+    list->AddCallback(io.DrawCallback_SetSamplerNearest, nullptr);
+    canvas.wash({0,0},{1280,720},0x171c24ff,0x35261dff);
+    list->PushTexture((ImTextureID)(intptr_t)r.scenery);
+    for (unsigned i = 0; i < f.temple->count; ++i) {
+        auto &quad = f.temple->quads[i];
+        list->PrimReserve(6,4);
+        auto base = list->_VtxCurrentIdx;
+        for (int index : {1,0,3,1,3,2}) list->PrimWriteIdx(ImDrawIdx(base + index));
+        for (auto &v : quad.p)
+            list->PrimWriteVtx(xy(640+unit*v.x,360+unit*v.y),
+                               {(v.u+.5f)/ATLAS_SIDE,(v.v+.5f)/ATLAS_SIDE},v.tint);
+    }
+    list->PopTexture();
+    list->AddEllipseFilled(xy(x,foot),{76*canvas.scale,8*canvas.scale},IM_COL32(0,0,0,124));
+    float left = x - unit*p.dx;
+    float top = y - unit*(116+p.dy);
+    float u = float(p.width)/MAX_SIDE, v = float(p.height)/MAX_SIDE;
+    list->AddImage((ImTextureID)(intptr_t)r.actor, xy(left,top), xy(left+unit*p.width,top+unit*p.height),
+                   {p.flipped ? u : 0, p.vertical ? v : 0}, {p.flipped ? 0 : u, p.vertical ? 0 : v});
+    list->AddCallback(io.DrawCallback_SetSamplerLinear, nullptr);
+}
+
 void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
 {
     const ImVec4 mint(.45f,1,.86f,1), white(.95f,.97f,1,1), muted(.65f,.77f,.87f,1);
@@ -107,7 +199,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
     ImGui::SetNextWindowPos({16,16});
     ImGui::Begin("Timing", nullptr, flags);
-    ImGui::TextColored(mint,"AURORA  /  NIGHT SIGNAL");
+    ImGui::TextColored(mint,"%s", f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
     ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
@@ -120,11 +212,29 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::TextColored(mint,"30 Hz   /   tick %llu", (unsigned long long)f.view.tick);
     ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
     ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
+    if (f.player) {
+        const auto &p = *f.player;
+        ImGui::TextColored(mint, "Action %03X   Pad %04X", p.action, p.buttons);
+        ImGui::Text("Phase %u/%u   Wait %u", p.timer, p.period, p.wait);
+        ImGui::Text("Stream 87 + %05X", p.cursor);
+        ImGui::Text("X %6.1f   Y %6.1f", f.view.x, f.view.y);
+        ImGui::Text("Strikes %u   Wall %u", p.hits_tested, p.contacts);
+        ImGui::Text("Temple    %u quads", f.temple->count);
+    }
     ImGui::TextColored(muted,"Trace  %08X", (unsigned)f.digest);
     ImGui::End();
     ImGui::SetNextWindowPos({size.x*.5f,size.y-14}, ImGuiCond_Always, {.5f,1});
     ImGui::Begin("Controls", nullptr, flags);
-    if (f.pad) {
+    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to play Temple practice");
+    if (f.player) {
+        if (f.pad) {
+            ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");
+            ImGui::TextColored(muted, "LB  Run    RB  Block    R3  Turn    Start  HUD");
+        } else {
+            ImGui::TextUnformatted("Arrows  Move     A/Z  Punch     S/X  Kick     C  Turn");
+            ImGui::TextColored(muted,"Shift  Run    Space  Block    F1  HUD    Esc  Quit");
+        }
+    } else if (f.pad) {
         ImGui::TextUnformatted("Stick / D-pad  Move     A  Flash     X  Warp");
         ImGui::TextColored(muted,"Start  HUD    RB  Cap    LB  Blend    Back  Quit");
     } else {
@@ -209,11 +319,16 @@ Present present(Renderer *r, const Frame *f, const char *capture)
         SDL_SubmitGPUCommandBuffer(cmd);
         return PRESENT_FAILED;
     }
+    if (f->player && !upload_player(*r, cmd, *f)) {
+        SDL_SubmitGPUCommandBuffer(cmd);
+        return PRESENT_FAILED;
+    }
     ImGui_ImplSDLGPU3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     Painter painter;
-    night_signal(painter, f->view);
+    if (f->player) practice(painter, *r, *f);
+    else night_signal(painter, f->view);
     if (f->overlay) telemetry(*f, *r, painter.size);
     ImGui::Render();
     auto draw = ImGui::GetDrawData();

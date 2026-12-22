@@ -113,6 +113,12 @@ and the private-media rules are unchanged.
    until the N64 foundations are more mature. PS1 work that answers an N64 or
    Randomizer question remains possible on request.
 
-[Aurora I](campaigns/aurora/aurora1.md) implements this direction with a
-media-free shell and steady simulation. Console-like slowdown and playable
-game integration remain deferred pending separate decisions.
+### Aurora II · first native execution
+
+The owner subsequently authorized an interactive path through recovered
+production C. [Aurora II](campaigns/aurora/aurora2.md) runs a bounded
+Temple player using locally supplied media. Maintain the [Aurora I](campaigns/aurora/aurora1.md)
+media-free path for CI. Prioritize observable behavior, direct instruction
+comparisons where possible and honest service boundaries. Preserve steady
+30 Hz simulation, independent presentation, unchanged matching inputs and
+private media. Console-like slowdown remains deferred.

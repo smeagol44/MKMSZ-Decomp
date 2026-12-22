@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Aurora VERSION 0.1.0 LANGUAGES C)
+project(Aurora VERSION 0.2.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -13,6 +13,8 @@ function(aurora_warnings target)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
   endif()
 endfunction()
+
+add_subdirectory(player)
 
 add_library(aurora_core STATIC core/simulation.c)
 target_include_directories(aurora_core PUBLIC core)
@@ -91,8 +93,8 @@ if(BUILD_TESTING)
   copy_sdl(platform_test)
 endif()
 
-add_executable(aurora app/main.c app/scene.cpp app/sdl_gpu.cpp)
-target_link_libraries(aurora PRIVATE platform developer_ui)
+add_executable(aurora app/main.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
+target_link_libraries(aurora PRIVATE platform developer_ui recovered)
 aurora_warnings(aurora)
 copy_sdl(aurora)
 

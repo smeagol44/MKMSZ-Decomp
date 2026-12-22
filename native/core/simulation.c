@@ -3,7 +3,7 @@
 
 /* Count whole ticks without rounding their duration or multiplying a full
    uptime by 30. The fractional part fits in one second of scaled units. */
-static uint64_t complete(uint64_t ns)
+uint64_t complete_ticks(uint64_t ns)
 {
     return ns / SECOND_NS * TICK_HZ + ns % SECOND_NS * TICK_HZ / SECOND_NS;
 }
@@ -17,11 +17,11 @@ void sim_init(Simulation *s)
 bool sim_input(Simulation *s, Input event)
 {
     if (s->count == QUEUE_SIZE || (unsigned)event.source >= SOURCES ||
-        event.action > WARP || (event.action & (event.action - 1u)))
+        event.action > LOW_KICK || (event.action & (event.action - 1u)))
         return false;
     /* Stable time order, including events from different devices. An OS
        event for a completed tick goes to the next tick. Never rewind. */
-    if (complete(event.ns) < s->tick)
+    if (complete_ticks(event.ns) < s->tick)
         ++s->late;
     unsigned i = s->count++;
     while (i && s->queue[i-1].ns > event.ns) {
@@ -62,24 +62,34 @@ static void mix(Simulation *s, uint32_t word)
     s->digest = (s->digest ^ word) * UINT32_C(16777619);
 }
 
-static void step(Simulation *s)
+/* The player and Night Signal share timestamp ordering and device holds.
+ * Only Night Signal runs the synthetic integrator below. */
+unsigned latch_inputs(Simulation *s, unsigned *pressed)
 {
-    State *p = &s->current;
-    s->previous = *p;
-    p->cut = false;
+    *pressed = 0;
     unsigned n = 0;
-    while (n < s->count && complete(s->queue[n].ns) <= s->tick)
-        latch(s, &s->queue[n++]);
+    while (n < s->count && complete_ticks(s->queue[n].ns) <= s->tick) {
+        const Input *event = &s->queue[n++];
+        if (event->down && !(s->held[event->source] & event->action))
+            *pressed |= event->action;
+        latch(s, event);
+    }
     if (n) {
         s->count -= n;
         s->consumed += n;
         memmove(s->queue, s->queue + n, s->count * sizeof(Input));
     }
-    p->held = 0;
-    for (unsigned i = 0; i < SOURCES; ++i) {
-        p->held |= s->held[i];
-        mix(s, s->held[i]);
-    }
+    return s->held[KEYS] | s->held[PAD] | s->held[STICK];
+}
+
+static void step(Simulation *s)
+{
+    State *p = &s->current;
+    s->previous = *p;
+    p->cut = false;
+    unsigned pressed;
+    p->held = latch_inputs(s, &pressed);
+    for (unsigned i = 0; i < SOURCES; ++i) mix(s, s->held[i]);
     p->x = bounded(p->x + STEP * (!!(p->held & RIGHTWARD) - !!(p->held & LEFTWARD)), 295);
     p->y = bounded(p->y + STEP * (!!(p->held & DOWNWARD) - !!(p->held & UPWARD)), 115);
     ++s->tick;
@@ -96,7 +106,7 @@ bool sim_advance(Simulation *s, uint64_t now)
     if (now < s->now)
         return false;
     s->now = now;
-    uint64_t target = complete(now);
+    uint64_t target = complete_ticks(now);
     while (s->tick < target)
         step(s);
     return true;

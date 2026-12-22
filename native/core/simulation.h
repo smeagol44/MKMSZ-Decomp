@@ -7,6 +7,8 @@
 #define SECOND_NS UINT64_C(1000000000)
 enum { TICK_HZ = 30, QUEUE_SIZE = 256, STEP = 5 };
 enum { LEFTWARD = 1, RIGHTWARD = 2, UPWARD = 4, DOWNWARD = 8, PULSE = 16, WARP = 32 };
+enum { RUN_BUTTON = 64, TURN_BUTTON = 128, BLOCK_BUTTON = 256,
+       HIGH_PUNCH = 512, LOW_PUNCH = 1024, HIGH_KICK = 2048, LOW_KICK = 4096 };
 typedef enum { KEYS, PAD, STICK, SOURCES } Source;
 
 typedef struct {
@@ -39,6 +41,8 @@ typedef struct {
 
 void sim_init(Simulation *s);
 bool sim_input(Simulation *s, Input event);
+uint64_t complete_ticks(uint64_t ns);
+unsigned latch_inputs(Simulation *s, unsigned *pressed);
 bool sim_advance(Simulation *s, uint64_t now);
 View sim_view(const Simulation *s, bool interpolate);
 #endif
