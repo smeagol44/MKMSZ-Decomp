@@ -599,7 +599,7 @@ global	8002B874	actor_prioritize_current_draw	212	Actor rendering	same	8003D508	
 global	8002B948	func_8002B948	140	Player moves	same	8003D5F8	148	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8002B9D4	func_8002B9D4	48	Controller input	same	8003D68C	48	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8002BA04	func_8002BA04	216	Strike contact	same	8003D6BC	240	shape	0.83	agree	agree	0.94	0.94	yes	0	-
-global	8002BADC	-	9520	Unclassified	partial	8003D7AC	9600	shape	0.84	agree	agree	0.02	0.02	yes	0	-
+global	8002BADC	strike_test_volumes	9520	Strike contact	partial	8003D7AC	9600	shape	0.84	agree	agree	0.02	0.02	yes	0	-
 global	8002E00C	func_8002E00C	108	Actor lifecycle	same	8003FD2C	116	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8002E078	actor_install_reaction	132	Actor lifecycle	same	8003FDA0	140	call	0.78	agree	agree	0.76	0.76	yes	0	-
 global	8002E104	award_scaled_experience	248	Experience	same	8003FE34	252	shape	0.92	agree	numbers	1.00	1.00	yes	0	-
@@ -646,7 +646,7 @@ global	800303D8	animation_skip_phase	40	Animation	same	800423F8	52	call	1.00	agr
 global	80030400	animation_skip_phases	76	Animation	same	8004242C	132	call	0.32	agree	agree	0.63	1.00	yes	0	-
 global	8003044C	animation_seek_before_terminator	56	Animation	same	800424B0	76	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80030484	animation_start_primary	60	Animation	same	800424FC	64	call	1.00	agree	agree	1.00	1.00	yes	0	-
-global	800304C0	-	2520	Unclassified	partial	8004253C	2864	shape	0.96	agree	agree	0.17	0.17	yes	0	-
+global	800304C0	animation_advance	2520	Animation	partial	8004253C	2864	shape	0.96	agree	agree	0.17	0.17	yes	0	-
 global	80030E98	animation_play_primary	60	Animation	same	8004306C	60	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80030ED4	animation_play_secondary	60	Animation	same	800430A8	60	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80030F10	animation_step_primary_at_word	88	Animation	same	800430E4	92	call	0.90	agree	agree	1.00	1.00	yes	0	-
@@ -776,7 +776,7 @@ global	800360F0	fall_clamp_player_to_trigger	244	Stage falls	same	80051E50	268	s
 global	800361E4	player_fall_transition	1232	Stage falls	changed	80051F5C	1208	shape	0.82	control	control	0.33	0.36	no	0	-
 global	800366B4	func_800366B4	368	Collision	constants	80052434	388	shape	0.95	numbers	agree	0.21	0.21	yes	0	-
 global	80036824	func_80036824	320	Stage falls	partial	800525B8	336	shape	0.86	agree	numbers	0.54	0.54	no	0	-
-global	80036964	-	3760	Unclassified	constants	80052708	4196	shape	0.93	numbers	numbers	0.00	0.08	no	0	-
+global	80036964	rope_run_motion	3812	Collision	constants	80052708	4196	shape	0.91	numbers	numbers	0.00	0.08	no	0	-
 global	80037848	vector_normalize_xy	252	Transform math	same	8005379C	244	shape	0.96	agree	agree	0.87	0.94	yes	0	-
 global	80037944	vector_length_estimate	224	Transform math	constants	80053890	204	shape	0.96	numbers	numbers	0.00	0.00	yes	0	-
 global	80037A24	camera_shake_process	604	Camera effects	replaced	8005395C	372	call	0.52	control	control	0.32	0.34	yes	0	-
@@ -959,15 +959,15 @@ global	80044964	model_request_floor_and_xy_quads	404	Actor effects	same	8006CE34
 global	80044AF8	model_launch_green_quads	60	Actor effects	same	8006CFC8	60	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80044B34	actor_step_with_partner	184	Enemy specials	same	8006D004	212	shape	1.00	agree	agree	0.91	1.00	yes	0	-
 global	80044BEC	func_80044BEC	200	Enemy specials	same	8006D0D8	220	shape	0.88	agree	agree	0.96	0.96	yes	0	-
-global	80044CB4	-	728	Unclassified	constants	8006D1B4	764	shape	0.85	numbers	numbers	0.96	0.98	yes	0	-
+global	80044CB4	func_80044CB4	728	Enemy specials	constants	8006D1B4	764	shape	0.85	numbers	numbers	0.96	0.98	yes	0	-
 global	80044F8C	func_80044F8C	188	Actor effects	same	8006D4B0	212	shape	0.90	agree	agree	1.00	1.00	yes	0	-
 global	80045048	func_80045048	188	Combat effects	same	8006D584	208	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80045104	func_80045104	172	Enemy specials	same	8006D654	188	shape	1.00	agree	agree	0.98	1.00	yes	0	-
 global	800451B0	func_800451B0	536	Enemy specials	same	8006D710	588	shape	0.97	agree	agree	0.57	0.57	yes	0	-
-global	800453C8	-	768	Unclassified	same	8006D95C	816	shape	0.94	agree	agree	0.90	0.97	yes	0	-
+global	800453C8	func_800453C8	768	Enemy specials	same	8006D95C	816	shape	0.94	agree	agree	0.90	0.97	yes	0	-
 global	800456C8	prepare_detachable_projectile	172	Actor effects	same	8006DC8C	188	call	0.89	agree	agree	1.00	1.00	yes	0	-
 global	80045774	run_detached_projectile	664	Actor effects	same	8006DD48	748	shape	0.95	agree	agree	0.54	0.54	yes	0	-
-global	80045A0C	-	516	Unclassified	same	8006E034	536	shape	0.90	agree	agree	0.98	1.00	yes	0	-
+global	80045A0C	func_80045A0C	516	Enemy specials	same	8006E034	536	shape	0.90	agree	agree	0.98	1.00	yes	0	-
 global	80045C10	run_player_alignment_strike	632	Actor effects	open	8006E24C	652	shape	0.80	unknown	unknown	0.00	0.96	yes	0	-
 global	80045E88	func_80045E88	116	Actor effects	same	8006E4D8	116	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80045EFC	player_react_to_pulse	544	Motion and combat	same	8006E54C	608	shape	0.86	agree	agree	0.91	0.95	yes	0	-
@@ -977,8 +977,8 @@ global	80046318	enemy_pulse_attack	712	Enemy specials	same	8006E9E0	728	shape	0.
 global	800465E0	func_800465E0	224	Enemy specials	same	8006ECB8	256	shape	0.92	agree	agree	0.93	1.00	yes	0	-
 global	800466C0	func_800466C0	372	Combat effects	same	8006EDB8	424	shape	0.94	agree	agree	0.94	0.94	yes	0	-
 global	80046834	func_80046834	380	Enemy specials	same	8006EF60	428	shape	1.00	agree	unknown	0.69	0.69	yes	0	-
-global	800469B0	-	740	Unclassified	same	8006F10C	800	call	0.93	agree	agree	0.95	0.98	yes	0	-
-global	80046C94	-	736	Unclassified	same	8006F42C	800	order	0.94	agree	agree	0.95	1.00	yes	0	-
+global	800469B0	func_800469B0	740	Enemy specials	same	8006F10C	800	call	0.93	agree	agree	0.95	0.98	yes	0	-
+global	80046C94	func_80046C94	736	Enemy specials	same	8006F42C	800	order	0.94	agree	agree	0.95	1.00	yes	0	-
 global	80046F74	spawn_effect_from_args	492	Actor effects	same	8006F74C	464	call	0.74	agree	stopped	0.84	0.84	yes	0	-
 global	80047160	spawn_effect_from_actor	96	Actor effects	same	8006F91C	100	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800471C0	shinnok_hover_step	284	Enemy specials	same	8006F980	292	shape	0.97	agree	agree	0.73	0.96	yes	0	-
@@ -992,7 +992,7 @@ global	8004796C	func_8004796C	356	Actor effects	same	800701B4	360	shape	0.94	agr
 global	80047AD0	func_80047AD0	248	Enemy specials	same	8007031C	276	shape	0.93	agree	agree	0.94	1.00	yes	0	-
 global	80047BC8	func_80047BC8	344	Combat effects	same	80070430	368	shape	0.94	agree	agree	0.88	1.00	yes	0	-
 global	80047D20	func_80047D20	240	Enemy specials	same	800705A0	256	shape	1.00	agree	agree	0.97	1.00	yes	0	-
-global	80047E10	-	876	Unclassified	partial	800706A0	912	shape	0.92	agree	agree	0.79	0.83	no	0	-
+global	80047E10	func_80047E10	876	Enemy specials	partial	800706A0	912	shape	0.92	agree	agree	0.79	0.83	no	0	-
 global	8004817C	spawn_projectile_trail	172	Actor effects	same	80070A30	180	shape	0.85	agree	agree	1.00	1.00	yes	0	-
 global	80048228	run_trailing_projectile	756	Actor effects	open	80070AE4	820	shape	0.85	unknown	unknown	0.00	0.60	yes	0	-
 global	8004851C	func_8004851C	232	Actor effects	same	80070E18	228	shape	0.92	agree	agree	1.00	1.00	yes	0	-
@@ -1240,12 +1240,12 @@ global	80055F7C	func_80055F7C	64	Combat	same	80060BB8	68	call	1.00	agree	agree	0
 global	80055FBC	controller_is_player	36	Player state	same	80060BFC	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80055FE0	func_80055FE0	60	Combat reactions	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8005601C	func_8005601C	1028	Special moves	partial	80060CCC	1064	shape	0.95	agree	agree	0.20	0.23	no	0	-
-global	80056420	-	404	Unclassified	constants	800610F4	436	shape	0.96	numbers	numbers	0.00	0.00	no	0	-
+global	80056420	func_80056420	404	Actor effects	constants	800610F4	436	shape	0.96	numbers	numbers	0.00	0.00	no	0	-
 global	800565B4	particle_init_uppercut	120	Particle effects	same	800612A8	120	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8005662C	particle_step_uppercut_bounce	128	Particle effects	same	80061320	136	shape	1.00	agree	agree	0.69	1.00	yes	0	-
 global	800566AC	launch_uppercut_bursts	212	Particle effects	same	800613A8	220	shape	1.00	agree	agree	0.94	0.94	yes	0	-
 global	80056780	func_80056780	780	Special moves	open	80061484	788	shape	0.92	unknown	unknown	0.00	0.00	no	0	-
-global	80056A8C	-	708	Unclassified	partial	800617AC	716	shape	0.88	agree	agree	0.11	0.11	yes	0	-
+global	80056A8C	func_80056A8C	708	Special moves	partial	800617AC	716	shape	0.88	agree	agree	0.11	0.11	yes	0	-
 global	80056D50	func_80056D50	840	Combat effects	same	80061A78	836	shape	0.81	agree	agree	0.55	0.55	yes	0	-
 global	80057098	fighter_defeat_process	556	Combat reactions	same	80061DBC	688	call	0.80	agree	numbers	0.55	0.55	yes	1	-
 global	800572C4	func_800572C4	436	Hit reactions	constants	8006206C	472	shape	0.94	numbers	agree	0.14	0.14	yes	0	-
@@ -1294,7 +1294,7 @@ global	80059BEC	special_ice_clone_shatter	148	Special moves	same	800765B8	152	ca
 global	80059C80	special_ice_clone_shake	236	Special moves	same	80076650	240	shape	1.00	agree	agree	0.90	1.00	yes	0	-
 global	80059D6C	func_80059D6C	644	Strike contact	changed	80076740	828	call	0.61	control	control	0.00	0.00	no	0	-
 global	80059FF0	special_slide	424	Special moves	same	80076A7C	468	shape	0.91	agree	agree	0.79	0.86	yes	0	-
-global	8005A198	-	580	Unclassified	constants	80076C50	684	shape	0.97	numbers	numbers	0.00	0.00	yes	0	-
+global	8005A198	func_8005A198	580	Actor effects	constants	80076C50	684	shape	0.97	numbers	numbers	0.00	0.00	yes	0	-
 global	8005A3DC	func_8005A3DC	484	Actor rendering	constants	80076EFC	440	order	0.64	numbers	numbers	0.90	0.92	yes	0	-
 global	8005A5C0	special_super_slide	400	Special moves	same	800770B4	424	shape	0.88	agree	agree	1.00	1.00	yes	0	-
 global	8005A750	special_slide_recover	100	Special moves	same	8007725C	100	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1340,7 +1340,7 @@ global	8005DDC4	func_8005DDC4	52	Process scheduling	partial	8007AB90	36	order	0.
 global	8005DDF8	func_8005DDF8	252	Actor effects	partial	8007ABC4	224	shape	0.86	agree	agree	0.83	0.83	no	0	-
 global	8005DEF4	func_8005DEF4	84	Combat effects	same	8007ACC8	100	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8005DF48	func_8005DF48	692	Combat effects	constants	8007B684	724	call	0.96	numbers	numbers	0.00	0.00	yes	0	-
-global	8005E1FC	-	820	Unclassified	constants	8007B958	884	shape	0.93	numbers	numbers	0.00	0.29	yes	0	-
+global	8005E1FC	func_8005E1FC	820	Actor effects	constants	8007B958	884	shape	0.93	numbers	numbers	0.00	0.29	yes	0	-
 global	8005E530	func_8005E530	708	Combat effects	constants	8007BCCC	768	shape	0.92	numbers	numbers	0.00	0.00	yes	0	-
 global	8005E7F4	func_8005E7F4	736	Combat effects	constants	8007BFCC	780	call	0.96	numbers	numbers	0.00	0.00	yes	0	-
 global	8005EAD4	hit_blood_process	692	Combat effects	changed	8007C2D8	724	shape	0.97	control	control	0.00	0.00	no	0	-
@@ -1351,13 +1351,13 @@ global	8005EE94	effect_follow_owner	200	Actor lifecycle	same	8007C6CC	220	shape	
 global	8005EF5C	effect_create_actor	1036	Actor lifecycle	constants	8007C7A8	932	shape	0.85	numbers	numbers	0.15	0.15	yes	1	-
 global	8005F368	func_8005F368	484	Actor effects	same	8007CB4C	528	shape	0.98	agree	agree	0.79	0.81	yes	0	-
 global	8005F54C	func_8005F54C	388	Particle effects	same	8007CD5C	448	shape	0.81	agree	agree	0.85	0.98	yes	0	-
-global	8005F6D0	-	1168	Unclassified	open	8007CF1C	1140	shape	0.87	unstable	numbers	0.00	0.00	no	0	-
-global	8005FB60	-	860	Unclassified	constants	8007D390	916	shape	0.99	numbers	numbers	0.00	0.00	yes	0	-
+global	8005F6D0	func_8005F6D0	1168	Actor effects	open	8007CF1C	1140	shape	0.87	unstable	numbers	0.00	0.00	no	0	-
+global	8005FB60	func_8005FB60	860	Actor effects	constants	8007D390	916	shape	0.99	numbers	numbers	0.00	0.00	yes	0	-
 global	8005FEBC	func_8005FEBC	580	Combat effects	same	8007D724	624	shape	0.98	agree	agree	0.94	0.96	yes	0	-
 global	80060100	water_spawn_splash_burst	972	Particle effects	same	8007D994	952	shape	0.83	agree	agree	0.91	0.95	yes	0	-
 global	800604CC	spawn_contact_burst	912	Particle effects	changed	8007DD4C	960	shape	0.97	control	numbers	0.00	0.00	no	0	-
 global	8006085C	burst_particle	480	Particle effects	changed	8007E10C	500	shape	0.97	control	control	0.00	0.00	no	0	-
-global	80060A3C	-	728	Unclassified	constants	8007E300	760	shape	0.95	numbers	numbers	0.62	0.65	yes	0	-
+global	80060A3C	func_80060A3C	728	Actor effects	constants	8007E300	760	shape	0.95	numbers	numbers	0.62	0.65	yes	0	-
 global	80060D14	animate_mirrored_companion	340	Actor effects	replaced	8007E5F8	752	call	0.45	agree	agree	0.47	0.47	no	0	-
 global	80060E68	model_run_xz_quads	952	Scene geometry	open	8007E8E8	960	call	0.95	unknown	unknown	0.00	0.00	yes	0	-
 global	80061220	model_run_xy_quads	952	Scene geometry	open	8007ECA8	960	call	0.94	unknown	unknown	0.00	0.00	yes	0	-
@@ -1369,7 +1369,7 @@ global	80061F44	func_80061F44	40	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80061F6C	func_80061F6C	60	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80061FA8	func_80061FA8	8	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80061FB0	func_80061FB0	96	Unclassified	same	80080310	100	call	1.00	agree	agree	0.79	0.79	yes	0	-
-global	80062010	-	644	Unclassified	same	80080374	676	shape	0.95	agree	agree	0.88	0.93	yes	0	-
+global	80062010	func_80062010	644	Actor effects	same	80080374	676	shape	0.95	agree	agree	0.88	0.93	yes	0	-
 global	80062294	func_80062294	436	Unclassified	same	80080618	488	shape	0.96	agree	agree	1.00	1.00	yes	0	-
 global	80062448	func_80062448	372	Unclassified	same	80080800	428	shape	0.95	agree	agree	1.00	1.00	yes	0	-
 global	800625BC	actor_advance_vertical_phase	32	Actor motion	same	800809AC	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -2218,8 +2218,8 @@ overlay_earth	802ECE30	earth_init_particle_velocity	108	Particle effects	same	80
 overlay_earth	802ECE9C	earth_init_directed_particle	200	Particle effects	same	80131064	220	shape	0.80	agree	agree	0.88	0.94	yes	0	-
 overlay_earth	802ECF64	earth_step_particle_bounce	128	Particle effects	same	80131140	136	shape	1.00	agree	agree	0.69	1.00	yes	0	-
 overlay_earth	802ECFE4	func_802ECFE4	120	Unclassified, stage overlay	same	801311C8	136	call	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_earth	802ED05C	-	776	Unclassified, stage overlay	same	80131250	776	shape	0.82	agree	agree	0.96	1.00	yes	0	-
-overlay_earth	802ED364	-	1088	Unclassified, stage overlay	same	80131558	1196	shape	0.96	agree	agree	0.62	0.63	yes	0	-
+overlay_earth	802ED05C	func_802ED05C	776	Stage effects	same	80131250	776	shape	0.82	agree	agree	0.96	1.00	yes	0	-
+overlay_earth	802ED364	func_802ED364	1088	Stage effects	same	80131558	1196	shape	0.96	agree	agree	0.62	0.63	yes	0	-
 overlay_earth	802ED7A4	earth_check_flying_monk_contact	880	Stage encounters	partial	80131A04	968	shape	0.91	agree	agree	0.41	0.43	yes	0	-
 overlay_earth	802EDB14	func_802EDB14	156	Unclassified, stage overlay	same	80131DCC	164	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802EDBB0	func_802EDBB0	132	Unclassified, stage overlay	same	80131E70	128	call	0.93	agree	agree	0.70	1.00	yes	0	-
@@ -2232,7 +2232,7 @@ overlay_earth	802EF0AC	func_802EF0AC	476	Unclassified, stage overlay	partial	801
 overlay_earth	802EF288	earth_player_near_lift_y	60	Stage mechanisms	same	80133500	52	order	0.67	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802EF2C4	earth_wait_to_enable_trigger_9	128	Stage triggers	partial	80133534	136	call	1.00	agree	agree	0.59	0.59	no	0	-
 overlay_earth	802EF344	earth_oscillate_slot6_velocity	172	Stage mechanisms	partial	801335BC	156	call	0.74	agree	agree	0.88	0.88	no	0	-
-overlay_earth	802EF3F0	-	1984	Unclassified, stage overlay	partial	8013366C	2136	shape	0.86	agree	agree	0.30	0.30	no	0	-
+overlay_earth	802EF3F0	func_802EF3F0	2036	Stage mechanisms	partial	8013366C	2136	shape	0.84	agree	agree	0.29	0.29	no	0	-
 overlay_earth	802EFBE4	earth_setup_stage_processes	964	Stage setup	open	80133EF0	980	shape	0.86	unknown	unknown	0.00	0.00	yes	0	-
 overlay_earth	802EFFA8	earth_reset_pickups	52	Stage pickups	same	801342C4	52	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802EFFDC	earth_allow_square_use	20	Stage pickups	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -2357,7 +2357,7 @@ overlay_temple	802EEED0	func_802EEED0	88	Unclassified, stage overlay	same	801331
 overlay_temple	802EEF28	func_802EEF28	348	Unclassified, stage overlay	partial	8013319C	324	shape	0.85	agree	agree	0.90	0.90	no	0	-
 overlay_temple	802EF084	temple_scan_scene_triggers	1376	Stage triggers	partial	80133300	1388	shape	0.90	agree	control	0.40	0.40	no	0	-
 overlay_temple	802EF5E4	temple_player_overlaps_trigger	248	Stage triggers	same	801338A0	260	shape	0.96	agree	agree	0.77	1.00	yes	0	-
-overlay_temple	802EF6DC	-	436	Unclassified, stage overlay	same	801339A4	476	shape	0.98	agree	agree	0.96	0.96	yes	0	-
+overlay_temple	802EF6DC	func_802EF6DC	436	Stage effects	same	801339A4	476	shape	0.98	agree	agree	0.96	0.96	yes	0	-
 overlay_temple	802EF890	temple_watch_exit_triggers	300	Stage triggers	same	80133B80	316	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_temple	802EF9BC	temple_move_map_trigger_regions	776	Stage triggers	partial	80133CBC	764	shape	0.83	agree	agree	0.14	0.24	no	0	-
 overlay_temple	802EFCC4	func_802EFCC4	3156	Unclassified, stage overlay	open	80133FE8	3100	shape	0.81	stopped	stopped	0.00	0.00	no	0	-

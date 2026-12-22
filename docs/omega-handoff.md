@@ -41,20 +41,33 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Omega XV · the seven core blockers
+
+[Omega XV](campaigns/omega/15/omega15.md) matched all seven game functions
+that held the dependency core, with fourteen more: 2,276 exact functions and
+753,908 of 811,908 bytes (92.86%). No core blocker is left in assembly.
+
+**First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
+the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
+The owner approved it on 2026-12-22 **for pinned N64 matching C only**. It is
+neither native memory policy nor proof of occurrence in play. Spell every
+later access with `TARGET_RECORD`, and add a probe that compares **all** low
+bytes in the filled, writable and protected modes. Try Prison 802F0754
+(1,484 bytes) next.
+
+**Before binding a register,** try the [five source forms](campaigns/omega/15/omega15-shared.md#source-forms-that-settled-them).
+Reusing the selector pointer for its own offset removed six bindings. A
+binding can also *block* a match: it marks the register as used and disables
+[global eviction](campaigns/omega/15/omega15-collision.md#two-compiler-mechanisms).
+Keep captures of incoming state even when the bytes match without them.
+
 ### Sigma III · Fire, the reference overlay
 
-[Sigma III](campaigns/sigma/sigma3.md) merged as #169 at `c0d2251`.
-All Fire functions now have names and established contracts. Review the
-[low-page load](campaigns/sigma/sigma3.md#fire-802edce0) for 802EDCE0.
-[Delta VIII](campaigns/delta/delta8.md) merged at `3c0c3a9` with 2,255
-exact matches and 723,444 of 811,908 bytes (89.10%), 7,276 short of 90%.
-
-**First check for the next overlay.** Run `python3 tools/overlay_host.py "$ROM"`.
-All 27 scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
-starting with Bridge, whose text already matches. Before adding a register
-binding, replace `do { } while (0)` in macros with braces. Keep captures of
-incoming state even when the bytes match without them. Floors flagged 0x77 pass a step at
-+B4 to the unmatched contact routine 80025ED4.
+All Fire functions have names and established [contracts](campaigns/sigma/sigma3.md).
+For the next overlay run `python3 tools/overlay_host.py "$ROM"`. All 27
+scenarios must agree. Then follow the [seven steps](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays),
+starting with Bridge, whose text already matches. Floors flagged 0x77 pass a
+step at +B4 to the unmatched contact routine 80025ED4.
 
 ### Aurora III · native checkpoint
 
@@ -92,16 +105,9 @@ lists candidate platform seams. Waits scale with retraces, movement does
 not. [Cadence](campaigns/prism/prism2-runtime.md) still lacks PS1 and console
 observations. Ask before any emulator run.
 
-**First check after XIV.** Reproduce the [excluded collision trial](campaigns/omega/14/omega14-collision.md#reproduce)
-and keep its raw diff beside the private loop and allocator dumps.
-Begin at 8002BC28, where the controller competes with the first Y
-reload. Trace source SP+6C versus body X SP+84 through 8002BCF8
-and compare the other expansion at 8002CDF8. Retaining four vertex
-addresses through the normal calls solved most of the three-target
-loop. The trial still has 103 aligned edits. Protect the two runs
-one word early, then check absolute placement and both directions.
-Retire the displacement checks only after remeasuring their ranges
-and both clone tails. Code larger than the interval cannot run in place.
+**Collision is C now.** [strike_test_volumes](campaigns/omega/15/omega15-collision.md)
+equals the stock body. Its two discarded conditionals are inferred, so do not
+cite them as evidence. The overlay target 802F1B00 is reviewed for Bridge only.
 
 **Query effects.** The [three AI entries](campaigns/omega/14/queries.md)
 exercise the real wrapper and core. A kind-12 branch can emit and
@@ -258,8 +264,7 @@ Never copy historical source into a trial or production implementation.
 
 | Question | Evidence that could change the decision |
 |---|---|
-| Can [800304C0](campaigns/omega/14/omega14-actors.md) be admitted? | Bound simultaneous demand through commands 11 and 16. On a writable low page a failed insertion detached all 23 actors in the isolated runs. The ordinary caller can still return success. |
-| Can [Earth slot 6](campaigns/omega/14/omega14-actors.md) reuse an actor in play? | Restore the trigger, monks and emitters omitted by the delayed gate fixture. Track every generation across its 298 ticks and check which links survive. The forced recycle and 21-actor detached suffix establish consequences only. |
+| Can commands 11 and 16 or [Earth slot 6](campaigns/omega/14/omega14-actors.md) meet an empty pool in play? | The code matches either way. Restore the trigger, monks and emitters omitted by the delayed gate fixture. Track every generation across its 298 ticks and check which links survive. The forced recycle and 21-actor detached suffix establish consequences only. |
 | Is another Midway scan worthwhile? | Find a new producer for [WESS selectors](campaigns/omega/02/omega2-parameters.md), [capacity failures](campaigns/omega/08/omega8-edit-space.md) or [marker activation](campaigns/omega/08/omega8-api.md) first. A five-bit shift mask still changes code generation. Preserve the full ID for subsequent comparisons. |
 
 For a timing or lifetime investigation, log the process identity and

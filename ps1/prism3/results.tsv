@@ -5,7 +5,7 @@ global	80015FD8	random_spread	s16:2 scaled:2 whole:31	s16:2 scaled:2 whole:28	31
 global	80016008	random_permille	u16:1 whole:63	u16:1 whole:63	64	64
 global	8002B6F4	controller_test_back_input	u16:3 whole:3	u16:3 whole:3	6	6
 global	8002BA04	func_8002BA04	u16:67 whole:1	u16:67 whole:1	68	68
-global	800304C0	-	masked:8 u16:2 whole:2	masked:8 u16:2 whole:2	12	12
+global	800304C0	animation_advance	masked:8 u16:2 whole:2	masked:8 u16:2 whole:2	12	12
 global	800314F0	actor_left_pixels	s16:1 whole:3	s16:1 whole:3	4	4
 global	80031DDC	controller_opponent_side	u16:5 whole:34	u16:5 whole:34	39	39
 global	80033FC8	player_poll_air_strike	u16:1 whole:1	u16:1 whole:1	2	2

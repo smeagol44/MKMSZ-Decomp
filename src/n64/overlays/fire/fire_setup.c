@@ -8,7 +8,7 @@
 extern int embedded_image_decode_dispatch(byte *p);
 /* Fire passes the rounded width and the palette count as full words. */
 extern int palette_acquire(byte *, short, short);
-extern void func_80036964(void), run_particle_emitter(void), pickup_manager(void);
+extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(void);
 extern void launch_texture_groups(int), view_blend_process(void);
 extern void fire_reset_pickups(void), fire_run_paired_effect_sequence(void), fire_run_bobbing_platform(void);
 extern void fire_run_switch_platforms(void), fire_launch_award_motion(void), fire_scan_scene_triggers(void);
@@ -98,7 +98,7 @@ void fire_setup_stage_processes(void)
             D_80111530[i].h = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
-        controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
     }
     field_802F18EC = 0;
     field_802F18D4 = 0;

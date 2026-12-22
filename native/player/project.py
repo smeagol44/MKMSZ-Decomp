@@ -152,6 +152,8 @@ def project(name):
                        '    unsupported("roundhouse returned");')
     if name == 'func_8002BA04':
         body = changed(body, 'func_8002BA04(', 'checked_strike(')
+        # The host keeps its flat specialization under the address label.
+        body = changed(body, 'strike_test_volumes((Strike *)a, b)', 'func_8002BADC(a, b)', 2)
     if name == 'player_punch_combo':
         body = changed(body, 'is_zero(D_802909E6)', '(!D_802909E6)')
     if name == 'actor_reduce_block_push':

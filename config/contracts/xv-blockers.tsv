@@ -1,0 +1,4 @@
+kind	identifier	source	evidence	contract
+signature	animation_advance	src/n64/resident/actors/animation_interpreter.c	docs/campaigns/omega/13/omega13-animation.md	One actor pointer that need not be the current controller actor. Returns 0x4001, 0x4002 or 0x8001. Consumers read different widths of it.
+signature	strike_test_volumes	src/n64/resident/combat/strike_volumes.c	docs/campaigns/omega/15/omega15-collision.md	Strike record pointer and an unsigned halfword query flag. Returns a halfword result, stored at 80111EA6 by both calls in 8002BA04.
+signature	rope_run_motion	src/n64/resident/combat/rope_motion.c	docs/campaigns/omega/15/omega15.md	No arguments. Rope index at +714 and working record at +718 of the current controller.

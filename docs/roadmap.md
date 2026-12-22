@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on collision and actor ownership. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XIV](campaigns/omega/14/omega14.md), Sigma, Sigma II and III, Prism II |
+| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining unchecked allocations. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | [Temple sparring](campaigns/aurora/aurora3.md) runs interacting fighters. Compare reaction continuations, moving ground and camera ownership. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
@@ -64,12 +64,16 @@ code, and its 9 C99 blockers need no matching change for a host build.
 the 18 (3,228 B). The ranked recommendations, for the owner's decision:
 
 1. Build the platform layer by service; it alone adds 486 functions.
-2. Ask Opus for `animation_advance` (800304C0) first: it is the sole missing
-   piece for 148 functions. The other six core functions pay off together.
+2. Done in [Omega XV](campaigns/omega/15/omega15.md): `animation_advance`
+   (800304C0) and the other six core functions are matching C.
 3. Add the 12 identified platform routines to the SDK manifests in a reviewed change.
 4. Fix the 76 declaration hazards at -m64 with one canonical declaration per
    symbol, the five narrow returns first.
 5. Keep -m32 as the layout oracle: 866 units read a member that moves at -m64.
+
+After Omega XV the core needs no more game code. With the same platform layer
+and runtime helpers 2,255 functions close, against 1,327 above. The platform
+layer is now the limit: without it the count stays at 835.
 
 ### Platform foundations after Delta X
 
@@ -122,19 +126,18 @@ units intact until each bank can be independently relinked. Follow the
 [Prism II](campaigns/prism/prism2.md) timing evidence before proposing a
 shared implementation. The matching priorities below remain open.
 
-## After Omega XIV and Sigma III
+## After Omega XV
 
-Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/14/omega14.md),
+Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/15/omega15.md),
 [Sigma's decision-engine findings](campaigns/sigma/sigma.md) and the disposition of the
 [individual target accesses](campaigns/omega/12/omega12-low-access.md).
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
-1. **Paired collision loops.** Reproduce [8002BADC](campaigns/omega/14/omega14-collision.md).
-   Resolve the source and Y reloads around 8002BC28 in both directions.
-   Preserve the two recovered spans, both clone schedules and all 108 calls.
-   Replay the [three real AI queries](campaigns/omega/14/queries.md)
-   including the kind-12 side effect on a miss.
+1. **The rest of the unchecked allocations.** Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
+   to Prison 802F0754, Water 802EFD78 and 8006BE3C. Each needs a probe of every
+   low byte before promotion. Then take the floor contact routine 80025ED4,
+   the largest gap that a native ground step needs.
 2. **Live actor demand.** Extend the [delayed Earth fixture](campaigns/omega/14/omega14-actors.md)
    with the actual trigger and concurrent monks and emitters. Account for
    each allocation, release and subsequent link through attachment waits.
@@ -146,8 +149,8 @@ The goal is rounded to an instruction. It changes no review rule.
 4. **Semantic follow-ups.** Pair the PS1 decision engine from the
    [random routines](campaigns/sigma/sigma.md#shared-random-generator-engine-math).
    Sigma II identified move table 8009FB08 and most callees behind Sigma's
-   partial rows. The three kind 0x1B attacks 80044CB4, 800453C8 and 80046C94
-   and the full-mana special 8004BD28 still need matching C.
+   partial rows. Omega XV recovered the three kind 0x1B attacks. The
+   full-mana special 8004BD28 still needs matching C.
 5. **Character framework.** Build on the [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces).
    Confirm the read-only claims about interrupted projectiles and mana spent
    on a refused special in a running game before relying on them.

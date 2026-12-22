@@ -1,6 +1,68 @@
 #include "action_calls.h"
+#include "target_access.h"
+#include "restart.h"
+extern Actor *actor_alloc(void);
+void animate_mirrored_companion(void);
+extern byte field_800B1A24[];
+extern int texture_mode;
+extern int field_80111DB8, field_802E7E08, field_802C0FA4;
+extern int palette_acquire(byte *source, short count, short mode);
+extern int texture_acquire(short width, short height);
+extern void texture_release(int id);
+
+/* Everything after the list link. */
+typedef struct { u32 words[0x114 / 4]; } ActorBody;
+#define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->field4)
+#define OWN TARGET_RECORD(Actor, g_current_controller->actor)
 extern int mirror_frame_ticks;
-extern void texture_release(int);
+
+/* Builds the pair for the process below. Neither actor allocation is
+ * checked. See docs/campaigns/omega/15/omega15-shared.md. */
+void func_80060A3C(void)
+{
+    int palette, texture;
+    u32 *selector;
+    byte *base;
+    Actor *mirror;
+
+    texture_mode = 1;
+    base = (byte *)g_current_controller->args[6];
+    texture = texture_acquire(0x50, 0x50);
+    if (texture < 0)
+        controller_exit_current();
+    selector = (u32 *)(base + (u32)(g_current_controller->stream + g_current_controller->args[7] * 4));
+    palette = palette_acquire(field_800B1A24, 0x100, 0);
+    if (palette < 0) {
+        texture_release(texture);
+        controller_exit_current();
+    }
+    actor_from_selector(selector, 0, base, 1);
+    mirror = actor_alloc();
+    OWN->texture_copy = texture;
+    OWN->palette = palette - 128;
+    OWN->x = field_80111DB8;
+    OWN->y = field_802E7E08;
+    OWN->z = field_802C0FA4 + 0x80;
+    OWN->fieldAC = g_player_controller->actor->fieldAC;
+    OWN->fieldAE = g_player_controller->actor->fieldAE;
+    OWN->fieldB0 = g_player_controller->actor->fieldB0;
+    g_current_controller->floor_y = 0xE000;
+    OWN->render = 0x40;
+    OWN->flags = 0x2002;
+    OWN->fieldD8 = 0x6C;
+    OWN->channels[0][0] = OWN->channels[0][1] = OWN->channels[0][2] = OWN->channels[0][3] =
+        OWN->channels[1][0] = OWN->channels[1][1] = OWN->channels[1][2] = OWN->channels[1][3] =
+        OWN->channels[2][0] = OWN->channels[2][1] = OWN->channels[2][2] = OWN->channels[2][3] = -1;
+    OWN->layer = player_actor->layer;
+    *(short *)&OWN->fieldEC = -1;
+    selector = (u32 *)*selector;
+    g_current_controller->stream = base + (u32)selector;
+    BODY(mirror) = BODY(g_current_controller->actor);
+    actor_list_insert(mirror, &active_actors);
+    actor_list_insert(g_current_controller->actor, &active_actors);
+    g_current_controller->args[6] = (u32)mirror;
+    RESUME_WITH_TARGET(animate_mirrored_companion);
+}
 
 /* The constructor replaces inherited +714 with the second actor.
  * Both actors borrow one texture. Save its ID before either free. */

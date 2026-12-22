@@ -36,7 +36,7 @@ extern int *field_802C1790;
 extern byte field_802C1870[];
 extern short field_802C1A04;
 extern int embedded_image_decode_dispatch(byte *p);
-extern void func_80036964(void);
+extern void rope_run_motion(void);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
 extern void sfx_stop_all(void);
@@ -154,7 +154,7 @@ void func_80065668(void)
                 D_80111530[i].h = 1;
             g_current_controller->args[6] = i;
             g_current_controller->args[7] = (u32)&D_80111530[i];
-            controller_clone_alloc((u16)(i + 0x180), func_80036964);
+            controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
         }
         controller_clone_alloc(0x15, func_802EE34C);
         controller_clone_alloc(0x15, func_80065C38);

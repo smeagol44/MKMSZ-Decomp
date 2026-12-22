@@ -3,7 +3,7 @@
 
 extern int embedded_image_decode_dispatch(byte *p);
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80036964(void);
+extern void rope_run_motion(void);
 
 void func_800366B4(void)
 {
@@ -25,6 +25,6 @@ void func_800366B4(void)
             D_80111530[i].h = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
-        controller_clone_alloc((u16)(i + 0x180), func_80036964);
+        controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
     }
 }
