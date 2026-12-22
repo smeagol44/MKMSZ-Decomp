@@ -11,3 +11,11 @@ resource lifetimes. Leave target recovery and the general compatibility
 work to their separate owners. Distinguish native adaptations and stock
 entry counts from matching credit. Use the owner's image only locally.
 Checkpoint each runnable step, then package, audit and record evidence.
+
+## Checkpoint 1
+
+Projected 11 additional matching routines into the native build. The
+controller dispatcher, wait/install, unlink and actor pool tests pass
+alongside the original seven CTests. Solo verification and the 931-stock-
+snapshot differential still pass. Next connect the two stack contexts,
+bind the second local fighter bank, then exercise contact and retirement.

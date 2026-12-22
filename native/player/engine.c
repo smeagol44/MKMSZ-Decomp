@@ -1,5 +1,5 @@
 #include "engine.h"
-#include "host.h"
+#include "globals.h"
 #include <setjmp.h>
 #include <string.h>
 

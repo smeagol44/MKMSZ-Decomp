@@ -79,7 +79,12 @@ copy_bytes_forward file_read_chunk add_package_phrase init_package_dictionary
 emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face_vertices
 transform_install_rotation transform_install_translation scene_project_vertices
 """.split()
-paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE}
+POOL = """
+controller_pool_init controller_clone_alloc controller_remove func_80028834
+controller_dispatch controller_wait install_action fill_bytes_signed_count
+actor_alloc actor_list_insert actor_list_remove
+""".split()
+paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE + POOL}
 units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
 
 
@@ -220,3 +225,25 @@ for i, name in enumerate(SCENE):
     scene.append(b.replace('{', '{\n    ++scene_calls[' + str(i) + '];', 1))
 write('temple.inc', '\n'.join(scene))
 write('temple_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in SCENE))
+
+# The host has its own stacks. Keep the pool, wait counter, list and dispatch
+# decisions, replacing only context operations and the o32 stack addresses.
+pool = [before('controller_dispatch', 'enum {\n    SCHEDULER_RESTRICTED_MODE', '/* Reload the cursor')]
+for i, name in enumerate(POOL):
+    b = project(name)
+    if name == 'controller_pool_init':
+        b = changed(b, 'context_save(scheduler_context);', '')
+    if name == 'controller_clone_alloc':
+        b = changed(b, 'child->saved = child->sp = (byte *)child + 0x628;', 'child->fresh = true;')
+    if name == 'install_action':
+        b = changed(b, 'p->saved = p->sp = (byte *)p + 0x620;', 'p->fresh = true;')
+        b = changed(b, 'void install_action(', 'void process_install(')
+    if name == 'controller_dispatch':
+        b = changed(b, 'func_8007CAF8((byte *)&g_current_controller->entry, scheduler_context);',
+                    'dispatch_to(g_current_controller, false);', 2)
+    if name == 'controller_wait':
+        b = changed(b, 'void controller_wait(', 'void process_wait(')
+        b = changed(b, 'func_8007CAF8(scheduler_context, &c->entry);', 'dispatch_to(c, true);')
+    pool.append(b.replace('{', '{\n    ++pool_calls[' + str(i) + '];', 1))
+write('process.inc', '\n'.join(pool))
+write('process_symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in POOL))
