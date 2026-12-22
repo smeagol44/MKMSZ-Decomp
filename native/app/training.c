@@ -1,5 +1,6 @@
 #include "training.h"
 #include "route.h"
+#include "platform.h"
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <inttypes.h>
@@ -10,7 +11,7 @@ struct Training {
     SDL_Semaphore *resume, *ready;
     PlayerInput input;
     PlayerPose previous, pose;
-    bool stop, finished, replay, list;
+    bool stop, finished, replay, verify;
     const char *error;
     unsigned names, decodes;
     uint32_t loaded;
@@ -34,7 +35,7 @@ static void log_visit(void *opaque, uint32_t addr, const char *name, unsigned co
 {
     Training *t = opaque;
     ++t->names;
-    if (t->list) printf("%08" PRIX32 "  %-36s %u\n", addr, name, count);
+    if (t->replay || t->verify) printf("%08" PRIX32 "  %-36s %u\n", addr, name, count);
 }
 
 static int SDLCALL worker(void *opaque)
@@ -80,7 +81,7 @@ static bool receive(Training *t)
     return true;
 }
 
-Training *training_open(const char *path, bool replay, bool list)
+Training *training_open(const char *path, bool replay, bool verify)
 {
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
     if (!io) return NULL;
@@ -96,7 +97,7 @@ Training *training_open(const char *path, bool replay, bool list)
         return NULL;
     }
     t->replay = replay;
-    t->list = list;
+    t->verify = verify;
     t->resume = SDL_CreateSemaphore(0);
     t->ready = SDL_CreateSemaphore(0);
     if (t->resume && t->ready) t->thread = SDL_CreateThread(worker, "player_process", t);
@@ -142,7 +143,7 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
     clock->digest = t->pose.digest;
     /* Private regression receipt for this version of the route, not a
      * claim of agreement with an emulated or physical console. */
-    if (t->replay && target == ROUTE_TICKS &&
+    if ((t->replay || t->verify) && target == ROUTE_TICKS &&
         (t->pose.tick != ROUTE_TICKS || t->pose.digest != 0xf33831c0 ||
          t->pose.hits_tested != 72 || t->decodes != 289 || t->pose.contacts != 10 ||
          t->pose.x != -1102*256 || t->pose.y || t->pose.action != 0x303))
@@ -158,9 +159,50 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
     return true;
 }
 
+/* The window replay submits the script directly at each wait. Verify the
+ * same behavior through the live event path too. Deliberately specify the
+ * expected physical bindings independently of the platform routing table.
+ * The scripted pad uses the unbound ID, as in the Night Signal test. */
+static bool route_edges(Simulation *clock, unsigned tick)
+{
+    static const struct { uint16_t bit; SDL_Scancode key; SDL_GamepadButton pad; } map[] = {
+        {KEY_LEFT, SDL_SCANCODE_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+        {KEY_RIGHT, SDL_SCANCODE_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+        {KEY_UP, SDL_SCANCODE_UP, SDL_GAMEPAD_BUTTON_DPAD_UP},
+        {KEY_DOWN, SDL_SCANCODE_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+        {KEY_TURN, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
+        {KEY_BLOCK, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
+        {KEY_RUN, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
+        {KEY_HP, SDL_SCANCODE_A, SDL_GAMEPAD_BUTTON_WEST},
+        {KEY_LP, SDL_SCANCODE_Z, SDL_GAMEPAD_BUTTON_SOUTH},
+        {KEY_HK, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH},
+        {KEY_LK, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST}
+    };
+    Devices devices = {0};
+    devices.player = true;
+    uint16_t next = route_at(tick), previous = tick ? route_at(tick-1) : 0;
+    for (size_t i = 0; i < SDL_arraysize(map); ++i) {
+        if (!((next ^ previous) & map[i].bit)) continue;
+        bool down = (next & map[i].bit) != 0;
+        SDL_Event event = {0};
+        event.common.timestamp = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
+        if (i % 2) {
+            event.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
+            event.gbutton.button = (Uint8)map[i].pad;
+            event.gbutton.down = down;
+        } else {
+            event.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+            event.key.scancode = map[i].key;
+            event.key.down = down;
+        }
+        if (!route_input(&devices, &event, clock)) return SDL_SetError("Player input rejected");
+    }
+    return true;
+}
+
 bool training_verify(const char *path)
 {
-    Training *t = training_open(path, true, true);
+    Training *t = training_open(path, false, true);
     if (!t) return false;
     Simulation clock;
     Frame frame = {0};
@@ -169,6 +211,7 @@ bool training_verify(const char *path)
     unsigned smallest = QUAD_LIMIT, largest = 0;
     for (unsigned tick = 0; ok && tick <= ROUTE_TICKS; ++tick) {
         uint64_t ns = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
+        if (tick && !route_edges(&clock, tick-1)) { ok = false; break; }
         ok = training_advance(t, &clock, ns, false, &frame);
         if (!ok) break;
         unsigned quads = frame.temple->count;

@@ -12,7 +12,7 @@ typedef struct {
     uint64_t late, frames;
     uint32_t digest;
     unsigned cap;
-    bool overlay, blend, pad;
+    bool overlay, blend, pad, can_drop;
     float fps, mean_ms, peak_ms;
     float intervals[120];
     unsigned cursor, samples;

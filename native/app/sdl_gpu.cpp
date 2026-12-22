@@ -225,6 +225,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::End();
     ImGui::SetNextWindowPos({size.x*.5f,size.y-14}, ImGuiCond_Always, {.5f,1});
     ImGui::Begin("Controls", nullptr, flags);
+    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to play Temple practice");
     if (f.player) {
         if (f.pad) {
             ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");

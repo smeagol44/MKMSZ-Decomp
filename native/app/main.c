@@ -77,8 +77,9 @@ static bool shortcut(SDL_Window *window, Settings *s, const SDL_Event *e, const 
     return true;
 }
 
-static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training *game)
+static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *log, Training **active)
 {
+    Training *game = *active;
     Settings *p = &o->prefs;
     Devices d = {0};
     d.player = game != NULL;
@@ -86,6 +87,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
     Simulation sim;
     sim_init(&sim);
     Frame f = {0};
+    f.can_drop = !game && !o->replay && !o->capture && !log;
     if (!o->replay) open_pad(&d);
     if (log) fputs("frame,sample_ns,submit_ns,interval_ns,tick,steps,alpha,cut,late,cap,digest\n", log);
     d.origin = SDL_GetTicksNS();
@@ -99,6 +101,16 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             gpu_event(&e);
+            if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
+                Training *next = training_open(e.drop.data, false, false);
+                if (!next) {
+                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), window);
+                    continue;
+                }
+                *active = next;
+                done = true;
+                break;
+            }
             if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED ||
                 !shortcut(window, p, &e, &d)) {
                 done = true;
@@ -207,7 +219,7 @@ int main(int argc, char **argv)
     FILE *log = o.log ? fopen(o.log, "w") : NULL;
     if (o.log && !log) { perror(o.log); SDL_free(path); return 1; }
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
-    Training *game = ok && o.rom ? training_open(o.rom, o.replay, o.replay) : NULL;
+    Training *game = ok && o.rom ? training_open(o.rom, o.replay, false) : NULL;
     if (o.rom && !game) {
         SDL_Log("Player: %s", SDL_GetError());
         if (argc == 1) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), NULL);
@@ -215,10 +227,15 @@ int main(int argc, char **argv)
     }
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (o.prefs.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
-    SDL_Window *window = ok ? SDL_CreateWindow(game ? "Absolute Zero  /  Player practice" : "Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
+    SDL_Window *window = ok ? SDL_CreateWindow(game ? "Absolute Zero  /  Temple practice" : "Aurora  /  Night Signal", o.compact ? 640 : 1280, o.compact ? 360 : 720, flags) : NULL;
     if (window) SDL_SetWindowMinimumSize(window, 640, 360);
     Renderer *r = window ? gpu_open(window) : NULL;
-    ok = r && session(window, r, &o, log, game);
+    bool started_with_player = game != NULL;
+    ok = r && session(window, r, &o, log, &game);
+    if (ok && !started_with_player && game) {
+        SDL_SetWindowTitle(window, "Absolute Zero  /  Temple practice");
+        ok = session(window, r, &o, NULL, &game);
+    }
     training_close(game);
     if (!ok) SDL_Log("Aurora: %s", SDL_GetError());
     if (log && fclose(log)) { perror(o.log); ok = false; }

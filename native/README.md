@@ -1,13 +1,19 @@
-# Aurora I · native shell
+# Aurora II · first native execution
 
-Night Signal is an original, interactive timing and rendering demonstration.
-No ROM, disc, target toolchain or original game resources are used. See
-[controls and package checks](RUN.md), [rules](rules/README.md) and
-[character authoring](characters/README.md).
+[Temple practice](RUN.md) runs a selected player process and Temple
+projection from this checkout in the Aurora SDL3 application. Use a clean
+USA Rev. 0 big-endian image locally. The executable accepts
+`--rom "/path/to/MKMSZ.z64"`, a positional path, or a file drop into the
+interactive Night Signal window. Plain launches first look beside the
+binary for `MKMSZ.z64`. See [controls, checks and limits](RUN.md).
+
+Night Signal remains the media-free timing demo. No cartridge data or
+period tools are needed to build, run CTest or execute that path.
+See also [placement rules](rules/README.md) and [character authoring](characters/README.md).
 
 ## Build
 
-Use CMake 3.24+, C11, C++17 and Python 3.9+ for CTest. For the component
+Use CMake 3.24+, C11, C++17 and Python 3.9+ at configure time. For the component
 suite use Python 3.11+. The first configure downloads hash-checked SDL
 3.4.22 (zlib) and Dear ImGui 1.93.1 (MIT) sources. CMake records the
 commits and archive hashes. To build offline, pass the matching unpacked
@@ -15,6 +21,10 @@ trees via `-DFETCHCONTENT_SOURCE_DIR_SDL3=...` and
 `-DFETCHCONTENT_SOURCE_DIR_IMGUI=...`. The optional
 `-DAURORA_SYSTEM_SDL=ON` uses installed SDL3 3.4 headers and libraries.
 In that mode the SDL shared library and notices are the packager's responsibility.
+
+For the launch lines set `ROM` to an absolute path to your own image.
+Omit `--rom` and its argument for the default launch. Use an empty
+installation directory outside the source tree for personal files.
 
 ### Linux
 
@@ -32,8 +42,8 @@ cd native
 cmake --preset linux-gcc
 cmake --build ../build/aurora-linux-gcc --parallel 4
 ctest --test-dir ../build/aurora-linux-gcc --output-on-failure
-cmake --install ../build/aurora-linux-gcc --prefix ../build/night-signal
-../build/night-signal/aurora
+cmake --install ../build/aurora-linux-gcc --prefix ../build/aurora-installed
+../build/aurora-installed/aurora --rom "$ROM"
 ```
 
 Use the system Vulkan driver for your GPU. On a headless Linux test
@@ -50,8 +60,8 @@ Set-Location native
 cmake --preset windows
 cmake --build ../build/aurora-windows --config Release --parallel 4
 ctest --test-dir ../build/aurora-windows -C Release --output-on-failure
-cmake --install ../build/aurora-windows --config Release --prefix ../build/night-signal
-../build/night-signal/aurora.exe
+cmake --install ../build/aurora-windows --config Release --prefix ../build/aurora-installed
+../build/aurora-installed/aurora.exe --rom "$env:ROM"
 ```
 
 Use the x64 Visual C++ runtime on a machine without VS. ClangCL runs the
@@ -72,6 +82,11 @@ Leave Proton disabled for this test.
 
 ## Verify
 
+Run `aurora --rom <path> --verify` locally to see every recovered address
+entered during the script and its call count. Use `--replay` in place of
+`--verify` to exercise the GPU path. These checks are private. Never add
+a ROM or captures to CI, Git or the install directory used for packaging.
+
 The core and rules can run without downloading dependencies using
 `cmake --preset core` from this directory. Build and run CTest against
 `../build/aurora-core`. To reproduce the independent native checks on Linux
@@ -80,8 +95,8 @@ after installing, use these commands from the repository root.
 ```sh
 python3 native/tests/components.py gcc
 python3 native/tests/components.py clang
-python3 native/tests/window.py build/night-signal/aurora build/captures
-python3 native/tests/pacing.py build/night-signal/aurora --sweep build/pacing
+python3 native/tests/window.py build/aurora-installed/aurora build/captures
+python3 native/tests/pacing.py build/aurora-installed/aurora --sweep build/pacing
 python3 native/tests/pacing.py build/pacing/cap-144.csv
 ```
 
@@ -98,6 +113,12 @@ It cannot establish scanout or physical latency.
 * `app/main.c` owns the window and pacing. `platform.c` handles SDL events
   and preferences. A const `Frame` crosses `render.h`. The demo draws into
   `Canvas`. Only `sdl_gpu.cpp` owns GPU resources and ImGui integration.
-* `tests/` links selected unmodified production units **only** in separate
-  verification processes. No N64 unit goes into the application, and no
-  native dependency enters a historical build.
+* `player/project.py` selects matching global C definitions by manifest
+  name and emits reviewable includes in the build tree. `player/engine.c`
+  owns one suspended process, `media.c` the authenticated data reader,
+  `temple.c` the scene, and `app/training.c` the SDL handoff. The host
+  types in `player/host.h` have no target layout guarantees. Keep changes
+  there and in explicit projections, never in matching code for host use.
+* `tests/` also checks unmodified production units in separate
+  processes. Projections do not confer independent unit verification.
+  No native dependency enters a historical build.

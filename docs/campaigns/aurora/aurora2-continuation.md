@@ -53,3 +53,10 @@ face test were inspected privately. Keep positive screen-space area for
 this host projection. The authenticated camera sweep produced nonempty
 lists for every integer along floor 5. Remaining tasks include testing
 packaged applications, extending automated coverage and final receipts.
+
+Fifth checkpoint. RUN.md has the test route and controls. File drop,
+virtual gamepad input and keyboard attacks exercised the ordinary window
+loop in a private driver. The verifier uses mixed keyboard and pad events,
+the window replay uses direct masks. Both end at f33831c0. Seven CTests
+pass under GCC and sanitized Clang. Next test the new CI archives, update
+project guidance, tracker and report, and prepare #171 for Mark.
