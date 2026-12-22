@@ -12,6 +12,7 @@ unmodified `src/` units with host compilers; they never edit them. See
 | [production_transform.c](production_transform.c) | 16 fixed-point and 16.16 helpers from 10 math units, a big-endian codec for the 32-byte `Transform` record, and one out-of-range block that is undefined in C | stated Q12, wrap, truncation and binary32 rules |
 | [responsiveness.c](responsiveness.c) | How soon an abrupt input shows: pose, first motion and full new state, drawing the latest state or interpolating, at 7 rates and a jittered schedule | closed form from the tick and frame times |
 | [lifetime.c](lifetime.c) | Overlay-scoped code references (bank, address, load) against an address-only table, and the palette cache's reference counts and bulk release | the scoped-reference rules and the palette contract in `config/contracts/pickups.tsv` |
+| [character/example.json](character/example.json) | A custom-character manifest that names a generated 4 KiB source by size and digest; read by `tools/aurora_character.py` | `tests/host/test_delta7.py` |
 | [shell/](shell/) | Aurora shell prototypes: a dependency-free fixed-step core, an SDL2 event adapter and a headless Dear ImGui overlay | the core's own simulation digest |
 
 Run `make delta7-experiments` (writes `build/delta7.json`) and
