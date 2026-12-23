@@ -1,6 +1,6 @@
 #include "actors.h"
 typedef struct { byte pad0[0x14]; int velocity_x; byte pad18[0x40]; int saved_velocity_x; } Mover;
-void func_80035050(Mover *m, int d)
+void actor_slow_horizontal(Mover *m, int d)
 {
     if (m->saved_velocity_x > 0) {
         m->saved_velocity_x -= d;

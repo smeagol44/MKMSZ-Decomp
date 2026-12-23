@@ -21,7 +21,7 @@ extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
 extern void pad_cancel_pulses(void), actor_reset_world_state(void), return_to_title_menu(void), dispatch_stage_loader(void);
-extern void func_8001D3F0(int, int), glyph_draw_at_cursor(int, int);
+extern void text_draw_repeated_digit(int, int), glyph_draw_at_cursor(int, int);
 extern void wess_stop_all(void);
 extern int palette_acquire(byte *, short, short);
 extern void presentation_setup(int, int, int);
@@ -84,11 +84,11 @@ void continue_panel_run(void)
                 LINE(0x64, 0x60, field_800AD4A4);
                 glyph_draw_at_cursor(0x346, 0x1C1);
                 presentation_setup(0xE8, 0x60, 2);
-                func_8001D3F0(countdown, 1);
+                text_draw_repeated_digit(countdown, 1);
                 LINE(0x90, 0x72, field_800AD4B0);
                 LINE(0x90, 0x84, field_800AD4B4);
                 LINE(0x78, 0xC0, field_800AD4B8);
-                func_8001D3F0(field_801AE45C, 1);
+                text_draw_repeated_digit(field_801AE45C, 1);
                 if (selected)
                     presentation_setup(0x7E - offsets.x[frame >> 1], 0x70, 2);
                 else

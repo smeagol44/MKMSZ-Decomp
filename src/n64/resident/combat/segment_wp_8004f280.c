@@ -1,13 +1,13 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
-extern void func_800579D4(void);
+extern void sfx_play_hit_39_or_40(void);
 extern void hit_blood_start(void), spawn_knockdown_dust(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int field_8009A8D8;
 extern int stage_id;
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 
-void func_8004F280(void)
+void reaction_hazard_high_launch(void)
 {
     Actor *actor = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);
@@ -15,7 +15,7 @@ void func_8004F280(void)
         gameplay_sfx_wrapper(0xB9, 0, sfx_pan_from_view());
         gameplay_sfx_wrapper(0xA8, 0, sfx_pan_from_view());
     }
-    func_800579D4();
+    sfx_play_hit_39_or_40();
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x56666);
     else

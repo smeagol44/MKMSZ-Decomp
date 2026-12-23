@@ -4,14 +4,14 @@
 extern byte field_800A132A;
 extern int bridge_802F2214;
 extern EncounterRegion bridge_802F2138;
-extern void func_80067CD0(int, int), reaction_uppercut_launch(void);
+extern void scene_select_pose_stream(int, int), reaction_uppercut_launch(void);
 void bridge_boss_uppercut(void)
 {
     u16 damage;
     int triggered = 0, frame;
     u32 *stream, word;
     damage = 16;
-    func_80067CD0(bridge_802F2214, 5);
+    scene_select_pose_stream(bridge_802F2214, 5);
     stream = (u32 *)g_current_controller->stream;
     field_801AE460->frame = 0;
     do {

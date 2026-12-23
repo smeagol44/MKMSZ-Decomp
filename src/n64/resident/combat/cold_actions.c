@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "target_access.h"
 
-extern void emit_particles_at_owner(void), func_800556A4(void), sfx_stop_descriptor(int);
+extern void emit_particles_at_owner(void), camera_shake_one_tick(void), sfx_stop_descriptor(int);
 extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, unsigned, int, int, int);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
@@ -13,7 +13,7 @@ void fire_launch_reaction(void)
     sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     reaction_preamble(0, 0, 1, 0);
-    func_800556A4();
+    camera_shake_one_tick();
 
     /* This emitter resamples the owner for each particle. The parent
      * issues both stores even for an empty pool, +684 in a delay slot. */
@@ -27,7 +27,7 @@ void fire_launch_reaction(void)
         pad_schedule_pulses(25, 60, 15, 3, 0, 6, 5, 6);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x1CCCC, -0x10EB85, 0x7851, 5, 30);
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_stop_descriptor(0x143);
     fighter_land_hard();
 }

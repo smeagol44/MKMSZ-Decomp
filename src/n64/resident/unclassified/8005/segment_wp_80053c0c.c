@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_80053CCC(int duration);
+extern void reaction_hold_block_frame(int duration);
 
 void reaction_block_shake(short index, u16 count, u16 duration)
 {
@@ -13,8 +13,8 @@ void reaction_block_shake(short index, u16 count, u16 duration)
     if (g_current_controller->actor->kind == 0x15)
         g_current_controller->stream = stream + 8;
     do {
-        func_80053CCC(duration);
-        func_80053CCC(duration);
+        reaction_hold_block_frame(duration);
+        reaction_hold_block_frame(duration);
         g_current_controller->stream -= 8;
     } while (--count);
     actor_clear_motion(actor);

@@ -20,7 +20,7 @@ void fortress_place_trigger_23(void)
 
 extern byte field_800C246F;
 
-void func_802EFD98(void)
+void fortress_clear_death_gate(void)
 {
     field_800C246F = 0;
 }

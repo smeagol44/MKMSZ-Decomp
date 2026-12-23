@@ -10,7 +10,7 @@ extern void fighter_land_hard(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern byte D_802F535C[];
-void func_8004E12C(void)
+void reaction_overlay_effect(void)
 {
     Actor *a = g_current_controller->actor;
     int i;

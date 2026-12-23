@@ -1,7 +1,7 @@
 #include "action_calls.h"
 
 extern void enemy_poll_reactions(void);
-extern int func_80008650(void);
+extern int decision_store_player_velocity_y(void);
 
 /* This action records its own entry. The rate comes from the table in
  * the last argument slot, indexed by the actor kind. */
@@ -36,7 +36,7 @@ u32 func_80008618(void)
 int func_800086BC(void) { return 0x4000; }
 int func_80008738(void) { return 0x4000; }
 
-int func_8000877C(void)
+int decision_test_opponent_wait_2(void)
 {
     if (g_current_controller->opponent->field6DE == 2) return 0x8000;
     return 0x4000;
@@ -61,7 +61,7 @@ void func_80008E74(void) {}
  * unsigned arithmetic to preserve the INT_MIN result. */
 int decision_test_phase_magnitude(void)
 {
-    if ((func_80008650() < 0 ? (int)-(u32)func_80008650() : func_80008650()) > 0x1E147)
+    if ((decision_store_player_velocity_y() < 0 ? (int)-(u32)decision_store_player_velocity_y() : decision_store_player_velocity_y()) > 0x1E147)
         return 0x4000;
     return 0x8000;
 }

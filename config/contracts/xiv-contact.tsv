@@ -1,2 +1,2 @@
 kind	identifier	source	evidence	contract
-signature	func_80059D6C	src/n64/resident/combat/ice_clone_contact.c	docs/campaigns/omega/14/ice.md	No arguments. Reads the current controller and actor. Both callers test the low half of v0 for 0x8000 after a wait.
+signature	special_ice_clone_test_contact	src/n64/resident/combat/ice_clone_contact.c	docs/campaigns/omega/14/ice.md	No arguments. Reads the current controller and actor. Both callers test the low half of v0 for 0x8000 after a wait.

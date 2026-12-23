@@ -13,7 +13,7 @@ extern void palette_release(short id);
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 extern void wess_stop_tag(int tag);
-extern void func_802ED05C(void);
+extern void earth_monk_strike_effect(void);
 extern void earth_finish_flying_monk(u32 *, int, int, int);
 extern int field_802E83D8;
 
@@ -164,7 +164,7 @@ void earth_run_flying_monk(void)
                     MONK_START_REACTION(0);
                     /* This is the list successor even when the clone fails. */
                     g_current_controller->args[4] = (u32)g_current_controller->next;
-                    controller_clone_alloc(0x15, func_802ED05C);
+                    controller_clone_alloc(0x15, earth_monk_strike_effect);
                     for (j = 0; j < 18; j++) {
                         FLIGHT_STEP();
                         if (j == 0)

@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void enemy_poll_reactions(void);
 extern void enemy_end_action(void);
-extern void func_8000B898(void);
+extern void enemy_movement_hook_stub(void);
 extern int enemy_floor_ahead(int a, int b);
 extern int random_uniform(unsigned int n);
 extern int random_permille(int n);
@@ -11,15 +11,15 @@ extern void actor_start_run(void);
 extern byte *animation_select_stream(u16 bank, short index);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern int actor_outside_padded_view(Actor *a);
 
-void func_8000BC54(void)
+void fast_monk_sprint(void)
 {
     short dist;
     int a, b;
 
-    if ((u16)func_800343E8() == 0x8000) {
+    if ((u16)actor_faces_player() == 0x8000) {
         actor_clear_motion(g_current_controller->actor);
         animation_select_stream(0, 3);
         animation_rate_init(1);
@@ -33,7 +33,7 @@ void func_8000BC54(void)
     actor_start_run();
     for (;;) {
         controller_wait(1);
-        func_8000B898();
+        enemy_movement_hook_stub();
         animation_rate_advance();
         enemy_poll_reactions();
         if (!enemy_floor_ahead(-(int)g_current_controller->field6A0, 0x60))

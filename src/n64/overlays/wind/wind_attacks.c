@@ -2,8 +2,8 @@
 #include "wind_facing.h"
 
 extern int *field_800AF340[];
-extern void func_80028C68(void);
-extern u16 func_8002BA04(int a, u16 b);
+extern void sfx_play_player_2_or_1d(void);
+extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void sfx_play_random_sound(int base, unsigned int n, int arg, int value);
 extern void wind_boss_hover(int *vel, int target, int count);
@@ -15,7 +15,7 @@ void wind_boss_dash(int *velocity, int target)
     int i;
     int result;
 
-    func_80028C68();
+    sfx_play_player_2_or_1d();
     sfx_play_random_sound(0x9C, 3, 0, sfx_pan_from_view());
     animation_select_stream(1, 0xE);
     if (actor->x < g_player_controller->actor->x) {
@@ -24,7 +24,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->kind][0x3C / 4], 0);
+                result = strike_query(field_800AF340[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }
@@ -35,7 +35,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->kind][0x3C / 4], 0);
+                result = strike_query(field_800AF340[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }

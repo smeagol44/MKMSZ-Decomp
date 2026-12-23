@@ -5,7 +5,7 @@ extern void controller_exit_current(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void actor_setup_0(u16 id, short mode);
 
-void func_8004611C(void)
+void enemy_pulse_inward_process(void)
 {
     int texture;
     spawn_effect_from_actor(g_current_controller->actor->kind, 12, 0x6c, 20, 90, &texture, 0x4ebd0);

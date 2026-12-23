@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-extern void func_80028CBC(void), fighter_land_vertical_jump(void), fighter_fall_to_floor(Actor *);
+extern void sfx_play_player_1b_or_1c(void), fighter_land_vertical_jump(void), fighter_fall_to_floor(Actor *);
 extern Controller *player_find_nearest_opponent(void);
 extern int fighter_hang_or_land(Actor *, int);
 extern u16 player_poll_air_strike(u16, u16, u16, u32, short);
@@ -15,7 +15,7 @@ extern void sfx_play_random_kind_sound(int, unsigned int, int, int, int);
         if ((x - player < 0 ? player - x : x - player) < 0x19000 || (other->trait_flags & 0x200)) \
             actor_face_opponent(actor); \
     } \
-    func_80028CBC(); \
+    sfx_play_player_1b_or_1c(); \
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind); \
     g_current_controller->strike_index = index; \
     g_current_controller->args[2] = 4; \

@@ -5,6 +5,6 @@ void wess_event_shutdown_stub(SequenceState *unused) {}
 
 void wess_idle_poll_stub(SequenceTrack *unused) {}
 
-void func_800849EC(int unused) {}
+void wess_idle_slot_3_stub(int unused) {}
 
-void func_800849F4(int unused) {}
+void wess_idle_slot_4_stub(int unused) {}

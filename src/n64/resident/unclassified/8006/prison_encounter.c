@@ -25,18 +25,18 @@ extern short field_802C1AB0;
 extern byte *field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
-extern void func_80002DA8(int *p);
+extern void stage_set_texture_package(int *p);
 extern void draw_load_wait_text(void);
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern void launch_texture_groups(int);
 extern void remove_active_opponents(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067BF4(void);
-extern void func_80067C34(void);
-extern void func_80067CD0(byte *base, int index);
+extern void scene_play_poses_backward(void);
+extern void scene_play_poses_forward(void);
+extern void scene_select_pose_stream(byte *base, int index);
 extern void prison_bridge_boss_mirror(void);
-extern void func_8006F588(void);
+extern void earth_boss_turn(void);
 extern void prison_bridge_boss_push_player_out(void);
 extern short g_stage_selector;
 extern void prison_802F1D34(void);
@@ -82,7 +82,7 @@ void prison_boss_start(void)
         raw_file_load(0x58, field_80111EFC);
         field_800C255A = 0;
     }
-    func_80002DA8((int *)field_80111EFC);
+    stage_set_texture_package((int *)field_80111EFC);
     launch_texture_groups(2);
     g_current_controller->actor = field_802C1900;
     field_802C1900->kind = 0x1F;
@@ -102,18 +102,18 @@ void prison_boss_start(void)
     if (g_stage_selector != 9) {
         field_802C1900->yaw = 0x400;
         field_802ECD70->frame = 0;
-        func_80067CD0(field_802C1AB8, 4);
+        scene_select_pose_stream(field_802C1AB8, 4);
         encounter_pose_step_forward();
-        func_80067C34();
+        scene_play_poses_forward();
         field_802ECD70->frame = 0;
-        func_80067CD0(field_802C1AB8, 0);
+        scene_select_pose_stream(field_802C1AB8, 0);
         sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
         for (i = 0; i < 15; i++) {
             encounter_pose_step_forward();
             controller_wait(4);
         }
         field_802ECD70->frame = 0;
-        func_80067CD0(field_802C1AB8, 2);
+        scene_select_pose_stream(field_802C1AB8, 2);
         while ((field_802C1900->z > 1) | (frame != 37)) {
             frame = encounter_pose_step_forward();
             if ((frame == 17) | (frame == 33)) {
@@ -130,19 +130,19 @@ void prison_boss_start(void)
         }
         field_802C1900->z = 1;
         controller_clone_alloc(0x15, prison_bridge_boss_push_player_out);
-        func_80067CD0(field_802C1AB8, 2);
+        scene_select_pose_stream(field_802C1AB8, 2);
         field_802ECD70->frame = 6;
-        func_80067BF4();
-        func_80067CD0(field_802C1AB8, 1);
-        if ((func_800343E8() & 0xFFFF) == 0x4000) {
+        scene_play_poses_backward();
+        scene_select_pose_stream(field_802C1AB8, 1);
+        if ((actor_faces_player() & 0xFFFF) == 0x4000) {
             field_802ECD70->frame = 0;
-            func_80067C34();
+            scene_play_poses_forward();
             field_802C1900->yaw = 0;
             prison_bridge_boss_mirror();
         } else {
             field_802C1900->yaw = 0;
             field_802ECD70->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
-            func_80067BF4();
+            scene_play_poses_backward();
         }
     } else {
         controller_clone_alloc(0x15, prison_bridge_boss_push_player_out);
@@ -150,10 +150,10 @@ void prison_boss_start(void)
     }
     field_802ECD70->frame = 0;
     g_current_controller->action = 0x303;
-    func_80067CD0(field_802C1AB8, 0);
+    scene_select_pose_stream(field_802C1AB8, 0);
     field_802C1900->z = 0;
     field_800C11BE = 0;
     field_802E8298 = 0;
     g_stage_selector = 9;
-    RESUME_WITH_TARGET(func_8006F588);
+    RESUME_WITH_TARGET(earth_boss_turn);
 }

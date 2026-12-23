@@ -3,7 +3,7 @@
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
 
-void func_80067C34(void)
+void scene_play_poses_forward(void)
 {
     int frame;
     u32 *stream = (u32 *)g_current_controller->stream;

@@ -3,7 +3,7 @@ extern Controller *func_80028510(u16 id, u16 mask);
 extern int actor_faces_actor(Actor *a, Actor *b);
 extern Controller *D_802ECE20;
 
-int func_8002E41C(void)
+int player_opponent_in_close_range_b(void)
 {
     int i, d, p, q;
     Controller *c;

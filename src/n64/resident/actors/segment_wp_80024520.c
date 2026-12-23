@@ -1,6 +1,6 @@
 #include "actors.h"
-extern void func_800246D4(void);
-extern void func_80024704(void);
+extern void actor_reset_render_words(void);
+extern void actor_reset_player_words(void);
 extern Actor field_8010BD20[];
 extern int D_802C0CF0;
 extern int D_801AF40C;
@@ -12,8 +12,8 @@ extern Actor *free_actors;
 void actor_pool_reset(void)
 {
     int i;
-    func_800246D4();
-    func_80024704();
+    actor_reset_render_words();
+    actor_reset_player_words();
     D_802C0CF0 = 0;
     D_801AF40C = 0;
     field_80111EA0 = 1;

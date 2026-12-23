@@ -1,24 +1,24 @@
 #include "action_calls.h"
 #include "restart.h"
-extern void func_80005430(void);
+extern void enemy_act_approach_or_kind_move(void);
 extern void enemy_run_random_action(u32);
 extern u32 field_800A32B4[];
-extern void func_8000583C(void);
+extern void enemy_act_jump_toward_with_floor(void);
 extern u32 field_800A34C8[];
 extern int enemy_advance_until_near(short *, int);
 extern u32 field_800A3AF4[];
 extern u32 field_800A3E98[];
 extern void enemy_approach(void);
-extern void func_80005410(void);
-extern void func_80059690(int);
+extern void enemy_act_approach(void);
+extern void special_restart_by_index(int);
 extern short field_800A310C[];
-extern void func_800058D0(void);
+extern void enemy_jump_toward_by_level(void);
 extern int enemy_floor_ahead(int, int);
-extern void func_800066C4(void);
-extern int func_800086E4(int);
+extern void enemy_block_or_jump_on_landing_strike(void);
+extern int decision_test_player_height(int);
 extern void enemy_poll_until_yes(int, Process);
-extern void func_80006B54(void);
-extern void func_8000A3B4(void);
+extern void enemy_act_uppercut(void);
+extern void decision_test_player_low_61(void);
 extern u32 field_8009A640;
 extern u32 field_802C0CE8;
 extern void enemy_play_vanish(void);
@@ -42,7 +42,7 @@ void enemy_band_far(void)
         enemy_run_random_action(temp_s0);
         return;
     }
-    RESUME_WITH_TARGET(func_80005430);
+    RESUME_WITH_TARGET(enemy_act_approach_or_kind_move);
 }
 
 void enemy_band_mid(void)
@@ -57,10 +57,10 @@ void enemy_band_mid(void)
         enemy_run_random_action(temp_s0);
         return;
     }
-    RESUME_WITH_TARGET(func_8000583C);
+    RESUME_WITH_TARGET(enemy_act_jump_toward_with_floor);
 }
 
-void func_80004784(void)
+void enemy_act_advance_then_far_choice(void)
 {
     short value;
     u32 temp_s0;
@@ -74,17 +74,17 @@ void func_80004784(void)
     enemy_run_random_action(temp_s0);
 }
 
-void func_8000534C(void)
+void enemy_run_high_level_action(void)
 {
     enemy_run_random_action(field_800A3E98[g_current_controller->actor->kind]);
 }
 
-void func_8000538C(void)
+void enemy_approach_or_second_kind_special(void)
 {
     short temp_a0;
 
     if ((difficulty + g_current_controller->difficulty_bias) < 3) {
-        func_80005410();
+        enemy_act_approach();
     }
     temp_a0 = field_800A310C[g_current_controller->actor->kind];
     g_current_controller->arg0 = (int) temp_a0;
@@ -92,10 +92,10 @@ void func_8000538C(void)
         enemy_approach();
         return;
     }
-    func_80059690(temp_a0 & 0xFFFF);
+    special_restart_by_index(temp_a0 & 0xFFFF);
 }
 
-void func_8000583C(void)
+void enemy_act_jump_toward_with_floor(void)
 {
     if (g_current_controller->trait_flags & 0x10) {
         enemy_end_action();
@@ -106,11 +106,11 @@ void func_8000583C(void)
     if (enemy_floor_ahead(-(int) g_current_controller->field6A0, 0xA0) == 0) {
         enemy_end_action();
     }
-    func_800058D0();
+    enemy_jump_toward_by_level();
     enemy_end_action();
 }
 
-void func_8000667C(void)
+void enemy_act_advance_then_block_or_jump(void)
 {
     u16 value;
 
@@ -119,25 +119,25 @@ void func_8000667C(void)
     if ((u16) value == 0) {
         enemy_end_action();
     }
-    func_800066C4();
+    enemy_block_or_jump_on_landing_strike();
 }
 
-int func_800086C4(void)
+int decision_test_player_height_75(void)
 {
-    return func_800086E4(0x4B) & 0xFFFF;
+    return decision_test_player_height(0x4B) & 0xFFFF;
 }
 
-void func_8000A308(void)
+void enemy_advance_then_uppercut_faller(void)
 {
     short value;
 
     value = 0x30;
     enemy_advance_until_near(&value, 0x39);
-    enemy_poll_until_yes(0x30, func_8000A3B4);
-    RESUME_WITH_TARGET(func_80006B54);
+    enemy_poll_until_yes(0x30, decision_test_player_low_61);
+    RESUME_WITH_TARGET(enemy_act_uppercut);
 }
 
-void func_8000BE7C(void)
+void enemy_act_water_god_vanish(void)
 {
     if ((int) (field_802C0CE8 - field_8009A640) < 0xC8) {
         enemy_end_action();
@@ -147,7 +147,7 @@ void func_8000BE7C(void)
     enemy_end_action();
 }
 
-void func_8000BF78(void)
+void enemy_act_throw(void)
 {
     int temp_v0;
 
@@ -159,7 +159,7 @@ void func_8000BF78(void)
     enemy_end_action();
 }
 
-void func_8000C354(void)
+void enemy_act_teleport_dive(void)
 {
     int value1;
     int value2;

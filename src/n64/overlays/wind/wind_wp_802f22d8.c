@@ -3,7 +3,7 @@ extern byte field_8009F988[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void continue_panel_run(void);
-extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
+extern void debris_run_piece_f90(void), debris_run_piece_f98(void), debris_run_piece_fbc(void);
 
 void wind_player_torn_apart(void)
 {
@@ -26,17 +26,17 @@ void wind_player_torn_apart(void)
     c->arg0 = 0xFFFB0000;
     c->args[7] = half + ((top + bottom) >> 2);
     c->args[6] = player_actor->x - 0x1400;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     g_current_controller->args[6] = player_actor->x + 0x1400;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     g_current_controller->args[7] -= half;
     g_current_controller->args[6] = player_actor->x - 0x1400;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     g_current_controller->args[6] = player_actor->x + 0x1400;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     g_current_controller->args[6] = player_actor->x;
     g_current_controller->args[7] = actor_top_fixed(player_actor);
-    controller_clone_alloc(0x15, func_8005E530);
+    controller_clone_alloc(0x15, debris_run_piece_fbc);
     gameplay_sfx_wrapper(0x1A, 0, 0x40);
     controller_wait(0x78);
     continue_panel_run();

@@ -1,6 +1,6 @@
 extern int wess_bank_loaded(void);
 
-void func_80084804(int arg0, int arg1)
+void wess_check_loaded(int arg0, int arg1)
 {
     wess_bank_loaded();
 }

@@ -20,7 +20,7 @@ extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
-extern void load_image_package(byte *), func_80002DA8(byte *);
+extern void load_image_package(byte *), stage_set_texture_package(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
@@ -103,7 +103,7 @@ void stage_start_temple(void)
         {
             byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x63));
             raw_file_load(0x63, text);
-            func_80002DA8(text);
+            stage_set_texture_package(text);
         }
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
@@ -247,7 +247,7 @@ void stage_start_earth(void)
         {
             byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x33));
             raw_file_load(0x33, text);
-            func_80002DA8(text);
+            stage_set_texture_package(text);
         }
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
@@ -419,7 +419,7 @@ void stage_start_wind(void)
             table = (byte *)arena_bump_alloc(file_unpacked_size(0x84));
             raw_file_load(0x84, table);
         }
-        func_80002DA8(table);
+        stage_set_texture_package(table);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();
@@ -553,7 +553,7 @@ void stage_start_water(void)
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x72));
         raw_file_load(0x72, table);
-        func_80002DA8(table);
+        stage_set_texture_package(table);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();
@@ -574,7 +574,7 @@ void stage_start_water(void)
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x78));
         raw_file_load(0x78, table);
-        func_80002DA8(table);
+        stage_set_texture_package(table);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();
@@ -647,7 +647,7 @@ void stage_start_water(void)
 
 extern void overlay_target_802ED538(void), overlay_target_802EDBAC(void);
 extern byte field_802F26D0[], field_802F2720[], overlay_end_802F2720[], field_800B361C[];
-extern void continue_panel_run(void), func_80063FC4(void), scene_update_layer_origins(void), scene_load_auxiliary_model(void);
+extern void continue_panel_run(void), stage_insert_render_200_actor(void), scene_update_layer_origins(void), scene_load_auxiliary_model(void);
 extern int field_8009F718, lives, field_8009A8DC;
 extern short field_800EEB7C, field_801AE45C;
 extern byte *field_800B7570, *field_802C1AB8, *field_802E7DC4, *field_80112008, *field_80111528,
@@ -735,7 +735,7 @@ void stage_start_prison(void)
     } else {
         arena_rewind(field_802E822C);
     }
-    func_80002DA8(field_800B7570);
+    stage_set_texture_package(field_800B7570);
     first = (byte *)arena_bump_alloc(file_unpacked_size(0x4A));
     raw_file_load(0x4A, first);
     field_802E82B4 = (byte *)arena_bump_alloc(file_unpacked_size(0x4B));
@@ -757,7 +757,7 @@ void stage_start_prison(void)
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     scene_publish_layer_offsets(0);
-    controller_clone_alloc(0x15, func_80063FC4);
+    controller_clone_alloc(0x15, stage_insert_render_200_actor);
     controller_clone_alloc(0x15, scene_update_layer_origins);
     g_player_controller = 0;
     player_actor = 0;
@@ -885,7 +885,7 @@ void stage_start_fire(void)
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x38));
         raw_file_load(0x38, table);
-        func_80002DA8(table);
+        stage_set_texture_package(table);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();
@@ -906,7 +906,7 @@ void stage_start_fire(void)
         arena_cursor_reset();
         table = (byte *)arena_bump_alloc(file_unpacked_size(0x3F));
         raw_file_load(0x3F, table);
-        func_80002DA8(table);
+        stage_set_texture_package(table);
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);
         func_80064930();

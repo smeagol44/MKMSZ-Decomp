@@ -3,9 +3,9 @@
 #include "action_calls.h"
 extern byte field_8009F988[];
 extern void fighter_land_vertical_jump(void);
-extern void func_80034658(void);
-extern void func_800572C4(Actor *);
-extern void func_80057478(Actor *);
+extern void actor_apply_normal_palette(void);
+extern void monk_drop_weapon(Actor *);
+extern void grunt_drop_weapon(Actor *);
 extern byte field_8009FA00[];
 extern u32 field_800C1334;
 extern u32 field_802C0DA0;
@@ -13,15 +13,15 @@ extern u32 field_802C16C4;
 extern void actor_list_sort_pass(u32 *);
 extern void animation_run_variant_effect(void);
 
-void func_80025230(void)
+void fighter_fall_process(void)
 {
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);
     actor_set_input_map(g_current_controller->actor, (int)field_8009FA00);
     g_current_controller->action = 0x30A;
     g_current_controller->args[4] = 0;
-    func_80034658();
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+    actor_apply_normal_palette();
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     if (g_current_controller->trait_flags & 0x10)
 {
         actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, 0);

@@ -44,22 +44,22 @@ write("decoder.inc", decoder)
 # bodies, never prototypes or unrelated functions from a grouped unit.
 NAMES = """
 input_require_active_side input_append_history input_handle_button_event
-input_history_step_back input_history_press_ring func_8002B9D4 func_8002B948 func_8002B0F8
-random_seed random_step random_word random_permille func_80028C68 func_80028CBC
+input_history_step_back input_history_press_ring input_history_peek_previous combo_wait_for_press strike_query_index
+random_seed random_step random_word random_permille sfx_play_player_2_or_1d sfx_play_player_1b_or_1c
 controller_find_masked player_find_nearest_opponent controller_opponent_side
 controller_test_input controller_test_back_input controller_motion_status controller_is_player
-player_opponent_in_close_range func_8002E41C actor_faces_actor
+player_opponent_in_close_range player_opponent_in_close_range_b actor_faces_actor
 actor_render_descriptor_bind actor_flip_facing actor_flip_vertical
 animation_select_stream animation_rate_init animation_rate_advance animation_start_primary
 animation_play_phase animation_play_phase_reverse actor_setup_0 animation_select_second_phase
 animation_skip_phase animation_seek_before_terminator
 actor_set_input_map actor_restore_normal_input player_set_horizontal_velocity
 actor_clear_motion actor_set_velocity_from_opponent actor_prepare_forward_step
-actor_prepare_backward_step actor_start_run fighter_loop_idle func_80028DEC
+actor_prepare_backward_step actor_start_run fighter_loop_idle fighter_wait_for_gameplay
 player_enter_crouch player_rise_from_crouch player_enter_crouch_block
-fighter_enter_block player_leave_block func_80031C10 func_80031C7C
-func_80032AF8 func_80032D28 action_exit player_read_jump_direction func_8002B08C
-player_test_block_input func_8002EAFC actor_run_airborne_motion func_8002B640
+fighter_enter_block player_leave_block fighter_turn_in_place fighter_play_primary_5
+actor_release_attachment combo_finish action_exit player_read_jump_direction input_count_rapid_jumps
+player_test_block_input input_test_run actor_run_airborne_motion sfx_play_every_eighth_tick
 fighter_vertical_jump fighter_land_vertical_jump player_directional_jump
 player_directional_jump_tick fighter_land_directional_jump
 fighter_hang_or_land fighter_fall_to_floor player_poll_air_strike player_vertical_jump_attack
@@ -72,15 +72,15 @@ player_move_sweep player_move_roundhouse player_high_kick player_low_kick
 player_crouch_punch player_crouch_high_kick player_crouch_low_kick player_uppercut
 player_sweep player_roundhouse player_process
 actor_top_fixed actor_reduce_block_push actor_resolve_block_contact
-actor_face_opponent func_80008590 animation_play_primary player_punch_combo player_kick_combo
+actor_face_opponent enemy_begin_forward_step animation_play_primary player_punch_combo player_kick_combo
 actor_left_pixels actor_right_pixels actor_top_pixels actor_bottom_pixels contact_inset_horizontal
 player_floor_test linked_block_input_test strike_test_action_block strike_test_input_block
-controller_apply_damage func_8002BA04
-award_scaled_experience evaluate_power_tier actor_install_reaction history_push_attack func_80053520 func_80053674
-random_uniform controller_other_player_action func_800343E8 func_8000B898
+controller_apply_damage strike_query
+award_scaled_experience evaluate_power_tier actor_install_reaction history_push_attack reaction_reset_victim reaction_begin_facing_opponent
+random_uniform controller_other_player_action actor_faces_player enemy_movement_hook_stub
 enemy_floor_ahead enemy_stop_motion enemy_advance_until_near enemy_turn_to_player
 enemy_turn_then_end enemy_run_random_action enemy_end_action
-func_80006A84 func_80006EBC func_80006E88 func_80006B7C func_80007140 func_80007610
+enemy_act_roundhouse enemy_act_two_records_3 enemy_act_two_hits_stream_4 enemy_act_high_kick enemy_strike_twice enemy_strike_two_records_in_front
 """.split()
 files = {p.stem: p for p in (SRC / "resident").rglob("*.c")}
 files['special'] = SRC / 'multi_scope/special.c'
@@ -91,7 +91,7 @@ emit_package_phrase decode_package_codes draw_brighten_quad_rgb scene_index_face
 transform_install_rotation transform_install_translation scene_project_vertices
 """.split()
 POOL = """
-controller_pool_init controller_clone_alloc controller_remove func_80028834
+controller_pool_init controller_clone_alloc controller_remove scheduler_count_extra_ticks
 controller_dispatch controller_wait install_action fill_bytes_signed_count
 actor_alloc actor_list_insert actor_list_remove
 palette_cache_reset palette_upload palette_new palette_free palette_acquire palette_release
@@ -177,13 +177,13 @@ def project(name):
         body = changed(body, 'u16 *table', 'const Choices *table')
         body = changed(body, '((void (**)(void))table)[random_uniform(table[1])',
                        'table->entry[random_uniform(table->count)')
-    if name == 'func_80006A84':
+    if name == 'enemy_act_roundhouse':
         # enemy_end_action transfers away permanently on our admitted path.
         body = changed(body, '    u32 value = field_800A405C[g_current_controller->actor->kind];\n', '')
-        body = changed(body, before(name, '    if ((u16)func_80008740', '\n}'),
+        body = changed(body, before(name, '    if ((u16)decision_test_player_in_reaction', '\n}'),
                        '    unsupported("roundhouse returned");')
-    if name == 'func_8002BA04':
-        body = changed(body, 'func_8002BA04(', 'checked_strike(')
+    if name == 'strike_query':
+        body = changed(body, 'strike_query(', 'checked_strike(')
         # The host keeps its flat specialization under the address label.
         body = changed(body, 'strike_test_volumes((Strike *)a, b)', 'func_8002BADC(a, b)', 2)
     if name == 'player_punch_combo':
@@ -252,7 +252,7 @@ def project(name):
         body = changed(body, 'controller_exit_current();', 'return;', 2)
     # Reject paths which require other process types, addresses or effects.
     # The comparisons and the ordinary player tails remain in the recovered C.
-    if name == 'func_80032D28':
+    if name == 'combo_finish':
         body = changed(body, '    Controller *child;\n', '')
         body = changed(body, '            controller_remove_masked(0x4E, 0xFFFF);', '')
         body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->combo_hits'),
@@ -282,7 +282,7 @@ write('resident.inc', '\n\n'.join(out) + '\n')
 write('symbols.inc', ''.join(f'{{0x{ROWS[n]["start"]}u, "{n}"}},\n' for n in NAMES))
 write('moves.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n' for n in NAMES[NAMES.index('player_high_kick'):NAMES.index('player_process')]))
 write('choices.inc', ''.join(f'case 0x{ROWS[n]["start"]}u: return {n};\n'
-                              for n in NAMES[NAMES.index('func_80006A84'):NAMES.index('func_80007140')]))
+                              for n in NAMES[NAMES.index('enemy_act_roundhouse'):NAMES.index('enemy_strike_twice')]))
 (OUT/'sources.txt').write_text('\n'.join(str(p) for p in sorted(units)), encoding='utf-8')
 
 # Temple uses its own short-lived scratch allocations and one projection

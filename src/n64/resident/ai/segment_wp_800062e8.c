@@ -3,9 +3,9 @@ extern void animation_select_stream(int, int);
 extern int animation_advance(Actor *a);
 extern void func_80028794(int);
 extern void enemy_poll_reactions(void);
-void func_800062E8(void)
+void enemy_play_crouch_frames(void)
 {
-    g_current_controller->saved_entry = func_800062E8;
+    g_current_controller->saved_entry = enemy_play_crouch_frames;
     g_current_controller->action = 0x301;
     animation_select_stream(0, 4);
     g_current_controller->args[6] = (u32)g_current_controller->stream;

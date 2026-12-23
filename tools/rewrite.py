@@ -118,10 +118,10 @@ def call_views(body, decls, asm):
     """Use observed register widths, even if a maintained callee ignores high bits."""
     if "animation_step_primary_at_word(arg0 & 0xFFFF, arg1 & 0xFFFF)" in body and asm.count("andi") >= 2:
         decls = ["extern void animation_step_primary_at_word(u16, u16);" if "animation_step_primary_at_word(" in d else d for d in decls]
-    if ("func_80054650(0x30000);" in body and
-            re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+func_80054650\s+addu\s+\$a2, \$zero, \$zero", asm)):
-        body = body.replace("func_80054650(0x30000);", "func_80054650(0x30000, 0x30000, 0);")
-        decls = ["extern void func_80054650(int, int, int);" if "func_80054650(" in d else d for d in decls]
+    if ("actor_push_from_opponent(0x30000);" in body and
+            re.search(r"lui\s+\$a0, 0x3\s+lui\s+\$a1, 0x3\s+jal\s+actor_push_from_opponent\s+addu\s+\$a2, \$zero, \$zero", asm)):
+        body = body.replace("actor_push_from_opponent(0x30000);", "actor_push_from_opponent(0x30000, 0x30000, 0);")
+        decls = ["extern void actor_push_from_opponent(int, int, int);" if "actor_push_from_opponent(" in d else d for d in decls]
     if "sequence_state->table->entries" in body and re.search(r"move\s+\$v0, \$zero", asm):
         body = re.sub(r"^void (func_\w+\()", r"int \1", body)
         body = body.replace("return;", "return 0;").replace("    wess_claim_slot(", "    return wess_claim_slot(")

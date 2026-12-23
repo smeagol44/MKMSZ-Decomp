@@ -6,7 +6,7 @@ extern void effect_play_at_copied_position(void), effect_drop_debris(void);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern signed char sfx_pan_from_view(void);
 
-void func_8003E448(void)
+void water_god_defeat_splash(void)
 {
     u32 saved;
     int i;

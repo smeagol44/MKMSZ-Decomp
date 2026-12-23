@@ -8,7 +8,7 @@ typedef struct {
     byte pad2[6];
 } CounterView;
 extern CounterView field_801AE724[];
-void func_80053E8C(void)
+void fighter_dissolve_by_kind(void)
 {
     Actor *a = g_current_controller->actor;
     u16 t = a->kind;

@@ -11,7 +11,7 @@ extern byte field_8009F988[];
 extern int field_8009FBF0;
 extern u16 field_800C2406;
 extern int field_800EEC1C;
-extern void func_80028DEC(void);
+extern void fighter_wait_for_gameplay(void);
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
 extern signed char water_802F2980;
@@ -125,7 +125,7 @@ void water_dispatch_trigger_event(Trigger *p)
             field_800EEC1C = 1;
             field_800BF308 = 1;
             actor_set_input_map(g_player_controller->actor, (int) field_8009F988);
-            install_action(g_player_controller, func_80028DEC);
+            install_action(g_player_controller, fighter_wait_for_gameplay);
             field_802F2E68 = 1;
             p->active = 0;
         }

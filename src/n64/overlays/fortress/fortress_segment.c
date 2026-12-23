@@ -2,7 +2,7 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 extern void actor_remove_attachments(void);
-extern void func_80034658(void);
+extern void actor_apply_normal_palette(void);
 
 void fortress_stand_reaction(void)
 {
@@ -10,7 +10,7 @@ void fortress_stand_reaction(void)
 
     actor_clear_motion(g_current_controller->actor);
     actor_remove_attachments();
-    func_80034658();
+    actor_apply_normal_palette();
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 0x100;
     if (g_current_controller->action != 0x303)

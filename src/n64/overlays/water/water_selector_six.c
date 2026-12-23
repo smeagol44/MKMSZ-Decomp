@@ -14,10 +14,10 @@ extern byte field_802C1870[];
 extern int field_802E72C8;
 extern byte *field_802E82B4;
 extern void set_texture_render_mode(int slot, u32 mode);
-extern u32 func_80024508(short index, u32 base);
+extern u32 pointer_from_biased_index(short index, u32 base);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
-extern void watch_player_fall(void), boss_wait_for_defeat(void), sfx_stop_all(void), func_80071B20(void);
+extern void watch_player_fall(void), boss_wait_for_defeat(void), sfx_stop_all(void), enemy_spawn(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void water_scan_scene_triggers(void);
 extern short g_stage_selector;
@@ -66,7 +66,7 @@ void water_setup_selector_six(void)
     g_current_controller->args[7] = 0xC000;
     /* This is the first setup request. The selector transition bounds
      * prior occupancy here only. See docs/campaigns/omega/10/omega10-water.md. */
-    controller = controller_clone_alloc(0x71, func_80071B20);
+    controller = controller_clone_alloc(0x71, enemy_spawn);
     field_801AE548 = controller;
     controller->difficulty_bias = 1;
     if (*field_802C1790 > 0) {
@@ -88,7 +88,7 @@ void water_setup_selector_six(void)
         if (region->frame_count > 0) {
             if (g_stage_selector == 6) {
                 index = ((SceneObject *)region)->faces[0].corners[0].value;
-                entry = func_80024508(index, (u32)field_802E82B4);
+                entry = pointer_from_biased_index(index, (u32)field_802E82B4);
                 set_texture_render_mode(((short *)entry)[1], 2);
             }
             g_current_controller->args[6] = i;

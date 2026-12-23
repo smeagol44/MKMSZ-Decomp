@@ -10,7 +10,7 @@
 extern int embedded_image_decode_dispatch(byte *);
 extern int palette_acquire(byte *, short, short), texture_acquire(short, short);
 extern void rope_run_motion(void), launch_texture_groups(int), watch_player_fall(void), run_particle_emitter(void);
-extern void water_802F2428(void), water_reset_pickups(void), pickup_manager(void);
+extern void water_setup_stub(void), water_reset_pickups(void), pickup_manager(void);
 extern void water_scan_scene_triggers(void), water_draw_spiral(void), water_run_floating_platform(void), water_run_flood(void);
 extern void water_run_door_groups(void), water_update_state_objects(void), water_watch_actor_splashes(void), water_update_type_two_contact(void);
 extern void water_run_player_orbit(void), water_alternate_music_tracks(void);
@@ -66,7 +66,7 @@ void water_setup_stage_processes(void)
     D_800BF2E0 = 0x80010000;
     D_801AE43C = 0x7FFF0000;
     if (field_802E72C8) {
-        water_802F2428();
+        water_setup_stub();
     } else {
         stage_awards = 0;
         g_stage_selector++;

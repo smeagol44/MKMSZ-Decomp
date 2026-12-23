@@ -15,7 +15,7 @@ extern int random_spread(int);
     } \
 }
 
-void func_8005F54C(ParticleNode *dest, ParticleEmitter *params)
+void particle_set_deltas(ParticleNode *dest, ParticleEmitter *params)
 {
     ParticleNode *out = dest;
     ParticleEmitter *spec = params;

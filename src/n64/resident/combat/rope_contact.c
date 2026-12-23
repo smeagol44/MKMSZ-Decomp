@@ -2,7 +2,7 @@
 #include "moving_record.h"
 #include "matrix_ops.h"
 extern int project_x_from_y(int *, int *, int);
-extern void func_80025E48(void);
+extern void player_catch_floor_end_process(void);
 
 #define LOOKUP() controller_find_masked(index + 0x180, 0xFFFF)
 #define X (actor->x >> 8)
@@ -150,7 +150,7 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     actor->draw_priority = 0;
     c->rope_attached = 1;
     c->floor_y = actor->y;
-    install_action(c, func_80025E48);
+    install_action(c, player_catch_floor_end_process);
     return 1;
 missed:
     return 0;

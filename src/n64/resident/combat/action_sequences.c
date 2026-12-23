@@ -14,8 +14,8 @@ extern void actor_set_input_map(Actor *, int);
 extern byte field_8009F988[];
 extern Controller *controller_clone_alloc(int, Process);
 extern Controller *controller_find_masked(u16, u16);
-extern void camera_shake_single_tick(void), func_80049668(void), enemy_projectile_with_rebound(void);
-void func_800556A4(void);
+extern void camera_shake_single_tick(void), assassin_2_projectile(void), enemy_projectile_with_rebound(void);
+void camera_shake_one_tick(void);
 
 void action_begin(Actor *actor)
 {
@@ -49,8 +49,8 @@ static __inline__ void start_child(int index, int argument)
     animation_play_phase(4);
 }
 
-void func_8004319C(void) { start_child(0, 0); }
-void func_8004323C(void) { start_child(1, 0x3000); }
+void grunt_1_throw_projectile(void) { start_child(0, 0); }
+void grunt_1_throw_low_projectile(void) { start_child(1, 0x3000); }
 
 /* Sample the low half until 0x8000 latches. All five waits still run. */
 static __inline__ void sample_action(int sound, int index, int test, int delay)
@@ -72,13 +72,13 @@ static __inline__ void sample_action(int sound, int index, int test, int delay)
     animation_play_phase(3);
 }
 
-void func_800436DC(void) { sample_action(2, 15, 3, 20); }
-void func_800437D8(void) { sample_action(48, 14, 2, 30); }
-void func_800438D4(void) { sample_action(48, 17, 0, 50); }
+void grunt_2_strike_record_3(void) { sample_action(2, 15, 3, 20); }
+void grunt_2_strike_record_2(void) { sample_action(48, 14, 2, 30); }
+void grunt_2_strike_record_0(void) { sample_action(48, 17, 0, 50); }
 
 extern int player_floor_test(void);
 extern void actor_install_reaction(int, Controller *);
-extern void func_80058884(void);
+extern void reaction_ground_pound_push(void);
 
 void enemy_ground_pound(void)
 {
@@ -89,11 +89,11 @@ void enemy_ground_pound(void)
     controller_wait(20);
     animation_play_phase(5);
     gameplay_sfx_wrapper(0x128, 0, sfx_pan_from_view());
-    func_800556A4();
+    camera_shake_one_tick();
     if (player_floor_test() == 0x4000) {
         sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->kind);
         controller_apply_damage(g_player_controller, &damage);
-        actor_install_reaction((int)func_80058884, g_player_controller);
+        actor_install_reaction((int)reaction_ground_pound_push, g_player_controller);
     }
     controller_wait(40);
     animation_play_phase(5);
@@ -103,11 +103,11 @@ extern void grunt_fire_shot(int, byte *, int);
 extern byte field_800A0CF4[], field_800A0D94[], field_800A0E34[];
 extern byte field_800A0ED4[], field_800A0F74[];
 
-void func_80043DD4(void) { grunt_fire_shot(4, field_800A0CF4, 0); }
-void func_80043E00(void) { grunt_fire_shot(1, field_800A0D94, 0); }
-void func_80043E2C(void) { grunt_fire_shot(2, field_800A0E34, 1); }
-void func_80043E58(void) { grunt_fire_shot(5, field_800A0ED4, 1); }
-void func_80043E84(void) { grunt_fire_shot(3, field_800A0F74, 2); }
+void grunt_fire_shot_record_4(void) { grunt_fire_shot(4, field_800A0CF4, 0); }
+void grunt_fire_shot_record_1(void) { grunt_fire_shot(1, field_800A0D94, 0); }
+void grunt_fire_shot_record_2(void) { grunt_fire_shot(2, field_800A0E34, 1); }
+void grunt_fire_shot_record_5(void) { grunt_fire_shot(5, field_800A0ED4, 1); }
+void grunt_fire_shot_record_3(void) { grunt_fire_shot(3, field_800A0F74, 2); }
 
 static __inline__ void step(Actor *actor)
 {
@@ -127,7 +127,7 @@ static __inline__ void begin(Actor *actor, int index)
     animation_advance((byte *)actor);
 }
 
-void func_80049540(void)
+void assassin_2_strike(void)
 {
     int i, result = 0x4000;
     Actor *actor = g_current_controller->actor;
@@ -140,7 +140,7 @@ void func_80049540(void)
         i++;
     } while (i < 3);
     if (result == 0x8000) {
-        func_800556A4();
+        camera_shake_one_tick();
         controller_wait(40);
         animation_select_second_phase(0x46);
         animation_skip_phase();
@@ -150,7 +150,7 @@ void func_80049540(void)
     animation_play_phase(6);
 }
 
-void func_800498A8(void)
+void assassin_2_throw_projectile(void)
 {
     Actor *actor = g_current_controller->actor;
     animation_select_stream(1, 2);
@@ -158,13 +158,13 @@ void func_800498A8(void)
     step(actor);
     step(actor);
     animation_advance((byte *)actor);
-    controller_clone_alloc(0x800, func_80049668);
+    controller_clone_alloc(0x800, assassin_2_projectile);
     controller_wait(40);
     animation_select_second_phase(0x43);
     animation_play_phase(4);
 }
 
-void func_80049940(void)
+void assassin_2_kick_pair(void)
 {
     Actor *actor = g_current_controller->actor;
     int result;
@@ -185,7 +185,7 @@ void func_80049940(void)
     animation_play_phase(8);
 }
 
-void func_80049AA8(void)
+void assassin_2_punch_pair(void)
 {
     Actor *actor = g_current_controller->actor;
     begin(actor, 4);
@@ -204,7 +204,7 @@ void func_80049AA8(void)
 }
 
 /* The clone inherits these words. The actor slot holds a sentinel here. */
-void func_800556A4(void)
+void camera_shake_one_tick(void)
 {
     Actor *actor = g_current_controller->actor;
     u32 a = g_current_controller->args[6], b = g_current_controller->args[7];

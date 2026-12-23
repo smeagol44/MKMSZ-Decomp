@@ -1,7 +1,7 @@
 #include "actors.h"
 extern int actor_bottom_pixels(Actor *a);
 extern short field_800EEC20;
-void func_800311C4(Actor *a)
+void actor_align_bottom_to_floor_line(Actor *a)
 {
     int floor_y;
     int d = actor_bottom_pixels(a);

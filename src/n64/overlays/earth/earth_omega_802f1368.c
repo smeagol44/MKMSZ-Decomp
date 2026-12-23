@@ -19,7 +19,7 @@ extern void wess_stop_tag(int), pickup_action(void);
 extern u16 g_stage_selector, pickup_state;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
-extern void func_802EF3F0(void), earth_cycle_wall_spikes(void);
+extern void earth_boss_lift_cycle(void), earth_cycle_wall_spikes(void);
 extern StageSound field_80111EB8;
 extern short field_802F5974[], field_802F5C2C[], field_802F5C58[];
 extern int field_802F5E40;
@@ -58,7 +58,7 @@ void earth_run_later_lift_sequence(void)
         scene_trigger[12].active = 1;
         raised = (signed char)earth_802F5520;
         if (!raised)
-            controller_clone_alloc(0x15, func_802EF3F0);
+            controller_clone_alloc(0x15, earth_boss_lift_cycle);
     }
     if ((short)g_stage_selector >= 6) {
         scene_objects[0xD2].y -= 15;

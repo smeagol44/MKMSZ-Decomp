@@ -7,12 +7,12 @@
 extern void enemy_decide(void);
 extern void enemy_poll_reactions(void);
 extern void animation_seek_before_terminator(void);
-extern void func_80032D28(void);
+extern void combo_finish(void);
 extern int controller_is_player(void);
-extern void func_80056D50(void);
+extern void fighter_run_defeat(void);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern void pickup_action(void);
-extern void func_80056A8C(void);
+extern void boss_scripted_defeat(void);
 extern int field_800A141C;
 
 extern int field_802C0FF0;
@@ -41,17 +41,17 @@ void fighter_get_up(int arg0)
     if ((id != 0x12) & (id != 0x1C) && g_current_controller->health == 0) {
         animation_select_second_phase(0x1E);
         animation_play_phase(4);
-        func_80056D50();
+        fighter_run_defeat();
     }
     if (g_current_controller->actor->kind == 0xC)
         sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
-    func_80032D28();
+    combo_finish();
     if ((u16)controller_is_player() == 0x4000) {
         animation_select_stream(0, arg0);
         animation_rate_init(2);
         while (1) {
             if (*(int *)g_current_controller->stream == 0) {
-                func_80056A8C();
+                boss_scripted_defeat();
                 controller_wait(2);
                 RESUME(enemy_decide);
             }
@@ -62,7 +62,7 @@ void fighter_get_up(int arg0)
         }
     }
     if (*g_current_controller->input & 0x4000) {
-        func_80032D28();
+        combo_finish();
         animation_select_stream(0, 4);
         animation_seek_before_terminator();
         animation_advance((byte *)g_current_controller->actor);
@@ -193,13 +193,13 @@ extern byte *field_80111528, *field_80112008, *field_802C0FA0, *field_80111ED0, 
 extern byte *field_802E823C, *field_802E83E4;
 extern FloorSearchRow *scene_floors;
 extern int field_8009A644[];
-extern void func_8005E1FC(void);
+extern void debris_run_piece(void);
 
 /* The base fighter replaces the armed actor's package. The class
  * 0x207 child gets the detached part, with a separate selector for
  * kind 15. The first four paths share the last four stores. All
  * five can attempt stores through a failed pop. */
-void func_80057478(Actor *a)
+void grunt_drop_weapon(Actor *a)
 {
     u16 id = a->kind;
     register Controller *child __asm__("$6");
@@ -219,7 +219,7 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         resource = field_80112008;
         floor = owner->floor_y;
@@ -234,7 +234,7 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         resource = field_802C0FA0;
         floor = owner->floor_y;
@@ -249,7 +249,7 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         resource = field_80111ED0;
         floor = owner->floor_y;
@@ -264,7 +264,7 @@ void func_80057478(Actor *a)
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         resource = field_802E823C;
         floor = owner->floor_y;
@@ -291,7 +291,7 @@ publish:
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         grunt_palette = 0x1C6AC;
         grunt_package = field_802E83E4;
         TARGET_AT(u32, child, 0x680) = (u32)y + 0xAC00;

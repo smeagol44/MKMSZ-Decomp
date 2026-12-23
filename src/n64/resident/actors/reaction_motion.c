@@ -40,7 +40,7 @@ extern u32 field_8009A8EC;
 extern int field_8009A8FC;
 extern byte field_8009F988[];
 extern int field_802E7DFC;
-extern void func_802F5A98(void);
+extern void wind_boss_take_off(void);
 
 void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, int rateWord, int animation)
 {
@@ -92,7 +92,7 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
         animation_rate_advance();
         current = g_current_controller->actor;
         if (current->kind == 8 && (u32)current->y > 0xFFF5F900) {
-            RESUME(func_802F5A98);
+            RESUME(wind_boss_take_off);
         }
     } while (actor->y < g_current_controller->floor_y &&
              g_current_controller->airborne_ticks && !g_current_controller->rope_attached);

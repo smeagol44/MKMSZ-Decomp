@@ -2,13 +2,13 @@
 
 extern u16 amulet_flag;
 extern int *field_800AF340[];
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_query(int a, u16 b);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
 /* 8000B8A0 supplies the owner, 8004889C saves the original actor and
  * then restarts the child here. +0x684 serves as a word flag in the owner. */
-void func_80048604(void)
+void shinnok_proximity_effect_run(void)
 {
     Actor *self = g_current_controller->actor;
     Controller *owner = (Controller *)g_current_controller->field694;
@@ -48,7 +48,7 @@ void func_80048604(void)
             animation_rate_advance();
             controller_wait(1);
             if (cooldown == 0) {
-                if (func_8002BA04(field_800AF340[self->kind][0x18], 0) == 0x8000) {
+                if (strike_query(field_800AF340[self->kind][0x18], 0) == 0x8000) {
                     cooldown = 10;
                     sfx_play_panned(0x1E5, 0, sfx_pan_from_view());
                     owner->field684 = (Controller *)1;

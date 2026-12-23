@@ -1,21 +1,21 @@
 #include "action_calls.h"
-extern int func_800400E4(void);
-extern int func_8002BA04(int, int);
+extern int fire_god_voice_is_playing(void);
+extern int strike_query(int, int);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern void actor_step_with_partner(int, int);
 extern void actor_remove_attachments(void), animation_skip_phase(void);
-extern void func_80040970(void);
+extern void fire_god_advance_effect(void);
 extern byte *field_800AF340[];
-void func_8004078C(void)
+void fire_god_advance(void)
 {
     int result = 0x4000;
     int i, j;
     Controller *saved;
     action_begin(g_current_controller->actor);
-    if (!func_800400E4()) sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
+    if (!fire_god_voice_is_playing()) sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
     animation_select_stream(1, 2);
     animation_play_phase(5);
-    controller_clone_alloc(0x800, func_80040970)->field680 = (u32)g_current_controller;
+    controller_clone_alloc(0x800, fire_god_advance_effect)->field680 = (u32)g_current_controller;
     controller_wait(2);
     gameplay_sfx_wrapper(0x153, 0, sfx_pan_from_view());
     saved = g_current_controller;
@@ -26,7 +26,7 @@ void func_8004078C(void)
         actor_step_with_partner(0x5C00, 0);
         for (j = 0; j < 2; j++) {
             if (result == 0x4000)
-                result = (u16)func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x38), 0);
+                result = (u16)strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x38), 0);
             if (result == 0x8000) break;
             controller_wait(1);
         }

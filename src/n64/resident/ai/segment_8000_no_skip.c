@@ -1,8 +1,8 @@
 #include "action_calls.h"
 extern void enemy_approach(void);
-extern void func_80006178(void);
+extern void enemy_land_with_kick_within_161(void);
 
-void func_80004E9C(void)
+void enemy_act_pursue_with_jump(void)
 {
     int x;
     int x_2;
@@ -32,8 +32,8 @@ void func_80004E9C(void)
 outside:
         enemy_approach();
     }
-    func_80005ABC();
-    g_current_controller->args[4] = (u32) func_80006178;
-    func_800057E8();
+    enemy_set_jump_toward();
+    g_current_controller->args[4] = (u32) enemy_land_with_kick_within_161;
+    enemy_jump_toward();
     enemy_end_action();
 }

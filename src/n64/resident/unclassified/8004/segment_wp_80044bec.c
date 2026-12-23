@@ -2,7 +2,7 @@
 #include "action_calls.h"
 extern int stage_id;
 
-void func_80044BEC(void)
+void quan_chi_palette_effect(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;

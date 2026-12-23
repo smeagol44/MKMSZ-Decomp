@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void fighter_play_landing_sound(void);
 
-void func_8005ABD0(void)
+void fighter_show_floor_impact(void)
 {
     Actor *actor;
 

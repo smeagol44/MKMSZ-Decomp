@@ -3,7 +3,7 @@
 
 extern unsigned int lives;
 extern void presentation_setup(int x, int y, int arg);
-extern void func_8001D474(int, int, int, byte *);
+extern void text_draw_repeated_digit_aligned(int, int, int, byte *);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern void draw_ui_texture_with_handle(int, int, int, int, int);
 extern void draw_ui_text(byte *, int, int, int, byte *);
@@ -37,7 +37,7 @@ void draw_inventory_panel(int item_slot, int power_index, int power_page)
     if (shown >= 10) {
         shown = 9;
     }
-    func_8001D474(shown, 1, 0x35C, field_800B15B0);
+    text_draw_repeated_digit_aligned(shown, 1, 0x35C, field_800B15B0);
     draw_ui_texture_with_handle(0x90, 0x15, 0x13, 0xE, 0x13);
     draw_ui_texture_with_handle(0x90, 0x16, 0x14, 0x2E, 0x1C);
     draw_inventory_mana_bar(g_player_controller->mana, 0x30, 0x20);

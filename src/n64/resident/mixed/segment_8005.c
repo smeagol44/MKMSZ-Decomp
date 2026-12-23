@@ -6,8 +6,8 @@
 extern void reaction_push_attacker_from_corner(int threshold);
 extern void fighter_land_knockdown(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
-extern void func_800572C4(Actor *);
-extern void func_80057478(Actor *);
+extern void monk_drop_weapon(Actor *);
+extern void grunt_drop_weapon(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void hit_spawn_blood(void);
 extern void animation_play_primary(u16 ticks, short index);
@@ -16,56 +16,56 @@ extern void sfx_play_random_sound(int, int, int, signed char);
 extern void reaction_run_light_stagger(void);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void reaction_run_launch(void);
-extern void func_800556A4(void);
+extern void camera_shake_one_tick(void);
 extern void history_push_attack(void);
-extern void func_80057884(void);
-extern void func_80057A7C(void);
-extern void func_80052E88(void);
+extern void sfx_play_hit_7_or_8(void);
+extern void sfx_play_hit_5_or_6(void);
+extern void reaction_push_corner_after_one_hit(void);
 extern void reaction_block_stun(int, int);
-extern void func_80057AD0(void);
+extern void sfx_play_block(void);
 extern void reaction_block_shake(int, int, int);
-extern void func_80052E68(void);
+extern void reaction_push_corner_after_one_block(void);
 extern void reaction_block_standard(int value);
-extern void func_80052E40(void);
+extern void reaction_push_attacker_velocity(void);
 extern u16 field_802E82B0;
 extern void animation_seek_before_terminator(void);
-extern void func_800532F8(void);
+extern void reaction_air_low_launch(void);
 
-extern void func_80055E34(void);
+extern void reaction_push_corner_after_three_blocks(void);
 extern int controller_opponent_side(Controller *);
 extern void hit_blood_start(void);
 extern void emit_particles_at_owner(void);
 extern void fighter_get_up(int);
-extern void func_80052D54(void);
+extern void reaction_limit_streak_5_3(void);
 extern void reaction_light_hit_airborne(void);
 extern void fighter_land_vertical_jump(void);
-extern void func_8005ABD0(void);
+extern void fighter_show_floor_impact(void);
 extern void actor_flip_facing(byte *actor);
 extern void actor_prioritize_current_draw(void);
 
 extern void throw_victim_slide_out(void);
 
-void func_80050198(void)
+void reaction_air_launch_get_up(void)
 {
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     reaction_push_attacker_from_corner(3);
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x32666, -0x5A3D7, 0x7851, 5, 0x1E);
     fighter_land_knockdown();
 }
 
-void func_80050590(void)
+void reaction_heavy_low_launch(void)
 {
     Actor *temp_v1;
 
     sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     hit_spawn_blood();
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 0x800;
     func_80053028(0, 0, 4, 0);
@@ -74,7 +74,7 @@ void func_80050590(void)
     fighter_land_hard();
 }
 
-void func_80051028(void)
+void reaction_heavy_stumble(void)
 {
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
@@ -83,16 +83,16 @@ void func_80051028(void)
     reaction_stumble();
 }
 
-void func_80051218(void)
+void reaction_delayed_push_back(void)
 {
     func_80053028(0, 0, 0, 0);
     controller_wait(4);
-    func_800572C4(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
     animation_play_primary(6U, 0x20);
     action_exit(g_current_controller->actor);
 }
 
-void func_800513AC(void)
+void reaction_lie_and_wait(void)
 {
     func_80053028(0, 0, 1, 0);
     animation_start_primary(0x1E);
@@ -115,7 +115,7 @@ void reaction_airborne_launch(void)
     fighter_land_hard();
 }
 
-void func_800514F0(void)
+void fighter_mark_defeated(void)
 {
     Actor *temp_s0;
 
@@ -125,21 +125,21 @@ void func_800514F0(void)
     action_exit(temp_s0);
 }
 
-void func_80051548(void)
+void reaction_metal_light_stagger(void)
 {
     sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     reaction_run_light_stagger();
 }
 
-void func_800515BC(void)
+void reaction_cry_light_stagger(void)
 {
     sfx_play_kind_sound(0x15, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     reaction_run_light_stagger();
 }
 
-void func_800516B4(void)
+void reaction_light_stagger_second_sound(void)
 {
     Actor *temp_v1;
 
@@ -153,26 +153,26 @@ void func_800516B4(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_80051DA0(void)
+void reaction_shaking_launch_507(void)
 {
     gameplay_sfx_wrapper(0x14, 0, (int) sfx_pan_from_view());
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_800556A4();
+    camera_shake_one_tick();
     func_80053028(0, (int) reaction_airborne_knockdown, 0, 0);
     g_current_controller->action = 0x507;
     reaction_run_launch();
 }
 
-void func_80052C74(void)
+void reaction_disarmed_launch(void)
 {
-    func_800572C4(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
     func_80053028(0, 0, 1, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x48000, -0x4B333, 0x7851, 5, 0x1E);
     fighter_land_knockdown();
 }
 
-void func_800532B4(u16 arg0)
+void action_record_for_opponent(u16 arg0)
 {
     Controller *temp_s0;
     Controller *temp_v0;
@@ -185,79 +185,79 @@ void func_800532B4(u16 arg0)
     g_current_controller = temp_s0;
 }
 
-void func_800532F8(void)
+void reaction_air_low_launch(void)
 {
-    func_800572C4(g_current_controller->actor);
-    func_80057A7C();
+    monk_drop_weapon(g_current_controller->actor);
+    sfx_play_hit_5_or_6();
     if (g_current_controller != g_player_controller)
 {
-        func_80057884();
+        sfx_play_hit_7_or_8();
     }
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x48000, -0x2D1EB, 0x7851, 5, 0x1E);
     fighter_land_knockdown();
 }
 
-void func_8005338C(void)
+void reaction_air_knockdown_corner(void)
 {
     reaction_push_attacker_from_corner(1);
-    func_800572C4(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
     reaction_airborne_knockdown();
 }
 
-void func_80053758(void)
+void reaction_block_push_slot_4(void)
 {
-    func_80057AD0();
-    func_80053028(1, 0, 0, (int) func_80052E88);
+    sfx_play_block();
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_one_hit);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);
     reaction_block_stun(4, 2);
 }
 
-void func_800537B4(void)
+void reaction_block_shake_and_stumble(void)
 {
     func_80053028(1, 0, 0, 0);
-    func_80057AD0();
+    sfx_play_block();
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x64CCC);
     reaction_block_shake(0xC, 3, 2);
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
 }
 
-void func_80053828(void)
+void reaction_block_push_corner_1(void)
 {
-    func_80057AD0();
-    reaction_block_standard((int) func_80052E68);
+    sfx_play_block();
+    reaction_block_standard((int) reaction_push_corner_after_one_block);
 }
 
-void func_800538F0(void)
+void reaction_block_pull(void)
 {
-    func_80057AD0();
+    sfx_play_block();
     func_80053028(1, 0, 0, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, -0x2B333);
     reaction_block_stun(3, 2);
 }
 
-void func_80053988(void)
+void reaction_block_one_shake(void)
 {
-    func_80057AD0();
-    func_80053028(1, 0, 0, (int) func_80052E88);
+    sfx_play_block();
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_one_hit);
     reaction_block_stun(1, 2);
 }
 
-void func_800539CC(void)
+void reaction_block_one_shake_silent(void)
 {
-    func_80053028(1, 0, 0, (int) func_80052E88);
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_one_hit);
     reaction_block_stun(1, 2);
 }
 
-void func_80053A08(void)
+void reaction_block_two_shakes(void)
 {
-    func_80057AD0();
-    func_80053028(1, 0, 0, (int) &func_80052E40);
+    sfx_play_block();
+    func_80053028(1, 0, 0, (int) &reaction_push_attacker_velocity);
     reaction_block_stun(2, 2);
 }
 
-void func_80054680(void)
+void fighter_park_for_other_class(void)
 {
     Actor *temp_v0;
 
@@ -271,7 +271,7 @@ loop_3:
     }
 }
 
-void func_80054774(int arg0, short arg1)
+void animation_play_primary_backward(int arg0, short arg1)
 {
     byte *temp_v0;
 
@@ -287,15 +287,15 @@ void func_80054774(int arg0, short arg1)
     } while (temp_v0 != g_current_controller->args[6]);
 }
 
-void func_80054B20(void)
+void reaction_heavy_hit_in_place(void)
 {
     Actor *temp_v1;
 
     hit_spawn_blood();
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_play_random_kind_sound(0x11, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_80053028(0, (int) &func_800532F8, 0, 0);
+    func_80053028(0, (int) &reaction_air_low_launch, 0, 0);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     animation_select_stream(0U, 0x1C);
@@ -332,16 +332,16 @@ void reaction_heavy_launch(void)
     fighter_land_knockdown();
 }
 
-void func_80055364(void)
+void reaction_heavy_high_launch(void)
 {
     Actor *temp_v1;
     Actor *temp_v1_2;
 
     hit_spawn_blood();
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_80053028(0, (int) &func_800532F8, 2, (int) func_80052E88);
+    func_80053028(0, (int) &reaction_air_low_launch, 2, (int) reaction_push_corner_after_one_hit);
     temp_v1 = g_current_controller->actor;
     temp_v1->flags |= 4;
     temp_v1_2 = g_current_controller->actor;
@@ -356,7 +356,7 @@ void reaction_long_launch(void)
     Actor *temp_a0;
 
     hit_spawn_blood();
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_play_random_kind_sound(0x11, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     func_80053028(0, 0, 2, 0);
@@ -367,7 +367,7 @@ void reaction_long_launch(void)
     fighter_land_knockdown();
 }
 
-void func_80055730(void)
+void fighter_play_hit_frame_and_exit(void)
 {
     animation_select_stream(0U, 0x1C);
     g_current_controller->stream += 4;
@@ -384,54 +384,54 @@ void action_play_counted_sequence(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_80055C60(void)
+void reaction_block_long_push(void)
 {
-    func_80057AD0();
-    func_80053028(1, 0, 0, (int) func_80052E68);
+    sfx_play_block();
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_one_block);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x44666);
     reaction_block_stun(3, 2);
 }
 
-void func_80055CBC(void)
+void reaction_block_hard_push(void)
 {
-    func_80053028(1, 0, 0, (int) func_80052E68);
-    func_80057AD0();
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_one_block);
+    sfx_play_block();
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x52CCC);
     reaction_block_stun(3, 3);
 }
 
-void func_80055D18(void)
+void reaction_block_push_corner_a(void)
 {
-    func_80053028(1, (int) reaction_airborne_knockdown, 0, (int) func_80052E68);
-    func_80057AD0();
+    func_80053028(1, (int) reaction_airborne_knockdown, 0, (int) reaction_push_corner_after_one_block);
+    sfx_play_block();
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x2B333);
     reaction_block_stun(3, 2);
 }
 
-void func_80055D78(void)
+void reaction_block_push_corner_b(void)
 {
-    func_80053028(1, (int) reaction_airborne_knockdown, 0, (int) func_80052E68);
-    func_80057AD0();
+    func_80053028(1, (int) reaction_airborne_knockdown, 0, (int) reaction_push_corner_after_one_block);
+    sfx_play_block();
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x2B333);
     reaction_block_stun(3, 2);
 }
 
-void func_80055DD8(void)
+void reaction_block_push_corner_3(void)
 {
-    func_80057AD0();
-    func_80053028(1, 0, 0, (int) func_80055E34);
+    sfx_play_block();
+    func_80053028(1, 0, 0, (int) reaction_push_corner_after_three_blocks);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x2B333);
     reaction_block_stun(3, 2);
 }
 
-void func_80055E9C(void)
+void reaction_block_stumble(void)
 {
-    func_80057AD0();
+    sfx_play_block();
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
 }
 
-void func_80057B04(void)
+void reaction_metal_launch(void)
 {
     sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
@@ -446,7 +446,7 @@ void func_80057B04(void)
     fighter_land_knockdown();
 }
 
-void func_80057C14(void)
+void reaction_metal_launch_toward(void)
 {
     sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
@@ -461,7 +461,7 @@ void func_80057C14(void)
     fighter_land_knockdown();
 }
 
-void func_80057DFC(void)
+void reaction_burst_slow_push(void)
 {
     Actor *temp_s1;
     Controller *controller;
@@ -485,7 +485,7 @@ void func_80057DFC(void)
     action_exit(temp_s1);
 }
 
-void func_80057EDC(void)
+void reaction_rising_launch(void)
 {
     Actor *temp_s0;
 
@@ -493,15 +493,15 @@ void func_80057EDC(void)
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_800556A4();
+    camera_shake_one_tick();
     actor_set_velocity_from_opponent(g_current_controller, temp_s0, 0x60000);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0xD, -0xA570A, 0x8EE1, 5, 0x1E);
-    func_800556A4();
+    camera_shake_one_tick();
     fighter_land_knockdown();
 }
 
-void func_80057FF0(void)
+void reaction_bloody_stumble(void)
 {
     if (g_current_controller->opponent_actor->kind == 0xE)
 {
@@ -520,7 +520,7 @@ void func_80057FF0(void)
     reaction_stumble();
 }
 
-void func_80058134(void)
+void reaction_stumble_with_cry(void)
 {
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
@@ -529,7 +529,7 @@ void func_80058134(void)
     reaction_stumble();
 }
 
-void func_800581E4(void)
+void reaction_shake_push_then_stumble(void)
 {
     if (g_current_controller->opponent_actor->kind == 0xF)
 {
@@ -543,7 +543,7 @@ void func_800581E4(void)
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    func_800556A4();
+    camera_shake_one_tick();
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x39999);
     animation_play_primary(4U, 0x1D);
@@ -551,7 +551,7 @@ void func_800581E4(void)
     reaction_stumble();
 }
 
-void func_80058354(void)
+void reaction_hard_push_then_stumble(void)
 {
     if (g_current_controller->opponent_actor->kind == 0xF)
 {
@@ -572,7 +572,7 @@ void func_80058354(void)
     reaction_stumble();
 }
 
-void func_80058884(void)
+void reaction_ground_pound_push(void)
 {
     Actor *temp_s0;
 
@@ -583,30 +583,30 @@ void func_80058884(void)
     action_exit(temp_s0);
 }
 
-void func_80058930(void)
+void reaction_slam_and_bounce(void)
 {
     func_80053028(0, 0, 1, 0);
     sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0xACCCC, 0x4B333, 0x7851, 5, 0x1E);
-    func_800556A4();
+    camera_shake_one_tick();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x48000, -0x5A3D7, 0x7851, 5, 0x4A);
     fighter_get_up(0x21);
 }
 
-void func_80058BA8(void)
+void reaction_shake_and_stumble(void)
 {
     sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(2, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
-    func_800556A4();
+    camera_shake_one_tick();
     g_current_controller->arg0 = 0x2B333;
     reaction_stumble();
 }
 
-void func_80058C60(void)
+void reaction_bloody_launch(void)
 {
     sfx_play_kind_sound(0x10, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
@@ -615,16 +615,16 @@ void func_80058C60(void)
     g_current_controller->args[7] = (u32) g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    func_800556A4();
-    func_80053028(0, 0, 2, (int) func_80052E88);
+    camera_shake_one_tick();
+    func_80053028(0, 0, 2, (int) reaction_push_corner_after_one_hit);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x56666, -0x875C2, 0x8EE1, 5, 0x1E);
     fighter_land_knockdown();
 }
 
-void func_80058D88(void)
+void reaction_bloody_light_hit(void)
 {
-    func_80053028(0, (int) &reaction_light_hit_airborne, 0, (int) func_80052D54);
+    func_80053028(0, (int) &reaction_light_hit_airborne, 0, (int) reaction_limit_streak_5_3);
     sfx_play_random_kind_sound(0x13, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     g_current_controller->stream = controller_opponent_side(g_current_controller);
@@ -637,9 +637,9 @@ void func_80058D88(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_80058EB0(void)
+void reaction_pulled_over_attacker(void)
 {
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_play_random_kind_sound(0x13, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     func_80053028(0, 0, 1, 0);
@@ -650,19 +650,19 @@ void func_80058EB0(void)
     fighter_land_knockdown();
 }
 
-void func_80059208(void)
+void reaction_shaking_launch(void)
 {
     gameplay_sfx_wrapper(0x1E5, 0, (int) sfx_pan_from_view());
     sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_800556A4();
+    camera_shake_one_tick();
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0x48000, -0x4B333, 0x6947, 5, 0x1E);
-    func_800556A4();
+    camera_shake_one_tick();
     fighter_land_hard();
 }
 
-void func_8005AB38(void)
+void fighter_drop_from_air_and_exit(void)
 {
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, 0x168F5, 0x7851, 0xFFF, -1);
@@ -670,12 +670,12 @@ void func_8005AB38(void)
     action_exit(g_current_controller->actor);
 }
 
-void func_8005AC2C(void)
+void fighter_bounce_and_land(void)
 {
     Actor *temp_s0;
 
     temp_s0 = g_current_controller->actor;
-    func_8005ABD0();
+    fighter_show_floor_impact();
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(temp_s0, 0x2B333, -0x5A3D7, 0x7851, 4, -1);
     fighter_land_knockdown();
@@ -697,8 +697,8 @@ void throw_player(void)
     temp_a0 = field_802C194C->actor;
     g_current_controller = field_802C194C;
     field_802C194C->actor = temp_a0;
-    func_800572C4(temp_a0);
-    func_80057478(g_current_controller->actor);
+    monk_drop_weapon(temp_a0);
+    grunt_drop_weapon(g_current_controller->actor);
     g_current_controller = controller;
     controller->actor = temp_s2;
     throw_prepare_ground_pair(temp_s1);

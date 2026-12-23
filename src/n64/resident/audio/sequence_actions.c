@@ -29,7 +29,7 @@ void enemy_play_vanish(void)
     animation_play_phase(2);
 }
 
-int func_800400E4(void)
+int fire_god_voice_is_playing(void)
 {
     /* All five calls execute even if an earlier one returned 3. */
     int found = wess_event_status(0x164) == 3;
@@ -40,7 +40,7 @@ int func_800400E4(void)
     return found;
 }
 
-void func_80047480(u32 a, u32 b)
+void shinnok_gesture(u32 a, u32 b)
 {
     Actor *actor = g_current_controller->actor;
     int i;
@@ -71,7 +71,7 @@ void func_80047480(u32 a, u32 b)
     animation_select_stream(0, 0);
 }
 
-void func_80048CF0(u32 a, u32 b)
+void shinnok_taunt(u32 a, u32 b)
 {
     Actor *actor = g_current_controller->actor;
     int i;
@@ -83,7 +83,7 @@ void func_80048CF0(u32 a, u32 b)
     }
 }
 
-void func_80057AD0(void)
+void sfx_play_block(void)
 {
     gameplay_sfx_wrapper(0x49, 0, sfx_pan_from_view());
 }

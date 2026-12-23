@@ -5,13 +5,13 @@ extern short field_802C184C;
 extern int field_802E829C;
 extern Actor *field_802C1900;
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damage(int);
+extern void scene_select_pose_stream(int, int), scene_play_poses_forward(void), earth_boss_apply_damage(int);
 typedef struct {
     byte pad[0x44];
     int frame_index;
 } Record44;
 extern Record44 *field_8010BCA0;
-extern void func_8006A594(void);
+extern void earth_boss_run(void);
 
 void earth_boss_light_hit(void)
 {
@@ -24,8 +24,8 @@ void earth_boss_light_hit(void)
     gameplay_sfx_wrapper(sfx, 0, sfx_pan_at_fixed_x(field_802C1900->x));
     if (random_permille(500) == 0x8000) sfx2 = 0xAF;
     gameplay_sfx_wrapper(sfx2, 6, sfx_pan_at_fixed_x(field_802C1900->x));
-    func_80067CD0(field_802E829C, 15);
+    scene_select_pose_stream(field_802E829C, 15);
     field_8010BCA0->frame_index = 0;
-    func_80067C34();
-    RESUME_WITH_TARGET(func_8006A594);
+    scene_play_poses_forward();
+    RESUME_WITH_TARGET(earth_boss_run);
 }

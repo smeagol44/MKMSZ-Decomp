@@ -19,9 +19,9 @@ extern void palette_release(short), texture_release(int), sfx_play_panned(int, i
 #define LEFT TARGET_RECORD(Actor, SELF->actor)
 extern short field_802F5D9C;
 extern byte field_802F5D98[];
-extern u16 func_8002BA04(int, u16);
+extern u16 strike_query(int, u16);
 
-void func_802ED05C(void)
+void earth_monk_strike_effect(void)
 {
     Actor *monk = CHILD;
     int palette, texture, offset;
@@ -66,7 +66,7 @@ void func_802ED05C(void)
             if (tick == 2)
                 field_802F5D9C = -117;
             if (outcome == 0x4000)
-                outcome = func_8002BA04((int)field_802F5D98, 0);
+                outcome = strike_query((int)field_802F5D98, 0);
             CHILD->x = monk->x + offset;
             CHILD->y = monk->y + 0x5000;
             animation_rate_advance();
@@ -82,13 +82,13 @@ void func_802ED05C(void)
 extern int field_802E83D8, field_802F5E24;
 extern volatile int field_802C0CE8;
 extern ParticleEmitter field_802F5C98;
-extern void reaction_hazard_hit(void), func_802ECFE4(void);
+extern void reaction_hazard_hit(void), earth_hold_object_word(void);
 extern void controller_remove_masked(u16, u16);
 
 #define EMITTER field_802F5C98
 #define ABS(n) ((n) >= 0 ? (n) : -(n))
 
-void func_802ED364(void)
+void earth_monk_burning_effect(void)
 {
     Actor *monk;
     int palette, texture;
@@ -147,7 +147,7 @@ void func_802ED364(void)
             SELF->arg0 = (int)&EMITTER;
             SELF->arg1 = (struct Pickup *)20;
             controller_remove_masked(0x54, 0xFFFF);
-            controller_clone_alloc(0x54, func_802ECFE4);
+            controller_clone_alloc(0x54, earth_hold_object_word);
         }
         animation_rate_init(2);
         for (tick = 0; tick < 16 && SELF->args[5]; tick++) {

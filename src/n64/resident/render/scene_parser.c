@@ -5,8 +5,8 @@ extern u32 arena_bump_alloc(u32 size);
 extern int field_8009A630;
 extern byte *scene_floors;
 extern byte *field_802E6E40;
-extern int display_wait_for_swap_idle(int), func_80003138(unsigned char *message);
-extern int func_8001CA60(void);
+extern int display_wait_for_swap_idle(int), debug_print_stub(unsigned char *message);
+extern int return_zero(void);
 extern void draw_clear_palette_first_color(int slot);
 extern int *scene_trigger;
 extern int scene_trigger_count;
@@ -118,7 +118,7 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
     for (i = 0; i < HEADER->count; ++i) {
         if (objects[i].extra_source) {
             if (objects[objects[i].extra_source - 1].extra_source) {
-                func_80003138(&field_800A9FA8);
+                debug_print_stub(&field_800A9FA8);
                 objects[i].extra = objects[16].extra;
             } else {
                 objects[i].extra = objects[objects[i].extra_source - 1].extra;
@@ -147,6 +147,6 @@ void scene_link_tables(byte *scene, byte *geometry, Bounds **out_objects, void *
             field_802C0FA8 = (Path *)geometry;
             field_801AE6F0 = last;
         }
-        func_8001CA60();
+        return_zero();
     }
 }

@@ -23,12 +23,12 @@ extern u32 field_802E72C4;
 extern byte *field_802E829C;
 extern int field_802E7270;
 extern void draw_load_wait_text(void);
-extern void func_80064AA4(int, int);
-extern void func_80064ABC(int);
+extern void earth_boss_setup_stub_a(int, int);
+extern void earth_boss_setup_stub_b(int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067CD0(byte *base, int index);
-extern void func_8006A594(void);
+extern void scene_select_pose_stream(byte *base, int index);
+extern void earth_boss_run(void);
 extern void earth_boss_push_player_out(void);
 extern short g_stage_selector;
 extern int raw_file_load(int id, void *dst);
@@ -55,8 +55,8 @@ void earth_boss_start(void)
         controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind(field_802E72C4);
-        func_80064ABC(8);
-        func_80064AA4(9, field_802E7270);
+        earth_boss_setup_stub_b(8);
+        earth_boss_setup_stub_a(9, field_802E7270);
         field_802E829C = (byte *)arena_bump_alloc(file_unpacked_size(0x50));
         raw_file_load(0x50, field_802E829C);
         field_801114F0 = (byte *)arena_bump_alloc(file_unpacked_size(0x51));
@@ -91,7 +91,7 @@ void earth_boss_start(void)
 
     field_8010BCA0->frame = 0;
     g_current_controller->action = 0x303;
-    func_80067CD0(field_802E829C, 0);
+    scene_select_pose_stream(field_802E829C, 0);
     sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
-    RESUME_WITH_TARGET(func_8006A594);
+    RESUME_WITH_TARGET(earth_boss_run);
 }

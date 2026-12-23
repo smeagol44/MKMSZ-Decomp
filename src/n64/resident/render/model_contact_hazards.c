@@ -7,7 +7,7 @@
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern int field_802C0FF0;
 extern int random_uniform(unsigned int n);
-extern void func_8003B150(void), func_8004EB70(void);
+extern void player_death_by_contact(void), reaction_model_contact(void);
 extern signed char sfx_pan_at_world_x(int x);
 extern int sfx_descriptor_level(int slot);
 extern int scene_advance_from_source(int target_id, int source_id);
@@ -99,14 +99,14 @@ void run_model_contact_hazards(void)
                          * delay slot even when the clone returned zero. */
                         player = g_player_controller;
                         TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = player_actor;
-                        install_action(player, func_8003B150);
+                        install_action(player, player_death_by_contact);
                     } else {
                         int x;
                         controller_apply_damage(g_player_controller, &damage);
                         x = X(id);
-                        g_player_controller->saved_entry = func_8004EB70;
+                        g_player_controller->saved_entry = reaction_model_contact;
                         g_player_controller->args[6] = (u32)x << 8;
-                        actor_install_reaction((int)func_8004EB70, g_player_controller);
+                        actor_install_reaction((int)reaction_model_contact, g_player_controller);
                     }
                 }
             }

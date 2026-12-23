@@ -9,7 +9,7 @@ extern short field_800A63FC[];
 extern u16 pickup_state;
 extern u16 field_800BF308;
 
-void func_80032D28(void)
+void combo_finish(void)
 {
     Controller *c;
     Controller *child;

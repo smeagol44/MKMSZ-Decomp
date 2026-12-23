@@ -12,15 +12,15 @@ extern u16 g_stage_selector;
 extern void pickup_presentation_spawn(void);
 extern int stage_id;
 /* Stage 4 call into the Prison bank at its local VMA. */
-extern void func_802F02C0(void);
+extern void prison_start_urn_scene(void);
 extern void controller_remove_masked(u16, u16);
 extern int field_8009A8E4;
 extern byte *scene_floors;
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern Trigger *scene_trigger;
-extern void func_80035D34(int);
+extern void stage_begin_scene_change(int);
 extern int field_80111E20;
-extern void func_80049D14(int, int);
+extern void input_run_combo_entry(int, int);
 
 void animation_step_linked_primary(int arg0, int arg1)
 {
@@ -113,7 +113,7 @@ void trigger_dispatch_stage_progress(int unused_index)
 {
     switch (stage_id) {
     case 4:
-        func_802F02C0();
+        prison_start_urn_scene();
         return;
     case 3:
         if ((short) g_stage_selector == 6) {
@@ -140,28 +140,28 @@ void trigger_apply_prison_height_limit(int trigger_index)
             player_set_horizontal_velocity((byte *) player, 0U);
             controller_remove_masked(0x56U, 0xFFFFU);
             controller_wait(0x1E);
-            func_80035D34(0x14);
+            stage_begin_scene_change(0x14);
         }
     }
 }
 
-void func_8003C7E0(void) {}
+void input_run_release_stub(void) {}
 
-void func_8003C7E8(void) {}
+void input_run_press_stub(void) {}
 
-void func_8003C7F0(void) {}
+void input_event_6_press_stub(void) {}
 
-void func_8003C8AC(int arg0)
+void controller_transfer_to_tagged(int arg0)
 {
     Controller *controller;
 
     controller = controller_find_masked((-(g_current_controller->actor->tag == 2) & 0x205) | 0x204, 0xFFFFU);
     if (controller == 0) {
-        func_80049D14(0, arg0);
+        input_run_combo_entry(0, arg0);
     }
     if (controller->field680 == g_current_controller->actor->tag) {
         controller_exit_current();
         return;
     }
-    func_80049D14(0, arg0);
+    input_run_combo_entry(0, arg0);
 }

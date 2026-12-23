@@ -2,14 +2,14 @@
 extern void func_80053028(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
-extern void func_800572C4(Actor *), func_80057478(Actor *);
+extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern byte field_8009F988[];
-void func_800510D8(void)
+void reaction_water_hazard(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_800572C4(actor);
-    func_80057478(g_current_controller->actor);
+    monk_drop_weapon(actor);
+    grunt_drop_weapon(g_current_controller->actor);
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;

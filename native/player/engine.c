@@ -54,7 +54,7 @@ static void controller_wait(int ticks);
 static void unpack_descriptor(Frame *frame, Actor *owner, u32 offset);
 static u16 func_8002BADC(int attack, u16 flags);
 static u16 checked_strike(int attack, u16 flags);
-static u16 func_8002BA04(int attack, u16 flags)
+static u16 strike_query(int attack, u16 flags)
 {
     ++pose.hits_tested;
     if (stacks) {
@@ -85,18 +85,18 @@ static void gameplay_sfx_wrapper(int id, int channel, int pan)
 /* This lane never spawns attached actors. */
 #define actor_remove_attachments() ((void)0)
 #define enemy_poll_reactions() ((void)0)
-#define func_802F5A98() unsupported("kind 8")
+#define wind_boss_take_off() unsupported("kind 8")
 #define fighter_fall_and_recover() unsupported("fall")
 #define fighter_defeat_process() unsupported("defeat")
 /* No host work at these two unclassified pre/post-call sites. */
-#define func_800008D4() ((void)0)
-#define func_800008DC() ((void)0)
+#define critical_enter_stub() ((void)0)
+#define critical_leave_stub() ((void)0)
 #define combo_run(v) unsupported("combo continuation")
-#define func_80056A8C() ((void)0)
-#define func_800572C4(a) unsupported("defeat")
-#define func_80057478(a) unsupported("defeat")
+#define boss_scripted_defeat() ((void)0)
+#define monk_drop_weapon(a) unsupported("defeat")
+#define grunt_drop_weapon(a) unsupported("defeat")
 #define continue_panel_run() unsupported("defeat")
-#define func_80035528(v) unsupported("attached")
+#define animation_step_back_two_frames(v) unsupported("attached")
 #define animation_step_bounds_stream(a) unsupported("non-scripted actor")
 #define animation_find_cursor_word(c,a,b,d) (unsupported("attachment"), -1)
 

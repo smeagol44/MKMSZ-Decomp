@@ -5,14 +5,14 @@ extern void actor_list_remove(Actor *a, Actor **head);
 extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern int func_8002BA04(int, int);
+extern int strike_query(int, int);
 extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 extern int actor_left_view(Actor *, int);
 extern byte *field_800AF340[];
-extern void func_800466C0(void);
+extern void quan_chi_thrown_effect_impact(void);
 
-void func_80046834(void)
+void quan_chi_thrown_effect_flight(void)
 {
     u16 r;
     player_set_horizontal_velocity((byte *)g_current_controller->actor,
@@ -21,11 +21,11 @@ void func_80046834(void)
     do {
         animation_rate_advance();
         controller_wait(1);
-        r = func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x68), 0);
+        r = strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x68), 0);
         if (r == 0x8000) break;
     } while (!actor_left_view(g_current_controller->actor, 0x50));
     if (r == 0x8000) {
-        RESUME(func_800466C0)
+        RESUME(quan_chi_thrown_effect_impact)
     }
     actor_list_remove(g_current_controller->actor, &active_actors);
     texture_release(g_current_controller->actor->owned_texture);

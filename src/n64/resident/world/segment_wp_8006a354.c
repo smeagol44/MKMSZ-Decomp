@@ -1,7 +1,7 @@
 #include "stage_sound.h"
 #include "actors.h"
 #include "encounter_pose.h"
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_8002830C(int a, void *b);
 extern void controller_wait(int ticks);
@@ -21,8 +21,8 @@ int encounter_play_turn(void)
     u32 word;
 
     do {
-        if ((!reverse && (func_800343E8() & 0xFFFF) == 0x8000) ||
-            (reverse && (func_800343E8() & 0xFFFF) == 0x4000))
+        if ((!reverse && (actor_faces_player() & 0xFFFF) == 0x8000) ||
+            (reverse && (actor_faces_player() & 0xFFFF) == 0x4000))
             reverse ^= 1;
         if (!reverse)
             frame = encounter_pose_step_forward();

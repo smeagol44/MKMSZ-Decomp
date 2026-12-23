@@ -3,7 +3,7 @@
 
 extern byte *field_80111528, *field_802E823C;
 extern int field_8009A644[];
-extern void grunt_shot_process(void), func_8005E1FC(void);
+extern void grunt_shot_process(void), debris_run_piece(void);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
 typedef struct {
@@ -72,7 +72,7 @@ void grunt_fire_shot(int sequence, byte *table, int strike)
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
 
         owner = g_current_controller;
         floor = owner->floor_y + 0xB900U;

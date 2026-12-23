@@ -4,7 +4,7 @@
 
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int random_spread(int);
-extern void fighter_land_knockdown(void), func_800579D4(void);
+extern void fighter_land_knockdown(void), sfx_play_hit_39_or_40(void);
 extern signed char sfx_pan_at_fixed_x(int);
 extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
@@ -36,7 +36,7 @@ void reaction_emit_contact_effects(void)
     if (!CURRENT->health)
         action_exit(source);
     reaction_preamble(2, 0, 0, 0);
-    func_800579D4();
+    sfx_play_hit_39_or_40();
     if (controller_motion_status(CURRENT->actor) == MOTION_STATUS_ACTIVE) {
         create_contact_effect(source);
         TARGET_AT(u32, CURRENT->actor, 0x14) = random_spread(0x12000);

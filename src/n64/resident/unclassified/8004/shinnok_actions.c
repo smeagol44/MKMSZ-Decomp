@@ -6,14 +6,14 @@ extern FloorSearchRow *scene_floors;
 extern u16 field_800A1028[];
 extern int random_uniform(unsigned int n);
 extern void shinnok_hover_step(int *speed, int target, int count);
-extern void func_80047414(int a, int b);
-extern void func_80047480(u32 a, u32 b);
-extern void func_8004796C(void);
-extern void func_8004851C(void);
+extern void shinnok_begin_attack(int a, int b);
+extern void shinnok_gesture(u32 a, u32 b);
+extern void shinnok_descending_attack(void);
+extern void shinnok_trailing_attack(void);
 extern int shinnok_turn_to_player(int arg0, int arg1);
 extern void shinnok_adjust_distance(int arg0, int arg1);
-extern void func_80048CF0(u32 a, u32 b);
-extern void func_80047E10(void);
+extern void shinnok_taunt(u32 a, u32 b);
+extern void shinnok_three_phase_throw(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -35,7 +35,7 @@ void shinnok_decide(void)
     g_current_controller->field684 = 0;
     animation_select_stream(0, 0);
     g_current_controller->action = 0;
-    func_80048CF0((u32)&speed, target);
+    shinnok_taunt((u32)&speed, target);
     while (1) {
         /* The distance precedes movement and the optional response. */
         distance = ABS(actor->x - g_player_controller->actor->x) >> 8;
@@ -44,7 +44,7 @@ void shinnok_decide(void)
         shinnok_hover_step(&speed, target, 3);
         if (g_current_controller->field684 == (Controller *)1) {
             if ((u32)random_uniform(1000) < 500)
-                func_80047480((u32)&speed, target);
+                shinnok_gesture((u32)&speed, target);
             g_current_controller->field684 = 0;
         }
 
@@ -58,21 +58,21 @@ void shinnok_decide(void)
         case 4:
         case 5:
             if (distance > 0 && distance < 240)
-                func_8004796C();
+                shinnok_descending_attack();
             break;
         case 6:
             if (distance > 200 && distance < 600)
-                func_80047E10();
+                shinnok_three_phase_throw();
             break;
         case 7:
             if (distance > 200 && distance < 600 && !controller_find_masked(0x800, 0xFFFF)) {
-                func_80047414((int)&speed, target);
-                func_8004851C();
+                shinnok_begin_attack((int)&speed, target);
+                shinnok_trailing_attack();
             }
             break;
         case 8:
             if ((u32)random_uniform(1000) < 400)
-                func_80048CF0((u32)&speed, target);
+                shinnok_taunt((u32)&speed, target);
             break;
         default:
             i = 0;

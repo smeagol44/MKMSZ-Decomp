@@ -5,7 +5,7 @@
 #include "event_region.h"
 extern int field_8009A8DC;
 extern byte field_802C0C80;
-extern void func_8004E8E4(void);
+extern void reaction_hazard_hit_process(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
 extern void bridge_flicker_objects(void);
@@ -14,7 +14,7 @@ extern signed char D_800C2458[];
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define REGION scene_objects[regions[i]]
 #define TRIGGER scene_blocks[ids[i]]
-void func_802EF1AC(void)
+void bridge_hazard_regions(void)
 {
     short state[2];
     byte gap[8]; /* Unidentified stack interval before the message. */
@@ -93,8 +93,8 @@ void func_802EF1AC(void)
                         if (!i) g_player_controller->args[6] = (scene_objects[regions[0]].x * 256) - 0x6400;
                         else g_player_controller->args[6] = (REGION.x * 256) + 0x6400;
                     } else g_player_controller->args[6] = REGION.x * 256;
-                    g_player_controller->saved_entry = func_8004E8E4;
-                    actor_install_reaction((int)func_8004E8E4, g_player_controller);
+                    g_player_controller->saved_entry = reaction_hazard_hit_process;
+                    actor_install_reaction((int)reaction_hazard_hit_process, g_player_controller);
                 }
             } else if (active == i + 1) active = 0;
         }

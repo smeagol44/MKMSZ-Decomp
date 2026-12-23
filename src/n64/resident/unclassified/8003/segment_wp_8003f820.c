@@ -1,6 +1,6 @@
 #include "action_calls.h"
-extern void func_8003F228(void), enemy_staged_projectile_impact(void), enemy_staged_projectile_flight(void);
-extern int func_8002BA04(int, int);
+extern void enemy_ground_projectile_partner(void), enemy_staged_projectile_impact(void), enemy_staged_projectile_flight(void);
+extern int strike_query(int, int);
 extern void actor_step_with_partner(int, int);
 extern byte *field_800AF340[];
 
@@ -17,7 +17,7 @@ void enemy_launch_ground_projectile(void)
     animation_advance((byte *)a);
     controller_wait(6);
     animation_advance((byte *)a);
-    saved = controller_clone_alloc(0x800, func_8003F228);
+    saved = controller_clone_alloc(0x800, enemy_ground_projectile_partner);
     saved->field684 = 0;
     saved->field680 = (u32)g_current_controller;
     controller_wait(2);
@@ -32,10 +32,10 @@ void enemy_launch_ground_projectile(void)
     }
     actor_step_with_partner(0x6E00, 0);
     controller_wait(2);
-    if ((func_8002BA04(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
+    if ((strike_query(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
         actor_step_with_partner(0x6E00, 0);
         controller_wait(2);
-        if ((func_8002BA04(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
+        if ((strike_query(*(int *)(field_800AF340[a->kind] + 0x38), 0) & 0xFFFF) != 0x8000) {
             g_current_controller->attachment = 0;
             install_action(partner->owner, enemy_staged_projectile_flight);
             controller_wait(60);

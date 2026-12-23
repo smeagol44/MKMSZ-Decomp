@@ -1,10 +1,10 @@
 #include "action_calls.h"
 
 extern u32 field_800C11D8;
-extern int random_uniform(unsigned int), func_800343E8(void);
-extern void actor_start_run(void), fighter_loop_idle(void), func_8002FB08(void);
-extern void func_80031C10(void), func_80034658(void);
-extern void func_80032E9C(void), player_move_high_kick(void);
+extern int random_uniform(unsigned int), actor_faces_player(void);
+extern void actor_start_run(void), fighter_loop_idle(void), fighter_play_two_jabs(void);
+extern void fighter_turn_in_place(void), actor_apply_normal_palette(void);
+extern void enemy_move_low_kick_record_1(void), player_move_high_kick(void);
 extern void player_move_roundhouse(void), player_move_low_kick(void);
 
 static __inline__ int distance(Actor *actor)
@@ -20,17 +20,17 @@ static __inline__ void advance(void)
 
 static __inline__ void check_facing(void)
 {
-    if ((u16)func_800343E8() == 0x4000)
-        func_80031C10();
+    if ((u16)actor_faces_player() == 0x4000)
+        fighter_turn_in_place();
 }
 
-void func_8002F5CC(void)
+void fighter_pursue_with_random_moves(void)
 {
     Actor *actor = g_current_controller->actor;
     int dx, choice_or_ticks;
 
     actor_clear_motion(actor);
-    func_80034658();
+    actor_apply_normal_palette();
     g_current_controller->action = 0;
     for (;;) {
         random_uniform(32);
@@ -74,7 +74,7 @@ void func_8002F5CC(void)
         else if (choice_or_ticks > 120)
             player_move_high_kick();
         else if (choice_or_ticks > 64)
-            func_80032E9C();
+            enemy_move_low_kick_record_1();
         else
             player_move_roundhouse();
         choice_or_ticks = random_uniform(256);
@@ -84,13 +84,13 @@ void func_8002F5CC(void)
     }
 }
 
-void func_8002F8C4(void)
+void fighter_pursue_with_jabs(void)
 {
     Actor *actor = g_current_controller->actor;
     int dx, ticks;
 
     actor_clear_motion(actor);
-    func_80034658();
+    actor_apply_normal_palette();
     g_current_controller->action = 0;
     for (;;) {
         random_uniform(32);
@@ -125,7 +125,7 @@ void func_8002F8C4(void)
         }
 
         actor_clear_motion(actor);
-        func_8002FB08();
+        fighter_play_two_jabs();
         ticks = random_uniform(256);
         fighter_loop_idle();
         while (ticks--)

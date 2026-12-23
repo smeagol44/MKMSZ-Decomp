@@ -3,16 +3,16 @@
 
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_query(int a, u16 b);
 extern int actor_left_view(Actor *a, int margin);
-extern void func_80045048(void);
-extern void func_80045104(void);
+extern void quan_chi_flying_effect_leave(void);
+extern void quan_chi_flying_effect_hold(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void texture_release(int id);
 
-void func_800451B0(void)
+void quan_chi_flying_effect(void)
 {
     Actor *actor = g_current_controller->actor;
     int hit;
@@ -24,7 +24,7 @@ void func_800451B0(void)
         player_set_horizontal_velocity((byte *)actor, 0x60000);
     animation_rate_init(2);
     do {
-        hit = func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0);
+        hit = strike_query(field_800AF340[g_current_controller->actor->kind][0x12], 0);
         if (hit == 0x8000)
             break;
         animation_rate_advance();
@@ -33,9 +33,9 @@ void func_800451B0(void)
 
     if (hit == 0x8000) {
         if (field_802ECD88 == 1) {
-            RESUME_WITH_TARGET(func_80045048);
+            RESUME_WITH_TARGET(quan_chi_flying_effect_leave);
         } else {
-            RESUME_WITH_TARGET(func_80045104);
+            RESUME_WITH_TARGET(quan_chi_flying_effect_hold);
         }
     }
     sfx_stop_descriptor(0x1CD);

@@ -4,10 +4,10 @@
 extern short field_800C11BE, field_802C1AB0, field_802E8298;
 extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_80067CD0(int, int), prison_bridge_boss_apply_damage(int);
-extern void prison_bridge_boss_guard_above(short), prison_bridge_boss_mirror(void), func_8006F588(void);
+extern void scene_select_pose_stream(int, int), prison_bridge_boss_apply_damage(int);
+extern void prison_bridge_boss_guard_above(short), prison_bridge_boss_mirror(void), earth_boss_turn(void);
 extern int field_800BF358, field_802C1928, field_802C1AB8;
 
 /* Stream words here are little-endian. */
@@ -35,12 +35,12 @@ void prison_bridge_boss_heavy_hit(void)
             field_802C1AB0 = 0;
         }
         if (state >= 0) prison_bridge_boss_apply_damage(7);
-        if ((u16)func_800343E8() == 0x4000) prison_bridge_boss_mirror();
+        if ((u16)actor_faces_player() == 0x4000) prison_bridge_boss_mirror();
         field_800C11DC->action = 0x503;
         if (field_800C11DC->arg0 > 0) step = -0x6AA;
         gameplay_sfx_wrapper(0x14, 0, sfx_pan_at_fixed_x(field_802C1900->x));
         gameplay_sfx_wrapper(0x209, 0, sfx_pan_at_fixed_x(field_802C1900->x));
-        func_80067CD0(field_802C1AB8, 6);
+        scene_select_pose_stream(field_802C1AB8, 6);
         field_802ECD70->frame = 0;
         stream = g_current_controller->stream;
         do {
@@ -54,7 +54,7 @@ void prison_bridge_boss_heavy_hit(void)
             word = *(u32 *)(stream + 4);
         } while (frame < (int)SWAP32(word) - 1);
     }
-    RESUME_WITH_TARGET(func_8006F588);
+    RESUME_WITH_TARGET(earth_boss_turn);
 }
 
 extern Controller *field_800C11CC;
@@ -63,18 +63,18 @@ extern short field_802C184C;
 extern int field_802E829C;
 extern void earth_boss_mirror(void), earth_boss_stand(void), earth_boss_approach(void), earth_boss_decide(void);
 
-void func_8006A594(void)
+void earth_boss_run(void)
 {
     earth_boss_stand();
-    if ((u16)func_800343E8() == 0x4000) {
+    if ((u16)actor_faces_player() == 0x4000) {
         register int action __asm__("$2") = 0x300;
         g_current_controller->action = action;
-        func_80067CD0(field_802E829C, 3);
+        scene_select_pose_stream(field_802E829C, 3);
         field_8010BCA0->frame = 0;
         if ((short)field_800A5F54[field_802C1900->kind] >> 1 < (short)field_800C11CC->health)
             field_802C184C = 0;
         if (!encounter_play_turn()) earth_boss_mirror();
-        RESUME_WITH_TARGET(func_8006A594);
+        RESUME_WITH_TARGET(earth_boss_run);
     }
     while (field_800C11CC->args[0] || g_player_controller->action == 0x502) {
         encounter_pose_step_forward();
@@ -83,7 +83,7 @@ void func_8006A594(void)
     }
     earth_boss_approach();
     earth_boss_decide();
-    RESUME_WITH_TARGET(func_8006A594);
+    RESUME_WITH_TARGET(earth_boss_run);
 }
 
 extern int field_8009A8D8;

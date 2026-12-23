@@ -2,7 +2,7 @@
 extern void controller_wait(int);
 extern Controller *find_projectile_controller(void);
 
-void func_80009C50(void)
+void enemy_strike_projectile_on_arrival(void)
 {
     Controller *other;
     Actor *actor;

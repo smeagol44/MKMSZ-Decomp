@@ -19,12 +19,12 @@ extern int palette_acquire(byte *source, short count, short mode);
 extern void palette_release(short id);
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
-extern void emit_particles_at_snapshot(void), func_8004E728(void);
+extern void emit_particles_at_snapshot(void), reaction_ice_floor_hold(void);
 extern void sfx_play_panned(int, int, int);
 
 #define MADE TARGET_RECORD(Actor, actor)
 
-void func_8005F6D0(void)
+void special_ice_floor_hold(void)
 {
     Actor *source, *actor, *other;
     Controller *target, *found, *child;
@@ -94,8 +94,8 @@ void func_8005F6D0(void)
                     target = found;
                     target->args[6] = pass;
                     target->args[7] = MADE->x;
-                    target->saved_entry = func_8004E728;
-                    actor_install_reaction((int)func_8004E728, target);
+                    target->saved_entry = reaction_ice_floor_hold;
+                    actor_install_reaction((int)reaction_ice_floor_hold, target);
                 }
             }
         }

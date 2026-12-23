@@ -5,7 +5,7 @@ void controller_exit_current(void);
 void controller_wait(int ticks);
 byte *animation_select_stream(u16 bank, short index);
 void animation_play_phase(u16 ticks);
-extern int func_8002BA04(int, int);
+extern int strike_query(int, int);
 extern int animation_advance(byte *);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
@@ -24,7 +24,7 @@ void enemy_ground_strike_process(void)
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(4);
-        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x44), 0) & 0xFFFF) == 0x8000) {
+        if ((strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x44), 0) & 0xFFFF) == 0x8000) {
             break;
         }
     }

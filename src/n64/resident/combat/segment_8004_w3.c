@@ -15,13 +15,13 @@ extern int field_80111DB8, field_802E7E08, field_802C0FA4;
 extern int mirror_frame_ticks, field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
-extern int func_8002BA04(int, int);
+extern int strike_query(int, int);
 extern void animation_play_primary(u16, short);
 extern void actor_apply_local_displacement(byte *, int, int);
-extern void model_launch_short_ice_quads(void), func_80060A3C(void);
+extern void model_launch_short_ice_quads(void), effect_create_mirrored_pair(void);
 extern void special_ice_finish(void);
 extern void special_ice_point_blank(int, int, int, int);
-extern void func_8004B82C(void), special_ice_impact_process(void);
+extern void special_ice_shot_flight(void), special_ice_impact_process(void);
 extern void launch_staged_projectile(Process);
 extern void action_begin_by_mode(int, int, int, Actor *);
 extern void wess_stop_sequence(int);
@@ -36,7 +36,7 @@ typedef struct {
     int field680, field684, field688;
 } ControllerWords680;
 
-extern void func_80041328(void);
+extern void actor_shake_twelve_ticks(void);
 extern void player_set_horizontal_velocity(byte *, int);
 
 /* crop_width = |actor x - (owner actor x + off)| >> 9; d keeps the distance. */
@@ -65,9 +65,9 @@ extern void player_set_horizontal_velocity(byte *, int);
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
  * the owner's actor (Controller field684) in crop_width (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
- * is 0x610) of field_800AF340[kind] is tested with func_8002BA04 until it
+ * is 0x610) of field_800AF340[kind] is tested with strike_query until it
  * leaves 0x4000; 0x8000 snaps next to the player and either calls
- * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
+ * actor_shake_twelve_ticks or holds action 0x11A while the owner stays in action 0x1D.
  * Ends with field680 = 1 and resource release. */
 void enemy_spear_process(void)
 {
@@ -105,7 +105,7 @@ void enemy_spear_process(void)
         if (d > 0x1F400 || owner->action == 0x610)
             sel = 0x17;
         if (hit == 0x4000)
-            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind][sel], 0);
+            hit = (u16)strike_query(field_800AF340[g_current_controller->actor->kind][sel], 0);
         if (hit == 0x8000)
             goto landed;
     } while (!actor_left_view(g_current_controller->actor, 0x2BC));
@@ -120,7 +120,7 @@ landed:
         TRACK(owner, off, d);
         if (g_current_controller->actor->crop_width >= 0xFE)
             g_current_controller->actor->crop_width = 0xFD;
-        func_80041328();
+        actor_shake_twelve_ticks();
     } else {
         if (g_current_controller->actor->render & 0x10)
             g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
@@ -133,7 +133,7 @@ landed:
         animation_select_second_phase(0x44);
         animation_advance((byte *)g_current_controller->actor);
         sfx_play_random_sound(0x140, 2, 0, sfx_pan_from_view());
-        func_80041328();
+        actor_shake_twelve_ticks();
         g_current_controller->field680 = 2;
         do {
             TRACK(owner, off, d);
@@ -164,7 +164,7 @@ done:
  * gives a 40-frame bounce, otherwise cue 0x185 and a 40-frame fall.  The 0x8000
  * test sits in every loop (GCC cross-jumps them; the constant 1 is reloaded per
  * loop in the ROM). */
-void func_80041E54(void)
+void enemy_looping_projectile_process(void)
 {
     int texture;
     int i, tick, hit, dx, dphase;
@@ -292,12 +292,12 @@ done:
 
 /* Observed: checks the 0x700 tag and action 0x1A, charges mana (0x60 or
  * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
- * others reset to 0) sets offsets, spawns func_80060A3C and model_launch_short_ice_quads
+ * others reset to 0) sets offsets, spawns effect_create_mirrored_pair and model_launch_short_ice_quads
  * clones at the computed position, sets up the attachment actor, and runs a
  * fixed animation/wait sequence before special_ice_finish.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
- * launch_staged_projectile process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
-void func_8004AB84(void)
+ * launch_staged_projectile process by strike_query == 0x8000 with two calls (cross-jumped). */
+void special_ice_blast(void)
 {
     Actor *self = g_current_controller->actor;
     Actor *saved_actor;
@@ -368,7 +368,7 @@ void func_8004AB84(void)
     field_802E7E08 = y;
     field_802C0FA4 = g_current_controller->actor->z;
     ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
-    controller_clone_alloc(0x100, func_80060A3C);
+    controller_clone_alloc(0x100, effect_create_mirrored_pair);
     g_current_controller->stream = saved_stream;
     c = controller_clone_alloc(0x100, model_launch_short_ice_quads);
     c->arg0 = field_80111DB8;
@@ -419,14 +419,14 @@ void func_8004AB84(void)
     }
     if (field_80111F98 == 1) {
         g_current_controller->actor->tag = 0x700;
-        state = func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x6C / 4], 0);
+        state = strike_query(field_800AF340[g_current_controller->actor->kind][0x6C / 4], 0);
         if (state == 0x8000)
             launch_staged_projectile(special_ice_impact_process);
         else
-            launch_staged_projectile(func_8004B82C);
+            launch_staged_projectile(special_ice_shot_flight);
         g_current_controller->actor->tag = 0;
     } else {
-        launch_staged_projectile(func_8004B82C);
+        launch_staged_projectile(special_ice_shot_flight);
     }
     animation_advance((byte *)g_current_controller->actor);
     animation_advance((byte *)g_current_controller->actor);

@@ -1,6 +1,6 @@
 #include "sequence.h"
 
 /* Each table entry has its own address. IDO spills the unused argument. */
-void func_80086FA8(SequenceTrack *unused) {}
+void wess_voice_command_10_stub(SequenceTrack *unused) {}
 
-void func_80086FB0(SequenceTrack *unused) {}
+void wess_voice_command_11_stub(SequenceTrack *unused) {}

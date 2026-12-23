@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void enemy_end_action(void);
 extern void player_somersault_kick(void);
-void func_800067D4(void)
+void enemy_land_with_kick_past_player(void)
 {
     Actor *a = g_current_controller->actor;
     g_current_controller->arg1 = (struct Pickup *)(a->x >> 8);

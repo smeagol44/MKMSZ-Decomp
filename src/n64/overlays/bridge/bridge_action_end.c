@@ -21,7 +21,7 @@ extern void *field_80111528, *field_80111ED0;
 extern signed char field_800A0320;
 extern short field_800C255A;
 extern void sfx_stop_descriptor(int), sfx_play_panned(int, int, int);
-extern void func_80067CD0(byte *, int), func_80067C34(void);
+extern void scene_select_pose_stream(byte *, int), scene_play_poses_forward(void);
 extern void camera_shake_single_tick(void), pickup_presentation_spawn(void);
 extern void controller_remove_masked(u16, u16);
 extern void draw_load_wait_text(void), enemy_command_interpret(void);
@@ -45,10 +45,10 @@ void bridge_boss_defeated(void)
         field_801AE460[i].flags = mode;
     field_801AE460->frame_index = 0;
     if (field_802C19C8->render & 0x10)
-        func_80067CD0((byte *)bridge_802F2214, 11);
+        scene_select_pose_stream((byte *)bridge_802F2214, 11);
     else
-        func_80067CD0((byte *)bridge_802F2214, 12);
-    func_80067C34();
+        scene_select_pose_stream((byte *)bridge_802F2214, 12);
+    scene_play_poses_forward();
     sfx_play_panned(0x226, 0, 0x40);
     g_current_controller->args[6] = 1;
     g_current_controller->args[7] = 3;

@@ -8,9 +8,9 @@ extern void special_ice_impact_process(void);
 extern int projectile_run_flight(Actor *actor, u16 arg);
 extern void projectile_remove_actor_and_exit(Actor *actor);
 extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period);
-extern void func_8005F6D0(void);
+extern void special_ice_floor_hold(void);
 
-void func_8004B82C(void)
+void special_ice_shot_flight(void)
 {
     int x, target;
     short floor;
@@ -40,7 +40,7 @@ void func_8004B82C(void)
             floor = find_floor_by_span(48, target, g_current_controller->actor->y >> 8);
             if (floor != -1) {
                 g_current_controller->arg0 = floor;
-                controller_clone_alloc(0x15, func_8005F6D0);
+                controller_clone_alloc(0x15, special_ice_floor_hold);
                 animation_advance((byte *)g_current_controller->actor);
                 controller_wait(2);
                 animation_advance((byte *)g_current_controller->actor);

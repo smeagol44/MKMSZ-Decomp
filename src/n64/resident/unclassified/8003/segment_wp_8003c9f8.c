@@ -1,8 +1,8 @@
 #include "actors.h"
 extern int controller_test_back_input(Controller *);
-void func_80032AF8(Controller *c);
+void actor_release_attachment(Controller *c);
 extern u16 input_buttons_equal(Actor *, int, int);
-extern void func_80049D14(int, int);
+extern void input_run_combo_entry(int, int);
 extern int evaluate_power_tier(int);
 extern void special_slide_entry(void);
 extern short field_800BF308;
@@ -21,6 +21,6 @@ void special_try_slide(void)
     if (action == 0x30F) return;
     if (field_800BF308 == 1) return;
     if (field_802C0CE8 - field_802E7230 < 0x40) return;
-    func_80032AF8(g_current_controller);
-    func_80049D14(0, (int)special_slide_entry);
+    actor_release_attachment(g_current_controller);
+    input_run_combo_entry(0, (int)special_slide_entry);
 }

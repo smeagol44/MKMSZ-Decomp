@@ -3,7 +3,7 @@
 
 extern void *field_800BA4A0[];
 extern int field_800A800C, field_800A8010;
-extern void func_8008ECA0(Queue *, void **, int);
+extern void message_queue_init(Queue *, void **, int);
 extern void wess_set_sample_base(int value);
 extern void wess_set_pitch_scale(unsigned divisor);
 extern int func_8008A3D0(unsigned);
@@ -17,7 +17,7 @@ void audio_initialize(AudioConfig *config)
     int i, pos;
     unsigned framePadding[8];
 
-    func_8008ECA0(&field_800BA488, field_800BA4A0, 8);
+    message_queue_init(&field_800BA488, field_800BA4A0, 8);
     field_800A7F6C = 0;
     field_800A7F70 = 0;
     wess_set_sample_base((int)config->samples);

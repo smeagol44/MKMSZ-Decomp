@@ -1,6 +1,6 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
-void func_800465E0(void)
+void quan_chi_thrown_effect_partner(void)
 {
     int texture;
     Controller *c;

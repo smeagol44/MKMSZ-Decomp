@@ -6,10 +6,10 @@ extern int animation_advance(byte *);
 extern void controller_wait(int);
 extern void enemy_poll_reactions(void);
 extern void enemy_end_action(void);
-extern void func_800062C0(void);
-void func_80007B0C(void)
+extern void enemy_act_play_three_frames(void);
+void enemy_play_block_then_exit(void)
 {
-    g_current_controller->saved_entry = (Process)func_80007B0C;
+    g_current_controller->saved_entry = (Process)enemy_play_block_then_exit;
     g_current_controller->action = 0;
     if ((fighter_is_low() & 0xFFFF) == 0x4000) animation_select_stream(0, 12);
     else animation_select_stream(0, 6);
@@ -21,6 +21,6 @@ void func_80007B0C(void)
     g_current_controller->stream = (byte *)g_current_controller->args[6];
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(3);
-    if ((fighter_is_low() & 0xFFFF) == 0x8000) RESUME((Process)func_800062C0);
+    if ((fighter_is_low() & 0xFFFF) == 0x8000) RESUME((Process)enemy_act_play_three_frames);
     enemy_end_action();
 }

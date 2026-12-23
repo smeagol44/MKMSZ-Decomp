@@ -17,7 +17,7 @@ extern void camera_shake_unit_amplitude(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern void scene_advance_frame(int);
 
-void func_802F0700(void)
+void wind_start_avalanche(void)
 {
     int unused[36];
     byte buf[0x18];

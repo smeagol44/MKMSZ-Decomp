@@ -4,12 +4,12 @@
 extern Controller *field_801AE548;
 extern int stage_id;
 extern void overlay_target_802F2DA8(void);
-extern void run_kind12_defeat(void), func_8003E5F8(void), func_80044874(void);
-extern void func_80053DA8(void), func_80053E8C(void), fighter_get_up(int);
+extern void run_kind12_defeat(void), water_god_defeat_sequence(void), quan_chi_defeat_standing(void);
+extern void fighter_dissolve_after_defeat(void), fighter_dissolve_by_kind(void), fighter_get_up(int);
 
 /* Resident code supplies an overlay address for selector 8. This is
  * a numeric target, without assuming which package is resident. */
-void func_80056D50(void)
+void fighter_run_defeat(void)
 {
     u32 raw;
     int kind;
@@ -18,13 +18,13 @@ void func_80056D50(void)
         RESUME_WITH_TARGET(run_kind12_defeat);
     }
     if (g_current_controller->actor->kind == 11) {
-        RESUME_WITH_TARGET(func_8003E5F8);
+        RESUME_WITH_TARGET(water_god_defeat_sequence);
     }
     if (g_current_controller->actor->kind == 8) {
         RESUME_WITH_TARGET(overlay_target_802F2DA8);
     }
     if (g_current_controller->actor->kind == 27) {
-        RESUME_WITH_TARGET(func_80044874);
+        RESUME_WITH_TARGET(quan_chi_defeat_standing);
     }
     raw = g_current_controller->actor->kind;
     kind = (u16)raw;
@@ -32,9 +32,9 @@ void func_80056D50(void)
         ((kind != 9) & (kind != 13)) && ((kind != 28) & (kind != 19)) &&
         raw - 20 >= 2 && raw - 22 >= 2 && ((kind != 24) & (kind != 17)) &&
         ((stage_id != 7) & (stage_id != 9))) {
-        func_80053DA8();
+        fighter_dissolve_after_defeat();
     } else {
-        func_80053E8C();
+        fighter_dissolve_by_kind();
     }
     controller_wait(900);
     g_current_controller->action = 0x503;

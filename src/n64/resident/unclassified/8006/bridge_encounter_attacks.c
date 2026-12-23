@@ -20,9 +20,9 @@ extern struct {
 } bridge_802F1E40;
 extern int sfx_descriptor_status(int);
 extern int random_uniform(unsigned int);
-extern void func_8004FD64(void), reaction_knockdown(void);
+extern void reaction_hazard_push_signed(void), reaction_knockdown(void);
 extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
-extern void func_80067CD0(byte *, int);
+extern void scene_select_pose_stream(byte *, int);
 extern void pickup_action(void);
 extern void bridge_802F0D08(void), bridge_802F0DF8(void);
 extern void func_8006D004(void);
@@ -104,7 +104,7 @@ void bridge_boss_kind_20_ranged(void)
     register u32 seed4 __asm__("$20");
     u32 tick, pulse;
 
-    func_80067CD0(field_802C1AB8, 15);
+    scene_select_pose_stream(field_802C1AB8, 15);
     /* 8006EC18 and 8006EDE4 test s4 and s1 before their first increments.
      * Keep the capture after 80067CD0, which does not touch either. */
     __asm__ __volatile__("" : "=r"(seed1), "=r"(seed4));
@@ -129,7 +129,7 @@ void bridge_boss_kind_20_ranged(void)
                 else
                     g_player_controller->args[6] = 2;
                 if ((g_player_controller->action & ~1) != 0x700 || !g_player_controller->health)
-                    actor_install_reaction((int)func_8004FD64, g_player_controller);
+                    actor_install_reaction((int)reaction_hazard_push_signed, g_player_controller);
                 else
                     controller_clone_alloc(0x15, bridge_802F0DF8);
             }
@@ -161,7 +161,7 @@ void bridge_boss_kind_21_ranged(void)
     Actor *player;
     int count;
 
-    func_80067CD0(field_802C1AB8, 15);
+    scene_select_pose_stream(field_802C1AB8, 15);
     hits = 0;
     count = 0;
     loops = 6;

@@ -12,7 +12,7 @@ extern void actor_clear_motion(Actor *);
 extern void action_begin(Actor *);
 extern void actor_set_velocity_toward_opponent(Controller *, Actor *, int);
 
-void func_80043514(void)
+void grunt_2_leap(void)
 {
     Actor *actor = g_current_controller->actor;
     int pass, i, result = 0x4000;

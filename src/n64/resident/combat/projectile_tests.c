@@ -4,7 +4,7 @@ extern int actor_left_pixels(Actor *), actor_right_pixels(Actor *);
 extern int view_offset;
 extern u16 field_802909A4;
 
-int func_80049E10(void)
+int projectile_side_exists(void)
 {
     int type = 0x700;
     if (g_current_controller->actor->tag == 2)
@@ -14,7 +14,7 @@ int func_80049E10(void)
     return 0x8000;
 }
 
-int func_8004CF80(Actor *actor)
+int projectile_moving_actor_on_screen(Actor *actor)
 {
     if (actor->flags & 2) {
         if ((int)actor->velocity_x < 0) {
@@ -36,7 +36,7 @@ int func_8004CF80(Actor *actor)
     return 0x4000;
 }
 
-int func_8004D18C(void)
+int controller_opponent_was_hit(void)
 {
     if (g_current_controller->opponent->control_flags & 4)
         return 0x8000;

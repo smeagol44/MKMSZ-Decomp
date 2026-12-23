@@ -4,7 +4,7 @@ extern void func_80053028(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void reaction_sweep_fall(void);
 
-void func_8005178C(void)
+void reaction_sweep_armed(void)
 {
     Actor *actor;
 

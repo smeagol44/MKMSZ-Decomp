@@ -10,12 +10,12 @@ extern Controller *field_800C11CC;
 
 void draw_clear_palette_first_color(int slot) { *field_802E73E0[slot] = 0; }
 
-u32 func_80024508(short index, u32 base)
+u32 pointer_from_biased_index(short index, u32 base)
 {
     return base + index * 8 - 0x3FFC;
 }
 
-void func_800246D4(void)
+void actor_reset_render_words(void)
 {
     field_8010BD00 = 0;
     field_800BF35C = 0;
@@ -24,7 +24,7 @@ void func_800246D4(void)
     field_800EEB80 = 0;
 }
 
-void func_80024704(void)
+void actor_reset_player_words(void)
 {
     field_802C1844 = 0;
     field_802E72C0 = 0;

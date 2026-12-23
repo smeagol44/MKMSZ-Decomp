@@ -10,7 +10,7 @@ extern void draw_begin_frame(void), reset_image_slots(void), func_80064930(void)
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void load_image_package(byte *), func_80002DA8(byte *);
+extern void load_image_package(byte *), stage_set_texture_package(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
@@ -59,7 +59,7 @@ typedef struct {
     int field71C;
 } ControllerTail;
 extern void stage_state_init(void), story_show_book_or_credits(int), title_menu_run(void), stage_loading_panel_process(void);
-extern void release_transient_image_slots(void), sfx_stop_all(void), func_80017F78(int, int, int);
+extern void release_transient_image_slots(void), sfx_stop_all(void), stage_color_stub(int, int, int);
 extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
@@ -128,7 +128,7 @@ void stage_start_fire_god_room(void)
     {
         byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x3F));
         raw_file_load(0x3F, text);
-        func_80002DA8(text);
+        stage_set_texture_package(text);
     }
     func_80064930();
     wess_queue_music_level(field_800A5FA6 * 127 / 100);
@@ -239,7 +239,7 @@ void stage_start_bridge(void)
         g_current_controller->arg0 = 8;
     else
         g_current_controller->arg0 = -1;
-    func_80017F78(0xFF, 0xFF, 0);
+    stage_color_stub(0xFF, 0xFF, 0);
     controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 8;
@@ -271,7 +271,7 @@ void stage_start_bridge(void)
         {
             byte *text = (byte *)arena_bump_alloc(file_unpacked_size(0x2A));
             raw_file_load(0x2A, text);
-            func_80002DA8(text);
+            stage_set_texture_package(text);
         }
         field_80291C10 = (byte *)arena_bump_alloc(file_unpacked_size(0x87));
         raw_file_load(0x87, field_80291C10);

@@ -5,7 +5,7 @@ extern short field_800ED8D0[];
 
 /* The index counts halfwords. Convert the wrapped differences to signed
  * pixel offsets on the o32 target before applying the facing correction. */
-void func_8005ACA0(Actor *origin, u32 *index)
+void debug_adjust_throw_offset(Actor *origin, u32 *index)
 {
     do {
         field_802E83E0 = 0x30;

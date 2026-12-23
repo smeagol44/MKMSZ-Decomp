@@ -6,8 +6,8 @@ typedef struct {
 } Decision;
 extern Decision field_8009A810;
 extern int enemy_level_chance(Decision *);
-extern void func_800063A8(void), enemy_block(void);
-void func_8000AC84(void)
+extern void enemy_act_repeat_hits_or_end(void), enemy_block(void);
+void enemy_block_or_strike_close(void)
 {
     int x, px, dx;
     if ((u16)enemy_level_chance(&field_8009A810) == 0x4000) RESUME_WITH_TARGET(enemy_block);
@@ -18,7 +18,7 @@ void func_8000AC84(void)
         if (dx < 66) goto close;
     } else if (px - x < 66) {
     close:
-        RESUME_WITH_TARGET(func_800063A8);
+        RESUME_WITH_TARGET(enemy_act_repeat_hits_or_end);
         return;
     }
     RESUME_WITH_TARGET(enemy_block);

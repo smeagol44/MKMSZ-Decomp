@@ -4,20 +4,20 @@
 #include "restart.h"
 extern byte field_8009F988[];
 extern void fighter_show_in_front(void);
-extern void func_80034658(void);
+extern void actor_apply_normal_palette(void);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern void func_8007CB84(Process *, ...);
 extern u32 saved_entry_count;
 extern void wind_boss_decide();
 extern int field_802F60AC;
 
-void func_802F5A98(void)
+void wind_boss_take_off(void)
 {
     Actor *temp_s0;
 
     temp_s0 = g_current_controller->actor;
     actor_clear_motion(temp_s0);
-    func_80034658();
+    actor_apply_normal_palette();
     temp_s0->flags |= 4;
     fighter_show_in_front();
     g_current_controller->control_flags |= 0x10;

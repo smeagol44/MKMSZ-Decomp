@@ -7,9 +7,9 @@ extern Actor *field_802C1900;
 extern byte *field_802E829C;
 extern void pad_schedule_pulses(short priority, short b, short c, short d, u16 e, u16 f, u16 g, u16 h);
 extern void camera_shake_single_tick(void);
-extern void func_8004E6A8(void);
+extern void reaction_moving_object_push(void);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067CD0(byte *base, int index);
+extern void scene_select_pose_stream(byte *base, int index);
 extern void earth_boss_step_dust(void);
 /* The resident call selects the Earth overlay's proximity test on the
  * documented Earth encounter route. */
@@ -21,9 +21,9 @@ extern short field_800ED938;
 extern int actor_top_fixed(Actor *a);
 extern int random_uniform(unsigned int n);
 extern int random_spread(int limit);
-extern void func_80053988(void);
-extern void func_80057980(void);
-extern int func_8005F368(int index, byte *source, int x, int y, int layer, int flags);
+extern void reaction_block_one_shake(void);
+extern void sfx_play_hit_37_or_38(void);
+extern int effect_create_package_actor(int index, byte *source, int x, int y, int layer, int flags);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void earth_player_fragment_reaction(void);
 extern void palette_release(short id);
@@ -39,7 +39,7 @@ void earth_falling_fragment(void)
     controller_wait((random_uniform(15) * 4) & 0xFFFC);
     /* 8005F368 binds the new actor on success. The failure path exits
      * the current process via the non-returning scheduler handoff. */
-    if (!func_8005F368(11, pickup_resources + 0x1B48,
+    if (!effect_create_package_actor(11, pickup_resources + 0x1B48,
                         player_actor->x + random_spread(50) * 0xA00,
                         player_actor->y - 0x1B800, 0, 0))
         controller_exit_current();
@@ -65,10 +65,10 @@ void earth_falling_fragment(void)
             if (g_player_controller->airborne_ticks) {
                 player_actor->velocity_y += 0x2D1EB;
                 sfx_play_panned(0x11, 0, sfx_pan_from_view());
-                func_80057980();
+                sfx_play_hit_37_or_38();
             } else if ((short)damage == 4) {
-                g_player_controller->saved_entry = func_80053988;
-                actor_install_reaction((int)func_80053988, g_player_controller);
+                g_player_controller->saved_entry = reaction_block_one_shake;
+                actor_install_reaction((int)reaction_block_one_shake, g_player_controller);
             } else {
                 g_player_controller->saved_entry = earth_player_fragment_reaction;
                 actor_install_reaction((int)earth_player_fragment_reaction, g_player_controller);
@@ -96,7 +96,7 @@ void earth_boss_ground_slam(void)
     int i, frame;
     u32 *stream, word;
 
-    func_80067CD0(field_802E829C, 4);
+    scene_select_pose_stream(field_802E829C, 4);
     stream = (u32 *)g_current_controller->stream;
     field_800ED938 = 1;
     field_8010BCA0->frame = 0;
@@ -126,8 +126,8 @@ void earth_boss_ground_slam(void)
         if (frame >= 28 && field_8009FC54 && g_player_controller->action != 0x503 &&
             overlay_target_802EF288() && !g_player_controller->airborne_ticks) {
             g_player_controller->args[6] = player_actor->x;
-            g_player_controller->saved_entry = func_8004E6A8;
-            actor_install_reaction((int)func_8004E6A8, g_player_controller);
+            g_player_controller->saved_entry = reaction_moving_object_push;
+            actor_install_reaction((int)reaction_moving_object_push, g_player_controller);
         }
         controller_wait(2);
         word = stream[1];

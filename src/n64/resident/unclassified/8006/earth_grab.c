@@ -8,7 +8,7 @@ extern byte field_8009F988[];
 extern int field_802C0CE8;
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067CD0(byte *base, int index);
+extern void scene_select_pose_stream(byte *base, int index);
 extern void earth_boss_held_player_pose(void);
 extern void earth_player_throw_reaction(void);
 extern EncounterRegion field_800A4C50[];
@@ -26,7 +26,7 @@ void earth_boss_grab(void)
     u32 *stream, word;
 
     field_802C1ACA = field_802C0CE8;
-    func_80067CD0(field_802E829C, 9);
+    scene_select_pose_stream(field_802E829C, 9);
     stream = (u32 *)g_current_controller->stream;
     field_8010BCA0->frame = 0;
     do {

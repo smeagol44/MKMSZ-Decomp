@@ -50,7 +50,7 @@ void enemy_projectile_with_rebound(void)
     controller_exit_current();
 }
 
-void func_80049668(void)
+void assassin_2_projectile(void)
 {
     int texture;
     int tick, reversed, hit;

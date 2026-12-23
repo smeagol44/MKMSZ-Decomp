@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void enemy_start_kind_cameras(void), pickup_action(void), func_8003FE88(void);
+extern void enemy_start_kind_cameras(void), pickup_action(void), fire_god_random_effect(void);
 extern void wess_stop_tag(int), wess_play_tagged_event_with_params(int, int, int), camera_shake_process(int);
 extern void hit_blood_process(void), texture_release(int), palette_release(short);
 extern void actor_flip_facing(byte *), actor_apply_local_displacement(byte *, int, int);
@@ -16,7 +16,7 @@ void fighter_start_dispatch(void)
     RESUME(pickup_action);
 }
 
-void func_800334F4(void)
+void sfx_restart_after_delay(void)
 {
     controller_wait((u16)g_current_controller->arg0);
     wess_stop_tag(1);
@@ -37,11 +37,11 @@ void camera_shake_single_tick(void)
     camera_shake_process(c->args[7]);
 }
 
-void func_8003FF70(void)
+void fire_god_launch_six_effects(void)
 {
     int i;
     for (i = 0; i < 6; i++) {
-        controller_clone_alloc(0x28, func_8003FE88);
+        controller_clone_alloc(0x28, fire_god_random_effect);
         controller_wait(4);
     }
     controller_exit_current();
@@ -63,7 +63,7 @@ void hit_blood_start(void)
     hit_blood_process();
 }
 
-void func_8005EDD4(void)
+void effect_blood_unlimited(void)
 {
     hit_blood_process();
 }
@@ -82,7 +82,7 @@ void effect_run_owner(void)
     controller_exit_current();
 }
 
-void func_80063FC4(void)
+void stage_insert_render_200_actor(void)
 {
     Actor *actor = actor_alloc();
     actor->render = 0x200;

@@ -1,6 +1,6 @@
 #include "actors.h"
 
-int func_800086E4(short limit)
+int decision_test_player_height(short limit)
 {
     Actor *a;
     Controller *c;

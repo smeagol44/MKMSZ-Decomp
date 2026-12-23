@@ -5,7 +5,7 @@ extern void gameplay_sfx_wrapper(int, int, int);
 extern void sfx_stop_descriptor(int);
 extern signed char sfx_pan_from_view(void);
 extern void camera_track_opponent(void);
-extern void func_8004889C(void);
+extern void shinnok_proximity_effect_begin(void);
 
 void enemy_start_kind_cameras(void)
 {
@@ -23,7 +23,7 @@ void enemy_start_kind_cameras(void)
         for (i = 0; i < 2; i++) {
             u16 type = i + 2;
             if (!controller_find_masked(type, 0xFFFF) && g_current_controller->type != i + 2) {
-                controller_clone_alloc(type, func_8004889C)->field694 = (u32)g_current_controller;
+                controller_clone_alloc(type, shinnok_proximity_effect_begin)->field694 = (u32)g_current_controller;
                 break;
             }
         }

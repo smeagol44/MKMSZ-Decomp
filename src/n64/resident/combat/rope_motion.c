@@ -14,7 +14,7 @@
 #include "upload_queue.h"
 
 extern Actor *actor_alloc(void);
-extern void func_80025230(void);
+extern void fighter_fall_process(void);
 extern int palette_acquire(byte *source, short count, short mode);
 extern signed char sfx_attenuate_level(int slot, int x);
 extern signed char sfx_pan_at_world_x(int x);
@@ -233,7 +233,7 @@ void rope_run_motion(void)
                 C->rope_partner->rope_cooldown = 12;
                 C->rope_partner->actor->velocity_x = C->rope_sway >> 1;
                 C->rope_partner->airborne_ticks = 1;
-                install_action(C->rope_partner, func_80025230);
+                install_action(C->rope_partner, fighter_fall_process);
                 C->rope_partner->rope_attached = 0;
                 C->rope_partner->rope_partner = 0;
                 C->rope_partner = 0;

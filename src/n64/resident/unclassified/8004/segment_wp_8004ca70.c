@@ -7,7 +7,7 @@ extern int animation_advance(byte *);
 extern int strike_test_contact_by_index(Actor *, int);
 extern short field_800EEC20;
 extern short D_802C19D4;
-void func_8004CA70(void)
+void special_ice_shower_projectile(void)
 {
     Actor *a = g_current_controller->actor;
     short limit;

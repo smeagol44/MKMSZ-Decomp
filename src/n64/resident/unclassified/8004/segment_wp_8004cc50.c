@@ -4,7 +4,7 @@ extern void controller_wait(int ticks);
 extern void animation_rate_advance(void);
 extern int actor_outside_padded_view(Actor *a);
 extern void projectile_remove_actor_and_exit(Actor *actor);
-extern void func_8004CE6C(int);
+extern void strike_store_record_pointer(int);
 extern int strike_test_contact_by_index(Actor *, int);
 extern signed char sfx_pan_from_view(void);
 extern void wess_queue_tag_update(int value, void *record);
@@ -15,7 +15,7 @@ int projectile_run_flight(Actor *actor, u16 arg)
     int n = 0x40;
     u16 r;
     g_current_controller->field680 = g_current_controller->args[4];
-    func_8004CE6C(arg);
+    strike_store_record_pointer(arg);
     do {
         controller_wait(1);
         field_802C1B88[5] = sfx_pan_from_view();
@@ -27,7 +27,7 @@ int projectile_run_flight(Actor *actor, u16 arg)
             projectile_remove_actor_and_exit(actor);
         if (g_current_controller->field680)
             ((Process)g_current_controller->field680)();
-        func_8004CE6C(arg);
+        strike_store_record_pointer(arg);
         r = strike_test_contact_by_index(actor, arg);
         set_actor_channels(g_current_controller->actor, n * 2);
     } while (r == 0x4000);

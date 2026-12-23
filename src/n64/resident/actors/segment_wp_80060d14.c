@@ -18,7 +18,7 @@ extern int mirror_frame_ticks;
 
 /* Builds the pair for the process below. Neither actor allocation is
  * checked. See docs/campaigns/omega/15/omega15-shared.md. */
-void func_80060A3C(void)
+void effect_create_mirrored_pair(void)
 {
     int palette, texture;
     u32 *selector;

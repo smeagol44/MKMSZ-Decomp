@@ -6,7 +6,7 @@ extern int field_802C0FF0, field_800C11A0;
 extern byte field_8009F988[];
 extern int actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
+extern void debris_run_piece_f90(void), debris_run_piece_f98(void), debris_run_piece_fbc(void);
 extern void continue_panel_run(void);
 
 #define SELF g_current_controller
@@ -47,15 +47,15 @@ void earth_player_crush_debris(void)
     SELF->arg0 = 0;
     SELF->args[7] = actor_bottom_fixed(player_actor);
     SELF->args[6] = player_actor->x - 0x4600;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     SELF->args[6] = player_actor->x + 0x4600;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     SELF->args[6] = player_actor->x - 0x1E00;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     SELF->args[6] = player_actor->x + 0x1E00;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     SELF->args[6] = player_actor->x;
-    controller_clone_alloc(0x15, func_8005E530);
+    controller_clone_alloc(0x15, debris_run_piece_fbc);
     controller_wait(60);
     continue_panel_run();
 }

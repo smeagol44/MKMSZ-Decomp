@@ -5,7 +5,7 @@ extern Trigger *scene_trigger;
 extern int scene_trigger_count, D_800BF2E0, D_801AE43C, field_800C11FC;
 extern u16 field_800C2406;
 extern u16 field_800A5FA0;
-extern void func_80035D34(int), bridge_trigger_stub(void);
+extern void stage_begin_scene_change(int), bridge_trigger_stub(void);
 extern void bridge_dispatch_trigger_event(Trigger *), bridge_apply_window_trigger(Trigger *);
 
 static __inline__ void dispatch(Trigger *trigger)
@@ -34,7 +34,7 @@ void bridge_scan_scene_triggers(void)
         controller_wait(2);
         if (player_actor && player_actor->y > stage_lower_bound + 0x10000) {
             field_800A5FA0 = 0;
-            func_80035D34(1);
+            stage_begin_scene_change(1);
         }
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;

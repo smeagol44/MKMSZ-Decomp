@@ -4,7 +4,7 @@
 extern void func_80053028(int, int, int, int), fighter_fall_and_recover(void);
 extern FloorSearchRow *scene_floors;
 
-void func_80059070(void)
+void reaction_lifted_and_shaken(void)
 {
     Actor *actor = g_current_controller->actor;
     int y = find_floor_by_span(0x30, actor->x >> 8, actor->y >> 8);

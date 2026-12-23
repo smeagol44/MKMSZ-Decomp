@@ -3,7 +3,7 @@
 
 extern int embedded_image_decode_dispatch(byte *);
 extern void controller_wait(int), presentation_setup(int, int, int);
-extern void func_8001D474(int, int, int, byte *);
+extern void text_draw_repeated_digit_aligned(int, int, int, byte *);
 extern byte *field_80112014, *field_800EEB8C, *field_80291C10;
 extern byte field_800B163C[], field_800B15B0[];
 extern u32 texture_mode, lives;
@@ -288,7 +288,7 @@ integrate:
             digit = (int)lives;
             if (digit >= 10)
                 digit = 9;
-            func_8001D474(digit, 1, 0x35C, field_800B15B0);
+            text_draw_repeated_digit_aligned(digit, 1, 0x35C, field_800B15B0);
         }
         controller_wait(2);
     }

@@ -7,7 +7,7 @@ extern u16 actor_history_side(Actor *a);
 extern u16 input_test_extra_buttons(Actor *a, u16 x, u16 y);
 extern volatile u32 field_802C0CE8;
 
-int func_80049E60(u16 x, u16 y, u16 *list)
+int combo_match_history(u16 x, u16 y, u16 *list)
 {
     u16 now;
     u32 r = 0;

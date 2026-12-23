@@ -1,16 +1,16 @@
 #include "action_calls.h"
-extern void func_80057A7C(void), func_80057884(void);
-extern void func_800572C4(Actor *), func_80057478(Actor *);
+extern void sfx_play_hit_5_or_6(void), sfx_play_hit_7_or_8(void);
+extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *);
 extern void reaction_push_attacker_from_corner(int), fighter_land_knockdown(void);
 
 void reaction_light_hit_airborne(void)
 {
     Controller *c;
-    func_80057A7C();
+    sfx_play_hit_5_or_6();
     if (g_current_controller != g_player_controller)
-        func_80057884();
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+        sfx_play_hit_7_or_8();
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     c = g_current_controller;
     c->action = 0x619;
     g_current_controller = c;

@@ -1,4 +1,4 @@
-int func_80083DE0(int arg0)
+int audio_return_one(int arg0)
 {
     return 1;
 }

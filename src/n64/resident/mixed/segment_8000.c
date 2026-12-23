@@ -3,7 +3,7 @@
 #include "action_calls.h"
 #include "motion_status.h"
 #include "thread_setup.h"
-extern int func_80002540(void);
+extern int game_main(void);
 #include "message_queue.h"
 extern int field_800C1140;
 extern void *field_80111EB0;
@@ -11,43 +11,43 @@ extern Thread field_802C0DA8;
 extern Queue field_802C1B68;
 extern void pi_completion_thread(void *);
 extern int debug_discard_text(unsigned char *);
-extern void func_80004DF4(void);
-extern int func_80008740(void);
+extern void enemy_act_retreat_short(void);
+extern int decision_test_player_in_reaction(void);
 extern void enemy_poll_until_no(int, int (*)());
 extern void enemy_poll_until_yes(int, Process);
-extern void func_80009B84();
+extern void decision_test_no_projectile();
 extern void player_somersault_punch(void);
 extern void player_somersault_kick(void);
 extern void player_vertical_jump_attack(int);
-extern void func_80006A84(void);
-extern void func_80007F0C(void);
-extern void func_80006B7C(void);
+extern void enemy_act_roundhouse(void);
+extern void enemy_react_with_guard(void);
+extern void enemy_act_high_kick(void);
 extern void enemy_restart_if_strike_connects(int, Process);
-extern void func_80007A4C(int);
+extern void enemy_wait_while_player_attacks(int);
 extern void fighter_enter_block(void);
-extern void func_80007AAC(int);
-extern int func_800343E8(void);
+extern void enemy_wait_while_player_airborne(int);
+extern int actor_faces_player(void);
 extern int decision_invert(int (*)());
 extern void special_transfer(int);
-extern void func_80005430(void);
-extern void func_800080A4(void);
-extern int func_8000A3E8();
+extern void enemy_act_approach_or_kind_move(void);
+extern void enemy_counter_with_roundhouse(void);
+extern int enemy_counter_chance_inverted();
 extern void enemy_run_random_action(u32);
 extern int field_8009A7CC;
 extern int decision_query_player_strike(void);
 extern void enemy_react_by_repetition(u16, u32 *);
 extern u32 field_8009A7E8;
 extern u32 field_8009A7F0;
-extern void func_8000AFA8(Controller *);
+extern void enemy_restart_jump_away_always(Controller *);
 extern u32 field_8009A824;
 extern u32 field_802C0CE8;
 extern void enemy_play_vanish(void);
 extern u32 field_8009A640;
 extern void enemy_launch_raised_projectile(Actor *);
-extern void func_802F5A98(void);
+extern void wind_boss_take_off(void);
 extern void wind_boss_push_attack(void);
-extern void func_800469B0(int);
-extern void func_8000CD3C(void);
+extern void quan_chi_throw_effect_airborne(int);
+extern void quan_chi_air_throw_check(void);
 extern void arena_hard_reset(void);
 extern int field_8009A9D0;
 extern short field_800C11F8;
@@ -60,10 +60,10 @@ extern short field_801AE45C;
 
 void start_pi_worker_and_init(void *unused)
 {
-    func_8008ECA0(&field_802C1B68, &field_80111EB0, 1);
+    message_queue_init(&field_802C1B68, &field_80111EB0, 1);
     func_8008ECD0(&field_802C0DA8, 3, &pi_completion_thread, 0, &field_800C1140, 0x32);
     func_8008F660(&field_802C0DA8);
-    func_80002540();
+    game_main();
 }
 
 void audio_diagnostic_callback(byte *arg0, int arg1, int arg2)
@@ -71,7 +71,7 @@ void audio_diagnostic_callback(byte *arg0, int arg1, int arg2)
     debug_discard_text(arg0);
 }
 
-void func_80004D44(void)
+void enemy_give_reacting_player_room(void)
 {
     int temp_a0;
     int temp_v0;
@@ -90,22 +90,22 @@ void func_80004D44(void)
     if ((temp_v1 - temp_a0) < 0x78) {
 block_4:
         if (!(g_current_controller->actor->render & 0x100)) {
-            func_80004DF4();
+            enemy_act_retreat_short();
             return;
         }
         goto block_6;
     }
 block_6:
-    enemy_poll_until_no(0x60, func_80008740);
+    enemy_poll_until_no(0x60, decision_test_player_in_reaction);
     enemy_end_action();
 }
 
-void func_80006074(void)
+void enemy_wait_for_projectile_end(void)
 {
-    enemy_poll_until_yes(0x50, func_80009B84);
+    enemy_poll_until_yes(0x50, decision_test_no_projectile);
 }
 
-void func_80006110(void)
+void enemy_land_with_punch_within_116(void)
 {
     int temp_a0;
     int temp_v1;
@@ -124,7 +124,7 @@ void func_80006110(void)
     }
 }
 
-void func_80006178(void)
+void enemy_land_with_kick_within_161(void)
 {
     int temp_a0;
     int temp_v1;
@@ -143,7 +143,7 @@ void func_80006178(void)
     }
 }
 
-void func_80006934(void)
+void enemy_land_with_kick_within_300(void)
 {
     int temp_a0;
     int temp_v0;
@@ -164,7 +164,7 @@ block_4:
     }
 }
 
-void func_80006A24(void)
+void enemy_air_attack_within_371(void)
 {
     int temp_a0;
     int temp_v1;
@@ -182,74 +182,74 @@ void func_80006A24(void)
     }
 }
 
-void func_80006AFC(void)
+void enemy_strike_or_block_then_guard(void)
 {
     u16 temp_v1;
 
     temp_v1 = g_current_controller->trait_flags;
     if (!(temp_v1 & 0x40))
 {
-        func_80006A84();
+        enemy_act_roundhouse();
     } else if (!(temp_v1 & 8)) {
         enemy_block();
     }
-    func_80007F0C();
+    enemy_react_with_guard();
 }
 
-void func_8000807C(void)
+void enemy_counter_with_high_kick(void)
 {
-    enemy_restart_if_strike_connects(0, func_80006B7C);
+    enemy_restart_if_strike_connects(0, enemy_act_high_kick);
 }
 
-void func_800082B4(void)
+void enemy_block_while_player_airborne(void)
 {
     if (g_current_controller->trait_flags & 0x80)
 {
-        func_80007A4C(0x80);
+        enemy_wait_while_player_attacks(0x80);
         enemy_end_action();
     }
     actor_face_opponent(g_current_controller->actor);
     fighter_enter_block();
-    func_80007AAC(0x100);
+    enemy_wait_while_player_airborne(0x100);
     enemy_end_action();
 }
 
-void func_80008320(void)
+void enemy_block_low(void)
 {
     actor_clear_motion(g_current_controller->actor);
     actor_face_opponent(g_current_controller->actor);
     animation_select_stream(0U, 6);
     g_current_controller->action = 0x701;
     animation_play_phase(3U);
-    func_80007A4C(0x80);
+    enemy_wait_while_player_attacks(0x80);
     enemy_end_action();
 }
 
-int func_80008668(void)
+int decision_test_not_facing_player(void)
 {
-    return decision_invert(func_800343E8) & 0xFFFF;
+    return decision_invert(actor_faces_player) & 0xFFFF;
 }
 
-void func_80008E9C(int arg0)
+void enemy_run_special_by_index(int arg0)
 {
     special_transfer(arg0 & 0xFFFF);
     enemy_end_action();
 }
 
-void func_8000A1DC(void)
+void enemy_react_to_action_614(void)
 {
     int temp_a0;
     int temp_v0;
     int temp_v1;
 
-    if ((func_8000A3E8() & 0xFFFF) == 0x8000)
+    if ((enemy_counter_chance_inverted() & 0xFFFF) == 0x8000)
 {
         g_current_controller->args[6] = (u32) g_current_controller->field698;
         g_current_controller->args[7] = g_current_controller->field694;
         return;
     }
-    func_8000814C();
-    func_800080A4();
+    enemy_counter_with_uppercut();
+    enemy_counter_with_roundhouse();
     temp_a0 = (int) g_current_controller->actor->x >> 8;
     temp_v1 = (int) g_player_controller->actor->x >> 8;
     temp_v0 = temp_a0 - temp_v1;
@@ -261,25 +261,25 @@ void func_8000A1DC(void)
         }
     } else if ((temp_v1 - temp_a0) >= 0x82) {
 block_6:
-        func_80005430();
+        enemy_act_approach_or_kind_move();
     }
     enemy_end_action();
 }
 
-void func_8000A29C(void)
+void enemy_react_to_action_61c(void)
 {
-    if ((func_8000A3E8() & 0xFFFF) == 0x8000)
+    if ((enemy_counter_chance_inverted() & 0xFFFF) == 0x8000)
 {
         g_current_controller->args[6] = (u32) g_current_controller->field698;
         g_current_controller->args[7] = g_current_controller->field694;
         return;
     }
-    func_8000814C();
-    func_800080A4();
+    enemy_counter_with_uppercut();
+    enemy_counter_with_roundhouse();
     enemy_run_random_action((u32) &field_8009A7CC);
 }
 
-void func_8000A8F8(void)
+void enemy_react_to_uppercut(void)
 {
     if ((decision_query_player_strike() & 0xFFFF) == 0x4000)
 {
@@ -290,7 +290,7 @@ void func_8000A8F8(void)
     enemy_react_by_repetition(controller_other_player_action(g_current_controller) & 0xFFFF, &field_8009A7E8);
 }
 
-void func_8000AA54(void)
+void enemy_react_to_jump_attack(void)
 {
     int temp_a0;
     int temp_v0;
@@ -312,7 +312,7 @@ block_4:
     g_current_controller->args[7] = g_current_controller->field694;
 }
 
-void func_8000AAF4(void)
+void enemy_react_to_crouch_attack(void)
 {
     if ((decision_query_player_strike() & 0xFFFF) == 0x4000)
 {
@@ -323,7 +323,7 @@ void func_8000AAF4(void)
     enemy_block();
 }
 
-void func_8000AEF8(void)
+void enemy_react_to_roundhouse(void)
 {
     u16 temp_v0;
 
@@ -331,7 +331,7 @@ void func_8000AEF8(void)
 {
         temp_v0 = g_current_controller->action;
         if (((temp_v0 == 0x507) | (temp_v0 == 0x309)) != 0) {
-            func_8000AFA8(g_current_controller);
+            enemy_restart_jump_away_always(g_current_controller);
         }
     }
     if ((decision_query_player_strike() & 0xFFFF) == 0x8000) {
@@ -341,14 +341,14 @@ void func_8000AEF8(void)
     g_current_controller->args[7] = g_current_controller->field694;
 }
 
-void func_8000BED8(void)
+void enemy_act_water_god_vanish_at_once(void)
 {
     field_8009A640 = field_802C0CE8;
     enemy_play_vanish();
     enemy_end_action();
 }
 
-void func_8000BF38(void)
+void enemy_act_raised_projectile(void)
 {
     Actor *temp_a0;
 
@@ -358,35 +358,35 @@ void func_8000BF38(void)
     enemy_end_action();
 }
 
-void func_8000C408(void)
+void enemy_act_wind_god_take_off(void)
 {
     if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_CLEAR)
 {
-        func_802F5A98();
+        wind_boss_take_off();
     }
     enemy_end_action();
 }
 
-void func_8000C450(void)
+void enemy_act_wind_god_push(void)
 {
     wind_boss_push_attack();
     enemy_end_action();
 }
 
-void func_8000CD3C(void)
+void quan_chi_air_throw_check(void)
 {
     int temp_a0;
 
     temp_a0 = g_current_controller->actor->y;
     if ((g_player_controller->actor->y + 0x8200) >= temp_a0)
 {
-        func_800469B0(temp_a0);
+        quan_chi_throw_effect_airborne(temp_a0);
     }
 }
 
-void func_8000CD90(void)
+void enemy_jump_with_quan_chi_check(void)
 {
-    fighter_vertical_jump((u32) &func_8000CD3C);
+    fighter_vertical_jump((u32) &quan_chi_air_throw_check);
     enemy_end_action();
 }
 

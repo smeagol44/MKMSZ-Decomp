@@ -2,7 +2,7 @@
 extern void func_80053028(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void sfx_play_random_kind_sound(int, unsigned int, int, int, int);
-extern void func_800443B0(void), func_800556A4(void);
+extern void reaction_thrown_into_background(void), camera_shake_one_tick(void);
 
 /* The installing encounter keeps another fighter in a live type 2..5
  * slot. The search takes the first matching type, skipping this process. */
@@ -56,8 +56,8 @@ void approach_reaction(void)
         other->actor->render &= ~0x10;
     else
         other->actor->render |= 0x10;
-    actor_install_reaction((int)func_800443B0, other);
-    func_800556A4();
+    actor_install_reaction((int)reaction_thrown_into_background, other);
+    camera_shake_one_tick();
     controller_wait(40);
     animation_play_phase(4);
     animation_select_stream(0, 0);

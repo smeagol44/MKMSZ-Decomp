@@ -29,26 +29,26 @@ extern byte field_8009F988[], D_8009F9A0[], field_8009F9B8[];
 extern byte field_8009F9D0[], field_8009F9E8[], field_8009FA00[];
 extern u16 pickup_state;
 
-extern void func_80028C68(void), func_80028DEC(void), func_8002B08C(void);
+extern void sfx_play_player_2_or_1d(void), fighter_wait_for_gameplay(void), input_count_rapid_jumps(void);
 extern int player_test_block_input(void), player_read_jump_direction(void);
 extern void player_rise_from_crouch(void), player_enter_crouch(void), player_enter_crouch_block(void);
 extern void player_directional_jump(u16, u16, int, int);
 extern int controller_test_back_input(Controller *);
 extern void fighter_show_in_front(void);
-extern u16 func_8002BA04(int, u16);
-extern int player_opponent_in_close_range(void), func_8002E41C(void), throw_find_target(Actor *, int);
+extern u16 strike_query(int, u16);
+extern int player_opponent_in_close_range(void), player_opponent_in_close_range_b(void), throw_find_target(Actor *, int);
 extern void throw_action_process(void);
 extern void fighter_loop_idle(void);
-extern void func_80031C10(void), func_80031C7C(void);
+extern void fighter_turn_in_place(void), fighter_play_primary_5(void);
 extern Controller *player_find_nearest_opponent(void);
 extern void fighter_land_vertical_jump(void), player_leave_block(void), fighter_enter_block(void);
-extern void func_80032AF8(Controller *);
+extern void actor_release_attachment(Controller *);
 extern void player_move_high_kick(void), player_move_sweep(void), player_move_uppercut(void), player_move_crouch_low_kick(void);
 extern void player_move_crouch_high_kick(void), player_move_crouch_punch(void), player_move_roundhouse(void), player_move_low_kick(void);
 extern void action_run_recovery(u16, u16), player_vertical_jump_attack(int), player_somersault_kick(void), player_somersault_punch(void);
-extern void func_80035528(int), continue_panel_run(void);
+extern void animation_step_back_two_frames(int), continue_panel_run(void);
 extern void player_kick_combo(void), player_punch_combo(void);
-extern void func_800572C4(Actor *), func_80057478(Actor *);
+extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *);
 extern void sfx_play_random_kind_sound(int, u32, int, int, int);
 extern void sfx_play_panned(int, int, int);
 extern void actor_flip_facing(byte *);
@@ -144,7 +144,7 @@ slot0:
     if (field_800EEC1C == 0)
         controller_wait(1);
 restart:
-    func_80028DEC();
+    fighter_wait_for_gameplay();
 slot1:
     if (CUR->action == 0x502)
         for (;;)
@@ -153,8 +153,8 @@ slot1:
     /* GCC tests +6B0 and +6B2 together as a single word here. */
     if (CUR->health == 0 && CUR->rope_attached == 0 && CUR->airborne_ticks == 0) {
         if (CUR->action != 0x509) {
-            func_800572C4(CUR->actor);
-            func_80057478(CUR->actor);
+            monk_drop_weapon(CUR->actor);
+            grunt_drop_weapon(CUR->actor);
             CUR->action = 0x502;
             actor_clear_motion(actor);
             CUR->args[3] = (u32)CUR->stream;
@@ -245,7 +245,7 @@ walk:
     if (CUR->args[2] != 0) {
         CUR->stream = (byte *)actor_prepare_backward_step();
     } else {
-        if ((u16)func_8002EAFC(actor) == 0x8000)
+        if ((u16)input_test_run(actor) == 0x8000)
             goto run;
         CUR->stream = (byte *)actor_prepare_forward_step();
     }
@@ -257,7 +257,7 @@ walk:
         if (field_802ECCC8 >= 13 || field_800C11B4 >= 13)
             goto contact_step;
         controller_wait(1);
-        if (CUR->field680 == 1 && (u16)func_8002EAFC(actor) == 0x8000)
+        if (CUR->field680 == 1 && (u16)input_test_run(actor) == 0x8000)
             goto run;
         CHECK_LUNGE();
         animation_rate_advance();
@@ -417,11 +417,11 @@ slot20:
 lunge_2:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80032AF8(CUR);
+    actor_release_attachment(CUR);
     CUR->actor->previous_x = CUR->actor->x;
     CUR->actor->previous_y = CUR->actor->y;
-    func_8002B08C();
-    if ((u16)func_8002EAFC(actor) == 0x8000)
+    input_count_rapid_jumps();
+    if ((u16)input_test_run(actor) == 0x8000)
         player_directional_jump(0x1A, 0x1B, 0xFFF9B334, 0xFFF9B334);
     else
         player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
@@ -429,11 +429,11 @@ lunge_2:
 lunge_1:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80032AF8(CUR);
+    actor_release_attachment(CUR);
     CUR->actor->previous_x = CUR->actor->x;
     CUR->actor->previous_y = CUR->actor->y;
-    func_8002B08C();
-    if ((u16)func_8002EAFC(actor) == 0x8000)
+    input_count_rapid_jumps();
+    if ((u16)input_test_run(actor) == 0x8000)
         player_directional_jump(0x1B, 0x1A, 0x64CCC, 0x64CCC);
     else
         player_directional_jump(0x1B, 0x1A, 0x39999, 0x64CCC);
@@ -460,11 +460,11 @@ slot21:
     goto end;
 slot23:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80031C10();
+    fighter_turn_in_place();
     goto end;
 slot24:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    func_80031C7C();
+    fighter_play_primary_5();
     if (*CUR->input & DOWN)
         goto slot18;
     goto slot19;
@@ -502,9 +502,9 @@ slot9:
     /* Sample history before each strike. A change within five polls
      * leaves the new sample in arg0. The high half is the input id. */
 strike_101_first:
-    CUR->field688 = func_8002B9D4();
+    CUR->field688 = input_history_peek_previous();
     CUR->strike_index = 2;
-    func_80028C68();
+    sfx_play_player_2_or_1d();
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x101;
     animation_play_phase(3);
@@ -513,7 +513,7 @@ strike_101_first:
         goto cancel;
     }
     CUR->args[6] = 0;
-    sample_result = (u16)func_8002B948(5, func_8002B0F8(2));
+    sample_result = (u16)combo_wait_for_press(5, strike_query_index(2));
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto cancel;
@@ -531,8 +531,8 @@ strike_101_first:
         goto cancel;
     }
 strike_101_second:
-    CUR->field688 = func_8002B9D4();
-    func_80028C68();
+    CUR->field688 = input_history_peek_previous();
+    sfx_play_player_2_or_1d();
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->strike_index = 2;
     CUR->action = 0x101;
@@ -541,8 +541,8 @@ strike_101_second:
         phase = 0xE;
         goto finish;
     }
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->kind][2], 0) == 0x4000 ? 2 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(field_800AF340[actor->kind][2], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto finish;
@@ -578,9 +578,9 @@ slot10:
     fighter_show_in_front();
     animation_select_stream(0, 0xF);
 strike_102_first:
-    CUR->field688 = func_8002B9D4();
+    CUR->field688 = input_history_peek_previous();
     CUR->strike_index = 3;
-    func_80028C68();
+    sfx_play_player_2_or_1d();
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
@@ -589,8 +589,8 @@ strike_102_first:
         goto cancel;
     }
     CUR->args[6] = 1;
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->kind][3], 0) == 0x4000 ? 3 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(field_800AF340[actor->kind][3], 0) == 0x4000 ? 3 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto cancel;
@@ -608,9 +608,9 @@ strike_102_first:
         goto cancel;
     }
 strike_102_second:
-    CUR->field688 = func_8002B9D4();
+    CUR->field688 = input_history_peek_previous();
     CUR->strike_index = 3;
-    func_80028C68();
+    sfx_play_player_2_or_1d();
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
@@ -618,8 +618,8 @@ strike_102_second:
         phase = 0xF;
         goto finish;
     }
-    sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->kind][3], 0) == 0x4000 ? 2 : -1);
+    sample_result = (u16)combo_wait_for_press(5,
+            strike_query(field_800AF340[actor->kind][3], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto finish;
@@ -656,13 +656,13 @@ slot12:
         player_move_sweep();
         goto end;
     }
-    if ((u16)func_8002E41C() == 0x8000)
+    if ((u16)player_opponent_in_close_range_b() == 0x8000)
         goto move_4D280;
     player_move_high_kick();
     goto end;
 slot13:
     actor_set_input_map(CUR->actor, (int)field_8009F988);
-    if ((u16)func_8002E41C() == 0x8000)
+    if ((u16)player_opponent_in_close_range_b() == 0x8000)
         goto move_4D280;
     if ((u16)controller_test_back_input(CUR) == 0x8000) {
         player_move_roundhouse();
@@ -840,7 +840,7 @@ attached:
             if (step_turn == 0 && (input_bits & TURN))
                 goto flip;
             MOVE_ATTACHED(10);
-            func_80035528(attachment_stream);
+            animation_step_back_two_frames(attachment_stream);
             CONTINUE_ATTACHED_STEP(10);
             CONTINUE_ATTACHED_STEP(10);
             CONTINUE_ATTACHED_STEP(10);
@@ -851,7 +851,7 @@ attached:
             continue;
         i = 4 - i;
         while (i-- > 0)
-            func_80035528(attachment_stream);
+            animation_step_back_two_frames(attachment_stream);
         controller_wait(1);
     }
 enter_30F:

@@ -17,7 +17,7 @@ extern signed char field_802C187B;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
-extern void func_800762BC(void);
+extern void audio_settings_sent_stub(void);
 extern void options_game_page(Controller *self);
 extern void options_sound_page(Controller *self);
 extern void options_controller_page(Controller *self);
@@ -46,7 +46,7 @@ void options_menu_run(Controller *self)
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;
     wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
-    func_800762BC();
+    audio_settings_sent_stub();
     for (;;) {
         if ((field_800BF2EE[0] & 0x4000) && !(prev & 0x4000)) {
             if (choice < 5) {

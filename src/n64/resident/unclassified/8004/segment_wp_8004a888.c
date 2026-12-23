@@ -15,7 +15,7 @@ static inline int run(u16 *seq, u32 *table, u32 index, u16 limit, u16 frame, u16
         last = input_history_step_back(&index, table) >> 16 ? 0 : 0;
     }
 }
-int func_8004A888(u16 who, u16 mask, u16 *seq)
+int combo_match_side_input(u16 who, u16 mask, u16 *seq)
 {
     u32 frame = field_802C0CE8;
     u32 last = 0;

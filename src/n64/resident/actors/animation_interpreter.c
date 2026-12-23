@@ -17,7 +17,7 @@ extern Actor *actor_alloc(void);
 extern void actor_flip_facing(byte *), actor_flip_vertical(byte *);
 extern void actor_apply_local_displacement(byte *, int, int);
 extern void actor_align_animation_helper(Actor *, Actor *);
-extern int func_80034510(byte *);
+extern int animation_token_spawn_actor(byte *);
 extern int palette_acquire(byte *, short, short);
 extern int field_802C0FF0;
 extern Transform field_800B8CC0;
@@ -131,7 +131,7 @@ int animation_advance(byte *record)
         case 11: /* resource actor, unchecked even after allocation failure */ {
             int kind, plane;
             Controller *owner;
-            value = func_80034510(C->actor->base);
+            value = animation_token_spawn_actor(C->actor->base);
             C->args[6] = (u32)(helper = C->actor);
             HELPER->texture_copy = 0x24;
             OWN->owner = (Controller *)value;

@@ -7,8 +7,8 @@ extern byte field_8009FBC8[];
 extern void dispatch_stage_loader(void);
 void pad_cancel_pulses(void);
 void actor_reset_world_state(void);
-void func_80064AC4(void);
-void func_80064AF4(void);
+void stage_transition_stub_a(void);
+void stage_transition_stub_b(void);
 void stock_inventory_sanitizer(void);
 void wess_stop_all(void);
 /* The table contains stage IDs. 80016080 normalizes the negative value
@@ -37,7 +37,7 @@ void transition_to_mapped_stage(void)
     g_stage_selector = 0;
     field_800C11E0 = stage_id;
     wess_stop_all();
-    func_80064AF4();
-    func_80064AC4();
+    stage_transition_stub_b();
+    stage_transition_stub_a();
     dispatch_stage_loader();
 }

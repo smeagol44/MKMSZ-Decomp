@@ -11,7 +11,7 @@ extern byte *pickup_resources;
 extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 
-void func_8005FEBC(void)
+void effect_water_splash(void)
 {
     int color, palette, texture;
     u32 count;

@@ -3,7 +3,7 @@
 extern void func_80032CD4(Controller *, int, int);
 extern u16 field_800EED78, field_8009FA90[], field_802E6E58, field_802909A4;
 extern short field_800EEC20, field_8009FACC[];
-extern void player_create_controller(void), func_80034658(void);
+extern void player_create_controller(void), actor_apply_normal_palette(void);
 extern u16 field_800C0938;
 extern int random_spread(int);
 
@@ -32,7 +32,7 @@ void stage_create_player(void)
 {
     field_802E6E58 = field_8009FA90[field_800EED78];
     player_create_controller();
-    func_80034658();
+    actor_apply_normal_palette();
 }
 
 void fighter_set_start_x(Actor *actor)
@@ -53,7 +53,7 @@ void fighter_place_on_floor(void)
     a->y = (field_800EEC20 - field_8009FACC[a->kind]) * 256;
 }
 
-int func_80034510(byte *base)
+int animation_token_spawn_actor(byte *base)
 {
     actor_from_selector((u32 *)(*(u32 *)g_current_controller->stream + (u32)base), 0, base, 1);
     return 0;

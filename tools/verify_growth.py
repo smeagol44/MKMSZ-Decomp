@@ -83,7 +83,7 @@ PROMOTIONS = {
         "actors", "80024650", "800246D4", 88, 0,
         "a26f673aecc232f0ede26ba2deb5cd145c6c173a575592a7d82d4a3af6e97912",
         "2b2ec791fd1e6b6a3209e547b438ace7b9e9f8bef96cab872367320add143ab8"),
-    "func_8006A594": (
+    "earth_boss_run": (
         "scene_pushes", "8006A594", "8006A798", 516, 36,
         "2acba9b7e996fe56a57b40f6d3ab3a766ba6e009c145e29d72f84f166b4cbe0d",
         "e8d3f1d36291e6b6313f3a082ad9ba8eadcf5620e81c126b94c2f7415ce62628"),

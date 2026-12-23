@@ -23,7 +23,7 @@ extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
 extern void bridge_reset_pickups(void), bridge_start_enemies(void);
 extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), bridge_scan_contact_zones(void);
-extern void bridge_scan_frame_hazards(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
+extern void bridge_scan_frame_hazards(void), bridge_animate_region_groups(void), bridge_hazard_regions(void), bridge_run_lift_cycle(void);
 
 extern int field_802E72C8, D_801AE43C, D_800BF2E0, field_800C11FC;
 extern int *field_802C1790, D_80291C04, D_8009FBEC;
@@ -50,7 +50,7 @@ extern struct { byte pad[0xC]; int palette; byte *data; } field_802F1E28;
     g_current_controller->arg1 = (struct Pickup *)(regions); \
     g_current_controller->args[0] = (u32)(triggers); \
     g_current_controller->args[1] = (slot); \
-    controller_clone_alloc(0x15, func_802EF1AC); \
+    controller_clone_alloc(0x15, bridge_hazard_regions); \
 }
 
 void bridge_setup_stage_processes(void)

@@ -3,9 +3,9 @@
 extern unsigned char field_800BC9C8;
 extern unsigned char field_800BC9C9;
 
-void func_80084BD4(SequenceTrack *unused) {}
+void wess_idle_command_10_stub(SequenceTrack *unused) {}
 
-void func_80084BDC(SequenceTrack *unused) {}
+void wess_idle_command_11_stub(SequenceTrack *unused) {}
 
 void wess_store_level(SequenceTrack *track)
 {
@@ -23,9 +23,9 @@ void wess_store_pan(SequenceTrack *track)
 
 void wess_idle_sustain_stub(SequenceTrack *unused) {}
 
-void func_80084C24(SequenceTrack *unused) {}
+void wess_idle_command_15_stub(SequenceTrack *unused) {}
 
-void func_80084C2C(SequenceTrack *unused) {}
+void wess_idle_command_16_stub(SequenceTrack *unused) {}
 
 void wess_idle_note_on_stub(SequenceTrack *unused) {}
 

@@ -1,6 +1,6 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
-void func_80040970(void)
+void fire_god_advance_effect(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;

@@ -12,7 +12,7 @@ extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern int random_uniform(int), random_spread(int);
 extern void actor_run_timed_motion(Actor *, int, int, int, u16, int);
-extern void func_8005DEF4(void);
+extern void debris_tick_airborne(void);
 
 #define SELF g_current_controller
 #define OWNED TARGET_RECORD(Actor, owner->actor)
@@ -49,7 +49,7 @@ void wind_launch_source_debris(void)
     owner->stream = field_80291C10 + (u32)selector;
     actor_list_insert(owner->actor, &active_actors);
     animation_advance((byte *)SELF->actor);
-    SELF->args[4] = (u32)func_8005DEF4;
+    SELF->args[4] = (u32)debris_tick_airborne;
     actor_run_timed_motion(SELF->actor, random_spread(0x18000), 0xFFF20000, 0x8000, 2, -1);
     field_802F69E0[slot] = 0;
     actor_list_remove(SELF->actor, &active_actors);

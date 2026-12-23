@@ -12,7 +12,7 @@ extern void pad_cancel_pulses(void);
 extern void actor_reset_world_state(void);
 extern void new_run_process(void);
 extern void dispatch_stage_loader(void);
-extern void func_80017F78(int a, int b, int c);
+extern void stage_color_stub(int a, int b, int c);
 extern void reset_image_slots(void);
 extern void continue_panel_run(void);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -22,7 +22,7 @@ extern void wess_queue_global_resume(int);
 extern unsigned int lives;
 extern short scheduler_mode;
 
-void func_80035D34(int state)
+void stage_begin_scene_change(int state)
 {
     short reason = state;
 
@@ -64,6 +64,6 @@ void func_80035D34(int state)
     }
     lives -= 1;
     field_800BF2EE = 0;
-    func_80017F78(0xFF, 0xFF, 0xFF);
+    stage_color_stub(0xFF, 0xFF, 0xFF);
     dispatch_stage_loader();
 }

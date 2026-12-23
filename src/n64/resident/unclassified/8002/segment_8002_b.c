@@ -6,7 +6,7 @@ extern void func_8007CB84(Process *, ...);
 extern void pickup_action(void);
 extern u32 saved_entry_count;
 
-void func_80025E48(void)
+void player_catch_floor_end_process(void)
 {
 
     g_current_controller->request = 1;

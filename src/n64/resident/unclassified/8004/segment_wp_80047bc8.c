@@ -13,7 +13,7 @@ extern int field_80111DB8;
 extern int field_802E7E08;
 extern int D_802C0FA4;
 
-void func_80047BC8(void)
+void shinnok_thrown_effect_impact(void)
 {
     Actor *a = g_current_controller->actor;
     Controller *c;

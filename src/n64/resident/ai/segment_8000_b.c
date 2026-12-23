@@ -2,44 +2,44 @@
  * Prototypes for unnamed callees record observed argument use only. */
 #include "action_calls.h"
 extern void enemy_poll_until_no(int, int *);
-extern void func_80009B84(void);
-extern void func_80007A4C(int);
+extern void decision_test_no_projectile(void);
+extern void enemy_wait_while_player_attacks(int);
 extern void fighter_enter_block(void);
 extern void enemy_wait_until_yes(int, int *);
-extern void func_800080A4(void);
+extern void enemy_counter_with_roundhouse(void);
 extern void enemy_pursue(void);
-extern void func_800062C0(void);
+extern void enemy_act_play_three_frames(void);
 extern void player_enter_crouch(void);
 
-void func_8000604C(void)
+void enemy_wait_for_projectile(void)
 {
-    enemy_poll_until_no(0x50, &func_80009B84);
+    enemy_poll_until_no(0x50, &decision_test_no_projectile);
 }
 
-void func_80008394(void)
+void enemy_avoid_projectile(void)
 {
     if (g_current_controller->trait_flags & 0x80)
 {
-        func_80007A4C(5);
+        enemy_wait_while_player_attacks(5);
     } else {
-        enemy_poll_until_no(0x30, &func_80009B84);
+        enemy_poll_until_no(0x30, &decision_test_no_projectile);
         fighter_enter_block();
-        enemy_wait_until_yes(0x50, &func_80009B84);
+        enemy_wait_until_yes(0x50, &decision_test_no_projectile);
     }
     enemy_end_action();
 }
 
-void func_800095BC(void)
+void enemy_counter_or_wait_projectile(void)
 {
-    func_800080A4();
-    enemy_poll_until_no(0x30, &func_80009B84);
+    enemy_counter_with_roundhouse();
+    enemy_poll_until_no(0x30, &decision_test_no_projectile);
     enemy_pursue();
 }
 
-void func_80009B44(void)
+void enemy_track_projectile_longer(void)
 {
     player_enter_crouch();
-    func_80009BB4();
-    enemy_wait_until_yes(0x50, &func_80009B84);
-    func_800062C0();
+    enemy_wait_for_player_attack();
+    enemy_wait_until_yes(0x50, &decision_test_no_projectile);
+    enemy_act_play_three_frames();
 }

@@ -27,7 +27,7 @@ extern signed char sfx_pan_at_world_x(int);
 extern void earth_boss_start(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern void wess_stop_tag(int);
-extern void func_802EF3F0(void);
+extern void earth_boss_lift_cycle(void);
 extern short g_stage_selector;
 extern void pickup_action(void);
 extern Trigger *scene_trigger;
@@ -93,7 +93,7 @@ void earth_run_encounter_gate(void)
     wess_stop_tag(1);
     wess_play_tagged_event_with_params(0x21F, 1, (int)field_802C1870);
     controller_clone_alloc(0x15, earth_boss_start);
-    controller_clone_alloc(0x15, func_802EF3F0);
+    controller_clone_alloc(0x15, earth_boss_lift_cycle);
     scene_trigger[12].active = 1;
     controller_exit_current();
 }

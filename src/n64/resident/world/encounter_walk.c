@@ -7,14 +7,14 @@ extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
 extern int field_802C1928;
 extern byte *field_802C1AB8;
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067CD0(byte *base, int index);
+extern void scene_select_pose_stream(byte *base, int index);
 /* At 8006E060 there is no argument setup. 8006E15C replaces a0 at
  * 8006E160 without reading it. */
 extern void call_8006E15C_no_args(void);
-extern void func_8006F588(void);
+extern void earth_boss_turn(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define DISTANCE() ABS(player_actor->x - field_802C1900->x)
@@ -40,11 +40,11 @@ void prison_bridge_boss_approach(void)
     if (distance > 0xF0A5) {
         g_current_controller->action = 0x305;
         field_802ECD70->frame = 0;
-        func_80067CD0(field_802C1AB8, 2);
+        scene_select_pose_stream(field_802C1AB8, 2);
         while ((distance > 0x7DE4 ||
                 ((g_player_controller->action != 0x210) & (g_player_controller->action != 0x215))) &&
                (DISTANCE() > 0xF0A5 || frame != 37) &&
-               (func_800343E8() & 0xFFFF) == 0x8000) {
+               (actor_faces_player() & 0xFFFF) == 0x8000) {
             if ((frame == 17) | (frame == 33)) {
                 sfx_play_panned(0x208, 0, sfx_pan_at_fixed_x(field_802C1900->x));
                 sfx_play_panned(0x22D, 0, sfx_pan_at_fixed_x(field_802C1900->x));
@@ -66,7 +66,7 @@ void prison_bridge_boss_approach(void)
             if (CAN_RESTART()) {
 restart:
                 call_8006E15C_no_args();
-                RESUME_WITH_TARGET(func_8006F588);
+                RESUME_WITH_TARGET(earth_boss_turn);
                 return;
             }
             controller_wait(2);

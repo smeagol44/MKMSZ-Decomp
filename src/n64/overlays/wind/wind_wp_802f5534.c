@@ -4,7 +4,7 @@ typedef struct {
     int strike14;
 } ActionView38;
 extern ActionView38 *field_800AF340[];
-extern int func_8002BA04(int, int);
+extern int strike_query(int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern u16 field_802ECD88;
@@ -26,7 +26,7 @@ void wind_boss_diving_kick(int *unused_velocity, int unused_target)
     a->velocity_y = 0x3C000;
     do {
         controller_wait(1);
-        r = func_8002BA04(field_800AF340[a->kind]->strike14, 0);
+        r = strike_query(field_800AF340[a->kind]->strike14, 0);
         if (r == 0x8000) break;
     } while (++i < 14);
     if (r == 0x8000 && !field_802ECD88) {

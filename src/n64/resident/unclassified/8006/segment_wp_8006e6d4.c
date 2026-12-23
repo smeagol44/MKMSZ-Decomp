@@ -5,14 +5,14 @@ extern Actor *field_802C1900;
 extern int field_802C1AB8;
 extern EncounterRegion D_800A4D80[];
 extern void D_8004F280(void);
-extern void func_80067CD0(int, int);
+extern void scene_select_pose_stream(int, int);
 void prison_bridge_boss_long_strike(void)
 {
     u16 damage;
     int triggered = 0, frame;
     u32 *stream, word;
     damage = 16;
-    func_80067CD0(field_802C1AB8, 8);
+    scene_select_pose_stream(field_802C1AB8, 8);
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->frame = 0;
     do {

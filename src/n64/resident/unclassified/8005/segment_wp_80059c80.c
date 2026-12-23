@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 extern void special_ice_clone_shatter(void);
-extern int func_80059D6C(void);
+extern int special_ice_clone_test_contact(void);
 
 void special_ice_clone_shake(short count)
 {
@@ -13,7 +13,7 @@ void special_ice_clone_shake(short count)
         i = 3;
         do {
             controller_wait(1);
-            if ((u16)func_80059D6C() == 0x8000) {
+            if ((u16)special_ice_clone_test_contact() == 0x8000) {
                 special_ice_clone_shatter();
             }
         } while (--i > 0);
@@ -21,7 +21,7 @@ void special_ice_clone_shake(short count)
         i = 3;
         do {
             controller_wait(1);
-            if ((u16)func_80059D6C() == 0x8000) {
+            if ((u16)special_ice_clone_test_contact() == 0x8000) {
                 special_ice_clone_shatter();
             }
         } while (--i > 0);

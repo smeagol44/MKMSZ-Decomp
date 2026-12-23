@@ -66,7 +66,7 @@ extern int field_802F6860, stage_lower_bound;
 extern int D_801AE43C, D_800BF2E0, D_800C11FC, D_800A1684;
 extern int field_8009FBF8, field_8009FC08, field_8009FBF0, field_802F60A4, field_802F60A8;
 extern short field_802F6870;
-extern void func_80035D34(int);
+extern void stage_begin_scene_change(int);
 /* wind_dispatch_trigger_event and wind_apply_window_trigger read the trigger from a0; the empty
  * wind_trigger_stub shows no argument use. */
 extern void wind_trigger_stub(void), wind_dispatch_trigger_event(Trigger *), wind_apply_window_trigger(Trigger *);
@@ -283,7 +283,7 @@ void wind_scan_scene_triggers(void)
         if (player_actor != 0
             && ((player_actor->y > stage_lower_bound + 0x40000 && field_802F6860 == 0)
                 || (player_actor->y > -0x7AF00 && field_802F6860 != 0)))
-            func_80035D34(0x11);
+            stage_begin_scene_change(0x11);
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;
         trigger_window.min_y = D_800C11FC;
@@ -510,14 +510,14 @@ extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void fighter_show_in_front(void), camera_shake_single_tick(void), func_8005DF48(void);
-extern void func_8005E530(void), func_8005E7F4(void);
+extern void fighter_show_in_front(void), camera_shake_single_tick(void), debris_run_piece_f90(void);
+extern void debris_run_piece_fbc(void), debris_run_piece_f98(void);
 extern void wess_stop_tag(int), transition_to_mapped_stage(void), wind_hold_view_near_point(void);
 extern signed char sfx_pan_at_world_x(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
 
-void func_802F2DA8(void)
+void inventory_use_effect(void)
 {
     int local20;
     int saved_y;
@@ -682,17 +682,17 @@ void func_802F2DA8(void)
         g_current_controller->args[7] = half + (fixed >> 2);
         field_800C11A0 = field_802F69DC;
         g_current_controller->args[6] = a->x - 0x1400;
-        controller_clone_alloc(0x15, func_8005DF48);
+        controller_clone_alloc(0x15, debris_run_piece_f90);
         g_current_controller->args[6] = a->x + 0x1400;
-        controller_clone_alloc(0x15, func_8005DF48);
+        controller_clone_alloc(0x15, debris_run_piece_f90);
         g_current_controller->args[7] -= half;
         g_current_controller->args[6] = a->x - 0x1400;
-        controller_clone_alloc(0x15, func_8005E7F4);
+        controller_clone_alloc(0x15, debris_run_piece_f98);
         g_current_controller->args[6] = a->x + 0x1400;
-        controller_clone_alloc(0x15, func_8005E7F4);
+        controller_clone_alloc(0x15, debris_run_piece_f98);
         g_current_controller->args[6] = a->x;
         g_current_controller->args[7] = actor_top_fixed(a);
-        controller_clone_alloc(0x15, func_8005E530);
+        controller_clone_alloc(0x15, debris_run_piece_fbc);
         actor_list_remove(a, &active_actors);
         controller_wait(0xB4);
         controller_wait(0x12C);

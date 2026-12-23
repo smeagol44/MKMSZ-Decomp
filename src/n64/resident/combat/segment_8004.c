@@ -3,14 +3,14 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void fighter_land_knockdown(void);
-extern void func_8005AAE4(void);
-extern void func_80041CA4();
-extern void func_80045048(void);
+extern void fighter_drop_from_air_action(void);
+extern void assassin_1_returning_projectile();
+extern void quan_chi_flying_effect_leave(void);
 extern byte field_8009F988[];
 extern void player_uppercut(void);
 extern void special_transfer(int);
 extern short field_80111F98;
-extern void func_8004C9F0(void);
+extern void special_ice_shower(void);
 extern int actor_left_pixels(Actor *a);
 extern int actor_right_pixels(Actor *a);
 extern void projectile_remove_actor_and_exit(Actor *);
@@ -24,9 +24,9 @@ extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern int fighter_is_low();
-extern void func_800572C4(Actor *);
+extern void monk_drop_weapon(Actor *);
 
-void func_80040520(void)
+void fire_god_grab_release(void)
 {
     Actor *temp_s0;
 
@@ -38,17 +38,17 @@ void func_80040520(void)
     fighter_land_knockdown();
 }
 
-void func_80042630(void)
+void assassin_1_returning_attack(void)
 {
     action_begin_special(g_current_controller->actor);
     animation_select_stream(1U, 4);
     animation_play_phase(2U);
-    controller_clone_alloc(0x800, func_80041CA4);
+    controller_clone_alloc(0x800, assassin_1_returning_projectile);
     controller_wait(0x28);
-    func_8005AAE4();
+    fighter_drop_from_air_action();
 }
 
-void func_80045104(void)
+void quan_chi_flying_effect_hold(void)
 {
     Actor *temp_s1;
     int var_s0;
@@ -66,7 +66,7 @@ void func_80045104(void)
         temp_s1->x = g_player_controller->actor->x + var_s0;
         controller_wait(1);
     } while (g_player_controller->action == 0x61D);
-    func_80045048();
+    quan_chi_flying_effect_leave();
 }
 
 void special_uppercut_entry(void)
@@ -76,7 +76,7 @@ void special_uppercut_entry(void)
     action_exit(player_actor);
 }
 
-void func_80049C34(void)
+void special_ice_blast_entry(void)
 {
     if (g_player_controller->actor->y < g_player_controller->floor_y)
 {
@@ -98,19 +98,19 @@ void special_ice_down_entry(void)
     special_transfer(0);
 }
 
-void func_8004C9C8(void)
+void special_ice_shower_on_opponent(void)
 {
     g_current_controller->args[7] = 0;
-    func_8004C9F0();
+    special_ice_shower();
 }
 
-void func_8004CB94(int arg0)
+void player_wait_projectile_recovery(int arg0)
 {
     g_current_controller->action = 0x604;
     controller_wait(arg0 & 0xFFFF);
 }
 
-int func_8004CDB4(Actor *arg0)
+int actor_leading_edge(Actor *arg0)
 {
     int var_v0;
 
@@ -122,12 +122,12 @@ int func_8004CDB4(Actor *arg0)
     return var_v0 >> 0x10;
 }
 
-void func_8004CE40(void)
+void projectile_remove_and_exit(void)
 {
     projectile_remove_actor_and_exit(g_current_controller->actor);
 }
 
-void func_8004CEA4(int arg0)
+void player_stage_second_actor(int arg0)
 {
     byte *temp_s1;
 
@@ -139,7 +139,7 @@ void func_8004CEA4(int arg0)
     g_current_controller->stream = temp_s1;
 }
 
-void func_8004D370(int arg0)
+void player_wait_and_recover(int arg0)
 {
     controller_wait(0x10);
     action_run_recovery(0U, arg0 & 0xFFFF);
@@ -155,14 +155,14 @@ int combo_test_toward(void)
     return controller_test_toward_input(g_current_controller) & 0xFFFF;
 }
 
-void func_8004E0E8(void)
+void reaction_stumble_at_39999(void)
 {
     func_80053028(0, 0, 0, 0);
     g_current_controller->arg0 = 0x39999;
     reaction_stumble();
 }
 
-void func_8004E290(void)
+void reaction_stumble_at_64ccc(void)
 {
     func_80053028(0, 0, 0, 0);
     g_current_controller->arg0 = 0x64CCC;
@@ -173,7 +173,7 @@ void reaction_high_hit(void)
 {
     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
-    func_800572C4(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);
     if ((fighter_is_low() & 0xFFFF) == 0x8000)

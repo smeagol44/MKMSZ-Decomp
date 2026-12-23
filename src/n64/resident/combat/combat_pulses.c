@@ -4,11 +4,11 @@
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
 extern void enemy_select_band(void);
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
 extern void player_react_to_pulse(void);
-extern void func_8004611C(void);
-extern void func_8004621C(void);
+extern void enemy_pulse_inward_process(void);
+extern void enemy_pulse_outward_process(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 
@@ -25,12 +25,12 @@ void enemy_pulse_attack(void)
     sfx_play_panned(0x1C9, 0, sfx_pan_from_view());
     do {
         if (++pulse == 4) {
-            controller_clone_alloc(0x800, func_8004621C);
+            controller_clone_alloc(0x800, enemy_pulse_outward_process);
             pulse = 0;
         }
         controller_wait(1);
         if (hit == 0x4000)
-            hit = func_8002BA04(field_800AF340[actor->kind][0x17], 0);
+            hit = strike_query(field_800AF340[actor->kind][0x17], 0);
         if (hit == 0x8000 && field_802ECD88 == 0) {
             g_player_controller->field680 = (u32)g_current_controller;
             actor_install_reaction((int)player_react_to_pulse, g_player_controller);
@@ -43,11 +43,11 @@ void enemy_pulse_attack(void)
     tick = 0;
     do {
         if (++pulse == 3) {
-            controller_clone_alloc(0x800, func_8004611C);
+            controller_clone_alloc(0x800, enemy_pulse_inward_process);
             pulse = 0;
         }
         if (hit == 0x4000) {
-            hit = func_8002BA04(field_800AF340[actor->kind][0x17], 0);
+            hit = strike_query(field_800AF340[actor->kind][0x17], 0);
             if (hit == 0x8000 && field_802ECD88 == 0) {
                 g_player_controller->field680 = (u32)g_current_controller;
                 actor_install_reaction((int)player_react_to_pulse, g_player_controller);

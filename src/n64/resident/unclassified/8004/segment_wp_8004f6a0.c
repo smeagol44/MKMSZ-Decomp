@@ -1,10 +1,10 @@
 #include "action_calls.h"
 extern int random_uniform(int), random_spread(int);
-extern void func_8005EDD4(void);
+extern void effect_blood_unlimited(void);
 typedef struct { byte pad[0x44]; int frame_index; } Record44;
 extern Record44 *field_802ECD70;
 
-void func_8004F6A0(void)
+void blood_burst_from_back(void)
 {
     Actor *actor = g_current_controller->actor;
     short count = g_current_controller->arg0;
@@ -16,7 +16,7 @@ void func_8004F6A0(void)
         g_current_controller->arg0 = actor->z;
         g_current_controller->arg1 = (struct Pickup *)(random_uniform(7) << 16);
         g_current_controller->args[0] = random_spread(5) << 16;
-        controller_clone_alloc(0x15, func_8005EDD4);
+        controller_clone_alloc(0x15, effect_blood_unlimited);
         if (delay) {
             if (field_802ECD70->frame_index == 0x13)
                 break;

@@ -2,7 +2,7 @@
 extern int texture_acquire(short width, short height);
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void player_create_actor(void);
-extern void func_80034658(void);
+extern void actor_apply_normal_palette(void);
 extern void fighter_set_checkpoint_position(Actor *);
 extern void *fill_bytes_signed_count(void *dest, int value, int count);
 extern void fighter_start_dispatch(void);
@@ -45,5 +45,5 @@ void player_create_controller(void)
     player_actor->render |= 0x1000;
     pc->mana = 0xA6;
     pc->health = 0xA6;
-    func_80034658();
+    actor_apply_normal_palette();
 }

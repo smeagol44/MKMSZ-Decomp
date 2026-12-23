@@ -19,7 +19,7 @@ extern u32 script_bits;
 extern int pickup_y_min, pickup_y_max;
 extern u16 pickup_state;
 extern byte texture_error[];
-extern int func_80003138(byte *);
+extern int debug_print_stub(byte *);
 extern int texture_acquire(short, short), palette_acquire(byte *, short, short);
 extern void texture_release(int), palette_release(short);
 extern void animation_rate_init(u16), animation_rate_advance(void);
@@ -79,7 +79,7 @@ void pickup_manager(void)
         if (records[i].collected) continue;
         batch->textures[i] = texture_acquire((short)records[i].width, (short)records[i].height);
         if (batch->textures[i] < 0) {
-            func_80003138(texture_error);
+            debug_print_stub(texture_error);
             return;
         }
         batch->palettes[i] = palette_acquire(records[i].presentation + 4, 256, 0);

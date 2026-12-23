@@ -20,7 +20,7 @@ typedef struct { u32 words[0x114 / 4]; } ActorBody;
 #define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->owner)
 #define OWN TARGET_RECORD(Actor, g_current_controller->actor)
 
-void func_8005FB60(void)
+void effect_fall_mirrored_pair(void)
 {
     byte *base;
     int side, offset;

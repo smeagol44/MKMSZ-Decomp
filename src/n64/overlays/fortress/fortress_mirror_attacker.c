@@ -11,7 +11,7 @@ extern void actor_sample_floor_y(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void sfx_play_random_kind_sound(int, int, int, int, int), sfx_play_panned(int, int, int);
-extern void fortress_run_mirrored_effects(void), func_800443B0(void), func_800556A4(void);
+extern void fortress_run_mirrored_effects(void), reaction_thrown_into_background(void), camera_shake_one_tick(void);
 
 #define SELF g_current_controller
 #define OWN TARGET_RECORD(Actor, actor)
@@ -84,8 +84,8 @@ void fortress_run_mirror_attacker(void)
         opponent->actor->render &= ~0x10;
     else
         opponent->actor->render |= 0x10;
-    actor_install_reaction((int)func_800443B0, opponent);
-    func_800556A4();
+    actor_install_reaction((int)reaction_thrown_into_background, opponent);
+    camera_shake_one_tick();
     controller_wait(40);
     animation_play_phase(4);
     animation_select_stream(0, 0);

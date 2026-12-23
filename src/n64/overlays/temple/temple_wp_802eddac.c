@@ -4,7 +4,7 @@ extern byte field_8009F988[];
 extern void player_directional_jump_tick(void);
 extern void run_particle_emitter(void);
 extern void temple_play_intro(void);
-extern void func_8003BA64(void);
+extern void fighter_show_landing(void);
 extern void pickup_action(void);
 extern int D_802F19DC[];
 
@@ -19,7 +19,7 @@ void temple_run_opening_leap(void)
     controller_clone_alloc(0x15, run_particle_emitter);
     gameplay_sfx_wrapper(0x34, 0, sfx_pan_from_view());
     actor_run_airborne_motion(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
-    func_8003BA64();
+    fighter_show_landing();
     player_actor->flags &= 0xFFFF7FFF;
     controller_clone_alloc(0x15, temple_play_intro);
     actor_clear_motion(player_actor);

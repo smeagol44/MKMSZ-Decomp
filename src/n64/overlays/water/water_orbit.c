@@ -9,7 +9,7 @@ extern int field_802F2E8C;
 extern int field_802F2E94;
 extern int field_802F2EA0;
 extern int field_802F2EA4;
-extern void func_80035D34(int);
+extern void stage_begin_scene_change(int);
 extern int angle_sine_q12(int a);
 extern int angle_cosine_q12_alt(int a);
 extern void water_player_drown(void);
@@ -67,7 +67,7 @@ static inline void orbit(void)
             radius = 0x1AC;
 
         if (timer-- < 0) {
-            func_80035D34(3);
+            stage_begin_scene_change(3);
             timer = 5000;
         }
         controller_wait(2);

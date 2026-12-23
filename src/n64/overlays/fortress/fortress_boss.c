@@ -14,12 +14,12 @@ extern Controller *field_801AE548;
 extern byte field_802C1870[];
 extern Actor *field_802C1900;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern void continue_panel_run(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
-extern void func_8004F034(void), screen_flash_process(void);
+extern void reaction_hazard_launch_two_ways(void), screen_flash_process(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
+extern void scene_play_poses_backward(void), scene_play_poses_forward(void), scene_select_pose_stream(byte *, int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern void fortress_push_player_from_boss(void);
 extern int fortress_test_boss_hit(EncounterRegion *);
@@ -69,9 +69,9 @@ static __inline__ int before_last(u32 *p, short frame)
     controller_apply_damage(PLAYER, &damage); \
     x = BOSS->x; \
     hit = type; \
-    PLAYER->saved_entry = func_8004F034; \
+    PLAYER->saved_entry = reaction_hazard_launch_two_ways; \
     PLAYER->args[6] = x; \
-    actor_install_reaction((int)func_8004F034, PLAYER); \
+    actor_install_reaction((int)reaction_hazard_launch_two_ways, PLAYER); \
 }
 
 void fortress_run_amulet_boss(void)
@@ -126,11 +126,11 @@ void fortress_run_amulet_boss(void)
 
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
     D_8011152C->frame = 0x12;
-    func_80067CD0(field_802F1774, 1);
-    func_80067C34();
-    func_80067CD0(field_802F1774, 5);
+    scene_select_pose_stream(field_802F1774, 1);
+    scene_play_poses_forward();
+    scene_select_pose_stream(field_802F1774, 5);
     stream = STREAM;
-    if ((func_800343E8() & 0xFFFF) == 0x4000)
+    if ((actor_faces_player() & 0xFFFF) == 0x4000)
         D_8011152C->frame = 0;
     else {
         BOSS->yaw = 0;
@@ -154,13 +154,13 @@ void fortress_run_amulet_boss(void)
     while (field_8009FBE8)
         controller_wait(2);
     D_8011152C->frame = 0;
-    func_80067CD0(field_802F1774, 0);
-    func_80067C34();
+    scene_select_pose_stream(field_802F1774, 0);
+    scene_play_poses_forward();
     field_800EEC1C = 0;
     D_8009A8E0 = 1;
     field_802F1330 = 0;
     D_8011152C->frame = 0;
-    func_80067CD0(field_802F1774, 3);
+    scene_select_pose_stream(field_802F1774, 3);
     stream = STREAM;
     do {
         frame = encounter_pose_step_forward();
@@ -180,7 +180,7 @@ void fortress_run_amulet_boss(void)
     } while (before_last(stream, frame));
 
     D_8011152C->frame = 0;
-    func_80067CD0(field_802F1774, 4);
+    scene_select_pose_stream(field_802F1774, 4);
     if (BOSS->render & 0x10) {
         target = -0x4BAF0;
         step = -0x6A4;
@@ -226,7 +226,7 @@ void fortress_run_amulet_boss(void)
                 break;
             sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
             field_802F1330 = 0;
-            func_80067CD0(field_802F1774, 6);
+            scene_select_pose_stream(field_802F1774, 6);
             D_8011152C->frame = 0;
             stream = STREAM;
             do {
@@ -242,7 +242,7 @@ void fortress_run_amulet_boss(void)
             WINDOW.fade = 0;
             field_800EEC1C = 0;
             D_8011152C->frame = 0;
-            func_80067CD0(field_802F1774, 3);
+            scene_select_pose_stream(field_802F1774, 3);
             stream = STREAM;
             do {
                 frame = encounter_pose_step_forward();
@@ -252,7 +252,7 @@ void fortress_run_amulet_boss(void)
                 controller_wait(2);
             } while (before_last(stream, frame));
             D_8011152C->frame = 0;
-            func_80067CD0(field_802F1774, 4);
+            scene_select_pose_stream(field_802F1774, 4);
         } else {
             BOSS->x += step;
             controller_wait(2);
@@ -260,9 +260,9 @@ void fortress_run_amulet_boss(void)
     }
 
     /* End the approach and choose the closing animation. */
-    func_80067CD0(field_802F1774, 3);
+    scene_select_pose_stream(field_802F1774, 3);
     SET_END_FRAME();
-    func_80067BF4();
+    scene_play_poses_backward();
     WINDOW.x_mode = 1;
     field_8009FBE8 = 1;
     WINDOW.min_x = WINDOW.max_x = BOSS->x;
@@ -270,9 +270,9 @@ void fortress_run_amulet_boss(void)
     WINDOW.fade = 0;
     if (!field_802F177A || !PLAYER->health) {
         if (!PLAYER->health)
-            func_80067CD0(field_802F1774, 5);
+            scene_select_pose_stream(field_802F1774, 5);
         else {
-            func_80067CD0(field_802F1774, 7);
+            scene_select_pose_stream(field_802F1774, 7);
             wess_stop_tag(1);
             wess_play_tagged_event_with_params(0x249, 1, (int)field_802C1870);
             sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
@@ -303,8 +303,8 @@ void fortress_run_amulet_boss(void)
         BOSS->yaw = 0;
         sfx_play_panned(0x22E, 0, sfx_pan_at_fixed_x(BOSS->x));
         D_8011152C->frame = 0;
-        func_80067CD0(field_802F1774, 8);
-        func_80067C34();
+        scene_select_pose_stream(field_802F1774, 8);
+        scene_play_poses_forward();
         field_8009FBE8 = 0;
         field_800EEC1C = 0;
         BOSS->z = -1;
@@ -322,13 +322,13 @@ void fortress_run_amulet_boss(void)
     }
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
     D_8011152C->frame = 0;
-    func_80067CD0(field_802F1774, 1);
-    func_80067C34();
+    scene_select_pose_stream(field_802F1774, 1);
+    scene_play_poses_forward();
     SELF->arg0 = 1;
     if (!PLAYER->health)
         controller_clone_alloc(0x15, continue_panel_run);
     else
         controller_clone_alloc(0x15, transition_to_mapped_stage);
     for (;;)
-        func_80067C34();
+        scene_play_poses_forward();
 }

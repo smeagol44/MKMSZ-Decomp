@@ -3,11 +3,11 @@
 #include "action_view.h"
 extern byte field_8009F988[];
 extern void sfx_play_random_sound(int, int, int, signed char), sfx_play_random_kind_sound(int, int, int, int, int);
-extern int func_800400E4(void), func_8002BA04(int, int);
-extern void func_80040224(void), func_80041B70(void), func_800412A0(void), func_80041E54(void),
+extern int fire_god_voice_is_playing(void), strike_query(int, int);
+extern void fire_god_short_flame_process(void), enemy_flicker_effect_process(void), enemy_teleport_dive_tick(void), enemy_looping_projectile_process(void),
     run_player_alignment_strike(void);
-extern void func_800475D4(void), run_descending_projectile(void), run_trailing_projectile(void),
-    special_ice_impact_process(void), func_8004CA70(void);
+extern void shinnok_held_effect_2(void), run_descending_projectile(void), run_trailing_projectile(void),
+    special_ice_impact_process(void), special_ice_shower_projectile(void);
 extern void shinnok_hover_step(int, int, int), actor_step_with_partner(int, int), actor_remove_attachments(void),
     fighter_show_in_front(void);
 extern void actor_flip_facing(byte *), launch_staged_projectile(Process),
@@ -15,20 +15,20 @@ extern void actor_flip_facing(byte *), launch_staged_projectile(Process),
 extern void animation_play_secondary(u16, short), actor_setup_1(u16, short);
 extern void texture_release(int);
 
-void func_80040164(void)
+void fire_god_short_flame(void)
 {
     int i;
     action_begin(g_current_controller->actor);
     gameplay_sfx_wrapper(0x151, 0, sfx_pan_from_view());
-    if (!func_800400E4()) sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
-    controller_clone_alloc(0x800, func_80040224);
+    if (!fire_god_voice_is_playing()) sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
+    controller_clone_alloc(0x800, fire_god_short_flame_process);
     for (i = 0; i < 3; i++) {
         animation_select_stream(1, 12);
         animation_play_phase(5);
     }
     controller_wait(7);
 }
-void func_80041328(void)
+void actor_shake_twelve_ticks(void)
 {
     int i;
     Actor *a;
@@ -54,8 +54,8 @@ void enemy_teleport_dive(void)
     actor_face_opponent(a);
     actor_flip_facing((byte *)a);
     gameplay_sfx_wrapper(0x13f, 0, sfx_pan_from_view());
-    controller_clone_alloc(0x800, func_80041B70);
-    g_current_controller->args[4] = (u32)func_800412A0;
+    controller_clone_alloc(0x800, enemy_flicker_effect_process);
+    g_current_controller->args[4] = (u32)enemy_teleport_dive_tick;
     actor_run_airborne_motion(a, 0x90000, -0x4b333, 0x4b33, 3, 0x41);
     action_exit(a);
 }
@@ -66,11 +66,11 @@ void enemy_throw_looping_projectile(void)
     animation_select_stream(1, 0);
     animation_play_phase(5);
     sfx_play_random_sound(0x182, 3, 0, sfx_pan_from_view());
-    controller_clone_alloc(0x800, func_80041E54);
+    controller_clone_alloc(0x800, enemy_looping_projectile_process);
     animation_play_phase(5);
     controller_wait(60);
 }
-void func_80042690(void)
+void assassin_3_strike(void)
 {
     int state = 0x4000, i = 0;
     action_begin(g_current_controller->actor);
@@ -80,13 +80,13 @@ void func_80042690(void)
     animation_play_phase(3);
     do {
         if (state == 0x4000)
-            state = (u16)func_8002BA04(
+            state = (u16)strike_query(
                 field_800AF340[g_current_controller->actor->kind]->strike21, 0);
         controller_wait(1);
     } while (++i < 5);
     animation_play_phase(3);
 }
-void func_80045E88(void)
+void quan_chi_alignment_strike(void)
 {
     action_begin(g_current_controller->actor);
     animation_select_stream(1, 6);
@@ -96,7 +96,7 @@ void func_80045E88(void)
     controller_wait(80);
     animation_play_phase(4);
 }
-void func_80047318(void)
+void shinnok_launch_effect_process(void)
 {
     int texture;
     Actor *a;
@@ -114,14 +114,14 @@ void func_80047318(void)
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();
 }
-void func_80047414(int a, int b)
+void shinnok_begin_attack(int a, int b)
 {
     int i;
-    controller_clone_alloc(0x800, func_80047318);
+    controller_clone_alloc(0x800, shinnok_launch_effect_process);
     for (i = 0; i < 5; i++)
         shinnok_hover_step(a, b, 2);
 }
-void func_8004796C(void)
+void shinnok_descending_attack(void)
 {
     Actor *a = g_current_controller->actor;
     int i;
@@ -132,7 +132,7 @@ void func_8004796C(void)
     animation_advance((byte *)a);
     i = 0;
     gameplay_sfx_wrapper(0x1e4, 0, sfx_pan_from_view());
-    controller_clone_alloc(0x800, func_800475D4)->field680 = (u32)g_current_controller;
+    controller_clone_alloc(0x800, shinnok_held_effect_2)->field680 = (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
     g_current_controller = saved->attachment->owner;
@@ -153,7 +153,7 @@ void func_8004796C(void)
     animation_play_phase(4);
     animation_select_stream(0, 0);
 }
-void func_8004851C(void)
+void shinnok_trailing_attack(void)
 {
     Actor *a = g_current_controller->actor;
     int i = 0;
@@ -197,7 +197,7 @@ void special_ice_point_blank(void)
     animation_advance((byte *)other);
     g_current_controller->actor = saved;
     saved->tag = 0x700;
-    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike24, 0) ==
+    if ((u16)strike_query(field_800AF340[g_current_controller->actor->kind]->strike24, 0) ==
         0x4000) {
         g_current_controller->actor->tag = 0;
         controller_wait(2);
@@ -224,13 +224,13 @@ void special_ice_point_blank(void)
     controller_wait(5);
     special_ice_finish();
 }
-void func_8004C9F0(void)
+void special_ice_shower(void)
 {
     Actor *a = g_current_controller->actor;
     action_begin_by_mode(1, 6, 0, a);
     animation_play_secondary(3, 0);
     animation_play_phase(2);
-    launch_staged_projectile(func_8004CA70);
+    launch_staged_projectile(special_ice_shower_projectile);
     animation_play_phase(3);
     actor_setup_1(3, 0);
     action_exit(a);

@@ -27,8 +27,8 @@ extern Actor *field_802C1900;
 extern u16 g_stage_selector;
 extern void draw_load_wait_text(void), camera_shake_single_tick(void);
 extern int raw_file_load(int, void *);
-extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
-extern void sfx_stop_descriptor(int), func_80067C34(void), func_8006D388(void);
+extern void scene_select_pose_stream(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
+extern void sfx_stop_descriptor(int), scene_play_poses_forward(void), func_8006D388(void);
 
 void prison_bridge_boss_defeated(void)
 {
@@ -58,9 +58,9 @@ void prison_bridge_boss_defeated(void)
     g_current_controller->args[7] = 3;
     controller_clone_alloc(0x15, camera_shake_single_tick);
     gameplay_sfx_wrapper(0x229, 0, 0x3F);
-    func_80067CD0(field_802C1AB8, 7);
+    scene_select_pose_stream(field_802C1AB8, 7);
     field_802ECD70->frame = 0;
-    func_80067C34();
+    scene_play_poses_forward();
     field_8009FBE8 = 0;
     field_80111E18[0] = 0;
     field_80111E08[0] = 0;
@@ -100,7 +100,7 @@ void prison_bridge_boss_defeated(void)
     }
     field_802C1900->flags |= 0x20;
     if (stage_id == 4) actor_list_remove(field_802C1900, &active_actors);
-    func_80067CD0(field_802C1AB8, 0);
+    scene_select_pose_stream(field_802C1AB8, 0);
     field_802ECD70->frame = 0;
     encounter_pose_step_forward();
     field_801AE548 = 0;

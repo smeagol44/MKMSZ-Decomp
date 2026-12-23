@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "scene_trigger.h"
-extern void actor_remove_attachments(void), func_80034658(void), pickup_action(void);
+extern void actor_remove_attachments(void), actor_apply_normal_palette(void), pickup_action(void);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_80111E0C;
 extern Trigger *scene_trigger;
@@ -13,7 +13,7 @@ void fortress_lock_idle_player(void)
         controller_wait(1);
     } while (g_player_controller->action != 0x303);
     actor_remove_attachments();
-    func_80034658();
+    actor_apply_normal_palette();
     g_player_controller->request = 0;
     field_800EEC1C = 1;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);

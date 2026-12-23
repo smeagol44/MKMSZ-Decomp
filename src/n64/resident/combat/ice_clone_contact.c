@@ -3,13 +3,13 @@
 
 extern u16 field_802ECD88;
 extern byte field_8009F988[];
-extern void func_800557E0(void), emit_particles_at_snapshot(void);
+extern void reaction_freeze_by_clone(void), emit_particles_at_snapshot(void);
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern int actor_left_fixed(Actor *), actor_right_fixed(Actor *);
 
 /* Ice Clone. Check controller classes 2 through 5 in order. The two
  * existing callers consume the low half of the return value. */
-int func_80059D6C(void)
+int special_ice_clone_test_contact(void)
 {
     int top, bottom;
     register int left __asm__("$21"), right __asm__("$19");
@@ -56,7 +56,7 @@ int func_80059D6C(void)
             g_player_controller->opponent_actor = target->actor;
             g_player_controller->opponent = target;
             actor_set_input_map(g_current_controller->opponent_actor, (int)field_8009F988);
-            actor_install_reaction((int)func_800557E0, target);
+            actor_install_reaction((int)reaction_freeze_by_clone, target);
         }
         if (target->actor->kind == 12) {
             gameplay_sfx_wrapper(0x145, 0, sfx_pan_from_view());

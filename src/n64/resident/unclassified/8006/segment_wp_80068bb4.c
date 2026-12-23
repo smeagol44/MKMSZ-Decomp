@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "encounter_pose.h"
 extern int field_802E829C;
-extern void func_80067CD0(int, int);
+extern void scene_select_pose_stream(int, int);
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
 
@@ -11,7 +11,7 @@ void earth_boss_guard_above(void)
     u32 *stream;
     frame = 0;
     g_current_controller->action = 0x700;
-    func_80067CD0(field_802E829C, 5);
+    scene_select_pose_stream(field_802E829C, 5);
     done = 0;
     count = 0;
     stream = (u32 *)g_current_controller->stream;

@@ -6,7 +6,7 @@ extern int strike_test_contact_by_index(Actor *, int);
 extern int actor_left_view(Actor *, int);
 extern void sfx_play_random_sound(int, int, int, signed char);
 
-void func_80041CA4(void)
+void assassin_1_returning_projectile(void)
 {
     int texture;
     int i;

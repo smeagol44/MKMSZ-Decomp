@@ -5,7 +5,7 @@
 
 extern int actor_bottom_fixed(Actor *);
 extern void earth_rope_hit_reaction(void);
-extern void func_80032AF8(Controller *);
+extern void actor_release_attachment(Controller *);
 extern void hit_blood_start(void);
 extern void player_fall_transition(void);
 
@@ -70,7 +70,7 @@ void earth_cycle_wall_spikes(void)
                          * test that selects the player's next action. */
                         TARGET_AT(Actor *, child, 0x6E0) = player;
                         if (!target->health) {
-                            func_80032AF8(target);
+                            actor_release_attachment(target);
                             player_actor->acceleration_y = 0x7851;
                             player_actor->velocity_y = 0;
                             g_player_controller->args[6] = -1;

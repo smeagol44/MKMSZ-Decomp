@@ -5,7 +5,7 @@ extern void controller_remove_masked(u16, u16);
 extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern int random_uniform(int);
-extern void wait_for_pickup_handoff(void), track_actor_x_window(void), func_8003E448(void);
+extern void wait_for_pickup_handoff(void), track_actor_x_window(void), water_god_defeat_splash(void);
 extern void effect_play_at_copied_position(void), effect_drop_debris(void);
 extern void sfx_play_random_sound(int, int, int, signed char);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
@@ -31,12 +31,12 @@ extern int texture_acquire(short, short);
         sfx_play_random_sound(0xF8, 2, 0, sfx_pan_from_view());                                         \
     }
 
-/* Animation frames played forward, calling func_8003E448 every other frame. */
+/* Animation frames played forward, calling water_god_defeat_splash every other frame. */
 #define FORWARD(n, ticks)                                                                   \
     for (i = 0; i < n; i++) {                                                               \
         animation_advance((byte *)g_current_controller->actor);                             \
         controller_wait(ticks);                                                             \
-        if (i & 1) func_8003E448();                                                         \
+        if (i & 1) water_god_defeat_splash();                                                         \
     }
 
 /* Same, stepping the stream back two words around each frame. */
@@ -46,7 +46,7 @@ extern int texture_acquire(short, short);
         animation_advance((byte *)g_current_controller->actor);                             \
         g_current_controller->stream -= 4;                                                  \
         controller_wait(ticks);                                                             \
-        if (i & 1) func_8003E448();                                                         \
+        if (i & 1) water_god_defeat_splash();                                                         \
     }
 
 /* Forward frames with a textured spawn on frame 3. */
@@ -55,7 +55,7 @@ extern int texture_acquire(short, short);
     do {                                                                                    \
         animation_advance((byte *)g_current_controller->actor);                             \
         controller_wait(6);                                                                 \
-        if (i & 1) func_8003E448();                                                         \
+        if (i & 1) water_god_defeat_splash();                                                         \
         if (i == 3) {                                                                       \
             SPAWN_TEXTURED(w, h, dx, dy);                                                   \
         }                                                                                   \
@@ -73,7 +73,7 @@ extern int texture_acquire(short, short);
         controller_clone_alloc(0x100, effect_drop_debris);                                       \
     }
 
-void func_8003E5F8(void)
+void water_god_defeat_sequence(void)
 {
     Actor *actor;
     u32 saved;

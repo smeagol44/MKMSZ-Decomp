@@ -23,7 +23,7 @@ extern byte field_802C1870[];
 extern int field_802E72C8;
 extern void new_run_process(void);
 extern void story_show_book_or_credits(short mode);
-extern void func_80017F70(int);
+extern void credits_end_stub(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
@@ -184,7 +184,7 @@ void password_menu_run(Controller *self)
     if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
         wess_stop_all();
         story_show_book_or_credits(2);
-        func_80017F70(320);
+        credits_end_stub(320);
         wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     }
     if (CODE('T', 'D', 'F', 'C', 'L', 'T')) {

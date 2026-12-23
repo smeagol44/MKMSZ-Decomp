@@ -3,7 +3,7 @@ extern void reaction_preamble(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
-extern void func_800572C4(Actor *);
+extern void monk_drop_weapon(Actor *);
 extern int stage_id;
 /* May divert via 800533C8 before the wait. On resumption read the
  * render direction after any intervening changes. */
@@ -19,7 +19,7 @@ void reaction_delayed_stumble(void)
         g_current_controller->arg0 = 0x56666;
     else
         g_current_controller->arg0 = -0x56666;
-    func_800572C4(g_current_controller->actor);
+    monk_drop_weapon(g_current_controller->actor);
     player_set_horizontal_velocity((byte *)g_current_controller->actor, g_current_controller->arg0);
     animation_play_primary(6, 0x20);
     action_exit(g_current_controller->actor);

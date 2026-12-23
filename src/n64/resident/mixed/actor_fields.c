@@ -1,6 +1,6 @@
 #include "animation_frames.h"
 
-void func_800289E0(void) { g_current_controller->actor->flags |= 0x100; }
+void actor_disable_separation(void) { g_current_controller->actor->flags |= 0x100; }
 
 void animation_load_period(void)
 {
@@ -21,14 +21,14 @@ void actor_set_vertex_rgb(Actor *actor, signed char red, signed char green, sign
     }
 }
 
-int func_8004DB3C(void)
+int reaction_set_combo_launch_flag(void)
 {
     Controller *c = g_current_controller;
     if (c->opponent->combo_hits >= 3) c->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
-int func_8004DB70(void)
+int reaction_set_launch_flag(void)
 {
     g_current_controller->opponent_actor->flags |= 0x800;
     return 0x8000;

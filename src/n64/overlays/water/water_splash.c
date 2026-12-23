@@ -11,7 +11,7 @@ extern int trigger_contains_y(int, Trigger *);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
-extern void func_8005FEBC(void);
+extern void effect_water_splash(void);
 
 /* Clones inherit these words. Slots 0 and 1 arrive as actor and controller
  * pointers, then double as fixed-point x and y for the child process. */
@@ -29,7 +29,7 @@ typedef struct {
     ARG(3) = (count),                                \
     ARG(4) = 0x20,                                   \
     ARG(6) = (index),                                \
-    controller_clone_alloc(0x15, func_8005FEBC)      \
+    controller_clone_alloc(0x15, effect_water_splash)      \
 )
 
 /* Retain the last vertical position and remaining parameters. */
@@ -37,7 +37,7 @@ typedef struct {
     ARG(0) = (x),                                    \
     ARG(3) = (count),                                \
     ARG(6) = 0x15,                                   \
-    controller_clone_alloc(0x15, func_8005FEBC)      \
+    controller_clone_alloc(0x15, effect_water_splash)      \
 )
 
 void water_watch_actor_splashes(void)
@@ -90,7 +90,7 @@ void water_watch_actor_splashes(void)
                             ARG(1) = (((u32)surface - 20) << 8);
                             ARG(3) = 6;
                             ARG(6) = 0x15;
-                            controller_clone_alloc(0x15, func_8005FEBC);
+                            controller_clone_alloc(0x15, effect_water_splash);
                             sfx_play_panned(0xDE, 0, 0x3F);
                             REPEAT_SPLASH((u32)x - 0x2000, 6);
                         } else {
@@ -101,7 +101,7 @@ void water_watch_actor_splashes(void)
                             ARG(1) = (((u32)surface - 10) << 8);
                             ARG(3) = 9;
                             ARG(6) = 0x15;
-                            controller_clone_alloc(0x15, func_8005FEBC);
+                            controller_clone_alloc(0x15, effect_water_splash);
                             controller_wait(2);
                             REPEAT_SPLASH((u32)x - 0x1800, 9);
                         }

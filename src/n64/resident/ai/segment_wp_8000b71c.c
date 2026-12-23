@@ -1,9 +1,9 @@
 #include "actors.h"
 extern void enemy_count_history_match(u16 value);
-extern void func_80055F7C(Actor *);
+extern void enemy_store_opponent_history(Actor *);
 int enemy_count_repeated_action(u16 value)
 {
-    func_80055F7C(g_current_controller->actor);
+    enemy_store_opponent_history(g_current_controller->actor);
     g_current_controller->args[1] = 0;
     enemy_count_history_match(value);
     enemy_count_history_match(value);

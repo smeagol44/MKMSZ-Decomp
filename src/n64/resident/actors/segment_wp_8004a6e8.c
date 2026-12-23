@@ -1,6 +1,6 @@
 #include "actors.h"
 extern Controller *controller_find_masked(u16 type, u16 mask);
-int func_8004A6E8(void)
+int combat_any_enemy_has_trait_200(void)
 {
     int i;
     Controller *c;

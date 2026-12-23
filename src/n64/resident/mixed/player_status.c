@@ -2,7 +2,7 @@
 #include "action_calls.h"
 #include "restart.h"
 
-extern void actor_remove_attachments(void), func_80034658(void), pickup_action(void);
+extern void actor_remove_attachments(void), actor_apply_normal_palette(void), pickup_action(void);
 extern void approach_reaction(void), history_push_attack(void), prison_bridge_boss_defeated(void);
 extern byte field_8009F988[];
 extern int field_800EEC1C, field_800C25BC;
@@ -17,13 +17,13 @@ void wait_for_pickup_handoff(void)
     } while (g_player_controller->action != 0x303 || g_player_controller->airborne_ticks);
     field_800EEC1C = 1;
     g_player_controller->request = 0;
-    func_80034658();
+    actor_apply_normal_palette();
     actor_remove_attachments();
     install_action(g_player_controller, pickup_action);
     controller_exit_current();
 }
 
-void func_800447BC(void)
+void quan_chi_defeat_player_process(void)
 {
     g_player_controller->request = 0;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
@@ -38,7 +38,7 @@ void func_800447BC(void)
     controller_exit_current();
 }
 
-void func_80053520(void)
+void reaction_reset_victim(void)
 {
     Actor *actor = g_current_controller->actor;
     u16 flags;

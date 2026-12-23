@@ -1,7 +1,7 @@
 #include "action_calls.h"
-extern void func_80025230(void), animation_play_primary(u16, short), func_80053028(int, int, int, int);
-extern void func_800572C4(Actor *), func_80057478(Actor *), func_80057884(void),
-    func_800579D4(void);
+extern void fighter_fall_process(void), animation_play_primary(u16, short), func_80053028(int, int, int, int);
+extern void monk_drop_weapon(Actor *), grunt_drop_weapon(Actor *), sfx_play_hit_7_or_8(void),
+    sfx_play_hit_39_or_40(void);
 extern void hit_blood_start(void), fighter_play_landing_sound(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int stage_id;
@@ -24,11 +24,11 @@ void reaction_hazard_hit(void)
     else
         gameplay_sfx_wrapper(0xA3, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
-        func_80057884();
+        sfx_play_hit_7_or_8();
     else
-        func_800579D4();
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+        sfx_play_hit_39_or_40();
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     if (g_current_controller->airborne_ticks) {
         if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
@@ -44,7 +44,7 @@ void reaction_hazard_hit(void)
         g_current_controller->actor->y += 0x800;
         g_current_controller->actor->previous_y += 0x800;
         g_current_controller->actor->held_floor = 0;
-        actor_install_reaction((int)func_80025230, g_player_controller);
+        actor_install_reaction((int)fighter_fall_process, g_player_controller);
         return;
     }
     if (actor->render & 0x10)
@@ -55,7 +55,7 @@ void reaction_hazard_hit(void)
     action_exit(actor);
 }
 
-void func_8004EB70(void)
+void reaction_model_contact(void)
 {
     Actor *actor = g_current_controller->actor;
     u32 flags = actor->flags;
@@ -68,11 +68,11 @@ void func_8004EB70(void)
     controller_clone_alloc(0x15, hit_blood_start);
     gameplay_sfx_wrapper(0xA3, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
-        func_80057884();
+        sfx_play_hit_7_or_8();
     else
-        func_800579D4();
-    func_800572C4(g_current_controller->actor);
-    func_80057478(g_current_controller->actor);
+        sfx_play_hit_39_or_40();
+    monk_drop_weapon(g_current_controller->actor);
+    grunt_drop_weapon(g_current_controller->actor);
     if (g_current_controller->airborne_ticks) {
         if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
@@ -88,7 +88,7 @@ void func_8004EB70(void)
         g_current_controller->actor->y += 0x800;
         g_current_controller->actor->previous_y += 0x800;
         g_current_controller->actor->held_floor = 0;
-        actor_install_reaction((int)func_80025230, g_player_controller);
+        actor_install_reaction((int)fighter_fall_process, g_player_controller);
         return;
     }
     if (actor->render & 0x10)
@@ -99,13 +99,13 @@ void func_8004EB70(void)
     action_exit(actor);
 }
 
-void func_8004F034(void)
+void reaction_hazard_launch_two_ways(void)
 {
     Actor *actor = g_current_controller->actor;
     int quarter;
     func_80053028(2, 0, 0, 0);
     gameplay_sfx_wrapper(0x1E, 0, sfx_pan_from_view());
-    func_800579D4();
+    sfx_play_hit_39_or_40();
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else

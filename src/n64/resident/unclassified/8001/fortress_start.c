@@ -13,7 +13,7 @@ extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
-extern void load_image_package(byte *), func_80002DA8(int *);
+extern void load_image_package(byte *), stage_set_texture_package(int *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
 extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
@@ -116,7 +116,7 @@ void stage_start_fortress(void)
             arena_cursor_reset();
             func_80064930();
             LOAD(0x46, table);
-            func_80002DA8((int *)table);
+            stage_set_texture_package((int *)table);
             LOAD(0x87, field_80291C10);
             LOAD(0x43, pickup_resources);
             fortress_target_802EEED4();
@@ -131,7 +131,7 @@ void stage_start_fortress(void)
             arena_cursor_reset();
             func_80064930();
             LOAD(0x6D, table);
-            func_80002DA8((int *)table);
+            stage_set_texture_package((int *)table);
             LOAD(0x87, field_80291C10);
             if (g_stage_selector == 8) {
                 LOAD(0x93, field_802C1BFC);

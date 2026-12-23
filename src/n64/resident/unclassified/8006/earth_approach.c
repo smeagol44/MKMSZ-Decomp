@@ -8,11 +8,11 @@ extern Controller *field_800C11CC;
 extern byte *field_802E829C;
 extern short D_800C114E, D_800C25A2;
 extern byte field_802C1193[];
-extern int func_800343E8(void), overlay_target_802EF288(void);
+extern int actor_faces_player(void), overlay_target_802EF288(void);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_80067CD0(byte *, int);
-extern void camera_shake_unit_amplitude(void), func_80067C34(void), earth_boss_guard_above(void);
-extern void earth_boss_ground_slam(void), func_8006A594(void), earth_boss_step_dust(void);
+extern void scene_select_pose_stream(byte *, int);
+extern void camera_shake_unit_amplitude(void), scene_play_poses_forward(void), earth_boss_guard_above(void);
+extern void earth_boss_ground_slam(void), earth_boss_run(void), earth_boss_step_dust(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
@@ -42,20 +42,20 @@ void earth_boss_approach(void)
     approach = ABS(delta) > 0xF0A5;
     if (approach) {
         if (g_current_controller->action != 0x305) {
-            func_80067CD0(field_802E829C, 1);
+            scene_select_pose_stream(field_802E829C, 1);
             field_8010BCA0->frame = 0;
-            func_80067C34();
+            scene_play_poses_forward();
         }
         g_current_controller->action = 0x305;
         field_8010BCA0->frame = 0;
-        func_80067CD0(field_802E829C, 2);
+        scene_select_pose_stream(field_802E829C, 2);
         ANCHOR_DISTANCE(distance, start);
         while (!overlay_target_802EF288() &&
                (distance > 0x4650 ||
                 ((g_player_controller->action != 0x210) & (g_player_controller->action != 0x215))) &&
                (int)field_800C11CC->args[1] < D_800C25A2 &&
                (ABS(player_actor->x - field_802C1900->x) > 0xF0A5 || ((frame != 24) & (frame != 60))) &&
-               (func_800343E8() & 0xFFFF) == 0x8000 &&
+               (actor_faces_player() & 0xFFFF) == 0x8000 &&
                (field_802C1900->x > 0x1B1259 || !MIRRORED())) {
             ANCHOR_DISTANCE(distance, step);
             if (frame == 60)
@@ -81,19 +81,19 @@ void earth_boss_approach(void)
                     ((int)(SCALED(field_8010BCA0[1].y) + field_802C1900->y) >> 8) - 20) {
                     if (random_permille(500) == 0x8000) {
                         earth_boss_ground_slam();
-                        RESUME(func_8006A594);
+                        RESUME(earth_boss_run);
                         return;
                     }
                     field_8010BCA0->frame = 0;
                     g_current_controller->action = 0x303;
-                    func_80067CD0(field_802E829C, 0);
+                    scene_select_pose_stream(field_802E829C, 0);
                     return;
                 }
                 field_802C1900->x += step;
             }
             if (REACT()) {
                 earth_boss_guard_above();
-                RESUME(func_8006A594);
+                RESUME(earth_boss_run);
                 return;
             }
             controller_wait(2);
@@ -102,7 +102,7 @@ void earth_boss_approach(void)
             ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215)))
             return;
         if (frame == 24) {
-            func_80067CD0(field_802E829C, 19);
+            scene_select_pose_stream(field_802E829C, 19);
             field_8010BCA0->frame = 0;
             stream = (u32 *)g_current_controller->stream;
             do {
@@ -113,7 +113,7 @@ void earth_boss_approach(void)
             } while (frame < (int)SWAP32(word) - 1);
             field_8010BCA0->frame = 0;
             g_current_controller->action = 0x303;
-            func_80067CD0(field_802E829C, 0);
+            scene_select_pose_stream(field_802E829C, 0);
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
             controller_clone_alloc(0x15, camera_shake_unit_amplitude);

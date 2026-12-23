@@ -5,11 +5,11 @@ extern Controller *field_802909E0;
 extern byte field_802C1870[];
 extern Actor *field_802C18F4;
 extern u16 field_802ECD88;
-extern void func_80028CBC(void);
+extern void sfx_play_player_1b_or_1c(void);
 extern int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 count, u16 sel);
 extern void animation_start_primary(short index);
-extern void func_80032D28(void);
-extern void func_800334F4(void);
+extern void combo_finish(void);
+extern void sfx_restart_after_delay(void);
 extern void player_scripted_uppercut_effects(void);
 extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
@@ -25,7 +25,7 @@ void player_uppercut(void)
     u16 result;
 
     action_begin(actor);
-    func_80028CBC();
+    sfx_play_player_1b_or_1c();
     sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0xB);
     controller_wait(1);
@@ -70,7 +70,7 @@ void player_uppercut(void)
             g_current_controller->arg0 = 0xB4;
             g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
-        controller_clone_alloc(0x15, func_800334F4);
+        controller_clone_alloc(0x15, sfx_restart_after_delay);
         field_800BF308 = 0;
     }
     g_current_controller->strike_index = 8;
@@ -90,5 +90,5 @@ void player_uppercut(void)
     }
     g_current_controller->action = 0x603;
     animation_play_phase(4U);
-    func_80032D28();
+    combo_finish();
 }

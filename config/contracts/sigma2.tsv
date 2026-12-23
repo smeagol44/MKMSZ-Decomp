@@ -34,5 +34,5 @@ signature	actor_set_velocity_from_opponent	src/n64/resident/unclassified/8003/se
 signature	controller_opponent_side	src/n64/resident/unclassified/8003/segment_wp_80031ddc.c	tools/sigma2_characters.py	Controller in. Low halfword 0x8000 when the opponent is on the right, else 0x4000.
 signature	actor_face_opponent	src/n64/resident/unclassified/8003/facing.c	tools/sigma2_characters.py	Actor in, turned toward its opponent. No result.
 signature	check_input_records	src/n64/resident/combat/check_input_records.c	tools/sigma2_characters.py	Side word and first TriggerRecord. Runs at most one record entry. A refused test exits the input process instead of returning.
-signature	func_8004A888	src/n64/resident/unclassified/8004/segment_wp_8004a888.c	tools/sigma2_characters.py	Side, allowed button mask and token list. Returns 0x8000 when no other action button is held and the history matches the list within its limit.
+signature	combo_match_side_input	src/n64/resident/unclassified/8004/segment_wp_8004a888.c	tools/sigma2_characters.py	Side, allowed button mask and token list. Returns 0x8000 when no other action button is held and the history matches the list within its limit.
 signature	fighter_get_up	src/n64/resident/combat/segment_8005_w3.c	tools/sigma2_characters.py	Get-up animation slot. The player may leave it early with a block or run request.

@@ -3,13 +3,13 @@
 extern int random_uniform(unsigned int n);
 extern void texture_release(int id);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-extern void func_8005DEF4(void);
+extern void debris_tick_airborne(void);
 void run_kind12_fragment(void)
 {
     int texture;
     int vx, vy;
     spawn_effect_from_actor(12, 19, 0, 48, 48, &texture, 0x57A30);
-    g_current_controller->args[4] = (u32)func_8005DEF4;
+    g_current_controller->args[4] = (u32)debris_tick_airborne;
     g_current_controller->field684 = (Controller *)(g_current_controller->actor->y + 0x5A00);
     if (g_current_controller->field680 == -1)
         g_current_controller->actor->render |= 0x10;

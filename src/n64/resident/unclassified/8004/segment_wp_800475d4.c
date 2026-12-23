@@ -3,7 +3,7 @@
 #include "restart.h"
 
 
-void func_800475D4(void)
+void shinnok_held_effect_2(void)
 {
     int texture;
     Controller *c;

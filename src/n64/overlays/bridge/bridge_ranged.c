@@ -9,7 +9,7 @@ extern void reaction_knockdown(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern int sfx_descriptor_status(int slot);
-extern void func_80067CD0(byte *base, int index);
+extern void scene_select_pose_stream(byte *base, int index);
 extern void bridge_spawn_hit_fragment(void);
 extern void pickup_action(void);
 extern EncounterRegion field_802F2150[];
@@ -68,7 +68,7 @@ void bridge_boss_beam(void)
     u32 *stream, word;
 
     g_current_controller->action = 0;
-    func_80067CD0((byte *)bridge_802F2214, 2);
+    scene_select_pose_stream((byte *)bridge_802F2214, 2);
     stream = (u32 *)g_current_controller->stream;
     field_801AE460->frame = 0;
     do {

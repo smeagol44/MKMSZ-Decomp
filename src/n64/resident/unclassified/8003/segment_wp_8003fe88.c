@@ -3,7 +3,7 @@
 extern int random_uniform(int);
 extern void texture_release(int);
 
-void func_8003FE88(void)
+void fire_god_random_effect(void)
 {
     int texture;
     Controller *c = g_current_controller;

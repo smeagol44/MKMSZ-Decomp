@@ -10,7 +10,7 @@ extern void projectile_velocity_rate_setup(byte *actor, u32 velocity, u16 period
 extern void actor_flip_and_offset(byte *actor, short x, short y);
 extern int controller_test_input(Controller *, int);
 
-int func_8004A22C(void)
+int special_can_ice_clone(void)
 {
     int temp_v0;
 
@@ -33,9 +33,9 @@ int func_8004A22C(void)
     return 0x4000;
 }
 
-void func_8004AA20(void) {}
+void special_empty_entry(void) {}
 
-void func_8004CD7C(byte *arg0)
+void projectile_setup_rate_from_velocity(byte *arg0)
 {
     int var_a1;
 
@@ -46,12 +46,12 @@ void func_8004CD7C(byte *arg0)
     projectile_velocity_rate_setup(arg0, (u32) var_a1, g_current_controller->animation_period);
 }
 
-void func_8004CF28(void)
+void player_begin_projectile_recovery(void)
 {
     g_current_controller->action = 0x604;
 }
 
-void func_8004D0F0(byte *arg0, short arg1)
+void actor_flip_and_shift_x(byte *arg0, short arg1)
 {
     u16 temp_s1;
 
@@ -60,12 +60,12 @@ void func_8004D0F0(byte *arg0, short arg1)
     (*(u16 *)((byte *)arg0 + 0x30)) = temp_s1;
 }
 
-void func_8004DA84(void)
+void combo_test_store_controller(void)
 {
     g_current_controller->field68C = g_current_controller;
 }
 
-int func_8004DA94(void)
+int combo_test_never(void)
 {
     return 0x4000;
 }

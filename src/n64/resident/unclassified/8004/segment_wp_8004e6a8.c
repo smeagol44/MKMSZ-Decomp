@@ -2,7 +2,7 @@
 extern void func_80053028(int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern void animation_play_primary(u16 ticks, short index);
-void func_8004E6A8(void)
+void reaction_moving_object_push(void)
 {
     Actor *a = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);

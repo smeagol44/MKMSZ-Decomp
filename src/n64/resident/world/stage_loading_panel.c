@@ -21,7 +21,7 @@ extern Actor *field_802C0DA0;
 extern int field_802E6E44;
 extern int field_802E82AC;
 extern void actor_reset_world_state(void);
-extern void func_80017F78(int a, int b, int c);
+extern void stage_color_stub(int a, int b, int c);
 extern void draw_begin_frame(void);
 extern void sfx_stop_all(void);
 extern void func_800707CC(int, int, int);
@@ -97,7 +97,7 @@ void stage_loading_panel_process(void)
     field_8009A91C = 0;
     field_8009A9D0 = 1;
     field_800C255A = 1;
-    func_80017F78(0, 0xFF, 0xFF);
+    stage_color_stub(0, 0xFF, 0xFF);
     if (field_800C255A != 0) {
         do {
             stage = g_current_controller->arg0;

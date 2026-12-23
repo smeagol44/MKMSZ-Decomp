@@ -1,6 +1,6 @@
 #include "actors.h"
 
-int func_800343E8(void)
+int actor_faces_player(void)
 {
     int facing;
     Actor *actor;

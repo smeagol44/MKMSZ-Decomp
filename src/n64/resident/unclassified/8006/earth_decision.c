@@ -4,9 +4,9 @@
 extern short D_800C25A2;
 extern Controller *field_800C11CC;
 extern byte *field_802E829C;
-extern int func_800343E8(void);
-extern void func_80067BF4(void);
-extern void func_80067CD0(byte *base, int index);
+extern int actor_faces_player(void);
+extern void scene_play_poses_backward(void);
+extern void scene_select_pose_stream(byte *base, int index);
 extern void earth_boss_ground_slam(void);
 extern void earth_boss_heavy_strike(void);
 extern void earth_boss_low_strike(void);
@@ -35,10 +35,10 @@ void earth_boss_decide(void)
         earth_boss_low_strike();
         return;
     }
-    if (g_current_controller->action == 0x305 && (func_800343E8() & 0xFFFF) == 0x8000) {
-        func_80067CD0(field_802E829C, 1);
+    if (g_current_controller->action == 0x305 && (actor_faces_player() & 0xFFFF) == 0x8000) {
+        scene_select_pose_stream(field_802E829C, 1);
         field_8010BCA0->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
-        func_80067BF4();
+        scene_play_poses_backward();
     }
     g_current_controller->action = 0x100;
     react = 0;

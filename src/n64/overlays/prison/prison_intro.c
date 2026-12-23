@@ -2,7 +2,7 @@
 #include "action_calls.h"
 extern int field_800EEC1C;
 extern byte *field_802C1BFC;
-extern void func_80044CB4(void), enemy_command_interpret(void);
+extern void quan_chi_palette_attack(void), enemy_command_interpret(void);
 extern void prison_player_jump_in(void), prison_run_opening_effect(void);
 extern short g_stage_selector;
 extern int palette_acquire(byte *, short, short);
@@ -47,7 +47,7 @@ void prison_play_intro(void)
         animation_rate_advance();
         controller_wait(2);
     }
-    func_80044CB4();
+    quan_chi_palette_attack();
     actor_list_remove(g_current_controller->actor, &active_actors);
     palette_release(g_current_controller->actor->palette + 0x80);
     controller_clone_alloc(0x70, enemy_command_interpret);

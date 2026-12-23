@@ -1,9 +1,9 @@
 #include "actors.h"
 
 extern int controller_test_back_input(Controller *c);
-extern void func_80032AF8(Controller *c);
+extern void actor_release_attachment(Controller *c);
 extern u16 input_buttons_equal(Actor *a, int x, int y);
-extern void func_80049D14(int a, void *b);
+extern void input_run_combo_entry(int a, void *b);
 extern int evaluate_power_tier(int v);
 extern void D_8005A5C0(void);
 extern short field_800BF308;
@@ -32,6 +32,6 @@ void special_try_super_slide(void)
         return;
     if (g_player_controller->mana < 0x60)
         return;
-    func_80032AF8(g_current_controller);
-    func_80049D14(0, D_8005A5C0);
+    actor_release_attachment(g_current_controller);
+    input_run_combo_entry(0, D_8005A5C0);
 }

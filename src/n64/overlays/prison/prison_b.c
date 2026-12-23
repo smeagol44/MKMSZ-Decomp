@@ -30,8 +30,8 @@ extern int field_802F26E8[];
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void continue_panel_run(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
-extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
-extern void func_8005AA00(void);
+extern void debris_run_piece_f90(void), debris_run_piece_fbc(void), debris_run_piece_f98(void);
+extern void fighter_wait_forever(void);
 extern signed char sfx_pan_at_world_x(int);
 extern int scene_advance_from_source(int, int);
 
@@ -58,7 +58,7 @@ static inline void push_back(Controller *pc, int x)
    record). While r == 0x10 the record's x +-0x4C column removes enemy
    controllers 2..3 inside it (effect clone spawn_contact_burst) or pushes them back
    (reaction_hazard_hit), and does the same to the player, who on a hit gets effect
-   clones, action 0x502 and the action func_8005AA00. Other r values move the
+   clones, action 0x502 and the action fighter_wait_forever. Other r values move the
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
 void prison_run_crusher(void)
 {
@@ -125,17 +125,17 @@ void prison_run_crusher(void)
                 ARG(0) = 0;
                 g_current_controller->args[7] = half + (sum >> 2);
                 g_current_controller->args[6] = player_actor->x - 0x1400;
-                controller_clone_alloc(0x15, func_8005DF48);
+                controller_clone_alloc(0x15, debris_run_piece_f90);
                 g_current_controller->args[6] = player_actor->x + 0x1400;
-                controller_clone_alloc(0x15, func_8005DF48);
+                controller_clone_alloc(0x15, debris_run_piece_f90);
                 g_current_controller->args[7] -= half;
                 g_current_controller->args[6] = player_actor->x - 0x1400;
-                controller_clone_alloc(0x15, func_8005E7F4);
+                controller_clone_alloc(0x15, debris_run_piece_f98);
                 g_current_controller->args[6] = player_actor->x + 0x1400;
-                controller_clone_alloc(0x15, func_8005E7F4);
+                controller_clone_alloc(0x15, debris_run_piece_f98);
                 g_current_controller->args[6] = player_actor->x;
                 g_current_controller->args[7] = actor_top_fixed(player_actor);
-                controller_clone_alloc(0x15, func_8005E530);
+                controller_clone_alloc(0x15, debris_run_piece_fbc);
                 g_player_controller->action = 0x502;
                 g_player_controller->health = 0;
                 field_800EEC1C = 1;
@@ -144,7 +144,7 @@ void prison_run_crusher(void)
                 player_actor->velocity_x = 0;
                 pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 hit = 1;
-                install_action(g_player_controller, func_8005AA00);
+                install_action(g_player_controller, fighter_wait_forever);
             } else if (!grabbed) {
                 controller_apply_damage(g_player_controller, &damage);
                 grabbed = 1;

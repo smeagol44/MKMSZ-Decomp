@@ -8,7 +8,7 @@ extern byte field_8009F988[];
 extern int field_802C0FF0;
 extern int random_uniform(unsigned int);
 extern int trigger_contains_actor(Actor *, int *);
-extern void func_800510D8(void);
+extern void reaction_water_hazard(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern int palette_acquire(byte *, short, short);
@@ -134,7 +134,7 @@ void water_patrol_contact_hazard(void)
             sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
             sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(player_actor->x));
-            actor_install_reaction((int)func_800510D8, g_player_controller);
+            actor_install_reaction((int)reaction_water_hazard, g_player_controller);
             g_current_controller->arg0 = 6;
             g_current_controller->arg1 = (struct Pickup *)player_actor;
             controller_clone_alloc(0x15, water_cycle_actor_palettes);
@@ -149,7 +149,7 @@ void water_patrol_contact_hazard(void)
             sfx_play_panned(0xE7, 0, 0x3F);
             sound = random_uniform(2) + 0x10D;
             sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(other->actor->x));
-            actor_install_reaction((int)func_800510D8, other);
+            actor_install_reaction((int)reaction_water_hazard, other);
             duration = 0;
             g_current_controller->arg0 = 6;
             g_current_controller->arg1 = (struct Pickup *)other->actor;

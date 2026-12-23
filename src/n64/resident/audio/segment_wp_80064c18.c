@@ -1,7 +1,7 @@
 #include "stage_sound.h"
 
-extern void func_800008D4(void);
-extern void func_800008DC(void);
+extern void critical_enter_stub(void);
+extern void critical_leave_stub(void);
 extern int random_spread(int limit);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 
@@ -13,9 +13,9 @@ void sfx_play_panned(int slot, int tag, int pan)
     params->level = field_800A1730[slot].primary.bytes.level + random_spread(field_800A1730[slot].levelRange);
     params->pan = pan;
     params->pitchBend = field_800A1730[slot].baseBend + random_spread(field_800A1730[slot].bendRange);
-    func_800008D4();
-    func_800008DC();
+    critical_enter_stub();
+    critical_leave_stub();
     wess_play_tagged_event_with_params(field_800A1730[slot].sequence, tag, (int)params);
-    func_800008D4();
-    func_800008DC();
+    critical_enter_stub();
+    critical_leave_stub();
 }

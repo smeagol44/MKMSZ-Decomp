@@ -12,7 +12,7 @@ extern int field_80111E24;
 extern int field_80111E48;
 extern void prison_run_urn_sequence(void);
 
-void func_802F02C0(void)
+void prison_start_urn_scene(void)
 {
     if (!(player_actor->render & 0x10) && player_actor->x > 0xA113FF && g_player_controller->action == 0x200) {
         int *p;

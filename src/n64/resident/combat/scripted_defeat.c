@@ -5,7 +5,7 @@
 extern short field_800C11B2;
 extern int field_802C0FF0;
 extern byte field_802C1870[];
-extern void func_800334F4(void);
+extern void sfx_restart_after_delay(void);
 extern void overlay_target_802ECEEC(void);
 extern void overlay_target_802EFD98(void);
 extern void player_set_horizontal_velocity(byte *data, u32 velocity);
@@ -16,7 +16,7 @@ extern void wess_stop_tag(int tag);
 extern void overlay_target_802ECE5C(void);
 extern void overlay_target_802EFD2C(void);
 
-void func_80056A8C(void)
+void boss_scripted_defeat(void)
 {
     Actor *actor;
     int event;
@@ -76,7 +76,7 @@ void func_80056A8C(void)
             g_current_controller->arg0 = 0xB4;
             g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
-        controller_clone_alloc(0x15, func_800334F4);
+        controller_clone_alloc(0x15, sfx_restart_after_delay);
         animation_advance((byte *)actor);
         controller_wait(6);
         animation_advance((byte *)actor);

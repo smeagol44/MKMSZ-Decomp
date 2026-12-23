@@ -25,7 +25,7 @@ static short palette_sizes[PALETTE_SELECTOR_COUNT];
 static u32 palette_buffer[PALETTE_DYNAMIC_END], resource_floor;
 static int palette_mode = 1;
 static byte handle_error[1], palette_error[1];
-static int func_80003138(byte *message) { (void)message; return -1; }
+static int debug_print_stub(byte *message) { (void)message; return -1; }
 
 /* The two authenticated banks use 64 colors. Preserve the recovered allocation
  * offsets as numbers. Upload already converted pixels into per-selector

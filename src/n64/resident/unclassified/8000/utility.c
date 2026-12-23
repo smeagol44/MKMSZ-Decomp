@@ -10,11 +10,11 @@ void enemy_state_reset(void)
 
 extern int debug_discard_text(unsigned char *);
 
-int func_80003138(unsigned char *message)
+int debug_print_stub(unsigned char *message)
 {
     return debug_discard_text(message);
 }
 
 /* Empty in this revision. The context switch still calls both sites. */
-void func_800008D4(void) {}
-void func_800008DC(void) {}
+void critical_enter_stub(void) {}
+void critical_leave_stub(void) {}

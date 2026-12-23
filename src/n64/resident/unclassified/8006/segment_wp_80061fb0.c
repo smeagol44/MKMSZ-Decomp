@@ -8,22 +8,22 @@ extern int texture_acquire(short width, short height);
 extern void texture_release(int id);
 
 #define OWN TARGET_RECORD(Actor, g_current_controller->actor)
-extern void hit_blood_start(void), func_80062010(void);
+extern void hit_blood_start(void), blood_fall_process(void);
 
-void func_80061FB0(void)
+void blood_start_for_victim(void)
 {
     Controller *c = g_current_controller;
     if (c->actor->kind != 0xB) {
         controller_clone_alloc(0x15, hit_blood_start);
     } else {
         c->args[7] += 0x1800;
-        controller_clone_alloc(0x15, func_80062010);
+        controller_clone_alloc(0x15, blood_fall_process);
     }
 }
 
 /* The one-actor form of 8005FB60. The package actor is not checked. See
  * docs/campaigns/omega/15/omega15-shared.md. */
-void func_80062010(void)
+void blood_fall_process(void)
 {
     byte *base;
     int side, palette, texture;

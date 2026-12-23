@@ -47,7 +47,7 @@ void fighter_play_landing_sound(void)
     }
 }
 
-void func_8005480C(u16 delay, u16 repeats)
+void animation_repeat_get_up_phase(u16 delay, u16 repeats)
 {
     animation_select_second_phase(30);
     g_current_controller->args[7] = (u32)g_current_controller->stream;

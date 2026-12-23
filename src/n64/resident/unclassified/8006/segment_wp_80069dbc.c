@@ -7,9 +7,9 @@ extern int field_802E829C;
 extern int field_802C0CE8;
 extern short D_80111FF4;
 extern EncounterRegion D_800A4C80;
-extern void func_8004F280(void);
+extern void reaction_hazard_high_launch(void);
 extern int sfx_pan_at_fixed_x(int);
-extern void func_80067CD0(int, int);
+extern void scene_select_pose_stream(int, int);
 void earth_boss_heavy_strike(void)
 {
     u16 damage;
@@ -17,7 +17,7 @@ void earth_boss_heavy_strike(void)
     u32 *stream, word;
     damage = 0x21;
     D_80111FF4 = field_802C0CE8;
-    func_80067CD0(field_802E829C, 5);
+    scene_select_pose_stream(field_802E829C, 5);
     stream = (u32 *)g_current_controller->stream;
     if (g_current_controller->action != 0x700)
         field_8010BCA0->frame = 0;
@@ -28,9 +28,9 @@ void earth_boss_heavy_strike(void)
             earth_test_pose_region(&D_800A4C80) == 0x8000) {
             controller_apply_damage(g_player_controller, &damage);
             x = field_802C1900->x;
-            g_player_controller->saved_entry = func_8004F280;
+            g_player_controller->saved_entry = reaction_hazard_high_launch;
             g_player_controller->args[6] = x;
-            actor_install_reaction((int)func_8004F280, g_player_controller);
+            actor_install_reaction((int)reaction_hazard_high_launch, g_player_controller);
             field_800C11CC->args[0] = 5;
             triggered = 1;
         }

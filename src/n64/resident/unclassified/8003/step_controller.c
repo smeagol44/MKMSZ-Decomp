@@ -1,7 +1,7 @@
 #include "action_calls.h"
 
-/* Complement of func_8003AD68. The first bound is tested before subtracting. */
-void func_8003ACB0(void)
+/* Complement of geometry_second_offset_increase_decrease. The first bound is tested before subtracting. */
+void geometry_second_offset_decrease_increase(void)
 {
     Controller *c = g_current_controller;
     Controller *target = (Controller *)c->arg0;

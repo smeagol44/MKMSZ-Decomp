@@ -1,1 +1,1 @@
-void func_8007078C(char *fmt, ...) {}
+void debug_message_stub(char *fmt, ...) {}

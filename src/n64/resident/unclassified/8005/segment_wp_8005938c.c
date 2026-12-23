@@ -1,18 +1,18 @@
 #include "action_calls.h"
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void func_80053028(int, int, int, int);
-extern void func_80061FB0(void);
+extern void blood_start_for_victim(void);
 extern int controller_opponent_side(Controller *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-void func_8005938C(void)
+void shinnok_decaying_push(void)
 {
     Actor *actor = g_current_controller->actor;
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = actor->x;
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = actor->z;
-    func_80061FB0();
+    blood_start_for_victim();
     func_80053028(0, 0, 0, 0);
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x4F333);
     animation_select_stream(0, 0x1C);

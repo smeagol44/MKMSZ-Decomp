@@ -40,10 +40,10 @@ extern void rope_run_motion(void);
 extern void launch_texture_groups(int);
 extern void scene_play_frames_loop(void);
 extern void sfx_stop_all(void);
-extern void func_80064AA4(int, int);
-extern void func_80064AD4(int, u32);
+extern void earth_boss_setup_stub_a(int, int);
+extern void test_arena_sound_stub(int, u32);
 extern void test_arena_toggle_triggers(void);
-extern void func_80071B20(void);
+extern void enemy_spawn(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_802EDCE0(void);
 extern void func_802EE34C(void);
@@ -86,18 +86,18 @@ void test_arena_create_opponent(void)
              * throughout this sequence, including the repeated ID
              * lookups. This depends on the actual stub bodies. */
             payload = value;
-            func_80064AD4(0, value);
+            test_arena_sound_stub(0, value);
             value += payload;
             idx = D_800C1F64;
             offset = idx * sizeof(TestEntry);
-            func_80064AD4(ENTRY_AT(offset)->id, value);
-            func_80064AD4(0x10, value + payload);
-            func_80064AA4(0, 0x1010);
+            test_arena_sound_stub(ENTRY_AT(offset)->id, value);
+            test_arena_sound_stub(0x10, value + payload);
+            earth_boss_setup_stub_a(0, 0x1010);
             value = payload + 0x1010;
             idx = D_800C1F64;
             offset = idx * sizeof(TestEntry);
-            func_80064AA4(ENTRY_AT(offset)->id, value);
-            func_80064AA4(0x10, value + payload);
+            earth_boss_setup_stub_a(ENTRY_AT(offset)->id, value);
+            earth_boss_setup_stub_a(0x10, value + payload);
         }
 
         slot = TEST.dest;
@@ -119,7 +119,7 @@ void test_arena_create_opponent(void)
         g_current_controller->stream = 0;
         g_current_controller->args[6] = -0x4215;
         g_current_controller->args[7] = -0x12C00;
-        controller_clone_alloc(0x71, func_80071B20);
+        controller_clone_alloc(0x71, enemy_spawn);
         field_8009FBF0 = 1;
         field_800EEC1C = 0;
     } else {

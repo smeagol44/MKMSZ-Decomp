@@ -6,7 +6,7 @@
 extern void controller_remove_masked(u16, u16);
 extern u32 field_802E72C4;
 extern short field_802F5E38;
-extern void func_802ECFE4(void), earth_fade_actor_to_full(void), earth_track_monk_sound(void), earth_draw_monk_effect(void);
+extern void earth_hold_object_word(void), earth_fade_actor_to_full(void), earth_track_monk_sound(void), earth_draw_monk_effect(void);
 extern void palette_release(short), texture_release(int), wess_stop_tag(int);
 extern ParticleEmitter field_802F5C98, field_802F5D18;
 
@@ -42,7 +42,7 @@ void earth_finish_flying_monk(u32 *table, int fading, int palette_id, int fade_p
             SELF->arg0 = (int)&field_802F5D18;
             SELF->arg1 = (struct Pickup *)30;
             controller_remove_masked(0x55, 0xFFFF);
-            controller_clone_alloc(0x55, func_802ECFE4);
+            controller_clone_alloc(0x55, earth_hold_object_word);
             /* On failure the actual successor may be an earlier child,
              * an unrelated process or zero. Do not use the return value. */
             TARGET_AT(short, SELF->next, 0x6DA) = 12;

@@ -2,8 +2,8 @@
 #include "action_calls.h"
 #include "action_view.h"
 extern void texture_release(int);
-extern u16 func_8002BA04(int, u16);
-void func_80040224(void)
+extern u16 strike_query(int, u16);
+void fire_god_short_flame_process(void)
 {
     int texture;
     int i;
@@ -21,7 +21,7 @@ void func_80040224(void)
         animation_rate_advance();
         controller_wait(1);
         if (state == 0x4000)
-            state = func_8002BA04(*(int *)((byte *)field_800AF340[g_current_controller->actor->kind] + 0x3C), 0);
+            state = strike_query(*(int *)((byte *)field_800AF340[g_current_controller->actor->kind] + 0x3C), 0);
     }
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);

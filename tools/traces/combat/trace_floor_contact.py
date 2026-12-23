@@ -281,7 +281,7 @@ def host(folder, name, option):
     program = folder / name
     (folder / "floor_contact_layout.h").write_text(
         "#define REGIONS { " + ", ".join(f"{{ {a:#x}u, {n} }}" for a, n in REGIONS) + " }\n")
-    data = [*GLOBALS, "func_80025E48"]
+    data = [*GLOBALS, "player_catch_floor_end_process"]
     subprocess.run(["gcc", f"-I{folder}", *FLAGS, option, "src/n64/resident/combat/floor_contact.c",
                     str(Path(__file__).with_name("floor_contact_host.c")), "-o", str(program),
                     *(f"-Wl,--defsym={n}={NAMES.get(n, 0x80025E48):#x}" for n in data)], check=True)

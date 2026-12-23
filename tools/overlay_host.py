@@ -77,7 +77,7 @@ SERVICES = {
     "wess_play_tagged_event_with_params": ("LOG", "www"), "install_action": ("LOG", "ww"),
     "actor_install_reaction": ("LOG", "ww"), "actor_set_input_map": ("LOG", "ww"),
     "animation_play_phase": ("LOG", "h"), "init_texture_8bpp": ("LOG", "wwww"),
-    "palette_upload": ("LOG", "wwww"), "launch_texture_groups": ("LOG", "w"), "func_80035D34": ("LOG", "w"),
+    "palette_upload": ("LOG", "wwww"), "launch_texture_groups": ("LOG", "w"), "stage_begin_scene_change": ("LOG", "w"),
     "fire_trigger_stub": ("LOG", ""), "fire_reset_pickups": ("LOG", ""), "stage_reload_with_fade": ("LOG", ""),
 }
 # Plausible misreadings that the comparison has to notice.

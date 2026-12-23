@@ -2,7 +2,7 @@
 extern void texture_release(int);
 extern void sfx_stop_descriptor(int);
 
-void func_80045048(void)
+void quan_chi_flying_effect_leave(void)
 {
     int i;
     Actor *a = g_current_controller->actor;

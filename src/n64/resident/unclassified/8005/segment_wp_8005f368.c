@@ -7,7 +7,7 @@ extern void palette_release(short);
 extern void func_80024650(Actor *, Actor **);
 extern Actor *actor_from_selector(u32 *entry, int arg, byte *base, int flags);
 extern byte *pickup_resources;
-int func_8005F368(int index, byte *source, int x, int y, int layer, int flags)
+int effect_create_package_actor(int index, byte *source, int x, int y, int layer, int flags)
 {
     int palette = palette_acquire(source + 4, 0x100, 0);
     int texture;

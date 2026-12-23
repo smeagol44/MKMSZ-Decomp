@@ -2,14 +2,14 @@
 #include "restart.h"
 extern short field_802E83E0;
 extern void actor_set_velocity_from_opponent(Controller *c, Actor *a, int v);
-extern void func_8003D350(void);
-extern void func_8003D370(void);
+extern void throw_victim_get_up(void);
+extern void throw_victim_slammed(void);
 extern void fighter_land_and_exit(void);
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
-extern void func_800556A4(void);
+extern void camera_shake_one_tick(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 
-void func_8003D3D4(void)
+void enemy_leaping_slam(void)
 {
     int hit, pass;
     Actor *actor = g_current_controller->actor;
@@ -59,8 +59,8 @@ void func_8003D3D4(void)
     g_player_controller->actor->y = g_player_controller->floor_y;
     animation_select_second_phase(0x47);
     animation_play_phase(3U);
-    actor_install_reaction((int) func_8003D370, g_player_controller);
-    func_800556A4();
+    actor_install_reaction((int) throw_victim_slammed, g_player_controller);
+    camera_shake_one_tick();
     controller_wait(0xA);
     if (hit == 0x8000) {
         pass = 0;
@@ -80,15 +80,15 @@ void func_8003D3D4(void)
             actor->y = g_current_controller->floor_y;
             if (pass == 1) {
                 field_802E83E0 = 0;
-                actor_install_reaction((int) func_8003D350, g_player_controller);
+                actor_install_reaction((int) throw_victim_get_up, g_player_controller);
                 RESUME(fighter_land_and_exit);
             }
             animation_select_second_phase(0x47);
             animation_play_phase(3U);
             sfx_play_panned(0x10, 0, (int) sfx_pan_from_view());
-            func_800556A4();
+            camera_shake_one_tick();
             if (pass != 1) {
-                actor_install_reaction((int)func_8003D370, g_player_controller);
+                actor_install_reaction((int)throw_victim_slammed, g_player_controller);
                 controller_wait(10);
             } else {
                 controller_wait(4);
@@ -96,7 +96,7 @@ void func_8003D3D4(void)
             pass++;
         } while (pass < 2);
         actor_clear_motion(actor);
-        actor_install_reaction((int) func_8003D350, g_player_controller);
+        actor_install_reaction((int) throw_victim_get_up, g_player_controller);
     }
     field_802E83E0 = 0;
 }

@@ -4,15 +4,15 @@ extern void func_80053028(int, int, int, int), actor_set_velocity_from_opponent(
 extern signed char sfx_pan_from_view(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void sfx_play_random_sound(int, int, int, signed char);
-extern void func_800572C4(Actor *), func_80052E88(void);
+extern void monk_drop_weapon(Actor *), reaction_push_corner_after_one_hit(void);
 extern int fighter_is_low(void);
 extern void actor_clear_motion(Actor *), action_exit(Actor *);
-void func_80050288(void)
+void reaction_high_hit_slow(void)
 {
     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
     sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
-    func_800572C4(g_current_controller->actor);
-    func_80053028(0, (int)reaction_airborne_knockdown, 1, (int)func_80052E88);
+    monk_drop_weapon(g_current_controller->actor);
+    func_80053028(0, (int)reaction_airborne_knockdown, 1, (int)reaction_push_corner_after_one_hit);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x4F333);
     if ((u16)fighter_is_low() == 0x8000)
         animation_play_primary(3, 7);

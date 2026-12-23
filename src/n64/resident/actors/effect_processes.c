@@ -3,7 +3,7 @@
 #include "restart.h"
 extern void animation_skip_phase(void), animation_play_secondary(u16, short), actor_apply_local_displacement(byte *, int, int);
 extern void launch_staged_projectile(Process), action_begin_by_mode(int, int, int, Actor *);
-extern void wess_stop_sequence(int), func_80049FF4(void), func_8004B82C(void), func_8004BA4C(void);
+extern void wess_stop_sequence(int), special_fall_after_air_special(void), special_ice_shot_flight(void), special_ice_impact(void);
 extern int wess_tag_status(int);
 extern byte field_8009FA00[];
 extern int mirror_frame_ticks, field_800A1604, field_80111DB8, field_802E7E08;
@@ -19,7 +19,7 @@ void special_air_ice_shot(void)
     if (g_current_controller->mana < 0x20) {
         field_800BF308 = 0;
         actor_set_input_map(actor, (int)field_8009FA00);
-        RESUME_WITH_TARGET(func_80049FF4);
+        RESUME_WITH_TARGET(special_fall_after_air_special);
     }
     g_current_controller->mana -= 0x20;
     action_begin_by_mode(0, 0x20, 0, actor);
@@ -39,14 +39,14 @@ void special_air_ice_shot(void)
         g_current_controller->arg0 = g_current_controller->actor->x + 0x2A00;
     g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x2D00);
     g_current_controller->args[0] = g_current_controller->actor->z;
-    controller_clone_alloc(0x100, func_8004BA4C);
+    controller_clone_alloc(0x100, special_ice_impact);
     actor_apply_local_displacement((byte *)g_current_controller->attachment, 0xC0, 0x38);
     saved = g_current_controller->actor;
     g_current_controller->actor = (Actor *)g_current_controller->args[6];
     animation_advance((byte *)g_current_controller->actor);
     field_80111F98 = 0;
     g_current_controller->actor = saved;
-    launch_staged_projectile(func_8004B82C);
+    launch_staged_projectile(special_ice_shot_flight);
     animation_select_stream(1, 12);
     animation_skip_phase();
     animation_skip_phase();
@@ -54,15 +54,15 @@ void special_air_ice_shot(void)
     animation_play_phase(4);
     field_800BF308 = 0;
     actor_set_input_map(actor, (int)field_8009FA00);
-    RESUME_WITH_TARGET(func_80049FF4);
+    RESUME_WITH_TARGET(special_fall_after_air_special);
 }
 
 extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern int palette_acquire(byte *, short, short);
 extern int texture_acquire(short, short);
-extern void actor_align_animation_helper(Actor *, Actor *), func_80034740(Actor *);
+extern void actor_align_animation_helper(Actor *, Actor *), actor_apply_frozen_palette(Actor *);
 extern void special_ice_clone_shatter(void), special_ice_clone_shake(int);
-extern int func_80059D6C(void);
+extern int special_ice_clone_test_contact(void);
 extern int field_800B8CE0;
 extern byte *field_80291C10;
 
@@ -94,13 +94,13 @@ void special_ice_clone_process(void)
     actor = g_current_controller->actor;
     actor->palette = palette - 0x80;
     g_current_controller->actor->acceleration_y = 0x7851;
-    func_80034740(actor);
+    actor_apply_frozen_palette(actor);
     actor_list_insert(copy, &active_actors);
     actor_render_descriptor_bind(copy, source->descriptor);
     g_current_controller->arg0 = g_current_controller->actor->x;
     g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
     g_current_controller->args[0] = g_current_controller->actor->z;
-    controller_clone_alloc(0x100, func_8004BA4C);
+    controller_clone_alloc(0x100, special_ice_impact);
     g_current_controller->args[6] = 10;
     do {
         actor_apply_local_displacement((byte *)copy, -3, 0);
@@ -109,7 +109,7 @@ void special_ice_clone_process(void)
     i = 0x2A;
     do {
         controller_wait(1);
-        if ((u16)func_80059D6C() == 0x8000) RESUME(special_ice_clone_shatter);
+        if ((u16)special_ice_clone_test_contact() == 0x8000) RESUME(special_ice_clone_shatter);
     } while (--i > 0);
     special_ice_clone_shake(6);
     RESUME_WITH_TARGET(special_ice_clone_shatter);

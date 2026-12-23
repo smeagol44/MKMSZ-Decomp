@@ -9,7 +9,7 @@ extern int field_802F6860;
 extern void run_particle_emitter(void);
 extern void remove_active_opponents(void);
 extern void sfx_stop_all(void);
-extern void func_80071B20(void);
+extern void enemy_spawn(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wind_track_boss_view_scale(void);
 extern int palette_acquire(byte *source, short count, short mode);
@@ -56,7 +56,7 @@ void wind_start_boss_arena(void)
     /* Child 80071B20 reads this word as a texture selector. */
     g_current_controller->actor = (Actor *)0x21;
     g_current_controller->stream = 0;
-    field_801AE548 = controller_clone_alloc(0x71, func_80071B20);
+    field_801AE548 = controller_clone_alloc(0x71, enemy_spawn);
 
     field_8009A914 = 2;
     view_divisor = 0xC8;

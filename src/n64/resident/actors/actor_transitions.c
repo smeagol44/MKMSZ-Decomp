@@ -22,7 +22,7 @@ void actor_shift_x_with_kind_11_wrap(void)
         if (right->x > 0x333cb) right->x -= 0x32000;
     }
 }
-void func_80028DEC(void)
+void fighter_wait_for_gameplay(void)
 {
     actor_clear_motion(g_current_controller->actor);
     fighter_loop_idle();
@@ -47,7 +47,7 @@ void enemy_try_throw_counter(Controller *c)
         action_exit(g_current_controller->actor);
     }
 }
-void func_8002FC24(void)
+void opponent_enter_mirrored(void)
 {
     if (field_802C184E != field_802ECCC4 && (field_802909C0 != 6 || (field_802C1BF8 ^ 1) == 0))
         field_802C184E = field_802ECCC4;
@@ -84,7 +84,7 @@ void stage_reload_with_fade(void)
     field_800BF2EE = 0;
     dispatch_stage_loader();
 }
-void func_8003BA64(void)
+void fighter_show_landing(void)
 {
     int sound;
     g_current_controller->action = 0x304;

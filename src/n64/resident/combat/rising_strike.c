@@ -1,10 +1,10 @@
 #include "effect_spawn.h"
 #include "action_calls.h"
 extern int *field_800AF340[];
-extern u16 func_8002BA04(int a, u16 b);
+extern u16 strike_query(int a, u16 b);
 extern void animation_skip_phase(void);
-extern void func_8003DE58(void);
-extern void func_8003DEF4(void);
+extern void player_show_paired_overlay_effects(void);
+extern void enemy_rising_strike_splash(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void texture_release(int id);
 
@@ -21,16 +21,16 @@ void enemy_rising_strike_process(void)
     g_current_controller->args[0] = g_player_controller->actor->z - 0x100u;
     spawn_effect_from_args(g_current_controller->actor->kind, 0xC, 0x6E, 0x5A, 0x7E, &texture, 0x35EC0);
     g_current_controller->actor->acceleration_y = 0x7851;
-    func_8003DE58();
+    player_show_paired_overlay_effects();
     sfx_play_panned(0xEF, 0, sfx_pan_from_view());
     animation_select_stream(1U, 0xC);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
     for (i = 0; i < 6; i++) {
         if (((!hit) & (i >= 3)) &&
-            func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
+            strike_query(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
             hit = 1;
-            func_8003DEF4();
+            enemy_rising_strike_splash();
             parent->arg1 = (struct Pickup *)1;
             texture_release(texture);
             actor_list_remove(g_current_controller->actor, &active_actors);
@@ -48,9 +48,9 @@ void enemy_rising_strike_process(void)
             g_current_controller->actor->acceleration_y = 0x7851;
             g_current_controller->actor->velocity_y = 0xFFF4B852;
             if (!hit &&
-                func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
+                strike_query(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
                 hit = 1;
-                func_8003DEF4();
+                enemy_rising_strike_splash();
                 parent->arg1 = (struct Pickup *)1;
                 texture_release(texture);
                 actor_list_remove(g_current_controller->actor, &active_actors);

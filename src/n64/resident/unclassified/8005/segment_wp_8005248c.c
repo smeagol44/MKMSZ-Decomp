@@ -6,7 +6,7 @@ extern void reaction_light_hit_airborne(void);
 extern void D_80052D54(void);
 extern void D_80062010(void);
 
-void func_8005248C(void)
+void reaction_light_hit_by_stance(void)
 {
     g_current_controller->hit_streak++;
     sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);

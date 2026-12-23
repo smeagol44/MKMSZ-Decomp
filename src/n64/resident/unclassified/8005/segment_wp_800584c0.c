@@ -4,7 +4,7 @@ extern signed char sfx_pan_from_view(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void animation_play_phase(u16);
 extern void func_80028794(int);
-void func_800584C0(void)
+void reaction_hold_get_up_pose(void)
 {
     func_80053028(0, 0, 1, 0);
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);

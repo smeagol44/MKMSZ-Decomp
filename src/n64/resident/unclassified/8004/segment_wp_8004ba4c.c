@@ -2,7 +2,7 @@
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void controller_exit_current(void);
 extern void sfx_play_panned(int slot, int arg, int value);
-extern void func_80060A3C(void);
+extern void effect_create_mirrored_pair(void);
 extern void model_launch_long_ice_quads(void);
 extern byte field_802C1B88[];
 extern int field_80291C10;
@@ -12,7 +12,7 @@ extern int field_80111DB8;
 extern int field_802E7E08;
 extern int field_802C0FA4;
 
-void func_8004BA4C(void)
+void special_ice_impact(void)
 {
     Controller *c;
     Controller *clone;
@@ -36,7 +36,7 @@ void func_8004BA4C(void)
     field_802C0FA4 = c->args[0];
     c->field680 = a;
     c->field684 = (Controller *)b;
-    controller_clone_alloc(0x100, (Process)func_80060A3C);
+    controller_clone_alloc(0x100, (Process)effect_create_mirrored_pair);
     g_current_controller->stream = stream;
     clone = controller_clone_alloc(0x100, (Process)model_launch_long_ice_quads);
     clone->arg0 = field_80111DB8;

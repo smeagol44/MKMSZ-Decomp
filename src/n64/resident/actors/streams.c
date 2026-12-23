@@ -38,7 +38,7 @@ void animation_step_secondary_at_word(u16 words, short index)
     animation_advance((byte *)g_current_controller->actor);
 }
 
-void func_80031C7C(void)
+void fighter_play_primary_5(void)
 {
     animation_select_stream(ANIMATION_PRIMARY, 5);
     animation_play_phase(2);

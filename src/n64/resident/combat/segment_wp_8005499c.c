@@ -3,7 +3,7 @@ extern void controller_remove_masked(u16 type, u16 mask);
 
 /* Both builds store these four words through incoming s4, with
  * controller-relative offsets. The caller must supply writable storage. */
-void func_8005499C(int first, int second, int third, int fourth)
+void throw_store_pair_words(int first, int second, int third, int fourth)
 {
     register int *incoming __asm__("$20");
     int *slots;

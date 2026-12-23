@@ -30,7 +30,7 @@ extern ParticleEmitter field_800A1458;
 /* A still actor at the launcher's position. It stays until the controller
  * at 802C18F4 is gone. The package actor is not checked. See
  * docs/campaigns/omega/15/omega15-shared.md. */
-void func_80056420(void)
+void effect_hold_still_actor(void)
 {
     Actor *actor;
     byte *base;
@@ -120,7 +120,7 @@ void boss_scripted_uppercut_defeat(void)
     g_current_controller->arg0 = actor->x + (actor->render & 0x10 ? -0xD6C0u : 0xD6C0u);
     g_current_controller->arg1 = (struct Pickup *)actor->y;
     g_current_controller->args[0] = actor->layer + 2;
-    controller_clone_alloc(0x15, func_80056420);
+    controller_clone_alloc(0x15, effect_hold_still_actor);
     controller_wait(300);
     field_800A1458.countdown = 0;
     controller_wait(20);

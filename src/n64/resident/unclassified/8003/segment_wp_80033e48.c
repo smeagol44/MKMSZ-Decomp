@@ -3,7 +3,7 @@ void actor_clear_motion(Actor *a);
 void actor_face_opponent(Actor *actor);
 void fighter_land_directional_jump(void);
 extern Controller *player_find_nearest_opponent(void);
-extern void func_80028C68(void);
+extern void sfx_play_player_2_or_1d(void);
 extern void fighter_show_in_front(void);
 extern signed char sfx_pan_from_view(void);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
@@ -21,7 +21,7 @@ void player_somersault_punch(void)
         if (ABS(c->actor->x - g_player_controller->actor->x) < 0x19000 || (c->trait_flags & 0x200))
             actor_face_opponent(actor);
     }
-    func_80028C68();
+    sfx_play_player_2_or_1d();
     sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     g_current_controller->strike_index = 12;
     g_current_controller->action = 0x201;

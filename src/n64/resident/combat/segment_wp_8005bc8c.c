@@ -1,6 +1,6 @@
 #include "action_calls.h"
 #include "paired_animation.h"
-extern void actor_remove_attachments(void), func_80034658(void), func_80032D28(void);
+extern void actor_remove_attachments(void), actor_apply_normal_palette(void), combo_finish(void);
 
 extern short field_802ECCC8;
 extern short field_800C11B4;
@@ -28,8 +28,8 @@ void throw_prepare_ground_pair(Actor *a)
     c->actor->flags |= 0x100;
     g_current_controller = c;
     actor_face_opponent(c->actor);
-    func_80034658();
-    func_80032D28();
+    actor_apply_normal_palette();
+    combo_finish();
     g_current_controller->actor->flags &= ~0x20;
     actor_remove_attachments();
     g_current_controller->opponent = saved;

@@ -8,7 +8,7 @@ extern byte field_801AE688[];
 extern int D_800A0314;
 extern byte D_800A0300[];
 extern byte D_800A0310[];
-int func_8003C1D0(void)
+int save_pak_is_usable_or_full(void)
 {
     byte state[0x20];
     int file_no;

@@ -20,13 +20,13 @@ void audio_load_all_events(void)
 }
 void pad_initialize_input(void *unused)
 {
-    func_8008ECA0(&field_802E72A8, field_802909D0, 2);
+    message_queue_init(&field_802E72A8, field_802909D0, 2);
     func_8008F450(5, &field_802E72A8, 0);
     pad_probe_once(&field_802E72A8, field_80111EA4, field_800C1150);
     func_8008B770(1);
     field_802909D8 = 0;
 }
-int func_80002540(void)
+int game_main(void)
 {
     field_80112014 = field_802C1C00;
     arena_cold_init();
@@ -36,7 +36,7 @@ int func_80002540(void)
     return 0;
 }
 /* osCreateMesgQueue */
-void func_8008ECA0(Queue *queue, void **buffer, int capacity)
+void message_queue_init(Queue *queue, void **buffer, int capacity)
 {
     queue->readers = &field_800A8FE0;
     queue->writers = &field_800A8FE0;

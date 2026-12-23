@@ -3,7 +3,7 @@ extern void func_80053028(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
-void func_8005854C(void)
+void reaction_double_push(void)
 {
     Actor *actor = g_current_controller->actor;
     sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);

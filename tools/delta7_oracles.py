@@ -426,8 +426,8 @@ PRODUCTION = {
         "functions": ("transform_copy_current", "transform_scale_columns", "transform_split_words",
                       "transform_install_rotation", "transform_multiply_rotation", "transform_set_translation",
                       "transform_rotation_xyz", "transform_rotation_yxz", "matrix_pack_fixed", "matrix_unpack_fixed",
-                      "matrix_identity_f32", "matrix_pack_identity", "scale_single_byte_triple", "func_8005DA5C",
-                      "func_8005DC10", "fill_bytes"),
+                      "matrix_identity_f32", "matrix_pack_identity", "scale_single_byte_triple", "palette_scale_triples_12",
+                      "palette_scale_triples_8", "fill_bytes"),
         "linked_not_counted": ("transform_premultiply_z", "view_project_packed_point"),
     },
 }

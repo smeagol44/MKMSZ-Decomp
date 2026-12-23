@@ -21,8 +21,8 @@ extern void actor_reset_world_state(void);
 extern void dispatch_stage_loader(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
-extern void func_80064AC4(void);
-extern void func_80064AF4(void);
+extern void stage_transition_stub_a(void);
+extern void stage_transition_stub_b(void);
 extern void func_800707CC(int, int, int);
 extern int field_8009A618, field_8009A61C;
 extern void wess_stop_all(void);
@@ -40,8 +40,8 @@ void new_run_process(void)
 
     field_800C11F8 = 0;
     wess_stop_all();
-    func_80064AF4();
-    func_80064AC4();
+    stage_transition_stub_b();
+    stage_transition_stub_a();
     arena_cursor_reset();
     field_802E822C = arena_next_payload_peek();
     new_run_reset_state();

@@ -102,7 +102,7 @@ class RenameGuardTest(unittest.TestCase):
 
     def test_plans_unused_name(self):
         (scope, start, old, new, sha), = self.plan([("global", "80006A84", "sigma_probe_name")])
-        self.assertEqual((old, new, len(sha)), ("func_80006A84", "sigma_probe_name", 64))
+        self.assertEqual((old, new, len(sha)), ("enemy_act_roundhouse", "sigma_probe_name", 64))
 
 
 if __name__ == "__main__":

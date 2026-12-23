@@ -9,7 +9,7 @@ extern int field_802C0CE8;
 
 #define GHOST TARGET_RECORD(Actor, trail[i])
 
-void func_8005A198(void)
+void player_afterimages(void)
 {
     Actor *trail[8];
     int saved[8];

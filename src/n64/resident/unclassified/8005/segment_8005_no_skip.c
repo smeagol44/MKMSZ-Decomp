@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-void func_8005A3DC(Actor *actor)
+void actor_scale_channels(Actor *actor)
 {
     int product0;
     int product2;

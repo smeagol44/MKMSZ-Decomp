@@ -2,7 +2,7 @@
 #include "action_calls.h"
 
 
-void func_80047AD0(void)
+void shinnok_held_effect_4(void)
 {
     int texture;
     Controller *c;

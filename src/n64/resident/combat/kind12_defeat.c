@@ -9,7 +9,7 @@ extern void track_actor_x_window(void);
 extern void emit_kind12_fragments(void);
 extern void wait_for_pickup_handoff(void);
 extern void run_kind12_offset_effect(void);
-extern void func_800556A4(void);
+extern void camera_shake_one_tick(void);
 extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_play_random_sound(int base, unsigned int n, int arg, int value);
@@ -82,10 +82,10 @@ void run_kind12_defeat(void)
     TARGET_AT(int, emitter, 0x688) = -0xA00;
     TARGET_DELAY_SLOT_AT(Controller *, emitter, 0x684) = owner;
 
-    func_800556A4();
+    camera_shake_one_tick();
     animation_select_stream(1U, 5);
     animation_play_phase(10);
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_stop_descriptor(0x144);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();

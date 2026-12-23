@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "scene_trigger.h"
 extern void temple_rearm_trigger_13(void), temple_802EDFBC(void), temple_blend_trigger_action_vertices(void);
-extern void pickup_presentation_spawn(void), func_8002B08C(void), func_8003BA64(void);
+extern void pickup_presentation_spawn(void), input_count_rapid_jumps(void), fighter_show_landing(void);
 extern void player_directional_jump(u16, u16, u32, u32), player_set_horizontal_velocity(byte *, u32);
 extern int player_read_jump_direction(void);
 extern void func_8005EF5C(int, byte *, int, int, int, int), player_directional_jump_tick(void);
@@ -61,7 +61,7 @@ void temple_run_trigger_13_action(void)
                 controller_clone_alloc(0x15, temple_rearm_trigger_13);
                 controller_clone_alloc(0x15, temple_802EDFBC);
                 gameplay_sfx_wrapper(0x2C, 0, sfx_pan_from_view());
-                func_8002B08C();
+                input_count_rapid_jumps();
                 player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
             }
             if (*g_player_controller->input & 0x2000) {
@@ -86,7 +86,7 @@ void temple_run_trigger_13_action(void)
                 actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, -1);
                 player_actor->flags |= 0x10;
                 gameplay_sfx_wrapper(0x35, 0, sfx_pan_from_view());
-                func_8003BA64();
+                fighter_show_landing();
                 g_current_controller->actor = 0;
                 func_8005EF5C(5, field_800B1318, player_actor->x - 0x1E00, player_actor->y, 0, 0x10);
                 g_current_controller->actor = 0;

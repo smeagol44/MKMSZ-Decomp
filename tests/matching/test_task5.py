@@ -139,7 +139,7 @@ class EvidenceTests(unittest.TestCase):
             clear_variant("unsupported source revision")
         queue = next(r for r in entries if r["start"] == "8008ECA0")
         self.assertIn(
-            queue["sha256"] + " global/func_8008ECA0",
+            queue["sha256"] + " global/message_queue_init",
             Path("config/matches.sha256").read_text(),
         )
 

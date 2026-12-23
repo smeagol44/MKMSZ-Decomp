@@ -3,10 +3,10 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
-extern void func_800556A4(void), animation_seek_before_terminator(void), hit_blood_start(void);
+extern void camera_shake_one_tick(void), animation_seek_before_terminator(void), hit_blood_start(void);
 extern int controller_opponent_side(Controller *);
 extern FloorSearchRow *scene_floors;
-void func_800594A8(void)
+void reaction_follow_attacker_x(void)
 {
     Actor *actor = g_current_controller->actor;
     Controller *other = g_current_controller->opponent;
@@ -17,7 +17,7 @@ void func_800594A8(void)
     g_current_controller->args[7] = g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    func_800556A4();
+    camera_shake_one_tick();
     sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
     sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, 0, 0, 0);

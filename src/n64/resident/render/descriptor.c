@@ -83,7 +83,7 @@ void actor_render_descriptor_bind(Actor *a, u32 *entry)
     a->height = b->size.pair.height;
 }
 
-void func_80034658(void)
+void actor_apply_normal_palette(void)
 {
     Actor *a = g_current_controller->actor;
     short i;

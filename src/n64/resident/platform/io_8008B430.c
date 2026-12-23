@@ -26,7 +26,7 @@ int pad_probe_once(Queue *queue, PadByte *present, PadQuery *ports)
     pad_initialized = 1;
     now = func_8008EDC0();
     if (now < func_80098210(field_800A8FC0, 2)) {
-        func_8008ECA0(&delay, &message, 1);
+        message_queue_init(&delay, &message, 1);
         /* Preserve the one-shot timer arguments in call order. The
          * identity barriers keep the zero interval in t0:t1, form the
          * timer address and subtract in v0:v1 before the o32 copy. */
@@ -50,6 +50,6 @@ int pad_probe_once(Queue *queue, PadByte *present, PadQuery *ports)
     pad_unpack_status(present, ports);
     pad_command = 0;
     si_init_access_queue();
-    func_8008ECA0(&field_802E83C0, &field_802C0FFC, 1);
+    message_queue_init(&field_802E83C0, &field_802C0FFC, 1);
     return result;
 }

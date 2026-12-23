@@ -8,11 +8,11 @@ extern int actor_bottom_fixed(Actor *a);
 extern void continue_panel_run(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern signed char sfx_pan_from_view(void);
-extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
+extern void debris_run_piece_f90(void), debris_run_piece_fbc(void), debris_run_piece_f98(void);
 extern byte field_8009F988[];
 extern int field_800C11A0;
 
-void func_8003B150(void)
+void player_death_by_contact(void)
 {
     int sum, half;
     g_current_controller->action = 0x502;
@@ -29,17 +29,17 @@ void func_8003B150(void)
     g_current_controller->arg0 = 0;
     g_current_controller->args[7] = half + (sum >> 2);
     g_current_controller->args[6] = player_actor->x - 0x1400;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     g_current_controller->args[6] = player_actor->x + 0x1400;
-    controller_clone_alloc(0x15, func_8005DF48);
+    controller_clone_alloc(0x15, debris_run_piece_f90);
     g_current_controller->args[7] -= half;
     g_current_controller->args[6] = player_actor->x - 0x1400;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     g_current_controller->args[6] = player_actor->x + 0x1400;
-    controller_clone_alloc(0x15, func_8005E7F4);
+    controller_clone_alloc(0x15, debris_run_piece_f98);
     g_current_controller->args[6] = player_actor->x;
     g_current_controller->args[7] = actor_top_fixed(player_actor);
-    controller_clone_alloc(0x15, func_8005E530);
+    controller_clone_alloc(0x15, debris_run_piece_fbc);
     controller_wait(60);
     continue_panel_run();
 }

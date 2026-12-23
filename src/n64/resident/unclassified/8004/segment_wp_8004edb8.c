@@ -1,16 +1,16 @@
 #include "action_calls.h"
 extern void animation_play_primary(u16, short), func_80053028(int, int, int, int);
-extern void func_800579D4(void);
+extern void sfx_play_hit_39_or_40(void);
 extern void hit_blood_start(void), spawn_knockdown_dust(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int field_8009A8D8;
 
-void func_8004EDB8(void)
+void reaction_moving_model_hit(void)
 {
     Actor *actor = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);
     gameplay_sfx_wrapper(0x14, 0, sfx_pan_from_view());
-    func_800579D4();
+    sfx_play_hit_39_or_40();
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else

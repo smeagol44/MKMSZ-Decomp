@@ -21,7 +21,7 @@ extern int field_802F5AC4[], field_802F5BBC[], field_802F5BF4[];
 extern int field_802F5E40;
 extern void fighter_land_vertical_jump(void);
 extern short g_stage_selector;
-extern void overlay_earth_func_802F1ED8(void), pickup_presentation_spawn(void);
+extern void earth_wait_forever(void), pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
 
 #define SELF g_current_controller
@@ -138,7 +138,7 @@ void earth_player_platform_launch(void)
             /* 802F3598 is the install_action call delay slot. A zero
              * clone result still issues the store before action reset. */
             TARGET_DELAY_SLOT_AT(Actor *, child, 0x6E0) = player;
-            install_action(controller, overlay_earth_func_802F1ED8);
+            install_action(controller, earth_wait_forever);
             for (;;)
                 controller_wait(2);
         }

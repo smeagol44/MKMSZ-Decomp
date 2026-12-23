@@ -19,7 +19,7 @@ extern int field_802C1928;
 extern Actor *field_802C19C8;
 extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
-extern void func_802F059C(void);
+extern void bridge_boss_turn(void);
 extern void bridge_boss_push_player_out(void);
 extern int raw_file_load(int id, void *dst);
 
@@ -69,5 +69,5 @@ void bridge_boss_start(void)
     /* The stock setup clears Z a second time before the clone. */
     field_802C19C8->z = 0;
     controller_clone_alloc(0x18, bridge_boss_push_player_out);
-    RESUME_WITH_TARGET(func_802F059C);
+    RESUME_WITH_TARGET(bridge_boss_turn);
 }

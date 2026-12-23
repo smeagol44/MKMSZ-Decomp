@@ -1,5 +1,5 @@
 #include "action_calls.h"
-extern void func_8005EDD4(void);
+extern void effect_blood_unlimited(void);
 
 void bridge_start_front_effect(void)
 {
@@ -15,6 +15,6 @@ void bridge_start_front_effect(void)
     g_current_controller->arg0 = player_actor->z;
     g_current_controller->arg1 = 0;
     g_current_controller->args[0] = 0;
-    controller_clone_alloc(0x15, func_8005EDD4);
+    controller_clone_alloc(0x15, effect_blood_unlimited);
     controller_exit_current();
 }

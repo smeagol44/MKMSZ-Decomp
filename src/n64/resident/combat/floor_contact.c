@@ -11,7 +11,7 @@ extern void sfx_play_panned(int slot, int arg, int value);
 extern int sqrt_unsigned_via_float(unsigned int);
 extern int stage_id;
 extern int field_802C1884, stage_lower_bound, field_80111E20;
-extern void func_80025E48(void);
+extern void player_catch_floor_end_process(void);
 
 typedef struct { int x, y, z, w; } Vec4;
 
@@ -273,7 +273,7 @@ search:
             a->held_floor = ~index;
             sfx_play_panned(0x13, 0, sfx_pan_from_view());
             g_current_controller = saved;
-            install_action(c, func_80025E48);
+            install_action(c, player_catch_floor_end_process);
             return 1;
         }
         return 0;

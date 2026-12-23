@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void actor_prioritize_current_draw(void);
-extern void func_80034740(void);
-extern void func_80053520(void);
+extern void actor_apply_frozen_palette(void);
+extern void reaction_reset_victim(void);
 extern void sfx_stop_descriptor(int slot);
 extern void reaction_thaw(void);
 extern void shinnok_amulet(void);
@@ -18,9 +18,9 @@ void reaction_freeze(void)
         sfx_stop_descriptor(0x1C9);
     }
     g_current_controller->incoming_action = 0x1A;
-    func_80053520();
+    reaction_reset_victim();
     g_current_controller->combo_hits -= 1;
-    func_80034740();
+    actor_apply_frozen_palette();
     controller = g_current_controller;
     if ((controller->action == 0x610) && (controller->actor->kind != 0x1D)) {
         previous = controller->freeze_count;

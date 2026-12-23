@@ -6,16 +6,16 @@ extern int field_800BF358, field_802C1928, field_802C1AB8;
 extern Actor *field_802C1900;
 
 extern int random_uniform(unsigned int n);
-extern int func_800343E8(void);
+extern int actor_faces_player(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_80067BF4(void);
-extern void func_80067CD0(byte *, int);
+extern void scene_play_poses_backward(void);
+extern void scene_select_pose_stream(byte *, int);
 extern void prison_bridge_boss_low_strike(void), prison_bridge_boss_quick_strike(void), prison_bridge_boss_side_strike(void), prison_bridge_boss_long_strike(void);
 extern void prison_bridge_boss_grab(void), prison_bridge_boss_reach_strike(void), bridge_boss_kind_20_ranged(void), bridge_boss_kind_21_ranged(void);
 
 extern EncounterRegion field_800A4D98[];
-extern void D_8004F468(void), func_8004F7F8(void);
+extern void D_8004F468(void), reaction_animated_trap(void);
 
 /* Phase 2 selects the alternate frame step. The repeated frame check is in stock. */
 void prison_bridge_boss_grab(void)
@@ -25,7 +25,7 @@ void prison_bridge_boss_grab(void)
     short phase = 0;
     u32 *stream, word;
 
-    func_80067CD0((byte *)field_802C1AB8, 11);
+    scene_select_pose_stream((byte *)field_802C1AB8, 11);
     stream = (u32 *)g_current_controller->stream;
     field_802ECD70->frame = 0;
     do {
@@ -56,8 +56,8 @@ void prison_bridge_boss_grab(void)
                         controller_apply_damage(g_player_controller, &damage);
                     }
                     g_player_controller->args[7] = frame;
-                    g_player_controller->saved_entry = func_8004F7F8;
-                    actor_install_reaction((int)func_8004F7F8, g_player_controller);
+                    g_player_controller->saved_entry = reaction_animated_trap;
+                    actor_install_reaction((int)reaction_animated_trap, g_player_controller);
                 }
             }
         }
@@ -92,10 +92,10 @@ void prison_bridge_boss_decide(void)
         }
     }
 
-    if (g_current_controller->action == 0x305 && (u16)func_800343E8() == 0x8000) {
-        func_80067CD0((byte *)field_802C1AB8, 2);
+    if (g_current_controller->action == 0x305 && (u16)actor_faces_player() == 0x8000) {
+        scene_select_pose_stream((byte *)field_802C1AB8, 2);
         field_802ECD70->frame = 6;
-        func_80067BF4();
+        scene_play_poses_backward();
     }
     g_current_controller->action = 0x100;
 

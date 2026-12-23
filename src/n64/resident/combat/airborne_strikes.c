@@ -3,21 +3,21 @@
 
 extern int *field_800AF340[];
 extern u16 field_802ECD88;
-extern u16 func_8002BA04(int, u16);
+extern u16 strike_query(int, u16);
 extern void animation_seek_before_terminator(void), fighter_land_and_exit(void);
 extern int strike_target_is_airborne(void), actor_left_view(Actor *, int);
 extern void actor_set_velocity_toward_opponent(Controller *, byte *, int);
 extern void sfx_play_random_sound(int, u32, int, int), sfx_play_panned(int, int, int);
-extern void texture_release(int), func_80042C78(void);
+extern void texture_release(int), assassin_3_thrown_effect_impact(void);
 
 #define ACTOR (g_current_controller->actor)
 #define ARG(i) (g_current_controller->args[i])
 
-void func_80041094(void)
+void enemy_teleport_dive_contact(void)
 {
     Actor *actor = ACTOR;
 
-    if (func_8002BA04(field_800AF340[actor->kind][0x18], 0) != 0x4000) {
+    if (strike_query(field_800AF340[actor->kind][0x18], 0) != 0x4000) {
         animation_seek_before_terminator();
         animation_advance((byte *)actor);
         if (field_802ECD88) {
@@ -46,7 +46,7 @@ void func_80041094(void)
     }
 }
 
-void func_800427A8(void)
+void assassin_3_leap(void)
 {
     Actor *actor = ACTOR;
     int result = 0x4000;
@@ -68,9 +68,9 @@ void func_800427A8(void)
             if (frame == 7)
                 sfx_play_random_sound(0x17F, 3, 0, sfx_pan_from_view());
             if ((frame == 8) & (result == 0x4000))
-                result = func_8002BA04(field_800AF340[ACTOR->kind][0x12], 0);
+                result = strike_query(field_800AF340[ACTOR->kind][0x12], 0);
             if ((frame == 9) & (result == 0x4000))
-                result = func_8002BA04(field_800AF340[ACTOR->kind][0x10], 0);
+                result = strike_query(field_800AF340[ACTOR->kind][0x10], 0);
         }
         frame++;
     } while (actor->y < g_current_controller->floor_y);
@@ -82,7 +82,7 @@ void func_800427A8(void)
     animation_play_phase(4);
 }
 
-void func_80042DB8(void)
+void assassin_3_thrown_effect_flight(void)
 {
     int result = 0x4000;
     if (ARG(1) == 0x10) {
@@ -99,12 +99,12 @@ void func_80042DB8(void)
         animation_rate_advance();
         controller_wait(1);
         if (result == 0x4000)
-            result = func_8002BA04(field_800AF340[ACTOR->kind][0x11], 0);
+            result = strike_query(field_800AF340[ACTOR->kind][0x11], 0);
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {
         sfx_play_panned(0x1AF, 0, sfx_pan_from_view());
-        RESUME_WITH_TARGET(func_80042C78);
+        RESUME_WITH_TARGET(assassin_3_thrown_effect_impact);
     }
     texture_release(ACTOR->owned_texture);
     actor_list_remove(ACTOR, &active_actors);

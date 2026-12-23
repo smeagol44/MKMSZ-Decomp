@@ -5,7 +5,7 @@ extern void model_launch_green_quads(void);
 extern int field_80111DB8;
 extern int field_802E7E08;
 extern int D_802C0FA4;
-void func_800466C0(void)
+void quan_chi_thrown_effect_impact(void)
 {
     Actor *a;
     Controller *c;

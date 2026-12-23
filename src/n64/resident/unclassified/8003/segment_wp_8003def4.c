@@ -3,7 +3,7 @@ extern int texture_acquire(short, short);
 extern Controller *controller_clone_alloc(int, Process);
 extern void effect_play_at_copied_position(void);
 #define G g_current_controller
-void func_8003DEF4(void)
+void enemy_rising_strike_splash(void)
 {
     u32 saved = G->args[4];
     int id;

@@ -3,11 +3,11 @@
 
 extern byte *field_801AE46C, *field_801114C0, *field_802E7268;
 extern int field_8009A644[];
-extern void func_8005E1FC(void);
+extern void debris_run_piece(void);
 
 /* Keep the two class-0x207 payloads separate. The first store and
  * order differ even if the allocator supplies a zero base. */
-void func_800572C4(Actor *actor)
+void monk_drop_weapon(Actor *actor)
 {
     Controller *child;
     register Controller *owner __asm__("$5");
@@ -22,7 +22,7 @@ void func_800572C4(Actor *actor)
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         floor2 = owner->floor_y + 0xC300U;
         TARGET_AT(byte *, child, 0x684) = field_801AE46C;
@@ -37,7 +37,7 @@ void func_800572C4(Actor *actor)
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y;
-        child = controller_clone_alloc(0x207, func_8005E1FC);
+        child = controller_clone_alloc(0x207, debris_run_piece);
         owner = g_current_controller;
         /* Only this branch uses a different package for the child. */
         base = field_802E7268;

@@ -3,7 +3,7 @@
 #include "restart.h"
 extern int random_spread(int limit);
 extern void pickup_action(void);
-extern void func_80057980(void);
+extern void sfx_play_hit_37_or_38(void);
 
 void earth_init_particle_velocity(ParticleNode *out, ParticleEmitter *spec)
 {
@@ -17,7 +17,7 @@ void earth_rope_hit_reaction(void)
 {
     Actor *companion;
 
-    func_80057980();
+    sfx_play_hit_37_or_38();
     /* The rope must already have its companion. Stock code performs an
      * unconditional write through this pointer after the hit reaction. */
     companion = g_current_controller->companion;

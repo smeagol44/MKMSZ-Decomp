@@ -9,9 +9,9 @@ extern int animation_advance(byte *);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern signed char sfx_pan_from_view(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern int func_8002BA04(int, int);
+extern int strike_query(int, int);
 extern void enemy_idle_for(int);
-void func_80006BA4(void)
+void monk_5_strike_sequence(void)
 {
     Actor *a = g_current_controller->actor;
     int done = 0;
@@ -23,7 +23,7 @@ void func_80006BA4(void)
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
-    if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+    if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
         controller_wait(4);
         animation_play_phase(4);
         controller_wait(0x10);
@@ -32,7 +32,7 @@ void func_80006BA4(void)
         controller_wait(4);
     if (!done) {
         animation_advance((byte *)g_current_controller->actor);
-        if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+        if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
             animation_play_phase(4);
             controller_wait(0x10);
             done = 1;
@@ -40,7 +40,7 @@ void func_80006BA4(void)
             controller_wait(4);
         if (!done) {
             animation_advance((byte *)g_current_controller->actor);
-            if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
+            if ((u16)strike_query(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
                 done = 1;
                 controller_wait(0x10);
             } else

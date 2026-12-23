@@ -1,18 +1,18 @@
 #include "actors.h"
-extern void func_800572C4(Actor *);
+extern void monk_drop_weapon(Actor *);
 extern void func_80053028(int, int, int, int);
-extern void func_80057884(void);
-extern void func_80057A7C(void);
+extern void sfx_play_hit_7_or_8(void);
+extern void sfx_play_hit_5_or_6(void);
 extern void reaction_run_launch(void);
 extern void reaction_airborne_knockdown(void);
 
-void func_80051E3C(void)
+void reaction_sweep_fall_disarmed(void)
 {
-    func_800572C4(g_current_controller->actor);
-    func_80057A7C();
+    monk_drop_weapon(g_current_controller->actor);
+    sfx_play_hit_5_or_6();
     if (g_current_controller != g_player_controller)
     {
-        func_80057884();
+        sfx_play_hit_7_or_8();
     }
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     reaction_run_launch();

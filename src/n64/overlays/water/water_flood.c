@@ -23,7 +23,7 @@ extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern Transform view_matrix;
-extern void camera_shake_single_tick(void), func_8005FEBC(void), func_800513AC(void);
+extern void camera_shake_single_tick(void), effect_water_splash(void), reaction_lie_and_wait(void);
 extern void continue_panel_run(void), water_spawn_splash_burst(void), pickup_presentation_spawn(void);
 extern int field_802F2E90; /* set when the second key is used */
 extern int field_802F2E74; /* 1 once the flood runs, 2 at the way out */
@@ -175,7 +175,7 @@ void water_run_flood(void)
             sfx_play_panned(200, 0, sfx_pan_at_fixed_x(SELF->arg0));
             SELF->args[4] = 21;
         }
-        controller_clone_alloc(0x15, func_8005FEBC);
+        controller_clone_alloc(0x15, effect_water_splash);
         if (i == 50)
             field_802F2E7C = 1;
         controller_wait(2);
@@ -191,7 +191,7 @@ void water_run_flood(void)
     do {
         frame++;
         if (frame == 70)
-            actor_install_reaction((int)func_800513AC, g_player_controller);
+            actor_install_reaction((int)reaction_lie_and_wait, g_player_controller);
         if (frame == 80)
             sfx_play_panned(274, 0, 64);
         if (frame > 90) {

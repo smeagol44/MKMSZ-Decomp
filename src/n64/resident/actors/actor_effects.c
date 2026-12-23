@@ -2,12 +2,12 @@
 #include "effect_spawn.h"
 #include "restart.h"
 
-extern void model_request_floor_and_xy_quads(int, int, int, int, int), func_80048604(void);
+extern void model_request_floor_and_xy_quads(int, int, int, int, int), shinnok_proximity_effect_run(void);
 extern void texture_release(int);
 
 /* The process argument at +680 is a controller here. Capture it before
  * 80047160 replaces the current actor. */
-void func_8003F228(void)
+void enemy_ground_projectile_partner(void)
 {
     int texture, dx, dy;
     Controller *owner = (Controller *)g_current_controller->field680;
@@ -53,7 +53,7 @@ void run_kind12_offset_effect(void)
     controller_exit_current();
 }
 
-void func_80041B70(void)
+void enemy_flicker_effect_process(void)
 {
     int texture;
     Actor *actor = g_current_controller->actor;
@@ -104,7 +104,7 @@ void model_launch_long_ice_quads(void)
     controller_exit_current();
 }
 
-void func_80042BCC(void)
+void assassin_3_thrown_effect_partner(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
@@ -117,7 +117,7 @@ void func_80042BCC(void)
     controller_wait(5000);
 }
 
-void func_80044F8C(void)
+void quan_chi_flying_effect_partner(void)
 {
     int texture;
     Controller *owner = (Controller *)g_current_controller->field680;
@@ -156,7 +156,7 @@ void spawn_projectile_trail(void)
     controller_exit_current();
 }
 
-void func_8004889C(void)
+void shinnok_proximity_effect_begin(void)
 {
     int texture;
     Actor *original = g_current_controller->actor;
@@ -176,5 +176,5 @@ void func_8004889C(void)
     RESET_CHANNEL(2);
     RESET_CHANNEL(3);
 #undef RESET_CHANNEL
-    RESUME_WITH_TARGET(func_80048604);
+    RESUME_WITH_TARGET(shinnok_proximity_effect_run);
 }

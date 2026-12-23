@@ -5,10 +5,10 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
 extern void action_exit(Actor *actor);
 extern void func_80053028(int, int, int, int);
-extern void func_800572C4(Actor *);
-extern void func_80057478(Actor *);
+extern void monk_drop_weapon(Actor *);
+extern void grunt_drop_weapon(Actor *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-void func_8004E728(void)
+void reaction_ice_floor_hold(void)
 {
     Actor *a = g_current_controller->actor;
     short start = g_current_controller->args[6];
@@ -16,8 +16,8 @@ void func_8004E728(void)
     int target = g_current_controller->args[7];
     short flag;
     int d;
-    func_800572C4(a);
-    func_80057478(g_current_controller->actor);
+    monk_drop_weapon(a);
+    grunt_drop_weapon(g_current_controller->actor);
     g_current_controller->args[6] = a->x + ((a->render & 0x10) ? -1 : 1);
     func_80053028(2, 0, 0, 0);
     g_current_controller->action = 0x624;

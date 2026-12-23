@@ -7,7 +7,7 @@ extern u16 field_802C198A[], field_80111C60[];
 u32 input_history_press_ring(u32 **);
 u32 input_history_step_back(u32 *, u32 *);
 
-int func_8002B9D4(void)
+int input_history_peek_previous(void)
 {
     u32 *table;
     u32 index = input_history_press_ring(&table);

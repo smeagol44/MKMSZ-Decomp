@@ -1,10 +1,10 @@
 #include "actors.h"
 #include "restart.h"
-extern int func_8002BA04(int id, int mode);
+extern int strike_query(int id, int mode);
 extern int *field_800AF340[];
 void enemy_restart_if_strike_connects(u16 index, Process entry)
 {
-    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind][index], 1) != 0x4000) {
+    if ((u16)strike_query(field_800AF340[g_current_controller->actor->kind][index], 1) != 0x4000) {
         byte *stack;
         SAVE_ENTRY();
         g_current_controller->saved_entry = entry;

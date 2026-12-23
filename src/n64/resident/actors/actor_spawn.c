@@ -3,10 +3,10 @@
 #include "restart.h"
 
 extern void *fill_bytes_signed_count(void *, int, int);
-extern int random_uniform(int), func_800343E8(void);
+extern int random_uniform(int), actor_faces_player(void);
 extern Actor *fighter_create_from_selector(u16, u16, int, byte *, int);
-extern void fighter_set_start_x(Actor *), animation_start_primary(short), func_80031C10(void);
-extern void func_800039AC(void), fighter_wait_by_rope(void);
+extern void fighter_set_start_x(Actor *), animation_start_primary(short), fighter_turn_in_place(void);
+extern void enemy_enter_with_cameras(void), fighter_wait_by_rope(void);
 extern byte *field_800C25B4;
 extern int field_802C0FF0, field_8009F748[];
 
@@ -17,7 +17,7 @@ extern Controller *field_801AE548;
 extern u16 field_800A5F54[];
 extern int field_8009A644[];
 
-void func_8002F00C(void)
+void wind_god_spawn(void)
 {
     Actor *actor;
     u32 x = g_current_controller->args[6];
@@ -54,13 +54,13 @@ void func_8002F00C(void)
     animation_rate_init(2);
     field_801AE548 = g_current_controller;
     g_current_controller->difficulty_bias = 1;
-    if ((u16)func_800343E8() == 0x4000) func_80031C10();
-    RESUME_WITH_TARGET(func_800039AC);
+    if ((u16)actor_faces_player() == 0x4000) fighter_turn_in_place();
+    RESUME_WITH_TARGET(enemy_enter_with_cameras);
 }
 
 /* The clone sites pass process arguments through the same words later
  * used for actor and stream pointers. Capture them before clearing +638. */
-void func_8002F264(void)
+void fire_god_spawn(void)
 {
     byte *stream = g_current_controller->stream;
     Actor *actor;
@@ -108,15 +108,15 @@ void func_8002F264(void)
     actor_clear_motion(actor);
     animation_rate_init(2);
     if (actor->kind == 7) {
-        RESUME_WITH_TARGET(func_800039AC);
+        RESUME_WITH_TARGET(enemy_enter_with_cameras);
     }
     kind = actor->kind;
     if ((kind == 2) | (kind == 5)) actor->render |= 0x100;
-    if ((u16)func_800343E8() == 0x4000) func_80031C10();
+    if ((u16)actor_faces_player() == 0x4000) fighter_turn_in_place();
     if (g_current_controller->field69C & 0x8000) {
         RESUME_WITH_TARGET(fighter_wait_by_rope);
     }
-    RESUME_WITH_TARGET(func_800039AC);
+    RESUME_WITH_TARGET(enemy_enter_with_cameras);
 }
 
 /* Word offsets are relative to the base in a3. The third argument slot

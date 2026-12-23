@@ -1,26 +1,26 @@
 #include "action_calls.h"
 extern Process field_800A132C[];
 /* Register view. The maintained callee consumes just the first word. */
-extern void func_80054650(int, int, int);
+extern void actor_push_from_opponent(int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void func_80053028(int, int, int, int);
 extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void call_800328FC_live_a0(void);
 extern byte field_802C1B64;
 
-void func_80052CF4(void)
+void reaction_run_block_hook(void)
 {
     field_800A132C[g_current_controller->args[6]]();
 }
 
-void func_80052E40(void)
+void reaction_push_attacker_velocity(void)
 {
-    func_80054650(0x30000, 0x30000, 0);
+    actor_push_from_opponent(0x30000, 0x30000, 0);
 }
 
-void func_80057FE8(void) {}
+void reaction_return_at_once(void) {}
 
-void func_80058F9C(void)
+void reaction_held_push(void)
 {
     int ticks;
 
@@ -43,7 +43,7 @@ void func_80058F9C(void)
     call_800328FC_live_a0();
 }
 
-void func_8005DEF4(void)
+void debris_tick_airborne(void)
 {
     Actor *actor;
     int remaining;

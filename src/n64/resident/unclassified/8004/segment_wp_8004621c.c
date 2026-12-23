@@ -2,7 +2,7 @@
 #include "action_calls.h"
 extern void texture_release(int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
-void func_8004621C(void)
+void enemy_pulse_outward_process(void)
 {
     int texture;
     Controller *c;

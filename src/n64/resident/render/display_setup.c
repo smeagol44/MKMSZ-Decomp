@@ -45,7 +45,7 @@ void display_setup_tasks(void)
     D_802ECCC0 = -1;
 
     pad_initialize_input(field_801AE688);
-    func_8008ECA0((Queue *)field_802C1970, field_801AE4C8, 32);
+    message_queue_init((Queue *)field_802C1970, field_801AE4C8, 32);
     func_8008F450(DISPLAY_EVENT_PRE_NMI, (Queue *)field_802C1970, (void *)DISPLAY_MSG_PRE_NMI);
     func_8008F450(DISPLAY_EVENT_SP, (Queue *)field_802C1970, (void *)DISPLAY_MSG_SP_DONE);
     func_8008F450(DISPLAY_EVENT_DP, (Queue *)field_802C1970, (void *)DISPLAY_MSG_DP_SYNC);
@@ -56,7 +56,7 @@ void display_setup_tasks(void)
     if (D_80000300 == 0) {
         func_8008ECD0(&field_800B7200, 8, display_timer_thread, 0, initial_frame_8 + sizeof(initial_frame_8), 85);
         func_8008F660(&field_800B7200);
-        func_8008ECA0((Queue *)field_801AE420, field_80112018, 2);
+        message_queue_init((Queue *)field_801AE420, field_80112018, 2);
         func_8008F5C0(field_802C19A0, 0, func_80098210(field_800A8FC0 * 16666, 1000000),
                       (Queue *)field_801AE420, 0);
     }

@@ -7,11 +7,11 @@ extern void actor_face_opponent(Actor *actor);
 extern void fighter_land_vertical_jump(void);
 extern void actor_run_airborne_motion(Actor *, int, int, int, int, int);
 extern void action_exit(Actor *actor);
-extern void func_80054994(void);
+extern void fighter_get_up_stub(void);
 
 /* Both ports compare the signed low half of incoming v1 with 160.
  * Keep the actor load before the shift into v0. */
-void func_80054A08(void)
+void throw_airborne_pair_partner(void)
 {
     Actor *a = g_current_controller->actor;
     register int incoming __asm__("$3");
@@ -34,7 +34,7 @@ void func_80054A08(void)
     fighter_place_on_floor();
     g_current_controller->floor_y = *(short *)&a->y;
     g_current_controller->actor->flags &= ~0x100;
-    func_80054994();
+    fighter_get_up_stub();
     fighter_land_vertical_jump();
     action_exit(a);
 }

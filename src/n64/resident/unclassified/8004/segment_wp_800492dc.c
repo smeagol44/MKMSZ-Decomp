@@ -4,7 +4,7 @@ extern void sfx_play_random_sound(int, int, int, int);
 extern void actor_set_velocity_toward_opponent(Controller *, Actor *, int);
 extern int strike_test_contact_by_index(Actor *, int);
 
-void func_800492DC(void)
+void assassin_2_dash(void)
 {
     Actor *a = g_current_controller->actor;
     int r = 0x4000;

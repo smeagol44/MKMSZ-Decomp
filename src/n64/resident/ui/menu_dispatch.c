@@ -8,7 +8,7 @@ extern void menu_cursor_process(void);
 extern int title_menu_choose_start(Controller *), save_prepare_slot(Controller *), save_erase_menu(Controller *);
 extern int save_write_slot(Controller *);
 extern void save_show_password(Controller *);
-extern void wess_stop_all(void), func_80064AF4(void), func_80064AC4(void);
+extern void wess_stop_all(void), stage_transition_stub_b(void), stage_transition_stub_a(void);
 
 void title_menu_run(void)
 {
@@ -35,8 +35,8 @@ void title_menu_run(void)
             controller_remove_masked(0, 0);
             palette_cache_reset();
             wess_stop_all();
-            func_80064AF4();
-            func_80064AC4();
+            stage_transition_stub_b();
+            stage_transition_stub_a();
             return;
         case 4:
             save_show_password(menu);

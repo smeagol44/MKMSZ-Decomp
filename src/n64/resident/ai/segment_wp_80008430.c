@@ -2,7 +2,7 @@
 extern void actor_clear_motion(Actor *a);
 extern void fighter_loop_idle(void);
 extern int animation_advance(Actor *a);
-void func_80008430(void)
+void enemy_resume_idle(void)
 {
     actor_clear_motion(g_current_controller->actor);
     g_current_controller->args[3] = (u32)g_current_controller->stream;

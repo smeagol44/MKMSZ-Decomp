@@ -1,5 +1,5 @@
 #include "actors.h"
-int func_80034C2C(int x, int *r)
+int trigger_test_x(int x, int *r)
 {
     int h;
     x >>= 8;

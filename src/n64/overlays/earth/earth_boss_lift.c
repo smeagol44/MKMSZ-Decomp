@@ -59,7 +59,7 @@ extern int field_80111E0C;
     view_scale = 0x200; \
 }
 
-void func_802EF3F0(void)
+void earth_boss_lift_cycle(void)
 {
     Controller *child;
     /* GCC 2.7.2 schedules the three window invariants across slot setup. */

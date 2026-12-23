@@ -6,7 +6,7 @@ extern Trigger *scene_trigger;
 extern int scene_trigger_count, field_8009FBF0, D_800BF2E0, D_801AE43C, field_800C11FC;
 extern u16 field_800C2406;
 extern short field_802F18F8; /* only ever cleared in Fire */
-extern void func_80035D34(int), fire_trigger_stub(void);
+extern void stage_begin_scene_change(int), fire_trigger_stub(void);
 extern void fire_dispatch_trigger_event(Trigger *), fire_apply_window_trigger(Trigger *);
 
 void fire_scan_scene_triggers(void)
@@ -21,7 +21,7 @@ void fire_scan_scene_triggers(void)
     for (;;) {
         controller_wait(2);
         if (player_actor && player_actor->y > stage_lower_bound + 0x40000)
-            func_80035D34(5);
+            stage_begin_scene_change(5);
         trigger_window.min_x = D_800BF2E0;
         trigger_window.max_x = D_801AE43C;
         trigger_window.min_y = field_800C11FC;

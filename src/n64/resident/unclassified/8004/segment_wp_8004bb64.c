@@ -8,7 +8,7 @@ extern int mirror_frame_ticks;
 extern int field_800A1604;
 extern byte *field_80291C10;
 extern byte field_802C1B88[];
-extern void func_80060A3C(void);
+extern void effect_create_mirrored_pair(void);
 extern void model_launch_long_ice_quads(void);
 
 typedef struct {
@@ -55,7 +55,7 @@ void special_ice_impact_process(void)
     ((ControllerWords680 *)g_current_controller)->field680 = field_80111DB8;
     ((ControllerWords680 *)g_current_controller)->field688 = 0xF0;
     field_802C0FA4 = z;
-    controller_clone_alloc(0x100, func_80060A3C);
+    controller_clone_alloc(0x100, effect_create_mirrored_pair);
     g_current_controller->stream = saved_stream;
     c = controller_clone_alloc(0x100, model_launch_long_ice_quads);
     c->arg0 = field_80111DB8;

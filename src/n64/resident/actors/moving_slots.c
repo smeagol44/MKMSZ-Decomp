@@ -1,7 +1,7 @@
 #include "action_calls.h"
 #include "moving_record.h"
 
-extern void func_8002F264(void);
+extern void fire_god_spawn(void);
 extern int D_801AE450, D_802ECD7C;
 
 /* The child inherits a texture number in the actor word, plus position and
@@ -14,7 +14,7 @@ static __inline__ void request_slot(u32 index, int i, byte *stream)
     g_current_controller->stream = stream;
     g_current_controller->arg1 = 0;
     g_current_controller->arg0 = 0;
-    controller_clone_alloc((u16)(i + 2), func_8002F264);
+    controller_clone_alloc((u16)(i + 2), fire_god_spawn);
     controller_wait(60);
 }
 

@@ -2,7 +2,7 @@
 extern void controller_wait(int ticks);
 extern Controller *controller_find_masked(u16 type, u16 mask);
 extern Controller *controller_clone_alloc(int type, Process entry);
-extern void func_80071B20(void);
+extern void enemy_spawn(void);
 extern int D_801AE450;
 extern int D_800A1684;
 extern int D_800A1680;
@@ -33,7 +33,7 @@ void auxiliary_spawn_process(void)
     c->actor = (Actor *)0x22;
     c->stream = 0;
     D_800A1680 = t;
-    controller_clone_alloc(3, func_80071B20);
+    controller_clone_alloc(3, enemy_spawn);
     controller_wait(60);
     return;
     }

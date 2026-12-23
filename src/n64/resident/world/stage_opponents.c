@@ -28,7 +28,7 @@ extern byte *field_802E6E50;
 extern short field_802E8298;
 extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
-extern void func_8006F588(void);
+extern void earth_boss_turn(void);
 extern void prison_bridge_boss_push_player_out(void);
 extern int raw_file_load(int id, void *dst);
 extern int field_800EEB84;
@@ -88,10 +88,10 @@ void bridge_boss_start_of_kind(void)
     field_800C11BE = 0;
     field_802E8298 = 0;
     field_801AE548 = field_800C11DC;
-    RESUME_WITH_TARGET(func_8006F588);
+    RESUME_WITH_TARGET(earth_boss_turn);
 }
 
-extern void func_80067CD0(byte *, int);
+extern void scene_select_pose_stream(byte *, int);
 extern int field_802C0FF0;
 
 static __inline__ int frame_count(u32 *stream)
@@ -128,7 +128,7 @@ void prison_show_capturing_boss(void)
     for (i = 0; i < 15; ++i)
         field_802ECD70[i].flags = field_802C0FF0 + 1U;
     field_802ECD70->frame = 0;
-    func_80067CD0((byte *)field_802C1AB8, 1);
+    scene_select_pose_stream((byte *)field_802C1AB8, 1);
     stream = (u32 *)g_current_controller->stream;
     encounter_pose_step_forward();
     while (player_actor->x < 0x419CE0)
@@ -144,7 +144,7 @@ void prison_show_capturing_boss(void)
     } while (frame < frame_count(stream) - 1);
     field_802ECD70->frame = 0;
     g_current_controller->action = 0x303;
-    func_80067CD0((byte *)field_802C1AB8, 0);
+    scene_select_pose_stream((byte *)field_802C1AB8, 0);
     for (;;) {
         encounter_pose_step_forward();
         controller_wait(4);

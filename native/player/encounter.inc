@@ -104,7 +104,7 @@ static void reaction(void)
     Fighter *f = &arena.side[side_of(c)];
     Actor *a = c->actor;
     c->on_tick = NULL;
-    func_80053674();
+    reaction_begin_facing_opponent();
     if (f->blocked) {
         ++c->hit_streak;
         c->combo_hits = 0;
@@ -138,7 +138,7 @@ static void reaction(void)
         fighter_fall_to_floor(a);
     }
     f->reacting = false;
-    func_80032D28();
+    combo_finish();
     c->request = 1;
     pickup_action();
 }
@@ -165,7 +165,7 @@ static void spar(void)
     Actor *a = c->actor;
     for (;;) {
         actor_clear_motion(a);
-        func_80032D28();
+        combo_finish();
         enemy_turn_to_player();
         c->action = 0x303;
         animation_select_stream(0, 0);

@@ -14,7 +14,7 @@ typedef struct TriggerRecord {
 typedef char check_trigger_record[sizeof(TriggerRecord) == 0x2C ? 1 : -1];
 
 extern void controller_exit_current(void);
-extern void func_80049D14(u16 mode, Process entry);
-extern int func_8004A888(u16 who, u16 mask, u16 *seq);
-extern u16 func_8004AA28(u16 *timestamp, Actor *unused);
+extern void input_run_combo_entry(u16 mode, Process entry);
+extern int combo_match_side_input(u16 who, u16 mask, u16 *seq);
+extern u16 combat_frames_since(u16 *timestamp, Actor *unused);
 #endif

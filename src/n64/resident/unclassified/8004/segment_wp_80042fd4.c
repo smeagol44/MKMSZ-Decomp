@@ -1,11 +1,11 @@
 #include "action_calls.h"
-extern void func_80042BCC(void), func_80042C78(void), func_80042DB8(void);
-extern int func_8002BA04(int, int);
+extern void assassin_3_thrown_effect_partner(void), assassin_3_thrown_effect_impact(void), assassin_3_thrown_effect_flight(void);
+extern int strike_query(int, int);
 extern void actor_step_with_partner(int, int);
 extern void sfx_play_random_kind_sound(int, int, int, signed char, u16);
 extern byte *field_800AF340[];
 
-void func_80042FD4(void)
+void assassin_3_throw_effect(void)
 {
     Actor *a = g_current_controller->actor;
     Controller *c;
@@ -18,7 +18,7 @@ void func_80042FD4(void)
     animation_advance((byte *)a);
     controller_wait(3);
     animation_advance((byte *)a);
-    c = controller_clone_alloc(0x800, func_80042BCC);
+    c = controller_clone_alloc(0x800, assassin_3_thrown_effect_partner);
     c->field680 = (u32)g_current_controller;
     controller_wait(3);
     actor_step_with_partner(0, 0);
@@ -26,19 +26,19 @@ void func_80042FD4(void)
     for (i = 0; i < 4; i++) {
         actor_step_with_partner(0, 0);
         controller_wait(1);
-        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x58), 0) & 0xFFFF) == 0x8000)
+        if ((strike_query(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x58), 0) & 0xFFFF) == 0x8000)
             goto hit;
         controller_wait(3);
     }
     partner = g_current_controller->attachment;
     g_current_controller->attachment = 0;
-    install_action(partner->owner, func_80042DB8);
+    install_action(partner->owner, assassin_3_thrown_effect_flight);
     goto end;
 hit:
     partner = g_current_controller->attachment;
     partner->y += 0x3700;
     g_current_controller->attachment = 0;
-    install_action(partner->owner, func_80042C78);
+    install_action(partner->owner, assassin_3_thrown_effect_impact);
 end:
     controller_wait(40);
     animation_select_second_phase(0x41);

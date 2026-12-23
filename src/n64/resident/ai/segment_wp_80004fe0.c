@@ -2,7 +2,7 @@
 #include "restart.h"
 extern short field_802E7DE8, difficulty;
 extern void controller_wait(int), enemy_end_action(void);
-extern void func_80004E9C(void), enemy_pursue_and_choose(void);
+extern void enemy_act_pursue_with_jump(void), enemy_pursue_and_choose(void);
 
 #define RESUME_FROM(c, target)                                                                \
     {                                                                                         \
@@ -25,7 +25,7 @@ void enemy_pursue(void)
     }
     c = g_current_controller;
     if (difficulty + c->difficulty_bias < 4 && !(c->trait_flags & 0x10))
-        RESUME_FROM(c, func_80004E9C)
+        RESUME_FROM(c, enemy_act_pursue_with_jump)
     else
         RESUME_FROM(c, enemy_pursue_and_choose)
 }

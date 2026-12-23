@@ -1,10 +1,10 @@
 #include "action_calls.h"
 extern int controller_opponent_side(Controller *);
-extern void func_8005FB60(void);
+extern void effect_fall_mirrored_pair(void);
 extern void controller_remove_masked(u16 type, u16 mask);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 
-void func_800443B0(void)
+void reaction_thrown_into_background(void)
 {
     int i, flag;
     sfx_play_kind_sound(12, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
@@ -13,7 +13,7 @@ void func_800443B0(void)
     g_current_controller->args[6] = g_current_controller->actor->x;
     g_current_controller->args[7] = g_current_controller->actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
-    controller_clone_alloc(0x15, func_8005FB60);
+    controller_clone_alloc(0x15, effect_fall_mirrored_pair);
     g_current_controller->airborne_ticks = 1;
     g_current_controller->action = 0x504;
     g_current_controller->control_flags |= 4;

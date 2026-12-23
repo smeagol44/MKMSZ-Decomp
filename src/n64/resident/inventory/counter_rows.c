@@ -18,7 +18,7 @@ extern byte field_800AD77C[], field_800AD784[], field_800B1E68[];
     } \
 }
 
-void func_80062908(void)
+void hud_show_combo_counters(void)
 {
     int skip1 = 0, skip2 = 0;
     int x1 = -80, x2 = -97;

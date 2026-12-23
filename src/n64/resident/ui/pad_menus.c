@@ -27,7 +27,7 @@ extern byte field_800AE9B8[], field_800AEA84[], field_800AEB34[], field_800AEB44
 extern byte field_800AEB54[], field_800AEB60[], field_800AEB68[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
-extern void func_800762BC(void);
+extern void audio_settings_sent_stub(void);
 extern void wess_queue_sfx_level(signed char), wess_queue_music_level(signed char), wess_set_pan_mode(signed char);
 extern void menu_draw_level_bar(int, int, int, int);
 extern void button_map_to_rows(short *);
@@ -75,9 +75,9 @@ extern void pad_read_note_states(byte *, byte *, byte **, int *);
 extern int note_step_selection(int, int, byte **);
 extern void note_draw_list(byte *, byte **, int, short *, short *, short *);
 extern void save_load_slot(int);
-extern int func_8003C1D0(void), pad_check_card_flag_clear(void);
+extern int save_pak_is_usable_or_full(void), pad_check_card_flag_clear(void);
 extern int save_show_status(int, Controller *);
-extern void dispatch_stage_loader(void), func_80064AC4(void), func_80064AF4(void);
+extern void dispatch_stage_loader(void), stage_transition_stub_a(void), stage_transition_stub_b(void);
 extern void options_menu_run(Controller *);
 extern void menu_cursor_process(void);
 extern void controller_remove_masked(u16, u16);
@@ -306,7 +306,7 @@ void options_sound_page(Controller *self)
         wess_queue_music_level(field_800A5FA6 * 127 / 100);
         wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
         wess_set_pan_mode(field_800A5FAF);
-        func_800762BC();
+        audio_settings_sent_stub();
         if (PRESSED(0x4000)) {
             if (sel < 3) {
                 gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -692,8 +692,8 @@ void save_load_slot(int slot)
     field_801AE45C = field_800B9BE0.fields.records[slot].continues;
     controller_remove_masked(0, 0);
     wess_stop_all();
-    func_80064AF4();
-    func_80064AC4();
+    stage_transition_stub_b();
+    stage_transition_stub_a();
     field_802E72C8 = 0;
     field_800C11B2 = 0;
     model_grid_gate = 0;
@@ -770,7 +770,7 @@ void title_menu_process(void)
     prev = -1;
     wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
     wess_set_pan_mode(field_800A5FAF);
-    func_800762BC();
+    audio_settings_sent_stub();
     for (;;) {
         if (PRESSED(0x4000)) {
             if (sel < 1) {
@@ -807,7 +807,7 @@ void title_menu_process(void)
                 stage_id = 0;
                 prev = PAD;
                 pad_probe_accessory();
-                if (func_8003C1D0() != 0) {
+                if (save_pak_is_usable_or_full() != 0) {
                     for (;;) {
                         if (PRESSED(2) || PRESSED(0x800)) {
                             break;
@@ -854,8 +854,8 @@ void title_menu_process(void)
         }
         if (timer-- < 0) {
             wess_stop_all();
-            func_80064AF4();
-            func_80064AC4();
+            stage_transition_stub_b();
+            stage_transition_stub_a();
             controller_remove_masked(0, 0);
             controller_remove(c);
             if (field_800A6D32++ & 1) {

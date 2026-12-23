@@ -8,7 +8,7 @@ extern int D_80290998, D_802C0D58, field_801AE6F0, field_802C1884;
 extern short D_802ECD80;
 extern signed char field_801AE580[], field_800C2458[];
 extern ContactFloor *scene_floors;
-extern void func_80025230(void);
+extern void fighter_fall_process(void);
 int actor_resolve_block_contact(Block *, Actor *, Controller *);
 extern int actor_check_rope_contact(MovingRecord *, Actor *, int, Controller *);
 
@@ -46,7 +46,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
         if (!found && c->rope_attached) {
             c->rope_attached = 0;
             if (!WORD_AT(actor, 0xF4))
-                install_action(c, func_80025230);
+                install_action(c, fighter_fall_process);
             c->floor_y = 0x7FBC00;
             return;
         }
@@ -78,7 +78,7 @@ void actor_update_stage_contacts(Actor *actor, int arg1, int arg2)
             if (!found && !WORD_AT(c, 0x6B0)) {
                 c->floor_y = 0x7FBC00;
                 if (!WORD_AT(actor, 0xF4))
-                    install_action(c, func_80025230);
+                    install_action(c, fighter_fall_process);
             }
         }
     }

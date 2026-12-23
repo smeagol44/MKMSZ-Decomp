@@ -30,7 +30,7 @@ extern void stage_start_fire(void);
 extern void stage_start_fire_god_room(void);
 extern void stage_start_bridge(void);
 extern void demo_playback_process(void);
-extern void func_80017F78(int, int, int);
+extern void stage_color_stub(int, int, int);
 extern void palette_cache_reset(void);
 extern int stage_id;
 extern void debug_start_character_menu(void);
@@ -43,7 +43,7 @@ extern int pickup_y_min;
 
 void dispatch_stage_loader(void)
 {
-    func_80017F78(0, 255, 0);
+    stage_color_stub(0, 255, 0);
     field_80112014 = field_802C1C00;
     controller_remove_masked(0U, 0U);
     field_8009A91C = 1;
@@ -74,7 +74,7 @@ void dispatch_stage_loader(void)
     if (field_8009AFF6 != 0) {
         controller_clone_alloc(0x15, demo_playback_process);
     }
-    func_80017F78(0, 0, 255);
+    stage_color_stub(0, 0, 255);
     if (stage_id < 0) {
         stage_id = -stage_id;
     }
@@ -94,6 +94,6 @@ void dispatch_stage_loader(void)
         break;
     case 7: controller_clone_alloc(0x15, stage_start_fire_god_room); break;
     }
-    func_80017F78(255, 0, 255);
+    stage_color_stub(255, 0, 255);
     controller_exit_current();
 }

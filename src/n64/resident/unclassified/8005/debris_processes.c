@@ -11,9 +11,9 @@ extern int texture_acquire(short, short);
 extern void texture_release(int);
 extern byte field_800B1AA8[];
 extern byte *field_80291C10;
-extern void func_8005DEF4(void);
+extern void debris_tick_airborne(void);
 
-void func_8005DF48(void)
+void debris_run_piece_f90(void)
 {
     int palette = palette_acquire(field_800B1AA8, 0x100, 0);
     int texture;
@@ -46,7 +46,7 @@ void func_8005DF48(void)
         actor_list_insert(g_current_controller->actor, &active_actors);
         for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->args[4] = (u32)func_8005DEF4;
+        g_current_controller->args[4] = (u32)debris_tick_airborne;
         dy = -0x40000 - random_uniform(0x80000);
         g_current_controller->actor->velocity_x = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
@@ -67,7 +67,7 @@ extern void sfx_play_panned(int, int, int);
 /* The package actor is not checked, so it is a guest record. */
 #define OWN TARGET_RECORD(Actor, C->actor)
 
-void func_8005E1FC(void)
+void debris_run_piece(void)
 {
     int rise;
     register int incoming __asm__("$22");
@@ -100,7 +100,7 @@ void func_8005E1FC(void)
     C->stream = base + selector;
     actor_list_insert(C->actor, &active_actors);
     animation_advance((byte *)C->actor);
-    C->args[4] = (u32)func_8005DEF4;
+    C->args[4] = (u32)debris_tick_airborne;
     C->field69C = 0xF0;
     if (mode == 0) {
         int limit;
@@ -134,7 +134,7 @@ void func_8005E1FC(void)
 extern int random_permille(int);
 extern byte field_800B1704[];
 
-void func_8005E530(void)
+void debris_run_piece_fbc(void)
 {
     int palette = palette_acquire(field_800B1704, 0x100, 0);
     int texture;
@@ -162,7 +162,7 @@ void func_8005E530(void)
         g_current_controller->stream = field_80291C10 - -*(int *)(base + 0xFBC);
         actor_list_insert(g_current_controller->actor, &active_actors);
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->args[4] = (u32)func_8005DEF4;
+        g_current_controller->args[4] = (u32)debris_tick_airborne;
         dy = -0x30000 - random_uniform(0x70000);
         dx = random_uniform(0x40000) + 0x10000;
         if (random_permille(500) == 0x8000) dx = -dx;
@@ -177,7 +177,7 @@ void func_8005E530(void)
     controller_exit_current();
 }
 
-void func_8005E7F4(void)
+void debris_run_piece_f98(void)
 {
     int palette = palette_acquire(field_800B1AA8, 0x100, 0);
     int texture;
@@ -211,7 +211,7 @@ void func_8005E7F4(void)
         actor_list_insert(g_current_controller->actor, &active_actors);
         for (i = random_uniform(10); i < 11; i++)
             animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->args[4] = (u32)func_8005DEF4;
+        g_current_controller->args[4] = (u32)debris_tick_airborne;
         dy = -0x30000 - random_uniform(0x80000);
         g_current_controller->actor->velocity_x = dx + g_current_controller->arg0;
         actor_run_airborne_motion(g_current_controller->actor, 13, dy, 0x8000, 2, -1);
