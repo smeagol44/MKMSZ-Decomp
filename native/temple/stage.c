@@ -23,6 +23,7 @@ static Word transfer(Stage *s, Word id, Word destination)
         Word bytes = f->packed ? big32(s->rom + f->start) : length;
         if (destination) {
             uint8_t *target = span(s, destination, bytes);
+            s->file_address[id] = destination;
             if (f->packed)
                 temple_unpack(s->rom, f->start, length, target);
             else
@@ -112,6 +113,7 @@ static void sample(Stage *s)
     snp->gates = (int)half_at(s, 0x802c1140);
     snp->finish = (int)half_at(s, 0x800c11b2);
     snp->lives = (Signed)word_at(s, 0x8010bcfc);
+    snp->xp = (Signed)word_at(s, 0x8011200c);
     snp->stage = (Signed)word_at(s, 0x8009a910);
     Word c = word_at(s, 0x802c1ac0), a = word_at(s, 0x802e73dc);
     snp->player = (FighterState){0};

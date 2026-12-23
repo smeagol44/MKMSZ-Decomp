@@ -34,16 +34,12 @@ void media_close(FighterMedia *m)
     memset(m, 0, sizeof(*m));
 }
 
-static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *file,
-                      u32 size, u32 offset, int models)
+bool media_images(FighterMedia *m, const byte *file, u32 size, u32 offset)
 {
     m->size = size;
     m->model_offset = offset;
     const byte *raw = file + offset;
-    u32 palette = be32(resident(rom, 0x800b13d0 + 4*kind, 4));
-    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*kind, 4)), 64);
-    if (!strikes || palette > size - 132 || be32(file + palette) != 64 ||
-        be16(raw) != 2 || be16(raw + 2) != models) return false;
+    if (be16(raw)!=2 || !be16(raw+2) || 4+sizeof(Model)*be16(raw+2)>size-offset) return false;
     m->words = malloc(size);
     m->models = malloc(size - offset);
     if (!m->words || !m->models) {
@@ -51,6 +47,35 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
         return false;
     }
     for (u32 i = 0; i < size/4; i++) m->words[i] = be32(file + i*4);
+    Table *t = m->models;
+    t->rows = be16(raw);
+    t->count = be16(raw+2);
+    for (int i = 0; i < t->count; i++) {
+        Model *v = &t->models[i];
+        const byte *p = raw + 4 + i*sizeof(Model);
+        v->pattern = (int)be32(p);
+        v->depth = be16(p+4);
+        for (int j = 0; j < 13; j++) {
+            v->pattern_widths[j] = be16(p+6+j*2);
+            v->pattern_base[j] = (int)be32(p+40+j*4);
+        }
+        for (int j = 0; j < 3; j++) {
+            v->run_widths[j] = be16(p+32+j*2);
+            v->run_base[j] = (int)be32(p+92+j*4);
+        }
+    }
+    size_t header = 4 + sizeof(Model)*t->count;
+    memcpy((byte *)t + header, raw + header, size - offset - header);
+    return true;
+}
+
+static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *file,
+                      u32 size, u32 offset, int models)
+{
+    u32 palette = be32(resident(rom, 0x800b13d0 + 4*kind, 4));
+    const byte *strikes = resident(rom, be32(resident(rom, 0x800af340 + 4*kind, 4)), 64);
+    if (!strikes || palette > size - 132 || be32(file + palette) != 64 ||
+        be16(file+offset+2) != models || !media_images(m,file,size,offset)) return false;
     /* File 88 has varying control bits. Use a host color key for that
      * bank only, preserving the player bank's original alpha path. */
     for (int i = 0; i < 64; i++) {
@@ -85,25 +110,6 @@ static bool load_bank(FighterMedia *m, const byte *rom, int kind, const byte *fi
         };
     }
 
-    Table *t = m->models;
-    t->rows = be16(raw);
-    t->count = be16(raw+2);
-    for (int i = 0; i < t->count; i++) {
-        Model *v = &t->models[i];
-        const byte *p = raw + 4 + i*sizeof(Model);
-        v->pattern = (int)be32(p);
-        v->depth = be16(p+4);
-        for (int j = 0; j < 13; j++) {
-            v->pattern_widths[j] = be16(p+6+j*2);
-            v->pattern_base[j] = (int)be32(p+40+j*4);
-        }
-        for (int j = 0; j < 3; j++) {
-            v->run_widths[j] = be16(p+32+j*2);
-            v->run_base[j] = (int)be32(p+92+j*4);
-        }
-    }
-    size_t header = 4 + sizeof(Model)*t->count;
-    memcpy((byte *)t + header, raw + header, size - offset - header);
     m->standing_height = (int)be32(resident(rom, 0x8009f748 + 4*kind, 4));
     return true;
 }

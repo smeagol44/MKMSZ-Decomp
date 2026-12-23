@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(Aurora VERSION 0.3.0 LANGUAGES C)
+project(Aurora VERSION 0.4.0 LANGUAGES C)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -104,8 +104,8 @@ if(BUILD_TESTING)
   set_tests_properties(encounter PROPERTIES TIMEOUT 15)
 endif()
 
-add_executable(aurora app/main.c app/stacks.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
-target_link_libraries(aurora PRIVATE platform developer_ui recovered)
+add_executable(aurora app/main.c app/play.c app/stacks.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
+target_link_libraries(aurora PRIVATE platform developer_ui recovered stage)
 aurora_warnings(aurora)
 copy_sdl(aurora)
 

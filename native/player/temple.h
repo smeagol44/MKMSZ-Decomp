@@ -21,6 +21,9 @@ typedef struct {
     int camera_x;
 } TempleView;
 
+enum { SCENE_OBJECTS = 331 };
+typedef struct { int16_t matrix[9]; int x,y,z; bool visible; } ScenePose;
+const TempleView *temple_camera(struct Temple *scene, int x, int y, int z, const ScenePose *pose);
 const TempleView *temple_view(struct Temple *scene, int player_x);
 void temple_unpack(const uint8_t *rom, uint32_t start, uint32_t length, uint8_t *target);
 void temple_report(Visit visitor, void *context);

@@ -10,6 +10,7 @@ typedef struct {
 typedef struct {
     unsigned step, retraces;
     int selector, lock, gates, finish, lives, stage;
+    int xp;
     FighterState player, enemies[MAX_ENEMIES];
     int enemy_count, columns[4];
 } StageState;

@@ -17,7 +17,7 @@ void sim_init(Simulation *s)
 bool sim_input(Simulation *s, Input event)
 {
     if (s->count == QUEUE_SIZE || (unsigned)event.source >= SOURCES ||
-        event.action > LOW_KICK || (event.action & (event.action - 1u)))
+        event.action > RESTART_BUTTON || (event.action & (event.action - 1u)))
         return false;
     /* Stable time order, including events from different devices. An OS
        event for a completed tick goes to the next tick. Never rewind. */

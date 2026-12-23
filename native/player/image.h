@@ -14,5 +14,6 @@ static inline uint32_t color(uint16_t v)
 }
 
 /* Called only after full image authentication. */
+bool media_images(FighterMedia *media, const uint8_t *file, uint32_t size, uint32_t offset);
 bool temple_load(FighterMedia *m, const uint8_t *rom);
 #endif

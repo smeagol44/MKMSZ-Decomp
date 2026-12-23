@@ -16,7 +16,7 @@ typedef struct { short x,y,z; u16 value; } RawCorner;
 typedef struct { RawCorner corners[4]; u16 uv2,uv3; } RawFace;
 typedef struct { short x,y,z,sx,sy; } Projected;
 typedef struct { float x,y,z; } Translation;
-enum { PI_CACHE_OP = 2, OBJECTS = 331, TILES = 232, MAX_FACES = 172, LIGHTS = 5283, TREE_WORDS = 1024 };
+enum { PI_CACHE_OP = 2, OBJECTS = SCENE_OBJECTS, TILES = 232, MAX_FACES = 172, LIGHTS = 5283, TREE_WORDS = 1024 };
 static const struct { u32 address; const char *name; } symbols[] = {
 #include "temple_symbols.inc"
 };
@@ -317,21 +317,26 @@ static bool project_face(Temple *t, const Projected *points, RawFace *face, Colo
     return true;
 }
 
-const TempleView *temple_view(Temple *t, int player_x)
+const TempleView *temple_camera(Temple *t, int camera, int y, int z, const ScenePose *pose)
 {
-    int camera = player_x*9/10;
-    if (t->view.count && camera == t->view.camera_x) return &t->view;
     t->view = (TempleView){t->atlas,t->quads,0,camera};
-    u32 leaf = select_leaf(t, camera, -184);
+    u32 leaf = select_leaf(t, camera, y);
     for (unsigned i = 0; i < (leaf >> 24); ++i) {
         unsigned id = t->ids[(leaf & 0xffffff)+i];
         if (id >= OBJECTS) return NULL;
         Object *o = &t->objects[id];
         if (!o->faces) continue;
         Transform m = o->transform;
+        if (pose) {
+            if (!pose[id].visible) continue;
+            m.x = pose[id].x;
+            m.y = pose[id].y;
+            m.z = pose[id].z;
+            memcpy(m.m, pose[id].matrix, sizeof(m.m));
+        }
         m.x -= camera;
-        m.y += 184;
-        m.z += 512;
+        m.y -= y;
+        m.z -= z;
         transform_install_rotation(m.m);
         transform_install_translation(&m);
         translation = (Translation){field_8011151C,field_80111520,field_80111524};
@@ -341,4 +346,11 @@ const TempleView *temple_view(Temple *t, int player_x)
     }
     qsort(t->quads, t->view.count, sizeof(TempleQuad), back_to_front);
     return t->view.count ? &t->view : NULL;
+}
+
+const TempleView *temple_view(Temple *t, int player_x)
+{
+    int camera = player_x*9/10;
+    if (t->view.count && camera == t->view.camera_x) return &t->view;
+    return temple_camera(t,camera,-184,-512,NULL);
 }

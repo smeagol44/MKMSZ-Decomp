@@ -16,6 +16,7 @@ struct Stage {
     const uint8_t *rom;
     uint8_t *ram;
     StageState state;
+    Word file_address[256];
     Word pad, budget, pc;
     bool live, armed;
     jmp_buf trap;

@@ -8,6 +8,12 @@
 #include <string>
 
 struct Renderer {
+    struct Slot {
+        SDL_GPUTexture *texture;
+        SDL_GPUTransferBuffer *upload;
+        Uint32 image,palette;
+        int w,h;
+    } slots[SPRITE_LIMIT];
     SDL_Window *window;
     SDL_GPUDevice *device;
     SDL_GPUTextureFormat format;
@@ -24,6 +30,10 @@ void gpu_close(Renderer *r)
 {
     if (!r) return;
     if (r->device) SDL_WaitForGPUIdle(r->device);
+    for (auto &slot : r->slots) {
+        if (slot.texture) SDL_ReleaseGPUTexture(r->device, slot.texture);
+        if (slot.upload) SDL_ReleaseGPUTransferBuffer(r->device, slot.upload);
+    }
     if (r->scenery) SDL_ReleaseGPUTexture(r->device, r->scenery);
     if (r->foe) SDL_ReleaseGPUTexture(r->device, r->foe);
     if (r->foe_upload) SDL_ReleaseGPUTransferBuffer(r->device, r->foe_upload);
@@ -37,13 +47,13 @@ void gpu_close(Renderer *r)
     delete r;
 }
 
-Renderer *gpu_open(SDL_Window *window)
+static Renderer *try_open(SDL_Window *window, const char *driver)
 {
     auto r = new (std::nothrow) Renderer{};
     if (!r) { SDL_OutOfMemory(); return nullptr; }
     r->window = window;
     r->device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV | SDL_GPU_SHADERFORMAT_DXBC,
-                                    false, nullptr);
+                                    false, driver);
     auto d = r->device;
     if (d) r->claimed = SDL_ClaimWindowForGPUDevice(d, window);
     if (!r->claimed) { gpu_close(r); return nullptr; }
@@ -72,6 +82,24 @@ Renderer *gpu_open(SDL_Window *window)
     r->backend = r->platform && ImGui_ImplSDLGPU3_Init(&init);
     if (!r->backend) { gpu_close(r); return nullptr; }
     return r;
+}
+
+Renderer *gpu_open(SDL_Window *window, const char *driver)
+{
+    // SDL checks its hint before the device name. Respect a user setting,
+    // and let an explicit named CLI backend take precedence over it.
+    if (driver && SDL_strcmp(driver,"auto") != 0) {
+        SDL_SetHintWithPriority(SDL_HINT_GPU_DRIVER,driver,SDL_HINT_OVERRIDE);
+        return try_open(window,driver);
+    }
+#ifdef _WIN32
+    if (!driver && !SDL_GetHint(SDL_HINT_GPU_DRIVER)) {
+        if (auto r = try_open(window,"vulkan")) return r;
+        SDL_Log("Vulkan unavailable (%s), trying Direct3D 12",SDL_GetError());
+        return try_open(window,"direct3d12");
+    }
+#endif
+    return try_open(window,nullptr);
 }
 
 void gpu_event(const SDL_Event *e) { ImGui_ImplSDL3_ProcessEvent(e); }
@@ -161,6 +189,116 @@ static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f
     if (!upload_texture(r, cmd, r.actor, r.upload, f.pixels, MAX_SIDE, p.width, p.height)) return false;
     r.image = p.image;
     return true;
+}
+
+static bool upload_stage(Renderer &r, SDL_GPUCommandBuffer *cmd, const StageView &view)
+{
+    if (!view.scene) return true;
+    if (!r.scenery) {
+        SDL_GPUTransferBuffer *buffer = nullptr;
+        bool ok = upload_texture(r, cmd, r.scenery, buffer, view.scene->atlas,
+                                 ATLAS_SIDE, ATLAS_SIDE, ATLAS_SIDE);
+        if (buffer) SDL_ReleaseGPUTransferBuffer(r.device, buffer);
+        if (!ok) return false;
+    }
+    for (unsigned i=0; i<view.count; ++i) {
+        const SpriteView &s = view.actors[i];
+        auto &slot = r.slots[i];
+        if (!s.rgba || (s.image == slot.image && s.palette == slot.palette &&
+                        s.w == slot.w && s.h == slot.h)) continue;
+        if (!upload_texture(r, cmd, slot.texture, slot.upload, s.rgba, MAX_SIDE, s.w, s.h)) return false;
+        slot.image = s.image;
+        slot.palette = s.palette;
+        slot.w = s.w;
+        slot.h = s.h;
+    }
+    return true;
+}
+
+static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
+{
+    const auto &s = *v.state;
+    auto list = canvas.list;
+    auto xy = [&](float x,float y) { return canvas.xy({x,y}); };
+    auto label = [&](float center, float y, float size, ImU32 tint, const std::string &value) {
+        float px = canvas.scale*size;
+        auto font = ImGui::GetFont();
+        float half = font->CalcTextSizeA(px,10000,0,value.c_str()).x*.5f;
+        auto at = xy(center,y);
+        list->AddText(font,px,{at.x-half,at.y},tint,value.c_str());
+    };
+    constexpr ImU32 white = IM_COL32(241,243,237,255), ice = IM_COL32(126,222,247,255);
+    constexpr ImU32 amber = IM_COL32(255,188,86,255), panel = IM_COL32(8,10,14,218);
+    canvas.wash({0,0},{1280,720},0x0c090bff,0x342522ff);
+    if (!v.scene) {
+        label(640,288,24,amber,"ABSOLUTE ZERO   /   I");
+        label(640,332,48,white,s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
+        if (s.stage) label(640,417,20,ice,"WIND     /     END OF BUILD      -      R   RESTART");
+        return;
+    }
+    const float unit = 3.0f;
+    auto project = [&](float x,float y){ return xy(640+unit*x,360+unit*y); };
+    list->PushClipRect(xy(0,0),xy(1280,720),true);
+    auto &io = ImGui::GetPlatformIO();
+    list->AddCallback(io.DrawCallback_SetSamplerNearest,nullptr);
+    // The stage meshes and moving objects use the same atlas as practice.
+    // Paint foreground geometry after the sprite plane.
+    auto geometry = [&](bool front) {
+        list->PushTexture((ImTextureID)(intptr_t)r.scenery);
+        for (unsigned i=0; i<v.scene->count; ++i) {
+            auto &q = v.scene->quads[i];
+            if ((q.depth < 4*490) != front) continue;
+            list->PrimReserve(6,4);
+            auto base = list->_VtxCurrentIdx;
+            for (int j : {1,0,3,1,3,2}) list->PrimWriteIdx(ImDrawIdx(base+j));
+            for (auto &p : q.p)
+                list->PrimWriteVtx(project(p.x,p.y),{(p.u+.5f)/ATLAS_SIDE,(p.v+.5f)/ATLAS_SIDE},p.tint);
+        }
+        list->PopTexture();
+    };
+    geometry(false);
+    for (unsigned i=0; i<v.count; ++i) {
+        const auto &p=v.actors[i];
+        if (p.rope) {
+            list->AddRectFilled(project(p.x-2,p.y),project(p.x+2,p.y+p.height),IM_COL32(121,91,54,255));
+            list->AddLine(project(p.x-1,p.y),project(p.x-1,p.y+p.height),IM_COL32(226,190,119,255),2*canvas.scale);
+        }
+        if (p.shadow && p.ground>=p.y+p.height-6 && p.ground<132)
+            list->AddEllipseFilled(project(p.x+p.width*.5f,p.ground),
+                                   {74*canvas.scale,9*canvas.scale},IM_COL32(0,0,0,108));
+    }
+    for (unsigned i=0; i<v.count; ++i) {
+        const auto &p=v.actors[i];
+        if (p.rope) continue;
+        float u=float(p.w)/MAX_SIDE, t=float(p.h)/MAX_SIDE;
+        list->AddImage((ImTextureID)(intptr_t)r.slots[i].texture,project(p.x,p.y),
+                       project(p.x+p.width,p.y+p.height),{p.flip_x?u:0,p.flip_y?t:0},
+                       {p.flip_x?0:u,p.flip_y?0:t});
+    }
+    geometry(true);
+    list->AddCallback(io.DrawCallback_SetSamplerLinear,nullptr);
+    list->PopClipRect();
+    auto bar = [&](float x,float y,int hp,int full,ImU32 tint,const std::string &name) {
+        list->AddRectFilled(xy(x-8,y-6),xy(x+274,y+43),panel,4*canvas.scale);
+        label(x+133,y,17,white,name+"    "+std::to_string(std::max(0,hp)));
+        list->AddRectFilled(xy(x,y+24),xy(x+266,y+35),IM_COL32(70,37,36,255));
+        if (hp>0) list->AddRectFilled(xy(x,y+24),xy(x+266*std::min(1.f,float(hp)/full),y+35),tint);
+    };
+    bar(30,26,s.player.health,166,ice,"SUB-ZERO");
+    int nearest = 1000;
+    const FighterState *target = nullptr;
+    for (int i=0; i<s.enemy_count; ++i) {
+        const auto &foe = s.enemies[i];
+        int distance = std::abs(foe.x-s.player.x);
+        if (distance<nearest && foe.health>0) { target=&foe; nearest=distance; }
+    }
+    if (target) {
+        bool boss = target->kind==0x12;
+        bar(984,26,target->health,boss ? 332 : 83,amber,boss ? "SCORPION" : "GUARD");
+    }
+    list->AddRectFilled(xy(496,20),xy(784,54),panel,4*canvas.scale);
+    label(640,28,17,white,"LIVES "+std::to_string(s.lives)+"     XP "+std::to_string(s.xp)+
+          "     POINT "+std::to_string(s.selector));
 }
 
 static void practice(Painter &canvas, const Renderer &r, const Frame &f)
@@ -253,11 +391,11 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     const auto flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
                        ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings;
     bool duel = f.player && f.player->round;
-    bool small = duel && size.x < 1150;
-    float top = small ? 8 + size.y/7 : 16;
+    bool small = (duel || f.stage) && size.x < 1150;
+    float top = f.stage ? 82 : small ? 8 + size.y/7 : 16;
     ImGui::SetNextWindowPos({16,top});
     ImGui::Begin("Timing", nullptr, flags);
-    ImGui::TextColored(mint,"%s", duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
+    ImGui::TextColored(mint,"%s", f.stage ? "AURORA IV  /  TEMPLE" : duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
     if (!small) ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
@@ -270,6 +408,12 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::TextColored(mint,"30 Hz   /   tick %llu", (unsigned long long)f.view.tick);
     if (!small) ImGui::Text("Alpha %.3f   %s", f.view.alpha, f.view.cut ? "CUT" : f.blend ? "BLEND" : "LATEST");
     if (!small) ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
+    if (f.stage && !small) {
+        const auto &s=*f.stage->state;
+        ImGui::Text("Action %03X   Gates %X",s.player.action,s.gates);
+        ImGui::Text("X %d   Y %d",s.player.x,s.player.y);
+        ImGui::Text("%u sprites  %u quads",f.stage->count,f.temple ? f.temple->count : 0);
+    }
     if (f.player && !small) {
         const auto &p = *f.player;
         ImGui::TextColored(mint, "Action %03X   Pad %04X", p.action, p.buttons);
@@ -290,8 +434,8 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     ImGui::End();
     ImGui::SetNextWindowPos({size.x*.5f,size.y-14}, ImGuiCond_Always, {.5f,1});
     ImGui::Begin("Controls", nullptr, flags);
-    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to spar in the Temple");
-    if (f.player) {
+    if (f.can_drop) ImGui::TextColored(mint, "Drop your MKMSZ.z64 here to enter the Temple");
+    if (f.player || f.stage) {
         if (f.pad) {
             ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");
             ImGui::TextColored(muted, "LB  Run    RB  Block    R3  Turn    Start  HUD");
@@ -384,7 +528,7 @@ Present present(Renderer *r, const Frame *f, const char *capture)
         SDL_SubmitGPUCommandBuffer(cmd);
         return PRESENT_FAILED;
     }
-    if (f->player && !upload_player(*r, cmd, *f)) {
+    if ((f->player && !upload_player(*r, cmd, *f)) || (f->stage && !upload_stage(*r,cmd,*f->stage))) {
         SDL_SubmitGPUCommandBuffer(cmd);
         return PRESENT_FAILED;
     }
@@ -392,7 +536,8 @@ Present present(Renderer *r, const Frame *f, const char *capture)
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     Painter painter;
-    if (f->player) practice(painter, *r, *f);
+    if (f->stage) temple_stage(painter, *r, *f->stage);
+    else if (f->player) practice(painter, *r, *f);
     else night_signal(painter, f->view);
     if (f->overlay) telemetry(*f, *r, painter.size);
     ImGui::Render();
