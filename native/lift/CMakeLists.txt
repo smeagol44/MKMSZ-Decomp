@@ -46,12 +46,13 @@ endif()
 
 if(lift_enabled)
   file(GLOB_RECURSE lift_inputs CONFIGURE_DEPENDS "${root}/src/n64/*.c" "${root}/src/n64/*.h")
+  file(GLOB lift_assembly CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assembly/*.c")
   file(GLOB overlay_symbols CONFIGURE_DEPENDS "${root}/config/overlay_*.ld")
   add_custom_command(OUTPUT "${lifted}" lift-report.tsv
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/lift.py" "${root}"
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
-            --cpp "${lift_cpp}"
-    DEPENDS lift.py ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
+            --cpp "${lift_cpp}" --cache "${CMAKE_CURRENT_BINARY_DIR}/parsed"
+    DEPENDS lift.py assembly.tsv leftovers.tsv pauses.tsv ${lift_assembly} ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
             "${root}/config/lift_holds.tsv"
             ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
@@ -60,7 +61,9 @@ if(lift_enabled)
   add_dependencies(stage lift_source)
 elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
-    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
+    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n"
+    "const LiftPause lift_pauses[] = {{0, 0}};\nconst unsigned lift_pause_total = 0u;\n"
+    "const LiftLeftover lift_leftovers[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_leftover_total = 0u;\n")
 endif()
 
 target_sources(stage PRIVATE "${temple}/lift.c" "${lifted}")
@@ -74,12 +77,20 @@ if(MSVC)
 else()
   set(lift_flags -w -fwrapv -ffp-contract=off)
 endif()
+# One generated unit of 150,000 lines. GCC needs minutes for it at -O3.
+if(NOT MSVC)
+  list(APPEND lift_flags -O1)
+endif()
 set_source_files_properties("${lifted}" DIRECTORY "${temple}" PROPERTIES COMPILE_OPTIONS "${lift_flags}")
 
 if(BUILD_TESTING)
   add_executable(lift_compare ../tests/lift_compare.c)
   target_link_libraries(lift_compare PRIVATE stage)
   aurora_warnings(lift_compare)
+  # Private paired machines over whole memory. Needs the owner's image.
+  add_executable(lockstep ../tests/lockstep.c)
+  target_link_libraries(lockstep PRIVATE stage)
+  aurora_warnings(lockstep)
   if(lift_enabled)
     set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/../tests/lift_fixture")
     add_custom_command(OUTPUT fixture/lifted.c
@@ -89,9 +100,10 @@ if(BUILD_TESTING)
               "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
               "${fixture}/src/n64/overlays/temple/fixture_temple.c"
               "${fixture}/src/n64/overlays/wind/fixture_wind.c" VERBATIM)
-    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c" fixture/lifted.c)
+    add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c"
+      "${temple}/context.c" "${temple}/../core/fiber.c" fixture/lifted.c)
     set_source_files_properties(fixture/lifted.c PROPERTIES HEADER_FILE_ONLY ON)
-    target_include_directories(lift_fixture PRIVATE "${temple}" ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")
+    target_include_directories(lift_fixture PRIVATE "${temple}" ../core ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")
     set_source_files_properties(../tests/lift_fixture.c PROPERTIES COMPILE_OPTIONS "${lift_flags}")
     if(NOT WIN32)
       target_link_libraries(lift_fixture PRIVATE m)

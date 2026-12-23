@@ -1,31 +1,13 @@
 {
-  "revision": "879706df2e6027920055b1a3cb6c04c9ac0eeb0e",
+  "revision": "5650fdae586cda110a597bde64759fe51d6faedc",
   "steps": 37376,
   "bridge_calls": 5677099,
   "bridge_functions": 22,
-  "interpreted_entries": 1597684,
-  "interpreted_functions": 521,
-  "mixed_functions": 1,
-  "method": "campaign-v1",
+  "interpreted_entries": 306114,
+  "interpreted_functions": 582,
+  "mixed_functions": 85,
+  "method": "campaign-v2",
   "top": [
-    {
-      "scope": "global",
-      "start": "80019C24",
-      "name": "scene_draw_camera_leaf",
-      "fetches": 298196019
-    },
-    {
-      "scope": "global",
-      "start": "80017F80",
-      "name": "actor_update_and_draw_list",
-      "fetches": 232564843
-    },
-    {
-      "scope": "global",
-      "start": "80028610",
-      "name": "controller_dispatch",
-      "fetches": 210003861
-    },
     {
       "scope": "global",
       "start": "80039564",
@@ -37,15 +19,47 @@
       "start": "8005BFB0",
       "name": "gameplay_hud",
       "fetches": 54004581
+    },
+    {
+      "scope": "overlay_water",
+      "start": "802EF784",
+      "name": "water_draw_spiral",
+      "fetches": 32343063
+    },
+    {
+      "scope": "overlay_wind",
+      "start": "802EE4D4",
+      "name": "wind_scan_scene_triggers",
+      "fetches": 29896599
+    },
+    {
+      "scope": "overlay_water",
+      "start": "802ED7A8",
+      "name": "water_scan_scene_triggers",
+      "fetches": 28199512
     }
   ],
-  "lifted_available": 972,
-  "lifted_live": 732,
-  "lifted_functions": 374,
-  "lifted_calls": 86024679,
-  "lifted_compared": 24119628,
+  "unrecovered": [],
+  "assembly_functions": 2,
+  "assembly_calls": 1833253,
+  "lifted_switched": 1129600,
+  "fast": {
+    "interpreted": 0,
+    "matched_fetches": 0,
+    "interpreted_functions": 0,
+    "lifted_functions": 896,
+    "lifted_calls": 87622376,
+    "lifted_compared": 5576706,
+    "lifted_mismatches": 0,
+    "lifted_switched": 1151902
+  },
+  "lifted_available": 2333,
+  "lifted_live": 2333,
+  "lifted_functions": 399,
+  "lifted_calls": 87316262,
+  "lifted_compared": 5754300,
   "lifted_mismatches": 0,
-  "matched_fetches": 1194468718,
-  "interpreted": 1352392405,
+  "matched_fetches": 411479914,
+  "interpreted": 411479914,
   "baseline": 19315551878
 }

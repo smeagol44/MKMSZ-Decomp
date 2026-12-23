@@ -72,7 +72,7 @@ In **Settings → Pages → Build and deployment**, select **GitHub Actions** as
 
 ## Temple execution
 
-Generator 1.8 adds the separate campaign panel using `campaign-v1`. From a clean, committed
+Generator 1.8 adds the separate campaign panel, now measured with `campaign-v2`. From a clean, committed
 tree with the local image and lift dependencies, run
 
 ```sh
@@ -133,3 +133,20 @@ matched-calls bar mixes entries from the interpreter with internal C calls.
 exactly as in `temple-v1`, so `baseline`, `interpreted` and the ranking stay
 comparable across both methods. `--detail FILE` writes every executed matched
 function with its remaining fetches, native calls and lift result.
+
+Generator 1.9 accepts `temple-v3` and `campaign-v2` (Prometheus II). The
+native run also gives every guest thread a host stack and binds the
+[C equivalents](../native/lift/assembly.tsv) of hand-written assembly. The
+control run has neither and interprets the original context switches.
+`lifted_switched` counts compared calls that reached a thread switch. Two
+runs cannot share a switch, so the attempt is undone and the call runs once.
+Its callees are still compared one by one, and `native/tests/lockstep.c`
+compares the whole memory of two machines. `assembly_functions` and
+`assembly_calls` stay out of the lifted counts. `unrecovered` ranks what is
+still interpreted outside matching C, as address ranges. Fetches are counted
+as before, so `baseline` and `interpreted` stay comparable.
+
+The main fields describe the default mode. `fast` holds the same counts for
+`AURORA_LIFT=fast`, which takes [recorded values](../native/lift/README.md#the-fast-mode)
+that are not exact on every route. It may leave nothing interpreted. The panel
+shows it under its own heading and never in the headline figure.

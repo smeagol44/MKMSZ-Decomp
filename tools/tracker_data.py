@@ -413,30 +413,37 @@ def temple_execution(campaign=False):
     scopes = {"global", "overlay_temple"}
     if campaign:
         scopes.update(row["scope"] for row in rows("config/overlays.tsv"))
-    methods = ("campaign-v1",) if campaign else ("temple-v1", "temple-v2")
+    methods = ("campaign-v1", "campaign-v2") if campaign else ("temple-v1", "temple-v2", "temple-v3")
     fields = {"steps", "bridge_calls", "bridge_functions", "interpreted_entries",
               "interpreted_functions", "mixed_functions", "matched_fetches", "interpreted", "baseline"}
     # temple-v2 adds the lifted recovered C and its comparison with the original instructions.
     lifted = {"lifted_available", "lifted_live", "lifted_functions", "lifted_calls", "lifted_compared",
               "lifted_mismatches"}
+    # The next methods add threads on host stacks, C for hand-written assembly,
+    # a ranking of original code that nobody has recovered, and the fast mode.
+    # Matched code may no longer interpret at all.
     method = r.get("method")
-    if method in ("temple-v2", "campaign-v1"):
+    whole = method in ("temple-v3", "campaign-v2")
+    if method != "temple-v1":
         fields |= lifted
-    require(method in methods and set(r) == fields | {"method", "revision", "top"}
+    if whole:
+        fields |= {"lifted_switched", "assembly_functions", "assembly_calls"}
+    require(method in methods and set(r) == fields | {"method", "revision", "top"} | ({"unrecovered", "fast"} if whole else set())
             and re.fullmatch("[0-9a-f]{40}", r["revision"]), f"{route} replay identity")
     require(all(type(r[k]) is int and 0 <= r[k] < 2**53 for k in fields), f"{route} replay counts")
     native = r["bridge_functions"] + r.get("lifted_functions", 0)
-    require(r["steps"] == (37376 if campaign else 4461) and r["baseline"] >= r["interpreted"] > 0
+    require(r["steps"] == (37376 if campaign else 4461) and r["baseline"] >= r["interpreted"] >= int(not whole)
             and r["bridge_functions"] <= r["bridge_calls"] and r["mixed_functions"] <= native
             and r["mixed_functions"] <= r["interpreted_functions"] <= r["interpreted_entries"]
-            <= r["matched_fetches"] <= r["interpreted"], f"{route} replay counts")
-    if method in ("temple-v2", "campaign-v1"):
+            <= r["matched_fetches"] <= r["interpreted"] and r["baseline"] > 0, f"{route} replay counts")
+    if method != "temple-v1":
         require(r["lifted_functions"] <= r["lifted_live"] <= r["lifted_available"]
                 and r["lifted_functions"] <= r["lifted_calls"] and 0 < r["lifted_compared"] <= r["lifted_calls"]
                 and r["lifted_mismatches"] == 0, f"{route} lifted counts")
     seen = set()
     previous = r["matched_fetches"]
-    require(isinstance(r["top"], list) and len(r["top"]) == 5, f"{route} replay ranking")
+    require(isinstance(r["top"], list) and (len(r["top"]) <= 5 if whole else len(r["top"]) == 5),
+            f"{route} replay ranking")
     for row in r["top"]:
         identity = (row["scope"], row["start"])
         require(set(row) == {"scope", "start", "name", "fetches"} and identity not in seen
@@ -446,6 +453,23 @@ def temple_execution(campaign=False):
         seen.add(identity)
         previous = row["fetches"]
     require(sum(row["fetches"] for row in r["top"]) <= r["matched_fetches"], f"{route} replay total")
+    require(bool(r["top"]) == bool(r["matched_fetches"]), f"{route} replay ranking")
+    rest = r["interpreted"] - r["matched_fetches"]
+    for row in r.get("unrecovered", ()):
+        require(set(row) == {"scope", "start", "end", "fetches"} and row["scope"] in scopes
+                and re.fullmatch("8[0-9A-F]{7}", row["start"]) and re.fullmatch("8[0-9A-F]{7}", row["end"])
+                and row["start"] < row["end"] and type(row["fetches"]) is int and 0 < row["fetches"] <= rest,
+                f"{route} unrecovered code")
+        rest -= row["fetches"]
+    if whole:
+        fast = r["fast"]
+        require(set(fast) == {"interpreted", "matched_fetches", "interpreted_functions", "lifted_functions",
+                              "lifted_calls", "lifted_compared", "lifted_mismatches", "lifted_switched"}
+                and all(type(n) is int and 0 <= n < 2**53 for n in fast.values())
+                and fast["interpreted_functions"] <= fast["matched_fetches"] <= fast["interpreted"] <= r["interpreted"]
+                and r["lifted_functions"] <= fast["lifted_functions"] <= r["lifted_live"]
+                and 0 < fast["lifted_compared"] <= fast["lifted_calls"] and fast["lifted_mismatches"] == 0,
+                f"{route} fast mode counts")
     return r
 
 
@@ -551,7 +575,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.8", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.9", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,

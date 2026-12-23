@@ -61,7 +61,7 @@ static const Word entries[] = {
 };
 #undef BIND
 
-typedef char check_projection_hooks[id_count + 2 < LIFT_HOOK ? 1 : -1];
+typedef char check_projection_hooks[id_count + 2 < OBSERVE_HOOK ? 1 : -1];
 /* state.entries records each binding as 1u << id. */
 typedef char check_projection_mask[id_count <= 32 ? 1 : -1];
 
@@ -71,6 +71,14 @@ void bind_projections(Stage *s)
         s->hooks[(entries[i] - 0x80000000u) / 4] = (byte)(2 + i);
     /* Lifted functions bind after every other hook, so none overlaps one. */
     lift_bind(s);
+}
+
+/* The trigger and boss projections belong to the Temple overlay, whose
+ * addresses other overlays reuse for unrelated code. */
+bool bridge_claims(unsigned hook, unsigned overlay)
+{
+    return hook >= 2 && hook - 2 < id_count &&
+           (!overlay || hook - 2 < id_temple_player_overlaps_trigger || overlay == 0xa0);
 }
 
 static void read_bounds(Stage *s, Word a, Actor *actor, Bounds *bounds)

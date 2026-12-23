@@ -2,6 +2,7 @@
 import csv
 import importlib.util
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -35,46 +36,88 @@ class LiftHoldTests(unittest.TestCase):
     def hold(self, **changes):
         r = self.row | dict(reason="open question") | changes
         columns = "scope", "start", "name", "reason"
-        lines = "\t".join(columns), "\t".join(r[c] for c in columns)
-        (self.root / "config/lift_holds.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        # The fixture holds a function of its own. Keep that row.
+        text = (FIXTURE / "config/lift_holds.tsv").read_text(encoding="utf-8")
+        self.assertEqual(text.splitlines()[0], "\t".join(columns))
+        (self.root / "config/lift_holds.tsv").write_text(text + "\t".join(r[c] for c in columns) + "\n", encoding="utf-8")
+
+    def lifted(self):
+        """The generated C, and per function whether it may switch threads."""
+        text = (self.out / "lifted.c").read_text(encoding="utf-8")
+        entries = re.findall(r'\{0x[0-9A-F]{8}u, 0x[0-9A-F]{8}u, \w+, \d, (\d), \d, e_\w+, "(\w+)"\}', text)
+        self.assertGreater(len(entries), 50)
+        return text, {name: waits == "1" for waits, name in entries}
 
     def test_a_hold_keeps_one_function_interpreted(self):
         self.assertEqual(lift(self.root, self.out).returncode, 0)
         before = report(self.out)
-        self.assertEqual(before["quotient"], "lifted")
+        self.assertEqual((before["quotient"], before["held"]), ("lifted", "held: synthetic"))
+        text, entries = self.lifted()
+        self.assertIn("n_global_quotient(", text)
+        self.assertIn("quotient", entries)
         self.hold()
         self.assertEqual(lift(self.root, self.out).returncode, 0)
         self.assertEqual(report(self.out), before | {"quotient": "held: open question"})
-        self.assertFalse("quotient" in (self.out / "lifted.c").read_text(), "a held function was emitted")
+        text, entries = self.lifted()
+        self.assertNotRegex(text, r"\w_global_quotient\b", "a held function was emitted")
+        self.assertNotIn("quotient", entries)
+
+    def test_a_native_caller_reaches_a_held_function_through_the_interpreter(self):
+        """A call by name has no native body to skip to. lift_fixture runs this case."""
+        self.assertEqual(lift(self.root, self.out).returncode, 0)
+        text, entries = self.lifted()
+        self.assertIn("asks_held", entries)
+        self.assertNotIn("held", entries)
+        self.assertNotRegex(text, r"\w_global_held\b")
+        self.assertRegex(text, r"lift_call\(s, 0x80000A80u")
 
     def test_a_hold_does_not_hide_an_indirect_call(self):
-        """A caller of a held function that may switch stacks stays interpreted as well."""
+        """An unknown target may switch threads. A caller of a held function that makes
+        such a call still needs a host stack, and enters it on the interpreter."""
         with (self.root / "src/n64/resident/fixture.c").open("a", encoding="utf-8") as f:
             f.write("\nint through(int (*f)(void)) { return f(); }\nint outer(void) { return through(0); }\n")
         table = self.root / "config/functions.tsv"
         lines = [self.row | dict(name=n, start=a, end=b) for n, a, b in
-                 (("through", "80000A00", "80000A20"), ("outer", "80000A20", "80000A40"))]
+                 (("through", "80000C00", "80000C20"), ("outer", "80000C20", "80000C40"))]
         with table.open("a", encoding="utf-8") as f:
             f.writelines("\t".join(r.values()) + "\n" for r in lines)
         with (self.root / "config/symbols.ld").open("a", encoding="utf-8") as f:
-            f.write("through = 0x80000A00;\nouter = 0x80000A20;\n")
-        self.hold(name="through", start="80000A00")
-        self.assertEqual(lift(self.root, self.out).returncode, 0)
-        self.assertEqual(report(self.out)["outer"], "calls through, which may switch stacks")
+            f.write("through = 0x80000C00;\nouter = 0x80000C20;\n")
+        for held in (False, True):
+            if held:
+                self.hold(name="through", start="80000C00")
+            self.assertEqual(lift(self.root, self.out).returncode, 0)
+            text, waits = self.lifted()
+            self.assertEqual(report(self.out)["outer"], "lifted")
+            self.assertTrue(waits["outer"], held)
+            self.assertFalse(waits["quotient"] or waits["asks_held"], "not every function waits")
+            self.assertEqual("through" in waits, not held)
+            self.assertEqual("n_global_through(" in text, not held)
+        self.assertRegex(text, r"lift_call\(s, 0x80000C00u")
 
     def test_a_stale_hold_stops_the_build(self):
         for change in (dict(name="renamed"), dict(start="80000000"), dict(reason="")):
             self.hold(**change)
             self.assertNotEqual(lift(self.root, self.out).returncode, 0, change)
 
-    def test_a_64_bit_divisor_stays_with_the_original_routine(self):
+    def test_a_64_bit_division_repeats_the_original_routine(self):
+        """The routine and the host's operator disagree for some divisors of 2^32 or
+        more. Such a division never becomes a host operator. lift_fixture and
+        lift_compare --assembly check the values."""
         source = self.root / "src/n64/resident/fixture.c"
         text = source.read_text()
-        self.assertIn("return a / b;", text)
-        for division, result in (("a / (long long)b", "64-bit divisor"), ("(long long)a / b", "lifted")):
-            source.write_text(text.replace("return a / b;", f"return (int)({division});"))
+        plain = "int quotient(int a, int b)\n{\n    return a / b;"
+        self.assertIn(plain, text)
+        for division, helper in (("a / (long long)b", "lift_sdiv64"), ("(long long)a / b", "lift_sdiv64"),
+                                 ("a % (long long)b", "lift_smod64"), ("a / (unsigned long long)b", "lift_udiv64"),
+                                 ("(unsigned long long)a % b", "lift_umod64"), ("a / 0x100000000LL", "lift_sdiv64"),
+                                 ("a / b", "lift_sdiv32"), ("a / 3LL", None)):
+            source.write_text(text.replace(plain, plain.replace("a / b", f"(int)({division})")))
             self.assertEqual(lift(self.root, self.out).returncode, 0)
-            self.assertIn(result, report(self.out)["quotient"])
+            self.assertEqual(report(self.out)["quotient"], "lifted")
+            body = self.lifted()[0].split("n_global_quotient(Stage *s, Word fp", 2)[2].split("\n}\n")[0]
+            self.assertEqual(re.findall(r"lift_[su](?:div|mod)\d+", body), [helper] if helper else [], division)
+            self.assertEqual(bool(re.search(r"\) [/%] ", body)), helper is None, division)
 
     def test_the_held_functions_are_never_bound(self):
         """The list decides, before anything the lifter can or cannot parse."""

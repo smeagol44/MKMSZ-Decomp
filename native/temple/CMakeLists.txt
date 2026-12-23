@@ -5,8 +5,8 @@ file(GLOB campaign_tapes CONFIGURE_DEPENDS "${root}/docs/campaigns/sigma/sigma6/
 add_custom_command(OUTPUT index.inc
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/index.py" "${root}"
   DEPENDS index.py "${root}/config/files.tsv" "${tape}" ${campaign_tapes} VERBATIM)
-add_library(stage STATIC stage.c machine.c queue.c visual.c sound.c bridge.c index.inc)
-target_include_directories(stage PUBLIC . PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/../player/generated" "${root}/src/n64/include")
+add_library(stage STATIC stage.c machine.c queue.c visual.c sound.c bridge.c context.c ../core/fiber.c index.inc)
+target_include_directories(stage PUBLIC . ../core PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/../player/generated" "${root}/src/n64/include")
 target_link_libraries(stage PUBLIC recovered wess_audio)
 if(NOT WIN32)
   target_link_libraries(stage PRIVATE m)
