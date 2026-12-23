@@ -32,6 +32,10 @@ typedef struct {
     uint32_t sound_hash, sound_events;
     char first_mismatch[192], leftover[8][64];
     unsigned long long leftovers;
+    /* Test access to leftover reads: change `n` words in place. */
+    void (*incoming)(void *context, unsigned index, Word *words, unsigned n);
+    void (*observe)(void *context, Stage *s, Word pc);
+    void *incoming_context;
 } LiftState;
 typedef struct Contexts Contexts;
 struct Stage {
@@ -61,8 +65,9 @@ struct Stage {
 };
 /* Hook values. 1: a host service at this PC. 2 and up: the typed bridge.
  * BOUNDARY_HOOK covers whole ranges of functions with a host service that is
- * consulted at every PC but replaces only complete calls. */
-enum { BOUNDARY_HOOK = 254, LIFT_HOOK = 255 };
+ * consulted at every PC but replaces only complete calls. OBSERVE_HOOK is
+ * for tests. */
+enum { OBSERVE_HOOK = 253, BOUNDARY_HOOK = 254, LIFT_HOOK = 255 };
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);

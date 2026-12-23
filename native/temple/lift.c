@@ -147,6 +147,27 @@ Word lift_leftover(Stage *s, const char *what)
     return 0;
 }
 
+/* The registers and stack words themselves are still there. Only tests can
+ * see the reads, and replace them with what the original machine held. */
+Word lift_incoming(Stage *s, unsigned k)
+{
+    Word v = s->cpu.r[lift_leftovers[k].place];
+    if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, &v, 1);
+    return v;
+}
+
+void lift_incoming_slot(Stage *s, unsigned k, Word sp)
+{
+    if (!s->lift.incoming) return;
+    Word v[8], at = sp + (Word)lift_leftovers[k].place, n = lift_leftovers[k].size / 4;
+    if (n > 8) fail(s, "leftover size", k);
+    for (Word i = 0; i < n; i++)
+        v[i] = word_at(s, at + 4 * i);
+    s->lift.incoming(s->lift.incoming_context, k, v, n);
+    for (Word i = 0; i < n; i++)
+        put32(s, at + 4 * i, v[i]);
+}
+
 /* An index past a label table jumps to whatever follows it. */
 void lift_wild_jump(Stage *s)
 {

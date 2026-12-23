@@ -59,7 +59,8 @@ if(lift_enabled)
   add_dependencies(stage lift_source)
 elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
-    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
+    "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n"
+    "const LiftLeftover lift_leftovers[] = {{0, 0, 0, 0, \"\"}};\nconst unsigned lift_leftover_total = 0u;\n")
 endif()
 
 target_sources(stage PRIVATE "${temple}/lift.c" "${lifted}")

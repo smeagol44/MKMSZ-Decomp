@@ -20,6 +20,18 @@ typedef struct {
     const char *name;
 } LiftEntry;
 
+/* A local that the original reads before writing: `place` is the register it
+ * lives in, or minus its distance below the entry stack pointer. */
+typedef struct {
+    Word start;
+    unsigned overlay;
+    int place;
+    unsigned size;
+    const char *name;
+} LiftLeftover;
+extern const LiftLeftover lift_leftovers[];
+extern const unsigned lift_leftover_total;
+
 extern const LiftEntry lift_table[];
 extern const unsigned lift_count_total;
 
@@ -34,6 +46,8 @@ Word lift_copy(Stage *s, Word to, Word from, Word n);
 void lift_divide_fault(Stage *s);
 void lift_wild_jump(Stage *s);
 Word lift_leftover(Stage *s, const char *what);
+Word lift_incoming(Stage *s, unsigned k);
+void lift_incoming_slot(Stage *s, unsigned k, Word sp);
 
 static inline void lift_count(Stage *s, unsigned k)
 {

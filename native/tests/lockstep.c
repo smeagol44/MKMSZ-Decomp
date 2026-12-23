@@ -79,6 +79,60 @@ static unsigned compare(const Stage *a, Stage *b, bool print, bool copy)
     return count;
 }
 
+/* Some originals read registers or stack words that nothing had set for them.
+ * Those words are inputs, like the contents of uninitialized memory. This
+ * passes the first machine's words to the second and counts where the second
+ * would have used others. With --own-leftovers it keeps its own. */
+enum { READS = 4096, KINDS = 64 };
+typedef struct {
+    unsigned index;
+    Word words[8];
+} Read;
+static struct {
+    Read queue[READS];
+    unsigned head, tail;
+    unsigned long long reads[KINDS], differ[KINDS];
+    bool own;
+} left;
+
+static void observe(void *context, Stage *s, Word pc)
+{
+    (void)context;
+    for (unsigned k = 0; k < lift_leftover_total; k++) {
+        const LiftLeftover *e = &lift_leftovers[k];
+        if (e->start != pc || (e->overlay && e->overlay != s->overlay)) continue;
+        Read *r = &left.queue[left.tail++ % READS];
+        r->index = k;
+        if (e->place > 0)
+            r->words[0] = s->cpu.r[e->place];
+        else
+            for (unsigned i = 0; i < e->size / 4; i++)
+                r->words[i] = word_at(s, s->cpu.r[29] + (Word)e->place + 4 * i);
+    }
+}
+
+static void incoming(void *context, unsigned k, Word *words, unsigned n)
+{
+    (void)context;
+    ++left.reads[k];
+    /* Within one function the order can differ. Take the first of its kind. */
+    unsigned i = left.head;
+    while (i < left.tail && left.queue[i % READS].index != k)
+        ++i;
+    if (i == left.tail) {
+        printf("  %s has no original read\n", lift_leftovers[k].name);
+        return;
+    }
+    Read *r = &left.queue[i % READS];
+    if (memcmp(r->words, words, 4 * n)) {
+        ++left.differ[k];
+        if (!left.own) memcpy(words, r->words, 4 * n);
+    }
+    r->index = ~0u;
+    while (left.head < left.tail && left.queue[left.head % READS].index == ~0u)
+        ++left.head;
+}
+
 int main(int argc, char **argv)
 {
     FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
@@ -94,6 +148,8 @@ int main(int argc, char **argv)
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
         else if (!strcmp(argv[i], "--resync"))
             resync = true, limit = 40;
+        else if (!strcmp(argv[i], "--own-leftovers"))
+            left.own = true;
         else if (!strcmp(argv[i], "--shared"))
             mode = CAMPAIGN_LIVE, steps = 1300;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
@@ -111,12 +167,18 @@ int main(int argc, char **argv)
         fprintf(stderr, "%s %s\n", stage_error(a), stage_error(b));
         return 1;
     }
+    if (lift_leftover_total > KINDS) return 2;
+    a->lift.observe = observe;
+    b->lift.incoming = incoming;
+    for (unsigned k = 0; k < lift_leftover_total; k++)
+        a->hooks[(lift_leftovers[k].start - 0x80000000u) / 4] = OBSERVE_HOOK;
     stage_listen(a, discard, NULL);
     stage_listen(b, discard, NULL);
     unsigned failures = 0, i = 0;
     for (; i < steps && failures < limit; i++) {
         uint16_t pad = campaign_pad(i);
         bool x = stage_step(a, pad), y = stage_step(b, pad);
+        left.head = left.tail = 0;
         if (!x || !y) {
             printf("step %u: %s | %s\n", i + 1, stage_error(a), stage_error(b));
             return 1;
@@ -140,6 +202,9 @@ int main(int argc, char **argv)
     if (lifted.leftovers) printf("%llu unassigned reads\n", lifted.leftovers);
     for (unsigned k = 0; lifted.leftovers && k < 8 && *lifted.leftover[k]; k++)
         printf("  %s\n", lifted.leftover[k]);
+    for (unsigned k = 0; k < lift_leftover_total; k++)
+        if (left.reads[k])
+            printf("  leftover %s: %llu reads, %llu differ\n", lift_leftovers[k].name, left.reads[k], left.differ[k]);
     stage_close(a);
     stage_close(b);
     free(rom);

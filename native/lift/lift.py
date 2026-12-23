@@ -517,6 +517,7 @@ class Lowerer:
         self.publish = {v: int(place[2:]) for v, place in notes.items() if place.startswith(">$")}
         self.kept = {e for v in marker_indices(node.body) for e in program.leftovers[unit][v]}
         self.arrays = False
+        self.reads = []      # (variable, register or -(place below sp), bytes)
         self.extent = 0      # placed locals reach this far below the entry sp
         self.guest_calls = False
         self.callees = set()
@@ -570,6 +571,7 @@ class Lowerer:
                 below = int(place.removeprefix("sp-"))
                 need(below >= size(t) and below % align(t) == 0, f"place of {name}")
                 self.extent = max(self.extent, below)
+                self.reads.append((name, -below, size(t)))
                 entry = ("mem", f"(ep - {below}u)", t)
         else:
             need(scalar(t), f"local {name}")
@@ -977,7 +979,8 @@ class Lowerer:
             local = self.find(name)
             need(local and local[0] == "var", f"leftover {name}")
             self.bound.add(name)
-            return V("((void)0)", VOID, None, [f"{local[1]} = ({ctype(local[2])})s->cpu.r[{reg}]"], 0, True, True)
+            code = f"{local[1]} = ({ctype(local[2])}){self.incoming(name, reg)}"
+            return V("((void)0)", VOID, None, [code], 0, True, True)
         if isinstance(n.name, c_ast.ID) and n.name.name == "__lift_goto":
             labels = self.labels.get(n.args.exprs[0].name)
             need(labels, "computed goto")
@@ -1092,7 +1095,7 @@ class Lowerer:
             if n.name in self.inherit:
                 need(entry[0] == "var" and n.init is None, f"leftover {n.name}")
                 self.bound.add(n.name)
-                out.append(ind + f"{entry[1]} = ({ctype(t)})s->cpu.r[{self.inherit[n.name]}];")
+                out.append(ind + f"{entry[1]} = ({ctype(t)}){self.incoming(n.name, self.inherit[n.name])};")
             if n.init is not None:
                 self.initialize(entry, t, n.init, out, ind)
         elif isinstance(n, c_ast.DeclList):
@@ -1235,6 +1238,10 @@ class Lowerer:
                 init = init.exprs[0]
             v = self.convert(self.rv(self.ex(init)), t)
             out.append(ind + wrap(v.pre, f"(void){STORE[key(t)]}(s, {addr}, {v.code})") + ";")
+
+    def incoming(self, name, reg):
+        self.reads.append((name, reg, 4))
+        return f"lift_incoming(s, @@IN{self.name}.{name}@@)"
 
     def registers(self, body):
         """Kept outputs that a register binding will supply."""
@@ -1821,6 +1828,7 @@ class Program:
         text.append("    (void)fp;")
         if low.extent:
             text.append(f"    const Word ep = fp + {frame}u;")
+            text += [f"    lift_incoming_slot(s, @@IN{low.name}.{v}@@, ep);" for v, place, _ in low.reads if place < 0]
         text += prologue
         text.append(body)
         text.append("}")
@@ -1897,7 +1905,20 @@ class Program:
             lines.append("    {0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
         lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
-        (out / "lifted.c").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        # What each function reads before writing, for the paired machines.
+        lines.append("const LiftLeftover lift_leftovers[] = {")
+        numbers = {}
+        for ident in idents:
+            r, low = self.lifted[ident]["row"], self.lifted[ident]["low"]
+            for v, place, n in low.reads:
+                numbers[f"{ident[1]}.{v}"] = len(numbers)
+                lines.append(f"    {{0x{r['start']}u, {BANK[ident[0]]}, {place}, {n}, \"{ident[1]}.{v}\"}},")
+        if not numbers:
+            lines.append("    {0, 0, 0, 0, \"\"},")
+        lines.append("};")
+        lines.append(f"const unsigned lift_leftover_total = {len(numbers)}u;")
+        text = re.sub(r"@@IN([\w.]+)@@", lambda m: f"{numbers[m.group(1)]}u", "\n".join(lines) + "\n")
+        (out / "lifted.c").write_text(text, encoding="utf-8")
 
     def resolve_calls(self, text):
         def repl(m):
