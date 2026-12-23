@@ -3,8 +3,8 @@
 [Play the campaign](RUN.md) with your own clean USA Rev. 0 big-endian cartridge
 image. Pass `--rom "/path/to/MKMSZ.z64"`, a positional path or drop the file
 into interactive Night Signal. Plain launches look for `MKMSZ.z64` next
-to the executable. The new default integrates the recovered C projections,
-a MIPS interpreter for the remaining stage code, the stock scene and HUD
+to the executable. The default runs [recovered C natively](lift/README.md) with
+a MIPS interpreter for code that has none, and integrates the stock scene and HUD
 draw queues, local saves and the WESS player. See the [technical report](../docs/campaigns/aurora/aurora5.md)
 for the five-stage reference run, live play and limitations.
 
@@ -102,6 +102,9 @@ python3 native/tests/launch.py build/aurora-linux-gcc/launch_test --installed bu
 build/aurora-linux-gcc/temple/campaign_paths "$ROM"
 python3 native/tests/campaign_run.py build/aurora-linux-gcc/temple/campaign_trace "$ROM"
 AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/lift/lift_compare "$ROM" --campaign
+AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/lift/lift_compare "$ROM" --assembly
+build/aurora-linux-gcc/lift/lockstep "$ROM"
+build/aurora-linux-gcc/lift/lockstep "$ROM" --stage=3 --retry=2 --seed=7 --steps=4000
 python3 tools/temple_execution.py "$ROM" --campaign
 ```
 
@@ -131,8 +134,10 @@ The stage runs [lifted recovered C](lift/README.md) when the build found
 `pycparser` (`python3 -m pip install -r native/lift/requirements.txt`);
 `cmake -DAURORA_LIFT=ON` makes that a requirement. `lift_compare` reruns each
 lifted call on the original instructions and must report 0 mismatches.
-Repeat any of the commands above with `AURORA_LIFT=off` to see the
-interpreter alone; the outputs must be identical.
+`lockstep` runs an original and a native machine side by side and compares
+all of memory after every step, including code that waits.
+Repeat any of the commands above with `AURORA_LIFT=off` and
+`AURORA_THREADS=off` to see the interpreter alone; the outputs must be identical.
 
 The live driver sends virtual keyboard and gamepad transitions at four
 synthetic presentation rates. It expects `2c02fb00` at step 4,381 and

@@ -142,13 +142,30 @@ static void incoming(void *context, unsigned k, Word *words, unsigned n)
         ++left.head;
 }
 
+/* Generated play for stages and situations outside the tape: mostly moving
+ * towards the exit, with attacks, jumps, blocks, turns, items and pauses. */
+static uint16_t generated(unsigned *state, unsigned *left_steps, uint16_t *pad)
+{
+    if (*left_steps) {
+        --*left_steps;
+        return *pad;
+    }
+    *state = *state * 1664525u + 1013904223u;
+    unsigned x = *state >> 8;
+    *left_steps = 2 + (x & 15) * (1 + (x >> 4 & 3));
+    *pad = x & 0x300 ? 0x2004 : x & 0x400 ? 0 : 0x8000; /* right and run, rest, left */
+    if (x & 0x800) *pad |= 1u << (x >> 12 & 15);
+    if (x & 0x10000) *pad |= 1u << (x >> 17 & 15);
+    return *pad;
+}
+
 int main(int argc, char **argv)
 {
     FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
     uint8_t *rom = malloc(ROM_SIZE + 1);
     if (!f || !rom || fread(rom, 1, ROM_SIZE + 1, f) != ROM_SIZE) return 2;
     fclose(f);
-    unsigned steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
+    unsigned seed = 0, held = 0, steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
     /* Copy the original's words after each report to find later causes. */
     bool resync = false;
@@ -165,7 +182,8 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--shared"))
             mode = CAMPAIGN_LIVE, steps = 1300;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
-                     sscanf(argv[i], "--retry=%u", &retry) + sscanf(argv[i], "--limit=%u", &limit) <
+                     sscanf(argv[i], "--retry=%u", &retry) + sscanf(argv[i], "--limit=%u", &limit) +
+                     sscanf(argv[i], "--seed=%u", &seed) <
                  1)
             return 2;
     }
@@ -190,8 +208,10 @@ int main(int argc, char **argv)
     stage_listen(a, discard, NULL);
     stage_listen(b, discard, NULL);
     unsigned failures = 0, i = 0;
+    uint16_t play = 0;
+    bool drawn = seed != 0;
     for (; i < steps && failures < limit; i++) {
-        uint16_t pad = campaign_pad(i);
+        uint16_t pad = drawn ? generated(&seed, &held, &play) : campaign_pad(i);
         left.step = i + 1;
         bool x = stage_step(a, pad), y = stage_step(b, pad);
         left.head = left.tail = 0;
@@ -212,6 +232,7 @@ int main(int argc, char **argv)
         }
     }
     ContextStats c = context_stats(b);
+    printf("stage %d ended %d lives %d ", stage_state(b)->stage, stage_state(b)->ended, stage_state(b)->lives);
     printf("steps %u differing %u native calls %llu, %u stacks, %llu switches, %llu starts, %llu restarts\n", i,
            failures, stage_lift(b).calls, c.stacks, c.switches, c.started, c.restarted);
     StageLift lifted = stage_lift(b);
