@@ -89,7 +89,21 @@ denominator is unchanged.
 
 ## Verification
 
-VERIFICATION
+Run on 3835105 unless a row says otherwise. Later commits change only records and this report.
+
+| Check | Result |
+| --- | --- |
+| `make n64-check` against the 2da8c95 report | Assembly, mixed and external SDK ROMs all have SHA-256 `9c18254a…ffc6`, the original. 2,374 of 2,374 match and all 2,284 earlier rows are kept |
+| Remaining-code audit | 0 candidates. SDK, maintained assembly and zeros account for all 26,936 bytes that are not C |
+| Uncalled returns | 52 entries, 0 references in the image. 26 have PS1 returns, 10 a PS1 place, 16 only N64 neighbours |
+| `make target-access` | Passes with the PS1 archive on c73846c: 61 exact units, 30 site probes |
+| New probes on stock code | 38 record cases, 5,120 shift pairs, 508 text, 1,670 integer and 18 scale cases pass. The three library quirks are the stock results |
+| `make quality` parts | 1,296 units. 96 signature groups (99 before), 59 object groups, none new. 124 functions and 142,240 bytes use fixed registers |
+| Host compile | 17 of 1,296 units rejected at 32 bits, 965 at 64 bits. Main had 17 and 962 of 1,258 |
+| Native build with lifting required, no window | 12 of 12 CTests |
+| Native runs | The five-stage route and Temple with retries match their pinned traces. 17 stage paths finish |
+| Strict lift comparison | Temple 814,720 and campaign 24,119,628 compared calls, 0 mismatches |
+| Unit tests, both CI shards run here | 587 run, 581 pass, 6 skipped |
 
 **Not run.** No outside emulator or console. The native window was not opened,
 because this machine has no display. The disk drive routines were never
