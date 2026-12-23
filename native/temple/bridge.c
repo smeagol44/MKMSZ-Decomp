@@ -61,10 +61,16 @@ static const Word entries[] = {
 };
 #undef BIND
 
+typedef char check_projection_hooks[id_count + 2 < LIFT_HOOK ? 1 : -1];
+/* state.entries records each binding as 1u << id. */
+typedef char check_projection_mask[id_count <= 32 ? 1 : -1];
+
 void bind_projections(Stage *s)
 {
     for (unsigned i = 0; i < id_count; i++)
         s->hooks[(entries[i] - 0x80000000u) / 4] = (byte)(2 + i);
+    /* Lifted functions bind after every other hook, so none overlaps one. */
+    lift_bind(s);
 }
 
 static void read_bounds(Stage *s, Word a, Actor *actor, Bounds *bounds)
@@ -214,7 +220,7 @@ bool project_call(Stage *s, unsigned id)
         }
         case id_temple_end_boss_defeat:
             temple_end_boss_defeat();
-            *span(s, 0x800c245d, 1) = field_800C2458[5];
+            put8(s, 0x800c245d, field_800C2458[5]);
             break;
         default:
             return false;

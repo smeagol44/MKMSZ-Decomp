@@ -1,6 +1,6 @@
 /* No cartridge input. Hand-written instruction cases for the compatibility
  * boundary and synthetic big-endian actor/controller/trigger records. */
-#include "machine.h"
+#include "lift_runtime.h"
 #include <stdio.h>
 #include <stdlib.h>
 #define CHECK(test)                                                                                          \
@@ -49,6 +49,27 @@ int main(void)
     CHECK(trapped(s, entry + 4));
     s->budget = 100;
     bind_projections(s);
+    /* Lifted recovered C, when the build lifted: a resident binding beyond
+     * index 32 runs and every Temple-overlay entry declines while the overlay
+     * is not loaded. */
+    unsigned rotation = lift_count_total, overlays = 0;
+    for (unsigned k = 0; k < lift_count_total; k++) {
+        if (!strcmp(lift_table[k].name, "transform_install_rotation")) rotation = k;
+        if (lift_table[k].overlay && s->lift.live[k]) {
+            ++overlays;
+            CHECK(!lift_live(s, k) && !lift_service(s, lift_table[k].start));
+        }
+    }
+    if (lift_count_total) {
+        CHECK(rotation >= 32 && rotation < lift_count_total && lift_live(s, rotation) && overlays);
+        for (Word i = 0; i < 9; i++)
+            put16(s, 0x80004000u + 2 * i, i % 4 ? 0 : 0x1000); /* identity in Q12 */
+        s->cpu.r[4] = 0x80004000u;
+        s->cpu.r[29] = 0x807c0000u;
+        CHECK(lift_service(s, lift_table[rotation].start));
+        CHECK(word_at(s, 0x80111dbc) == 0x1a9a9 && word_at(s, 0x801114f8) == 0x3f800000u);
+        CHECK(half_at(s, 0x802c1768) == 0x1000 && half_at(s, 0x802c176a) == 0);
+    }
     Word a = 0x80001000, c = 0x80003000, trigger = 0x80005000;
     put32(s, 0x802c1ac0, c);
     put32(s, 0x802e73dc, a);

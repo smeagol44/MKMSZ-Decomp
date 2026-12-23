@@ -98,7 +98,16 @@ build/aurora-installed/aurora --temple --rom "$ROM" --replay --fps 144
 build/aurora-linux-gcc/temple/stage_paths "$ROM"
 build/aurora-linux-gcc/temple_live "$ROM"
 python3 native/tests/temple_run.py build/aurora-linux-gcc/temple/stage_trace "$ROM" --retries
+AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/temple/lift_compare "$ROM"
+python3 tools/temple_execution.py "$ROM"
 ```
+
+The stage runs [lifted recovered C](lift/README.md) when the build found
+`pycparser` (`python3 -m pip install -r native/lift/requirements.txt`);
+`cmake -DAURORA_LIFT=ON` makes that a requirement. `lift_compare` reruns each
+lifted call on the original instructions and must report 0 mismatches.
+Repeat any of the commands above with `AURORA_LIFT=off` to see the
+interpreter alone; the outputs must be identical.
 
 The live driver sends virtual keyboard and gamepad transitions at four
 synthetic presentation rates. It expects `2c02fb00` at step 4,381 and

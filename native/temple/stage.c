@@ -23,6 +23,7 @@ static Word transfer(Stage *s, Word id, Word destination)
         Word bytes = f->packed ? big32(s->rom + f->start) : length;
         if (destination) {
             uint8_t *target = span(s, destination, bytes);
+            if (s->lift.journal_on) lift_journal(s, destination, bytes);
             s->file_address[id] = destination;
             if (destination == 0x802ece30u) s->temple_loaded = id == 0xa0;
             if (f->packed)
@@ -58,6 +59,7 @@ bool service(Stage *s, Word pc)
 {
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
+    if (hook == LIFT_HOOK) return lift_service(s, pc);
     if (hook >= 2) return project_call(s, hook - 2);
     if (pc >= 0x800649f8 && s->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
@@ -239,6 +241,7 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
 void stage_close(Stage *s)
 {
     if (s) {
+        lift_release(s);
         free(s->ram);
         free(s);
     }

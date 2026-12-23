@@ -22,7 +22,8 @@ class TrackerTests(unittest.TestCase):
         r = self.data["temple_execution"]
         self.assertEqual(r["steps"], 4461)
         for invalid in (dict(baseline=0), dict(matched_fetches=r["interpreted"]+1),
-                        dict(steps=1), dict(revision="main"), dict(top=r["top"][:1]*5)):
+                        dict(steps=1), dict(revision="main"), dict(top=r["top"][:1]*5),
+                        dict(lifted_mismatches=1), dict(lifted_compared=0), dict(method="temple-v1")):
             with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
                 with self.assertRaises(ValueError):
                     tracker.temple_execution()

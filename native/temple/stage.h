@@ -27,4 +27,19 @@ const char *stage_error(const Stage *s);
 const StageState *stage_state(const Stage *s);
 bool stage_step(Stage *s, uint16_t actions);
 uint16_t stage_pad(unsigned step);
+
+/* Lifted recovered C. See native/lift/README.md. */
+typedef struct {
+    unsigned functions, live;
+    unsigned long long calls, compared, mismatches;
+    const char *first_mismatch;
+} StageLift;
+typedef struct {
+    const char *name;
+    uint32_t start;
+    bool live;
+    unsigned long long calls, compared;
+} StageLiftFunction;
+StageLift stage_lift(const Stage *s);
+bool stage_lift_function(const Stage *s, unsigned index, StageLiftFunction *out);
 #endif

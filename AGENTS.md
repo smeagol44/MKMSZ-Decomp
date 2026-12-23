@@ -39,7 +39,11 @@ run `--rom "$ROM"` with each of `--temple`, `--solo` and `--duel` in headless
 five retry comparisons and alternate inputs](native/README.md#temple-private-regression).
 For actor, wait, contact or resource changes run the [private comparisons
 and stress tests](native/README.md#optional-comparison-with-the-original-instructions).
-Explain the first divergence before changing expectations. Keep the
+Explain the first divergence before changing expectations.
+[Lifted recovered C](native/lift/README.md) is generated in the build tree
+from the matching sources; extend the lifter rather than adding hand bridges,
+and run `lift_compare` with `AURORA_LIFT_VERIFY=strict` for stage, runtime or
+lifter changes. Keep the
 media-free CTests and Night Signal window run in CI. Keep images, game
 captures and private runs local. Distinguish projected function entries
 from independent readiness, matching and physical device checks.

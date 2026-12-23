@@ -409,13 +409,24 @@ def temple_execution():
     r = json.loads((SITE / "records/temple-execution.json").read_text())
     fields = {"steps", "bridge_calls", "bridge_functions", "interpreted_entries",
               "interpreted_functions", "mixed_functions", "matched_fetches", "interpreted", "baseline"}
-    require(set(r) == fields | {"method", "revision", "top"} and r["method"] == "temple-v1"
+    # temple-v2 adds the lifted recovered C and its comparison with the original instructions.
+    lifted = {"lifted_available", "lifted_live", "lifted_functions", "lifted_calls", "lifted_compared",
+              "lifted_mismatches"}
+    method = r.get("method")
+    if method == "temple-v2":
+        fields |= lifted
+    require(method in ("temple-v1", "temple-v2") and set(r) == fields | {"method", "revision", "top"}
             and re.fullmatch("[0-9a-f]{40}", r["revision"]), "Temple replay identity")
-    require(all(type(r[k]) is int and 0 <= r[k] < 2**53 for k in fields)
-            and r["steps"] == 4461 and r["baseline"] > 0 and r["interpreted"] > 0
-            and r["mixed_functions"] <= r["bridge_functions"] <= r["bridge_calls"]
+    require(all(type(r[k]) is int and 0 <= r[k] < 2**53 for k in fields), "Temple replay counts")
+    native = r["bridge_functions"] + r.get("lifted_functions", 0)
+    require(r["steps"] == 4461 and r["baseline"] > 0 and r["interpreted"] > 0
+            and r["bridge_functions"] <= r["bridge_calls"] and r["mixed_functions"] <= native
             and r["mixed_functions"] <= r["interpreted_functions"] <= r["interpreted_entries"]
             <= r["matched_fetches"] <= r["interpreted"], "Temple replay counts")
+    if method == "temple-v2":
+        require(r["lifted_functions"] <= r["lifted_live"] <= r["lifted_available"]
+                and r["lifted_functions"] <= r["lifted_calls"] and 0 < r["lifted_compared"] <= r["lifted_calls"]
+                and r["lifted_mismatches"] == 0, "Temple lifted counts")
     seen = set()
     previous = r["matched_fetches"]
     require(isinstance(r["top"], list) and len(r["top"]) == 5, "Temple replay ranking")
@@ -533,7 +544,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.6", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.7", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,

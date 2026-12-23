@@ -40,7 +40,8 @@ static Word construct(Stage *s, Word pc)
 {
     Registers saved = s->cpu;
     /* Fifth argument to 80064B98 is on the incoming O32 stack. */
-    Word stack = 0x807b0000;
+    Word stack = SOUND_STACK;
+    if (s->lift.journal_on) lift_journal(s, stack, 32);
     memcpy(span(s, stack, 32), span(s, saved.r[29], 32), 32);
     s->cpu.r[29] = stack;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
@@ -113,6 +114,6 @@ bool sound_service(Stage *s, Word pc, Word *value)
     default:
         return true;
     }
-    s->sink(s->context, &e);
+    lift_sound(s, &e);
     return true;
 }
