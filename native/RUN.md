@@ -94,6 +94,12 @@ Try 0 for easier fights.
 
 ### Earlier practice modes
 
+Use `--temple` to select the original Aurora IV live regression, with
+its earlier drawing and audio policies and a stop at Wind. This accepts
+`--checkpoint 0` through `--checkpoint 5` and `--difficulty 0` through
+`--difficulty 4`. For normal play omit `--temple`. An explicit
+`--stage temple` uses the new campaign and can progress to Wind and save.
+
 Add `--duel` for the Aurora III sparring opponent or `--solo` for the
 Aurora II movement room. Back exits practice. These modes retain their
 own limited behavior and do not run the stage or its audio.

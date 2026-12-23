@@ -1,4 +1,5 @@
 #include "play.h"
+#include "save_file.h"
 #include "music.h"
 #include "platform.h"
 #include <SDL3/SDL.h>
@@ -16,46 +17,6 @@ struct Play {
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
-
-/* Only the game's confirmed write command can replace this file. Failed
- * writes leave the prior buffer and file intact. */
-static bool commit_save(void *context, const uint8_t *bytes)
-{
-    const char *path = context;
-    char *pending;
-    if (!path || SDL_asprintf(&pending, "%s.tmp", path) < 0) return false;
-    bool ok = SDL_SaveFile(pending, bytes, SAVE_SIZE) && SDL_RenamePath(pending, path);
-    if (!ok) {
-        SDL_Log("Campaign save failed: %s", SDL_GetError());
-        SDL_RemovePath(pending);
-    }
-    SDL_free(pending);
-    return ok;
-}
-
-static void open_save(Play *p)
-{
-    CampaignSave *save = &p->save;
-    save->blocked = true;
-    char *dir = SDL_GetPrefPath("AbsoluteZero", "Aurora");
-    if (!dir) return;
-    int n = SDL_asprintf(&p->save_path, "%scampaign.sav", dir);
-    SDL_free(dir);
-    if (n < 0) return;
-    save->context = p->save_path;
-    save->commit = commit_save;
-    SDL_PathInfo info;
-    if (!SDL_GetPathInfo(p->save_path, &info)) {
-        save->blocked = false;
-        return;
-    }
-    if (info.type != SDL_PATHTYPE_FILE || info.size != SAVE_SIZE) return;
-    SDL_IOStream *io = SDL_IOFromFile(p->save_path, "rb");
-    if (!io) return;
-    bool ok = SDL_ReadIO(io, save->bytes, SAVE_SIZE) == SAVE_SIZE;
-    save->present = SDL_CloseIO(io) && ok;
-    save->blocked = !save->present;
-}
 
 static bool begin(Play *p)
 {
@@ -92,7 +53,11 @@ Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, 
         p->campaign = number != UINT32_MAX;
         p->number = p->campaign ? number : 0;
         p->resume = resume;
-        if (p->campaign && !replay && ok) open_save(p);
+        if (p->campaign && !replay && ok) {
+            char *dir = SDL_GetPrefPath("AbsoluteZero", "Aurora");
+            p->save_path = open_save_file(&p->save, dir);
+            SDL_free(dir);
+        }
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;

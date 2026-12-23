@@ -98,11 +98,18 @@ dependencies. The profile command expects a committed native tree.
 ```sh
 build/aurora-installed/aurora --campaign --rom "$ROM" --verify
 build/aurora-installed/aurora --tour --rom "$ROM" --fps 0
+python3 native/tests/launch.py build/aurora-linux-gcc/launch_test --installed build/aurora-installed/aurora --rom "$ROM"
 build/aurora-linux-gcc/temple/campaign_paths "$ROM"
 python3 native/tests/campaign_run.py build/aurora-linux-gcc/temple/campaign_trace "$ROM"
 AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/lift/lift_compare "$ROM" --campaign
 python3 tools/temple_execution.py "$ROM" --campaign
 ```
+
+The media-free launch CTest checks CLI modes, SDL file creation,
+replacement and failed writes in a temporary directory. The optional
+installed check above also runs the reference tour under an isolated
+Linux XDG data root and checks the existing save's identity, timestamp
+and contents. Explicit `--temple` retains Aurora IV in live play.
 
 ### Temple private regression
 
