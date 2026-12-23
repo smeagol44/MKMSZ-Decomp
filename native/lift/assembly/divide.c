@@ -2,11 +2,10 @@
  * are C equivalents for native execution, not matching source. The comparison
  * mode holds them to the original instructions like any recovered function.
  *
- * Two traits are kept because callers could see them. A divisor of 2^32 or
- * more goes through a shift-and-subtract loop that stops one doubling early
- * when the scaled divisor equals the dividend, so an exact power-of-two
- * multiple comes out short. The signed remainder is negated whenever the
- * signs differ, not when the dividend is negative. */
+ * One trait is kept because callers could see it. A divisor of 2^32 or more
+ * goes through a shift-and-subtract loop that stops one doubling early when
+ * the scaled divisor equals the dividend, so an exact power-of-two multiple
+ * comes out short by one and leaves the divisor as its remainder. */
 typedef unsigned int u32;
 typedef unsigned long long u64;
 typedef long long s64;
@@ -67,5 +66,5 @@ s64 func_80098150(s64 a, s64 b)
 {
     u64 x = a < 0 ? 0 - (u64)a : (u64)a, y = b < 0 ? 0 - (u64)b : (u64)b;
     u64 r = modulo(x, y);
-    return (s64)((a < 0) != (b < 0) ? 0 - r : r);
+    return (s64)(a < 0 ? 0 - r : r);
 }
