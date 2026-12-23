@@ -1,0 +1,662 @@
+diff --git a/native/player/temple.c b/native/player/temple.c
+index bd36c53..bd346eb 100644
+--- a/native/player/temple.c
++++ b/native/player/temple.c
+@@ -4,6 +4,7 @@
+ #include "image.h"
+ #include "file_package.h"
+ #include "transform.h"
++#include "../temple/painter.h"
+ #include <stdlib.h>
+ #include <string.h>
+ 
+@@ -57,6 +58,8 @@ void temple_report(Visit visitor, void *context)
+ typedef struct {
+     Transform transform;
+     int faces, first, colors, vertices;
++    int layer; /* byte 0x39: the draw bucket offset in units of 32 */
++    bool translucent; /* flag 0x100: scene_emit_alpha_faces */
+     SceneVertex *mesh;
+ } Object;
+ typedef struct {
+@@ -79,6 +82,7 @@ typedef struct Temple {
+     u32 atlas[ATLAS_SIDE*ATLAS_SIDE];
+     TempleQuad quads[QUAD_LIMIT];
+     TempleView view;
++    int scene_shift;
+ } Temple;
+ 
+ /* Alternate texture IDs preceding the descriptor in file 60 select
+@@ -109,6 +113,8 @@ static bool build_mesh(Temple *t, const byte *s, size_t length)
+         Object *o = &t->objects[j];
+         o->faces = word(r);
+         if (o->faces < 0 || o->faces > MAX_FACES) return false;
++        o->layer = r[57];
++        o->translucent = r[56] & 1;
+         for (int k = 0; k < 9; ++k) o->transform.m[k/3][k%3] = half(r+24+2*k);
+         o->transform.x = word(r+44);
+         o->transform.y = word(r+48);
+@@ -299,6 +305,7 @@ bool temple_load(FighterMedia *m, const byte *rom)
+     };
+     Temple *t = m->temple = calloc(1, sizeof(Temple));
+     if (!t) return false;
++    t->scene_shift = 4;
+     byte *work = malloc(files[1].bytes);
+     if (!work) return false;
+     image = rom;
+@@ -343,64 +350,105 @@ static int back_to_front(const void *first, const void *second)
+     return b->depth - a->depth;
+ }
+ 
+-static bool project_face(Temple *t, const Projected *points, RawFace *face, Color *light, bool smooth, float dx, float dy)
++static bool project_face(Temple *t, const Projected *points, RawFace *face, Color *light, bool smooth, float dx, float dy,
++                         unsigned flags)
+ {
+     RawCorner *v = face->corners;
+     Origin origin = t->tiles[v[0].value - 0x800];
+     TempleQuad q = {0};
+     unsigned outside = 15;
++    int xmin = 32767, xmax = -32768, ymin = 32767, ymax = -32768;
+     for (int a = 0; a < 4; ++a) {
+         const Projected *p = &points[v[a].x];
+         if (p->z <= 8) return true;
+         outside &= (p->sx < -256) | (p->sx > 256) << 1 | (p->sy < -144) << 2 | (p->sy > 144) << 3;
++        if (p->sx < xmin) xmin = p->sx;
++        if (p->sx > xmax) xmax = p->sx;
++        if (p->sy < ymin) ymin = p->sy;
++        if (p->sy > ymax) ymax = p->sy;
+         q.depth += p->z;
+         u32 tint = light[a][0] | light[a][1] << 8 | light[a][2] << 16 | 0xff000000u;
+         float x = smooth ? (p->x-dx)*256.f/p->z : p->sx;
+         float y = smooth ? (p->y-dy)*256.f/p->z : p->sy;
+         q.p[a] = (TemplePoint){x,y,origin.x+v[a].y/32,origin.y+v[a].z/32,tint};
+     }
+-    TemplePoint *p = q.p;
+-    float area = (p[1].x-p[0].x)*(p[2].y-p[0].y) - (p[1].y-p[0].y)*(p[2].x-p[0].x);
+-    if (outside || area <= 0) return true;
++    /* scene_emit_clipped_faces culls on the integer screen points, keeping
++     * a zero area, and keys on the layer and summed depths. Faces nearly
++     * edge-on therefore survive as slivers, as on the console. */
++    const Projected *a = &points[v[0].x], *b = &points[v[1].x], *c = &points[v[2].x];
++    long cross = (long)(b->sx - a->sx) * (c->sy - a->sy) - (long)(b->sy - a->sy) * (c->sx - a->sx);
++    if (outside || cross < 0) return true;
+     if (t->view.count == QUAD_LIMIT) return false;
++    q.classic = xmin <= 160 && xmax >= -160 && ymin <= 120 && ymax >= -120;
++    q.key = (uint16_t)(painter_face_key(flags & 0xff, q.depth, t->scene_shift) & 0x3ff);
++    q.texture = v[0].value;
++    q.translucent = (flags & 0x100) != 0;
+     q.order = (int)t->view.count;
+     t->quads[t->view.count++] = q;
+     return true;
+ }
+ 
++static bool emit_object(Temple *t, unsigned id, float cx, float cy, int z, const ScenePose *pose)
++{
++    int camera = (int)cx, y = (int)cy;
++    Object *o = &t->objects[id];
++    Transform m = o->transform;
++    unsigned flags = (unsigned)o->layer | (o->translucent ? 0x100u : 0u);
++    if (pose) {
++        if (!pose[id].visible) return true;
++        flags = pose[id].flags;
++        m.x = pose[id].x;
++        m.y = pose[id].y;
++        m.z = pose[id].z;
++        memcpy(m.m, pose[id].matrix, sizeof(m.m));
++    }
++    m.x -= camera;
++    m.y -= y;
++    m.z -= z;
++    transform_install_rotation(m.m);
++    transform_install_translation(&m);
++    translation = (Translation){field_8011151C,field_80111520,field_80111524};
++    SceneVertex *mesh = o->mesh;
++    if (pose && pose[id].vertices && pose[id].vertex_count == o->vertices)
++        mesh = (SceneVertex *)pose[id].vertices;
++    Projected *points = scene_project_vertices(mesh, o->vertices);
++    for (int j = 0; j < o->faces; ++j)
++        if (!project_face(t, points, &t->faces[o->first+j],
++                          t->light[o->colors+j], pose != NULL, cx-camera, cy-y, flags)) return false;
++    return true;
++}
++
+ const TempleView *temple_camera(Temple *t, float cx, float cy, int z, const ScenePose *pose)
+ {
+     int camera = (int)cx, y = (int)cy;
+     t->view = (TempleView){t->atlas,t->quads,0,camera};
+     u32 leaf = select_leaf(t, camera, y);
+-    for (unsigned i = 0; i < (leaf >> 24); ++i) {
+-        unsigned id = t->ids[(leaf & 0xffffff)+i];
+-        if (id >= OBJECTS) return NULL;
+-        Object *o = &t->objects[id];
+-        if (!o->faces) continue;
+-        Transform m = o->transform;
+-        if (pose) {
+-            if (!pose[id].visible) continue;
+-            m.x = pose[id].x;
+-            m.y = pose[id].y;
+-            m.z = pose[id].z;
+-            memcpy(m.m, pose[id].matrix, sizeof(m.m));
++    const u16 *ids = t->ids + (leaf & 0xffffff);
++    unsigned count = leaf >> 24;
++    bool done[256] = {0};
++    for (unsigned i = 0; i < count; ++i)
++        if (ids[i] >= OBJECTS) return NULL;
++    /* scene_draw_camera_leaf emits the objects that share a face table
++     * together, in leaf order. Submission order matters inside a bucket. */
++    for (unsigned i = 0; i < count; ++i) {
++        const Object *head = &t->objects[ids[i]];
++        if (done[i] || !head->faces) continue;
++        for (unsigned j = i; j < count; ++j) {
++            const Object *o = &t->objects[ids[j]];
++            if (done[j] || o->faces != head->faces || o->first != head->first) continue;
++            done[j] = true;
++            if (!emit_object(t, ids[j], cx, cy, z, pose)) return NULL;
+         }
+-        m.x -= camera;
+-        m.y -= y;
+-        m.z -= z;
+-        transform_install_rotation(m.m);
+-        transform_install_translation(&m);
+-        translation = (Translation){field_8011151C,field_80111520,field_80111524};
+-        Projected *points = scene_project_vertices(o->mesh, o->vertices);
+-        for (int j = 0; j < o->faces; ++j)
+-            if (!project_face(t, points, &t->faces[o->first+j],
+-                              t->light[o->colors+j], pose != NULL, cx-camera, cy-y)) return NULL;
+     }
+     qsort(t->quads, t->view.count, sizeof(TempleQuad), back_to_front);
+     return t->view.count ? &t->view : NULL;
+ }
+ 
++void temple_set_scene_shift(Temple *t, int shift)
++{
++    t->scene_shift = shift;
++}
++
+ const TempleView *temple_view(Temple *t, int player_x)
+ {
+     int camera = player_x*9/10;
+diff --git a/native/player/temple.h b/native/player/temple.h
+index 9ca952d..ac08791 100644
+--- a/native/player/temple.h
++++ b/native/player/temple.h
+@@ -13,6 +13,11 @@ typedef struct {
+ typedef struct {
+     TemplePoint p[4];
+     int depth, order;
++    /* Original draw bucket from the object layer and the four projected
++     * depths, the tile ID that groups nodes inside a bucket, and whether
++     * the 320x240 game would have submitted the face. */
++    uint16_t key, texture;
++    bool classic, translucent;
+ } TempleQuad;
+ typedef struct {
+     const uint32_t *atlas;
+@@ -29,9 +34,18 @@ typedef struct {
+ enum { PICKUP_FIRST = 605, PICKUP_COUNT = 10 };
+ const uint8_t *temple_pickup(const struct Temple *scene, unsigned id, int width, int height);
+ const Backdrop *temple_layers(const struct Temple *scene);
+-typedef struct { int16_t matrix[9]; int x,y,z; bool visible; } ScenePose;
++/* flags is the live halfword at +38: the layer byte and the alpha flag
++ * can change while the stage runs. */
++typedef struct {
++    int16_t matrix[9]; int x,y,z; bool visible; uint16_t flags;
++    /* Live vertex triples from the table at 800BF28C, or NULL. Overlays
++     * move individual vertices, so the packaged mesh can be out of date. */
++    const int16_t *vertices; int vertex_count;
++} ScenePose;
+ const TempleView *temple_camera(struct Temple *scene, float x, float y, int z, const ScenePose *pose);
+ const TempleView *temple_view(struct Temple *scene, int player_x);
++/* The live value of 8009F718. Temple uses 4. */
++void temple_set_scene_shift(struct Temple *scene, int shift);
+ void temple_unpack(const uint8_t *rom, uint32_t start, uint32_t length, uint8_t *target);
+ void temple_report(Visit visitor, void *context);
+ #endif
+diff --git a/native/temple/CMakeLists.txt b/native/temple/CMakeLists.txt
+index 145b33c..803a188 100644
+--- a/native/temple/CMakeLists.txt
++++ b/native/temple/CMakeLists.txt
+@@ -4,7 +4,7 @@ set(tape "${root}/docs/campaigns/sigma/sigma5/temple-tape.tsv")
+ add_custom_command(OUTPUT index.inc
+   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/index.py" "${root}"
+   DEPENDS index.py "${root}/config/files.tsv" "${tape}" VERBATIM)
+-add_library(stage STATIC stage.c machine.c visual.c sound.c bridge.c index.inc)
++add_library(stage STATIC stage.c machine.c visual.c painter.c sound.c bridge.c index.inc)
+ target_include_directories(stage PUBLIC . PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/../player/generated" "${root}/src/n64/include")
+ target_link_libraries(stage PUBLIC recovered wess_audio)
+ if(NOT WIN32)
+diff --git a/native/temple/painter.c b/native/temple/painter.c
+new file mode 100644
+index 0000000..5a96b62
+--- /dev/null
++++ b/native/temple/painter.c
+@@ -0,0 +1,49 @@
++/* Host bucket order. See painter.h and src/n64/resident/render/draw_buckets.c. */
++#include "painter.h"
++#include <string.h>
++
++void painter_reset(Painter *p)
++{
++    memset(p->heads, 0xff, sizeof(p->heads));
++    p->count = p->dropped = 0;
++}
++
++static void link(Painter *p, int key, unsigned texture, PaintItem item, bool search)
++{
++    if (p->count >= PAINT_LIMIT) {
++        ++p->dropped;
++        return;
++    }
++    unsigned bucket = (unsigned)key & (PAINT_BUCKETS - 1), at = p->count++;
++    uint16_t *before = &p->heads[bucket];
++    if (search) {
++        for (uint16_t *q = before; *q != PAINT_NONE; q = &p->nodes[*q].next)
++            if (p->nodes[*q].texture == texture) {
++                before = q;
++                break;
++            }
++    }
++    p->nodes[at].item = item;
++    p->nodes[at].texture = (uint16_t)texture;
++    p->nodes[at].next = *before;
++    *before = (uint16_t)at;
++}
++
++void painter_submit(Painter *p, int key, unsigned texture, PaintItem item)
++{
++    link(p, key, texture, item, true);
++}
++
++void painter_prepend(Painter *p, int key, unsigned texture, PaintItem item)
++{
++    link(p, key, texture, item, false);
++}
++
++unsigned painter_emit(const Painter *p, PaintItem *out, unsigned capacity)
++{
++    unsigned n = 0;
++    for (int bucket = PAINT_BUCKETS - 1; bucket >= 0; --bucket)
++        for (uint16_t at = p->heads[bucket]; at != PAINT_NONE && n < capacity; at = p->nodes[at].next)
++            out[n++] = p->nodes[at].item;
++    return n;
++}
+diff --git a/native/temple/painter.h b/native/temple/painter.h
+new file mode 100644
+index 0000000..f67ac46
+--- /dev/null
++++ b/native/temple/painter.h
+@@ -0,0 +1,45 @@
++#ifndef AURORA_PAINTER_H
++#define AURORA_PAINTER_H
++/* The game draws without a depth buffer. Producers link nodes into 1,024
++ * buckets and the frame is emitted from bucket 1023 down to 0. This is a
++ * host form of draw_submit_by_texture, draw_prepend_node and
++ * draw_emit_buckets that orders host items instead of display list nodes. */
++#include <stdbool.h>
++#include <stdint.h>
++
++enum { PAINT_BUCKETS = 1024, PAINT_LIMIT = 4096, PAINT_NONE = 0xffff };
++typedef enum { PAINT_QUAD, PAINT_SPRITE, PAINT_SILHOUETTE, PAINT_LAYER, PAINT_ROPE } PaintKind;
++typedef struct {
++    uint16_t kind, index;
++} PaintItem;
++typedef struct {
++    struct {
++        PaintItem item;
++        uint16_t texture, next;
++    } nodes[PAINT_LIMIT];
++    uint16_t heads[PAINT_BUCKETS];
++    unsigned count, dropped;
++} Painter;
++
++void painter_reset(Painter *p);
++/* Insert before the first node with the same texture in the bucket,
++ * otherwise at the head. The key is masked to ten bits as on the console. */
++void painter_submit(Painter *p, int key, unsigned texture, PaintItem item);
++/* Insert at the head of the bucket without a texture search. The texture
++ * is still recorded, so later submissions can group with it. */
++void painter_prepend(Painter *p, int key, unsigned texture, PaintItem item);
++/* Write the items in emission order and return how many were written. */
++unsigned painter_emit(const Painter *p, PaintItem *out, unsigned capacity);
++
++/* scene_emit_clipped_faces: the object layer byte and four projected depths. */
++static inline int painter_face_key(int layer, int depth_sum, int shift)
++{
++    return layer * 32 + ((depth_sum >> 4) >> shift);
++}
++/* draw_project_sprite_bands with the actor's bias at +EC and layer at +5C.
++ * depth is the view-space depth of the quad's last corner. */
++static inline int painter_sprite_key(unsigned bias, int layer, int depth, int shift)
++{
++    return (int)(bias + (uint16_t)layer * 32u) + ((depth / 4) >> shift);
++}
++#endif
+diff --git a/native/temple/visual.c b/native/temple/visual.c
+index 6e14ff0..d965944 100644
+--- a/native/temple/visual.c
++++ b/native/temple/visual.c
+@@ -11,14 +11,28 @@ typedef struct {
+     float x, y, z, ground, sx, sy;
+     int dx, dy;
+     SpriteView sprite;
++    /* actor_draw_flat_black_quad: texture slot and corners in the doubled
++     * local units of the console's 16-bit sprite record. */
++    bool silhouette;
++    uint16_t silhouette_texture;
++    int left, right, top, bottom;
+ } Item;
++/* Producers in actor list order, as actor_update_and_draw_list calls them. */
++enum { SUBMIT_SCENE, SUBMIT_LAYERS, SUBMIT_ITEM };
++typedef struct {
++    uint8_t what, index;
++} Submission;
++enum { LIVE_VERTICES = QUAD_LIMIT * 4 };
+ typedef struct {
+     ScenePose objects[SCENE_OBJECTS];
++    int16_t vertices[LIVE_VERTICES * 3];
+     int layer_x[LAYER_COUNT], layer_y[LAYER_COUNT];
+     Item list[SPRITE_LIMIT];
++    Submission submissions[SPRITE_LIMIT + 8];
+     int x, y, z;
+-    unsigned count;
+-    bool visible;
++    unsigned count, submitted;
++    int scene_shift;
++    bool visible, layers;
+ } Sample;
+ typedef struct {
+     Word image, palette;
+@@ -31,8 +45,29 @@ struct Visual {
+     StageView out;
+     ScenePose poses[SCENE_OBJECTS];
+     Slot slots[SPRITE_LIMIT];
++    Painter painter;
++    uint16_t by_order[QUAD_LIMIT];
++    int placed[SPRITE_LIMIT];
++    bool classic;
+ };
+ 
++void visual_classic(Visual *v, bool classic)
++{
++    v->classic = classic;
++}
++
++static void submit(Sample *b, int what, unsigned index)
++{
++    if (b->submitted < sizeof(b->submissions) / sizeof(b->submissions[0]))
++        b->submissions[b->submitted++] = (Submission){(uint8_t)what, (uint8_t)index};
++}
++
++/* Arithmetic shift of a guest word, as the console's sra. */
++static int asr(Signed value, int bits)
++{
++    return value < 0 ? ~(~value >> bits) : value >> bits;
++}
++
+ void visual_close(Visual *v)
+ {
+     if (v) {
+@@ -174,6 +209,16 @@ static void capture_actor(Stage *s, Visual *v, Word a)
+     SpriteView *p = &q.sprite;
+     q.actor = a;
+     q.base = base;
++    Word flags = word_at(s, a + 0x64), render = half_at(s, a + 0x8c);
++    int depth_offset = (Signed)word_at(s, 0x802c0f74);
++    if (half_at(s, a + 8) != 2 && (render & 0x80)) {
++        if (half_at(s, a + 0x8e) && !(flags & 0x20)) submit(b, SUBMIT_SCENE, 0);
++        return;
++    }
++    if (half_at(s, a + 8) != 2 && (render & 0x200)) {
++        if (b->layers) submit(b, SUBMIT_LAYERS, 0);
++        return;
++    }
+     if (half_at(s, a + 8) == 2 && base) {
+         Word count = word_at(s, base + 12);
+         if (!count || count > 256) return;
+@@ -185,15 +230,41 @@ static void capture_actor(Stage *s, Visual *v, Word a)
+         p->rope = true;
+         q.sx = 1;
+         q.sy = 0.5f;
++        /* actor_draw_vertical_strip: texture 16, depth key clamped to 31,
++         * plus the strip's own layer. */
++        int depth = (Signed)word_at(s, base + 8) + depth_offset + (int16_t)half_at(s, base + 60);
++        int key = asr(depth, 2) >> 4;
++        p->key = (uint16_t)(((key < 32 ? key : 31) + (unsigned)(uint16_t)half_at(s, base + 16) * 32u) & 0x3ff);
++        p->texture = 0x10;
+     } else {
+-        Word flags = word_at(s, a + 0x64), render = half_at(s, a + 0x8c), bounds = word_at(s, a + 0x7c);
++        Word bounds = word_at(s, a + 0x7c);
+         if ((flags & 0x22) != 2 || (render & 0x280) || !bounds) return;
+         p->w = (int)half_at(s, a + 0x6e);
+         p->h = (int)half_at(s, a + 0x70);
+         if (!p->w || !p->h) return;
+-        q.x = (Signed)word_at(s, a + 0x2c) / 256.f;
+-        q.y = (Signed)word_at(s, a + 0x30) / 256.f;
+-        q.z = (Signed)word_at(s, a + 0x34) / 256.f;
++        /* The view transform uses the position saved before this step's
++         * integration (+38), not the integrated one (+2C). */
++        q.x = (Signed)word_at(s, a + 0x38) / 256.f;
++        q.y = (Signed)word_at(s, a + 0x3c) / 256.f;
++        q.z = (Signed)word_at(s, a + 0x40) / 256.f;
++        int depth = asr((Signed)word_at(s, a + 0x40), 8) + depth_offset;
++        p->key = (uint16_t)(painter_sprite_key(half_at(s, a + 0xec), (int16_t)half_at(s, a + 0x5c), depth,
++                                               (Signed)word_at(s, 0x8009f714)) & 0x3ff);
++        Word texture = half_at(s, a + 0x68);
++        p->texture = (uint16_t)(texture ? texture : half_at(s, a + 0x9c));
++        Word player = word_at(s, 0x802e73dc), controller = word_at(s, 0x802c1ac0);
++        q.silhouette = (flags & 0x2010) == 0x10 && (a != player || !controller || !half_at(s, controller + 0x6b0));
++        if (q.silhouette) {
++            int offset = asr(-(Signed)word_at(s, a + 0xd8), 3), raw_dy = (int16_t)half_at(s, bounds + 14);
++            q.silhouette_texture = (uint16_t)half_at(s, a + 0x9c);
++            /* The negated unsigned offset wraps when stored, so a flipped
++             * fighter's shadow lands under it, not 32,768 units away. */
++            int left = -(int)half_at(s, bounds + 12);
++            q.left = (int16_t)(left * 2);
++            q.right = (int16_t)((left + p->w) * 2);
++            q.top = (int16_t)((offset - asr(raw_dy, 3)) * 2);
++            q.bottom = (int16_t)(asr((int16_t)offset + (p->h >> 4) - raw_dy, 3) * 2);
++        }
+         q.ground = (Signed)word_at(s, a + 12) / 256.f;
+         if (fabsf(q.x - b->x) > 1152 || fabsf(q.y - b->y) > 900) return;
+         q.sx = half_at(s, a + 0x88) / 256.f;
+@@ -217,6 +288,7 @@ static void capture_actor(Stage *s, Visual *v, Word a)
+         }
+         p->rgba = slot->pixels;
+     }
++    submit(b, SUBMIT_ITEM, b->count);
+     b->list[b->count++] = q;
+ }
+ 
+@@ -225,13 +297,17 @@ bool visual_sample(Visual *v, Stage *s)
+     if (setjmp(s->trap)) return false;
+     v->previous = v->current;
+     Sample *b = &v->current;
+-    b->count = 0;
++    b->count = b->submitted = 0;
++    b->layers = !word_at(s, 0x8009fbf0);
++    b->scene_shift = (Signed)word_at(s, 0x8009f718);
+     Word objects = word_at(s, 0x80111ff8);
+     b->visible = objects && word_at(s, 0x802e73dc) && !s->state.stage;
+     if (!b->visible) return true;
+-    b->x = (Signed)word_at(s, 0x80111e44) >> 8;
+-    b->y = (Signed)word_at(s, 0x80111e48) >> 8;
+-    b->z = (Signed)word_at(s, 0x80111e4c) >> 8;
++    /* The view translation at 802C0F6C includes the impact shake that the
++     * camera position at 80111E44 lacks. The console draws with it. */
++    b->x = -(Signed)word_at(s, 0x802c0f6c);
++    b->y = -(Signed)word_at(s, 0x802c0f70);
++    b->z = -(Signed)word_at(s, 0x802c0f74);
+     Word table = word_at(s, 0x80111ea8);
+     if (table)
+         for (int i = 0; i < LAYER_COUNT; i++) {
+@@ -239,15 +315,33 @@ bool visual_sample(Visual *v, Stage *s)
+             b->layer_x[i] = (Signed)word_at(s, layer);
+             b->layer_y[i] = (Signed)word_at(s, layer + 4);
+         }
++    Word live = word_at(s, 0x800bf28c), counts = word_at(s, 0x802c1b60);
++    unsigned used = 0;
+     for (int i = 0; i < SCENE_OBJECTS; i++) {
+         ScenePose *p = &b->objects[i];
+         Word obj = objects + i * 72;
++        p->vertices = NULL;
++        p->vertex_count = 0;
++        if (live && counts) {
++            Word list = word_at(s, live + 4 * i);
++            int n = (Signed)word_at(s, counts + 4 * i);
++            if (list && n > 0 && used + (unsigned)n <= LIVE_VERTICES) {
++                const uint8_t *src = span(s, list, (Word)n * 6);
++                int16_t *dst = b->vertices + used * 3;
++                for (int k = 0; k < n * 3; k++)
++                    dst[k] = (int16_t)(src[2 * k] << 8 | src[2 * k + 1]);
++                p->vertices = dst;
++                p->vertex_count = n;
++                used += (unsigned)n;
++            }
++        }
+         for (int j = 0; j < 9; j++)
+             p->matrix[j] = (int16_t)half_at(s, obj + 24 + j * 2);
+         p->x = (Signed)word_at(s, obj + 44);
+         p->y = (Signed)word_at(s, obj + 48);
+         p->z = (Signed)word_at(s, obj + 52);
+         p->visible = word_at(s, obj) != 0;
++        p->flags = (uint16_t)half_at(s, obj + 0x38);
+     }
+     int n = 0;
+     for (Word a = word_at(s, 0x80111c98); a; a = word_at(s, a)) {
+@@ -262,11 +356,51 @@ static float lerp(float a, float b, float k)
+     return a + (b - a) * k;
+ }
+ 
++/* Replay the producers into the host painter. The keys come from the
++ * latest simulation sample, so interpolated frames keep a stable order. */
++static void order(Visual *v, const Sample *b)
++{
++    StageView *out = &v->out;
++    Painter *painter = &v->painter;
++    painter_reset(painter);
++    const TempleView *scene = out->scene;
++    if (scene)
++        for (unsigned i = 0; i < scene->count; ++i)
++            v->by_order[scene->quads[i].order] = (uint16_t)i;
++    unsigned shadow = 0;
++    for (unsigned n = 0; n < b->submitted; ++n) {
++        Submission sub = b->submissions[n];
++        if (sub.what == SUBMIT_SCENE && scene) {
++            for (unsigned k = 0; k < scene->count; ++k) {
++                const TempleQuad *q = &scene->quads[v->by_order[k]];
++                if (!v->classic || q->classic)
++                    painter_submit(painter, q->key, q->texture, (PaintItem){PAINT_QUAD, v->by_order[k]});
++            }
++        } else if (sub.what == SUBMIT_LAYERS) {
++            /* scene_draw_layer_sprites prepends each piece at bucket 1000. */
++            for (unsigned i = 0; i < LAYER_PIECES; ++i)
++                painter_prepend(painter, 1000, 0xfffe, (PaintItem){PAINT_LAYER, (uint16_t)i});
++        } else if (sub.what == SUBMIT_ITEM && v->placed[sub.index] >= 0) {
++            const Item *q = &b->list[sub.index];
++            uint16_t at = (uint16_t)v->placed[sub.index];
++            const SpriteView *p = &out->actors[at];
++            painter_submit(painter, p->key, p->texture, (PaintItem){p->rope ? PAINT_ROPE : PAINT_SPRITE, at});
++            if (q->silhouette && shadow < SPRITE_LIMIT) {
++                painter_submit(painter, p->key, q->silhouette_texture, (PaintItem){PAINT_SILHOUETTE, (uint16_t)shadow});
++                ++shadow;
++            }
++        }
++    }
++    out->dropped = painter->dropped;
++    out->order_count = painter_emit(painter, out->order, ORDER_LIMIT);
++}
++
+ const StageView *visual_present(Visual *v, double alpha)
+ {
+     Sample *a = &v->previous, *b = &v->current;
+     StageView *out = &v->out;
+-    out->count = 0;
++    out->count = out->silhouette_count = out->order_count = 0;
++    out->layers_drawn = b->layers;
+     out->scene = NULL;
+     out->cut = !b->visible || !a->visible || abs(b->x - a->x) > 256 || abs(b->y - a->y) > 256;
+     if (!b->visible) return out;
+@@ -281,6 +415,7 @@ const StageView *visual_present(Visual *v, double alpha)
+             p->z = (int)lerp(u->z, p->z, k);
+         }
+     }
++    temple_set_scene_shift(v->media[0].temple, b->scene_shift);
+     out->scene = temple_camera(v->media[0].temple, x, y, (int)z, v->poses);
+     for (int i = 0; i < LAYER_PIECES; i++) {
+         Backdrop p = temple_layers(v->media[0].temple)[i];
+@@ -290,6 +425,7 @@ const StageView *visual_present(Visual *v, double alpha)
+     }
+     for (unsigned i = 0; i < b->count; i++) {
+         Item q = b->list[i];
++        v->placed[i] = -1;
+         for (unsigned j = 0; j < a->count; j++) {
+             Item u = a->list[j];
+             if (q.actor != u.actor || q.base != u.base || fabsf(u.x - q.x) > 200 || fabsf(u.y - q.y) > 200)
+@@ -301,6 +437,18 @@ const StageView *visual_present(Visual *v, double alpha)
+         }
+         if (q.z - z < 8) continue;
+         float scale = 512.f / (q.z - z);
++        if (q.silhouette && out->silhouette_count < SPRITE_LIMIT) {
++            SpriteView *h = &out->silhouettes[out->silhouette_count++];
++            *h = q.sprite;
++            h->texture = q.silhouette_texture;
++            h->x = ((q.x - x) + q.left) * .5f * scale;
++            h->y = ((q.ground - y) + q.top) * .5f * scale;
++            h->width = (q.right - q.left) * .5f * scale;
++            h->height = (q.bottom - q.top) * .5f * scale;
++            h->ground = h->y + h->height;
++            h->shadow = false;
++        }
++        v->placed[i] = (int)out->count;
+         SpriteView *p = &out->actors[out->count++];
+         *p = q.sprite;
+         p->x = ((q.x - x) * .5f - q.dx * q.sx) * scale;
+@@ -309,5 +457,6 @@ const StageView *visual_present(Visual *v, double alpha)
+         p->width = p->w * q.sx * scale;
+         p->height = p->h * q.sy * scale;
+     }
++    order(v, b);
+     return out;
+ }
+diff --git a/native/temple/visual.h b/native/temple/visual.h
+index e76f140..eda9767 100644
+--- a/native/temple/visual.h
++++ b/native/temple/visual.h
+@@ -2,14 +2,16 @@
+ #define AURORA_VISUAL_H
+ #include "stage.h"
+ #include "temple.h"
++#include "painter.h"
+ 
+-enum { SPRITE_LIMIT = 32 };
++enum { SPRITE_LIMIT = 32, ORDER_LIMIT = QUAD_LIMIT + 2 * SPRITE_LIMIT + LAYER_PIECES };
+ typedef struct {
+     int w, h;
+     uint32_t image, palette;
+     const uint32_t *rgba;
+     float x, y, width, height, ground;
+     bool flip_x, flip_y, shadow, rope;
++    uint16_t key, texture; /* original draw bucket and texture slot */
+ } SpriteView;
+ typedef struct {
+     const TempleView *scene;
+@@ -18,10 +20,19 @@ typedef struct {
+     SpriteView actors[SPRITE_LIMIT];
+     unsigned count, decoded, misses;
+     bool cut;
++    /* Original presentation order. Silhouettes are the flattened shadow
++     * copies of actor_draw_flat_black_quad: the sprite's own image, black,
++     * alpha 192. layers_drawn is false while the game hides the scrolling layers. */
++    SpriteView silhouettes[SPRITE_LIMIT];
++    unsigned silhouette_count, order_count, dropped;
++    PaintItem order[ORDER_LIMIT];
++    bool layers_drawn;
+ } StageView;
+ typedef struct Visual Visual;
+ Visual *visual_open(Stage *s);
+ void visual_close(Visual *v);
+ bool visual_sample(Visual *v, Stage *s);
+ const StageView *visual_present(Visual *v, double alpha);
++/* Order only the faces that the 320x240 game submits. */
++void visual_classic(Visual *v, bool classic);
+ #endif
