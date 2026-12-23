@@ -97,7 +97,8 @@ the player's position from step 445.
   recording new tapes, so it should be done once, before the next stage
   references are accepted.
 
-The other replaced services do not decide anything in the part played here.
+The other replaced services decided nothing in Temple, Wind and Earth, where
+each one that can run in the lab was put back alone.
 [`campaign-services.tsv`](sigma6/campaign-services.tsv) lists them one by one.
 
 ### 3. All overlays share one address
@@ -349,14 +350,15 @@ or a splash. A host build should pick zero and say so.
 
 * One route per stage was played. Other routes, both choices of a lever and
   most special moves were not.
-* A stage marked placed was not played. The lab chose the situation, and it
+* Prison, Bridge, Fortress and the ending were not played. The lab chose the situation, and it
   shows that the stage starts, retries and hands over, not that it can be
   finished on an input tape.
 * Drawing, text, load times, sound and console slowdown were not observed.
   The tapes run with replaced sound requests, see rule 2.
-* The service test covers 1,000 Temple steps from the entrance. The longer run
-  behind the statement on all played steps used the scratch interpreter described
-  below and is not in the repository.
+* The published service test covers 1,000 Temple steps from the entrance. The
+  statement on Temple, Wind and Earth rests on 21,176 steps in the scratch
+  interpreter described below, which is not in the repository. Water and Fire
+  were not tested this way.
 * `campaign-functions.tsv` counts matched functions whose code was translated.
   It is not a census of what a stage can execute.
 * The tapes come from a beam search over a private C copy of the interpreter.
