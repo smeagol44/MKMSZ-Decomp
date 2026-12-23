@@ -189,12 +189,26 @@ function subsystem() {
       <p>${source("config/switches.tsv","Reviewed vectors")} and the ${source("config/files.tsv","file directory")} sit outside the matching numerator.</p>` : unknown);
 }
 
+function sdkPanel() {
+  if (!data.sdk) return unknown;
+  const g = data.sdk.game, s = data.sdk.sdk;
+  return `<p>Two separate measurements of the mapped CPU bytes. The library is linked from
+    ${source("config/sdk_objects.tsv",fmt(s.objects)+" external objects")} and compared with the game. It never adds matching C.</p>` +
+    tableOf(["Part","Bytes","Measured","Rest"],[
+      ["Game code",fmt(g.bytes),`${fmt(g.matching_c)} matching C · ${percent(g.matching_c,g.bytes)}`,`${fmt(g.assembly)} maintained assembly · ${fmt(g.zeros)} zeros`],
+      ["SDK library, whole range",fmt(s.bytes),`${fmt(s.routines)} reproduced from external sources`,`${fmt(s.padding)} padding, also linked`],
+      ["SDK routines without local C",fmt(s.identified),`${fmt(s.reproduced)} reproduced · ${percent(s.reproduced,s.identified)}`,`${fmt(s.identified-s.reproduced)} open`]]) +
+    `<p>${fmt(s.overlap_functions)} library routines (${fmt(s.overlap)} bytes) also exist as local C. They stay in the matching total above.
+    ${fmt(s.revised)} objects need small ${source("tools/sdk_revision.py","revision edits")}. ${source("docs/campaigns/omega/18/omega18.md","Method and limits")}</p>`;
+}
+
 $("health").innerHTML =
   panel("Census evidence",rootEvidence()) +
   panel("Source inventory",inventoryPanel()) +
   panel("Pickup & data",subsystem()) +
-  panel("Holds and reservations",holdPanel(),"eight") +
-  panel("Verification",checksPanel(),"four","checks");
+  panel("Game code and SDK",sdkPanel(),"eight","sdk") +
+  panel("Verification",checksPanel(),"four","checks") +
+  panel("Holds and reservations",holdPanel(),"twelve");
 
 function research() {
   const pairs = data.pairs;
@@ -324,7 +338,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","campaign_execution","temple_execution","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","sdk","receipts","portability","native_readiness","dependency_core","platform_foundations","campaign_execution","temple_execution","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.
@@ -336,7 +350,7 @@ $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   This snapshot contains no effort estimates or combined platform score.</p>
   <div class="keyline">${[
     ["config/functions.tsv","C manifest"],["config/layout.tsv","ROM layout"],["config/overlays.tsv","Overlays"],
-    ["config/sdk.tsv","SDK"],["config/sdk_external.tsv","External SDK"],["config/context.tsv","Context"],
+    ["config/sdk.tsv","SDK"],["config/sdk_external.tsv","External SDK"],["config/sdk_overlap.tsv","SDK overlap"],["config/context.tsv","Context"],
     ["docs/progress-history.tsv","Milestones"],["tools/progress_treemap.py","Partition"],["tracker/records/evidence.json","Receipts"],
     ["docs/semantics.md","Semantic evidence"],["tracker/records/semantic-history.tsv","Semantic history"],
     ["docs/tracker.md","Maintenance"],["tracker/README.md","Data contract"]

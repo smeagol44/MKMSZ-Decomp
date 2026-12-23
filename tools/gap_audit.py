@@ -22,8 +22,9 @@ LONE_ZEROS = {
     ("global", "80026CF8"): 4,      # after a finished return, before a function
     ("global", "80031204"): 4,      # the same
     ("global", "8007CA60"): 4,      # the same, before the context switch assembly
-    ("global", "8008EAEC"): 100,    # between two of the library's interrupt routines
 }
+# 4 of alignment, then the 96 that the SDK's os/parameters object holds.
+SDK_ZEROS = {("global", "8008EAEC"): 100}
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",
              "80080D40": "sound"}
 
@@ -113,9 +114,11 @@ def idle(ownership):
         if end % 16 == 0 and end - start < 16:
             causes["alignment"] += end - start
         else:
-            lone[r["scope"], r["start"]] = end - start
-            causes["lone"] += end - start
-    require(lone == LONE_ZEROS, f"unexplained zero words {sorted(lone.items() ^ LONE_ZEROS.items())}")
+            key = r["scope"], r["start"]
+            lone[key] = end - start
+            causes["sdk object" if key in SDK_ZEROS else "lone"] += end - start
+    known = LONE_ZEROS | SDK_ZEROS
+    require(lone == known, f"unexplained zero words {sorted(lone.items() ^ known.items())}")
     return causes
 
 

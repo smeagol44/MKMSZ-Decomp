@@ -85,7 +85,14 @@ IDO in MIPS I mode reproduces the byte-fill routine at 8007CBD0 and the WESS cal
 
 Each compiled function is linked at its own address. Its ELF symbol size excludes assembler alignment. Matching requires equal size and every byte equal after relocation, including calls and delays. The mixed assembly embeds those already-linked compiled bodies. Nonmatching C stays in source with status `nonmatch` and uses generated assembly in the build. Changed status fails verification until reviewed. All 36 current attempts match, including five stage callbacks. Signature declarations model used registers and observed field accesses. They do not imply original C types, complete behavior outside observed inputs or symbol provenance.
 
-## SDK probe
+## SDK library
+
+[Omega XVIII](../campaigns/omega/18/omega18.md) links the whole library from external
+sources and settles the points this section used to leave open: a GCC build slightly
+older than 2.0I, with assertions active. The probe below is the older method. It
+remains for the PFS experiment and as a search aid.
+
+### Masked probe
 
 Run `make sdk ROM=/path/to/MKMSZ.z64 ULTRA=/path/to/ultralib`. The pinned ultralib checkout is read only. The script compiles 15 units for each H/I/J/K/L configuration, retaining instruction bits and masking only ELF-declared HI16, LO16 and target-26 operands. It searches for each sufficiently anchored signature across resident code. See `build/sdk.json`.
 

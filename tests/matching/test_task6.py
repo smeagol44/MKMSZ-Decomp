@@ -148,9 +148,9 @@ class DataTests(unittest.TestCase):
     def test_sdk_and_producers(self):
         sdk = rows("config/sdk_external.tsv")
         self.assertEqual(
-            Counter(r["profile"] for r in sdk), Counter({"I": 58, "I+clear": 3, "I+asm": 18, "I+asm+signal": 7})
+            Counter(r["profile"] for r in sdk), Counter({"stock": 71, "revised": 8, "stock+asm": 18, "revised+asm": 7})
         )
-        self.assertEqual(sum(int(r["size"]) for r in sdk), 18708)
+        self.assertEqual(sum(int(r["size"]) for r in sdk), 24272)
         self.assertEqual(len(catalog()), len({r["start"] for r in catalog()}))
         self.assertEqual(
             CONSTRAINED, {"text_width", "shinnok_amulet", "controller_clone_alloc", "effect_play_at_copied_position"}
