@@ -6,6 +6,8 @@
 #include "restart.h"
 #include "actors.h"
 
+void enemy_react_by_repetition(u16 value, Process *entries);
+
 extern void enemy_poll_until_yes(int, Process);
 extern void decision_test_no_projectile();
 extern void enemy_act_high_kick(void);

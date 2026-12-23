@@ -5,6 +5,8 @@
 #include "restart.h"
 #include "actors.h"
 
+void reaction_block_shake(short index, u16 count, u16 duration);
+
 extern void reaction_preamble(int, int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 extern void reaction_push_corner_after_one_hit(void);
