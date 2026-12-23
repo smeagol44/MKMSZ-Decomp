@@ -63,8 +63,18 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
-Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
-the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
+### Omega XVI · all eight overlays exact
+
+[Omega XVI](campaigns/omega/16/omega16.md) matched the last seven overlay
+functions. Exact C is 2,284 functions and 765,380 of 811,908 bytes (94.27%).
+**No overlay byte is left**, so every remaining gap is resident: 26,284 bytes
+of game and audio code, 19,820 of SDK and 424 of startup and context assembly.
+Next largest: 8004BD28 (3,064 bytes, no draft).
+
+**First check.** Try the [short-variable form](campaigns/omega/16/omega16.md#source-forms-that-settled-them)
+on Water 802EEB34. If `frame_gap` can go without moving a byte, the same
+form may explain other frames that look eight bytes too large. Two Wind
+entries, 802F208C and 802F2CAC, are partial because nothing refers to them.
 
 ### Omega XV · the seven core blockers
 
@@ -76,8 +86,8 @@ the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
 The owner approved it **for pinned N64 matching C only**. It is
 neither native memory policy nor proof of occurrence in play. Spell every
 later access with `TARGET_RECORD`, and add a probe that compares **all** low
-bytes in the filled, writable and protected modes. Try Prison 802F0754
-(1,484 bytes) next.
+bytes in the filled, writable and protected modes. 8006BE3C is the next
+candidate and also needs captures of s1, s4 and s6.
 
 **Before binding a register,** try the [five source forms](campaigns/omega/15/omega15-shared.md#source-forms-that-settled-them).
 Reusing the selector pointer for its own offset removed six bindings. A

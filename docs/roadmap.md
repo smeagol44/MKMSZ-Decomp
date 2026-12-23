@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining unchecked allocations. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
+| 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining resident gaps. All eight stage overlays are exact since [Omega XVI](campaigns/omega/16/omega16.md). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes and keep reducing interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
@@ -140,10 +140,9 @@ Start from the [handoff](omega-handoff.md), [campaign evidence](campaigns/omega/
 Refresh the disjoint inventory with `python3 tools/gap_audit.py "$ROM" --goal 90`.
 The goal is rounded to an instruction. It changes no review rule.
 
-1. **The rest of the unchecked allocations.** Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
-   to Prison 802F0754, Water 802EFD78 and 8006BE3C. Each needs a probe of every
-   low byte before promotion. The floor contact routine 80025ED4 is done in
-   [Sigma IV](campaigns/sigma/sigma4.md).
+1. **The rest of the unchecked allocations.** The overlays are done in
+   [Omega XVI](campaigns/omega/16/omega16.md). Apply the [record rule](campaigns/omega/15/omega15.md#the-record-rule)
+   to 8006BE3C, with a probe of every low byte before promotion.
 2. **Live actor demand.** Extend the [delayed Earth fixture](campaigns/omega/14/omega14-actors.md)
    with the actual trigger and concurrent monks and emitters. Account for
    each allocation, release and subsequent link through attachment waits.

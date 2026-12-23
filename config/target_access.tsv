@@ -48,3 +48,9 @@ global	floor_hold_effect	0	0	4	trace_unchecked_effects	docs/campaigns/omega/15/o
 global	uppercut_particles	0	0	2	trace_unchecked_effects	docs/campaigns/omega/15/omega15-shared.md
 global	segment_wp_80060d14	0	0	2	trace_unchecked_effects	docs/campaigns/omega/15/omega15-shared.md
 global	segment_wp_80061fb0	0	0	1	trace_unchecked_effects	docs/campaigns/omega/15/omega15-shared.md
+overlay_wind	wind_draft	1	0	0	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
+overlay_wind	wind_source_debris	0	0	1	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
+overlay_water	water_flood	0	0	1	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
+overlay_prison	prison_attackers	1	0	1	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
+overlay_fortress	fortress_exit_gate	0	0	1	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
+overlay_fortress	fortress_mirror_attacker	0	0	2	trace_unchecked_overlay_records	docs/campaigns/omega/16/omega16.md
