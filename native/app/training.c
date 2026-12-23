@@ -199,14 +199,14 @@ bool training_advance(Training *t, Simulation *clock, uint64_t now, bool blend, 
  * same behavior through the live event path too. Deliberately specify the
  * expected physical bindings independently of the platform routing table.
  * The scripted pad uses the unbound ID, as in the Night Signal test. */
-static bool route_edges(Simulation *clock, unsigned tick, bool duel)
+static bool route_edges(Devices *devices, Simulation *clock, unsigned tick, bool duel)
 {
     static const struct { uint16_t bit; SDL_Scancode key; SDL_GamepadButton pad; } map[] = {
         {KEY_LEFT, SDL_SCANCODE_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
         {KEY_RIGHT, SDL_SCANCODE_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
         {KEY_UP, SDL_SCANCODE_UP, SDL_GAMEPAD_BUTTON_DPAD_UP},
         {KEY_DOWN, SDL_SCANCODE_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
-        {KEY_TURN, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
+        {KEY_TURN, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_INVALID},
         {KEY_BLOCK, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
         {KEY_RUN, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
         {KEY_HP, SDL_SCANCODE_A, SDL_GAMEPAD_BUTTON_WEST},
@@ -214,8 +214,6 @@ static bool route_edges(Simulation *clock, unsigned tick, bool duel)
         {KEY_HK, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH},
         {KEY_LK, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST}
     };
-    Devices devices = {0};
-    devices.player = true;
     uint16_t (*route)(unsigned) = duel ? duel_at : route_at;
     uint16_t next = route(tick), previous = tick ? route(tick-1) : 0;
     for (size_t i = 0; i < SDL_arraysize(map); ++i) {
@@ -223,7 +221,11 @@ static bool route_edges(Simulation *clock, unsigned tick, bool duel)
         bool down = (next & map[i].bit) != 0;
         SDL_Event event = {0};
         event.common.timestamp = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
-        if (i % 2) {
+        if (map[i].bit == KEY_TURN) {
+            event.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+            event.gaxis.axis = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
+            event.gaxis.value = down ? SDL_JOYSTICK_AXIS_MAX : 0;
+        } else if (i % 2) {
             event.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
             event.gbutton.button = (Uint8)map[i].pad;
             event.gbutton.down = down;
@@ -232,7 +234,7 @@ static bool route_edges(Simulation *clock, unsigned tick, bool duel)
             event.key.scancode = map[i].key;
             event.key.down = down;
         }
-        if (!route_input(&devices, &event, clock)) return SDL_SetError("Player input rejected");
+        if (!route_input(devices, &event, clock)) return SDL_SetError("Player input rejected");
     }
     return true;
 }
@@ -244,11 +246,13 @@ bool training_verify(const char *path, bool duel)
     Simulation clock;
     Frame frame = {0};
     sim_init(&clock);
+    Devices devices = {0};
+    devices.player = true;
     bool ok = true;
     unsigned smallest = QUAD_LIMIT, largest = 0;
     for (unsigned tick = 0; ok && tick <= ROUTE_TICKS; ++tick) {
         uint64_t ns = (tick * SECOND_NS + TICK_HZ-1) / TICK_HZ;
-        if (tick && !route_edges(&clock, tick-1, duel)) { ok = false; break; }
+        if (tick && !route_edges(&devices, &clock, tick-1, duel)) { ok = false; break; }
         ok = training_advance(t, &clock, ns, false, &frame);
         if (!ok) break;
         unsigned quads = frame.temple->count;

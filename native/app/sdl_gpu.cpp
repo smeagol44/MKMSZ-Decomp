@@ -368,7 +368,7 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
         if (!row) label(411,251,18,white,"EMPTY");
         for (int i=0; i<12; i++)
             if (s.description[i][0]) label(798,251.f+22*i,18,i ? white : amber,s.description[i]);
-        label(640,524,16,ice,"UP / DOWN   Select       D / L3   Use       I / BACK   Close");
+        label(640,524,16,ice,"UP / DOWN   Select       D / RT   Use       I / BACK   Close");
         label(640,553,16,white,"SHIFT / LB   Items and powers        LEFT / RIGHT   Browse powers");
     }
 }
@@ -513,8 +513,8 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     if (f.player || f.stage) {
         if (f.pad) {
             ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");
-            ImGui::TextColored(muted, "LB  Run    RB  Block    R3  Turn    Start  HUD");
-            if (f.stage) ImGui::TextUnformatted("L3  Use     Back  Inventory");
+            ImGui::TextColored(muted, "LB  Run    RB  Block    LT  Turn    Start  HUD");
+            if (f.stage) ImGui::TextUnformatted("RT  Use     Back  Inventory");
         } else {
             ImGui::TextUnformatted("Arrows  Move     A/Z  Punch     S/X  Kick     C  Turn");
             ImGui::TextColored(muted,"Shift  Run    Space  Block    F1  HUD    Esc  Quit");

@@ -56,9 +56,46 @@ int main(void)
     unsigned pressed;
     CHECK(latch_inputs(&sim, &pressed) == (HIGH_PUNCH | BLOCK_BUTTON));
     CHECK(pressed == (HIGH_PUNCH | BLOCK_BUTTON | TURN_BUTTON));
+    /* SDL normalizes physical trigger travel to 0..32767. Stick clicks
+     * no longer perform either action. Check both triggers independently. */
+    sim_init(&sim);
+    CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_LEFT_STICK, true));
+    CHECK(SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_RIGHT_STICK, true));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
+    CHECK(!sim.count);
+    CHECK(SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFT_TRIGGER, SDL_JOYSTICK_AXIS_MAX));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
+    sim.tick = complete_ticks(SDL_GetTicksNS()) + 1;
+    CHECK(latch_inputs(&sim, &pressed) == TURN_BUTTON && pressed == TURN_BUTTON);
+    CHECK(SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER, SDL_JOYSTICK_AXIS_MAX));
+    while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
+    sim.tick = complete_ticks(SDL_GetTicksNS()) + 1;
+    CHECK(latch_inputs(&sim, &pressed) == (TURN_BUTTON | USE_BUTTON) && pressed == USE_BUTTON);
+
+    e = (SDL_Event){0};
+    e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+    e.gaxis.which = id;
+    e.gaxis.axis = SDL_GAMEPAD_AXIS_LEFT_TRIGGER;
+    e.gaxis.value = 13000;
+    CHECK(route_input(&d, &e, &sim) && !sim.count);
+    e.gaxis.value = 0;
+    CHECK(route_input(&d, &e, &sim));
+    CHECK(latch_inputs(&sim, &pressed) == USE_BUTTON && !pressed);
+    e.gaxis.value = 13000;
+    CHECK(route_input(&d, &e, &sim) && !sim.count);
+    e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
+    CHECK(route_input(&d, &e, &sim));
+    CHECK(latch_inputs(&sim, &pressed) == 0 && !pressed);
+    e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+    e.gaxis.which = id;
+    e.gaxis.axis = SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+    e.gaxis.value = SDL_JOYSTICK_AXIS_MAX;
+    CHECK(route_input(&d, &e, &sim));
+    CHECK(latch_inputs(&sim, &pressed) == USE_BUTTON && pressed == USE_BUTTON);
     CHECK(SDL_DetachVirtualJoystick(id));
     while (SDL_PollEvent(&e)) CHECK(route_input(&d, &e, &sim));
     CHECK(sim_advance(&sim, SDL_GetTicksNS() + SECOND_NS) && sim.current.held == 0);
+    CHECK(!d.axes[SDL_GAMEPAD_AXIS_RIGHT_TRIGGER]);
     close_pad(&d);
     SDL_Quit();
     puts("Preferences, SDL timestamps, virtual pad and hot removal passed");

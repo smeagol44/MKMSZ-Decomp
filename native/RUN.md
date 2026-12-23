@@ -33,11 +33,11 @@ The reported Windows duel crash on D3D12 is still under investigation.
 | Walk, crouch, jump | Arrows | Left stick or D-pad |
 | Directional jump | Up and a direction | Diagonal up |
 | Run | Left Shift and direction | LB and direction |
-| Turn around | C | Click right stick |
+| Turn around | C | LT / L2 |
 | Guard | Space | RB |
 | High / low punch | A / Z | X / A |
 | High / low kick | S / X | Y / B |
-| Interact / use selected item | D | Click left stick |
+| Interact / use selected item | D | RT / R2 |
 | Inventory | I | Back / View |
 | Show or hide diagnostics | F1 | Start |
 | Cycle cap, interpolation, fullscreen | F2, F3, F11 | Use keyboard |
@@ -53,14 +53,14 @@ The reported Windows duel crash on D3D12 is still under investigation.
 2. Go left through the lower gates. Fight to earn XP. Once you unlock
    Ice Blast, tap down, forward, low punch in sequence. Forward depends
    on facing. Watch the blue meter. Open inventory while standing still,
-   move up or down, use D or left stick click for herbs. After unlocking
+   move up or down, use D or RT for herbs. After unlocking
    a power, use Run to switch pages and left/right to browse powers.
    Close with Inventory.
 3. Wait for the gate and Scorpion's entrance. Win the fight. After the
    finish window, go to the far left, face left and use Interact at the
    map. Watch the shaft open.
 4. Return right to the rope (near X −3456). Climb up for about 23 seconds
-   and jump right at the top. Use D or click the left stick to confirm
+   and jump right at the top. Use D or RT to confirm
    each prompt. Continue through Wind, Earth, Water and Fire. Play stays
    live beyond Fire. Prison, Bridge and Fortress have much less testing.
    Death uses the current retry point. Returning to the title ends this
@@ -68,7 +68,7 @@ The reported Windows duel crash on D3D12 is still under investigation.
 
 ### Save and continue
 
-When asked to save, confirm Yes with D or click the left stick. To skip,
+When asked to save, confirm Yes with D or RT. To skip,
 press Down then confirm. Confirm the following panel too. Relaunch with
 `--rom "/path/to/MKMSZ.z64" --continue` to load the latest stage save.
 R restarts at the launch point, including a new read in continue mode.

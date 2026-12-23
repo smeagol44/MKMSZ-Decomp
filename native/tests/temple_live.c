@@ -25,8 +25,8 @@ static bool inject(Devices *d, Simulation *clock, unsigned before, unsigned afte
                                         SDL_SCANCODE_RIGHT,
                                         SDL_SCANCODE_DOWN,
                                         SDL_SCANCODE_LEFT};
-    static const SDL_GamepadButton buttons[] = {SDL_GAMEPAD_BUTTON_RIGHT_STICK,
-                                                SDL_GAMEPAD_BUTTON_LEFT_STICK,
+    static const SDL_GamepadButton buttons[] = {SDL_GAMEPAD_BUTTON_INVALID,
+                                                SDL_GAMEPAD_BUTTON_INVALID,
                                                 SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
                                                 SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER,
                                                 SDL_GAMEPAD_BUTTON_WEST,
@@ -46,7 +46,11 @@ static bool inject(Devices *d, Simulation *clock, unsigned before, unsigned afte
         if (!keys[i]) return false;
         SDL_Event e = {0};
         bool down = (after & (1u << i)) != 0;
-        if (pad) {
+        if (pad && i < 2) {
+            e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+            e.gaxis.axis = i == 0 ? SDL_GAMEPAD_AXIS_LEFT_TRIGGER : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+            e.gaxis.value = down ? SDL_JOYSTICK_AXIS_MAX : 0;
+        } else if (pad) {
             e.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
             e.gbutton.down = down;
             e.gbutton.button = (uint8_t)buttons[i];
