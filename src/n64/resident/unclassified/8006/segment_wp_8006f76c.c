@@ -2,7 +2,7 @@
 extern Actor *field_802C1900;
 extern int field_8009A8DC;
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-void func_8006F76C(void)
+void prison_bridge_boss_push_player_out(void)
 {
     int dx;
     u16 action;

@@ -31,7 +31,7 @@ extern void sfx_play_panned(int slot, int arg, int value);
         REGION(j).z = REGION(j).base_z + random_spread(2);                    \
     }
 
-void func_802EFEC8(void)
+void wind_drop_platform(void)
 {
     /* Stock leaves 0x80 bytes between the outgoing arguments and saves. */
     byte unused[0x80];

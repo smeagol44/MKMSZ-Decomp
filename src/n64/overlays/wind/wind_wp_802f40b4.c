@@ -1,5 +1,5 @@
 #include "actors.h"
-void func_802F40B4(int dx, int dy) {
+void wind_boss_place_held_player(int dx, int dy) {
     Actor *a = g_current_controller->actor;
     if (a->render & 0x10)
         g_player_controller->actor->x = a->x - (dx << 8);

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void func_8005EDD4(void);
 
-void func_802F0DF8(void)
+void bridge_start_front_effect(void)
 {
     Controller *c = g_current_controller;
     int x;

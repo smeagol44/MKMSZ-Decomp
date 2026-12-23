@@ -33,7 +33,7 @@ extern int scene_reverse_from_source(int id, int other);
 #define LATCH (*(byte *)&field_802F688A)
 #define REQUESTED (field_802F688C || (wind_802F60A0 && !LATCH))
 
-void func_802EDF30(void)
+void wind_run_plate_door(void)
 {
     int active = 0;
     int i, j, ticks;

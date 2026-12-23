@@ -45,7 +45,7 @@ extern void enemy_play_vanish(void);
 extern u32 field_8009A640;
 extern void enemy_launch_raised_projectile(Actor *);
 extern void func_802F5A98(void);
-extern void func_802F4BF8(void);
+extern void wind_boss_push_attack(void);
 extern void func_800469B0(int);
 extern void func_8000CD3C(void);
 extern void arena_hard_reset(void);
@@ -369,7 +369,7 @@ void func_8000C408(void)
 
 void func_8000C450(void)
 {
-    func_802F4BF8();
+    wind_boss_push_attack();
     enemy_end_action();
 }
 

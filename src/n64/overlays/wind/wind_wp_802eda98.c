@@ -9,7 +9,7 @@ extern signed char D_800EED7A;
 extern signed char D_802ECE28;
 extern byte D_802C11B0;
 
-void func_802EDA98(void)
+void wind_player_hold_pole(void)
 {
     Actor *a = g_current_controller->actor;
     int dir = D_802ECE28;

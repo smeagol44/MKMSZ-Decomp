@@ -3,7 +3,7 @@ extern Actor *field_802C1900;
 extern void controller_wait(int ticks);
 extern void controller_exit_current(void);
 
-void func_802ED39C(void)
+void fortress_push_player_from_boss(void)
 {
     int d;
     while (!field_802C1900->z) {

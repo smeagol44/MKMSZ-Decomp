@@ -1,13 +1,13 @@
 wind_802F60A0 = 0x802F60A0;
 wind_records = 0x802F60F4;
 wind_802F69BC = 0x802F69BC;
-func_802F40B4 = 0x802F40B4;
+wind_boss_place_held_player = 0x802F40B4;
 field_802F60AC = 0x802F60AC;
 /* Task 8B W5 */
-func_802F360C = 0x802F360C;
+wind_boss_face_player = 0x802F360C;
 func_802F4194 = 0x802F4194;
 func_802F432C = 0x802F432C;
-func_802F448C = 0x802F448C;
+wind_player_held_by_boss = 0x802F448C;
 field_802F5CF4 = 0x802F5CF4;
 field_802F5D38 = 0x802F5D38;
 field_802F5E1C = 0x802F5E1C;
@@ -26,7 +26,7 @@ field_8009F71C = 0x8009F71C;
 D_8009A8F8 = 0x8009A8F8;
 D_800C25CC = 0x800C25CC;
 field_802F5C30 = 0x802F5C30;
-func_802F3698 = 0x802F3698;
+wind_boss_hover = 0x802F3698;
 /* Task 8B round 2 (analysis labels, not original names) */
 field_802F5FEC = 0x802F5FEC;
 field_802F6088 = 0x802F6088;
@@ -36,7 +36,7 @@ field_802F5C60 = 0x802F5C60;
 field_802F6870 = 0x802F6870;
 func_802EDDF8 = 0x802EDDF8;
 func_802EFB68 = 0x802EFB68;
-func_802F1D70 = 0x802F1D70;
+bridge_place_lowered_floor = 0x802F1D70;
 field_802F5F4C = 0x802F5F4C;
 field_802F6210 = 0x802F6210;
 field_802F62A4 = 0x802F62A4;

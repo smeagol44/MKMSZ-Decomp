@@ -6,7 +6,7 @@
 typedef struct { int field0, field4, field8; byte padC[0xAC]; } RecordB8;
 extern RecordB8 *scene_floors;
 extern void wind_activate_trigger_37_with_sound(void);
-extern void func_802F08EC(void);
+extern void wind_run_avalanche(void);
 extern short g_stage_selector;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -44,7 +44,7 @@ void wind_restore_selector_triggers(void)
     }
     if ((u32)((u16)g_stage_selector - 5) < 4U) {
         g_current_controller->args[6] = (u32)&scene_trigger[11];
-        controller_clone_alloc(0x15, func_802F08EC);
+        controller_clone_alloc(0x15, wind_run_avalanche);
         scene_trigger[11].active = 0;
     }
 }

@@ -22,14 +22,14 @@ extern Actor *field_802C1900;
 extern u32 field_802E72C4;
 extern byte *field_802E829C;
 extern int field_802E7270;
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern void func_80064AA4(int, int);
 extern void func_80064ABC(int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
 extern void func_8006A594(void);
-extern void func_8006A798(void);
+extern void earth_boss_push_player_out(void);
 extern short g_stage_selector;
 extern int raw_file_load(int id, void *dst);
 extern u16 field_800A5F54[];
@@ -39,7 +39,7 @@ extern short field_80112006;
 extern short field_802C0F9C;
 extern short field_802C1ACA;
 
-void func_8006A9C8(void)
+void earth_boss_start(void)
 {
     field_8009F714 = 1;
     field_8009A8D8 = 1;
@@ -48,11 +48,11 @@ void func_8006A9C8(void)
     field_800C11CC = g_current_controller;
     ((ActorEC *)player_actor)->fieldEC = -3;
     field_802C1900->fieldAE = 0;
-    controller_clone_alloc(0x15, func_8006A798);
+    controller_clone_alloc(0x15, earth_boss_push_player_out);
 
     /* Earth stage startup preloads files 0x50 and 0x51 for selector 4. */
     if (g_stage_selector != 4) {
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind(field_802E72C4);
         func_80064ABC(8);

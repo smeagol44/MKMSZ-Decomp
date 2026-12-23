@@ -1,0 +1,49 @@
+step	event	detail	player_x	player_y	health	experience
+31052	retry point	0 to 1	-642	-124	166	1054
+31052	stage awards, bit mask	7 to 0	-642	-124	166	1054
+31082	input lock	1 to 0	-642	-124	166	1054
+31231	enemy appears	slot 0, kind A, 41 health at 926, -46	-256	-232	166	1054
+31681	input lock	0 to 1	7636	91	149	1054
+31712	input lock	1 to 0	7636	91	149	1054
+31944	retry point	1 to 2	9418	-484	149	1054
+31944	items	[4 4 1] to [4 4 1 23]	9418	-484	149	1054
+32221	enemy appears	slot 0, kind A, 41 health at 15082, -124	13883	-209	113	1054
+32385	enemy appears	slot 0, kind 9, 124 health at 16719, -31	17170	-31	113	1054
+32453	enemy appears	slot 0, kind A, 41 health at 19637, -124	18709	-124	113	1054
+32669	enemy appears	slot 0, kind 9, 124 health at 24006, -360	22807	-232	98	1054
+33216	retry point	2 to 3	20389	852	78	1054
+33216	items	[4 4 1 23] to [4 4 1 23 24]	20389	852	78	1054
+33429	enemy appears	slot 0, kind 9, 124 health at 24006, -360	23965	360	75	1054
+33737	enemy appears	slot 0, kind 9, 124 health at 29450, -124	28065	-400	68	1054
+34046	items	[4 4 1 23 24] to [4 4 23 24]	29211	-124	47	1070
+34056	enemy appears	slot 0, kind 9, 98 health at 29135, -124	29211	-124	47	1070
+34225	enemy defeated	slot 0, kind 9, at 29753, -124	29613	-124	47	1160
+34275	items	[4 4 23 24] to [4 23 24]	29613	-124	130	1184
+34285	enemy appears	slot 0, kind 9, 0 health at 30012, -124	29613	-124	130	1184
+34669	enemy appears	slot 0, kind A, 41 health at 35782, -612	34592	-739	65	1184
+34873	enemy appears	slot 0, kind 9, 124 health at 37987, -528	38519	-560	64	1184
+35035	enemy appears	slot 0, kind A, 41 health at 41310, -612	41777	-612	64	1184
+35237	enemy appears	slot 0, kind A, 41 health at 46882, -119	45474	-338	45	1184
+35367	items	[4 23 24] to [23 24]	47219	-119	122	1184
+35377	enemy appears	slot 0, kind A, 41 health at 46585, -119	47219	-119	122	1184
+35397	input lock	0 to 1	47219	-119	122	1184
+35428	input lock	1 to 0	47219	-119	122	1184
+35429	enemy appears	slot 0, kind A, 41 health at 47236, -610	47212	-119	122	1184
+35739	enemy appears	slot 0, kind A, 41 health at 41310, -612	42394	-120	122	1184
+35745	retry point	3 to 4	42475	-120	122	1184
+35745	items	[23 24] to [25 23 24]	42475	-120	122	1184
+35836	input lock	0 to 1	41972	-120	122	1184
+35867	input lock	1 to 0	41972	-120	122	1184
+35869	enemy appears	slot 0, kind A, 41 health at 41310, -612	42026	-120	122	1184
+36051	enemy appears	slot 0, kind A, 41 health at 47236, -610	45849	-264	107	1184
+36249	stage awards, bit mask	0 to 7	48313	-610	107	1184
+36259	enemy appears	slot 0, kind A, 41 health at 46981, -610	48313	-610	107	1184
+36297	retry point	4 to 5	-	-	-	1184
+36297	input lock	0 to 1	-	-	-	1184
+36349	input lock	1 to 0	-707	54	166	1184
+36350	enemy appears	slot 0, kind C, 332 health at 61, -54	-707	54	166	1184
+36760	enemy defeated	slot 0, kind C, at 816, 54	857	-54	166	1589
+36783	input lock	0 to 1	857	54	166	1589
+37090	retry point	5 to 0	-	-	-	1589
+37090	stage	5 to 4	-	-	-	1589
+37090	items	[25 23 24] to []	-	-	-	1589

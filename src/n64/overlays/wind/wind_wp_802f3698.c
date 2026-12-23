@@ -1,7 +1,7 @@
 #include "actors.h"
 extern void controller_wait(int ticks);
 
-void func_802F3698(int *vel, int target, int count)
+void wind_boss_hover(int *vel, int target, int count)
 {
     Actor *actor = g_current_controller->actor;
     int i;

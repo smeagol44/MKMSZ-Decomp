@@ -3,7 +3,7 @@
 extern byte D_802C0C80;
 extern Actor *D_802C19C8;
 
-void func_802F079C(void)
+void bridge_boss_push_player_out(void)
 {
     int d;
     while (D_802C0C80) {

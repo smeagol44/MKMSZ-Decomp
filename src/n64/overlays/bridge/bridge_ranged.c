@@ -10,7 +10,7 @@ extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern int sfx_descriptor_status(int slot);
 extern void func_80067CD0(byte *base, int index);
-extern void func_802F0D08(void);
+extern void bridge_spawn_hit_fragment(void);
 extern void pickup_action(void);
 extern EncounterRegion field_802F2150[];
 extern short field_802F2168[];
@@ -58,7 +58,7 @@ static __inline__ void set_display_x(int *out)
     }
 }
 
-void func_802F0E84(void)
+void bridge_boss_beam(void)
 {
     int *px;
     int x, y, distance, biased;
@@ -120,7 +120,7 @@ void func_802F0E84(void)
                 damage = 5;
             if ((u16)controller_apply_damage(g_player_controller, &damage) == 0x8000)
                 install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action);
-            controller_clone_alloc(0x15, func_802F0D08);
+            controller_clone_alloc(0x15, bridge_spawn_hit_fragment);
         }
         controller_wait(2);
         word = stream[1];

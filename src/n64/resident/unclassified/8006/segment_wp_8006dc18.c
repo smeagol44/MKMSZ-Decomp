@@ -6,7 +6,7 @@ extern void func_80067BF4(void);
 extern void func_80028794(int);
 extern void func_80067CD0(byte *, int);
 
-void func_8006DC18(void)
+void prison_bridge_boss_stand(void)
 {
     Controller *c;
     if (g_current_controller->action == 0x305 && (func_800343E8() & 0xFFFF) == 0x8000) {

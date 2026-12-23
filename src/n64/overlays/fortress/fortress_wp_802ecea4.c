@@ -7,7 +7,7 @@ extern short field_800C11F8;
 extern int field_802E72C8;
 extern short D_801AE4C0;
 
-void func_802ECEA4(void)
+void fortress_wait_for_guards(void)
 {
     while (!controller_find_masked(2, 0xFFFF) && !controller_find_masked(3, 0xFFFF))
         controller_wait(2);

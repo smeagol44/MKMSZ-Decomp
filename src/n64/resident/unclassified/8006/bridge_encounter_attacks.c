@@ -65,7 +65,7 @@ static __inline__ int anchor_pixel_x(int shift)
     return (int)(offset + x + shift) >> 8;
 }
 
-void func_8006D204(void)
+void bridge_boss_place_emitter(void)
 {
     int shift;
 
@@ -92,7 +92,7 @@ void func_8006D204(void)
     controller_exit_current();
 }
 
-void func_8006EB8C(void)
+void bridge_boss_kind_20_ranged(void)
 {
     u16 damage = 3;
     short loops;
@@ -151,7 +151,7 @@ void func_8006EB8C(void)
     field_800C11DC->args[0] = 30;
 }
 
-void func_8006EEEC(void)
+void bridge_boss_kind_21_ranged(void)
 {
     u16 damage = 3;
     short loops;
@@ -181,7 +181,7 @@ void func_8006EEEC(void)
         }
         if (frame == 9) {
             field_802C1010 = 1;
-            controller_clone_alloc(0x15, func_8006D204);
+            controller_clone_alloc(0x15, bridge_boss_place_emitter);
         }
         if ((frame >= 12) & (loops > 0)) {
             loops--;

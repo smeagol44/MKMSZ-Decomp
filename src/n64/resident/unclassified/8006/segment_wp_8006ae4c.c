@@ -13,7 +13,7 @@ typedef struct {
 extern Record44 *field_8010BCA0;
 extern void func_8006A594(void);
 
-void func_8006AE4C(void)
+void earth_boss_light_hit(void)
 {
     int sfx, sfx2;
     field_802C184C = 0;

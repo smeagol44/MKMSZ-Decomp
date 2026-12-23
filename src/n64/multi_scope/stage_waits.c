@@ -5,7 +5,7 @@ extern byte field_8009F988[];
 extern int field_800EEC1C, field_80111E0C;
 extern Trigger *scene_trigger;
 
-void fortress_802F112C(void)
+void fortress_lock_idle_player(void)
 {
     g_player_controller->request = 0;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);

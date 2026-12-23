@@ -9,7 +9,7 @@ extern void func_8007CB84(Process *, ...);
 extern void pickup_action(void);
 extern u32 saved_entry_count;
 
-void func_802ED658(void)
+void prison_player_jump_in(void)
 {
 
     actor_set_input_map(g_current_controller->actor, (int) field_8009F988);

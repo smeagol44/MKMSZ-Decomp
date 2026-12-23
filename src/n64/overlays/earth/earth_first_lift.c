@@ -13,7 +13,7 @@ extern int scene_advance_frame(int);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
 extern void wess_stop_tag(int);
-extern void earth_cycle_wall_spikes(void), earth_run_later_lift_sequence(void), func_802F1F00(void), earth_open_first_award_gate(void);
+extern void earth_cycle_wall_spikes(void), earth_run_later_lift_sequence(void), earth_player_pose_on_pillar(void), earth_open_first_award_gate(void);
 extern u16 g_stage_selector;
 extern Trigger *scene_trigger;
 extern u32 stage_awards;
@@ -125,7 +125,7 @@ void earth_run_first_lift(void)
                     g_player_controller->args[6] = 3;
                 else
                     g_player_controller->args[6] = 1;
-                install_action(g_player_controller, func_802F1F00);
+                install_action(g_player_controller, earth_player_pose_on_pillar);
                 if (i == 0x414)
                     sfx_play_panned(0xB8, 0, 0x3F);
                 if (i == 0x421)

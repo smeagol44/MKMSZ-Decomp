@@ -10,7 +10,7 @@ typedef struct {
 } Region;
 extern Region *field_8010BCA0;
 
-void func_8006BCD0(void)
+void earth_boss_step_dust(void)
 {
     int n = 7;
     int dx = 0;

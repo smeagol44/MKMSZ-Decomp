@@ -10,7 +10,7 @@ extern void animation_rate_init(u16 period);
 extern void animation_rate_advance(void);
 #define STREAM_INT (*(int *)&g_current_controller->stream)
 
-void func_802ED7B8(void)
+void prison_run_opening_effect(void)
 {
     byte *saved = pickup_resources;
     short i;

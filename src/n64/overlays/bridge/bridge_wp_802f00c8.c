@@ -2,7 +2,7 @@
 #include "bridge_state.h"
 extern void scene_advance_frame(int);
 
-void func_802F00C8(void)
+void bridge_lower_floor_with_object(void)
 {
     int i;
     gameplay_sfx_wrapper(0x207, 0, 0x40);

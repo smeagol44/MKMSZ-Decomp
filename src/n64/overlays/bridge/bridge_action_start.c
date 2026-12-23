@@ -17,15 +17,15 @@ extern Controller *field_801AE548;
 extern byte field_802C0C80;
 extern int field_802C1928;
 extern Actor *field_802C19C8;
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
 extern void func_802F059C(void);
-extern void func_802F079C(void);
+extern void bridge_boss_push_player_out(void);
 extern int raw_file_load(int id, void *dst);
 
 typedef struct { u16 high, low; } Scale;
 
-void func_802F088C(void)
+void bridge_boss_start(void)
 {
     u32 animation;
 
@@ -48,7 +48,7 @@ void func_802F088C(void)
     } else {
         controller_remove_masked(0x50U, 0xFFFFU);
     }
-    controller_clone_alloc(0x15, func_8000D8DC);
+    controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     animation = arena_bump_alloc(file_unpacked_size(0x2D));
     bridge_802F2214 = animation;
@@ -68,6 +68,6 @@ void func_802F088C(void)
     field_802C19C8->fieldAE = 0;
     /* The stock setup clears Z a second time before the clone. */
     field_802C19C8->z = 0;
-    controller_clone_alloc(0x18, func_802F079C);
+    controller_clone_alloc(0x18, bridge_boss_push_player_out);
     RESUME_WITH_TARGET(func_802F059C);
 }

@@ -1,0 +1,9 @@
+stage	control_steps	lives	next_lives	retry_point	next_retry_point	experience	next_experience	items	next_items	health	files
+temple	67	2	1	2	2	1234	1234	4 4 1	4 4 1	166	61 62 65
+wind	67	2	1	2	2	1234	1234	4 4 1	4 4 1	166	7B 7C 7F 80 81 8B
+earth	80	2	1	2	2	1234	1234	4 4 1	4 4 1	166	31 32 35 52 53 88
+water	35	2	1	2	2	1234	1234	4 4 1	4 4 1	166	70 71 74 75 8C 8D
+fire	80	2	1	2	2	1234	1234	4 4 1	4 4 1	166	36 37 3A 3B 3C 25 20
+prison	67	2	1	2	2	1234	1234	4 4 1	4 4 1	166	4A 4B 4E 56 57 8F 8E
+bridge	80	2	1	2	2	1234	1234	4 4 1	4 4 1	166	28 29 2C 26 59 5A 2E 2F 27 8E 91
+fortress	67	2	1	2	2	1234	1234	4 4 1	4 4 1	166	42 44 45 48 1F

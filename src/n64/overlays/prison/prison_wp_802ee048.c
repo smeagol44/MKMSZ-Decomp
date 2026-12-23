@@ -15,7 +15,7 @@ extern RegionPair D_802F2400[];
 extern void scene_advance_from_source(int, int);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-void func_802EE048(void)
+void prison_animate_following_objects(void)
 {
     int i;
     int found;

@@ -7,7 +7,7 @@ extern EncounterRegion bridge_802F2138;
 extern void func_8004F280(void);
 extern int sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(int, int);
-void func_802F13BC(void)
+void bridge_boss_shove(void)
 {
     u16 damage;
     int triggered = 0, frame;

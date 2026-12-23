@@ -1,0 +1,5 @@
+step	event	detail	player_x	player_y	health	experience
+37166	retry point	0 to 1	-	-	-	1589
+37188	stage awards, bit mask	7 to 0	-653	192	166	1589
+37261	retry point	1 to 2	-301	192	166	1589
+37261	input lock	1 to 0	-301	192	166	1589

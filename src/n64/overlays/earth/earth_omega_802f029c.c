@@ -12,7 +12,7 @@ extern int field_800EEC1C;
 extern byte *field_801AE470;
 extern u32 field_802E72C4;
 extern byte field_802F5E20[];
-extern void func_8000D8DC(void), run_particle_emitter(void);
+extern void draw_load_wait_text(void), run_particle_emitter(void);
 extern int raw_file_load(int, void *);
 extern Trigger *scene_trigger;
 
@@ -56,7 +56,7 @@ void earth_start_flying_monk_encounter(void)
         controller_wait(2);
     }
     if (!earth_802F5E22) {
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind((u32)field_801AE470);
         field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
@@ -81,7 +81,7 @@ void earth_start_flying_monk_encounter(void)
         while (controller_find_masked(0x50, 0xFFFF))
             controller_wait(2);
         controller_wait(180);
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind(field_802E72C4);
         field_801AE470 = (byte *)arena_bump_alloc(file_unpacked_size(0x88));

@@ -9,7 +9,7 @@ extern byte field_800B12DC[], prison_802F2710, field_800C2472;
 extern Trigger *scene_trigger;
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern int scene_advance_frame(int);
-extern void camera_shake_single_tick(void), prison_urn_burst(void), func_802EF918(void);
+extern void camera_shake_single_tick(void), prison_urn_burst(void), prison_player_leave_stage(void);
 extern signed char sfx_pan_at_fixed_x(int);
 extern int random_spread(int);
 
@@ -98,8 +98,8 @@ void prison_run_urn_sequence(void)
             if (delay > 2) delay--;
         }
         field_800C2472 = 0;
-        g_player_controller->saved_entry = func_802EF918;
-        install_action(g_player_controller, func_802EF918);
+        g_player_controller->saved_entry = prison_player_leave_stage;
+        install_action(g_player_controller, prison_player_leave_stage);
     }
     controller_exit_current();
 }

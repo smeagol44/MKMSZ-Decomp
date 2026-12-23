@@ -41,7 +41,7 @@ extern void stage_reload_with_fade(void);
 extern void sfx_stop_all(void);
 extern void transform_install_rotation(void *);
 extern void wess_play_tagged_event_with_params(int, int, int);
-extern void func_802F0700(void), func_802F08EC(void), wind_activate_trigger_37_with_sound(void);
+extern void func_802F0700(void), wind_run_avalanche(void), wind_activate_trigger_37_with_sound(void);
 extern void pickup_presentation_spawn(void);
 extern Trigger *scene_trigger;
 extern short g_stage_selector;
@@ -49,7 +49,7 @@ extern u32 stage_awards;
 extern int view_divisor;
 extern Transform view_matrix;
 extern signed char wind_802F60A0;
-extern void func_802EFEC8(void);
+extern void wind_drop_platform(void);
 extern Wall *scene_blocks;
 extern short field_802F5FEC[], field_802F60A2, field_802F6870;
 extern int field_802F62E8;
@@ -105,12 +105,12 @@ void wind_dispatch_trigger_event(Trigger *p)
     case 4:
         g_current_controller->args[6] = p->field1C;
         g_current_controller->args[7] = (u32)p;
-        controller_clone_alloc(0x15, func_802EFEC8);
+        controller_clone_alloc(0x15, wind_drop_platform);
         p->active = 0;
         break;
     case 5:
         g_current_controller->args[6] = (u32)p;
-        controller_clone_alloc(0x15, func_802F08EC);
+        controller_clone_alloc(0x15, wind_run_avalanche);
         p->active = 0;
         break;
     case 6:

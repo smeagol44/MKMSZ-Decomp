@@ -6,7 +6,7 @@
 extern void controller_remove_masked(u16, u16);
 extern u32 field_802E72C4;
 extern short field_802F5E38;
-extern void func_802ECFE4(void), func_802EDB14(void), func_802EDBB0(void), func_802EDC34(void);
+extern void func_802ECFE4(void), earth_fade_actor_to_full(void), earth_track_monk_sound(void), earth_draw_monk_effect(void);
 extern void palette_release(short), texture_release(int), wess_stop_tag(int);
 extern ParticleEmitter field_802F5C98, field_802F5D18;
 
@@ -19,8 +19,8 @@ void earth_finish_flying_monk(u32 *table, int fading, int palette_id, int fade_p
     u32 offset;
 
     SELF->action = 0x502;
-    controller_clone_alloc(0x15, func_802EDB14);
-    controller_clone_alloc(0x15, func_802EDBB0);
+    controller_clone_alloc(0x15, earth_fade_actor_to_full);
+    controller_clone_alloc(0x15, earth_track_monk_sound);
     /* A death during disappearance keeps the current stream cursor
      * for the very first pass. Later pairs always reload both offsets. */
     for (rate = 3; rate > 0; rate--) {
@@ -34,7 +34,7 @@ void earth_finish_flying_monk(u32 *table, int fading, int palette_id, int fade_p
         if (rate == 1) {
             wess_stop_tag(0x21);
             gameplay_sfx_wrapper(0xCC, 0, func_80064FA4());
-            controller_clone_alloc(0x15, func_802EDC34);
+            controller_clone_alloc(0x15, earth_draw_monk_effect);
             field_802F5D18.bounce_y = SELF->args[0];
             field_802F5D18.x = SELF->actor->x >> 8;
             field_802F5D18.y = (SELF->actor->y >> 8) - 128;

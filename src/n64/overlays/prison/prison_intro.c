@@ -3,7 +3,7 @@
 extern int field_800EEC1C;
 extern byte *field_802C1BFC;
 extern void func_80044CB4(void), enemy_command_interpret(void);
-extern void func_802ED658(void), func_802ED7B8(void);
+extern void prison_player_jump_in(void), prison_run_opening_effect(void);
 extern short g_stage_selector;
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
@@ -37,12 +37,12 @@ void prison_play_intro(void)
     actor_sample_floor_y(g_current_controller->actor);
     actor_list_insert(g_current_controller->actor, &active_actors);
     animation_rate_init(3);
-    controller_clone_alloc(0x15, func_802ED7B8);
+    controller_clone_alloc(0x15, prison_run_opening_effect);
     for (i = 0; i < 30; i++) {
         animation_rate_advance();
         controller_wait(2);
     }
-    install_action(g_player_controller, func_802ED658);
+    install_action(g_player_controller, prison_player_jump_in);
     for (i = 0; i < 30; i++) {
         animation_rate_advance();
         controller_wait(2);

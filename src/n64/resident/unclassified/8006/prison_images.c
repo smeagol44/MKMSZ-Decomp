@@ -10,7 +10,7 @@ extern void index_texture_frames(struct Img **);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void wess_stop_tag(int);
 
-void func_8006C0D0(void)
+void prison_bridge_boss_animate_texture(void)
 {
     struct Img *frames[3];
     StageSound sound;

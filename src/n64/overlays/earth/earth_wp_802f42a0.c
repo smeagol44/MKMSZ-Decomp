@@ -12,10 +12,10 @@ extern int field_80111E48[];
 extern int D_802F5E30;
 extern int D_802F5E34;
 extern void fighter_land_vertical_jump(void);
-extern void func_802F2038(void);
+extern void earth_run_pillar(void);
 extern byte D_802F5BBC[];
 
-void func_802F42A0(void)
+void earth_reposition_from_floor_24(void)
 {
     int d;
     while (player_actor->y < D_802F5E34 + 100000) {
@@ -35,6 +35,6 @@ void func_802F42A0(void)
     actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
     fighter_land_vertical_jump();
     g_current_controller->args[6] = (u32)D_802F5BBC;
-    controller_clone_alloc(0x15, func_802F2038);
+    controller_clone_alloc(0x15, earth_run_pillar);
     action_exit(player_actor);
 }

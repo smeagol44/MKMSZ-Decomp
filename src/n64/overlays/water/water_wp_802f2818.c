@@ -1,6 +1,6 @@
 #include "actors.h"
 extern int trigger_contains_actor(Actor *a, int *r);
-int func_802F2818(Actor *a, int *r) {
+int water_distance_volume(Actor *a, int *r) {
     int x = a->x >> 8;
     int y = a->y >> 8;
     int left, right, top, d, v;
