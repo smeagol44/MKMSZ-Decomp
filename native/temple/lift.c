@@ -300,8 +300,9 @@ void lift_divide_fault(Stage *s)
 }
 
 /* A local read before its first assignment, on a path nobody has traced to
- * the register or slot the original used. Zero keeps the run deterministic,
- * the count keeps it honest and strict comparison stops. */
+ * the register or slot the original used. The original's word is unknown, so
+ * the run says once per local that it no longer has a proven result. Zero
+ * keeps it deterministic. Strict comparison stops. */
 Word lift_leftover(Stage *s, const char *what)
 {
     LiftState *l = &s->lift;
@@ -309,7 +310,10 @@ Word lift_leftover(Stage *s, const char *what)
     unsigned i = 0;
     while (i < 8 && *l->leftover[i] && strcmp(l->leftover[i], what))
         ++i;
-    if (i < 8) snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", what);
+    if (i < 8 && !*l->leftover[i]) {
+        snprintf(l->leftover[i], sizeof(l->leftover[i]), "%s", what);
+        fprintf(stderr, "Aurora: %s was read before anything set it. The original's value is unknown, using 0.\n", what);
+    }
     if (l->strict) fail(s, what, 0);
     return 0;
 }

@@ -119,6 +119,11 @@ is native. That rule comes from the [original
 instructions](../../../native/lift/README.md#exact-by-default), not from a
 list of functions.
 
+In 43 functions the analysis can't rule out a read of a local that nothing
+set, mostly because it doesn't see that two conditions agree. None has a rule,
+because none has happened in any run. If one does, the run prints a warning,
+since the original's word is then unknown, and every comparison fails.
+
 ### What each word can change
 
 | Kind | Reads in the campaign | Exact by default because |
@@ -182,7 +187,8 @@ the camera is over a part of the scene without a mesh, and
 `scene_draw_camera_leaf` then uses whatever `$s2` holds. Earlier notes on this
 branch had called that value unused. The original has the last
 sprite's offset there, or an address that the frame loop keeps. Both are
-written now. Such runs need `--oracle` and only help to find causes.
+written now. Passing words from one machine to the other needs `--oracle` now
+and only helps to find causes.
 
 ### Both modes
 

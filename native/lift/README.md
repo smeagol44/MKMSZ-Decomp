@@ -70,14 +70,17 @@ would read an undefined local, so each case needs a rule in
 |---|---|
 | `$17` | the variable lives in this register and starts with its value |
 | `sp-52` | it lives in this stack word, below the stack pointer at entry; `sp-32:4` if only four bytes matter |
-| `>$16`, `>sp-40` | later code reads the variable in this register or stack word, so write it there |
+| `>$16`, `>sp-40` | later code reads the variable in this register or stack word, so write it there. With `-` for the variable, `value` is a constant that the original keeps in the register |
 | `asm` | the source's own `asm` output names the register |
 | `dead` | no path uses the value |
 
 The lifter finds candidates with a flow analysis of each function. A local
-that may be read unassigned and has no row gets a flag. Such a read is
-counted, returns zero and stops strict comparison. Reads of a listed
-register are counted too, at the point where the value is really used.
+that may be read unassigned and has no row gets a flag. 43 functions have
+one, most because the analysis can't see that two conditions agree. If such a
+read ever happens, the original's word is unknown: the run prints a warning,
+counts it and uses zero, and `lockstep` and strict comparison fail. No run so
+far has had one. Reads of a listed register are counted too, at the point
+where the value is really used.
 
 ### Exact by default
 
