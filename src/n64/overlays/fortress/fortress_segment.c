@@ -4,7 +4,7 @@
 extern void actor_remove_attachments(void);
 extern void func_80034658(void);
 
-void func_802F0D40(void)
+void fortress_stand_reaction(void)
 {
     Actor *temp_v1;
 

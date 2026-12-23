@@ -10,12 +10,12 @@ extern u16 field_800C2406;
 extern Actor *field_802C1900;
 extern Actor *field_802C19C8;
 extern void transition_to_mapped_stage(void);
-extern void func_802F00C8(void);
-extern void func_802F1D70(void);
+extern void bridge_lower_floor_with_object(void);
+extern void bridge_place_lowered_floor(void);
 extern short g_stage_selector;
 extern u32 stage_awards;
 extern void func_800701D8(void);
-extern void func_802F088C(void);
+extern void bridge_boss_start(void);
 /* Only halfword accesses at these bases are established. Array lengths are unknown. */
 extern short field_802F2208[];
 extern short field_802F220A[];
@@ -112,9 +112,9 @@ void bridge_dispatch_trigger_event(Trigger *p)
     case 9:
         field_800C2406 = 7;
         if ((stage_awards & 7) == 7) {
-            controller_clone_alloc(0x15, func_802F00C8);
+            controller_clone_alloc(0x15, bridge_lower_floor_with_object);
             p->active = 0;
-            controller_clone_alloc(0x15, func_802F1D70);
+            controller_clone_alloc(0x15, bridge_place_lowered_floor);
         }
         field_802C19C8->flags |= 0x20;
         break;
@@ -137,7 +137,7 @@ void bridge_dispatch_trigger_event(Trigger *p)
     case 12:
         g_stage_selector = 9;
         field_802F221A = 0;
-        controller_clone_alloc(0x15, func_802F088C);
+        controller_clone_alloc(0x15, bridge_boss_start);
         p->active = 0;
         break;
     case 13:

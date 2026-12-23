@@ -11,11 +11,11 @@ extern void remove_active_opponents(void);
 extern void sfx_stop_all(void);
 extern void func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
-extern void func_802EDCEC(void);
+extern void wind_track_boss_view_scale(void);
 extern int palette_acquire(byte *source, short count, short mode);
 extern int view_divisor;
 extern int view_scale;
-extern void func_802EDC70(void);
+extern void wind_watch_pole_request(void);
 extern int field_8009FC00;
 extern byte field_800B19D8[];
 
@@ -30,7 +30,7 @@ extern ParticleParams field_802F64A4, field_802F6524, field_802F65A4;
 extern int field_802F62E8;
 extern int field_802F69DC;
 
-void func_802ED7A0(void)
+void wind_start_boss_arena(void)
 {
     int palette;
 
@@ -94,7 +94,7 @@ void func_802ED7A0(void)
     g_current_controller->arg0 = (int)&field_802F62A4;
     controller_clone_alloc(0x49, run_particle_emitter);
     field_802F62E8 = 0;
-    controller_clone_alloc(0x4D, func_802EDCEC);
-    controller_clone_alloc(0x50, func_802EDC70);
+    controller_clone_alloc(0x4D, wind_track_boss_view_scale);
+    controller_clone_alloc(0x50, wind_watch_pole_request);
     controller_exit_current();
 }

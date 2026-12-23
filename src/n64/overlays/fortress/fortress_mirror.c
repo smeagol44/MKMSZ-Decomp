@@ -8,7 +8,7 @@ extern ParticleEmitter field_802F1600, field_802F1680;
 extern short D_802F1778, fortress_force_mirror;
 extern int fortress_mirror_x;
 extern byte field_8009F988[], field_8009F9E8[];
-extern void run_particle_emitter(void), func_802EE968(void), pickup_action(void);
+extern void run_particle_emitter(void), fortress_player_hold(void), pickup_action(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void effect_create_actor(int, byte *, int, int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
@@ -73,7 +73,7 @@ void fortress_run_mirrored_effects(void)
             player_actor->flags |= 0x100;
             actor_set_input_map(player_actor, (int)field_8009F988);
             field_800BF308 = 1;
-            install_action(g_player_controller, func_802EE968);
+            install_action(g_player_controller, fortress_player_hold);
             player_set_horizontal_velocity((byte *)player_actor, 0);
             if (!fortress_force_mirror)
                 player_actor->x = x;

@@ -10,7 +10,7 @@ extern void camera_shake_single_tick(void);
 extern void func_8004E6A8(void);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
-extern void func_8006BCD0(void);
+extern void earth_boss_step_dust(void);
 /* The resident call selects the Earth overlay's proximity test on the
  * documented Earth encounter route. */
 extern int overlay_target_802EF288(void);
@@ -117,9 +117,9 @@ void func_80069164(void)
                     controller_clone_alloc(0x15, earth_falling_fragment);
             }
             g_current_controller->args[6] = 6;
-            controller_clone_alloc(0x15, func_8006BCD0);
+            controller_clone_alloc(0x15, earth_boss_step_dust);
             g_current_controller->args[6] = 11;
-            controller_clone_alloc(0x15, func_8006BCD0);
+            controller_clone_alloc(0x15, earth_boss_step_dust);
             pad_schedule_pulses(5, 60, 6, 3, 0, 6, 5, 2);
             g_current_controller->actor = field_802C1900;
         }

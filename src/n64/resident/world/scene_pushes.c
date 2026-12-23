@@ -61,11 +61,11 @@ extern Controller *field_800C11CC;
 extern u16 field_800A5F54[];
 extern short field_802C184C;
 extern int field_802E829C;
-extern void func_8006A548(void), func_80067D18(void), func_80067DF0(void), func_8006881C(void);
+extern void func_8006A548(void), earth_boss_stand(void), earth_boss_approach(void), earth_boss_decide(void);
 
 void func_8006A594(void)
 {
-    func_80067D18();
+    earth_boss_stand();
     if ((u16)func_800343E8() == 0x4000) {
         register int action __asm__("$2") = 0x300;
         g_current_controller->action = action;
@@ -81,8 +81,8 @@ void func_8006A594(void)
         field_800C11CC->args[0]--;
         controller_wait(4);
     }
-    func_80067DF0();
-    func_8006881C();
+    earth_boss_approach();
+    earth_boss_decide();
     RESUME_WITH_TARGET(func_8006A594);
 }
 
@@ -91,7 +91,7 @@ extern int actor_bottom_fixed(Actor *);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCENE_FLOOR() ((((field_8010BCA0[1].y * 0xE0 >> 8 << 8) + field_802C1900->y) >> 8) + 0xC4)
 
-void func_8006A798(void)
+void earth_boss_push_player_out(void)
 {
     int dx;
     u16 action;

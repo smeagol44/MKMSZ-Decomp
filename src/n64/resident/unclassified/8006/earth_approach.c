@@ -12,7 +12,7 @@ extern int func_800343E8(void), overlay_target_802EF288(void);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
 extern void camera_shake_unit_amplitude(void), func_80067C34(void), func_80068BB4(void);
-extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
+extern void func_80069164(void), func_8006A594(void), earth_boss_step_dust(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
@@ -23,7 +23,7 @@ extern void func_80069164(void), func_8006A594(void), func_8006BCD0(void);
      ((int)player_actor->field14 < 0 && !MIRRORED())) && \
     random_permille((1000 - (short)field_800C11CC->field654 * 10) * 3 / 10) == 0x8000)
 
-void func_80067DF0(void)
+void earth_boss_approach(void)
 {
     int distance, delta, step, frame;
     register int approach __asm__("$2");
@@ -72,7 +72,7 @@ void func_80067DF0(void)
                     g_current_controller->args[6] = 6;
                 else
                     g_current_controller->args[6] = 11;
-                controller_clone_alloc(0x15, func_8006BCD0);
+                controller_clone_alloc(0x15, earth_boss_step_dust);
                 g_current_controller->actor = field_802C1900;
             }
             if ((u32)(frame - 25) >= 6 && (u32)(frame - 55) >= 6) {
@@ -121,7 +121,7 @@ void func_80067DF0(void)
             field_802C1193[0] = 1;
             sfx_play_tagged(0xBB, 0, sfx_pan_at_fixed_x(field_802C1900->x), &D_802C1188.trigger);
             g_current_controller->args[6] = 11;
-            controller_clone_alloc(0x15, func_8006BCD0);
+            controller_clone_alloc(0x15, earth_boss_step_dust);
             g_current_controller->actor = field_802C1900;
         }
     }

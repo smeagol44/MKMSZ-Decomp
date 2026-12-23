@@ -8,7 +8,7 @@ extern byte field_802C0C80;
 extern void func_8004E8E4(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
-extern void func_802EF810(void);
+extern void bridge_flicker_objects(void);
 extern Trigger *scene_blocks;
 extern signed char D_800C2458[];
 #define ABS(x) ((x) < 0 ? -(x) : (x))
@@ -59,7 +59,7 @@ void func_802EF1AC(void)
                         g_current_controller->arg0 = i;
                         g_current_controller->records = (struct Pickup *)regions;
                         g_current_controller->args[0] = (u32)ids;
-                        controller_clone_alloc(0x4F, func_802EF810);
+                        controller_clone_alloc(0x4F, bridge_flicker_objects);
                     }
                     break;
                 }

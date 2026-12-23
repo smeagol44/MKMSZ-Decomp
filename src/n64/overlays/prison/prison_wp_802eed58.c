@@ -14,7 +14,7 @@ extern int D_802F26E8[];
 extern void D_802EEF04(void);
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-void func_802EED58(void)
+void prison_schedule_crushers(void)
 {
     int i;
 

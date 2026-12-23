@@ -1,5 +1,5 @@
 extern void controller_wait(int ticks);
-void func_802EE968(void)
+void fortress_player_hold(void)
 {
     for (;;) {
         controller_wait(2);

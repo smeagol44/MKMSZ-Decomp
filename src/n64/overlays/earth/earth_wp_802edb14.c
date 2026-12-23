@@ -2,7 +2,7 @@
 extern void controller_exit_current(void);
 extern void controller_wait(int ticks);
 
-void func_802EDB14(void)
+void earth_fade_actor_to_full(void)
 {
     int i, j;
     int v;

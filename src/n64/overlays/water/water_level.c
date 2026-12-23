@@ -10,7 +10,7 @@ extern short field_8009FBE8;
 extern int field_80111E1C, field_80111E20, field_80111E48;
 extern int field_802F2E88, water_max_heights[3];
 extern int point_outside_view(int, int, int);
-extern int func_802F2818(Actor *, int *);
+extern int water_distance_volume(Actor *, int *);
 extern short g_stage_selector;
 extern Trigger *scene_trigger, *scene_blocks;
 extern void transform_install_rotation(void *), transform_install_translation(void *);
@@ -168,7 +168,7 @@ void water_update_level_and_platforms(void)
         /* Event status 3 can bypass the constructor on the first update.
          * The tag queue still copies the entire message. */
         if ((((*flags & LEVEL_RAISE) != 0) | (state >= 0)) &&
-            (volume = func_802F2818(player_actor, (int *)water)) > 0) {
+            (volume = water_distance_volume(player_actor, (int *)water)) > 0) {
             playing = 1;
             if (wess_event_status(0xA2) != 3)
                 sfx_play_tagged(0xEE, id + 16, 64, &sound.trigger);
@@ -177,7 +177,7 @@ void water_update_level_and_platforms(void)
         } else if (playing) {
             sound.trigger.level = volume;
             wess_queue_tag_update(id + 16, &sound);
-            volume = func_802F2818(player_actor, (int *)water);
+            volume = water_distance_volume(player_actor, (int *)water);
             if ((volume <= 0) | (state < 0)) {
                 playing = 0;
                 sfx_stop_descriptor(0xEE);

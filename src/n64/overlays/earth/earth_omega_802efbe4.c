@@ -18,7 +18,7 @@ extern Trigger *scene_trigger;
 extern Pickup earth_records[];
 extern void launch_texture_groups(int), rope_start_all(void);
 extern void earth_scan_scene_triggers(void), run_model_contact_hazards(void), earth_run_first_lift(void);
-extern void func_802F2038(void), earth_run_encounter_gate(void), pickup_manager(void);
+extern void earth_run_pillar(void), earth_run_encounter_gate(void), pickup_manager(void);
 
 typedef struct {
     short value;
@@ -29,7 +29,7 @@ extern SlotView field_801AE720[];
 /* The clone inherits args[6] before the next launch overwrites it. */
 #define LAUNCH(record) \
     g_current_controller->args[6] = (u32)record; \
-    controller_clone_alloc(0x15, func_802F2038)
+    controller_clone_alloc(0x15, earth_run_pillar)
 
 void earth_setup_stage_processes(void)
 {

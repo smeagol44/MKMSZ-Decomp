@@ -27,7 +27,7 @@ extern short D_802F2948[];
 
 #define CI(o) (*(int *)((byte *)c + (o)))
 
-void func_802EE920(void) {
+void water_run_floating_platform(void) {
     int unused[10];
     Floor *f;
     Region *regions;

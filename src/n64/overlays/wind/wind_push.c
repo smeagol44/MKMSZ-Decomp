@@ -3,10 +3,10 @@
 extern u16 strike_test_contact_by_index(Actor *a, u16 index);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
-extern void func_802F4BB4(int *v);
+extern void wind_decay_player_push(int *v);
 
 /* Resident 8000C450 calls this no-argument Wind action for kind 8. */
-void func_802F4BF8(void)
+void wind_boss_push_attack(void)
 {
     Actor *actor = g_current_controller->actor;
     int i;
@@ -47,7 +47,7 @@ void func_802F4BF8(void)
             break;
         animation_advance((byte *)actor);
         controller_wait(1);
-        func_802F4BB4(&push);
+        wind_decay_player_push(&push);
     }
     sfx_stop_descriptor(0x77);
     sfx_stop_descriptor(0x76);

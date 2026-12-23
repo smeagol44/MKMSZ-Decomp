@@ -17,7 +17,7 @@ extern void func_80067CD0(byte *base, int index);
 #define GAP DIST(player_actor->x, field_802C19C8->x)
 #define NEXT_X ((int)((u32)field_802C19C8->x + step))
 
-void func_802F02F8(void)
+void bridge_boss_approach(void)
 {
     int distance, step, frame;
     step = bridge_802F2228->arg0;

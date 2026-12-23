@@ -9,7 +9,7 @@ extern void presentation_setup(int, int, int);
 extern void reset_image_slots(void), reset_frontend_state(void);
 extern void func_80078C40(void), func_80079510(void), func_80035578(void);
 
-void func_8000D8DC(void)
+void draw_load_wait_text(void)
 {
     field_800C255A = 1;
     do {

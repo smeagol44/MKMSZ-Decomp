@@ -13,13 +13,13 @@ extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
 extern void func_80068BB4(void), func_8006A548(void), func_8006A594(void);
-extern void earth_boss_apply_damage(int), func_8006BCD0(void);
+extern void earth_boss_apply_damage(int), earth_boss_step_dust(void);
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
 
-void func_8006B45C(void)
+void earth_boss_heavy_hit(void)
 {
     int step = 0x6AA;
     int sound, frame;
@@ -56,7 +56,7 @@ void func_8006B45C(void)
                     g_current_controller->args[6] = 6;
                 else
                     g_current_controller->args[6] = 11;
-                controller_clone_alloc(0x15, func_8006BCD0);
+                controller_clone_alloc(0x15, earth_boss_step_dust);
                 g_current_controller->actor = field_802C1900;
             }
             if (frame >= 5 &&

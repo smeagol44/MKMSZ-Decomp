@@ -10,7 +10,7 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern u16 field_802ECD88;
 
 /* Both Wind callers pass this pair. The action ignores it. */
-void func_802F5534(int *unused_velocity, int unused_target)
+void wind_boss_diving_kick(int *unused_velocity, int unused_target)
 {
     Actor *a = g_current_controller->actor;
     int i;

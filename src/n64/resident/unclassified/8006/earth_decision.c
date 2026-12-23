@@ -8,9 +8,9 @@ extern int func_800343E8(void);
 extern void func_80067BF4(void);
 extern void func_80067CD0(byte *base, int index);
 extern void func_80069164(void);
-extern void func_80069DBC(void);
+extern void earth_boss_heavy_strike(void);
 extern void func_80069F5C(void);
-extern void func_8006A0A8(void);
+extern void earth_boss_quick_strike(void);
 extern void func_8006A1F4(void);
 extern void func_80069A20(void);
 extern int overlay_target_802EF288(void);
@@ -22,7 +22,7 @@ static __inline__ int swap_word(u32 u)
     return (u >> 24) | (((int)u >> 8) & 0xFF00) | ((u << 8) & 0xFF0000) | (u << 24);
 }
 
-void func_8006881C(void)
+void earth_boss_decide(void)
 {
     int distance, react;
 
@@ -55,11 +55,11 @@ void func_8006881C(void)
         if (react)
             func_80069F5C();
         else if (random_permille(750) == 0x8000)
-            func_8006A0A8();
+            earth_boss_quick_strike();
         else
-            func_80069DBC();
+            earth_boss_heavy_strike();
     } else if (react || random_permille(500) == 0x8000) {
-        func_80069DBC();
+        earth_boss_heavy_strike();
     } else if (random_permille(250) == 0x8000 || distance < 0x7148) {
         func_8006A1F4();
     } else if (random_permille(750) == 0x8000) {

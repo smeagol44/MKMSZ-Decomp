@@ -26,7 +26,7 @@ extern short field_802C1AB0;
 extern int field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
 extern void func_8006F588(void);
 extern void func_8006F76C(void);
@@ -63,7 +63,7 @@ void func_800701D8(void)
     } else {
         controller_remove_masked(0x50U, 0xFFFFU);
     }
-    controller_clone_alloc(0x15, func_8000D8DC);
+    controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     file = arena_bump_alloc(file_unpacked_size(0x54));
     field_802C1AB8 = file;

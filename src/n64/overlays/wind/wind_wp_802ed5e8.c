@@ -10,7 +10,7 @@ extern int field_800EEC1C;
 extern int field_80111E08[];
 extern int view_scale;
 
-void func_802ED5E8(void)
+void wind_hold_view_near_point(void)
 {
     int saved_scale, saved_flag, count, i, mid, v, r;
     Controller *c;

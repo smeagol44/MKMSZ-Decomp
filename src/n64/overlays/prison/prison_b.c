@@ -60,7 +60,7 @@ static inline void push_back(Controller *pc, int x)
    (reaction_hazard_hit), and does the same to the player, who on a hit gets effect
    clones, action 0x502 and the action func_8005AA00. Other r values move the
    trigger box in y; r >= 0x32 clears the busy flag and ends the process. */
-void func_802EEF04(void)
+void prison_run_crusher(void)
 {
     u16 damage;
     u32 slot;

@@ -2,7 +2,7 @@
 extern int view_scale;
 extern int D_800C11FC;
 
-void func_802EDCEC(void)
+void wind_track_boss_view_scale(void)
 {
     Controller *c;
     int i;

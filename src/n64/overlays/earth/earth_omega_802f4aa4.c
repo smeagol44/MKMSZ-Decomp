@@ -18,8 +18,8 @@ extern void index_texture_frames(struct Img **);
 extern void queue_texture_frame(byte *), camera_shake_single_tick(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
-extern int func_802F49D4(void);
-extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), func_802F42A0(void), earth_player_floor_drop(void);
+extern int earth_find_near_collapsing_floor(void);
+extern void earth_reposition_from_floor_pair(void), earth_reposition_and_restart_platforms(void), earth_reposition_from_floor_24(void), earth_player_floor_drop(void);
 
 #define SHAKE() \
     g_current_controller->args[6] = 3; \
@@ -41,13 +41,13 @@ void earth_cycle_floor_transition_frames(void)
     index_texture_frames(frames);
     queue_texture_frame((byte *)frames[0]);
     for (;;) {
-        while (!*(short *)field_802F5E20 || !(id = func_802F49D4()) ||
+        while (!*(short *)field_802F5E20 || !(id = earth_find_near_collapsing_floor()) ||
                controller_find_masked(2, 0xFFFF))
             controller_wait(1);
         SHAKE();
         sfx_play_panned(0xA5, 0, sfx_pan_at_world_x(ROOM.x));
         controller_wait(60);
-        if ((i = func_802F49D4()) != 0)
+        if ((i = earth_find_near_collapsing_floor()) != 0)
             id = i;
         sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(ROOM.x));
         for (i = 1; i < 5; i++) {
@@ -65,7 +65,7 @@ void earth_cycle_floor_transition_frames(void)
                 controller_exit_current();
             if (controller_find_masked(2, 0xFFFF))
                 break;
-            id = func_802F49D4();
+            id = earth_find_near_collapsing_floor();
             if (id) {
                 left = ROOM.x + ROOM.left;
                 right = ROOM.x + ROOM.right;
@@ -98,7 +98,7 @@ void earth_cycle_floor_transition_frames(void)
                         controller_wait(30);
                         i = 240;
                     } else if (id == 24) {
-                        install_action(g_player_controller, func_802F42A0);
+                        install_action(g_player_controller, earth_reposition_from_floor_24);
                         WAIT_FOR_ACTION();
                         controller_wait(30);
                         i = 240;
@@ -113,7 +113,7 @@ void earth_cycle_floor_transition_frames(void)
         if (ABS(X - scene_floors[30].x) < 210) {
             SHAKE();
             sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(scene_floors[30].x));
-        } else if ((id = func_802F49D4()) != 0) {
+        } else if ((id = earth_find_near_collapsing_floor()) != 0) {
             SHAKE();
             sfx_play_panned(0xA6, 0, sfx_pan_at_world_x(ROOM.x));
         }

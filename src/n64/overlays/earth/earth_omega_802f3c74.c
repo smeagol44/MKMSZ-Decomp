@@ -5,7 +5,7 @@ extern int field_8009A8E4, field_80111E44[2];
 extern int D_802F5E30;
 extern int D_802F5E34;
 extern void fighter_land_vertical_jump(void);
-extern void func_802F3B14(void);
+extern void earth_player_guide_floor_51(void);
 extern byte field_8009F9B8[];
 extern short field_8009FBE8;
 extern int field_802F5E2C;
@@ -30,7 +30,7 @@ void earth_reposition_from_floor_pair(void)
         actor_set_input_map(player_actor, (int)field_8009F9B8);
         field_802F5E2C = 1;
         player_actor->phase = 0;
-        g_current_controller->args[4] = (u32)func_802F3B14;
+        g_current_controller->args[4] = (u32)earth_player_guide_floor_51;
         actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
         if (player_actor->y < scene_floors[51].y + 100000) {
             fighter_land_vertical_jump();

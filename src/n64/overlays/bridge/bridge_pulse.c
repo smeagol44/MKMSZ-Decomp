@@ -9,7 +9,7 @@ extern signed char D_800C2458[];
     scene_objects[regions[g_current_controller->arg0]].y += (u32)(delta);           \
     D_800C2458[ids[g_current_controller->arg0]] = (enabled)
 
-void func_802EF810(void)
+void bridge_flicker_objects(void)
 {
     short *regions = (short *)g_current_controller->records;
     short *ids = (short *)g_current_controller->args[0];

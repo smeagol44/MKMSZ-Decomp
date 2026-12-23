@@ -113,10 +113,10 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(void);
-extern void func_802F0E7C(void), func_802F1D70(void), wind_update_trigger_sound(void), func_802EFB68(void);
-extern void wind_check_trigger_27_contact(void), func_802EDF30(void), func_802ED7A0(void);
+extern void wind_run_gusts(void), bridge_place_lowered_floor(void), wind_update_trigger_sound(void), func_802EFB68(void);
+extern void wind_check_trigger_27_contact(void), wind_run_plate_door(void), wind_start_boss_arena(void);
 extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
-extern void wind_scan_scene_triggers(void), func_802F24D0(void);
+extern void wind_scan_scene_triggers(void), wind_run_award_doors(void);
 
 #define REGION_COUNT (*(short *)((byte *)scene_objects + 0xB8BA))
 #define REGION(i) scene_objects[i]
@@ -202,9 +202,9 @@ void wind_setup_stage_processes(void)
             g_current_controller->args[7] = (u32)&D_80111530[i];
             controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
         }
-        controller_clone_alloc(0x16, func_802F0E7C);
-        controller_clone_alloc(0x4C, func_802F1D70);
-        controller_clone_alloc(0x15, func_802F24D0);
+        controller_clone_alloc(0x16, wind_run_gusts);
+        controller_clone_alloc(0x4C, bridge_place_lowered_floor);
+        controller_clone_alloc(0x15, wind_run_award_doors);
         if (difficulty <= 0)
             g_current_controller->arg0 = 9;
         else
@@ -212,7 +212,7 @@ void wind_setup_stage_processes(void)
         g_current_controller->records = (struct Pickup *)wind_records;
         controller_clone_alloc(0x15, pickup_manager);
         controller_clone_alloc(0x15, wind_check_trigger_27_contact);
-        controller_clone_alloc(0x15, func_802EDF30);
+        controller_clone_alloc(0x15, wind_run_plate_door);
         controller_clone_alloc(0x15, wind_update_trigger_sound);
         controller_clone_alloc(0x15, func_802EFB68);
         palette = palette_acquire(field_800B19D8, 0x100, 0);
@@ -248,7 +248,7 @@ void wind_setup_stage_processes(void)
             wess_play_tagged_event_with_params(0x216, 1, (int)field_802C1870);
         }
     } else {
-        controller_clone_alloc(0x15, func_802ED7A0);
+        controller_clone_alloc(0x15, wind_start_boss_arena);
     }
     controller_clone_alloc(0x15, wind_scan_scene_triggers);
     controller_clone_alloc(0x15, wind_flash_layer_pieces);
@@ -352,7 +352,7 @@ void wind_scan_scene_triggers(void)
     }
 }
 
-void func_802F08EC(void)
+void wind_run_avalanche(void)
 {
     u16 damage;
     int *ticks, *choice, *dx, *dy, *dz;
@@ -443,7 +443,7 @@ void func_802F08EC(void)
     }
 }
 
-void func_802F24D0(void)
+void wind_run_award_doors(void)
 {
     int i, j;
     int first, second;
@@ -503,7 +503,7 @@ void func_802F24D0(void)
     }
 }
 
-extern void func_802F3698(int *, int, int), func_802F38E8(int *, int), func_802F448C(void);
+extern void wind_boss_hover(int *, int, int), wind_boss_dash(int *, int), wind_player_held_by_boss(void);
 extern int strike_test_contact_by_index(Actor *, int);
 
 extern int actor_bottom_fixed(Actor *), actor_top_fixed(Actor *);
@@ -512,7 +512,7 @@ extern byte field_8009F988[];
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void fighter_show_in_front(void), camera_shake_single_tick(void), func_8005DF48(void);
 extern void func_8005E530(void), func_8005E7F4(void);
-extern void wess_stop_tag(int), transition_to_mapped_stage(void), func_802ED5E8(void);
+extern void wess_stop_tag(int), transition_to_mapped_stage(void), wind_hold_view_near_point(void);
 extern signed char sfx_pan_at_world_x(int);
 extern int field_800C11A0, field_802F60AC, field_802F69DC;
 extern short field_802F60A2;
@@ -637,7 +637,7 @@ void func_802F2DA8(void)
         field_802F6524.field4C = x0;
         field_802F65A4.field4C = x0;
         animation_advance((byte *)a);
-        func_802F3698(&local20, saved_y, 2);
+        wind_boss_hover(&local20, saved_y, 2);
         if (field_802F60A2 && player_actor->y < (int)0xFFEF4AE0) {
             condition_met = 1;
             break;
@@ -664,7 +664,7 @@ void func_802F2DA8(void)
         g_current_controller->records = (struct Pickup *)a->x;
         g_current_controller->args[0] = a->y;
         g_current_controller->args[1] = 0;
-        controller_clone_alloc(0x15, func_802ED5E8);
+        controller_clone_alloc(0x15, wind_hold_view_near_point);
         controller_wait(0x1E);
         gameplay_sfx_wrapper(0x9F, 0, 0x40);
         controller_wait(0x12C);
@@ -702,7 +702,7 @@ void func_802F2DA8(void)
     }
     for (;;) {
         animation_advance((byte *)a);
-        func_802F3698(&local20, saved_y + 0x6400, 2);
+        wind_boss_hover(&local20, saved_y + 0x6400, 2);
         controller_wait(2);
     }
 }
@@ -715,7 +715,7 @@ void func_802F2DA8(void)
     rec.field54 = a->z >> 8;                    \
     rec.field44 = 7
 
-void func_802F4E2C(int *arg0, int arg1)
+void wind_boss_suction_attack(int *arg0, int arg1)
 {
     Controller *self;
     Actor *a;
@@ -728,7 +728,7 @@ void func_802F4E2C(int *arg0, int arg1)
     animation_select_stream(1, 0xF);
     for (i = 0; i < 4; i++) {
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 3);
+        wind_boss_hover(arg0, arg1, 3);
     }
     off = 0x172;
     if (a->render & 0x10)
@@ -741,7 +741,7 @@ void func_802F4E2C(int *arg0, int arg1)
     PLACE(field_802F65A4, 0x1E);
     for (i = 0; i < 0x14; i++) {
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 2);
+        wind_boss_hover(arg0, arg1, 2);
         if (i >= 5)
             result = strike_test_contact_by_index(g_current_controller->actor, 0x10) & 0xFFFF;
         if (result == 0x8000)
@@ -750,7 +750,7 @@ void func_802F4E2C(int *arg0, int arg1)
     if (result == 0x8000) {
         g_player_controller->field640 = g_current_controller;
         g_player_controller->field6B2 = 1;
-        actor_install_reaction((int)func_802F448C, g_player_controller);
+        actor_install_reaction((int)wind_player_held_by_boss, g_player_controller);
         g_current_controller = g_player_controller;
         animation_select_stream(1, 0x2A);
         animation_advance((byte *)g_current_controller->actor);
@@ -764,22 +764,22 @@ void func_802F4E2C(int *arg0, int arg1)
                 g_current_controller = g_player_controller;
                 animation_rate_advance();
                 g_current_controller = self;
-                func_802F3698(arg0, arg1, 1);
+                wind_boss_hover(arg0, arg1, 1);
                 g_player_controller->actor->phase += 0xC00;
             }
         } while (arg1 < g_player_controller->actor->y);
         g_player_controller->actor->phase = 0;
-        func_802F38E8(arg0, arg1);
+        wind_boss_dash(arg0, arg1);
     } else {
         animation_select_second_phase(0x50);
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 2);
+        wind_boss_hover(arg0, arg1, 2);
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 2);
+        wind_boss_hover(arg0, arg1, 2);
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 2);
+        wind_boss_hover(arg0, arg1, 2);
         animation_advance((byte *)a);
-        func_802F3698(arg0, arg1, 2);
+        wind_boss_hover(arg0, arg1, 2);
     }
     field_802F6324.field44 = 0;
     field_802F63A4.field44 = 0;

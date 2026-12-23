@@ -24,7 +24,7 @@ extern signed char water_802F2980;
     children[slot]->records = (struct Pickup *)((u32)children[slot]->records + (dy))
 #define AT(base, off) (*(int *)((u32)(base) + (off)))
 
-void func_802F0A84(void)
+void water_run_door_groups(void)
 {
     /* Six occupied slots from the sentinel-terminated 802F2C10 table.
      * The final two words preserve the gap before saved s0. */

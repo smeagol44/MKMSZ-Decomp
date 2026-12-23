@@ -12,7 +12,7 @@ extern int D_802F5E30;
 extern byte field_8009F988[];
 extern void actor_set_input_map(Actor *, int);
 
-void func_802F3B14(void)
+void earth_player_guide_floor_51(void)
 {
     int left = scene_floors[51].x + scene_floors[51].left;
     int right = scene_floors[51].x + scene_floors[51].right;

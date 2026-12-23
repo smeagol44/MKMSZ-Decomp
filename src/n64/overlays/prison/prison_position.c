@@ -13,7 +13,7 @@ extern short field_802F26A0[2], field_802F2712[2];
 #define SLOT (g_current_controller->arg0)
 #define POSITION scene_objects[field_802F26A0[SLOT]].field30
 
-void func_802F03A4(void)
+void prison_flicker_panel(void)
 {
     field_802F2712[SLOT] = 1;
     while (field_802F2712[SLOT]) {

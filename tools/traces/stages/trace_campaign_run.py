@@ -21,7 +21,7 @@ import unicorn
 from layout import read_rom, require, rows
 from traces.combat.fight_lab import PLAYER, STUBS
 from traces.stages import temple_lab, trace_temple_run
-from traces.stages.stage_lab import EXPERIENCE, MENU, STAGES, Stage
+from traces.stages.stage_lab import EXPERIENCE, MENU, STAGES, Stage, TEXTURE_GROUPS
 
 FOLDER = Path("docs/campaigns/sigma/sigma6")
 FILES, FUNCTIONS = FOLDER / "campaign-files.tsv", FOLDER / "campaign-functions.tsv"
@@ -137,7 +137,7 @@ def files(record):
 def functions(lab, record):
     words = {stage: {a for start, size in blocks for a in range(start, start + size, 4)}
              for stage, blocks in record.blocks.items()}
-    replaced = set(lab.actions) - {temple_lab.DISPATCH, *temple_lab.STOCK} | set(MENU)
+    replaced = set(lab.actions) - {temple_lab.DISPATCH, *temple_lab.STOCK, TEXTURE_GROUPS} | set(MENU)
     replaced |= {address for first, last in STUBS for address in range(first, last, 4)}
     stages = list(record.blocks)
     lines = ["scope\tstart\tname\tbytes\t" + "\t".join(STAGES.get(s, str(s)) for s in stages) + "\tlab"]

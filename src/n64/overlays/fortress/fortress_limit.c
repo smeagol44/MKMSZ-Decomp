@@ -6,7 +6,7 @@ extern void player_set_horizontal_velocity(byte *, u32);
 #define LIMIT 0x55730
 #define X player_actor->x
 
-void func_802ED550(void)
+void fortress_back_player_to_limit(void)
 {
     short i;
     int offset;

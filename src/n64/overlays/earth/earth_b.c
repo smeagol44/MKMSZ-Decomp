@@ -14,12 +14,12 @@ extern byte *field_801AE470;
 extern byte field_801AE580[];
 extern u16 g_stage_selector;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_8000D8DC(void), camera_shake_single_tick(void), reaction_hazard_hit(void), run_particle_emitter(void);
+extern void draw_load_wait_text(void), camera_shake_single_tick(void), reaction_hazard_hit(void), run_particle_emitter(void);
 extern int animation_find_cursor_word(Controller *, int, int, int);
 extern int scene_advance_from_source(int, int);
 extern signed char sfx_pan_at_world_x(int);
-extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), func_802F1F00(void);
-extern void func_802F1FDC(void), earth_player_platform_launch(void);
+extern void earth_run_encounter_gate(void), earth_player_crush_debris(void), earth_player_pose_on_pillar(void);
+extern void earth_player_land_on_pillar(void), earth_player_platform_launch(void);
 
 /* 0x48-byte records addressed through scene_objects. */
 typedef struct {
@@ -67,7 +67,7 @@ extern short field_802F5DD8[];
 #define LIFT_OVERLAP() ((actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9))          \
                         - ((scene_objects[r[4]].field30 + 0x11) << 8))
 
-void func_802F2038(void)
+void earth_run_pillar(void)
 {
     u16 damage;
     int sp2C;
@@ -145,7 +145,7 @@ void func_802F2038(void)
             controller_wait(1);
         } while (i);
         if ((short)g_stage_selector < 4) {
-            controller_clone_alloc(0x15, func_8000D8DC);
+            controller_clone_alloc(0x15, draw_load_wait_text);
             controller_wait(4);
             arena_rewind((u32)field_801AE470);
             field_802E72C4 = arena_bump_alloc(file_unpacked_size(0x24));
@@ -259,7 +259,7 @@ void func_802F2038(void)
                     actor_bottom_fixed(player_actor) - (player_actor->fieldD8 << nine) > scene_floors[r[1]].field4 << 8) {
                     actor_clear_motion(player_actor);
                     player_actor->y = player_actor->field3C = scene_floors[r[1]].field4 << 8;
-                    install_action(g_player_controller, func_802F1FDC);
+                    install_action(g_player_controller, earth_player_land_on_pillar);
                 }
                 if (r[0] && result >= 0x1D && result < 0x20) {
                     int dy = (player_actor->y >> 8) - scene_floors[r[1]].field4;
@@ -271,7 +271,7 @@ void func_802F2038(void)
                                 actor_set_input_map(player_actor, (int)field_8009F988);
                                 field_800BF308 = 1;
                                 g_player_controller->args[6] = result - 0x1C;
-                                install_action(g_player_controller, func_802F1F00);
+                                install_action(g_player_controller, earth_player_pose_on_pillar);
                             }
                             if (result == 0x1F) {
                                 g_player_controller->args[1] = scene_floors[r[1]].field4 << 8;

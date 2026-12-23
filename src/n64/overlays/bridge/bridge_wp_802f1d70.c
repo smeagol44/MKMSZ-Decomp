@@ -10,7 +10,7 @@ typedef struct {
 } Field800C2568;
 extern Field800C2568 *scene_floors;
 extern void controller_exit_current(void);
-void func_802F1D70(void)
+void bridge_place_lowered_floor(void)
 {
     scene_objects[678].y += 0xAE;
     scene_objects[679].y += 0xAE;

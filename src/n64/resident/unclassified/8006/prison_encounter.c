@@ -26,7 +26,7 @@ extern byte *field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
 extern void func_80002DA8(int *p);
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern int func_800343E8(void);
 extern void launch_texture_groups(int);
 extern void remove_active_opponents(void);
@@ -69,7 +69,7 @@ void func_8006F9EC(void)
     D_800BF280 = field_802C0CE8;
     field_800EEB84 = field_802C0CE8;
     if (g_stage_selector != 9) {
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         controller_remove_masked(0x70, 0xFFFF);
         remove_active_opponents();

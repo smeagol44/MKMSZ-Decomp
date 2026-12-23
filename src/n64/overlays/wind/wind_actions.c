@@ -1,18 +1,18 @@
 #include "action_calls.h"
-extern void func_802F5290(u32, u32);
+extern void wind_boss_push_answer(u32, u32);
 
-void func_802F3B20(u32 a, u32 b)
+void wind_boss_answer_ice(u32 a, u32 b)
 {
     u16 action = g_player_controller->action;
     if ((action == 0x1A) | (action == 0x20)) {
         actor_clear_motion(g_current_controller->actor);
-        func_802F5290(a, b);
+        wind_boss_push_answer(a, b);
     }
 }
 
-extern void func_802F40B4(int, int);
+extern void wind_boss_place_held_player(int, int);
 
-void func_802F37B4(void)
+void wind_boss_descend(void)
 {
     Actor *a = g_current_controller->actor;
     animation_select_stream(1, 4);
@@ -28,11 +28,11 @@ void func_802F37B4(void)
     animation_select_stream(1, 5);
     animation_play_phase(4);
 }
-void func_802F4128(int a, int b)
+void wind_boss_advance_held_player(int a, int b)
 {
     Controller *saved = g_current_controller;
     g_current_controller = g_player_controller;
     animation_advance((byte *)g_player_controller->actor);
     g_current_controller = saved;
-    func_802F40B4(a, b);
+    wind_boss_place_held_player(a, b);
 }

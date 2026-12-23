@@ -15,7 +15,7 @@ extern byte *scene_objects;
 extern unsigned short g_stage_selector;
 extern byte *D_802E729C;
 
-void func_802EF0AC(void)
+void earth_reopen_boss_gate(void)
 {
     int i;
     int flag;

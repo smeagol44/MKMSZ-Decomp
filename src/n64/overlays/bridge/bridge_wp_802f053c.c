@@ -1,7 +1,7 @@
 #include "actors.h"
 extern Actor *D_802C19C8;
 extern Controller *bridge_802F2228;
-void func_802F053C(void)
+void bridge_boss_mirror(void)
 {
     Actor *a = D_802C19C8;
     a->fieldAE ^= 0x800;
