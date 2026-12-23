@@ -7,3 +7,7 @@ Keep the clean USA Rev 0 ROM local. No game data or captures in Git, builds or C
 * First gate is Sigma V's full input tape through the stage handoff, including live scheduling, collisions and resource ownership. Compare individual steps before judging presentation.
 * Next connect live state to the native camera, geometry, actors, audio and input. Keep independent presentation and explicit regression modes. Mitigate the reported D3D12 duel failure and separate owner checks from CI.
 * Finish with portable packages, stock checks, evidence, instructions and report. See Sigma IV/V, Delta XII/XIII, Echo I and Aurora III. No implementation claims at intake.
+
+## Stage checkpoint
+
+`native/temple` now runs the stock loader, live frame and process scheduler, encounters, stage and handoff. A bounded interpreter reads remaining target code **at runtime**. The existing projected package decoder services file transfers. No firmware, generated game code or new dependency. Build with CMake as in native/README.md and run `python3 native/tests/temple_run.py BUILD/temple/stage_trace "$ROM" --retries` from the repository root. A private scalar trace compared equal to all 4,461 Sigma V samples. All 58 reference events reproduced in the stock lab. This is headless. Next connect actors, geometry, WESS and live input, expand projections, rerun the private comparisons and check installed artifacts.

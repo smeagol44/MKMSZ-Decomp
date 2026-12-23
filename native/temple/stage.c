@@ -1,0 +1,223 @@
+/* Temple from the stage loader to the Wind transition. See Sigma V's
+ * temple_lab.py for the service boundary and the attribution of addresses. */
+#include "machine.h"
+#include "temple.h"
+#include <stdlib.h>
+
+typedef struct {
+    Word id, start, end, packed;
+} File;
+typedef struct {
+    unsigned end;
+    uint16_t pad;
+} Run;
+#include "index.inc"
+#define COUNT(a) (sizeof(a) / sizeof((a)[0]))
+
+static Word transfer(Stage *s, Word id, Word destination)
+{
+    for (unsigned i = 0; i < COUNT(files); ++i) {
+        const File *f = &files[i];
+        if (id != f->id) continue;
+        Word length = f->end - f->start;
+        Word bytes = f->packed ? big32(s->rom + f->start) : length;
+        if (destination) {
+            uint8_t *target = span(s, destination, bytes);
+            if (f->packed)
+                temple_unpack(s->rom, f->start, length, target);
+            else
+                memcpy(target, s->rom + f->start, bytes);
+        }
+        return bytes;
+    }
+    fail(s, "file", id);
+    return 0;
+}
+
+/* Hooks outside the running scheduler. In particular do not suppress the
+ * stock arena, palette management or per-actor texture slot lifetime. */
+static void install(Stage *s)
+{
+    const Word hooks[] = {FRAME,   0x142cc, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x322c,  0x707b4,
+                          0x8e910, 0x1b928, 0x1ca68, 0x1d1bc, 0x1b57c, 0xa48,   0x1d7f0, 0x1b53c,
+                          0x1d6ec, 0x1dc00, 0x1a8e0, 0x1aae8, 0x64930, 0x7077c, 0x70784, 0x707c4,
+                          0x707dc, 0x8d4,   0x8dc,   0x19c8,  0x19f0,  0x24f74, 0x1eae4, 0x1ebb8,
+                          0x1ec20, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0, 0x19c24, 0x19114, 0x1a60c,
+                          0xe000,  0x8ea30, 0x8e980, 0x2dc8,  0x2da8,  0x615d8};
+    for (unsigned i = 0; i < COUNT(hooks); ++i)
+        s->hooks[hooks[i] / 4] = 1;
+    memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
+    memset(s->hooks + 0x7dce0 / 4, 1, (0x88cb8 - 0x7dce0) / 4);
+}
+
+bool service(Stage *s, Word pc)
+{
+    Word *r = s->cpu.r, value = 0;
+    switch (pc) {
+    case 0x80012f70:
+    case 0x800142cc:
+        s->armed = true;
+        return false;
+    case 0x80014280:
+        return false;
+    case 0x80028610:
+        if (s->live) return false;
+        break;
+    case 0x80065d64:
+        transfer(s, r[4], r[5]);
+        value = 1;
+        break;
+    case 0x80065ce0:
+        value = (transfer(s, r[4], 0) + 15) & ~15u;
+        break;
+    case 0x8000322c:
+        value = r[4];
+        break; /* retain the pose, decode on presentation */
+    case 0x800707b4:
+        value = s->pad;
+        break;
+    case 0x8008e910:
+        value = 0x1234;
+        break;
+    }
+    r[2] = value;
+    return true;
+}
+
+static void call(Stage *s, Word entry, bool args, Word first, Word second)
+{
+    Registers saved = s->cpu;
+    s->cpu.r[29] = entry == 0x80015950 ? 0x807e0000 : 0x807d0000;
+    s->cpu.r[31] = 0x80000000u + RETURN_PC;
+    if (args) {
+        s->cpu.r[4] = first;
+        s->cpu.r[5] = second;
+    }
+    if (execute(s, entry) != RETURN_PC) fail(s, "call", entry);
+    s->cpu = saved;
+}
+
+static FighterState fighter(Stage *s, Word c, Word a)
+{
+    return (FighterState){(int)half_at(s, c + 0x6d8),        (int)half_at(s, a + 0x78),
+                          (Signed)word_at(s, a + 0x2c) >> 8, (Signed)word_at(s, a + 0x30) >> 8,
+                          (int16_t)half_at(s, c + 0x654),    (int)half_at(s, c + 0x6aa)};
+}
+
+static void sample(Stage *s)
+{
+    StageState *snp = &s->state;
+    snp->selector = (int)half_at(s, 0x802c18f8);
+    snp->lock = (Signed)word_at(s, 0x800eec1c);
+    snp->gates = (int)half_at(s, 0x802c1140);
+    snp->finish = (int)half_at(s, 0x800c11b2);
+    snp->lives = (Signed)word_at(s, 0x8010bcfc);
+    snp->stage = (Signed)word_at(s, 0x8009a910);
+    Word c = word_at(s, 0x802c1ac0), a = word_at(s, 0x802e73dc);
+    snp->player = (FighterState){0};
+    if (c && a) snp->player = fighter(s, c, a);
+    Word objects = word_at(s, 0x80111ff8);
+    for (int i = 0; i < 4; i++)
+        snp->columns[i] = c && a ? (Signed)word_at(s, objects + (0x137 + i) * 0x48 + 0x30) : 0;
+    snp->enemy_count = 0;
+    unsigned seen = 0;
+    for (Word node = word_at(s, 0x80111eac); node; node = word_at(s, node)) {
+        if (++seen > 256) fail(s, "controller chain", node);
+        Word slot = half_at(s, node + 0x6d8);
+        if (slot < 2 || slot > 5) continue;
+        if (snp->enemy_count >= MAX_ENEMIES) fail(s, "fighter slots", node);
+        snp->enemies[snp->enemy_count++] = fighter(s, node, word_at(s, node + 0x6e0));
+    }
+}
+
+static void start(Stage *s, unsigned retry)
+{
+    if (setjmp(s->trap)) return;
+    s->budget = 60000000;
+    memcpy(s->ram + 0x400, s->rom + 0x1000, 0xb4fc0 - 0x1000);
+    transfer(s, 0xa0, 0x802ece30);
+    install(s);
+    s->armed = true;
+    s->cpu.r[29] = 0x807c0000;
+    s->cpu.r[31] = 0x80000000u + RETURN_PC;
+    if (execute(s, 0x80012e04) != FRAME) fail(s, "frame loop", s->pc);
+    s->live = true;
+    call(s, 0x80028280, false, 0, 0);
+    call(s, 0x80024520, false, 0, 0);
+    call(s, 0x80015e44, true, 17, 31);
+    call(s, 0x8007ad4c, false, 0, 0);
+    put16(s, 0x802c18f8, retry);
+    put16(s, 0x802ece18, 2);
+    put16(s, 0x802ece2a, 4);
+    put16(s, 0x802c1a04, 1);
+    put16(s, 0x8009aff6, 0);
+    put16(s, 0x800a5fa8, 2);
+    put16(s, 0x802e7dc8, 2);
+    put32(s, 0x802e72c8, 0);
+    put32(s, 0x8009a910, 0);
+    put32(s, 0x8010bcfc, 2);
+    call(s, 0x8002830c, true, 0x15, 0x8000e0e0);
+    sample(s);
+}
+
+Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry)
+{
+    if (retry > 5 || !media_authentic(rom, size)) return NULL;
+    Stage *s = calloc(1, sizeof(*s));
+    if (!s) return NULL;
+    s->rom = rom;
+    s->ram = calloc(1, RAM_SIZE);
+    if (!s->ram) {
+        free(s);
+        return NULL;
+    }
+    start(s, retry);
+    return s;
+}
+
+void stage_close(Stage *s)
+{
+    if (s) {
+        free(s->ram);
+        free(s);
+    }
+}
+const StageState *stage_state(const Stage *s)
+{
+    return &s->state;
+}
+const char *stage_error(const Stage *s)
+{
+    return s ? s->error : "Cannot load clean USA Rev 0 ROM";
+}
+
+uint16_t stage_pad(unsigned step)
+{
+    for (unsigned i = 0; i < COUNT(tape); ++i)
+        if (step < tape[i].end) return tape[i].pad;
+    return 0;
+}
+
+bool stage_step(Stage *s, uint16_t p)
+{
+    if (!s || *s->error) return false;
+    if (setjmp(s->trap)) return false;
+    s->budget = 60000000;
+    s->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
+    s->armed = false;
+    put32(s, 0x802c1bb8, 0x800c2950);
+    put32(s, 0x802e8234, 0);
+    put32(s, 0x802c16c0, UINT32_MAX);
+    put32(s, 0x802c18f0, 0x80780000);
+    Word at = execute(s, 0x80000000u + FRAME);
+    for (int i = 0; at == SPIN; i++) {
+        if (i >= 8) fail(s, "retrace stall", at);
+        call(s, 0x80015950, false, 0, 0);
+        ++s->state.retraces;
+        at = execute(s, 0x80000000u + SPIN);
+    }
+    if (at != FRAME && at != 0x142cc) fail(s, "frame return", at);
+    sample(s);
+    ++s->state.step;
+    return true;
+}

@@ -18,6 +18,7 @@ option(AURORA_APP "Build SDL3 application and platform checks" ON)
 option(AURORA_SYSTEM_SDL "Use an installed SDL3 instead of the pinned SDL" OFF)
 add_subdirectory(player)
 add_subdirectory(audio)
+add_subdirectory(temple)
 
 add_library(aurora_core STATIC core/simulation.c)
 target_include_directories(aurora_core PUBLIC core)

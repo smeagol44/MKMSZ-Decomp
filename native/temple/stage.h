@@ -1,0 +1,24 @@
+#ifndef AURORA_STAGE_H
+#define AURORA_STAGE_H
+#include "media.h"
+
+enum { TAPE_LENGTH = 4461, STAGE_EXIT = 4381, MAX_ENEMIES = 4 };
+typedef struct Stage Stage;
+typedef struct {
+    int slot, kind, x, y, health, action;
+} FighterState;
+typedef struct {
+    unsigned step, retraces;
+    int selector, lock, gates, finish, lives, stage;
+    FighterState player, enemies[MAX_ENEMIES];
+    int enemy_count, columns[4];
+} StageState;
+
+/* The caller retains the read-only image for the lifetime of the stage. */
+Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry);
+void stage_close(Stage *s);
+const char *stage_error(const Stage *s);
+const StageState *stage_state(const Stage *s);
+bool stage_step(Stage *s, uint16_t actions);
+uint16_t stage_pad(unsigned step);
+#endif

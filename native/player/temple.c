@@ -232,6 +232,14 @@ static bool load_blocks(FighterMedia *m, const byte *geo)
     return true;
 }
 
+void temple_unpack(const byte *rom, u32 start, u32 length, byte *target)
+{
+    image=rom;
+    init_package_dictionary();
+    decode_package_codes(start,length,target);
+    image=NULL;
+}
+
 bool temple_load(FighterMedia *m, const byte *rom)
 {
     /* These bounds are specific to the authenticated revision. The

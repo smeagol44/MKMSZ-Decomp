@@ -41,6 +41,7 @@ typedef struct FighterMedia {
     uint8_t close_punch;
 } FighterMedia;
 
+bool media_authentic(const uint8_t *rom, size_t size);
 bool media_open(FighterMedia *media, const uint8_t *rom, size_t size);
 void media_close(FighterMedia *media);
 bool media_frame(const FighterMedia *media, uint32_t offset, int w, int h, uint32_t *rgba);

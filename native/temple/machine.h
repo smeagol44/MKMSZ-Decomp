@@ -1,0 +1,80 @@
+#ifndef AURORA_MACHINE_H
+#define AURORA_MACHINE_H
+#include "stage.h"
+#include <setjmp.h>
+#include <string.h>
+
+typedef uint32_t Word;
+typedef int32_t Signed;
+enum { RAM_SIZE = 8 << 20, RETURN_PC = 0x7ff000, FRAME = 0x12f70, SPIN = 0x14280 };
+typedef struct {
+    Word r[32], f[32], hi, lo, condition;
+} Registers;
+struct Stage {
+    Registers cpu;
+    uint8_t hooks[0x90000 / 4];
+    const uint8_t *rom;
+    uint8_t *ram;
+    StageState state;
+    Word pad, budget, pc;
+    bool live, armed;
+    jmp_buf trap;
+    char error[144];
+};
+
+void fail(Stage *s, const char *reason, Word detail);
+Word execute(Stage *s, Word start);
+bool service(Stage *s, Word pc);
+
+static inline uint8_t *span(Stage *s, Word a, Word n)
+{
+    Word offset = a & 0x1fffffffu;
+    if ((a && a < 0x80000000u && a >= RAM_SIZE) || a >= 0xc0000000u || offset >= RAM_SIZE ||
+        n > RAM_SIZE - offset)
+        fail(s, "address", a);
+    return s->ram + offset;
+}
+static inline Word byte_at(Stage *s, Word a)
+{
+    return *span(s, a, 1);
+}
+static inline Word half_at(Stage *s, Word a)
+{
+    const uint8_t *p = span(s, a, 2);
+    return ((Word)p[0] << 8) | p[1];
+}
+static inline Word big32(const uint8_t *p)
+{
+    return ((Word)p[0] << 24) | ((Word)p[1] << 16) | ((Word)p[2] << 8) | p[3];
+}
+static inline Word word_at(Stage *s, Word a)
+{
+    return big32(span(s, a, 4));
+}
+static inline void put16(Stage *s, Word a, Word w)
+{
+    uint8_t *p = span(s, a, 2);
+    p[0] = (uint8_t)(w >> 8);
+    p[1] = (uint8_t)w;
+}
+static inline void put32(Stage *s, Word a, Word w)
+{
+    uint8_t *p = span(s, a, 4);
+    p[0] = (uint8_t)(w >> 24);
+    p[1] = (uint8_t)(w >> 16);
+    p[2] = (uint8_t)(w >> 8);
+    p[3] = (uint8_t)w;
+}
+static inline float real32(Word w)
+{
+    float f;
+    memcpy(&f, &w, 4);
+    return f;
+}
+static inline Word bits32(float f)
+{
+    Word w;
+    memcpy(&w, &f, 4);
+    return w;
+}
+#endif
