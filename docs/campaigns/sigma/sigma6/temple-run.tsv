@@ -1,0 +1,102 @@
+step	event	detail	player_x	player_y	health
+1	retry point	0 to 1	-	-	-
+1	input lock	0 to 1	-	-	-
+246	input lock	1 to 0	-7122	0	166
+299	input lock	0 to 1	-5812	0	166
+314	input lock	1 to 0	-5812	0	166
+321	enemy appears	slot 0, kind 1, 83 health at -4604, 0	-5623	0	166
+446	experience	0 to 7	-3958	0	166
+477	experience	7 to 10	-4228	0	166
+492	experience	10 to 14	-4228	0	166
+506	experience	14 to 16	-4237	0	166
+526	experience	16 to 20	-4442	-108	166
+526	enemy defeated	slot 0, kind 1, at -4559, 0	-4442	-108	166
+935	input lock	0 to 1	-1232	0	134
+950	input lock	1 to 0	-1232	0	134
+951	enemy appears	slot 0, kind 1, 83 health at -845, 0	-1224	0	134
+978	experience	20 to 24	-930	-108	134
+1006	experience	24 to 25	-734	0	134
+1046	experience	25 to 26	-609	0	134
+1061	experience	26 to 30	-609	0	134
+1061	enemy defeated	slot 0, kind 1, at -488, 0	-609	0	134
+1087	enemy appears	slot 1, kind 2, 83 health at 856, 0	-356	0	134
+1089	experience	30 to 36	-302	0	134
+1123	experience	36 to 37	57	0	134
+1138	experience	37 to 42	57	0	134
+1162	experience	42 to 43	153	0	134
+1176	experience	43 to 47	144	0	134
+1177	enemy changes kind	slot 1, 2 to 1, 2 health	144	0	134
+1264	experience	47 to 48	650	0	134
+1264	enemy defeated	slot 1, kind 1, at 571, 0	650	0	134
+1287	experience	48 to 54	650	0	134
+1503	retry point	1 to 2	2151	1923	134
+1537	enemy appears	slot 0, kind 2, 83 health at 16, 1923	1260	1923	134
+1583	experience	54 to 55	628	1923	134
+1596	experience	55 to 60	628	1923	134
+1632	experience	60 to 65	842	1815	134
+1633	enemy changes kind	slot 0, 2 to 1, 17 health	842	1815	134
+1679	experience	65 to 66	1006	1923	134
+1679	enemy defeated	slot 0, kind 1, at 1093, 1923	1006	1923	134
+1702	experience	66 to 72	1033	1923	134
+1795	input lock	0 to 1	-730	1923	134
+1810	input lock	1 to 0	-730	1923	134
+1811	enemy appears	slot 0, kind 2, 83 health at -1133, 1923	-739	1923	134
+1842	experience	72 to 77	-1068	1815	134
+1843	enemy changes kind	slot 0, 2 to 1, 57 health	-1068	1815	134
+2041	enemy appears	slot 0, kind 2, 83 health at -3415, 1923	-2422	1923	102
+2062	experience	77 to 78	-2872	1923	102
+2081	experience	78 to 87	-2869	1923	102
+2082	enemy changes kind	slot 0, 2 to 1, 36 health	-2869	1923	102
+2115	experience	87 to 91	-3210	1815	102
+2134	experience	91 to 98	-3207	1923	102
+2134	enemy defeated	slot 0, kind 1, at -3371, 1923	-3207	1923	102
+2154	experience	98 to 104	-3477	1923	102
+2203	enemy appears	slot 0, kind 2, 83 health at -5451, 1923	-4251	1923	102
+2258	experience	104 to 109	-5428	1815	102
+2259	enemy changes kind	slot 0, 2 to 1, 57 health	-5428	1815	102
+2286	experience	109 to 110	-5562	1923	102
+2320	experience	110 to 114	-5303	1923	102
+2349	experience	114 to 117	-5438	1923	102
+2349	enemy defeated	slot 0, kind 1, at -5535, 1923	-5438	1923	102
+2370	experience	117 to 123	-5702	1923	102
+2404	input lock	0 to 1	-5676	1923	102
+2419	input lock	1 to 0	-5676	1923	102
+2419	finish state	0 to 1	-5676	1923	102
+2449	input lock	0 to 1	-6112	1923	102
+2453	enemy appears	slot 0, kind 12, 332 health at -7039, 1923	-6112	1923	102
+2641	retry point	2 to 3	-6752	1923	102
+2641	input lock	1 to 0	-6752	1923	102
+2665	experience	123 to 128	-6966	1815	102
+2687	experience	128 to 129	-7101	1923	102
+2708	experience	129 to 133	-7101	1923	102
+2721	experience	133 to 138	-7101	1923	102
+2735	experience	138 to 140	-7101	1923	102
+2748	experience	140 to 145	-7218	1739	102
+2770	experience	145 to 149	-7299	1923	102
+2810	experience	149 to 154	-7461	1815	102
+2830	experience	154 to 163	-7461	1923	102
+2850	experience	163 to 165	-7311	1753	102
+2862	experience	165 to 170	-7175	1815	102
+2886	experience	170 to 171	-7025	1923	102
+2891	experience	171 to 172	-7025	1923	102
+2901	experience	172 to 174	-7025	1923	102
+2904	experience	174 to 175	-7025	1923	102
+2918	experience	175 to 179	-7025	1923	102
+2950	experience	179 to 186	-6868	1923	102
+3004	experience	186 to 195	-6976	1923	102
+3027	experience	195 to 199	-7219	1923	102
+3027	enemy defeated	slot 0, kind 12, at -7319, 1923	-7219	1923	102
+3044	retry point	3 to 4	-7327	1923	102
+3054	finish state	1 to 2	-7352	1923	102
+3254	finish state	2 to 1	-7352	1923	102
+3260	finish state	1 to 0	-7352	1923	102
+3340	input lock	0 to 1	-7803	1759	102
+3355	input lock	1 to 0	-7803	1759	102
+3381	input lock	0 to 1	-7803	1759	102
+3381	items	[4 4 1] to [4 4 1 13]	-7803	1759	102
+3421	retry point	4 to 5	-7803	1759	102
+3421	input lock	1 to 0	-7803	1759	102
+4381	retry point	5 to 0	-	-	-
+4381	input lock	0 to 1	-	-	-
+4381	stage	0 to 1	-	-	-
+4381	items	[4 4 1 13] to [4 4 1]	-	-	-

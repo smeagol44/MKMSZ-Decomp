@@ -1,0 +1,42 @@
+step	event	detail	player_x	player_y	health
+12034	retry point	0 to 1	-	-	-
+12056	stage awards, bit mask	7 to 0	-5355	0	166
+12086	input lock	1 to 0	-5355	0	166
+12087	enemy appears	slot 0, kind 0, 83 health at -4810, 0	-5355	0	166
+12197	experience	318 to 320	-5329	0	166
+12202	experience	320 to 322	-5329	0	166
+12205	experience	322 to 324	-5329	0	166
+12214	experience	324 to 332	-5311	0	166
+12228	experience	332 to 340	-5311	0	166
+12234	experience	340 to 354	-5311	0	166
+12277	experience	354 to 355	-4789	0	166
+12277	enemy defeated	slot 0, kind 0, at -4909, 0	-4789	0	166
+12306	experience	355 to 367	-4537	-184	166
+12837	retry point	1 to 2	3461	0	166
+12837	items	[4 4 1] to [4 4 1 17]	3461	0	166
+13547	stage awards, bit mask	0 to 1	678	4992	166
+13557	input lock	0 to 1	678	4992	166
+13682	retry point	2 to 3	1169	4992	166
+13682	input lock	1 to 0	1169	4992	166
+13691	enemy appears	slot 0, kind 0, 83 health at 2500, 4992	1169	4992	166
+13863	enemy appears	slot 1, kind 0, 83 health at 3274, 4992	2089	4884	124
+13895	experience	367 to 374	2293	4992	121
+13912	experience	374 to 376	2302	4992	121
+13927	experience	376 to 384	2305	4992	121
+13950	experience	384 to 398	2329	4992	121
+13950	enemy defeated	slot 0, kind 0, at 2280, 4992	2329	4992	121
+13970	experience	398 to 410	2421	4932	121
+14011	experience	410 to 412	2886	4992	121
+14025	experience	412 to 414	2886	4992	121
+14029	experience	414 to 416	2886	4992	121
+14038	experience	416 to 420	2886	4992	121
+14039	experience	420 to 428	2886	4992	121
+14059	experience	428 to 442	2880	4992	121
+14059	enemy defeated	slot 1, kind 0, at 2999, 4992	2880	4992	121
+14079	experience	442 to 454	3059	4822	121
+14394	experience	454 to 479	5852	3840	121
+14538	experience	479 to 504	4788	3840	121
+14637	input lock	0 to 1	7069	3840	121
+14666	input lock	1 to 0	7069	3840	121
+14666	Earth encounter	starts, 166 health	7069	3840	121
+14669	retry point	3 to 4	7069	3840	121

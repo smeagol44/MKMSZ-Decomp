@@ -1,0 +1,9 @@
+stage	id	next	next_id	change_steps	control_steps	experience	next_experience	lives	next_lives	items	next_items	awards	next_awards	next_selector	files
+temple	0	wind	1	30	161	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	7	1	5E A2 7E 5D 7D 87 7B 7C 7F 80 81 8B
+wind	1	earth	3	30	188	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	1	5E 9C 34 5D 33 87 30 31 32 35 52 53 88
+earth	3	water	2	30	159	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	1	5E A1 73 5D 72 87 70 71 74 75 8C 8D
+water	2	fire	5	14	172	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	1	5E 9D 39 5D 38 87 36 37 3A 3B 3C 25 20
+fire	5	prison	4	30	231	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	2	5E 9F 4D 5D 4C 87 49 4F 5C 4A 4B 4E 56 57 94
+prison	4	bridge	8	30	188	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	1	5E 9B 2B 5D 2A 87 28 29 2C 26 59 5A 2E 2F 27 8E 91
+bridge	8	fortress	9	30	161	1234	1234	3	3	4 1 14 17 20 23 26 29 32	4 1	7	0	1	5E 9E 47 5D 46 87 43 42 44 45 48 22 23
+fortress	9	ending	1	30	-	1234	1234	3	0	4 1 14 17 20 23 26 29 32	4 1	7	7	0	5E 5E

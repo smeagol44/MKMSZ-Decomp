@@ -8,18 +8,16 @@ services replaced are those of temple_lab.py plus the front-end drawing below.
 
 This module is the shared harness. Run `tools/run_trace.py campaign_run`.
 """
-from layout import require
-from traces.combat.fight_lab import CLONE, CURRENT, SENTINEL
-from traces.stages.temple_lab import LIVES, MODE, SELECTOR, SILENT, STAGE, Temple
+from traces.combat.fight_lab import CLONE, package
+from traces.stages.temple_lab import STAGE, Temple
 
 DISPATCH_STAGE, SKIP_MENU, LOADED = 0x80016080, 0x80291C0C, 0x802E72C8
 OPTION, DIFFICULTY, EXPERIENCE = 0x800A5FA8, 0x802E7DC8, 0x8011200C
 STAGES = {0: "temple", 1: "wind", 3: "earth", 2: "water", 5: "fire", 4: "prison", 8: "bridge", 9: "fortress"}
-
-
 # The inventory menu also talks to the controller pak and draws. Its cursor, items and awards stay original.
 MENU = {0x80001F0C: "pad_cancel_pulses", 0x8003C5CC: "pad_probe_accessory", 0x800728B0: "draw_inventory_panel",
         0x800743A8: "menu selection quad", 0x80074520: "menu selection quad", 0x80074698: "menu selection quad"}
+TEXTURE_GROUPS = 0x80002DA8
 
 
 class Stage(Temple):
@@ -30,6 +28,15 @@ class Stage(Temple):
         super().__init__(rom, selector, difficulty, lives)
         for address in MENU:
             self.on(address, self.leave)
+        # The Temple lab replaces this one too. It only records where the stage's texture groups are, and
+        # launch_texture_groups starts gameplay processes from them, such as Earth's collapsing floors.
+        self.on(TEXTURE_GROUPS, lambda: None)
+
+    def _file(self):
+        super()._file()
+        # Every stage overlay loads at the same address. Forget the blocks translated from the one before.
+        _, name, address = self.files[-1]
+        self.cpu.ctl_remove_cache(address, address + len(package(self.rom, name)))
 
     def call(self, entry, *args, **options):
         # The last call of the Temple setup starts its loader. Start the dispatcher instead.
