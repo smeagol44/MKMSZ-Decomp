@@ -10,9 +10,9 @@ void decision_play_timed_stream(void)
     u16 ticks;
     g_current_controller->saved_entry = decision_play_timed_stream;
     g_current_controller->action = 0x309;
-    g_current_controller->field6A4 = 0;
+    g_current_controller->last_reacted_action = 0;
     animation_select_stream(0, 0x21);
-    ticks = ((u16 *)g_current_controller->args[7])[g_current_controller->actor->field78];
+    ticks = ((u16 *)g_current_controller->args[7])[g_current_controller->actor->kind];
     g_current_controller->arg0 = ticks;
     animation_rate_init(ticks);
     do {
@@ -38,13 +38,13 @@ int func_80008738(void) { return 0x4000; }
 
 int func_8000877C(void)
 {
-    if (g_current_controller->field640->field6DE == 2) return 0x8000;
+    if (g_current_controller->opponent->field6DE == 2) return 0x8000;
     return 0x4000;
 }
 
 int decision_test_actor_kind(u16 kind)
 {
-    if (g_current_controller->field63C->field78 == kind) return 0x8000;
+    if (g_current_controller->opponent_actor->kind == kind) return 0x8000;
     return 0x4000;
 }
 

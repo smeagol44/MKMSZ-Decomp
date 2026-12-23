@@ -2,7 +2,7 @@
 #include "restart.h"
 typedef struct {
     byte pad[0x44];
-    int field44;
+    int frame_index;
 } BridgeView;
 extern BridgeView *field_801AE460;
 extern Actor *D_802C19C8;
@@ -27,7 +27,7 @@ void bridge_boss_light_hit(void)
         b = 0x21D;
     gameplay_sfx_wrapper(b, 0, (signed char)sfx_pan_at_fixed_x(D_802C19C8->x));
     func_80067CD0(bridge_802F2214, 4);
-    field_801AE460->field44 = 0;
+    field_801AE460->frame_index = 0;
     func_80067C34();
     D_802F220C = 1;
     RESUME(func_802F059C);

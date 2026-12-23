@@ -17,10 +17,10 @@ void enemy_rising_strike_process(void)
 
     /* The parent passes its controller through arg0 before the clone. */
     g_current_controller->arg0 = g_player_controller->actor->x;
-    g_current_controller->records = (struct Pickup *)g_current_controller->actor->y;
+    g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor->y;
     g_current_controller->args[0] = g_player_controller->actor->z - 0x100u;
-    spawn_effect_from_args(g_current_controller->actor->field78, 0xC, 0x6E, 0x5A, 0x7E, &texture, 0x35EC0);
-    g_current_controller->actor->step = 0x7851;
+    spawn_effect_from_args(g_current_controller->actor->kind, 0xC, 0x6E, 0x5A, 0x7E, &texture, 0x35EC0);
+    g_current_controller->actor->acceleration_y = 0x7851;
     func_8003DE58();
     sfx_play_panned(0xEF, 0, sfx_pan_from_view());
     animation_select_stream(1U, 0xC);
@@ -28,10 +28,10 @@ void enemy_rising_strike_process(void)
     controller_wait(4);
     for (i = 0; i < 6; i++) {
         if (((!hit) & (i >= 3)) &&
-            func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
+            func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
             hit = 1;
             func_8003DEF4();
-            parent->records = (struct Pickup *)1;
+            parent->arg1 = (struct Pickup *)1;
             texture_release(texture);
             actor_list_remove(g_current_controller->actor, &active_actors);
             controller_exit_current();
@@ -45,13 +45,13 @@ void enemy_rising_strike_process(void)
         animation_skip_phase();
         g_current_controller->actor->y -= 0x1E00u;
         do {
-            g_current_controller->actor->step = 0x7851;
-            g_current_controller->actor->phase = 0xFFF4B852;
+            g_current_controller->actor->acceleration_y = 0x7851;
+            g_current_controller->actor->velocity_y = 0xFFF4B852;
             if (!hit &&
-                func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0) == 0x8000) {
+                func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0) == 0x8000) {
                 hit = 1;
                 func_8003DEF4();
-                parent->records = (struct Pickup *)1;
+                parent->arg1 = (struct Pickup *)1;
                 texture_release(texture);
                 actor_list_remove(g_current_controller->actor, &active_actors);
                 controller_exit_current();

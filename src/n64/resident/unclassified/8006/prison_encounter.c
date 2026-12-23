@@ -85,14 +85,14 @@ void prison_boss_start(void)
     func_80002DA8((int *)field_80111EFC);
     launch_texture_groups(2);
     g_current_controller->actor = field_802C1900;
-    field_802C1900->field78 = 0x1F;
-    field_800C11DC->field654 = field_800A5F54[field_802C1900->field78];
+    field_802C1900->kind = 0x1F;
+    field_800C11DC->health = field_800A5F54[field_802C1900->kind];
     field_80111EF8 = 0;
     field_801AE548 = field_800C11DC;
     ((ActorScale *)field_802C1900)->sy = 0x70;
     ((ActorScale *)field_802C1900)->sx = 0x70;
     field_802C1900->render |= 0x10;
-    player_actor->fieldEC = 0x3C;
+    player_actor->draw_priority = 0x3C;
     field_800C11DC->arg0 = -0x805;
     field_800C11DC->args[1] = -6U;
     field_800C11DC->args[0] = 0;
@@ -100,7 +100,7 @@ void prison_boss_start(void)
     field_802C1900->y = -0x2D00;
     field_802C1900->z = 0x37226;
     if (g_stage_selector != 9) {
-        field_802C1900->fieldAE = 0x400;
+        field_802C1900->yaw = 0x400;
         field_802ECD70->frame = 0;
         func_80067CD0(field_802C1AB8, 4);
         encounter_pose_step_forward();
@@ -137,16 +137,16 @@ void prison_boss_start(void)
         if ((func_800343E8() & 0xFFFF) == 0x4000) {
             field_802ECD70->frame = 0;
             func_80067C34();
-            field_802C1900->fieldAE = 0;
+            field_802C1900->yaw = 0;
             prison_bridge_boss_mirror();
         } else {
-            field_802C1900->fieldAE = 0;
+            field_802C1900->yaw = 0;
             field_802ECD70->frame = swap_word(((u32 *)g_current_controller->stream)[1]);
             func_80067BF4();
         }
     } else {
         controller_clone_alloc(0x15, prison_bridge_boss_push_player_out);
-        field_802C1900->fieldAE = 0;
+        field_802C1900->yaw = 0;
     }
     field_802ECD70->frame = 0;
     g_current_controller->action = 0x303;

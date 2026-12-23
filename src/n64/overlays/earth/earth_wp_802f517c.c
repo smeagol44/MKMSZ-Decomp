@@ -9,7 +9,7 @@ void earth_check_fall_trigger(int mode)
 {
     if (earth_802F5DD4 == 0)
         earth_802F5DD4 = field_802C0CE8 - 4;
-    if (g_player_controller->field6B0 == 0 && g_player_controller->field6B2 != 0 &&
+    if (g_player_controller->rope_attached == 0 && g_player_controller->airborne_ticks != 0 &&
         g_player_controller->saved_entry != player_fall_transition) {
         if (mode >= FALL_ALTERNATE_MODE && D_802F5E12 < FALL_LONG_STREAK) {
             if (field_802C0CE8 - earth_802F5DD4 < FALL_STREAK_GAP)
@@ -21,7 +21,7 @@ void earth_check_fall_trigger(int mode)
         }
         if (mode < FALL_ALTERNATE_MODE)
             mode = FALL_ALTERNATE_MODE;
-        player_actor->field14 = 0;
+        player_actor->velocity_x = 0;
         g_player_controller->args[6] = mode;
         g_player_controller->saved_entry = player_fall_transition;
         install_action(g_player_controller, player_fall_transition);

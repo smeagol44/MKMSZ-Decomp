@@ -8,11 +8,11 @@ void func_80054038(void)
     Controller *c = g_current_controller;
     int reward;
     u16 kind;
-    if (c == g_player_controller || c->field654) return;
-    kind = c->actor->field78;
+    if (c == g_player_controller || c->health) return;
+    kind = c->actor->kind;
     if ((kind != 18) & (kind != 28)) {
         if (c == field_801AE548) field_801AE548 = 0;
-        reward = field_8009F7C0[c->actor->field78];
+        reward = field_8009F7C0[c->actor->kind];
         c->action = 0x502;
         field_8011200C += reward * 12 >> 8;
         if ((u32)(c->type - 2) < 2) saved_entries[saved_entry_count++] = c->saved_entry;

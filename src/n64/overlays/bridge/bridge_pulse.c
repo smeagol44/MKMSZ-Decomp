@@ -11,7 +11,7 @@ extern signed char D_800C2458[];
 
 void bridge_flicker_objects(void)
 {
-    short *regions = (short *)g_current_controller->records;
+    short *regions = (short *)g_current_controller->arg1;
     short *ids = (short *)g_current_controller->args[0];
 
     STEP(1000, 0);

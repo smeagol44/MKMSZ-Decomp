@@ -17,7 +17,7 @@ void animation_run_variant_effect(void)
     register int off __asm__("$4");
 
     g_current_controller->arg0 = g_current_controller->actor->x;
-    *(int *)&g_current_controller->records = g_current_controller->actor->y;
+    *(int *)&g_current_controller->arg1 = g_current_controller->actor->y;
     g_current_controller->args[0] = g_current_controller->actor->z;
     off = 0x57A34;
     pal = palette_acquire(field_800C25B4 + off, 0x100, 0);
@@ -28,17 +28,17 @@ void animation_run_variant_effect(void)
         controller_exit_current();
     g_current_controller->actor->texture_copy = tex;
     g_current_controller->actor->x = g_current_controller->arg0;
-    g_current_controller->actor->y = *(int *)&g_current_controller->records;
+    g_current_controller->actor->y = *(int *)&g_current_controller->arg1;
     g_current_controller->actor->z = g_current_controller->args[0] + 1;
     g_current_controller->floor_y = 0;
-    g_current_controller->actor->fieldDC = 0;
-    g_current_controller->actor->field14 = 0;
-    g_current_controller->actor->phase = 0;
+    g_current_controller->actor->path_id = 0;
+    g_current_controller->actor->velocity_x = 0;
+    g_current_controller->actor->velocity_y = 0;
     g_current_controller->actor->render = 0x40;
     g_current_controller->actor->flags = 2;
-    g_current_controller->actor->fieldD8 = -10;
+    g_current_controller->actor->body_height = -10;
     g_current_controller->actor->palette = pal - 0x80;
-    g_current_controller->actor->step = 0;
+    g_current_controller->actor->acceleration_y = 0;
     g_current_controller->actor->flags |= 0x2000;
     func_80024650(g_current_controller->actor, &active_actors);
     animation_select_stream(1, sel);

@@ -26,7 +26,7 @@ typedef struct {
     short animation_count;
     byte *frames;
     int extra_source;
-    int field44;
+    int frame_index;
 } Object;
 typedef struct { u32 magic; int count, faces; int fieldC[3]; } Scene;
 

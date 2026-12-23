@@ -33,17 +33,17 @@ void fighter_get_up(int arg0)
     u16 id;
 
     g_current_controller->args[7] = (u32)&field_800A141C;
-    if (g_current_controller == g_player_controller && g_current_controller->field654 == 0) {
+    if (g_current_controller == g_player_controller && g_current_controller->health == 0) {
         g_current_controller->action = 0x509;
         action_exit(g_current_controller->actor);
     }
-    id = g_current_controller->actor->field78;
-    if ((id != 0x12) & (id != 0x1C) && g_current_controller->field654 == 0) {
+    id = g_current_controller->actor->kind;
+    if ((id != 0x12) & (id != 0x1C) && g_current_controller->health == 0) {
         animation_select_second_phase(0x1E);
         animation_play_phase(4);
         func_80056D50();
     }
-    if (g_current_controller->actor->field78 == 0xC)
+    if (g_current_controller->actor->kind == 0xC)
         sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
     func_80032D28();
     if ((u16)controller_is_player() == 0x4000) {
@@ -55,7 +55,7 @@ void fighter_get_up(int arg0)
                 controller_wait(2);
                 RESUME(enemy_decide);
             }
-            if (g_current_controller->actor->field78 != 0x1D)
+            if (g_current_controller->actor->kind != 0x1D)
                 enemy_poll_reactions();
             animation_rate_advance();
             controller_wait(1);
@@ -139,7 +139,7 @@ void player_scripted_uppercut_effects(void)
     field_802C18F4->x = 0;
     field_802C18F4->y = 0;
     field_802C18F4->layer = field_802C0FF0 + 1;
-    field_802C18F4->fieldD8 = 0x6C;
+    field_802C18F4->body_height = 0x6C;
     render = player_actor->render & 0x10;
     field_802C18F4->flags = 0x22;
     field_802C18F4->render = render | 0x1040;
@@ -148,7 +148,7 @@ void player_scripted_uppercut_effects(void)
     while (!(field_802C18F4->flags & 0x20))
         controller_wait(2);
     animation_rate_init(2);
-    while (field_802C18F4->step == 0) {
+    while (field_802C18F4->acceleration_y == 0) {
         animation_rate_advance();
         controller_wait(2);
     }
@@ -162,24 +162,24 @@ void player_scripted_uppercut_effects(void)
         limit = -0xEDE90;
     }
     animation_rate_init(4);
-    field_802C18F4->field14 = 0;
+    field_802C18F4->velocity_x = 0;
     if (field_802C18F4->y < limit) do {
         if (limit - 0x9C40 < field_802C18F4->y) {
             field_802C18F4->layer = 0;
-            speed = field_802C18F4->field14;
-            field_802C18F4->field14 = (field_802C18F4->render & 0x10) ? speed + 0x4E20 : speed - 0x4E20;
+            speed = field_802C18F4->velocity_x;
+            field_802C18F4->velocity_x = (field_802C18F4->render & 0x10) ? speed + 0x4E20 : speed - 0x4E20;
         }
-        phase = field_802C18F4->phase + field_802C18F4->step;
-        field_802C18F4->phase = phase;
+        phase = field_802C18F4->velocity_y + field_802C18F4->acceleration_y;
+        field_802C18F4->velocity_y = phase;
         if (limit < field_802C18F4->y + ((phase >> 7) + (phase >> 8)))
             field_802C18F4->y = limit;
         animation_rate_advance();
         controller_wait(2);
     } while (field_802C18F4->y < limit);
     gameplay_sfx_wrapper(0x36, 0, sfx_pan_at_fixed_x(field_802C18F4->x));
-    field_802C18F4->field14 = 0;
-    field_802C18F4->phase = 0;
-    field_802C18F4->step = 0;
+    field_802C18F4->velocity_x = 0;
+    field_802C18F4->velocity_y = 0;
+    field_802C18F4->acceleration_y = 0;
     if (field_802C18F4) do {
         controller_wait(2);
     } while (field_802C18F4);
@@ -201,7 +201,7 @@ extern void func_8005E1FC(void);
  * five can attempt stores through a failed pop. */
 void func_80057478(Actor *a)
 {
-    u16 id = a->field78;
+    u16 id = a->kind;
     register Controller *child __asm__("$6");
     u32 floor;
     register u32 palette __asm__("$4");
@@ -214,7 +214,7 @@ void func_80057478(Actor *a)
 
     if (id == 0x15) {
         a->base = field_80111528;
-        g_current_controller->actor->field78 = 0x14;
+        g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -229,7 +229,7 @@ void func_80057478(Actor *a)
         goto publish;
     } else if (id == 0x16) {
         a->base = field_80111528;
-        g_current_controller->actor->field78 = 0x14;
+        g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -244,7 +244,7 @@ void func_80057478(Actor *a)
         goto publish;
     } else if (id == 0x17) {
         a->base = field_80111528;
-        g_current_controller->actor->field78 = 0x14;
+        g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -259,7 +259,7 @@ void func_80057478(Actor *a)
         goto publish;
     } else if (id == 0x18) {
         a->base = field_80111528;
-        g_current_controller->actor->field78 = 0x14;
+        g_current_controller->actor->kind = 0x14;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -280,13 +280,13 @@ publish:
         floor += bias;
         TARGET_AT(u32, child, 0x680) = floor;
         a->render &= ~0x100;
-        owner->field6BC &= 1;
-        owner->field6BC |= field_8009A644[owner->actor->field78];
+        owner->trait_flags &= 1;
+        owner->trait_flags |= field_8009A644[owner->actor->kind];
     } else if (id == 0xF) {
         y = find_floor_by_span(0x30, g_current_controller->actor->x >> 8, g_current_controller->actor->y >> 8);
         y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
         a->base = field_802E7DC4;
-        g_current_controller->actor->field78 = 0xE;
+        g_current_controller->actor->kind = 0xE;
         animation_select_stream(0, 0);
         a->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -300,7 +300,7 @@ publish:
         TARGET_AT(u32, child, 0x690) = 0;
         TARGET_AT(byte *, child, 0x684) = grunt_package;
         a->render &= ~0x100;
-        g_current_controller->field6BC &= 1;
-        g_current_controller->field6BC |= field_8009A644[g_current_controller->actor->field78];
+        g_current_controller->trait_flags &= 1;
+        g_current_controller->trait_flags |= field_8009A644[g_current_controller->actor->kind];
     }
 }

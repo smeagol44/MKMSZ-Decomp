@@ -40,28 +40,28 @@ void water_dispatch_trigger_event(Trigger *p)
         field_8009FBF0 = 1;
         break;
     case 1:
-        scene_objects[p->field1C].field38 = 4;
-        scene_objects[p->field20].field38 = 8;
-        scene_objects[p->field24].field38 = 6;
-        scene_objects[p->field28].field38 = 5;
-        scene_objects[p->field2C].field38 = 5;
-        if (p->field30) scene_objects[p->field30].field38 = 4;
-        if (p->field34) scene_objects[p->field34].field38 = 8;
-        if (p->field38) scene_objects[p->field38].field38 = 4;
+        scene_objects[p->arg0].flags = 4;
+        scene_objects[p->arg1].flags = 8;
+        scene_objects[p->arg2].flags = 6;
+        scene_objects[p->arg3].flags = 5;
+        scene_objects[p->arg4].flags = 5;
+        if (p->arg5) scene_objects[p->arg5].flags = 4;
+        if (p->arg6) scene_objects[p->arg6].flags = 8;
+        if (p->arg7) scene_objects[p->arg7].flags = 4;
         break;
     case 2:
-        scene_objects[p->field1C].field38 = 8;
-        scene_objects[p->field20].field38 = 4;
-        scene_objects[p->field24].field38 = 4;
-        scene_objects[p->field28].field38 = 6;
-        scene_objects[p->field2C].field38 = 6;
-        if (p->field30) scene_objects[p->field30].field38 = 8;
-        if (p->field34) scene_objects[p->field34].field38 = 8;
-        if (p->field38) scene_objects[p->field38].field38 = 4;
+        scene_objects[p->arg0].flags = 8;
+        scene_objects[p->arg1].flags = 4;
+        scene_objects[p->arg2].flags = 4;
+        scene_objects[p->arg3].flags = 6;
+        scene_objects[p->arg4].flags = 6;
+        if (p->arg5) scene_objects[p->arg5].flags = 8;
+        if (p->arg6) scene_objects[p->arg6].flags = 8;
+        if (p->arg7) scene_objects[p->arg7].flags = 4;
         break;
     case 3:
-        field_802F2E78 = &scene_trigger[p->field20];
-        switch (p->field24) {
+        field_802F2E78 = &scene_trigger[p->arg1];
+        switch (p->arg2) {
         case 0: field_802F2EA0 |= 0x8000; break;
         case 1: field_802F2E60 |= 0x8000; break;
         case 2: field_802F2E6C |= 0x8000; break;
@@ -77,11 +77,11 @@ void water_dispatch_trigger_event(Trigger *p)
         }
         break;
     case 5:
-        if (trigger_contains_y((actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9)) - 0x1000, p) != 0) {
+        if (trigger_contains_y((actor_bottom_fixed(player_actor) - ((u32)player_actor->body_height << 9)) - 0x1000, p) != 0) {
             field_802F2E94 = p->x;
             field_802F2E8C = p->y - p->height;
             field_802F2EA4 = p->y;
-            player_actor->fieldEC = 0xA;
+            player_actor->draw_priority = 0xA;
             player_actor->render |= 0x800;
         }
         break;
@@ -134,36 +134,36 @@ void water_dispatch_trigger_event(Trigger *p)
         D_802F297C = 1;
         break;
     case 16:
-        scene_objects[p->field1C].field38 = 4;
-        scene_objects[p->field20].field38 = 8;
-        scene_objects[p->field24].field38 = 4;
-        scene_objects[p->field28].field38 = 26;
-        scene_objects[p->field2C].field38 = 26;
-        /* The second store through field2C is conditional in the original. */
-        if (p->field2C) scene_objects[p->field2C].field38 = 4;
-        if (p->field30) scene_objects[p->field30].field38 = 4;
-        if (p->field34) scene_objects[p->field34].field38 = 8;
-        if (p->field38) scene_objects[p->field38].field38 = 4;
+        scene_objects[p->arg0].flags = 4;
+        scene_objects[p->arg1].flags = 8;
+        scene_objects[p->arg2].flags = 4;
+        scene_objects[p->arg3].flags = 26;
+        scene_objects[p->arg4].flags = 26;
+        /* The second store through x is conditional in the original. */
+        if (p->arg4) scene_objects[p->arg4].flags = 4;
+        if (p->arg5) scene_objects[p->arg5].flags = 4;
+        if (p->arg6) scene_objects[p->arg6].flags = 8;
+        if (p->arg7) scene_objects[p->arg7].flags = 4;
         break;
     case 17:
-        scene_objects[p->field1C].field38 = 6;
-        scene_objects[p->field20].field38 = 7;
-        scene_objects[p->field24].field38 = 8;
-        scene_objects[p->field28].field38 = 9;
-        scene_objects[p->field2C].field38 = 10;
-        if (p->field30) scene_objects[p->field30].field38 = 11;
-        if (p->field34) scene_objects[p->field34].field38 = 12;
-        if (p->field38) scene_objects[p->field38].field38 = 13;
+        scene_objects[p->arg0].flags = 6;
+        scene_objects[p->arg1].flags = 7;
+        scene_objects[p->arg2].flags = 8;
+        scene_objects[p->arg3].flags = 9;
+        scene_objects[p->arg4].flags = 10;
+        if (p->arg5) scene_objects[p->arg5].flags = 11;
+        if (p->arg6) scene_objects[p->arg6].flags = 12;
+        if (p->arg7) scene_objects[p->arg7].flags = 13;
         break;
     case 18:
-        scene_objects[p->field1C].field38 = 20;
-        scene_objects[p->field20].field38 = 12;
-        scene_objects[p->field24].field38 = 11;
-        scene_objects[p->field28].field38 = 10;
-        scene_objects[p->field2C].field38 = 9;
-        if (p->field30) scene_objects[p->field30].field38 = 8;
-        if (p->field34) scene_objects[p->field34].field38 = 7;
-        if (p->field38) scene_objects[p->field38].field38 = 6;
+        scene_objects[p->arg0].flags = 20;
+        scene_objects[p->arg1].flags = 12;
+        scene_objects[p->arg2].flags = 11;
+        scene_objects[p->arg3].flags = 10;
+        scene_objects[p->arg4].flags = 9;
+        if (p->arg5) scene_objects[p->arg5].flags = 8;
+        if (p->arg6) scene_objects[p->arg6].flags = 7;
+        if (p->arg7) scene_objects[p->arg7].flags = 6;
         break;
     case 19:
         if ((water_802F2980 != 0) && !(field_802F2E6C & 0x7FFF) && (field_802F2E9C == 0)) {
@@ -181,7 +181,7 @@ void water_dispatch_trigger_event(Trigger *p)
         }
         break;
     case 21:
-        if (g_player_controller->field654 != 0) {
+        if (g_player_controller->health != 0) {
             field_802F2E84 |= 2;
         }
         break;
@@ -189,14 +189,14 @@ void water_dispatch_trigger_event(Trigger *p)
         field_802F2E84 |= 1;
         break;
     case 34:
-        scene_objects[p->field1C].field38 = 17;
-        scene_objects[p->field20].field38 = 4;
-        scene_objects[p->field24].field38 = 4;
-        scene_objects[p->field28].field38 = 6;
-        scene_objects[p->field2C].field38 = 15;
-        if (p->field30) scene_objects[p->field30].field38 = 15;
-        if (p->field34) scene_objects[p->field34].field38 = 8;
-        if (p->field38) scene_objects[p->field38].field38 = 4;
+        scene_objects[p->arg0].flags = 17;
+        scene_objects[p->arg1].flags = 4;
+        scene_objects[p->arg2].flags = 4;
+        scene_objects[p->arg3].flags = 6;
+        scene_objects[p->arg4].flags = 15;
+        if (p->arg5) scene_objects[p->arg5].flags = 15;
+        if (p->arg6) scene_objects[p->arg6].flags = 8;
+        if (p->arg7) scene_objects[p->arg7].flags = 4;
         break;
     /* The bounded vector includes slot 64, which exits like the default. */
     case 64:

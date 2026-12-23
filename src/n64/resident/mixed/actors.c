@@ -89,7 +89,7 @@ Actor *actor_prepare(byte *descriptor, int arg, int flag)
         a->channels[0][1] = a->channels[1][1] = a->channels[2][1] = -128;
         a->channels[0][2] = a->channels[1][2] = a->channels[2][2] = -128;
         a->channels[0][3] = a->channels[1][3] = a->channels[2][3] = -128;
-        a->fieldEC = 0;
+        a->draw_priority = 0;
         return a;
     }
     return 0;

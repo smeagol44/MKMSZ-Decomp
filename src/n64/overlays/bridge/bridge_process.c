@@ -25,10 +25,10 @@ void bridge_start_enemies(void)
 
 void bridge_boss_apply_damage(int amount)
 {
-    u16 remaining = bridge_802F2228->field654 - (u32)amount;
-    bridge_802F2228->field654 = remaining;
+    u16 remaining = bridge_802F2228->health - (u32)amount;
+    bridge_802F2228->health = remaining;
     if ((short)remaining <= 0) {
-        bridge_802F2228->field654 = 0;
+        bridge_802F2228->health = 0;
         if (g_current_controller != bridge_802F2228) {
             install_action(bridge_802F2228, bridge_boss_defeated);
             return;

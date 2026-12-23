@@ -78,10 +78,10 @@ void fire_scan_scene_triggers(void)
                 }
             }
         }
-        if (old_x_mode != trigger_window.x_mode && trigger_window.field0 == 0x400 && trigger_window.x_mode == 1)
-            trigger_window.field0 = 0;
-        if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.field0 > 0x300)
-            trigger_window.field0 = 0;
+        if (old_x_mode != trigger_window.x_mode && trigger_window.fade == 0x400 && trigger_window.x_mode == 1)
+            trigger_window.fade = 0;
+        if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.fade > 0x300)
+            trigger_window.fade = 0;
         if (!fire_on_hot_floor && field_802F18F8)
             field_802F18F8 = 0;
     }

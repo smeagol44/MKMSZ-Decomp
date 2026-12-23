@@ -49,14 +49,14 @@ int encounter_process_pose_strike(short *rect)
     int sound, second;
     short reset;
 
-    g_player_controller->field63C = player_actor;
-    g_player_controller->field640 = g_current_controller;
+    g_player_controller->opponent_actor = player_actor;
+    g_player_controller->opponent = g_current_controller;
     reset = 0;
     if (field_802C1900->z == 0) {
         if (strike_overlaps_encounter_region(rect, SCALE(field_802ECD70[12].x), SCALE(field_802ECD70[6].x),
                           SCALE(field_802ECD70[1].y), 0) == 0x4000)
             goto failed;
-        if ((short)field_800C11DC->field654 <= 0)
+        if ((short)field_800C11DC->health <= 0)
             goto sound_only;
 
         /* Keep separate cases for the stock switch comparisons. */

@@ -219,7 +219,7 @@ void func_8005BAA4(void)
 void func_8005BAE4(Actor *source)
 {
     Controller *c = g_current_controller;
-    ((Actor *)c->args[6])->field14 = source->field14;
-    ((Actor *)c->args[6])->phase = source->phase;
-    player_set_horizontal_velocity((byte *)c->args[6], source->field14);
+    ((Actor *)c->args[6])->velocity_x = source->velocity_x;
+    ((Actor *)c->args[6])->velocity_y = source->velocity_y;
+    player_set_horizontal_velocity((byte *)c->args[6], source->velocity_x);
 }

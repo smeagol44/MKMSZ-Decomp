@@ -12,13 +12,13 @@ void earth_player_throw_reaction(void)
     if (g_player_controller->args[6]) {
         u16 render = player_actor->render;
         damage = 0x32;
-        player_actor->field54 = 0;
-        player_actor->field4C = 0;
+        player_actor->draw_offset_y = 0;
+        player_actor->roll = 0;
         if (render & 0x20) player_actor->render = render ^ 0x30;
         if (field_802C1900->render & 0x10)
-            *(short *)&player_actor->fieldEC = -3;
+            *(short *)&player_actor->draw_priority = -3;
         else
-            player_actor->fieldEC = 0;
+            player_actor->draw_priority = 0;
     } else {
         damage = 0x19;
         gameplay_sfx_wrapper(0x1E, 0, sfx_pan_from_view());
@@ -48,7 +48,7 @@ void earth_player_throw_reaction(void)
     actor_run_airborne_motion(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
     gameplay_sfx_wrapper(0x10, 0, sfx_pan_from_view());
     controller_clone_alloc(0x15, spawn_knockdown_dust);
-    if (!g_player_controller->field654) {
+    if (!g_player_controller->health) {
         g_current_controller->action = 0x509;
         animation_select_stream(0, 0x1E);
         g_current_controller->stream += 0x1C;

@@ -13,7 +13,7 @@ void enemy_idle_for(u16 ticks)
     func_80008430();
     do {
         animation_rate_advance();
-        if (!g_current_controller->field6AC) enemy_poll_reactions();
+        if (!g_current_controller->engage_blocked) enemy_poll_reactions();
         func_8000B898();
         if ((u16)func_800343E8() == 0x4000) RESUME(enemy_turn_then_end);
         controller_wait(1);

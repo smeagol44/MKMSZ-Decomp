@@ -15,7 +15,7 @@ int special_can_scripted_uppercut(void)
             c = controller_find_masked(i + 2, 0xFFFF);
             if (c) {
                 a = c->actor;
-                if (a->field78 == 0x12 || a->field78 == 0x1C) {
+                if (a->kind == 0x12 || a->kind == 0x1C) {
                     found = a;
                     break;
                 }

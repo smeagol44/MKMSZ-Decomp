@@ -13,7 +13,7 @@ extern void hit_blood_start(void), func_80062010(void);
 void func_80061FB0(void)
 {
     Controller *c = g_current_controller;
-    if (c->actor->field78 != 0xB) {
+    if (c->actor->kind != 0xB) {
         controller_clone_alloc(0x15, hit_blood_start);
     } else {
         c->args[7] += 0x1800;
@@ -51,25 +51,25 @@ void func_80062010(void)
     OWN->y = g_current_controller->args[7];
     OWN->x = g_current_controller->args[6];
     OWN->z = g_current_controller->arg0;
-    OWN->field14 = -0x40000;
+    OWN->velocity_x = -0x40000;
     OWN->render = 0x1040;
     if (side == 0x4000) {
         OWN->x = g_current_controller->args[6];
-        OWN->field14 = 0x40000;
+        OWN->velocity_x = 0x40000;
         OWN->render |= 0x10;
     } else if (side != 0x8000) {
-        OWN->field14 = side;
+        OWN->velocity_x = side;
         render = OWN->render;
         if (side >= 0)
             render |= 0x10;
         OWN->render = render;
     }
-    OWN->phase = -0x1000;
+    OWN->velocity_y = -0x1000;
     g_current_controller->floor_y = 0xE000;
     OWN->flags = 0x2002;
     OWN->layer = field_802C0FF0 - 1;
     OWN->palette = palette - 128;
-    OWN->fieldD8 = 0x6C;
+    OWN->body_height = 0x6C;
     base = (byte *)*(int *)base;
     g_current_controller->stream = field_8010BCF0 + (int)base;
     actor_list_insert(g_current_controller->actor, &active_actors);

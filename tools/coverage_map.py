@@ -318,7 +318,7 @@ def main(rom):
             )
             targets = 1
         if (scope, pc) in (("global", 0x80008F84), ("global", 0x800093F4)):
-            # 80008EC4 calls field_8009A73C[actor->field78] when nonzero.
+            # 80008EC4 calls field_8009A73C[actor->kind] when nonzero.
             # The table length is not established; count words up to the
             # first value that is not zero or a resident code address.
             base = 0x8009A73C - by_name[scope].vma + by_name[scope].start

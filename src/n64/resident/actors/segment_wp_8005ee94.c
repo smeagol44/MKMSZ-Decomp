@@ -10,7 +10,7 @@ void effect_follow_owner(void)
     Controller *owner = (Controller *)g_current_controller->args[6];
     while (owner->args[3]) {
         EFFECT_FRAME(g_current_controller->actor) = EFFECT_FRAME(owner->actor);
-        g_current_controller->actor->fieldFA = 0;
+        g_current_controller->actor->frame_pending = 0;
         controller_wait(4);
     }
     actor_list_remove(g_current_controller->actor, &active_actors);

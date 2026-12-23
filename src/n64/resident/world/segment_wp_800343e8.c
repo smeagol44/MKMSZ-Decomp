@@ -6,8 +6,8 @@ int func_800343E8(void)
     Actor *actor;
     facing = 0;
     actor = g_current_controller->actor;
-    if (g_current_controller->field6BC & 1) {
-        facing = ((int)player_actor->fieldE0 < (int)actor->fieldE0) << 4;
+    if (g_current_controller->trait_flags & 1) {
+        facing = ((int)player_actor->path_position < (int)actor->path_position) << 4;
     } else if (player_actor->x < actor->x) {
         facing = 0x10;
     }

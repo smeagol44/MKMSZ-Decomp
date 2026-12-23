@@ -275,7 +275,7 @@ void options_game_page(Controller *self)
         string_format(buf, field_800AEB30, field_800A5FAC);
         glyph_draw_aligned_text((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
         self->arg0 = sel;
-        self->records = (struct Pickup *)2;
+        self->arg1 = (struct Pickup *)2;
         self->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -402,7 +402,7 @@ void options_sound_page(Controller *self)
         menu_draw_level_bar(111, 71, field_800A5FA4, 4);
         menu_draw_level_bar(111, 126, field_800A5FA6, 4);
         self->arg0 = sel;
-        self->records = (struct Pickup *)1;
+        self->arg1 = (struct Pickup *)1;
         self->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -432,7 +432,7 @@ void options_controller_page(Controller *self)
     sel = 0;
     editing = 0;
     names = *(NameTable9 *)field_800AEBB4;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     prev = -1;
     for (;;) {
         draw_ui_texture(field_800B24E0, 0x3BA, 0, 0, 0);
@@ -531,8 +531,8 @@ void menu_cursor_process(void)
     pal = palette_acquire(field_800B26E8, 0x100, 0);
     for (;;) {
         for (frame = 0; frame < 18; frame++) {
-            if (g_current_controller->records != (struct Pickup *)-1) {
-                spots = screens[(int)g_current_controller->records];
+            if (g_current_controller->arg1 != (struct Pickup *)-1) {
+                spots = screens[(int)g_current_controller->arg1];
                                 presentation_setup(spots[g_current_controller->arg0][0] - off.dx[frame / 2],
                                    spots[g_current_controller->arg0][1] - 2, 1);
                 glyph_draw_at_cursor(frame / 2 + 0x3CC, pal);
@@ -569,7 +569,7 @@ void save_load_menu(Controller *self)
 
     sel = 0;
     prev = -1;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     status = pad_check_card_flag_clear();
     if (status == 0) {
         status = pad_probe_accessory();
@@ -729,7 +729,7 @@ void title_menu_process(void)
     int max;
 
     sel = 0;
-    g_current_controller->records = (struct Pickup *)-1;
+    g_current_controller->arg1 = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, menu_cursor_process);
     if (field_802C0F94 == 1) {
         do {
@@ -870,7 +870,7 @@ void title_menu_process(void)
             controller_exit_current();
         }
         c->arg0 = sel;
-        c->records = (struct Pickup *)6;
+        c->arg1 = (struct Pickup *)6;
         c->args[0] = 1;
         prev = PAD;
         controller_wait(1);
@@ -890,7 +890,7 @@ int title_menu_choose_start(Controller *self)
     prev = -1;
     for (;;) {
         self->arg0 = sel;
-        self->records = (struct Pickup *)4;
+        self->arg1 = (struct Pickup *)4;
         self->args[0] = 0;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -957,7 +957,7 @@ int save_erase_menu(Controller *self)
         controller_wait(1);
     }
     prev = -1;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     for (;;) {
         if (PRESSED(0x4000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -1038,7 +1038,7 @@ int save_prompt_pak_full(Controller *self)
     prev = -1;
     for (;;) {
         self->arg0 = sel;
-        self->records = (struct Pickup *)5;
+        self->arg1 = (struct Pickup *)5;
         self->args[0] = 0;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
@@ -1051,7 +1051,7 @@ int save_prompt_pak_full(Controller *self)
         if (PRESSED(2)) {
             gameplay_sfx_wrapper(0x1FD, 0, 0x3F);
             if (sel != 0) {
-                self->records = (struct Pickup *)-1;
+                self->arg1 = (struct Pickup *)-1;
                 note_manager_run();
             }
             return 0;
@@ -1093,7 +1093,7 @@ int save_prompt_new_pak(Controller *self)
         glyph_draw_aligned_text(field_800AEEF8, 160, 140, 1, field_800B15B0, 0x3DF, 0);
         glyph_draw_aligned_text(field_800AEEFC, 160, 155, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
-        self->records = (struct Pickup *)5;
+        self->arg1 = (struct Pickup *)5;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
             sel ^= 1;
@@ -1147,7 +1147,7 @@ int save_prompt_repair(Controller *self)
         glyph_draw_aligned_text(field_800AF220, 130, 185, 1, field_800B15B0, 0x3DF, 0);
         glyph_draw_aligned_text(field_800AF230, 130, 200, 1, field_800B15B0, 0x3DF, 0);
         self->arg0 = sel;
-        self->records = (struct Pickup *)7;
+        self->arg1 = (struct Pickup *)7;
         if (PRESSED(0x1000)) {
             gameplay_sfx_wrapper(0x1FC, 0, 0x3F);
             sel ^= 1;
@@ -1227,7 +1227,7 @@ void note_manager_run(void)
         return;
     }
     prev = -1;
-    g_current_controller->records = (struct Pickup *)-1;
+    g_current_controller->arg1 = (struct Pickup *)-1;
     c = controller_clone_alloc(0x100, menu_cursor_process);
     status = pad_probe_accessory();
     if ((status < 2 || save_show_status(status, c) == 0) && status == 1) {

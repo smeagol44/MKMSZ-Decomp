@@ -39,44 +39,44 @@ extern struct {
         break;                                                             \
     case 4:                                                                \
         field_8009FBF8 = 1;                                                \
-        field_8009FBF4 = (p)->field1C;                                     \
-        field_8009FBFC = (p)->field20;                                     \
+        field_8009FBF4 = (p)->arg0;                                     \
+        field_8009FBFC = (p)->arg1;                                     \
         break;                                                             \
     case 5:                                                                \
         trigger_window.max_x = (u32)(p)->x << 8;                           \
         trigger_window.min_x = 0x90000000;                                 \
         trigger_window.x_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 6:                                                                \
         trigger_window.max_x = 0x70000000;                                 \
         trigger_window.min_x = (u32)(p)->x << 8;                           \
         trigger_window.x_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 7:                                                                \
         trigger_window.min_y = ((u32)(p)->y << 8) - ((u32)(p)->height << 7);\
         trigger_window.max_y = 0x70000000;                                 \
         trigger_window.y_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 8:                                                                \
         trigger_window.max_y = (u32)(p)->y << 8;                           \
         trigger_window.min_y = 0x90000000;                                 \
         trigger_window.y_mode = 1;                                         \
-        trigger_window.field20 = (p)->field1C;                             \
-        trigger_window.field24 = (p)->field20;                             \
+        trigger_window.min_angle = (p)->arg0;                             \
+        trigger_window.max_angle = (p)->arg1;                             \
         break;                                                             \
     case 9:                                                                \
         field_8009FC08 = 1;                                                \
-        field_8009FC04 = (p)->field1C;                                     \
-        field_8009FC0C = (p)->field20;                                     \
+        field_8009FC04 = (p)->arg0;                                     \
+        field_8009FC0C = (p)->arg1;                                     \
         break;                                                             \
     case 10:                                                               \
         field_8009FC08 = 1;                                                \
-        field_8009FC10 = field_8009FC04 = (p)->field1C;                    \
-        field_8009FC0C = (p)->field20;                                     \
+        field_8009FC10 = field_8009FC04 = (p)->arg0;                    \
+        field_8009FC0C = (p)->arg1;                                     \
         break

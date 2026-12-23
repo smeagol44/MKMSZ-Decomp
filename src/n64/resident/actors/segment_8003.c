@@ -26,7 +26,7 @@ void animation_step_linked_stream(short index)
     Controller *controller;
 
     controller = g_current_controller;
-    g_current_controller = controller->field640;
+    g_current_controller = controller->opponent;
     if (index >= 0) {
         animation_select_stream(0U, index);
     }
@@ -43,7 +43,7 @@ void animation_play_borrowed_phase(int delay)
     saved_actor = g_current_controller->actor;
     saved_stream = g_current_controller->stream;
     g_current_controller->stream = PAIR_CURSOR(g_current_controller);
-    g_current_controller->actor = g_current_controller->field63C;
+    g_current_controller->actor = g_current_controller->opponent_actor;
     animation_play_phase(delay & 0xFFFF);
     next_cursor = g_current_controller->stream;
     g_current_controller->actor = saved_actor;
@@ -57,9 +57,9 @@ void player_crouch_punch(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     action_begin(temp_s0);
-    g_current_controller->field6C2 = 5;
+    g_current_controller->strike_index = 5;
     action_run_strike_window(2, 3, 0x108, 8, 1, 5);
     action_run_recovery(0U, 3U);
 }
@@ -70,9 +70,9 @@ void player_crouch_high_kick(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028CBC();
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     action_begin(temp_s0);
-    g_current_controller->field6C2 = 6;
+    g_current_controller->strike_index = 6;
     g_current_controller->arg0 = action_run_strike_window(2, 3, 0x106, 9, 5, 6) & 0xFFFF;
 }
 
@@ -82,9 +82,9 @@ void player_crouch_low_kick(void)
 
     temp_s0 = g_current_controller->actor;
     func_80028CBC();
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     action_begin(temp_s0);
-    g_current_controller->field6C2 = 7;
+    g_current_controller->strike_index = 7;
     action_run_strike_window(2, 2, 0x107, 0xA, 2, 7);
 }
 
@@ -92,17 +92,17 @@ void player_low_kick(void)
 {
     action_begin(g_current_controller->actor);
     func_80028CBC();
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
-    g_current_controller->field6C2 = 1;
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
+    g_current_controller->strike_index = 1;
     player_run_standing_kick(1U, 0x104U, 0x12U, 1U);
 }
 
 void player_high_kick(void)
 {
     action_begin(g_current_controller->actor);
-    g_current_controller->field6C2 = 0;
+    g_current_controller->strike_index = 0;
     func_80028CBC();
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     player_run_standing_kick(1U, 0x103U, 0x11U, 0U);
 }
 

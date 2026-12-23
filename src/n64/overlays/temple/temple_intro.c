@@ -24,8 +24,8 @@ void temple_play_intro(void)
 
     controller_wait(60);
     scene_trigger[16].active = 1;
-    trigger_window.field0 = 0;
-    trigger_window.field4 = 8;
+    trigger_window.fade = 0;
+    trigger_window.fade_step = 8;
 
     palette_offset = 0x458D0;
     palette = palette_acquire(field_80291C10 + palette_offset, 256, 0);
@@ -43,7 +43,7 @@ void temple_play_intro(void)
     g_current_controller->actor->x = -0x1A7300;
     g_current_controller->actor->y = 0;
     g_current_controller->actor->layer = 0;
-    g_current_controller->actor->fieldD8 = 108;
+    g_current_controller->actor->body_height = 108;
     actor_list_insert(g_current_controller->actor, &active_actors);
     animation_rate_init(3);
     for (i = 0; i < 90; i++) {
@@ -85,12 +85,12 @@ void temple_play_intro(void)
     /* Unlinking only overwrites the link. No yield or allocation here. */
     palette_release(g_current_controller->actor->palette + 0x80);
     scene_trigger[16].active = 0;
-    trigger_window.field0 = 0;
+    trigger_window.fade = 0;
     do {
         controller_wait(2);
-    } while (trigger_window.field0 < 256);
-    trigger_window.field0 = 1024;
-    trigger_window.field4 = 64;
+    } while (trigger_window.fade < 256);
+    trigger_window.fade = 1024;
+    trigger_window.fade_step = 64;
     field_802F1A80 = 0;
     field_800EEC1C = 0;
     arena_rewind(particle_arena_payload);

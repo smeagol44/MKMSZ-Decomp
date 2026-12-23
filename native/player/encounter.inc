@@ -40,7 +40,7 @@ static bool intersects(Actor *a, Actor *b, const Strike *s)
     ContactPointYX lo = {actor_top_pixels(b), actor_left_pixels(b)};
     ContactPointYX hi = {actor_bottom_pixels(b), actor_right_pixels(b)};
     int width = hi.x - lo.x;
-    if (!b->field78) width *= 2;
+    if (!b->kind) width *= 2;
     contact_inset_horizontal(&lo, &hi, (short)width, s->flags);
     int x = a->render & ACTOR_FLIP_X ? -s->x : s->x - s->w;
     Rect blow = {(a->x >> 8) + 2*(x*90/100), (a->y >> 8) + 2*(s->y*94/100),
@@ -70,17 +70,17 @@ static u16 func_8002BADC(int attack, u16 flags)
         if (m->strikes[i] == attack) { s = &m->records[i]; break; }
     if (!s) unsupported("unbound strike");
     field_802ECD88 = 0;
-    if (!c->field654 || !other->field654 || (b->flags & 0x100) ||
+    if (!c->health || !other->health || (b->flags & 0x100) ||
         (a->render & ACTOR_FLIP_X ? b->x > a->x : b->x < a->x) ||
         (side && s->reaction == 6 && other->action == 0x302) ||
         !intersects(a, b, s)) return 0x4000;
     if (flags == 1) return 0x8000;
     actor_set_input_map(b, field_8009F988);
-    other->field6C4 = c->action;
+    other->incoming_action = c->action;
     short low;
     int guard = side ? strike_test_input_block(&low, s->flags)
                      : strike_test_action_block(other, &low, s->flags);
-    f->blocked = guard == 0x8000 && (!side || (s->damage & 255) < other->field654);
+    f->blocked = guard == 0x8000 && (!side || (s->damage & 255) < other->health);
     u16 damage = f->blocked ? (s->damage & 255) : s->damage >> 8;
     field_802ECD88 = f->blocked;
     controller_apply_damage(other, &damage);
@@ -106,10 +106,10 @@ static void reaction(void)
     c->on_tick = NULL;
     func_80053674();
     if (f->blocked) {
-        ++c->field6CA;
-        c->field6CC = 0;
+        ++c->hit_streak;
+        c->combo_hits = 0;
     }
-    if (!c->field654) {
+    if (!c->health) {
         /* Close the victim's contact window for the knockout hold. A
          * second strike in a multi-hit sequence can still reach this actor. */
         a->flags |= 0x100;
@@ -129,10 +129,10 @@ static void reaction(void)
         animation_play_primary(2, 28);
     }
     actor_clear_motion(a);
-    if (a->y < 0 || c->field6B2) {
+    if (a->y < 0 || c->airborne_ticks) {
         /* An interrupted airborne process never reaches its own landing
          * tail. Complete that transition on the replacement stack. */
-        a->step = 0x7851;
+        a->acceleration_y = 0x7851;
         animation_select_stream(0, 30);
         animation_rate_init(5);
         fighter_fall_to_floor(a);
@@ -174,7 +174,7 @@ static void spar(void)
             animation_rate_advance();
             controller_wait(1);
         }
-        if (!g_player_controller->field654) continue;
+        if (!g_player_controller->health) continue;
         if (separation() > 106) {
             u16 count = 120;
             enemy_advance_until_near(&count, 107);
@@ -283,8 +283,8 @@ static void spawn(void)
         if (selector != arena.palettes[i]) unsupported("palette ownership");
         c->actor->x = (i ? 155 : -155)*256;
         if (i) c->actor->render |= ACTOR_FLIP_X;
-        c->field654 = ROUND_HP;
-        c->field6BE = c->action = c->field6BC = c->field6CC = 0;
+        c->health = ROUND_HP;
+        c->control_flags = c->action = c->trait_flags = c->combo_hits = 0;
         c->floor_y = 0;
         actor_list_insert(c->actor, &arena.draw);
         g_current_controller = c;
@@ -296,10 +296,10 @@ static void spawn(void)
     field_802ECD90 = arena.side[1].controller;
     player_actor = g_player_controller->actor;
     actor_802E83DC = field_802ECD90->actor;
-    g_player_controller->field640 = field_802ECD90;
-    field_802ECD90->field640 = g_player_controller;
-    g_player_controller->field63C = actor_802E83DC;
-    field_802ECD90->field63C = player_actor;
+    g_player_controller->opponent = field_802ECD90;
+    field_802ECD90->opponent = g_player_controller;
+    g_player_controller->opponent_actor = actor_802E83DC;
+    field_802ECD90->opponent_actor = player_actor;
 }
 
 /* Grounded bodies share a lane. Allow jumping through, stop overlap on
@@ -333,7 +333,7 @@ static void observe(void)
         c->action, c->wait_ticks, (a->render & ACTOR_FLIP_X) != 0, (a->render & ACTOR_FLIP_Y) != 0
     };
     for (int i = 0; i < 2; ++i) {
-        pose.hp[i] = arena.side[i].controller->field654;
+        pose.hp[i] = arena.side[i].controller->health;
         accumulate(pose.hp[i]); accumulate(pose.hits[i]); accumulate(pose.guards[i]);
     }
     accumulate(pose.round); accumulate(pose.round_delay); accumulate(pose.switches);
@@ -370,8 +370,8 @@ const char *observe_encounter(FighterMedia *m, const StackOps *ops, Exchange exc
         spawn();
         for (;;) {
             controller_dispatch();
-            if (!pose.round_delay && (!g_player_controller->field654 || !field_802ECD90->field654)) {
-                ++pose.wins[g_player_controller->field654 ? 0 : 1];
+            if (!pose.round_delay && (!g_player_controller->health || !field_802ECD90->health)) {
+                ++pose.wins[g_player_controller->health ? 0 : 1];
                 pose.round_delay = 52;
             }
             observe();

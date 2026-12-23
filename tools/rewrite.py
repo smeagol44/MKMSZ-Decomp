@@ -81,7 +81,7 @@ def fields(body):
                         "g_current_controller->field68C")
     body = body.replace("M2C_FIELD(g_current_controller, void **, 0x650)",
                         "g_current_controller->field650")
-    body = re.sub(r"M2C_FIELD\((field_800AF340\[[^]]+\]), int \*, 0x4C\)", r"\1->field4C", body)
+    body = re.sub(r"M2C_FIELD\((field_800AF340\[[^]]+\]), int \*, 0x4C\)", r"\1->strike19", body)
     body = body.replace("M2C_FIELD(M2C_FIELD(*(void **)0x800BA54C, void **, 0xC), int *, 0x20)",
                         "sequence_state->table->entries")
     body = body.replace("M2C_FIELD(((arg0 * 0x3C) + scene_trigger), int *, 0x1C)",

@@ -1,11 +1,11 @@
 #include "action_calls.h"
 typedef struct {
     byte pad0[0xC];
-    int fieldC, field10, field14;
+    int origin_x, origin_y, origin_z;
     byte pad18[0x14];
-    int x, y, field34;
+    int x, y, z;
     byte pad38[0xC];
-    int field44;
+    int frame_index;
 } Region;
 extern Region *scene_objects;
 extern int random_uniform(int);
@@ -23,10 +23,10 @@ void prison_schedule_crushers(void)
 
     for (i = 0; i < 7; i++) {
         D_802F26E8[i] = 0;
-        scene_objects[D_802F2448[i]].field44 = 0;
-        scene_objects[D_802F2448[i]].fieldC = scene_objects[D_802F2448[i]].x;
-        scene_objects[D_802F2448[i]].field10 = scene_objects[D_802F2448[i]].y;
-        scene_objects[D_802F2448[i]].field14 = scene_objects[D_802F2448[i]].field34;
+        scene_objects[D_802F2448[i]].frame_index = 0;
+        scene_objects[D_802F2448[i]].origin_x = scene_objects[D_802F2448[i]].x;
+        scene_objects[D_802F2448[i]].origin_y = scene_objects[D_802F2448[i]].y;
+        scene_objects[D_802F2448[i]].origin_z = scene_objects[D_802F2448[i]].z;
     }
     for (;;) {
         controller_wait(6);

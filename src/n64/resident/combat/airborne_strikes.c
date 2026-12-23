@@ -17,11 +17,11 @@ void func_80041094(void)
 {
     Actor *actor = ACTOR;
 
-    if (func_8002BA04(field_800AF340[actor->field78][0x18], 0) != 0x4000) {
+    if (func_8002BA04(field_800AF340[actor->kind][0x18], 0) != 0x4000) {
         animation_seek_before_terminator();
         animation_advance((byte *)actor);
         if (field_802ECD88) {
-            if ((int)actor->field14 < 0)
+            if ((int)actor->velocity_x < 0)
                 actor->x = g_player_controller->actor->x + 0x3C00u;
             else
                 actor->x = g_player_controller->actor->x - 0x3C00u;
@@ -54,11 +54,11 @@ void func_800427A8(void)
     int i;
 
     action_begin(actor);
-    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), ACTOR->field78);
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), ACTOR->kind);
     animation_select_stream(1, 4);
-    actor->phase = -0x78000;
-    actor->step = 0x6000;
-    g_current_controller->field6B2 = 1;
+    actor->velocity_y = -0x78000;
+    actor->acceleration_y = 0x6000;
+    g_current_controller->airborne_ticks = 1;
     actor_set_velocity_toward_opponent(g_current_controller, (byte *)actor, 0x18000);
     do {
         if (frame < 10)
@@ -68,14 +68,14 @@ void func_800427A8(void)
             if (frame == 7)
                 sfx_play_random_sound(0x17F, 3, 0, sfx_pan_from_view());
             if ((frame == 8) & (result == 0x4000))
-                result = func_8002BA04(field_800AF340[ACTOR->field78][0x12], 0);
+                result = func_8002BA04(field_800AF340[ACTOR->kind][0x12], 0);
             if ((frame == 9) & (result == 0x4000))
-                result = func_8002BA04(field_800AF340[ACTOR->field78][0x10], 0);
+                result = func_8002BA04(field_800AF340[ACTOR->kind][0x10], 0);
         }
         frame++;
     } while (actor->y < g_current_controller->floor_y);
     actor->y = g_current_controller->floor_y;
-    g_current_controller->field6B2 = 0;
+    g_current_controller->airborne_ticks = 0;
     actor_clear_motion(actor);
     controller_wait(40);
     animation_select_second_phase(0x45);
@@ -87,10 +87,10 @@ void func_80042DB8(void)
     int result = 0x4000;
     if (ARG(1) == 0x10) {
         ACTOR->x -= 0xC800u;
-        ACTOR->field14 = -0xA0000;
+        ACTOR->velocity_x = -0xA0000;
     } else {
         ACTOR->x += 0xC800u;
-        ACTOR->field14 = 0xA0000;
+        ACTOR->velocity_x = 0xA0000;
     }
     ACTOR->y += 0x3700u;
     animation_select_stream(1, 1);
@@ -99,14 +99,14 @@ void func_80042DB8(void)
         animation_rate_advance();
         controller_wait(1);
         if (result == 0x4000)
-            result = func_8002BA04(field_800AF340[ACTOR->field78][0x11], 0);
+            result = func_8002BA04(field_800AF340[ACTOR->kind][0x11], 0);
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {
         sfx_play_panned(0x1AF, 0, sfx_pan_from_view());
         RESUME_WITH_TARGET(func_80042C78);
     }
-    texture_release(ACTOR->texture102);
+    texture_release(ACTOR->owned_texture);
     actor_list_remove(ACTOR, &active_actors);
     controller_exit_current();
 }

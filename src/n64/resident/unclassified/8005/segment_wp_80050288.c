@@ -10,7 +10,7 @@ extern void actor_clear_motion(Actor *), action_exit(Actor *);
 void func_80050288(void)
 {
     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_800572C4(g_current_controller->actor);
     func_80053028(0, (int)reaction_airborne_knockdown, 1, (int)func_80052E88);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x4F333);

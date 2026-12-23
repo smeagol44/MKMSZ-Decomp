@@ -21,13 +21,13 @@ void fighter_wait_by_rope(void)
     actor_clear_motion(g_current_controller->actor);
     g_current_controller->actor->y = g_current_controller->floor_y < 30000 ?
         g_current_controller->floor_y : g_current_controller->actor->y;
-    field_80111FF0[INDEX].f14 |= 0x4000;
+    field_80111FF0[INDEX].flags |= 0x4000;
     animation_start_primary(40);
     animation_advance((byte *)g_current_controller->actor);
     do {
         controller_wait(2);
-        field_80111FF0[INDEX].f14 |= 0x4000;
-        field_80111FF0[INDEX].f14 |= INDEX;
+        field_80111FF0[INDEX].flags |= 0x4000;
+        field_80111FF0[INDEX].flags |= INDEX;
         dx = (g_player_controller->actor->x >> 8) - (g_current_controller->actor->x >> 8);
         dy = (g_player_controller->actor->y >> 8) - (g_current_controller->actor->y >> 8);
         /* Low-word products and sum, then a signed threshold. */

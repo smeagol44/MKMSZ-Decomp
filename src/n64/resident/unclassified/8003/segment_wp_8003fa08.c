@@ -24,8 +24,8 @@ void enemy_launch_raised_projectile(void)
     saved->field680 = (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
-    partner = saved->field648;
-    g_current_controller = partner->field4;
+    partner = saved->attachment;
+    g_current_controller = partner->owner;
     animation_select_stream(1, 5);
     g_current_controller = saved;
     for (i = 0; i < 3; i++) {
@@ -34,18 +34,18 @@ void enemy_launch_raised_projectile(void)
     }
     actor_step_with_partner(0x2300, 0x2800);
     controller_wait(1);
-    if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
+    if ((func_8002BA04(*(int *)(field_800AF340[a->kind] + 0x34), 0) & 0xFFFF) != 0x8000) {
         actor_step_with_partner(0x2300, 0x2800);
         controller_wait(1);
-        if ((func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x34), 0) & 0xFFFF) != 0x8000) {
-            g_current_controller->field648 = 0;
-            install_action(partner->field4, enemy_staged_projectile_flight);
+        if ((func_8002BA04(*(int *)(field_800AF340[a->kind] + 0x34), 0) & 0xFFFF) != 0x8000) {
+            g_current_controller->attachment = 0;
+            install_action(partner->owner, enemy_staged_projectile_flight);
             controller_wait(50);
             goto end;
         }
     }
-    g_current_controller->field648 = 0;
-    install_action(partner->field4, enemy_staged_projectile_impact);
+    g_current_controller->attachment = 0;
+    install_action(partner->owner, enemy_staged_projectile_impact);
     controller_wait(20);
 end:
     animation_select_second_phase(0x4A);

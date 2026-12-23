@@ -18,10 +18,10 @@ extern void earth_boss_ground_slam(void), func_8006A594(void), earth_boss_step_d
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
 #define MIRRORED() (field_802C1900->render & 0x10)
-#define REACT() (ABS(delta) < 0x168F8 && g_player_controller->field6B2 && \
-    (((int)player_actor->field14 > 0 && MIRRORED()) || \
-     ((int)player_actor->field14 < 0 && !MIRRORED())) && \
-    random_permille((1000 - (short)field_800C11CC->field654 * 10) * 3 / 10) == 0x8000)
+#define REACT() (ABS(delta) < 0x168F8 && g_player_controller->airborne_ticks && \
+    (((int)player_actor->velocity_x > 0 && MIRRORED()) || \
+     ((int)player_actor->velocity_x < 0 && !MIRRORED())) && \
+    random_permille((1000 - (short)field_800C11CC->health * 10) * 3 / 10) == 0x8000)
 
 void earth_boss_approach(void)
 {

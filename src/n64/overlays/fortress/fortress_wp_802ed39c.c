@@ -11,16 +11,16 @@ void fortress_push_player_from_boss(void)
         d = player_actor->x - field_802C1900->x;
         if (d >= 0) {
             if (d < limit) {
-                player_actor->field38 = player_actor->x;
-                player_actor->field14 = 0;
+                player_actor->previous_x = player_actor->x;
+                player_actor->velocity_x = 0;
                 player_actor->x += 0xA00;
                 goto next;
             }
         }
         if (d <= 0) {
             if (d > -0xC800) {
-                player_actor->field38 = player_actor->x;
-                player_actor->field14 = 0;
+                player_actor->previous_x = player_actor->x;
+                player_actor->velocity_x = 0;
                 player_actor->x -= 0xA00;
             }
         }

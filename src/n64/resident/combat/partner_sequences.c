@@ -10,7 +10,7 @@
 
 #define PARTNER TARGET_RECORD(Actor, other)
 #define CHILD TARGET_RECORD(Controller, saved)
-#define STRIKES field_800AF340[g_current_controller->actor->field78]
+#define STRIKES field_800AF340[g_current_controller->actor->kind]
 
 extern int *field_800AF340[];
 extern int field_80111DB8, field_802C0FA4, field_802E7E08;
@@ -63,8 +63,8 @@ void func_80044CB4(void)
         (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1U, 1);
     target = saved->actor;
     g_current_controller = saved;
@@ -84,8 +84,8 @@ void func_80044CB4(void)
             actor_face_opponent(actor);
         }
         first = g_current_controller;
-        other = first->field648;
-        g_current_controller = PARTNER->field4;
+        other = first->attachment;
+        g_current_controller = PARTNER->owner;
         animation_select_second_phase(0x42);
         g_current_controller = first;
         animation_select_second_phase(0x41);
@@ -97,19 +97,19 @@ void func_80044CB4(void)
                 register byte *base __asm__("$2") = actor->base + 0x4EBD0;
                 palette = palette_acquire(base + 4, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = palette;
-                actor->field80 = field_80290A00[(short)palette].active;
+                actor->palette_active = field_80290A00[(short)palette].active;
             }
             if (frame == 1) {
                 nextPalette = palette_acquire(actor->base + 0x4EA4C, 0x100, 0) - PALETTE_BIAS;
                 actor->palette = nextPalette;
-                actor->field80 = field_80290A00[(short)nextPalette].active;
+                actor->palette_active = field_80290A00[(short)nextPalette].active;
                 current = g_current_controller->actor;
                 current->flags &= ~0x100;
             }
             second = g_current_controller;
-            other = second->field648;
+            other = second->attachment;
             frame += 1;
-            g_current_controller = PARTNER->field4;
+            g_current_controller = PARTNER->owner;
             animation_advance((byte *)other);
             g_current_controller = second;
             animation_advance((byte *)actor);
@@ -127,7 +127,7 @@ void func_800453C8(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 2);
     animation_advance((byte *)actor);
     saved = controller_clone_alloc(0x800, func_80044F8C);
@@ -135,8 +135,8 @@ void func_800453C8(void)
     controller_wait(2);
     animation_select_stream(1, 2);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 3);
     g_current_controller = saved;
     sfx_play_panned(2, 0, sfx_pan_from_view());
@@ -154,21 +154,21 @@ void func_800453C8(void)
     field_802C0FA4 = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
     CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->arg1 = (struct Pickup *)field_802E7E08;
     CHILD->args[0] = field_802C0FA4;
     if (func_8002BA04(STRIKES[0x10], 0) != 0x8000 &&
         (actor_step_with_partner(0, 0), controller_wait(4),
          func_8002BA04(STRIKES[0x11], 0) != 0x8000)) {
         actor_step_with_partner(0, 0);
         controller_wait(4);
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800451B0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, func_800451B0);
     } else {
-        g_current_controller->field648 = 0;
+        g_current_controller->attachment = 0;
         if (field_802ECD88 == 1)
-            install_action(PARTNER->field4, func_80045048);
+            install_action(PARTNER->owner, func_80045048);
         else
-            install_action(PARTNER->field4, func_80045104);
+            install_action(PARTNER->owner, func_80045104);
     }
     animation_advance((byte *)actor);
     controller_wait(0x3C);
@@ -186,7 +186,7 @@ void func_80045A0C(void)
     actor = g_current_controller->actor;
     action_begin(actor);
     tick = 0;
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 4);
     animation_advance((byte *)actor);
     saved = controller_clone_alloc(0x800, prepare_detachable_projectile);
@@ -194,8 +194,8 @@ void func_80045A0C(void)
     controller_wait(2);
     animation_select_stream(1, 4);
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 5);
     g_current_controller = saved;
     do {
@@ -212,10 +212,10 @@ void func_80045A0C(void)
     field_802C0FA4 = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
     CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->arg1 = (struct Pickup *)field_802E7E08;
     CHILD->args[0] = field_802C0FA4;
-    g_current_controller->field648 = 0;
-    install_action(PARTNER->field4, run_detached_projectile);
+    g_current_controller->attachment = 0;
+    install_action(PARTNER->owner, run_detached_projectile);
     controller_wait(0x3C);
     animation_select_second_phase(0x45);
     animation_play_phase(3);
@@ -231,7 +231,7 @@ void func_800469B0(int ticks)
 
     actor = g_current_controller->actor;
     action_begin_special(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 9);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -255,11 +255,11 @@ void func_800469B0(int ticks)
     field_802C0FA4 = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
     CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->arg1 = (struct Pickup *)field_802E7E08;
     CHILD->args[0] = field_802C0FA4;
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 10);
     g_current_controller = saved;
     actor_step_with_partner(0x6E00, 0);
@@ -269,11 +269,11 @@ void func_800469B0(int ticks)
     if (func_8002BA04(STRIKES[27], 0) != 0x8000 &&
         (actor_step_with_partner(0x6E00, 0), controller_wait(3),
          func_8002BA04(STRIKES[28], 0) != 0x8000)) {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_80046834);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, func_80046834);
     } else {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800466C0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, func_800466C0);
     }
     controller_wait(0x3C);
     func_8005AAE4();
@@ -288,7 +288,7 @@ void func_80046C94(void)
 
     actor = g_current_controller->actor;
     action_begin(actor);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 11);
     animation_advance((byte *)actor);
     controller_wait(3);
@@ -312,11 +312,11 @@ void func_80046C94(void)
     field_802C0FA4 = g_current_controller->actor->z;
     saved = controller_clone_alloc(0x100, model_launch_green_quads);
     CHILD->arg0 = field_80111DB8;
-    CHILD->records = (struct Pickup *)field_802E7E08;
+    CHILD->arg1 = (struct Pickup *)field_802E7E08;
     CHILD->args[0] = field_802C0FA4;
     saved = g_current_controller;
-    other = saved->field648;
-    g_current_controller = PARTNER->field4;
+    other = saved->attachment;
+    g_current_controller = PARTNER->owner;
     animation_select_stream(1, 10);
     g_current_controller = saved;
     actor_step_with_partner(0, 0);
@@ -326,11 +326,11 @@ void func_80046C94(void)
     if (func_8002BA04(STRIKES[24], 0) != 0x8000 &&
         (actor_step_with_partner(0, 0), controller_wait(3),
          func_8002BA04(STRIKES[25], 0) != 0x8000)) {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_80046834);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, func_80046834);
     } else {
-        g_current_controller->field648 = 0;
-        install_action(PARTNER->field4, func_800466C0);
+        g_current_controller->attachment = 0;
+        install_action(PARTNER->owner, func_800466C0);
     }
     controller_wait(0x32);
     animation_select_second_phase(0x4C);
@@ -393,8 +393,8 @@ void func_80047E10(void)
             TARGET_DELAY_SLOT_AT(u32, controller, 0x680) = (u32)parent;
             controller_wait(2);
             controller = g_current_controller;
-            other = controller->field648;
-            g_current_controller = PARTNER->field4;
+            other = controller->attachment;
+            g_current_controller = PARTNER->owner;
             animation_select_stream(1U, 4);
             g_current_controller = controller;
             do {
@@ -406,18 +406,18 @@ void func_80047E10(void)
             controller_wait(2);
             actor_step_with_partner(dx, dy);
             controller_wait(2);
-            if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78][index], 0U) & 0xFFFF) == 0x8000) {
-                g_current_controller->field648 = 0;
-                install_action(PARTNER->field4, func_80047BC8);
+            if ((func_8002BA04(field_800AF340[g_current_controller->actor->kind][index], 0U) & 0xFFFF) == 0x8000) {
+                g_current_controller->attachment = 0;
+                install_action(PARTNER->owner, func_80047BC8);
             } else {
                 actor_step_with_partner(dx, dy);
                 controller_wait(2);
-                if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78][index + 1], 0U) & 0xFFFF) == 0x8000) {
-                    g_current_controller->field648 = 0;
-                    install_action(PARTNER->field4, func_80047BC8);
+                if ((func_8002BA04(field_800AF340[g_current_controller->actor->kind][index + 1], 0U) & 0xFFFF) == 0x8000) {
+                    g_current_controller->attachment = 0;
+                    install_action(PARTNER->owner, func_80047BC8);
                 } else {
-                    g_current_controller->field648 = 0;
-                    install_action(PARTNER->field4, func_80047D20);
+                    g_current_controller->attachment = 0;
+                    install_action(PARTNER->owner, func_80047D20);
                 }
             }
         }

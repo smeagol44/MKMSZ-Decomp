@@ -8,7 +8,7 @@ extern void func_80049940(void), func_80049AA8(void);
 
 void func_8000B7E8(void)
 {
-    if (g_current_controller->field6BC & 0x10) enemy_end_action();
+    if (g_current_controller->trait_flags & 0x10) enemy_end_action();
     player_somersault_kick();
     enemy_end_action();
 }

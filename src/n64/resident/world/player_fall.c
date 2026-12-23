@@ -28,7 +28,7 @@ void fall_clamp_player_to_trigger(void)
     int left = (scene_trigger[i].x - (width >> 1)) << 8;
     int right = left + (width << 8);
     int correction;
-    while (player_actor->step) {
+    while (player_actor->acceleration_y) {
         correction = left - actor_left_fixed(player_actor);
         if (correction > 0) player_actor->x += correction;
         correction = right - actor_right_fixed(player_actor);
@@ -84,8 +84,8 @@ void player_fall_transition(void)
     do {
         animation_rate_advance();
         controller_wait(1);
-    } while (player_actor->y < g_current_controller->floor_y && g_current_controller->field6B2);
-    player_actor->step = 0;
+    } while (player_actor->y < g_current_controller->floor_y && g_current_controller->airborne_ticks);
+    player_actor->acceleration_y = 0;
     actor_clear_motion(player_actor);
     player_actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : player_actor->y;
     pad_schedule_pulses(10, 30, 30, 3, 0, 6, 5, 6);
@@ -112,8 +112,8 @@ void player_fall_transition(void)
     g_current_controller->stream += 28;
     animation_advance((byte *)g_current_controller->actor);
     g_current_controller->action = 0x502;
-    g_current_controller->field654 = 0;
-    g_current_controller->field6B2 = 0;
+    g_current_controller->health = 0;
+    g_current_controller->airborne_ticks = 0;
     g_player_controller->request = 0;
     controller_wait(120);
     continue_panel_run();

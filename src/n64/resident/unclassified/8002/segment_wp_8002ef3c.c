@@ -16,7 +16,7 @@ void player_create_actor(void)
     actor->tag = 1;
     actor->layer = field_802C0FF0;
     player_actor = actor;
-    actor->fieldD8 = field_8009F748[4];
+    actor->body_height = field_8009F748[4];
     fighter_set_start_x(player_actor);
     g_current_controller->actor = player_actor;
     animation_start_primary(0);

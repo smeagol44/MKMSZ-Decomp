@@ -6,7 +6,7 @@
 /* Local halfword views for the Earth encounter. The stock stores to actor
  * +88 and +8A are separate. Player +EC receives a signed -3. */
 typedef struct { byte pad[0x88]; short sx, sy; } ActorScale;
-typedef struct { byte pad[0xEC]; short fieldEC; } ActorEC;
+typedef struct { byte pad[0xEC]; short draw_priority; } ActorEC;
 extern short D_800C25A2;
 extern short D_80111FF4;
 extern u32 arena_bump_alloc(u32 size);
@@ -46,8 +46,8 @@ void earth_boss_start(void)
     D_800C25A2 = 2;
     field_800ED938 = 0;
     field_800C11CC = g_current_controller;
-    ((ActorEC *)player_actor)->fieldEC = -3;
-    field_802C1900->fieldAE = 0;
+    ((ActorEC *)player_actor)->draw_priority = -3;
+    field_802C1900->yaw = 0;
     controller_clone_alloc(0x15, earth_boss_push_player_out);
 
     /* Earth stage startup preloads files 0x50 and 0x51 for selector 4. */
@@ -66,10 +66,10 @@ void earth_boss_start(void)
     }
 
     field_800C11CC->actor = field_802C1900;
-    field_802C1900->field78 = 0x1E;
+    field_802C1900->kind = 0x1E;
     /* Same actor-indexed table as character_spawn.c. The preceding
      * assignment folds the lookup to the halfword at 800A5F90. */
-    field_800C11CC->field654 = field_800A5F54[field_802C1900->field78];
+    field_800C11CC->health = field_800A5F54[field_802C1900->kind];
     field_802C1900->x = 0x205A52;
     field_802C1900->render |= 0x10;
     field_80112006 = 0;

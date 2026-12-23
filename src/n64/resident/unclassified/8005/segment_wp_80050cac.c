@@ -10,7 +10,7 @@ void func_80050CAC(void)
     Actor *temp_v1;
 
     sfx_play_random_sound(0xF4, 3, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->opponent_actor->kind);
     func_800556A4();
     func_80053028(0, 0, 4, 0);
     g_current_controller->stream = controller_opponent_side(g_current_controller);

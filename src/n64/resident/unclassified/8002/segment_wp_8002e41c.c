@@ -15,7 +15,7 @@ int func_8002E41C(void)
             continue;
         if (c->action == 0x502)
             continue;
-        if (c->field654 == 0)
+        if (c->health == 0)
             continue;
         a = D_802ECE20->actor;
         b = c->actor;

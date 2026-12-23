@@ -8,7 +8,7 @@ typedef struct {
     byte pad18[0x14];
     int x, y, z;
     byte pad38[0xC];
-    int field44;
+    int frame_index;
 } WindRegion;
 typedef struct {
     short index, arg;
@@ -64,7 +64,7 @@ void wind_drop_platform(void)
     }
     sfx_play_panned(0x69, 0, 0x40);
     for (j = 0; pairs[j].index != -1; j++)
-        REGION(j).field44 = 1;
+        REGION(j).frame_index = 1;
     sfx_play_panned(0x6A, 0, 0x40);
     if (g_current_controller->args[6] == 0) {
         for (i = 0; (int)i < 30; i++) {

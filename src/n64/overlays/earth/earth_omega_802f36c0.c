@@ -18,13 +18,13 @@ extern u32 stage_awards;
 typedef struct {
     byte pad0[0x18];
     int frame[8];
-    short field38, count;
+    short flags, count;
     int *frames;
-    int field40, index;
+    int color_source, index;
 } Region;
 
 typedef struct {
-    int field0, field4;
+    int x, y;
     byte pad8[0x34];
 } Record3C;
 
@@ -38,7 +38,7 @@ extern Record3C *scene_blocks;
 #define PLAYER_STREAM(pos, rate) \
     offset = (int)(field_80291C10 + pos); \
     offset = *(int *)offset; \
-    g_player_controller->field6A6 = rate; \
+    g_player_controller->animation_period = rate; \
     g_player_controller->timer = 1; \
     g_player_controller->stream = field_80291C10 + offset
 
@@ -58,16 +58,16 @@ void earth_open_first_award_gate(void)
     actor_set_input_map(player_actor, (int)field_8009F988);
     controller_remove_masked(0x53, 0xFFFF);
     controller_remove_masked(0x70, 0xFFFF);
-    saved4 = scene_blocks[14].field4;
+    saved4 = scene_blocks[14].y;
     i = 1;
     sfx_play_panned(0xCA, 0, sfx_pan_at_world_x(scene_objects[0x390].frame[5]));
     for (; i < scene_objects[0x390].count - 1; i++) {
         frame = scene_advance_frame(0x390);
         if (frame < 21)
-            scene_blocks[14].field0 += 10;
+            scene_blocks[14].x += 10;
         if (frame == 21) {
-            scene_blocks[14].field0 -= 200;
-            scene_blocks[14].field4 -= 287;
+            scene_blocks[14].x -= 200;
+            scene_blocks[14].y -= 287;
         }
         if (((frame >= 6) & !offset) && g_player_controller->action == 0x303) {
             if (player_actor->render & 0x10) {
@@ -83,15 +83,15 @@ void earth_open_first_award_gate(void)
         }
         controller_wait(4);
     }
-    if (player_actor->field14) {
+    if (player_actor->velocity_x) {
         while (player_actor->x <= 0x48DFF)
             controller_wait(2);
         PLAYER_STREAM(0, 3);
         player_set_horizontal_velocity((byte *)player_actor, 0);
     }
-    scene_blocks[14].field0 = 0x370;
-    scene_blocks[14].field4 = saved4;
-    scene_objects[0x54].field38 = scene_objects[0x391].field38 + 1;
+    scene_blocks[14].x = 0x370;
+    scene_blocks[14].y = saved4;
+    scene_objects[0x54].flags = scene_objects[0x391].flags + 1;
     sfx_play_panned(0xCA, 0, sfx_pan_at_world_x(scene_objects[0x390].frame[5]));
     for (i = 1; i < scene_objects[0x390].count - 1; i++) {
         scene_reverse_frame(0x390);

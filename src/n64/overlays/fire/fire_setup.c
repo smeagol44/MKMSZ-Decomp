@@ -29,7 +29,7 @@ extern Pickup fire_records[];
 
 #define START(id, n, state, data, step, type, slot) \
     g_current_controller->arg0 = (n); \
-    g_current_controller->records = (struct Pickup *)&(state); \
+    g_current_controller->arg1 = (struct Pickup *)&(state); \
     g_current_controller->args[0] = (u32)(data); \
     g_current_controller->args[1] = (step); \
     g_current_controller->args[2] = (type); \
@@ -90,12 +90,12 @@ void fire_setup_stage_processes(void)
     }
     for (i = 0; i < D_80291C04; i++) {
         for (j = 0; j < 8; j++)
-            D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
-        D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].parts[j] = field_80111FF0[i].parts[j];
+        D_80111530[i].flags = field_80111FF0[i].flags;
         D_80111530[i].w = field_80111FF0[i].w;
-        D_80111530[i].h = field_80111FF0[i].h;
-        if (field_80111FF0[i].h)
-            D_80111530[i].h = 1;
+        D_80111530[i].active = field_80111FF0[i].active;
+        if (field_80111FF0[i].active)
+            D_80111530[i].active = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
         controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
@@ -115,7 +115,7 @@ void fire_setup_stage_processes(void)
     g_current_controller->arg0 = (int)&fire_emitter_third;
     controller_clone_alloc(0x18, run_particle_emitter);
     g_current_controller->arg0 = 19;
-    g_current_controller->records = fire_records;
+    g_current_controller->arg1 = fire_records;
     controller_clone_alloc(0x19, pickup_manager);
     START(0x1A, 15, fire_bob_offset_0, fire_bobbing_objects_0, -4, 0x24, 0);
     START(0x1B, 31, fire_bob_offset_1, fire_bobbing_objects_1,  4, 0x25, 1);

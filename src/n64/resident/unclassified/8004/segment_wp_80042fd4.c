@@ -12,7 +12,7 @@ void func_80042FD4(void)
     Actor *partner;
     int i;
     action_begin(a);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     gameplay_sfx_wrapper(0x1AE, 0, sfx_pan_from_view());
     animation_select_stream(1, 0);
     animation_advance((byte *)a);
@@ -26,19 +26,19 @@ void func_80042FD4(void)
     for (i = 0; i < 4; i++) {
         actor_step_with_partner(0, 0);
         controller_wait(1);
-        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x58), 0) & 0xFFFF) == 0x8000)
+        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x58), 0) & 0xFFFF) == 0x8000)
             goto hit;
         controller_wait(3);
     }
-    partner = g_current_controller->field648;
-    g_current_controller->field648 = 0;
-    install_action(partner->field4, func_80042DB8);
+    partner = g_current_controller->attachment;
+    g_current_controller->attachment = 0;
+    install_action(partner->owner, func_80042DB8);
     goto end;
 hit:
-    partner = g_current_controller->field648;
+    partner = g_current_controller->attachment;
     partner->y += 0x3700;
-    g_current_controller->field648 = 0;
-    install_action(partner->field4, func_80042C78);
+    g_current_controller->attachment = 0;
+    install_action(partner->owner, func_80042C78);
 end:
     controller_wait(40);
     animation_select_second_phase(0x41);

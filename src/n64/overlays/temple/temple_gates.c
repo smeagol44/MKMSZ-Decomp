@@ -65,7 +65,7 @@ void temple_run_final_gate(void)
     u32 offset;
 
     while (g_stage_selector != 3 && !READY) {
-        if (g_stage_selector == 2 && player_actor->x <= -0x177000 && !g_player_controller->field6B2)
+        if (g_stage_selector == 2 && player_actor->x <= -0x177000 && !g_player_controller->airborne_ticks)
             field_800EEC1C = 1;
         controller_wait(2);
     }
@@ -87,13 +87,13 @@ void temple_run_final_gate(void)
         field_800C2458[GATE.flag] = 1;
         if (!(player_actor->render & 0x10)) {
             offset = ((u32 *)field_80291C10)[3];
-            g_player_controller->field6A6 = 1;
+            g_player_controller->animation_period = 1;
             g_player_controller->timer = 1;
             g_player_controller->stream = field_80291C10 + offset;
             controller_wait(8);
         }
         offset = ((u32 *)field_80291C10)[1];
-        g_player_controller->field6A6 = 3;
+        g_player_controller->animation_period = 3;
         g_player_controller->timer = 1;
         g_player_controller->stream = field_80291C10 + offset;
         player_set_horizontal_velocity((byte *)player_actor, -0x2ECC0U);
@@ -107,17 +107,17 @@ void temple_run_final_gate(void)
      * index-zero path separately reloads the base for the addition. */
     offset = (u32)field_80291C10;
     offset = *(u32 *)offset;
-    g_player_controller->field6A6 = 3;
+    g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
     g_player_controller->stream = field_80291C10 + offset;
     player_set_horizontal_velocity((byte *)player_actor, 0);
 
     for (;;) {
         controller = controller_find_masked(2, 0xFFFF);
-        if (controller && controller->actor->field78 == 0x12)
+        if (controller && controller->actor->kind == 0x12)
             break;
         controller = controller_find_masked(3, 0xFFFF);
-        if (controller && controller->actor->field78 == 0x12)
+        if (controller && controller->actor->kind == 0x12)
             break;
         controller_wait(2);
     }

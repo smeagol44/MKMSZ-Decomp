@@ -54,7 +54,7 @@ void temple_scan_scene_triggers(void)
             if (i == 22) {
                 for (j = 0; j < 4; j++) {
                     c = controller_find_masked(j + 2, 0xFFFF);
-                    if (!c || !c->field6B2)
+                    if (!c || !c->airborne_ticks)
                         continue;
                     x = c->actor->x >> 8;
                     y = c->actor->y >> 8;
@@ -85,9 +85,9 @@ void temple_scan_scene_triggers(void)
                     else
                         temple_check_fall_trigger(-1);
                     if (g_player_controller->saved_entry == player_fall_transition &&
-                            (int)player_actor->field14 < 0x59999) {
+                            (int)player_actor->velocity_x < 0x59999) {
                         player_actor->saved_velocity_x = 0x59999;
-                        player_actor->field14 = 0x59999;
+                        player_actor->velocity_x = 0x59999;
                     }
                 } else {
                     temple_check_fall_trigger(i);
@@ -96,7 +96,7 @@ void temple_scan_scene_triggers(void)
                 if (ZONE.flags & 0x200) {
                     field_80111E24 = 1;
                     field_80111E1C = field_80111E20 =
-                        ((u32)scene_floors[ZONE.field1C].y << 8) - field_8009A8E4 - 0x1200;
+                        ((u32)scene_floors[ZONE.arg0].y << 8) - field_8009A8E4 - 0x1200;
                 } else if (ZONE.flags & 0x100) {
                     trigger_set_window_min_x(i);
                     if (old_right)
@@ -111,7 +111,7 @@ void temple_scan_scene_triggers(void)
                         field_80111E08 = 0;
                 } else if (ZONE.flags & 0x1000) {
                     trigger_lock_window_x(i);
-                } else if ((ZONE.flags & 0x2000) && (i != 26 || g_player_controller->field6B0)) {
+                } else if ((ZONE.flags & 0x2000) && (i != 26 || g_player_controller->rope_attached)) {
                     field_8009A8E2 = 0;
                     if (VIEW.offset < -0x800)
                         VIEW.offset += 0x800;

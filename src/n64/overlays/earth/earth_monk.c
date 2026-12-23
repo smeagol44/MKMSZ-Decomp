@@ -26,9 +26,9 @@ extern int field_802E83D8;
 
 #define FLIGHT_STEP() { \
     earth_check_flying_monk_contact(); \
-    MONK->phase += MONK->step; \
-    if (ABS((int)MONK->phase) == 51200) \
-        MONK->step = -MONK->step; \
+    MONK->velocity_y += MONK->acceleration_y; \
+    if (ABS((int)MONK->velocity_y) == 51200) \
+        MONK->acceleration_y = -MONK->acceleration_y; \
 }
 
 void earth_run_flying_monk(void)
@@ -47,7 +47,7 @@ void earth_run_flying_monk(void)
 
     /* Clone arguments are variant, raw X, Y in pixels and horizontal radius. */
     variant = g_current_controller->arg0;
-    origin = (int)g_current_controller->records;
+    origin = (int)g_current_controller->arg1;
     radius = g_current_controller->args[1];
     if (!variant) {
         flight_frames = 15;
@@ -96,7 +96,7 @@ void earth_run_flying_monk(void)
     MONK->x = origin;
     MONK->y = g_current_controller->args[0] << 8;
     MONK->layer = field_802C0FF0;
-    MONK->fieldD8 = 0x6C;
+    MONK->body_height = 0x6C;
     MONK->render = 0x40;
     MONK->flags = 2;
     field_802F5E38++;
@@ -105,12 +105,12 @@ void earth_run_flying_monk(void)
     flight = g_current_controller->stream = (byte *)(field_802E72C4 + offset);
     actor_list_insert(MONK, &active_actors);
     animation_rate_init(2);
-    MONK->field78 = 0x19;
+    MONK->kind = 0x19;
     g_current_controller->action = 0x700;
-    g_current_controller->field654 = MONK_FLIGHT_HEALTH;
+    g_current_controller->health = MONK_FLIGHT_HEALTH;
     MONK->y = g_current_controller->args[0] << 8;
-    MONK->phase = 0;
-    MONK->step = 0x1400;
+    MONK->velocity_y = 0;
+    MONK->acceleration_y = 0x1400;
     motion = 0;
     g_current_controller->args[4] = 0;
 
@@ -149,7 +149,7 @@ void earth_run_flying_monk(void)
                     if (DISTANCE(origin, (u32)MONK->x + ((motion >> 7) + (motion >> 8))) > radius ||
                         (u32)dy + 70000 > 80000)
                         motion = 1;
-                    MONK->field14 = motion ^ 1;
+                    MONK->velocity_x = motion ^ 1;
                 } else if ((DISTANCE(origin, player_actor->x) < radius &&
                             (u32)dy + 70000 <= 80000) || g_current_controller->args[4]) {
                     motion = 1;
@@ -160,7 +160,7 @@ void earth_run_flying_monk(void)
                      (i == 9 && dx < 0 && dx > -64000)) &&
                     (u32)dy + 70000 <= 80000) {
                     field_802E83D8 = player_actor->x;
-                    MONK->field14 = 0;
+                    MONK->velocity_x = 0;
                     MONK_START_REACTION(0);
                     /* This is the list successor even when the clone fails. */
                     g_current_controller->args[4] = (u32)g_current_controller->next;
@@ -185,7 +185,7 @@ void earth_run_flying_monk(void)
         } while ((ABS(dx) > radius && g_stage_selector < 7) ||
                  !motion || random_permille(500) == 0x8000);
 
-        MONK->field14 = 0;
+        MONK->velocity_x = 0;
         offset = table[1];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < transition_frames * 2; i++) {
@@ -197,20 +197,20 @@ void earth_run_flying_monk(void)
         /* During the fade, a change in health triggers the death sequence. */
         MONK->palette = fade_palette - PALETTE_BIAS;
         MONK->flags |= 0x2000;
-        MONK->phase = 0;
-        MONK->step = 0;
+        MONK->velocity_y = 0;
+        MONK->acceleration_y = 0;
         wess_stop_tag(variant + 3);
         if (NEAR_PLAYER)
             sfx_play_panned(0xB3, variant + 3, sfx_pan_from_view());
         offset = table[2];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < fade_frames * 2; i++) {
-            if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
+            if (g_current_controller->health != MONK_FLIGHT_HEALTH)
                 earth_finish_flying_monk(table, 1, palette, fade_palette);
             animation_rate_advance();
             controller_wait(2);
         }
-        if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
+        if (g_current_controller->health != MONK_FLIGHT_HEALTH)
             earth_finish_flying_monk(table, 1, palette, fade_palette);
         MONK->flags |= 0x20;
         g_current_controller->action = 0x502;
@@ -231,13 +231,13 @@ void earth_run_flying_monk(void)
             animation_rate_advance();
             controller_wait(2);
         }
-        if (g_current_controller->field654 != MONK_FLIGHT_HEALTH)
+        if (g_current_controller->health != MONK_FLIGHT_HEALTH)
             earth_finish_flying_monk(table, 0, palette, fade_palette);
 
         MONK->palette = palette - PALETTE_BIAS;
         MONK->flags &= ~0x2000;
-        MONK->phase = 0;
-        MONK->step = 0x1400;
+        MONK->velocity_y = 0;
+        MONK->acceleration_y = 0x1400;
         offset = table[4];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < transition_frames * 2; i++) {

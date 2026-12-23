@@ -14,13 +14,13 @@ int func_8004A22C(void)
 {
     int temp_v0;
 
-    if ((int) player_actor->phase <= 0xB4782) {
+    if ((int) player_actor->velocity_y <= 0xB4782) {
         if (stage_id != 1) {
             temp_v0 = texture_acquire(0x80, 0x80);
             if (temp_v0 >= 0) {
                 texture_release(temp_v0);
-                if (((u16) g_player_controller->field656 >= 0x60U) && (evaluate_power_tier(field_8011200C) >= 5) && ((int) (field_802C0CE8 - field_80111FD4) >= 0x140)) {
-                    g_player_controller->field656 -= 0x60;
+                if (((u16) g_player_controller->mana >= 0x60U) && (evaluate_power_tier(field_8011200C) >= 5) && ((int) (field_802C0CE8 - field_80111FD4) >= 0x140)) {
+                    g_player_controller->mana -= 0x60;
                     return 0x8000;
                 }
 
@@ -43,7 +43,7 @@ void func_8004CD7C(byte *arg0)
     if (var_a1 < 0) {
         var_a1 = -var_a1;
     }
-    projectile_velocity_rate_setup(arg0, (u32) var_a1, g_current_controller->field6A6);
+    projectile_velocity_rate_setup(arg0, (u32) var_a1, g_current_controller->animation_period);
 }
 
 void func_8004CF28(void)

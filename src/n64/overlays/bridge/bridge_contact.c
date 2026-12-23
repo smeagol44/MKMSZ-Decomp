@@ -19,8 +19,8 @@ int bridge_process_pose_strike(short *box)
     Actor *saved;
     int result, second, sound;
 
-    g_player_controller->field63C = player_actor;
-    g_player_controller->field640 = g_current_controller;
+    g_player_controller->opponent_actor = player_actor;
+    g_player_controller->opponent = g_current_controller;
     if (bridge_802F2228->action == 0x503)
         return 0x4000;
     second = 0;
@@ -38,7 +38,7 @@ int bridge_process_pose_strike(short *box)
         if (result == 0x4000)
             return 0x4000;
     }
-    if ((short)bridge_802F2228->field654 <= 0)
+    if ((short)bridge_802F2228->health <= 0)
         goto play;
     switch (g_player_controller->action) {
     case 0x101:

@@ -6,8 +6,8 @@ void actor_step_with_partner(int dx, int dy)
     Actor *partner;
     animation_advance((byte *)g_current_controller->actor);
     saved = g_current_controller;
-    partner = saved->field648;
-    g_current_controller = partner->field4;
+    partner = saved->attachment;
+    g_current_controller = partner->owner;
     animation_advance((byte *)partner);
     if (partner->render & 0x10)
         partner->x = saved->actor->x - dx;

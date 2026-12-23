@@ -15,7 +15,7 @@ void reaction_light_stagger(void)
     g_current_controller->arg0 = a->z;
     func_80061FB0();
     gameplay_sfx_wrapper(20, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(2, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(2, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
     actor_set_velocity_from_opponent(g_current_controller, a, 0x4F333);
     animation_select_stream(0, 28);
@@ -26,7 +26,7 @@ void reaction_light_stagger(void)
     g_current_controller->args[6] = 10;
     do {
         controller_wait(1);
-        { int v = a->field14; actor_set_velocity_from_opponent(g_current_controller, a, abs(v) - (ABS(v) >> 6)); }
+        { int v = a->velocity_x; actor_set_velocity_from_opponent(g_current_controller, a, abs(v) - (ABS(v) >> 6)); }
     } while (--g_current_controller->args[6]);
     actor_clear_motion(a);
     action_exit(a);

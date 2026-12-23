@@ -3,11 +3,11 @@
 #include "action_calls.h"
 typedef struct {
     byte pad[0x2C];
-    int field2C, field30;
+    int x, y;
     byte pad34[0x14];
 } Block;
 typedef struct {
-    int x, y, field8, width, height;
+    int x, y, z, width, height;
     byte pad14[0x28];
 } Trigger;
 typedef struct {
@@ -40,10 +40,10 @@ extern int scene_advance_from_source(int, int);
 #define TRIG scene_blocks[k]
 #define ARG(i) (((ControllerArgs *)g_current_controller)->word[i])
 #define OVERLAPS(a)                                                                           \
-    (REC.field30 - 0x32 <= (a->y >> 8) &&                                                     \
-     (REC.field2C - 0x4C) << 8 <= actor_right_fixed(a) &&                                     \
-     (REC.field2C + 0x4C) << 8 >= actor_left_fixed(a))
-#define INSIDE(a) ((REC.field2C - 0x4C) << 8 < a->x && a->x < (REC.field2C + 0x4C) << 8)
+    (REC.y - 0x32 <= (a->y >> 8) &&                                                     \
+     (REC.x - 0x4C) << 8 <= actor_right_fixed(a) &&                                     \
+     (REC.x + 0x4C) << 8 >= actor_left_fixed(a))
+#define INSIDE(a) ((REC.x - 0x4C) << 8 < a->x && a->x < (REC.x + 0x4C) << 8)
 
 static inline void push_back(Controller *pc, int x)
 {
@@ -87,7 +87,7 @@ void prison_run_crusher(void)
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (!OVERLAPS(c->actor)) continue;
                 if (INSIDE(c->actor)) {
-                    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.field2C));
+                    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.x));
                     ARG(5) = 9;
                     ARG(4) = c->actor->z;
                     ARG(0) = actor_left_fixed(c->actor);
@@ -95,13 +95,13 @@ void prison_run_crusher(void)
                     ARG(2) = actor_top_fixed(c->actor);
                     ARG(3) = actor_bottom_fixed(c->actor);
                     controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
-                    field_801AE724[c->actor->fieldF8].count--;
+                    field_801AE724[c->actor->spawn_slot].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
                     mask |= 1 << n;
                     controller_apply_damage(c, &damage);
-                    push_back(c, REC.field2C << 8);
+                    push_back(c, REC.x << 8);
                 }
             }
         }
@@ -109,7 +109,7 @@ void prison_run_crusher(void)
             g_player_controller->action != 0x509) {
             if (INSIDE(player_actor)) {
                 int sum, half;
-                gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.field2C));
+                gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_world_x(REC.x));
                 player_actor->flags |= 0x8020;
                 ARG(5) = 0x12;
                 field_802C0FF0 = 6;
@@ -137,23 +137,23 @@ void prison_run_crusher(void)
                 g_current_controller->args[7] = actor_top_fixed(player_actor);
                 controller_clone_alloc(0x15, func_8005E530);
                 g_player_controller->action = 0x502;
-                g_player_controller->field654 = 0;
+                g_player_controller->health = 0;
                 field_800EEC1C = 1;
                 player_actor->flags |= 0x100;
                 g_player_controller->request = 0;
-                player_actor->field14 = 0;
+                player_actor->velocity_x = 0;
                 pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
                 hit = 1;
                 install_action(g_player_controller, func_8005AA00);
             } else if (!grabbed) {
                 controller_apply_damage(g_player_controller, &damage);
                 grabbed = 1;
-                push_back(g_player_controller, REC.field2C << 8);
+                push_back(g_player_controller, REC.x << 8);
             }
         }
-        if (r == 0x10 && DIST(REC.field2C, player_actor->x >> 8) < 1000) {
+        if (r == 0x10 && DIST(REC.x, player_actor->x >> 8) < 1000) {
             field_800C2458[k] = 1;
-            gameplay_sfx_wrapper(0x114, 0, sfx_pan_at_world_x(REC.field2C));
+            gameplay_sfx_wrapper(0x114, 0, sfx_pan_at_world_x(REC.x));
             g_current_controller->actor = (Actor *)1;
             g_current_controller->args[6] = 1;
             controller_clone_alloc(0x15, camera_shake_unit_amplitude);
@@ -178,11 +178,11 @@ void prison_run_crusher(void)
             field_800C2458[k] = 0;
         }
         if (r == 0xF && OVERLAPS(player_actor) &&
-            actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9) < -0x6400) {
-            player_actor->field3C = player_actor->y;
-            player_actor->y += -0x6400 - (actor_top_fixed(player_actor) - (player_actor->fieldD8 << 9));
-            if ((int)player_actor->phase < 0)
-                player_actor->phase = 0;
+            actor_top_fixed(player_actor) - (player_actor->body_height << 9) < -0x6400) {
+            player_actor->previous_y = player_actor->y;
+            player_actor->y += -0x6400 - (actor_top_fixed(player_actor) - (player_actor->body_height << 9));
+            if ((int)player_actor->velocity_y < 0)
+                player_actor->velocity_y = 0;
         }
         if (r >= 0x32) {
             scene_advance_from_source(id, 0x34);

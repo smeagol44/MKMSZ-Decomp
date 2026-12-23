@@ -75,7 +75,7 @@ enum {
  * The two cursors need not belong to the same animation stream. */
 #define DELTA(a, b) ((int)((u32)(a) - (u32)(b)))
 #define AXIS_DISTANCE(a, b) (DELTA(a, b) < 0 ? DELTA(b, a) : DELTA(a, b))
-#define WORDS(c) (DELTA((c)->field67C, (c)->stream) >> 2)
+#define WORDS(c) (DELTA((c)->stream_start, (c)->stream) >> 2)
 #define STREAM_DISTANCE(c) (WORDS(c) < 0 ? -WORDS(c) : WORDS(c))
 
 /* Consume even the zero terminator. The byte cursor advances by four
@@ -92,8 +92,8 @@ enum {
  * its vertical position relative to the first point (rope_contact.c).
  * Each step saves the old position before updating the partner. */
 #define MOVE_ATTACHED(delta) {                                              \
-    CUR->field644->field66C = CUR->field644->field668;                      \
-    CUR->field644->field668 = (u32)CUR->field644->field668 + (delta);       \
+    CUR->rope_partner->previous_rope_distance = CUR->rope_partner->rope_distance;                      \
+    CUR->rope_partner->rope_distance = (u32)CUR->rope_partner->rope_distance + (delta);       \
 }
 
 /* Three more ticks follow each initial step. These tests require the
@@ -133,14 +133,14 @@ void player_process(void)
     request = CUR->request;
     turn_latch = 0;
     if (field_800EEC1C == 0) {
-        if (CUR->field6B0 != 0)
+        if (CUR->rope_attached != 0)
             goto attached;
         CUR->request = 0;
         goto *actions[request];
     }
 slot0:
     actor_set_input_map(actor, (int)field_8009F9E8);
-    CUR->field6BE |= 1;
+    CUR->control_flags |= 1;
     if (field_800EEC1C == 0)
         controller_wait(1);
 restart:
@@ -151,7 +151,7 @@ slot1:
             controller_wait(1);
     actor_set_input_map(CUR->actor, (int)field_8009F9E8);
     /* GCC tests +6B0 and +6B2 together as a single word here. */
-    if (CUR->field654 == 0 && CUR->field6B0 == 0 && CUR->field6B2 == 0) {
+    if (CUR->health == 0 && CUR->rope_attached == 0 && CUR->airborne_ticks == 0) {
         if (CUR->action != 0x509) {
             func_800572C4(CUR->actor);
             func_80057478(CUR->actor);
@@ -162,7 +162,7 @@ slot1:
             animation_play_phase(5);
             animation_play_phase(5);
             sfx_play_panned(0x10, 0, sfx_pan_from_view());
-            sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), CUR->actor->field78);
+            sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), CUR->actor->kind);
         }
         CUR->action = 0x502;
         if (CUR == g_player_controller)
@@ -170,9 +170,9 @@ slot1:
         for (;;)
             controller_wait(1);
     }
-    if (CUR->field6B0 != 0)
+    if (CUR->rope_attached != 0)
         goto attached;
-    if ((int)CUR->actor->fieldE8 < 0 && field_802E7DFC != (int)field_8009F988)
+    if ((int)CUR->actor->held_floor < 0 && field_802E7DFC != (int)field_8009F988)
         goto enter_30F;
     if (*CUR->input & DOWN)
         goto slot17;
@@ -199,7 +199,7 @@ slot1:
      * these states. Input history uses that same offset for a controller. */
 walk_left:
     if (CUR->actor == player_actor && field_8009A8DC == 0 && field_8009A8D8 == 0) {
-        CUR->actor->fieldEC = 0;
+        CUR->actor->draw_priority = 0;
         CUR->actor->layer = field_802C0FF0;
     }
     {
@@ -210,7 +210,7 @@ walk_left:
     goto walk;
 walk_right:
     if (CUR->actor == player_actor && field_8009A8DC == 0 && field_8009A8D8 == 0) {
-        CUR->actor->fieldEC = 0;
+        CUR->actor->draw_priority = 0;
         CUR->actor->layer = field_802C0FF0;
     }
     {
@@ -220,19 +220,19 @@ walk_right:
     }
 walk:
     CUR->action = 0;
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         if (!((int)CUR->field68C & *CUR->input))
             goto end;
         for (;;) {
-            if (CUR->field678 <= 0)
+            if (CUR->sway_energy <= 0)
                 goto end;
             controller_wait(1);
             CHECK_LUNGE();
             if ((int)CUR->field68C == LEFT)
-                CUR->field644->field65C -= 0xC000U;
+                CUR->rope_partner->rope_sway -= 0xC000U;
             else
-                CUR->field644->field65C += 0xC000U;
-            CUR->field678 -= 8;
+                CUR->rope_partner->rope_sway += 0xC000U;
+            CUR->sway_energy -= 8;
             if (!((int)CUR->field68C & *CUR->input))
                 goto end;
         }
@@ -250,9 +250,9 @@ walk:
         CUR->stream = (byte *)actor_prepare_forward_step();
     }
     animation_rate_init((u16)CUR->arg0);
-    player_set_horizontal_velocity((byte *)actor, (u32)CUR->records);
+    player_set_horizontal_velocity((byte *)actor, (u32)CUR->arg1);
     CUR->field680 = (u32)CUR->stream;
-    CUR->field67C = animation_select_stream(0, (short)(u32)CUR->stream);
+    CUR->stream_start = animation_select_stream(0, (short)(u32)CUR->stream);
     do {
         if (field_802ECCC8 >= 13 || field_800C11B4 >= 13)
             goto contact_step;
@@ -274,7 +274,7 @@ contact_step:
     CUR->action = 0x305;
     animation_select_stream(1, 0x27);
     animation_rate_init(4);
-    if ((int)CUR->actor->field14 < 0) {
+    if ((int)CUR->actor->velocity_x < 0) {
         CUR->actor->render |= ACTOR_FLIP_X;
         player_set_horizontal_velocity((byte *)CUR->actor, 0xFFFCC000);
     } else {
@@ -325,28 +325,28 @@ run_loop:
                 goto stop;
             CUR->args[3] = 0x73333;
         }
-        if (actor->field14 == CUR->args[3])
+        if (actor->velocity_x == CUR->args[3])
             goto stop;
         if (!((int)CUR->field68C & *CUR->input))
             goto stop;
         goto run_loop;
     }
 slot16:
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         CUR->stream = (byte *)0x28;
         animation_rate_init(4);
         player_set_horizontal_velocity((byte *)actor, 0);
         CUR->field680 = (u32)CUR->stream;
-        CUR->field67C = animation_select_stream(0, (short)(u32)CUR->stream);
+        CUR->stream_start = animation_select_stream(0, (short)(u32)CUR->stream);
         CUR->field68C = (Controller *)UP;
         do {
-            actor->phase = 0;
-            actor->field14 = 0;
+            actor->velocity_y = 0;
+            actor->velocity_x = 0;
             MOVE_ATTACHED(-6);
             animation_rate_advance();
             controller_wait(1);
         } while ((int)CUR->field68C & *CUR->input);
-        actor->phase = 0;
+        actor->velocity_y = 0;
         goto stop;
     }
     actor_set_input_map(CUR->actor, (int)field_8009F988);
@@ -360,15 +360,15 @@ slot16:
     animation_advance((byte *)actor);
     goto slot18;
 slot17:
-    if (CUR->field6B0 != 0) {
+    if (CUR->rope_attached != 0) {
         CUR->field68C = (Controller *)DOWN;
         do {
-            actor->phase = 0;
-            actor->field14 = 0;
+            actor->velocity_y = 0;
+            actor->velocity_x = 0;
             MOVE_ATTACHED(6);
             controller_wait(1);
         } while ((int)CUR->field68C & *CUR->input);
-        actor->phase = 0;
+        actor->velocity_y = 0;
     stop:
         actor_clear_motion(actor);
         goto end;
@@ -418,8 +418,8 @@ lunge_2:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     func_80032AF8(CUR);
-    CUR->actor->field38 = CUR->actor->x;
-    CUR->actor->field3C = CUR->actor->y;
+    CUR->actor->previous_x = CUR->actor->x;
+    CUR->actor->previous_y = CUR->actor->y;
     func_8002B08C();
     if ((u16)func_8002EAFC(actor) == 0x8000)
         player_directional_jump(0x1A, 0x1B, 0xFFF9B334, 0xFFF9B334);
@@ -430,8 +430,8 @@ lunge_1:
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
     func_80032AF8(CUR);
-    CUR->actor->field38 = CUR->actor->x;
-    CUR->actor->field3C = CUR->actor->y;
+    CUR->actor->previous_x = CUR->actor->x;
+    CUR->actor->previous_y = CUR->actor->y;
     func_8002B08C();
     if ((u16)func_8002EAFC(actor) == 0x8000)
         player_directional_jump(0x1B, 0x1A, 0x64CCC, 0x64CCC);
@@ -503,9 +503,9 @@ slot9:
      * leaves the new sample in arg0. The high half is the input id. */
 strike_101_first:
     CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 2;
+    CUR->strike_index = 2;
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x101;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -533,8 +533,8 @@ strike_101_first:
 strike_101_second:
     CUR->field688 = func_8002B9D4();
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
-    CUR->field6C2 = 2;
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
+    CUR->strike_index = 2;
     CUR->action = 0x101;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -542,7 +542,7 @@ strike_101_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][2], 0) == 0x4000 ? 2 : -1);
+            func_8002BA04(field_800AF340[actor->kind][2], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xE;
         goto finish;
@@ -579,9 +579,9 @@ slot10:
     animation_select_stream(0, 0xF);
 strike_102_first:
     CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 3;
+    CUR->strike_index = 3;
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -590,7 +590,7 @@ strike_102_first:
     }
     CUR->args[6] = 1;
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 3 : -1);
+            func_8002BA04(field_800AF340[actor->kind][3], 0) == 0x4000 ? 3 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto cancel;
@@ -609,9 +609,9 @@ strike_102_first:
     }
 strike_102_second:
     CUR->field688 = func_8002B9D4();
-    CUR->field6C2 = 3;
+    CUR->strike_index = 3;
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), CUR->actor->kind);
     CUR->action = 0x102;
     animation_play_phase(3);
     if (field_800C1F68 != 0) {
@@ -619,7 +619,7 @@ strike_102_second:
         goto finish;
     }
     sample_result = (u16)func_8002B948(5,
-            func_8002BA04(field_800AF340[actor->field78][3], 0) == 0x4000 ? 2 : -1);
+            func_8002BA04(field_800AF340[actor->kind][3], 0) == 0x4000 ? 2 : -1);
     if (sample_result == 0x4000) {
         phase = 0xF;
         goto finish;
@@ -728,7 +728,7 @@ attached:
         CUR->field680 = (u32)CUR->stream;
         first_frame = animation_select_stream(0, (short)(u32)CUR->stream);
         cursor_owner = CUR;
-        cursor_owner->field67C = first_frame;
+        cursor_owner->stream_start = first_frame;
         while (NEXT_WORD(cursor_owner))
             ;
         animation_advance((byte *)CUR->actor);
@@ -749,22 +749,22 @@ attached:
         input_bits = *CUR->input;
         turn_held &= input_bits;
         if (CUR->field69C & 0x100) {
-            CUR->field644->field66C = CUR->field644->field668;
+            CUR->rope_partner->previous_rope_distance = CUR->rope_partner->rope_distance;
             CUR->field69C = 0;
             input_bits = *CUR->input;
             if (input_bits & (LEFT | RIGHT)) {
-                CUR->field644->field644 = 0;
-                if (CUR->field6B0 != 0)
-                    CUR->field6EC = 12;
-                CUR->field644 = 0;
+                CUR->rope_partner->rope_partner = 0;
+                if (CUR->rope_attached != 0)
+                    CUR->rope_cooldown = 12;
+                CUR->rope_partner = 0;
                 CUR->field69C = 0;
-                CUR->field6B0 = 0;
+                CUR->rope_attached = 0;
                 if (player_actor->render & ACTOR_FLIP_X)
                     player_actor->x += 0x2800U;
                 else
                     player_actor->x -= 0x2800U;
                 player_actor->layer = field_802C0FF0;
-                player_actor->field38 = player_actor->x;
+                player_actor->previous_x = player_actor->x;
                 fighter_loop_idle();
                 animation_advance((byte *)CUR->actor);
                 goto end;
@@ -779,7 +779,7 @@ attached:
             if (directions == LEFT)
                 goto lunge_2;
         }
-        if (field_80111FF0[CUR->field644->field680].f14 & 0x8000)
+        if (field_80111FF0[CUR->rope_partner->field680].flags & 0x8000)
             continue;
     flip:
         /* Keep a copy in v0 for the shared turn test. GCC can then
@@ -873,7 +873,7 @@ wait_30F:
     input_bits = *CUR->input;
     if (input_bits & UP) {
         sfx_play_panned(0xA0, 0, sfx_pan_from_view());
-        sfx_play_kind_sound(8, 0, sfx_pan_from_view(), CUR->actor->field78);
+        sfx_play_kind_sound(8, 0, sfx_pan_from_view(), CUR->actor->kind);
         if (CUR->actor->render & ACTOR_FLIP_X)
             goto launch_negative_x;
         player_set_horizontal_velocity((byte *)actor, 0x1CCCC);
@@ -882,9 +882,9 @@ wait_30F:
     if (input_bits & DOWN) {
         CUR->action = 0x30A;
         CUR->floor_y = 0x7D0000;
-        CUR->actor->fieldE8 = 0;
+        CUR->actor->held_floor = 0;
         CUR->actor->y += 0x800U;
-        CUR->actor->field3C += 0xC00U;
+        CUR->actor->previous_y += 0xC00U;
         CUR->args[4] = 0;
         actor_run_airborne_motion(CUR->actor, 0xD, 0, 0x7851, 4, 0x16);
         action_exit(CUR->actor);
@@ -895,7 +895,7 @@ wait_30F:
     input_bits = 0;
     goto wait_30F;
 launch_from_30F:
-    CUR->actor->fieldE8 = 0;
+    CUR->actor->held_floor = 0;
     CUR->action = 0x308;
     animation_select_stream(0, 0x1A);
     CUR->stream += 4;

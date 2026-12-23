@@ -24,7 +24,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->field78][0x3C / 4], 0);
+                result = func_8002BA04(field_800AF340[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }
@@ -35,7 +35,7 @@ void wind_boss_dash(int *velocity, int target)
             animation_advance((byte *)actor);
             for (i = 0; i < 3; i++) {
                 wind_boss_hover(velocity, target, 1);
-                result = func_8002BA04(field_800AF340[actor->field78][0x3C / 4], 0);
+                result = func_8002BA04(field_800AF340[actor->kind][0x3C / 4], 0);
                 if (result == 0x8000)
                     goto stop;
             }

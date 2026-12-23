@@ -15,15 +15,15 @@ extern void func_800082B4(void), func_80006B7C(void), func_80004F78(void);
 void func_80008EC4(void)
 {
     if (func_80008650() <= 0) {
-        if ((*(u32 *)&g_current_controller->field6BC & 0x08100000) == 0x08100000) {
-            Process p = field_8009A73C[g_current_controller->actor->field78];
+        if ((*(u32 *)&g_current_controller->trait_flags & 0x08100000) == 0x08100000) {
+            Process p = field_8009A73C[g_current_controller->actor->kind];
             if (!p)
                 RESUME_WITH_TARGET(func_800082B4)
             else
                 p();
         }
         if (PLAYER_WITHIN(120)) {
-            if (g_current_controller->field6BC & 0x800) RESUME_WITH_TARGET(func_800082B4);
+            if (g_current_controller->trait_flags & 0x800) RESUME_WITH_TARGET(func_800082B4);
             RESUME_WITH_TARGET(func_80006B7C);
         }
         if (PLAYER_WITHIN(380)) {
@@ -33,15 +33,15 @@ void func_80008EC4(void)
                 ((int (*)(int))controller_wait)(1);
                 goto done;
             }
-            if (g_current_controller->field6BC & 0x10) RESUME_WITH_TARGET(func_800082B4);
+            if (g_current_controller->trait_flags & 0x10) RESUME_WITH_TARGET(func_800082B4);
             RESUME_WITH_TARGET(func_800069B0);
         }
         if (PLAYER_WITHIN(530)) {
-            if (g_current_controller->field6BC & 0x10) RESUME_WITH_TARGET(func_800082B4);
+            if (g_current_controller->trait_flags & 0x10) RESUME_WITH_TARGET(func_800082B4);
             RESUME_WITH_TARGET(func_80004F78);
         }
         {
-            Process p = field_8009A73C[g_current_controller->actor->field78];
+            Process p = field_8009A73C[g_current_controller->actor->kind];
             if (!p)
                 controller_wait(1);
             else
@@ -59,7 +59,7 @@ void func_80009DAC(void)
 {
     if (PLAYER_WITHIN(289)) {
         RESUME_WITH_TARGET(func_80008394);
-    } else if (g_current_controller->actor->field78 == 3 || (g_current_controller->field6BC & 0x10)) {
+    } else if (g_current_controller->actor->kind == 3 || (g_current_controller->trait_flags & 0x10)) {
         RESUME_WITH_TARGET(func_80008394);
     } else if (PLAYER_WITHIN(273)) {
         func_80006854();

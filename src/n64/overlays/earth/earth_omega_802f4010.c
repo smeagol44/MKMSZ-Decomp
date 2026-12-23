@@ -15,10 +15,10 @@ void earth_reposition_and_restart_platforms(void)
 {
     int d;
     while (player_actor->y < D_802F5E34 + 100000) {
-        d = ((int)player_actor->field14 >> 7) + ((int)player_actor->field14 >> 8);
+        d = ((int)player_actor->velocity_x >> 7) + ((int)player_actor->velocity_x >> 8);
         if ((d > 0 && player_actor->x + d > D_802F5E30) || (d < 0 && player_actor->x + d < D_802F5E30)) {
             player_actor->x = D_802F5E30;
-            player_actor->field14 = 0;
+            player_actor->velocity_x = 0;
         }
         animation_rate_advance();
         controller_wait(1);
@@ -37,9 +37,9 @@ void earth_reposition_and_restart_platforms(void)
     }
     trigger_window.x_mode = 1;
     D_802F5E30 = -0x2FE00;
-    field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = player_actor->field38 = player_actor->x;
+    field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = player_actor->previous_x = player_actor->x;
     field_80111E44[1] = trigger_window.min_y = trigger_window.max_y = scene_floors[20].y * 256 - field_8009A8E4;
-    player_actor->y = player_actor->field3C = -100000;
+    player_actor->y = player_actor->previous_y = -100000;
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 0xD, 0xD, 0xD, 1, -1);
     fighter_land_vertical_jump();

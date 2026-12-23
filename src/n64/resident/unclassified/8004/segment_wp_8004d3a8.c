@@ -17,7 +17,7 @@ void player_punch_combo(void)
     int b;
 
     action_begin(a);
-    b = field_800A1150[a->field78];
+    b = field_800A1150[a->kind];
     do { ok = 1; } while (0);
     if (b & 0x80) {
         g_current_controller->stream = animation_select_stream(1, b & 0x7F);
@@ -26,8 +26,8 @@ void player_punch_combo(void)
     }
     if ((u16)action_run_strike_window(2, 1, 0x10A, 0xFFFF, 5, 15) == 0x8000) {
         fighter_show_in_front();
-        if (field_800A1060[a->field78] && (ok & is_zero(D_802909E6))) {
-            combo_run(field_800A1060[a->field78]);
+        if (field_800A1060[a->kind] && (ok & is_zero(D_802909E6))) {
+            combo_run(field_800A1060[a->kind]);
         } else {
             g_current_controller->action = 0x60A;
             controller_wait(10);

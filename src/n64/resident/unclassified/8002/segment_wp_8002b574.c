@@ -10,7 +10,7 @@ void player_directional_jump_tick(void)
         if (f) f();
     } else {
         func_8002B640();
-        if ((int)g_current_controller->actor->phase > 0) {
+        if ((int)g_current_controller->actor->velocity_y > 0) {
             int yy = *(short *)&g_current_controller->actor->y;
             int fy = g_current_controller->floor_y;
             if (((fy - yy) < 0 ? (yy - fy) : (fy - yy)) < 20) {

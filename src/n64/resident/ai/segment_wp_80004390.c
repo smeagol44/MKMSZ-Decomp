@@ -11,19 +11,19 @@ void enemy_band_near(void)
 {
     int status, level;
     u16 *choice;
-    if (g_player_controller->field6BC & 0x1000) enemy_idle_random();
-    if (g_current_controller->actor->field78 == 11) {
+    if (g_player_controller->trait_flags & 0x1000) enemy_idle_random();
+    if (g_current_controller->actor->kind == 11) {
         status = (u16)func_800349C0();
         if (status == 0x8000) {
-            level = difficulty + g_current_controller->field6D0;
+            level = difficulty + g_current_controller->difficulty_bias;
             if (level >= 8 || (level >= 4 && (u16)enemy_level_chance(field_8009A864) == status))
                 func_8000BE30();
             else
                 func_80004DF4();
         }
     }
-    choice = field_800A370C[g_current_controller->actor->field78];
-    if ((u16)enemy_engage_chance() == 0x4000 || (g_current_controller->field6BC & 0x10)) {
+    choice = field_800A370C[g_current_controller->actor->kind];
+    if ((u16)enemy_engage_chance() == 0x4000 || (g_current_controller->trait_flags & 0x10)) {
         enemy_run_random_action(choice);
         return;
     }

@@ -85,7 +85,7 @@ extern HudFrame *field_800B8D10, *field_800B8D14, *field_800B8D18;
     draw_submit_by_texture(0); \
 }
 
-#define OPPONENT_MAX ((short)field_800A5F54[field_801AE548->actor->field78])
+#define OPPONENT_MAX ((short)field_800A5F54[field_801AE548->actor->kind])
 #define COLOR(amount, max, scale) ((int)(((u32)(amount) << 8) * (scale)) / (max) >> 8)
 
 /* The order of division, tenfold scaling and the final shift matters.
@@ -145,28 +145,28 @@ void gameplay_hud(void)
     initialVelocity = -acceleration * 10;
     controller_wait(4);
     velocity = initialVelocity;
-    playerHealth = g_player_controller->field654;
-    ice = g_player_controller->field656;
+    playerHealth = g_player_controller->health;
+    ice = g_player_controller->mana;
 
     for (;;) {
         /* Test the old counter. Ice recharges every five passes. */
         if (iceCountdown-- < 0) {
-            if (++g_player_controller->field656 > METER_FULL)
-                g_player_controller->field656 = METER_FULL;
+            if (++g_player_controller->mana > METER_FULL)
+                g_player_controller->mana = METER_FULL;
             iceCountdown = 3;
         }
         if (field_800A5FA2 == 1) {
             field_800A5FA2 = 0;
-            playerHealth = g_player_controller->field654;
-            ice = g_player_controller->field656;
+            playerHealth = g_player_controller->health;
+            ice = g_player_controller->mana;
         }
-        FOLLOW_HEALTH(playerHealth, g_player_controller->field654);
-        if (ice > g_player_controller->field656)
+        FOLLOW_HEALTH(playerHealth, g_player_controller->health);
+        if (ice > g_player_controller->mana)
             ice--;
-        if (ice < g_player_controller->field656)
+        if (ice < g_player_controller->mana)
             ice++;
         if (field_801AE548) {
-            FOLLOW_HEALTH(opponentHealth, field_801AE548->field654);
+            FOLLOW_HEALTH(opponentHealth, field_801AE548->health);
         }
 
         if (playerHealth == lastHealth && !motion)

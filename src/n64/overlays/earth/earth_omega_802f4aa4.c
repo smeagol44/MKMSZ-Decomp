@@ -70,16 +70,16 @@ void earth_cycle_floor_transition_frames(void)
                 left = ROOM.x + ROOM.left;
                 right = ROOM.x + ROOM.right;
                 if (ROOM.y < (player_actor->y >> 8) &&
-                    ((ROOM.y < (player_actor->field3C >> 8) && X > left - 10 && X < right + 10) ||
+                    ((ROOM.y < (player_actor->previous_y >> 8) && X > left - 10 && X < right + 10) ||
                      (X > left && X < right))) {
                     if ((actor_left_fixed(player_actor) >> 8) < left) {
-                        if ((int)player_actor->field14 <= 0x2ECC0)
-                            player_actor->field14 = 0x2ECC0;
+                        if ((int)player_actor->velocity_x <= 0x2ECC0)
+                            player_actor->velocity_x = 0x2ECC0;
                     } else if ((actor_right_fixed(player_actor) >> 8) > right) {
-                        if ((int)player_actor->field14 >= -0x2ECC0)
-                            player_actor->field14 = -0x2ECC0;
+                        if ((int)player_actor->velocity_x >= -0x2ECC0)
+                            player_actor->velocity_x = -0x2ECC0;
                     } else {
-                        player_actor->field14 = 0;
+                        player_actor->velocity_x = 0;
                     }
                     trigger_window.y_mode = 1;
                     field_8009FBE8 = 1;

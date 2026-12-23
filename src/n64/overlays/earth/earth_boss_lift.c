@@ -92,7 +92,7 @@ void func_802EF3F0(void)
     OWNED->x = 0x238D00;
     OWNED->y = 0xF1E00;
     OWNED->layer = field_802C0FF0 - 1;
-    OWNED->fieldD8 = 108;
+    OWNED->body_height = 108;
     OWNED->render = 0x40;
     OWNED->flags = 2;
     OWNED->palette = palette - 128;
@@ -168,7 +168,7 @@ void func_802EF3F0(void)
                 controller_clone_alloc(0x15, earth_wait_to_enable_trigger_9);
             }
             if (count == 90 && field_8009FBE8 &&
-                (!field_8009A8D8 || field_800C11CC->field654)) {
+                (!field_8009A8D8 || field_800C11CC->health)) {
                 RESTORE();
             }
             controller_wait(2);

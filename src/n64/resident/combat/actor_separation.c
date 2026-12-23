@@ -104,8 +104,8 @@ void actor_separation_process(void)
                     if (speed >= 0) {
                         if (player_actor->x < actor->x) {
                             if (MOTION(actor) < 0) {
-                                actor->field14 = 0;
-                                player_actor->field14 = 0;
+                                actor->velocity_x = 0;
+                                player_actor->velocity_x = 0;
                                 handled++;
                                 continue;
                             }
@@ -116,8 +116,8 @@ void actor_separation_process(void)
                     } else {
                         if (actor->x < player_actor->x) {
                             if (MOTION(actor) > 0) {
-                                actor->field14 = 0;
-                                player_actor->field14 = 0;
+                                actor->velocity_x = 0;
+                                player_actor->velocity_x = 0;
                                 handled++;
                                 continue;
                             }

@@ -35,7 +35,7 @@ void func_80063388(void)
             /* The actor slot holds a numeric clone argument at this point. */
             g_current_controller->actor = (Actor *)(i + 0x21);
             g_current_controller->stream = 0;
-            g_current_controller->records = 0;
+            g_current_controller->arg1 = 0;
             g_current_controller->arg0 = 0;
             controller_clone_alloc((u16)(i + 2), func_8002F264);
             goto pause;

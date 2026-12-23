@@ -31,7 +31,7 @@ void func_80040520(void)
     Actor *temp_s0;
 
     temp_s0 = g_current_controller->actor;
-    sfx_play_kind_sound(0xC, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xC, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, 0, 0, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(temp_s0, 0x56666, -0x3C28F, 0x7851, 0xFFF, -1);
@@ -172,7 +172,7 @@ void func_8004E290(void)
 void reaction_high_hit(void)
 {
     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     func_800572C4(g_current_controller->actor);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);

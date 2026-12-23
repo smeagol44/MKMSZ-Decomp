@@ -26,7 +26,7 @@ extern Trigger *scene_trigger;
 
 #define SELF g_current_controller
 #define PAIR (record == field_802F5BBC || record == field_802F5BF4)
-#define SPEED ((int)player_actor->field14)
+#define SPEED ((int)player_actor->velocity_x)
 #define MAGNITUDE(v) ((int)(v) >= 0 ? (int)(v) : (int)(0u - (u32)(v)))
 #define DELTA(a, b) ((int)((u32)(a) - (u32)(b)))
 #define X (player_actor->x >> 8)
@@ -53,7 +53,7 @@ void earth_player_platform_launch(void)
         controller_clone_alloc(0x15, earth_start_flying_monk_encounter);
     }
     if (record == field_802F5AC4)
-        scene_trigger[8].field24 = 0;
+        scene_trigger[8].arg2 = 0;
     if (record == field_802F5BF4) {
         trigger_window.x_mode = 1;
         field_80111E44[0] = trigger_window.min_x = trigger_window.max_x = -0x228000;
@@ -67,14 +67,14 @@ void earth_player_platform_launch(void)
     actor_set_input_map(SELF->actor, (int)field_8009F988);
     field_800BF308 = 1;
     actor_remove_attachments();
-    SELF->actor->fieldE8 = 0;
+    SELF->actor->held_floor = 0;
     SELF->action = 0x30A;
     animation_select_stream(0, 0x16);
     SELF->stream += 4;
     animation_advance((byte *)SELF->actor);
-    SELF->field6B2 = 1;
-    player_actor->phase = record[13];
-    player_actor->step = 0x7851;
+    SELF->airborne_ticks = 1;
+    player_actor->velocity_y = record[13];
+    player_actor->acceleration_y = 0x7851;
     animation_rate_init(4);
     if (PAIR)
         player_actor->flags &= ~0x10;
@@ -91,18 +91,18 @@ void earth_player_platform_launch(void)
             if (!field_800EEC1C && (*SELF->input & 0x8000)) {
                 delta = -0x8000;
                 steered = player_actor;
-                steered->field14 += delta;
+                steered->velocity_x += delta;
                 steered->saved_velocity_x += delta;
                 if (MAGNITUDE(SPEED) > limit)
-                    player_actor->saved_velocity_x = player_actor->field14 = -limit;
+                    player_actor->saved_velocity_x = player_actor->velocity_x = -limit;
             }
             if (!field_800EEC1C && (*SELF->input & 0x2000)) {
                 delta = 0x8000;
                 steered = player_actor;
-                steered->field14 += delta;
+                steered->velocity_x += delta;
                 steered->saved_velocity_x += delta;
                 if (MAGNITUDE(SPEED) > limit)
-                    player_actor->saved_velocity_x = player_actor->field14 = limit;
+                    player_actor->saved_velocity_x = player_actor->velocity_x = limit;
             }
         }
         target = D_802F5E30;
@@ -111,25 +111,25 @@ void earth_player_platform_launch(void)
             D_802F5E30 = 0;
             trigger_window.y = trigger_window.min_y = trigger_window.max_y = D_802F5E34 - field_8009A8E4;
             trigger_window.x = trigger_window.min_x = trigger_window.max_x =
-                player_actor->x = player_actor->field38 = target;
-            player_actor->y = player_actor->field3C = D_802F5E34 + 100000;
-            player_actor->phase = -1200000;
+                player_actor->x = player_actor->previous_x = target;
+            player_actor->y = player_actor->previous_y = D_802F5E34 + 100000;
+            player_actor->velocity_y = -1200000;
         }
         if (record[11] && (DISTANCE(X, center) > 50 || field_802F5E40) &&
             player_actor->y > -80000) {
             field_801AE580[record[1]] = 0;
             player_actor->flags |= 0x8000;
             actor_clear_motion(player_actor);
-            SELF->field6B2 = 0;
+            SELF->airborne_ticks = 0;
             SELF->action = 0x502;
-            SELF->field654 = 0;
+            SELF->health = 0;
             player_actor->y = -40000;
             gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
             player_actor->layer = field_802C0FF0 + 1;
             SELF->args[3] = 18;
             SELF->args[2] = player_actor->z;
             SELF->arg0 = actor_left_fixed(player_actor);
-            SELF->records = (struct Pickup *)actor_right_fixed(player_actor);
+            SELF->arg1 = (struct Pickup *)actor_right_fixed(player_actor);
             SELF->args[0] = actor_top_fixed(player_actor);
             SELF->args[1] = SELF->args[0] + (HEIGHT >> 2);
             child = controller_clone_alloc(0x15, spawn_contact_burst);
@@ -143,13 +143,13 @@ void earth_player_platform_launch(void)
                 controller_wait(2);
         }
         animation_rate_advance();
-        if (player_actor->y >= SELF->floor_y || !SELF->field6B2)
+        if (player_actor->y >= SELF->floor_y || !SELF->airborne_ticks)
             break;
     }
-    player_actor->step = 0;
+    player_actor->acceleration_y = 0;
     actor_clear_motion(player_actor);
     player_actor->y = SELF->floor_y < 30000 ? SELF->floor_y : player_actor->y;
-    SELF->field6B2 = 0;
+    SELF->airborne_ticks = 0;
     fighter_land_vertical_jump();
     if (PAIR) {
         field_8009FBE8 = 0;

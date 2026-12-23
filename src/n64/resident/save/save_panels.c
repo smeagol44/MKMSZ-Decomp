@@ -12,7 +12,7 @@ int save_prepare_slot(Controller *c)
 {
     int status;
     int remaining;
-    c->records = (struct Pickup *)-1;
+    c->arg1 = (struct Pickup *)-1;
     status = pad_check_card_flag_clear();
     if (!status) status = pad_probe_accessory();
     remaining = 2;

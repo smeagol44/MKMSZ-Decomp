@@ -14,7 +14,7 @@ extern void func_8006A594(void);
 /* A lethal transfer can leave before the 0x503 state is installed. */
 void earth_boss_lift_reaction(void)
 {
-    if ((short)field_800A5F54[field_802C1900->field78] >> 2 < (short)field_800C11CC->field654)
+    if ((short)field_800A5F54[field_802C1900->kind] >> 2 < (short)field_800C11CC->health)
         field_802C184C = 0;
     if ((u16)func_800343E8() == 0x4000) earth_boss_mirror();
     earth_boss_apply_damage(20);

@@ -24,7 +24,7 @@ void func_8005938C(void)
     do {
         controller_wait(1);
         {
-            int speed = actor->field14;
+            int speed = actor->velocity_x;
             actor_set_velocity_from_opponent(g_current_controller, actor, ABS(speed) - (ABS(speed) >> 6));
         }
     } while (--g_current_controller->args[6]);

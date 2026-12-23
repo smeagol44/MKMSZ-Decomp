@@ -43,7 +43,7 @@ void prison_run_capture_attackers(void)
         FIGURE(i)->x = i == 0 ? 0x44A1E8 : 0x412FE8;
         FIGURE(i)->y = 0xC000;
         FIGURE(i)->layer = field_802C0FF0;
-        FIGURE(i)->fieldD8 = 108;
+        FIGURE(i)->body_height = 108;
         actor_sample_floor_y(pair.actor[i]);
         actor_list_insert(pair.actor[i], &active_actors);
         animation_advance((byte *)pair.actor[i]);
@@ -57,17 +57,17 @@ void prison_run_capture_attackers(void)
             field_802E72C8 = 0;
             field_800C11F8 = 1;
             g_stage_selector = 5;
-            field_801AE4C0 = g_player_controller->field654;
+            field_801AE4C0 = g_player_controller->health;
             stage_reload_with_fade();
         }
-        if ((FIGURE(0)->flags & 0x20) && !player_actor->field14) {
+        if ((FIGURE(0)->flags & 0x20) && !player_actor->velocity_x) {
             FIGURE(0)->flags &= ~0x20;
             FIGURE(1)->flags &= ~0x20;
-            FIGURE(1)->field14 = 0x13880;
-            FIGURE(0)->field14 = -0x13880;
+            FIGURE(1)->velocity_x = 0x13880;
+            FIGURE(0)->velocity_x = -0x13880;
         }
-        if (FIGURE(0)->field14 && FIGURE(0)->x <= player_actor->x + 0x8D00) {
-            FIGURE(0)->field14 = FIGURE(1)->field14 = 0;
+        if (FIGURE(0)->velocity_x && FIGURE(0)->x <= player_actor->x + 0x8D00) {
+            FIGURE(0)->velocity_x = FIGURE(1)->velocity_x = 0;
             offset = (u32)field_80112008;
             offset = *(u32 *)offset;
             pair.stream[0] = pair.stream[1] = idle = field_80112008 + offset;
@@ -109,7 +109,7 @@ void prison_run_capture_attackers(void)
                     TARGET_AT(Controller *, controller_clone_alloc(0x15, hit_blood_start), 0x6E0) = g_player_controller;
                     SELF->stream = pair.stream[i];
                     sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
-                    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->field78);
+                    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->kind);
                 }
             } else {
                 animation_advance((byte *)pair.actor[i]);

@@ -5,9 +5,9 @@
 
 typedef struct {
     byte pad[0x38];
-    short field38;
+    short flags;
     byte pad3A[0xA];
-    int field44;
+    int frame_index;
 } BridgePart;
 
 extern BridgePart *field_801AE460;
@@ -42,8 +42,8 @@ void bridge_boss_defeated(void)
     sfx_play_panned(0x220, 0, 0x40);
     mode = 7;
     for (i = 18; i >= 0; i--)
-        field_801AE460[i].field38 = mode;
-    field_801AE460->field44 = 0;
+        field_801AE460[i].flags = mode;
+    field_801AE460->frame_index = 0;
     if (field_802C19C8->render & 0x10)
         func_80067CD0((byte *)bridge_802F2214, 11);
     else

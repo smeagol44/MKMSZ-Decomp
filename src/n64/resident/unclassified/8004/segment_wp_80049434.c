@@ -12,7 +12,7 @@ void func_80049434(void)
 {
     int i, result = 0x4000;
     Actor *actor = g_current_controller->actor;
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 1);
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x10000);
     i = 0;

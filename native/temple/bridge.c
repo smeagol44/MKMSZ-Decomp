@@ -21,15 +21,15 @@ typedef struct {
 typedef struct {
     int x, y;
     Bounds *bounds;
-    u32 saved_velocity_x, field14, step, phase, flags;
-    u16 field78;
+    u32 saved_velocity_x, velocity_x, acceleration_y, velocity_y, flags;
+    u16 kind;
 } Actor;
 typedef struct {
     Actor *actor;
-    u16 field6A6, timer, action, field6BC, field654;
+    u16 animation_period, timer, action, trait_flags, health;
 } Controller;
 
-#define ANIMATION_PERIOD(c) ((c)->field6A6)
+#define ANIMATION_PERIOD(c) ((c)->animation_period)
 enum {
     ANIMATION_LONG_PERIOD = 0xfff,
     STRIKE_INSET_X = 1,
@@ -150,11 +150,11 @@ bool project_call(Stage *s, unsigned id)
         case id_player_set_horizontal_velocity:
             if (id == id_actor_clear_motion) {
                 actor_clear_motion(&actor);
-                put32(s, a + 0x10, actor.step);
-                put32(s, a + 0x18, actor.phase);
+                put32(s, a + 0x10, actor.acceleration_y);
+                put32(s, a + 0x18, actor.velocity_y);
             } else
                 player_set_horizontal_velocity((byte *)&actor, b);
-            put32(s, a + 0x14, actor.field14);
+            put32(s, a + 0x14, actor.velocity_x);
             put32(s, a + 0x58, actor.saved_velocity_x);
             break;
         case id_animation_rate_init: {
@@ -162,7 +162,7 @@ bool project_call(Stage *s, unsigned id)
             g_current_controller = &controller;
             animation_rate_init((u16)a);
             g_current_controller = NULL;
-            put16(s, current + 0x6a6, controller.field6A6);
+            put16(s, current + 0x6a6, controller.animation_period);
             put16(s, current + 0x6a8, controller.timer);
             break;
         }
@@ -181,15 +181,15 @@ bool project_call(Stage *s, unsigned id)
             if (id == id_controller_apply_damage) {
                 Word owner = word_at(s, a + 0x6e0);
                 actor.flags = word_at(s, owner + 0x64);
-                actor.field78 = (u16)half_at(s, owner + 0x78);
+                actor.kind = (u16)half_at(s, owner + 0x78);
                 controller.actor = &actor;
-                controller.field654 = (u16)half_at(s, a + 0x654);
-                controller.field6BC = (u16)half_at(s, a + 0x6bc);
+                controller.health = (u16)half_at(s, a + 0x654);
+                controller.trait_flags = (u16)half_at(s, a + 0x6bc);
                 D_8009F740 = (Signed)word_at(s, 0x8009f740);
                 u16 damage = (u16)half_at(s, b);
                 r[2] = controller_apply_damage(&controller, &damage);
                 put16(s, b, damage);
-                put16(s, a + 0x654, controller.field654);
+                put16(s, a + 0x654, controller.health);
             } else {
                 field_800C0938 = (u16)half_at(s, 0x800c0938);
                 short variant;

@@ -11,7 +11,7 @@ extern int *field_800AF340[];
 u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
 {
     Actor *a = g_current_controller->actor;
-    a->step = step;
+    a->acceleration_y = step;
     g_current_controller->field684 = (Controller *)g_current_controller->args[2];
     if (rate & 1)
         rate--;
@@ -24,7 +24,7 @@ u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
             if (*(u32 *)g_current_controller->stream == 0) {
                 if (a->y >= g_current_controller->floor_y)
                     goto done;
-                if (func_8002BA04(field_800AF340[a->field78][idx], 0) == 0x8000)
+                if (func_8002BA04(field_800AF340[a->kind][idx], 0) == 0x8000)
                     return 0x8000;
             }
             if (--count == 0) {
@@ -33,11 +33,11 @@ u16 player_poll_air_strike(u16 idx, u16 count, u16 rate, u32 step, short anim)
                 fighter_fall_to_floor(a);
                 return 0x4000;
             }
-        if ((int)a->phase < 0 || a->y < g_current_controller->floor_y)
+        if ((int)a->velocity_y < 0 || a->y < g_current_controller->floor_y)
             goto loop;
     }
 done:
-    g_current_controller->field6B2 = 0;
+    g_current_controller->airborne_ticks = 0;
     actor_clear_motion(a);
     a->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : a->y;
     return 0x4000;

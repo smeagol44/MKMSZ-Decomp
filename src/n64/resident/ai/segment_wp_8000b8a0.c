@@ -12,14 +12,14 @@ void enemy_start_kind_cameras(void)
     Controller *c;
     int i;
     u16 t;
-    if (g_current_controller->actor->field78 == 12) {
+    if (g_current_controller->actor->kind == 12) {
         sfx_stop_descriptor(0x14A);
         gameplay_sfx_wrapper(0x14A, 0, sfx_pan_from_view());
         c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 600;
         *(int *)&c->field684 = 750;
     }
-    if (g_current_controller->actor->field78 == 0x1D) {
+    if (g_current_controller->actor->kind == 0x1D) {
         for (i = 0; i < 2; i++) {
             u16 type = i + 2;
             if (!controller_find_masked(type, 0xFFFF) && g_current_controller->type != i + 2) {
@@ -28,13 +28,13 @@ void enemy_start_kind_cameras(void)
             }
         }
     }
-    t = g_current_controller->actor->field78;
+    t = g_current_controller->actor->kind;
     if (t == 11 || t == 27 || t == 29) {
         c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 0x200;
         *(int *)&c->field684 = 800;
     }
-    t = g_current_controller->actor->field78;
+    t = g_current_controller->actor->kind;
     if (t == 13 || t == 28 || t == 19) {
         c = controller_clone_alloc(0x51, camera_track_opponent);
         c->field680 = 0x200;

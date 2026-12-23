@@ -24,20 +24,20 @@ void actor_set_vertex_rgb(Actor *actor, signed char red, signed char green, sign
 int func_8004DB3C(void)
 {
     Controller *c = g_current_controller;
-    if (c->field640->field6CC >= 3) c->field63C->flags |= 0x800;
+    if (c->opponent->combo_hits >= 3) c->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
 int func_8004DB70(void)
 {
-    g_current_controller->field63C->flags |= 0x800;
+    g_current_controller->opponent_actor->flags |= 0x800;
     return 0x8000;
 }
 
 void actor_advance_vertical_phase(void)
 {
     Actor *actor = g_current_controller->actor;
-    actor->phase += actor->step;
+    actor->velocity_y += actor->acceleration_y;
 }
 
 void actor_scale_vertex_rgb(Actor *actor)
@@ -47,8 +47,8 @@ void actor_scale_vertex_rgb(Actor *actor)
     actor->channels[row][1] = actor->channels[row][1] * actor->factor / 128; \
     actor->channels[row][2] = actor->channels[row][2] * actor->factor / 128; \
     actor->channels[row][3] = actor->channels[row][3] * actor->factor / 128
-    SCALE_ROW(0, fieldFC);
-    SCALE_ROW(1, fieldFE);
-    SCALE_ROW(2, field100);
+    SCALE_ROW(0, red_scale);
+    SCALE_ROW(1, green_scale);
+    SCALE_ROW(2, blue_scale);
 #undef SCALE_ROW
 }

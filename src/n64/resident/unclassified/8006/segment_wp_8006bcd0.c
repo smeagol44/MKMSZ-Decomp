@@ -36,6 +36,6 @@ void earth_boss_step_dust(void)
     fx = field_802C1900->x;
     x = (!(field_802C1900->render & 0x10) ? fx - off : off + fx) + dx;
     func_8005EF5C(3, field_800B12DC, x, field_802C1900->y + dy, n, 0x30);
-    if (g_current_controller->actor) *(short *)&g_current_controller->actor->fieldEC = -3;
+    if (g_current_controller->actor) *(short *)&g_current_controller->actor->draw_priority = -3;
     controller_exit_current();
 }

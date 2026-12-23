@@ -16,7 +16,7 @@ void fighter_land_directional_jump(void)
     int sound;
     g_current_controller->action = 0x304;
     c = player_find_nearest_opponent();
-    if (c && (c->field6BC & 0x200)) actor_face_opponent(g_current_controller->actor);
+    if (c && (c->trait_flags & 0x200)) actor_face_opponent(g_current_controller->actor);
     if (D_802ECD80) gameplay_sfx_wrapper(0xE9, 0, sfx_pan_from_view());
     else {
         sound = (-(random_permille(500) != 0x8000) & 0x37) | 0x36;

@@ -8,9 +8,9 @@
 typedef struct {
     int x, y, z, count;
     u16 w;
-    short h; /* active */
-    int f14;
-    int f18[8];
+    short active; /* active */
+    int flags;
+    int parts[8];
     struct { short dx, dy, dz, w; } points[16];
 } MovingRecord;
 typedef char check_moving_record[sizeof(MovingRecord) == 0xB8 ? 1 : -1];

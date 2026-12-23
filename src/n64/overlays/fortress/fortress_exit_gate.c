@@ -37,7 +37,7 @@ void fortress_run_exit_gate(void)
     SELF->actor = 0;
     effect_create_actor(1, pickup_resources + 0x15880, x, 0xFFFF0CA8, 0, 0);
     OWN->render &= ~0x1000;
-    controller_remove(OWN->field4);
+    controller_remove(OWN->owner);
     start = (int)SELF->stream;
     scale = (Scale *)&OWN->scale;
     scale->high = scale->low = 448;
@@ -68,14 +68,14 @@ void fortress_run_exit_gate(void)
         sound.params.field5 = sfx_pan_from_view();
         wess_queue_tag_update(18, &sound);
         if ((x < 0 && player_actor->x < x) || (x > 0 && player_actor->x > x)) {
-            if (g_player_controller->field654)
+            if (g_player_controller->health)
                 break;
         }
         animation_rate_advance();
         if ((short)count == 10) {
             field_8009FBE8 = 0;
             trigger_window.x_mode = 0;
-            trigger_window.field0 = 0;
+            trigger_window.fade = 0;
             field_800EEC1C = 0;
         }
         count++;

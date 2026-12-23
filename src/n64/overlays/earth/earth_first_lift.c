@@ -30,7 +30,7 @@ typedef struct {
 extern ViewB8 *field_80111FF0, D_80111530[];
 
 #define PLATFORM scene_objects[0x54]
-#define PLAYER_TOP ((actor_top_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2)
+#define PLAYER_TOP ((actor_top_fixed(player_actor) >> 8) - player_actor->body_height * 2)
 #define OVERLAP (actor_left_fixed(player_actor) < (PLATFORM.x + 0xAE) * 256 && \
                  actor_right_fixed(player_actor) > (PLATFORM.x - 0xAE) * 256)
 #define MOVE_PAIR(amount) \
@@ -55,7 +55,7 @@ void earth_run_first_lift(void)
     if ((short)g_stage_selector >= 3) {
         scene_trigger[1].active = 1;
         scene_blocks[14].x = 0x370;
-        PLATFORM.field38 = scene_objects[0x391].field38 + 1;
+        PLATFORM.flags = scene_objects[0x391].flags + 1;
         scene_trigger[16].active = 1;
         MOVE_PAIR(0x14FF);
         scene_objects[0xBC].y = 0x73;
@@ -64,15 +64,15 @@ void earth_run_first_lift(void)
         NEXT_PHASE();
     }
     field_800C2458[0x22] = 0;
-    while (!g_player_controller->field6B0 || PLAYER_TOP < 0) {
-        if (!g_player_controller->field6B0 && OVERLAP) {
+    while (!g_player_controller->rope_attached || PLAYER_TOP < 0) {
+        if (!g_player_controller->rope_attached && OVERLAP) {
             top = PLAYER_TOP;
-            if (top < PLATFORM.y + 0x67 && g_player_controller->field6B2) {
+            if (top < PLATFORM.y + 0x67 && g_player_controller->airborne_ticks) {
                 int adjustment = top - 0x67;
-                player_actor->field3C = player_actor->y;
+                player_actor->previous_y = player_actor->y;
                 player_actor->y += PLATFORM.y - adjustment;
-                if ((int)player_actor->phase < 0)
-                    player_actor->phase = 0;
+                if ((int)player_actor->velocity_y < 0)
+                    player_actor->velocity_y = 0;
             }
         }
         controller_wait(1);
@@ -91,25 +91,25 @@ void earth_run_first_lift(void)
         MOVE_PAIR(5);
         field_80111EB8.trigger.pan = sfx_pan_at_world_x(PLATFORM.x);
         wess_queue_tag_update(10, &field_80111EB8);
-        if (!g_player_controller->field6B0 && OVERLAP) {
+        if (!g_player_controller->rope_attached && OVERLAP) {
             top = PLAYER_TOP;
             if (top < PLATFORM.y + 0x67 &&
-                (g_player_controller->field6B2 || (int)player_actor->fieldE8 < 0)) {
-                if ((int)player_actor->fieldE8 < 0) {
-                    SceneFloor *p = &scene_floors[~(int)player_actor->fieldE8];
+                (g_player_controller->airborne_ticks || (int)player_actor->held_floor < 0)) {
+                if ((int)player_actor->held_floor < 0) {
+                    SceneFloor *p = &scene_floors[~(int)player_actor->held_floor];
                     p->flags &= ~0x800;
-                    earth_player_reload->fieldE8 = 0;
+                    earth_player_reload->held_floor = 0;
                 }
                 delta = top - 0x67;
-                player_actor->field3C = player_actor->y;
+                player_actor->previous_y = player_actor->y;
                 player_actor->y += PLATFORM.y - delta;
-                if ((int)player_actor->phase < 0)
-                    player_actor->phase = 0;
+                if ((int)player_actor->velocity_y < 0)
+                    player_actor->velocity_y = 0;
                 floor = scene_floors[13].y * 256;
                 if (player_actor->y > floor) {
                     g_player_controller->floor_y = floor;
                     player_actor->y = floor;
-                    g_player_controller->field6B2 = 0;
+                    g_player_controller->airborne_ticks = 0;
                     actor_clear_motion(player_actor);
                 }
                 top = PLAYER_TOP;
@@ -134,7 +134,7 @@ void earth_run_first_lift(void)
                     sfx_play_panned(0xB7, 0, 0x3F);
                 if (i == 0x432) {
                     sfx_play_panned(0x1A, 0, 0x3F);
-                    g_player_controller->field654 = 0;
+                    g_player_controller->health = 0;
                     g_player_controller->action = 0x502;
                     player_actor->flags |= 0x20;
                     actor_set_input_map(player_actor, (int)field_8009F988);

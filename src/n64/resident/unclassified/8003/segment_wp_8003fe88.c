@@ -8,7 +8,7 @@ void func_8003FE88(void)
     int texture;
     Controller *c = g_current_controller;
     c->arg0 = c->actor->x;
-    c->records = (struct Pickup *)c->actor->y;
+    c->arg1 = (struct Pickup *)c->actor->y;
     c->args[0] = c->actor->z;
     spawn_effect_from_args(12, 16, 20, 50, 58, &texture, 0x57AB4);
     switch (random_uniform(4) - 1) {

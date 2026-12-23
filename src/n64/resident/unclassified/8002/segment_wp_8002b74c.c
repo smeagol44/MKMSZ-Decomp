@@ -7,12 +7,12 @@ static inline void show(Controller *c)
 {
     c->actor->layer = D_802C19D8;
     c->actor->layer = field_802C0FF0;
-    c->actor->fieldEC = 1;
+    c->actor->draw_priority = 1;
 }
 
 static inline void show_player(Controller *c)
 {
-    if (c && c->field6B0 == 0)
+    if (c && c->rope_attached == 0)
         show(c);
 }
 
@@ -30,6 +30,6 @@ void fighter_show_in_front(void)
     } else {
         show_player(g_player_controller);
         g_current_controller->actor->layer = field_802C0FF0;
-        g_current_controller->actor->fieldEC = 0;
+        g_current_controller->actor->draw_priority = 0;
     }
 }

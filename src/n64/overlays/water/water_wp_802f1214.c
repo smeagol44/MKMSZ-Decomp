@@ -3,7 +3,7 @@ typedef struct {
     byte pad0[0x2C];
     int x, y;
     byte pad34[4];
-    short field38;
+    short flags;
     byte pad3A[0xE];
 } Region;
 extern Region *scene_objects;
@@ -19,9 +19,9 @@ void water_update_state_objects(void)
     for (;;) {
         if (D_802F297C != prev) {
             if (D_802F297C) {
-                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].field38 = 3;
+                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].flags = 3;
             } else {
-                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].field38 = 14;
+                for (j = 0; list[j] >= 0; j++) scene_objects[list[j]].flags = 14;
             }
             prev = D_802F297C;
         }

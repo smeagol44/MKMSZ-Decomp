@@ -53,7 +53,7 @@ void func_802ED05C(void)
         CHILD->y = monk->y + 0x5000;
         CHILD->z = monk->z - 1;
         CHILD->layer = monk->layer;
-        CHILD->fieldD8 = 108;
+        CHILD->body_height = 108;
         CHILD->flags = 0x2002;
         actor_list_insert(CHILD, &active_actors);
         sfx_play_panned(0xC8, 0, sfx_pan_from_view());
@@ -121,7 +121,7 @@ void func_802ED364(void)
         CHILD->y = monk->y + 0x1900;
         CHILD->z = monk->z - 1;
         CHILD->layer = monk->layer;
-        CHILD->fieldD8 = 108;
+        CHILD->body_height = 108;
         CHILD->flags = 0x2002;
         actor_list_insert(CHILD, &active_actors);
         if (field_802C0CE8 - field_802F5E24 > 30) {
@@ -145,7 +145,7 @@ void func_802ED364(void)
                 EMITTER.x = (monk->x >> 8) - 70;
             }
             SELF->arg0 = (int)&EMITTER;
-            SELF->records = (struct Pickup *)20;
+            SELF->arg1 = (struct Pickup *)20;
             controller_remove_masked(0x54, 0xFFFF);
             controller_clone_alloc(0x54, func_802ECFE4);
         }

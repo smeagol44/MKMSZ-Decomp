@@ -7,7 +7,7 @@ static inline void reset_draw_order(Controller *c)
 {
     if (c) {
         c->actor->layer = field_802C0FF0;
-        c->actor->fieldEC = 0;
+        c->actor->draw_priority = 0;
     }
 }
 void actor_prioritize_current_draw(void)
@@ -21,5 +21,5 @@ void actor_prioritize_current_draw(void)
     }
     g_current_controller->actor->layer = D_802C19D8;
     g_current_controller->actor->layer = field_802C0FF0;
-    g_current_controller->actor->fieldEC = 1;
+    g_current_controller->actor->draw_priority = 1;
 }

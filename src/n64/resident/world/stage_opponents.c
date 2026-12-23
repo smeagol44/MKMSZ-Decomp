@@ -40,7 +40,7 @@ void bridge_boss_start_of_kind(void)
 
     field_800A0320 = 1;
     field_800C11DC = g_current_controller;
-    field_802C1900->field78 = (u16)g_current_controller->arg0;
+    field_802C1900->kind = (u16)g_current_controller->arg0;
     g_current_controller->action = 0;
     controller_wait(2);
     field_802C1900->flags &= ~0x20;
@@ -72,16 +72,16 @@ void bridge_boss_start_of_kind(void)
     field_802E6E50 = (byte *)file;
     raw_file_load(0x55, (void *)file);
     g_current_controller->actor = field_802C1900;
-    field_800C11DC->field654 = field_800A5F54[field_802C1900->field78];
+    field_800C11DC->health = field_800A5F54[field_802C1900->kind];
     ((Scale *)&field_802C1900->scale)->high = ((Scale *)&field_802C1900->scale)->low = 0x70;
     field_802C1900->z = 0;
     field_802C1900->render |= 0x10;
-    player_actor->fieldEC = 0x3C;
+    player_actor->draw_priority = 0x3C;
     field_800C11DC->arg0 = -0x805;
     field_800C11DC->args[0] = 0;
     field_800C11DC->args[1] = -6U;
     /* Keep the second Z clear after writing controller arguments. */
-    field_802C1900->fieldAE = 0;
+    field_802C1900->yaw = 0;
     field_802C1900->z = 0;
     field_800C255A = 0;
     field_80111EF8 = 0;
@@ -108,7 +108,7 @@ void prison_show_capturing_boss(void)
     short i;
     int frame;
 
-    field_802C1900->fieldAE = 0;
+    field_802C1900->yaw = 0;
     field_802C1900->flags &= ~0x20;
     g_current_controller->actor = field_802C1900;
     field_800C255A = 0;
@@ -121,12 +121,12 @@ void prison_show_capturing_boss(void)
     field_802C1900->x = 0x430100;
     field_802C1900->render |= 0x10;
     g_current_controller->arg0 = -0x805;
-    g_current_controller->field654 = 0x64;
+    g_current_controller->health = 0x64;
     g_current_controller->args[1] = -6U;
     g_current_controller->args[0] = 0;
-    field_802C1900->fieldAE = 0x400;
+    field_802C1900->yaw = 0x400;
     for (i = 0; i < 15; ++i)
-        field_802ECD70[i].field38 = field_802C0FF0 + 1U;
+        field_802ECD70[i].flags = field_802C0FF0 + 1U;
     field_802ECD70->frame = 0;
     func_80067CD0((byte *)field_802C1AB8, 1);
     stream = (u32 *)g_current_controller->stream;

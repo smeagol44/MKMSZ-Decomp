@@ -53,9 +53,9 @@ void func_80056420(void)
     MADE->texture_copy = texture;
     MADE->palette = palette - 128;
     MADE->x = g_current_controller->arg0;
-    MADE->y = (int)g_current_controller->records;
+    MADE->y = (int)g_current_controller->arg1;
     MADE->layer = g_current_controller->args[0];
-    MADE->fieldD8 = 0x6C;
+    MADE->body_height = 0x6C;
     MADE->render = 0x1040;
     MADE->flags = 2;
     actor_list_insert(actor, &active_actors);
@@ -118,7 +118,7 @@ void boss_scripted_uppercut_defeat(void)
     if (stage_id == 0)
         field_800C11B2 = 0;
     g_current_controller->arg0 = actor->x + (actor->render & 0x10 ? -0xD6C0u : 0xD6C0u);
-    g_current_controller->records = (struct Pickup *)actor->y;
+    g_current_controller->arg1 = (struct Pickup *)actor->y;
     g_current_controller->args[0] = actor->layer + 2;
     controller_clone_alloc(0x15, func_80056420);
     controller_wait(300);

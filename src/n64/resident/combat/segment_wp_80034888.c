@@ -11,10 +11,10 @@ int strike_test_input_block(short *variant, int flags)
     if (field_800C0938) return 0x4000;
     if (g_current_controller == g_player_controller) return 0x4000;
     if (player_floor_test() == 0x8000) return 0x4000;
-    if (g_current_controller->field63C->flags & 4) return 0x4000;
+    if (g_current_controller->opponent_actor->flags & 4) return 0x4000;
     if ((u16)linked_block_input_test() == 0x4000) return 0x4000;
     /* Down wins before the strike flag is considered. */
-    if (*g_current_controller->field640->input & 0x4000) {
+    if (*g_current_controller->opponent->input & 0x4000) {
         *variant = 1;
         return 0x8000;
     }

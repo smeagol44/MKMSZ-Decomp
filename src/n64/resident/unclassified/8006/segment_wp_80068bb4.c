@@ -24,9 +24,9 @@ void earth_boss_guard_above(void)
                 count++;
         } else
             frame = encounter_pose_step_reverse();
-        if (count >= 31 || !g_player_controller->field6B2)
+        if (count >= 31 || !g_player_controller->airborne_ticks)
             done = 1;
-        if (done && g_player_controller->field6B2) {
+        if (done && g_player_controller->airborne_ticks) {
             done = 0;
             count = 0;
         }

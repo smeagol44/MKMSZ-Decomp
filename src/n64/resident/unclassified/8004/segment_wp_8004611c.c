@@ -8,7 +8,7 @@ extern void actor_setup_0(u16 id, short mode);
 void func_8004611C(void)
 {
     int texture;
-    spawn_effect_from_actor(g_current_controller->actor->field78, 12, 0x6c, 20, 90, &texture, 0x4ebd0);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 12, 0x6c, 20, 90, &texture, 0x4ebd0);
     if (g_current_controller->actor->render & 0x10) {
         g_current_controller->actor->x -= 0xd200;
         player_set_horizontal_velocity((byte *)g_current_controller->actor, 0x78000);

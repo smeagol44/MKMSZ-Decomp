@@ -40,7 +40,7 @@ void earth_start_flying_monk_encounter(void)
     id = field_802F5C2C[0];
     index = scene_objects[id].index;
     field_800BF28C[id][*index].x = 0x2A;
-    while ((int)player_actor->phase < 0)
+    while ((int)player_actor->velocity_y < 0)
         controller_wait(2);
     index = scene_objects[id].index;
     step = 0x30;
@@ -49,7 +49,7 @@ void earth_start_flying_monk_encounter(void)
         controller_wait(2);
     }
     while (g_player_controller->action != 0x303) {
-        if (!g_player_controller->field654) {
+        if (!g_player_controller->health) {
             field_800EEC1C = 0;
             controller_exit_current();
         }
@@ -73,7 +73,7 @@ void earth_start_flying_monk_encounter(void)
         /* +0x6F8 carries an argument word here, not a pickup pointer. */
         g_current_controller->arg0 = 1;
         g_current_controller->args[0] = -0x600;
-        g_current_controller->records = (struct Pickup *)0xFFFA991C;
+        g_current_controller->arg1 = (struct Pickup *)0xFFFA991C;
         g_current_controller->args[1] = 0x6400;
         controller_clone_alloc(0x50, earth_run_flying_monk);
         *(short *)field_802F5E20 = 0;

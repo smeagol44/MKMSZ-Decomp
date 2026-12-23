@@ -95,7 +95,7 @@ void bridge_boss_beam(void)
             field_802F1E28.field3C = 4;
         }
         if (((frame >= 14) & (tick >= 21)) && bridge_test_pose_region(field_802F2150, 0) == 0x8000 &&
-            g_player_controller->field654 && !(contacts++ & 1)) {
+            g_player_controller->health && !(contacts++ & 1)) {
             PROJECT_X(x);
             x += field_802C19C8->render & 0x10 ? -0x8A00U : 0x8A00U;
             delta = (u32)x - player_actor->x;
@@ -110,7 +110,7 @@ void bridge_boss_beam(void)
             distance = biased >> 9;
             distance = 108 - distance;
             y = field_802C19C8->y;
-            delta = (u32)player_actor->fieldD8 << 9;
+            delta = (u32)player_actor->body_height << 9;
             y += (u32)delta;
             delta = (u32)distance << 9;
             D_802F2204 = (u32)y - delta;
@@ -119,7 +119,7 @@ void bridge_boss_beam(void)
             else
                 damage = 5;
             if ((u16)controller_apply_damage(g_player_controller, &damage) == 0x8000)
-                install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action);
+                install_action(g_player_controller, g_player_controller->airborne_ticks ? reaction_knockdown : pickup_action);
             controller_clone_alloc(0x15, bridge_spawn_hit_fragment);
         }
         controller_wait(2);

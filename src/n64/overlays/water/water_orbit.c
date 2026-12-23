@@ -45,9 +45,9 @@ static inline void orbit(void)
     for (;;) {
         field_80111DF0.width = 0x400;
         target = (u32)field_802F2EA4 - (DIFFERENCE(field_802F2EA4, field_802F2E8C) >> 1);
-        player_actor->phase = -1;
+        player_actor->velocity_y = -1;
         y = player_actor->y >> 8;
-        player_actor->step = 0;
+        player_actor->acceleration_y = 0;
         /* Stock tests both directions in sequence even after the first adjustment. */
         if (y > target)
             y -= 4;
@@ -83,7 +83,7 @@ void water_run_player_orbit(void)
             frames = 0;
             while ((player_actor->render & 0x800)
                     && above_threshold()
-                    && g_player_controller->field654) {
+                    && g_player_controller->health) {
                 if (frames >= 7)
                     orbit();
                 controller_wait(2);

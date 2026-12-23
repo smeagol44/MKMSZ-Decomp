@@ -24,13 +24,13 @@ void action_exit(Actor *actor)
         g_current_controller->request = 0;
         RESUME(pickup_action);
     }
-    if (g_current_controller->field6BE & 1) {
+    if (g_current_controller->control_flags & 1) {
         func_80032AF8(g_current_controller);
         g_current_controller->request = 1;
         RESUME(pickup_action);
     } else {
         func_80056A8C();
-        if (g_current_controller->field654 == 0) {
+        if (g_current_controller->health == 0) {
             fighter_defeat_process();
         } else {
             RESUME(enemy_decide);

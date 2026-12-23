@@ -8,7 +8,7 @@ void boss_wait_for_defeat(void)
     while (!(c = controller_find_masked(2, 0xFFFF)))
         controller_wait(2);
     for (;;) {
-        if (!c->field654) {
+        if (!c->health) {
             controller_wait(120);
             controller_wait(120);
             controller_wait(120);

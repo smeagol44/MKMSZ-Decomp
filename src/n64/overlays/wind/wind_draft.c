@@ -31,9 +31,9 @@ void wind_pull_and_tear_actors(void)
             controller_wait(30);
             continue;
         }
-        PULL.field38 += 0x800;
-        if (PULL.field38 > 0xA0000)
-            PULL.field38 = 0xA0000;
+        PULL.arg7 += 0x800;
+        if (PULL.arg7 > 0xA0000)
+            PULL.arg7 = 0xA0000;
         for (i = 0; i < 3; i++) {
             c = controller_find_masked(field_802F6624[i], 0xFFFF);
             if (c && trigger_contains_actor(c->actor, (int *)&PULL)) {
@@ -45,7 +45,7 @@ void wind_pull_and_tear_actors(void)
                 /* The containment test includes the right edge, where this
                  * is zero. Stock then executes break 7. */
                 distance = PULL.x + (PULL.width >> 1) - (c->actor->x >> 8);
-                pull = pull / distance * PULL.field38;
+                pull = pull / distance * PULL.arg7;
                 pull >>= 8;
                 c->actor->x += (pull >> 7) + (pull >> 8);
             }
@@ -63,7 +63,7 @@ void wind_pull_and_tear_actors(void)
                 SELF->args[2] = c->actor->z;
                 SELF->args[3] = 32;
                 SELF->arg0 = actor_left_fixed(c->actor);
-                SELF->records = (struct Pickup *)actor_right_fixed(c->actor);
+                SELF->arg1 = (struct Pickup *)actor_right_fixed(c->actor);
                 SELF->args[0] = actor_top_fixed(c->actor);
                 SELF->args[1] = actor_bottom_fixed(c->actor);
                 TARGET_AT(Actor *, controller_clone_alloc(0x15, spawn_contact_burst), 0x6E0) = c->actor;

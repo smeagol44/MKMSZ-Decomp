@@ -29,7 +29,7 @@ void earth_allow_triangle_use(int unused_index)
 
 void earth_player_land_on_pillar(void)
 {
-    g_player_controller->field6B2 = 0;
+    g_player_controller->airborne_ticks = 0;
     if (g_player_controller->action == 0x308)
 {
         fighter_land_directional_jump();

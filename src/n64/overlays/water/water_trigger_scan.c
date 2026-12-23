@@ -16,10 +16,10 @@ extern void water_dispatch_trigger_event(Trigger *), water_apply_window_trigger(
 /* The child reads the slot named records as a 32-bit region index. */
 #define START(id, state) { \
     g_current_controller->arg0 = (id); \
-    g_current_controller->records = (struct Pickup *)scene_trigger[i].field1C; \
-    g_current_controller->args[0] = scene_trigger[i].field20; \
+    g_current_controller->arg1 = (struct Pickup *)scene_trigger[i].arg0; \
+    g_current_controller->args[0] = scene_trigger[i].arg1; \
     (state) = 0; \
-    scene_trigger[scene_trigger[i].field20].y += 16U; \
+    scene_trigger[scene_trigger[i].arg1].y += 16U; \
     g_current_controller->args[1] = (u32)&(state); \
     controller_clone_alloc(0x15, water_update_level_and_platforms); \
 }
@@ -37,10 +37,10 @@ void water_scan_scene_triggers(void)
 
     for (i = 0; i < scene_trigger_count; i++) {
         if ((u16)scene_trigger[i].flags == 0x8030) {
-            switch (scene_trigger[i].field24) {
+            switch (scene_trigger[i].arg2) {
             case 0:
                 START(0, field_802F2EA0);
-                field_802F2E78 = &scene_trigger[scene_trigger[i].field20];
+                field_802F2E78 = &scene_trigger[scene_trigger[i].arg1];
                 break;
             case 1:
                 START(1, field_802F2E60);

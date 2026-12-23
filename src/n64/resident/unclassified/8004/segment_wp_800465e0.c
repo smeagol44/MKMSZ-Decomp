@@ -6,11 +6,11 @@ void func_800465E0(void)
     Controller *c;
     Actor *a;
     Controller *owner = (Controller *)g_current_controller->field680;
-    spawn_effect_from_actor(g_current_controller->actor->field78, 10, 108, 110, 40, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 10, 108, 110, 40, &texture, 0x4EBD0);
     c = g_current_controller;
-    owner->field648 = c->actor;
-    c->actor->field4 = c;
-    c->actor->texture102 = texture;
+    owner->attachment = c->actor;
+    c->actor->owner = c;
+    c->actor->owned_texture = texture;
     a = c->actor;
     if (a->render & 0x10)
         a->x -= (int)c->field684;

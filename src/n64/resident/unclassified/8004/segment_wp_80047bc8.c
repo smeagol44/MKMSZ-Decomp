@@ -32,10 +32,10 @@ void func_80047BC8(void)
     D_802C0FA4 = a->z;
     c = controller_clone_alloc(0x100, model_launch_purple_quads);
     c->arg0 = field_80111DB8;
-    c->records = (struct Pickup *)field_802E7E08;
+    c->arg1 = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
     animation_play_phase(2);
-    texture_release(a->texture102);
+    texture_release(a->owned_texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();
 }

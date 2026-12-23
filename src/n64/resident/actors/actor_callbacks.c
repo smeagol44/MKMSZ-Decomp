@@ -19,7 +19,7 @@ void throw_action_process(void)
 void func_8002FBD4(void)
 {
     action_begin(g_current_controller->actor);
-    g_current_controller->field6C2 = 1;
+    g_current_controller->strike_index = 1;
     player_run_standing_kick(1, 0x104, 14, 1);
 }
 

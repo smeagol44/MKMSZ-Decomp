@@ -24,11 +24,11 @@ extern signed char sfx_pan_at_world_x(int);
 /* 0x48-byte records addressed through scene_objects. */
 typedef struct {
     byte pad0[0xC];
-    int fieldC, field10, field14;
+    int origin_x, origin_y, origin_z;
     byte pad18[0x14];
-    int field2C, field30, field34;
+    int x, y, z;
     byte pad38[0xC];
-    int field44;
+    int frame_index;
 } Record48;
 /* Pairs of shorts; lists end with id -1. */
 typedef struct {
@@ -37,7 +37,7 @@ typedef struct {
 extern Record48 *scene_objects;
 /* 0xB8-byte records addressed through scene_floors. */
 typedef struct {
-    int field0, field4, field8;
+    int x, y, z;
     byte padC[0xAC];
 } RecordB8;
 extern RecordB8 *scene_floors;
@@ -50,11 +50,11 @@ extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58
 /* Copies the position words (+2C/+30/+34) of 0x48-byte record src into the
  * first three words of 0xB8-byte record dst. */
 #define SYNC(dst, src)                                            \
-    scene_floors[dst].field0 = scene_objects[src].field2C;     \
-    scene_floors[dst].field4 = scene_objects[src].field30;     \
-    scene_floors[dst].field8 = scene_objects[src].field34
+    scene_floors[dst].x = scene_objects[src].x;     \
+    scene_floors[dst].y = scene_objects[src].y;     \
+    scene_floors[dst].z = scene_objects[src].z
 
-/* Observed: marks the records named by four id/arg lists (field44 = 1, 0x1E
+/* Observed: marks the records named by four id/arg lists (threshold = 1, 0x1E
  * or 0x2E, copies +2C/+30/+34 into +C/+10/+14), then loops every two frames.
  * While field_8009A8F8 is 0 it occasionally (random_uniform) sets it to a
  * random signed multiple of 0x1000 and field_800C25CC to 0x14A. Above 0x600 it
@@ -74,59 +74,59 @@ void wind_run_gusts(void)
     count = 0;
     playing = 0;
     for (i = 0; field_802F5CF4[i].id != -1; i++) {
-        REC(field_802F5CF4[i]).field44 = 1;
-        REC(field_802F5CF4[i]).fieldC = REC(field_802F5CF4[i]).field2C;
-        REC(field_802F5CF4[i]).field10 = REC(field_802F5CF4[i]).field30;
-        REC(field_802F5CF4[i]).field14 = REC(field_802F5CF4[i]).field34;
+        REC(field_802F5CF4[i]).frame_index = 1;
+        REC(field_802F5CF4[i]).origin_x = REC(field_802F5CF4[i]).x;
+        REC(field_802F5CF4[i]).origin_y = REC(field_802F5CF4[i]).y;
+        REC(field_802F5CF4[i]).origin_z = REC(field_802F5CF4[i]).z;
     }
     for (i = 0; field_802F5D38[i].id != -1; i++) {
-        REC(field_802F5D38[i]).field44 = 1;
-        REC(field_802F5D38[i]).fieldC = REC(field_802F5D38[i]).field2C;
-        REC(field_802F5D38[i]).field10 = REC(field_802F5D38[i]).field30;
-        REC(field_802F5D38[i]).field14 = REC(field_802F5D38[i]).field34;
+        REC(field_802F5D38[i]).frame_index = 1;
+        REC(field_802F5D38[i]).origin_x = REC(field_802F5D38[i]).x;
+        REC(field_802F5D38[i]).origin_y = REC(field_802F5D38[i]).y;
+        REC(field_802F5D38[i]).origin_z = REC(field_802F5D38[i]).z;
     }
     for (i = 0; field_802F5E1C[i].id != -1; i++) {
-        REC(field_802F5E1C[i]).fieldC = REC(field_802F5E1C[i]).field2C;
-        REC(field_802F5E1C[i]).field10 = REC(field_802F5E1C[i]).field30;
-        REC(field_802F5E1C[i]).field14 = REC(field_802F5E1C[i]).field34;
+        REC(field_802F5E1C[i]).origin_x = REC(field_802F5E1C[i]).x;
+        REC(field_802F5E1C[i]).origin_y = REC(field_802F5E1C[i]).y;
+        REC(field_802F5E1C[i]).origin_z = REC(field_802F5E1C[i]).z;
     }
-    REC(field_802F5E1C[0]).field44 = REC(field_802F5E1C[7]).field44 = 1;
-    REC(field_802F5E1C[1]).field44 = 1;
-    REC(field_802F5E1C[8]).field44 = 0x2E;
-    REC(field_802F5E1C[2]).field44 = 1;
-    REC(field_802F5E1C[9]).field44 = 1;
-    REC(field_802F5E1C[3]).field44 = REC(field_802F5E1C[10]).field44 = 1;
-    REC(field_802F5E1C[4]).field44 = 0x2E;
-    REC(field_802F5E1C[11]).field44 = 0x2E;
-    REC(field_802F5E1C[5]).field44 = REC(field_802F5E1C[12]).field44 = 1;
-    REC(field_802F5E1C[6]).field44 = 0x2E;
-    REC(field_802F5E1C[13]).field44 = 0x2E;
+    REC(field_802F5E1C[0]).frame_index = REC(field_802F5E1C[7]).frame_index = 1;
+    REC(field_802F5E1C[1]).frame_index = 1;
+    REC(field_802F5E1C[8]).frame_index = 0x2E;
+    REC(field_802F5E1C[2]).frame_index = 1;
+    REC(field_802F5E1C[9]).frame_index = 1;
+    REC(field_802F5E1C[3]).frame_index = REC(field_802F5E1C[10]).frame_index = 1;
+    REC(field_802F5E1C[4]).frame_index = 0x2E;
+    REC(field_802F5E1C[11]).frame_index = 0x2E;
+    REC(field_802F5E1C[5]).frame_index = REC(field_802F5E1C[12]).frame_index = 1;
+    REC(field_802F5E1C[6]).frame_index = 0x2E;
+    REC(field_802F5E1C[13]).frame_index = 0x2E;
     for (i = 0; field_802F5E58[i].id != -1; i++) {
-        REC(field_802F5E58[i]).field44 = 1;
-        REC(field_802F5E58[i]).fieldC = REC(field_802F5E58[i]).field2C;
-        REC(field_802F5E58[i]).field10 = REC(field_802F5E58[i]).field30;
-        REC(field_802F5E58[i]).field14 = scene_objects[field_802F5E58[i].arg].field34;
+        REC(field_802F5E58[i]).frame_index = 1;
+        REC(field_802F5E58[i]).origin_x = REC(field_802F5E58[i]).x;
+        REC(field_802F5E58[i]).origin_y = REC(field_802F5E58[i]).y;
+        REC(field_802F5E58[i]).origin_z = scene_objects[field_802F5E58[i].arg].z;
     }
-    REC(field_802F5E58[5]).field44 = 0x1E;
-    REC(field_802F5E58[6]).field44 = 0x1E;
-    REC(field_802F5E58[7]).field44 = 0x1E;
-    REC(field_802F5E58[8]).field44 = 0x1E;
-    REC(field_802F5E58[9]).field44 = 0x1E;
-    REC(field_802F5E58[15]).field44 = 0x1E;
-    REC(field_802F5E58[16]).field44 = 0x1E;
-    REC(field_802F5E58[17]).field44 = 0x1E;
-    REC(field_802F5E58[18]).field44 = 0x1E;
-    REC(field_802F5E58[19]).field44 = 0x1E;
-    REC(field_802F5E58[25]).field44 = 0x1E;
-    REC(field_802F5E58[26]).field44 = 0x1E;
-    REC(field_802F5E58[27]).field44 = 0x1E;
-    REC(field_802F5E58[28]).field44 = 0x1E;
-    REC(field_802F5E58[29]).field44 = 0x1E;
-    REC(field_802F5E58[35]).field44 = 0x1E;
-    REC(field_802F5E58[36]).field44 = 0x1E;
-    REC(field_802F5E58[37]).field44 = 0x1E;
-    REC(field_802F5E58[38]).field44 = 0x1E;
-    REC(field_802F5E58[39]).field44 = 0x1E;
+    REC(field_802F5E58[5]).frame_index = 0x1E;
+    REC(field_802F5E58[6]).frame_index = 0x1E;
+    REC(field_802F5E58[7]).frame_index = 0x1E;
+    REC(field_802F5E58[8]).frame_index = 0x1E;
+    REC(field_802F5E58[9]).frame_index = 0x1E;
+    REC(field_802F5E58[15]).frame_index = 0x1E;
+    REC(field_802F5E58[16]).frame_index = 0x1E;
+    REC(field_802F5E58[17]).frame_index = 0x1E;
+    REC(field_802F5E58[18]).frame_index = 0x1E;
+    REC(field_802F5E58[19]).frame_index = 0x1E;
+    REC(field_802F5E58[25]).frame_index = 0x1E;
+    REC(field_802F5E58[26]).frame_index = 0x1E;
+    REC(field_802F5E58[27]).frame_index = 0x1E;
+    REC(field_802F5E58[28]).frame_index = 0x1E;
+    REC(field_802F5E58[29]).frame_index = 0x1E;
+    REC(field_802F5E58[35]).frame_index = 0x1E;
+    REC(field_802F5E58[36]).frame_index = 0x1E;
+    REC(field_802F5E58[37]).frame_index = 0x1E;
+    REC(field_802F5E58[38]).frame_index = 0x1E;
+    REC(field_802F5E58[39]).frame_index = 0x1E;
     for (;;) {
         if (field_8009A8F8 == 0) {
             if (playing != 0 && field_802F60A4 == 0) {
@@ -148,30 +148,30 @@ void wind_run_gusts(void)
         if (field_8009A8F8 > 0x600) {
             lim = 0x14;
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
-                if (REC(field_802F5CF4[i]).field44 >= lim)
+                if (REC(field_802F5CF4[i]).frame_index >= lim)
                     break;
                 scene_advance_from_source(field_802F5CF4[i].id, field_802F5CF4[i].arg);
             }
             k = i - 1;
-            if (REC(field_802F5CF4[k]).field44 == 4)
+            if (REC(field_802F5CF4[k]).frame_index == 4)
                 sfx_play_tagged(0x59, 0xE, 0, field_802F69C8);
-            if (REC(field_802F5CF4[k]).field44 == 0xC)
+            if (REC(field_802F5CF4[k]).frame_index == 0xC)
                 sfx_play_tagged(0x5D, 0xE, 0, field_802F69C8);
         } else if (field_8009A8F8 < -0x600) {
             lim = 1;
             for (i = 0; field_802F5CF4[i].id != -1; i++) {
-                if (REC(field_802F5CF4[i]).field44 <= lim)
+                if (REC(field_802F5CF4[i]).frame_index <= lim)
                     break;
                 scene_reverse_from_source(field_802F5CF4[i].id, field_802F5CF4[i].arg);
             }
             k = i - 1;
-            if (REC(field_802F5CF4[k]).field44 == 0x13)
+            if (REC(field_802F5CF4[k]).frame_index == 0x13)
                 sfx_play_tagged(0x5C, 0xE, 0, field_802F69C8);
-            if (REC(field_802F5CF4[k]).field44 == 0xB)
+            if (REC(field_802F5CF4[k]).frame_index == 0xB)
                 sfx_play_tagged(0x5B, 0xE, 0, field_802F69C8);
-            if (REC(field_802F5CF4[k]).field44 == 5)
+            if (REC(field_802F5CF4[k]).frame_index == 5)
                 sfx_play_tagged(0x5C, 0xE, 0, field_802F69C8);
-            if (REC(field_802F5CF4[k]).field44 == 2)
+            if (REC(field_802F5CF4[k]).frame_index == 2)
                 sfx_play_tagged(0x54, 0xE, 0, field_802F69C8);
         }
         if ((field_8009A8F8 < 0 ? -field_8009A8F8 : field_8009A8F8) > 0x4000 && field_800C25CC > 0) {
@@ -198,8 +198,8 @@ void wind_run_gusts(void)
                 scene_advance_frame(field_802F5E58[i].arg, field_802F5E58[i].arg);
             else
                 scene_advance_from_source(field_802F5E58[i].id, field_802F5E58[i].arg);
-            if (REC(field_802F5E58[i]).field44 == 5 && i % 5 == 0 && field_802F60A8 != 0)
-                gameplay_sfx_wrapper(0x73, 0, sfx_pan_at_world_x(REC(field_802F5E58[i]).field2C));
+            if (REC(field_802F5E58[i]).frame_index == 5 && i % 5 == 0 && field_802F60A8 != 0)
+                gameplay_sfx_wrapper(0x73, 0, sfx_pan_at_world_x(REC(field_802F5E58[i]).x));
         }
         i = 0;
         if (playing == 0 && field_802F60A4 != 0) {
@@ -243,7 +243,7 @@ void wind_boss_grab_and_throw(int unused, int floor)
     animation_select_stream(1, 1);
     state = 0x4000;
     actor_prioritize_current_draw();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     if (a->x < g_player_controller->actor->x)
         target_x = g_player_controller->actor->x - 0x3C00;
     else
@@ -262,7 +262,7 @@ void wind_boss_grab_and_throw(int unused, int floor)
             player_set_horizontal_velocity((byte *)a, vx);
             n++;
             vy = (target_y - a->y) << 5;
-            a->phase = vy;
+            a->velocity_y = vy;
             controller_wait(1);
         } while (n < 2);
     } while (!WITHIN(vx, 0x4001) || !WITHIN(vy, 0x4001));
@@ -271,8 +271,8 @@ done:
     if (state == 0x4000 || field_802ECD88 == 1)
         return;
     a->y -= 0x5A00;
-    g_player_controller->field640 = g_current_controller;
-    g_player_controller->field6B2 = 1;
+    g_player_controller->opponent = g_current_controller;
+    g_player_controller->airborne_ticks = 1;
     actor_install_reaction((int)wind_player_held_by_boss, g_player_controller);
     g_current_controller = g_player_controller;
     animation_select_stream(0, 0x20);
@@ -296,12 +296,12 @@ done:
     wind_boss_place_held_player(-0x1E, 0x4B);
     animation_advance((byte *)a);
     controller_wait(4);
-    g_current_controller->field6B2 = 0;
-    g_player_controller->field6B2 = 0;
-    a->phase = 0xFFEF0000;
-    a->step = 0x5000;
-    g_player_controller->actor->phase = 0xFFEF0000;
-    g_player_controller->actor->step = 0x5000;
+    g_current_controller->airborne_ticks = 0;
+    g_player_controller->airborne_ticks = 0;
+    a->velocity_y = 0xFFEF0000;
+    a->acceleration_y = 0x5000;
+    g_player_controller->actor->velocity_y = 0xFFEF0000;
+    g_player_controller->actor->acceleration_y = 0x5000;
     do {
         animation_advance((byte *)a);
         n = 0;
@@ -311,10 +311,10 @@ done:
         } while (n < 4);
         i++;
     } while (i < 7);
-    g_current_controller->field6B2 = 1;
-    g_player_controller->field6B2 = 1;
-    a->step = 1;
-    g_player_controller->actor->step = 1;
+    g_current_controller->airborne_ticks = 1;
+    g_player_controller->airborne_ticks = 1;
+    a->acceleration_y = 1;
+    g_player_controller->actor->acceleration_y = 1;
     if ((u32)random_uniform(1000) < 500) {
         sfx_play_random_sound(0x9A, 2, 0, sfx_pan_from_view());
         animation_select_stream(1, 0xA);
@@ -372,7 +372,7 @@ done:
     field_802E83E0 = 0;
     controller_wait(0x28);
     animation_select_stream(1, 4);
-    a->phase = 0x70000;
+    a->velocity_y = 0x70000;
     do {
         animation_advance((byte *)a);
         controller_wait(3);

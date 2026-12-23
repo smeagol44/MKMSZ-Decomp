@@ -13,7 +13,7 @@ void auxiliary_remove_process(void)
         if (!g_player_controller) continue;
         c = controller_find_masked(3, 0xFFFF);
         if (!c) continue;
-        if (c->actor->field78 != 7) continue;
+        if (c->actor->kind != 7) continue;
         if (!D_800A1688) {
             if (++count > 0x50) D_800A1688 = 1;
             if (!D_800A1688) continue;

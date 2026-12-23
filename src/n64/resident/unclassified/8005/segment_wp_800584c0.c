@@ -7,7 +7,7 @@ extern void func_80028794(int);
 void func_800584C0(void)
 {
     func_80053028(0, 0, 1, 0);
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(0, 0x1E);
     animation_play_phase(1);
     animation_play_phase(1);

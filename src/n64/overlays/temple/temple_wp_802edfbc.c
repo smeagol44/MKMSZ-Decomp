@@ -14,13 +14,13 @@ void temple_wait_for_trigger_13_action(void) {
                 if (action != 0x200 && action != 0x201)
                     goto wait;
             }
-            if ((int)player_actor->field14 > 0 && temple_player_overlaps_trigger_13())
+            if ((int)player_actor->velocity_x > 0 && temple_player_overlaps_trigger_13())
                 break;
         }
     wait:
         controller_wait(1);
     }
-    player_actor->step = 0;
+    player_actor->acceleration_y = 0;
     actor_clear_motion(player_actor);
     g_player_controller->saved_entry = temple_run_trigger_13_action;
     install_action(g_player_controller, temple_run_trigger_13_action);

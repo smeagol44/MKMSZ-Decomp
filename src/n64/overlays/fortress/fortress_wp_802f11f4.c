@@ -13,7 +13,7 @@ void fortress_watch_kind_1b_health(void)
     for (;;) {
         for (i = 0; i < 4; i++) {
             c = controller_find_masked(i + 2, 0xFFFF);
-            if (c && c->actor->field78 == 0x1B && c->field654 < 0x5A) {
+            if (c && c->actor->kind == 0x1B && c->health < 0x5A) {
                 controller_clone_alloc(0x15, func_802F112C);
                 c->actor->flags |= 0x100;
                 do {

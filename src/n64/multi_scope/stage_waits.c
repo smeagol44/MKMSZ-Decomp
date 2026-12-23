@@ -25,7 +25,7 @@ void temple_rearm_trigger_13(void)
 {
     do {
         controller_wait(1);
-    } while (g_player_controller->field6B2);
+    } while (g_player_controller->airborne_ticks);
     scene_trigger[13].active = 1;
     controller_exit_current();
 }

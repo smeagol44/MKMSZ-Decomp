@@ -49,7 +49,7 @@ void approach_reaction(void)
     animation_select_stream(0, 4);
     animation_play_phase(3);
     controller_wait(20);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(0, 11);
     animation_play_phase(3);
     if (other->actor->x < actor->x)

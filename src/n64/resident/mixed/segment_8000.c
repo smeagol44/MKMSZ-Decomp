@@ -186,7 +186,7 @@ void func_80006AFC(void)
 {
     u16 temp_v1;
 
-    temp_v1 = g_current_controller->field6BC;
+    temp_v1 = g_current_controller->trait_flags;
     if (!(temp_v1 & 0x40))
 {
         func_80006A84();
@@ -203,7 +203,7 @@ void func_8000807C(void)
 
 void func_800082B4(void)
 {
-    if (g_current_controller->field6BC & 0x80)
+    if (g_current_controller->trait_flags & 0x80)
 {
         func_80007A4C(0x80);
         enemy_end_action();
@@ -327,7 +327,7 @@ void func_8000AEF8(void)
 {
     u16 temp_v0;
 
-    if ((difficulty + g_current_controller->field6D0) >= 3)
+    if ((difficulty + g_current_controller->difficulty_bias) >= 3)
 {
         temp_v0 = g_current_controller->action;
         if (((temp_v0 == 0x507) | (temp_v0 == 0x309)) != 0) {

@@ -29,14 +29,14 @@ void special_ice_impact_process(void)
     sfx_play_panned(1, 0, field_802C1B88[5]);
     g_current_controller->action = 0x500;
     a = g_current_controller->actor;
-    a->phase = 0;
-    a->field14 = 0;
+    a->velocity_y = 0;
+    a->velocity_x = 0;
     y = self->y;
     if (field_80111F98 == 1)
         y = g_current_controller->actor->y - 0x1E00;
     else if (field_80111F98 == 2)
         y += 0xC800;
-    x = g_player_controller->field63C->x;
+    x = g_player_controller->opponent_actor->x;
     self->y = y;
     self->x = x;
     saved_stream = g_current_controller->stream;
@@ -59,7 +59,7 @@ void special_ice_impact_process(void)
     g_current_controller->stream = saved_stream;
     c = controller_clone_alloc(0x100, model_launch_long_ice_quads);
     c->arg0 = field_80111DB8;
-    c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    c->arg1 = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;
     projectile_remove_actor_and_exit(self);
 }

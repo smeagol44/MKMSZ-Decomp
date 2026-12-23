@@ -41,7 +41,7 @@ void actor_start_run(void)
 {
     int speed = 0x90000;
     Actor *actor;
-    if (g_current_controller->actor->field78 == 10) {
+    if (g_current_controller->actor->kind == 10) {
         speed = 0xB0000;
         sfx_play_random_sound(0x17D, 1, 0, sfx_pan_from_view());
     }
@@ -59,7 +59,7 @@ void actor_start_run(void)
 static __inline__ void step101(void)
 {
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     g_current_controller->action = 0x101;
     animation_play_phase(4);
 }
@@ -98,16 +98,16 @@ void func_80032AF8(Controller *c)
 {
     Controller *other;
     g_current_controller->floor_y = 0x1000000;
-    if (c->field6B0) {
-        other = c->field644;
+    if (c->rope_attached) {
+        other = c->rope_partner;
         if (other) {
-            other->field644 = 0;
-            c->field6EC = 12;
+            other->rope_partner = 0;
+            c->rope_cooldown = 12;
         }
     }
     if (c == g_player_controller) c->field69C = 0;
-    c->field644 = 0;
-    c->field6B0 = 0;
+    c->rope_partner = 0;
+    c->rope_attached = 0;
 }
 
 void actor_restore_normal_input(void)
@@ -119,19 +119,19 @@ void actor_restore_normal_input(void)
  * reading the controller field, even when the texture was retained. */
 void actor_remove_attachments(void)
 {
-    Actor *a = g_current_controller->field648;
+    Actor *a = g_current_controller->attachment;
     if (a) {
-        if (a->texture102) texture_release(a->texture102);
+        if (a->owned_texture) texture_release(a->owned_texture);
         actor_list_remove(a, &active_actors);
-        g_current_controller->field648 = 0;
-        if (a->field4) controller_remove(a->field4);
+        g_current_controller->attachment = 0;
+        if (a->owner) controller_remove(a->owner);
     }
-    a = g_current_controller->field64C;
+    a = g_current_controller->second_attachment;
     if (a) {
-        if (a->texture102 && !(a->render & 0x80)) texture_release(a->texture102);
+        if (a->owned_texture && !(a->render & 0x80)) texture_release(a->owned_texture);
         actor_list_remove(a, &active_actors);
-        g_current_controller->field64C = 0;
-        if (a->field4) controller_remove(a->field4);
+        g_current_controller->second_attachment = 0;
+        if (a->owner) controller_remove(a->owner);
     }
 }
 
@@ -142,9 +142,9 @@ extern u32 field_800B1448[];
 void func_80034740(void)
 {
     Actor *a = g_current_controller->actor;
-    u16 id = palette_acquire(a->base + field_800B1448[a->field78] + 4, 256, 0) - 0x80;
+    u16 id = palette_acquire(a->base + field_800B1448[a->kind] + 4, 256, 0) - 0x80;
     a->palette = id;
-    a->field80 = actor_palette_table[(short)id].active;
+    a->palette_active = actor_palette_table[(short)id].active;
     a->render &= ~0x1000;
 #define RESET_CHANNEL(i) \
     g_current_controller->actor->channels[2][i] = -128; \
@@ -227,12 +227,12 @@ void func_8003FFC4(void)
     Actor *a = g_current_controller->actor;
     action_begin(a);
     sfx_play_random_sound(0x14B, 2, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0x4B);
     controller_wait(1);
     animation_advance((byte *)a);
     controller_wait(1);
-    g_current_controller->field6C2 = 12;
+    g_current_controller->strike_index = 12;
     action_run_strike_window(0, 2, 0x10E, 0x4B, 1, 12);
     g_current_controller->action = 0x603;
     if (field_802ECD88 == 1) controller_wait(10);
@@ -245,7 +245,7 @@ void func_8003FFC4(void)
  * final self-removal, which hands control back to the dispatcher. */
 void projectile_remove_actor_and_exit(Actor *actor)
 {
-    controller_remove(actor->field4);
+    controller_remove(actor->owner);
     actor_list_remove(actor, &active_actors);
     controller_exit_current();
 }

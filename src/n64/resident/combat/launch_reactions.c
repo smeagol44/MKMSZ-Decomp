@@ -24,14 +24,14 @@ static inline void launch_effects(int uppercut)
     u32 saved;
 
     if (g_current_controller->action == 0x610 && !model_grid_gate &&
-        g_current_controller != g_player_controller && field_800A130C[ACTOR->field78] == 1) {
-        if ((evaluate_power_tier(field_8011200C) >= 6 && g_current_controller->field6B8 > 0) ||
-            ACTOR->field78 == 11) {
+        g_current_controller != g_player_controller && field_800A130C[ACTOR->kind] == 1) {
+        if ((evaluate_power_tier(field_8011200C) >= 6 && g_current_controller->freeze_count > 0) ||
+            ACTOR->kind == 11) {
             /* The grid inherits this exact controller address. The
              * next request replaces only the parent's argument. */
             ARG(6) = (u32)g_current_controller;
             controller_clone_alloc(0x15, model_run_fragment_grid);
-            field_801AE720[ACTOR->fieldF8].count--;
+            field_801AE720[ACTOR->spawn_slot].count--;
             stream = g_current_controller->stream;
             g_current_controller->stream = (byte *)0xF88;
             ARG(7) = 7;
@@ -45,7 +45,7 @@ static inline void launch_effects(int uppercut)
             controller_wait(1);
 
             g_current_controller->arg0 = ACTOR->x;
-            g_current_controller->records = (struct Pickup *)(ACTOR->y - 0xD600u);
+            g_current_controller->arg1 = (struct Pickup *)(ACTOR->y - 0xD600u);
             ARG(0) = ACTOR->z;
             D_802C0FF4 = 2;
             D_800C244C = -1;
@@ -64,7 +64,7 @@ static inline void launch_effects(int uppercut)
             controller_clone_alloc(0x15, model_run_xy_quads);
             if (uppercut)
                 ARG(4) = saved;
-            if (ACTOR->field78 == 11) {
+            if (ACTOR->kind == 11) {
                 func_80034658();
                 actor_shift_x_with_kind_11_wrap();
                 /* A single 150-tick wait can expire before the grid's
@@ -72,7 +72,7 @@ static inline void launch_effects(int uppercut)
                 controller_wait(150);
                 action_exit(ACTOR);
             } else {
-                field_801AE720[ACTOR->fieldF8].count--;
+                field_801AE720[ACTOR->spawn_slot].count--;
                 controller_wait(10000);
             }
         }
@@ -86,7 +86,7 @@ void reaction_grid_launch(void)
     func_800572C4(ACTOR);
     func_80057478(ACTOR);
     sfx_play_panned(30, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->kind);
 
     launch_effects(0);
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
@@ -107,16 +107,16 @@ void reaction_uppercut_launch(void)
     func_800572C4(ACTOR);
     func_80057478(ACTOR);
     if (!field_800A132A) {
-        if (ACTOR->field78 == 11) {
-            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), ACTOR->field78);
-        } else if (g_current_controller->field63C->field78 == 15) {
+        if (ACTOR->kind == 11) {
+            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), ACTOR->kind);
+        } else if (g_current_controller->opponent_actor->kind == 15) {
             sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
         } else {
-            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+            sfx_play_kind_sound(16, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
         }
     }
     field_800A132A = 0;
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), ACTOR->kind);
 
     func_800556A4();
     launch_effects(1);
@@ -128,7 +128,7 @@ void reaction_uppercut_launch(void)
     ARG(6) = ACTOR->x;
     ARG(7) = ACTOR->y;
     g_current_controller->arg0 = ACTOR->z;
-    if (ACTOR->field78 != 11)
+    if (ACTOR->kind != 11)
         controller_clone_alloc(0x15, func_8005FB60);
     ARG(4) = 0;
     actor_run_airborne_motion(ACTOR, 0x1CCCC, -0xF0A3D, 0x8EE1, 4, 30);

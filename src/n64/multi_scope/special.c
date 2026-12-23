@@ -58,7 +58,7 @@ void shinnok_amulet(void)
         amulet_flag = 1;
         /* This direct award does not test the insertion result. */
         inventory_insert(ITEM_AMULET);
-        g_current_controller->field6B8 = 0;
+        g_current_controller->freeze_count = 0;
         g_current_controller->actor->flags |= 0x100;
         func_80034658();
         fighter_play_landing_sound();
@@ -99,23 +99,23 @@ void temple_map(void)
         g_current_controller->actor->x = -0x1F20C0;
         g_current_controller->actor->y = 0x704E0;
         g_current_controller->actor->layer = field_802C0FF0 + 1;
-        g_current_controller->actor->fieldD8 = 0x6C;
+        g_current_controller->actor->body_height = 0x6C;
         g_current_controller->actor->render = 0x40;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->palette = palette - 0x80;
         entry = (u32 *)*entry;
         g_current_controller->stream = pickup_resources + (u32)entry;
         actor_list_insert(g_current_controller->actor, &active_actors);
-        g_current_controller->actor->phase = 0;
+        g_current_controller->actor->velocity_y = 0;
         temple_802F1AB4 = 0;
-        g_current_controller->actor->step = 0x1400;
+        g_current_controller->actor->acceleration_y = 0x1400;
         while ((animation_advance((byte *)g_current_controller->actor) & 3) != 2 &&
                (scene_trigger[6] & 0x80) && scene_trigger[5]) {
             for (i = 0; i < 2; i++) {
 
-                g_current_controller->actor->phase += g_current_controller->actor->step;
-                if (((int)g_current_controller->actor->phase >= 0 ? g_current_controller->actor->phase : -g_current_controller->actor->phase) == 0xC800)
-                    g_current_controller->actor->step = -g_current_controller->actor->step;
+                g_current_controller->actor->velocity_y += g_current_controller->actor->acceleration_y;
+                if (((int)g_current_controller->actor->velocity_y >= 0 ? g_current_controller->actor->velocity_y : -g_current_controller->actor->velocity_y) == 0xC800)
+                    g_current_controller->actor->acceleration_y = -g_current_controller->actor->acceleration_y;
                 temple_802EE9B8();
                 controller_wait(2);
             }

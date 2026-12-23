@@ -14,7 +14,7 @@ void fortress_back_player_to_limit(void)
     while (g_player_controller->action != 0x303)
         controller_wait(2);
     offset = *(int *)(field_80291C10 + 8);
-    g_player_controller->field6A6 = 3;
+    g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
     g_player_controller->stream = field_80291C10 + offset;
     if (player_actor->render & 0x10)
@@ -38,7 +38,7 @@ void fortress_back_player_to_limit(void)
         X = LIMIT;
     offset = (int)field_80291C10;
     offset = *(int *)offset;
-    g_player_controller->field6A6 = 3;
+    g_player_controller->animation_period = 3;
     g_player_controller->timer = 1;
     g_player_controller->stream = field_80291C10 + offset;
     player_set_horizontal_velocity((byte *)player_actor, 0);

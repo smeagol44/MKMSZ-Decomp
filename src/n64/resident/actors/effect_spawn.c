@@ -5,7 +5,7 @@ extern int texture_acquire(short width, short height);
 extern int palette_acquire(byte *source, short count, short mode);
 extern byte **field_800A0324[];
 
-void spawn_effect_from_args(int kind, int index, int fieldD8, int width, int height,
+void spawn_effect_from_args(int kind, int index, int body_height, int width, int height,
                             int *texture, int palette_offset)
 {
     int pal;
@@ -29,20 +29,20 @@ void spawn_effect_from_args(int kind, int index, int fieldD8, int width, int hei
     c = g_current_controller;
     c->actor->palette = pal - 0x80;
     c->actor->x = c->arg0;
-    c->actor->y = (int)c->records;
+    c->actor->y = (int)c->arg1;
     c->actor->z = c->args[0] - 1;
-    c->actor->fieldD8 = fieldD8;
-    c->actor->fieldDC = 0;
+    c->actor->body_height = body_height;
+    c->actor->path_id = 0;
     c->actor->render = c->args[1] | 0x40;
     c->actor->flags = 0x2002;
-    c->actor->field78 = kind;
+    c->actor->kind = kind;
 }
 
-void spawn_effect_from_actor(int kind, int index, int fieldD8, int width, int height,
+void spawn_effect_from_actor(int kind, int index, int body_height, int width, int height,
                              int *texture, int palette_offset)
 {
     g_current_controller->arg0 = g_current_controller->actor->x;
-    g_current_controller->records = (struct Pickup *)g_current_controller->actor->y;
+    g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor->y;
     g_current_controller->args[0] = g_current_controller->actor->z;
-    spawn_effect_from_args(kind, index, fieldD8, width, height, texture, palette_offset);
+    spawn_effect_from_args(kind, index, body_height, width, height, texture, palette_offset);
 }

@@ -21,13 +21,13 @@ void func_80046834(void)
     do {
         animation_rate_advance();
         controller_wait(1);
-        r = func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x68), 0);
+        r = func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x68), 0);
         if (r == 0x8000) break;
     } while (!actor_left_view(g_current_controller->actor, 0x50));
     if (r == 0x8000) {
         RESUME(func_800466C0)
     }
     actor_list_remove(g_current_controller->actor, &active_actors);
-    texture_release(g_current_controller->actor->texture102);
+    texture_release(g_current_controller->actor->owned_texture);
     controller_exit_current();
 }

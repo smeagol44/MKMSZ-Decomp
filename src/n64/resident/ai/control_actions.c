@@ -24,7 +24,7 @@ void enemy_approach(void)
 void func_8000549C(void)
 {
     Controller *c = g_current_controller;
-    short value = field_800A3148[c->actor->field78];
+    short value = field_800A3148[c->actor->kind];
     c->arg0 = value;
     if (value < 0) enemy_approach();
     else special_transfer(value & 0xffff);
@@ -32,7 +32,7 @@ void func_8000549C(void)
 
 void func_80006A84(void)
 {
-    u32 value = field_800A405C[g_current_controller->actor->field78];
+    u32 value = field_800A405C[g_current_controller->actor->kind];
     player_move_roundhouse();
     enemy_end_action();
     if ((u16)func_80008740() == 0x4000) enemy_end_action();
@@ -42,13 +42,13 @@ void func_80006A84(void)
 void func_80008408(void)
 {
     func_80032D28();
-    g_current_controller->field6A4 = 0;
+    g_current_controller->last_reacted_action = 0;
 }
 
 void func_8000AE4C(void)
 {
     Controller *c = g_current_controller;
-    if (difficulty + c->field6D0 >= 2 && c->action == 0x309) {
+    if (difficulty + c->difficulty_bias >= 2 && c->action == 0x309) {
         int x = c->actor->x >> 8;
         int player = g_player_controller->actor->x >> 8;
         int dx = x - player;
@@ -66,13 +66,13 @@ near:
 void func_8000BBEC(void)
 {
     Controller *c = g_current_controller;
-    u16 flags = c->field6BC;
-    if ((flags & 2) && c->actor->field78 == 10) {
-        c->field6BC = flags & ~2;
+    u16 flags = c->trait_flags;
+    if ((flags & 2) && c->actor->kind == 10) {
+        c->trait_flags = flags & ~2;
         func_8000BC54(c, flags);
         return;
     }
-    g_current_controller->field6BC &= ~2;
+    g_current_controller->trait_flags &= ~2;
 }
 
 void actor_reset_world_state(void)

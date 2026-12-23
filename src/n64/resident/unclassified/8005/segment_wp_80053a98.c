@@ -9,8 +9,8 @@ extern void func_80028F3C(void);
 void reaction_block_return(void)
 {
     Controller *c;
-    g_current_controller->field6CC = 0;
-    g_current_controller->field6CA = 0;
+    g_current_controller->combo_hits = 0;
+    g_current_controller->hit_streak = 0;
     g_current_controller->xp_tally = 0;
     func_80032D28();
     if ((u16)controller_is_player() == 0x4000) {

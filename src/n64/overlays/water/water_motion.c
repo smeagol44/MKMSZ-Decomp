@@ -14,14 +14,14 @@ extern signed char water_802F2980;
 
 #define MOVE(slot, y, speed, flag, type, proc) { \
     g_current_controller->arg0 = (int)children[slot]; \
-    g_current_controller->records = (struct Pickup *)(y); \
+    g_current_controller->arg1 = (struct Pickup *)(y); \
     g_current_controller->args[0] = (y); \
     g_current_controller->args[1] = (speed); \
     g_current_controller->args[2] = (u32)&(flag); \
     controller_clone_alloc(type, proc); \
 }
 #define ADD_Y(slot, dy) \
-    children[slot]->records = (struct Pickup *)((u32)children[slot]->records + (dy))
+    children[slot]->arg1 = (struct Pickup *)((u32)children[slot]->arg1 + (dy))
 #define AT(base, off) (*(int *)((u32)(base) + (off)))
 
 void water_run_door_groups(void)
@@ -54,7 +54,7 @@ void water_run_door_groups(void)
         do {
             __asm__("" : "=r"(lists) : "0"(lists) : "$21","$22","$23");
             g_current_controller->args[0] = 0;
-            g_current_controller->records = 0;
+            g_current_controller->arg1 = 0;
             g_current_controller->arg0 = 0;
             g_current_controller->args[1] = regions;
             g_current_controller->args[2] = floors;
@@ -190,7 +190,7 @@ void water_run_door_groups(void)
             g_current_controller->arg0 = ready;
             field_800C11F8 = ready;
             g_stage_selector++;
-            field_801AE4C0 = g_player_controller->field654;
+            field_801AE4C0 = g_player_controller->health;
             stage_reload_with_fade();
             install_action(g_player_controller, pickup_action);
         }

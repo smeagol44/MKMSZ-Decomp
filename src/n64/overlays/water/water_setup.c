@@ -98,12 +98,12 @@ void water_setup_stage_processes(void)
     }
     for (i = 0; i < D_80291C04; i++) {
         for (j = 0; j < 8; j++)
-            D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
-        D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].parts[j] = field_80111FF0[i].parts[j];
+        D_80111530[i].flags = field_80111FF0[i].flags;
         D_80111530[i].w = field_80111FF0[i].w;
-        D_80111530[i].h = field_80111FF0[i].h;
-        if (field_80111FF0[i].h)
-            D_80111530[i].h = 1;
+        D_80111530[i].active = field_80111FF0[i].active;
+        if (field_80111FF0[i].active)
+            D_80111530[i].active = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
         controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
@@ -115,13 +115,13 @@ void water_setup_stage_processes(void)
     controller_clone_alloc(0x15, water_run_floating_platform);
     controller_clone_alloc(0x15, water_run_flood);
     g_current_controller->arg0 = 9;
-    g_current_controller->records = water_records;
+    g_current_controller->arg1 = water_records;
     controller_clone_alloc(0x15, pickup_manager);
     g_current_controller->arg0 = (int)field_802F2C10;
     controller_clone_alloc(0x15, water_run_door_groups);
     controller_clone_alloc(0x15, water_update_state_objects);
     g_current_controller->arg0 = (int)player_actor;
-    g_current_controller->records = (Pickup *)g_player_controller;
+    g_current_controller->arg1 = (Pickup *)g_player_controller;
     controller_clone_alloc(0x15, water_watch_actor_splashes);
     g_current_controller->arg0 = 0;
     controller_clone_alloc(0x15, water_watch_actor_splashes);

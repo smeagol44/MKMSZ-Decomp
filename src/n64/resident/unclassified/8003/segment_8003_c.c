@@ -17,11 +17,11 @@ void func_8003D908(void)
     gameplay_sfx_wrapper(0xF7, 0, (int) sfx_pan_from_view());
     animation_select_stream(1U, 1);
     animation_play_phase(2U);
-    func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field4C, 0);
+    func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike19, 0);
     animation_step_secondary_at_word(6U, 1);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, -0x70000, 0x7851, 4, -1);
-    temp_v1 = difficulty + g_current_controller->field6D0;
+    temp_v1 = difficulty + g_current_controller->difficulty_bias;
     if ((temp_v1 >= 4) && ((temp_v1 >= 7) || (random_permille(0x1F4) != 0x4000)) && (random_permille(0x2BC) != 0x4000)) {
         if ((func_800343E8() & 0xFFFF) == 0x4000) {
             actor_flip_facing((byte *) g_current_controller->actor);

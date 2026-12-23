@@ -16,15 +16,15 @@ void enemy_ground_strike_process(void)
     int texture;
     int i;
 
-    spawn_effect_from_actor(g_current_controller->actor->field78, 0, 0x8C, 0, 0, &texture, 0x35E44);
-    g_current_controller->actor->step = 0x7851;
+    spawn_effect_from_actor(g_current_controller->actor->kind, 0, 0x8C, 0, 0, &texture, 0x35E44);
+    g_current_controller->actor->acceleration_y = 0x7851;
     gameplay_sfx_wrapper(0xF1, 0, sfx_pan_from_view());
     animation_select_stream(1, 3);
     animation_play_phase(3);
     for (i = 0; i < 3; i++) {
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(4);
-        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x44), 0) & 0xFFFF) == 0x8000) {
+        if ((func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x44), 0) & 0xFFFF) == 0x8000) {
             break;
         }
     }

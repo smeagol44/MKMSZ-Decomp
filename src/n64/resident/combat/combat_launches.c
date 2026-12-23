@@ -10,7 +10,7 @@ extern int controller_opponent_side(Controller *);
 void func_80052064(void)
 {
     Actor *actor = g_current_controller->actor;
-    g_current_controller->field6CA++;
+    g_current_controller->hit_streak++;
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)func_80052D30);
     gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
@@ -34,9 +34,9 @@ void func_80052064(void)
     do {
         controller_wait(1);
         {
-            int speed = actor->field14;
+            int speed = actor->velocity_x;
             actor_set_velocity_from_opponent(g_current_controller, actor,
-                          ABS(speed) - (ABS((int)actor->field14) >> 4));
+                          ABS(speed) - (ABS((int)actor->velocity_x) >> 4));
         }
     } while (--g_current_controller->args[6]);
     actor_clear_motion(actor);
@@ -50,7 +50,7 @@ void func_80052064(void)
 void func_80052278(void)
 {
     Actor *actor = g_current_controller->actor;
-    g_current_controller->field6CA++;
+    g_current_controller->hit_streak++;
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)func_80052D30);
     gameplay_sfx_wrapper(random_permille(500) == 0x8000 ? 0x32 : 0x33, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
@@ -74,9 +74,9 @@ void func_80052278(void)
     do {
         controller_wait(1);
         {
-            int speed = actor->field14;
+            int speed = actor->velocity_x;
             actor_set_velocity_from_opponent(g_current_controller, actor,
-                          ABS(speed) - (ABS((int)actor->field14) >> 4));
+                          ABS(speed) - (ABS((int)actor->velocity_x) >> 4));
         }
     } while (--g_current_controller->args[6]);
     actor_clear_motion(actor);

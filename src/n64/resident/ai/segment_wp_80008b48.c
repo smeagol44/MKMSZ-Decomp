@@ -15,16 +15,16 @@ void enemy_poll_reactions(void)
 
     flag = field_8009AFF6;
     *(u32 *)&c->saved_entry |= 0x40000000;
-    if (flag == 0 && field_800BF2E4 == 0 && c->field654 != 0 &&
-        !(g_player_controller->field6BC & 0x1000) && field_802E82B0 == 0) {
+    if (flag == 0 && field_800BF2E4 == 0 && c->health != 0 &&
+        !(g_player_controller->trait_flags & 0x1000) && field_802E82B0 == 0) {
         do { id = controller_other_player_action(c); } while (0);
         if (id != 0) {
             c = g_current_controller;
-            if (c->field6A4 != id &&
-                (!(c->field6BC & 0x400) ||
+            if (c->last_reacted_action != id &&
+                (!(c->trait_flags & 0x400) ||
                  *(short *)((byte *)c + 0x6D2) == *(short *)((byte *)g_player_controller + 0x6D2))) {
-                c->field6A4 = id;
-                tbl = (Process *)field_800A4364[c->actor->field78][id >> 8];
+                c->last_reacted_action = id;
+                tbl = (Process *)field_800A4364[c->actor->kind][id >> 8];
                 if (tbl) {
                     *(u32 *)&c->saved_entry = 0xDEAD;
                     p = (Process *)((id & 0xFF) * 4 + (int)tbl);

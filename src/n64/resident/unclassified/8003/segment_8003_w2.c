@@ -20,7 +20,7 @@ extern int texture_acquire(short, short);
     if (tex > 0) {                                                                          \
         saved = g_current_controller->args[4];                                              \
         g_current_controller->arg0 = g_current_controller->actor->x + (dx);                 \
-        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
+        g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
         g_current_controller->args[0] = g_current_controller->actor->z;                     \
         g_current_controller->args[1] = 0;                                                  \
         g_current_controller->args[2] = 5;                                                  \
@@ -65,7 +65,7 @@ extern int texture_acquire(short, short);
 #define SPAWN_DEBRIS(dy)                                                                    \
     for (i = 0; i < 0xF;) {                                                                 \
         g_current_controller->arg0 = g_current_controller->actor->x;                        \
-        g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
+        g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + (dy)); \
         i++;                                                                                \
         g_current_controller->args[0] = g_current_controller->actor->z;                     \
         g_current_controller->args[1] = (random_uniform(0x2000) - 0x1000) << 8;              \
@@ -84,7 +84,7 @@ void func_8003E5F8(void)
     g_current_controller->arg0 = 0x3E8;
     g_current_controller->args[0] = 0xFFFE0000;
     g_current_controller->args[1] = 0x20000;
-    g_current_controller->records = (struct Pickup *)g_current_controller->actor;
+    g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor;
     controller_clone_alloc(0x15, track_actor_x_window);
     *(int *)field_802C1870 = 0x100;
     field_802C187B = 1;

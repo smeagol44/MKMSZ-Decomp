@@ -11,12 +11,12 @@ void wind_boss_hover(int *vel, int target, int count)
     if (y < target - 0x1200 || y > target + 0x1200) {
         for (i = 0; i < count; i++) {
             y = actor->y;
-            actor->phase = (target - y) << 3;
+            actor->velocity_y = (target - y) << 3;
             controller_wait(1);
         }
     } else {
         for (i = 0; i < count; i++) {
-            actor->phase = *vel;
+            actor->velocity_y = *vel;
             y = actor->y;
             if (*vel < 0 && y < target - 0x1000) {
                 *vel = -*vel;

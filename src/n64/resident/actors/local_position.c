@@ -13,19 +13,19 @@ void actor_apply_local_displacement(byte *base, int dx, int dy)
 
     if (actor->render & 0x10)
         dx = 0u - dx;
-    actor->fieldB0 = 0;
-    actor->fieldAC = 0;
-    actor->fieldAE = -actor->fieldAE;
+    actor->heading_z = 0;
+    actor->heading_x = 0;
+    actor->yaw = -actor->yaw;
     transform_rotation_yxz((short *)(base + 0xAC), &field_800B8CC0);
-    actor->fieldAE = -actor->fieldAE;
+    actor->yaw = -actor->yaw;
     field_800B8CC0.x = field_800B8CC0.y = field_800B8CC0.z = 0;
     transform_install_rotation(&field_800B8CC0);
     transform_install_translation(&field_800B8CC0);
 
     /* In this branch +0xDC supplies a path number, +0xE1 its segment. */
-    if (actor->fieldDC) {
+    if (actor->path_id) {
         Path *table = field_802C0FA8;
-        u32 offset = (u32)actor->fieldDC * sizeof(Path);
+        u32 offset = (u32)actor->path_id * sizeof(Path);
         register u32 step __asm__("$5");
         int scale;
         offset += (u32)table;
@@ -35,7 +35,7 @@ void actor_apply_local_displacement(byte *base, int dx, int dy)
         /* Keep the low product word before the logical right shift. */
         step = (long long)(int)step * scale;
         actor->y += (u32)dy << 8;
-        actor->fieldE0 += step >> 8;
+        actor->path_position += step >> 8;
     } else {
         local[0] = dx;
         local[1] = dy;

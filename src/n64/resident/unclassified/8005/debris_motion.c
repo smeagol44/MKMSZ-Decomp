@@ -18,9 +18,9 @@ void hit_blood_process(void)
     u32 selector;
     int palette, texture;
 
-    if (source && (source->field78 == 0xE ||
-        (source->field78 >= 0x14 && source->field78 <= 0x18) ||
-        source->field78 == 0xF))
+    if (source && (source->kind == 0xE ||
+        (source->kind >= 0x14 && source->kind <= 0x18) ||
+        source->kind == 0xF))
         colors = field_800B1990;
     else
         colors = field_800B194C;
@@ -40,21 +40,21 @@ void hit_blood_process(void)
         g_current_controller->actor->x = g_current_controller->args[6];
         g_current_controller->actor->y = g_current_controller->args[7] + 0x1000;
         g_current_controller->actor->z = g_current_controller->arg0;
-        g_current_controller->actor->field14 = 0u - (u32)g_current_controller->records;
+        g_current_controller->actor->velocity_x = 0u - (u32)g_current_controller->arg1;
         g_current_controller->actor->render = 0x1040;
         if (direction == 0x4000) {
-            g_current_controller->actor->field14 = (u32)g_current_controller->records;
+            g_current_controller->actor->velocity_x = (u32)g_current_controller->arg1;
             g_current_controller->actor->render |= 0x10;
         } else if (direction != 0x8000) {
-            g_current_controller->actor->field14 = direction;
+            g_current_controller->actor->velocity_x = direction;
             g_current_controller->actor->render |= direction < 0 ? 0 : 0x10;
         }
-        g_current_controller->actor->phase = g_current_controller->args[0];
+        g_current_controller->actor->velocity_y = g_current_controller->args[0];
         g_current_controller->floor_y = 0xE000;
         g_current_controller->actor->flags = 2;
         g_current_controller->actor->layer = field_802C0FF0 - 1;
         g_current_controller->actor->palette = palette - 0x80;
-        g_current_controller->actor->fieldD8 = 0x6C;
+        g_current_controller->actor->body_height = 0x6C;
         /* The selector word is a byte offset in the package. */
         selector = *(u32 *)selector;
         g_current_controller->stream = field_80291C10 + selector;

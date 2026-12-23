@@ -25,7 +25,7 @@ void wind_hold_view_near_point(void)
         if (field_8009F71C > 0) {
             if (!(i++ & 0xF) && field_8009F71C >= 25) {
                 r = random_uniform(2);
-                sfx_play_panned(r + 0x6F, 0, sfx_pan_at_world_x((u32)g_current_controller->records >> 8));
+                sfx_play_panned(r + 0x6F, 0, sfx_pan_at_world_x((u32)g_current_controller->arg1 >> 8));
             }
             field_8009F71C--;
         }
@@ -34,7 +34,7 @@ void wind_hold_view_near_point(void)
             view_scale = 750;
         field_80111E08[4] = 1;
         field_80111E08[7] = 1;
-        mid = ((u32)c->records + player_actor->x) >> 1;
+        mid = ((u32)c->arg1 + player_actor->x) >> 1;
         field_80111E08[3] = mid;
         field_80111E08[2] = mid;
         v = c->args[0];

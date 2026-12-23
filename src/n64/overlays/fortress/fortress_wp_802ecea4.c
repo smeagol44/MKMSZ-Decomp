@@ -18,7 +18,7 @@ void fortress_wait_for_guards(void)
         field_802E72C8 = 0;
         g_stage_selector = 9;
         field_800C11F8 = 1;
-        D_801AE4C0 = g_player_controller->field654;
+        D_801AE4C0 = g_player_controller->health;
         stage_reload_with_fade();
     }
 }

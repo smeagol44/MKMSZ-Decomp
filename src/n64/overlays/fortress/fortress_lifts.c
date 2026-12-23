@@ -69,7 +69,7 @@ void fortress_update_lifts(void)
             WINDOW.x_mode = 1;
             field_8009FBE8 = 1;
             WINDOW.min_x = WINDOW.max_x = (u32)LIFT_REGION(i).x << 8;
-            WINDOW.field0 = 0;
+            WINDOW.fade = 0;
             sfx_play_panned(0x1EE, 0x14, 0x3F);
 
             do {
@@ -78,7 +78,7 @@ void fortress_update_lifts(void)
                 LIFT_TRIGGER(i).height -= step;
                 WINDOW.max_y = ((u32)FLOOR_Y(i) << 8) - field_8009A8E4 -
                                  field_80111DF4.bias_y - ((u32)field_80111DF4.height << 7);
-                if ((PLAYER_X <= left || PLAYER_X >= right) && !g_player_controller->field6B2) {
+                if ((PLAYER_X <= left || PLAYER_X >= right) && !g_player_controller->airborne_ticks) {
                     if (ABS(PLAYER_Y - LIFT(i).top) < ABS(PLAYER_Y - LIFT(i).bottom))
                         step = -5;
                     else
@@ -99,7 +99,7 @@ void fortress_update_lifts(void)
                 WINDOW.min_x = 0x80010000;
                 WINDOW.max_x = 0x7FFF0000;
                 WINDOW.max_y = 0x7FFF0000;
-                WINDOW.field0 = 0;
+                WINDOW.fade = 0;
             }
             field_800EEC1C = 0;
             field_800BF2E4 = 0;

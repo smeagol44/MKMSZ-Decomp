@@ -11,7 +11,7 @@ extern void func_80067CD0(int, int), func_80067C34(void), earth_boss_apply_damag
 extern void earth_boss_guard_above(void);
 typedef struct {
     byte pad[0x44];
-    int field44;
+    int frame_index;
 } Record44;
 extern Record44 *field_8010BCA0;
 extern void func_8006A594(void);
@@ -31,7 +31,7 @@ void earth_boss_heavy_hit_still(void)
         gameplay_sfx_wrapper(0x14, 0, sfx_pan_at_fixed_x(field_802C1900->x));
         gameplay_sfx_wrapper(0xAE, 6, sfx_pan_at_fixed_x(field_802C1900->x));
         func_80067CD0(field_802E829C, 0x10);
-        field_8010BCA0->field44 = 0;
+        field_8010BCA0->frame_index = 0;
         func_80067C34();
     }
     RESUME_WITH_TARGET(func_8006A594);

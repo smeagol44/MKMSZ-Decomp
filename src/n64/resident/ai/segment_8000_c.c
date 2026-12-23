@@ -86,7 +86,7 @@ void func_80006464(void)
     if (player_floor_test() == 0x8000) {
         RESUME_WITH_TARGET(func_80006F58);
     }
-    if (((func_800349C0() & 0xFFFF) == 0x8000) && !(g_current_controller->field6BC & 0x20)) {
+    if (((func_800349C0() & 0xFFFF) == 0x8000) && !(g_current_controller->trait_flags & 0x20)) {
         RESUME_WITH_TARGET(func_800065A8);
     }
     player_punch_combo();
@@ -115,7 +115,7 @@ void func_80008CB0(void)
     if (((difficulty != 0) && ((u16) field_802E824A >= 0xBU)) || ((enemy_level_chance(&field_8009A728) & 0xFFFF) != 0x4000)) {
         if ((decision_test_player_approaching() & 0xFFFF) == 0x8000) {
             func_80008EC4();
-        } else if (g_current_controller->field6BC & 0x10) {
+        } else if (g_current_controller->trait_flags & 0x10) {
             temp_v1 = (int) g_current_controller->actor->x >> 8;
             temp_a0 = (int) g_player_controller->actor->x >> 8;
             temp_v0 = temp_v1 - temp_a0;
@@ -158,7 +158,7 @@ void func_80009644(void)
     int temp_a1;
     int temp_v1;
 
-    if ((g_current_controller->actor->field78 == 0x1B) && ((enemy_level_chance(&field_8009A728) & 0xFFFF) == 0x8000)) {
+    if ((g_current_controller->actor->kind == 0x1B) && ((enemy_level_chance(&field_8009A728) & 0xFFFF) == 0x8000)) {
         temp_a1 = g_current_controller->actor->x;
         temp_v1 = g_player_controller->actor->x;
         temp_a0 = temp_a1 - temp_v1;
@@ -180,7 +180,7 @@ void func_80009780(void)
     int temp_a1;
     int temp_v1;
 
-    if ((g_current_controller->actor->field78 == 0x1B) && ((enemy_level_chance(&field_8009A728) & 0xFFFF) == 0x8000)) {
+    if ((g_current_controller->actor->kind == 0x1B) && ((enemy_level_chance(&field_8009A728) & 0xFFFF) == 0x8000)) {
         temp_a1 = g_current_controller->actor->x;
         temp_v1 = g_player_controller->actor->x;
         temp_a0 = temp_a1 - temp_v1;
@@ -219,10 +219,10 @@ void func_8000A454(void)
 void func_8000A964(void)
 {
 
-    if ((u32) (g_current_controller->actor->field78 - 0x15) < 4U) {
+    if ((u32) (g_current_controller->actor->kind - 0x15) < 4U) {
         func_8000C628();
     }
-    if (!(g_current_controller->field6BC & 8)) {
+    if (!(g_current_controller->trait_flags & 8)) {
         func_80007FF4();
     } else {
         RESUME_WITH_TARGET(enemy_block);

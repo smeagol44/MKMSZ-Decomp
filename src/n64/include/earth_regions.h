@@ -11,7 +11,7 @@ typedef struct {
     int initial_x, initial_y, initial_z;
     byte pad18[0x14];
     int x, y, z;
-    u16 field38;
+    u16 flags;
     byte pad3A[0xA];
     int frame;
 } EarthRegion;

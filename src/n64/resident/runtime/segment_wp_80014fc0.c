@@ -16,8 +16,8 @@ void inventory_press_handler(void)
     /* Read the current Start level even though this job came from a prior edge. */
     if (!(*(volatile u16 *)&field_800BF2EE & 0x800) &&
         stage_id != -1 && g_stage_selector > 0 &&
-        (player = g_player_controller) != 0 && player->field654 != 0 &&
-        ((u16)(player->action - 0x302) < 2 || player->action == 0x30F || player->field6B0 != 0))
+        (player = g_player_controller) != 0 && player->health != 0 &&
+        ((u16)(player->action - 0x302) < 2 || player->action == 0x30F || player->rope_attached != 0))
         controller_clone_alloc(0x100, inventory_menu_process);
     controller_exit_current();
 }

@@ -92,8 +92,8 @@ void fortress_run_amulet_boss(void)
     D_802F1778 = 1;
     field_8009FBE8 = 1;
     field_800EEC1C = 1;
-    WINDOW.field4 = 8;
-    WINDOW.field0 = 0;
+    WINDOW.fade_step = 8;
+    WINDOW.fade = 0;
     controller_clone_alloc(0x58, fortress_back_player_to_limit);
 
     /* Preserve the unchecked numeric resource IDs and their release order. */
@@ -120,8 +120,8 @@ void fortress_run_amulet_boss(void)
     BOSS->render |= 0x10;
     BOSS->flags &= ~0x20;
     SELF->actor = BOSS;
-    BOSS->field78 = 0x1D;
-    SELF->field654 = field_800A5F8E[0];
+    BOSS->kind = 0x1D;
+    SELF->health = field_800A5F8E[0];
     controller_clone_alloc(0x15, fortress_push_player_from_boss);
 
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
@@ -133,21 +133,21 @@ void fortress_run_amulet_boss(void)
     if ((func_800343E8() & 0xFFFF) == 0x4000)
         D_8011152C->frame = 0;
     else {
-        BOSS->fieldAE = 0;
+        BOSS->yaw = 0;
         SET_END_FRAME();
     }
     do {
-        if ((short)BOSS->fieldAE == 0x400)
+        if ((short)BOSS->yaw == 0x400)
             frame = encounter_pose_step_forward();
         else
             frame = encounter_pose_step_reverse();
         if ((frame == 10) | (frame == 24))
             PLAY_SOUND(0xBB);
         controller_wait(2);
-    } while (((short)BOSS->fieldAE == 0x400 && before_last(stream, frame)) ||
-             (((short)BOSS->fieldAE == 0) & (frame >= 2)));
-    if ((short)BOSS->fieldAE == 0x400) {
-        BOSS->fieldAE = 0x800;
+    } while (((short)BOSS->yaw == 0x400 && before_last(stream, frame)) ||
+             (((short)BOSS->yaw == 0) & (frame >= 2)));
+    if ((short)BOSS->yaw == 0x400) {
+        BOSS->yaw = 0x800;
         BOSS->render ^= 0x10;
     }
     controller_clone_alloc(0x15, fortress_run_exit_gate);
@@ -190,8 +190,8 @@ void fortress_run_amulet_boss(void)
     }
     /* Approach the selected edge. A hit reverses the step for part
      * of animation 6 before the attack resumes. */
-    player_actor->fieldEC = 25;
-    while ((short)SELF->field654 > 0 && PLAYER->field654 && !field_802F177A &&
+    player_actor->draw_priority = 25;
+    while ((short)SELF->health > 0 && PLAYER->health && !field_802F177A &&
            ((target < 0 && BOSS->x > target) || (target > 0 && BOSS->x < target))) {
         frame = encounter_pose_step_forward();
         if ((frame == 17) | (frame == 37))
@@ -217,12 +217,12 @@ void fortress_run_amulet_boss(void)
             field_8009FBE8 = 1;
             field_800EEC1C = 1;
             WINDOW.min_x = WINDOW.max_x = BOSS->x;
-            WINDOW.field4 = 0x20;
-            WINDOW.field0 = 0;
-            SELF->field654 -= field_800A5F8E[0] / 5 + 1;
-            if ((short)SELF->field654 < 0)
-                SELF->field654 = 0;
-            if ((short)SELF->field654 <= 0)
+            WINDOW.fade_step = 0x20;
+            WINDOW.fade = 0;
+            SELF->health -= field_800A5F8E[0] / 5 + 1;
+            if ((short)SELF->health < 0)
+                SELF->health = 0;
+            if ((short)SELF->health <= 0)
                 break;
             sfx_play_panned(0x1ED, 0, sfx_pan_at_fixed_x(BOSS->x));
             field_802F1330 = 0;
@@ -239,7 +239,7 @@ void fortress_run_amulet_boss(void)
             } while (before_last(stream, frame));
             field_8009FBE8 = 0;
             WINDOW.x_mode = 0;
-            WINDOW.field0 = 0;
+            WINDOW.fade = 0;
             field_800EEC1C = 0;
             D_8011152C->frame = 0;
             func_80067CD0(field_802F1774, 3);
@@ -266,10 +266,10 @@ void fortress_run_amulet_boss(void)
     WINDOW.x_mode = 1;
     field_8009FBE8 = 1;
     WINDOW.min_x = WINDOW.max_x = BOSS->x;
-    WINDOW.field4 = 8;
-    WINDOW.field0 = 0;
-    if (!field_802F177A || !PLAYER->field654) {
-        if (!PLAYER->field654)
+    WINDOW.fade_step = 8;
+    WINDOW.fade = 0;
+    if (!field_802F177A || !PLAYER->health) {
+        if (!PLAYER->health)
             func_80067CD0(field_802F1774, 5);
         else {
             func_80067CD0(field_802F1774, 7);
@@ -281,26 +281,26 @@ void fortress_run_amulet_boss(void)
         if (BOSS->render & 0x10)
             D_8011152C->frame = 0;
         else {
-            BOSS->fieldAE = 0x400;
+            BOSS->yaw = 0x400;
             SET_END_FRAME();
         }
         do {
-            if ((short)BOSS->fieldAE != 0x400)
+            if ((short)BOSS->yaw != 0x400)
                 frame = encounter_pose_step_forward();
             else
                 frame = encounter_pose_step_reverse();
-            if (frame == 10 || (frame == 24 && PLAYER->field654) ||
-                (frame == 28 && !PLAYER->field654))
+            if (frame == 10 || (frame == 24 && PLAYER->health) ||
+                (frame == 28 && !PLAYER->health))
                 PLAY_SOUND(0xBB);
             controller_wait(2);
-        } while (((short)BOSS->fieldAE != 0x400 && before_last(stream, frame)) ||
-                 (((short)BOSS->fieldAE == 0x400) & (frame >= 2)));
-        if ((short)BOSS->fieldAE != 0x400)
-            BOSS->fieldAE = 0x400;
+        } while (((short)BOSS->yaw != 0x400 && before_last(stream, frame)) ||
+                 (((short)BOSS->yaw == 0x400) & (frame >= 2)));
+        if ((short)BOSS->yaw != 0x400)
+            BOSS->yaw = 0x400;
     }
-    if ((short)SELF->field654 <= 0) {
+    if ((short)SELF->health <= 0) {
         field_801AE548 = 0;
-        BOSS->fieldAE = 0;
+        BOSS->yaw = 0;
         sfx_play_panned(0x22E, 0, sfx_pan_at_fixed_x(BOSS->x));
         D_8011152C->frame = 0;
         func_80067CD0(field_802F1774, 8);
@@ -309,7 +309,7 @@ void fortress_run_amulet_boss(void)
         field_800EEC1C = 0;
         BOSS->z = -1;
         WINDOW.x_mode = 0;
-        WINDOW.field0 = 0;
+        WINDOW.fade = 0;
         wess_stop_tag(1);
         wess_play_tagged_event_with_params(0x24A, 1, (int)field_802C1870);
         while (!field_802F177A)
@@ -325,7 +325,7 @@ void fortress_run_amulet_boss(void)
     func_80067CD0(field_802F1774, 1);
     func_80067C34();
     SELF->arg0 = 1;
-    if (!PLAYER->field654)
+    if (!PLAYER->health)
         controller_clone_alloc(0x15, continue_panel_run);
     else
         controller_clone_alloc(0x15, transition_to_mapped_stage);

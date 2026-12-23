@@ -24,12 +24,12 @@ void func_8004F280(void)
         g_current_controller->args[2] = actor->z;
         g_current_controller->args[3] = 15;
         g_current_controller->arg0 = actor_left_fixed(actor);
-        g_current_controller->records = (struct Pickup *)actor_right_fixed(actor);
+        g_current_controller->arg1 = (struct Pickup *)actor_right_fixed(actor);
         g_current_controller->args[0] = actor_top_fixed(actor);
         g_current_controller->args[1] = actor_bottom_fixed(actor);
         controller_clone_alloc(0x15, spawn_contact_burst);
     } else {
-        g_current_controller->stream = (byte *)g_current_controller->actor->field14;
+        g_current_controller->stream = (byte *)g_current_controller->actor->velocity_x;
         g_current_controller->args[6] = actor->x;
         g_current_controller->args[7] = actor->y;
         g_current_controller->arg0 = g_current_controller->actor->z;

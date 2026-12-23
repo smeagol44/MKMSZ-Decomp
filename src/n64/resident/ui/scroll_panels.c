@@ -9,10 +9,10 @@ typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
 /* 0x58-byte draw node returned by draw_peek_node and linked by draw_prepend_node. */
 typedef struct {
     void *next;
-    int field4;
+    int tiles;
     Vertex v[4];
-    short field48, field4A, field4C, field4E;
-    int field50;
+    short kind, texture, palette, combine;
+    int mode;
 } Prim;
 /* Words 0, 10 and 11 are offsets into the entry's data; 6/7, 14/15 and
  * 16/17 are image widths and heights; 19 (and 18) divide the scroll count. */
@@ -42,10 +42,10 @@ extern void draw_prepend_node(int);
     for (j = 0; j < 4; j++) {                                                                 \
         z = field_800BF304;                                                                   \
         p = draw_peek_node();                                                                  \
-        p->field48 = 1;                                                                       \
-        p->field4 = 0;                                                                        \
-        p->field50 = 0x0C084000;                                                              \
-        p->field4E = 2;                                                                       \
+        p->kind = 1;                                                                       \
+        p->tiles = 0;                                                                        \
+        p->mode = 0x0C084000;                                                              \
+        p->combine = 2;                                                                       \
         color[0][1] = color[1][1] = color[2][1] = color[3][1] = 0;                            \
         color[0][2] = color[1][2] = color[2][2] = color[3][2] = 0;                            \
         color[0][0] = color[1][0] = color[2][0] = color[3][0] = 0;                            \

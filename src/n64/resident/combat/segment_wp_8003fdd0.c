@@ -15,7 +15,7 @@ void emit_particles_at_snapshot(void)
         Controller *child = controller_clone_alloc(0x28, run_scattered_particle);
         if (child) {
             child->arg0 = x;
-            child->records = (struct Pickup *)y;
+            child->arg1 = (struct Pickup *)y;
             child->args[0] = z;
         }
         controller_wait(9);

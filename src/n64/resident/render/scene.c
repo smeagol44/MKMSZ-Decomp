@@ -42,9 +42,9 @@ void earth_boss_mirror(void)
     Actor *a = field_802C1900;
     Actor *p = player_actor;
     Controller *c;
-    a->fieldAE ^= 0x800;
+    a->yaw ^= 0x800;
     a->render ^= 0x10;
     c = field_800C11CC;
-    p->fieldEC ^= 0xFFFD;
+    p->draw_priority ^= 0xFFFD;
     c->arg0 = 0u - c->arg0;
 }

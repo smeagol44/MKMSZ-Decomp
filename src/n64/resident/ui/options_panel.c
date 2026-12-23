@@ -102,7 +102,7 @@ void options_menu_run(Controller *self)
         glyph_draw_aligned_text(field_800AEAA8, 0xA0, 0x82, 1, field_800B15B0, 0x3DF, 1);
         glyph_draw_aligned_text(field_800AE9B8, 0xA0, 0xD2, 1, field_800B15B0, 0x3DF, 1);
         self->arg0 = choice;
-        self->records = 0;
+        self->arg1 = 0;
         self->args[0] = 1;
         prev = field_800BF2EE[0];
         controller_wait(1);

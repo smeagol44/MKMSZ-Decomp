@@ -15,7 +15,7 @@ void func_8004EF08(void)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else
         player_set_horizontal_velocity((byte *)actor, -0x39999);
-    g_current_controller->stream = (byte *)g_current_controller->actor->field14;
+    g_current_controller->stream = (byte *)g_current_controller->actor->velocity_x;
     g_current_controller->args[6] = actor->x;
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;

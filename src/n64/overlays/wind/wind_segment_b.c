@@ -19,7 +19,7 @@ void overlay_wind_func_802F4194(void)
     if (g_current_controller == g_player_controller) {
         pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0U, 6U, 5U, 6U);
     }
-    sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     gameplay_sfx_wrapper(0x10, 0, (int) sfx_pan_from_view());
     func_800556A4();
     damage = 0xE;
@@ -42,7 +42,7 @@ void overlay_wind_func_802F432C(void)
         pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0U, 6U, 5U, 6U);
     }
     gameplay_sfx_wrapper(0x10, 0, (int) sfx_pan_from_view());
-    sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xA, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_800556A4();
     controller_apply_damage(g_current_controller, &damage);
     g_current_controller->args[4] = 0;

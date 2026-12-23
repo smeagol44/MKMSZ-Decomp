@@ -13,10 +13,10 @@ void enemy_select_band(void)
     int y;
 
     g_current_controller->saved_entry = enemy_select_band;
-    if (g_player_controller->field6BC & 0x1000) enemy_idle_random();
-    if (!g_player_controller->field654) enemy_idle_random();
-    if ((g_current_controller->field6BC & 0x400) &&
-        g_current_controller->field6D2 != g_player_controller->field6D2) {
+    if (g_player_controller->trait_flags & 0x1000) enemy_idle_random();
+    if (!g_player_controller->health) enemy_idle_random();
+    if ((g_current_controller->trait_flags & 0x400) &&
+        g_current_controller->floor_index != g_player_controller->floor_index) {
         enemy_idle_random();
     }
     y = g_current_controller->actor->y;

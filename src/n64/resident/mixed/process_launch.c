@@ -20,7 +20,7 @@ void func_800334F4(void)
 {
     controller_wait((u16)g_current_controller->arg0);
     wess_stop_tag(1);
-    wess_play_tagged_event_with_params((int)g_current_controller->records, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params((int)g_current_controller->arg1, 1, (int)field_802C1870);
     controller_exit_current();
 }
 
@@ -58,7 +58,7 @@ void hit_blood_start(void)
     Controller *c;
     if (field_800A1610 >= 5) controller_exit_current();
     c = g_current_controller;
-    c->records = (struct Pickup *)0x50000;
+    c->arg1 = (struct Pickup *)0x50000;
     c->args[0] = -0x1000;
     hit_blood_process();
 }

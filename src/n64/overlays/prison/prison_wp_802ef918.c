@@ -14,15 +14,15 @@ void prison_player_leave_stage(void)
     g_current_controller->args[7] = 5;
     actor_run_airborne_motion(player_actor, 0x3C28F, -0xD28F5, 0x7851, 2, 0x1A);
     func_8003BA64();
-    player_actor->field4C = -0x100;
+    player_actor->roll = -0x100;
     player_actor->flags &= ~0x10;
     g_player_controller->action = 0x30E;
     off = *(int *)(field_80291C10 + 0xAC);
-    g_player_controller->field6A6 = 2;
+    g_player_controller->animation_period = 2;
     g_player_controller->timer = 1;
     g_player_controller->stream = field_80291C10 + off;
     player_set_horizontal_velocity((byte *)player_actor, 0x90000);
-    player_actor->phase = -0x3D090;
+    player_actor->velocity_y = -0x3D090;
     while (player_actor->x < 0xA4D800) {
         animation_rate_advance();
         controller_wait(2);

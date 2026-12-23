@@ -25,7 +25,7 @@ void scene_load_auxiliary_model(void)
     actor_list_insert(field_802C0DA0, &active_actors);
     field_802C0DA0->render = 0x80;
     field_802C0DA0->flags = 0x40;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = field_802ECD70;
     ((ActorScale *)field_802C0DA0)->sx = 0x70;
@@ -38,6 +38,6 @@ void scene_load_auxiliary_model(void)
     else
         field_802C0DA0->z = 0x37226;
     field_8009A630 = saved;
-    field_802C0DA0->fieldAE = 0x400;
+    field_802C0DA0->yaw = 0x400;
     field_802C1900 = field_802C0DA0;
 }

@@ -6,7 +6,7 @@ extern void func_80025E48(void);
 
 #define LOOKUP() controller_find_masked(index + 0x180, 0xFFFF)
 #define X (actor->x >> 8)
-#define LAST_X (actor->field38 >> 8)
+#define LAST_X (actor->previous_x >> 8)
 #define NEAR (X - rope_x >= 0 ? X - rope_x < 32 : rope_x - X < 32)
 
 /* Called from the player contact scan with r == &field_80111FF0[index].
@@ -24,14 +24,14 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     register int incoming __asm__("$16");
     Controller *rope;
 
-    if (!r->h)
+    if (!r->active)
         goto missed;
     position[0] = X;
     position[1] = actor->y >> 8;
     position[2] = 0;
     if (position[1] < r->y + r->points[0].dy ||
         position[1] > r->y + r->points[r->count - 1].dy + 96)
-        return c->field6B0 != 0;
+        return c->rope_attached != 0;
 
     /* 80024CA8 also carries index in s0. In the first 96 units no
      * point may qualify, leaving that *rope* index as previous. A scan
@@ -44,7 +44,7 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
             break;
         previous = i;
     }
-    if (c->field6B0) {
+    if (c->rope_attached) {
         register int dx __asm__("$3");
         dx = r->points[i].dx;
         dx -= r->points[previous].dx;
@@ -64,7 +64,7 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     }
     if (c->action >= 0x200 && c->action < 0x300 && c->action != 0x202)
         return 0;
-    if (c->action != 0x30A && (r->f14 & 0x8000))
+    if (c->action != 0x30A && (r->flags & 0x8000))
         return 0;
 
     {
@@ -85,8 +85,8 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     axis[0] = 0;
     axis[1] = 0x1000;
     axis[2] = 0;
-    v[0] = (int)((u32)actor->x - actor->field38) >> 8;
-    v[1] = (int)((u32)actor->y - actor->field3C) >> 8;
+    v[0] = (int)((u32)actor->x - actor->previous_x) >> 8;
+    v[1] = (int)((u32)actor->y - actor->previous_y) >> 8;
     v[2] = 0;
     motion[0] = v[0];
     motion[1] = v[1];
@@ -103,52 +103,52 @@ int actor_check_rope_contact(MovingRecord *r, Actor *actor, int index, Controlle
     else {
         register int product __asm__("$2");
         offset = (actor->y >> 8) - D_80111530[index].y;
-        product = (u32)offset * LOOKUP()->field670;
+        product = (u32)offset * LOOKUP()->rope_direction_x;
         rope_x = (product >> 17) + D_80111530[index].x;
     }
 
     if ((int)(0U - unit[0]) <= 0 &&
-        ((LAST_X <= rope_x && X >= rope_x && !(r->f14 & 0x8000)) || NEAR)) {
+        ((LAST_X <= rope_x && X >= rope_x && !(r->flags & 0x8000)) || NEAR)) {
         rope = LOOKUP();
-        if (rope->field644)
-            rope->field644->field644 = 0;
+        if (rope->rope_partner)
+            rope->rope_partner->rope_partner = 0;
         rope->field69C = 0;
         c->field69C = 0;
-        c->field644 = rope;
-        rope->field644 = c;
+        c->rope_partner = rope;
+        rope->rope_partner = c;
     } else if (unit[0] <= 0 &&
-        ((LAST_X >= rope_x && X <= rope_x && !(r->f14 & 0x8000)) || NEAR)) {
+        ((LAST_X >= rope_x && X <= rope_x && !(r->flags & 0x8000)) || NEAR)) {
         rope = LOOKUP();
-        if (rope->field644)
-            rope->field644->field644 = 0;
-        c->field644 = rope;
-        rope->field644 = c;
+        if (rope->rope_partner)
+            rope->rope_partner->rope_partner = 0;
+        c->rope_partner = rope;
+        rope->rope_partner = c;
         rope->field69C = 0;
         c->field69C = 0;
     } else {
         goto missed;
     }
-    rope->field65C = (int)actor->field14 >> 4;
-    rope->field660 = rope_x;
+    rope->rope_sway = (int)actor->velocity_x >> 4;
+    rope->rope_grip_x = rope_x;
     bounds = actor->bounds;
     height = (actor->y >> 8) - 24;
     height -= bounds->size.pair.height;
-    rope->field664 = height;
+    rope->rope_grip_y = height;
     height -= (field_80111FF0[index].y + field_80111FF0[index].points[0].dy);
     height += 24;
     /* Reuse previous for Y relative to the first point. Splitting
      * the two lifetimes changes the register chosen for rope_x. */
     previous = height + bounds->size.pair.height;
-    rope->field668 = previous;
-    rope->field66C = previous;
-    rope->field670 = 0;
-    rope->field674 = 0x1000;
-    actor->x = actor->field38 = (u32)rope_x << 8;
-    actor->step = 0;
-    actor->field14 = 0;
-    actor->phase = 0;
-    actor->fieldEC = 0;
-    c->field6B0 = 1;
+    rope->rope_distance = previous;
+    rope->previous_rope_distance = previous;
+    rope->rope_direction_x = 0;
+    rope->rope_direction_y = 0x1000;
+    actor->x = actor->previous_x = (u32)rope_x << 8;
+    actor->acceleration_y = 0;
+    actor->velocity_x = 0;
+    actor->velocity_y = 0;
+    actor->draw_priority = 0;
+    c->rope_attached = 1;
     c->floor_y = actor->y;
     install_action(c, func_80025E48);
     return 1;

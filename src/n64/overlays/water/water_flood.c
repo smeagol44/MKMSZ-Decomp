@@ -59,7 +59,7 @@ extern ParticleEmitter field_802F2B3C;
 #define LEFT (GATE.x - (GATE.width >> 1))
 #define BURST(left, right, base, count, stream) { \
     SELF->arg0 = (left) << 8; \
-    SELF->records = (struct Pickup *)((right) << 8); \
+    SELF->arg1 = (struct Pickup *)((right) << 8); \
     SELF->args[0] = ((base) + 48) << 8; \
     SELF->args[1] = ((base) + 60) << 8; \
     SELF->args[2] = 0; \
@@ -165,7 +165,7 @@ void water_run_flood(void)
     for (i = 0; i < 90; i++) {
         SELF->args[2] = 32;
         SELF->arg0 = (scene_objects[840].x - random_uniform(56)) << 8;
-        SELF->records = (struct Pickup *)((scene_objects[840].y - random_spread(150)) << 8);
+        SELF->arg1 = (struct Pickup *)((scene_objects[840].y - random_spread(150)) << 8);
         SELF->args[0] = 0;
         SELF->args[1] = 9;
         if (random_permille(750) == 0x8000) {
@@ -256,8 +256,8 @@ void water_run_flood(void)
             sprite.texture = step + 885;
             sprite.palette = palette - 128;
             sprite.flags = 0;
-            sprite.field3A = 0;
-            sprite.field40 = 0;
+            sprite.actor_flags = 0;
+            sprite.crop_width = 0;
             sprite.combine = 0;
             sprite.alpha = 192;
             ALL_FOUR(sprite.color, 0, 255);
@@ -291,11 +291,11 @@ void water_run_flood(void)
     BURST(scene_blocks[56].x - 128, scene_blocks[56].x - 124, scene_blocks[56].y, 7, 20)
     controller_wait(2);
     BURST(scene_blocks[56].x - 128, scene_blocks[56].x - 124, scene_blocks[56].y, 3, 21)
-    while (!g_player_controller->field6B0)
+    while (!g_player_controller->rope_attached)
         controller_wait(2);
     controller_wait(12);
     g_stage_selector = 4;
-    field_801AE4C0 = g_player_controller->field654;
+    field_801AE4C0 = g_player_controller->health;
     field_800C11F8 = 1;
     controller_clone_alloc(0x15, pickup_presentation_spawn);
     sfx_stop_descriptor(234);

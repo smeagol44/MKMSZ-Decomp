@@ -14,7 +14,7 @@ void wait_for_pickup_handoff(void)
 {
     do {
         controller_wait(1);
-    } while (g_player_controller->action != 0x303 || g_player_controller->field6B2);
+    } while (g_player_controller->action != 0x303 || g_player_controller->airborne_ticks);
     field_800EEC1C = 1;
     g_player_controller->request = 0;
     func_80034658();
@@ -42,28 +42,28 @@ void func_80053520(void)
 {
     Actor *actor = g_current_controller->actor;
     u16 flags;
-    if (actor->field78 == 4) {
+    if (actor->kind == 4) {
         field_802ECCC8 = 0;
         field_800C11B4 = 0;
     }
-    g_current_controller->field6CC++;
-    actor->step = 0;
-    if (g_current_controller->field6BE & 8) field_800C1F68 = 1;
-    g_current_controller->field6BE |= 4;
-    flags = g_player_controller->field6BC;
+    g_current_controller->combo_hits++;
+    actor->acceleration_y = 0;
+    if (g_current_controller->control_flags & 8) field_800C1F68 = 1;
+    g_current_controller->control_flags |= 4;
+    flags = g_player_controller->trait_flags;
     if (flags & PLAYER_EYE) {
         Actor *player = g_player_controller->actor;
-        g_player_controller->field6BC = flags & ~PLAYER_EYE;
+        g_player_controller->trait_flags = flags & ~PLAYER_EYE;
         player->render &= ~0x4000;
         g_player_controller->actor->flags &= ~0x2000;
-        g_player_controller->actor->fieldFC = 128;
-        g_player_controller->actor->fieldFE = 128;
+        g_player_controller->actor->red_scale = 128;
+        g_player_controller->actor->green_scale = 128;
         field_800A5FA0 &= ~ITEM_USE_EYE;
-        g_player_controller->actor->field100 = 128;
+        g_player_controller->actor->blue_scale = 128;
     }
     actor_remove_attachments();
     actor->flags = (actor->flags & ~0x1A4) | 0x18;
-    g_current_controller->field6C2 = 0;
+    g_current_controller->strike_index = 0;
     g_current_controller->field6C8 = 0;
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
@@ -76,10 +76,10 @@ void prison_bridge_boss_apply_damage(int amount)
     int delta = (int)((u32)amount * (6 - difficulty)) >> 2;
     u16 remaining;
     if (delta <= 0) delta = 1;
-    remaining = field_800C11DC->field654 - delta;
-    field_800C11DC->field654 = remaining;
+    remaining = field_800C11DC->health - delta;
+    field_800C11DC->health = remaining;
     if ((short)remaining <= 0) {
-        field_800C11DC->field654 = 0;
+        field_800C11DC->health = 0;
         if (g_current_controller != field_800C11DC) {
             install_action(field_800C11DC, prison_bridge_boss_defeated);
             return;
@@ -103,15 +103,15 @@ void expire_eye(void)
     Actor *player, *other, *last;
     controller_wait(1200);
     player = g_player_controller->actor;
-    g_player_controller->field6BC &= ~PLAYER_EYE;
+    g_player_controller->trait_flags &= ~PLAYER_EYE;
     player->render &= ~0x4000;
     other = g_player_controller->actor;
     other->flags &= ~0x2000;
-    g_player_controller->actor->fieldFC = 128;
-    g_player_controller->actor->fieldFE = 128;
+    g_player_controller->actor->red_scale = 128;
+    g_player_controller->actor->green_scale = 128;
     last = g_player_controller->actor;
     field_800A5FA0 &= ~ITEM_USE_EYE;
-    last->field100 = 128;
+    last->blue_scale = 128;
     controller_exit_current();
 }
 
@@ -119,8 +119,8 @@ void expire_formula_on_zero_health(void)
 {
     do {
         controller_wait(1);
-    } while (g_player_controller->field654);
-    g_player_controller->field6BC &= ~PLAYER_FORMULA;
+    } while (g_player_controller->health);
+    g_player_controller->trait_flags &= ~PLAYER_FORMULA;
     field_800A5FA0 &= ~ITEM_USE_FORMULA;
     controller_exit_current();
 }
@@ -129,6 +129,6 @@ void expire_shield(void)
 {
     controller_wait(1800);
     field_800A5FA0 &= ~ITEM_USE_SHIELD;
-    g_player_controller->field6BC &= ~PLAYER_SHIELD;
+    g_player_controller->trait_flags &= ~PLAYER_SHIELD;
     controller_exit_current();
 }

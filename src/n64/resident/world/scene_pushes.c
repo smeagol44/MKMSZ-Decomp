@@ -71,7 +71,7 @@ void func_8006A594(void)
         g_current_controller->action = action;
         func_80067CD0(field_802E829C, 3);
         field_8010BCA0->frame = 0;
-        if ((short)field_800A5F54[field_802C1900->field78] >> 1 < (short)field_800C11CC->field654)
+        if ((short)field_800A5F54[field_802C1900->kind] >> 1 < (short)field_800C11CC->health)
             field_802C184C = 0;
         if (!encounter_play_turn()) earth_boss_mirror();
         RESUME_WITH_TARGET(func_8006A594);
@@ -97,13 +97,13 @@ void earth_boss_push_player_out(void)
     u16 action;
     while (field_8009A8D8) {
         dx = field_802C1900->x - player_actor->x;
-        if (field_800C11CC->action == 0x700 && g_player_controller->field6B2 && ABS(dx) < 30000) {
+        if (field_800C11CC->action == 0x700 && g_player_controller->airborne_ticks && ABS(dx) < 30000) {
             if (actor_bottom_fixed(player_actor) >> 8 >= SCENE_FLOOR()) {
                 if (dx > 0)
                     player_actor->x -= 30000 - dx;
                 else
                     player_actor->x += 30000 + dx;
-                player_actor->field14 = 0;
+                player_actor->velocity_x = 0;
             }
         } else if (ABS(dx) < 24000) {
             action = g_player_controller->action;
@@ -113,7 +113,7 @@ void earth_boss_push_player_out(void)
                     player_actor->x -= 24000 - dx;
                 else
                     player_actor->x += 24000 + dx;
-                player_actor->field14 = 0;
+                player_actor->velocity_x = 0;
             }
         }
         controller_wait(2);

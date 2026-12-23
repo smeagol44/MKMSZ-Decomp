@@ -6,7 +6,7 @@ int func_8004A6E8(void)
     Controller *c;
     for (i = 0; i < 4; i++) {
         c = controller_find_masked(i + 2, 0xFFFF);
-        if (c && (c->field6BC & 0x200)) return 0x8000;
+        if (c && (c->trait_flags & 0x200)) return 0x8000;
     }
     return 0x4000;
 }

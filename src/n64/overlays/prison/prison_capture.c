@@ -24,7 +24,7 @@ void prison_stage_capture(void)
     Actor *hero;
 
     while (player_actor->x <= 0x3A42FF ||
-           (player = g_player_controller)->field6B2 ||
+           (player = g_player_controller)->airborne_ticks ||
            (player->action != 0x303 && player->action != 0x305 &&
             waiting_for_action(player))) {
         if (player_actor->x > 0x3A42FF)
@@ -42,13 +42,13 @@ void prison_stage_capture(void)
     if (player_actor->render & 0x10) {
         index = ((u32 *)field_80291C10)[3];
         g_player_controller->stream = field_80291C10 + index;
-        g_player_controller->field6A6 = 1;
+        g_player_controller->animation_period = 1;
         g_player_controller->timer = 1;
         controller_wait(8);
     }
     g_player_controller->action = 0x30E;
     g_player_controller->stream = field_80291C10 + ((u32 *)field_80291C10)[43];
-    g_player_controller->field6A6 = 2;
+    g_player_controller->animation_period = 2;
     g_player_controller->timer = 1;
     player_set_horizontal_velocity((byte *)player_actor, 0x90000);
     self = g_current_controller;
@@ -63,21 +63,21 @@ void prison_stage_capture(void)
     g_current_controller->args[6] = player_actor->x;
     g_current_controller->args[7] = player_actor->y;
     g_current_controller->arg0 = player_actor->z;
-    sfx_play_kind_sound(0x10, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->field78);
+    sfx_play_kind_sound(0x10, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->kind);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_at_fixed_x(player_actor->x), g_player_controller->actor->kind);
     child = controller_clone_alloc(0x15, hit_blood_start);
     hero = player_actor;
     base = field_80291C10;
     TARGET_AT(Actor *, child, 0x6E0) = hero;
     index = ((u32 *)base)[30];
     g_player_controller->stream = base + index;
-    g_player_controller->field6A6 = 2;
+    g_player_controller->animation_period = 2;
     g_player_controller->timer = 1;
     while (*(u32 *)g_player_controller->stream)
         controller_wait(2);
     gameplay_sfx_wrapper(0x122, 0, 0x40);
     g_player_controller->stream += 4;
-    g_player_controller->field6A6 = 1;
+    g_player_controller->animation_period = 1;
     g_player_controller->timer = 1;
     __asm__ __volatile__("" ::: "memory");
     field_80111E0C = 0x40;

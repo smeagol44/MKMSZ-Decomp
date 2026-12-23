@@ -21,7 +21,7 @@ void earth_player_crush_debris(void)
     SELF->args[3] = 25;
     SELF->args[2] = player_actor->z;
     SELF->arg0 = actor_left_fixed(player_actor) - 0x5000;
-    SELF->records = (struct Pickup *)((u32)actor_right_fixed(player_actor) + 0x5000);
+    SELF->arg1 = (struct Pickup *)((u32)actor_right_fixed(player_actor) + 0x5000);
     /* The platform action receives a floor height in +700. */
     SELF->args[0] = SELF->args[1] + 0xB900;
     SELF->args[1] += 0xE100;
@@ -31,7 +31,7 @@ void earth_player_crush_debris(void)
     /* Keep this before the first player-state change after the clone. */
     TARGET_AT(Actor *, child, 0x6E0) = player;
     self->action = 0x502;
-    self->field654 = 0;
+    self->health = 0;
     self->field69C = 0xDEADBEEF;
     actor_set_input_map(self->actor, (int)field_8009F988);
     actor_clear_motion(SELF->actor);

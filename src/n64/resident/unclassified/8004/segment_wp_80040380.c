@@ -10,9 +10,9 @@ void enemy_teleport_beside_player(void)
     int i;
     a = g_current_controller->actor;
     action_begin(a);
-    g_current_controller->actor->field14 = 0;
-    g_current_controller->actor->phase = 0xFFF80000;
-    g_current_controller->actor->step = 0xFFFF0000;
+    g_current_controller->actor->velocity_x = 0;
+    g_current_controller->actor->velocity_y = 0xFFF80000;
+    g_current_controller->actor->acceleration_y = 0xFFFF0000;
     g_current_controller->field694 = a->y;
     gameplay_sfx_wrapper(0x152, 0, sfx_pan_from_view());
     if (!func_800400E4())

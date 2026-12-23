@@ -102,7 +102,7 @@ void camera_track_opponent(void)
         limits[0] = center;
         field_80111E14 = center;
         controller_wait(1);
-    } while (other->field654);
+    } while (other->health);
     view_scale = low;
     field_8009FBE8 = 0;
     limits[2] = 0;

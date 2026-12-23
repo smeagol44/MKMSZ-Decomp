@@ -2,10 +2,10 @@
 typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
 typedef struct {
     void *next;
-    int field4;
+    int tiles;
     Vertex v[4];
-    short field48, field4A, field4C, field4E;
-    int field50;
+    short kind, texture, palette, combine;
+    int mode;
 } Prim;
 extern Prim *draw_peek_node(void);
 extern void draw_submit_by_texture(int);
@@ -30,10 +30,10 @@ void menu_draw_level_bar(int x, int y, int w, int h)
     int x1, y1;
     z = field_800BF304;
     p = draw_peek_node();
-    p->field48 = 1;
-    p->field4E = 2;
-    p->field4 = 0;
-    p->field50 = 0x484340;
+    p->kind = 1;
+    p->combine = 2;
+    p->tiles = 0;
+    p->mode = 0x484340;
     color[0][0] = color[1][0] = color[2][0] = color[3][0] = 0xFF;
     color[0][1] = color[1][1] = color[2][1] = color[3][1] = 0xF0;
     color[0][2] = color[1][2] = color[2][2] = color[3][2] = 0;

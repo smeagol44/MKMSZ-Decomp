@@ -37,7 +37,7 @@ int func_80059D6C(void)
 
     for (; i < 4; i++) {
         target = controller_find_masked(i + 2, 0xFFFF);
-        if (!target || target->action == 0x502 || !target->field654)
+        if (!target || target->action == 0x502 || !target->health)
             continue;
         enemy_top = actor_top_fixed(target->actor);
         bounds.edge.bottom = actor_bottom_fixed(target->actor);
@@ -51,14 +51,14 @@ int func_80059D6C(void)
         /* Retain the successful bounds through the four inclusive tests. */
         __asm__("" : : "r"(enemy_top), "r"(enemy_left));
         __asm__ __volatile__("" : : "r"(bounds.edge.bottom));
-        kind = target->actor->field78;
+        kind = target->actor->kind;
         if ((kind != 12) & (kind != 29)) {
-            g_player_controller->field63C = target->actor;
-            g_player_controller->field640 = target;
-            actor_set_input_map(g_current_controller->field63C, (int)field_8009F988);
+            g_player_controller->opponent_actor = target->actor;
+            g_player_controller->opponent = target;
+            actor_set_input_map(g_current_controller->opponent_actor, (int)field_8009F988);
             actor_install_reaction((int)func_800557E0, target);
         }
-        if (target->actor->field78 == 12) {
+        if (target->actor->kind == 12) {
             gameplay_sfx_wrapper(0x145, 0, sfx_pan_from_view());
             child = controller_clone_alloc(0x28, emit_particles_at_snapshot);
             owner = g_current_controller;

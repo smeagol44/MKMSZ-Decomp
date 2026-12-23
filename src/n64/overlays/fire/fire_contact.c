@@ -15,8 +15,8 @@ extern Trigger *scene_trigger;
 #define ACTOR_BOX(a) { \
     box_left = (a)->x - 0x1800; \
     box_right = (a)->x + 0x1800; \
-    box_top = actor_top_fixed(a) - (a)->fieldD8 * 512; \
-    box_bottom = actor_bottom_fixed(a) - (a)->fieldD8 * 512; \
+    box_top = actor_top_fixed(a) - (a)->body_height * 512; \
+    box_bottom = actor_bottom_fixed(a) - (a)->body_height * 512; \
     box_left >>= 8; \
     box_right >>= 8; \
     box_top >>= 8; \
@@ -42,7 +42,7 @@ extern Trigger *scene_trigger;
 }
 
 #define TOUCHING(c) (box_right >= zone_left && box_left <= zone_right && \
-                     box_bottom >= zone_top && box_top <= zone_bottom && (c)->field654)
+                     box_bottom >= zone_top && box_top <= zone_bottom && (c)->health)
 #define BURST(n) effect_burst_pair_in_box((box_left + 16) * 256, (box_right - 16) * 256, \
                                (box_top + 16) * 256, (box_bottom - 16) * 256, n)
 #define PLAYER_BURST(n) { \
@@ -50,7 +50,7 @@ extern Trigger *scene_trigger;
     sfx_play_panned(0x146 + random_uniform(3), 0, 64); \
 }
 #define PLAYER_EXIT() { \
-    install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action); \
+    install_action(g_player_controller, g_player_controller->airborne_ticks ? reaction_knockdown : pickup_action); \
     controller_wait(1000); \
 }
 #define PLAYER_JET(i) { \

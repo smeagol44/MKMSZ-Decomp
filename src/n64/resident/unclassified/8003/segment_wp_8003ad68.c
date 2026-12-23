@@ -5,7 +5,7 @@ void func_8003AD68(void)
 {
     Controller *c = g_current_controller;
     Controller *t = (Controller *)c->arg0;
-    int lo = (int)c->records;
+    int lo = (int)c->arg1;
     int hi = c->args[0];
     int step = c->args[1];
     int *flag = (int *)c->args[2];

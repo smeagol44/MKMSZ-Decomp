@@ -8,7 +8,7 @@ extern u16 field_8009A864[];
 extern u16 field_8009A878[];
 void enemy_react_by_repetition(u16 value, Process *entries)
 {
-    int level = difficulty + g_current_controller->field6D0;
+    int level = difficulty + g_current_controller->difficulty_bias;
     if (level >= 10) level = 9;
     if (level < 0) level = 0;
     enemy_count_repeated_action(value);

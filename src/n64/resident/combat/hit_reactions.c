@@ -29,7 +29,7 @@ void reaction_hazard_hit(void)
         func_800579D4();
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
-    if (g_current_controller->field6B2) {
+    if (g_current_controller->airborne_ticks) {
         if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else
@@ -39,11 +39,11 @@ void reaction_hazard_hit(void)
         fighter_land_hard();
         return;
     }
-    if ((int)g_current_controller->actor->fieldE8 < 0) {
+    if ((int)g_current_controller->actor->held_floor < 0) {
         player_set_horizontal_velocity((byte *)actor, 0);
         g_current_controller->actor->y += 0x800;
-        g_current_controller->actor->field3C += 0x800;
-        g_current_controller->actor->fieldE8 = 0;
+        g_current_controller->actor->previous_y += 0x800;
+        g_current_controller->actor->held_floor = 0;
         actor_install_reaction((int)func_80025230, g_player_controller);
         return;
     }
@@ -73,7 +73,7 @@ void func_8004EB70(void)
         func_800579D4();
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
-    if (g_current_controller->field6B2) {
+    if (g_current_controller->airborne_ticks) {
         if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else
@@ -83,11 +83,11 @@ void func_8004EB70(void)
         fighter_land_hard();
         return;
     }
-    if ((int)g_current_controller->actor->fieldE8 < 0) {
+    if ((int)g_current_controller->actor->held_floor < 0) {
         player_set_horizontal_velocity((byte *)actor, 0);
         g_current_controller->actor->y += 0x800;
-        g_current_controller->actor->field3C += 0x800;
-        g_current_controller->actor->fieldE8 = 0;
+        g_current_controller->actor->previous_y += 0x800;
+        g_current_controller->actor->held_floor = 0;
         actor_install_reaction((int)func_80025230, g_player_controller);
         return;
     }
@@ -114,7 +114,7 @@ void func_8004F034(void)
     g_current_controller->args[3] = 8;
     g_current_controller->args[2] = player_actor->z;
     g_current_controller->arg0 = actor_left_fixed(player_actor);
-    g_current_controller->records = (struct Pickup *)actor_right_fixed(player_actor);
+    g_current_controller->arg1 = (struct Pickup *)actor_right_fixed(player_actor);
     quarter >>= 2;
     g_current_controller->args[0] = actor_top_fixed(player_actor) + quarter;
     g_current_controller->args[1] = actor_bottom_fixed(player_actor) - quarter;
@@ -122,14 +122,14 @@ void func_8004F034(void)
     animation_select_stream(0, 0x1E);
     g_current_controller->stream += 12;
     animation_rate_init(1);
-    if (g_current_controller->field6B2) {
+    if (g_current_controller->airborne_ticks) {
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, 0x875C2, 0x8EE1, 13, -1);
     } else {
         animation_play_phase(2);
     }
     player_set_horizontal_velocity((byte *)actor, 0);
-    if (!g_player_controller->field654) {
+    if (!g_player_controller->health) {
         fighter_play_landing_sound();
         animation_select_second_phase(30);
         animation_play_phase(1);

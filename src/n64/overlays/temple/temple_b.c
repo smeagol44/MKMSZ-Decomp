@@ -97,16 +97,16 @@ typedef struct {
     int field0;
     Face *field4;
     byte pad8[0x24];
-    int field2C, field30;
+    int x, y;
     byte pad34[0x14];
 } Block;
 typedef struct {
-    int x, y, field8, width, height;
+    int x, y, z, width, height;
     byte pad14[0x28];
 } WallBox;
 typedef struct {
     byte pad[0x14];
-    int field14;
+    int flags;
     byte pad18[0xA0];
 } Record;
 typedef struct {
@@ -131,11 +131,11 @@ extern void temple_launch_five_effects(int);
 
 #define ABS(v) ((v) < 0 ? -(v) : (v))
 #define DIST(a, b) ((a) - (b) < 0 ? (b) - (a) : (a) - (b))
-/* The actor's box overlaps the record's column (x field2C +-100, y range of
+/* The actor's box overlaps the record's column (x x +-100, y range of
  * the trigger box). */
 #define OVERLAPS(a)                                                                           \
-    ((REC.field2C - 100) << 8 <= actor_right_fixed(a) &&                                      \
-     (REC.field2C + 100) << 8 >= actor_left_fixed(a) &&                                       \
+    ((REC.x - 100) << 8 <= actor_right_fixed(a) &&                                      \
+     (REC.x + 100) << 8 >= actor_left_fixed(a) &&                                       \
      TRIG.y << 8 >= actor_top_fixed(a) - 0xD800 &&                                            \
      (TRIG.y - TRIG.height) << 8 <= actor_bottom_fixed(a) - 0xD800)
 /* Restart a controller at reaction_hazard_hit with the trigger x as argument. */
@@ -181,8 +181,8 @@ void temple_run_crushing_column(void)
     else if (id == 0x13A)
         k = 0x19;
     delay = (u32)g_current_controller->actor;
-    ty = REC.field30;
-    TRIG.y = REC.field30 = ty - depth;
+    ty = REC.y;
+    TRIG.y = REC.y = ty - depth;
     field_800C2458[k] = 1;
     top = ty;
     controller_wait(((u16 *)&g_current_controller->stream)[1]);
@@ -194,10 +194,10 @@ void temple_run_crushing_column(void)
                 int py = player_actor->y >> 8, dy;
                 if (top - py >= 0) dy = top - py; else dy = py - top;
                 if (dy < 4) {
-                    if (REC.field2C > (player_actor->x >> 8))
-                        d = ABS(REC.field2C - (actor_right_fixed(player_actor) >> 8));
+                    if (REC.x > (player_actor->x >> 8))
+                        d = ABS(REC.x - (actor_right_fixed(player_actor) >> 8));
                     else
-                        d = ABS((actor_left_fixed(player_actor) >> 8) - REC.field2C);
+                        d = ABS((actor_left_fixed(player_actor) >> 8) - REC.x);
                 }
             }
         } while (d > 100);
@@ -206,10 +206,10 @@ void temple_run_crushing_column(void)
         grabbed = 0;
         step = 0x10;
         do {
-            REC.field30 += step;
+            REC.y += step;
             TRIG.y += step;
-            if (top < REC.field30) {
-                REC.field30 = top;
+            if (top < REC.y) {
+                REC.y = top;
                 TRIG.y = ty;
             }
             for (n = 0; n < 4; n++) {
@@ -219,9 +219,9 @@ void temple_run_crushing_column(void)
                 if (c->action == 0x504 || c->action == 0x502) continue;
                 if (c->field69C) {
                     c->field69C &= 0x7FFF;
-                    field_80111FF0[c->field69C].field14 &= ~0x4000;
+                    field_80111FF0[c->field69C].flags &= ~0x4000;
                 }
-                if (REC.field2C - 100 < (c->actor->x >> 8) && (c->actor->x >> 8) < REC.field2C + 100) {
+                if (REC.x - 100 < (c->actor->x >> 8) && (c->actor->x >> 8) < REC.x + 100) {
                     ARG(5) = 9;
                     ARG(4) = c->actor->z;
                     ARG(0) = actor_left_fixed(c->actor);
@@ -230,7 +230,7 @@ void temple_run_crushing_column(void)
                     ARG(3) = actor_bottom_fixed(c->actor);
                     controller_clone_alloc(0x15, spawn_contact_burst)->actor = c->actor;
                     gameplay_sfx_wrapper(0x1A, 0, sfx_pan_at_fixed_x(c->actor->x));
-                    field_801AE724[c->actor->fieldF8].count--;
+                    field_801AE724[c->actor->spawn_slot].count--;
                     actor_list_remove(c->actor, &active_actors);
                     controller_remove(c);
                 } else if (!((mask >> n) & 1)) {
@@ -240,10 +240,10 @@ void temple_run_crushing_column(void)
                 }
             }
             if (g_player_controller && g_player_controller->action != 0x502 &&
-                g_player_controller->action != 0x509 && g_player_controller->field654 &&
+                g_player_controller->action != 0x509 && g_player_controller->health &&
                 OVERLAPS(player_actor)) {
-                if (REC.field2C - 100 < (g_player_controller->actor->x >> 8) &&
-                    (g_player_controller->actor->x >> 8) < REC.field2C + 100) {
+                if (REC.x - 100 < (g_player_controller->actor->x >> 8) &&
+                    (g_player_controller->actor->x >> 8) < REC.x + 100) {
                     int sum, half;
                     player_actor->flags |= 0x8000;
                     ARG(5) = 0x12;
@@ -283,14 +283,14 @@ void temple_run_crushing_column(void)
             }
             controller_wait(1);
             step += 0x10;
-        } while (REC.field30 < top);
+        } while (REC.y < top);
         pad_schedule_pulses(5, 0x3C, 6, 3, 0, 6, 5, 2);
         temple_launch_five_effects(id);
         g_current_controller->actor = (Actor *)1;
         g_current_controller->args[6] = 1;
-        gameplay_sfx_wrapper(0x16, 0, sfx_pan_at_world_x(REC.field2C));
+        gameplay_sfx_wrapper(0x16, 0, sfx_pan_at_world_x(REC.x));
         controller_clone_alloc(0x15, camera_shake_unit_amplitude);
-        REC.field30 = top;
+        REC.y = top;
         TRIG.y = ty;
         if (hits) {
             controller_wait(0xD2);
@@ -298,23 +298,23 @@ void temple_run_crushing_column(void)
             controller_wait(2);
         }
         controller_wait((u16)delay);
-        gameplay_sfx_wrapper(0x15, 0, sfx_pan_at_world_x(REC.field2C));
+        gameplay_sfx_wrapper(0x15, 0, sfx_pan_at_world_x(REC.x));
         do {
             controller_wait(1);
             d = 0xFF;
-            if (REC.field30 <= (player_actor->y >> 8)) {
-                if ((player_actor->x >> 8) < REC.field2C)
-                    d = REC.field2C - (actor_right_fixed(player_actor) >> 8);
+            if (REC.y <= (player_actor->y >> 8)) {
+                if ((player_actor->x >> 8) < REC.x)
+                    d = REC.x - (actor_right_fixed(player_actor) >> 8);
                 else
-                    d = (actor_left_fixed(player_actor) >> 8) - REC.field2C;
+                    d = (actor_left_fixed(player_actor) >> 8) - REC.x;
             }
         } while (d < 100);
-        while (REC.field30 >= top - depth) {
-            REC.field30 -= 8;
+        while (REC.y >= top - depth) {
+            REC.y -= 8;
             TRIG.y -= 8;
             controller_wait(2);
         }
-        REC.field30 = top - depth;
+        REC.y = top - depth;
         TRIG.y = ty - depth;
         controller_wait(2);
     }

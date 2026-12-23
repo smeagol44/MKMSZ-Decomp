@@ -12,7 +12,7 @@ void actor_set_stride(void)
 
     /* Kind 10 selects 0xB0000. The fast constant already includes
      * both set bits of the ordinary 0x90000 magnitude. */
-    mask = -(first->field78 == 10);
+    mask = -(first->kind == 10);
     speed = (mask & forward) | 0x90000;
     animation_select_stream(0, 16);
     animation_rate_init(2);

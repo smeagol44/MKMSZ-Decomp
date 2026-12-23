@@ -32,7 +32,7 @@ void run_kind12_defeat(void)
      * It can still read this actor after removal. See omega13-ice.md. */
     g_current_controller->arg0 = 1000;
     g_current_controller->args[0] = 0xFFFE0000;
-    g_current_controller->records = (struct Pickup *)actor;
+    g_current_controller->arg1 = (struct Pickup *)actor;
     g_current_controller->args[1] = 0x20000;
     controller_clone_alloc(0x15, track_actor_x_window);
 
@@ -49,11 +49,11 @@ void run_kind12_defeat(void)
     do {
         animation_select_stream(1U, 4);
         animation_play_phase(4U);
-        sfx_play_random_kind_sound(2, 4, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+        sfx_play_random_kind_sound(2, 4, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
         repeats += 1;
     } while (repeats < 4);
     sfx_play_panned(0x15E, 0, sfx_pan_from_view());
-    sfx_play_kind_sound(12, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(12, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
 
     /* The first two writes issue in the following waits. Never put a
      * guard around a failed clone. The guest still attempts the store. */

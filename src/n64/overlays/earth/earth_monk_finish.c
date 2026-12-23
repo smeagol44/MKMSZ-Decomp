@@ -40,7 +40,7 @@ void earth_finish_flying_monk(u32 *table, int fading, int palette_id, int fade_p
             field_802F5D18.y = (SELF->actor->y >> 8) - 128;
             field_802F5D18.z = 0;
             SELF->arg0 = (int)&field_802F5D18;
-            SELF->records = (struct Pickup *)30;
+            SELF->arg1 = (struct Pickup *)30;
             controller_remove_masked(0x55, 0xFFFF);
             controller_clone_alloc(0x55, func_802ECFE4);
             /* On failure the actual successor may be an earlier child,

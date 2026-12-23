@@ -12,13 +12,13 @@ void effect_burst_pair_in_box(int x0, int x1, int y0, int y1, int unused)
     g_current_controller->actor = 0;
     func_8005EF5C(3, field_800B12A0, cx + random_spread(x1 - x0), cy + random_spread(y1 - y0), 0, 0x30);
     if (g_current_controller->actor) {
-        g_current_controller->actor->phase = 0xFFFF2000;
+        g_current_controller->actor->velocity_y = 0xFFFF2000;
         i = 0;
         do {
             g_current_controller->actor = 0;
             func_8005EF5C(3, field_800B12A0, cx + random_spread(x1 - x0), cy + random_spread(y1 - y0), 0, 0x30);
             if (!g_current_controller->actor) break;
-            g_current_controller->actor->phase = 0xFFFF2000;
+            g_current_controller->actor->velocity_y = 0xFFFF2000;
         } while (i-- > 0);
     }
 }

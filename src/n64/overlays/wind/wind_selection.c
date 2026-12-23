@@ -29,7 +29,7 @@ void wind_boss_decide(void)
             case 0:
             case 1:
                 if (actor->y > target - 0x1200 && actor->y < target + 0x1200 &&
-                    !g_player_controller->field6B2) {
+                    !g_player_controller->airborne_ticks) {
                     wind_boss_grab_and_throw((int)&velocity, target);
                     wind_boss_choose_step(20, (int)&velocity, target);
                 }

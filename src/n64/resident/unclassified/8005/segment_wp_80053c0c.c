@@ -10,7 +10,7 @@ void reaction_block_shake(short index, u16 count, u16 duration)
     animation_select_stream(0, index);
     stream = g_current_controller->stream;
     g_current_controller->stream = stream + 4;
-    if (g_current_controller->actor->field78 == 0x15)
+    if (g_current_controller->actor->kind == 0x15)
         g_current_controller->stream = stream + 8;
     do {
         func_80053CCC(duration);

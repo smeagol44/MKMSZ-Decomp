@@ -15,7 +15,7 @@ void bridge_boss_choose_attack(void)
         d = D_802C19C8->x - player_actor->x;
     dist = d >> 8;
     r = random_uniform(1000);
-    if (dist > 0x50 && (short)bridge_802F2228->field654 < 25 && ++D_802F2172 >= 4) {
+    if (dist > 0x50 && (short)bridge_802F2228->health < 25 && ++D_802F2172 >= 4) {
         D_802F2172 = 0;
         bridge_802F2228->args[2] = 1;
         bridge_boss_approach();

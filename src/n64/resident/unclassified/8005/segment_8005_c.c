@@ -24,7 +24,7 @@ void func_80058F9C(void)
 {
     int ticks;
 
-    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(6, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61D;
     animation_select_second_phase(0x20);
@@ -54,5 +54,5 @@ void func_8005DEF4(void)
         g_current_controller->floor_y = 0x81000000;
     }
     actor = g_current_controller->actor;
-    actor->phase += actor->step * 2;
+    actor->velocity_y += actor->acceleration_y * 2;
 }

@@ -15,61 +15,61 @@ void func_8005A3DC(Actor *actor)
     int product9;
     int product11;
 
-    product0 = actor->channels[0][0] * actor->fieldFC;
+    product0 = actor->channels[0][0] * actor->red_scale;
     if (product0 < 0) {
         product0 += 0x7F;
     }
-    product1 = actor->channels[0][1] * actor->fieldFC;
+    product1 = actor->channels[0][1] * actor->red_scale;
     actor->channels[0][0] = (signed char) (product0 >> 7);
     if (product1 < 0) {
         product1 += 0x7F;
     }
-    product2 = actor->channels[0][2] * actor->fieldFC;
+    product2 = actor->channels[0][2] * actor->red_scale;
     actor->channels[0][1] = (signed char) (product1 >> 7);
     if (product2 < 0) {
         product2 += 0x7F;
     }
-    product3 = actor->channels[0][3] * actor->fieldFC;
+    product3 = actor->channels[0][3] * actor->red_scale;
     actor->channels[0][2] = (signed char) (product2 >> 7);
     if (product3 < 0) {
         product3 += 0x7F;
     }
-    product4 = actor->channels[1][0] * actor->fieldFE;
+    product4 = actor->channels[1][0] * actor->green_scale;
     actor->channels[0][3] = (signed char) (product3 >> 7);
     if (product4 < 0) {
         product4 += 0x7F;
     }
-    product5 = actor->channels[1][1] * actor->fieldFE;
+    product5 = actor->channels[1][1] * actor->green_scale;
     actor->channels[1][0] = (signed char) (product4 >> 7);
     if (product5 < 0) {
         product5 += 0x7F;
     }
-    product6 = actor->channels[1][2] * actor->fieldFE;
+    product6 = actor->channels[1][2] * actor->green_scale;
     actor->channels[1][1] = (signed char) (product5 >> 7);
     if (product6 < 0) {
         product6 += 0x7F;
     }
-    product7 = actor->channels[1][3] * actor->fieldFE;
+    product7 = actor->channels[1][3] * actor->green_scale;
     actor->channels[1][2] = (signed char) (product6 >> 7);
     if (product7 < 0) {
         product7 += 0x7F;
     }
-    product8 = actor->channels[2][0] * actor->field100;
+    product8 = actor->channels[2][0] * actor->blue_scale;
     actor->channels[1][3] = (signed char) (product7 >> 7);
     if (product8 < 0) {
         product8 += 0x7F;
     }
-    product9 = actor->channels[2][1] * actor->field100;
+    product9 = actor->channels[2][1] * actor->blue_scale;
     actor->channels[2][0] = (signed char) (product8 >> 7);
     if (product9 < 0) {
         product9 += 0x7F;
     }
-    product10 = actor->channels[2][2] * actor->field100;
+    product10 = actor->channels[2][2] * actor->blue_scale;
     actor->channels[2][1] = (signed char) (product9 >> 7);
     if (product10 < 0) {
         product10 += 0x7F;
     }
-    product11 = actor->channels[2][3] * actor->field100;
+    product11 = actor->channels[2][3] * actor->blue_scale;
     actor->channels[2][2] = (signed char) (product10 >> 7);
     if (product11 < 0) {
         product11 += 0x7F;

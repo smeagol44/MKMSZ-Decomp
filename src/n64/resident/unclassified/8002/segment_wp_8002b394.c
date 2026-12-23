@@ -30,7 +30,7 @@ void player_directional_jump(u16 front, u16 back, int speed, int alt)
         speed = alt;
     duration = front;
     gameplay_sfx_wrapper(0x13, 0, sfx_pan_from_view());
-    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     if (!(actor->render & 0x10)) duration = back;
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);

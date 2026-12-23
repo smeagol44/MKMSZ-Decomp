@@ -4,7 +4,7 @@ extern int sqrt_unsigned_via_float(unsigned int);
 void actor_remove_when_far(Controller *controller)
 {
     Actor *actor = controller->actor;
-    if (!actor->fieldDC && actor->field78 != 7) {
+    if (!actor->path_id && actor->kind != 7) {
         int dx = (player_actor->x >> 8) - (actor->x >> 8);
         int dy = (player_actor->y >> 8) - (actor->y >> 8);
         int dz = (player_actor->z >> 8) - (actor->z >> 8);

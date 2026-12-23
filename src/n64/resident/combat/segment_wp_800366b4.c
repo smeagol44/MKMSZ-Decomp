@@ -17,12 +17,12 @@ void rope_start_all(void)
     }
     for (i = 0; i < D_80291C04; i++) {
         for (j = 0; j < 8; j++)
-            D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
-        D_80111530[i].f14 = field_80111FF0[i].f14;
+            D_80111530[i].parts[j] = field_80111FF0[i].parts[j];
+        D_80111530[i].flags = field_80111FF0[i].flags;
         D_80111530[i].w = field_80111FF0[i].w;
-        D_80111530[i].h = field_80111FF0[i].h;
-        if (field_80111FF0[i].h)
-            D_80111530[i].h = 1;
+        D_80111530[i].active = field_80111FF0[i].active;
+        if (field_80111FF0[i].active)
+            D_80111530[i].active = 1;
         g_current_controller->args[6] = i;
         g_current_controller->args[7] = (u32)&D_80111530[i];
         controller_clone_alloc((u16)(i + 0x180), rope_run_motion);

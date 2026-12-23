@@ -18,13 +18,13 @@ type	MovingRecord	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega1
 field	MovingRecord.x	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	World X of the rope origin. The working copy supplies the base X on capture.
 field	MovingRecord.y	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	World Y of the rope origin. The scan adds signed point offsets.
 field	MovingRecord.count	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega10-combat.md	Logical point count at +C. The working copy can differ from the stage count.
-field	MovingRecord.h	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	Nonzero active halfword at +12. Tested before any point access.
+field	MovingRecord.active	src/n64/include/moving_record.h	tools/traces/stages/trace_rope_contact.py	Nonzero active halfword at +12. Tested before any point access.
 field	MovingRecord.points	src/n64/include/moving_record.h	docs/campaigns/omega/10/omega10-combat.md	Sixteen physical slots of eight bytes from +38. Signed dx and dy are relative to the origin.
-field	Controller.field65C	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	On rope attachment takes signed actor velocity bits at +14 shifted right four.
-field	Controller.field660	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives the computed capture X in world units.
-field	Controller.field664	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives actor Y in world units less 24 and signed bounds height.
-field	Controller.field670	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Horizontal projection multiplier on the rope process. Reset to zero on capture.
-field	Controller.field674	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
+field	Controller.rope_sway	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	On rope attachment takes signed actor velocity bits at +14 shifted right four.
+field	Controller.rope_grip_x	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives the computed capture X in world units.
+field	Controller.rope_grip_y	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope controller receives actor Y in world units less 24 and signed bounds height.
+field	Controller.rope_direction_x	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Horizontal projection multiplier on the rope process. Reset to zero on capture.
+field	Controller.rope_direction_y	src/n64/include/actors.h	tools/traces/stages/trace_rope_contact.py	Rope process word paired with +670. Initialized to 0x1000 on capture.
 signature	actor_check_rope_contact	src/n64/resident/combat/rope_contact.c	docs/campaigns/omega/10/omega10-combat.md	Accepts a rope record, actor, rope index and player controller. Returns a zero or one result tested by 80024CB4. Caller also places the index in s0.
 signature	game_frame_loop	src/n64/resident/runtime/frame_loop.c	docs/campaigns/omega/10/omega10-frame-loop.md	Caller 80002570 supplies no consumed arguments. Initializes persistent frame state and does not return.
 signature	path_evaluate_motion	src/n64/resident/world/stage_path.c	docs/campaigns/omega/10/omega10-frame-loop.md	Path index, parameter, speed, output parameter, X, Y, Z destinations, actor and optional tangent. Both callers supply nine arguments.

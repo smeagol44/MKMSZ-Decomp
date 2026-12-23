@@ -27,7 +27,7 @@ void animation_step_linked_primary(int arg0, int arg1)
     Controller *controller;
 
     controller = g_current_controller;
-    g_current_controller = controller->field640;
+    g_current_controller = controller->opponent;
     animation_step_primary_at_word(arg0 & 0xFFFF, arg1 & 0xFFFF);
     g_current_controller = controller;
 }
@@ -60,9 +60,9 @@ void player_sweep(void)
     actor = g_current_controller->actor;
     action_begin(actor);
     gameplay_sfx_wrapper(0x12, 0, (int) sfx_pan_from_view());
-    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
-    g_current_controller->field6C2 = 0xD;
-    if ((action_run_strike_window(2, (int) field_8009FB8C[actor->field78], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
+    sfx_play_random_kind_sound(0, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
+    g_current_controller->strike_index = 0xD;
+    if ((action_run_strike_window(2, (int) field_8009FB8C[actor->kind], 0x105, 0x15, 3, 0xD) & 0xFFFF) == 0x8000) {
         controller_wait(0xA);
     }
     action_run_recovery(0U, 4U);
@@ -134,7 +134,7 @@ void trigger_apply_prison_height_limit(int trigger_index)
         player = (byte *)player_actor;
         /* This subtype indexes the 0xB8-byte floor records with its first
          * payload word. field_80111E20 is trigger_window.max_y. */
-        max_y = (*(int *)(scene_floors + scene_trigger[trigger_index].field1C * 0xB8 + 4) << 8) - origin;
+        max_y = (*(int *)(scene_floors + scene_trigger[trigger_index].arg0 * 0xB8 + 4) << 8) - origin;
         field_80111E20 = max_y;
         if ((max_y < ((*(int *)(player + 0x30) - origin) - 0x6E00)) && (g_player_controller->action != 0x30F)) {
             player_set_horizontal_velocity((byte *) player, 0U);

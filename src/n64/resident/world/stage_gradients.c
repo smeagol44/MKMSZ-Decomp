@@ -2,10 +2,10 @@
 typedef struct { short x, y, z, pad; short s, t; byte r, g, b, a; } Vertex;
 typedef struct {
     void *next;
-    int field4;
+    int tiles;
     Vertex v[4];
-    short field48, field4A, field4C, field4E;
-    int field50;
+    short kind, texture, palette, combine;
+    int mode;
 } Prim;
 
 extern int D_8009A904;
@@ -46,10 +46,10 @@ void draw_stage_gradient(void)
         return;
     if (stage_id == 1) {
         p = draw_peek_node();
-        p->field48 = 1;
-        p->field50 = 0x0C084000;
+        p->kind = 1;
+        p->mode = 0x0C084000;
         top = -120;
-        p->field4E = 2;
+        p->combine = 2;
         color[0][0] = color[0][1] = color[0][2] =
             color[1][0] = color[1][1] = color[1][2] = 0;
         color[2][0] = color[3][0] = 0x10;
@@ -64,9 +64,9 @@ void draw_stage_gradient(void)
         draw_submit_by_texture(0x3FF);
 
         p = draw_peek_node();
-        p->field48 = 1;
-        p->field50 = 0x0C084000;
-        p->field4E = 2;
+        p->kind = 1;
+        p->mode = 0x0C084000;
+        p->combine = 2;
         color[0][0] = color[1][0] = 0x3D;
         color[0][1] = color[1][1] = 0x48;
         color[0][2] = color[1][2] = 0x54;

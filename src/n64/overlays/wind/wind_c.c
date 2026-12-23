@@ -11,49 +11,49 @@
  * read as a loop bound. */
 typedef struct {
     byte pad0[0xC];
-    int fieldC, field10, field14;
+    int origin_x, origin_y, origin_z;
     int field18, field1C, field20, field24, field28;
     int x, y, z;
-    u16 field38;
+    u16 flags;
     byte pad3A[2];
     int *rows;
-    int field40, field44;
+    int color_source, frame_index;
 } Region;
 /* Five words at g_current_controller->args[6]; trigger_contains_actor takes it. */
 typedef struct {
-    int x, field4, field8, fieldC, field10;
+    int x, y, z, width, height;
 } Box;
 typedef struct {
     short index, arg;
 } RegionPair;
 /* 0xB8-byte records addressed through scene_floors (as in earth_b.c). */
 typedef struct {
-    int field0, field4, field8;
+    int x, y, z;
     byte padC[0xAC];
 } RecordB8;
 /* 0xB8-byte records (layout as in segment_wp_800366b4.c). */
 typedef struct {
     byte pad0[0x10];
     u16 w;
-    short h;
-    int f14;
-    int f18[8];
+    short active;
+    int flags;
+    int parts[8];
     byte pad38[0xB8 - 0x38];
 } Rec;
 /* 0x80-byte records whose addresses are passed to run_particle_emitter; +0xC takes
  * a palette id. */
 typedef struct {
     byte pad0[0xC];
-    int fieldC;
+    int palette;
     byte pad10[8];
     short field18;
     byte pad1A[0x2A];
-    int field44, field48, field4C, field50, field54;
+    int threshold, capacity, x, y, z;
     byte pad58[0x28];
 } Record80;
 /* 0x3C-byte records addressed through scene_blocks (as in earth_b.c). */
 typedef struct {
-    int field0, field4;
+    int x, y;
     byte pad8[0x34];
 } Record3C;
 extern Region *scene_objects;
@@ -172,7 +172,7 @@ void wind_setup_stage_processes(void)
         REGION(field_802F5F4C[2].index).y += 0x4E20;
         REGION(field_802F5F4C[3].index).y += 0x4E20;
         field_8009FC10 = 0x28A;
-        scene_floors[14].field4 -= 0x9858;
+        scene_floors[14].y -= 0x9858;
         scene_trigger[22].active = 0;
         field_802C0FA8[1].active = 0;
     }
@@ -192,12 +192,12 @@ void wind_setup_stage_processes(void)
         }
         for (i = 0; i < D_80291C04; i++) {
             for (j = 0; j < 8; j++)
-                D_80111530[i].f18[j] = field_80111FF0[i].f18[j];
-            D_80111530[i].f14 = field_80111FF0[i].f14;
+                D_80111530[i].parts[j] = field_80111FF0[i].parts[j];
+            D_80111530[i].flags = field_80111FF0[i].flags;
             D_80111530[i].w = field_80111FF0[i].w;
-            D_80111530[i].h = field_80111FF0[i].h;
-            if (field_80111FF0[i].h)
-                D_80111530[i].h = 1;
+            D_80111530[i].active = field_80111FF0[i].active;
+            if (field_80111FF0[i].active)
+                D_80111530[i].active = 1;
             g_current_controller->args[6] = i;
             g_current_controller->args[7] = (u32)&D_80111530[i];
             controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
@@ -209,20 +209,20 @@ void wind_setup_stage_processes(void)
             g_current_controller->arg0 = 9;
         else
             g_current_controller->arg0 = 6;
-        g_current_controller->records = (struct Pickup *)wind_records;
+        g_current_controller->arg1 = (struct Pickup *)wind_records;
         controller_clone_alloc(0x15, pickup_manager);
         controller_clone_alloc(0x15, wind_check_trigger_27_contact);
         controller_clone_alloc(0x15, wind_run_plate_door);
         controller_clone_alloc(0x15, wind_update_trigger_sound);
         controller_clone_alloc(0x15, wind_pull_and_tear_actors);
         palette = palette_acquire(field_800B19D8, 0x100, 0);
-        field_802F6324.fieldC = palette;
-        field_802F63A4.fieldC = palette;
-        field_802F6424.fieldC = palette;
-        field_802F64A4.fieldC = palette;
-        field_802F6524.fieldC = palette;
-        field_802F65A4.fieldC = palette;
-        field_802F62A4.fieldC = palette;
+        field_802F6324.palette = palette;
+        field_802F63A4.palette = palette;
+        field_802F6424.palette = palette;
+        field_802F64A4.palette = palette;
+        field_802F6524.palette = palette;
+        field_802F65A4.palette = palette;
+        field_802F62A4.palette = palette;
         field_802F62A4.field18 = 0x12C;
         D_8009FBEC = 2;
         g_current_controller->arg0 = (int)&field_802F6324;
@@ -260,7 +260,7 @@ void wind_setup_stage_processes(void)
         /* Reusing i and j here gives the ROM register choice in both loops. */
         i = 0;
         while ((j = field_802F664C[i++]) >= 0)
-            REGION(j).field38 |= 0x100;
+            REGION(j).flags |= 0x100;
     }
     D_800A5F50 = 2;
 }
@@ -268,9 +268,9 @@ void wind_setup_stage_processes(void)
 /* Copies x, y, z of a scene_objects record into the first three words of a
  * scene_floors record. */
 #define COPY_POS(dst, src)                                   \
-    scene_floors[dst].field0 = scene_objects[src].x;      \
-    scene_floors[dst].field4 = scene_objects[src].y;      \
-    scene_floors[dst].field8 = scene_objects[src].z
+    scene_floors[dst].x = scene_objects[src].x;      \
+    scene_floors[dst].y = scene_objects[src].y;      \
+    scene_floors[dst].z = scene_objects[src].z
 
 void wind_scan_scene_triggers(void)
 {
@@ -310,7 +310,7 @@ void wind_scan_scene_triggers(void)
         field_802F6870 = 0;
         trigger_window.x_mode = 0;
         trigger_window.y_mode = 0;
-        g_player_controller->field6D4 = 0;
+        g_player_controller->in_updraft = 0;
         for (i = 0; i < scene_trigger_count; i++) {
             if (scene_trigger[i].active && scene_trigger[i].flags && g_player_controller != 0) {
                 int x = g_player_controller->actor->x >> 8;
@@ -348,7 +348,7 @@ void wind_scan_scene_triggers(void)
             }
         }
         if ((old_x_mode == 1 && trigger_window.x_mode != 1) || (old_y_mode == 1 && trigger_window.y_mode != 1))
-            trigger_window.field0 = 0;
+            trigger_window.fade = 0;
     }
 }
 
@@ -372,9 +372,9 @@ void wind_run_avalanche(void)
     box = (Box *)g_current_controller->args[6];
     limit = box->x + 0x316;
     for (i = 0; i < 0x49; i++) {
-        REGION(field_802F5C60[i]).fieldC = REGION(field_802F5C60[i]).x;
-        REGION(field_802F5C60[i]).field10 = REGION(field_802F5C60[i]).y;
-        REGION(field_802F5C60[i]).field14 = REGION(field_802F5C60[i]).z;
+        REGION(field_802F5C60[i]).origin_x = REGION(field_802F5C60[i]).x;
+        REGION(field_802F5C60[i]).origin_y = REGION(field_802F5C60[i]).y;
+        REGION(field_802F5C60[i]).origin_z = REGION(field_802F5C60[i]).z;
     }
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
     sfx_play_tagged(0x6C, 0xC, 0, field_802F69A8);
@@ -431,8 +431,8 @@ void wind_run_avalanche(void)
             controller_exit_current();
         }
         field_802C0FA8[2].minimum += 0x3C0;
-        box->fieldC = 0x40;
-        box->field10 = 0x40;
+        box->width = 0x40;
+        box->height = 0x40;
         box->x += 0xE;
         if (g_stage_selector < 5 && trigger_contains_actor(player_actor, box) && box->x < limit) {
             controller_apply_damage(g_player_controller, &damage);
@@ -451,20 +451,20 @@ void wind_run_award_doors(void)
     first = 0;
     second = 0;
     for (i = 0; field_802F5FEC[i] != -1; i++)
-        scene_objects[field_802F5FEC[i]].field38 |= 0x100;
+        scene_objects[field_802F5FEC[i]].flags |= 0x100;
     ((int *)scene_trigger)[0x8C0 / 4] = 0;
     field_8009F71C = 0;
     for (i = 0; field_802F6088[i].index != -1; i++) {
-        scene_objects[field_802F6088[i].index].field44 = 1;
-        scene_objects[field_802F6088[i].index].fieldC = scene_objects[field_802F6088[i].index].x;
-        scene_objects[field_802F6088[i].index].field10 = scene_objects[field_802F6088[i].index].y;
-        scene_objects[field_802F6088[i].index].field14 = scene_objects[field_802F6088[i].index].z;
+        scene_objects[field_802F6088[i].index].frame_index = 1;
+        scene_objects[field_802F6088[i].index].origin_x = scene_objects[field_802F6088[i].index].x;
+        scene_objects[field_802F6088[i].index].origin_y = scene_objects[field_802F6088[i].index].y;
+        scene_objects[field_802F6088[i].index].origin_z = scene_objects[field_802F6088[i].index].z;
     }
     for (i = 0; field_802F6090[i].index != -1; i++) {
-        scene_objects[field_802F6090[i].index].field44 = 1;
-        scene_objects[field_802F6090[i].index].fieldC = scene_objects[field_802F6090[i].index].x;
-        scene_objects[field_802F6090[i].index].field10 = scene_objects[field_802F6090[i].index].y;
-        scene_objects[field_802F6090[i].index].field14 = scene_objects[field_802F6090[i].index].z;
+        scene_objects[field_802F6090[i].index].frame_index = 1;
+        scene_objects[field_802F6090[i].index].origin_x = scene_objects[field_802F6090[i].index].x;
+        scene_objects[field_802F6090[i].index].origin_y = scene_objects[field_802F6090[i].index].y;
+        scene_objects[field_802F6090[i].index].origin_z = scene_objects[field_802F6090[i].index].z;
     }
     for (;;) {
         controller_wait(6);
@@ -475,10 +475,10 @@ void wind_run_award_doors(void)
             first = 1;
             for (i = 1; i < REGION_COUNT - 1; i++) {
                 if (i < 0x15)
-                    scene_blocks[19].field0 += 0xA;
+                    scene_blocks[19].x += 0xA;
                 if (i == 0x15) {
-                    scene_blocks[19].field0 -= 0xC8;
-                    scene_blocks[19].field4 -= 0x11F;
+                    scene_blocks[19].x -= 0xC8;
+                    scene_blocks[19].y -= 0x11F;
                 }
                 for (j = 0; field_802F6088[j].index != -1; j++)
                     scene_advance_from_source(field_802F6088[j].index, field_802F6088[j].arg);
@@ -490,10 +490,10 @@ void wind_run_award_doors(void)
             second = 1;
             for (i = 1; i < REGION_COUNT - 1; i++) {
                 if (i < 0x15)
-                    scene_blocks[20].field0 += 0xA;
+                    scene_blocks[20].x += 0xA;
                 if (i == 0x15) {
-                    scene_blocks[20].field0 -= 0xC8;
-                    scene_blocks[20].field4 -= 0x11F;
+                    scene_blocks[20].x -= 0xC8;
+                    scene_blocks[20].y -= 0x11F;
                 }
                 for (j = 0; field_802F6090[j].index != -1; j++)
                     scene_advance_from_source(field_802F6090[j].index, field_802F6090[j].arg);
@@ -541,23 +541,23 @@ void func_802F2DA8(void)
     a->flags |= 4;
     fighter_show_in_front();
     flag = 0;
-    g_current_controller->field6BE |= 0x10;
+    g_current_controller->control_flags |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x117;
     g_current_controller->floor_y = a->y;
     animation_select_stream(1, 3);
     animation_play_phase(3);
-    a->step = 0x6000;
-    a->phase = 0xFFEC0000u - ((a->y + 0xB9700u) * 4);
+    a->acceleration_y = 0x6000;
+    a->velocity_y = 0xFFEC0000u - ((a->y + 0xB9700u) * 4);
     do {
         controller_wait(1);
     } while ((u32)a->y > 0xFFF23900u);
     actor_clear_motion(a);
-    g_current_controller->field6B2 = 1;
+    g_current_controller->airborne_ticks = 1;
     a->x = 0x9B4200;
     controller_wait(0x3C);
     animation_select_stream(1, 4);
-    a->phase = 0x20000;
+    a->velocity_y = 0x20000;
     do {
         animation_advance((byte *)a);
         controller_wait(3);
@@ -570,36 +570,36 @@ void func_802F2DA8(void)
      * schedules the flag separately from the coordinate calculation. */
     if (a->x < player_actor->x) {
         field_802F62A4.field18 = -0x1F4;
-        field_802F62A4.field4C = (a->x >> 8) + 0x960;
-        field_802F62A4.field50 = (a->y >> 8) + 0x32;
-        field_802F62A4.field54 = 0;
+        field_802F62A4.x = (a->x >> 8) + 0x960;
+        field_802F62A4.y = (a->y >> 8) + 0x32;
+        field_802F62A4.z = 0;
     } else {
         field_802F62A4.field18 = 0x1F4;
-        field_802F62A4.field4C = (a->x >> 8) - 0x960;
-        field_802F62A4.field50 = (a->y >> 8) + 0x32;
-        field_802F62A4.field54 = 0;
+        field_802F62A4.x = (a->x >> 8) - 0x960;
+        field_802F62A4.y = (a->y >> 8) + 0x32;
+        field_802F62A4.z = 0;
     }
-    field_802F62A4.field44 = 7;
-    field_802F6324.field50 = (a->y >> 8) + 0xC8;
-    field_802F6324.field54 = a->z >> 8;
-    field_802F6324.field44 = 7;
-    field_802F63A4.field50 = (a->y >> 8) + 0xC8;
+    field_802F62A4.threshold = 7;
+    field_802F6324.y = (a->y >> 8) + 0xC8;
+    field_802F6324.z = a->z >> 8;
+    field_802F6324.threshold = 7;
+    field_802F63A4.y = (a->y >> 8) + 0xC8;
     dx1 = 0xE;
-    field_802F63A4.field54 = a->z >> 8;
-    field_802F63A4.field44 = 7;
-    field_802F6424.field50 = (a->y >> 8) + 0xC8;
-    field_802F6424.field54 = a->z >> 8;
-    field_802F6424.field44 = 7;
-    field_802F64A4.field50 = (a->y >> 8) + 0xC8;
-    field_802F64A4.field54 = a->z >> 8;
-    field_802F64A4.field44 = 7;
-    field_802F6524.field50 = (a->y >> 8) + 0xC8;
-    field_802F6524.field54 = a->z >> 8;
-    field_802F6524.field44 = 7;
-    field_802F65A4.field50 = (a->y >> 8) + 0xC8;
-    field_802F65A4.field54 = a->z >> 8;
+    field_802F63A4.z = a->z >> 8;
+    field_802F63A4.threshold = 7;
+    field_802F6424.y = (a->y >> 8) + 0xC8;
+    field_802F6424.z = a->z >> 8;
+    field_802F6424.threshold = 7;
+    field_802F64A4.y = (a->y >> 8) + 0xC8;
+    field_802F64A4.z = a->z >> 8;
+    field_802F64A4.threshold = 7;
+    field_802F6524.y = (a->y >> 8) + 0xC8;
+    field_802F6524.z = a->z >> 8;
+    field_802F6524.threshold = 7;
+    field_802F65A4.y = (a->y >> 8) + 0xC8;
+    field_802F65A4.z = a->z >> 8;
     dx0 = -0xE;
-    field_802F65A4.field44 = 7;
+    field_802F65A4.threshold = 7;
     g_current_controller->args[6] = 0x2000;
     g_current_controller->args[7] = 1;
     controller_clone_alloc(0x103, camera_shake_single_tick);
@@ -630,12 +630,12 @@ void func_802F2DA8(void)
             dx0 = -dx0;
         if (x0 < (a->x >> 8) - 0x96)
             dx0 = -dx0;
-        field_802F6324.field4C = x1;
-        field_802F63A4.field4C = x1;
-        field_802F6424.field4C = x1;
-        field_802F64A4.field4C = x0;
-        field_802F6524.field4C = x0;
-        field_802F65A4.field4C = x0;
+        field_802F6324.x = x1;
+        field_802F63A4.x = x1;
+        field_802F6424.x = x1;
+        field_802F64A4.x = x0;
+        field_802F6524.x = x0;
+        field_802F65A4.x = x0;
         animation_advance((byte *)a);
         wind_boss_hover(&local20, saved_y, 2);
         if (field_802F60A2 && player_actor->y < (int)0xFFEF4AE0) {
@@ -646,13 +646,13 @@ void func_802F2DA8(void)
     pad_schedule_pulses(0x1E, 0x3C, 0xA, 4, 0, 6, 5, 2);
     field_802F60AC = 0;
     D_800EED7A = 0;
-    field_802F6324.field44 = 0;
-    field_802F63A4.field44 = 0;
-    field_802F6424.field44 = 0;
-    field_802F64A4.field44 = 0;
-    field_802F6524.field44 = 0;
-    field_802F65A4.field44 = 0;
-    field_802F62A4.field44 = 0;
+    field_802F6324.threshold = 0;
+    field_802F63A4.threshold = 0;
+    field_802F6424.threshold = 0;
+    field_802F64A4.threshold = 0;
+    field_802F6524.threshold = 0;
+    field_802F65A4.threshold = 0;
+    field_802F62A4.threshold = 0;
     if ((D_802C11B0 != 0) | ((condition_met ^ 1) != 0)) {
         wess_stop_tag(1);
         controller_wait(2);
@@ -661,7 +661,7 @@ void func_802F2DA8(void)
         wess_play_tagged_event_with_params(0x219, 1, (int)field_802C1870);
         controller_remove_masked(0x103, 0xFFFF);
         g_current_controller->arg0 = 0x12C;
-        g_current_controller->records = (struct Pickup *)a->x;
+        g_current_controller->arg1 = (struct Pickup *)a->x;
         g_current_controller->args[0] = a->y;
         g_current_controller->args[1] = 0;
         controller_clone_alloc(0x15, wind_hold_view_near_point);
@@ -672,7 +672,7 @@ void func_802F2DA8(void)
         g_current_controller->args[2] = a->z;
         g_current_controller->args[3] = 0xF;
         g_current_controller->arg0 = actor_left_fixed(a);
-        g_current_controller->records = (struct Pickup *)actor_right_fixed(a);
+        g_current_controller->arg1 = (struct Pickup *)actor_right_fixed(a);
         g_current_controller->args[0] = actor_top_fixed(a);
         g_current_controller->args[1] = actor_bottom_fixed(a);
         controller_clone_alloc(0x15, spawn_contact_burst)->actor = a;
@@ -710,10 +710,10 @@ void func_802F2DA8(void)
 /* Fills one 0x80 record from the actor: x with an offset, y + 0xC8, z, then
  * the flag word. */
 #define PLACE(rec, dx)                          \
-    rec.field4C = (a->x >> 8) + off + (dx);     \
-    rec.field50 = (a->y >> 8) + 0xC8;           \
-    rec.field54 = a->z >> 8;                    \
-    rec.field44 = 7
+    rec.x = (a->x >> 8) + off + (dx);     \
+    rec.y = (a->y >> 8) + 0xC8;           \
+    rec.z = a->z >> 8;                    \
+    rec.threshold = 7
 
 void wind_boss_suction_attack(int *arg0, int arg1)
 {
@@ -748,8 +748,8 @@ void wind_boss_suction_attack(int *arg0, int arg1)
             break;
     }
     if (result == 0x8000) {
-        g_player_controller->field640 = g_current_controller;
-        g_player_controller->field6B2 = 1;
+        g_player_controller->opponent = g_current_controller;
+        g_player_controller->airborne_ticks = 1;
         actor_install_reaction((int)wind_player_held_by_boss, g_player_controller);
         g_current_controller = g_player_controller;
         animation_select_stream(1, 0x2A);
@@ -757,7 +757,7 @@ void wind_boss_suction_attack(int *arg0, int arg1)
         animation_rate_init(4);
         g_current_controller = self;
         controller_wait(1);
-        g_player_controller->actor->phase = 0xFFFD0000;
+        g_player_controller->actor->velocity_y = 0xFFFD0000;
         do {
             animation_advance((byte *)a);
             for (i = 0; i < 2; i++) {
@@ -765,10 +765,10 @@ void wind_boss_suction_attack(int *arg0, int arg1)
                 animation_rate_advance();
                 g_current_controller = self;
                 wind_boss_hover(arg0, arg1, 1);
-                g_player_controller->actor->phase += 0xC00;
+                g_player_controller->actor->velocity_y += 0xC00;
             }
         } while (arg1 < g_player_controller->actor->y);
-        g_player_controller->actor->phase = 0;
+        g_player_controller->actor->velocity_y = 0;
         wind_boss_dash(arg0, arg1);
     } else {
         animation_select_second_phase(0x50);
@@ -781,11 +781,11 @@ void wind_boss_suction_attack(int *arg0, int arg1)
         animation_advance((byte *)a);
         wind_boss_hover(arg0, arg1, 2);
     }
-    field_802F6324.field44 = 0;
-    field_802F63A4.field44 = 0;
-    field_802F6424.field44 = 0;
-    field_802F64A4.field44 = 0;
-    field_802F6524.field44 = 0;
-    field_802F65A4.field44 = 0;
+    field_802F6324.threshold = 0;
+    field_802F63A4.threshold = 0;
+    field_802F6424.threshold = 0;
+    field_802F64A4.threshold = 0;
+    field_802F6524.threshold = 0;
+    field_802F65A4.threshold = 0;
     animation_select_stream(1, 0);
 }

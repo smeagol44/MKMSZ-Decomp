@@ -1,13 +1,13 @@
 #include "actors.h"
-typedef struct { byte pad0[0x14]; int field14; byte pad18[0x40]; int field58; } Mover;
+typedef struct { byte pad0[0x14]; int velocity_x; byte pad18[0x40]; int saved_velocity_x; } Mover;
 void func_80035050(Mover *m, int d)
 {
-    if (m->field58 > 0) {
-        m->field58 -= d;
-        if (m->field58 < 0) m->field58 = 0;
+    if (m->saved_velocity_x > 0) {
+        m->saved_velocity_x -= d;
+        if (m->saved_velocity_x < 0) m->saved_velocity_x = 0;
     } else {
-        m->field58 += d;
-        if (m->field58 > 0) m->field58 = 0;
+        m->saved_velocity_x += d;
+        if (m->saved_velocity_x > 0) m->saved_velocity_x = 0;
     }
-    m->field14 = m->field58;
+    m->velocity_x = m->saved_velocity_x;
 }

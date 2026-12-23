@@ -18,12 +18,12 @@ void func_80006BA4(void)
 
     action_begin(a);
     gameplay_sfx_wrapper(0x30, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0xE);
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);
-    if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+    if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
         controller_wait(4);
         animation_play_phase(4);
         controller_wait(0x10);
@@ -32,7 +32,7 @@ void func_80006BA4(void)
         controller_wait(4);
     if (!done) {
         animation_advance((byte *)g_current_controller->actor);
-        if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+        if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
             animation_play_phase(4);
             controller_wait(0x10);
             done = 1;
@@ -40,7 +40,7 @@ void func_80006BA4(void)
             controller_wait(4);
         if (!done) {
             animation_advance((byte *)g_current_controller->actor);
-            if ((u16)func_8002BA04(*(int *)field_800AF340[a->field78], 0) == 0x8000) {
+            if ((u16)func_8002BA04(*(int *)field_800AF340[a->kind], 0) == 0x8000) {
                 done = 1;
                 controller_wait(0x10);
             } else

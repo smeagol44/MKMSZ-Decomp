@@ -126,7 +126,7 @@ void password_menu_run(Controller *self)
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
 
         /* Menu convention at +6F8 is a selector, never dereferenced here. */
-        self->records = (struct Pickup *)3;
+        self->arg1 = (struct Pickup *)3;
         self->arg0 = cursor;
         if (cursor != 6)
             self->args[0] = 0;

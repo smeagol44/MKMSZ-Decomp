@@ -12,7 +12,7 @@ extern void texture_release(int id);
 
 /* Everything after the list link. */
 typedef struct { u32 words[0x114 / 4]; } ActorBody;
-#define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->field4)
+#define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->owner)
 #define OWN TARGET_RECORD(Actor, g_current_controller->actor)
 extern int mirror_frame_ticks;
 
@@ -43,18 +43,18 @@ void func_80060A3C(void)
     OWN->x = field_80111DB8;
     OWN->y = field_802E7E08;
     OWN->z = field_802C0FA4 + 0x80;
-    OWN->fieldAC = g_player_controller->actor->fieldAC;
-    OWN->fieldAE = g_player_controller->actor->fieldAE;
-    OWN->fieldB0 = g_player_controller->actor->fieldB0;
+    OWN->heading_x = g_player_controller->actor->heading_x;
+    OWN->yaw = g_player_controller->actor->yaw;
+    OWN->heading_z = g_player_controller->actor->heading_z;
     g_current_controller->floor_y = 0xE000;
     OWN->render = 0x40;
     OWN->flags = 0x2002;
-    OWN->fieldD8 = 0x6C;
+    OWN->body_height = 0x6C;
     OWN->channels[0][0] = OWN->channels[0][1] = OWN->channels[0][2] = OWN->channels[0][3] =
         OWN->channels[1][0] = OWN->channels[1][1] = OWN->channels[1][2] = OWN->channels[1][3] =
         OWN->channels[2][0] = OWN->channels[2][1] = OWN->channels[2][2] = OWN->channels[2][3] = -1;
     OWN->layer = player_actor->layer;
-    *(short *)&OWN->fieldEC = -1;
+    *(short *)&OWN->draw_priority = -1;
     selector = (u32 *)*selector;
     g_current_controller->stream = base + (u32)selector;
     BODY(mirror) = BODY(g_current_controller->actor);
@@ -82,9 +82,9 @@ void animate_mirrored_companion(void)
                              (byte *)g_current_controller->actor + 4, sizeof(Actor) - 4);
             bounds = mirror->bounds;
             mirror->x = (u32)mirror->x + ((u32)bounds->dx << 9);
-            mirror->field38 = (u32)mirror->field38 + ((u32)bounds->dx << 9);
+            mirror->previous_x = (u32)mirror->previous_x + ((u32)bounds->dx << 9);
             mirror->render |= 0x10;
-            mirror->fieldFA = 0;
+            mirror->frame_pending = 0;
             controller_wait((u16)ticks);
         } while (*(u32 *)g_current_controller->stream);
     }

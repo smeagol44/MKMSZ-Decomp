@@ -64,7 +64,7 @@ void water_watch_actor_splashes(void)
                         && trigger_contains_y((u32)actor_bottom_fixed(actor) - 0x12600, &scene_trigger[i])) {
                     surface = (u32)scene_trigger[i].y - scene_trigger[i].height;
                     actor->render |= 0x800;
-                    actor->fieldEC = 10;
+                    actor->draw_priority = 10;
                     break;
                 }
             }
@@ -72,13 +72,13 @@ void water_watch_actor_splashes(void)
 
         ticks = -1;
         if (actor->render & 0x800) {
-            actor->phase = (int)actor->phase >> 2;
+            actor->velocity_y = (int)actor->velocity_y >> 2;
             while (actor->render & 0x800) {
-                if (ticks >= 11 && actor->field14) {
+                if (ticks >= 11 && actor->velocity_x) {
                     ticks = 0;
                     if ((int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
                         x = actor->x;
-                        x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                        x = (u32)x + (((int)actor->velocity_x >> 7) + ((int)actor->velocity_x >> 8));
                         if (actor->render & 0x10)
                             x = (u32)x - 0x1200;
                         else
@@ -109,7 +109,7 @@ void water_watch_actor_splashes(void)
                 } else if (ticks == -1
                         && (int)((u32)surface << 8) >= (int)((u32)actor_top_fixed(actor) - 0x10800)) {
                     x = actor->x;
-                    x = (u32)x + (((int)actor->field14 >> 7) + ((int)actor->field14 >> 8));
+                    x = (u32)x + (((int)actor->velocity_x >> 7) + ((int)actor->velocity_x >> 8));
                     sfx_play_panned(0xDD, 0, 0x3F);
                     dx = dy = 0;
                     for (i = 0; i < 4; i++) {

@@ -51,7 +51,7 @@ void prison_run_passage_sequence(void)
     trigger = ARG(2);
     do {
         controller_wait(2);
-        if ((player_actor->x >> 8) < (int)((u32)scene_blocks[slot].x - 203) || g_player_controller->field6B2)
+        if ((player_actor->x >> 8) < (int)((u32)scene_blocks[slot].x - 203) || g_player_controller->airborne_ticks)
             continue;
         c = controller_find_masked(2, 0xFFFF);
         if (c && (c->actor->x >> 8) <= scene_blocks[slot].x)

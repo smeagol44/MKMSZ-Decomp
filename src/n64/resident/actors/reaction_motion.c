@@ -6,8 +6,8 @@ extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 /* Argument 13 leaves that component alone. Both entries compute a
  * magnitude even though only 800321D0 uses it in its motion loop. */
 #define SET_MOTION() { \
-    if (phase != 13) actor->phase = phase; \
-    if (step != 13) actor->step = step; \
+    if (phase != 13) actor->velocity_y = phase; \
+    if (step != 13) actor->acceleration_y = step; \
     if (velocity != 13) actor_set_velocity_from_opponent(g_current_controller, actor, velocity); \
     limit = 0; \
     if (velocity != 13) { \
@@ -30,10 +30,10 @@ extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 }
 
 #define LAND() { \
-    actor->step = 0; \
+    actor->acceleration_y = 0; \
     actor_clear_motion(actor); \
     actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : actor->y; \
-    g_current_controller->field6B2 = 0; \
+    g_current_controller->airborne_ticks = 0; \
 }
 
 extern u32 field_8009A8EC;
@@ -51,7 +51,7 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
     Process callback;
     Actor *current;
 
-    g_current_controller->field6B2 = 0;
+    g_current_controller->airborne_ticks = 0;
     SET_MOTION();
     if (limit < 0x60000)
         limit = 0x60000;
@@ -61,7 +61,7 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
     /* The loop uses both signs of this bound. */
     upper = limit;
     do {
-        g_current_controller->field6B2++;
+        g_current_controller->airborne_ticks++;
         controller_wait(1);
         if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
             facing != field_8009A8EC) {
@@ -70,20 +70,20 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
         }
         if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
             (*g_current_controller->input & 0x8000)) {
-            actor->field14 -= 0x8000;
+            actor->velocity_x -= 0x8000;
             actor->saved_velocity_x -= 0x8000;
         }
         if (actor == player_actor && field_802E7DFC != (int)field_8009F988 &&
             (*g_current_controller->input & 0x2000)) {
-            actor->field14 += 0x8000;
+            actor->velocity_x += 0x8000;
             actor->saved_velocity_x += 0x8000;
         }
-        if ((int)actor->field14 > upper) {
-            actor->field14 = upper;
+        if ((int)actor->velocity_x > upper) {
+            actor->velocity_x = upper;
             actor->saved_velocity_x = upper;
         }
-        if ((int)actor->field14 < -upper) {
-            actor->field14 = -upper;
+        if ((int)actor->velocity_x < -upper) {
+            actor->velocity_x = -upper;
             actor->saved_velocity_x = -upper;
         }
         callback = (Process)g_current_controller->field68C;
@@ -91,11 +91,11 @@ void actor_run_airborne_motion(Actor *actor, int velocity, int phase, int step, 
             callback();
         animation_rate_advance();
         current = g_current_controller->actor;
-        if (current->field78 == 8 && (u32)current->y > 0xFFF5F900) {
+        if (current->kind == 8 && (u32)current->y > 0xFFF5F900) {
             RESUME(func_802F5A98);
         }
     } while (actor->y < g_current_controller->floor_y &&
-             g_current_controller->field6B2 && !g_current_controller->field6B0);
+             g_current_controller->airborne_ticks && !g_current_controller->rope_attached);
     LAND();
 }
 
@@ -105,7 +105,7 @@ void actor_run_timed_motion(Actor *actor, int velocity, int phase, int step, u16
     register int limit __asm__("$21");
     Process callback;
 
-    g_current_controller->field6B2 = 1;
+    g_current_controller->airborne_ticks = 1;
     SET_MOTION();
     SET_ANIMATION();
     /* Keep the stock unused magnitude across the animation setup. */
@@ -114,7 +114,7 @@ void actor_run_timed_motion(Actor *actor, int velocity, int phase, int step, u16
         controller_wait(1);
         if (field_8009A8FC) {
             if (phase != 13)
-                actor->phase = phase;
+                actor->velocity_y = phase;
         } else {
             callback = (Process)g_current_controller->field68C;
             if (callback)

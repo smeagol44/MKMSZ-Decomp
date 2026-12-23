@@ -21,7 +21,7 @@ extern void func_80054038(void);
 
 void enemy_decide(void)
 {
-    if (g_current_controller->actor->field78 == 0x1D) {
+    if (g_current_controller->actor->kind == 0x1D) {
         if (g_current_controller->actor->tag == 0x40) {
             RESUME_WITH_TARGET(func_80048604);
         } else {
@@ -31,7 +31,7 @@ void enemy_decide(void)
     g_current_controller->saved_entry = enemy_decide;
     if (g_current_controller->field69C != 0) {
         g_current_controller->field69C &= 0x7FFF;
-        field_80111FF0[g_current_controller->field69C].f14 &= ~0x4000;
+        field_80111FF0[g_current_controller->field69C].flags &= ~0x4000;
         g_current_controller->field69C = 0;
     }
     func_80008408();
@@ -40,7 +40,7 @@ void enemy_decide(void)
     func_80054038();
     enemy_poll_reactions();
     fighter_loop_idle();
-    if (!(g_player_controller->field6BC & 0x1000) && ((func_800343E8() & 0xFFFF) == 0x4000)) {
+    if (!(g_player_controller->trait_flags & 0x1000) && ((func_800343E8() & 0xFFFF) == 0x4000)) {
         RESUME_WITH_TARGET(enemy_turn_then_end);
     }
     func_8000B85C(0x10);

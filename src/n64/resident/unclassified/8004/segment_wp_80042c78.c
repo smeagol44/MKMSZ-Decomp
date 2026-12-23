@@ -18,12 +18,12 @@ void func_80042C78(void)
     D_802C0FA4 = g_current_controller->actor->z;
     c = controller_clone_alloc(0x100, model_launch_dark_blue_quads);
     c->arg0 = field_80111DB8;
-    c->records = (struct Pickup *)field_802E7E08;
+    c->arg1 = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
     gameplay_sfx_wrapper(0x1AF, 0, sfx_pan_from_view());
     animation_select_second_phase(0x42);
     animation_play_phase(2);
-    texture_release(g_current_controller->actor->texture102);
+    texture_release(g_current_controller->actor->owned_texture);
     actor_list_remove(g_current_controller->actor, &active_actors);
     controller_exit_current();
 }

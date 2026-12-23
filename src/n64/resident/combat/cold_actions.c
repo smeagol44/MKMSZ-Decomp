@@ -10,8 +10,8 @@ void fire_launch_reaction(void)
 {
     Controller *child, *owner;
 
-    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     reaction_preamble(0, 0, 1, 0);
     func_800556A4();
 
@@ -48,7 +48,7 @@ void player_ice_clone(void)
     actor_clear_motion(actor);
     actor->flags |= 4;
     fighter_show_in_front();
-    g_current_controller->field6BE |= 0x10;
+    g_current_controller->control_flags |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     g_current_controller->action = 0x202;
     field_80111FD4 = field_802C0CE8;
@@ -56,8 +56,8 @@ void player_ice_clone(void)
     /* Forward both target links. The second store is in the stream
      * selector call delay slot, before the stream can advance. */
     child = controller_clone_alloc(0x204, special_ice_clone_process);
-    TARGET_AT(Actor *, child, 0x63C) = g_current_controller->field63C;
-    TARGET_DELAY_SLOT_AT(Controller *, child, 0x640) = g_current_controller->field640;
+    TARGET_AT(Actor *, child, 0x63C) = g_current_controller->opponent_actor;
+    TARGET_DELAY_SLOT_AT(Controller *, child, 0x640) = g_current_controller->opponent;
 
     animation_select_stream(0, 27);
     g_current_controller->stream += 4;

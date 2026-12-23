@@ -41,7 +41,7 @@ void prison_bridge_boss_grab(void)
             if (!(field_802C1900->render & 0x10)) region++;
             if (encounter_test_pose_region(region, 1) == 0x8000) {
                 g_player_controller->args[6] = field_802C1900->x;
-                if (g_player_controller->field6B2) {
+                if (g_player_controller->airborne_ticks) {
                     damage = 16;
                     controller_apply_damage(g_player_controller, &damage);
                     triggered = 1;
@@ -113,14 +113,14 @@ void prison_bridge_boss_decide(void)
             prison_bridge_boss_quick_strike();
         else if (random_permille(250) == 0x8000)
             prison_bridge_boss_side_strike();
-        else if (field_802C1900->field78 != 0x1F)
+        else if (field_802C1900->kind != 0x1F)
             prison_bridge_boss_side_strike();
         else
             prison_bridge_boss_grab();
     } else if (distance > 0xD622) {
-        if (field_802C1900->field78 == 0x20)
+        if (field_802C1900->kind == 0x20)
             bridge_boss_kind_20_ranged();
-        else if (field_802C1900->field78 == 0x21)
+        else if (field_802C1900->kind == 0x21)
             bridge_boss_kind_21_ranged();
         else
             prison_bridge_boss_grab();
@@ -130,9 +130,9 @@ void prison_bridge_boss_decide(void)
             prison_bridge_boss_long_strike();
         else if (roll < 66)
             prison_bridge_boss_side_strike();
-        else if (field_802C1900->field78 == 0x20)
+        else if (field_802C1900->kind == 0x20)
             bridge_boss_kind_20_ranged();
-        else if (field_802C1900->field78 == 0x21)
+        else if (field_802C1900->kind == 0x21)
             bridge_boss_kind_21_ranged();
         else
             prison_bridge_boss_reach_strike();

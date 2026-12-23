@@ -16,7 +16,7 @@ void mark_nearest_enemy_by_x(void)
         for (i = 0; i < 3; i++) {
             c = controller_find_masked(i + 2, 0xFFFF);
             if (!c) continue;
-            c->field6AC = 1;
+            c->engage_blocked = 1;
             if (c->field69C & 0x8000) continue;
             if (c->action == 0x610) continue;
             if (c->actor->flags & 0x100) continue;
@@ -27,6 +27,6 @@ void mark_nearest_enemy_by_x(void)
                 best = c;
             }
         }
-        if (best) best->field6AC = 0;
+        if (best) best->engage_blocked = 0;
     }
 }

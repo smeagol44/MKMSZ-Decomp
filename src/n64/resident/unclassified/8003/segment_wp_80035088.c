@@ -18,14 +18,14 @@ int actor_left_view(Actor *a, int margin)
     xh = xlimit / 2;
     yh = ylimit / 2;
     transform_rotate_words(view_matrix.matrix, &input, &out);
-    if ((int)a->field14 < 0) {
+    if ((int)a->velocity_x < 0) {
         if (out.x < -xh - margin) return 1;
-    } else if ((int)a->field14 > 0) {
+    } else if ((int)a->velocity_x > 0) {
         if (xh + margin < out.x) return 1;
     }
-    if ((int)a->phase < 0) {
+    if ((int)a->velocity_y < 0) {
         if (out.y < -yh - margin) return 1;
-    } else if ((int)a->phase > 0) {
+    } else if ((int)a->velocity_y > 0) {
         if (yh + margin < out.y) return 1;
     }
     return 0;

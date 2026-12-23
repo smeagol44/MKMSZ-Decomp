@@ -22,7 +22,7 @@ void func_80025230(void)
     func_80034658();
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
-    if (g_current_controller->field6BC & 0x10)
+    if (g_current_controller->trait_flags & 0x10)
 {
         actor_run_airborne_motion(g_current_controller->actor, 0xD, 0xD, 0x7851, 4, 0);
     } else {

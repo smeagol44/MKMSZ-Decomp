@@ -21,14 +21,14 @@ void earth_player_floor_drop(void)
     Controller *child;
 
     SELF->action = 0x502;
-    SELF->field654 = 0;
+    SELF->health = 0;
     gameplay_sfx_wrapper(0xDA, 0, 0x3F);
     while (player_actor->y < D_802F5E34 + 100000) {
-        velocity = ((int)player_actor->field14 >> 7) + ((int)player_actor->field14 >> 8);
+        velocity = ((int)player_actor->velocity_x >> 7) + ((int)player_actor->velocity_x >> 8);
         if ((velocity > 0 && player_actor->x + velocity > D_802F5E30) ||
             (velocity < 0 && player_actor->x + velocity < D_802F5E30)) {
             player_actor->x = D_802F5E30;
-            player_actor->field14 = 0;
+            player_actor->velocity_x = 0;
         }
         animation_rate_advance();
         controller_wait(1);
@@ -42,8 +42,8 @@ void earth_player_floor_drop(void)
         player_actor->x = -0x198F00;
     else
         player_actor->x = -0x197100;
-    player_actor->y = player_actor->field3C = -100000;
-    player_actor->field38 = player_actor->x;
+    player_actor->y = player_actor->previous_y = -100000;
+    player_actor->previous_x = player_actor->x;
     animation_select_stream(0, 0x1E);
     SELF->stream += 8;
     animation_rate_init(2);
@@ -53,7 +53,7 @@ void earth_player_floor_drop(void)
     }
     player_actor->y = -40000;
     actor_clear_motion(player_actor);
-    SELF->field6B2 = 1;
+    SELF->airborne_ticks = 1;
     player_actor->layer = field_802C0FF0 + 1;
     /* Word +6E4 briefly carries 18 before either stream selector. */
     SELF->stream = (byte *)18;
@@ -62,10 +62,10 @@ void earth_player_floor_drop(void)
     center = (LEFT + RIGHT) >> 1;
     if (player_actor->render & 0x10) {
         SELF->arg0 = center - (width >> 2) + 0x2800;
-        SELF->records = (struct Pickup *)(center + (width >> 2) + 0x2800);
+        SELF->arg1 = (struct Pickup *)(center + (width >> 2) + 0x2800);
     } else {
         SELF->arg0 = center - (width >> 2) - 0x2800;
-        SELF->records = (struct Pickup *)(center + (width >> 2) - 0x2800);
+        SELF->arg1 = (struct Pickup *)(center + (width >> 2) - 0x2800);
     }
     gameplay_sfx_wrapper(0xB1, 0, sfx_pan_from_view());
     palette = palette_acquire(pickup_resources + 0x471C, 256, 0);
@@ -78,14 +78,14 @@ void earth_player_floor_drop(void)
         SELF->stream += 0x1C;
     }
     animation_advance((byte *)SELF->actor);
-    player_actor->step = 2000;
+    player_actor->acceleration_y = 2000;
     for (frame = 2; frame < 6; frame++) {
         for (tick = 0; tick < 8; tick++) {
-            if (player_actor->step == 2000 && player_actor->phase == 80000)
-                player_actor->step = -8000;
-            if (player_actor->step == (u32)-8000 && !player_actor->phase) {
-                player_actor->step = 0;
-                player_actor->phase = 0;
+            if (player_actor->acceleration_y == 2000 && player_actor->velocity_y == 80000)
+                player_actor->acceleration_y = -8000;
+            if (player_actor->acceleration_y == (u32)-8000 && !player_actor->velocity_y) {
+                player_actor->acceleration_y = 0;
+                player_actor->velocity_y = 0;
             }
             if ((frame == 2) & (tick == 0)) {
                 SELF->args[3] = 18;

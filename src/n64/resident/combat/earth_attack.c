@@ -44,10 +44,10 @@ void earth_falling_fragment(void)
                         player_actor->y - 0x1B800, 0, 0))
         controller_exit_current();
 
-    g_current_controller->actor->field4C = random_uniform(0x1000) - 1;
-    g_current_controller->actor->field50 = 0;
-    g_current_controller->actor->field54 = 0;
-    g_current_controller->actor->phase = 100000;
+    g_current_controller->actor->roll = random_uniform(0x1000) - 1;
+    g_current_controller->actor->draw_offset_x = 0;
+    g_current_controller->actor->draw_offset_y = 0;
+    g_current_controller->actor->velocity_y = 100000;
     while (g_current_controller->actor->y < 0xF0000) {
         if (g_current_controller->actor->y + 0xD800 > actor_top_fixed(player_actor) &&
             g_current_controller->actor->x > actor_left_fixed(player_actor) &&
@@ -62,8 +62,8 @@ void earth_falling_fragment(void)
             }
             /* 8002E1FC may change the halfword before the comparison. */
             controller_apply_damage(g_player_controller, &damage);
-            if (g_player_controller->field6B2) {
-                player_actor->phase += 0x2D1EB;
+            if (g_player_controller->airborne_ticks) {
+                player_actor->velocity_y += 0x2D1EB;
                 sfx_play_panned(0x11, 0, sfx_pan_from_view());
                 func_80057980();
             } else if ((short)damage == 4) {
@@ -75,11 +75,11 @@ void earth_falling_fragment(void)
             }
             break;
         }
-        g_current_controller->actor->phase += 50000;
+        g_current_controller->actor->velocity_y += 50000;
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(4);
     }
-    g_current_controller->actor->phase = 0;
+    g_current_controller->actor->velocity_y = 0;
     if (!hit) g_current_controller->actor->y = 0xF0000;
     sound = random_uniform(4) + 0xBB;
     sfx_play_panned(sound, 0, sfx_pan_from_view());
@@ -124,7 +124,7 @@ void earth_boss_ground_slam(void)
             g_current_controller->actor = field_802C1900;
         }
         if (frame >= 28 && field_8009FC54 && g_player_controller->action != 0x503 &&
-            overlay_target_802EF288() && !g_player_controller->field6B2) {
+            overlay_target_802EF288() && !g_player_controller->airborne_ticks) {
             g_player_controller->args[6] = player_actor->x;
             g_player_controller->saved_entry = func_8004E6A8;
             actor_install_reaction((int)func_8004E6A8, g_player_controller);

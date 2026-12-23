@@ -12,12 +12,12 @@ extern void sfx_play_random_kind_sound(int, unsigned int, int, int, int);
     if (other) { \
         int x = other->actor->x; \
         int player = g_player_controller->actor->x; \
-        if ((x - player < 0 ? player - x : x - player) < 0x19000 || (other->field6BC & 0x200)) \
+        if ((x - player < 0 ? player - x : x - player) < 0x19000 || (other->trait_flags & 0x200)) \
             actor_face_opponent(actor); \
     } \
     func_80028CBC(); \
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78); \
-    g_current_controller->field6C2 = index; \
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind); \
+    g_current_controller->strike_index = index; \
     g_current_controller->args[2] = 4; \
     result = player_poll_air_strike(index, count, 3, 0x7851, animation); \
 }
@@ -42,16 +42,16 @@ void player_vertical_jump_attack(int choice)
     }
     if ((u16)result == 0x8000) {
         g_current_controller->action = 0x609;
-        step = actor->step;
-        phase = actor->phase;
-        actor->phase = 0;
-        actor->step = 0;
+        step = actor->acceleration_y;
+        phase = actor->velocity_y;
+        actor->velocity_y = 0;
+        actor->acceleration_y = 0;
         if ((u16)fighter_hang_or_land(actor, 8) == 0x4000) {
-            actor->step = step;
-            actor->phase = phase;
+            actor->acceleration_y = step;
+            actor->velocity_y = phase;
             g_current_controller->field68C = 0;
             g_current_controller->stream += 4;
-            actor->step = 0xD28F;
+            actor->acceleration_y = 0xD28F;
             fighter_fall_to_floor(actor);
         }
     }

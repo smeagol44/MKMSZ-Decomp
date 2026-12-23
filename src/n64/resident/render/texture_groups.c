@@ -62,14 +62,14 @@ void launch_texture_groups(int offset)
         switch (stage_id) {
         case 3:
             g_current_controller->arg0 = stage3_802F599C[group].arg0;
-            g_current_controller->records = stage3_802F599C[group].records;
+            g_current_controller->arg1 = stage3_802F599C[group].records;
             g_current_controller->args[0] = stage3_802F599C[group].arg;
             entry = stage3_802F599C[group].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 4:
             g_current_controller->arg0 = stage4_802F23D0[group + (short)offset].arg0;
-            g_current_controller->records = stage4_802F23D0[group + (short)offset].records;
+            g_current_controller->arg1 = stage4_802F23D0[group + (short)offset].records;
             g_current_controller->args[0] = stage4_802F23D0[group + (short)offset].arg;
             entry = stage4_802F23D0[group + (short)offset].entry;
             controller_clone_alloc(0x15, entry);
@@ -77,14 +77,14 @@ void launch_texture_groups(int offset)
         case 8:
             if ((short)offset != 2) goto fallback;
             g_current_controller->arg0 = stage8_802F23F0[group].arg0;
-            g_current_controller->records = stage8_802F23F0[group].records;
+            g_current_controller->arg1 = stage8_802F23F0[group].records;
             g_current_controller->args[0] = stage8_802F23F0[group].arg;
             entry = stage8_802F23F0[group].entry;
             controller_clone_alloc(0x15, entry);
             break;
         case 0:
             g_current_controller->arg0 = stage0_802F1850[group].arg0;
-            g_current_controller->records = stage0_802F1850[group].records;
+            g_current_controller->arg1 = stage0_802F1850[group].records;
             g_current_controller->args[0] = stage0_802F1850[group].arg;
             entry = stage0_802F1850[group].entry;
             controller_clone_alloc(0x15, entry);

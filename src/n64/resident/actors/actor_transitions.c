@@ -16,7 +16,7 @@ void actor_shift_x_with_kind_11_wrap(void)
     Actor *left,*right;
     a->x = (u32)a->x - 0x19000;
     left = g_current_controller->actor;
-    if (left->field78 == 11) {
+    if (left->kind == 11) {
         if (left->x < 0x5d00) left->x += 0x32000;
         right = g_current_controller->actor;
         if (right->x > 0x333cb) right->x -= 0x32000;
@@ -39,7 +39,7 @@ void func_80028DEC(void)
 }
 void enemy_try_throw_counter(Controller *c)
 {
-    if ((c->field6BC & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
+    if ((c->trait_flags & 0x100) && random_permille(field_8009FA7C[difficulty]) != 0x4000 &&
         c->action != 0x610 && fighter_wall_behind(c, 200, 1) != 0x8000) {
         field_802C194C = g_player_controller;
         actor_install_reaction((int)throw_action_process, c);
@@ -54,7 +54,7 @@ void func_8002FC24(void)
     actor_802E83DC->texture_copy = 0x21;
     actor_802E83DC->tag = 2;
     actor_802E83DC->layer = field_802C0FF0;
-    actor_802E83DC->fieldD8 = field_8009F748[actor_802E83DC->field78];
+    actor_802E83DC->body_height = field_8009F748[actor_802E83DC->kind];
     fighter_set_start_x(actor_802E83DC);
     g_current_controller->actor = actor_802E83DC;
     animation_start_primary(0);
@@ -62,7 +62,7 @@ void func_8002FC24(void)
 void fighter_vertical_jump(u32 entry)
 {
     gameplay_sfx_wrapper(0x13, 0, sfx_pan_from_view());
-    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     g_current_controller->action = 0x30a;
     animation_select_stream(0, 0x16);
     g_current_controller->stream += 4;

@@ -50,7 +50,7 @@ void wind_start_boss_arena(void)
     g_current_controller->args[6] = 0x978C00;
     g_current_controller->args[7] = 0xFFF47300;
     field_802F69DC = 0xFFF47396;
-    g_current_controller->records = 0;
+    g_current_controller->arg1 = 0;
     g_current_controller->arg0 = 0;
     g_current_controller->args[1] = 0;
     /* Child 80071B20 reads this word as a texture selector. */

@@ -16,7 +16,7 @@ extern void texture_release(int id);
  * Some of these offsets are pointer fields on other controllers. */
 typedef struct {
     byte pad[0x680];
-    u32 x, y, vx, vy, field50, field54, field4C;
+    u32 x, y, vx, vy, draw_offset_x, draw_offset_y, roll;
     int strike;
 } Shot;
 #define SHOT ((Shot *)g_current_controller)
@@ -49,8 +49,8 @@ void grunt_shot_process(void)
     D_802E8224 = 6;
     field_802C0FA4 = ACTOR->z;
     g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
-    field_802E7E08 = (int)g_current_controller->records;
-    g_current_controller->records = (struct Pickup *)ACTOR->y;
+    field_802E7E08 = (int)g_current_controller->arg1;
+    g_current_controller->arg1 = (struct Pickup *)ACTOR->y;
     g_current_controller->args[0] = field_802C0FA4;
 
     if ((kind == 0x15) | (kind == 0x17)) {
@@ -77,7 +77,7 @@ void grunt_shot_process(void)
     D_802909E8 = 0x80;
     D_802E8224 = 6;
     g_current_controller->arg0 = ACTOR->x + ((u32)field_80111DB8 << 8);
-    g_current_controller->records = (struct Pickup *)(ACTOR->y + ((u32)field_802E7E08 << 8));
+    g_current_controller->arg1 = (struct Pickup *)(ACTOR->y + ((u32)field_802E7E08 << 8));
     g_current_controller->args[0] = field_802C0FA4;
     g_current_controller->args[2] = r;
     g_current_controller->args[3] = g;
@@ -86,21 +86,21 @@ void grunt_shot_process(void)
 
     spawn_effect_from_actor(kind, 6, 0x46, 90, 90, &texture, field_800A0FC0[kind]);
     ACTOR->y = ((ACTOR->y >> 8) + SHOT->y) << 8;
-    ACTOR->field54 = SHOT->field54;
+    ACTOR->draw_offset_y = SHOT->draw_offset_y;
     ACTOR->layer = field_802C0FF0;
-    *(short *)&ACTOR->fieldEC = -1;
+    *(short *)&ACTOR->draw_priority = -1;
     if (g_current_controller->args[1] == 0x10) {
-        ACTOR->field14 = -SHOT->vx;
+        ACTOR->velocity_x = -SHOT->vx;
         ACTOR->x = ((ACTOR->x >> 8) - SHOT->x) << 8;
-        ACTOR->field50 = -SHOT->field50;
-        ACTOR->field4C = -SHOT->field4C;
+        ACTOR->draw_offset_x = -SHOT->draw_offset_x;
+        ACTOR->roll = -SHOT->roll;
     } else {
-        ACTOR->field14 = SHOT->vx;
+        ACTOR->velocity_x = SHOT->vx;
         ACTOR->x = ((ACTOR->x >> 8) + SHOT->x) << 8;
-        ACTOR->field50 = SHOT->field50;
-        ACTOR->field4C = SHOT->field4C;
+        ACTOR->draw_offset_x = SHOT->draw_offset_x;
+        ACTOR->roll = SHOT->roll;
     }
-    ACTOR->phase = SHOT->vy;
+    ACTOR->velocity_y = SHOT->vy;
     animation_select_stream(1, 6);
     do {
         animation_advance((byte *)ACTOR);

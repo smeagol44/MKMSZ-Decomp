@@ -23,10 +23,10 @@ void func_8002EE60(void)
     clone->actor = actor_802E83DC;
     clone->floor_y = y;
     fill_bytes_signed_count(&clone->input, 0, 0xA0);
-    field_802ECD90->field654 = 0xA6;
+    field_802ECD90->health = 0xA6;
     field_802ECD90->floor_y = 0;
     field_802ECD90->input = field_800BF2EC;
     func_80024650(actor_802E83DC, &active_actors);
     fighter_set_checkpoint_position(actor_802E83DC);
-    actor_802E83DC->field78 = 0xFFFF;
+    actor_802E83DC->kind = 0xFFFF;
 }

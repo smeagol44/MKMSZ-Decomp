@@ -21,7 +21,7 @@ void func_8004E728(void)
     g_current_controller->args[6] = a->x + ((a->render & 0x10) ? -1 : 1);
     func_80053028(2, 0, 0, 0);
     g_current_controller->action = 0x624;
-    g_current_controller->field6CC--;
+    g_current_controller->combo_hits--;
     if (target < a->x) {
         player_set_horizontal_velocity((byte *)a, 0x7333);
         flag = 0;

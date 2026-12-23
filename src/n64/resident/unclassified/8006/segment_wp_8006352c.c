@@ -28,7 +28,7 @@ void auxiliary_spawn_process(void)
     c->args[7] = (p[1] - p[4]) << 8;
     c->arg0 = p[2] << 8;
     t = p[7];
-    c->records = 0;
+    c->arg1 = 0;
     c->args[0] = 7;
     c->actor = (Actor *)0x22;
     c->stream = 0;

@@ -62,9 +62,9 @@ void bridge_scan_scene_triggers(void)
         }
         /* Keep this comparison separate. Both later reads observe the post-scan window. */
         x_mode_changed = old_x_mode != trigger_window.x_mode;
-        if (x_mode_changed && trigger_window.field0 == 0x400 && trigger_window.x_mode == 1)
-            trigger_window.field0 = 0;
-        if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.field0 > 0x300)
-            trigger_window.field0 = 0;
+        if (x_mode_changed && trigger_window.fade == 0x400 && trigger_window.x_mode == 1)
+            trigger_window.fade = 0;
+        if (old_y_mode != trigger_window.y_mode && trigger_window.y_mode == 1 && trigger_window.fade > 0x300)
+            trigger_window.fade = 0;
     }
 }

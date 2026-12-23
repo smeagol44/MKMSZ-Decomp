@@ -18,10 +18,10 @@ extern void func_8006F588(void);
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define DISTANCE() ABS(player_actor->x - field_802C1900->x)
-#define CAN_RESTART() (ABS(distance) < 0x168F8 && g_player_controller->field6B2 && \
-    (((int)player_actor->field14 > 0 && (field_802C1900->render & 0x10)) || \
-     ((int)player_actor->field14 < 0 && !(field_802C1900->render & 0x10))) && \
-    random_permille((1000 - (short)field_800C11DC->field654 * 10) >> 1) == 0x8000)
+#define CAN_RESTART() (ABS(distance) < 0x168F8 && g_player_controller->airborne_ticks && \
+    (((int)player_actor->velocity_x > 0 && (field_802C1900->render & 0x10)) || \
+     ((int)player_actor->velocity_x < 0 && !(field_802C1900->render & 0x10))) && \
+    random_permille((1000 - (short)field_800C11DC->health * 10) >> 1) == 0x8000)
 
 void prison_bridge_boss_approach(void)
 {

@@ -18,11 +18,11 @@ void func_80043514(void)
     int pass, i, result = 0x4000;
     action_begin(actor);
     pass = 0;
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 0);
-    actor->phase = 0xFFFA0000;
-    actor->step = 0x6000;
-    g_current_controller->field6B2 = 1;
+    actor->velocity_y = 0xFFFA0000;
+    actor->acceleration_y = 0x6000;
+    g_current_controller->airborne_ticks = 1;
     actor_set_velocity_toward_opponent(g_current_controller, actor, 0x26000);
     do {
         if (pass < 7) animation_advance((byte *)actor);
@@ -40,7 +40,7 @@ void func_80043514(void)
         pass++;
     } while (actor->y < g_current_controller->floor_y);
     actor->y = g_current_controller->floor_y;
-    g_current_controller->field6B2 = 0;
+    g_current_controller->airborne_ticks = 0;
     actor_clear_motion(actor);
     controller_wait(40);
     animation_select_second_phase(0x41);

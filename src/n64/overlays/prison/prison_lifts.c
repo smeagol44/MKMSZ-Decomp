@@ -88,7 +88,7 @@ void prison_run_lift(void)
         }
         ACTOR->z = 0;
         ACTOR->layer = field_802C0FF0 + 1;
-        ACTOR->fieldD8 = 108;
+        ACTOR->body_height = 108;
         ACTOR->render = 0x40;
         ACTOR->flags = 2;
         ACTOR->palette = base - 0x80;
@@ -108,8 +108,8 @@ void prison_run_lift(void)
             /* A negative texture reuses a sign. Copy exactly the
              * 64-byte presentation slice, including embedded pointers.
              * See docs/campaigns/omega/11/omega11-lifts.md for the retained owner case. */
-            g_current_controller->records = (struct Pickup *)OWNER;
-            COPY(ACTOR) = COPY(g_current_controller->records);
+            g_current_controller->arg1 = (struct Pickup *)OWNER;
+            COPY(ACTOR) = COPY(g_current_controller->arg1);
         }
     }
     current = lift->start;
@@ -131,7 +131,7 @@ void prison_run_lift(void)
                     else continue;
                     {
                         register Actor *a __asm__("$3") = actors[i];
-                        a->field80 = field_80290A00[(short)a->palette].active;
+                        a->palette_active = field_80290A00[(short)a->palette].active;
                     }
                 }
             }

@@ -29,11 +29,11 @@ typedef struct { int x, y, z, pad; } Vec4;
 #define C g_current_controller
 #define ROPE field_80111FF0[index]
 #define ACTOR TARGET_RECORD(Actor, actor)
-#define BLOCK(n) scene_blocks[work->f18[n]].y
-#define OBJECT(n) scene_objects[work->f18[n]]
+#define BLOCK(n) scene_blocks[work->parts[n]].y
+#define OBJECT(n) scene_objects[work->parts[n]]
 
 #define SHIFT(op) \
-    if (work->f18[0] != 2) { \
+    if (work->parts[0] != 2) { \
         BLOCK(1) op 15; \
         OBJECT(2).transform[SCENE_Y] op 15; \
     } else { \
@@ -44,21 +44,21 @@ typedef struct { int x, y, z, pad; } Vec4;
     }
 
 #define PROJECT() \
-    C->field65C = sway; \
-    C->field670 = C->field660 - ROPE.x; \
-    C->field674 = C->field664 - ROPE.y; \
-    in.x = C->field670; \
-    in.y = C->field674; \
+    C->rope_sway = sway; \
+    C->rope_direction_x = C->rope_grip_x - ROPE.x; \
+    C->rope_direction_y = C->rope_grip_y - ROPE.y; \
+    in.x = C->rope_direction_x; \
+    in.y = C->rope_direction_y; \
     in.z = 0; \
     vector_normalize_xy(&in.x, &out.x); \
     out.x = 0; \
-    C->field670 = 0; \
-    C->field674 = out.y; \
-    work->points[1].dx = C->field668 * out.x >> 17; \
-    work->points[1].dy = C->field668 * out.y >> 17; \
+    C->rope_direction_x = 0; \
+    C->rope_direction_y = out.y; \
+    work->points[1].dx = C->rope_distance * out.x >> 17; \
+    work->points[1].dy = C->rope_distance * out.y >> 17; \
     work->points[1].dz = ROPE.points[0].dz; \
-    C->field660 = (C->field668 * out.x >> 17) + ROPE.x + ROPE.points[0].dx; \
-    C->field664 = (C->field668 * out.y >> 17) + ROPE.y + ROPE.points[0].dy;
+    C->rope_grip_x = (C->rope_distance * out.x >> 17) + ROPE.x + ROPE.points[0].dx; \
+    C->rope_grip_y = (C->rope_distance * out.y >> 17) + ROPE.y + ROPE.points[0].dy;
 
 #define TAIL() \
     work->points[2].dx = work->points[1].dx; \
@@ -93,7 +93,7 @@ void rope_run_motion(void)
     ACTOR->width = (u16)textures[ROPE_TEXTURE].draw_w * 2;
     ACTOR->height = textures[ROPE_TEXTURE].draw_h;
     ACTOR->texture = ROPE_TEXTURE;
-    ACTOR->field80 = field_80290A00[palette].active;
+    ACTOR->palette_active = field_80290A00[palette].active;
     ACTOR->palette = palette;
     ACTOR->channels[0][0] = ACTOR->channels[1][0] = ACTOR->channels[2][0] = 64;
     ACTOR->channels[0][1] = ACTOR->channels[1][1] = ACTOR->channels[2][1] = 64;
@@ -112,24 +112,24 @@ void rope_run_motion(void)
     work->points[1].dz = ROPE.points[ROPE.count - 1].dz;
     top = bottom;
     bottom += 160;
-    if (work->f14 & 0x8000)
+    if (work->flags & 0x8000)
         block_y = BLOCK(1);
     C->field680 = index;
-    C->field644 = 0;
+    C->rope_partner = 0;
 
     for (;;) {
-        if (work->h == 0) {
+        if (work->active == 0) {
             controller_wait(2);
             continue;
         }
-        if (C->field644 == 0) {
+        if (C->rope_partner == 0) {
             ANCHOR();
             sway = 0;
-            C->field65C = 0;
-            C->field660 = C->field660;
-            if (work->f14 & 0x8000) {
-                if (ROPE.f14 & 0x4000) {
-                    ROPE.f14 |= 0x2000;
+            C->rope_sway = 0;
+            C->rope_grip_x = C->rope_grip_x;
+            if (work->flags & 0x8000) {
+                if (ROPE.flags & 0x4000) {
+                    ROPE.flags |= 0x2000;
                     if (work->y < bottom) {
                         if (work->y == top) {
                             int pan = sfx_pan_at_world_x(OBJECT(2).transform[SCENE_X]);
@@ -146,7 +146,7 @@ void rope_run_motion(void)
                 } else if (work->y <= top) {
                     work->y = top;
                     ROPE.y = top;
-                    if (work->f18[0] != 2) {
+                    if (work->parts[0] != 2) {
                         BLOCK(1) = block_y;
                         OBJECT(2).transform[SCENE_Y] = OBJECT(2).origin_y;
                     } else {
@@ -156,32 +156,32 @@ void rope_run_motion(void)
                         OBJECT(4).transform[SCENE_Y] = OBJECT(4).origin_y;
                     }
                     pause = 0;
-                    ROPE.f14 &= ~0x2000;
+                    ROPE.flags &= ~0x2000;
                 } else if (pause == 0) {
                     work->y -= 8;
                     ROPE.y -= 8;
                     SHIFT(+=);
-                    ROPE.f14 &= ~0x2000;
+                    ROPE.flags &= ~0x2000;
                 } else {
                     pause--;
                 }
-                ROPE.f14 &= ~0x4000;
+                ROPE.flags &= ~0x4000;
             }
-            if (sway >= -0x3600 && sway <= 0x3600 && C->field660 == ROPE.x) {
+            if (sway >= -0x3600 && sway <= 0x3600 && C->rope_grip_x == ROPE.x) {
                 sway = 0;
-            } else if (C->field670 > 0) {
-                if (((C->field660 < ROPE.x + 6) & (sway > -0x3600)) && sway < 0) {
+            } else if (C->rope_direction_x > 0) {
+                if (((C->rope_grip_x < ROPE.x + 6) & (sway > -0x3600)) && sway < 0) {
                     sway = 0;
-                    C->field660 = ROPE.x;
+                    C->rope_grip_x = ROPE.x;
                 } else if (sway > 0) {
                     sway -= 0x8400;
                 } else {
                     sway -= 0x1400;
                 }
             } else {
-                if (((C->field660 > ROPE.x - 6) & (sway < 0x3600)) && sway > 0) {
+                if (((C->rope_grip_x > ROPE.x - 6) & (sway < 0x3600)) && sway > 0) {
                     sway = 0;
-                    C->field660 = ROPE.x;
+                    C->rope_grip_x = ROPE.x;
                 } else if (sway <= 0) {
                     sway += 0x8400;
                 } else {
@@ -192,18 +192,18 @@ void rope_run_motion(void)
             TAIL();
             controller_wait(1);
         } else {
-            C->field644->field678++;
-            if (C->field644->field678 > 0x60)
-                C->field644->field678 = 0x60;
+            C->rope_partner->sway_energy++;
+            if (C->rope_partner->sway_energy > 0x60)
+                C->rope_partner->sway_energy = 0x60;
             if (C->field69C & 0x100) {
-                C->field644->field69C = 0x100;
-                if (C->field668 > C->field66C)
-                    C->field668 = C->field66C;
+                C->rope_partner->field69C = 0x100;
+                if (C->rope_distance > C->previous_rope_distance)
+                    C->rope_distance = C->previous_rope_distance;
             }
-            work->f14 &= ~0x4000;
-            ROPE.f14 &= ~0x4000;
-            if (work->f14 & 0x8000) {
-                ROPE.f14 |= 0x2000;
+            work->flags &= ~0x4000;
+            ROPE.flags &= ~0x4000;
+            if (work->flags & 0x8000) {
+                ROPE.flags |= 0x2000;
                 if (work->y < bottom && !(C->field69C & 0x100)) {
                     if (work->y == top)
                         sfx_play_panned(0x17, 0, sfx_pan_at_world_x(OBJECT(2).transform[SCENE_X]));
@@ -211,7 +211,7 @@ void rope_run_motion(void)
                     ROPE.y += 4;
                     SHIFT(-=);
                 } else {
-                    ROPE.f14 |= 0x2000;
+                    ROPE.flags |= 0x2000;
                     pause = 13;
                     if (!(C->field69C & 0x100)) {
                         work->y = bottom;
@@ -221,48 +221,48 @@ void rope_run_motion(void)
             }
             ANCHOR();
             sway = 0;
-            C->field65C = 0;
-            C->field660 = C->field660;
-            if (C->field660 != ROPE.x) {
+            C->rope_sway = 0;
+            C->rope_grip_x = C->rope_grip_x;
+            if (C->rope_grip_x != ROPE.x) {
                 sway = -0x3400;
-                if (C->field670 <= 0)
+                if (C->rope_direction_x <= 0)
                     sway = 0x6400;
             }
             PROJECT();
-            if (ROPE.points[ROPE.count - 1].dy + 94 < work->points[1].dy || C->field668 < 8) {
-                C->field644->field6EC = 12;
-                C->field644->actor->field14 = C->field65C >> 1;
-                C->field644->field6B2 = 1;
-                install_action(C->field644, func_80025230);
-                C->field644->field6B0 = 0;
-                C->field644->field644 = 0;
-                C->field644 = 0;
+            if (ROPE.points[ROPE.count - 1].dy + 94 < work->points[1].dy || C->rope_distance < 8) {
+                C->rope_partner->rope_cooldown = 12;
+                C->rope_partner->actor->velocity_x = C->rope_sway >> 1;
+                C->rope_partner->airborne_ticks = 1;
+                install_action(C->rope_partner, func_80025230);
+                C->rope_partner->rope_attached = 0;
+                C->rope_partner->rope_partner = 0;
+                C->rope_partner = 0;
                 controller_wait(1);
                 continue;
             }
-            C->field644->actor->field38 = C->field644->actor->x;
-            C->field644->actor->x = (ROPE.x + ROPE.points[0].dx) << 8;
-            if (C->field644->companion)
-                C->field644->companion->x = ((C->field668 * out.x >> 17) + ROPE.x + ROPE.points[0].dx) << 8;
+            C->rope_partner->actor->previous_x = C->rope_partner->actor->x;
+            C->rope_partner->actor->x = (ROPE.x + ROPE.points[0].dx) << 8;
+            if (C->rope_partner->companion)
+                C->rope_partner->companion->x = ((C->rope_distance * out.x >> 17) + ROPE.x + ROPE.points[0].dx) << 8;
             TAIL();
-            C->field644->actor->field3C = C->field644->actor->y;
+            C->rope_partner->actor->previous_y = C->rope_partner->actor->y;
             if (C->field69C & 0x100) {
                 C->field69C = 0;
-                C->field644->actor->y = C->field644->floor_y;
-                C->field644->actor->z = ROPE.z << 8;
+                C->rope_partner->actor->y = C->rope_partner->floor_y;
+                C->rope_partner->actor->z = ROPE.z << 8;
             } else {
-                C->field644->actor->y = C->field664 << 8;
-                C->field644->actor->z = ROPE.z << 8;
+                C->rope_partner->actor->y = C->rope_grip_y << 8;
+                C->rope_partner->actor->z = ROPE.z << 8;
             }
-            C->field644->actor->fieldDC = 0;
-            C->field644->actor->fieldB0 = C->field644->actor->fieldAE = 0;
-            C->field644->actor->fieldAC = 0x1000;
-            if (C->field644->companion)
-                C->field644->companion->y = C->field664 << 8;
-            C->field644->args[5] = C->field664 << 8;
-            C->field644->actor->step = 0;
-            C->field644->actor->field14 = 0;
-            C->field644->actor->phase = 0;
+            C->rope_partner->actor->path_id = 0;
+            C->rope_partner->actor->heading_z = C->rope_partner->actor->yaw = 0;
+            C->rope_partner->actor->heading_x = 0x1000;
+            if (C->rope_partner->companion)
+                C->rope_partner->companion->y = C->rope_grip_y << 8;
+            C->rope_partner->args[5] = C->rope_grip_y << 8;
+            C->rope_partner->actor->acceleration_y = 0;
+            C->rope_partner->actor->velocity_x = 0;
+            C->rope_partner->actor->velocity_y = 0;
             controller_wait(1);
         }
     }

@@ -7,9 +7,9 @@ void temple_check_fall_trigger(int mode)
 {
     if (field_802F1A74 == 0)
         field_802F1A74 = field_802C0CE8 - 4;
-    if (g_player_controller->field6B0 != 0)
+    if (g_player_controller->rope_attached != 0)
         return;
-    if (g_player_controller->field6B2 == 0)
+    if (g_player_controller->airborne_ticks == 0)
         return;
     if (g_player_controller->saved_entry == player_fall_transition)
         return;
@@ -23,7 +23,7 @@ void temple_check_fall_trigger(int mode)
     }
     if (mode < FALL_ALTERNATE_MODE)
         mode = FALL_ALTERNATE_MODE;
-    player_actor->field14 = 0;
+    player_actor->velocity_x = 0;
     g_player_controller->args[6] = mode;
     g_player_controller->saved_entry = player_fall_transition;
     install_action(g_player_controller, player_fall_transition);

@@ -16,7 +16,7 @@ void wind_boss_retreat(int *velocity, int target)
 
     animation_select_stream(1, 2);
     do {
-        raw = g_player_controller->actor->field14;
+        raw = g_player_controller->actor->velocity_x;
         /* Both expressions use the original velocity. GCC shares the
          * absolute value while keeping the copy in the branch delay slot. */
         speed = MAGNITUDE(raw);

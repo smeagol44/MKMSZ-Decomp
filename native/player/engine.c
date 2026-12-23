@@ -58,8 +58,8 @@ static u16 func_8002BA04(int attack, u16 flags)
 {
     ++pose.hits_tested;
     if (stacks) {
-        Controller *c = g_current_controller, *target = c->field640;
-        u16 hp = target->field654;
+        Controller *c = g_current_controller, *target = c->opponent;
+        u16 hp = target->health;
         u16 result = checked_strike(attack, flags);
         if (probe) probe(pose.tick, attack, c, target, hp, result);
         return result;
@@ -184,12 +184,12 @@ static void snapshot(int wait)
     Bounds *bounds = actor->bounds;
     pose.action = player->action;
     pose.timer = player->timer;
-    pose.period = player->field6A6;
+    pose.period = player->animation_period;
     pose.buttons = *player->input;
     pose.x = actor->x;
     pose.y = actor->y;
-    pose.vx = (int)actor->field14;
-    pose.vy = (int)actor->phase;
+    pose.vx = (int)actor->velocity_x;
+    pose.vy = (int)actor->velocity_y;
     pose.flipped = (actor->render & ACTOR_FLIP_X) != 0;
     pose.vertical = (actor->render & ACTOR_FLIP_Y) != 0;
     pose.dx = bounds->dx;
@@ -213,10 +213,10 @@ static void snapshot(int wait)
 static void integrate(Controller *player)
 {
     Actor *actor = player->actor;
-    actor->field38 = actor->x;
-    actor->field3C = actor->y;
-    actor->x += 3 * ((int)actor->field14 >> 8);
-    actor->y += 3 * ((int)actor->phase >> 8);
+    actor->previous_x = actor->x;
+    actor->previous_y = actor->y;
+    actor->x += 3 * ((int)actor->velocity_x >> 8);
+    actor->y += 3 * ((int)actor->velocity_y >> 8);
     player->side_contact = 0;
     for (int i = 0; i < 2; i++)
         if (media->walls[i].width && actor_resolve_block_contact(&media->walls[i], actor, player))
@@ -227,7 +227,7 @@ static void integrate(Controller *player)
     if (actor->x > media->floor_max*256) actor->x = media->floor_max*256;
     player->floor_y = 0;
     if (actor->y > 0) actor->y = 0;
-    actor->phase += actor->step * 2;
+    actor->velocity_y += actor->acceleration_y * 2;
 }
 
 static void input(PlayerInput event)
@@ -310,14 +310,14 @@ static void bind_fighter(Controller *c, Actor *a, Bounds *b, FighterMedia *m, in
 {
     *b = (Bounds){0};
     a->base = (byte *)m->words;
-    a->field78 = kind;
-    a->fieldD8 = m->standing_height;
+    a->kind = kind;
+    a->body_height = m->standing_height;
     a->flags = ACTOR_SCRIPTED_ANIMATION;
     a->render = 0x40;
     a->bounds = b;
     c->actor = a;
     c->input = &field_800BF2EC[kind == KIND];
-    c->field654 = 1;
+    c->health = 1;
 }
 
 static void report_calls(Visit report, void *context)

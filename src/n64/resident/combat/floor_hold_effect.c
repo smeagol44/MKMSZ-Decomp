@@ -67,7 +67,7 @@ void func_8005F6D0(void)
         MADE->x += past_first;
     else if (past_last > 0)
         MADE->x -= past_last;
-    MADE->fieldD8 = 0x6C;
+    MADE->body_height = 0x6C;
     MADE->flags = 0x2002;
     actor_list_insert(actor, &active_actors);
     animation_advance((byte *)actor);
@@ -83,11 +83,11 @@ void func_8005F6D0(void)
             if (found && ((found->action != 0x624) & (found->action != 0x503)) &&
                 ((found->action != 0x610) & (found->action != 0x502))) {
                 other = found->actor;
-                if (!(other->flags & 0x100) && !found->field6B2 && other->field78 != 11 &&
+                if (!(other->flags & 0x100) && !found->airborne_ticks && other->kind != 11 &&
                     other->y == MADE->y - 0xD800 &&
                     (MADE->x - other->x >= 0 ? MADE->x - other->x < 0x4800
                                              : other->x - MADE->x < 0x4800)) {
-                    if (found->actor->field78 == 12) {
+                    if (found->actor->kind == 12) {
                         target = found;
                         goto shatter;
                     }

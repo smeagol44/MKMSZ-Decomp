@@ -75,13 +75,13 @@ void func_80042690(void)
     int state = 0x4000, i = 0;
     action_begin(g_current_controller->actor);
     sfx_play_random_sound(0x17f, 3, 0, sfx_pan_from_view());
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 5);
     animation_play_phase(3);
     do {
         if (state == 0x4000)
             state = (u16)func_8002BA04(
-                field_800AF340[g_current_controller->actor->field78]->field54, 0);
+                field_800AF340[g_current_controller->actor->kind]->strike21, 0);
         controller_wait(1);
     } while (++i < 5);
     animation_play_phase(3);
@@ -100,7 +100,7 @@ void func_80047318(void)
 {
     int texture;
     Actor *a;
-    spawn_effect_from_actor(g_current_controller->actor->field78, 6, 0x7e, 40, 40, &texture, 0x2e66c);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 6, 0x7e, 40, 40, &texture, 0x2e66c);
     a = g_current_controller->actor;
     a->y = (u32)a->y + 0x5400;
     animation_select_stream(1, 4);
@@ -135,7 +135,7 @@ void func_8004796C(void)
     controller_clone_alloc(0x800, func_800475D4)->field680 = (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
-    g_current_controller = saved->field648->field4;
+    g_current_controller = saved->attachment->owner;
     animation_select_stream(1, 2);
     g_current_controller = saved;
     animation_select_stream(1, 1);
@@ -180,7 +180,7 @@ void action_begin_special(Actor *a)
     actor_face_opponent(a);
     a->flags |= 4;
     fighter_show_in_front();
-    g_current_controller->field6BE |= 0x10;
+    g_current_controller->control_flags |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
 }
 void special_ice_finish(void)
@@ -197,7 +197,7 @@ void special_ice_point_blank(void)
     animation_advance((byte *)other);
     g_current_controller->actor = saved;
     saved->tag = 0x700;
-    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field60, 0) ==
+    if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike24, 0) ==
         0x4000) {
         g_current_controller->actor->tag = 0;
         controller_wait(2);

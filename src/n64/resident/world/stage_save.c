@@ -40,7 +40,7 @@ int save_write_slot(Controller *menu)
     prev = -1;
     if (stage < 0)
         stage = -(u32)stage;
-    menu->records = (struct Pickup *)-1;
+    menu->arg1 = (struct Pickup *)-1;
     SAVE.available[slot] = 0;
     RECORD.sequence = field_800B9BE0.words[0]++;
     switch (stage) {

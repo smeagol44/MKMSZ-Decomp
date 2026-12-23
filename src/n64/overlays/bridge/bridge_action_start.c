@@ -31,7 +31,7 @@ void bridge_boss_start(void)
 
     field_800A0320 = 1;
     controller_wait(2);
-    field_802C19C8->field78 = 0x22;
+    field_802C19C8->kind = 0x22;
     g_current_controller->action = 0;
     field_8009F714 = 4;
     field_802C0C80 = 1;
@@ -54,18 +54,18 @@ void bridge_boss_start(void)
     bridge_802F2214 = animation;
     raw_file_load(0x2D, (void *)animation);
     g_current_controller->actor = field_802C19C8;
-    bridge_802F2228->field654 = field_800A5F54[field_802C19C8->field78];
+    bridge_802F2228->health = field_800A5F54[field_802C19C8->kind];
     field_800C255A = 0;
     field_801AE548 = bridge_802F2228;
     ((Scale *)&field_802C19C8->scale)->high =
         ((Scale *)&field_802C19C8->scale)->low = 0x80;
     field_802C19C8->z = 0;
     field_802C19C8->render |= 0x10;
-    player_actor->fieldEC = 0x3C;
+    player_actor->draw_priority = 0x3C;
     bridge_802F2228->arg0 = -0x1165;
     bridge_802F2228->args[0] = 0xA;
     bridge_802F2228->args[1] = -6U;
-    field_802C19C8->fieldAE = 0;
+    field_802C19C8->yaw = 0;
     /* The stock setup clears Z a second time before the clone. */
     field_802C19C8->z = 0;
     controller_clone_alloc(0x18, bridge_boss_push_player_out);

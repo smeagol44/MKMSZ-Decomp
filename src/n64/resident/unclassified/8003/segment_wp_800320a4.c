@@ -26,6 +26,6 @@ void fighter_land_vertical_jump(void)
     actor_render_descriptor_bind(g_current_controller->actor, (u32 *)(g_current_controller->actor->base + off));
     controller_wait(3);
     c = player_find_nearest_opponent();
-    if (c && (c->field6BC & 0x200))
+    if (c && (c->trait_flags & 0x200))
         actor_face_opponent(g_current_controller->actor);
 }

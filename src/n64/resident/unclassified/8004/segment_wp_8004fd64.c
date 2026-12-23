@@ -8,7 +8,7 @@ extern void player_set_horizontal_velocity(byte *, u32);
 void func_8004FD64(void)
 {
     Actor *actor = g_current_controller->actor;
-    if (!g_current_controller->field654)
+    if (!g_current_controller->health)
         action_exit(actor);
     func_80053028(2, 0, 0, 0);
     func_800579D4();
@@ -23,7 +23,7 @@ void func_8004FD64(void)
         g_current_controller->stream = (byte *)g_current_controller->args[6];
         g_current_controller->args[6] = actor->x + (actor->render & 0x10 ? -0x1E00 : 0x1E00);
         g_current_controller->arg0 = actor->z;
-        g_current_controller->records = 0;
+        g_current_controller->arg1 = 0;
         g_current_controller->args[0] = 0;
         controller_clone_alloc(0x15, func_8005EDD4);
         g_current_controller->args[4] = 0;
@@ -40,7 +40,7 @@ void func_8004FD64(void)
         g_current_controller->stream = (byte *)g_current_controller->args[6];
         g_current_controller->args[6] = actor->x + (actor->render & 0x10 ? -0x1E00 : 0x1E00);
         g_current_controller->arg0 = actor->z;
-        g_current_controller->records = 0;
+        g_current_controller->arg1 = 0;
         g_current_controller->args[0] = 0;
         controller_clone_alloc(0x15, func_8005EDD4);
         animation_play_primary(4, 32);

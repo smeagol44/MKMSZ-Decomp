@@ -23,8 +23,8 @@ void func_80056A8C(void)
     u16 kind;
 
     actor = g_current_controller->actor;
-    kind = actor->field78;
-    if ((((kind == 0x12) | (kind == 0x1C)) != 0) && (g_current_controller->field654 == 0)) {
+    kind = actor->kind;
+    if ((((kind == 0x12) | (kind == 0x1C)) != 0) && (g_current_controller->health == 0)) {
         wess_stop_tag(1);
         if (stage_id == 0) {
             overlay_target_802ECE5C();
@@ -70,11 +70,11 @@ void func_80056A8C(void)
         if (stage_id == 0) {
             wess_play_tagged_event_with_params(0x212, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x210;
+            g_current_controller->arg1 = (struct Pickup *)0x210;
         } else {
             wess_play_tagged_event_with_params(0x242, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x23E;
+            g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
         controller_clone_alloc(0x15, func_800334F4);
         animation_advance((byte *)actor);

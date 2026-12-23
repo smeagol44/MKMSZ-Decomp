@@ -270,7 +270,7 @@ void game_frame_loop(void)
                 field_802C1968.xy.y = field_800BF298[1] >> 8;
                 INSTALL_VIEW();
             } else if (view_mode == 2) {
-                if (player_actor->fieldAC >= 4080 || !player_actor->fieldB0) {
+                if (player_actor->heading_x >= 4080 || !player_actor->heading_z) {
                     /* Track outside a dead zone, then interpolate. X and Y
                      * shift the sum, whereas Z shifts each term first. */
                     camera.tx = player_actor->x;
@@ -322,9 +322,9 @@ void game_frame_loop(void)
                     __asm__("" : : "m"(field_802E7DD4));
                     {
                         int t;
-                        t = player_actor->fieldB0;
+                        t = player_actor->heading_z;
                         frame_direction[0] = t;
-                        t = player_actor->fieldAC;
+                        t = player_actor->heading_x;
                         frame_direction[2] = t;
                     }
                     vector_normalize_q12_word(frame_direction, axis);
@@ -374,9 +374,9 @@ void game_frame_loop(void)
                 field_802E7DD4 = 0;
                 {
                     register int t __asm__("$3");
-                    t = player_actor->fieldB0;
+                    t = player_actor->heading_z;
                     frame_direction[0] = t;
-                    t = player_actor->fieldAC;
+                    t = player_actor->heading_x;
                     frame_direction[2] = t;
                 }
                 vector_normalize_q12_word(frame_direction, axis);

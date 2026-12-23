@@ -15,12 +15,12 @@ void func_8004EDB8(void)
         player_set_horizontal_velocity((byte *)actor, 0x39999);
     else
         player_set_horizontal_velocity((byte *)actor, -0x39999);
-    g_current_controller->stream = (byte *)g_current_controller->actor->field14;
+    g_current_controller->stream = (byte *)g_current_controller->actor->velocity_x;
     g_current_controller->args[6] = actor->x;
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    if (g_current_controller->field6B2) {
+    if (g_current_controller->airborne_ticks) {
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
         if (field_8009A8D8)

@@ -9,7 +9,7 @@ extern FloorSearchRow *scene_floors;
 void func_800594A8(void)
 {
     Actor *actor = g_current_controller->actor;
-    Controller *other = g_current_controller->field640;
+    Controller *other = g_current_controller->opponent;
     int y = find_floor_by_span(0x30, actor->x >> 8, actor->y >> 8);
     y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
@@ -18,8 +18,8 @@ void func_800594A8(void)
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
     func_800556A4();
-    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, 0, 0, 0);
     actor->y = y;
     animation_select_stream(0, 0x20);
@@ -29,6 +29,6 @@ void func_800594A8(void)
     do {
         g_current_controller->actor->x = other->actor->x;
         controller_wait(1);
-    } while (g_current_controller->field640->action == 0x11A);
+    } while (g_current_controller->opponent->action == 0x11A);
     action_exit(actor);
 }

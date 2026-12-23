@@ -192,7 +192,7 @@ void stage_start_fire_god_room(void)
     g_player_controller = 0;
     player_actor = 0;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     stage_create_player();
@@ -317,7 +317,7 @@ void stage_start_bridge(void)
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, list);
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     palette_upload(field_800B1808, 0x100, 0x8B, 0);
@@ -341,7 +341,7 @@ void stage_start_bridge(void)
     actor_list_insert(field_802C0DA0, list);
     field_802C0DA0->render = 0x80;
     field_802C0DA0->flags = 0x60;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = field_802ECD70;
     field_8009A8DC = 0;
@@ -350,7 +350,7 @@ void stage_start_bridge(void)
     field_802C0DA0->x = 0x154A79;
     field_802C0DA0->y = -0x500;
     field_802C0DA0->z = 0;
-    field_802C0DA0->fieldAE = 0x400;
+    field_802C0DA0->yaw = 0x400;
     field_802C1900 = field_802C0DA0;
     field_8009A630 = saved;
     if (!(bridge_802F2224 & 8)) {
@@ -364,7 +364,7 @@ void stage_start_bridge(void)
         field_8009A630 = saved;
         field_802C0DA0->render = 0x80;
         field_802C0DA0->flags = 0x60;
-        field_802C0DA0->field8E = 1;
+        field_802C0DA0->leaf_model = 1;
         field_802C0DA0->base = field_802E6E40;
         field_802C0DA0->bounds = field_801AE460;
         ((ActorScale *)field_802C0DA0)->scale_x = 0x80;
@@ -372,7 +372,7 @@ void stage_start_bridge(void)
         field_802C0DA0->x = 0xFFFC76EA;
         field_802C0DA0->y = 0x97E00;
         field_802C0DA0->z = 0;
-        field_802C0DA0->fieldAE = 0;
+        field_802C0DA0->yaw = 0;
         field_802C19C8 = field_802C0DA0;
     }
     overlay_target_802ECE78();

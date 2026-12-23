@@ -1,6 +1,6 @@
 #include "actors.h"
 typedef struct {
-    int x, y, field8, width, height, active, flags;
+    int x, y, z, width, height, active, flags;
     byte pad1C[0x20];
 } Trigger;
 extern Trigger *scene_trigger;

@@ -21,16 +21,16 @@ void special_slide(void)
         controller_wait(1);
         animation_rate_advance();
         if (g_current_controller->args[6] < 21 &&
-            (func_8002BA04(*(int *)(field_800AF340[a->field78] + 0x40), 0) & 0xFFFF) == 0x8000) {
+            (func_8002BA04(*(int *)(field_800AF340[a->kind] + 0x40), 0) & 0xFFFF) == 0x8000) {
             if (field_802ECD88) break;
             animation_step_secondary_at_word(2, 2);
-            player_set_horizontal_velocity((byte *)a, (int)a->field14 >> 1);
+            player_set_horizontal_velocity((byte *)a, (int)a->velocity_x >> 1);
             controller_wait(3);
             actor_clear_motion(a);
             controller_wait(16);
             special_slide_recover(a);
         }
-    } while (--g_current_controller->args[6] && a->field14);
+    } while (--g_current_controller->args[6] && a->velocity_x);
     actor_clear_motion(a);
     a->flags = (a->flags & ~8) | 4;
     g_current_controller->action = 0x613;

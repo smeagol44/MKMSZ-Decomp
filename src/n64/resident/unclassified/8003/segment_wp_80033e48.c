@@ -18,12 +18,12 @@ void player_somersault_punch(void)
     int d;
     if (c) {
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-        if (ABS(c->actor->x - g_player_controller->actor->x) < 0x19000 || (c->field6BC & 0x200))
+        if (ABS(c->actor->x - g_player_controller->actor->x) < 0x19000 || (c->trait_flags & 0x200))
             actor_face_opponent(actor);
     }
     func_80028C68();
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
-    g_current_controller->field6C2 = 12;
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
+    g_current_controller->strike_index = 12;
     g_current_controller->action = 0x201;
     g_current_controller->args[2] = 4;
     if (player_poll_air_strike(12, 16, 3, 0x7851, 0x18) == 0x8000) {
@@ -31,7 +31,7 @@ void player_somersault_punch(void)
         actor_clear_motion(actor);
         if (fighter_hang_or_land(actor, 8) == 0x4000) {
             g_current_controller->field68C = 0;
-            actor->step = 0xB47A;
+            actor->acceleration_y = 0xB47A;
             fighter_fall_to_floor(actor);
         }
     }

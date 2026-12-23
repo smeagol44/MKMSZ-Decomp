@@ -11,19 +11,19 @@ void func_80054880(int first, int second, int third, int fourth)
     Actor *actor = g_current_controller->actor;
     func_8005499C(first, second, third, fourth);
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x1CCCC);
-    actor->phase = -0x10EB85;
-    actor->step = 0x52B8;
+    actor->velocity_y = -0x10EB85;
+    actor->acceleration_y = 0x52B8;
     animation_select_stream(0, 30);
     animation_rate_init(15);
     do {
         controller_wait(1);
         animation_rate_advance();
-    } while ((int)actor->phase < 0);
+    } while ((int)actor->velocity_y < 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(actor, 13, 13, 0x8000, 5, -1);
     fighter_place_on_floor();
     g_current_controller->floor_y = actor->y >> 16;
-    install_action(g_current_controller->field640, func_80054A08);
+    install_action(g_current_controller->opponent, func_80054A08);
     fighter_play_landing_sound();
     animation_select_second_phase(30);
     animation_play_phase(4);

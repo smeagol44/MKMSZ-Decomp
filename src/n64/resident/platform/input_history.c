@@ -39,16 +39,16 @@ void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
         if (!g_player_controller || !player_actor)
             controller_exit_current();
         actor = actor_802E83DC;
-        c->field63C = actor;
+        c->opponent_actor = actor;
         other = field_802ECD90;
-        c->field640 = other;
+        c->opponent = other;
         source = g_player_controller;
         actor = player_actor;
     } else {
         actor = player_actor;
-        c->field63C = actor;
+        c->opponent_actor = actor;
         other = g_player_controller;
-        c->field640 = other;
+        c->opponent = other;
         source = field_802ECD90;
         actor = actor_802E83DC;
     }
@@ -89,7 +89,7 @@ void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
             handlers = field_800A09C4[id];
         else
             handlers = field_800A0CC4[id];
-        handler = *(Process *)(handlers + g_current_controller->actor->field78 * 4);
+        handler = *(Process *)(handlers + g_current_controller->actor->kind * 4);
         if (handler)
             handler();
     }

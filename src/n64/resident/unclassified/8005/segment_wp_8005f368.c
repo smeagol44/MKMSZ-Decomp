@@ -34,7 +34,7 @@ int func_8005F368(int index, byte *source, int x, int y, int layer, int flags)
     g_current_controller->actor->x = x;
     g_current_controller->actor->y = y;
     g_current_controller->actor->layer = layer;
-    g_current_controller->actor->fieldD8 = 0;
+    g_current_controller->actor->body_height = 0;
     g_current_controller->actor->flags = 2;
     func_80024650(g_current_controller->actor, &active_actors);
     return 1;

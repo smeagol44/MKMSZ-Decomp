@@ -41,7 +41,7 @@ Actor *temple_create_exit_actor(void)
     OWNED->x = -0xD8000;
     OWNED->y = -0xE6F50;
     OWNED->layer = 0;
-    OWNED->fieldD8 = 108;
+    OWNED->body_height = 108;
     OWNED->render = 0x40;
     OWNED->flags = 2;
     DIM(0);

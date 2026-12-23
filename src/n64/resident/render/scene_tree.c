@@ -93,7 +93,7 @@ void scene_draw_camera_leaf(Actor *a)
                 __asm__("" : : : "memory");
                 if (a->flags & 0x40) {
                     field_800B75C8[0] = field_800B75C8[2] = 0;
-                    field_800B75C8[1] = -a->fieldAE;
+                    field_800B75C8[1] = -a->yaw;
                     transform_rotation_xyz(field_800B75C8, &ACTIVE);
                     transform_multiply_rotation(ACTIVE.m, o->t.m, &TEMP);
                     SCALE[0] = *(short *)((byte *)a + 0x88);

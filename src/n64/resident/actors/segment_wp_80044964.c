@@ -7,7 +7,7 @@ extern void model_run_xz_quads(void), model_run_xy_quads(void);
 void model_request_floor_and_xy_quads(int red, int green, int blue, int radius, int xy_steps)
 {
     int x = g_current_controller->arg0;
-    int y = (int)g_current_controller->records;
+    int y = (int)g_current_controller->arg1;
     int z = g_current_controller->args[0];
     short idx = find_floor_by_span(0, x >> 8, y >> 8);
     /* The ground layer is optional. The XY layer gets the original
@@ -19,7 +19,7 @@ void model_request_floor_and_xy_quads(int red, int green, int blue, int radius, 
         D_802E8224 = 6;
         D_802909F0 = 0x18;
         g_current_controller->arg0 = x;
-        g_current_controller->records = (struct Pickup *)((u32)scene_floors[idx].y << 8);
+        g_current_controller->arg1 = (struct Pickup *)((u32)scene_floors[idx].y << 8);
         g_current_controller->args[0] = z;
         g_current_controller->args[2] = red;
         g_current_controller->args[3] = green;
@@ -32,7 +32,7 @@ void model_request_floor_and_xy_quads(int red, int green, int blue, int radius, 
     D_802909E8 = radius;
     D_802E8224 = xy_steps;
     g_current_controller->arg0 = x;
-    g_current_controller->records = (struct Pickup *)y;
+    g_current_controller->arg1 = (struct Pickup *)y;
     g_current_controller->args[0] = z;
     g_current_controller->args[2] = red;
     g_current_controller->args[3] = green;

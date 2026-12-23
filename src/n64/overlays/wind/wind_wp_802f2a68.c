@@ -3,7 +3,7 @@
 #include "event_region.h"
 
 /* Same 0xB8 record stride as wind_c.c. */
-typedef struct { int field0, field4, field8; byte padC[0xAC]; } RecordB8;
+typedef struct { int x, y, z; byte padC[0xAC]; } RecordB8;
 extern RecordB8 *scene_floors;
 extern void wind_activate_trigger_37_with_sound(void);
 extern void wind_run_avalanche(void);
@@ -29,13 +29,13 @@ void wind_restore_selector_triggers(void)
             scene_objects[field_802F5FC4[i].index].y += 32000;
             scene_objects[field_802F5FD8[i].index].y += 32000;
         }
-        scene_floors[42].field4 += 32000;
-        scene_floors[43].field4 += 32000;
-        scene_floors[44].field4 += 32000;
-        scene_floors[45].field4 += 32000;
-        scene_floors[46].field4 += 32000;
-        scene_floors[47].field4 += 32000;
-        scene_floors[48].field4 += 32000;
+        scene_floors[42].y += 32000;
+        scene_floors[43].y += 32000;
+        scene_floors[44].y += 32000;
+        scene_floors[45].y += 32000;
+        scene_floors[46].y += 32000;
+        scene_floors[47].y += 32000;
+        scene_floors[48].y += 32000;
         return;
     }
     if (stage_awards & 1) {

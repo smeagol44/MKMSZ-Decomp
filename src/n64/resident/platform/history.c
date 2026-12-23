@@ -46,5 +46,5 @@ void history_push_attack(void)
     values[3] = values[2];
     values[2] = values[1];
     values[1] = values[0];
-    values[0] = c->field6C4;
+    values[0] = c->incoming_action;
 }

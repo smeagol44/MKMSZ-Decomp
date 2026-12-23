@@ -27,7 +27,7 @@ extern void action_begin_by_mode(int, int, int, Actor *);
 extern void wess_stop_sequence(int);
 extern int wess_tag_status(int);
 
-/* Per-character word tables (indexed by actor field78). */
+/* Per-character word tables (indexed by actor kind). */
 extern int *field_800AF340[];
 
 /* Controller words 0x680-0x68B as written here (actors.h types 0x684 as a pointer). */
@@ -39,7 +39,7 @@ typedef struct {
 extern void func_80041328(void);
 extern void player_set_horizontal_velocity(byte *, int);
 
-/* field104 = |actor x - (owner actor x + off)| >> 9; d keeps the distance. */
+/* crop_width = |actor x - (owner actor x + off)| >> 9; d keeps the distance. */
 #define TRACK(owner, off, d)                                                \
     {                                                                       \
         int t = (owner)->actor->x + (off);                                  \
@@ -47,7 +47,7 @@ extern void player_set_horizontal_velocity(byte *, int);
         d = a->x - t;                                                       \
         if (d < 0)                                                          \
             d = t - a->x;                                                   \
-        a->field104 = d >> 9;                                               \
+        a->crop_width = d >> 9;                                               \
     }
 
 #define TICK(test)                                                          \
@@ -63,9 +63,9 @@ extern void player_set_horizontal_velocity(byte *, int);
 
 /* Observed: spawns an effect actor (spawn_effect_from_actor), sets horizontal velocity
  * by facing and plays sfx 0x13E, then each frame stores the scaled distance to
- * the owner's actor (Controller field684) in field104 (clamped to 0xFD).  The
+ * the owner's actor (Controller field684) in crop_width (clamped to 0xFD).  The
  * table word 0x16 (0x17 once the distance exceeds 0x1F400 or the owner action
- * is 0x610) of field_800AF340[field78] is tested with func_8002BA04 until it
+ * is 0x610) of field_800AF340[kind] is tested with func_8002BA04 until it
  * leaves 0x4000; 0x8000 snaps next to the player and either calls
  * func_80041328 or holds action 0x11A while the owner stays in action 0x1D.
  * Ends with field680 = 1 and resource release. */
@@ -77,7 +77,7 @@ void enemy_spear_process(void)
     Actor *mover;
     int hit, sel, off, vel, d;
 
-    spawn_effect_from_actor(self->field78, 3, self->fieldD8, 0xFE, 0x18, &texture, 0x3FA40);
+    spawn_effect_from_actor(self->kind, 3, self->body_height, 0xFE, 0x18, &texture, 0x3FA40);
     hit = 0x4000;
     actor_prioritize_current_draw();
     g_current_controller->actor->flags |= 0x40;
@@ -98,14 +98,14 @@ void enemy_spear_process(void)
     animation_rate_init(3);
     do {
         TRACK(owner, off, d);
-        if (g_current_controller->actor->field104 >= 0xFE)
-            g_current_controller->actor->field104 = 0xFD;
+        if (g_current_controller->actor->crop_width >= 0xFE)
+            g_current_controller->actor->crop_width = 0xFD;
         animation_rate_advance();
         controller_wait(1);
         if (d > 0x1F400 || owner->action == 0x610)
             sel = 0x17;
         if (hit == 0x4000)
-            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78][sel], 0);
+            hit = (u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind][sel], 0);
         if (hit == 0x8000)
             goto landed;
     } while (!actor_left_view(g_current_controller->actor, 0x2BC));
@@ -118,8 +118,8 @@ landed:
         else
             g_current_controller->actor->x = g_player_controller->actor->x - 0x1400;
         TRACK(owner, off, d);
-        if (g_current_controller->actor->field104 >= 0xFE)
-            g_current_controller->actor->field104 = 0xFD;
+        if (g_current_controller->actor->crop_width >= 0xFE)
+            g_current_controller->actor->crop_width = 0xFD;
         func_80041328();
     } else {
         if (g_current_controller->actor->render & 0x10)
@@ -127,8 +127,8 @@ landed:
         else
             g_current_controller->actor->x = g_player_controller->actor->x + 0x1400;
         TRACK(owner, off, d);
-        if (g_current_controller->actor->field104 >= 0xFE)
-            g_current_controller->actor->field104 = 0xFD;
+        if (g_current_controller->actor->crop_width >= 0xFE)
+            g_current_controller->actor->crop_width = 0xFD;
         g_current_controller->action = 0x11A;
         animation_select_second_phase(0x44);
         animation_advance((byte *)g_current_controller->actor);
@@ -137,15 +137,15 @@ landed:
         g_current_controller->field680 = 2;
         do {
             TRACK(owner, off, d);
-            if (g_current_controller->actor->field104 < 0)
-                g_current_controller->actor->field104 = 0;
-            if (g_current_controller->actor->field104 >= 0xFE)
-                g_current_controller->actor->field104 = 0xFD;
+            if (g_current_controller->actor->crop_width < 0)
+                g_current_controller->actor->crop_width = 0;
+            if (g_current_controller->actor->crop_width >= 0xFE)
+                g_current_controller->actor->crop_width = 0xFD;
             controller_wait(1);
         } while (g_current_controller->action == 0x11A && owner->action == 0x1D
-                 && !(owner->field6BE & 4) && owner->field654 != 0);
-        if (owner->action == 0x610 || (owner->field6BE & 4) || owner->field654 == 0)
-            g_player_controller->field6B2 = 1;
+                 && !(owner->control_flags & 4) && owner->health != 0);
+        if (owner->action == 0x610 || (owner->control_flags & 4) || owner->health == 0)
+            g_player_controller->airborne_ticks = 1;
         g_current_controller->action = 0;
     }
 done:
@@ -169,18 +169,18 @@ void func_80041E54(void)
     int texture;
     int i, tick, hit, dx, dphase;
 
-    spawn_effect_from_actor(g_current_controller->actor->field78, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 1, 0x46, 0x1E, 0x1E, &texture, 0x33EDC);
     actor_prioritize_current_draw();
     tick = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
         g_current_controller->actor->x -= 0x5C00;
         dx = 0x7000;
-        g_current_controller->actor->field14 = -0xA0000;
+        g_current_controller->actor->velocity_x = -0xA0000;
     } else {
         g_current_controller->actor->x += 0x5C00;
         dx = -0x7000;
-        g_current_controller->actor->field14 = 0xA0000;
+        g_current_controller->actor->velocity_x = 0xA0000;
     }
     animation_select_stream(1, 1);
     i = 0;
@@ -189,60 +189,60 @@ void func_80041E54(void)
         TICK(0x11);
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->velocity_x += dx;
         controller_wait(1);
     } while (i < 7);
     dphase = 0x2000;
     i = 0;
-    g_current_controller->actor->phase = -0x30000;
+    g_current_controller->actor->velocity_y = -0x30000;
     do {
         tick++;
         TICK(0x11);
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
-        g_current_controller->actor->phase += dphase;
+        g_current_controller->actor->velocity_x += dx;
+        g_current_controller->actor->velocity_y += dphase;
         controller_wait(1);
     } while (i < 0x14);
     if (g_current_controller->args[1] == 0x10) {
         dx = -0x4000;
-        g_current_controller->actor->field14 = 0xA0000;
+        g_current_controller->actor->velocity_x = 0xA0000;
     } else {
         dx = 0x4000;
-        g_current_controller->actor->field14 = -0xA0000;
+        g_current_controller->actor->velocity_x = -0xA0000;
     }
     dphase = -0x4000;
     i = 0;
-    g_current_controller->actor->phase = 0x40000;
+    g_current_controller->actor->velocity_y = 0x40000;
     do {
         tick++;
         TICK(0x12);
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
-        g_current_controller->actor->phase += dphase;
+        g_current_controller->actor->velocity_x += dx;
+        g_current_controller->actor->velocity_y += dphase;
         controller_wait(1);
     } while (i < 0x14);
     dphase = 0x2000;
     i = 0;
-    g_current_controller->actor->phase = -0x30000;
+    g_current_controller->actor->velocity_y = -0x30000;
     do {
         tick++;
         TICK(0x12);
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
-        g_current_controller->actor->phase += dphase;
+        g_current_controller->actor->velocity_x += dx;
+        g_current_controller->actor->velocity_y += dphase;
         controller_wait(1);
     } while (i < 0x14);
     if (g_current_controller->args[1] == 0x10) {
         dx = 0x4000;
-        g_current_controller->actor->field14 = -0xA0000;
+        g_current_controller->actor->velocity_x = -0xA0000;
     } else {
         dx = -0x4000;
-        g_current_controller->actor->field14 = 0xA0000;
+        g_current_controller->actor->velocity_x = 0xA0000;
     }
-    g_current_controller->actor->phase = 0x48000;
+    g_current_controller->actor->velocity_y = 0x48000;
     dphase = -0x4000;
     i = 0;
     do {
@@ -250,8 +250,8 @@ void func_80041E54(void)
         TICK(0x11);
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
-        g_current_controller->actor->phase += dphase;
+        g_current_controller->actor->velocity_x += dx;
+        g_current_controller->actor->velocity_y += dphase;
         controller_wait(1);
     } while (i < 0x14);
     dx = -dx;
@@ -259,20 +259,20 @@ void func_80041E54(void)
         tick++;
         TICK(0x11);
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->field14 += dx;
+        g_current_controller->actor->velocity_x += dx;
         controller_wait(1);
     } while (!actor_left_view(g_current_controller->actor, 0xA0));
     goto done;
 bounce:
     animation_select_stream(1, 1);
-    g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
-    g_current_controller->actor->field14 = -g_current_controller->actor->field14;
+    g_current_controller->actor->velocity_x = (int)g_current_controller->actor->velocity_x >> 2;
+    g_current_controller->actor->velocity_x = -g_current_controller->actor->velocity_x;
     i = 0;
-    g_current_controller->actor->phase = -0x40000;
+    g_current_controller->actor->velocity_y = -0x40000;
     do {
         i++;
         animation_advance((byte *)g_current_controller->actor);
-        g_current_controller->actor->phase += 0xA000;
+        g_current_controller->actor->velocity_y += 0xA000;
         controller_wait(1);
     } while (i < 0x28);
     goto done;
@@ -290,10 +290,10 @@ done:
     controller_exit_current();
 }
 
-/* Observed: checks the 0x700 tag and action 0x1A, charges field656 (0x60 or
+/* Observed: checks the 0x700 tag and action 0x1A, charges mana (0x60 or
  * 0x20 depending on field_80111F98), then for the mode in field_80111F98 (0-2,
  * others reset to 0) sets offsets, spawns func_80060A3C and model_launch_short_ice_quads
- * clones at the computed position, sets up the field648 actor, and runs a
+ * clones at the computed position, sets up the attachment actor, and runs a
  * fixed animation/wait sequence before special_ice_finish.  The 0x688 store must
  * follow the field_802C0FA4 store for the ROM schedule; mode 1 picks the
  * launch_staged_projectile process by func_8002BA04 == 0x8000 with two calls (cross-jumped). */
@@ -313,13 +313,13 @@ void func_8004AB84(void)
     if (g_current_controller->action == 0x1A)
         action_exit(g_current_controller->actor);
     if (field_80111F98 == 2) {
-        if (g_current_controller->field656 < 0x60)
+        if (g_current_controller->mana < 0x60)
             action_exit(g_current_controller->actor);
-        g_current_controller->field656 -= 0x60;
+        g_current_controller->mana -= 0x60;
     } else {
-        if (g_current_controller->field656 < 0x20)
+        if (g_current_controller->mana < 0x20)
             action_exit(g_current_controller->actor);
-        g_current_controller->field656 -= 0x20;
+        g_current_controller->mana -= 0x20;
     }
     if (field_80111F98 == 2)
         action_begin_by_mode(1, 0x22, 0, self);
@@ -372,7 +372,7 @@ void func_8004AB84(void)
     g_current_controller->stream = saved_stream;
     c = controller_clone_alloc(0x100, model_launch_short_ice_quads);
     c->arg0 = field_80111DB8;
-    c->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    c->arg1 = (struct Pickup *)(field_802E7E08 - 0xD600);
     c->args[0] = field_802C0FA4;
     g_current_controller->args[6] = saved_arg;
     controller_wait(2);
@@ -380,35 +380,35 @@ void func_8004AB84(void)
     switch (field_80111F98) {
     case 0:
         dx = 0xD8;
-        g_current_controller->field648->field4C = 0;
-        g_current_controller->field648->field50 = 0;
-        g_current_controller->field648->field54 = 0;
+        g_current_controller->attachment->roll = 0;
+        g_current_controller->attachment->draw_offset_x = 0;
+        g_current_controller->attachment->draw_offset_y = 0;
         dy = 0x54;
         break;
     case 1:
-        g_current_controller->field648->field4C = -0x200;
-        g_current_controller->field648->field50 = -0x6C;
-        g_current_controller->field648->field54 = 0;
+        g_current_controller->attachment->roll = -0x200;
+        g_current_controller->attachment->draw_offset_x = -0x6C;
+        g_current_controller->attachment->draw_offset_y = 0;
         dx = 0xB8;
         dy = 0x16;
         if (g_current_controller->actor->render & 0x10) {
-            g_current_controller->field648->field4C = 0x200;
-            g_current_controller->field648->field50 = 0x6C;
+            g_current_controller->attachment->roll = 0x200;
+            g_current_controller->attachment->draw_offset_x = 0x6C;
         }
         break;
     case 2:
-        g_current_controller->field648->field4C = 0x200;
-        g_current_controller->field648->field50 = -0x6C;
-        g_current_controller->field648->field54 = 0;
+        g_current_controller->attachment->roll = 0x200;
+        g_current_controller->attachment->draw_offset_x = -0x6C;
+        g_current_controller->attachment->draw_offset_y = 0;
         dx = -0x7C;
         dy = 0;
         if (g_current_controller->actor->render & 0x10) {
-            g_current_controller->field648->field4C = -0x200;
-            g_current_controller->field648->field50 = 0x6C;
+            g_current_controller->attachment->roll = -0x200;
+            g_current_controller->attachment->draw_offset_x = 0x6C;
         }
         break;
     }
-    actor_apply_local_displacement((byte *)g_current_controller->field648, dx, dy);
+    actor_apply_local_displacement((byte *)g_current_controller->attachment, dx, dy);
     if (field_80111F98 == 0) {
         special_ice_point_blank(7, 0x12, -0x48, 0x2D);
     } else {
@@ -419,7 +419,7 @@ void func_8004AB84(void)
     }
     if (field_80111F98 == 1) {
         g_current_controller->actor->tag = 0x700;
-        state = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x6C / 4], 0);
+        state = func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x6C / 4], 0);
         if (state == 0x8000)
             launch_staged_projectile(special_ice_impact_process);
         else

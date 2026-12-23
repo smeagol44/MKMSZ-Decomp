@@ -6,7 +6,7 @@ void func_8004621C(void)
 {
     int texture;
     Controller *c;
-    spawn_effect_from_actor(g_current_controller->actor->field78, 12, 108, 20, 90, &texture, 0x4EBD0);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 12, 108, 20, 90, &texture, 0x4EBD0);
     c = g_current_controller;
     if (c->actor->render & 0x10) {
         c->actor->x -= 0x6400;

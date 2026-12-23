@@ -7,12 +7,12 @@ enum { VELOCITY_STEP = 0x1400, VELOCITY_LIMIT = 0xC800, UPDATE_TICKS = 2 };
  * +6E0 word. The parent stops this child when releasing the actor. */
 void earth_oscillate_slot6_velocity(void)
 {
-    g_current_controller->actor->phase = 0;
-    g_current_controller->actor->step = VELOCITY_STEP;
+    g_current_controller->actor->velocity_y = 0;
+    g_current_controller->actor->acceleration_y = VELOCITY_STEP;
     for (;;) {
-        g_current_controller->actor->phase += g_current_controller->actor->step;
-        if (ABS((int)g_current_controller->actor->phase) == VELOCITY_LIMIT)
-            g_current_controller->actor->step = -g_current_controller->actor->step;
+        g_current_controller->actor->velocity_y += g_current_controller->actor->acceleration_y;
+        if (ABS((int)g_current_controller->actor->velocity_y) == VELOCITY_LIMIT)
+            g_current_controller->actor->acceleration_y = -g_current_controller->actor->acceleration_y;
         controller_wait(UPDATE_TICKS);
     }
 }

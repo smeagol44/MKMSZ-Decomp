@@ -14,19 +14,19 @@ void func_80056D50(void)
     u32 raw;
     int kind;
     if (g_current_controller == field_801AE548) field_801AE548 = 0;
-    if (g_current_controller->actor->field78 == 12) {
+    if (g_current_controller->actor->kind == 12) {
         RESUME_WITH_TARGET(run_kind12_defeat);
     }
-    if (g_current_controller->actor->field78 == 11) {
+    if (g_current_controller->actor->kind == 11) {
         RESUME_WITH_TARGET(func_8003E5F8);
     }
-    if (g_current_controller->actor->field78 == 8) {
+    if (g_current_controller->actor->kind == 8) {
         RESUME_WITH_TARGET(overlay_target_802F2DA8);
     }
-    if (g_current_controller->actor->field78 == 27) {
+    if (g_current_controller->actor->kind == 27) {
         RESUME_WITH_TARGET(func_80044874);
     }
-    raw = g_current_controller->actor->field78;
+    raw = g_current_controller->actor->kind;
     kind = (u16)raw;
     if (((kind != 18) & (kind != 8)) && ((kind != 14) & (kind != 10)) &&
         ((kind != 9) & (kind != 13)) && ((kind != 28) & (kind != 19)) &&
@@ -38,6 +38,6 @@ void func_80056D50(void)
     }
     controller_wait(900);
     g_current_controller->action = 0x503;
-    g_current_controller->field654 = 41;
+    g_current_controller->health = 41;
     fighter_get_up(33);
 }

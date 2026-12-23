@@ -43,7 +43,7 @@ int path_refine_actor_parameter(Path *path, Actor *actor, Controller *c, int id)
         else
             low = (int)((u32)high + low) >> 1;
     } while (i-- > 0);
-    actor->fieldE0 = high;
-    actor->fieldE4 = high;
+    actor->path_position = high;
+    actor->previous_path_position = high;
     return 1;
 }

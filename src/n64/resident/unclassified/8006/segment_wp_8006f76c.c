@@ -15,7 +15,7 @@ void prison_bridge_boss_push_player_out(void)
                     player_actor->x -= 24000 - dx;
                 else
                     player_actor->x += 24000 + dx;
-                player_actor->field14 = 0;
+                player_actor->velocity_x = 0;
             }
         }
         controller_wait(2);

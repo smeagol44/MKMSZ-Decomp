@@ -192,7 +192,7 @@ common:
     g_player_controller = 0;
     player_actor = 0;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     stage_create_player();
@@ -207,7 +207,7 @@ common:
         actor_list_insert(field_802C0DA0, &active_actors);
         field_802C0DA0->render = 0x80;
         field_802C0DA0->flags = 0x60;
-        field_802C0DA0->field8E = 1;
+        field_802C0DA0->leaf_model = 1;
         ((ActorScale *)field_802C0DA0)->x = 0x31;
         ((ActorScale *)field_802C0DA0)->y = 0x31;
         field_802C0DA0->base = field_802E6E40;
@@ -215,7 +215,7 @@ common:
         field_802C0DA0->x = 0;
         field_802C0DA0->y = 0xBB800;
         field_802C0DA0->z = 0;
-        field_802C0DA0->fieldAE = 0x400;
+        field_802C0DA0->yaw = 0x400;
         field_802C1900 = field_802C0DA0;
         field_8009A630 = saved;
     }

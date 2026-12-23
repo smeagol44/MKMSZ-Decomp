@@ -22,8 +22,8 @@ extern Transform view_matrix;
 enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
 
 #define FLOOR(i) scene_floors[i]
-#define FIRST scene_objects[water->field1C]
-#define SECOND scene_objects[water->field20]
+#define FIRST scene_objects[water->arg0]
+#define SECOND scene_objects[water->arg1]
 #define TOP (water->y - (u32)water->height)
 #define ON_FLOOR(row) ((player_actor->y >> 8) == (row).y && \
     (player_actor->x >> 8) >= (int)((row).x + (u32)(row).left) && \
@@ -50,12 +50,12 @@ enum { LEVEL_LOWER = 0x2000, LEVEL_RAISE = 0x4000, LEVEL_DRAW = 0x8000 };
         Controller *c = g_current_controller; \
         c->args[2] = 0x20; \
         c->arg0 = (u32)(row).x << 8; \
-        c->records = (struct Pickup *)(((u32)(row).y + 40) << 8); \
+        c->arg1 = (struct Pickup *)(((u32)(row).y + 40) << 8); \
         c->args[0] = 0; \
         c->args[1] = 9; \
         c->args[4] = 20; \
         c->arg0 = ((u32)(row).x + (spread)) << 8; \
-        c->records = (struct Pickup *)((u32)c->records - 0x1000); \
+        c->arg1 = (struct Pickup *)((u32)c->arg1 - 0x1000); \
         c->args[1] = 9; \
         c->args[4] = 20; \
         c->arg0 = ((u32)(row).x - (spread)) << 8; \
@@ -92,7 +92,7 @@ void water_update_level_and_platforms(void)
      * frame_gap reserves an unused spill slot without a load or store. */
     __asm__ __volatile__("" : "=g"(tick), "=m"(sound), "=g"(frame_gap) : "r"(owner));
     regions = scene_objects;
-    area = (u32)owner->records;
+    area = (u32)owner->arg1;
     flags = (int *)owner->args[1];
     index = owner->args[0];
     region = &regions[area];
@@ -210,12 +210,12 @@ void water_update_level_and_platforms(void)
         else
             region->y = TOP;
 
-        if (water->field1C) {
+        if (water->arg0) {
             if (state > 0) {
                 FIRST.x += (u32)dx;
                 /* The second platform stops beyond the left edge. Both
                  * reverse paths undo the overshoot and step inward. */
-                if (water->field38 == -2) {
+                if (water->arg7 == -2) {
                     if (FIRST.x < (int)(water->x - 400u))
                         dx = 0;
                     if (FIRST.x > (int)(water->x + 400u)) {
@@ -231,14 +231,14 @@ void water_update_level_and_platforms(void)
             }
             FIRST.y = TOP - 32;
         }
-        if (water->field20) {
+        if (water->arg1) {
             if (state > 0)
                 SECOND.x = FIRST.x;
             SECOND.y = TOP - 32;
         }
-        if (water->field38 == -1)
+        if (water->arg7 == -1)
             PLATFORM(FLOOR(35), scene_blocks[69], 96);
-        if (water->field38 == -2)
+        if (water->arg7 == -2)
             PLATFORM(FLOOR(36), scene_blocks[70], 108);
 
         if (*flags & LEVEL_DRAW) {

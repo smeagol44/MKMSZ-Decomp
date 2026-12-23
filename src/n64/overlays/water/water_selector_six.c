@@ -55,7 +55,7 @@ void water_setup_selector_six(void)
     raw_file_load(0x97, field_8010BCF0);
 
     /* 80071B20 interprets +6E0 as a texture selector. */
-    g_current_controller->records = 0;
+    g_current_controller->arg1 = 0;
     g_current_controller->args[0] = 0xB;
     g_current_controller->args[2] = 3;
     g_current_controller->actor = (Actor *)0x21;
@@ -68,7 +68,7 @@ void water_setup_selector_six(void)
      * prior occupancy here only. See docs/campaigns/omega/10/omega10-water.md. */
     controller = controller_clone_alloc(0x71, func_80071B20);
     field_801AE548 = controller;
-    controller->field6D0 = 1;
+    controller->difficulty_bias = 1;
     if (*field_802C1790 > 0) {
         launch_texture_groups(0);
     }

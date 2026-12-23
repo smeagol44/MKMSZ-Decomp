@@ -48,7 +48,7 @@ static __inline__ int anchor_x(void)
     distance <<= 6; \
     distance /= 512; \
     distance = 108 - distance; \
-    dest = (field_802C1900->y + ((u32)player->fieldD8 << 9)) - ((u32)distance << 9)
+    dest = (field_802C1900->y + ((u32)player->body_height << 9)) - ((u32)distance << 9)
 
 static __inline__ int swap_word(u32 u)
 {
@@ -84,7 +84,7 @@ void bridge_boss_place_emitter(void)
         shift = 0x7800;
     }
     /* The +6F8 argument word here carries a Y coordinate. */
-    g_current_controller->records = (struct Pickup *)(SCALED(field_802ECD70[9].y) + field_802C1900->y);
+    g_current_controller->arg1 = (struct Pickup *)(SCALED(field_802ECD70[9].y) + field_802C1900->y);
     bridge_802F1E40.field34[0] = anchor_pixel_x(shift);
     bridge_802F1E40.field34[1] = (int)(SCALED(field_802ECD70[9].y) + field_802C1900->y - 0x1200) >> 8;
     bridge_802F1E40.field34[2] = 0;
@@ -117,7 +117,7 @@ void bridge_boss_kind_20_ranged(void)
     do {
         frame = encounter_pose_step_forward();
         if (((frame == 9) | (frame == 11)) && encounter_test_pose_region(field_800A4DF8, 1) == 0x8000) {
-            if (g_player_controller->field654 && !(hits++ & 3)) {
+            if (g_player_controller->health && !(hits++ & 3)) {
                 HEIGHT(g_player_controller->args[7]);
                 if ((g_player_controller->action & ~1) == 0x700)
                     damage = 3;
@@ -128,7 +128,7 @@ void bridge_boss_kind_20_ranged(void)
                     g_player_controller->args[6] = -2;
                 else
                     g_player_controller->args[6] = 2;
-                if ((g_player_controller->action & ~1) != 0x700 || !g_player_controller->field654)
+                if ((g_player_controller->action & ~1) != 0x700 || !g_player_controller->health)
                     actor_install_reaction((int)func_8004FD64, g_player_controller);
                 else
                     controller_clone_alloc(0x15, bridge_802F0DF8);
@@ -171,11 +171,11 @@ void bridge_boss_kind_21_ranged(void)
         count++;
         frame = encounter_pose_step_forward();
         if (((frame == 9) & (count > 16)) && encounter_test_pose_region(field_800A4E10, 0) == 0x8000) {
-            if (g_player_controller->field654 && !(hits++ & 1)) {
+            if (g_player_controller->health && !(hits++ & 1)) {
                 HEIGHT(bridge_802F2204);
                 damage = (g_player_controller->action & 0xFFFE) == 0x700 ? 3 : 5;
                 if ((controller_apply_damage(g_player_controller, &damage) & 0xFFFF) == 0x8000)
-                    install_action(g_player_controller, g_player_controller->field6B2 ? reaction_knockdown : pickup_action);
+                    install_action(g_player_controller, g_player_controller->airborne_ticks ? reaction_knockdown : pickup_action);
                 controller_clone_alloc(0x15, bridge_802F0D08);
             }
         }

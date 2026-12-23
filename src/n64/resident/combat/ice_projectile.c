@@ -25,10 +25,10 @@ void func_8004B82C(void)
     } else {
         projectile_velocity_rate_setup((byte *)g_current_controller->actor, 0x65D2C, 4);
         if (field_80111F98 == 1) {
-            vx = g_current_controller->actor->field14;
+            vx = g_current_controller->actor->velocity_x;
             if ((int)vx >= 0)
                 vx = -vx;
-            g_current_controller->actor->phase = vx;
+            g_current_controller->actor->velocity_y = vx;
             g_current_controller->args[4] = 0;
             projectile_run_flight(g_current_controller->actor, 0x15);
         } else {
@@ -47,10 +47,10 @@ void func_8004B82C(void)
                 controller_wait(2);
                 projectile_remove_actor_and_exit(g_current_controller->actor);
             }
-            vx = g_current_controller->actor->field14;
+            vx = g_current_controller->actor->velocity_x;
             if ((int)vx < 0)
                 vx = -vx;
-            g_current_controller->actor->phase = vx;
+            g_current_controller->actor->velocity_y = vx;
             g_current_controller->args[4] = 0;
             projectile_run_flight(g_current_controller->actor, 0x16);
         }

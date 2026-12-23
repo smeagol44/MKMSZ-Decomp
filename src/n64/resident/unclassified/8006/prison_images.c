@@ -17,7 +17,7 @@ void prison_bridge_boss_animate_texture(void)
     short i;
 
     index_texture_frames(frames);
-    if (field_802C1900->field78 == 0x20) {
+    if (field_802C1900->kind == 0x20) {
         for (;;) {
             if (field_802C1010) {
                 for (i = 0; i < 3; i++) {
@@ -33,7 +33,7 @@ void prison_bridge_boss_animate_texture(void)
     while (field_802C1900->z) controller_wait(2);
     sound.trigger.flags = 0;
     sfx_play_tagged(0x12F, 0x31, sfx_pan_at_fixed_x(field_802C1900->x), &sound.trigger);
-    while (field_8009A8DC && *(short *)&field_800C11DC->field654) {
+    while (field_8009A8DC && *(short *)&field_800C11DC->health) {
         for (i = 0; i < 3; i++) {
             queue_texture_frame((byte *)frames[i]);
             controller_wait(2);

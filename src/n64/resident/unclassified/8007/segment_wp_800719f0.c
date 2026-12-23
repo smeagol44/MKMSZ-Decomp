@@ -1,7 +1,7 @@
 #include "actors.h"
 typedef struct {
     byte pad0[0x6E0];
-    int field6E0, field6E4, field6E8, field6EC, field6F0, field6F4, field6F8;
+    int actor, stream, companion_texture, rope_cooldown, saved_entry, arg0, arg1;
     int args[8];
 } SpawnCtl;
 extern Controller *func_80028510(u16 id, u16 mask);
@@ -29,13 +29,13 @@ int enemy_spawn_in_free_slot(short a, short b)
         if (func_80028510(id, 0xFFFF))
             continue;
         g = D_802ECE20;
-        g->field6F4 = D_800B9BC8 << 8;
-        g->field6E0 = i + 0x21;
-        g->field6F8 = D_800B9BD8;
+        g->arg0 = D_800B9BC8 << 8;
+        g->actor = i + 0x21;
+        g->arg1 = D_800B9BD8;
         g->args[0] = b;
         g->args[1] = a;
         g->args[2] = D_800B9BD4;
-        g->field6E4 = 0;
+        g->stream = 0;
         g->args[6] = -D_800B9BC0 << 8;
         D_802ECD7C = g->args[7] = -D_800B9BC4 << 8;
         func_8002830C(id, D_80071B20);

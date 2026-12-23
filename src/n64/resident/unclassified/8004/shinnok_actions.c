@@ -31,7 +31,7 @@ void shinnok_decide(void)
     target = (u32)floor - 0x400;
 
     action_begin(actor);
-    g_current_controller->field6B2 = 1;
+    g_current_controller->airborne_ticks = 1;
     g_current_controller->field684 = 0;
     animation_select_stream(0, 0);
     g_current_controller->action = 0;

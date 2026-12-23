@@ -21,7 +21,7 @@ void fire_animate_jets_and_rods(void)
     INIT(fire_rod_objects)
     for (;;) {
         g_current_controller->arg0 = 0xDEAF;
-        g_current_controller->records = (struct Pickup *)0xDEAF;
+        g_current_controller->arg1 = (struct Pickup *)0xDEAF;
         g_current_controller->args[0] = 0xDEAF;
         g_current_controller->args[1] = 0xDEAF;
         scene_advance_frame(0x5A);

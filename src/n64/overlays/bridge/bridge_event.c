@@ -35,21 +35,21 @@ void bridge_dispatch_trigger_event(Trigger *p)
         field_802C19C8->flags |= 0x20;
         break;
     case 1:
-        scene_objects[p->field1C].field38 = 4;
-        scene_objects[p->field20].field38 = 0x12;
-        scene_objects[p->field24].field38 = 0x13;
-        scene_objects[p->field28].field38 = 4;
-        scene_objects[p->field2C].field38 = 0x12;
-        scene_objects[p->field30].field38 = 0x13;
+        scene_objects[p->arg0].flags = 4;
+        scene_objects[p->arg1].flags = 0x12;
+        scene_objects[p->arg2].flags = 0x13;
+        scene_objects[p->arg3].flags = 4;
+        scene_objects[p->arg4].flags = 0x12;
+        scene_objects[p->arg5].flags = 0x13;
         field_802C19C8->flags |= 0x20;
         break;
     case 2:
-        scene_objects[p->field1C].field38 = 0x15;
-        scene_objects[p->field20].field38 = 0x16;
-        scene_objects[p->field24].field38 = 0x17;
-        scene_objects[p->field28].field38 = 0x15;
-        scene_objects[p->field2C].field38 = 0x16;
-        scene_objects[p->field30].field38 = 0x17;
+        scene_objects[p->arg0].flags = 0x15;
+        scene_objects[p->arg1].flags = 0x16;
+        scene_objects[p->arg2].flags = 0x17;
+        scene_objects[p->arg3].flags = 0x15;
+        scene_objects[p->arg4].flags = 0x16;
+        scene_objects[p->arg5].flags = 0x17;
         field_802C19C8->flags |= 0x20;
         break;
     case 3:

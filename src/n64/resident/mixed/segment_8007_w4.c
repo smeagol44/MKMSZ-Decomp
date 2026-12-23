@@ -40,8 +40,8 @@ void draw_inventory_panel(int item_slot, int power_index, int power_page)
     func_8001D474(shown, 1, 0x35C, field_800B15B0);
     draw_ui_texture_with_handle(0x90, 0x15, 0x13, 0xE, 0x13);
     draw_ui_texture_with_handle(0x90, 0x16, 0x14, 0x2E, 0x1C);
-    draw_inventory_mana_bar(g_player_controller->field656, 0x30, 0x20);
-    draw_inventory_health_bar(g_player_controller->field654, 0x2F, 0x16);
+    draw_inventory_mana_bar(g_player_controller->mana, 0x30, 0x20);
+    draw_inventory_health_bar(g_player_controller->health, 0x2F, 0x16);
     draw_ui_texture_with_handle(0x90, 0x12, 9, 0x2D, 0x13);
     draw_ui_texture_with_handle(0x90, 0x13, 0xA, 0x39, 0x13);
     draw_ui_texture_with_handle(0x90, 0x13, 0xA, 0x43, 0x13);

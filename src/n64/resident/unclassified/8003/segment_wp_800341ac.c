@@ -3,16 +3,16 @@ extern int stage_id;
 extern byte D_8009F9A0[];
 extern void fighter_land_vertical_jump(void);
 
-#define FIELD6D4(c) (*(short *)((byte *)(c) + 0x6D4))
+#define IN_UPDRAFT(c) (*(short *)((byte *)(c) + 0x6D4))
 
 void fighter_fall_to_floor(Actor *actor)
 {
-    g_current_controller->field6B2 = 1;
+    g_current_controller->airborne_ticks = 1;
     do {
         controller_wait(1);
         if (g_current_controller->field68C) ((Process)g_current_controller->field68C)();
         animation_rate_advance();
-        if (*(int *)g_current_controller->stream == 0 && stage_id == 1 && FIELD6D4(g_current_controller)) {
+        if (*(int *)g_current_controller->stream == 0 && stage_id == 1 && IN_UPDRAFT(g_current_controller)) {
             g_current_controller->action = 0x308;
             animation_select_stream(0, 0x1A);
             g_current_controller->stream += 4;
@@ -23,9 +23,9 @@ void fighter_fall_to_floor(Actor *actor)
             fighter_land_vertical_jump();
             action_exit(g_current_controller->actor);
         }
-    } while (actor->y < g_current_controller->floor_y && g_current_controller->field6B2 && !g_current_controller->field6B0);
-    g_current_controller->field6B2 = 0;
-    actor->step = 0;
+    } while (actor->y < g_current_controller->floor_y && g_current_controller->airborne_ticks && !g_current_controller->rope_attached);
+    g_current_controller->airborne_ticks = 0;
+    actor->acceleration_y = 0;
     actor_clear_motion(actor);
     actor->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : actor->y;
 }

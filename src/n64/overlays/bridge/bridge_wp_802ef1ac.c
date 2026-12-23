@@ -32,7 +32,7 @@ void func_802EF1AC(void)
     modes = (short *)g_current_controller->arg0;
     state[0] = modes[0];
     state[1] = modes[1];
-    regions = (short *)g_current_controller->records;
+    regions = (short *)g_current_controller->arg1;
     ids = (short *)g_current_controller->args[0];
     y = scene_objects[regions[0]].y;
     if (modes[0] == 2) scene_objects[regions[0]].y += 10000;
@@ -57,7 +57,7 @@ void func_802EF1AC(void)
                     } else {
                         state[i] = 1;
                         g_current_controller->arg0 = i;
-                        g_current_controller->records = (struct Pickup *)regions;
+                        g_current_controller->arg1 = (struct Pickup *)regions;
                         g_current_controller->args[0] = (u32)ids;
                         controller_clone_alloc(0x4F, bridge_flicker_objects);
                     }

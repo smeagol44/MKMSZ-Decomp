@@ -62,7 +62,7 @@ void water_patrol_contact_hazard(void)
     SELF->render = 0x40;
     SELF->flags = 0x2002;
     SELF->palette = palette - 0x80;
-    SELF->fieldD8 = 12;
+    SELF->body_height = 12;
     SELF->layer = field_802C0FF0;
     COLOR[0][0] = COLOR[0][1] = COLOR[0][2] = COLOR[0][3] = COLOR[1][1] = COLOR[1][2] = 0x20;
     COLOR[1][0] = -0x80;
@@ -124,7 +124,7 @@ void water_patrol_contact_hazard(void)
         SELF->x = (u32)scene_trigger[id].x << 8;
 
         if (((contact & 1) & (duration >= 4)) &&
-            ((g_player_controller->field654 != 0) & (player_delay == 0))) {
+            ((g_player_controller->health != 0) & (player_delay == 0))) {
             if (!(contact & 2)) {
                 engaged = 0;
                 duration = 0;
@@ -136,14 +136,14 @@ void water_patrol_contact_hazard(void)
             sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(player_actor->x));
             actor_install_reaction((int)func_800510D8, g_player_controller);
             g_current_controller->arg0 = 6;
-            g_current_controller->records = (struct Pickup *)player_actor;
+            g_current_controller->arg1 = (struct Pickup *)player_actor;
             controller_clone_alloc(0x15, water_cycle_actor_palettes);
             animation_start_primary(0x16);
             RESTORE_COLOR();
             player_delay = 60;
         }
         if ((((contact >> 1) & 1) & (duration >= 4)) &&
-            ((other->field654 != 0) & (other_delay == 0))) {
+            ((other->health != 0) & (other_delay == 0))) {
             engaged = 0;
             controller_apply_damage(other, &damage);
             sfx_play_panned(0xE7, 0, 0x3F);
@@ -152,7 +152,7 @@ void water_patrol_contact_hazard(void)
             actor_install_reaction((int)func_800510D8, other);
             duration = 0;
             g_current_controller->arg0 = 6;
-            g_current_controller->records = (struct Pickup *)other->actor;
+            g_current_controller->arg1 = (struct Pickup *)other->actor;
             controller_clone_alloc(0x15, water_cycle_actor_palettes);
             animation_start_primary(0x16);
             RESTORE_COLOR();

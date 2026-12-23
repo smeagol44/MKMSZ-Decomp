@@ -11,14 +11,14 @@ typedef struct { int value; } TriggerFlag;
 /* 0x3C-byte wall entries, distinct from the scene triggers. */
 typedef struct {
     byte pad0[0x14];
-    int field14;
+    int active;
     byte pad18[0x24];
 } Wall;
 
 /* Same setup records as wind_c.c. */
 typedef struct {
     byte pad0[0x44];
-    int field44, field48, x, y, z;
+    int threshold, capacity, x, y, z;
     byte pad58[0x28];
 } Particle;
 
@@ -78,7 +78,7 @@ void wind_dispatch_trigger_event(Trigger *p)
         angles[0] = angles[1] = angles[2] = 0;
         g_stage_selector = 9;
         field_800C11F8 = 1;
-        field_801AE4C0 = g_player_controller->field654;
+        field_801AE4C0 = g_player_controller->health;
         stage_reload_with_fade();
         break;
     case 3:
@@ -93,17 +93,17 @@ void wind_dispatch_trigger_event(Trigger *p)
         msg.mask = 0x100;
         msg.fieldB = 1;
         wess_play_tagged_event_with_params(0x217, 1, (int)&msg);
-        g_player_controller->actor->fieldE0 = 0x22000;
-        g_player_controller->actor->fieldE4 = 0x22000;
-        g_player_controller->actor->x = g_player_controller->actor->field38 =
-            (u32)scene_trigger[p->field1C].x << 8;
-        g_player_controller->actor->y = g_player_controller->actor->field3C =
-            (u32)scene_trigger[p->field1C].y << 8;
-        g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].z << 8;
+        g_player_controller->actor->path_position = 0x22000;
+        g_player_controller->actor->previous_path_position = 0x22000;
+        g_player_controller->actor->x = g_player_controller->actor->previous_x =
+            (u32)scene_trigger[p->arg0].x << 8;
+        g_player_controller->actor->y = g_player_controller->actor->previous_y =
+            (u32)scene_trigger[p->arg0].y << 8;
+        g_player_controller->actor->z = g_player_controller->actor->previous_z =
+            (u32)scene_trigger[p->arg0].z << 8;
         break;
     case 4:
-        g_current_controller->args[6] = p->field1C;
+        g_current_controller->args[6] = p->arg0;
         g_current_controller->args[7] = (u32)p;
         controller_clone_alloc(0x15, wind_drop_platform);
         p->active = 0;
@@ -115,54 +115,54 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 6:
         if (g_player_controller->action != 0x50A) {
-            g_player_controller->field6D4 = 1;
+            g_player_controller->in_updraft = 1;
             air = g_player_controller->actor;
-            amount = p->field1C;
-            if (air->step && !air->fieldDC && field_8009A8FC && !(*g_player_controller->input & 0x4000))
-                air->phase = amount;
+            amount = p->arg0;
+            if (air->acceleration_y && !air->path_id && field_8009A8FC && !(*g_player_controller->input & 0x4000))
+                air->velocity_y = amount;
         }
         break;
     case 7:
-        if (p->field28 > 0) {
-            if (p->y < p->field24) {
-                p->field28 = 0;
+        if (p->arg3 > 0) {
+            if (p->y < p->arg2) {
+                p->arg3 = 0;
             } else {
                 p->y -= 12;
                 for (i = 0; field_802F5FEC[i] > 0; i++)
                     scene_objects[field_802F5FEC[i]].y -= 12;
             }
-        } else if (p->field28 < 0) {
-            if (p->y > p->field20) {
-                p->field28 = 0;
+        } else if (p->arg3 < 0) {
+            if (p->y > p->arg1) {
+                p->arg3 = 0;
             } else {
                 p->y += 12;
                 for (i = 0; field_802F5FEC[i] > 0; i++)
                     scene_objects[field_802F5FEC[i]].y += 12;
             }
         }
-        scene_trigger[p->field2C].y = p->y;
+        scene_trigger[p->arg4].y = p->y;
         break;
     case 10:
         D_800BF378 = (int *)p;
         break;
     case 11:
-        scene_trigger[p->field1C].field28 = -1;
+        scene_trigger[p->arg0].arg3 = -1;
         break;
     case 12:
-        scene_trigger[p->field1C].field28 = 1;
+        scene_trigger[p->arg0].arg3 = 1;
         break;
     case 13:
         /* Both action comparisons run. Preserve the phase delta and the
          * fallback when the action passes but the motion test fails. */
-        g_player_controller->field6D4 = 1;
+        g_player_controller->in_updraft = 1;
         actor = g_player_controller->actor;
-        amount = p->field1C;
-        amount -= actor->phase;
+        amount = p->arg0;
+        amount -= actor->velocity_y;
         if ((g_player_controller->action != 0x502) & (g_player_controller->action != 0x50A)) {
-            if (actor->step && !actor->fieldDC && !(*g_player_controller->input & 0x4000))
-                actor->phase += amount;
+            if (actor->acceleration_y && !actor->path_id && !(*g_player_controller->input & 0x4000))
+                actor->velocity_y += amount;
             else
-                g_player_controller->actor->phase = 0x30000;
+                g_player_controller->actor->velocity_y = 0x30000;
         }
         break;
     case 14:
@@ -194,24 +194,24 @@ void wind_dispatch_trigger_event(Trigger *p)
         msg.mask = 0x100;
         msg.fieldB = 1;
         wess_play_tagged_event_with_params(0x216, 1, (int)&msg);
-        g_player_controller->actor->x = g_player_controller->actor->field38 =
-            (u32)scene_trigger[p->field1C].x << 8;
-        g_player_controller->actor->y = g_player_controller->actor->field3C =
-            (u32)scene_trigger[p->field1C].y << 8;
-        g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].z << 8;
+        g_player_controller->actor->x = g_player_controller->actor->previous_x =
+            (u32)scene_trigger[p->arg0].x << 8;
+        g_player_controller->actor->y = g_player_controller->actor->previous_y =
+            (u32)scene_trigger[p->arg0].y << 8;
+        g_player_controller->actor->z = g_player_controller->actor->previous_z =
+            (u32)scene_trigger[p->arg0].z << 8;
         break;
     case 21:
         angles[0] = angles[1] = angles[2] = 0;
         transform_rotation_xyz(angles, &view_matrix);
         transform_install_rotation(&view_matrix);
-        scale = p->field20;
-        field_80111E44[0] = g_player_controller->actor->x = g_player_controller->actor->field38 =
-            (u32)scene_trigger[p->field1C].x << 8;
+        scale = p->arg1;
+        field_80111E44[0] = g_player_controller->actor->x = g_player_controller->actor->previous_x =
+            (u32)scene_trigger[p->arg0].x << 8;
         view_scale = field_8009FC10 = scale;
-        g_player_controller->actor->z = g_player_controller->actor->field40 =
-            (u32)scene_trigger[p->field1C].z << 8;
-        scene_blocks[57].field14 = 1;
+        g_player_controller->actor->z = g_player_controller->actor->previous_z =
+            (u32)scene_trigger[p->arg0].z << 8;
+        scene_blocks[57].active = 1;
         break;
     case 22:
         /* The second divide reloads width after the byte store. */
@@ -229,28 +229,28 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 24:
         /* Assign the selector from the trigger in each accepted arm. */
-        switch (p->field1C) {
+        switch (p->arg0) {
         case 2:
             if (g_stage_selector < 2) {
-                g_stage_selector = p->field1C;
+                g_stage_selector = p->arg0;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
             }
             break;
         case 4:
             if ((stage_awards & 1) && g_stage_selector < 4) {
-                g_stage_selector = p->field1C;
+                g_stage_selector = p->arg0;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
             }
             break;
         case 6:
             if (wind_802F60A0 && g_stage_selector < 6) {
-                g_stage_selector = p->field1C;
+                g_stage_selector = p->arg0;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
             }
             break;
         case 7:
             if ((stage_awards & 7) == 7 && g_stage_selector < 7) {
-                g_stage_selector = p->field1C;
+                g_stage_selector = p->arg0;
                 controller_clone_alloc(0x15, pickup_presentation_spawn);
             }
             break;
@@ -261,23 +261,23 @@ void wind_dispatch_trigger_event(Trigger *p)
         field_802F6324.x = p->x;
         field_802F6324.y = p->y;
         field_802F6324.z = p->z;
-        field_802F6324.field44 = 7;
+        field_802F6324.threshold = 7;
         field_802F63A4.x = p->x;
         field_802F63A4.y = p->y;
         field_802F63A4.z = p->z;
-        field_802F63A4.field44 = 7;
+        field_802F63A4.threshold = 7;
         field_802F6424.x = p->x;
         field_802F6424.y = p->y;
         field_802F6424.z = p->z;
-        field_802F6424.field44 = 7;
+        field_802F6424.threshold = 7;
         break;
     case 26:
         if (g_player_controller->action != 0x50A) {
-            g_player_controller->field6D4 = 1;
+            g_player_controller->in_updraft = 1;
             air = g_player_controller->actor;
-            amount = p->field1C;
-            if (air->step && !(*g_player_controller->input & 0x4000))
-                air->phase = amount;
+            amount = p->arg0;
+            if (air->acceleration_y && !(*g_player_controller->input & 0x4000))
+                air->velocity_y = amount;
         }
         break;
     case 27:
@@ -309,14 +309,14 @@ void wind_dispatch_trigger_event(Trigger *p)
         break;
     case 66:
         if (D_800EED7A && !D_802C11B0) {
-            g_player_controller->actor->step = 0x7851;
-            g_player_controller->actor->field14 = 0;
+            g_player_controller->actor->acceleration_y = 0x7851;
+            g_player_controller->actor->velocity_x = 0;
             player = player_actor;
             X_VELOCITY_COPY(g_player_controller->actor) = 0;
             position = player->y;
             field_802F60A2 = 1;
             if ((position >> 8) > p->y - ((p->height >> 1) + (p->height >> 2)))
-                g_player_controller->actor->phase = -0x150000;
+                g_player_controller->actor->velocity_y = -0x150000;
             player_actor->x = (u32)p->x << 8;
         }
         break;
@@ -332,7 +332,7 @@ void wind_dispatch_trigger_event(Trigger *p)
             amount >>= 10;
             amount <<= 8;
             if (amount > 0x100000) {
-                player_actor->field14 = 0x180000;
+                player_actor->velocity_x = 0x180000;
                 X_VELOCITY_COPY(player_actor) = 0x180000;
             } else {
                 player_actor->x += (amount >> 8) + (amount >> 7);
@@ -349,7 +349,7 @@ void wind_dispatch_trigger_event(Trigger *p)
             amount >>= 10;
             amount <<= 8;
             if (amount > 0x100000) {
-                player_actor->field14 = -0x180000;
+                player_actor->velocity_x = -0x180000;
                 X_VELOCITY_COPY(player_actor) = -0x180000;
             } else {
                 player_actor->x -= (amount >> 8) + (amount >> 7);

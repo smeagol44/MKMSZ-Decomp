@@ -22,7 +22,7 @@ void prison_run_opening_effect(void)
     g_current_controller->actor = 0;
     func_8005EF5C(1, field_802C1BFC + 0x1CD38, -0x28D00, -0x3358, 0, 0);
     pickup_resources = saved;
-    controller_remove(g_current_controller->actor->field4);
+    controller_remove(g_current_controller->actor->owner);
     i = 0;
     limit = STREAM_INT;
     animation_rate_init(1);

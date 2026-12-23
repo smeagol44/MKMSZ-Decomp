@@ -12,9 +12,9 @@ void player_kick_combo(void)
     int r;
     action_begin(a);
     r = action_run_strike_window(2, 1, 0x109, 0x13, 1, 0xE);
-    if (field_800A10D8[a->field78] && !D_802909E6) {
+    if (field_800A10D8[a->kind] && !D_802909E6) {
         fighter_show_in_front();
-        combo_run(field_800A10D8[a->field78]);
+        combo_run(field_800A10D8[a->kind]);
     }
     g_current_controller->action = 0x601;
     if ((u16)r == 0x8000) controller_wait(0xF);

@@ -10,9 +10,9 @@ extern int stage_id;
 void reaction_delayed_stumble(void)
 {
     if (stage_id == 8)
-        sfx_play_kind_sound(16, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+        sfx_play_kind_sound(16, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     else
-        sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+        sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     reaction_preamble(0, (int)reaction_airborne_knockdown, 0, 0);
     controller_wait(8);
     if (g_current_controller->actor->render & 0x10)

@@ -14,19 +14,19 @@ void reaction_freeze(void)
     int previous;
 
     actor = g_current_controller->actor;
-    if (actor->field78 == 0x1B) {
+    if (actor->kind == 0x1B) {
         sfx_stop_descriptor(0x1C9);
     }
-    g_current_controller->field6C4 = 0x1A;
+    g_current_controller->incoming_action = 0x1A;
     func_80053520();
-    g_current_controller->field6CC -= 1;
+    g_current_controller->combo_hits -= 1;
     func_80034740();
     controller = g_current_controller;
-    if ((controller->action == 0x610) && (controller->actor->field78 != 0x1D)) {
-        previous = controller->field6B8;
-        controller->field6B8 = previous + 1;
+    if ((controller->action == 0x610) && (controller->actor->kind != 0x1D)) {
+        previous = controller->freeze_count;
+        controller->freeze_count = previous + 1;
         if (previous >= 9) {
-            controller->field6B8 = 8;
+            controller->freeze_count = 8;
         }
         g_current_controller->actor->channels[2][0] += 16;
         g_current_controller->actor->channels[0][0] += 16;
@@ -40,7 +40,7 @@ void reaction_freeze(void)
         g_current_controller->actor->channels[2][3] += 16;
         g_current_controller->actor->channels[0][3] += 16;
         g_current_controller->actor->channels[1][3] += 16;
-        for (i = 0; i < g_current_controller->field6B8 * 16; i++) {
+        for (i = 0; i < g_current_controller->freeze_count * 16; i++) {
             controller_wait(48);
             for (j = 0; j < 4; j++) {
                 g_current_controller->actor->channels[2][j]--;
@@ -54,9 +54,9 @@ void reaction_freeze(void)
     actor->flags |= 4;
     actor_prioritize_current_draw();
     g_current_controller->action = 0x610;
-    g_current_controller->field6B8 = 0;
+    g_current_controller->freeze_count = 0;
     actor->flags &= ~8;
-    if (actor->field78 == 0x1D) {
+    if (actor->kind == 0x1D) {
         shinnok_amulet();
     } else {
         controller_wait(0x100);

@@ -22,10 +22,10 @@ void func_8003D3D4(void)
     sfx_play_panned(0x12, 0, (int) sfx_pan_from_view());
     animation_select_stream(1U, 6);
     animation_advance((byte *) actor);
-    actor->phase = -0x80000;
-    actor->step = -0x10000;
-    g_current_controller->field6B2 = 1;
-    g_current_controller->field6BC |= 4;
+    actor->velocity_y = -0x80000;
+    actor->acceleration_y = -0x10000;
+    g_current_controller->airborne_ticks = 1;
+    g_current_controller->trait_flags |= 4;
     controller_wait(2);
     animation_advance((byte *) actor);
     controller_wait(4);
@@ -36,8 +36,8 @@ void func_8003D3D4(void)
         actor->x = (u32)g_player_controller->actor->x - 1;
     else
         actor->x = (u32)g_player_controller->actor->x + 1;
-    actor->phase = 0x50000;
-    actor->step = 0xA000;
+    actor->velocity_y = 0x50000;
+    actor->acceleration_y = 0xA000;
     field_802E83E0 = 0x60;
     do {
         if (hit != 0x8000)
@@ -47,13 +47,13 @@ void func_8003D3D4(void)
                 g_player_controller->actor->x = (u32)actor->x + 1;
             else
                 g_player_controller->actor->x = (u32)actor->x - 1;
-            if (g_player_controller->field6B2 == 1 || g_player_controller->actor->phase ||
+            if (g_player_controller->airborne_ticks == 1 || g_player_controller->actor->velocity_y ||
                 g_player_controller->actor->y != g_player_controller->floor_y)
                 g_player_controller->actor->y = actor->y;
         }
         controller_wait(1);
     } while (actor->y < g_current_controller->floor_y);
-    g_current_controller->field6BC &= 0xFFFB;
+    g_current_controller->trait_flags &= 0xFFFB;
     actor_clear_motion(actor);
     actor->y = g_current_controller->floor_y;
     g_player_controller->actor->y = g_player_controller->floor_y;
@@ -70,9 +70,9 @@ void func_8003D3D4(void)
             }
             animation_select_stream(1U, 6);
             animation_play_phase(3U);
-            actor->phase = -0xA0000;
-            actor->step = 0xC000;
-            g_current_controller->field6B2 = 1;
+            actor->velocity_y = -0xA0000;
+            actor->acceleration_y = 0xC000;
+            g_current_controller->airborne_ticks = 1;
             do {
                 controller_wait(1);
             } while (actor->y < g_current_controller->floor_y);

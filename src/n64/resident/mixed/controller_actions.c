@@ -89,9 +89,9 @@ void throw_release_partner(Process release)
     Controller *c;
     actor_restart_linked_action(0, release);
     c = g_current_controller;
-    c->field640->field6B2 = 1;
+    c->opponent->airborne_ticks = 1;
     c->actor->flags &= ~0x100;
-    c->field640->stream = (byte *)c->args[7];
+    c->opponent->stream = (byte *)c->args[7];
 }
 
 void func_80067BF4(void)

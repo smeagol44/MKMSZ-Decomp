@@ -26,21 +26,21 @@ void func_8005A198(void)
                 GHOST->render |= 0x2000;
                 GHOST->flags |= 0x2000;
                 GHOST->flags &= ~0x10;
-                GHOST->field14 = 0;
-                GHOST->phase = 0;
+                GHOST->velocity_x = 0;
+                GHOST->velocity_y = 0;
                 GHOST->layer = 0;
-                GHOST->fieldFC = 128;
-                GHOST->fieldFE = 128;
-                GHOST->field100 = 128;
+                GHOST->red_scale = 128;
+                GHOST->green_scale = 128;
+                GHOST->blue_scale = 128;
                 saved[i] = field_802C0CE8;
                 actor_list_insert(trail[i], &active_actors);
             }
             for (j = 0; j < 8; j++)
                 if (trail[j]) {
-                    trail[j]->fieldFC -= 20;
-                    trail[j]->fieldFE -= 20;
-                    trail[j]->field100 -= 20;
-                    if (trail[j]->fieldFC < 0) {
+                    trail[j]->red_scale -= 20;
+                    trail[j]->green_scale -= 20;
+                    trail[j]->blue_scale -= 20;
+                    if (trail[j]->red_scale < 0) {
                         actor_list_remove(trail[j], &active_actors);
                         trail[j] = 0;
                     }

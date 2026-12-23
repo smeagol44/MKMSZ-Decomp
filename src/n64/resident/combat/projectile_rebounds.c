@@ -14,15 +14,15 @@ void enemy_projectile_with_rebound(void)
     int texture;
     int tick, reversed, hit;
 
-    spawn_effect_from_actor(g_current_controller->actor->field78, 2, 0x46, 40, 40, &texture, 0x25454);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 2, 0x46, 40, 40, &texture, 0x25454);
     reversed = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
         g_current_controller->actor->x -= 0x5C00;
-        g_current_controller->actor->field14 = -0x80000;
+        g_current_controller->actor->velocity_x = -0x80000;
     } else {
         g_current_controller->actor->x += 0x5C00;
-        g_current_controller->actor->field14 = 0x80000;
+        g_current_controller->actor->velocity_x = 0x80000;
     }
     g_current_controller->actor->y += g_current_controller->field698;
     animation_select_stream(1, 2);
@@ -33,14 +33,14 @@ void enemy_projectile_with_rebound(void)
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x10);
         if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
-            g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
-            g_current_controller->actor->field14 = -g_current_controller->actor->field14;
-            g_current_controller->actor->phase = -0x40000;
+            g_current_controller->actor->velocity_x = (int)g_current_controller->actor->velocity_x >> 2;
+            g_current_controller->actor->velocity_x = -g_current_controller->actor->velocity_x;
+            g_current_controller->actor->velocity_y = -0x40000;
             reversed = 1;
             animation_select_second_phase(0x43);
         }
         if (reversed == 1)
-            g_current_controller->actor->phase += 0xA000;
+            g_current_controller->actor->velocity_y += 0xA000;
         tick++;
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);
@@ -56,15 +56,15 @@ void func_80049668(void)
     int tick, reversed, hit;
 
     sfx_play_panned(0x12, 0, sfx_pan_from_view());
-    spawn_effect_from_actor(g_current_controller->actor->field78, 3, 0x46, 40, 40, &texture, 0x372F8);
+    spawn_effect_from_actor(g_current_controller->actor->kind, 3, 0x46, 40, 40, &texture, 0x372F8);
     reversed = 0;
     hit = 0x4000;
     if (g_current_controller->args[1] == 0x10) {
         g_current_controller->actor->x -= 0x4600;
-        g_current_controller->actor->field14 = -0x60000;
+        g_current_controller->actor->velocity_x = -0x60000;
     } else {
         g_current_controller->actor->x += 0x4600;
-        g_current_controller->actor->field14 = 0x60000;
+        g_current_controller->actor->velocity_x = 0x60000;
     }
     g_current_controller->actor->y -= 0x1000;
     animation_select_stream(1, 3);
@@ -73,13 +73,13 @@ void func_80049668(void)
         if (hit != 0x8000)
             hit = strike_test_contact_by_index(g_current_controller->actor, 0x11);
         if (hit == 0x8000 && ((field_802ECD88 == 1) & (reversed == 0))) {
-            g_current_controller->actor->field14 = (int)g_current_controller->actor->field14 >> 2;
-            g_current_controller->actor->field14 = -g_current_controller->actor->field14;
-            g_current_controller->actor->phase = -0x40000;
+            g_current_controller->actor->velocity_x = (int)g_current_controller->actor->velocity_x >> 2;
+            g_current_controller->actor->velocity_x = -g_current_controller->actor->velocity_x;
+            g_current_controller->actor->velocity_y = -0x40000;
             reversed = 1;
         }
         if (reversed == 1)
-            g_current_controller->actor->phase += 0xA000;
+            g_current_controller->actor->velocity_y += 0xA000;
         tick++;
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);

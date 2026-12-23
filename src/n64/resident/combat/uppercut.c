@@ -26,7 +26,7 @@ void player_uppercut(void)
 
     action_begin(actor);
     func_80028CBC();
-    sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_start_primary(0xB);
     controller_wait(1);
     animation_advance((byte *)actor);
@@ -58,22 +58,22 @@ void player_uppercut(void)
         controller_wait(0xB4);
         g_current_controller->stream += 8;
         if (field_802C18F4 != 0) {
-            field_802C18F4->step = 0x7851;
+            field_802C18F4->acceleration_y = 0x7851;
         }
         wess_stop_tag(1);
         if (stage_id == 0) {
             wess_play_tagged_event_with_params(0x212, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x210;
+            g_current_controller->arg1 = (struct Pickup *)0x210;
         } else {
             wess_play_tagged_event_with_params(0x242, 1, (int)field_802C1870);
             g_current_controller->arg0 = 0xB4;
-            g_current_controller->records = (struct Pickup *)0x23E;
+            g_current_controller->arg1 = (struct Pickup *)0x23E;
         }
         controller_clone_alloc(0x15, func_800334F4);
         field_800BF308 = 0;
     }
-    g_current_controller->field6C2 = 8;
+    g_current_controller->strike_index = 8;
     result = action_run_strike_window(0U, 2U, 0x10EU, 0xB, 1U, 8U) & 0xFFFF;
     g_current_controller->action = 0x603;
     if (result == 0x4000) {
@@ -81,7 +81,7 @@ void player_uppercut(void)
     } else if (field_802ECD88 == 1) {
         controller_wait(18);
     } else {
-        if (g_current_controller->field640->field6BC & 0x200) {
+        if (g_current_controller->opponent->trait_flags & 0x200) {
             field_800BF308 = 1;
             controller_wait(0x38);
             field_800BF308 = 0;

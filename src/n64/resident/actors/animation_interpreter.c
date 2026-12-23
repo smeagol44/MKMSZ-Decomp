@@ -81,7 +81,7 @@ int animation_advance(byte *record)
             break;
         case 8:
             word = NEXT(int);
-            if (word == actor->field78)
+            if (word == actor->kind)
                 C->stream = actor->base + *(int *)C->stream;
             else
                 C->stream += 4;
@@ -97,20 +97,20 @@ int animation_advance(byte *record)
             if (actor->render & ACTOR_FLIP_X) dx = -dx;
             dy_or_palette = NEXT(short);
             dy_or_palette = dy_or_palette * 85 / 100;
-            actor->fieldAC = actor->fieldB0 = 0;
-            actor->fieldAE = -actor->fieldAE;
-            transform_rotation_yxz(&actor->fieldAC, &field_800B8CC0);
-            actor->fieldAE = -actor->fieldAE;
+            actor->heading_x = actor->heading_z = 0;
+            actor->yaw = -actor->yaw;
+            transform_rotation_yxz(&actor->heading_x, &field_800B8CC0);
+            actor->yaw = -actor->yaw;
             field_800B8CC0.x = field_800B8CC0.y = field_800B8CC0.z = 0;
             transform_install_rotation(&field_800B8CC0);
             transform_install_translation(&field_800B8CC0);
-            if (actor->fieldDC) {
+            if (actor->path_id) {
                 Path *table = field_802C0FA8;
-                u32 address = (u32)actor->fieldDC * sizeof(Path);
+                u32 address = (u32)actor->path_id * sizeof(Path);
                 address += (u32)table;
                 address += PATH_SEGMENT(actor) * 4;
-                actor->fieldE0 = C->field63C->fieldE0 + (long long)(dx >> 4) * *(int *)(address - PATH_SCALE_BIAS);
-                actor->y = C->field63C->y + ((u32)dy_or_palette << 8);
+                actor->path_position = C->opponent_actor->path_position + (long long)(dx >> 4) * *(int *)(address - PATH_SCALE_BIAS);
+                actor->y = C->opponent_actor->y + ((u32)dy_or_palette << 8);
             } else {
                 local[0] = dx;
                 local[1] = dy_or_palette;
@@ -120,11 +120,11 @@ int animation_advance(byte *record)
                 world[1] = (u32)world[1] << 8;
                 world[2] = (u32)world[2] << 8;
                 if (!C->side_contact)
-                    actor->x = (u32)world[0] + C->field63C->x;
+                    actor->x = (u32)world[0] + C->opponent_actor->x;
                 else
-                    actor->x += (u32)world[0] + C->field63C->x;
-                actor->y = (u32)world[1] + C->field63C->y;
-                actor->z = (u32)world[2] + C->field63C->z;
+                    actor->x += (u32)world[0] + C->opponent_actor->x;
+                actor->y = (u32)world[1] + C->opponent_actor->y;
+                actor->z = (u32)world[2] + C->opponent_actor->z;
             }
             break;
         }
@@ -134,17 +134,17 @@ int animation_advance(byte *record)
             value = func_80034510(C->actor->base);
             C->args[6] = (u32)(helper = C->actor);
             HELPER->texture_copy = 0x24;
-            OWN->field4 = (Controller *)value;
+            OWN->owner = (Controller *)value;
             C->actor = actor;
             C->stream += 4;
             dy_or_palette = palette_acquire(field_800B1A24, 256, 0);
             if (dy_or_palette < 0) controller_exit_current();
             HELPER->palette = dy_or_palette - 128;
-            kind = actor->field78;
+            kind = actor->kind;
             owner = C;
             HELPER->bounds = &HELPER->local;
-            HELPER->field78 = kind;
-            owner->field648 = (Actor *)owner->args[6];
+            HELPER->kind = kind;
+            owner->attachment = (Actor *)owner->args[6];
             HELPER->x = actor->x;
             HELPER->y = actor->y;
             HELPER->z = actor->z;
@@ -160,15 +160,15 @@ int animation_advance(byte *record)
             HELPER->channels[2][1] = HELPER->channels[1][1] = HELPER->channels[0][1] = -128;
             HELPER->channels[2][2] = HELPER->channels[1][2] = HELPER->channels[0][2] = -128;
             HELPER->channels[2][3] = HELPER->channels[1][3] = HELPER->channels[0][3] = -128;
-            plane = C->actor->fieldD8;
-            HELPER->fieldAC = HELPER->fieldB0 = 0;
-            HELPER->fieldD8 = plane;
-            HELPER->fieldAE = C->actor->fieldAE;
+            plane = C->actor->body_height;
+            HELPER->heading_x = HELPER->heading_z = 0;
+            HELPER->body_height = plane;
+            HELPER->yaw = C->actor->yaw;
             actor_list_insert(helper, &active_actors);
             break;
         }
         case 12: /* nested actor argument, shared controller cursor */
-            C->args[6] = (u32)C->field648;
+            C->args[6] = (u32)C->attachment;
             actor_align_animation_helper(actor, (Actor *)C->args[6]);
             animation_advance((byte *)C->args[6]);
             C->actor = actor;
@@ -176,7 +176,7 @@ int animation_advance(byte *record)
         case 13:
             break;
         case 14: /* nested step counts as an ordinary frame */
-            C->args[6] = (u32)C->field648;
+            C->args[6] = (u32)C->attachment;
             actor_align_animation_helper(actor, (Actor *)C->args[6]);
             animation_advance((byte *)C->args[6]);
             C->actor = actor;
@@ -193,7 +193,7 @@ int animation_advance(byte *record)
                 COPY_COLOR(1);
                 COPY_COLOR(2);
                 COMP->bounds = &COMP->local;
-                COMP->fieldD8 = C->actor->fieldD8;
+                COMP->body_height = C->actor->body_height;
                 COMP->layer = field_802C0FF0;
                 actor_list_insert(COMP, &active_actors);
                 COMP->render = actor->render;
@@ -206,21 +206,21 @@ int animation_advance(byte *record)
             COMP->flags &= ~0x20;
             COMP->flags &= ~0x10;
             COMP->z = C->actor->z;
-            COMP->fieldEC = C->actor->fieldEC + 1;
+            COMP->draw_priority = C->actor->draw_priority + 1;
             COMP->texture_copy = C->companion_texture;
             COMP->base = actor->base;
-            if (C->field6BC & PLAYER_EYE) {
+            if (C->trait_flags & PLAYER_EYE) {
                 PLAYER_COMP->render |= 0x4000;
                 PLAYER_COMP->flags |= 0x2000;
-                PLAYER_COMP->fieldFC = 32;
-                PLAYER_COMP->fieldFE = 32;
-                PLAYER_COMP->field100 = 32;
+                PLAYER_COMP->red_scale = 32;
+                PLAYER_COMP->green_scale = 32;
+                PLAYER_COMP->blue_scale = 32;
             } else {
                 PLAYER_COMP->render &= ~0x4000;
                 PLAYER_COMP->flags &= ~0x2000;
-                PLAYER_COMP->fieldFC = 128;
-                PLAYER_COMP->fieldFE = 128;
-                PLAYER_COMP->field100 = 128;
+                PLAYER_COMP->red_scale = 128;
+                PLAYER_COMP->green_scale = 128;
+                PLAYER_COMP->blue_scale = 128;
             }
             actor_align_animation_helper(actor, COMP);
             word = NEXT(int);

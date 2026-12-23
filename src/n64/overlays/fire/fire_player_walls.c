@@ -40,8 +40,8 @@ void fire_scan_player_walls(void)
     for (;;) {
         box_left = player_actor->x - 0x1800u;
         box_right = player_actor->x + 0x1800u;
-        box_top = actor_top_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
-        box_bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->fieldD8 << 9);
+        box_top = actor_top_fixed(player_actor) - ((u32)player_actor->body_height << 9);
+        box_bottom = actor_bottom_fixed(player_actor) - ((u32)player_actor->body_height << 9);
         box_left >>= 8;
         box_right >>= 8;
         box_top >>= 8;
@@ -57,7 +57,7 @@ void fire_scan_player_walls(void)
             if (distance < nearest) nearest = distance;
             if (box_right >= wall_left && box_left <= wall_right &&
                 box_bottom >= wall_top && box_top <= wall_bottom &&
-                g_player_controller->field654 != 0) {
+                g_player_controller->health != 0) {
                 field_800C2458[WALL_INDEX] = 0;
                 if ((box_bottom >= wall_bottom && box_top <= wall_top) ||
                     box_top > wall_bottom) {
@@ -69,7 +69,7 @@ void fire_scan_player_walls(void)
                 g_current_controller->args[3] = 8;
                 g_current_controller->args[2] = 0;
                 g_current_controller->arg0 = (u32)wall_left << 8;
-                g_current_controller->records = (struct Pickup *) ((u32)wall_right << 8);
+                g_current_controller->arg1 = (struct Pickup *) ((u32)wall_right << 8);
                 g_current_controller->args[0] = ((u32)wall_top << 8) + 0xD800;
                 g_current_controller->args[1] = ((u32)wall_bottom << 8) + 0xD800;
                 /* The store is in the wait delay slot, including on failure. */

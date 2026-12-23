@@ -16,12 +16,12 @@ void earth_boss_apply_damage(int amount)
     u16 remaining;
     short limit;
     if (scaled <= 0) scaled = 1;
-    remaining = field_800C11CC->field654 - scaled;
-    field_800C11CC->field654 = remaining;
-    limit = (short)field_800A5F54[field_802C1900->field78] / 3;
+    remaining = field_800C11CC->health - scaled;
+    field_800C11CC->health = remaining;
+    limit = (short)field_800A5F54[field_802C1900->kind] / 3;
     if ((short)remaining < limit) D_800C25A2 = 1;
-    if ((short)field_800C11CC->field654 <= 0) {
-        field_800C11CC->field654 = 0;
+    if ((short)field_800C11CC->health <= 0) {
+        field_800C11CC->health = 0;
         if (field_802C1900->render & 0x10) {
             if (field_802C1900->x > 0x220700) goto alive;
         } else {
@@ -29,7 +29,7 @@ void earth_boss_apply_damage(int amount)
         }
         if (field_800C11CC->action == 0x300) {
         alive:
-            field_800C11CC->field654 = 1;
+            field_800C11CC->health = 1;
             return;
         }
         if (g_current_controller != field_800C11CC) {

@@ -12,7 +12,7 @@ void wind_player_torn_apart(void)
     int top, bottom;
 
     g_current_controller->action = 0x502;
-    g_current_controller->field654 = 0;
+    g_current_controller->health = 0;
     g_current_controller->field69C = 0xDEADBEEF;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);

@@ -99,6 +99,6 @@ void earth_setup_stage_processes(void)
         g_current_controller->arg0 = 23;
     else
         g_current_controller->arg0 = 20;
-    g_current_controller->records = earth_records;
+    g_current_controller->arg1 = earth_records;
     controller_clone_alloc(0x15, pickup_manager);
 }

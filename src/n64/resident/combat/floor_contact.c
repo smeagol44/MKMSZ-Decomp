@@ -28,9 +28,9 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
     int margin, depth, dist, d, dz, i, y, left, right, v, far;
     u32 e;
 
-    if ((int)a->phase < 0 || (c->field6B0 != 0 && stage_id != 0)) {
+    if ((int)a->velocity_y < 0 || (c->rope_attached != 0 && stage_id != 0)) {
         c->floor_y = 0x7D0000;
-        a->fieldE8 = 0;
+        a->held_floor = 0;
         return 1;
     }
     margin = 0;
@@ -43,11 +43,11 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
     if (margin < 0)
         depth = -margin;
     top.x = pos.x;
-    top.y = pos.y - a->fieldD8 * 2;
+    top.y = pos.y - a->body_height * 2;
     top.z = pos.z;
-    e = a->fieldE8;
+    e = a->held_floor;
     if (e == 0) {
-        if ((f->flags & 0x300) == 0x300 && (int)a->phase > 0) {
+        if ((f->flags & 0x300) == 0x300 && (int)a->velocity_y > 0) {
             dist = sqrt_unsigned_via_float((pos.x - f->x) * (pos.x - f->x) + (pos.z - f->z) * (pos.z - f->z));
             if (dist < 0x60) {
                 delta.x = f->x - pos.x;
@@ -59,7 +59,7 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
                 a->z = (pos.z + ((dir.z * dist) >> 12)) << 8;
             }
         }
-        if ((f->flags & 0x300) == 0x200 && (int)a->phase > 0) {
+        if ((f->flags & 0x300) == 0x200 && (int)a->velocity_y > 0) {
             dist = sqrt_unsigned_via_float((pos.x - f->x) * (pos.x - f->x) + (pos.z - f->z) * (pos.z - f->z));
             if (dist < 200) {
                 int dz2 = pos.z - f->z;
@@ -74,7 +74,7 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
                 a->z = (pos.z + ((dir.z * dist) >> 12)) << 8;
             }
         }
-        if ((f->flags & 0x300) == 0x100 && (int)a->phase > 0) {
+        if ((f->flags & 0x300) == 0x100 && (int)a->velocity_y > 0) {
             d = pos.x - f->x;
             dist = sqrt_unsigned_via_float(d * d);
             if (dist < 0x100) {
@@ -109,7 +109,7 @@ int actor_resolve_floor_contact(ContactFloor *f, Actor *a, Controller *c,
                 return 0;
         } else if (FLOOR_RIGHT(f) < pos.x)
             return 0;
-        e = a->fieldE8;
+        e = a->held_floor;
         if (e == 0)
             goto search;
     }
@@ -128,31 +128,31 @@ search:
             break;
     }
     y = f->y + f->points[i].dy;
-    if (a->fieldE8 == 0) {
-        if (!(f->flags & 0x8000) && y < pos.y && y < (a->field3C >> 8) && y < top.y
-            && y < (a->field3C >> 8) - a->fieldD8 * 2)
+    if (a->held_floor == 0) {
+        if (!(f->flags & 0x8000) && y < pos.y && y < (a->previous_y >> 8) && y < top.y
+            && y < (a->previous_y >> 8) - a->body_height * 2)
             return 0;
         if (y < field_802C1884)
             field_802C1884 = y;
     }
-    if ((int)a->fieldE8 < 0) {
-        c->floor_y = (y + a->fieldD8 * 2) << 8;
+    if ((int)a->held_floor < 0) {
+        c->floor_y = (y + a->body_height * 2) << 8;
         if (ABS(pos.x - FLOOR_LEFT(f)) < ABS(pos.x - FLOOR_RIGHT(f)))
-            a->field38 = a->x = FLOOR_LEFT(f) << 8;
+            a->previous_x = a->x = FLOOR_LEFT(f) << 8;
         else
-            a->field38 = a->x = FLOOR_RIGHT(f) << 8;
-        a->fieldDC = 0;
-        a->field40 = a->z = f->z << 8;
-        a->field3C = a->y = (y + a->fieldD8 * 2) << 8;
-        a->fieldE8 = ~index;
-        a->step = 0;
-        a->phase = 0;
-        a->fieldB0 = 0;
-        a->fieldAE = 0;
-        a->fieldAC = 0x1000;
+            a->previous_x = a->x = FLOOR_RIGHT(f) << 8;
+        a->path_id = 0;
+        a->previous_z = a->z = f->z << 8;
+        a->previous_y = a->y = (y + a->body_height * 2) << 8;
+        a->held_floor = ~index;
+        a->acceleration_y = 0;
+        a->velocity_y = 0;
+        a->heading_z = 0;
+        a->yaw = 0;
+        a->heading_x = 0x1000;
         return 1;
     }
-    if (a->step == 0 && c->field6B2 == 0) {
+    if (a->acceleration_y == 0 && c->airborne_ticks == 0) {
         if (pos.x < FLOOR_LEFT(f))
             return 0;
         if (FLOOR_RIGHT(f) < pos.x)
@@ -165,35 +165,35 @@ search:
         dir.z = 0;
         v = y;
         far = depth + 16 < ABS(y - pos.y);
-        if (far && a->fieldE8 == 0)
+        if (far && a->held_floor == 0)
             return 0;
-        if (c->field6B2 != 0) {
+        if (c->airborne_ticks != 0) {
             c->floor_y = v << 8;
-            c->field6B2 = 0;
+            c->airborne_ticks = 0;
             return 0;
         }
-        if (c->field6B0 != 0 && c->field644->field668 >= c->field644->field66C) {
+        if (c->rope_attached != 0 && c->rope_partner->rope_distance >= c->rope_partner->previous_rope_distance) {
             c->floor_y = v << 8;
-            c->field644->field69C = 0x100;
+            c->rope_partner->field69C = 0x100;
         }
         c->floor_y = v << 8;
-        a->fieldDC = 0;
-        if (a->fieldE8 != 0 && a == player_actor) {
+        a->path_id = 0;
+        if (a->held_floor != 0 && a == player_actor) {
             a->x = f->x << 8;
             a->y = f->y << 8;
             a->z = f->z << 8;
         } else {
-            a->field40 = a->z = f->z << 8;
-            a->field3C = a->y = v << 8;
+            a->previous_z = a->z = f->z << 8;
+            a->previous_y = a->y = v << 8;
         }
-        a->step = 0;
-        a->phase = 0;
+        a->acceleration_y = 0;
+        a->velocity_y = 0;
         if ((f->flags & 0x300) == 0x300 && a != player_actor)
-            a->fieldE8 = index;
-        a->fieldB0 = 0;
-        a->fieldAE = 0;
-        a->fieldAC = 0x1000;
-        c->field6D2 = index;
+            a->held_floor = index;
+        a->heading_z = 0;
+        a->yaw = 0;
+        a->heading_x = 0x1000;
+        c->floor_index = index;
         if ((f->flags & 0x4000) && c == g_player_controller) {
             stage_lower_bound = f->lower_bound << 8;
             if (f->field98 == 0)
@@ -201,30 +201,30 @@ search:
         }
         return 1;
     }
-    delta.y = (a->y - a->field3C) >> 8;
+    delta.y = (a->y - a->previous_y) >> 8;
     y = f->y + f->points[i].dy;
     if (delta.y > 0) {
-        if ((a->field3C >> 8) <= y - margin && y <= (a->y >> 8)) {
+        if ((a->previous_y >> 8) <= y - margin && y <= (a->y >> 8)) {
             if (pos.x < FLOOR_LEFT(f))
                 return 0;
             if (FLOOR_RIGHT(f) < pos.x)
                 return 0;
-            a->fieldDC = 0;
-            a->field40 = a->z = f->z << 8;
-            a->y = a->field3C = y << 8;
-            a->step = 0;
-            a->phase = 0;
-            if (c->field6B0 != 0 && c->field644->field668 >= c->field644->field66C) {
+            a->path_id = 0;
+            a->previous_z = a->z = f->z << 8;
+            a->y = a->previous_y = y << 8;
+            a->acceleration_y = 0;
+            a->velocity_y = 0;
+            if (c->rope_attached != 0 && c->rope_partner->rope_distance >= c->rope_partner->previous_rope_distance) {
                 c->floor_y = y << 8;
-                c->field644->field69C = 0x100;
+                c->rope_partner->field69C = 0x100;
             }
             c->floor_y = y << 8;
-            c->field6B2 = 0;
-            a->fieldB0 = 0;
-            a->fieldAE = 0;
-            a->fieldAC = 0x1000;
+            c->airborne_ticks = 0;
+            a->heading_z = 0;
+            a->yaw = 0;
+            a->heading_x = 0x1000;
             if ((f->flags & 0x300) == 0x300) {
-                a->fieldE8 = index;
+                a->held_floor = index;
                 a->x = f->x << 8;
                 a->y = f->y << 8;
                 a->z = f->z << 8;
@@ -234,9 +234,9 @@ search:
         left = FLOOR_LEFT(f);
         if (pos.x >= left) {
             right = FLOOR_RIGHT(f);
-            if (right >= pos.x && y >= (a->field3C >> 8) - a->fieldD8 * 2
-                && (a->y >> 8) - a->fieldD8 * 2 >= y && (f->flags & 0x800))
-                a->x = ((int)a->field14 > 0 ? left - 1 : right + 1) << 8;
+            if (right >= pos.x && y >= (a->previous_y >> 8) - a->body_height * 2
+                && (a->y >> 8) - a->body_height * 2 >= y && (f->flags & 0x800))
+                a->x = ((int)a->velocity_x > 0 ? left - 1 : right + 1) << 8;
         }
     }
     if (a != player_actor)
@@ -246,31 +246,31 @@ search:
 
         if (c->action == 0x50A)
             return 0;
-        if ((a->field3C >> 8) - a->fieldD8 * 2 > y - margin)
+        if ((a->previous_y >> 8) - a->body_height * 2 > y - margin)
             return 0;
-        if ((a->y >> 8) - a->fieldD8 * 2 < y)
+        if ((a->y >> 8) - a->body_height * 2 < y)
             return 0;
         if (f->flags & 0x800) {
             if (ABS(pos.x - FLOOR_LEFT(f)) < ABS(pos.x - FLOOR_RIGHT(f))) {
-                a->field38 = a->x = FLOOR_LEFT(f) << 8;
+                a->previous_x = a->x = FLOOR_LEFT(f) << 8;
                 a->render &= ~0x10;
             } else {
-                a->field38 = a->x = FLOOR_RIGHT(f) << 8;
+                a->previous_x = a->x = FLOOR_RIGHT(f) << 8;
                 a->render |= 0x10;
             }
-            a->fieldDC = 0;
+            a->path_id = 0;
             saved = g_current_controller;
-            a->field40 = a->z = f->z << 8;
-            a->y = a->field3C = (y + a->fieldD8 * 2) << 8;
-            a->step = 0;
-            a->phase = 0;
-            c->field6B2 = 0;
+            a->previous_z = a->z = f->z << 8;
+            a->y = a->previous_y = (y + a->body_height * 2) << 8;
+            a->acceleration_y = 0;
+            a->velocity_y = 0;
+            c->airborne_ticks = 0;
             g_current_controller = c;
-            c->floor_y = (y + a->fieldD8 * 2) << 8;
-            a->fieldAC = 0x1000;
-            a->fieldB0 = 0;
-            a->fieldAE = 0;
-            a->fieldE8 = ~index;
+            c->floor_y = (y + a->body_height * 2) << 8;
+            a->heading_x = 0x1000;
+            a->heading_z = 0;
+            a->yaw = 0;
+            a->held_floor = ~index;
             sfx_play_panned(0x13, 0, sfx_pan_from_view());
             g_current_controller = saved;
             install_action(c, func_80025E48);

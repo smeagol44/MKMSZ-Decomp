@@ -33,17 +33,17 @@ void reaction_run_light_stagger(void)
 void reaction_push_attacker_from_corner(int threshold)
 {
     int limit = 130;
-    if (g_current_controller->actor->field78 == 11) limit = 260;
+    if (g_current_controller->actor->kind == 11) limit = 260;
     if ((u16)fighter_wall_behind(g_current_controller, limit, 0) == 0x8000 &&
-        g_current_controller->field6CC >= (u32)(u16)threshold)
-        install_action(g_current_controller->field640, action_pushback_process);
+        g_current_controller->combo_hits >= (u32)(u16)threshold)
+        install_action(g_current_controller->opponent, action_pushback_process);
 }
 void reaction_limit_hit_streak(int first, int second)
 {
     int threshold = second;
     if ((u16)controller_is_player() == 0x8000 && controller_test_back_input(g_current_controller) == 0x4000)
         threshold = first;
-    if (g_current_controller->field6CA >= (u32)(u16)threshold) {
+    if (g_current_controller->hit_streak >= (u32)(u16)threshold) {
         if ((u16)fighter_wall_behind(g_current_controller, 130, 0) == 0x4000) {
             g_current_controller->arg0 = 0x34333;
             reaction_stumble();
@@ -56,10 +56,10 @@ void reaction_limit_hit_streak(int first, int second)
 void func_80052FD8(void)
 {
     Controller *c = g_current_controller;
-    Actor *other = c->field648;
+    Actor *other = c->attachment;
     if (other) {
-        other->field14 = c->actor->field14;
-        other->phase = c->actor->phase;
+        other->velocity_x = c->actor->velocity_x;
+        other->velocity_y = c->actor->velocity_y;
         actor_align_animation_helper(c->actor, other);
     }
 }
@@ -95,7 +95,7 @@ void fighter_fall_and_recover(void)
     func_80057478(g_current_controller->actor);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(g_current_controller->actor, 0, 0, 0x7851, 5, 30);
-    if (g_current_controller->actor->field78 != 29) fighter_land_hard();
+    if (g_current_controller->actor->kind != 29) fighter_land_hard();
 }
 void func_80053DA8(void)
 {
@@ -108,7 +108,7 @@ void func_80053DA8(void)
     g_current_controller->stream = pickup_resources + *(int *)(pickup_resources + 40);
     gameplay_sfx_wrapper(71, 0, sfx_pan_from_view());
     animation_play_phase(6);
-    field_801AE724[a->fieldF8].count--;
+    field_801AE724[a->spawn_slot].count--;
     palette_release(palette);
     actor_list_remove(a, &active_actors);
     controller_exit_current();
@@ -119,7 +119,7 @@ void fighter_land_hard(void)
     animation_select_second_phase(30);
     animation_play_phase(4);
     controller_wait(3);
-    if (g_current_controller == g_player_controller && !g_current_controller->field654) {
+    if (g_current_controller == g_player_controller && !g_current_controller->health) {
         g_current_controller->action = 0x509;
         action_exit(player_actor);
     }
@@ -129,7 +129,7 @@ void fighter_land_hard(void)
 void reaction_thaw(void)
 {
     g_current_controller->actor->render |= 0x1000;
-    g_current_controller->field6B8 = 0;
+    g_current_controller->freeze_count = 0;
     func_80034658();
     if (controller_motion_status(g_current_controller->actor) == MOTION_STATUS_CLEAR) {
         action_exit(g_current_controller->actor);
@@ -143,10 +143,10 @@ void reaction_thaw(void)
 }
 void func_80055E54(int threshold)
 {
-    u16 saved = g_current_controller->field6CC;
-    g_current_controller->field6CC = g_current_controller->field6CA;
+    u16 saved = g_current_controller->combo_hits;
+    g_current_controller->combo_hits = g_current_controller->hit_streak;
     reaction_push_attacker_from_corner((u16)threshold);
-    g_current_controller->field6CC = saved;
+    g_current_controller->combo_hits = saved;
 }
 void func_80055F08(void)
 {
@@ -160,7 +160,7 @@ void func_80055F08(void)
 void special_ice_clone_shatter(void)
 {
     g_current_controller->arg0 = g_current_controller->actor->x;
-    g_current_controller->records =
+    g_current_controller->arg1 =
         (struct Pickup *)((u32)g_current_controller->actor->y + 0x5000);
     g_current_controller->args[0] = g_current_controller->actor->z;
     controller_clone_alloc(0x100, func_8004BA4C);
@@ -212,7 +212,7 @@ void throw_hold_partner(short action)
 {
     g_current_controller->action = action;
     actor_restart_linked_action(1, throw_wait_for_action_change);
-    g_current_controller->field640->args[7] = (u16)action;
+    g_current_controller->opponent->args[7] = (u16)action;
 }
 byte *throw_resolve_target_stream(int bank, short index)
 {
@@ -245,7 +245,7 @@ void func_800405CC(void)
     throw_prepare_ground_pair(g_current_controller->actor);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, 10);
     controller_apply_damage(g_player_controller, &damage);
-    sfx_play_kind_sound(11, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(11, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     gameplay_sfx_wrapper(0x144, 0, sfx_pan_from_view());
     animation_select_stream(1, 0);
     animation_play_phase(3);
@@ -301,18 +301,18 @@ extern void effect_play_at_copied_position(void);
 
 void reaction_sweep(void)
 {
-    if (g_current_controller->actor->field78 == 8 ||
-        (g_current_controller != g_player_controller && !g_current_controller->field654)) {
+    if (g_current_controller->actor->kind == 8 ||
+        (g_current_controller != g_player_controller && !g_current_controller->health)) {
         RESUME_WITH_TARGET(reaction_knockdown_back);
     }
     if (g_current_controller->action == 0x30F) {
         RESUME_WITH_TARGET(reaction_knockdown_off_ledge);
     }
-    if (g_current_controller->field63C->field78 == 15)
+    if (g_current_controller->opponent_actor->kind == 15)
         sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     else
         sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
-    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
     func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
@@ -321,11 +321,11 @@ void reaction_sweep(void)
 
 void reaction_sweep_fall(void)
 {
-    if (g_current_controller->actor->field78 == 11) {
+    if (g_current_controller->actor->kind == 11) {
         int texture = texture_acquire(64, 64);
         if (texture > 0) {
             g_current_controller->arg0 = g_current_controller->actor->x;
-            g_current_controller->records = (struct Pickup *)g_current_controller->actor->y;
+            g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor->y;
             g_current_controller->args[0] = g_current_controller->actor->z;
             g_current_controller->args[1] = 16;
             g_current_controller->args[2] = 3;
@@ -339,8 +339,8 @@ void reaction_sweep_fall(void)
     animation_play_primary(5, 31);
     fighter_play_landing_sound();
     if ((u16)controller_is_player() == 0x4000) {
-        g_current_controller->field6A4 = 0;
-        if (g_current_controller->actor->field78 == 11) {
+        g_current_controller->last_reacted_action = 0;
+        if (g_current_controller->actor->kind == 11) {
             animation_play_phase(3);
             action_exit(g_current_controller->actor);
         }
@@ -364,8 +364,8 @@ void reaction_knockdown_back(void)
     Actor *actor = g_current_controller->actor;
     func_800572C4(actor);
     func_80057478(g_current_controller->actor);
-    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, 0, 2, 0);
     g_current_controller->action = 0x50B;
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x39999);
@@ -378,13 +378,13 @@ void reaction_knockdown_off_ledge(void)
 {
     Controller *c = g_current_controller;
     Actor *actor = c->actor;
-    if (actor->fieldE8) {
-        actor->fieldE8 = 0;
+    if (actor->held_floor) {
+        actor->held_floor = 0;
         c->actor->y += 0x800;
-        c->actor->field3C += 0x800;
+        c->actor->previous_y += 0x800;
     }
-    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     {
         Controller *current = g_current_controller;
         int x = actor->x;
@@ -410,17 +410,17 @@ void effect_play_at_copied_position(void)
                         field_8010BCF0, 1);
     g_current_controller->actor->texture_copy = g_current_controller->args[4];
     g_current_controller->actor->x = g_current_controller->arg0;
-    g_current_controller->actor->y = (int)g_current_controller->records;
+    g_current_controller->actor->y = (int)g_current_controller->arg1;
     g_current_controller->actor->z = g_current_controller->args[0];
     g_current_controller->floor_y = 0;
-    g_current_controller->actor->fieldDC = 0;
-    g_current_controller->actor->field14 = 0;
-    g_current_controller->actor->phase = 0;
+    g_current_controller->actor->path_id = 0;
+    g_current_controller->actor->velocity_x = 0;
+    g_current_controller->actor->velocity_y = 0;
     g_current_controller->actor->render = g_current_controller->args[1] | 0x1040;
     g_current_controller->actor->flags = 2;
-    g_current_controller->actor->fieldD8 = 0;
+    g_current_controller->actor->body_height = 0;
     g_current_controller->actor->palette = palette - 128;
-    g_current_controller->actor->step = 0x7851;
+    g_current_controller->actor->acceleration_y = 0x7851;
     g_current_controller->actor->flags |= 0x2000;
     actor_list_insert(g_current_controller->actor, &active_actors);
     animation_select_stream(0, (short)g_current_controller->args[2]);

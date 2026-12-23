@@ -21,6 +21,6 @@ void earth_draw_monk_effect(void)
     c->args[2] = 0;
     c->args[3] = 0;
     y -= 0x8000;
-    c->records = (struct Pickup *)y;
+    c->arg1 = (struct Pickup *)y;
     model_run_xy_quads();
 }

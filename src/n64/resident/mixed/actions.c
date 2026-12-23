@@ -71,7 +71,7 @@ void func_800062C0(void)
 
 void func_80006854(void)
 {
-    if (g_current_controller->field6BC & 0x10) {
+    if (g_current_controller->trait_flags & 0x10) {
         controller_wait(2);
         enemy_end_action();
     }
@@ -165,13 +165,13 @@ void action_run_recovery(u16 action, u16 ticks)
 void actor_apply_pair_velocity(Actor *a, Actor *b)
 {
     Controller *c = g_current_controller;
-    a->field14 = c->args[4];
-    b->field14 = c->args[5];
+    a->velocity_x = c->args[4];
+    b->velocity_x = c->args[5];
 }
 
 void actor_apply_second_velocity(Actor *a)
 {
-    a->field14 = g_current_controller->args[5];
+    a->velocity_x = g_current_controller->args[5];
 }
 
 void func_80053880(void) { reaction_block_standard(0); }

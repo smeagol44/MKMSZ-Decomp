@@ -17,7 +17,7 @@ extern void texture_release(int id);
 
 /* Everything after the list link. */
 typedef struct { u32 words[0x114 / 4]; } ActorBody;
-#define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->field4)
+#define BODY(a) (*(ActorBody *)&TARGET_RECORD(Actor, a)->owner)
 #define OWN TARGET_RECORD(Actor, g_current_controller->actor)
 
 void func_8005FB60(void)
@@ -32,8 +32,8 @@ void func_8005FB60(void)
         controller_exit_current();
     source = g_current_controller->actor;
     side = (int)g_current_controller->stream;
-    if (source && (source->field78 == 0xE ||
-                   (source->field78 >= 0x14 && source->field78 <= 0x18) || source->field78 == 0xF))
+    if (source && (source->kind == 0xE ||
+                   (source->kind >= 0x14 && source->kind <= 0x18) || source->kind == 0xF))
         colors = field_800B1990;
     else
         colors = field_800B194C;
@@ -52,18 +52,18 @@ void func_8005FB60(void)
     OWN->x = g_current_controller->args[6];
     OWN->y = g_current_controller->args[7];
     OWN->z = g_current_controller->arg0;
-    OWN->field14 = -0x20000;
+    OWN->velocity_x = -0x20000;
     OWN->render = 0x1040;
     if (side != 0x8000) {
-        OWN->field14 = 0x20000;
+        OWN->velocity_x = 0x20000;
         OWN->render |= 0x10;
     }
-    OWN->phase = -0x60000;
+    OWN->velocity_y = -0x60000;
     g_current_controller->floor_y = 0xE000;
     OWN->flags = 2;
     OWN->layer = field_802C0FF0 - 1;
     OWN->palette = palette - 128;
-    OWN->fieldD8 = 0x6C;
+    OWN->body_height = 0x6C;
     offset = *(int *)(base + 0xF8C);
     g_current_controller->stream = field_80291C10 + offset;
     actor_list_insert(g_current_controller->actor, &active_actors);

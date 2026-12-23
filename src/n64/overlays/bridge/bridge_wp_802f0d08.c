@@ -14,8 +14,8 @@ void bridge_spawn_hit_fragment(void)
                   D_802F2204 - 0x6C00, 0, 0);
     if (!g_current_controller->actor)
         controller_exit_current();
-    g_current_controller->actor->field14 = random_spread(0x12000);
-    g_current_controller->actor->phase = -0x32000;
+    g_current_controller->actor->velocity_x = random_spread(0x12000);
+    g_current_controller->actor->velocity_y = -0x32000;
     controller_wait(4);
     controller_exit_current();
 }

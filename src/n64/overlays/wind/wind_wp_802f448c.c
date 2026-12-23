@@ -6,7 +6,7 @@ extern void fighter_fall_and_recover(void);
 
 void wind_player_held_by_boss(void)
 {
-    Controller *partner = g_current_controller->field640;
+    Controller *partner = g_current_controller->opponent;
     func_80053028(0, 0, 1, 0);
     for (;;) {
         if (partner->action == 0x610) RESUME(fighter_fall_and_recover);

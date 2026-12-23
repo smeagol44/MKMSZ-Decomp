@@ -8,11 +8,11 @@ extern void D_80062010(void);
 
 void func_8005248C(void)
 {
-    g_current_controller->field6CA++;
-    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
-    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    g_current_controller->hit_streak++;
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->opponent_actor->kind);
+    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, (int)reaction_light_hit_airborne, 1, (int)D_80052D54);
-    if (g_current_controller->actor->field78 == 11) {
+    if (g_current_controller->actor->kind == 11) {
         g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
         g_current_controller->args[6] = g_current_controller->actor->x;
         g_current_controller->args[7] = g_current_controller->actor->y + 0x3C00;

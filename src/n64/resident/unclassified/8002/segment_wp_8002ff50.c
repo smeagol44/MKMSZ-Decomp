@@ -12,7 +12,7 @@ void fighter_loop_idle(void)
     SAVED(g_current_controller) = g_current_controller->stream;
     animation_select_stream(0, 0);
     SCAN(g_current_controller) = (u32 *)g_current_controller->stream;
-    func_80031724(field_8009F84C[g_current_controller->actor->field78] >> 1);
+    func_80031724(field_8009F84C[g_current_controller->actor->kind] >> 1);
     c = g_current_controller;
     while (*SCAN(c) == 8) {
         p = *(u32 * volatile *)&c->args[5];

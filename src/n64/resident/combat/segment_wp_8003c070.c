@@ -10,15 +10,15 @@ void track_actor_x_window(void)
 {
     Controller *c = g_current_controller;
     int count = c->arg0;
-    Actor *target = (Actor *)c->records;
+    Actor *target = (Actor *)c->arg1;
     int lo = c->args[0];
     int hi = c->args[1];
     int saved_scale = view_scale;
     int saved = field_8009FBF0;
     int v;
     controller_remove_masked(0x1E, 0xFFFF);
-    trigger_window.field0 = 0;
-    trigger_window.field4 = 0x80;
+    trigger_window.fade = 0;
+    trigger_window.fade_step = 0x80;
     do {
         trigger_window.x_mode = 1;
         trigger_window.y_mode = 1;

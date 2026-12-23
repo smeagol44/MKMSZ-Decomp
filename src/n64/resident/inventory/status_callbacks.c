@@ -10,23 +10,23 @@ int use_herbs(void)
 {
     Controller *player = g_player_controller;
     /* Truncate to the controller halfword before applying the health cap. */
-    u16 value = player->field654 + METER_FULL / 2;
-    player->field654 = value;
-    if (value > METER_FULL) player->field654 = METER_FULL;
+    u16 value = player->health + METER_FULL / 2;
+    player->health = value;
+    if (value > METER_FULL) player->health = METER_FULL;
     return CONSUME_ITEM;
 }
 
 int use_healer(void)
 {
-    g_player_controller->field654 = METER_FULL;
+    g_player_controller->health = METER_FULL;
     return CONSUME_ITEM;
 }
 
 int use_health_urn(void)
 {
     Controller *player = g_player_controller;
-    player->field654 = METER_FULL;
-    player->field656 = METER_FULL;
+    player->health = METER_FULL;
+    player->mana = METER_FULL;
     player->field658 = METER_FULL;
     return CONSUME_ITEM;
 }
@@ -137,7 +137,7 @@ int use_formula(void)
 {
     field_802ECCC6 |= ITEM_USE_FORMULA;
     field_800A5FA0 |= ITEM_USE_FORMULA;
-    g_player_controller->field6BC |= PLAYER_FORMULA;
+    g_player_controller->trait_flags |= PLAYER_FORMULA;
     return CONSUME_ITEM;
 }
 
@@ -145,6 +145,6 @@ int use_shield(void)
 {
     field_802ECCC6 |= ITEM_USE_SHIELD;
     field_800A5FA0 |= ITEM_USE_SHIELD;
-    g_player_controller->field6BC |= PLAYER_SHIELD;
+    g_player_controller->trait_flags |= PLAYER_SHIELD;
     return CONSUME_ITEM;
 }

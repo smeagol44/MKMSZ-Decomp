@@ -62,7 +62,7 @@ void fortress_setup_stage_processes(void)
     controller_clone_alloc(0x15, fortress_run_three_encounters);
     controller_clone_alloc(0x15, fortress_process_award_changes);
     g_current_controller->arg0 = 9;
-    g_current_controller->records = fortress_records;
+    g_current_controller->arg1 = fortress_records;
     controller_clone_alloc(0x15, pickup_manager);
     field_8009FBF0 = 1;
 }

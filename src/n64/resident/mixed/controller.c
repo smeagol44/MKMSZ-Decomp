@@ -51,7 +51,7 @@ Controller *controller_clone_alloc(int type, Process entry)
         child->actor = parent->actor;
         child->stream = parent->stream;
         child->arg0 = parent->arg0;
-        child->records = parent->records;
+        child->arg1 = parent->arg1;
         child->args[0] = parent->args[0];
         child->args[1] = parent->args[1];
         child->args[2] = parent->args[2];

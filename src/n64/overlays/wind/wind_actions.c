@@ -16,15 +16,15 @@ void wind_boss_descend(void)
 {
     Actor *a = g_current_controller->actor;
     animation_select_stream(1, 4);
-    a->phase = 0x30000;
+    a->velocity_y = 0x30000;
     do {
         animation_advance((byte *)a);
         controller_wait(3);
     } while ((u32)a->y < 0xfff46900u);
     a->y = -0xb9700;
     actor_clear_motion(a);
-    a->step = 0;
-    g_current_controller->field6B2 = 0;
+    a->acceleration_y = 0;
+    g_current_controller->airborne_ticks = 0;
     animation_select_stream(1, 5);
     animation_play_phase(4);
 }

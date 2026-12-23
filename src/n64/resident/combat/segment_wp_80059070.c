@@ -11,15 +11,15 @@ void func_80059070(void)
     int n, i, v;
     y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
     n = 0;
-    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61E;
     animation_select_stream(0, 0x31);
     animation_rate_init(2);
     y -= 0xD200;
-    actor->phase = -0x70000;
-    actor->step = 0x1800;
-    g_current_controller->field6B2 = 1;
+    actor->velocity_y = -0x70000;
+    actor->acceleration_y = 0x1800;
+    g_current_controller->airborne_ticks = 1;
     do {
         n++;
         animation_rate_advance();
@@ -30,11 +30,11 @@ void func_80059070(void)
     for (i = 0; i < 0x3A - n; i++) {
         if (!(i & 7))
             v = -v;
-        actor->phase = v;
+        actor->velocity_y = v;
         animation_rate_advance();
         controller_wait(1);
     }
-    g_current_controller->field6B2 = 0;
+    g_current_controller->airborne_ticks = 0;
     g_current_controller->action = 0;
     fighter_fall_and_recover();
 }

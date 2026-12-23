@@ -44,33 +44,33 @@ void earth_boss_grab(void)
             caught = 1;
             sfx_play_panned(0xAC, 6, sfx_pan_at_fixed_x(field_802C1900->x));
             if (MIRRORED())
-                player_actor->field54 = -10;
+                player_actor->draw_offset_y = -10;
             else
-                player_actor->field54 = 5;
+                player_actor->draw_offset_y = 5;
             if (player_actor->render & 0x10) {
                 player_actor->render ^= 0x30;
                 if (!MIRRORED())
-                    player_actor->field54 = -210;
+                    player_actor->draw_offset_y = -210;
                 else
-                    player_actor->field54 = -225;
+                    player_actor->draw_offset_y = -225;
             }
-            player_actor->field4C = 0x400;
+            player_actor->roll = 0x400;
             install_action(g_player_controller, earth_boss_held_player_pose);
-            g_player_controller->field6B2 = 1;
-            player_actor->fieldEC = 10;
+            g_player_controller->airborne_ticks = 1;
+            player_actor->draw_priority = 10;
         }
         if ((caught != 0) & (frame < 45)) {
             u32 offset, x;
             /* EncounterPose 14 supplies the same scaled anchor as the collision test.
              * The throw stores both copies of each position. */
-            player_actor->x = player_actor->field38 =
+            player_actor->x = player_actor->previous_x =
                 (offset = SCALED(field_8010BCA0[14].x), x = field_802C1900->x,
                  !MIRRORED() ? x - offset : offset + x);
-            player_actor->y = player_actor->field3C = SCALED(field_8010BCA0[14].y) + field_802C1900->y;
+            player_actor->y = player_actor->previous_y = SCALED(field_8010BCA0[14].y) + field_802C1900->y;
             if (frame < 38)
-                player_actor->field4C += MIRRORED() ? 0x3A : -0x3A;
+                player_actor->roll += MIRRORED() ? 0x3A : -0x3A;
             if (frame >= 42)
-                player_actor->field4C += MIRRORED() ? -0x2AA : 0x2AA;
+                player_actor->roll += MIRRORED() ? -0x2AA : 0x2AA;
             if (frame == 44) {
                 g_player_controller->args[6] = 1;
                 g_player_controller->saved_entry = earth_player_throw_reaction;

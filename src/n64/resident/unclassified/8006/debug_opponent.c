@@ -18,7 +18,7 @@ typedef struct {
     byte pad38[0xB8 - 0x38];
 } Rec;
 
-typedef struct { byte pad[0x3A]; short field3A; byte pad3C[0xC]; } Region;
+typedef struct { byte pad[0x3A]; short frame_count; byte pad3C[0xC]; } Region;
 
 extern TestEntry field_8009AC0C[];
 extern int D_800C1F64;
@@ -112,7 +112,7 @@ void test_arena_create_opponent(void)
         }
         D_802ECD7C = -0x12C00;
         g_current_controller->arg0 = 0;
-        g_current_controller->records = 0;
+        g_current_controller->arg1 = 0;
         g_current_controller->args[0] = TEST.actor;
         g_current_controller->actor = (Actor *)0x21;
         g_current_controller->args[1] = 0;
@@ -129,7 +129,7 @@ void test_arena_create_opponent(void)
         raw_file_load(0x3C, pickup_resources);
         RESET_FLAGS();
         for (i = 0; i < field_8009A630; i++) {
-            if (scene_objects[i].field3A > 0) {
+            if (scene_objects[i].frame_count > 0) {
                 g_current_controller->args[6] = i;
                 controller_clone_alloc(0x15, scene_play_frames_loop);
             }

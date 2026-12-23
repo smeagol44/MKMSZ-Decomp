@@ -21,7 +21,7 @@ void wind_track_boss_view_scale(void)
         if (target < 0)
             target = g_player_controller->actor->x - c->actor->x;
         target = ((target - 0x16000) >> 8) + 0x208;
-        if (c->field654 == 0) {
+        if (c->health == 0) {
             target = 1000;
             D_800C11FC = -0xC9900;
         }

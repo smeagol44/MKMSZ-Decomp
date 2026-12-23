@@ -53,7 +53,7 @@ if (field_8009FBE8 == 0) {                                                      
         }                                                                                     \
     }                                                                                         \
     if (field_800C2450 && field_800BF286 != trigger_window.x_mode) {                          \
-        trigger_window.field0 = 0;                                                            \
+        trigger_window.fade = 0;                                                            \
         field_800C2450 = 0;                                                                   \
     }                                                                                         \
     if (field_802ECE1A && field_801114EC != field_80111E24) {                                 \

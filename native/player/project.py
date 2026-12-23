@@ -163,7 +163,7 @@ def project(name):
         body = changed(body, 'func_80032CD4(c, value, value)', 'process_install(c, value)')
     if name == 'enemy_floor_ahead':
         # The only admitted floor was validated and decoded in temple.c.
-        body = changed(body, 'u32 table = (u32)scene_floors;\n    int index = c->field6D2;\n    '
+        body = changed(body, 'u32 table = (u32)scene_floors;\n    int index = c->floor_index;\n    '
                        'u32 floor = index * 0xB8 + table;\n    u32 base = *(u32 *)floor;\n    ',
                        'int base;\n    ')
         body = changed(body, 'base + *(short *)(floor + 0x10) + (u32)offset',
@@ -179,7 +179,7 @@ def project(name):
                        'table->entry[random_uniform(table->count)')
     if name == 'func_80006A84':
         # enemy_end_action transfers away permanently on our admitted path.
-        body = changed(body, '    u32 value = field_800A405C[g_current_controller->actor->field78];\n', '')
+        body = changed(body, '    u32 value = field_800A405C[g_current_controller->actor->kind];\n', '')
         body = changed(body, before(name, '    if ((u16)func_80008740', '\n}'),
                        '    unsupported("roundhouse returned");')
     if name == 'func_8002BA04':
@@ -191,8 +191,8 @@ def project(name):
     if name == 'actor_reduce_block_push':
         body = changed(body, '*(int *)((byte *)a + 0x58)', 'a->saved_velocity_x')
     if name == 'actor_resolve_block_contact':
-        body = changed(body, 'WORD_AT(c->field644, 0x65C)', 'c->field644->field65C', 4)
-        body = changed(body, 'WORD_AT(c->field644, 0x660)', 'c->field644->field660', 2)
+        body = changed(body, 'WORD_AT(c->rope_partner, 0x65C)', 'c->rope_partner->rope_sway', 4)
+        body = changed(body, 'WORD_AT(c->rope_partner, 0x660)', 'c->rope_partner->rope_grip_x', 2)
     if name == 'player_set_horizontal_velocity':
         body = changed(body, 'byte *data', 'void *data')
     if name == 'actor_set_input_map':
@@ -247,19 +247,19 @@ def project(name):
     if name == 'input_handle_button_event':
         body = changed(body, 'c->field68C = source;', 'c->input_source = source;')
         body = changed(body, 'u32 handlers;', 'Process *handlers;')
-        body = changed(body, '*(Process *)(handlers + g_current_controller->actor->field78 * 4)',
-                       'handlers[g_current_controller->actor->field78]')
+        body = changed(body, '*(Process *)(handlers + g_current_controller->actor->kind * 4)',
+                       'handlers[g_current_controller->actor->kind]')
         body = changed(body, 'controller_exit_current();', 'return;', 2)
     # Reject paths which require other process types, addresses or effects.
     # The comparisons and the ordinary player tails remain in the recovered C.
     if name == 'func_80032D28':
         body = changed(body, '    Controller *child;\n', '')
         body = changed(body, '            controller_remove_masked(0x4E, 0xFFFF);', '')
-        body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->field6CC'),
-                       '            pose.chain = c->field6CC;')
+        body = changed(body, before(name, '            if (field_8011200C', '\n        }\n        g_current_controller->combo_hits'),
+                       '            pose.chain = c->combo_hits;')
     if name == 'player_uppercut':
         body = changed(body, '    Controller *controller;\n', '')
-        body = changed(body, before(name, '        controller = field_802909E0;', '\n    }\n    g_current_controller->field6C2'),
+        body = changed(body, before(name, '        controller = field_802909E0;', '\n    }\n    g_current_controller->strike_index'),
                        '        unsupported("scripted uppercut");')
     return body
 

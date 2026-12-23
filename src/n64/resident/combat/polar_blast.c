@@ -76,11 +76,11 @@ enum {
     BLAST->z = PLAYER->z - 0x100; \
 }
 #define FREEZE(target) { \
-    image = (target)->actor->base + field_800B1448[(target)->actor->field78]; \
+    image = (target)->actor->base + field_800B1448[(target)->actor->kind]; \
     (target)->actor->palette = palette_acquire(image + 4, 0x100, 0) - 0x80; \
-    (target)->actor->field80 = actor_palette_table[(short)(target)->actor->palette].active; \
+    (target)->actor->palette_active = actor_palette_table[(short)(target)->actor->palette].active; \
     (target)->action = ACTION_FROZEN; \
-    (target)->field6B8 = 1; \
+    (target)->freeze_count = 1; \
 }
 
 /* The full-mana special, listed in the game as Polar Blast. A square of
@@ -167,7 +167,7 @@ void special_polar_blast(void)
     TARGET_DELAY_SLOT_AT(u16, square, 0x8C) = 0x80;
     if (square) {
         actor_list_insert(square, &active_actors);
-        g_current_controller->field64C = square;
+        g_current_controller->second_attachment = square;
     }
     for (i = 0; i < 13; i++) {
         radius -= 6;
@@ -184,21 +184,21 @@ void special_polar_blast(void)
     OWNER = saved;
     texture = texture_acquire(0x40, 0x40);
     if (texture < 0) action_exit(OWNER);
-    BLAST->texture102 = texture;
-    BLAST->field78 = 4;
+    BLAST->owned_texture = texture;
+    BLAST->kind = 4;
     BLAST->texture_copy = texture;
     PLACE_BLAST()
     TARGET_AT(u32, blast, 0x64) = 2;
     BLAST->render = 0x40;
-    BLAST->fieldD8 = 0x6E;
+    BLAST->body_height = 0x6E;
     BLAST->palette = palette - 0x80;
-    BLAST->fieldDC = 0;
-    BLAST->field14 = 0;
-    BLAST->phase = 0;
-    BLAST->step = 0x7851;
+    BLAST->path_id = 0;
+    BLAST->velocity_x = 0;
+    BLAST->velocity_y = 0;
+    BLAST->acceleration_y = 0x7851;
     BLAST->flags |= 0x2000;
     actor_list_insert(blast, &active_actors);
-    g_current_controller->field648 = blast;
+    g_current_controller->attachment = blast;
     animation_select_stream(1, 11);
 
     i = 0;
@@ -235,11 +235,11 @@ void special_polar_blast(void)
                 field_802F1330 = 1;
             for (j = 0; j < 4; j++) {
                 target = controller_find_masked(j + 2, 0xFFFF);
-                if (target && (target->actor->field78 != 0x1D) & (target->actor->field78 != 0xC) &&
+                if (target && (target->actor->kind != 0x1D) & (target->actor->kind != 0xC) &&
                     !(target->actor->flags & 0x100)) {
                     if (DISTANCE(target->actor->x, PLAYER->x) < BLAST_REACH) {
                         FREEZE(target)
-                        if (!(target->field6BC & TRAIT_ONLY_FREEZE)) {
+                        if (!(target->trait_flags & TRAIT_ONLY_FREEZE)) {
                             actor_install_reaction(field_800A11B0, target);
                             continue;
                         }
@@ -255,8 +255,8 @@ void special_polar_blast(void)
         controller_wait(2);
     }
 
-    g_current_controller->field648 = 0;
-    g_current_controller->field64C = 0;
+    g_current_controller->attachment = 0;
+    g_current_controller->second_attachment = 0;
     texture_release(texture);
     actor_list_remove(square, &active_actors);
     actor_list_remove(blast, &active_actors);

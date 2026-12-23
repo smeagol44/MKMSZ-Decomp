@@ -30,7 +30,7 @@ void special_try_super_slide(void)
         return;
     if (field_802C0CE8 - field_802E7230 < 0x40)
         return;
-    if (g_player_controller->field656 < 0x60)
+    if (g_player_controller->mana < 0x60)
         return;
     func_80032AF8(g_current_controller);
     func_80049D14(0, D_8005A5C0);

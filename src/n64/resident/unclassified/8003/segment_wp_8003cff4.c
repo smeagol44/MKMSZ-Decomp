@@ -16,10 +16,10 @@ void enemy_grab_and_throw(void)
     actor = g_current_controller->actor;
     g_current_controller->action = 0x504;
     action_begin(actor);
-    sfx_play_kind_sound(0xB, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xB, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1U, 0);
     animation_play_phase(4U);
-    if ((func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field44, 0U) & 0xFFFF) == 0x8000) {
+    if ((func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike17, 0U) & 0xFFFF) == 0x8000) {
         actor_clear_motion(g_player_controller->actor);
         if (field_802ECD88 == 0) {
             actor->flags |= 0x100;
@@ -34,7 +34,7 @@ void enemy_grab_and_throw(void)
             animation_advance((byte *)g_player_controller->actor);
             g_current_controller = controller;
             actor_align_animation_helper(actor, g_player_controller->actor);
-            g_player_controller->field6B2 = 1;
+            g_player_controller->airborne_ticks = 1;
             actor_apply_local_displacement((byte *)g_player_controller->actor, 0x78, -0x10);
             g_current_controller = g_player_controller;
             actor_face_opponent(g_player_controller->actor);
@@ -55,12 +55,12 @@ void enemy_grab_and_throw(void)
             actor_apply_local_displacement((byte *)g_player_controller->actor, -0xE, 0x20);
             animation_advance((byte *)actor);
             controller_wait(4);
-            sfx_play_random_kind_sound(0, 2U, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
+            sfx_play_random_kind_sound(0, 2U, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->kind);
             animation_play_phase(4U);
             player_actor->flags &= ~0x80;
             actor->flags &= ~0x100;
             field_802E83E0 = 0;
-            func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field48, 0U);
+            func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike18, 0U);
             animation_play_phase(4U);
             controller_wait(0x1E);
             animation_play_phase(4U);

@@ -18,7 +18,7 @@ void func_8000604C(void)
 
 void func_80008394(void)
 {
-    if (g_current_controller->field6BC & 0x80)
+    if (g_current_controller->trait_flags & 0x80)
 {
         func_80007A4C(5);
     } else {

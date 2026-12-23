@@ -11,7 +11,7 @@ typedef struct {
     short matrix[9];
     byte pad2A[2];
     int x, y, z;
-    short field38;
+    short flags;
     byte pad3A[0xA];
     int frame;
 } EncounterPose;

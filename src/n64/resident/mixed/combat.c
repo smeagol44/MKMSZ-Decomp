@@ -9,13 +9,13 @@ extern int random_spread(int);
 
 void actor_install_reaction(int value, Controller *c)
 {
-    u16 id = c->actor->field78;
+    u16 id = c->actor->kind;
     if ((id == 10) | (id == 8)) {
         c->actor->flags &= ~0x2000;
         c->actor->flags &= ~0x20;
     }
     func_80032CD4(c, value, value);
-    c->field6BE |= 4;
+    c->control_flags |= 4;
 }
 
 void contact_inset_horizontal(ContactPointYX *left, ContactPointYX *right, short width, u32 flags)
@@ -50,7 +50,7 @@ void fighter_set_start_x(Actor *actor)
 void fighter_place_on_floor(void)
 {
     Actor *a = g_current_controller->actor;
-    a->y = (field_800EEC20 - field_8009FACC[a->field78]) * 256;
+    a->y = (field_800EEC20 - field_8009FACC[a->kind]) * 256;
 }
 
 int func_80034510(byte *base)

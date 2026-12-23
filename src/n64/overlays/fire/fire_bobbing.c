@@ -26,7 +26,7 @@ void fire_run_bobbing_platform(void)
     int index, x;
 
     id = g_current_controller->arg0;
-    offset = (int *)g_current_controller->records;
+    offset = (int *)g_current_controller->arg1;
     objects = (short *)g_current_controller->args[0];
     block = g_current_controller->args[2];
     slot = g_current_controller->args[3];

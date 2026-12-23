@@ -23,9 +23,9 @@ void func_80009C50(void)
         g_current_controller->args[1] -= g_current_controller->args[2];
         g_current_controller->args[0] = g_current_controller->actor->x >> 8;
         if (actor->render & 0x10) {
-            g_current_controller->records = (struct Pickup *)g_current_controller->args[0];
+            g_current_controller->arg1 = (struct Pickup *)g_current_controller->args[0];
             g_current_controller->args[0] = g_current_controller->args[1];
-            g_current_controller->args[1] = (u32)g_current_controller->records;
+            g_current_controller->args[1] = (u32)g_current_controller->arg1;
         }
     } while (g_current_controller->args[0] > g_current_controller->args[1]);
     other->action = 0x505;

@@ -13,11 +13,11 @@ void func_800572C4(Actor *actor)
     register Controller *owner __asm__("$5");
     u32 floor2, floor5;
     register byte *base __asm__("$3");
-    u16 kind = actor->field78;
+    u16 kind = actor->kind;
 
     if (kind == 2) {
         actor->base = field_801AE46C;
-        g_current_controller->actor->field78 = 1;
+        g_current_controller->actor->kind = 1;
         animation_select_stream(0, 0);
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -32,7 +32,7 @@ void func_800572C4(Actor *actor)
         TARGET_DELAY_SLOT_AT(u32, child, 0x680) = floor2;
     } else if (kind == 5) {
         actor->base = field_801114C0;
-        g_current_controller->actor->field78 = 26;
+        g_current_controller->actor->kind = 26;
         animation_select_stream(0, 0);
         actor->descriptor = (u32 *)g_current_controller->stream;
         g_current_controller->args[6] = g_current_controller->actor->x;
@@ -52,6 +52,6 @@ void func_800572C4(Actor *actor)
     }
 
     actor->render &= ~0x100;
-    owner->field6BC &= 1;
-    owner->field6BC |= field_8009A644[owner->actor->field78];
+    owner->trait_flags &= 1;
+    owner->trait_flags |= field_8009A644[owner->actor->kind];
 }

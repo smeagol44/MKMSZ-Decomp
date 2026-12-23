@@ -35,11 +35,11 @@ void launch_uppercut_bursts(void)
     field_800A1614 = 0;
     if (actor->render & 0x10) {
         x = actor->x - 0x5000;
-        c->records = (struct Pickup *)x;
+        c->arg1 = (struct Pickup *)x;
         c->arg0 = x;
     } else {
         x = actor->x + 0x3200;
-        c->records = (struct Pickup *)x;
+        c->arg1 = (struct Pickup *)x;
         c->arg0 = x;
     }
     g_current_controller->args[0] = g_current_controller->args[1] = actor->y + 0x5000;

@@ -16,7 +16,7 @@ enum { DUST_LIFT = 0xA00, DUST_GROUP = 5 };
     effect_create_actor(3, field_800B12DC, \
                         !(field_802C1900->render & 0x10) ? x - (distance) : x + (distance), \
                         field_802C1900->y + lift, 0, 0); \
-    TARGET_RECORD(Actor, g_current_controller->actor)->phase = -0x1F400; \
+    TARGET_RECORD(Actor, g_current_controller->actor)->velocity_y = -0x1F400; \
 }
 
 /* Raise one puff at the near distance in front of the boss, then more at

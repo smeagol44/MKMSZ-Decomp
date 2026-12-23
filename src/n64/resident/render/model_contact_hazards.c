@@ -85,13 +85,13 @@ void run_model_contact_hazards(void)
                     actor_bottom_fixed(player_actor) - 0xD800 > FIXED(Y(id)) + 0x124F8 &&
                     FIXED(X(id)) <= actor_right_fixed(player_actor) &&
                     FIXED(X(id)) >= actor_left_fixed(player_actor)) {
-                    if (distance < 20 || !g_player_controller->field654) {
+                    if (distance < 20 || !g_player_controller->health) {
                         Controller *child, *player;
                         player_actor->layer = field_802C0FF0 + 1;
                         g_current_controller->args[3] = 18;
                         g_current_controller->args[2] = player_actor->z;
                         g_current_controller->arg0 = actor_left_fixed(player_actor);
-                        g_current_controller->records = (struct Pickup *)actor_right_fixed(player_actor);
+                        g_current_controller->arg1 = (struct Pickup *)actor_right_fixed(player_actor);
                         g_current_controller->args[0] = actor_top_fixed(player_actor);
                         g_current_controller->args[1] = actor_bottom_fixed(player_actor);
                         child = controller_clone_alloc(0x15, spawn_contact_burst);

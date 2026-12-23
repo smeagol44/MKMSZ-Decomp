@@ -19,14 +19,14 @@ void func_8004078C(void)
     controller_wait(2);
     gameplay_sfx_wrapper(0x153, 0, sfx_pan_from_view());
     saved = g_current_controller;
-    g_current_controller = saved->field648->field4;
+    g_current_controller = saved->attachment->owner;
     animation_select_stream(1, 3);
     g_current_controller = saved;
     for (i = 0; i < 20; i++) {
         actor_step_with_partner(0x5C00, 0);
         for (j = 0; j < 2; j++) {
             if (result == 0x4000)
-                result = (u16)func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->field78] + 0x38), 0);
+                result = (u16)func_8002BA04(*(int *)(field_800AF340[g_current_controller->actor->kind] + 0x38), 0);
             if (result == 0x8000) break;
             controller_wait(1);
         }

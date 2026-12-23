@@ -13,7 +13,7 @@ void func_800510D8(void)
     actor_clear_motion(actor);
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     field_800BF308 = 1;
-    actor->step = 0;
+    actor->acceleration_y = 0;
     if (g_current_controller == g_player_controller)
         pad_schedule_pulses(0x19, 0x3C, 0xF, 3, 0, 6, 5, 6);
     func_80053028(0, 0, 0, 0);

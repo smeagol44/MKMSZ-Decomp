@@ -8,11 +8,11 @@ extern byte field_8009F988[];
 void temple_place_opening_player(void)
 {
     field_802F1A80 = -0x9E;
-    player_actor->field3C = -0x5000;
+    player_actor->previous_y = -0x5000;
     player_actor->y = -0x5000;
     player_actor->x = -0x1FFB00;
     player_actor->flags = (player_actor->flags & ~0x20) | 0x8000;
-    g_player_controller->field6B2 = 1;
+    g_player_controller->airborne_ticks = 1;
     controller_wait(0x3C);
     g_player_controller->saved_entry = temple_run_opening_leap;
     install_action(g_player_controller, temple_run_opening_leap);

@@ -12,16 +12,16 @@ void fighter_defeat_process(void)
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
     func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
-    if (g_current_controller->actor->field78 == 11) {
+    if (g_current_controller->actor->kind == 11) {
         if (g_current_controller == field_801AE548) field_801AE548 = 0;
-        reward = field_8009F7C0[g_current_controller->actor->field78];
+        reward = field_8009F7C0[g_current_controller->actor->kind];
         g_current_controller->action = 0x502;
         field_8011200C += reward * 12 >> 8;
         RESUME_WITH_TARGET(func_80056D50);
     }
     animation_play_primary(5, 30);
     if (g_current_controller == field_801AE548) field_801AE548 = 0;
-    reward = field_8009F7C0[g_current_controller->actor->field78];
+    reward = field_8009F7C0[g_current_controller->actor->kind];
     g_current_controller->action = 0x502;
     field_8011200C += reward * 12 >> 8;
     fighter_play_landing_sound();

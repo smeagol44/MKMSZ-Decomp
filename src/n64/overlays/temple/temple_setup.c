@@ -90,6 +90,6 @@ void temple_setup_stage_processes(void)
         g_current_controller->arg0 = 7;
     else
         g_current_controller->arg0 = 4;
-    g_current_controller->records = temple_records;
+    g_current_controller->arg1 = temple_records;
     controller_clone_alloc(0x15, pickup_manager);
 }

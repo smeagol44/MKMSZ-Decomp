@@ -26,13 +26,13 @@ void action_begin(Actor *actor)
     actor->y = y;
     actor->flags |= 4;
     fighter_show_in_front();
-    g_current_controller->field6BE |= 0x10;
+    g_current_controller->control_flags |= 0x10;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
 }
 
 static __inline__ void start_sound(void)
 {
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
 }
 
 static __inline__ void start_child(int index, int argument)
@@ -91,7 +91,7 @@ void enemy_ground_pound(void)
     gameplay_sfx_wrapper(0x128, 0, sfx_pan_from_view());
     func_800556A4();
     if (player_floor_test() == 0x4000) {
-        sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->field78);
+        sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->kind);
         controller_apply_damage(g_player_controller, &damage);
         actor_install_reaction((int)func_80058884, g_player_controller);
     }

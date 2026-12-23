@@ -17,7 +17,7 @@ void func_80005ABC(void)
     if (controller_opponent_side(g_current_controller) == 0x8000) {
         v = 0x39999;
         g_current_controller->args[4] = 0x64CCC;
-        g_current_controller->records = (void *)0x1A;
+        g_current_controller->arg1 = (void *)0x1A;
         g_current_controller->args[7] = v;
         g_current_controller->arg0 = 0x1B;
     } else {
@@ -25,7 +25,7 @@ void func_80005ABC(void)
         g_current_controller->args[4] = -0x64CCC;
         g_current_controller->arg0 = 0x1A;
         g_current_controller->args[7] = v;
-        g_current_controller->records = (void *)0x1B;
+        g_current_controller->arg1 = (void *)0x1B;
     }
 }
 
@@ -35,7 +35,7 @@ void func_80005B50(void)
     if (controller_opponent_side(g_current_controller) == 0x4000) {
         v = 0x39999;
         g_current_controller->args[4] = 0x64CCC;
-        g_current_controller->records = (void *)0x1A;
+        g_current_controller->arg1 = (void *)0x1A;
         g_current_controller->args[7] = v;
         g_current_controller->arg0 = 0x1B;
     } else {
@@ -43,7 +43,7 @@ void func_80005B50(void)
         g_current_controller->args[4] = -0x64CCC;
         g_current_controller->arg0 = 0x1A;
         g_current_controller->args[7] = v;
-        g_current_controller->records = (void *)0x1B;
+        g_current_controller->arg1 = (void *)0x1B;
     }
 }
 

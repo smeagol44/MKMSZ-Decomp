@@ -48,13 +48,13 @@ void fortress_run_mirror_attacker(void)
     OWN->palette = palette - 128;
     OWN->render = 0x1040;
     OWN->flags = 0x12;
-    OWN->field78 = 0x1C;
+    OWN->kind = 0x1C;
     OWN->x = fortress_mirror_x;
     OWN->y = 0xFFFF1CA8;
     OWN->y = scene_floors[find_floor_by_span(0x30, OWN->x >> 8, -0xE4)].y << 8;
     SELF->floor_y = OWN->y;
     OWN->layer = 0;
-    OWN->fieldD8 = 108;
+    OWN->body_height = 108;
     actor_sample_floor_y(actor);
     actor_list_insert(actor, &active_actors);
     if (opponent->actor->x < OWN->x) {
@@ -76,7 +76,7 @@ void fortress_run_mirror_attacker(void)
     actor_clear_motion(actor);
     animation_select_stream(0, 4);
     animation_play_phase(3);
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), TARGET_RECORD(Actor, SELF->actor)->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), TARGET_RECORD(Actor, SELF->actor)->kind);
     animation_select_stream(0, 11);
     animation_play_phase(4);
     sfx_play_panned(0x185, 0, sfx_pan_from_view());

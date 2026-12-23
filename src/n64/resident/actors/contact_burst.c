@@ -30,7 +30,7 @@ void spawn_contact_burst(void)
 
     count = g_current_controller->args[3];
     x1 = g_current_controller->arg0;
-    x2 = (u32)g_current_controller->records;
+    x2 = (u32)g_current_controller->arg1;
     y1 = g_current_controller->args[0];
     y2 = g_current_controller->args[1];
     total = (short)controller_count + (u32)count;
@@ -62,7 +62,7 @@ void spawn_contact_burst(void)
         g_current_controller->actor->render = field_800A1614 | 0x1040;
         g_current_controller->actor->flags = 0x1022;
         g_current_controller->actor->palette = palette - 0x80;
-        g_current_controller->actor->fieldD8 = 0x6C;
+        g_current_controller->actor->body_height = 0x6C;
         g_current_controller->actor->layer = field_802C0FF0;
         selector = *(u32 *)selector;
         g_current_controller->stream = field_80291C10 + selector;

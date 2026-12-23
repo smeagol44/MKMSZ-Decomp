@@ -19,12 +19,12 @@ void wind_player_hold_pole(void)
     D_802C11B0 = 1;
     actor_clear_motion(a);
     if (D_802ECE28 > 0) {
-        a->field4C = 0x400;
-        a->field50 = 0x32;
+        a->roll = 0x400;
+        a->draw_offset_x = 0x32;
         a->render &= ~0x10;
     } else if (D_802ECE28 < 0) {
-        a->field4C = -0x400;
-        a->field50 = -0x1E;
+        a->roll = -0x400;
+        a->draw_offset_x = -0x1E;
         a->render |= 0x10;
     }
     actor_set_input_map(a, (int) D_8009F9B8);
@@ -38,8 +38,8 @@ void wind_player_hold_pole(void)
         animation_rate_advance();
         controller_wait(2);
     }
-    a->field50 = 0;
-    a->field4C = 0;
+    a->draw_offset_x = 0;
+    a->roll = 0;
     if (dir > 0)
         a->x += 0xC400;
     else

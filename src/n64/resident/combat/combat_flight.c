@@ -24,7 +24,7 @@ void func_800451B0(void)
         player_set_horizontal_velocity((byte *)actor, 0x60000);
     animation_rate_init(2);
     do {
-        hit = func_8002BA04(field_800AF340[g_current_controller->actor->field78][0x12], 0);
+        hit = func_8002BA04(field_800AF340[g_current_controller->actor->kind][0x12], 0);
         if (hit == 0x8000)
             break;
         animation_rate_advance();
@@ -40,6 +40,6 @@ void func_800451B0(void)
     }
     sfx_stop_descriptor(0x1CD);
     actor_list_remove(g_current_controller->actor, &active_actors);
-    texture_release(g_current_controller->actor->texture102);
+    texture_release(g_current_controller->actor->owned_texture);
     controller_exit_current();
 }

@@ -1,6 +1,6 @@
 kind	identifier	source	evidence	contract
 field	Controller.companion	src/n64/include/actors.h	tools/traces/actors/trace_script_contracts.py	Actor pointer at +650, allocated or reused by token 16 and also tested by Eye use.
-field	Controller.field648	src/n64/include/actors.h	tools/traces/actors/trace_script_contracts.py	First attachment in this interpreter. Token 11 publishes the resource actor. Tokens 12 and 14 stage it for recursive playback.
+field	Controller.attachment	src/n64/include/actors.h	tools/traces/actors/trace_script_contracts.py	First attachment in this interpreter. Token 11 publishes the resource actor. Tokens 12 and 14 stage it for recursive playback.
 signature	animation_step_pair	src/n64/resident/actors/segment_wp_800318e4.c	tools/traces/actors/trace_script_contracts.py	No explicit arguments. Returns the second advance result as an unsigned halfword, including 0x8001.
 signature	animation_play_paired_phase	src/n64/resident/actors/segment_wp_80031108.c	tools/traces/actors/trace_script_contracts.py	One delay argument narrowed to an unsigned halfword for each wait. No consumed return.
 signature	animation_advance_counted	src/n64/resident/actors/segment_wp_800316ac.c	tools/traces/actors/trace_script_contracts.py	Unsigned halfword delay then unsigned halfword iteration count. The caller at 8005578C passes five and sixteen.

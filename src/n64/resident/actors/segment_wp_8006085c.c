@@ -29,16 +29,16 @@ void burst_particle(void)
         controller_exit_current();
     __builtin_memcpy((byte *)particle + 4, (byte *)source + 4, sizeof(Actor) - 4);
     actor_list_insert(particle, &active_actors);
-    particle->field14 = velocity_x;
-    particle->phase = velocity_y;
+    particle->velocity_x = velocity_x;
+    particle->velocity_y = velocity_y;
     particle->x = x;
     particle->y = y;
     particle->z = z;
     for (i = 0; i < 16; i++) {
         /* Refresh just +60..+9F. The positions and velocities stay local. */
         __builtin_memcpy((byte *)particle + 0x60, (byte *)source + 0x60, 0x40);
-        particle->phase += 0x8000;
-        particle->fieldFA = 0;
+        particle->velocity_y += 0x8000;
+        particle->frame_pending = 0;
         particle->flags &= ~0x20;
         controller_wait(3);
     }

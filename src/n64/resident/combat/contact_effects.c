@@ -33,7 +33,7 @@ void reaction_emit_contact_effects(void)
     int result;
     byte *stream;
 
-    if (!CURRENT->field654)
+    if (!CURRENT->health)
         action_exit(source);
     reaction_preamble(2, 0, 0, 0);
     func_800579D4();

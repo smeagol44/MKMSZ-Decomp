@@ -24,13 +24,13 @@ void func_80054A08(void)
     g_current_controller->stream += 4;
     animation_advance((byte *)a);
     actor_face_opponent(a);
-    a->step = 0;
-    a->phase = 0xFFF4B852;
+    a->acceleration_y = 0;
+    a->velocity_y = 0xFFF4B852;
     do {
         controller_wait(1);
     } while (g_current_controller->floor_y < *(short *)&a->y);
     g_current_controller->args[4] = 0;
-    actor_run_airborne_motion(a, 0, a->phase, 0xF0A3, 0xFFF, -1);
+    actor_run_airborne_motion(a, 0, a->velocity_y, 0xF0A3, 0xFFF, -1);
     fighter_place_on_floor();
     g_current_controller->floor_y = *(short *)&a->y;
     g_current_controller->actor->flags &= ~0x100;

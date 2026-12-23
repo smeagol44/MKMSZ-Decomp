@@ -3,7 +3,7 @@
 
 typedef struct {
     byte pad[0x50];
-    int field50;
+    int strike20;
 } ActionView50;
 extern ActionView50 *field_800AF340[];
 extern volatile u16 field_800BF2EE;
@@ -20,10 +20,10 @@ void player_freeze_on_contact(void)
     volatile u16 *flag;
     g_current_controller->action = 30;
     action_begin(g_current_controller->actor);
-    g_player_controller->field656 -= 0x80;
+    g_player_controller->mana -= 0x80;
     gameplay_sfx_wrapper(0x4C, 0, sfx_pan_from_view());
     g_current_controller->arg0 = g_current_controller->actor->x;
-    g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
+    g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
     g_current_controller->args[0] = g_current_controller->actor->z;
     controller_clone_alloc(0x100, func_8004BA4C);
     g_current_controller->arg0 = 0x1B;
@@ -34,9 +34,9 @@ void player_freeze_on_contact(void)
     func_80034740();
     for (i = 0; (flag = &field_800BF2EE, *flag & 0x10) && i < 30; i++) {
         animation_rate_advance();
-        if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field50, 0) == 0x8000) {
+        if ((u16)func_8002BA04(field_800AF340[g_current_controller->actor->kind]->strike20, 0) == 0x8000) {
             g_current_controller->arg0 = g_current_controller->actor->x;
-            g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
+            g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
             g_current_controller->args[0] = g_current_controller->actor->z;
             controller_clone_alloc(0x100, func_8004BA4C);
         }
@@ -53,6 +53,6 @@ void player_freeze_on_contact(void)
 }
 
 int can_freeze_on_contact(void) {
-    if (g_player_controller->field656 < 0x80 || evaluate_power_tier(field_8011200C) < 8) return 0x4000;
+    if (g_player_controller->mana < 0x80 || evaluate_power_tier(field_8011200C) < 8) return 0x4000;
     return 0x8000;
 }

@@ -34,7 +34,7 @@ int action_run_strike_window(u16 mode, u16 ticks, u16 action, short index, u16 c
     g_current_controller->action = action;
     animation_play_phase(ticks);
     do {
-        if (func_8002BA04(field_800AF340[actor->field78][sel], 0) == 0x8000)
+        if (func_8002BA04(field_800AF340[actor->kind][sel], 0) == 0x8000)
             return 0x8000;
         controller_wait(1);
     } while (--count);

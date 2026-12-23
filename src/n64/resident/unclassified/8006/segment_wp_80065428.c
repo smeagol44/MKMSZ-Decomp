@@ -23,7 +23,7 @@ extern int *field_802C1790;
 extern byte field_800C2458[];
 extern byte field_801AE580[];
 extern int field_8009A630;
-typedef struct { byte pad[0x3A]; short field3A; byte pad3C[0xC]; } Region;
+typedef struct { byte pad[0x3A]; short frame_count; byte pad3C[0xC]; } Region;
 extern Region *scene_objects;
 extern int fire_boss_route;
 extern byte field_800A43EC[];
@@ -50,7 +50,7 @@ void fire_boss_setup(void)
     p = field_801AE580;
     for (i = 255; i >= 0; i--) p[i] = one;
     for (i = 0; i < field_8009A630; i++) {
-        if (scene_objects[i].field3A > 0) {
+        if (scene_objects[i].frame_count > 0) {
             g_current_controller->args[6] = i;
             controller_clone_alloc(0x15, scene_play_frames_loop);
         }

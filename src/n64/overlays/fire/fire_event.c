@@ -33,17 +33,17 @@ void fire_dispatch_trigger_event(Trigger *p)
         g_current_controller->arg0 = 0;
         g_stage_selector = 5;
         field_800C11F8 = 1;
-        field_801AE4C0 = g_player_controller->field654;
+        field_801AE4C0 = g_player_controller->health;
         stage_reload_with_fade();
         install_action(g_player_controller, pickup_action);
         p->active = 0;
         break;
     case 3:
-        fire_jet_count = p->field1C;
-        fire_jet_triggers[0] = p->field20;
-        fire_jet_triggers[1] = p->field24;
-        fire_jet_triggers[2] = p->field28;
-        fire_jet_triggers[3] = p->field2C;
+        fire_jet_count = p->arg0;
+        fire_jet_triggers[0] = p->arg1;
+        fire_jet_triggers[1] = p->arg2;
+        fire_jet_triggers[2] = p->arg3;
+        fire_jet_triggers[3] = p->arg4;
         break;
     case 4:
         fire_on_hot_floor = 1;
@@ -62,8 +62,8 @@ void fire_dispatch_trigger_event(Trigger *p)
             func_8005EF5C(3, field_800B12A0, player_actor->x + ((u32)random_spread(32) << 8),
                           player_actor->y - ((u32)random_uniform(16) << 8), player_actor->layer - 1, n);
         }
-        if (!(fire_hot_floor_passes & 7) && g_player_controller->field654 &&
-            !(g_player_controller->field6BC & 0x4000) && !--g_player_controller->field654) {
+        if (!(fire_hot_floor_passes & 7) && g_player_controller->health &&
+            !(g_player_controller->trait_flags & 0x4000) && !--g_player_controller->health) {
             install_action(g_player_controller, pickup_action);
             controller_wait(1000);
         }

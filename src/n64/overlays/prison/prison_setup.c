@@ -5,7 +5,7 @@
 typedef struct {
     byte pad0[0x34];
     int z;
-    short field38, count;
+    short flags, count;
     byte pad3C[0xC];
 } Region;
 
@@ -116,7 +116,7 @@ void prison_setup_stage_processes(void)
     START_RECORD(field_802F2568);
     START_RECORD(field_802F25C0);
     g_current_controller->arg0 = 10;
-    g_current_controller->records = prison_records;
+    g_current_controller->arg1 = prison_records;
     controller_clone_alloc(0x15, pickup_manager);
     if (g_stage_selector >= 5 && g_stage_selector <= 9)
         controller_clone_alloc(0x15, prison_wait_for_late_scene);

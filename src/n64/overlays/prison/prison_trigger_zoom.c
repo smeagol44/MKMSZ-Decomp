@@ -29,7 +29,7 @@ void prison_blend_trigger_zoom(void)
     /* The blend tops out at 255/256. Keep truncation on both ramps. */
     short blend = 0;
     int trigger_index = g_current_controller->arg0;
-    int target_scale = *(int *)&g_current_controller->records;
+    int target_scale = *(int *)&g_current_controller->arg1;
 
     while (prison_player_in_trigger(trigger_index) && !prison_802F2710) {
         while (prison_player_in_trigger(trigger_index) && !prison_802F2710) {
@@ -80,20 +80,20 @@ void prison_start_trigger_zoom(int index)
          * index returns with the latch set and without a child. */
         switch (index) {
         case 20:
-            *(int *)&g_current_controller->records = 1024;
+            *(int *)&g_current_controller->arg1 = 1024;
             break;
         case 21:
             if (!prison_802F271E && g_stage_selector < 9) {
                 prison_802F271E = 1;
                 controller_clone_alloc(0x15, prison_wait_for_trigger_21_exit);
             }
-            *(int *)&g_current_controller->records = 600;
+            *(int *)&g_current_controller->arg1 = 600;
             break;
         case 22:
-            *(int *)&g_current_controller->records = 600;
+            *(int *)&g_current_controller->arg1 = 600;
             break;
         case 23:
-            *(int *)&g_current_controller->records = 800;
+            *(int *)&g_current_controller->arg1 = 800;
             break;
         default:
             return;

@@ -20,7 +20,7 @@ extern short field_800C1240[], field_800C11EE[];
 extern u32 field_800A1170[];
 
 /* The controller scratch word at +0x6F8 holds a side index here. */
-#define SIDE ((int)g_current_controller->records)
+#define SIDE ((int)g_current_controller->arg1)
 #define EXTRA_BUTTONS (g_current_controller->args[0])
 #define PREVIOUS_EVENT (g_current_controller->args[6])
 
@@ -64,9 +64,9 @@ next_record:
         }
     }
     if (strike_target_is_airborne() == 0x4000)
-        actor_clear_motion(g_current_controller->field63C);
+        actor_clear_motion(g_current_controller->opponent_actor);
     combo_clear_presses();
-    PREVIOUS_EVENT = g_current_controller->field71C;
+    PREVIOUS_EVENT = g_current_controller->combo_event;
     /* The sentinel record carries a process entry in place of a link. */
     if (CURRENT->animation == 0x1111)
         ((Process)CURRENT->next)();
@@ -100,15 +100,15 @@ u16 combo_match_input(int *cursor)
     u16 *history;
 
     do {
-        g_current_controller->field71C = record->timing & 0xF;
+        g_current_controller->combo_event = record->timing & 0xF;
         /* Only the first pointer in each pair is used. */
-        history = field_8009AF98[g_current_controller->field71C * 2];
+        history = field_8009AF98[g_current_controller->combo_event * 2];
         if (actor_802E83DC == g_current_controller->actor)
             history++;
         if (*history) {
             /* Count active inputs except the last accepted event. */
             EXTRA_BUTTONS = 0;
-            g_current_controller->records = (struct Pickup *)(player_actor != g_current_controller->actor);
+            g_current_controller->arg1 = (struct Pickup *)(player_actor != g_current_controller->actor);
             if (((u16 *)field_802E8294)[SIDE] && PREVIOUS_EVENT != 0)
                 EXTRA_BUTTONS++;
             if (((u16 *)field_802E7E04)[SIDE] && PREVIOUS_EVENT != 1)

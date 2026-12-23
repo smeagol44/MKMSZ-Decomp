@@ -128,16 +128,16 @@ void earth_run_later_lift_sequence(void)
             scene_objects[0xDC].y -= 5;
             scene_blocks[35].y -= 5;
             UPDATE_SOUND(0xD2);
-            if (!g_player_controller->field6B0 &&
+            if (!g_player_controller->rope_attached &&
                 player_actor->x < (scene_objects[0xD2].x + 0xAE) * 256 &&
                 player_actor->x > (scene_objects[0xD2].x - 0xAE) * 256) {
-                top = (actor_top_fixed(player_actor) >> 8) - player_actor->fieldD8 * 2;
+                top = (actor_top_fixed(player_actor) >> 8) - player_actor->body_height * 2;
                 if (top < scene_objects[0xD2].y + 0x67) {
                     int delta = top - 0x67;
-                    player_actor->field3C = player_actor->y;
+                    player_actor->previous_y = player_actor->y;
                     player_actor->y += scene_objects[0xD2].y - delta;
-                    if ((int)player_actor->phase < 0)
-                        player_actor->phase = 0;
+                    if ((int)player_actor->velocity_y < 0)
+                        player_actor->velocity_y = 0;
                 }
             }
             controller_wait(2);

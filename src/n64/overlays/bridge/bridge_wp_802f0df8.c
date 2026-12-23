@@ -13,7 +13,7 @@ void bridge_start_front_effect(void)
         x += 0x1E00;
     c->args[6] = x;
     g_current_controller->arg0 = player_actor->z;
-    g_current_controller->records = 0;
+    g_current_controller->arg1 = 0;
     g_current_controller->args[0] = 0;
     controller_clone_alloc(0x15, func_8005EDD4);
     controller_exit_current();

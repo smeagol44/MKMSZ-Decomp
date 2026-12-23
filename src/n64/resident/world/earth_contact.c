@@ -41,13 +41,13 @@ int earth_process_pose_strike(short *rect)
 {
     int sound, second;
 
-    g_player_controller->field63C = player_actor;
-    g_player_controller->field640 = g_current_controller;
+    g_player_controller->opponent_actor = player_actor;
+    g_player_controller->opponent = g_current_controller;
     if (strike_overlaps_encounter_region(rect, -10, -10, (int)((u32)field_8010BCA0[1].y * 0xE0) >> 9, 20) == 0x4000)
         return 0x4000;
     if (field_800ED938 && ((g_player_controller->action == 0x210) | (g_player_controller->action == 0x215)))
         return 0x4000;
-    if ((short)field_800C11CC->field654 <= 0 || field_800ED938) {
+    if ((short)field_800C11CC->health <= 0 || field_800ED938) {
         SOUND();
         return 0x8000;
     }

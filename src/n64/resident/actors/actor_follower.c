@@ -37,7 +37,7 @@ void func_80048604(void)
         ticks = 0;
         cooldown = 0;
         do {
-            g_current_controller->field6B2 = 1;
+            g_current_controller->airborne_ticks = 1;
             self->render = source->render & ~0x1000;
             if (source->render & 0x10)
                 self->x = source->x - 0x1C00;
@@ -48,7 +48,7 @@ void func_80048604(void)
             animation_rate_advance();
             controller_wait(1);
             if (cooldown == 0) {
-                if (func_8002BA04(field_800AF340[self->field78][0x18], 0) == 0x8000) {
+                if (func_8002BA04(field_800AF340[self->kind][0x18], 0) == 0x8000) {
                     cooldown = 10;
                     sfx_play_panned(0x1E5, 0, sfx_pan_from_view());
                     owner->field684 = (Controller *)1;

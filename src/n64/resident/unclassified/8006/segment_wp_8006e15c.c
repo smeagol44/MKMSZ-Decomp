@@ -23,8 +23,8 @@ void prison_bridge_boss_guard_above(short state)
                 count++;
         } else
             frame = encounter_pose_step_reverse();
-        if (count > 60 || !g_player_controller->field6B2) flag = 1;
-        if (flag && g_player_controller->field6B2) {
+        if (count > 60 || !g_player_controller->airborne_ticks) flag = 1;
+        if (flag && g_player_controller->airborne_ticks) {
             flag = 0;
             count = 0;
         }

@@ -12,7 +12,7 @@ static __inline__ void request_slot(u32 index, int i, byte *stream)
     g_current_controller->args[7] = D_802ECD7C;
     g_current_controller->actor = (Actor *)(i + 0x21);
     g_current_controller->stream = stream;
-    g_current_controller->records = 0;
+    g_current_controller->arg1 = 0;
     g_current_controller->arg0 = 0;
     controller_clone_alloc((u16)(i + 2), func_8002F264);
     controller_wait(60);
@@ -42,7 +42,7 @@ void controller_poll_moving_slots(void)
         for (i = 0; i < 3; i++) {
             slot = controller_find_masked(i + 2, 0xFFFF);
             if (slot) {
-                if ((slot->field69C & 0x8000) && (field_80111FF0[index].f14 & 0x2000))
+                if ((slot->field69C & 0x8000) && (field_80111FF0[index].flags & 0x2000))
                     distance = 1;
                 count++;
             }
@@ -74,7 +74,7 @@ void controller_poll_moving_slots(void)
                 }
             }
         }
-        if (!distance && !(field_80111FF0[index].f14 & 0x2000)) {
+        if (!distance && !(field_80111FF0[index].flags & 0x2000)) {
             for (i = 0; i < 3; i++) {
                 if (!controller_find_masked(i + 2, 0xFFFF)) {
                     request_slot(index, i, (byte *)(index | 0x8000));

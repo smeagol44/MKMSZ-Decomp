@@ -47,7 +47,7 @@ extern struct { byte pad[0xC]; int palette; byte *data; } field_802F1E28;
 
 #define START_PAIR(modes, regions, triggers, slot) { \
     g_current_controller->arg0 = (int)(modes); \
-    g_current_controller->records = (struct Pickup *)(regions); \
+    g_current_controller->arg1 = (struct Pickup *)(regions); \
     g_current_controller->args[0] = (u32)(triggers); \
     g_current_controller->args[1] = (slot); \
     controller_clone_alloc(0x15, func_802EF1AC); \
@@ -163,7 +163,7 @@ void bridge_setup_stage_processes(void)
     controller_clone_alloc(0x15, bridge_scan_frame_hazards);
     controller_clone_alloc(0x15, bridge_animate_region_groups);
     g_current_controller->arg0 = 10;
-    g_current_controller->records = bridge_records;
+    g_current_controller->arg1 = bridge_records;
     controller_clone_alloc(0x15, pickup_manager);
     START_PAIR(field_802F2208, field_802F2088, field_802F208C, 0);
     START_PAIR(field_802F2220, field_802F2090, field_802F2094, 1);

@@ -24,7 +24,7 @@ void enemy_pursue(void)
         enemy_end_action();
     }
     c = g_current_controller;
-    if (difficulty + c->field6D0 < 4 && !(c->field6BC & 0x10))
+    if (difficulty + c->difficulty_bias < 4 && !(c->trait_flags & 0x10))
         RESUME_FROM(c, func_80004E9C)
     else
         RESUME_FROM(c, enemy_pursue_and_choose)

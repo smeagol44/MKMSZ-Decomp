@@ -16,12 +16,12 @@ void special_air_ice_shot(void)
     Actor *saved;
     if (controller_find_masked(0x700, 0xFFFF)) action_exit(g_current_controller->actor);
     if (g_current_controller->action == 0x20) action_exit(g_current_controller->actor);
-    if (g_current_controller->field656 < 0x20) {
+    if (g_current_controller->mana < 0x20) {
         field_800BF308 = 0;
         actor_set_input_map(actor, (int)field_8009FA00);
         RESUME_WITH_TARGET(func_80049FF4);
     }
-    g_current_controller->field656 -= 0x20;
+    g_current_controller->mana -= 0x20;
     action_begin_by_mode(0, 0x20, 0, actor);
     field_800BF308 = 1;
     animation_play_secondary(4, 12);
@@ -37,10 +37,10 @@ void special_air_ice_shot(void)
         g_current_controller->arg0 = g_current_controller->actor->x - 0x2A00;
     else
         g_current_controller->arg0 = g_current_controller->actor->x + 0x2A00;
-    g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x2D00);
+    g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x2D00);
     g_current_controller->args[0] = g_current_controller->actor->z;
     controller_clone_alloc(0x100, func_8004BA4C);
-    actor_apply_local_displacement((byte *)g_current_controller->field648, 0xC0, 0x38);
+    actor_apply_local_displacement((byte *)g_current_controller->attachment, 0xC0, 0x38);
     saved = g_current_controller->actor;
     g_current_controller->actor = (Actor *)g_current_controller->args[6];
     animation_advance((byte *)g_current_controller->actor);
@@ -81,24 +81,24 @@ void special_ice_clone_process(void)
     actor_align_animation_helper(g_player_controller->actor, copy);
     copy->z = g_player_controller->actor->z;
     copy->render = g_player_controller->actor->render;
-    copy->field78 = g_player_controller->actor->field78;
+    copy->kind = g_player_controller->actor->kind;
     field_800B8CE0 = texture_acquire(0x80, 0x80);
     if (field_800B8CE0 < 0) controller_exit_current();
     g_current_controller->actor->texture_copy = field_800B8CE0;
     g_current_controller->floor_y = 0;
-    g_current_controller->actor->fieldDC = 0;
-    g_current_controller->actor->field14 = 0;
-    g_current_controller->actor->phase = 0;
+    g_current_controller->actor->path_id = 0;
+    g_current_controller->actor->velocity_x = 0;
+    g_current_controller->actor->velocity_y = 0;
     g_current_controller->actor->flags = 2;
-    g_current_controller->actor->fieldD8 = 0x6E;
+    g_current_controller->actor->body_height = 0x6E;
     actor = g_current_controller->actor;
     actor->palette = palette - 0x80;
-    g_current_controller->actor->step = 0x7851;
+    g_current_controller->actor->acceleration_y = 0x7851;
     func_80034740(actor);
     actor_list_insert(copy, &active_actors);
     actor_render_descriptor_bind(copy, source->descriptor);
     g_current_controller->arg0 = g_current_controller->actor->x;
-    g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
+    g_current_controller->arg1 = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
     g_current_controller->args[0] = g_current_controller->actor->z;
     controller_clone_alloc(0x100, func_8004BA4C);
     g_current_controller->args[6] = 10;

@@ -12,14 +12,14 @@ void award_scaled_experience(Controller *c, u16 amount)
     u16 old_total;
 
     old_tier = evaluate_power_tier(field_8011200C);
-    xp_gain = amount * field_8009F7C0[c->actor->field78] >> 8;
+    xp_gain = amount * field_8009F7C0[c->actor->kind] >> 8;
     /* The minimum applies to global XP only. The controller halfword
      * receives the scaled amount without the minimum. */
     if (xp_gain <= 0)
         xp_gain = 1;
     old_total = c->xp_tally;
     field_8011200C += xp_gain;
-    c->xp_tally = old_total + (amount * field_8009F7C0[c->actor->field78] >> 8);
+    c->xp_tally = old_total + (amount * field_8009F7C0[c->actor->kind] >> 8);
     new_tier = evaluate_power_tier(field_8011200C);
     /* A full pool issues the word store to guest address 0x680. */
     if (old_tier < new_tier)

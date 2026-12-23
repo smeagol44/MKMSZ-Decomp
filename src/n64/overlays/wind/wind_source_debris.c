@@ -43,7 +43,7 @@ void wind_launch_source_debris(void)
     owner->floor_y = (SOURCE.y + 500) << 8;
     OWNED->render = 0x40;
     OWNED->flags = 2;
-    OWNED->fieldD8 = 108;
+    OWNED->body_height = 108;
     OWNED->palette = field_802F69C4 - 128;
     selector = (u32 *)*selector;
     owner->stream = field_80291C10 + (u32)selector;

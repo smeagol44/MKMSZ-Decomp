@@ -15,7 +15,7 @@ void special_try_slide(void)
     if (input_buttons_equal(g_current_controller->actor, 200, 200) == 0x4000) return;
     action = g_player_controller->action;
     if (action == 0x210) return;
-    if (!g_player_controller->field654) return;
+    if (!g_player_controller->health) return;
     if (action == 0x1E) return;
     if (action == 0x1F) return;
     if (action == 0x30F) return;

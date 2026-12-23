@@ -66,7 +66,7 @@ void fortress_process_award_changes(void)
                 field_802E72C8 = 0;
                 field_800C11F8 = 1;
                 g_stage_selector = 8;
-                field_801AE4C0 = g_player_controller->field654;
+                field_801AE4C0 = g_player_controller->health;
                 if (field_8011200C < 0x13EC) {
                     field_801AE45C = 0;
                     lives = 0;

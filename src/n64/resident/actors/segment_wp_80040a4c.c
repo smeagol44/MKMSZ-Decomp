@@ -19,9 +19,9 @@ void run_kind12_fragment(void)
     vy = -0x70000 - random_uniform(0x70000);
     animation_select_stream(1, 19);
     animation_advance((byte *)g_current_controller->actor);
-    g_current_controller->field6B2 = 1;
+    g_current_controller->airborne_ticks = 1;
     player_set_horizontal_velocity((byte *)g_current_controller->actor, vx);
-    g_current_controller->actor->phase = vy;
+    g_current_controller->actor->velocity_y = vy;
     controller_wait(4);
     animation_select_second_phase(0x54);
     animation_play_phase(3);

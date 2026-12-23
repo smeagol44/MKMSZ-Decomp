@@ -28,12 +28,12 @@ void prison_play_intro(void)
     g_current_controller->actor->palette = palette - 0x80;
     g_current_controller->actor->render = 0x1050;
     g_current_controller->actor->flags = 0x12;
-    g_current_controller->actor->field78 = 0x1B;
+    g_current_controller->actor->kind = 0x1B;
     g_current_controller->actor->x = -0xA100;
     g_current_controller->actor->y = 0xC000;
     g_current_controller->floor_y = 0xC000;
     g_current_controller->actor->layer = 0;
-    g_current_controller->actor->fieldD8 = 0x6C;
+    g_current_controller->actor->body_height = 0x6C;
     actor_sample_floor_y(g_current_controller->actor);
     actor_list_insert(g_current_controller->actor, &active_actors);
     animation_rate_init(3);

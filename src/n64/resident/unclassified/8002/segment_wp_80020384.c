@@ -17,7 +17,7 @@ void story_draw_picture(int a0, int a1, short x, short y, u16 e, byte f, int g) 
     p.texture = a0;
     p.palette = a1;
     p.flags = 0;
-    p.field3A = 0;
+    p.actor_flags = 0;
     p.pos[0][0] = x;
     p.pos[0][1] = y;
     p.combine = 1;

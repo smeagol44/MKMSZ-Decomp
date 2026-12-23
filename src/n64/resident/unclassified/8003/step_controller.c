@@ -5,7 +5,7 @@ void func_8003ACB0(void)
 {
     Controller *c = g_current_controller;
     Controller *target = (Controller *)c->arg0;
-    int upper = (int)c->records;
+    int upper = (int)c->arg1;
     int lower = (int)c->args[0];
     u32 step = c->args[1];
     int *done = (int *)c->args[2];

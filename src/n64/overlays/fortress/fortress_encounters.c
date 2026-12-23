@@ -39,7 +39,7 @@ extern Pickup fortress_records[];
 #define PLAYER_X (player_actor->x >> 8)
 #define OTHER_X (other->actor->x >> 8)
 #define ACTION g_player_controller->action
-#define LIMIT (scene_objects[field_802F15AC[0]].field3A - 1)
+#define LIMIT (scene_objects[field_802F15AC[0]].frame_count - 1)
 #define SOUND_ARG sfx_pan_at_world_x(scene_objects[ROOM.first].y)
 
 void fortress_run_three_encounters(void)
@@ -57,7 +57,7 @@ void fortress_run_three_encounters(void)
             /* Only the first two encounters test +6B2 on entry. */
             if (i < 2) {
                 if (PLAYER_X > ROOM.x || PLAYER_X < ROOM.x - 1750 ||
-                    g_player_controller->field6B2)
+                    g_player_controller->airborne_ticks)
                     continue;
                 other = controller_find_masked(2, 0xFFFF);
                 if (other && OTHER_X < ROOM.x + 393 && OTHER_X > ROOM.x - 1750)
@@ -129,7 +129,7 @@ void fortress_run_three_encounters(void)
             field_801AE548 = other;
             while (controller_find_masked(other->type, 0xFFFF)) {
                 fortress_records[i].x = other->actor->x;
-                if (!other->field654) {
+                if (!other->health) {
                     field_801AE548 = 0;
                     fortress_records[i].parameter &= ~0x8000;
                 }
@@ -151,7 +151,7 @@ void fortress_run_three_encounters(void)
             field_802E6E54 |= 1 << i;
             for (;;) {
                 controller_wait(2);
-                if (g_player_controller->field6B2)
+                if (g_player_controller->airborne_ticks)
                     continue;
                 if (i < 2 && PLAYER_X > ROOM.x)
                     break;

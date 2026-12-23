@@ -24,7 +24,7 @@ void func_8004BA4C(void)
     c = g_current_controller;
     stream = c->stream;
     a = c->arg0;
-    b = (int)c->records;
+    b = (int)c->arg1;
     field_800A1604 = 1;
     mirror_frame_ticks = 4;
     c->stream = (byte *)0xF88;
@@ -40,7 +40,7 @@ void func_8004BA4C(void)
     g_current_controller->stream = stream;
     clone = controller_clone_alloc(0x100, (Process)model_launch_long_ice_quads);
     clone->arg0 = field_80111DB8;
-    clone->records = (struct Pickup *)(field_802E7E08 - 0xD600);
+    clone->arg1 = (struct Pickup *)(field_802E7E08 - 0xD600);
     clone->args[0] = field_802C0FA4;
     controller_exit_current();
 }

@@ -144,7 +144,7 @@ void stage_start_temple(void)
     g_player_controller = 0;
     player_actor = 0;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     stage_create_player();
@@ -280,7 +280,7 @@ void stage_start_earth(void)
     field_8009A8D8 = 0;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->bounds = scene_objects;
     if ((g_stage_selector < 5) & (g_stage_selector != -5)) {
         saved = field_8009A630;
@@ -292,7 +292,7 @@ void stage_start_earth(void)
         field_802C0DA0 = actor_alloc();
         actor_list_insert(field_802C0DA0, list);
         field_802C0DA0->render = 0x80;
-        field_802C0DA0->field8E = 1;
+        field_802C0DA0->leaf_model = 1;
         field_802C0DA0->flags = 0x60;
         field_802C0DA0->base = field_802E6E40;
         field_802C0DA0->bounds = field_8010BCA0;
@@ -468,7 +468,7 @@ void stage_start_wind(void)
     g_player_controller = 0;
     player_actor = 0;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     stage_create_player();
@@ -613,7 +613,7 @@ void stage_start_water(void)
     g_player_controller = 0;
     player_actor = 0;
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     stage_create_player();
@@ -753,7 +753,7 @@ void stage_start_prison(void)
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, list);
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     scene_publish_layer_offsets(0);
@@ -946,7 +946,7 @@ void stage_start_fire(void)
     field_802C0DA0 = actor_alloc();
     actor_list_insert(field_802C0DA0, list);
     field_802C0DA0->render = 0x80;
-    field_802C0DA0->field8E = 1;
+    field_802C0DA0->leaf_model = 1;
     field_802C0DA0->base = field_802E6E40;
     field_802C0DA0->bounds = scene_objects;
     palette_upload(field_800B1808, 0x100, 0x8B, 0);

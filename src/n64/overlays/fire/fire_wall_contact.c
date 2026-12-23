@@ -38,8 +38,8 @@ void fire_scan_opponent_walls(void)
         if (other) {
             box_left = other->actor->x - 0x1800;
             box_right = other->actor->x + 0x1800;
-            box_top = actor_top_fixed(other->actor) - other->actor->fieldD8 * 512;
-            box_bottom = actor_bottom_fixed(other->actor) - other->actor->fieldD8 * 512;
+            box_top = actor_top_fixed(other->actor) - other->actor->body_height * 512;
+            box_bottom = actor_bottom_fixed(other->actor) - other->actor->body_height * 512;
             box_left >>= 8;
             box_right >>= 8;
             box_top >>= 8;
@@ -51,7 +51,7 @@ void fire_scan_opponent_walls(void)
                 zone_top = WALL.y - 42;
                 zone_bottom = WALL.y;
                 if (box_right >= zone_left && box_left <= zone_right &&
-                    box_bottom >= zone_top && box_top <= zone_bottom && other->field654) {
+                    box_bottom >= zone_top && box_top <= zone_bottom && other->health) {
                     if ((box_bottom >= zone_bottom && box_top <= zone_top) || box_top > zone_bottom) {
                         WALL_HIT(reaction_delayed_stumble);
                     } else {
@@ -61,7 +61,7 @@ void fire_scan_opponent_walls(void)
                     g_current_controller->args[3] = 8;
                     g_current_controller->args[2] = 0;
                     g_current_controller->arg0 = zone_left * 256;
-                    g_current_controller->records = (struct Pickup *)(zone_right * 256);
+                    g_current_controller->arg1 = (struct Pickup *)(zone_right * 256);
                     g_current_controller->args[0] = zone_top * 256 + 0xD800;
                     g_current_controller->args[1] = zone_bottom * 256 + 0xD800;
                     /* A failed effect clone still attempts the player pointer store. */

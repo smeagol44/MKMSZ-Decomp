@@ -4,23 +4,23 @@ extern void actor_clear_motion(Actor *a);
 int fighter_hang_or_land(Actor *a, int n)
 {
     Controller *c;
-    g_current_controller->field6B2 = 1;
-    if (a->y < g_current_controller->floor_y && !g_current_controller->field6B0) {
+    g_current_controller->airborne_ticks = 1;
+    if (a->y < g_current_controller->floor_y && !g_current_controller->rope_attached) {
         n >>= 1;
         do {
             controller_wait(2);
             c = g_current_controller;
             n--;
-        } while (a->y < c->floor_y && ((c->field6B0 == 0) & (n != 0)));
+        } while (a->y < c->floor_y && ((c->rope_attached == 0) & (n != 0)));
         if (n == 0 && a->y < c->floor_y) return 0x4000;
-        c->field6B2 = 0;
-        a->step = 0;
+        c->airborne_ticks = 0;
+        a->acceleration_y = 0;
         actor_clear_motion(a);
         a->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : a->y;
         return 0x8000;
     }
-    g_current_controller->field6B2 = 0;
-    a->step = 0;
+    g_current_controller->airborne_ticks = 0;
+    a->acceleration_y = 0;
     actor_clear_motion(a);
     a->y = g_current_controller->floor_y < 30000 ? g_current_controller->floor_y : a->y;
     return 0x8000;

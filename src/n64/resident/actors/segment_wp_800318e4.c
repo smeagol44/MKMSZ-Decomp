@@ -11,7 +11,7 @@ u16 animation_step_pair(void)
 
     animation_advance((byte *)g_current_controller->actor);
     owner = g_current_controller;
-    partner = owner->field640;
+    partner = owner->opponent;
     cursor = PAIR_CURSOR(owner);
     saved_stream = partner->stream;
     partner->stream = cursor;

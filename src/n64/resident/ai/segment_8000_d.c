@@ -34,10 +34,10 @@ void enemy_band_far(void)
 {
     u32 temp_s0;
 
-    if (g_player_controller->field6BC & 0x1000) {
+    if (g_player_controller->trait_flags & 0x1000) {
         enemy_idle_random();
     }
-    temp_s0 = field_800A32B4[g_current_controller->actor->field78];
+    temp_s0 = field_800A32B4[g_current_controller->actor->kind];
     if ((enemy_engage_chance() & 0xFFFF) == 0x4000) {
         enemy_run_random_action(temp_s0);
         return;
@@ -49,11 +49,11 @@ void enemy_band_mid(void)
 {
     u32 temp_s0;
 
-    if (g_player_controller->field6BC & 0x1000) {
+    if (g_player_controller->trait_flags & 0x1000) {
         enemy_idle_random();
     }
-    temp_s0 = field_800A34C8[g_current_controller->actor->field78];
-    if (((enemy_engage_chance() & 0xFFFF) == 0x4000) || (g_current_controller->field6BC & 0x10)) {
+    temp_s0 = field_800A34C8[g_current_controller->actor->kind];
+    if (((enemy_engage_chance() & 0xFFFF) == 0x4000) || (g_current_controller->trait_flags & 0x10)) {
         enemy_run_random_action(temp_s0);
         return;
     }
@@ -66,7 +66,7 @@ void func_80004784(void)
     u32 temp_s0;
 
     value = 0x30;
-    temp_s0 = field_800A3AF4[g_current_controller->actor->field78];
+    temp_s0 = field_800A3AF4[g_current_controller->actor->kind];
     if ((enemy_advance_until_near(&value, 0x50) & 0xFFFF) == 2) {
         enemy_end_action();
         return;
@@ -76,17 +76,17 @@ void func_80004784(void)
 
 void func_8000534C(void)
 {
-    enemy_run_random_action(field_800A3E98[g_current_controller->actor->field78]);
+    enemy_run_random_action(field_800A3E98[g_current_controller->actor->kind]);
 }
 
 void func_8000538C(void)
 {
     short temp_a0;
 
-    if ((difficulty + g_current_controller->field6D0) < 3) {
+    if ((difficulty + g_current_controller->difficulty_bias) < 3) {
         func_80005410();
     }
-    temp_a0 = field_800A310C[g_current_controller->actor->field78];
+    temp_a0 = field_800A310C[g_current_controller->actor->kind];
     g_current_controller->arg0 = (int) temp_a0;
     if (temp_a0 < 0) {
         enemy_approach();
@@ -97,7 +97,7 @@ void func_8000538C(void)
 
 void func_8000583C(void)
 {
-    if (g_current_controller->field6BC & 0x10) {
+    if (g_current_controller->trait_flags & 0x10) {
         enemy_end_action();
     }
     if (g_current_controller->actor->render & 0x100) {

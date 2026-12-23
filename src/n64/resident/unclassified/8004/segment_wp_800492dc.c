@@ -9,7 +9,7 @@ void func_800492DC(void)
     Actor *a = g_current_controller->actor;
     int r = 0x4000;
     int i;
-    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->kind);
     animation_select_stream(1, 0);
     actor_set_velocity_toward_opponent(g_current_controller, a, 0x40000);
     for (i = 0; i < 20; i++) {

@@ -15,7 +15,7 @@ void save_show_password(Controller *self)
     int stage = stage_id;
     int previous = -1;
     byte *label;
-    self->records = (struct Pickup *)-1;
+    self->arg1 = (struct Pickup *)-1;
     if (stage < 0)
         stage = -stage;
     switch (stage) {

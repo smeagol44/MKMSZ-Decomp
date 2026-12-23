@@ -19,9 +19,9 @@ void func_8004E12C(void)
     func_80053028(2, 0, 0, 0);
     gameplay_sfx_wrapper(0xC7, 0, sfx_pan_from_view());
     g_current_controller->arg0 = 3;
-    g_current_controller->records = (struct Pickup *)g_current_controller->actor;
+    g_current_controller->arg1 = (struct Pickup *)g_current_controller->actor;
     controller_clone_alloc(0x15, (Process)D_802F535C);
-    if (!g_current_controller->field6B2) {
+    if (!g_current_controller->airborne_ticks) {
         animation_play_primary(2, 0x20);
     } else {
         for (i = 0; i < 3; i++) {

@@ -4,7 +4,7 @@
 /* Same particle inputs as wind_event.c and wind_c.c. */
 typedef struct {
     byte pad0[0x44];
-    int field44, field48, x, y, z;
+    int threshold, capacity, x, y, z;
     byte pad58[0x28];
 } Particle;
 
@@ -24,7 +24,7 @@ extern int scene_trigger_count;
     record.x = scene_trigger[index].x; \
     record.y = scene_trigger[index].y; \
     record.z = scene_trigger[index].z; \
-    record.field44 = 7; \
+    record.threshold = 7; \
 }
 
 void wind_place_nearby_trigger_sources(void)
@@ -78,12 +78,12 @@ void wind_place_nearby_trigger_sources(void)
                 }
             }
         } else {
-            field_802F6324.field44 = 0;
-            field_802F63A4.field44 = 0;
-            field_802F6424.field44 = 0;
-            field_802F64A4.field44 = 0;
-            field_802F6524.field44 = 0;
-            field_802F65A4.field44 = 0;
+            field_802F6324.threshold = 0;
+            field_802F63A4.threshold = 0;
+            field_802F6424.threshold = 0;
+            field_802F64A4.threshold = 0;
+            field_802F6524.threshold = 0;
+            field_802F65A4.threshold = 0;
         }
         {
             /* Keep a0 ready before the increment in the wait delay slot. */

@@ -18,7 +18,7 @@ extern void fire_hold_camera_window(void), sfx_stop_descriptor(int);
 #define CAMERA(i, enabled, xoff, yoff, id) { \
     floors = TARGET_AT(u32, targets[i], 0x704); \
     g_current_controller->arg0 = 30; \
-    g_current_controller->records = (struct Pickup *)(((u32)scene_floors[*(short *)floors].x << 8) - (xoff)); \
+    g_current_controller->arg1 = (struct Pickup *)(((u32)scene_floors[*(short *)floors].x << 8) - (xoff)); \
     g_current_controller->args[0] = ((u32)scene_floors[*(short *)floors].y << 8) - (yoff); \
     g_current_controller->args[1] = enabled; \
     controller_clone_alloc(id, fire_hold_camera_window); \
@@ -29,7 +29,7 @@ extern void fire_hold_camera_window(void), sfx_stop_descriptor(int);
     g_current_controller->arg0 = (int)targets[i]; \
     g_current_controller->args[0] = hi; \
     g_current_controller->args[1] = step; \
-    g_current_controller->records = (struct Pickup *)(lo); \
+    g_current_controller->arg1 = (struct Pickup *)(lo); \
     g_current_controller->args[2] = (u32)&word; \
     g_current_controller->args[3] = slot; \
     controller_clone_alloc(id, entry); \
@@ -56,7 +56,7 @@ void fire_run_switch_platforms(void)
     n = 0;
     do {
             g_current_controller->args[0] = 0;
-            g_current_controller->records = 0;
+            g_current_controller->arg1 = 0;
             g_current_controller->arg0 = 0;
             g_current_controller->args[1] = regions;
             g_current_controller->args[2] = floors;
@@ -73,7 +73,7 @@ void fire_run_switch_platforms(void)
     if (fire_boss_route) {
         fire_switch_request_0 = 2;
         g_current_controller->arg0 = (int)targets[0];
-        g_current_controller->records = (struct Pickup *)256;
+        g_current_controller->arg1 = (struct Pickup *)256;
         g_current_controller->args[0] = 256;
         g_current_controller->args[1] = 12;
         g_current_controller->args[2] = (u32)&fire_switch_request_0;

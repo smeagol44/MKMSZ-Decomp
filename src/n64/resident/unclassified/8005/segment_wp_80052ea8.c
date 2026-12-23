@@ -25,8 +25,8 @@ void action_pushback_process(void)
     do {
         controller_wait(1);
         func_80052FD8();
-        actor_set_velocity_from_opponent(g_current_controller, a, ABS((int)a->field14 >> 1));
-    } while (ABS((int)a->field14 >> 1) > 0x1000);
+        actor_set_velocity_from_opponent(g_current_controller, a, ABS((int)a->velocity_x >> 1));
+    } while (ABS((int)a->velocity_x >> 1) > 0x1000);
     func_80052FD8();
     action_exit(a);
 }
