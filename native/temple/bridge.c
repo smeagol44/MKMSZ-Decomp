@@ -73,6 +73,14 @@ void bind_projections(Stage *s)
     lift_bind(s);
 }
 
+/* The trigger and boss projections belong to the Temple overlay, whose
+ * addresses other overlays reuse for unrelated code. */
+bool bridge_claims(unsigned hook, unsigned overlay)
+{
+    return hook >= 2 && hook - 2 < id_count &&
+           (!overlay || hook - 2 < id_temple_player_overlaps_trigger || overlay == 0xa0);
+}
+
 static void read_bounds(Stage *s, Word a, Actor *actor, Bounds *bounds)
 {
     Word b = word_at(s, a + 0x7c);

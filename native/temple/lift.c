@@ -39,6 +39,13 @@ static bool excluded(const char *list, const char *name)
     return false;
 }
 
+static bool pauses(const LiftEntry *e, Word at)
+{
+    for (unsigned i = 0; i < lift_pause_total; i++)
+        if (lift_pauses[i].start == e->start && lift_pauses[i].address == at) return true;
+    return false;
+}
+
 void lift_bind(Stage *s)
 {
     LiftState *l = &s->lift;
@@ -62,6 +69,9 @@ void lift_bind(Stage *s)
             /* Different banks can overlap at any instruction. A hook is
              * only a hint to look up (loaded bank, PC), never a cached call. */
             clear = !s->hooks[i] || s->hooks[i] == BOUNDARY_HOOK || (e->overlay && s->hooks[i] == LIFT_HOOK) ||
+                    (e->overlay && s->hooks[i] < OBSERVE_HOOK && s->hooks[i] > 1 &&
+                     !bridge_claims(s->hooks[i], e->overlay)) ||
+                    pauses(e, 0x80000000u + 4 * i) ||
                     /* A service at the entry keeps the first say. */
                     (i == first && s->hooks[i] < BOUNDARY_HOOK);
         if (!clear || excluded(skip, e->name) || (e->waits && !s->threads)) continue;
@@ -172,6 +182,15 @@ void lift_incoming_slot(Stage *s, unsigned k, Word sp)
 void lift_wild_jump(Stage *s)
 {
     fail(s, "lifted jump table", s->pc);
+}
+
+/* Wait for the host. An unlisted wait could never end, like an original
+ * instruction loop that exhausts the step budget. */
+void lift_pause(Stage *s, Word at)
+{
+    if (!at) fail(s, "endless wait in lifted code", s->pc);
+    if (s->lift.shadow) lift_abandon(s);
+    context_pause(s, at);
 }
 
 LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, LiftFloat fp)
@@ -411,6 +430,11 @@ void lift_abandon(Stage *s)
 {
     if (s->lift.original) fail(s, "only the original call switches threads", s->pc);
     longjmp(s->lift.retreat, 1);
+}
+
+bool lift_bound(const Stage *s, Word pc)
+{
+    return find(s, pc) != lift_count_total;
 }
 
 bool lift_service(Stage *s, Word pc)

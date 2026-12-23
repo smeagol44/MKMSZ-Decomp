@@ -1,0 +1,6 @@
+start	end	unit	name	compiler	scope
+80089BC0	80089BC8	root	sqrtf	gcc	global
+800980A0	80098150	divide	func_800980A0	gcc	global
+80098150	80098210	divide	func_80098150	gcc	global
+80098210	80098230	divide	func_80098210	gcc	global
+80098230	80098270	divide	func_80098230	gcc	global

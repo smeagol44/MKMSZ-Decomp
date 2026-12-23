@@ -13,6 +13,12 @@ void context_switch(Stage *s, Word to, Word from);
 void context_resume(Stage *s, Word record);  /* never returns */
 void context_restart(Stage *s, Word record); /* never returns */
 
+/* A guest call that spans steps. context_run starts it on a stack of its own
+ * and context_continue takes it further. Both return where it paused. */
+Word context_run(Stage *s, Word entry);
+Word context_continue(Stage *s);
+void context_pause(Stage *s, Word at);
+
 /* End the current step from any stack: longjmp(s->trap, reason ? 2 : 1) on
  * the host's stack, with s->leave set to the reason. */
 void context_leave(Stage *s, Word reason);

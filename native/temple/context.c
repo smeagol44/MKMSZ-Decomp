@@ -27,7 +27,8 @@ typedef struct {
 
 struct Contexts {
     Thread host, thread[THREADS];
-    Thread *current;
+    Thread *current, *main; /* main: the suspended call of context_run */
+    Word paused;
     unsigned spare[THREADS], spares, opened;
     bool leaving;
     Word leave;
@@ -123,6 +124,52 @@ static void discard(Contexts *c, Thread *t)
     c->spare[c->spares++] = (unsigned)(t - c->thread);
 }
 
+static Thread *begin(Stage *s, Contexts *c, Word start)
+{
+    Thread *t;
+    if (c->spares) {
+        t = &c->thread[c->spare[--c->spares]];
+        t->fresh = true;
+    } else {
+        if (c->opened == THREADS) fail(s, "guest threads", start);
+        t = &c->thread[c->opened];
+        t->stage = s;
+        t->fiber = fiber_open(STACK_SIZE, run, t);
+        if (!t->fiber) fail(s, "host stack", start);
+        ++c->opened;
+    }
+    t->start = start;
+    ++c->stats.started;
+    return t;
+}
+
+Word context_run(Stage *s, Word entry)
+{
+    Contexts *c = contexts(s);
+    if (c->current != &c->host || c->main) fail(s, "nested main thread", entry);
+    enter(s, c, begin(s, c, entry));
+    return c->paused;
+}
+
+Word context_continue(Stage *s)
+{
+    Contexts *c = contexts(s);
+    Thread *t = c->main;
+    if (c->current != &c->host || !t) fail(s, "no main thread", 0);
+    c->main = NULL;
+    enter(s, c, t);
+    return c->paused;
+}
+
+void context_pause(Stage *s, Word at)
+{
+    Contexts *c = contexts(s);
+    if (c->current == &c->host || c->main) fail(s, "pause outside the main thread", at);
+    c->main = c->current;
+    c->paused = at;
+    enter(s, c, &c->host);
+}
+
 /* The thread that a record describes: suspended there and untouched since,
  * or a fresh one at the record's entry. */
 static Thread *target(Stage *s, Contexts *c, Word record)
@@ -144,20 +191,7 @@ static Thread *target(Stage *s, Contexts *c, Word record)
         discard(c, t);
         ++c->stats.replaced;
     }
-    if (c->spares) {
-        t = &c->thread[c->spare[--c->spares]];
-        t->fresh = true;
-    } else {
-        if (c->opened == THREADS) fail(s, "guest threads", record);
-        t = &c->thread[c->opened];
-        t->stage = s;
-        t->fiber = fiber_open(STACK_SIZE, run, t);
-        if (!t->fiber) fail(s, "host stack", record);
-        ++c->opened;
-    }
-    t->start = word_at(s, record);
-    ++c->stats.started;
-    return t;
+    return begin(s, c, word_at(s, record));
 }
 
 void context_save(Stage *s, Word record)

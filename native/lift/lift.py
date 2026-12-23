@@ -517,6 +517,7 @@ class Lowerer:
         self.publish = {v: int(place[2:]) for v, place in notes.items() if place.startswith(">$")}
         self.kept = {e for v in marker_indices(node.body) for e in program.leftovers[unit][v]}
         self.arrays = False
+        self.pauses = dict(reversed(program.pauses.get((scope, name), [])))
         self.reads = []      # (variable, register or -(place below sp), bytes)
         self.extent = 0      # placed locals reach this far below the entry sp
         self.guest_calls = False
@@ -989,7 +990,7 @@ class Lowerer:
             cases = " ".join(f"case {k}: goto L_{label};" for k, label in enumerate(labels))
             v.pre.append(("goto", v.code, cases))
             return V("((void)0)", VOID, None, v.pre, v.calls, True, True)
-        if isinstance(n.name, c_ast.ID) and n.name.name in ("__builtin_memcpy", "abs", "__builtin_abs") \
+        if isinstance(n.name, c_ast.ID) and n.name.name in ("__builtin_memcpy", "abs", "__builtin_abs", "__builtin_sqrtf") \
                 and not self.find(n.name.name) and n.name.name not in self.env.defs:
             return self.intrinsic(n.name.name, [self.rv(self.ex(a)) for a in n.args.exprs])
         if isinstance(n.name, c_ast.ID) and not self.find(n.name.name) and n.name.name not in self.env.functions \
@@ -1056,6 +1057,10 @@ class Lowerer:
             self.stores = True
             return V(f"lift_copy(s, {a[0].code}, {a[1].code}, {a[2].code})", Ptr(VOID), None, merge(*a),
                      0, True, True)
+        if name == "__builtin_sqrtf":
+            need(len(args) == 1 and isinstance(args[0].t, Flt), "sqrtf")
+            v = self.convert(args[0], F32)
+            return V(f"sqrtf({v.code})", F32, None, v.pre, v.calls, v.impure, v.reads)
         need(len(args) == 1 and isinstance(args[0].t, Int), "abs")
         v = self.convert(args[0], S32)
         tmp = self.temp(S32)
@@ -1120,7 +1125,12 @@ class Lowerer:
         elif isinstance(n, c_ast.While):
             c = self.truth(self.ex(n.cond))
             out.append(ind + f"while ({wrap(c.pre, c.code)})")
+            at = len(out)
             self.block(n.stmt, out, depth)
+            if not c.impure and (isinstance(n.stmt, c_ast.EmptyStatement)
+                                 or isinstance(n.stmt, c_ast.Compound) and not n.stmt.block_items):
+                # Only something outside the game can end this wait.
+                out.insert(at + 1, ind + f"    lift_pause(s, {self.pauses.get('wait', '0')}u);")
         elif isinstance(n, c_ast.DoWhile):
             out.append(ind + "do")
             self.block(n.stmt, out, depth)
@@ -1146,7 +1156,11 @@ class Lowerer:
                 v = self.rv(self.ex(n.next))
                 step = wrap(v.pre, f"(void)({v.code})")
             out.append(ind + f"    for ({init}; {cond}; {step})")
+            at = len(out)
+            turn = self.pauses.pop("loop", None) if n.cond is None else None
             self.block(n.stmt, out, depth + 1)
+            if turn:
+                out.insert(at + 1, ind + f"        lift_pause(s, {turn}u);")
             self.scopes.pop()
             out.append(ind + "}")
         elif isinstance(n, c_ast.Switch):
@@ -1580,6 +1594,12 @@ class Program:
     def __init__(self, root, cpp=("gcc",), cache=None):
         self.root, self.cpp, self.cache = root, list(cpp), cache
         self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
+        # C equivalents of hand-written assembly, bound and compared alike.
+        self.assembly = []
+        table = root / "native/lift/assembly.tsv"
+        for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
+            self.assembly.append({**r, "status": "match", "unit": "assembly_" + r["unit"]})
+        self.rows += self.assembly
         self.by_name = {}
         for r in self.rows:
             self.by_name.setdefault((r["scope"], r["name"]), r)
@@ -1588,11 +1608,17 @@ class Program:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
                 self.symbols.setdefault((ld.stem, name), int(value, 16))
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
+        self.units.update({f"assembly_{p.stem}": p for p in (root / "native/lift/assembly").glob("*.c")})
         self.leftovers = {}
         self.notes = {}
         table = root / "native/lift/leftovers.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
             self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
+        # Where a function hands the step back to the host.
+        self.pauses = {}
+        table = root / "native/lift/pauses.tsv"
+        for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
+            self.pauses.setdefault((r["scope"], r["function"]), []).append((r["kind"], f"0x{r['address']}"))
         self.envs = {}
         self.lifted = {}    # (scope, name) -> info
         self.rejected = {}
@@ -1905,6 +1931,9 @@ class Program:
             lines.append("    {0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
         lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
+        pauses = [f"    {{0x{self.lifted[i]['row']['start']}u, {a}u}}," for i in idents for _, a in self.pauses.get(i, ())]
+        lines += ["const LiftPause lift_pauses[] = {", *(pauses or ["    {0, 0},"]), "};",
+                  f"const unsigned lift_pause_total = {len(pauses)}u;"]
         # What each function reads before writing, for the paired machines.
         lines.append("const LiftLeftover lift_leftovers[] = {")
         numbers = {}

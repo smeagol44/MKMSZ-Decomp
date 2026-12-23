@@ -4,6 +4,7 @@
 #ifndef AURORA_LIFT_RUNTIME_H
 #define AURORA_LIFT_RUNTIME_H
 #include "machine.h"
+#include <math.h>
 
 typedef struct {
     double f12, f14;
@@ -32,6 +33,14 @@ typedef struct {
 extern const LiftLeftover lift_leftovers[];
 extern const unsigned lift_leftover_total;
 
+/* Addresses inside a function where a step can end. Native code hands
+ * control back there itself (lift_pause). */
+typedef struct {
+    Word start, address;
+} LiftPause;
+extern const LiftPause lift_pauses[];
+extern const unsigned lift_pause_total;
+
 extern const LiftEntry lift_table[];
 extern const unsigned lift_count_total;
 
@@ -45,6 +54,7 @@ void lift_zero(Stage *s, Word a, Word n);
 Word lift_copy(Stage *s, Word to, Word from, Word n);
 void lift_divide_fault(Stage *s);
 void lift_wild_jump(Stage *s);
+void lift_pause(Stage *s, Word at);
 Word lift_leftover(Stage *s, const char *what);
 Word lift_incoming(Stage *s, unsigned k);
 void lift_incoming_slot(Stage *s, unsigned k, Word sp);

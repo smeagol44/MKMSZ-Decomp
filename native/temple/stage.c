@@ -308,6 +308,12 @@ static void resume_latest(Stage *s)
     call(s, 0x8002830c, true, 0x15, 0x80078a18);
 }
 
+/* Run the frame loop up to the next point where the host acts. */
+static Word advance(Stage *s, Word at)
+{
+    return s->loop ? context_continue(s) - 0x80000000u : execute(s, 0x80000000u + at);
+}
+
 static void start(Stage *s, unsigned number, unsigned retry, unsigned difficulty, bool resume)
 {
     if (setjmp(s->trap)) return;
@@ -319,7 +325,9 @@ static void start(Stage *s, unsigned number, unsigned retry, unsigned difficulty
     s->armed = true;
     s->cpu.r[29] = 0x807c0000;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
-    if (execute(s, 0x80012e04) != FRAME) fail(s, "frame loop", s->pc);
+    s->loop = s->threads && lift_bound(s, 0x80012e04);
+    Word at = s->loop ? context_run(s, 0x80012e04) - 0x80000000u : execute(s, 0x80012e04);
+    if (at != FRAME) fail(s, "frame loop", s->pc);
     s->live = true;
     call(s, 0x80028280, false, 0, 0);
     call(s, 0x80024520, false, 0, 0);
@@ -459,6 +467,11 @@ uint16_t campaign_pad(unsigned step)
 bool stage_step(Stage *s, uint16_t p)
 {
     if (!s || *s->error) return false;
+    /* The front end owns the machine now. Nothing below it can run on. */
+    if (s->state.ended) {
+        ++s->state.step;
+        return true;
+    }
     s->leave = 0;
     if (setjmp(s->trap)) {
         /* The front end was requested from below a recovered C caller. */
@@ -483,12 +496,12 @@ bool stage_step(Stage *s, uint16_t p)
     put32(s, 0x802e8234, 0);
     put32(s, 0x802c16c0, UINT32_MAX);
     put32(s, 0x802c18f0, 0x80780000);
-    Word at = execute(s, 0x80000000u + FRAME);
+    Word at = advance(s, FRAME);
     for (int i = 0; at == SPIN; i++) {
         if (i >= 8) fail(s, "retrace stall", at);
         call(s, 0x80015950, false, 0, 0);
         ++s->state.retraces;
-        at = execute(s, 0x80000000u + SPIN);
+        at = advance(s, SPIN);
     }
     /* The original game-over and continue jobs own input until the
      * actual request to run the front end. A negative ID is also used

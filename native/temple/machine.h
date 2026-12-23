@@ -59,7 +59,7 @@ struct Stage {
     /* Set before a jump to trap that ends the step without an error. */
     Word leave;
     Contexts *contexts;
-    bool threads;
+    bool threads, loop; /* loop: the recovered frame loop owns a host stack */
     char error[144];
     LiftState lift;
 };
@@ -73,10 +73,12 @@ void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
 void bind_projections(Stage *s);
 bool project_call(Stage *s, unsigned id);
+bool bridge_claims(unsigned hook, unsigned overlay);
 bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
 void lift_bind(Stage *s);
 bool lift_service(Stage *s, Word pc);
+bool lift_bound(const Stage *s, Word pc);
 void lift_abandon(Stage *s);
 void lift_release(Stage *s);
 void lift_journal(Stage *s, Word a, Word n);

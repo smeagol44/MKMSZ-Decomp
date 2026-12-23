@@ -1,0 +1,4 @@
+scope	function	kind	address	why
+global	game_frame_loop	loop	80012F70	One pass of the main loop is one step
+global	game_frame_loop	loop	800142CC	The same point, before the jump back
+global	game_frame_loop	wait	80014280	Waits for a second retrace, which the host delivers

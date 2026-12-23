@@ -170,8 +170,11 @@ int main(int argc, char **argv)
     if (lift_leftover_total > KINDS) return 2;
     a->lift.observe = observe;
     b->lift.incoming = incoming;
-    for (unsigned k = 0; k < lift_leftover_total; k++)
-        a->hooks[(lift_leftovers[k].start - 0x80000000u) / 4] = OBSERVE_HOOK;
+    /* A host service at the entry replaces the call and its reads. */
+    for (unsigned k = 0; k < lift_leftover_total; k++) {
+        uint8_t *hook = &a->hooks[(lift_leftovers[k].start - 0x80000000u) / 4];
+        if (!*hook) *hook = OBSERVE_HOOK;
+    }
     stage_listen(a, discard, NULL);
     stage_listen(b, discard, NULL);
     unsigned failures = 0, i = 0;
