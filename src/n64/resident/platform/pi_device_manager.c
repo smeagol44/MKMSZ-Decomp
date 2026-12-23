@@ -26,7 +26,7 @@ typedef struct {
                         unsigned bytes);
 } PiManager;
 
-extern int osSendMesg(Queue *queue, void *message, int wait);
+extern int osSendMesg(void *, void *, int);
 extern int osRecvMesg(Queue *queue, void *message, int wait);
 extern void osYieldThread(void);
 extern void __osResetGlobalIntMask(unsigned mask), __osSetGlobalIntMask(unsigned mask);

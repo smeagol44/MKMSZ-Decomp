@@ -1,5 +1,5 @@
 #include "audio_dma.h"
-extern void osInvalDCache(void *, unsigned);
+extern void osInvalDCache(void *, int);
 
 unsigned audio_read_rom_blocking(unsigned address, void *dest, unsigned size)
 {

@@ -18,8 +18,8 @@ extern IoMesg D_802C1930;
 extern int D_802E7D98;
 extern void osWritebackDCache(void *, unsigned int);
 extern void osWritebackDCacheAll(void);
-extern void osInvalDCache(void *, unsigned int);
-extern void osInvalICache(void *, unsigned int);
+extern void osInvalDCache(void *, int);
+extern void osInvalICache(void *, int);
 extern int func_8008E0E0(IoMesg *, int, int, unsigned int, void *, unsigned int, Queue *);
 
 /* Shared scratch. Even a zero length submits one transfer. Only the last
