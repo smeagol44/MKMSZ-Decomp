@@ -58,14 +58,15 @@ class ReferenceTableTests(unittest.TestCase):
                   for r in rows(DATA / "temple-reference.tsv") if r["event"] == "edge damage"}
         self.assertEqual(damage, {d: (d + 2) * 4 for d in range(5)})
 
-    def test_executed_functions_match_the_manifest_and_are_reviewed(self):
+    def test_observed_functions_match_the_manifest_and_are_reviewed(self):
         manifest = {(r["scope"], r["start"]): r for r in rows("config/functions.tsv")}
         table = rows(DATA / "temple-functions.tsv")
         for r in table:
             row = manifest[r["scope"], r["start"]]
             self.assertEqual(row["name"], r["name"])
             self.assertEqual(int(row["end"], 16) - int(row["start"], 16), int(r["bytes"]))
-            self.assertLessEqual(int(r["run"]), int(r["all"]))
+            self.assertLessEqual(int(r["tape"]), int(r["all"]))
+            self.assertIn(r["lab"], ("stock", "replaced"))
         self.assertEqual([r["start"] for r in table if r["review"] == "unclassified"], [])
 
 

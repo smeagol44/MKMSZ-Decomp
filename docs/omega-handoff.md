@@ -43,7 +43,8 @@ git log --oneline -S'8001A60C' -- config/functions.tsv
 [Sigma V](campaigns/sigma/sigma5.md) plays stock Temple from new game to Wind
 in Unicorn. Aurora IV should replay the same
 [pad tape](campaigns/sigma/sigma5/temple-tape.tsv) and match its
-[events](campaigns/sigma/sigma5/temple-run.tsv).
+[events](campaigns/sigma/sigma5/temple-run.tsv) up to step 4,381. The
+function list covers matched functions seen in the lab, not everything that runs.
 
 **First checks.** `python3 tools/run_trace.py temple_run "$ROM" --check` (60 s),
 then `python3 tools/overlay_host.py "$ROM" --stage temple`. Fix the three

@@ -2,9 +2,9 @@
 
 The original Temple now runs from a new game to its handoff to Wind in a
 lab, with the original code deciding everything except drawing, sound and file
-transfers. One recorded pad tape plays the whole stage without any forced
-state. Every function the stage executes was listed and has a reviewed
-contract, and the Temple C gives the same results as the ROM on a 32-bit host
+transfers. After the lab's fixed setup, one recorded pad tape plays the whole
+stage by input alone. The 550 matched functions seen in the lab all have a
+reviewed contract, and the Temple C gives the same results as the ROM on a 32-bit host
 in 56 modeled scenarios. This report describes the stage as Aurora IV has to
 reproduce it.
 
@@ -13,9 +13,9 @@ Started from `051e64e` (merge of #179). No native source changes.
 | Table | Content |
 |---|---|
 | [Temple catalog](sigma5-temple-catalog.md) | Functions, gates, columns, triggers, floors, enemy slots, pickups |
-| [`temple-tape.tsv`](sigma5/temple-tape.tsv), [`temple-run.tsv`](sigma5/temple-run.tsv) | The pad input of the full run and the 58 events it produces |
+| [`temple-tape.tsv`](sigma5/temple-tape.tsv), [`temple-run.tsv`](sigma5/temple-run.tsv) | The pad input of the full run (4,461 steps) and its 58 events, the last at step 4,381 |
 | [`temple-reference.tsv`](sigma5/temple-reference.tsv) | Retry points, column motion, waves, boss finish, awards, bar and exit marker |
-| [`temple-functions.tsv`](sigma5/temple-functions.tsv) | 554 functions the stage executes, with bytes and review class |
+| [`temple-functions.tsv`](sigma5/temple-functions.tsv) | 550 matched functions seen by the translated-block probe, for the tape and with the placed scenarios |
 | [Ledger](../../../config/semantics/sigma5-temple.tsv), [contracts](../../../config/contracts/sigma5-temple.tsv) | Reviews added here |
 
 ## Accounting
@@ -24,7 +24,7 @@ Started from `051e64e` (merge of #179). No native source changes.
 |---|---:|---:|
 | Exact functions and bytes | 2,277 · 757,136 (93.25%) | unchanged |
 | Temple functions reviewed | 23 of 28, four of them partial | 28 of 28, all but one established |
-| Executed resident functions with a contract | not listed | 527 of 527 (505 established, 22 partial) |
+| Matched resident functions observed in the lab, with a contract | not listed | 523 of 523 (501 established, 22 partial) |
 | Established contracts, whole project | 1,707 (519,860 B) | 1,783 (539,888 B) |
 | Partial | 250 (83,680 B) | 250 (94,028 B) |
 | Unclassified | 320 (153,596 B) | 244 (123,220 B) |
@@ -40,7 +40,7 @@ them by that name and native source is out of scope here.
 | Label | Meaning |
 |---|---|
 | Decoded | Read from the stock ROM by [`tools/sigma5_temple.py`](../../../tools/sigma5_temple.py), which fails if an overlay table disagrees with the scene file. |
-| Played | Seen in the [stage lab](../../../tools/traces/stages/temple_lab.py) on the recorded tape, with no state written by the test. |
+| Played | Seen in the [stage lab](../../../tools/traces/stages/temple_lab.py) on the recorded tape. The test sends only pad input after the lab's setup. |
 | Placed | Seen in the lab after the test moved the player, removed an enemy or set the boss's health. The behavior is stock, the situation is not proven reachable. |
 | Host | Same result from the C and from the ROM code in a [modeled scenario](../../../tools/overlay_host_temple.py). |
 | Read | Follows from the matching C and its callers. |
@@ -49,11 +49,18 @@ them by that name and native source is out of scope here.
 display lists, text and the sound driver. Files arrive at once, frames never
 slow down and the random seed is fixed. It charges three ticks per 30 Hz step,
 the rule measured in [Sigma IV](sigma4.md). No emulator run was made.
+
+"By input alone" does not mean a full boot. The lab skips the title process,
+initializes the pools, inventory, seed, difficulty and lives as a new game
+would, and starts the stage loader. Before every step it also empties three
+drawing lists, because the pass that empties them is replaced.
 Steps below are 30 Hz frame steps.
 
 ## The stage from start to end
 
-The tape needs 4,381 steps, about 146 seconds. It is one route, not the
+The handoff to Wind comes at step 4,381, about 146 seconds. **Compare up to
+that step.** The tape has 4,461 steps: the 80 idle ones at the end already run
+the opening menu of Wind's loader and add no event. It is one route, not the
 fastest or the only one.
 
 | Step | What happens |
@@ -200,19 +207,33 @@ window runs out. Both lead to the same retry point and gate.
 
 ## What Aurora IV needs
 
-The stage executes 527 resident functions (177,164 B) and 27 of its own. The
-native projection at `051e64e` selects 144 of the 527 (32,756 B). The largest
-groups still missing:
+The list below comes from a probe that records the blocks Unicorn translates
+and keeps those inside matched functions. It is a work list. It is not a census
+of everything that executes, and its byte counts are translated blocks, not
+proof that each instruction ran.
 
-| Group | Functions | Bytes | Needed for |
+| Matched functions observed | Tape, to step 4,381 | With the placed scenarios |
+|---|---:|---:|
+| Resident, run as stock | 446 · 107,568 B translated | 470 · 116,012 of 157,828 B |
+| Resident, replaced by the lab at entry | 53 | 53 · 15,304 B in full |
+| Temple | 25 · 16,364 B translated | 27 · 17,736 of 18,888 B |
+
+Only the call to a replaced function was seen, so its behavior needs other
+evidence. What those functions call in turn is missing from the list. Another
+696 translated bytes fall outside matched functions, for example in 8007CA64.
+
+The native projection at `051e64e` selects 144 of the 523 resident functions
+(32,756 B), none of them replaced. The largest groups still missing:
+
+| Group | Functions (replaced) | Bytes | Needed for |
 |---|---:|---:|---|
 | Enemy decisions | 59 | 12,856 | The real opponent loop in place of the scripted sparring |
-| Collision and scene geometry | 20 | 17,452 | Floors, walls, gates, columns and the rope |
-| Stage setup and encounters | 16 | 11,164 | Loader, retry, enemy commands |
+| Collision and scene geometry | 20 (3) | 17,452 | Floors, walls, gates, columns and the rope |
+| Stage setup and encounters | 15 (1) | 10,684 | Loader, retry, enemy commands |
 | Combat reactions and effects | 39 | 13,972 | Stock reaction table, blood, weapon drop |
 | Strike contact | 1 | 9,520 | 8002BADC, all volumes |
-| HUD, text and glyphs | 9 | 11,816 | Health, retry and stage text |
-| Actor lifecycle and rendering | 24 | 11,948 | Pools, lists, draw order, lighting |
+| HUD, text and glyphs | 6 (3) | 8,264 | Health, retry and stage text |
+| Actor lifecycle and rendering | 24 (2) | 11,948 | Pools, lists, draw order, lighting |
 
 Suggested order, each step checked against `temple-run.tsv`:
 
@@ -261,7 +282,8 @@ stage files and what to do when a pool is full. See
   routines select a byte of `flags` the same way.
 * **Quick jumps make enemies react.** 8002B08C counts directional jumps less
   than 65 ticks apart. From 11 on, at any difficulty above 0, the enemy
-  reaction 80008CB0 skips its level chance. The C has no line that resets the count.
+  reaction 80008CB0 skips its level chance. Whether it then reacts still
+  depends on approach, trait and distance. The C has no line that resets the count.
 * `func_802EEED0` has no caller or table entry in the code and data searched. It keeps its label.
 * Trigger 12 is not used by Temple's code.
 * [fight_lab.py](../../../tools/traces/combat/fight_lab.py) writes its level option
@@ -272,7 +294,9 @@ stage files and what to do when a pool is full. See
 
 * One route was played. Other routes are covered only by placed scenarios.
 * Drawing, text, sound content, load times and console slowdown were not observed.
-* 57,000 bytes of the executed resident functions did not run in any scenario.
+* 41,816 bytes of the resident functions that ran as stock were not translated in any scenario.
+* The map object ran in its normal loop. That does not show that an actor is always free for it.
+* The finish at 80056780 calls a different overlay routine outside stage 0. Only Temple's was run.
 * The credit screen and game over were not run. 80035578 stays partial.
 * Pause, inventory use and special moves during the stage were not combined with its scripts.
 * Actor or controller exhaustion was not tested here. See [Omega XI](../omega/11/omega11-temple.md).
