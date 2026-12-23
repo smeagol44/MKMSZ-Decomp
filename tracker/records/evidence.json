@@ -27,16 +27,16 @@
     "overlays": 8
   },
   "audit": {
-    "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
-    "report": "docs/campaigns/sigma/sigma5.md",
+    "revision": "304c9ad576b4a2ba5621f1f4f7ce6261d4f2e7c4",
+    "report": "docs/campaigns/omega/16/omega16.md",
     "method": "make quality · GCC 13.3.0 · Linux x86-64 · pycparser 3.00",
-    "units": 1252,
+    "units": 1258,
     "findings": {"Coarse signature conflicts": 99, "Unspecified argument lists in conflicts": 13, "Object shape conflicts": 59, "Unresolved object names": 22, "Duplicate body groups": 7, "Nonliteral shifts": 124, "Bit fields": 18, "Possible KSEG constants": 97},
     "host": {
-      "Rejected units": [17, 956],
-      "Pointer to integer": [0, 1217],
-      "Integer to pointer": [0, 1204],
-      "Strict alignment": [480, 506],
+      "Rejected units": [17, 962],
+      "Pointer to integer": [0, 1292],
+      "Integer to pointer": [0, 1281],
+      "Strict alignment": [486, 512],
       "Implicit declarations": [17, 17],
       "Incompatible pointers": [6, 6],
       "Old-style prototypes": [15, 15]
@@ -76,7 +76,7 @@
     ["Pak transfers", "N64", "A 64-block read attempted 24 mirror writes using supplied device responses. No hardware fault frequency inferred.", "Synthetic device · Omega XIII", "docs/campaigns/omega/13/omega13-audio.md"],
     ["Strike queries", "N64", "Three AI entries, 13 fixtures on stock and trial. A kind-12 miss requested sound and an emitter. No ordinary encounter route inferred.", "Bounded MIPS · Omega XIV", "docs/campaigns/omega/14/queries.md"],
     ["Actor reuse", "N64", "Eight controlled cases. A failed insertion detached 21 of 25 actors on writable low memory in the delayed gate. No hardware or natural exhaustion claim.", "Synthetic pressure · Omega XIV", "docs/campaigns/omega/14/omega14-actors.md"],
-    ["Unchecked records", "N64", "138 cases on stock code in filled, writable and protected pools. Every low byte read or written is a field named in C. Forced shortage, not reachability.", "Synthetic pressure · Omega XV", "docs/campaigns/omega/15/omega15.md"],
+    ["Unchecked records", "N64", "168 cases on stock code in filled, writable and protected pools. Every low byte read or written is a field named in C. Forced shortage, not reachability.", "Synthetic pressure · Omega XV and XVI", "docs/campaigns/omega/16/omega16.md"],
     ["Fight timing", "N64", "645 of 673 attacks, reactions and guards in eight emulator fights followed bounded stock runs step by step. Two enemy kinds, one stage. Drawing cost not modeled. No console.", "Emulator and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
     ["Floor contact", "Host C (32-bit) ↔ N64", "4,131 synthetic cases on seven stock floors and four marked copies agreed with stock MIPS on the result, calls and records. Array bounds and stale stack words were varied. Which cases occur in play is not shown.", "Matching C and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
     ["Campaign execution", "Native x64 ↔ N64 lab", "All 37,376 reference samples agreed from Temple to Prison entry with isolated sound randomness. Shared sound randomness was compared separately for the first 1,300 steps. The full reference run does not certify live play.", "Sigma VI · Aurora V", "docs/campaigns/aurora/aurora5.md"],
