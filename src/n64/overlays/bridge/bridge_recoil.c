@@ -2,7 +2,7 @@
 #include "encounter_pose.h"
 #include "restart.h"
 
-extern void bridge_802F0174(int amount);
+extern void bridge_boss_apply_damage(int amount);
 extern int bridge_802F2214;
 extern Controller *bridge_802F2228;
 extern int field_800BF358;
@@ -12,10 +12,10 @@ extern int func_800343E8(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_fixed_x(int x);
 extern void func_80067CD0(byte *base, int index);
-extern void func_802F053C(void);
+extern void bridge_boss_mirror(void);
 extern void func_802F059C(void);
 
-void func_802F18E0(void)
+void bridge_boss_heavy_hit(void)
 {
     int frame, sound, step, can_move, x;
     Actor *actor;
@@ -24,8 +24,8 @@ void func_802F18E0(void)
     step = 0x83A;
     bridge_802F2228->action = 0x503;
     if ((u16)func_800343E8() == 0x4000)
-        func_802F053C();
-    bridge_802F0174(5);
+        bridge_boss_mirror();
+    bridge_boss_apply_damage(5);
     if (bridge_802F2228->arg0 > 0)
         step = -0x83A;
 

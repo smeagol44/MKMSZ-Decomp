@@ -6,7 +6,7 @@ typedef struct {
 extern Room *scene_floors;
 extern short D_802F597C[];
 
-int func_802F49D4(void)
+int earth_find_near_collapsing_floor(void)
 {
     int best = 0;
     int limit = 0x24A;

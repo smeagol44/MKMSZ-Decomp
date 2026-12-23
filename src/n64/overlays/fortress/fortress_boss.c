@@ -21,7 +21,7 @@ extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
-extern void func_802ED39C(void);
+extern void fortress_push_player_from_boss(void);
 extern int fortress_test_boss_hit(EncounterRegion *);
 extern int palette_acquire(byte *, short, short);
 extern void palette_release(short);
@@ -29,7 +29,7 @@ extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
-extern void func_802ECF7C(void), func_802ED550(void);
+extern void func_802ECF7C(void), fortress_back_player_to_limit(void);
 extern EncounterPose *D_8011152C;
 extern short field_800A5F8E[];
 extern signed char field_80111C6C;
@@ -94,7 +94,7 @@ void fortress_run_amulet_boss(void)
     field_800EEC1C = 1;
     WINDOW.field4 = 8;
     WINDOW.field0 = 0;
-    controller_clone_alloc(0x58, func_802ED550);
+    controller_clone_alloc(0x58, fortress_back_player_to_limit);
 
     /* Preserve the unchecked numeric resource IDs and their release order. */
     actor->palette = palette_acquire(pickup_resources + 0x104, 0x100, 0) - 0x80;
@@ -122,7 +122,7 @@ void fortress_run_amulet_boss(void)
     SELF->actor = BOSS;
     BOSS->field78 = 0x1D;
     SELF->field654 = field_800A5F8E[0];
-    controller_clone_alloc(0x15, func_802ED39C);
+    controller_clone_alloc(0x15, fortress_push_player_from_boss);
 
     sfx_play_panned(0x1EC, 0, sfx_pan_at_fixed_x(BOSS->x));
     D_8011152C->frame = 0x12;

@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern byte field_8009F988[];
 
-void func_802F2348(void)
+void water_player_drown(void)
 {
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     player_actor->flags = (player_actor->flags | 0x4000) & ~0x10;

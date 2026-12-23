@@ -26,15 +26,15 @@ extern short field_802C1AB0;
 extern int field_802C1AB8;
 extern byte *field_802E6E50;
 extern short field_802E8298;
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern void remove_active_opponents(void);
 extern void func_8006F588(void);
-extern void func_8006F76C(void);
+extern void prison_bridge_boss_push_player_out(void);
 extern int raw_file_load(int id, void *dst);
 extern int field_800EEB84;
 extern short field_80111EF8;
 
-void func_800701D8(void)
+void bridge_boss_start_of_kind(void)
 {
     u32 file;
 
@@ -53,7 +53,7 @@ void func_800701D8(void)
     field_800BF358 = field_802C1900->x - 0x10000U;
     field_802C1928 = field_802C1900->x + 0x10000U;
     if (controller_find_masked(0x18U, 0xFFFFU) == 0) {
-        controller_clone_alloc(0x18, func_8006F76C);
+        controller_clone_alloc(0x18, prison_bridge_boss_push_player_out);
     }
     controller_remove_masked(0x70U, 0xFFFFU);
     remove_active_opponents();
@@ -63,7 +63,7 @@ void func_800701D8(void)
     } else {
         controller_remove_masked(0x50U, 0xFFFFU);
     }
-    controller_clone_alloc(0x15, func_8000D8DC);
+    controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     file = arena_bump_alloc(file_unpacked_size(0x54));
     field_802C1AB8 = file;
@@ -100,7 +100,7 @@ static __inline__ int frame_count(u32 *stream)
     return (v >> 24) | (((int)v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | ((v << 24) & 0xFF000000);
 }
 
-void func_80070488(void)
+void prison_show_capturing_boss(void)
 {
     /* Prison 802F0EC4 passes its current controller in the argument word. */
     Controller *parent = (Controller *)g_current_controller->arg0;

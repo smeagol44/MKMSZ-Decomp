@@ -7,17 +7,17 @@ extern int random_uniform(int);
 extern void fighter_show_in_front(void), actor_prioritize_current_draw(void), animation_skip_phase(void), animation_seek_before_terminator(void);
 extern void func_80064B98(int, int, int, int, int);
 extern void func_80064D08(int, int, int, signed char);
-extern void func_802F40B4(int, int), func_802F4128(int, int);
+extern void wind_boss_place_held_player(int, int), wind_boss_advance_held_player(int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int strike_test_contact_by_index(Actor *, int);
-extern void func_802F4194(void), func_802F432C(void), func_802F448C(void);
+extern void func_802F4194(void), func_802F432C(void), wind_player_held_by_boss(void);
 
 /* Wind overlay functions (Task 8B W5). Names are analysis labels. */
 
 /* Ternary magnitude test, as in the Task 7 PLAYER_WITHIN idiom. */
 #define WITHIN(v, n) ((v) >= 0 ? (v) < (n) : -(v) < (n))
 
-/* ---- func_802F0E7C ---- */
+/* ---- wind_run_gusts ---- */
 extern void scene_advance_frame(int, int), scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern signed char sfx_pan_at_world_x(int);
 
@@ -65,7 +65,7 @@ extern Pair field_802F5CF4[], field_802F5D38[], field_802F5E1C[], field_802F5E58
  * other lists are stepped with scene_advance_from_source/scene_advance_frame, and seven
  * positions are copied from 0x48-byte records into 0xB8-byte records.
  * Hypothesis only: field_8009A8F8 behaves like a wind strength. */
-void func_802F0E7C(void)
+void wind_run_gusts(void)
 {
     int sfx_timer, count, playing;
     int i, k, lim, frames;
@@ -233,13 +233,13 @@ void func_802F0E7C(void)
  * both controllers, picks one of two branches with random_uniform(1000) < 500,
  * and finally descends until y reaches the second argument - 0x1000.
  * a0 is never read; a1 is the floor bound. */
-void func_802F4578(int unused, int floor)
+void wind_boss_grab_and_throw(int unused, int floor)
 {
     Actor *a = g_current_controller->actor;
     Controller *self = g_current_controller;
     int n, vx, vy, state, target_x, target_y, i;
 
-    func_802F360C(a);
+    wind_boss_face_player(a);
     animation_select_stream(1, 1);
     state = 0x4000;
     actor_prioritize_current_draw();
@@ -273,7 +273,7 @@ done:
     a->y -= 0x5A00;
     g_player_controller->field640 = g_current_controller;
     g_player_controller->field6B2 = 1;
-    actor_install_reaction((int)func_802F448C, g_player_controller);
+    actor_install_reaction((int)wind_player_held_by_boss, g_player_controller);
     g_current_controller = g_player_controller;
     animation_select_stream(0, 0x20);
     i = 0;
@@ -287,13 +287,13 @@ done:
     field_802E83E0 = 0x3000;
     animation_select_stream(1, 8);
     func_80064D08(0x95, 3, 0, func_80064FA4());
-    func_802F40B4(0xA, 0x64);
+    wind_boss_place_held_player(0xA, 0x64);
     animation_advance((byte *)a);
     controller_wait(4);
-    func_802F40B4(-0xF, 0x55);
+    wind_boss_place_held_player(-0xF, 0x55);
     animation_advance((byte *)a);
     controller_wait(4);
-    func_802F40B4(-0x1E, 0x4B);
+    wind_boss_place_held_player(-0x1E, 0x4B);
     animation_advance((byte *)a);
     controller_wait(4);
     g_current_controller->field6B2 = 0;
@@ -323,16 +323,16 @@ done:
         g_current_controller = self;
         fighter_show_in_front();
         animation_advance((byte *)a);
-        func_802F4128(0x1E, 0x50);
+        wind_boss_advance_held_player(0x1E, 0x50);
         controller_wait(8);
         animation_advance((byte *)a);
-        func_802F40B4(0x32, 0);
+        wind_boss_place_held_player(0x32, 0);
         controller_wait(8);
         animation_advance((byte *)a);
-        func_802F40B4(0x46, -0x3C);
+        wind_boss_place_held_player(0x46, -0x3C);
         controller_wait(8);
         animation_advance((byte *)a);
-        func_802F40B4(0x41, -0x46);
+        wind_boss_place_held_player(0x41, -0x46);
         controller_wait(0x1E);
         animation_select_second_phase(0x4B);
         animation_advance((byte *)a);
@@ -353,19 +353,19 @@ done:
         g_current_controller = self;
         animation_advance((byte *)a);
         g_player_controller->actor->render ^= 0x10;
-        func_802F4128(-0x4B, 0x28);
+        wind_boss_advance_held_player(-0x4B, 0x28);
         controller_wait(5);
         animation_advance((byte *)a);
-        func_802F4128(-0x5A, -0x1E);
+        wind_boss_advance_held_player(-0x5A, -0x1E);
         controller_wait(5);
         animation_advance((byte *)a);
-        func_802F4128(-0x14, -0x64);
+        wind_boss_advance_held_player(-0x14, -0x64);
         controller_wait(5);
         animation_advance((byte *)a);
-        func_802F4128(0x64, -0x2D);
+        wind_boss_advance_held_player(0x64, -0x2D);
         controller_wait(5);
         animation_advance((byte *)a);
-        func_802F4128(0x78, 0);
+        wind_boss_advance_held_player(0x78, 0);
         controller_wait(5);
         actor_install_reaction((int)func_802F432C, g_player_controller);
     }

@@ -25,7 +25,7 @@ extern byte field_802F2460[], field_802F2510[], field_802F24B8[], field_802F2568
 extern void launch_texture_groups(int), enemy_command_interpret(void);
 extern int texture_acquire(short, short);
 extern void prison_play_intro(void), prison_run_passage_sequence(void);
-extern void prison_scan_scene_triggers(void), func_802EE048(void), func_802EED58(void);
+extern void prison_scan_scene_triggers(void), prison_animate_following_objects(void), prison_schedule_crushers(void);
 extern void prison_run_lift(void), pickup_manager(void), prison_wait_for_late_scene(void);
 
 #define START_PASSAGE(id, slot, trigger) {                        \
@@ -103,8 +103,8 @@ void prison_setup_stage_processes(void)
             field_802C1140 = 0;
     }
     controller_clone_alloc(0x15, prison_scan_scene_triggers);
-    controller_clone_alloc(0x15, func_802EE048);
-    controller_clone_alloc(0x15, func_802EED58);
+    controller_clone_alloc(0x15, prison_animate_following_objects);
+    controller_clone_alloc(0x15, prison_schedule_crushers);
     field_802F26D0[0] = texture_acquire(27, 26);
     field_802F26D0[1] = texture_acquire(27, 26);
     field_802F26D0[2] = texture_acquire(27, 26);

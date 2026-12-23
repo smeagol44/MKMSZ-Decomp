@@ -24,7 +24,7 @@ extern void camera_shake_single_tick(void);
 extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
-extern void func_8006A9C8(void);
+extern void earth_boss_start(void);
 extern void wess_play_tagged_event_with_params(int, int, int);
 extern void wess_stop_tag(int);
 extern void func_802EF3F0(void);
@@ -92,7 +92,7 @@ void earth_run_encounter_gate(void)
     }
     wess_stop_tag(1);
     wess_play_tagged_event_with_params(0x21F, 1, (int)field_802C1870);
-    controller_clone_alloc(0x15, func_8006A9C8);
+    controller_clone_alloc(0x15, earth_boss_start);
     controller_clone_alloc(0x15, func_802EF3F0);
     scene_trigger[12].active = 1;
     controller_exit_current();

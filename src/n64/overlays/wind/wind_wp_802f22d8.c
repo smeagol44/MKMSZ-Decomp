@@ -5,7 +5,7 @@ extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void func_80035578(void);
 extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
 
-void func_802F22D8(void)
+void wind_player_torn_apart(void)
 {
     int sum, half;
     Controller *c;

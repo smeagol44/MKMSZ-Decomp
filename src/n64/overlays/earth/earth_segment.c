@@ -27,7 +27,7 @@ void earth_allow_triangle_use(int unused_index)
     field_800C2406 = EARTH_USE_TRIANGLE;
 }
 
-void func_802F1FDC(void)
+void earth_player_land_on_pillar(void)
 {
     g_player_controller->field6B2 = 0;
     if (g_player_controller->action == 0x308)

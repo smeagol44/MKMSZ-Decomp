@@ -5,7 +5,7 @@ extern void transition_to_mapped_stage(void);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern byte *field_80291C10;
 
-void func_802EF918(void)
+void prison_player_leave_stage(void)
 {
     int off;
 

@@ -9,8 +9,8 @@ extern Controller *field_800C11DC;
 extern Actor *field_802C1900;
 extern void sfx_play_panned(int, int, int), sfx_stop_descriptor(int);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void func_8006C27C(int);
-extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
+extern void prison_bridge_boss_apply_damage(int);
+extern void prison_bridge_boss_light_hit(void), prison_bridge_boss_medium_hit(void), prison_bridge_boss_heavy_hit(void);
 
 #define SCALE(value) ((int)((u32)(value) * 0x70) >> 9)
 #define SOUND() \
@@ -24,24 +24,24 @@ extern void func_8006CA38(void), func_8006CBAC(void), func_8006CD58(void);
         reset = 1; \
     } \
     if ((int)((u32)field_802C0CE8 - D_800BF280) < 100) { \
-        install_action(field_800C11DC, func_8006CA38); \
+        install_action(field_800C11DC, prison_bridge_boss_light_hit); \
     } else { \
         field_800C11BE = 0; \
-        install_action(field_800C11DC, func_8006CBAC); \
+        install_action(field_800C11DC, prison_bridge_boss_medium_hit); \
     }
 
 #define RESPONSE() \
     if (field_800C11DC->action == 0x700) { \
         SOUND(); \
     } else if ((field_800C11DC->action == 0x503) | (field_800C11DC->action == 0x300)) { \
-        func_8006C27C(1); \
+        prison_bridge_boss_apply_damage(1); \
         SOUND(); \
         second = 0xB0; \
         if (random_permille(500) == 0x8000) second = 0xAF; \
         sfx_play_panned(second, 6, sfx_pan_at_fixed_x(field_802C1900->x)); \
     } else { \
         reset = 1; \
-        install_action(field_800C11DC, func_8006CD58); \
+        install_action(field_800C11DC, prison_bridge_boss_heavy_hit); \
     }
 
 int encounter_process_pose_strike(short *rect)
@@ -63,7 +63,7 @@ int encounter_process_pose_strike(short *rect)
         switch (g_player_controller->action) {
         case 0x10D:
             SOUND();
-            func_8006C27C(1);
+            prison_bridge_boss_apply_damage(1);
             break;
         case 0x105:
             TIMED_RESPONSE();
@@ -81,7 +81,7 @@ int encounter_process_pose_strike(short *rect)
             } else {
                 field_802C1AB0 = -1;
                 reset = 1;
-                install_action(field_800C11DC, func_8006CA38);
+                install_action(field_800C11DC, prison_bridge_boss_light_hit);
                 break;
             }
             field_800EEB84 = field_802C0CE8;
@@ -90,14 +90,14 @@ int encounter_process_pose_strike(short *rect)
                 field_802C1AB0 = 0;
                 if (!field_800C11BE) {
                     field_800C11BE = -1;
-                    install_action(field_800C11DC, func_8006CD58);
+                    install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
                 } else {
-                    install_action(field_800C11DC, func_8006CA38);
+                    install_action(field_800C11DC, prison_bridge_boss_light_hit);
                 }
             } else if (!field_802E8298) {
-                install_action(field_800C11DC, func_8006CBAC);
+                install_action(field_800C11DC, prison_bridge_boss_medium_hit);
             } else {
-                install_action(field_800C11DC, func_8006CA38);
+                install_action(field_800C11DC, prison_bridge_boss_light_hit);
             }
             break;
         case 0x103:
@@ -114,7 +114,7 @@ int encounter_process_pose_strike(short *rect)
                 SOUND();
             } else {
                 reset = 1;
-                install_action(field_800C11DC, func_8006CD58);
+                install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
             }
             break;
         case 0x201:
@@ -123,7 +123,7 @@ sound_only:
                 SOUND();
             } else {
                 reset = 1;
-                install_action(field_800C11DC, func_8006CD58);
+                install_action(field_800C11DC, prison_bridge_boss_heavy_hit);
             }
             break;
         default:

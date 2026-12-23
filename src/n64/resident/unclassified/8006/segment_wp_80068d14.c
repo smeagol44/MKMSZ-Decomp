@@ -3,7 +3,7 @@ extern void animation_play_primary(u16 ticks, short index);
 extern void func_80053028(int, int, int, int);
 extern void func_800572C4(Actor *), func_80057980(void);
 
-void func_80068D14(void)
+void earth_player_fragment_reaction(void)
 {
     func_800572C4(g_current_controller->actor);
     g_player_controller->args[6] = player_actor->x + ((player_actor->render & 0x10) ? -1 : 1);

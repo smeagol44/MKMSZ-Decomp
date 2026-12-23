@@ -12,7 +12,7 @@ extern int field_802F2EA4;
 extern void func_80035D34(int);
 extern int angle_sine_q12(int a);
 extern int angle_cosine_q12_alt(int a);
-extern void func_802F2348(void);
+extern void water_player_drown(void);
 
 /* Signed comparisons of 32-bit coordinate differences. */
 #define DIFFERENCE(a, b) ((int)((u32)(a) - (b)))
@@ -35,7 +35,7 @@ static inline void orbit(void)
     if (radius < 0)
         radius = DIFFERENCE(px, field_802F2E94);
     angle = field_802F2E94 >= px ? 0x800 : 0;
-    install_action(g_player_controller, func_802F2348);
+    install_action(g_player_controller, water_player_drown);
     player_actor->y = y;
     field_802F2EA0 &= ~0x2000;
     field_802F2E60 &= ~0x2000;

@@ -5,7 +5,7 @@ extern void func_8005EF5C(int, byte *, int, int, int, int);
 extern byte *pickup_resources;
 extern int D_802F2204;
 
-void func_802F0D08(void)
+void bridge_spawn_hit_fragment(void)
 {
     int x;
     g_current_controller->actor = 0;

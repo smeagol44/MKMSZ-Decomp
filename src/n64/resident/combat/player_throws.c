@@ -2,7 +2,7 @@
 #include "damage.h"
 extern Actor *field_802C1900;
 extern void camera_shake_unit_amplitude(void), fighter_get_up(int);
-extern void func_800579D4(void), func_80069434(void), func_800695AC(void);
+extern void func_800579D4(void), spawn_throw_dust_wide(void), spawn_knockdown_dust(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 
 /* The player is pushed away from the actor in field_802C1900 and back. */
@@ -41,13 +41,13 @@ void earth_player_throw_reaction(void)
     g_current_controller->args[6] = 1;
     controller_clone_alloc(0x15, camera_shake_unit_amplitude);
     g_current_controller->actor = player_actor;
-    controller_clone_alloc(0x15, func_80069434);
+    controller_clone_alloc(0x15, spawn_throw_dust_wide);
     player_set_horizontal_velocity((byte *)player_actor,
                                    field_802C1900->render & 0x10 ? -0x32666 : 0x32666);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(player_actor, 13, -0xB47AE, 0x7851, 2, -1);
     gameplay_sfx_wrapper(0x10, 0, func_80064FA4());
-    controller_clone_alloc(0x15, func_800695AC);
+    controller_clone_alloc(0x15, spawn_knockdown_dust);
     if (!g_player_controller->field654) {
         g_current_controller->action = 0x509;
         animation_select_stream(0, 0x1E);

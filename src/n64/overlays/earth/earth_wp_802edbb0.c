@@ -12,7 +12,7 @@ typedef struct {
     byte pad6[0x12];
 } Record;
 
-void func_802EDBB0(void)
+void earth_track_monk_sound(void)
 {
     Record rec;
 

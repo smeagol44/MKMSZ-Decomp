@@ -37,7 +37,7 @@ void func_80024704(void)
     field_802C0DA0 = 0;
 }
 
-void func_8006A548(void)
+void earth_boss_mirror(void)
 {
     Actor *a = field_802C1900;
     Actor *p = player_actor;

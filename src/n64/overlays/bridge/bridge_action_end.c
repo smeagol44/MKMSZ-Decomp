@@ -24,12 +24,12 @@ extern void sfx_stop_descriptor(int), sfx_play_panned(int, int, int);
 extern void func_80067CD0(byte *, int), func_80067C34(void);
 extern void camera_shake_single_tick(void), pickup_presentation_spawn(void);
 extern void controller_remove_masked(u16, u16);
-extern void func_8000D8DC(void), enemy_command_interpret(void);
+extern void draw_load_wait_text(void), enemy_command_interpret(void);
 extern u32 arena_bump_alloc(u32);
 extern void arena_rewind(u32);
 extern int raw_file_load(int, void *);
 
-void bridge_802F0ACC(void)
+void bridge_boss_defeated(void)
 {
     int i;
     int mode;
@@ -68,7 +68,7 @@ void bridge_802F0ACC(void)
     controller_wait(60);
 
     arena_rewind(bridge_802F2214);
-    controller_clone_alloc(0x15, func_8000D8DC);
+    controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     buffer = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
     field_80111528 = buffer;

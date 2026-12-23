@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-void func_802F0D54(void)
+void prison_player_hold_capture(void)
 {
     for (;;) {
         animation_rate_advance();

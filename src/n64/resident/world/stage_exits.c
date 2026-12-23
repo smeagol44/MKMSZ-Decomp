@@ -25,12 +25,12 @@ extern signed char field_800A0320;
 extern byte field_800C2402;
 extern Actor *field_802C1900;
 extern u16 g_stage_selector;
-extern void func_8000D8DC(void), camera_shake_single_tick(void);
+extern void draw_load_wait_text(void), camera_shake_single_tick(void);
 extern int raw_file_load(int, void *);
 extern void func_80067CD0(int, int), enemy_command_interpret(void), pickup_presentation_spawn(void);
 extern void sfx_stop_descriptor(int), func_80067C34(void), func_8006D388(void);
 
-void func_8006D694(void)
+void prison_bridge_boss_defeated(void)
 {
     int x;
     void *buffer;
@@ -109,7 +109,7 @@ void func_8006D694(void)
     arena_rewind(field_802C1AB8);
     if (stage_id == 4) {
         field_80112014 = field_802C1C00;
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         field_802C0FA0 = arena_bump_alloc(file_unpacked_size(0x90));
         raw_file_load(0x90, (void *)field_802C0FA0);
@@ -123,7 +123,7 @@ void func_8006D694(void)
         g_stage_selector = 10;
     }
     if (stage_id == 8) {
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         buffer = (void *)arena_bump_alloc(file_unpacked_size(0x8E));
         field_80111528 = buffer;

@@ -8,7 +8,7 @@ extern void func_80034658(void);
 extern void func_80064D08(int, int, int, signed char);
 extern void func_8007CB84(Process *, ...);
 extern u32 saved_entry_count;
-extern void func_802F572C();
+extern void wind_boss_decide();
 extern int field_802F60AC;
 
 void func_802F5A98(void)
@@ -37,5 +37,5 @@ void func_802F5A98(void)
     actor_clear_motion(temp_s0);
     g_current_controller->action = 0;
     g_current_controller->field6B2 = 1;
-    RESUME_WITH_TARGET(func_802F572C);
+    RESUME_WITH_TARGET(wind_boss_decide);
 }

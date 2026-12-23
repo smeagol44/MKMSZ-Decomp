@@ -23,7 +23,7 @@ extern void func_8006F588(void);
      ((int)player_actor->field14 < 0 && !(field_802C1900->render & 0x10))) && \
     random_permille((1000 - (short)field_800C11DC->field654 * 10) >> 1) == 0x8000)
 
-void func_8006DCD4(void)
+void prison_bridge_boss_approach(void)
 {
     byte unused[0x10]; /* Reserved between argument area and saved registers. */
     int distance, step;

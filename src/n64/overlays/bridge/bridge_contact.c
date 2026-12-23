@@ -9,8 +9,8 @@ extern Actor *field_802C19C8;
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void sfx_stop_descriptor(int slot);
 extern signed char sfx_pan_at_fixed_x(int x);
-extern void func_802F1768(void);
-extern void func_802F18E0(void);
+extern void bridge_boss_light_hit(void);
+extern void bridge_boss_heavy_hit(void);
 
 #define SCALE(v) ((int)((u32)(v) << 7) >> 9)
 
@@ -54,9 +54,9 @@ int bridge_process_pose_strike(short *box)
     case 0x200:
     case 0x201:
         if (second)
-            install_action(bridge_802F2228, func_802F18E0);
+            install_action(bridge_802F2228, bridge_boss_heavy_hit);
         else
-            install_action(bridge_802F2228, func_802F1768);
+            install_action(bridge_802F2228, bridge_boss_light_hit);
         break;
     default:
         D_802F220C = 1;

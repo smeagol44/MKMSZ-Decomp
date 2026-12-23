@@ -5,7 +5,7 @@ extern byte field_800A132A;
 extern int bridge_802F2214;
 extern EncounterRegion bridge_802F2138;
 extern void func_80067CD0(int, int), reaction_uppercut_launch(void);
-void func_802F1270(void)
+void bridge_boss_uppercut(void)
 {
     u16 damage;
     int triggered = 0, frame;

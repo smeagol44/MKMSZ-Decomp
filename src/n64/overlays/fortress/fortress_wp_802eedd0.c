@@ -2,8 +2,8 @@
 extern Controller *controller_clone_alloc(int type, Process entry);
 extern void launch_texture_groups(int);
 extern void inventory_remove_all(int);
-extern void func_802ECEA4(void);
-extern void func_802F11F4(void);
+extern void fortress_wait_for_guards(void);
+extern void fortress_watch_kind_1b_health(void);
 extern void fortress_run_mirrored_effects(void);
 extern void fortress_scan_scene_triggers(void);
 extern short g_stage_selector;
@@ -29,9 +29,9 @@ void fortress_setup_late_processes(void)
     field_801AE548 = 0;
     amulet_flag = 0;
     D_8009A8E0 = 0;
-    controller_clone_alloc(0x15, func_802ECEA4);
+    controller_clone_alloc(0x15, fortress_wait_for_guards);
     if (field_8009A8A0)
-        controller_clone_alloc(0x15, func_802F11F4);
+        controller_clone_alloc(0x15, fortress_watch_kind_1b_health);
     if (g_stage_selector == 9) {
         inventory_remove_all(0x23);
         controller_clone_alloc(0x15, fortress_run_mirrored_effects);

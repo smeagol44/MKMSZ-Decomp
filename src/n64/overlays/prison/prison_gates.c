@@ -16,7 +16,7 @@ extern void index_texture_frames(struct Img **);
 extern void func_8004E8E4(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
-extern void func_802F03A4(void), prison_stage_capture(void);
+extern void prison_flicker_panel(void), prison_stage_capture(void);
 extern byte field_800C2458[];
 extern short field_801AE760, field_801AE764;
 
@@ -113,7 +113,7 @@ void prison_update_gate_panels(void)
                         controller_clone_alloc(0x15, prison_stage_capture);
                     }
                     g_current_controller->arg0 = i;
-                    controller_clone_alloc(0x15, func_802F03A4);
+                    controller_clone_alloc(0x15, prison_flicker_panel);
                     if (!i) {
                         field_800C2458[27] = 0;
                         scene_blocks[27].x -= 176;

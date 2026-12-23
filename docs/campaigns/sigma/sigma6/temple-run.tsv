@@ -1,0 +1,51 @@
+step	event	detail	player_x	player_y	health	experience
+1	retry point	0 to 1	-	-	-	0
+1	input lock	0 to 1	-	-	-	0
+246	input lock	1 to 0	-7122	0	166	0
+299	input lock	0 to 1	-5812	0	166	0
+314	input lock	1 to 0	-5812	0	166	0
+321	enemy appears	slot 0, kind 1, 83 health at -4604, 0	-5623	0	166	0
+526	enemy defeated	slot 0, kind 1, at -4559, 0	-4442	-108	166	20
+935	input lock	0 to 1	-1232	0	134	20
+950	input lock	1 to 0	-1232	0	134	20
+951	enemy appears	slot 0, kind 1, 83 health at -845, 0	-1224	0	134	20
+1061	enemy defeated	slot 0, kind 1, at -488, 0	-609	0	134	30
+1087	enemy appears	slot 1, kind 2, 83 health at 856, 0	-356	0	134	30
+1177	enemy changes kind	slot 1, 2 to 1, 2 health	144	0	134	47
+1264	enemy defeated	slot 1, kind 1, at 571, 0	650	0	134	48
+1503	retry point	1 to 2	2151	1923	134	54
+1537	enemy appears	slot 0, kind 2, 83 health at 16, 1923	1260	1923	134	54
+1633	enemy changes kind	slot 0, 2 to 1, 17 health	842	1815	134	65
+1679	enemy defeated	slot 0, kind 1, at 1093, 1923	1006	1923	134	66
+1795	input lock	0 to 1	-730	1923	134	72
+1810	input lock	1 to 0	-730	1923	134	72
+1811	enemy appears	slot 0, kind 2, 83 health at -1133, 1923	-739	1923	134	72
+1843	enemy changes kind	slot 0, 2 to 1, 57 health	-1068	1815	134	77
+2041	enemy appears	slot 0, kind 2, 83 health at -3415, 1923	-2422	1923	102	77
+2082	enemy changes kind	slot 0, 2 to 1, 36 health	-2869	1923	102	87
+2134	enemy defeated	slot 0, kind 1, at -3371, 1923	-3207	1923	102	98
+2203	enemy appears	slot 0, kind 2, 83 health at -5451, 1923	-4251	1923	102	104
+2259	enemy changes kind	slot 0, 2 to 1, 57 health	-5428	1815	102	109
+2349	enemy defeated	slot 0, kind 1, at -5535, 1923	-5438	1923	102	117
+2404	input lock	0 to 1	-5676	1923	102	123
+2419	input lock	1 to 0	-5676	1923	102	123
+2419	finish state	0 to 1	-5676	1923	102	123
+2449	input lock	0 to 1	-6112	1923	102	123
+2453	enemy appears	slot 0, kind 12, 332 health at -7039, 1923	-6112	1923	102	123
+2641	retry point	2 to 3	-6752	1923	102	123
+2641	input lock	1 to 0	-6752	1923	102	123
+3027	enemy defeated	slot 0, kind 12, at -7319, 1923	-7219	1923	102	199
+3044	retry point	3 to 4	-7327	1923	102	199
+3054	finish state	1 to 2	-7352	1923	102	199
+3254	finish state	2 to 1	-7352	1923	102	199
+3260	finish state	1 to 0	-7352	1923	102	199
+3340	input lock	0 to 1	-7803	1759	102	199
+3355	input lock	1 to 0	-7803	1759	102	199
+3381	input lock	0 to 1	-7803	1759	102	199
+3381	items	[4 4 1] to [4 4 1 13]	-7803	1759	102	199
+3421	retry point	4 to 5	-7803	1759	102	199
+3421	input lock	1 to 0	-7803	1759	102	199
+4381	retry point	5 to 0	-	-	-	199
+4381	input lock	0 to 1	-	-	-	199
+4381	stage	0 to 1	-	-	-	199
+4381	items	[4 4 1 13] to [4 4 1]	-	-	-	199

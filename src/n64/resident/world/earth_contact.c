@@ -7,8 +7,8 @@ extern Controller *field_800C11CC, *earth_controller_reload;
 extern Actor *field_802C1900;
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
-extern void earth_boss_apply_damage(int), func_8006AE4C(void), func_8006B118(void);
-extern void earth_check_throw_window(void), func_8006B45C(void);
+extern void earth_boss_apply_damage(int), earth_boss_light_hit(void), earth_boss_heavy_hit_still(void);
+extern void earth_check_throw_window(void), earth_boss_heavy_hit(void);
 
 #define SOUND() \
     sound = random_permille(500) == 0x8000 ? 3 : 4; \
@@ -58,30 +58,30 @@ int earth_process_pose_strike(short *rect)
 
     switch (g_player_controller->action) {
     case 0x10E:
-        CONTACT(func_8006AE4C);
+        CONTACT(earth_boss_light_hit);
         break;
     case 0x105:
-        CONTACT(func_8006AE4C);
+        CONTACT(earth_boss_light_hit);
         break;
     case 0x103:
-        CONTACT(func_8006AE4C);
+        CONTACT(earth_boss_light_hit);
         break;
     case 0x10C:
         CHECK_700();
-        CONTACT(func_8006AE4C);
+        CONTACT(earth_boss_light_hit);
         break;
     case 0x10B:
         CHECK_700();
-        CONTACT(func_8006B118);
+        CONTACT(earth_boss_heavy_hit_still);
         break;
     case 0x201:
         CHECK_700();
         /* Case 0x201 reloads 800C11CC at 80066D9C. */
-        install_action(earth_controller_reload, func_8006B45C);
+        install_action(earth_controller_reload, earth_boss_heavy_hit);
         break;
     case 0x200:
         CHECK_700();
-        install_action(field_800C11CC, func_8006B45C);
+        install_action(field_800C11CC, earth_boss_heavy_hit);
         break;
     case 0x10D:
     case 0x101:

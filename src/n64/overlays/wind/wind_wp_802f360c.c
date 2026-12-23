@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern int controller_opponent_side(Controller *);
 
-void func_802F360C(void)
+void wind_boss_face_player(void)
 {
     Actor *actor = g_current_controller->actor;
     short desired = 0x10;

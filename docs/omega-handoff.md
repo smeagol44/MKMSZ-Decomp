@@ -38,6 +38,15 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Sigma VI · the later stages
+
+[Sigma VI](campaigns/sigma/sigma6.md) continues in the
+[stage lab](../tools/traces/stages/stage_lab.py). Read its
+[shared rules](campaigns/sigma/sigma6.md#what-aurora-v-needs-first) before
+adding a stage: 80002DA8 starts gameplay, sounds draw from the
+enemies' random state, every overlay loads at 802ECE30. Run
+`campaign_reference` first.
+
 ### Aurora IV · Temple
 
 [Play and verify](../native/RUN.md) with the clean local image. The
@@ -47,15 +56,13 @@ Wind transition. Use `--temple --verify` and `--temple --replay`. Expect
 independent. Run [all step and retry comparisons](../native/README.md#temple-private-regression)
 before and after replacing a guest call. Check the bank and endianness,
 including half-word aliases. Search the native projection before renaming.
-For a new stage adapt [the lab](../tools/traces/stages/temple_lab.py).
 Keep the loading panel's player pointer reset on retry.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice
 still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
-Next check physical devices, alternative fights, scene depth and sound.
-Windows prefers Vulkan. The D3D12 failure remains open.
+The D3D12 failure remains open.
 
 Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
 the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
@@ -67,7 +74,7 @@ that held the dependency core, with fourteen more. No core blocker is left in as
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
 the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
-The owner approved it on 2026-12-22 **for pinned N64 matching C only**. It is
+The owner approved it **for pinned N64 matching C only**. It is
 neither native memory policy nor proof of occurrence in play. Spell every
 later access with `TARGET_RECORD`, and add a probe that compares **all** low
 bytes in the filled, writable and protected modes. Try Prison 802F0754

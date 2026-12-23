@@ -6,7 +6,7 @@ extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(int, int);
 #define SWAP32(x)                                                                             \
     (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | (((x) << 24) & 0xFF000000))
-void func_8006E15C(short state)
+void prison_bridge_boss_guard_above(short state)
 {
     int frame = 0, flag = 0, count = 0;
     u32 *stream, word;

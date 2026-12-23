@@ -3,7 +3,7 @@ extern void controller_wait(int ticks);
 extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
 
-void func_802F1F00(void)
+void earth_player_pose_on_pillar(void)
 {
     if (g_current_controller->args[6] == 1) {
         animation_select_stream(0, 4);

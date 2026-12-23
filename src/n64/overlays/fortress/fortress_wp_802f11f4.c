@@ -2,10 +2,10 @@
 extern Controller *field_802ECD90;
 extern Actor *actor_802E83DC;
 extern void func_802F112C(void);
-extern void func_802F0D40(void);
+extern void fortress_stand_reaction(void);
 extern void func_802F0DD8(void);
 
-void func_802F11F4(void)
+void fortress_watch_kind_1b_health(void)
 {
     int i;
     Controller *c;
@@ -19,7 +19,7 @@ void func_802F11F4(void)
                 do {
                     controller_wait(1);
                 } while (c->action == 0x503 || c->action == 0x507 || c->action == 0x50B);
-                actor_install_reaction((int)func_802F0D40, c);
+                actor_install_reaction((int)fortress_stand_reaction, c);
                 field_802ECD90 = g_current_controller;
                 actor_802E83DC = g_current_controller->actor;
                 controller_clone_alloc(0x15, func_802F0DD8)->field680 = (u32)c;

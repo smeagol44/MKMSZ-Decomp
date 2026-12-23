@@ -17,7 +17,7 @@ extern int field_80111E24, field_80111E48;
 extern byte *field_801AE470, *field_802E829C;
 extern Actor *field_802C1900;
 extern int field_802E7270;
-extern void func_8000D8DC(void), camera_shake_single_tick(void);
+extern void draw_load_wait_text(void), camera_shake_single_tick(void);
 extern void func_80064AA4(int, int), func_80064ABC(int), sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067C34(void), func_80067CD0(byte *, int), func_8006D388(void);
@@ -102,7 +102,7 @@ void finish_earth_encounter(void)
     field_8009F714 = 4;
     wess_stop_tag(1);
     wess_play_tagged_event_with_params(0x21E, 1, (int)field_802C1870);
-    controller_clone_alloc(0x15, func_8000D8DC);
+    controller_clone_alloc(0x15, draw_load_wait_text);
     controller_wait(4);
     arena_rewind((u32)field_802E829C);
     func_80064ABC(9);

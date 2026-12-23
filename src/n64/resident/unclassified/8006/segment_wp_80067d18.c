@@ -8,7 +8,7 @@ extern int field_802E829C;
 extern int func_800343E8(void);
 extern void func_80067CD0(int, int), func_80067BF4(void);
 
-void func_80067D18(void)
+void earth_boss_stand(void)
 {
     Controller *c;
     if (g_current_controller->action == 0x305 && (u16)func_800343E8() == 0x8000) {

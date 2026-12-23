@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void animation_play_primary(u16, short), func_80053028(int, int, int, int);
 extern void func_800579D4(void);
-extern void hit_blood_start(void), func_800695AC(void);
+extern void hit_blood_start(void), spawn_knockdown_dust(void);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int field_8009A8D8;
 
@@ -24,7 +24,7 @@ void func_8004EDB8(void)
         g_current_controller->args[4] = 0;
         actor_run_airborne_motion(g_current_controller->actor, 13, -0xB47AE, 0x8EE1, 4, 30);
         if (field_8009A8D8)
-            controller_clone_alloc(0x15, func_800695AC);
+            controller_clone_alloc(0x15, spawn_knockdown_dust);
         fighter_land_hard();
         return;
     }

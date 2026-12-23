@@ -10,7 +10,7 @@ extern Region *scene_objects;
 extern int D_802F297C;
 extern short D_802F2954[];
 
-void func_802F1214(void)
+void water_update_state_objects(void)
 {
     int prev = D_802F297C;
     short *list = D_802F2954;

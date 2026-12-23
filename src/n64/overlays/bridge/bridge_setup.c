@@ -21,7 +21,7 @@ extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(vo
 extern void launch_texture_groups(int), view_blend_process(void);
 extern u32 arena_bump_alloc(u32);
 extern int raw_file_load(int, void *);
-extern void bridge_reset_pickups(void), bridge_802ED554(void);
+extern void bridge_reset_pickups(void), bridge_start_enemies(void);
 extern void bridge_start_delayed_track(void), bridge_scan_scene_triggers(void), bridge_scan_contact_zones(void);
 extern void bridge_scan_frame_hazards(void), bridge_animate_region_groups(void), func_802EF1AC(void), bridge_run_lift_cycle(void);
 
@@ -177,6 +177,6 @@ void bridge_setup_stage_processes(void)
     g_current_controller->arg0 = (int)&field_802F1E28;
     controller_clone_alloc(0x16, run_particle_emitter);
     controller_clone_alloc(0x15, bridge_run_lift_cycle);
-    controller_clone_alloc(0x50, bridge_802ED554);
+    controller_clone_alloc(0x50, bridge_start_enemies);
     controller_clone_alloc(0x4D, view_blend_process);
 }

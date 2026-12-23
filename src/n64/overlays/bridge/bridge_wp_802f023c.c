@@ -4,7 +4,7 @@ extern int bridge_802F2214;
 extern int func_800343E8(void);
 extern void func_80067CD0(int, int), func_80067BF4(void), func_80028794(int);
 
-void func_802F023C(void)
+void bridge_boss_stand(void)
 {
     Controller *c;
     if (g_current_controller->action == 0x305 && (u16)func_800343E8() == 0x8000) {

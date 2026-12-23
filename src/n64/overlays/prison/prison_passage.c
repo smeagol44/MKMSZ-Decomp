@@ -27,7 +27,7 @@ extern byte field_802C1B64;
 extern byte *field_802C1BFC;
 extern byte *field_802E7DC4;
 extern byte field_800C2458[];
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern signed char sfx_pan_at_world_x(int x);
 extern void wess_stop_sequence(int);
@@ -64,7 +64,7 @@ void prison_run_passage_sequence(void)
     } while (1);
 
     if (id == 0xE || id == 0x4C) {
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         if (id == 0xE)
             arena_rewind((u32)field_802C1BFC);
@@ -88,7 +88,7 @@ void prison_run_passage_sequence(void)
         field_802C1B64 = 1;
         field_802C1140 = 0;
         controller_wait(4);
-        controller_clone_alloc(0x15, func_8000D8DC);
+        controller_clone_alloc(0x15, draw_load_wait_text);
         controller_wait(4);
         arena_rewind((u32)field_80112008);
         field_802E7DC4 = (byte *)arena_bump_alloc(file_unpacked_size(0x22));
@@ -99,7 +99,7 @@ void prison_run_passage_sequence(void)
     }
     if (id == 0x87) {
         if (field_8009A8CC) {
-            controller_clone_alloc(0x15, func_8000D8DC);
+            controller_clone_alloc(0x15, draw_load_wait_text);
             controller_wait(4);
             arena_rewind((u32)field_802C1998);
             field_802C0FA0 = (byte *)arena_bump_alloc(file_unpacked_size(0x90));

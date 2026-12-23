@@ -12,14 +12,14 @@ extern void camera_shake_unit_amplitude(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067CD0(byte *, int);
-extern void func_80068BB4(void), func_8006A548(void), func_8006A594(void);
-extern void earth_boss_apply_damage(int), func_8006BCD0(void);
+extern void earth_boss_guard_above(void), earth_boss_mirror(void), func_8006A594(void);
+extern void earth_boss_apply_damage(int), earth_boss_step_dust(void);
 
 #define SWAP32(x) (((x) >> 24) | (((int)(x) >> 8) & 0xFF00) | (((x) << 8) & 0xFF0000) | ((x) << 24))
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define SCALED(word) ((u32)((int)((u32)(word) * 0xE0) >> 8) << 8)
 
-void func_8006B45C(void)
+void earth_boss_heavy_hit(void)
 {
     int step = 0x6AA;
     int sound, frame;
@@ -31,11 +31,11 @@ void func_8006B45C(void)
         else
             sound = 4;
         sfx_play_panned(sound, 0, sfx_pan_at_fixed_x(field_802C1900->x));
-        func_80068BB4();
+        earth_boss_guard_above();
     } else {
         field_802C184C++;
         if ((func_800343E8() & 0xFFFF) == 0x4000)
-            func_8006A548();
+            earth_boss_mirror();
         earth_boss_apply_damage(5);
         field_800C11CC->action = 0x503;
         if (field_800C11CC->arg0 > 0)
@@ -56,7 +56,7 @@ void func_8006B45C(void)
                     g_current_controller->args[6] = 6;
                 else
                     g_current_controller->args[6] = 11;
-                controller_clone_alloc(0x15, func_8006BCD0);
+                controller_clone_alloc(0x15, earth_boss_step_dust);
                 g_current_controller->actor = field_802C1900;
             }
             if (frame >= 5 &&

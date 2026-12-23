@@ -1,6 +1,6 @@
 #include "action_calls.h"
 
-void func_802EE25C(void)
+void prison_loop_actor_animation(void)
 {
     for (;;) {
         animation_advance((byte *)g_current_controller->actor);

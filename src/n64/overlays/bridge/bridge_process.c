@@ -1,13 +1,13 @@
 #include "resource_calls.h"
 #include "action_calls.h"
 #include "restart.h"
-extern void enemy_command_interpret(void), cull_offscreen_enemies(void), bridge_802F0ACC(void);
+extern void enemy_command_interpret(void), cull_offscreen_enemies(void), bridge_boss_defeated(void);
 extern int raw_file_load(int, void *);
 extern u32 arena_bump_alloc(u32);
 extern void *field_80111528, *field_80111ED0;
 extern Controller *bridge_802F2228;
 
-void bridge_802ED554(void)
+void bridge_start_enemies(void)
 {
     void *buffer;
     controller_wait(6);
@@ -23,16 +23,16 @@ void bridge_802ED554(void)
     controller_exit_current();
 }
 
-void bridge_802F0174(int amount)
+void bridge_boss_apply_damage(int amount)
 {
     u16 remaining = bridge_802F2228->field654 - (u32)amount;
     bridge_802F2228->field654 = remaining;
     if ((short)remaining <= 0) {
         bridge_802F2228->field654 = 0;
         if (g_current_controller != bridge_802F2228) {
-            install_action(bridge_802F2228, bridge_802F0ACC);
+            install_action(bridge_802F2228, bridge_boss_defeated);
             return;
         }
-        RESUME_WITH_TARGET(bridge_802F0ACC);
+        RESUME_WITH_TARGET(bridge_boss_defeated);
     }
 }

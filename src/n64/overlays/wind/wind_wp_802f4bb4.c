@@ -1,6 +1,6 @@
 #include "actors.h"
 
-void func_802F4BB4(int *v)
+void wind_decay_player_push(int *v)
 {
     Actor *a = g_player_controller->actor;
     if (*v) {

@@ -1,11 +1,11 @@
 {
   "build": {
-    "revision": "f005e4b8bed82c7a8b934eb8869e35fc62eadb7d",
-    "pr": 183,
-    "observed": "2026-12-23T02:25:27Z",
-    "method": "Aurora IV · USA Rev. 0 · make n64-check, resumed verify-sdk, cmp and verify_growth against the 77c5c0a intake · N64 inputs unchanged",
+    "revision": "44966f9fb33d9d768642f307e040c4450e5a9294",
+    "pr": 186,
+    "observed": "2026-12-23T07:33:00Z",
+    "method": "Sigma VI · USA Rev. 0 · make n64-check on the campaign tree with 131 renamed functions · N64 inputs unchanged since",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
-    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes, with all 2,277 earlier matches preserved", "Census, dashboard and label vector passed"]
+    "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes", "Census, dashboard and label vector passed"]
   },
   "suite": {
     "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
@@ -95,7 +95,10 @@
     ["Graphics task", "Native x64 ↔ N64 microcode", "A synthetic frame from the host-profiled matching emitters and stock lists (31 command kinds) ran on the original F3DLX.Rej under an RSP interpreter and paraLLEl-RDP. RT64 came closest: 93% of pixels within 1/31, at most 6/31 apart, 121 coverage differences. libultraship needed an adapter and misplaced the texture rectangle.", "Private renderer comparison · Delta XII", "docs/campaigns/delta/delta12.md"],
     ["Temple encounter", "Native x64 ↔ N64", "8,214 native strike queries agreed with stock MIPS on hit or miss, resulting HP and reaction installation. Native transforms and input were supplied. Four stress runs covered 80,000 ticks. Full fight timing remains open.", "Private component comparison · Aurora III b91f965", "docs/campaigns/aurora/aurora3.md"],
     ["Temple practice", "Native x64 ↔ N64", "The 930-tick route entered 110 projected functions. All 931 snapshots agreed with a bounded MIPS guest on 20 fields. Withholding floor refresh diverged at tick 158. Shared services limit the comparison.", "Private player route · Aurora II f388861", "docs/campaigns/aurora/aurora2.md"],
-    ["Night Signal", "Native x64", "Linux, Windows and a Steam Runtime container ran the 30 Hz synthetic application with and without the HUD. Four more global audio units matched host oracles. Physical latency remains unmeasured.", "Window, trace and component probes · Aurora I", "docs/campaigns/aurora/aurora1.md"]
+    ["Night Signal", "Native x64", "Linux, Windows and a Steam Runtime container ran the 30 Hz synthetic application with and without the HUD. Four more global audio units matched host oracles. Physical latency remains unmeasured.", "Window, trace and component probes · Aurora I", "docs/campaigns/aurora/aurora1.md"],
+    ["Campaign, Temple to Fire", "N64", "One input tape of 37,090 steps plays Temple, Wind, Earth, Water and Fire with their bosses in the original code, through every stage change. One route. Drawing, sound requests and file transfers are replaced and slowdown is not modeled.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"],
+    ["Stage changes and retries", "N64", "All eight stages started, retried at every retry point, lost a life and handed over in placed scenarios. Boss areas need the stage loaded first.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"],
+    ["Lab services", "N64", "Services replaced in the lab were run in their original form one at a time for 1,000 Temple steps. Only sound requests changed the game, through the shared random state.", "Bounded MIPS · Sigma VI", "docs/campaigns/sigma/sigma6.md"]
   ],
   "midway": [
     ["WESS lists and decoding", "Supported", "Nine IDO matches cover 992 bytes. Object extents support the entry at 800888F0.", "docs/campaigns/omega/08/omega8-audio.md"],

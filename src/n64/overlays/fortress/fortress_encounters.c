@@ -15,7 +15,7 @@ extern Actor *field_802C18F4;
 extern byte field_802C1B64;
 extern short field_802E6E54;
 extern byte *field_802E7DC4, *field_802E83E4;
-extern void func_8000D8DC(void);
+extern void draw_load_wait_text(void);
 extern int scene_advance_from_source(int, int), scene_reverse_from_source(int, int);
 extern void remove_active_opponents(void);
 extern void func_80064AA4(int, int);
@@ -98,7 +98,7 @@ void fortress_run_three_encounters(void)
                 field_802C1140 = 0;
                 controller_wait(4);
                 controller_remove_masked(0x70, 0xFFFF);
-                controller_clone_alloc(0x15, func_8000D8DC);
+                controller_clone_alloc(0x15, draw_load_wait_text);
                 controller_wait(4);
                 arena_rewind((u32)field_802E7DC4);
                 func_80064ABC(0x1B);
@@ -176,7 +176,7 @@ void fortress_run_three_encounters(void)
             remove_active_opponents();
             field_802C1140 = 0;
             controller_remove_masked(0x70, 0xFFFF);
-            controller_clone_alloc(0x15, func_8000D8DC);
+            controller_clone_alloc(0x15, draw_load_wait_text);
             controller_wait(4);
             arena_rewind(*asset);
             func_80064ABC(ROOM.field14);

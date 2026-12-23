@@ -5,7 +5,7 @@ extern int D_802C0FF4;
 extern int D_800C244C;
 extern int D_802E8224;
 
-void func_802EDC34(void)
+void earth_draw_monk_effect(void)
 {
     Controller *c = g_current_controller;
     int y;
