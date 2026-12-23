@@ -1,45 +1,51 @@
 {
-  "revision": "438c5f8b59c521b6e7788a1905e6cf0680ff679c",
+  "revision": "ed005a7a7e47a637229d73bd99b0900e63cbb003",
   "steps": 4461,
   "bridge_calls": 279035,
   "bridge_functions": 22,
-  "interpreted_entries": 4292132,
-  "interpreted_functions": 458,
+  "interpreted_entries": 105491,
+  "interpreted_functions": 236,
   "mixed_functions": 0,
-  "method": "temple-v1",
+  "method": "temple-v2",
   "top": [
     {
       "scope": "global",
-      "start": "80070A28",
-      "name": "transform_multiply_rotation",
-      "fetches": 87135602
+      "start": "80017F80",
+      "name": "actor_update_and_draw_list",
+      "fetches": 14523003
     },
     {
       "scope": "global",
-      "start": "80070ECC",
-      "name": "transform_current_point",
-      "fetches": 59628595
+      "start": "80028610",
+      "name": "controller_dispatch",
+      "fetches": 14244072
     },
     {
       "scope": "global",
-      "start": "800710F0",
-      "name": "transform_install_rotation",
-      "fetches": 48398564
+      "start": "8005BFB0",
+      "name": "gameplay_hud",
+      "fetches": 6949820
     },
     {
-      "scope": "global",
-      "start": "80070FD0",
-      "name": "view_project_packed_point",
-      "fetches": 36825052
+      "scope": "overlay_temple",
+      "start": "802EF084",
+      "name": "temple_scan_scene_triggers",
+      "fetches": 5353119
     },
     {
-      "scope": "global",
-      "start": "80018CBC",
-      "name": "actor_draw_vertical_strip",
-      "fetches": 23105130
+      "scope": "overlay_temple",
+      "start": "802F0AD0",
+      "name": "temple_blend_trigger_action_vertices",
+      "fetches": 1923755
     }
   ],
-  "matched_fetches": 424548183,
-  "interpreted": 430406557,
+  "lifted_available": 908,
+  "lifted_live": 658,
+  "lifted_functions": 222,
+  "lifted_calls": 4186641,
+  "lifted_compared": 814720,
+  "lifted_mismatches": 0,
+  "matched_fetches": 53580811,
+  "interpreted": 59469517,
   "baseline": 432305327
 }

@@ -240,23 +240,29 @@ function baseline() {
 function templeExecution(r) {
   if (!r) return unknown;
   const saved = r.baseline - r.interpreted;
-  const unique = r.bridge_functions + r.interpreted_functions - r.mixed_functions;
-  const entries = r.bridge_calls + r.interpreted_entries;
-  return `<p>Aurora IV · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
+  const lifted = r.method === "temple-v2";
+  const native = r.bridge_functions + (lifted ? r.lifted_functions : 0);
+  const unique = native + r.interpreted_functions - r.mixed_functions;
+  const calls = r.bridge_calls + (lifted ? r.lifted_calls : 0);
+  const entries = calls + r.interpreted_entries;
+  return `<p>${lifted ? "Prometheus I" : "Aurora IV"} · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
     `<div class="stat">${percent(saved,r.baseline)} <small>fewer MIPS instructions interpreted</small></div>` +
-    `<p>Both runs produced identical sampled stage and fighter traces. Only the recovered C bridge changed.</p>` +
-    metrics([["Without bridge",fmt(r.baseline)],["With bridge",fmt(r.interpreted)],
+    `<p>All runs produced identical sampled stage and fighter traces. Only native execution of recovered C changed.</p>` +
+    (lifted ? `<p>${fmt(r.lifted_compared)} lifted calls were rerun on the original instructions and compared: ${fmt(r.lifted_mismatches)} differences.</p>` : "") +
+    metrics([["Interpreter only",fmt(r.baseline)],["With recovered C",fmt(r.interpreted)],
       ["Instructions avoided",fmt(saved)],["Inside matching C ranges",percent(r.matched_fetches,r.interpreted)]]) +
-    `<h4>Matched function entries</h4>` +
-    `<div class="stack"><i style="background:#47dbab;width:${percent(r.bridge_calls,entries)}"></i><i style="background:#8499ca;width:${percent(r.interpreted_entries,entries)}"></i></div>` +
-    metrics([[key("#47dbab","Recovered C"),fmt(r.bridge_calls)+" · "+percent(r.bridge_calls,entries)],
-      [key("#8499ca","Interpreted"),fmt(r.interpreted_entries)+" · "+percent(r.interpreted_entries,entries)],
-      ["Distinct functions using C",fmt(r.bridge_functions)+" / "+fmt(unique)],
+    `<h4>Matched function calls</h4>` +
+    `<div class="stack"><i style="background:#47dbab;width:${percent(calls,entries)}"></i><i style="background:#8499ca;width:${percent(r.interpreted_entries,entries)}"></i></div>` +
+    metrics([[key("#47dbab","Recovered C"),fmt(calls)+" · "+percent(calls,entries)],
+      [key("#8499ca","Interpreted entries"),fmt(r.interpreted_entries)+" · "+percent(r.interpreted_entries,entries)],
+      ["Distinct functions using C",fmt(native)+" / "+fmt(unique)],
       ["Seen on both paths",fmt(r.mixed_functions)]]) +
-    `<p>Counts cover the Temple simulation. Entry hits measure frequency. Neither metric measures CPU time or whole-game completion.</p>` +
+    (lifted ? metrics([["Lifted at build",fmt(r.lifted_available)],["Bound in Temple",fmt(r.lifted_live)],
+      ["Executed natively",fmt(r.lifted_functions)],["Hand bridge",fmt(r.bridge_functions)]]) : "") +
+    `<p>Counts cover the Temple simulation. ${lifted ? "Recovered C calls include calls made from other native C. " : ""}Neither metric measures CPU time or whole-game completion.</p>` +
     fold("Top five interpreted functions", tableOf(["Function","Address","Fetches","Share"],
       r.top.map(t=>[esc(t.name),esc(t.scope)+" "+esc(t.start),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) +
-    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source("tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}</p>`;
+    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source("tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}${lifted ? " · " + source("native/lift/README.md","Lifter") : ""}</p>`;
 }
 
 const pc = `<p class="warn">Aurora IV · Temple</p>

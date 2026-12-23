@@ -82,7 +82,8 @@ python3 tools/temple_execution.py "$ROM" > build-temple.json &&
 mv build-temple.json tracker/records/temple-execution.json
 ```
 
-Refresh after changes to the Temple bridge, simulation, tape or interpreter.
+Refresh after changes to the Temple bridge, lifter, simulation, tape or interpreter.
+The script needs `pycparser` (`native/lift/requirements.txt`) for method `temple-v2`.
 Review the receipt and run the tracker checks. An older revision may lack the
 probe. Run the script by absolute path from the target checkout in that case.
 
@@ -100,3 +101,18 @@ and Temple banks. A loop can revisit a start. Internal C calls are invisible.
 Distinct functions count the union of these two sets. The ranked list sums all
 fetches inside matched half-open ranges and uses all hybrid fetches as denominator.
 Revisit bank attribution before extending this probe beyond the Temple tape.
+
+Generator 1.7 accepts method `temple-v2` (Prometheus I). The hybrid run binds
+the hand bridge and every [lifted recovered C](../native/lift/README.md)
+function, the control run neither, and a third run with
+`AURORA_LIFT_VERIFY=1` reruns each lifted call that enters from the
+interpreter on the original instructions. All three must print identical
+samples and the third must report no difference. `lifted_available` counts
+functions in the generated table, `lifted_live` those bound in Temple,
+`lifted_functions` those executed natively at least once and `lifted_calls`
+all native entries, including calls between lifted functions, so the
+matched-calls bar mixes entries from the interpreter with internal C calls.
+`lifted_compared` counts compared calls. Interpreter fetches are counted
+exactly as in `temple-v1`, so `baseline`, `interpreted` and the ranking stay
+comparable across both methods. `--detail FILE` writes every executed matched
+function with its remaining fetches, native calls and lift result.
