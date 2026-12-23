@@ -16,14 +16,11 @@ from restarts import report as restart_report
 
 # Review annotations, never promotion rules. Scope is part of every key.
 NOTES = {
-    ("overlay_prison", "802F0754"): "allocation:omega10-prison",
     ("global", "80073588"): "shift:omega10-resident",
     ("global", "80080ADC"): "shift:omega2-parameters",
     ("global", "80082B7C"): "shift:omega2-parameters",
     ("global", "80083694"): "capacity:omega8-edit-space",
     ("global", "80084C44"): "callback:omega8-api",
-    ("overlay_water", "802EFD78"): "allocation:omega11-water",
-    ("overlay_wind", "802EFB68"): "division+clone:omega11-holds",
     ("global", "8006BE3C"): "allocation:omega11-holds",
 }
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",

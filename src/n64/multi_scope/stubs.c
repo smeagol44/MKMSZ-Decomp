@@ -33,4 +33,6 @@ void water_trigger_stub(void) {}
 void water_802F2428(void) {}
 void bridge_trigger_stub(void) {}
 void wind_trigger_stub(void) {}
+/* No caller found. Water keeps water_store_awards in this position. */
+void wind_802F2CAC(void) {}
 void fire_trigger_stub(void) {}

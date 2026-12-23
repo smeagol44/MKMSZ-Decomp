@@ -113,7 +113,7 @@ extern int embedded_image_decode_dispatch(byte *p);
 extern short palette_acquire(byte *, short, short);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void rope_run_motion(void), run_particle_emitter(void), pickup_manager(void);
-extern void wind_run_gusts(void), bridge_place_lowered_floor(void), wind_update_trigger_sound(void), func_802EFB68(void);
+extern void wind_run_gusts(void), bridge_place_lowered_floor(void), wind_update_trigger_sound(void), wind_pull_and_tear_actors(void);
 extern void wind_check_trigger_27_contact(void), wind_run_plate_door(void), wind_start_boss_arena(void);
 extern void wind_flash_layer_pieces(void), scene_update_layer_origins(void), view_blend_process(void), watch_player_fall(void);
 extern void wind_scan_scene_triggers(void), wind_run_award_doors(void);
@@ -214,7 +214,7 @@ void wind_setup_stage_processes(void)
         controller_clone_alloc(0x15, wind_check_trigger_27_contact);
         controller_clone_alloc(0x15, wind_run_plate_door);
         controller_clone_alloc(0x15, wind_update_trigger_sound);
-        controller_clone_alloc(0x15, func_802EFB68);
+        controller_clone_alloc(0x15, wind_pull_and_tear_actors);
         palette = palette_acquire(field_800B19D8, 0x100, 0);
         field_802F6324.fieldC = palette;
         field_802F63A4.fieldC = palette;

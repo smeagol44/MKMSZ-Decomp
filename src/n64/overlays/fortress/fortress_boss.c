@@ -29,7 +29,7 @@ extern byte *pickup_resources;
 extern void player_set_horizontal_velocity(byte *, u32);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
-extern void func_802ECF7C(void), fortress_back_player_to_limit(void);
+extern void fortress_run_exit_gate(void), fortress_back_player_to_limit(void);
 extern EncounterPose *D_8011152C;
 extern short field_800A5F8E[];
 extern signed char field_80111C6C;
@@ -150,7 +150,7 @@ void fortress_run_amulet_boss(void)
         BOSS->fieldAE = 0x800;
         BOSS->render ^= 0x10;
     }
-    controller_clone_alloc(0x15, func_802ECF7C);
+    controller_clone_alloc(0x15, fortress_run_exit_gate);
     while (field_8009FBE8)
         controller_wait(2);
     D_8011152C->frame = 0;
