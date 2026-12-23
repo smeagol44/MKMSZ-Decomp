@@ -229,12 +229,12 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
     };
     constexpr ImU32 white = IM_COL32(241,243,237,255), ice = IM_COL32(126,222,247,255);
     constexpr ImU32 amber = IM_COL32(255,188,86,255), panel = IM_COL32(8,10,14,218);
-    canvas.wash({0,0},{1280,720},0x0c090bff,0x342522ff);
+    canvas.wash({0,0},{1280,720},0x000000ff,0x000000ff);
     if (!v.scene) {
         label(640,288,24,amber,"ABSOLUTE ZERO   /   I");
         label(640,332,48,white,s.stage<0 ? "GAME OVER" : s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
-        if (s.stage<0) label(640,417,20,ice,"R   RESTART     /     ESC   QUIT");
-        if (s.stage>0) label(640,417,20,ice,"WIND     /     END OF BUILD      -      R   RESTART");
+        if (s.stage<0) label(640,417,20,ice,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
+        if (s.stage>0) label(640,417,20,ice,"WIND     /     END OF BUILD     -     R OR LOW PUNCH   RESTART");
         return;
     }
     const float unit = 3.0f;
@@ -257,6 +257,12 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
         }
         list->PopTexture();
     };
+    for (int i=LAYER_PIECES-1; i>=0; --i) {
+        const auto &l=v.layers[i];
+        const float d=ATLAS_SIDE;
+        list->AddImage((ImTextureID)(intptr_t)r.scenery,project(l.x,l.y),project(l.x+l.w,l.y+l.h),
+                       {l.u/d,l.v/d},{(l.u+l.w)/d,(l.v+l.h)/d},l.tint);
+    }
     geometry(false);
     for (unsigned i=0; i<v.count; ++i) {
         const auto &p=v.actors[i];
@@ -286,6 +292,8 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
         if (hp>0) list->AddRectFilled(xy(x,y+24),xy(x+266*std::min(1.f,float(hp)/full),y+35),tint);
     };
     bar(30,26,s.player.health,166,ice,"SUB-ZERO");
+    list->AddRectFilled(xy(30,64),xy(296,68),IM_COL32(45,52,72,255));
+    list->AddRectFilled(xy(30,64),xy(30+266*std::clamp(s.mana/166.f,0.f,1.f),68),IM_COL32(92,128,255,255));
     int nearest = 1000;
     const FighterState *target = nullptr;
     for (int i=0; i<s.enemy_count; ++i) {
@@ -297,9 +305,30 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
         bool boss = target->kind==0x12;
         bar(984,26,target->health,boss ? 332 : 83,amber,boss ? "SCORPION" : "GUARD");
     }
-    list->AddRectFilled(xy(496,20),xy(784,54),panel,4*canvas.scale);
-    label(640,28,17,white,"LIVES "+std::to_string(s.lives)+"     XP "+std::to_string(s.xp)+
-          "     POINT "+std::to_string(s.selector));
+    list->AddRectFilled(xy(437,20),xy(843,54),panel,4*canvas.scale);
+    label(640,28,17,white,"LIVES "+std::to_string(s.lives)+"    XP "+std::to_string(s.xp)+
+          "    POWER "+std::to_string(s.tier)+"    POINT "+std::to_string(s.selector));
+    if (s.inventory) {
+        list->AddRectFilled(xy(0,0),xy(1280,720),IM_COL32(0,0,0,125));
+        list->AddRectFilled(xy(248,116),xy(1032,598),IM_COL32(9,16,26,241),8*canvas.scale);
+        list->AddRectFilled(xy(248,116),xy(1032,120),ice);
+        label(640,148,25,white,"TEMPLE    /    INVENTORY");
+        label(411,211,19,s.power_page ? white : ice,"ITEMS");
+        label(798,211,19,s.power_page ? ice : white,s.power_page ? "POWER "+std::to_string(s.power_index+1) : "DETAILS");
+        int row=0;
+        for (int i=0; i<10; i++) {
+            if (!s.items[i][0]) continue;
+            float y=251+26.f*row++;
+            bool selected=!s.power_page && i==s.item_slot;
+            if (selected) list->AddRectFilled(xy(298,y-3),xy(524,y+21),IM_COL32(27,70,96,255));
+            label(411,y,19,selected ? ice : white,s.items[i]);
+        }
+        if (!row) label(411,251,18,white,"EMPTY");
+        for (int i=0; i<12; i++)
+            if (s.description[i][0]) label(798,251.f+22*i,18,i ? white : amber,s.description[i]);
+        label(640,524,16,ice,"UP / DOWN   Select       D / L3   Use       I / BACK   Close");
+        label(640,553,16,white,"SHIFT / LB   Items and powers        LEFT / RIGHT   Browse powers");
+    }
 }
 
 static void practice(Painter &canvas, const Renderer &r, const Frame &f)
@@ -440,9 +469,11 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
         if (f.pad) {
             ImGui::TextUnformatted("Stick / D-pad  Move     X/A  Punch     Y/B  Kick");
             ImGui::TextColored(muted, "LB  Run    RB  Block    R3  Turn    Start  HUD");
+            if (f.stage) ImGui::TextUnformatted("L3  Use     Back  Inventory");
         } else {
             ImGui::TextUnformatted("Arrows  Move     A/Z  Punch     S/X  Kick     C  Turn");
             ImGui::TextColored(muted,"Shift  Run    Space  Block    F1  HUD    Esc  Quit");
+            if (f.stage) ImGui::TextUnformatted("D  Use    I  Inventory    R  Restart");
         }
     } else if (f.pad) {
         ImGui::TextUnformatted("Stick / D-pad  Move     A  Flash     X  Warp");
@@ -540,7 +571,7 @@ Present present(Renderer *r, const Frame *f, const char *capture)
     if (f->stage) temple_stage(painter, *r, *f->stage);
     else if (f->player) practice(painter, *r, *f);
     else night_signal(painter, f->view);
-    if (f->overlay) telemetry(*f, *r, painter.size);
+    if (f->overlay && !(f->stage && f->stage->state->inventory)) telemetry(*f, *r, painter.size);
     ImGui::Render();
     auto draw = ImGui::GetDrawData();
     ImGui_ImplSDLGPU3_PrepareDrawData(draw, cmd);

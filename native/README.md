@@ -1,15 +1,15 @@
-# Aurora III · native Temple encounter
+# Aurora IV · Temple
 
-[Temple practice](RUN.md) runs two interacting fighter processes and the Temple
-projection from this checkout in the Aurora SDL3 application. Use a clean
-USA Rev. 0 big-endian image locally. The executable accepts
-`--rom "/path/to/MKMSZ.z64"`, a positional path, or a file drop into the
-interactive Night Signal window. Plain launches first look beside the
-binary for `MKMSZ.z64`. See [controls, checks and limits](RUN.md).
+[Play Temple](RUN.md) with your own clean USA Rev. 0 big-endian cartridge
+image. Pass `--rom "/path/to/MKMSZ.z64"`, a positional path or drop the file
+into interactive Night Signal. Plain launches look for `MKMSZ.z64` next
+to the executable. The new default integrates the recovered C projections,
+a bounded interpreter for the remaining stage code, a native scene renderer
+and the WESS player. See the [technical report](../docs/campaigns/aurora/aurora4.md)
+for attribution, physical device checks and the Wind boundary.
 
-The default interactive mode is a two-fighter encounter. Add `--solo` to
-play Aurora II. For scripted tests specify `--duel` to exercise the
-encounter. A script without a mode keeps its original behavior.
+Use `--temple` explicitly with `--verify` or `--replay`. A scripted ROM run
+without a mode retains Aurora II solo behavior. `--duel` runs Aurora III.
 
 Night Signal remains the media-free timing demo. No cartridge data or
 period tools are needed to build, run CTest or execute that path.
@@ -86,6 +86,21 @@ Leave Proton disabled for this test.
 
 ## Verify
 
+### Temple private regression
+
+From the repository root with the Linux build above and the local ROM.
+The independent trace comparison uses the Sigma V lab's Python dependencies.
+The other three commands need no Python at run time.
+
+```sh
+build/aurora-installed/aurora --temple --rom "$ROM" --verify
+build/aurora-installed/aurora --temple --rom "$ROM" --replay --fps 144
+build/aurora-linux-gcc/temple/stage_paths "$ROM"
+python3 native/tests/temple_run.py build/aurora-linux-gcc/temple/stage_trace "$ROM" --retries
+```
+
+### Practice regression
+
 Run `aurora --rom <path> --duel --verify` locally to see every recovered address
 entered during the script and its call count. Use `--replay` in place of
 `--verify` to exercise the GPU path. These checks are private. Never add
@@ -135,6 +150,11 @@ guest receives native transforms and button state. This is a component
 comparison. There is no emulator in the installed application.
 
 ## Ownership
+
+* `temple/` owns the stage address space, typed C bridge, service boundary,
+  sound messages and visual snapshots. `app/play.c` drives a fixed step and
+  `app/music.c` renders audio independently. The `audio/` bank and native
+  sequencer consume only local data. Keep this path separate from practice.
 
 * `core/` owns integer time, state and input. `rules/` is an independent
   library for placement consumers. Neither includes an SDL header.

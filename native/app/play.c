@@ -1,5 +1,6 @@
 #include "play.h"
 #include "music.h"
+#include "platform.h"
 #include <SDL3/SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -10,6 +11,7 @@ struct Play {
     Visual *visual;
     Music *music;
     bool replay;
+    unsigned retry, difficulty;
     unsigned exit_step, active_steps;
 };
 
@@ -18,7 +20,7 @@ static bool begin(Play *p)
     visual_close(p->visual);
     p->visual = NULL;
     stage_close(p->stage);
-    p->stage = stage_open(p->rom, ROM_SIZE, 0);
+    p->stage = stage_start(p->rom, ROM_SIZE, p->retry, p->difficulty);
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
@@ -26,7 +28,7 @@ static bool begin(Play *p)
     return p->visual || SDL_SetError("Temple image preparation failed");
 }
 
-Play *play_open(const char *path, bool replay, bool muted)
+Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty)
 {
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
     if (!io) return NULL;
@@ -35,6 +37,10 @@ Play *play_open(const char *path, bool replay, bool muted)
     bool ok = p && p->rom && SDL_GetIOSize(io) == ROM_SIZE && SDL_ReadIO(io, p->rom, ROM_SIZE) == ROM_SIZE;
     SDL_CloseIO(io);
     if (!ok) SDL_SetError("Expected a clean 16 MiB MKMSZ USA Rev. 0 big-endian .z64 file");
+    if (p) {
+        p->retry = retry;
+        p->difficulty = difficulty;
+    }
     if (!ok || !begin(p)) {
         play_close(p);
         return NULL;
@@ -64,11 +70,11 @@ void play_close(Play *p)
  * differ from the Aurora II private route constants for LP, HK and LK. */
 uint16_t play_buttons(unsigned keys)
 {
-    return ((keys & LEFTWARD) ? 0x8000 : 0) | ((keys & RIGHTWARD) ? 0x2000 : 0) |
-           ((keys & UPWARD) ? 0x1000 : 0) | ((keys & DOWNWARD) ? 0x4000 : 0) | ((keys & RUN_BUTTON) ? 4 : 0) |
-           ((keys & TURN_BUTTON) ? 1 : 0) | ((keys & BLOCK_BUTTON) ? 8 : 0) | ((keys & USE_BUTTON) ? 2 : 0) |
-           ((keys & HIGH_PUNCH) ? 16 : 0) | ((keys & LOW_PUNCH) ? 128 : 0) | ((keys & HIGH_KICK) ? 32 : 0) |
-           ((keys & LOW_KICK) ? 64 : 0);
+    return ((keys & INVENTORY_BUTTON) ? 0x100 : 0) | ((keys & LEFTWARD) ? 0x8000 : 0) |
+           ((keys & RIGHTWARD) ? 0x2000 : 0) | ((keys & UPWARD) ? 0x1000 : 0) |
+           ((keys & DOWNWARD) ? 0x4000 : 0) | ((keys & RUN_BUTTON) ? 4 : 0) | ((keys & TURN_BUTTON) ? 1 : 0) |
+           ((keys & BLOCK_BUTTON) ? 8 : 0) | ((keys & USE_BUTTON) ? 2 : 0) | ((keys & HIGH_PUNCH) ? 16 : 0) |
+           ((keys & LOW_PUNCH) ? 128 : 0) | ((keys & HIGH_KICK) ? 32 : 0) | ((keys & LOW_KICK) ? 64 : 0);
 }
 
 /* Same ordered scalar stream as tests/temple_run.py, independent of layout. */
@@ -97,7 +103,7 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
         unsigned held = p->replay ? 0 : latch_inputs(clock, &pressed);
         uint16_t buttons = p->replay ? stage_pad((unsigned)clock->tick) : play_buttons(held | pressed);
         ++clock->tick;
-        if (pressed & RESTART_BUTTON) {
+        if ((pressed & RESTART_BUTTON) || (p->exit_step && (pressed & LOW_PUNCH))) {
             if (!begin(p)) return false;
             clock->digest = 2166136261u;
         }
@@ -125,9 +131,63 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
     return true;
 }
 
+/* Exercise both live binding paths against the entire held-input stream.
+ * The virtual events don't require a window or a physical device. */
+static bool check_bindings(bool controller)
+{
+    static const struct {
+        uint16_t mask;
+        SDL_Scancode key;
+        SDL_GamepadButton button;
+    } pairs[] = {{0x8000, SDL_SCANCODE_LEFT, SDL_GAMEPAD_BUTTON_DPAD_LEFT},
+                 {0x2000, SDL_SCANCODE_RIGHT, SDL_GAMEPAD_BUTTON_DPAD_RIGHT},
+                 {0x1000, SDL_SCANCODE_UP, SDL_GAMEPAD_BUTTON_DPAD_UP},
+                 {0x4000, SDL_SCANCODE_DOWN, SDL_GAMEPAD_BUTTON_DPAD_DOWN},
+                 {16, SDL_SCANCODE_A, SDL_GAMEPAD_BUTTON_WEST},
+                 {128, SDL_SCANCODE_Z, SDL_GAMEPAD_BUTTON_SOUTH},
+                 {32, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH},
+                 {64, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST},
+                 {1, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
+                 {2, SDL_SCANCODE_D, SDL_GAMEPAD_BUTTON_LEFT_STICK},
+                 {4, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
+                 {8, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
+                 {256, SDL_SCANCODE_I, SDL_GAMEPAD_BUTTON_BACK}};
+    Devices device = {0};
+    device.player = true;
+    Simulation sim;
+    sim_init(&sim);
+    uint16_t previous = 0;
+    for (unsigned i = 0; i < TAPE_LENGTH + 2; i++) {
+        uint16_t pad = i == TAPE_LENGTH ? 0x100 : stage_pad(i);
+        for (unsigned j = 0; j < SDL_arraysize(pairs); j++) {
+            if (!((pad ^ previous) & pairs[j].mask)) continue;
+            SDL_Event e = {0};
+            bool down = (pad & pairs[j].mask) != 0;
+            if (controller) {
+                e.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
+                e.gbutton.down = down;
+                e.gbutton.button = (uint8_t)pairs[j].button;
+            } else {
+                e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+                e.key.down = down;
+                e.key.scancode = pairs[j].key;
+            }
+            e.common.timestamp = (i * SECOND_NS + TICK_HZ - 1) / TICK_HZ;
+            if (!route_input(&device, &e, &sim)) return false;
+        }
+        unsigned pressed;
+        unsigned held = latch_inputs(&sim, &pressed);
+        if (play_buttons(held | pressed) != pad || sim.late) return false;
+        previous = pad;
+        ++sim.tick;
+    }
+    return true;
+}
+
 bool play_verify(const char *path)
 {
-    Play *p = play_open(path, true, true);
+    if (!check_bindings(false) || !check_bindings(true)) return SDL_SetError("Temple input mapping mismatch");
+    Play *p = play_open(path, true, true, 0, 2);
     if (!p) return false;
     p->music = music_open(p->rom, true);
     if (!p->music) {

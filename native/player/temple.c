@@ -74,10 +74,23 @@ typedef struct Temple {
     u32 leaves[TREE_WORDS];
     u16 ids[8192];
     Origin tiles[TILES];
+    Backdrop backdrop[LAYER_PIECES];
+    struct { byte pixels[16 * 24]; int pitch, h; } pickup[PICKUP_COUNT];
     u32 atlas[ATLAS_SIDE*ATLAS_SIDE];
     TempleQuad quads[QUAD_LIMIT];
     TempleView view;
 } Temple;
+
+/* Alternate texture IDs preceding the descriptor in file 60 select
+ * already-installed indexed frames in file 64. The actor still owns
+ * the palette. Preserve the source pitch when the visible width varies. */
+const byte *temple_pickup(const Temple *t, unsigned id, int width, int height)
+{
+    unsigned i = id - PICKUP_FIRST;
+    if (i >= PICKUP_COUNT || t->pickup[i].pitch != ((width+3)&~3) ||
+        t->pickup[i].h != height) return NULL;
+    return t->pickup[i].pixels;
+}
 
 static int half(const byte *p) { return (int16_t)be16(p); }
 static int word(const byte *p) { return (int32_t)be32(p); }
@@ -159,7 +172,9 @@ static bool build_mesh(Temple *t, const byte *s, size_t length)
 /* File 64 stores indexed images and palettes separately. A tile from 62
  * can address a subrect of an image. Deduplicate full (image,palette)
  * pairs so the recovered absolute UVs still address the same texels. */
-static bool build_atlas(Temple *t, const byte *bank, const byte *tiles)
+const Backdrop *temple_layers(const Temple *t) { return t->backdrop; }
+
+static bool build_atlas(Temple *t, const byte *bank, const byte *tiles, const byte *layers)
 {
     Texture textures[1024] = {0};
     const byte *palettes[512] = {0};
@@ -171,6 +186,13 @@ static bool build_atlas(Temple *t, const byte *bank, const byte *tiles)
         if (slot >= COUNT(textures)) return false;
         p += 12;
         textures[slot] = (Texture){p,w,h,packed != 0};
+        unsigned i = slot - PICKUP_FIRST;
+        if (i < PICKUP_COUNT) {
+            if (packed || w > 16 || h > 24) return false;
+            memcpy(t->pickup[i].pixels,p,w*h);
+            t->pickup[i].pitch = w;
+            t->pickup[i].h = h;
+        }
         p += (((w*h) >> packed) + 3) & ~3;
     }
     for (int j = 0; j < word(bank+4); ++j) {
@@ -212,7 +234,35 @@ static bool build_atlas(Temple *t, const byte *bank, const byte *tiles)
         x += tex.w;
         if (row < tex.h) row = tex.h;
     }
-    return true;
+    /* File 66 contains 17 scrolling layers. The host keeps the images
+     * immutable. Their live scrolling offsets come from the running scene. */
+    y += row;
+    int count = 0;
+    for (int layer = 0; layer < LAYER_COUNT; ++layer) {
+        const byte *piece = layers + be32(layers+4*layer) + 16;
+        for (; !piece[3]; piece += 24) {
+            unsigned slot = be16(piece+22), palette = be16(piece+20);
+            if (slot >= COUNT(textures) || palette >= COUNT(palettes) || count == LAYER_PIECES)
+                return false;
+            Texture tex = textures[slot];
+            const byte *pal = palettes[palette];
+            if (!tex.pixels || !pal || tex.w != 32 || tex.h != 32 || tex.packed ||
+                y + 32 > ATLAS_SIDE) return false;
+            int u = count*32;
+            unsigned flags = be32(piece+16);
+            u32 alpha = flags ? image[0x9f704+0xc00+2] : 255;
+            u32 tint = piece[0] | piece[1]<<8 | piece[2]<<16 | (alpha<<24);
+            t->backdrop[count++] = (Backdrop){layer,word(piece+4)-half(piece+12),
+                word(piece+8)-half(piece+14),u,y,32,32,tint};
+            for (int n = 0; n < 1024; n++) {
+                unsigned index = tex.pixels[n];
+                if (index >= be16(pal)) return false;
+                u32 rgba = color(be16(pal+4+index*2)) | 0xff000000u;
+                t->atlas[(y+n/32)*ATLAS_SIDE+u+n%32] = !index && flags ? 0 : rgba;
+            }
+        }
+    }
+    return count == LAYER_PIECES;
 }
 
 static bool load_blocks(FighterMedia *m, const byte *geo)
@@ -260,7 +310,7 @@ bool temple_load(FighterMedia *m, const byte *rom)
         if (be32(rom+start) != files[i].bytes) { ok = false; break; }
         decode_package_codes(start, files[i].end-start, work);
         if (i == 0) ok = build_mesh(t, work, files[i].bytes);
-        if (i == 1) ok = build_atlas(t, work, rom+0x53f220);
+        if (i == 1) ok = build_atlas(t, work, rom+0x53f220, rom+0x56dd20);
         if (i == 2) ok = load_blocks(m, work);
     }
     free(work);
@@ -293,7 +343,7 @@ static int back_to_front(const void *first, const void *second)
     return b->depth - a->depth;
 }
 
-static bool project_face(Temple *t, const Projected *points, RawFace *face, Color *light)
+static bool project_face(Temple *t, const Projected *points, RawFace *face, Color *light, bool smooth, float dx, float dy)
 {
     RawCorner *v = face->corners;
     Origin origin = t->tiles[v[0].value - 0x800];
@@ -305,11 +355,12 @@ static bool project_face(Temple *t, const Projected *points, RawFace *face, Colo
         outside &= (p->sx < -256) | (p->sx > 256) << 1 | (p->sy < -144) << 2 | (p->sy > 144) << 3;
         q.depth += p->z;
         u32 tint = light[a][0] | light[a][1] << 8 | light[a][2] << 16 | 0xff000000u;
-        q.p[a] = (TemplePoint){p->sx,p->sy,origin.x+v[a].y/32,origin.y+v[a].z/32,tint};
+        float x = smooth ? (p->x-dx)*256.f/p->z : p->sx;
+        float y = smooth ? (p->y-dy)*256.f/p->z : p->sy;
+        q.p[a] = (TemplePoint){x,y,origin.x+v[a].y/32,origin.y+v[a].z/32,tint};
     }
     TemplePoint *p = q.p;
-    int64_t area = (int64_t)(p[1].x-p[0].x)*(p[2].y-p[0].y) -
-                   (int64_t)(p[1].y-p[0].y)*(p[2].x-p[0].x);
+    float area = (p[1].x-p[0].x)*(p[2].y-p[0].y) - (p[1].y-p[0].y)*(p[2].x-p[0].x);
     if (outside || area <= 0) return true;
     if (t->view.count == QUAD_LIMIT) return false;
     q.order = (int)t->view.count;
@@ -317,8 +368,9 @@ static bool project_face(Temple *t, const Projected *points, RawFace *face, Colo
     return true;
 }
 
-const TempleView *temple_camera(Temple *t, int camera, int y, int z, const ScenePose *pose)
+const TempleView *temple_camera(Temple *t, float cx, float cy, int z, const ScenePose *pose)
 {
+    int camera = (int)cx, y = (int)cy;
     t->view = (TempleView){t->atlas,t->quads,0,camera};
     u32 leaf = select_leaf(t, camera, y);
     for (unsigned i = 0; i < (leaf >> 24); ++i) {
@@ -342,7 +394,8 @@ const TempleView *temple_camera(Temple *t, int camera, int y, int z, const Scene
         translation = (Translation){field_8011151C,field_80111520,field_80111524};
         Projected *points = scene_project_vertices(o->mesh, o->vertices);
         for (int j = 0; j < o->faces; ++j)
-            if (!project_face(t, points, &t->faces[o->first+j], t->light[o->colors+j])) return NULL;
+            if (!project_face(t, points, &t->faces[o->first+j],
+                              t->light[o->colors+j], pose != NULL, cx-camera, cy-y)) return NULL;
     }
     qsort(t->quads, t->view.count, sizeof(TempleQuad), back_to_front);
     return t->view.count ? &t->view : NULL;

@@ -10,7 +10,10 @@ typedef struct {
 typedef struct {
     unsigned step, retraces;
     int selector, lock, gates, finish, lives, stage;
-    int xp, tier;
+    int xp, tier, mana;
+    bool inventory;
+    int item_slot, power_index, power_page;
+    char items[10][24], description[12][40];
     unsigned projected, entries;
     FighterState player, enemies[MAX_ENEMIES];
     int enemy_count, columns[4];
@@ -18,6 +21,7 @@ typedef struct {
 
 /* The caller retains the read-only image for the lifetime of the stage. */
 Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry);
+Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned difficulty);
 void stage_close(Stage *s);
 const char *stage_error(const Stage *s);
 const StageState *stage_state(const Stage *s);

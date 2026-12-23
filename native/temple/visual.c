@@ -14,6 +14,7 @@ typedef struct {
 } Item;
 typedef struct {
     ScenePose objects[SCENE_OBJECTS];
+    int layer_x[LAYER_COUNT], layer_y[LAYER_COUNT];
     Item list[SPRITE_LIMIT];
     int x, y, z;
     unsigned count;
@@ -113,13 +114,21 @@ static bool decode(Stage *s, Visual *v, Slot *slot, SpriteView *sprite)
     if (!pix || w <= 0 || h <= 0 || w > MAX_SIDE || h > MAX_SIDE) return false;
     if (slot->image == pix && slot->palette == pal && slot->w == w && slot->h == h) return true;
     slot->image = 0;
-    const uint8_t *data = span(s, pix, 12);
+    /* Low keys name fixed textures. Guest image pointers are in KSEG0. */
+    const uint8_t *fixed = temple_pickup(v->media[0].temple, pix, w, h);
+    if (!fixed && pix < 0x80000000u) return false;
+    const uint8_t *data = fixed ? NULL : span(s, pix, 12);
     uint32_t colors[256];
     for (int i = 0; i < 256; i++) {
         Word c = pal ? half_at(s, pal + i * 2) : 0;
         colors[i] = i ? (pal ? color((uint16_t)c) : 0x00c1bc92u) | 0xff000000u : 0;
     }
-    if (big32(data) == 0x05000000) {
+    if (fixed) {
+        int pitch = (w + 3) & ~3;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                slot->pixels[y * w + x] = colors[fixed[y * pitch + x]];
+    } else if (big32(data) == 0x05000000) {
         int i = 0;
         const int ids[] = {0x87, 0x89, 0x8a};
         for (; i < 3; i++) {
@@ -200,6 +209,7 @@ static void capture_actor(Stage *s, Visual *v, Word a)
             if (index < 0x240) p->palette = word_at(s, 0x800b7a50 + 8 * index);
         }
         p->shadow = p->image && word_at(s, p->image) == 0x05000000 && p->h >= 60;
+        if (base && p->image == base && base == s->file_address[0x60]) p->image = half_at(s, a + 0x68);
         Slot *slot = &v->slots[b->count];
         if (!decode(s, v, slot, p)) {
             ++v->out.misses;
@@ -222,6 +232,13 @@ bool visual_sample(Visual *v, Stage *s)
     b->x = (Signed)word_at(s, 0x80111e44) >> 8;
     b->y = (Signed)word_at(s, 0x80111e48) >> 8;
     b->z = (Signed)word_at(s, 0x80111e4c) >> 8;
+    Word table = word_at(s, 0x80111ea8);
+    if (table)
+        for (int i = 0; i < LAYER_COUNT; i++) {
+            Word layer = table + word_at(s, table + 4 * i);
+            b->layer_x[i] = (Signed)word_at(s, layer);
+            b->layer_y[i] = (Signed)word_at(s, layer + 4);
+        }
     for (int i = 0; i < SCENE_OBJECTS; i++) {
         ScenePose *p = &b->objects[i];
         Word obj = objects + i * 72;
@@ -264,7 +281,13 @@ const StageView *visual_present(Visual *v, double alpha)
             p->z = (int)lerp(u->z, p->z, k);
         }
     }
-    out->scene = temple_camera(v->media[0].temple, (int)x, (int)y, (int)z, v->poses);
+    out->scene = temple_camera(v->media[0].temple, x, y, (int)z, v->poses);
+    for (int i = 0; i < LAYER_PIECES; i++) {
+        Backdrop p = temple_layers(v->media[0].temple)[i];
+        p.x -= b->layer_x[p.layer] + 160;
+        p.y -= b->layer_y[p.layer] + 120;
+        out->layers[i] = p;
+    }
     for (unsigned i = 0; i < b->count; i++) {
         Item q = b->list[i];
         for (unsigned j = 0; j < a->count; j++) {

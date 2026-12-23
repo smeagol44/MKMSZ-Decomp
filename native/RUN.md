@@ -1,10 +1,9 @@
-# Absolute Zero · Aurora III
+# Absolute Zero · Aurora IV
 
-## Play Temple practice
+## Play Temple
 
 Extract the whole archive into a writable, executable folder. Leave the
-SDL library next to the program. Use a Vulkan driver on Linux and D3D12
-or Vulkan on Windows. Windows also needs the x64 Visual C++ runtime.
+SDL library next to the program. Use a Vulkan driver on Linux or Windows. Windows also needs the x64 Visual C++ runtime.
 
 Supply your own clean, big-endian **USA Rev. 0** cartridge image (16 MiB).
 The program checks every byte against the revision digest before decoding
@@ -21,18 +20,13 @@ and opens the file read-only. No ROM, textures or game media are included.
   missing, Night Signal opens. Drop your image into that window to switch
   to Temple. With command-line options always pass the image explicitly.
 
-**A live ROM launch starts a sparring match.** Face the staff fighter,
-hold guard through the opening attack, then release it and step in for a
-kick. Land hits to interrupt the opponent. Watch the health bars, hit or
-block feedback, and round score. At zero health the loser falls. After
-52 ticks both fighters return at full health. Use F1 to hide diagnostics
-without hiding the score. Add `--solo` for Aurora II's empty practice lane.
 
-This is one stretch of Temple. Approach, attacks and damage use recovered
-code. Sparring decisions, contact geometry, recoil, knockouts, camera and
-round rules include host adaptations. No story progression, full enemy
-AI, audio, specials, throws, pickups, menus or saves. XP here lasts only
-for this session and unlocks no moves.
+A live ROM launch starts at the Temple entrance. For a clean view, press
+F1 or pass `--no-overlay`. Sound starts automatically. Use `--mute` for
+silent play. Windows now tries Vulkan first unless a driver was selected.
+If necessary launch with `--gpu vulkan` to prevent Direct3D 12 fallback.
+The reported Windows duel crash on D3D12 is still under investigation.
+`--gpu d3d12` is for deliberate comparison on Windows.
 
 | Temple action | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
@@ -43,9 +37,44 @@ for this session and unlocks no moves.
 | Guard | Space | RB |
 | High / low punch | A / Z | X / A |
 | High / low kick | S / X | Y / B |
+| Interact / use selected item | D | Click left stick |
+| Inventory | I | Back / View |
 | Show or hide diagnostics | F1 | Start |
 | Cycle cap, interpolation, fullscreen | F2, F3, F11 | Use keyboard |
-| Quit | Escape | Back / View |
+| Restart from launch point | R | Low punch on the end screen |
+| Quit | Escape | System close |
+
+### First playthrough
+
+1. Wait through the opening encounter (about eight seconds). Go right.
+   Guard, turn to face anyone behind you and jump past the falling columns.
+   Jump to the overhead bar, then leave it to the right and drop to the
+   lower floor. This descent is intentional.
+2. Go left through the lower gates. Fight to earn XP. Once you unlock
+   Ice Blast, tap down, forward, low punch in sequence. Forward depends
+   on facing. Watch the blue meter. Open inventory while standing still,
+   move up or down, use D or left stick click for herbs. After unlocking
+   a power, use Run to switch pages and left/right to browse powers.
+   Close with Inventory.
+3. Wait for the gate and Scorpion's entrance. Win the fight. After the
+   finish window, go to the far left, face left and use Interact at the
+   map. Watch the shaft open.
+4. Return right to the rope (near X −3456). Climb up for about 23 seconds
+   and jump right at the top. The game stops at the change to Wind.
+   Death uses the current retry point. Low punch restarts after game over
+   or stage completion. There is no save, continue menu or next stage.
+
+For a shorter session add `--checkpoint N`. Use 0 for the opening, 1 for
+the upper level, 2 for the lower level, 3 for Scorpion, 4 after the fight
+or 5 for the shaft. Direct starts use fresh stats and inventory. Use
+`--difficulty N` (0 through 4, default 2) in live Temple. Try 0 if you
+want easier fights. The fixed input replay uses the original starting state.
+
+### Earlier practice modes
+
+Add `--duel` for the Aurora III sparring opponent or `--solo` for the
+Aurora II movement room. Back exits practice. These modes retain their
+own limited behavior and do not run the stage or its audio.
 
 Try a jump past the opponent, turn, and attack as you land. Compare a
 guarded kick with an unguarded one. Try losing a round, then win one.
@@ -65,20 +94,25 @@ On Deck check both modes, scaling, suspend and resume.
 Use your own path and substitute `.\aurora.exe` in PowerShell.
 
 ```sh
+./aurora --rom "/path/to/MKMSZ.z64" --temple --verify
+./aurora --rom "/path/to/MKMSZ.z64" --temple --replay --fps 120
 ./aurora --rom "/path/to/MKMSZ.z64" --duel --verify
 ./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 60
 ./aurora --rom "/path/to/MKMSZ.z64" --duel --replay --fps 144 --no-overlay
 ./aurora --rom "/path/to/MKMSZ.z64" --solo --verify
 ```
 
-Verification runs headless through scripted keyboard and pad events.
-Each window replay lasts 31 seconds. Let it close on its own. For
+Verification runs headless. The Temple check also exercises keyboard
+and pad mappings and renders audio offline. The window replay feeds the
+reference inputs to the engine for about 149 seconds. Practice replays
+last 31 seconds. Let them close on their own. For
 backwards compatibility `--verify` and `--replay` without a mode select
 solo when a ROM is supplied. The simulation receipts should agree at
 different presentation rates. GPU output and scene call counts can vary.
 
 | Mode | Ticks | Digest | Expected outcome |
 |---|---:|---|---|
+| Temple | 4,461 | `b1087c80` | Exit at step 4,381, zero sprite decode misses |
 | Duel | 930 | `6d82f43a` | Round 3, score 1–1, hits 5/12, guards 1/1, 446 decodes, 1,200 handoffs |
 | Solo | 930 | `f33831c0` | 72 strike checks, 10 wall contacts, 289 decodes |
 

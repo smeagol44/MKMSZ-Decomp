@@ -40,12 +40,14 @@ static Word transfer(Stage *s, Word id, Word destination)
  * stock arena, palette management or per-actor texture slot lifetime. */
 static void install(Stage *s)
 {
-    const Word hooks[] = {FRAME,   0x142cc, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x322c,  0x707b4,
-                          0x8e910, 0x1b928, 0x1ca68, 0x1d1bc, 0x1b57c, 0xa48,   0x1d7f0, 0x1b53c,
-                          0x1d6ec, 0x1dc00, 0x1a8e0, 0x1aae8, 0x64930, 0x7077c, 0x70784, 0x707c4,
-                          0x707dc, 0x8d4,   0x8dc,   0x19c8,  0x19f0,  0x24f74, 0x1eae4, 0x1ebb8,
-                          0x1ec20, 0x1ca88, 0x1d520, 0x1d474, 0x1d3f0, 0x19c24, 0x19114, 0x1a60c,
-                          0xe000,  0x8ea30, 0x8e980, 0x2dc8,  0x2da8,  0x615d8};
+    /* Gate off pad_cancel_pulses and pad_probe_accessory at menu entry.
+     * No SI traffic or Controller Pak in the native path. */
+    const Word hooks[] = {FRAME,   0x142cc, SPIN,    0x28610, 0x65d64, 0x65ce0, 0x322c,  0x707b4, 0x8e910,
+                          0x1b928, 0x1ca68, 0x1d1bc, 0x1b57c, 0xa48,   0x1d7f0, 0x1b53c, 0x1d6ec, 0x1dc00,
+                          0x1a8e0, 0x1aae8, 0x64930, 0x7077c, 0x70784, 0x707c4, 0x707dc, 0x8d4,   0x8dc,
+                          0x19c8,  0x19f0,  0x24f74, 0x1eae4, 0x1ebb8, 0x1ec20, 0x1ca88, 0x1d520, 0x1d474,
+                          0x1d3f0, 0x19c24, 0x19114, 0x1a60c, 0xe000,  0x8ea30, 0x8e980, 0x2dc8,  0x2da8,
+                          0x615d8, 0x1f0c,  0x3c5cc, 0x728b0};
     for (unsigned i = 0; i < COUNT(hooks); ++i)
         s->hooks[hooks[i] / 4] = 1;
     memset(s->hooks + 0x649f8 / 4, 1, (0x65388 - 0x649f8) / 4);
@@ -63,6 +65,14 @@ bool service(Stage *s, Word pc)
         return true;
     }
     switch (pc) {
+    case 0x800728b0:
+        /* Observe the arguments to draw_inventory_panel. The selection,
+         * item dispatch and consumption still belong to the menu job. */
+        s->state.inventory = true;
+        s->state.item_slot = (Signed)r[4];
+        s->state.power_index = (Signed)r[5];
+        s->state.power_page = (Signed)r[6];
+        return false;
     case 0x80012f70:
     case 0x800142cc:
         s->armed = true;
@@ -113,6 +123,39 @@ static FighterState fighter(Stage *s, Word c, Word a)
                           (int16_t)half_at(s, c + 0x654),    (int)half_at(s, c + 0x6aa)};
 }
 
+/* Bounded copies of item names and the current description. Keep addresses,
+ * strings, and the user's image local. A list entry of 1 requests extra space. */
+static void caption(Stage *s, Word source, char *dst, unsigned limit)
+{
+    for (unsigned i = 0; i < limit; i++) {
+        Word ch = byte_at(s, source + i);
+        if (ch < 32 || ch > 126 || i + 1 == limit) {
+            dst[i] = 0;
+            return;
+        }
+        dst[i] = (char)ch;
+    }
+}
+
+static void inventory(Stage *s, StageState *v)
+{
+    Word list = 0;
+    memset(v->items, 0, sizeof(v->items));
+    memset(v->description, 0, sizeof(v->description));
+    for (int i = 0; i < 10; i++) {
+        Word item = word_at(s, 0x800a600c + 4 * i);
+        if (item > 46) continue;
+        caption(s, word_at(s, 0x800a633c + 4 * item), v->items[i], sizeof(v->items[i]));
+        if (i == v->item_slot) list = word_at(s, 0x800a6a74 + 4 * item);
+    }
+    if (v->power_page && (unsigned)v->power_index < 9) list = word_at(s, 0x800a6ca0 + 4 * v->power_index);
+    for (unsigned i = 0; list && i < 12; i++) {
+        Word line = word_at(s, list + 4 * i);
+        if (!line) break;
+        if (line != 1) caption(s, line, v->description[i], sizeof(v->description[i]));
+    }
+}
+
 static void sample(Stage *s)
 {
     StageState *snp = &s->state;
@@ -126,6 +169,8 @@ static void sample(Stage *s)
     Word c = word_at(s, 0x802c1ac0), a = word_at(s, 0x802e73dc);
     snp->player = (FighterState){0};
     if (c && a) snp->player = fighter(s, c, a);
+    snp->mana = c ? (int)half_at(s, c + 0x656) : 0;
+    if (snp->inventory) inventory(s, snp);
     Word objects = word_at(s, 0x80111ff8);
     for (int i = 0; i < 4; i++)
         snp->columns[i] = c && a ? (Signed)word_at(s, objects + (0x137 + i) * 0x48 + 0x30) : 0;
@@ -140,7 +185,7 @@ static void sample(Stage *s)
     }
 }
 
-static void start(Stage *s, unsigned retry)
+static void start(Stage *s, unsigned retry, unsigned difficulty)
 {
     if (setjmp(s->trap)) return;
     s->budget = 60000000;
@@ -162,8 +207,8 @@ static void start(Stage *s, unsigned retry)
     put16(s, 0x802ece2a, 4);
     put16(s, 0x802c1a04, 1);
     put16(s, 0x8009aff6, 0);
-    put16(s, 0x800a5fa8, 2);
-    put16(s, 0x802e7dc8, 2);
+    put16(s, 0x800a5fa8, difficulty);
+    put16(s, 0x802e7dc8, difficulty);
     put32(s, 0x802e72c8, 0);
     put32(s, 0x8009a910, 0);
     put32(s, 0x8010bcfc, 2);
@@ -173,7 +218,12 @@ static void start(Stage *s, unsigned retry)
 
 Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry)
 {
-    if (retry > 5 || !media_authentic(rom, size)) return NULL;
+    return stage_start(rom, size, retry, 2);
+}
+
+Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned difficulty)
+{
+    if (retry > 5 || difficulty > 4 || !media_authentic(rom, size)) return NULL;
     Stage *s = calloc(1, sizeof(*s));
     if (!s) return NULL;
     s->rom = rom;
@@ -182,7 +232,7 @@ Stage *stage_open(const uint8_t *rom, size_t size, unsigned retry)
         free(s);
         return NULL;
     }
-    start(s, retry);
+    start(s, retry, difficulty);
     return s;
 }
 
@@ -216,6 +266,7 @@ bool stage_step(Stage *s, uint16_t p)
     s->budget = 60000000;
     s->pad = (p & 0xff09) | ((p & 4) >> 1) | ((p & 2) << 1) | ((p & 0xe0) >> 1) | ((p & 16) << 3);
     s->armed = false;
+    s->state.inventory = false;
     put32(s, 0x802c1bb8, 0x800c2950);
     put32(s, 0x802e8234, 0);
     put32(s, 0x802c16c0, UINT32_MAX);

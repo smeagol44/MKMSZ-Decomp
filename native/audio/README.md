@@ -1,8 +1,9 @@
 # WESS audio foundations
 
 Operation Delta XIII adds a standalone C11 library for the game's audio and a
-private demonstration tool. It is not linked into the `aurora` application
-and is not installed with it. No cartridge data is compiled in. The
+private demonstration tool. Aurora IV links the library into `aurora` for
+Temple. The standalone tool remains private. No cartridge data is compiled in.
+The [runtime](../app/music.c) buffers the game's sound messages. The
 [campaign report](../../docs/campaigns/delta/delta13.md) has the evidence and
 the integration plan for Aurora IV.
 

@@ -14,6 +14,7 @@ typedef struct {
 typedef struct {
     const TempleView *scene;
     const StageState *state;
+    Backdrop layers[LAYER_PIECES];
     SpriteView actors[SPRITE_LIMIT];
     unsigned count, decoded, misses;
     bool cut;

@@ -23,3 +23,7 @@ Installed Linux window replays (offscreen Vulkan) submit 119.32 FPS at cap 120 t
 ## Native C checkpoint
 
 Twenty-three audited definitions include damage, bounds, animation, random, power tier and three Temple overlay functions. The sound-enabled route recorded 279,035 direct calls across 22 entries (random_step also called internally). The same scalar trace agrees both before and after substitution. ASan and UBSan passed the integrated route with leak detection off (ptrace limitation). A separate installed SDL dummy-audio + Vulkan window replay delivered all messages at cap 144. The credits/title path stays outside the build. A loss transitions to stage −1, distinct from Wind. Next finish the backdrop, owner controls and final verification, then deliver packages and tracker evidence.
+
+## Integrated play checkpoint
+
+Inventory, power panel, difficulty 0–4, retry starts, the crossing backdrop and fixed pickup texture slots 605–614 are in. See native/RUN.md. Repeated the 4,461 + 2,100 comparisons, 13 CTests, offline sound, 17 alternate paths and three inventory/power branches. Clang ASan/UBSan passed (leak detection off). All three stock images compare equal. Next verify packaged binaries and publish the final report, instructions, tracker and device checklist. Keep review on PR #183.
