@@ -49,6 +49,8 @@ from the matching sources. Prefer extending the lifter to hand bridges.
 For stage, runtime or lifter changes run `lift_compare` with
 `AURORA_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
 measurement](tracker/README.md#temple-execution) when its inputs change.
+When the build says that a layout describes another version of its source,
+run [`derive.py`](native/lift/README.md#where-the-rows-come-from) again.
 Keep the media-free CTests and Night Signal window run in CI. Keep images, game
 captures and private runs local. Distinguish projected function entries
 from independent readiness, matching and physical device checks.

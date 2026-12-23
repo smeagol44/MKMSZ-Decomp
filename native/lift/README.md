@@ -116,7 +116,7 @@ what, so that native code can keep the same words in the same places:
 | `source` | fingerprint of the lowered code without its names |
 | `frame` | the original's frame size, which the native frame then has too |
 | `slots` | the original's offset of each native stack local. `-`: the original keeps it in registers, so native code keeps it [outside the frame](../temple/machine.h) |
-| `saves` | register@offset: what the original saves on entry |
+| `saves` | register@offset: what the original saves on entry. `?` marks a save that only some paths make |
 | `calls` | point=address: where each call returns to |
 | `rules` | point, target, value: at this point of the native code, set this register or stack word |
 | `loose` | stack words that native code does not keep |
@@ -127,7 +127,7 @@ an address and another value, `s4` the start of a statement, `p0` a parameter,
 `e` the entry, and `b3/x0` the first write in the helper inlined at the fourth
 call. A value names points, locals (`y0`), registers as they are now (`$17`),
 frame addresses (`sp+24`), constants (`#1F`) or an operation on them
-(`add($17,#8)`). `x6?y3=5 $18 #1` applies only if local 3 holds 5.
+(`add($17,#8)`). `x6?y3=5 $18 #1` applies only if local 3 holds 5, `b4?y3 $18 y3` only once local 3 has a value.
 
 Renaming anything in the source changes no fingerprint. A real change to the
 function, or to how the lifter lowers it, does. The build then names the
@@ -149,9 +149,11 @@ looks for rules under which every register and stack word agrees at every call
 in every log. The rows state relations that hold for all of them. They contain
 no recorded game values.
 
-That is evidence and not a proof. Three things limit what can go wrong:
+That is evidence and not a proof. Four things limit what can go wrong:
 
 - A function whose rules miss anything gets no row.
+- A rule prefers values that must exist where it applies. A value from a
+  branch that may be skipped is a last resort.
 - A place that no log reached carries the rule `? ?`. When play gets there
   inside a guest thread, the run prints the place and counts it, and strict
   comparison and `lockstep` fail.
@@ -171,10 +173,10 @@ C goes through it, because the original calls the same routine.
 ## What stays on the interpreter
 
 The report (`lift-report.tsv` in the build tree) gives every function's
-result. At present 41 of 2,374 are not lifted: 30 WESS functions with static
-locals, whose guest addresses the source does not give, four that return a
-structure, one variadic function, three controller probes that read words the
-table has no place for, and three that
+result. At present 14 of 2,374 are not lifted: two WESS functions with a
+static local the lifter can't place, four that return a structure, one
+variadic function, one that passes too few arguments, three controller probes
+that read words the table has no place for, and three that
 [lift_holds.tsv](../../config/lift_holds.tsv) names. Exact bytes do not settle
 an open runtime question, so a held function keeps its original instructions
 and their memory layout. It has no native body, so neither a dispatch nor

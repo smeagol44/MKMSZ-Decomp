@@ -54,8 +54,20 @@ and [Temple retries](../native/README.md#temple-private-regression) when
 replacing calls. Use strict lift verification on both. Look for register
 inputs hidden from C such as Wind's rope index, check half-word aliases
 and search projections before renaming. Keep Temple exit 4,381 and
-`b1087c80`. Next record the shared-sound route, complete the last stages
-and use the campaign profile to prioritize scene and process work.
+`b1087c80`. Next record the shared-sound route and complete the last stages.
+
+### Prometheus III · native execution
+
+[Prometheus III](campaigns/prometheus/prometheus3.md) left one mode, which is
+faithful. It interprets @CAMP@ instructions on the campaign. A function that can
+wait inside a process needs a row in [layouts.tsv](../native/lift/README.md#exact-layouts).
+**Renaming is safe.** A row depends on the function's address and on its lowered
+code without names. If a build says that a layout describes another version of
+its source, the function is interpreted until you run
+[`derive.py --stale`](../native/lift/README.md#where-the-rows-come-from) with
+the image. After that run `lockstep` on the campaign, `--temple` and a few
+`--seed` starts. **Never add a row by hand** and never replace an unset word with
+a recorded value.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice
@@ -71,8 +83,7 @@ first:** run `python3 tools/rename_identifiers.py --port PATH` on tools or C fro
 a branch that predates it, read the list, then add `--apply`. Library routines
 now have the library's names.
 
-**For Prometheus III.** The lifter takes 2,337 functions, one fewer than before.
-8004CEA4 passes one of four arguments to a function that is now in the same file,
+**One function lost its native form.** 8004CEA4 passes one of four arguments to a function that is now in the same file,
 so it [falls back to the interpreter](campaigns/sigma/sigma8.md#one-function-fewer-runs-natively).
 Do not force it without evidence for the other three.
 

@@ -12,15 +12,20 @@ from the image and stays outside the repository.
    beside the original's instructions (generate.c) and derive a first table.
 2. With that table, play the game in both forms at once (play.c).
 3. Derive the table again from generated state and play together.
-4. Build with the table and run each function on state from another seed.
+4. Where a function is unexplained or has places that no run reached, derive
+   it again with more seeds.
+5. Build with the table and run each function on state from another seed.
    What still differs is derived again with that seed and more runs. What
    differs after three rounds gets no row and stays interpreted wherever a
    guest thread could tell the difference.
 
---check does only the first half of step 4 and changes nothing.
+--check does only the first half of step 5 and changes nothing.
+
+held.tsv names functions whose rows passed here and then failed a later check.
+They get no row. Take one out only together with a change that explains it.
 
 infer.py finds the rules and ../README.md explains the table. All steps
-together take about half an hour on four cores."""
+together take about half an hour on four cores and up to 4 GB for each job."""
 import argparse
 import collections
 import concurrent.futures
@@ -40,7 +45,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "tools")]
 import infer  # noqa: E402
 from layout import layout as banks  # noqa: E402
 
-TABLE = ROOT / "native/lift/layouts.tsv"
+TABLE, HELD = ROOT / "native/lift/layouts.tsv", HERE / "held.tsv"
 COLUMNS = "scope start source frame slots saves calls rules loose".split()
 OVERLAYS = ["bridge", "earth", "fire", "fortress", "prison", "temple", "water", "wind"]
 BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(OVERLAYS)}}
@@ -140,7 +145,7 @@ class Derivation:
         with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
             list(pool.map(lambda c: run(c, **options), commands))
 
-    def generate(self, program, seed, runs, keep, only):
+    def generate(self, program, seeds, runs, keep, only):
         """Logs from generated state, and which functions each file holds."""
         listing, folder = program.parent / "functions.txt", self.work / "generated"
         folder.mkdir(exist_ok=True)
@@ -154,9 +159,11 @@ class Derivation:
         images = self.snapshots(None)
 
         def one(i):
-            run([program, listing, folder / f"{i}.log", runs, keep, 0, 1, *images],
-                env={**os.environ, "SEED": str(seed), "ONLY": str(folder / f"{i}.txt")}, stderr=subprocess.DEVNULL)
-            return folder / f"{i}.log"
+            logs = [folder / f"{i}-{seed}.log" for seed in seeds]
+            for seed, log in zip(seeds, logs):
+                run([program, listing, log, runs, keep, 0, 1, *images],
+                    env={**os.environ, "SEED": str(seed), "ONLY": str(folder / f"{i}.txt")}, stderr=subprocess.DEVNULL)
+            return logs
 
         return one, range(parts)
 
@@ -204,9 +211,10 @@ class Derivation:
         with concurrent.futures.ProcessPoolExecutor(self.jobs) as pool:
             with concurrent.futures.ThreadPoolExecutor(self.jobs) as threads:
                 def both(i):
-                    log = one(i)
-                    result = pool.submit(rows, log, self.work / "played", functions, self.banks).result()
-                    log.unlink()
+                    logs = one(i)
+                    result = pool.submit(rows, logs, self.work / "played", functions, self.banks).result()
+                    for log in logs:
+                        log.unlink()
                     return result
                 for found in threads.map(both, parts):
                     out.update(found)
@@ -221,7 +229,9 @@ class Derivation:
         return {i: (row, []) for i, row in found.items() if row}
 
     def write(self, functions, table):
-        kept = sorted(((row for row, problems in table.values() if row and not problems)), key=lambda r: (r[1], r[0]))
+        held = {tuple(line.split("\t")[:2]) for line in HELD.read_text(encoding="utf-8").splitlines()}
+        kept = sorted(((row for row, problems in table.values() if row and not problems and tuple(row[:2]) not in held)),
+                      key=lambda r: (r[1], r[0]))
         TABLE.write_text("\n".join("\t".join(r) for r in [COLUMNS, *kept]) + "\n", encoding="utf-8")
         without = [(functions[i], problems) for i, (_, problems) in sorted(table.items()) if problems]
         (self.work / "problems.txt").write_text("".join(
@@ -259,15 +269,18 @@ class Derivation:
         return wrong
 
 
-def rows(log, played, functions, images):
-    out = {}
-    for index, runs in infer.read_log(log):
+def rows(logs, played, functions, images):
+    out, all_runs = {}, collections.defaultdict(list)
+    for log in logs:
+        for index, runs in infer.read_log(log):
+            all_runs[index] += runs
+    for index, runs in all_runs.items():
         function = functions[index]
         more = played / f"{index}.npz"
         if more.exists():
             with np.load(more) as words:
                 pairs = [words[name] for name in words.files]
-            runs += [r for r in (infer.Run(-1, a, b) for a, b in zip(pairs[::2], pairs[1::2])) if infer.paired(function, r)]
+            runs += [r for r in (infer.Run(-1, a, b, False) for a, b in zip(pairs[::2], pairs[1::2])) if infer.paired(function, r)]
         data, base = images[function["scope"]]
         start, end = (int(function[k], 16) - base for k in ("start", "end"))
         row, problems, _ = infer.derive(function, struct.unpack_from(f">{(end - start) // 4}I", data, start), runs)
@@ -285,24 +298,32 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--check", type=int, metavar="SEED")
     parser.add_argument("--played", action="store_true", help="keep the first table and the plays that WORK already has")
-    parser.add_argument("--stale", action="store_true", help="derive only functions whose code has changed, or that have no row")
+    parser.add_argument("--stale", action="store_true", help="derive only functions whose code has changed, or whose row is missing or incomplete")
     options = parser.parse_args()
     d = Derivation(options)
     functions = d.trace("plain", False)
     kept = d.present(functions)
     if options.check:
         return bool(d.check(functions, options.check, 250, kept))
-    only = set(range(len(functions))) - (kept.keys() if options.stale else set())
-    kept = kept if options.stale else {}
+    if options.stale:
+        kept = {i: row for i, row in kept.items() if "? ?" not in row[0][COLUMNS.index("rules")]}
+    else:
+        kept = {}
+    only = set(range(len(functions))) - kept.keys()
     generate = d.program("generate", d.work / "plain")
     d.snapshots(d.program("play", d.work / "plain"))
     if not options.played:
         for old in (d.work / "played").glob("*.npz"):
             old.unlink()
-        d.write(functions, kept | d.derive(functions, d.generate(generate, options.seed, 2000, 40, only)))
+        d.write(functions, kept | d.derive(functions, d.generate(generate, [options.seed], 2000, 40, only)))
         d.trace("kept", True)
         d.play(d.program("play", d.work / "kept"), only)
-    table = kept | d.derive(functions, d.generate(generate, options.seed + 1, 3000, 60, only))
+    table = kept | d.derive(functions, d.generate(generate, [options.seed + 1], 3000, 60, only))
+    # More state for what is still unexplained or was never reached.
+    seeds = [options.seed + k for k in (1, 2, 3)]
+    only = {i for i in only if table[i][1] or table[i][0] and "? ?" in table[i][0][COLUMNS.index("rules")]}
+    if only:
+        table.update(d.derive(functions, d.generate(generate, seeds, 6000, 120, only)))
     d.write(functions, table)
     for turn in range(1, 4):
         wrong = d.check(functions, options.seed + 100 * turn, 250, {i for i, (row, problems) in table.items() if row and not problems})
@@ -311,7 +332,7 @@ def main():
         if turn == 3:
             table.update((k, (None, ["differs on new state"])) for k in wrong)
         else:
-            table.update(d.derive(functions, d.generate(generate, options.seed + 100 * turn, 6000, 240, wrong)))
+            table.update(d.derive(functions, d.generate(generate, [*seeds, options.seed + 100 * turn], 6000, 120, wrong)))
         d.write(functions, table)
 
 

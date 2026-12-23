@@ -1,5 +1,9 @@
 # Prometheus II — breaking free
 
+> [Prometheus III](prometheus3.md) replaced both modes. There is one mode now, it
+> is faithful, and no recorded value is left. This report stays as the record of
+> what was measured then.
+
 Aurora now runs the game's processes, its scheduler and nearly all of its
 recovered functions natively. There are two modes.
 

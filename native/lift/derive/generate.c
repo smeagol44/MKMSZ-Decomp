@@ -845,6 +845,59 @@ static void check(Stage *s, int number_of_run, unsigned *seen)
     }
 }
 
+/* Did both forms leave the same memory outside the stack? Generated objects
+ * can overlap in ways that the game's never do, and then the order in which
+ * a compiler reads and writes them shows. */
+static uint8_t left[0x800000], wrote[0x800000];
+static Word stored[1 << 20];
+static unsigned stores;
+
+static bool on_stack(Word a)
+{
+    return (a & 0x7fffff) - ((ENTRY_STACK & 0x7fffff) - 0x8000) < 0x10000;
+}
+
+static void remember_memory(Stage *s, size_t before)
+{
+    for (unsigned i = 0; i < stores; i++) wrote[stored[i]] = 0;
+    stores = 0;
+    for (size_t i = before; i < s->lift.journal_len; i++) {
+        const Word at = s->lift.journal[i].addr & 0x7fffff;
+        if (on_stack(at) || wrote[at] || stores == sizeof stored / sizeof *stored) continue;
+        wrote[at] = 1;
+        left[at] = *span(s, 0x80000000u + at, 1);
+        stored[stores++] = at;
+    }
+}
+
+/* Two addresses of locals, which each compiler places in its own way? */
+static bool both_locals(Stage *s, Word at)
+{
+    Word a = 0, b = 0;
+    for (Word k = at & ~3u; k < (at & ~3u) + 4; k++) {
+        if (wrote[k] != 1) return false;
+        a = a << 8 | left[k];
+        b = b << 8 | *span(s, 0x80000000u + k, 1);
+    }
+    return a >> 24 == b >> 24 && a - 0x80000000u < 0x800000 && b - 0x80000000u < 0x800000 && on_stack(a) && on_stack(b);
+}
+
+static bool same_memory(Stage *s, size_t before)
+{
+    bool same = true;
+    for (size_t i = before; i < s->lift.journal_len; i++) {
+        const Word at = s->lift.journal[i].addr & 0x7fffff;
+        if (on_stack(at) || wrote[at]) continue;
+        wrote[at] = 2; /* its first record has what was there before */
+        same &= *span(s, 0x80000000u + at, 1) == s->lift.journal[i].old;
+    }
+    for (unsigned i = 0; i < stores; i++)
+        same &= *span(s, 0x80000000u + stored[i], 1) == left[stored[i]] || both_locals(s, stored[i]);
+    for (size_t i = before; i < s->lift.journal_len; i++) wrote[s->lift.journal[i].addr & 0x7fffff] = 0;
+    for (unsigned i = 0; i < stores; i++) wrote[stored[i]] = 0;
+    return same;
+}
+
 /* Drop the ends of very long logs at a call that both have. */
 static void trim(void)
 {
@@ -947,10 +1000,11 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         if (a.end == FAULTED && strstr(s->error, ": address ")) learn(s);
         if (a.end == FAULTED && strstr(s->error, "step budget")) a.end = TOO_LONG;
         for (unsigned i = 0; i < touches; i++) touched[(touch[i] & 0x1fffffff) >> 2] = 0;
+        remember_memory(s, before);
         for (size_t i = l->journal_len; i-- > before;) *span(s, l->journal[i].addr, 1) = l->journal[i].old;
         l->journal_len = before;
 
-        bool same = true, vague = false;
+        bool same = true, vague = false, memory = true;
         if (!out && a.end == TOO_LONG && !a.calls) {
             same = true;
         } else {
@@ -961,11 +1015,12 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
             const Outcome b = run(s, &in, true, frame ? (out ? f->native_frame : frame) : 0, !out);
             vague = b.vague;
             same = b.end == STUCK || agree(&a, &b);
-            if (!out && !vague && b.end != STUCK) check(s, n, &seen);
+            memory = same_memory(s, before) && b.end != STUCK;
+            if (!out && !vague && memory && b.end != STUCK) check(s, n, &seen);
         }
         for (size_t i = l->journal_len; i-- > 0;) *span(s, l->journal[i].addr, 1) = l->journal[i].old;
         l->journal_len = 0;
-        ++header[same || vague ? 3 : 4];
+        ++header[(same && memory) || vague ? 3 : 4];
         if (vague) continue;
 
         /* Which instructions ran, and which ran next to which. */
@@ -991,7 +1046,7 @@ static void test(Stage *s, FILE *out, unsigned salt, int runs, int keep)
         if (out && saved < keep * 4 && (fresh || saved < keep / 2 || (n % 16 == 0 && saved < keep)) &&
             (a.calls || a.end == ENDED)) {
             trim();
-            const uint32_t head[5] = {(uint32_t)n, (uint32_t)length[0], (uint32_t)length[1], (uint32_t)a.end, 0};
+            const uint32_t head[5] = {(uint32_t)n, (uint32_t)length[0], (uint32_t)length[1], (uint32_t)a.end, !memory};
             fwrite(head, 4, 5, out);
             fwrite(logs[0], 4, length[0], out);
             fwrite(logs[1], 4, length[1], out);

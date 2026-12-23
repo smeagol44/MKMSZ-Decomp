@@ -77,7 +77,7 @@ VALUE_RANK = {"y": 0, "c": 1, "l": 2, "r": 2, "x": 0, "p": 0, "v": 3, "w": 3, "t
 POINT_RANK = {"x": 0, "c": 1, "b": 2, "s": 3, "e": 4}
 CONSTANT_RANK = {"e": 0, "b": 1, "c": 2, "s": 3, "x": 4}
 
-Run = collections.namedtuple("Run", "number original native")
+Run = collections.namedtuple("Run", "number original native odd")
 Definition = collections.namedtuple("Definition", "stretch value registers count order")
 Choice = collections.namedtuple("Choice", "score point text")
 Call = collections.namedtuple("Call", "events original native original_frame native_frame")
@@ -93,9 +93,9 @@ def read_log(path):
         at += 6
         runs = []
         for _ in range(count):
-            number, a, b = (int(x) for x in words[at:at + 3])
+            number, a, b, _, differs = (int(x) for x in words[at:at + 5])
             at += 5
-            runs.append(Run(number, words[at:at + a], words[at + a:at + a + b]))
+            runs.append(Run(number, words[at:at + a], words[at + a:at + a + b], bool(differs)))
             at += a + b
         yield index, runs
 
@@ -251,6 +251,7 @@ class Trace:
     def __init__(self, function, code, runs):
         self.function, self.code = function, code
         self.names = [""] + [name for name, _, _ in function["points"]]
+        self.place = {name: i for i, name in enumerate(self.names)}
         self.definitions = collections.defaultdict(list)  # {instruction: [Definition]}, the last of each stretch
         self.calls, self.differing = [], 0
         self.run_of, self.ends = [], []  # per stretch: where its run and where itself begins and ends
@@ -498,6 +499,19 @@ class Solver:
                 out[i] = current
         return out
 
+    def uncertain(self, name, point):
+        """Could code reach the point without having had this value?
+
+        If a value comes from a branch that the point isn't in, the logs may
+        just lack the case in which that branch was skipped."""
+        t = self.trace
+        regions, places = t.function["regions"], t.place
+        if name not in regions:
+            return False  # a local or a parameter
+        above = regions[name]
+        return any(places[p] < places[name] or regions[p][:len(above)] != above
+                   for p in t.names[point].split("?")[0].split("|") if p in regions)
+
     # Expressions
 
     def from_values(self, point, stretches, values, mask=WORD, offsets=True, scaled=True):
@@ -520,14 +534,14 @@ class Solver:
             k = signed(int(difference[0]))
             if abs(k) > 0x20000 or (k and not offsets):
                 continue
-            found.append(((k != 0, name not in own, VALUE_RANK[kind_of(name)], abs(k), name.count("/")),
+            found.append(((self.uncertain(name, point), k != 0, name not in own, VALUE_RANK[kind_of(name)], abs(k), name.count("/")),
                           name + (f"{k:+d}" if k else "")))
         if found or not scaled or mask != WORD:
             return sorted(found)
         into = values - (t.sp[stretches] - self.code.frame)
         framed = ((into >= 0) & (into < self.code.frame)).all()
         if framed and (into == into[0]).all():
-            return [((3,), f"sp+{int(into[0])}")]
+            return [((False, 3), f"sp+{int(into[0])}")]
         if len(set(values[:200].tolist())) > 1:
             found = self._scaled(point, at, runs, into if framed else values, table, known, some, framed)
         return sorted(found)
@@ -556,7 +570,7 @@ class Solver:
             if ((x * m + b & WORD) != values).any():
                 continue
             text = f"mul({name},#{m & WORD:X})"
-            out.append(((2, name not in own, VALUE_RANK[kind_of(name)], abs(m), name.count("/")),
+            out.append(((self.uncertain(name, point), 2, name not in own, VALUE_RANK[kind_of(name)], abs(m), name.count("/")),
                         f"add({text},sp+{b})" if framed else f"add({text},#{b:X})" if b else text))
         return out
 
@@ -565,7 +579,7 @@ class Solver:
         alike = (values == values[0]).all()
         if found:
             # few equal values prove little, and an offset from one proves nothing
-            return found[0] if not alike or len(stretches) <= 3 or not found[0][0][0] else None
+            return found[0] if not alike or len(stretches) <= 3 or not found[0][0][1] else None
         kind = op >> 26
         if kind not in (32, 33, 36, 37):
             return None
@@ -577,7 +591,17 @@ class Solver:
             return None
         score, text = found[0]
         extended = f"and({text},#{low:X})" if kind >= 36 else f"sra(sll({text},#{32 - bits:X}),#{32 - bits:X})"
-        return (1, *score[1:]), extended
+        return (score[0], 1, *score[2:]), extended
+
+    def computations(self, point, at, definitions):
+        """The original's own computation in up to two forms, and whether each uses an uncertain value."""
+        out = {}
+        for self.through in (False, True):
+            self.guessed = False
+            text = self.as_computed(point, at, definitions)
+            if text:
+                out.setdefault(text, self.guessed)
+        return out.items()
 
     def as_computed(self, point, at, definitions, depth=0):
         """The original's own computation, with registers that it still holds
@@ -647,8 +671,10 @@ class Solver:
         values = [d.registers[reg] for d in definitions]
         if None not in values and CLOBBERED not in values and len(set(values)) > 1:
             found = self.from_values(point, np.array([d.stretch for d in definitions]), np.array(values, dtype=np.int64))
-            if found:
+            if found and not found[0][0][0]:
                 return found[0][1]
+        else:
+            found = []
         if reg == 29:
             return "sp+0"
         if 4 <= reg < 8 and depth < 3 and point in self.entry_points and at not in code.supplier:
@@ -659,9 +685,15 @@ class Solver:
         for q in code.before(at, 14) if depth < 5 and at not in code.supplier else ():
             path.add(destination(words[q]))
             if destination(words[q]) == reg:
-                return self.as_computed(point, q, forget(definitions, path), depth + 1)
+                text = self.as_computed(point, q, forget(definitions, path), depth + 1)
+                if text:
+                    return text
+                break
             if is_call(words[q]) or (words[q] >> 26 == 0 and words[q] & 63 == 8):
-                return None
+                break
+        if found:
+            self.guessed = True
+            return found[0][1]
         return None
 
     # Candidates for one instruction
@@ -712,22 +744,19 @@ class Solver:
             for point in points[:400]:
                 extra = int((t.fires[point] & ~where).sum())
                 if constant:
-                    found = (0,), f"#{int(values[0]):X}"
+                    found = (False, 0), f"#{int(values[0]):X}"
                 elif kind == 9 and rs == 29:
-                    found = (0,), f"sp+{signed(op, 16)}"
+                    found = (False, 0), f"sp+{signed(op, 16)}"
                 else:
                     found = self.expression(point, op, stretches, values, mask, offsets)
                     if not extra and tried < 24 and step:
                         self.same_times = (t.times[point] == times).all()
-                        texts = []
-                        for self.through in (False, True):
-                            texts.append(self.as_computed(point, one, definitions))
-                        for text in dict.fromkeys(filter(None, texts)):
+                        for text, guessed in self.computations(point, one, definitions):
                             tried += 1
                             if found:
-                                out.append(Choice((0, 0, (9,), rank(point, POINT_RANK), point), point, text))
+                                out.append(Choice((0, 0, (guessed, 9), rank(point, POINT_RANK), point), point, text))
                             else:
-                                found = (9,), text
+                                found = (guessed, 9), text
                     if not found:
                         continue
                 order = rank(point, CONSTANT_RANK if constant else POINT_RANK)
@@ -750,18 +779,36 @@ class Solver:
             exact = [p for p in points if (t.fires[p] == where).all()]
             for point in exact[::-(-len(exact) // 16)] if exact else ():
                 self.same_times = (t.times[point] == times).all()
-                for self.through in (False, True):
-                    text = self.as_computed(point, one, definitions)
-                    if text and not any(c.point == point and c.text == text for c in out):
-                        out.append(Choice((0, 0, (9,), rank(point, POINT_RANK), point), point, text))
+                for text, guessed in self.computations(point, one, definitions):
+                    if not any(c.point == point and c.text == text for c in out):
+                        out.append(Choice((0, 0, (guessed, 9), rank(point, POINT_RANK), point), point, text))
         if not any(c.score[0] == 0 for c in out):
             # None is reached in just these stretches. Give the nearest ones a condition.
             near = [c.point for c in sorted(out, key=lambda c: c.score)[:12]] + points[:25]
             old = len(t.names)
             self.add_conditions(where, [p for p in dict.fromkeys(near) if not set("?|") & set(t.names[p])])
             search(range(old, len(t.names)))
-        self.solved[at] = sorted(out, key=lambda c: c.score)[:enough + 24]
+        self.solved[at] = [self.guarded(c, where) for c in sorted(out, key=lambda c: c.score)[:enough + 24]]
         return self.solved[at]
+
+    def guarded(self, choice, where):
+        """The choice, but only once the cells it reads have been set."""
+        t, (score, point, text) = self.trace, choice
+        name = t.names[point]
+        names = [c for c in re.findall(r"(?<![#$\w])(?:\w+/)*[a-z]\d+\b", text) if c in t.cells]
+        if not names or set("?|") & set(name) or not (t.fires[point] & ~where).any():
+            return choice
+        at, stretches = t.at[point], t.stretches[point]
+        for cell in dict.fromkeys(names):
+            ready = t.cell(cell, at, t.run_of[stretches]) >= 0
+            if ready.all():
+                continue
+            label = f"{name}?{cell}"
+            if label not in t.names:
+                t.add_point(label, at[ready], stretches[ready], t.values[point][ready])
+            guard = t.names.index(label)
+            return Choice(score, guard, text) if t.fires[guard][where].all() else choice
+        return choice
 
     def add_conditions(self, where, points):
         """Points with a test of a cell that holds in exactly the given stretches."""
@@ -819,7 +866,7 @@ class Solver:
             return self.trace.sp[stretches] - self.code.frame + int(text[3:])
         name, offset = re.fullmatch(r"([^+-]+)([+-]\d+)?", text).groups()
         x = self.trace.cell(name, at, runs)
-        return np.where(x < 0, UNKNOWN, x + int(offset or 0) & WORD)
+        return np.where(x < 0, 0, x) + int(offset or 0) & WORD  # native code starts with 0 in every cell
 
     def simulate(self, rules):
         """What the rules leave at the end of each stretch, MISSING before the first."""
@@ -1135,7 +1182,22 @@ def passed_alike(trace, solver, to):
 
 
 def derive(function, words, runs):
-    """(row for layouts.tsv or None, problems, whether code was never reached)."""
+    """(row for layouts.tsv or None, problems, whether code was never reached).
+
+    Some generated runs leave different memory in the two forms: objects
+    overlap as the game's never do, or code reads a stack word that nobody
+    set. Their values disagree for that reason. If no rules fit every run,
+    those that fit all the others will do."""
+    result = _derive(function, words, runs)
+    alike = [r for r in runs if not r.odd]
+    if result[1] and 10 <= len(alike) < len(runs):
+        again = _derive(function, words, alike)
+        if not again[1]:
+            return again
+    return result
+
+
+def _derive(function, words, runs):
     code = Code(words, int(function["start"], 16))
     if not code.frame:
         return None, [], False

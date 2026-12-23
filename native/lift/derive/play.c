@@ -308,7 +308,7 @@ static void write_logs(FILE *out)
                     ++kept;
                     continue;
                 }
-                const uint32_t head[5] = {i, (uint32_t)a->count, (uint32_t)b->count - 1, FAULTED, FAULTED};
+                const uint32_t head[5] = {i, (uint32_t)a->count, (uint32_t)b->count - 1, FAULTED, 0};
                 fwrite(head, 4, 5, out);
                 fwrite(a->words, 4, a->count, out);
                 fwrite(b->words + 1, 4, b->count - 1, out); /* without its START */

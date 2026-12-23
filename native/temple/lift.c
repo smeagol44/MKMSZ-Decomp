@@ -124,7 +124,7 @@ void lift_release(Stage *s)
  *     saved register, or
  *   - it can write one of the stack words, which lie just below the end of
  *     the thread's stack, other than by saving registers at its start. Its
- *     caller then runs on the original instructions too, so those registers
+ *     caller is then interpreted or has an exact layout, so those registers
  *     are exact and native execution makes the same saves (save_registers).
  * The original instructions themselves tell which ones do. */
 
@@ -281,7 +281,9 @@ bool lift_live(Stage *s, unsigned k)
  * wants to see the call and no comparison should start there. */
 bool lift_direct(Stage *s, unsigned k)
 {
-    return s->lift.live[k] == 1 && (!s->lift.verify || s->lift.shadow) && lift_live(s, k);
+    if (s->lift.live[k] != 1 || (s->lift.verify && !s->lift.shadow) || !lift_live(s, k)) return false;
+    save_registers(s, k);
+    return true;
 }
 
 Word lift_arg(Stage *s, unsigned slot)

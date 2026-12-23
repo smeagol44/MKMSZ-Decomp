@@ -1,0 +1,107 @@
+scope	start	reason
+global	80004BA0	differs on generated state
+global	8000D468	differs on generated state
+global	80015504	differs on generated state
+global	80015594	differs on generated state
+global	8001780C	differs on generated state
+global	8001EC20	differs on generated state
+global	80020410	differs on generated state
+global	80021EB4	differs on generated state
+global	80022C58	differs on generated state
+global	80023180	differs on generated state
+global	8002365C	differs on generated state
+global	80024234	differs on generated state
+global	80025370	play reaches places that no log had
+global	800258FC	differs on generated state
+global	80028F3C	differs on generated state
+global	8002B948	differs on generated state
+global	8002BADC	play reaches places that no log had
+global	8002E538	differs on generated state
+global	80033FC8	differs on generated state
+global	80035578	differs on generated state
+global	80038ACC	differs in a paired run
+global	80041CA4	differs on generated state
+global	800492DC	differs in a paired run
+global	80049540	differs on generated state
+global	8004CC50	differs in a paired run
+global	8004F6A0	differs on generated state
+global	8005601C	differs on generated state
+global	800598BC	differs on generated state
+global	80059C80	differs on generated state
+global	8005A198	differs on generated state
+global	8005F6D0	differs on generated state
+global	80064010	differs on generated state
+global	80064B98	differs on generated state
+global	80064D08	differs on generated state
+global	80065E00	differs on generated state
+global	80066A84	differs on generated state
+global	8006881C	differs on generated state
+global	80071500	differs on generated state
+global	80073588	differs in a paired run
+global	80073E74	differs on generated state
+global	800741EC	differs on generated state
+global	8007550C	differs on generated state
+global	8007739C	differs on generated state
+global	8007816C	differs on generated state
+global	80078C40	differs on generated state
+global	8007C998	differs on generated state
+global	8007D658	differs on generated state
+global	8007E31C	differs on generated state
+global	8007F5E4	differs on generated state
+global	8007FA70	differs on generated state
+global	8007FADC	differs on generated state
+global	8007FCBC	differs on generated state
+global	8007FD28	differs on generated state
+global	800805EC	differs on generated state
+global	80080DC8	differs on generated state
+global	80081204	differs on generated state
+global	80082F7C	differs on generated state
+global	80085728	differs on generated state
+global	80085C8C	differs on generated state
+global	800874B8	differs on generated state
+global	80087AD8	differs on generated state
+global	800880EC	differs on generated state
+global	800885C4	differs on generated state
+global	80089E50	differs on generated state
+global	8008BFEC	differs on generated state
+global	8008DC30	differs on generated state
+global	800903B0	differs on generated state
+global	800915F0	differs on generated state
+global	8009207C	differs on generated state
+global	80095380	differs on generated state
+global	80097734	differs on generated state
+overlay_bridge	802ECE78	differs on generated state
+overlay_temple	802ECEFC	differs on generated state
+overlay_water	802ED0F8	differs on generated state
+overlay_fire	802ED448	differs on generated state
+overlay_fortress	802ED6FC	differs on generated state
+overlay_earth	802EDF50	differs on generated state
+overlay_prison	802EE048	differs in a paired run
+overlay_bridge	802EE0DC	differs on generated state
+overlay_prison	802EE320	differs on generated state
+overlay_wind	802EE9FC	differs on generated state
+overlay_bridge	802EEAE0	differs on generated state
+overlay_temple	802EEC54	differs on generated state
+overlay_prison	802EEF04	differs on generated state
+overlay_temple	802EF084	differs on generated state
+overlay_bridge	802EF1AC	differs in a paired run
+overlay_fortress	802EF304	differs on generated state
+overlay_fortress	802EF564	differs on generated state
+overlay_fire	802EFB68	differs on generated state
+overlay_temple	802EFCC4	differs in a paired run
+overlay_water	802EFD78	differs on generated state
+overlay_fortress	802EFDA8	differs on generated state
+overlay_earth	802F0018	differs on generated state
+overlay_fire	802F08CC	differs on generated state
+overlay_wind	802F08EC	differs in a paired run
+overlay_water	802F0A84	differs in a paired run
+overlay_earth	802F0B7C	differs on generated state
+overlay_wind	802F0E7C	differs on generated state
+overlay_prison	802F111C	differs in a paired run
+overlay_water	802F1314	differs in a paired run
+overlay_earth	802F1368	differs on generated state
+overlay_water	802F1ED8	differs on generated state
+overlay_earth	802F2038	differs in a paired run
+overlay_wind	802F2DA8	differs on generated state
+overlay_earth	802F4478	differs on generated state
+overlay_earth	802F4AA4	play reaches places that no log had

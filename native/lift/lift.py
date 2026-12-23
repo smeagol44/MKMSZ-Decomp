@@ -13,6 +13,7 @@ native/lift/*.tsv in ROOT hold the rules that the source cannot give.
 Usage: lift.py ROOT OUTDIR [--report FILE] [--cache DIR]
 """
 import argparse
+import contextlib
 import csv
 import hashlib
 import json
@@ -519,6 +520,10 @@ class Lowerer:
         self.ft = env.resolve(node.decl.type)
         self.temps, self.frame, self.calls_out, self.scopes = [], 0, 0, []
         self.points, self.kinds = {}, {}    # see point()
+        # The branches and loop bodies around the code being lowered. A point
+        # has run before a later one if its list starts the other's.
+        self.region = [*(caller.region if caller else ()), 0]
+        self.branches, self.regions = 0, {}
         self.slots, self.variables = [], []
         self.taken = set()
         self.labels = {}
@@ -629,7 +634,17 @@ class Lowerer:
         if at not in self.points:
             self.kinds[kind] = self.kinds.get(kind, -1) + 1
             self.points[at] = f"{kind}{self.kinds[kind]}"
+            self.root.regions[self.path + self.points[at]] = list(self.region)
         return f"\x01{self.path}{self.points[at]}:{ctype(t)}\x02{code}\x03"
+
+    @contextlib.contextmanager
+    def branch(self):
+        """Code that may be skipped."""
+        outer = self.region
+        self.branches += 1
+        self.region = [*outer, self.branches]
+        yield
+        self.region = outer
 
     # Expressions -------------------------------------------------------
     def rv(self, v):
@@ -844,7 +859,9 @@ class Lowerer:
     def ex_BinaryOp(self, n):
         op = n.op
         if op in ("&&", "||"):
-            a, b = self.truth(self.ex(n.left)), self.truth(self.ex(n.right))
+            a = self.truth(self.ex(n.left))
+            with self.branch():
+                b = self.truth(self.ex(n.right))
             impure = a.impure or b.impure
             return V(f"({wrap(a.pre, a.code)} {op} {wrap(b.pre, b.code)})", S32, None, [],
                      a.calls + b.calls, impure, a.reads or b.reads, impure)
@@ -864,7 +881,10 @@ class Lowerer:
 
     def ex_TernaryOp(self, n):
         c = self.truth(self.ex(n.cond))
-        a, b = self.rv(self.ex(n.iftrue)), self.rv(self.ex(n.iffalse))
+        with self.branch():
+            a = self.rv(self.ex(n.iftrue))
+        with self.branch():
+            b = self.rv(self.ex(n.iffalse))
         if isinstance(a.t, Void) or isinstance(b.t, Void):
             t = VOID
         elif isinstance(a.t, Ptr) or isinstance(b.t, Ptr):
@@ -1180,8 +1200,10 @@ class Lowerer:
         if isinstance(n, c_ast.Compound):
             out.append(ind + "{")
             self.scopes.append({})
+            outer = self.region
             for item in n.block_items or []:
                 self.stmt(item, out, depth + 1)
+            self.region = outer
             self.scopes.pop()
             out.append(ind + "}")
         elif isinstance(n, c_ast.Decl):
@@ -1266,7 +1288,8 @@ class Lowerer:
                 cond = wrap(c.pre, c.code)
             step = ""
             if n.next is not None:
-                v = self.rv(self.ex(n.next))
+                with self.branch():
+                    v = self.rv(self.ex(n.next))
                 step = wrap(v.pre, f"(void)({v.code})")
             out.append(ind + f"    for ({init}; {cond}; {step})")
             at = len(out)
@@ -1286,12 +1309,14 @@ class Lowerer:
             self.block(n.stmt, out, depth)
         elif isinstance(n, c_ast.Case):
             out.append(ind + f"case {self.env.const(n.expr)}:")
-            for s in n.stmts or []:
-                self.stmt(s, out, depth + 1)
+            with self.branch():
+                for s in n.stmts or []:
+                    self.stmt(s, out, depth + 1)
         elif isinstance(n, c_ast.Default):
             out.append(ind + "default:")
-            for s in n.stmts or []:
-                self.stmt(s, out, depth + 1)
+            with self.branch():
+                for s in n.stmts or []:
+                    self.stmt(s, out, depth + 1)
         elif isinstance(n, c_ast.Break):
             out.append(ind + "break;")
         elif isinstance(n, c_ast.Continue):
@@ -1300,6 +1325,8 @@ class Lowerer:
             out.append(ind + f"goto L_{n.name};")
         elif isinstance(n, c_ast.Label):
             out.append(ind + f"L_{n.name}:;")
+            self.branches += 1  # a jump gets here past what stands above
+            self.region = [*self.region[:-1], self.branches]
             self.stmt(n.stmt, out, depth)
         elif isinstance(n, c_ast.EmptyStatement):
             out.append(ind + ";")
@@ -1316,14 +1343,15 @@ class Lowerer:
             out.append(ind + wrap(v.pre, f"(void)({code})") + ";")
 
     def block(self, n, out, depth):
-        if isinstance(n, c_ast.Compound):
-            self.stmt(n, out, depth)
-        else:
-            out.append("    " * depth + "{")
-            self.scopes.append({})
-            self.stmt(n, out, depth + 1)
-            self.scopes.pop()
-            out.append("    " * depth + "}")
+        with self.branch():
+            if isinstance(n, c_ast.Compound):
+                self.stmt(n, out, depth)
+            else:
+                out.append("    " * depth + "{")
+                self.scopes.append({})
+                self.stmt(n, out, depth + 1)
+                self.scopes.pop()
+                out.append("    " * depth + "}")
 
     def initialize(self, entry, t, init, out, ind):
         kind, ref, _ = entry
@@ -2083,7 +2111,8 @@ class Program:
             return f"({', '.join(([code] if code else []) + writes)}, (void)0)"
         first = f"k[{layout.cells[cells[0]]}]" if cells else f"k[{len(layout.cells)}]"
         word = f"bits32({code})" if kind == "float" else f"(Word)({code})"
-        steps = [f"{first} = {word}"] + [f"k[{layout.cells[c]}] = {first}" for c in cells[1:]] + writes
+        steps = [f"{first} = {word}"] + [f"k[{layout.cells[c]}] = {first}" for c in cells[1:]] + \
+            [f"k[{layout.cells[c + '?']}] = 1" for c in cells if c + "?" in layout.cells] + writes
         back = f"real32({first})" if kind == "float" else f"({kind}){first}"
         return f"({', '.join(steps)}, {back})"
 
@@ -2259,7 +2288,7 @@ class Program:
                             params=[repr(t) for _, t in low.params], returns=repr(low.ft.ret),
                             pointees=[pointee(t) for _, t in low.params],
                             slots=[(at, n) for at, (_, n) in zip(low.places, low.slots)], size=low.size,
-                            points=getattr(low, "names", []),
+                            points=getattr(low, "names", []), regions=low.regions,
                             targets=low.targets, inlined=low.inlined,
                             fixed=bool(low.extent or low.inherit or low.bound or low.mirrored or low.constants)))
         return out
@@ -2344,8 +2373,14 @@ class Layout:
                 at, _, n = to[3:].partition(":")
                 code = f"put{8 * int(n or 4)}(s, fp + {at}u, {value})"
             if guard:
-                cell, test, word = re.fullmatch(r"([\w/]+)([=!<>])(\w+)", guard).groups()
-                test = f"{self.value(cell)} {test}= 0x{word}u" if test in "=!" else f"(int32_t){self.value(cell)} {test} 0"
+                cell, test, word = re.fullmatch(r"([\w/]+)(?:([=!<>])(\w+))?", guard).groups()
+                if not test:  # has it been set at all?
+                    self.value(cell)
+                    test = f"k[{self.cells.setdefault(cell + '?', len(self.cells))}]"
+                elif test in "=!":
+                    test = f"{self.value(cell)} {test}= 0x{word}u"
+                else:
+                    test = f"(int32_t){self.value(cell)} {test} 0"
                 code = f"({test} ? (void)({code}) : (void)0)"
             self.rules.setdefault(point, []).append(code)
 
