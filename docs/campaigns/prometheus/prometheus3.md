@@ -91,7 +91,7 @@ the stack words that new processes read.
 | `lockstep`, all 70 stage and checkpoint starts | f5ac6652 | 0 differences |
 | `lockstep --seed`, generated play in all eight stages, 24 runs | f5ac6652 | 0 differences |
 | `lockstep`, the Fire route of seed 71 that the old fast mode got wrong | f5ac6652 | 0 differences |
-| `lockstep --seed`, 40 generated runs that no earlier version had seen | f5ac6652 | 0 differences |
+| `lockstep --seed`, 40 more generated runs | f5ac6652 | 0 differences |
 | Places without a derived rule reached in those runs | f5ac6652 | 0 |
 | `lift_compare`, strict, Temple | f5ac6652 | 269,354 calls compared, 0 mismatches |
 | `lift_compare`, strict, campaign | f5ac6652 | 5,660,384 calls compared, 0 mismatches |
