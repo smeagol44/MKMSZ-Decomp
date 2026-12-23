@@ -24,7 +24,7 @@ static bool begin(Play *p)
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
-    if (p->music) music_start(p->music, p->stage);
+    if (!music_start(p->music, p->stage)) return false;
     return p->visual || SDL_SetError("Temple image preparation failed");
 }
 
@@ -50,8 +50,10 @@ Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsig
         p->music = music_open(p->rom, false);
         if (!p->music)
             SDL_Log("Audio disabled: %s", SDL_GetError());
-        else
-            music_start(p->music, p->stage);
+        else if (!music_start(p->music, p->stage)) {
+            play_close(p);
+            return NULL;
+        }
     }
     return p;
 }
@@ -190,11 +192,10 @@ bool play_verify(const char *path)
     Play *p = play_open(path, true, true, 0, 2);
     if (!p) return false;
     p->music = music_open(p->rom, true);
-    if (!p->music) {
+    if (!p->music || !music_start(p->music, p->stage)) {
         play_close(p);
         return false;
     }
-    music_start(p->music, p->stage);
     Simulation clock;
     sim_init(&clock);
     Frame frame = {0};

@@ -5,8 +5,11 @@ Mark reviews independently. Leave the merge to the owner. Base `77c5c0a`.
 [Report and reproduction](aurora4.md) · [Build](../../../native/README.md) ·
 [Play and device checks](../../../native/RUN.md).
 
-* Runtime and tested owner packages at `3d818c3`. No game data in Git or CI.
-  Later changes add an uninstalled live test and documentation.
+* First owner builds at `3d818c3`. Mark independently verified these.
+  Review follow-up preserves original sound deadlines and hard-resets
+  queued PCM, commands, voices and sequencer under the stream lock.
+  The synthetic music check and all 14 CTests passed. Refresh the
+  packages and report at the audio checkpoint before delivery.
 * Preserve the step 4,381 handoff (`2c02fb00`) and 4,461-step replay
   (`b1087c80`). All six Sigma V starts agree with the original lab on
   sampled state. Keep practice and Night Signal separate.

@@ -17,7 +17,7 @@ struct Music {
     WessSequencer seq;
     Pending queue[CAPACITY];
     SDL_AtomicInt read, write, cursor;
-    unsigned base, dropped, delayed, music, effects, controls, peak, starts;
+    unsigned dropped, delayed, worst, music, effects, controls, peak, starts;
     bool offline, failed;
 };
 
@@ -70,7 +70,10 @@ static void render_block(Music *m, int16_t *samples)
     while (pos != end) {
         const Pending *p = &m->queue[pos];
         if (p->due > cursor) break;
-        if (p->due < cursor) ++m->delayed;
+        if (p->due < cursor) {
+            ++m->delayed;
+            if (cursor - p->due > m->worst) m->worst = cursor - p->due;
+        }
         apply(m, &p->command);
         pos = (pos + 1) % CAPACITY;
     }
@@ -116,21 +119,36 @@ static void post(void *data, const Sound *command)
         ++m->dropped;
         return;
     }
-    unsigned cursor = (unsigned)SDL_GetAtomicInt(&m->cursor);
-    unsigned target = m->base + audio_tick(command->step);
-    m->queue[pos] = (Pending){*command, target + LEAD < cursor ? cursor : target + LEAD};
+    /* Keep the intended onset even when the producer is already late.
+     * The consumer measures each missed deadline once, at application. */
+    m->queue[pos] = (Pending){*command, audio_tick(command->step) + LEAD};
     SDL_SetAtomicInt(&m->write, next);
 }
 
-void music_start(Music *m, Stage *stage)
+/* A user restart is a hard cut. A normal WESS stop can leave voices
+ * fading and cannot retract PCM already queued in SDL. Retain decoded
+ * waves and lifetime diagnostics, reset everything on the stage clock. */
+static bool reset_stream(Music *m)
 {
-    if (!m) return;
-    if (m->stream) SDL_LockAudioStream(m->stream);
-    m->base = (unsigned)SDL_GetAtomicInt(&m->cursor);
-    SDL_SetAtomicInt(&m->read, SDL_GetAtomicInt(&m->write));
-    wess_stop_all(&m->seq);
+    if (m->stream && !SDL_LockAudioStream(m->stream)) return false;
+    bool ok = !m->stream || SDL_ClearAudioStream(m->stream);
+    if (ok) {
+        SDL_SetAtomicInt(&m->cursor, 0);
+        SDL_SetAtomicInt(&m->read, 0);
+        SDL_SetAtomicInt(&m->write, 0);
+        SDL_zeroa(m->synth.voices);
+        wess_sequencer_init(&m->seq, &m->bank, synth, m);
+    }
+    if (m->stream && !SDL_UnlockAudioStream(m->stream)) return false;
+    return ok;
+}
+
+bool music_start(Music *m, Stage *stage)
+{
+    if (!m) return true;
+    if (!reset_stream(m)) return false;
     stage_listen(stage, post, m);
-    if (m->stream) SDL_UnlockAudioStream(m->stream);
+    return true;
 }
 
 bool music_check(Music *m, unsigned step)
@@ -176,8 +194,10 @@ void music_close(Music *m)
 {
     if (!m) return;
     if (m->stream) SDL_DestroyAudioStream(m->stream);
-    printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u failed=%d\n",
-           m->music, m->effects, m->controls, m->starts, m->peak, m->dropped, m->delayed, m->failed);
+    printf("WESS music=%u effects=%u updates=%u starts=%u peak=%u dropped=%u delayed=%u worst_blocks=%u "
+           "failed=%d\n",
+           m->music, m->effects, m->controls, m->starts, m->peak, m->dropped, m->delayed, m->worst,
+           m->failed);
     wess_synth_free(&m->synth);
     wess_bank_free(&m->bank);
     SDL_free(m);
