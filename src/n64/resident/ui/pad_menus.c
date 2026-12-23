@@ -7,8 +7,8 @@
    80075000-80077400. Each screen loops on controller_wait, reads the pad word
    field_800BF2EE (rising edges against the previous frame), draws a backdrop
    of four draw_ui_texture tiles and text lines through glyph_draw_aligned_text, and
-   reports the cursor to its controller (fields 0x6F4-0x6FC). What the screens
-   are (options, code entry) is a hypothesis from their behaviour. */
+   reports the cursor to its controller (fields 0x6F4-0x6FC). The stock
+   text on each screen names it. trace_frontend_menus.py plays them. */
 
 extern short field_800A5FA4, field_800A5FA6, field_800A5FA8, field_800A5FAA, field_800A5FAC, field_800A5FAE;
 extern unsigned int lives;
@@ -416,7 +416,7 @@ void options_sound_page(Controller *self)
    0x8000/0x2000 edges step the selected key (wrapping 0..7) and
    button_map_store_row(keys, sel) is called. Button 1 or 0x800 leaves; button 2
    enters edit mode, or leaves on the exit row. Writes -1 to controller field
-   0x6F8 once. Likely a button-assignment screen (hypothesis). */
+   0x6F8 once. Nothing keeps one action from two buttons. */
 void options_controller_page(Controller *self)
 {
     short keys[8];
@@ -553,7 +553,7 @@ void menu_cursor_process(void)
    nonzero). The list is laid out by save_draw_list(w, x, y, ids), which
    returns the entry count; the extra last row leaves. Button 2 on an entry
    shows a message until field_800A0318 is set or button 2 is pressed, then
-   calls save_load_slot(ids[sel]). Hypothesis: a load-game screen. */
+   calls save_load_slot(ids[sel]). */
 void save_load_menu(Controller *self)
 {
     short w[16];
@@ -716,7 +716,7 @@ void save_load_slot(int slot)
    entry 0 resets the run state, shows one or two message pages and starts
    new_run_process via controller_clone_alloc + controller_exit_current; entry 1 opens
    options_menu_run. After 900 idle frames it alternates stage_id 8 / 1 through
-   field_800A6D32 and starts dispatch_stage_loader (an attract-mode hypothesis). */
+   field_800A6D32 and starts dispatch_stage_loader with 8009AFF6 at -1, which plays a recorded demo. */
 void title_menu_process(void)
 {
     Controller *c;
@@ -879,8 +879,8 @@ void title_menu_process(void)
 
 /* Two-choice prompt (0x1000/0x4000 edges toggle sel, starting at 1) over a
    seven-line text page; writes sel / 4 / 0 to controller fields
-   0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. Hypothesis: a
-   yes/no confirmation box. */
+   0x6F4 / 0x6F8 / 0x6FC each frame. Button 2 returns sel. The text
+   asks whether to save the game. title_menu_run is the menu between stages. */
 int title_menu_choose_start(Controller *self)
 {
     int sel;
@@ -923,8 +923,8 @@ int title_menu_choose_start(Controller *self)
 /* Same list as save_load_menu after a 150-frame message. Button 2 on an
    entry opens a two-choice box (choice 0/1, toggled by 0x4000/0x1000);
    confirming choice 1 sets field_800B9BE0.fields.available[ids[sel]] = 1. The exit row
-   returns 2 when any entry was changed, else 3. Hypothesis: a delete-save
-   screen. */
+   returns 2 when any entry was changed, else 3, so the
+   caller writes the pending save into a freed slot. */
 int save_erase_menu(Controller *self)
 {
     short w[16];
@@ -1199,8 +1199,8 @@ int save_prompt_repair(Controller *self)
    field_800A6D34, names, &count) / note_step_selection (cursor step) /
    note_draw_list (layout and draw); row 16 leaves. Button 2 on an entry asks
    for confirmation; choice 1 calls pad_delete_note(field_801AE688,
-   &field_800A6D34[sel * 32]) and rebuilds the list. Hypothesis: deleting
-   entries of a 32-byte-record list (likely Controller Pak notes). */
+   &field_800A6D34[sel * 32]) and rebuilds the list. The records are the note
+   states of osPfsFileState and the title reads GAME NOTES. */
 void note_manager_run(void)
 {
     NameTable16 names;

@@ -116,6 +116,9 @@ def options(front):
     require(len(changed) == 1, "one physical button changes")
     front.call(0x80077850, 0x807B0000)
     require(front.get(0x807B0000, 2) == rows[1], "the row reads back what was written")
+    front.play(CONFIG, front.menu, limit=3)
+    names = [t for t in front.texts() if t in ACTIONS]
+    require(len(set(names)) == 7, "one action may sit on two buttons while another has none")
     front.put(0x807B0000, rows[0], 2)
     front.call(0x80077958, 0x807B0000, 0)
 
@@ -236,6 +239,10 @@ def saves(rom):
     require([n for _, n in spans(front)[2:4]] == [3, 3], "two three-frame messages")
     require("EARTH00" in spans(front)[4][0], "the label of the first Earth save")
     first = front.pak.image
+    declined = lab(rom)
+    declined.put(STAGE, 3)
+    require(declined.play(STAGE_SAVE, tape=[0] * 5 + press(DOWN, A, gap=4) + [0] * 9 + [A], limit=99) == "return"
+            and "CNSZDG" in declined.texts() and declined.pak.image is None, "NO shows the password instead")
     words = [int.from_bytes(first[i:i + 4], "big") for i in range(0, SAVE_SIZE, 4)]
     require(words[0] == 1 and words[1:15] == [0] + [1] * 13, "one save used, thirteen free slots")
     require(words[15:22] == [0, 1, 0, 0, 0, 0, 0], "one label counter for each stage")

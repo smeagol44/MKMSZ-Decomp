@@ -6,9 +6,9 @@
 
 /* N64 book table, page scripts and per-page file/palette cache.
  * The signed halfword at Entry+4 is compared across earlier pages. */
-typedef struct { int field0, field4, field8, fieldC; byte *field10, *field14; } Line;
+typedef struct { int x, y, align, glyphs; byte *palette, *text; } Line;
 typedef struct { int image, palette, file, x, y, count, time; Line *lines; } Page;
-typedef struct { int field0, count; Page *pages; } Book;
+typedef struct { int music, count; Page *pages; } Book;
 typedef struct { u32 base; short file, pad; int palette; } Entry;
 
 extern volatile u16 field_800BF2EE;
@@ -25,9 +25,9 @@ extern void story_draw_picture(int, int, int, int, int, int, int);
 #define PANEL_IMAGE(address) ((byte *)embedded_image_decode_dispatch((byte *)(address)))
 #define DRAW_LINES()                                                                          \
     for (i = 0; i < book->pages[index].count; i++)                                            \
-        glyph_draw_aligned_text(book->pages[index].lines[i].field14, book->pages[index].lines[i].field0, \
-                      book->pages[index].lines[i].field4, 0,                                  \
-                      book->pages[index].lines[i].field10, book->pages[index].lines[i].fieldC, \
-                      book->pages[index].lines[i].field8)
+        glyph_draw_aligned_text(book->pages[index].lines[i].text, book->pages[index].lines[i].x, \
+                      book->pages[index].lines[i].y, 0,                                       \
+                      book->pages[index].lines[i].palette, book->pages[index].lines[i].glyphs, \
+                      book->pages[index].lines[i].align)
 
 #endif

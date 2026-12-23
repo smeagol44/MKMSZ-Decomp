@@ -83,7 +83,7 @@ void story_play_book(short id)
             entries[index].palette = palette_acquire(
                 (byte *)(entries[index].base + book->pages[index].palette + 4), 0x100, 0);
 
-        wess_play_tagged_event_with_params(book->field0, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(book->music, 1, (int)field_802C1870);
         for (index = 0; index < book->count; index++) {
             time = book->pages[index].time;
             /* Negative durations select panel routines. Normal pages

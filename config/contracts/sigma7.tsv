@@ -19,6 +19,8 @@ field	Page.palette	src/n64/include/panel_book.h	docs/campaigns/sigma/sigma7.md	O
 field	Page.image	src/n64/include/panel_book.h	docs/campaigns/sigma/sigma7.md	Offset of the picture in the loaded file.
 field	Page.file	src/n64/include/panel_book.h	docs/campaigns/sigma/sigma7.md	File number. Pages with the same file share one loaded copy.
 type	Entry	src/n64/include/panel_book.h	docs/campaigns/sigma/sigma7.md	Run-time record of one story page: file number, load address and palette slot.
+field	Book.music	src/n64/include/panel_book.h	tools/traces/inventory/trace_story_panels.py	Event started before the first page.
+type	Line	src/n64/include/panel_book.h	tools/traces/inventory/trace_story_panels.py	24-byte text line of a story page: screen x and y, alignment, first glyph of the font, palette and text pointers. Credit pages use the same record.
 type	Layout	src/n64/resident/ui/scroll_panels.c	tools/traces/inventory/trace_story_panels.py	Twenty words that place the two or three pictures of a moving page. Six records at 800AD23C, selected by the routine.
 type	Sequence	src/n64/resident/ui/page_sequence.c	tools/traces/inventory/trace_story_panels.py	Credits header at 8009F670: music event, page count and page records.
 field	Page.duration	src/n64/resident/ui/page_sequence.c	tools/traces/inventory/trace_story_panels.py	Seconds at +0. All 21 stock pages hold ten.

@@ -66,6 +66,14 @@ The D3D12 failure remains open.
 Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
 the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
 
+### Sigma VII · full review coverage
+
+[Sigma VII](campaigns/sigma/sigma7.md) left no matching function
+unclassified. **Give every new match a ledger row in the same PR.** Use the
+[front-end lab](../tools/traces/inventory/frontend_lab.py) for menus, saves
+and passwords. `title_menu_run` is the save menu between stages. The save
+word `undeadScorpion` carries the Temple boss finish into Prison.
+
 ### Omega XV · the seven core blockers
 
 [Omega XV](campaigns/omega/15/omega15.md) matched all seven game functions
@@ -94,20 +102,16 @@ must still agree. Floors flagged 0x77 pass a step at +B4 to the
 
 ### Omega XIV · strike contact
 
-[Omega XIV](campaigns/omega/14/omega14.md) added the 644-byte
-[Ice Clone contact](campaigns/omega/14/ice.md) match in
-[#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-[Sigma](campaigns/sigma/sigma.md)
-classified the resident enemy decisions and shared random generator.
-[Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
-8002B000–80061000 and lists the [stock character tables](campaigns/sigma/sigma2-catalog.md).
+[Omega XIV](campaigns/omega/14/omega14.md) added the
+[Ice Clone contact](campaigns/omega/14/ice.md). [Sigma](campaigns/sigma/sigma.md)
+covers the enemy decisions, [Sigma II](campaigns/sigma/sigma2.md) the characters
+and their [stock tables](campaigns/sigma/sigma2-catalog.md).
 Look up old `func_` labels by address.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
 the manifest, then the unique unit stem under `src/n64`. Use
-`source_tree.source`, including for older roots. The 78 regrouped rows
-have [one-way migrations](../config/unit-migrations.tsv). Keep a fresh
-post-merge baseline for future additions. Use [the probe catalog](../tools/traces/README.md)
+`source_tree.source`, including for older roots. Regrouped rows
+have [one-way migrations](../config/unit-migrations.tsv). Use [the probe catalog](../tools/traces/README.md)
 and [report index](README.md) to translate old commands. Review #155
 accepted XII's access sites individually. Continue reviewing every new site.
 
@@ -122,7 +126,7 @@ exercise the real wrapper and core. A kind-12 branch can emit and
 request sound even on a 4000 result. For every change rerun
 `contact_bounds`, `strike_queries` and `fire_freeze` with `--compare`.
 Hold placement and facing independently. The position snapshot
-can belong to the opponent while facing keeps following the hero.
+can belong to the opponent while facing follows the hero.
 
 **Choose independent controls.** For an interrupted effect log the saved
 controller generation, current actor slot, active/free membership, texture

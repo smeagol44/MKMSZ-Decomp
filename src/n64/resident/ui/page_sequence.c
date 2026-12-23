@@ -2,15 +2,15 @@
 #include "action_calls.h"
 
 typedef struct {
-    int x, y, field8, fieldC;
-    byte *style, *text;
+    int x, y, align, glyphs;
+    byte *palette, *text;
 } Line;
 typedef struct {
     int duration, count;
     Line *lines;
 } Page;
 typedef struct {
-    int sound, count;
+    int music, count;
     Page *pages;
 } Sequence;
 
@@ -27,7 +27,7 @@ extern void controller_isolate(void), controller_rejoin(void);
 #define LINE sequence->pages[page].lines[i]
 #define DRAW_PAGE() \
     for (i = 0; i < sequence->pages[page].count; i++) \
-        glyph_draw_aligned_text(LINE.text, LINE.x, LINE.y, 0, LINE.style, LINE.fieldC, LINE.field8)
+        glyph_draw_aligned_text(LINE.text, LINE.x, LINE.y, 0, LINE.palette, LINE.glyphs, LINE.align)
 
 void credits_run(void)
 {
@@ -41,7 +41,7 @@ void credits_run(void)
     draw_begin_frame();
     draw_begin_frame();
     draw_set_brightness(0);
-    wess_play_tagged_event_with_params(sequence->sound, 1, (int)field_802C1870);
+    wess_play_tagged_event_with_params(sequence->music, 1, (int)field_802C1870);
     for (page = 0; page < sequence->count; page++) {
         volatile u16 *input = &field_800BF2EE;
         controller_clone_alloc(0x101, panel_fade_in);
