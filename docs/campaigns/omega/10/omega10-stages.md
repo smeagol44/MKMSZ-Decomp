@@ -102,7 +102,7 @@ python3 tools/register_constraints.py
 [802EDF50–802EECAC](../../../../src/n64/overlays/earth/earth_monk.c) implements the type-0x19 process
 identified in the [registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 and [Earth catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Earth.md).
-[The single](../../../../src/n64/overlays/earth/earth_flying_monk.c) and [paired](../../../../src/n64/overlays/earth/earth_b.c)
+[The single](../../../../src/n64/overlays/earth/earth_flying_monk.c) and [paired](../../../../src/n64/overlays/earth/earth_pillar.c)
 launchers supply the variant, fixed-point origin X, pixel Y and horizontal
 radius in inherited words +6F4 through +700. The process selects one of
 two five-offset tables, acquires two palettes, a texture and an actor,
@@ -150,7 +150,7 @@ the conditional loses 12 bytes and changes the frame size. No additional
 gameplay effect or original source spelling is inferred.
 
 ```sh
-python3 tools/trial.py "$ROM" earth_monk earth_wp_802ed7a4 earth_omega_802f029c earth_b
+python3 tools/trial.py "$ROM" earth_monk earth_wp_802ed7a4 earth_omega_802f029c earth_pillar
 python3 tools/stage_peers.py "$ROM" "$PS1_ZIP"
 ```
 
@@ -310,7 +310,7 @@ With one through four free records, the delay reaches 802EDB14,
 class 55 is recycled or an existing class 15 successor is delayed.
 With neither, the probe stops **before** the store with a zero base.
 
-[Both](../../../../src/n64/overlays/earth/earth_b.c) [launchers](../../../../src/n64/overlays/earth/earth_flying_monk.c)
+[Both](../../../../src/n64/overlays/earth/earth_pillar.c) [launchers](../../../../src/n64/overlays/earth/earth_flying_monk.c)
 place two 80039564 processes after the new monk by reverse insertion.
 They initially have to succeed for that monk to exist. The countdown
 at 8003A284 is finite even with the starting value 7FF0FFFF hex.

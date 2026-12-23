@@ -14,7 +14,7 @@ The [pickup manager](../../../../src/n64/resident/inventory/manager.c) decides w
 award. The [common awards](../../../../src/n64/resident/inventory/pickups.c) call the insertion helper
 and still request a sound if that helper returns zero. At full capacity,
 the ordinary manager path refuses before dispatch. The direct
-[amulet path](../../../../src/n64/multi_scope/special.c) bypasses this check and proceeds to its
+[amulet path](../../../../src/n64/resident/combat/shinnok_amulet.c) bypasses this check and proceeds to its
 [Fortress continuation](../01/omega-fortress-boss.md) even if insertion fails.
 Strength award ID 11 and presentation selector 11 coincide, but the
 [stage callback](../../../../src/n64/resident/inventory/rewards.c) shows that IDs, selector values and
@@ -65,7 +65,7 @@ restores only the player actor directly.
 
 80073740, 80073754 and 80073764 pass the visible row, saved row and
 power index respectively to three highlight builders. At 80073B80 the
-[panel](../../../../src/n64/resident/mixed/segment_8007_w4.c) receives a slot, power index and page
+[panel](../../../../src/n64/resident/ui/inventory_display.c) receives a slot, power index and page
 selector. The [description helper](../../../../src/n64/resident/ui/inventory_panel.c) looks
 up item descriptions through the live slot but indexes powers directly.
 The menu uses [shared draw nodes](../../../../src/n64/include/draw_queue.h) for highlights

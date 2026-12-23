@@ -15,7 +15,7 @@ The child has one contiguous range with no open edges or shared bytes,
 bounded by the return at 802F074C and its delay slot.
 
 Prison table 802F26A0 indexes records 102 and 106. The 0x48 stride and
-word at +0x30 agree with prison_b.c. The two halfwords at 802F2712 are
+word at +0x30 agree with prison_crusher.c. The two halfwords at 802F2712 are
 runtime flags, beyond file 9F. The child sets its flag before reading
 it. The parent can clear it on the path to 802F1610. Each position
 update reloads the index and record after a wait. The last subtraction

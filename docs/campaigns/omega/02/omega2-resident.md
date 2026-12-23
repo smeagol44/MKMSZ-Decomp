@@ -146,7 +146,7 @@ GCC 2.7.2 -O2. These are static checks.
 ## Native pause
 
 [80016300–80016768](../../../../src/n64/resident/runtime/pause_menu.c), 1,128 bytes, GCC 2.7.2 -O2.
-The shared dispatcher [80015088](../../../../src/n64/resident/runtime/segment_8001.c) supplies the
+The shared dispatcher [80015088](../../../../src/n64/resident/runtime/pause_input.c) supplies the
 callback to the class 0x400 clone on the state 2 path. See the
 [Function Registry](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Function-Registry.md)
 entry for 80015088 and 80016300. This identification does not resolve

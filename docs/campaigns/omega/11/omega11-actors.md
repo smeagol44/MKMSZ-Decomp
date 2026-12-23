@@ -167,7 +167,7 @@ as well as a controller at the original request.
 ```sh
 python3 tools/run_trace.py effect_ownership "$ROM"
 python3 tools/run_trace.py prison_intro "$ROM"
-python3 tools/trial.py "$ROM" process_launch segment_wp_80024520 control_actions segment_wp_8005ee94 temple_wp_802f0918 temple_b
+python3 tools/trial.py "$ROM" process_launch segment_wp_80024520 control_actions segment_wp_8005ee94 temple_wp_802f0918 temple_crushing_column
 ```
 
 ## Earth rope replacement under the scheduler

@@ -75,7 +75,7 @@ unshared ranges in the original census. All use GCC 2.7.2 at -O2.
   800AA2F0 include two defaults at 6 and 7. All 48 bytes of the relocated
   table were verified independently. The actor return is stored unchanged
   without dereference. The two empty callees at 800707CC and 800707EC
-  now accept the arguments emitted here and in stage_start_w1.c. The
+  now accept the arguments emitted here and in stage_start_boss_rooms.c. The
   latter takes an address at sp+0x18 and reads no bytes. The eight bytes
   before that local have unknown purpose.
 * **Input setup.** Stock performs sixteen interleaved halfword writes

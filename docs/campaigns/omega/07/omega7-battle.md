@@ -13,7 +13,7 @@ delay slot.
 
 Keep four signed divisions by ten per row, even for zero. The renderer
 gets a pointer past any initial blank places in each buffer. Four calls
-to [80073E74](../../../../src/n64/resident/mixed/segment_8007_w4.c) precede each one-tick wait,
+to [80073E74](../../../../src/n64/resident/ui/inventory_display.c) precede each one-tick wait,
 with the sheet address at stack +0x10. The X steps reverse at iterations
 90 and 94 and the process ends after 150 iterations. The producer's
 existing handling of allocation failure is unchanged and supplies no

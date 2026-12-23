@@ -103,7 +103,7 @@ mask and store of bridge_records[1].parameter. 8006D914 writes its x
 at 802F1ED8. These are Bridge data, with base 802F1EA8, stride 0x30
 and parameter at +0x14. Neither is a branch to Earth code.
 
-Matched Earth [802F2038](../../../../src/n64/overlays/earth/earth_b.c) installs 802F2F94 as a
+Matched Earth [802F2038](../../../../src/n64/overlays/earth/earth_pillar.c) installs 802F2F94 as a
 player action. Within that action, 802F358C/90 form a1 = 802F1ED8,
 used at 802F3594 in install_action on the player controller. The clone
 result store in the delay slot at 802F3598 remains unchecked and the
@@ -115,7 +115,7 @@ before the next independent entry 802F1F00. The same PC in Water
 already belongs to an unrelated 388-byte function.
 
 ```sh
-python3 tools/trial.py "$ROM" earth_wait earth_b stage_exits water_palette
+python3 tools/trial.py "$ROM" earth_wait earth_pillar stage_exits water_palette
 ```
 
 ## Held · Fortress 802EFD2C–802EFD98 · 108 bytes

@@ -38,7 +38,7 @@ required by the poll at 80014280. It varies one additional callback.
 3. **After the drain but before the gate**, the same callback clears
    Start and queues index 11 for the next pass. Inventory isolates
    only the prior list. The next drain inserts the
-   [release handler](../../../../src/n64/resident/runtime/segment_8001.c) before inventory.
+   [release handler](../../../../src/n64/resident/runtime/pause_input.c) before inventory.
    Scheduler mode is still 1, so 80015428 restores input mode 2 and
    scheduler mode 0. Pressing Start while holding Z launches pause.
    Inventory does not see a new Z edge on this pass.

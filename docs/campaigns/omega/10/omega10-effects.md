@@ -81,7 +81,7 @@ loading the frame dimensions and multiplying the segment index retain
 four hazard nops. Conversely the meter ratio and scaling belong together.
 
 ```sh
-python3 tools/trial.py "$ROM" gameplay_hud stage_start stage_start_w1 fortress_start
+python3 tools/trial.py "$ROM" gameplay_hud stage_start stage_start_boss_rooms fortress_start
 python3 tools/register_constraints.py
 python3 tools/run_trace.py gameplay_hud "$ROM"
 PYTHONPATH=tools python3 - <<'PY'
@@ -266,7 +266,7 @@ First-dispatch order assumes wait-one clones expire on that pass
    to the third via actor_from_selector. The normal player kind at
    [startup](../../../../src/n64/resident/world/stage_view_init.c) is 4. The probe runs the actual
    primary animation start against bank 87.
-2. The [overlay setup](../../../../src/n64/overlays/wind/wind_c.c) at 802ECE30 runs synchronously
+2. The [overlay setup](../../../../src/n64/overlays/wind/wind_stage_events.c) at 802ECE30 runs synchronously
    at 8000F684. The optional [texture groups](../../../../src/n64/resident/render/texture_groups.c)
    and scene processes are cloned **before** 802ED510. They therefore
    follow this process in dispatch order. No actor allocation or yield
@@ -311,7 +311,7 @@ The flash process writes those same fields. Both now share the
   also updated by [the event process](../../../../src/n64/overlays/wind/wind_event.c).
 
 ```sh
-python3 tools/trial.py "$ROM" wind_flash wind_c scene_layers stage_start
+python3 tools/trial.py "$ROM" wind_flash wind_stage_events scene_layers stage_start
 python3 tools/run_trace.py wind_layers "$ROM"
 python3 tools/run_trace.py scene_draw "$ROM"
 python3 tools/register_constraints.py

@@ -8,7 +8,7 @@ matched 216 bytes and now returns the result used by the process.
 
 ## Entry and extent
 
-The [amulet pickup](../../../../src/n64/multi_scope/special.c) installs 8004903C as the
+The [amulet pickup](../../../../src/n64/resident/combat/shinnok_amulet.c) installs 8004903C as the
 continuation. The [continuation](../../../../src/n64/resident/inventory/continue_amulet.c)
 calls 802ED6FC at 800490AC. A resident call into the common overlay
 window alone would be ambiguous. In Fortress, the new body clones

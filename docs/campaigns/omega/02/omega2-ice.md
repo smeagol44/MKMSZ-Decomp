@@ -8,7 +8,7 @@ Entries and reachable lengths refer to the census before promotion.
 ## Bridge setup and moving floor
 
 [Setup](../../../../src/n64/overlays/bridge/bridge_setup.c) at 802ECE78–802ED530 adds 1,720 bytes.
-The [resident loader](../../../../src/n64/resident/world/stage_start_w1.c) for stage ID 8 loads
+The [resident loader](../../../../src/n64/resident/world/stage_start_boss_rooms.c) for stage ID 8 loads
 file 9B at 802ECE30 on the fresh path. It calls 802ECE78 at 80011F84.
 This establishes the bank independently of the after-return candidate.
 See also the [Bridge catalog](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Catalog-Bridge.md)
@@ -90,7 +90,7 @@ and linked together. Their 0x48-stride view uses a signed halfword at
   reference sweep found no incoming references or other owners.
 
 [Panel numbers](../../../../src/n64/resident/inventory/experience.c) at 80074D90–80074FBC add
-556 bytes. The [inventory display](../../../../src/n64/resident/mixed/segment_8007_w4.c) calls
+556 bytes. The [inventory display](../../../../src/n64/resident/ui/inventory_display.c) calls
 this entry at 80072CB8. The words at 800A6324 and 800A6328 point to
 the two labels. The two buffers begin eight bytes apart with five
 printable positions followed by zeroes in the stock data. Indexing
@@ -147,9 +147,9 @@ expressions on one source line avoids an additional assembler nop.
 ```sh
 python3 tools/workbench.py check overlay_bridge 802F1B00 802F1D70 src/n64/overlays/bridge/bridge_contact.c
 python3 tools/workbench.py check global 800749E8 80074D90 src/n64/resident/ui/panel_bar.c --debug
-python3 tools/workbench.py check global 800728B0 80073588 src/n64/resident/mixed/segment_8007_w4.c
-python3 tools/workbench.py check global 80073E74 80074084 src/n64/resident/mixed/segment_8007_w4.c
-python3 tools/workbench.py check global 800750F0 80075320 src/n64/resident/mixed/segment_8007_w4.c
+python3 tools/workbench.py check global 800728B0 80073588 src/n64/resident/ui/inventory_display.c
+python3 tools/workbench.py check global 80073E74 80074084 src/n64/resident/ui/inventory_display.c
+python3 tools/workbench.py check global 800750F0 80075320 src/n64/resident/inventory/experience.c
 ```
 
 ## Fortress player motion
@@ -180,7 +180,7 @@ python3 tools/workbench.py check overlay_fortress 802ED550 802ED6FC src/n64/over
 The class 70 hex clone at 8000E688 passes 80071500 in a1.
 [Stage starts](../../../../src/n64/resident/world/stage_start.c), [Bridge](../../../../src/n64/overlays/bridge/bridge_process.c)
 and [Fortress](../../../../src/n64/overlays/fortress/fortress_encounters.c) also install this process.
-The [reset helper](../../../../src/n64/resident/unclassified/8000/utility.c) starts at the exclusive end.
+The [reset helper](../../../../src/n64/resident/ai/enemy_entry.c) starts at the exclusive end.
 All internal references found outside the entry come from the ten
 ordered slots at 800AD7A0. The unsigned bound before 8007168C checks
 ten entries. Slot 5 and the out-of-range arm share the epilogue at
@@ -368,7 +368,7 @@ path. Those paths retain incoming s2 as the third formatter argument.
 The caller loads its six-slot vector address 800AEEC0 into s2 at
 8007992C–30. Its dispatch leaves s2 unchanged at 80079988. The first
 callee 80079F04 uses v0, v1 and a0 and preserves s2. Following the
-[Wind precedent](../../../../src/n64/overlays/wind/wind_c.c), an empty output constraint captures
+[Wind precedent](../../../../src/n64/overlays/wind/wind_stage_events.c), an empty output constraint captures
 that value after the call. It emits no instructions. Capturing it at
 entry instead moves the s2 save ahead of ra. This preserves the
 unusual default path without claiming that the vector is a valid

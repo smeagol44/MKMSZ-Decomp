@@ -160,4 +160,4 @@ global_start	exclusive_end	function	duel	solo	source
 8007C938	8007C998	add_package_phrase	206989	206989	src/n64/resident/resources/dictionary.c
 8007C998	8007C9EC	emit_package_phrase	208811	208811	src/n64/resident/resources/dictionary.c
 8007C9EC	8007CA60	file_read_chunk	16	16	src/n64/resident/resources/files.c
-8008E854	8008E87C	copy_bytes_forward	208811	208811	src/n64/resident/mixed/memory.c
+8008E854	8008E87C	copy_bytes_forward	208811	208811	src/n64/resident/libultra/libc/libc_memcpy.c

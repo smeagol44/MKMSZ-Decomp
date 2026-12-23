@@ -112,7 +112,7 @@ kind conversion and phase playback. On the returning preamble path
 The sign depends on render at **resume**. The actual
 [preamble](../../../../src/n64/resident/combat/reaction_preamble.c) can invoke 800533C8 when
 controller +6B2 is live, so reaction installation alone does not
-guarantee that step. [80051450](../../../../src/n64/resident/mixed/segment_8005.c) passes no
+guarantee that step. [80051450](../../../../src/n64/resident/combat/stagger_reactions.c) passes no
 such override and goes into [airborne motion](../../../../src/n64/resident/actors/reaction_motion.c)
 with the two stack arguments four and 30. The test stops at that call.
 

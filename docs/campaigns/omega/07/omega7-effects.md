@@ -68,7 +68,7 @@ keep loaded values live across calls. No incoming register is inferred.
 The stage-5 path reads the first signed halfword in the target's
 floor list. The normal first two lists start with 11 and 24.
 The alternate list starts with **−1**. Both [stage](../../../../src/n64/resident/world/stage_start.c)
-and [debug](../../../../src/n64/resident/world/stage_start_w1.c) setup pass file 41 as geometry.
+and [debug](../../../../src/n64/resident/world/stage_start_boss_rooms.c) setup pass file 41 as geometry.
 The [parser](../../../../src/n64/resident/render/scene_parser.c) publishes the floor base at byte
 192, after three 60-byte walls and three words. Subtracting 184
 therefore reads byte offset 8 inside the same file. Keep the o32 byte

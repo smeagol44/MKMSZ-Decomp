@@ -2,7 +2,7 @@
 
 ## The player burst is a single unchecked store
 
-The matched [platform process](../../../../src/n64/overlays/earth/earth_b.c) selects the crush
+The matched [platform process](../../../../src/n64/overlays/earth/earth_pillar.c) selects the crush
 action on frame 31 after the inner horizontal and vertical tests.
 At 802F2EA8 it calls [install_action](../../../../src/n64/resident/mixed/actors.c) with the
 Earth entry 802F1BF4. The delay slot passes the current floor height
@@ -62,7 +62,7 @@ about the later burst children.
 ```sh
 python3 tools/run_trace.py low_access "$ROM"
 python3 tools/run_trace.py earth_actions "$ROM"
-python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_b earth_omega_802f4aa4
+python3 tools/trial.py "$ROM" earth_crush earth_floor_drop earth_pillar earth_omega_802f4aa4
 ```
 
 ## The launch record controls both steering and collision
@@ -114,7 +114,7 @@ second label for 802F5BF4 keeps GCC from carrying the address in an
 extra saved register. Neither choice recovers an original source name.
 
 ```sh
-python3 tools/trial.py "$ROM" earth_platform earth_b earth_wait
+python3 tools/trial.py "$ROM" earth_platform earth_pillar earth_wait
 python3 tools/run_trace.py earth_actions "$ROM"
 python3 tools/register_constraints.py
 ```

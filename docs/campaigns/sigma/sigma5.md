@@ -268,7 +268,7 @@ resident one:
 
 | Site | Original form | Effect on a little-endian host |
 |---|---|---|
-| Column start, [temple_b.c](../../../src/n64/overlays/temple/temple_b.c) | Reads the second halfword of `stream`, which setup writes as a whole word | Columns 2 to 4 start 60 ticks early |
+| Column start, [temple_crushing_column.c](../../../src/n64/overlays/temple/temple_crushing_column.c) | Reads the second halfword of `stream`, which setup writes as a whole word | Columns 2 to 4 start 60 ticks early |
 | Fighter spawn 80071B20, resident, [character_spawn.c](../../../src/n64/resident/actors/character_spawn.c) | Reads the second halfwords of `records` and `args[1]` | Read, not run: every fighter would get slot 0 and mode 0, so the slot counts break |
 | Final gate, [temple_gates.c](../../../src/n64/overlays/temple/temple_gates.c) | Reads `step.pair.lo` of a word written whole | The closing animation is skipped |
 

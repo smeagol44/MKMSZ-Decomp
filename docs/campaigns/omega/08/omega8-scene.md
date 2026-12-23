@@ -127,7 +127,7 @@ domain for those bounds, including the extra rotations before projection.
   auxiliary scale magnitude at most 0x100 in 8.8 fixed point.
   The largest tree endpoint is 50,876. The five auxiliary files have
   initial translations at most 1,633 and no frames. For examples see
-  [Bridge](../../../../src/n64/resident/world/stage_start_w1.c), [Fortress](../../../../src/n64/resident/world/stage_processes.c)
+  [Bridge](../../../../src/n64/resident/world/stage_start_boss_rooms.c), [Fortress](../../../../src/n64/resident/world/stage_processes.c)
   and [8006F870](../../../../src/n64/resident/render/scene_layer_updates.c).
 * Each [rotation](../../../../src/n64/resident/math/transform_rotate_words.c) multiplies a component bound
   by at most 24, allowing the full signed Q12 coefficient range.

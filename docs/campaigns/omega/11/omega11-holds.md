@@ -10,7 +10,7 @@ a gameplay route to an exception. Both intervals remain outside production C.
 
 ## Wind 802EFB68
 
-[Setup](../../../../src/n64/overlays/wind/wind_c.c) requests this process at 802ED320 for selectors
+[Setup](../../../../src/n64/overlays/wind/wind_stage_events.c) requests this process at 802ED320 for selectors
 below nine. The [sound process](../../../../src/n64/overlays/wind/wind_triggers.c) activates
 trigger 29 and, after a countdown, trigger 30. With both active, the
 process looks for types 1, 2 and 3 from the halfwords at 802F6624.

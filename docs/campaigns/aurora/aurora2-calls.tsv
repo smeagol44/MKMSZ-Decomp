@@ -97,7 +97,7 @@ global_start	exclusive_end	function	entries	source
 80031494	800314AC	actor_top_fixed	3700	src/n64/resident/mixed/actors.c
 80034B38	80034B6C	actor_reduce_block_push	10	src/n64/resident/actors/actor_motion.c
 80025498	800258FC	actor_resolve_block_contact	1850	src/n64/resident/combat/stage_collision.c
-8008E854	8008E87C	copy_bytes_forward	208811	src/n64/resident/mixed/memory.c
+8008E854	8008E87C	copy_bytes_forward	208811	src/n64/resident/libultra/libc/libc_memcpy.c
 8007C9EC	8007CA60	file_read_chunk	16	src/n64/resident/resources/files.c
 8007C938	8007C998	add_package_phrase	206989	src/n64/resident/resources/dictionary.c
 8007C8C0	8007C938	init_package_dictionary	1	src/n64/resident/resources/dictionary.c

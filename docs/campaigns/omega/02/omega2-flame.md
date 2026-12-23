@@ -18,7 +18,7 @@ reference scan are addressed individually below.
 
 ## Wind contact
 
-Wind's regular setup in wind_c.c launches this before the region
+Wind's regular setup in wind_stage_events.c launches this before the region
 process 802EDF30. It checks trigger 27 at offset 0x654 in the
 106-record geometry loaded on that route (see [Wind geometry](../01/omega-wind-event.md)).
 The player takes precedence over types 2–4. The first other contact
@@ -68,7 +68,7 @@ tools, following [the build instructions](../../../../README.md#build).
 
 ```sh
 make census
-for unit in wind_contact wind_c fire_sequence fire_setup segment_wp_800627b0
+for unit in wind_contact wind_stage_events fire_sequence fire_setup segment_wp_800627b0
 do
     python3 tools/trial.py baserom.z64 "$unit"
 done

@@ -167,7 +167,7 @@ Sites are unique by file, line, column, severity and GCC option.
 include at least one negative-size layout assertion, 810 from the actor
 header. Retain those assertions. An alignment warning does not establish
 a misaligned access. Use the narrow run to prioritize missing declarations
-such as controller_wait and the incompatible call views in segment_8000_b.
+such as controller_wait and the incompatible call views in the enemy decision files.
 A synthetic fixture independently exercises the pointer-width guard and
 address truncation. Neither host mode builds the game.
 

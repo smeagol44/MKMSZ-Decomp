@@ -256,5 +256,5 @@ the result. All 32 outputs in thirteen complete units matched.
 python3 tools/run_trace.py texture_table "$ROM"
 python3 tools/trial.py "$ROM" texture_table resources segment_wp_8001c058 \
   segment_wp_8001c1fc segment_wp_8001bf70 segment_wp_8001c110 stage_start \
-  stage_start_w1 fortress_start panel_book frontend_start character_select segment_wp_80014308
+  stage_start_boss_rooms fortress_start panel_book frontend_start character_select segment_wp_80014308
 ```

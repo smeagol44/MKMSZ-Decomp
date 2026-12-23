@@ -39,7 +39,7 @@ numbers and counts are decimal.
    map or vector ranges. The two map cells are written at `8002B070`
    and `8002B080`. Wind `802F1C48` also stores at displacement `1C08`,
    but relative to `*800C2568`, [floor record](https://github.com/smeagol44/MKMSZ-Randomizer/blob/6c86468c31f58911ebf3b47762cfb7ac0b5579c1/wiki/Data-Structures-and-Encodings.md)
-   39 in [SYNC](../../../../src/n64/overlays/wind/wind_b.c). All five `addiu +638` controller
+   39 in [SYNC](../../../../src/n64/overlays/wind/wind_gusts.c). All five `addiu +638` controller
    fills write `[638,6D8)`, stopping before the type and request.
 5. On the indexed path `80028F94` clears the field **after** the
    unsigned load. The jump uses the saved value. The global gate wins

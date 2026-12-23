@@ -52,7 +52,7 @@ callers in [menu_calls](../../../../src/n64/resident/ui/menu_calls.c) and four 8
   [80028F3C](../06/omega6.md) hold. This code installs its address only.
 * The two twelve-word tables at 800A09C4 and 800A0CC4 point at rows
   spaced by 0x78. In slots 0 through 29, the eight nonzero targets
-  are the three [empty functions](../../../../src/n64/resident/mixed/segment_8003_b.c) at
+  are the three [empty functions](../../../../src/n64/resident/platform/button_events.c) at
   8003C7E0, 8003C7E8 and 8003C7F0 plus
   [8003C848, 8003C870, 8003C94C, 8003C984 and 8003C9B4](../../../../src/n64/resident/mixed/process_calls.c).
   Each matches a no-argument void callback. The code reloads the

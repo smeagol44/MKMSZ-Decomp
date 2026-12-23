@@ -1,6 +1,6 @@
 scope	start	name	bytes	tape	all	lab	review	subsystem
-global	800008D4	func_800008D4	8	8	8	replaced	established	Resident loops
-global	800008DC	func_800008DC	8	8	8	replaced	established	Resident loops
+global	800008D4	critical_enter_stub	8	8	8	replaced	established	Resident loops
+global	800008DC	critical_leave_stub	8	8	8	replaced	established	Resident loops
 global	80000A48	display_wait_for_swap_idle	40	16	16	replaced	established	Display scheduling
 global	80000F3C	display_set_frame_callback	16	16	16	stock	established	Display scheduling
 global	800019C8	pad_request_sample	40	24	24	replaced	established	Controller input
@@ -8,14 +8,14 @@ global	800019F0	pad_read_mapped_buttons	380	32	32	replaced	established	Controlle
 global	80001F0C	pad_cancel_pulses	128	60	60	stock	established	Controller input
 global	80001F8C	pad_schedule_pulses	272	132	132	stock	established	Controller input
 global	80002588	scene_link_tables	2080	1840	1840	stock	established	Scene geometry
-global	80002DA8	func_80002DA8	32	32	32	replaced	established	File packages
+global	80002DA8	stage_set_texture_package	32	32	32	replaced	established	File packages
 global	80002DC8	load_image_package	880	56	56	replaced	established	Texture and palette
 global	80003158	angle_from_inverted_y	212	92	92	stock	established	Transform math
 global	8000322C	embedded_image_decode_dispatch	368	36	36	replaced	established	Embedded images
 global	8000353C	scene_index_face_vertices	440	440	440	stock	established	Scene geometry
-global	800039AC	func_800039AC	144	128	128	stock	established	Enemy decisions
-global	80003A3C	func_80003A3C	144	128	128	stock	established	Enemy decisions
-global	80003ACC	func_80003ACC	136	120	120	stock	established	Enemy decisions
+global	800039AC	enemy_enter_with_cameras	144	128	128	stock	established	Enemy decisions
+global	80003A3C	enemy_enter_with_traits	144	128	128	stock	established	Enemy decisions
+global	80003ACC	enemy_enter	136	120	120	stock	established	Enemy decisions
 global	80003B54	enemy_decide	788	364	364	stock	established	Enemy decisions
 global	80003E68	enemy_select_band	808	720	720	stock	established	Enemy decisions
 global	80004190	enemy_band_far	248	100	100	stock	established	Enemy decisions
@@ -27,64 +27,64 @@ global	80004800	enemy_advance_until_near	476	360	360	stock	established	Enemy dec
 global	800049DC	enemy_run_until_near	452	336	336	stock	established	Enemy decisions
 global	80004D18	enemy_stop_motion	44	44	44	stock	established	Enemy decisions
 global	80004E4C	enemy_approach	80	48	48	stock	established	Enemy decisions
-global	80004E9C	func_80004E9C	220	188	188	stock	established	Enemy decisions
+global	80004E9C	enemy_act_pursue_with_jump	220	188	188	stock	established	Enemy decisions
 global	80004FE0	enemy_pursue	292	260	260	stock	established	Enemy decisions
 global	80005104	enemy_pursue_and_choose	584	240	240	stock	established	Enemy decisions
-global	80005718	func_80005718	40	0	16	stock	established	Enemy decisions
-global	800057E8	func_800057E8	84	64	64	stock	established	Enemy decisions
-global	80005ABC	func_80005ABC	148	104	148	stock	established	Enemy decisions
+global	80005718	enemy_act_jump	40	0	16	stock	established	Enemy decisions
+global	800057E8	enemy_jump_toward	84	64	64	stock	established	Enemy decisions
+global	80005ABC	enemy_set_jump_toward	148	104	148	stock	established	Enemy decisions
 global	80005D74	enemy_idle_random	128	104	104	stock	established	Enemy decisions
 global	80005DF4	enemy_idle_for	296	264	264	stock	established	Enemy decisions
-global	80006178	func_80006178	104	104	104	stock	established	Enemy decisions
+global	80006178	enemy_land_with_kick_within_161	104	104	104	stock	established	Enemy decisions
 global	800061E0	enemy_roll_idle	224	184	184	stock	established	Enemy decisions
-global	8000667C	func_8000667C	72	28	48	stock	partial	Enemy decisions
-global	800066C4	func_800066C4	272	0	152	stock	established	Enemy decisions
-global	800067D4	func_800067D4	128	0	104	stock	established	Enemy decisions
-global	800069B0	func_800069B0	116	76	76	stock	established	Enemy decisions
-global	80006A24	func_80006A24	96	80	80	stock	established	Enemy decisions
-global	80006A84	func_80006A84	120	52	52	stock	established	Enemy decisions
-global	80006DC4	func_80006DC4	48	32	32	stock	established	Enemy decisions
-global	80006E88	func_80006E88	52	28	28	stock	established	Enemy decisions
-global	80006EF0	func_80006EF0	52	28	28	stock	established	Enemy decisions
-global	80006F8C	func_80006F8C	40	16	16	stock	established	Enemy decisions
-global	80007140	func_80007140	396	348	348	stock	established	Enemy decisions
-global	80007484	func_80007484	396	388	388	stock	established	Enemy decisions
+global	8000667C	enemy_act_advance_then_block_or_jump	72	28	48	stock	established	Enemy decisions
+global	800066C4	enemy_block_or_jump_on_landing_strike	272	0	152	stock	established	Enemy decisions
+global	800067D4	enemy_land_with_kick_past_player	128	0	104	stock	established	Enemy decisions
+global	800069B0	enemy_act_jump_attack	116	76	76	stock	established	Enemy decisions
+global	80006A24	enemy_air_attack_within_371	96	80	80	stock	established	Enemy decisions
+global	80006A84	enemy_act_roundhouse	120	52	52	stock	established	Enemy decisions
+global	80006DC4	enemy_act_two_hits_record_2	48	32	32	stock	established	Enemy decisions
+global	80006E88	enemy_act_two_hits_stream_4	52	28	28	stock	established	Enemy decisions
+global	80006EF0	enemy_act_two_hits_record_26	52	28	28	stock	established	Enemy decisions
+global	80006F8C	enemy_act_two_hits_record_2_again	40	16	16	stock	established	Enemy decisions
+global	80007140	enemy_strike_twice	396	348	348	stock	established	Enemy decisions
+global	80007484	enemy_strike_twice_same_record	396	388	388	stock	established	Enemy decisions
 global	8000789C	enemy_level_chance	120	108	108	stock	established	Enemy decisions
 global	80007914	enemy_run_random_action	92	52	52	stock	established	Enemy decisions
 global	80007970	enemy_restart_on_chance	172	172	172	stock	established	Enemy decisions
 global	80007C48	enemy_turn_then_end	40	24	24	stock	established	Enemy decisions
 global	80007C70	enemy_turn_to_player	152	152	152	stock	established	Enemy decisions
-global	80008408	func_80008408	40	40	40	stock	established	Enemy decisions
-global	80008430	func_80008430	256	228	228	stock	established	Enemy decisions
-global	80008590	func_80008590	96	96	96	stock	established	Enemy decisions
-global	80008650	func_80008650	24	24	24	stock	established	Enemy decisions
-global	80008740	func_80008740	60	60	60	stock	established	Enemy decisions
+global	80008408	enemy_reset_reaction_memory	40	40	40	stock	established	Enemy decisions
+global	80008430	enemy_resume_idle	256	228	228	stock	established	Enemy decisions
+global	80008590	enemy_begin_forward_step	96	96	96	stock	established	Enemy decisions
+global	80008650	decision_store_player_velocity_y	24	24	24	stock	established	Enemy decisions
+global	80008740	decision_test_player_in_reaction	60	60	60	stock	established	Enemy decisions
 global	80008818	decision_test_player_approaching	132	120	120	stock	established	Enemy decisions
 global	8000889C	decision_query_player_strike	132	132	132	stock	established	Enemy decisions
 global	80008B00	enemy_apply_kind_traits	72	72	72	stock	established	Enemy decisions
 global	80008B48	enemy_poll_reactions	360	336	336	stock	established	Enemy decisions
-global	80008CB0	func_80008CB0	452	148	148	stock	established	Enemy decisions
-global	80008EC4	func_80008EC4	1372	296	296	stock	established	Enemy decisions
-global	8000A520	func_8000A520	56	56	56	stock	established	Enemy decisions
-global	8000AC44	func_8000AC44	64	64	64	stock	established	Enemy decisions
-global	8000AE4C	func_8000AE4C	172	72	72	stock	established	Enemy decisions
-global	8000AEF8	func_8000AEF8	176	136	136	stock	established	Enemy decisions
-global	8000B0C4	func_8000B0C4	32	32	32	stock	established	Enemy decisions
-global	8000B0E4	func_8000B0E4	196	76	76	stock	established	Enemy decisions
-global	8000B1A8	func_8000B1A8	32	32	32	stock	established	Enemy decisions
-global	8000B1C8	func_8000B1C8	32	16	16	stock	established	Enemy decisions
-global	8000B1E8	func_8000B1E8	32	32	32	stock	established	Enemy decisions
-global	8000B208	func_8000B208	324	212	212	stock	established	Enemy decisions
+global	80008CB0	enemy_react_to_jump	452	148	148	stock	established	Enemy decisions
+global	80008EC4	enemy_follow_player_jump	1372	296	296	stock	established	Enemy decisions
+global	8000A520	enemy_react_to_combo	56	56	56	stock	established	Enemy decisions
+global	8000AC44	enemy_react_to_combo_opener	64	64	64	stock	established	Enemy decisions
+global	8000AE4C	enemy_strike_during_jump_landing	172	72	72	stock	established	Enemy decisions
+global	8000AEF8	enemy_react_to_roundhouse	176	136	136	stock	established	Enemy decisions
+global	8000B0C4	enemy_react_to_low_punch	32	32	32	stock	established	Enemy decisions
+global	8000B0E4	enemy_react_to_punch	196	76	76	stock	established	Enemy decisions
+global	8000B1A8	enemy_react_to_sweep	32	32	32	stock	established	Enemy decisions
+global	8000B1C8	enemy_react_to_high_kick	32	16	16	stock	established	Enemy decisions
+global	8000B1E8	enemy_react_to_low_kick	32	32	32	stock	established	Enemy decisions
+global	8000B208	enemy_react_to_kick	324	212	212	stock	established	Enemy decisions
 global	8000B630	enemy_react_by_repetition	236	192	192	stock	established	Enemy decisions
 global	8000B71C	enemy_count_repeated_action	140	140	140	stock	established	Enemy decisions
 global	8000B7A8	enemy_count_history_match	64	64	64	stock	established	Enemy decisions
 global	8000B830	enemy_end_action	44	28	28	stock	established	Enemy decisions
-global	8000B85C	func_8000B85C	8	8	8	stock	partial	Enemy decisions
+global	8000B85C	enemy_root_hook_stub	8	8	8	stock	established	Enemy decisions
 global	8000B864	player_floor_test	52	52	52	stock	established	Pickups
-global	8000B898	func_8000B898	8	8	8	stock	partial	Enemy decisions
+global	8000B898	enemy_movement_hook_stub	8	8	8	stock	established	Enemy decisions
 global	8000B8A0	enemy_start_kind_cameras	448	208	208	stock	established	Enemy decisions
 global	8000BA60	enemy_floor_ahead	160	160	160	stock	established	Enemy decisions
-global	8000BB00	func_8000BB00	236	60	60	stock	established	Enemy decisions
+global	8000BB00	enemy_run_kind_preamble	236	60	60	stock	established	Enemy decisions
 global	8000D080	actor_reset_world_state	56	56	56	stock	established	Stage setup
 global	8000D940	stage_loading_panel_process	1728	596	604	stock	established	Stage setup
 global	8000E000	story_show_book_or_credits	108	20	20	replaced	established	Stage setup
@@ -127,7 +127,7 @@ global	80016008	random_permille	120	120	120	stock	established	Engine math
 global	80016080	dispatch_stage_loader	640	432	448	stock	established	Stage loading
 global	80016D1C	stage_state_init	776	776	776	stock	established	Stage setup
 global	80017024	stage_enable_gameplay	232	168	192	stock	established	Stage setup
-global	80017F78	func_80017F78	8	8	8	stock	established	Resident loops
+global	80017F78	stage_color_stub	8	8	8	stock	established	Resident loops
 global	80017F80	actor_update_and_draw_list	3388	2192	2192	stock	established	Actor rendering
 global	80018CBC	actor_draw_vertical_strip	1112	1104	1104	stock	established	Actor rendering
 global	80019114	scene_draw_model_in_range	276	40	40	replaced	established	Scene geometry
@@ -150,10 +150,10 @@ global	8001C898	palette_free	56	56	56	stock	established	Texture and palette
 global	8001C8D0	release_transient_image_slots	188	188	188	stock	established	Texture and palette
 global	8001C98C	reset_image_slots	172	172	172	stock	established	Texture and palette
 global	8001CA38	reset_image_arena	40	40	40	stock	established	Texture and palette
-global	8001CA60	func_8001CA60	8	8	8	stock	established	Glyph rendering
-global	8001CA68	presentation_setup	32	32	32	replaced	partial	Pickups
+global	8001CA60	return_zero	8	8	8	stock	established	Glyph rendering
+global	8001CA68	presentation_setup	32	32	32	replaced	established	Pickups
 global	8001D1BC	glyph_draw_fixed_text	564	72	72	replaced	established	Glyph rendering
-global	8001D474	func_8001D474	172	16	16	replaced	partial	Glyph rendering
+global	8001D474	text_draw_repeated_digit_aligned	172	16	16	replaced	established	Glyph rendering
 global	8001D520	glyph_draw_at_cursor	460	72	72	replaced	established	Glyph rendering
 global	8001D6EC	queue_image_upload	104	104	104	replaced	established	Texture and palette
 global	8001D7F0	drain_image_uploads	680	32	32	replaced	established	Texture and palette
@@ -167,17 +167,17 @@ global	8002019C	draw_brighten_quad_rgb	304	288	288	stock	established	Draw queue
 global	80024520	actor_pool_reset	132	132	132	stock	established	Actor lifecycle
 global	800245A4	actor_alloc	96	96	96	stock	established	Actor lifecycle
 global	80024650	actor_list_insert	132	132	132	stock	established	Actor lifecycle
-global	800246D4	func_800246D4	48	48	48	stock	established	Actor lifecycle
-global	80024704	func_80024704	80	80	80	stock	established	Actor lifecycle
+global	800246D4	actor_reset_render_words	48	48	48	stock	established	Actor lifecycle
+global	80024704	actor_reset_player_words	80	80	80	stock	established	Actor lifecycle
 global	80024754	transform_rotate_words	292	292	292	stock	established	Transform math
 global	80024B00	actor_list_remove	76	76	76	stock	established	Actor lifecycle
 global	80024BA8	actor_update_stage_contacts	972	808	808	stock	established	Collision
 global	80024F74	actor_apply_stage_lighting	700	40	40	replaced	established	Actor rendering
-global	80025230	func_80025230	320	268	268	stock	established	Player state
+global	80025230	fighter_fall_process	320	268	268	stock	established	Player state
 global	80025370	actor_pair_spans_block	296	260	260	stock	established	Collision
 global	80025498	actor_resolve_block_contact	1124	936	936	stock	established	Collision
 global	800258FC	actor_check_rope_contact	1356	1224	1240	stock	established	Collision
-global	80025E48	func_80025E48	140	84	84	stock	established	Player state
+global	80025E48	player_catch_floor_end_process	140	84	84	stock	established	Player state
 global	80025ED4	actor_resolve_floor_contact	3228	1440	1440	stock	established	Collision
 global	80027D50	actor_sample_floor_y	272	272	272	stock	established	Stage collision
 global	80027E90	project_x_from_y	48	48	48	stock	established	Transform math
@@ -192,16 +192,16 @@ global	80028564	controller_exit_current	172	140	140	stock	established	Process sc
 global	80028610	controller_dispatch	388	276	276	stock	established	Process scheduling
 global	80028794	controller_wait	52	52	52	stock	established	Process scheduling
 global	800287C8	controller_swap	108	108	108	stock	established	Process scheduling
-global	80028834	func_80028834	60	60	60	stock	partial	Process scheduling
+global	80028834	scheduler_count_extra_ticks	60	60	60	stock	established	Process scheduling
 global	80028BF4	animation_load_period	36	36	36	stock	established	Animation
-global	80028C68	func_80028C68	84	84	84	stock	established	Audio
-global	80028CBC	func_80028CBC	84	84	84	stock	established	Audio
-global	80028DEC	func_80028DEC	192	192	192	stock	established	Player state
+global	80028C68	sfx_play_player_2_or_1d	84	84	84	stock	established	Audio
+global	80028CBC	sfx_play_player_1b_or_1c	84	84	84	stock	established	Audio
+global	80028DEC	fighter_wait_for_gameplay	192	192	192	stock	established	Player state
 global	80028EAC	fighter_start_dispatch	144	88	88	stock	established	Process scheduling
 global	80028F3C	player_process	8480	4000	4140	stock	established	Player state
 global	8002B05C	actor_set_input_map	48	48	48	stock	established	Actor motion
-global	8002B08C	func_8002B08C	72	72	72	stock	established	Player moves
-global	8002B0F8	func_8002B0F8	116	116	116	stock	established	Player moves
+global	8002B08C	input_count_rapid_jumps	72	72	72	stock	established	Player moves
+global	8002B0F8	strike_query_index	116	116	116	stock	established	Player moves
 global	8002B16C	player_test_block_input	40	40	40	stock	established	Controller input
 global	8002B194	linked_block_input_test	44	44	44	stock	established	Strike contact
 global	8002B1C0	actor_clear_motion	44	44	44	stock	established	Actor motion
@@ -210,32 +210,32 @@ global	8002B1F8	player_read_jump_direction	60	60	60	stock	established	Controller
 global	8002B2E4	player_enter_crouch	96	0	96	stock	established	Player moves
 global	8002B394	player_directional_jump	480	444	444	stock	established	Player moves
 global	8002B574	player_directional_jump_tick	204	140	140	stock	established	Player moves
-global	8002B640	func_8002B640	80	80	80	stock	established	Player moves
+global	8002B640	sfx_play_every_eighth_tick	80	80	80	stock	established	Player moves
 global	8002B690	controller_motion_status	32	32	32	stock	established	Actor motion
 global	8002B6F4	controller_test_back_input	56	56	56	stock	established	Controller input
 global	8002B72C	controller_test_input	32	32	32	stock	established	Controller input
 global	8002B74C	fighter_show_in_front	296	296	296	stock	established	Combat
 global	8002B874	actor_prioritize_current_draw	212	212	212	stock	established	Actor rendering
-global	8002B948	func_8002B948	140	136	136	stock	established	Player moves
-global	8002B9D4	func_8002B9D4	48	48	48	stock	established	Controller input
-global	8002BA04	func_8002BA04	216	180	180	stock	established	Strike contact
+global	8002B948	combo_wait_for_press	140	136	136	stock	established	Player moves
+global	8002B9D4	input_history_peek_previous	48	48	48	stock	established	Controller input
+global	8002BA04	strike_query	216	180	180	stock	established	Strike contact
 global	8002BADC	strike_test_volumes	9520	8188	8188	stock	established	Strike contact
 global	8002E078	actor_install_reaction	132	100	100	stock	established	Actor lifecycle
 global	8002E104	award_scaled_experience	248	244	244	stock	established	Experience
 global	8002E1FC	controller_apply_damage	188	160	160	stock	established	Combat
 global	8002E2C0	contact_inset_horizontal	64	64	64	stock	established	Strike contact
 global	8002E300	player_opponent_in_close_range	284	280	280	stock	established	Combat
-global	8002E41C	func_8002E41C	284	284	284	stock	established	Combat
+global	8002E41C	player_opponent_in_close_range_b	284	284	284	stock	established	Combat
 global	8002E538	throw_find_target	844	612	612	stock	established	Throws
 global	8002E884	enemy_try_throw_counter	192	96	96	stock	established	Throws
 global	8002E944	throw_action_process	52	16	16	stock	established	Throws
 global	8002E978	action_run_strike_window	388	312	332	stock	established	Player moves
-global	8002EAFC	func_8002EAFC	60	60	60	stock	established	Player moves
+global	8002EAFC	input_test_run	60	60	60	stock	established	Player moves
 global	8002EB38	actor_start_run	168	136	136	stock	established	Actor motion
-global	8002EC78	stage_create_player	72	72	72	stock	partial	Stage setup
+global	8002EC78	stage_create_player	72	72	72	stock	established	Stage setup
 global	8002ECF4	player_create_controller	364	320	320	stock	established	Actor lifecycle
 global	8002EF3C	player_create_actor	208	160	160	stock	established	Actor lifecycle
-global	8002FCDC	fighter_create_from_selector	324	276	276	stock	partial	Actor lifecycle
+global	8002FCDC	fighter_create_from_selector	324	276	276	stock	established	Actor lifecycle
 global	8002FE20	fighter_set_start_x	44	44	44	stock	established	Actor lifecycle
 global	8002FE54	animation_select_stream	60	60	60	stock	established	Animation
 global	8002FE90	animation_find_cursor_word	136	128	128	stock	established	Animation
@@ -264,7 +264,7 @@ global	80031724	animation_rate_init	40	40	40	stock	established	Animation
 global	8003174C	animation_rate_advance	124	116	116	stock	established	Animation
 global	8003188C	actor_flip_facing	44	44	44	stock	established	Animation
 global	800318E4	animation_step_pair	136	136	136	stock	established	Animation
-global	80031C10	func_80031C10	108	108	108	stock	partial	Actor lifecycle
+global	80031C10	fighter_turn_in_place	108	108	108	stock	established	Actor lifecycle
 global	80031D00	player_find_nearest_opponent	220	220	220	stock	established	Combat
 global	80031DDC	controller_opponent_side	224	168	168	stock	established	Combat
 global	80031EF0	actor_face_opponent	128	128	128	stock	established	Actor motion
@@ -277,14 +277,14 @@ global	8003278C	player_leave_block	132	132	132	stock	established	Player moves
 global	80032810	fighter_enter_block	112	112	112	stock	established	Player moves
 global	80032880	action_begin	124	124	124	stock	established	Player state
 global	800328FC	action_exit	508	392	392	stock	established	Action dispatch
-global	80032AF8	func_80032AF8	80	80	80	stock	partial	Actor lifecycle
+global	80032AF8	actor_release_attachment	80	80	80	stock	established	Actor lifecycle
 global	80032B48	fighter_land_directional_jump	228	212	212	stock	established	Player moves
 global	80032C2C	input_history_step_back	48	40	48	stock	established	Controller input
 global	80032C5C	input_history_press_ring	60	60	60	stock	established	Controller input
 global	80032C98	input_history_release_ring	60	60	60	stock	established	Controller input
 global	80032CD4	install_action	32	32	32	stock	established	Process scheduling
 global	80032CF4	actor_restore_normal_input	52	52	52	stock	established	Actor motion
-global	80032D28	func_80032D28	372	372	372	stock	established	Experience
+global	80032D28	combo_finish	372	372	372	stock	established	Experience
 global	80032EBC	player_move_high_kick	32	32	32	stock	established	Player moves
 global	80032EDC	player_move_sweep	32	32	32	stock	established	Player moves
 global	80032F7C	player_move_roundhouse	32	32	32	stock	established	Player moves
@@ -294,7 +294,7 @@ global	80033218	player_roundhouse	224	220	220	stock	established	Player moves
 global	800332F8	player_low_kick	140	140	140	stock	established	Player moves
 global	80033384	player_high_kick	132	132	132	stock	established	Player moves
 global	80033408	player_sweep	236	236	236	stock	established	Player moves
-global	800334F4	func_800334F4	88	72	72	stock	established	Audio
+global	800334F4	sfx_restart_after_delay	88	72	72	stock	established	Audio
 global	8003354C	player_uppercut	820	0	704	stock	established	Player moves
 global	80033880	player_run_standing_kick	104	104	104	stock	established	Player moves
 global	800338E8	action_run_recovery	44	44	44	stock	established	Player moves
@@ -303,15 +303,15 @@ global	80033BB4	fighter_hang_or_land	276	168	168	stock	established	Actor motion
 global	80033CC8	player_somersault_kick	384	368	368	stock	established	Player moves
 global	80033FC8	player_poll_air_strike	436	380	380	stock	established	Player moves
 global	800341AC	fighter_fall_to_floor	400	236	236	stock	established	Actor motion
-global	800343E8	func_800343E8	112	84	84	stock	established	Stage encounters
+global	800343E8	actor_faces_player	112	84	84	stock	established	Stage encounters
 global	80034458	player_faces_current	64	60	60	stock	established	Combat
 global	80034498	actor_faces_actor	92	56	56	stock	established	Combat
 global	800344F4	actor_history_side	28	28	28	stock	established	Combat
 global	80034578	actor_remove_attachments	224	72	72	stock	established	Actor lifecycle
-global	80034658	func_80034658	188	188	188	stock	partial	Actor rendering
+global	80034658	actor_apply_normal_palette	188	188	188	stock	established	Actor rendering
 global	80034888	strike_test_input_block	220	160	160	stock	established	Strike contact
 global	80034964	strike_test_action_block	92	64	64	stock	established	Strike contact
-global	800349C0	func_800349C0	96	96	96	stock	established	Actor lifecycle
+global	800349C0	player_is_low	96	96	96	stock	established	Actor lifecycle
 global	80034A20	fighter_is_low	200	156	156	stock	established	Player state
 global	80034B14	controller_other_player_action	36	36	36	stock	established	Actor lifecycle
 global	80034B38	actor_reduce_block_push	52	52	52	stock	established	Actor motion
@@ -339,24 +339,24 @@ global	8003A4B8	particle_step_half_rate_frame	136	136	136	stock	established	Part
 global	8003AE20	trigger_lock_window_x	80	80	80	stock	established	Stage triggers
 global	8003AE70	trigger_set_window_min_x	60	60	60	stock	established	Stage triggers
 global	8003AEAC	trigger_set_window_max_x	60	60	60	stock	established	Stage triggers
-global	8003BA64	func_8003BA64	140	140	140	stock	established	Player moves
+global	8003BA64	fighter_show_landing	140	140	140	stock	established	Player moves
 global	8003BF4C	fighter_set_checkpoint_position	292	136	292	stock	established	Stage setup
-global	8003C7E0	func_8003C7E0	8	8	8	stock	established	Special moves
-global	8003C7E8	func_8003C7E8	8	8	8	stock	established	Special moves
-global	8003C7F0	func_8003C7F0	8	8	8	stock	established	Special moves
+global	8003C7E0	input_run_release_stub	8	8	8	stock	established	Special moves
+global	8003C7E8	input_run_press_stub	8	8	8	stock	established	Special moves
+global	8003C7F0	input_event_6_press_stub	8	8	8	stock	established	Special moves
 global	8003C848	input_high_kick_press	40	24	24	stock	established	Special moves
 global	8003C870	input_high_punch_press	60	44	44	stock	established	Controller input
 global	8003C94C	input_low_kick_press	56	32	32	stock	established	Special moves
 global	8003C984	input_block_press	48	32	32	stock	established	Special moves
-global	8003C9B4	func_8003C9B4	68	52	52	stock	established	Controller input
+global	8003C9B4	input_low_punch_press	68	52	52	stock	established	Controller input
 global	8003C9F8	special_try_slide	252	84	84	stock	established	Special moves
 global	8003CAF4	special_try_super_slide	256	56	56	stock	established	Special moves
 global	8003CCF8	input_test_extra_buttons	88	84	84	stock	established	Special moves
 global	8003CD50	input_action_buttons	52	36	36	stock	established	Special moves
 global	80049BE8	special_uppercut_entry	76	0	60	stock	established	Special moves
-global	80049D14	func_80049D14	252	0	180	stock	established	Controller input
-global	80049E60	func_80049E60	304	256	276	stock	established	Controller input
-global	8004A0E0	func_8004A0E0	252	112	196	stock	established	Controller input
+global	80049D14	input_install_owner_action	252	0	180	stock	established	Controller input
+global	80049E60	combo_match_history	304	256	276	stock	established	Controller input
+global	8004A0E0	combo_scan_records	252	112	196	stock	established	Controller input
 global	8004A514	special_can_scripted_uppercut	368	0	296	stock	established	Special moves
 global	8004D280	player_kick_combo	240	160	160	stock	established	Combos
 global	8004D3A8	player_punch_combo	280	208	208	stock	established	Combos
@@ -375,49 +375,49 @@ global	8004E530	reaction_light_stagger	376	356	356	stock	established	Combat reac
 global	8004E904	reaction_hazard_hit	620	456	456	stock	established	Combat reactions
 global	8004FF60	reaction_high_hit	240	224	224	stock	established	Combat reactions
 global	800504C4	hit_spawn_blood	204	132	132	stock	established	Combat effects
-global	800515BC	func_800515BC	128	112	112	stock	established	Combat reactions
+global	800515BC	reaction_cry_light_stagger	128	112	112	stock	established	Combat reactions
 global	8005163C	reaction_run_light_stagger	120	104	104	stock	established	Combat reactions
 global	800518AC	reaction_sweep	612	472	472	stock	established	Combat reactions
 global	80051B10	reaction_sweep_fall	384	120	120	stock	established	Combat reactions
-global	80051C90	func_80051C90	272	256	256	stock	established	Combat reactions
+global	80051C90	reaction_launch_disarmed	272	256	256	stock	established	Combat reactions
 global	80051EB0	reaction_run_launch	172	140	140	stock	established	Combat reactions
 global	80052700	reaction_push_attacker_from_corner	136	88	88	stock	established	Combat reactions
 global	80052788	fighter_wall_behind	136	136	136	stock	established	Combat reactions
 global	80052810	fighter_wall_ahead	136	136	136	stock	established	Combat reactions
 global	80052898	reaction_grid_launch	988	324	324	stock	established	Combat reactions
-global	80052E88	func_80052E88	32	32	32	stock	established	Combat reactions
+global	80052E88	reaction_push_corner_after_one_hit	32	32	32	stock	established	Combat reactions
 global	80052EA8	action_pushback_process	304	212	212	stock	established	Combat reactions
-global	80052FD8	func_80052FD8	80	44	44	stock	established	Combat reactions
-global	80053028	reaction_preamble	652	428	428	stock	partial	Combat reactions
+global	80052FD8	throw_copy_velocity_to_partner	80	44	44	stock	established	Combat reactions
+global	80053028	reaction_preamble	652	428	428	stock	established	Combat reactions
 global	800533C8	reaction_airborne_knockdown	72	56	56	stock	established	Combat reactions
 global	80053410	reaction_knockdown	172	112	112	stock	established	Combat reactions
-global	80053520	func_80053520	340	244	244	stock	established	Combat reactions
-global	80053674	func_80053674	60	60	60	stock	established	Combat reactions
-global	800536B0	func_800536B0	72	72	72	stock	established	Combat reactions
+global	80053520	reaction_reset_victim	340	244	244	stock	established	Combat reactions
+global	80053674	reaction_begin_facing_opponent	60	60	60	stock	established	Combat reactions
+global	800536B0	reaction_begin_facing_x	72	72	72	stock	established	Combat reactions
 global	800536F8	history_push_attack	96	96	96	stock	established	Combat
-global	80053DA8	func_80053DA8	228	204	204	stock	established	Combat reactions
-global	80054038	func_80054038	288	280	280	stock	established	Combat effects
+global	80053DA8	fighter_dissolve_after_defeat	228	204	204	stock	established	Combat reactions
+global	80054038	fighter_check_defeat	288	280	280	stock	established	Combat effects
 global	80054158	fighter_land_hard	124	92	92	stock	established	Combat reactions
 global	800541D4	fighter_land_knockdown	68	52	52	stock	established	Combat reactions
 global	80054218	fighter_get_up	1080	612	612	stock	established	Combat reactions
 global	800546E8	fighter_play_landing_sound	140	140	140	stock	established	Combat reactions
-global	8005480C	func_8005480C	116	116	116	stock	partial	Animation
-global	80054B20	func_80054B20	292	276	276	stock	established	Combat reactions
-global	800556A4	func_800556A4	140	140	140	stock	established	Combat effects
-global	80055F7C	func_80055F7C	64	48	48	stock	established	Combat
+global	8005480C	animation_repeat_get_up_phase	116	116	116	stock	established	Animation
+global	80054B20	reaction_heavy_hit_in_place	292	276	276	stock	established	Combat reactions
+global	800556A4	camera_shake_one_tick	140	140	140	stock	established	Combat effects
+global	80055F7C	enemy_store_opponent_history	64	48	48	stock	established	Combat
 global	80055FBC	controller_is_player	36	36	36	stock	established	Player state
-global	8005601C	player_scripted_uppercut_effects	1028	0	708	stock	partial	Special moves
-global	80056420	func_80056420	404	0	252	stock	established	Actor effects
+global	8005601C	player_scripted_uppercut_effects	1028	0	708	stock	established	Special moves
+global	80056420	effect_hold_still_actor	404	0	252	stock	established	Actor effects
 global	800565B4	particle_init_uppercut	120	0	120	stock	established	Particle effects
 global	8005662C	particle_step_uppercut_bounce	128	0	88	stock	established	Particle effects
 global	800566AC	launch_uppercut_bursts	212	0	180	stock	established	Particle effects
 global	80056780	boss_scripted_uppercut_defeat	780	0	660	stock	established	Special moves
-global	80056A8C	func_80056A8C	708	632	632	stock	established	Special moves
-global	80056D50	func_80056D50	840	336	336	stock	partial	Combat effects
+global	80056A8C	boss_scripted_defeat	708	632	632	stock	established	Special moves
+global	80056D50	fighter_run_defeat	840	336	336	stock	established	Combat effects
 global	80057098	fighter_defeat_process	556	332	332	stock	established	Combat reactions
-global	800572C4	func_800572C4	436	284	284	stock	established	Hit reactions
-global	80057478	func_80057478	1036	92	92	stock	established	Combat reactions
-global	800579D4	func_800579D4	84	84	84	stock	established	Audio
+global	800572C4	monk_drop_weapon	436	284	284	stock	established	Hit reactions
+global	80057478	grunt_drop_weapon	1036	92	92	stock	established	Combat reactions
+global	800579D4	sfx_play_hit_39_or_40	84	84	84	stock	established	Audio
 global	8005AA28	throw_run_by_kind	188	132	132	stock	established	Throws
 global	8005AE80	throw_player	384	356	356	stock	established	Throws
 global	8005B6BC	throw_victim_slide_out	152	132	132	stock	established	Throws
@@ -429,11 +429,11 @@ global	8005BC8C	throw_prepare_ground_pair	392	368	368	stock	established	Combat
 global	8005BEA0	actor_restart_linked_action	164	164	164	stock	established	Actor lifecycle
 global	8005BF44	throw_resolve_target_stream	108	108	108	stock	established	Animation
 global	8005BFB0	gameplay_hud	6716	6492	6492	stock	established	Gameplay HUD
-global	8005DEF4	func_8005DEF4	84	76	84	stock	established	Combat effects
-global	8005DF48	func_8005DF48	692	0	628	stock	established	Combat effects
-global	8005E1FC	func_8005E1FC	820	656	656	stock	established	Actor effects
-global	8005E530	func_8005E530	708	0	612	stock	established	Combat effects
-global	8005E7F4	func_8005E7F4	736	0	672	stock	established	Combat effects
+global	8005DEF4	debris_tick_airborne	84	76	84	stock	established	Combat effects
+global	8005DF48	debris_run_piece_f90	692	0	628	stock	established	Combat effects
+global	8005E1FC	debris_run_piece	820	656	656	stock	established	Actor effects
+global	8005E530	debris_run_piece_fbc	708	0	612	stock	established	Combat effects
+global	8005E7F4	debris_run_piece_f98	736	0	672	stock	established	Combat effects
 global	8005EAD4	hit_blood_process	692	588	588	stock	established	Combat effects
 global	8005ED88	hit_blood_start	76	52	52	stock	established	Combat effects
 global	8005EDF4	effect_run_owner	160	144	144	stock	established	Process scheduling
@@ -444,8 +444,8 @@ global	8006085C	burst_particle	480	416	416	stock	established	Particle effects
 global	800615D8	draw_set_brightness	36	28	28	replaced	established	Rendering
 global	800615FC	stage_fade_out	124	0	96	stock	established	Rendering
 global	80061678	stage_fade_in	136	108	108	stock	established	Rendering
-global	80061FB0	func_80061FB0	96	76	76	stock	established	Particle effects
-global	80062908	func_80062908	628	576	576	stock	established	Experience
+global	80061FB0	blood_start_for_victim	96	76	76	stock	established	Particle effects
+global	80062908	hud_show_combo_counters	628	576	576	stock	established	Experience
 global	80062D60	pickup_presentation_spawn	168	136	136	stock	established	Pickups
 global	80062FF0	show_new_power	132	108	108	stock	established	Experience
 global	8006363C	mark_nearest_enemy_by_x	268	232	232	stock	established	Actor lifecycle
@@ -457,8 +457,8 @@ global	80063E70	scene_publish_layer_offsets	32	32	32	stock	established	Scene geo
 global	80063E90	scene_animate_layer_actor	308	204	204	stock	established	Scene geometry
 global	80064930	func_80064930	8	8	8	replaced	established	Resident loops
 global	800649F8	sfx_stop_all	32	16	16	replaced	established	Audio
-global	80064AC4	func_80064AC4	8	8	8	replaced	established	Resident loops
-global	80064AF4	func_80064AF4	8	8	8	replaced	established	Resident loops
+global	80064AC4	stage_transition_stub_a	8	8	8	replaced	established	Resident loops
+global	80064AF4	stage_transition_stub_b	8	8	8	replaced	established	Resident loops
 global	80064B00	sfx_play_kind_sound	152	32	32	replaced	established	Audio
 global	80064B98	sfx_play_random_kind_sound	128	56	56	replaced	established	Audio
 global	80064C18	sfx_play_panned	240	76	76	replaced	established	Audio
@@ -480,9 +480,9 @@ global	8006648C	arena_top_reallocate	48	48	48	stock	established	Arena
 global	80070710	fill_bytes_signed_count	36	36	36	stock	established	Actor lifecycle
 global	8007077C	func_8007077C	8	8	8	replaced	established	Resident loops
 global	800707B4	pad_read_sample_word	16	16	16	replaced	established	Controller input
-global	800707C4	func_800707C4	8	8	8	replaced	partial	Frame scheduling
+global	800707C4	func_800707C4	8	8	8	replaced	established	Frame scheduling
 global	800707CC	func_800707CC	8	8	8	stock	established	Resident loops
-global	800707DC	func_800707DC	8	8	8	replaced	partial	Frame scheduling
+global	800707DC	func_800707DC	8	8	8	replaced	established	Frame scheduling
 global	800707EC	func_800707EC	8	8	8	stock	established	Resident loops
 global	800707FC	func_800707FC	8	8	8	stock	established	Resident loops
 global	80070804	view_set_focal_length	36	36	36	stock	established	Transform math
@@ -504,14 +504,14 @@ global	80071498	sqrt_unsigned_via_float	100	76	76	stock	established	Transform ma
 global	80071500	enemy_command_interpret	1216	1056	1056	stock	established	Actor lifecycle
 global	800719C0	enemy_state_reset	48	48	48	stock	established	Stage encounters
 global	800719F0	enemy_spawn_in_free_slot	304	300	300	stock	established	Stage encounters
-global	80071B20	func_80071B20	1068	780	780	stock	partial	Stage encounters
+global	80071B20	enemy_spawn	1068	780	780	stock	established	Stage encounters
 global	80072800	draw_item_status_loop	176	104	104	stock	established	Inventory display
 global	80073CEC	draw_ui_texture	244	220	220	stock	established	Inventory display
 global	80073E74	draw_ui_text	528	276	276	stock	established	Inventory display
 global	800741B4	inventory_item_count	56	0	56	stock	established	Inventory
 global	80074FBC	evaluate_power_tier	308	212	212	stock	established	Experience
 global	80075448	inventory_insert	64	64	64	stock	established	Inventory
-global	800798A8	title_menu_run	344	64	64	stock	established	Save menus
+global	800798A8	stage_save_menu_run	344	64	64	stock	established	Save menus
 global	8007AD00	stock_inventory_sanitizer	76	72	72	stock	established	Inventory
 global	8007AD4C	stock_default_inventory_loader	56	56	56	stock	established	Inventory
 global	8007F548	wess_stop_all	36	20	20	replaced	established	Audio
@@ -520,8 +520,8 @@ global	8007FCBC	wess_queue_music_level	60	16	16	replaced	established	Audio
 global	80080A88	wess_play_tagged_event_with_params	84	68	68	replaced	established	Audio
 global	80080D40	wess_queue_tag_update	76	20	20	replaced	established	Audio
 global	80081148	wess_stop_tag	36	20	20	replaced	established	Audio
-global	80089BD0	cosine_f32	336	292	292	stock	established	Transform math
-global	8008A220	sine_f32	416	52	52	stock	established	Transform math
+global	80089BD0	__cosf	336	292	292	stock	established	Transform math
+global	8008A220	__sinf	416	52	52	stock	established	Transform math
 overlay_temple	802ECE30	temple_reset_pickups	44	44	44	stock	established	Stage pickups
 overlay_temple	802ECE5C	temple_begin_boss_defeat	144	136	136	stock	established	Stage encounters
 overlay_temple	802ECEEC	temple_end_boss_defeat	16	16	16	stock	established	Stage encounters

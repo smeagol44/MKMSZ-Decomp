@@ -108,7 +108,7 @@ The geometry dispatch passes a record, actor, controller and zero-based
 index. Its stride agrees with the multiplication by 0x270 at 80027880.
 The parser writes the count and pointer at 80002D54–80002D68. The
 [Wind platform](../../../../src/n64/overlays/wind/wind_platform.c) disables the second record at
-0x4B8, or 0x270 + 0x248. The Wind event in [wind_c.c](../../../../src/n64/overlays/wind/wind_c.c)
+0x4B8, or 0x270 + 0x248. The Wind event in [wind_stage_events.c](../../../../src/n64/overlays/wind/wind_stage_events.c)
 moves the third threshold at 0x74C, or 2 × 0x270 + 0x26C. The shape in
 [stage_path.h](../../../../src/n64/include/stage_path.h) describes observed offsets. No claim
 is made about the number of populated points per level.
@@ -238,7 +238,7 @@ done
 ## Stage 7 opponent setup
 
 Global 80065668–80065C38 adds 1,488 bytes in debug_opponent.
-The caller at 80011680 is in [80011070](../../../../src/n64/resident/world/stage_start_w1.c).
+The caller at 80011680 is in [80011070](../../../../src/n64/resident/world/stage_start_boss_rooms.c).
 [Stage flow](https://github.com/smeagol44/MKMSZ-Randomizer/blob/main/wiki/Stage-Flow-and-Selector.md)
 identifies the two paths. In particular, 8000D120 sets the selector
 to -1. The negative path clears 802C1A04, loads file 3C and sets up

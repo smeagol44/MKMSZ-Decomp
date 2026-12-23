@@ -17,7 +17,7 @@ real selector advanced from zero to one.
   reset](../../../../src/n64/resident/actors/fighter_lifecycle.c) links the first 79 records
   through the 80th. No assumption about the old final link is needed.
   The loader takes two background actors and one player, then requests
-  [802EDF2C](../../../../src/n64/overlays/temple/temple_segment.c) before the layer and stage
+  [802EDF2C](../../../../src/n64/overlays/temple/temple_opening.c) before the layer and stage
   children. One more actor goes to [the layer](../../../../src/n64/resident/render/scene_layer_origins.c).
 * [Setup](../../../../src/n64/overlays/temple/temple_setup.c) permits four or seven pickups with one
   actor per record, one map actor and one moving record (800369A0).

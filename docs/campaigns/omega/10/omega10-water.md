@@ -152,13 +152,13 @@ counterexample](../../../../experiments/delta5/README.md#water-signed-wait) stil
    events in that mode. Existing successors are in the saved list.
 
    A late Start release deserves separate treatment. In scheduler mode one,
-   [80015428](../../../../src/n64/resident/runtime/segment_8001.c) can write input mode two. Even if such
+   [80015428](../../../../src/n64/resident/runtime/pause_input.c) can write input mode two. Even if such
    a release reached an already isolated menu, the eight [history targets](../07/omega7-resident.md)
    and seven predicates called at 8004A148 have no clone or wait path.
    [80049D14](../../../../src/n64/resident/combat/input_tests.c) installs actions on the saved
    fighter, then removes the input process. It does not execute the action.
    The two mode-two clone sites are [inventory](../../../../src/n64/resident/runtime/pause_input.c)
-   and [pause](../../../../src/n64/resident/runtime/segment_8001.c). A nested inventory overwrites the
+   and [pause](../../../../src/n64/resident/runtime/pause_input.c). A nested inventory overwrites the
    single saved pair. Inner rejoin clears saved_head. Outer rejoin then
    publishes a null head, so exit cannot find its target and cannot reach
    a subsequent load. [Pause](../../../../src/n64/resident/runtime/pause_menu.c) switches to restricted

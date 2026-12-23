@@ -281,7 +281,7 @@ also distinguishes ordinary enemy commands from scripted encounters.
 * Input table 8009A9D4 gives 80014FC0, 80015088 and 80015428 for
   indices 40, 43 and 11. The [inventory gate](../../../../src/n64/resident/runtime/pause_input.c)
   reads the current Start bit even when the event is older. The [Start
-  jobs](../../../../src/n64/resident/runtime/segment_8001.c) can request class 400 at 80016300 from
+  jobs](../../../../src/n64/resident/runtime/pause_input.c) can request class 400 at 80016300 from
   mode 2 or class 15 at 80016080 from mode 18 hex. Release checks
   scheduler mode 1 alone before restoring input. These and the title
   and stage launchers described above run as zero-argument process

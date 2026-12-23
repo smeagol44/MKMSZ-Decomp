@@ -154,7 +154,7 @@ settles that obligation.
 python3 tools/run_trace.py particle_contracts "$ROM" "$PS1_ZIP"
 python3 tools/stage_peers.py "$ROM" "$PS1_ZIP"
 python3 tools/paired_entries.py "$ROM" "$PS1_ZIP"
-python3 tools/trial.py "$ROM" combat earth_b earth_omega_802f029c earth_segment_b earth_wp_802ece9c earth_wp_802ecf64 fortress_segment_b motion segment_8003_b segment_wp_8003a370 segment_wp_800565b4 segment_wp_8005662c temple_wp_802f174c triple_limits uppercut_particles
+python3 tools/trial.py "$ROM" combat earth_pillar earth_omega_802f029c earth_segment_b earth_wp_802ece9c earth_wp_802ecf64 fortress_segment_b motion segment_8003_b segment_wp_8003a370 segment_wp_800565b4 segment_wp_8005662c temple_wp_802f174c triple_limits uppercut_particles
 ```
 
 ## Global 800604CC remains an isolated trial

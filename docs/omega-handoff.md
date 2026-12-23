@@ -63,6 +63,23 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
+### Sigma VIII · names and readable source
+
+[Sigma VIII](campaigns/sigma/sigma8.md) named 2,295 of 2,374 functions, the shared
+globals and record fields, and gathered the files by topic. **Port old work
+first:** run `python3 tools/rename_identifiers.py --port PATH` on tools or C from
+a branch that predates it, read the list, then add `--apply`. Library routines
+now have the library's names.
+
+**Give every new match a ledger row in the same PR.** A wrong name can be
+replaced with `rename_function.py --correct`. Before calling a function dead or
+looking for its caller, check [unreferenced.tsv](campaigns/sigma/sigma8/unreferenced.tsv).
+It lists 402 functions that nothing in the image refers to.
+
+[Sigma VII](campaigns/sigma/sigma7.md) has the front-end lab for menus, saves
+and passwords. The save word `undeadScorpion` carries the Temple boss finish
+into Prison.
+
 ### Omega XVIII · the library is settled
 
 [Omega XVIII](campaigns/omega/18/omega18.md) links the whole Nintendo library from
@@ -74,9 +91,7 @@ Matching coverage is unchanged, and the two figures stay separate.
 the pinned commit (`make sdk-source`). After promoting or resizing library C,
 refresh the tables with `tools/sdk_library.py --record`, or the external build stops.
 
-**Two leads from it.** [The SDK names](../config/sdk_overlap.tsv) of 132 routines
-we hold as C are known. Renaming them belongs to a semantic campaign. A guessed original name for an
-uninitialized global can be [tested against the linker's order](../tools/sdk_library.py)
+**One lead from it.** A guessed original name for an uninitialized global can be [tested against the linker's order](../tools/sdk_library.py)
 (`bucket`). Only a misfit is conclusive. Open are the exact revision and 12 zero bytes in game code.
 
 ### Omega XVII · zero candidates in the mapped-byte audit
@@ -85,7 +100,7 @@ uninitialized global can be [tested against the linker's order](../tools/sdk_lib
 functions and settled the library area. Exact C is 2,374 functions and 784,972
 of 811,908 bytes (96.68%). The rest is not waiting for C: 24,272 bytes of
 SDK code, 1,448 of maintained assembly and 1,216 of zeros.
-Use and reachability are separate questions, and 317 reviews are partial.
+Use and reachability are separate questions, and 84 reviews are partial.
 [Omega XVI](campaigns/omega/16/omega16.md) had finished the overlays.
 
 **First check.** Run `python3 tools/gap_audit.py "$ROM"`. It must list no
@@ -103,14 +118,6 @@ owner's decision, which accepts them for matching C only.
 **A variable shift** whose count has no proven bound is written with
 [TARGET_SHIFT_COUNT](campaigns/omega/17/omega17-audio.md#the-shift-count). The
 owner accepted four sites. A new one needs its own review.
-
-### Sigma VII · full review coverage
-
-[Sigma VII](campaigns/sigma/sigma7.md) left no matching function
-unclassified. **Give every new match a ledger row in the same PR.** Use the
-[front-end lab](../tools/traces/inventory/frontend_lab.py) for menus, saves
-and passwords. `title_menu_run` is the save menu between stages. The save
-word `undeadScorpion` carries the Temple boss finish into Prison.
 
 ### Omega XV · the seven core blockers
 
@@ -143,7 +150,7 @@ must still agree. Floors flagged 0x77 pass a step at +B4 to the
 [Ice Clone contact](campaigns/omega/14/ice.md). [Sigma](campaigns/sigma/sigma.md)
 covers the enemy decisions, [Sigma II](campaigns/sigma/sigma2.md) the characters
 and their [stock tables](campaigns/sigma/sigma2-catalog.md).
-Look up old `func_` labels by address.
+Look up old labels by address or in the two rename tables.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
 the manifest, then the unique unit stem under `src/n64`. Use

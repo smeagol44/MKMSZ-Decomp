@@ -8,7 +8,7 @@ The workbench commands use a clean `baserom.z64` and GCC 2.7.2 at -O2.
 
 ## 802F029C–802F05F4 · 856 bytes
 
-Earth 802F2038 in `earth_b.c` installs 802F2F94 as the player action.
+Earth 802F2038 in `earth_pillar.c` installs 802F2F94 as the player action.
 At 802F2FF8 that action clones 802F029C with type 15 hex. The handler
 writes trigger 11's +14 hex flag, takes a signed halfword ID from
 802F5C2C and reads the vertex index through +4 of a 0x48-byte record.
@@ -16,7 +16,7 @@ The first halfword in the 6-byte vertex is set to 0x2A. The index
 pointer is fetched again after the phase wait and the value is advanced
 three times. Using the first element of the table and a local 0x30 step
 resolved the initial 11 edits. The other vertex components are inferred
-from the same stride and pointer table in `temple_b.c`.
+from the same stride and pointer table in `temple_crushing_column.c`.
 
 The conditional load of 24 hex follows the existing 802F2038 arena
 sequence, including both 0x80-byte particle records. The type 50 hex
@@ -61,7 +61,7 @@ assuming every restart reloads the bank. The range ends immediately
 before the maintained Earth pickup reset. The clone at 802EFF8C feeds
 the matching pickup manager the Earth table at ROM E1284.
 
-The same 0x48/0xB8/0x3C record strides occur in `earth_b.c`. The eight
+The same 0x48/0xB8/0x3C record strides occur in `earth_pillar.c`. The eight
 lift launches set controller +714 before each clone. Preserve the
 difficulty-dependent count of 23 or 20. The reset loop in `stage_reset.c`
 visits all 23. None of the clone returns is dereferenced. Signed loads

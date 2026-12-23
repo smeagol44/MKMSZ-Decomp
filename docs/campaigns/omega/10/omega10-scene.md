@@ -83,7 +83,7 @@ the active fighter phase, with successful setup and allocation.
   resident pool. After each wait the halfword test precedes reuse
   of either actor. An active selected slot and live player remain
   required while the health word is nonzero. The explicit removals
-  in 8003E5F8 and the [amulet path](../../../../src/n64/multi_scope/special.c) can end the
+  in 8003E5F8 and the [amulet path](../../../../src/n64/resident/combat/shinnok_amulet.c) can end the
   camera separately. This does not predict timing, behavior after
   exceptional unlinking or reuse, or prove arbitrary pool states safe.
 

@@ -124,7 +124,7 @@ The [scene object layout](https://github.com/smeagol44/MKMSZ-Randomizer/blob/mai
 and [Earth analysis](../02/omega2-earth.md) can be connected through an active
 object table. In this mode actor +7C points at 0x48-byte objects. See
 [src/n64/include/encounter_pose.h](../../../../src/n64/include/encounter_pose.h) for the partial view.
-Follow the assignments in stage_start.c, stage_start_w1.c,
+Follow the assignments in stage_start.c, stage_start_boss_rooms.c,
 bridge_action_start.c and fortress_start.c. The various routes have distinct
 active table slots. A read at table +78 in scene_pushes.c is part 1's Y.
 Resident 8006FFC8 swaps **whole objects** 9 and 31 in the shared table

@@ -4,7 +4,7 @@ The second controlled run with one worker and no subagents. It started from `mai
 
 ## Result
 
-**Five new exact functions, 6,940 bytes. All are in the wind overlay and live in the new unit [wind_c](../../../../src/n64/overlays/wind/wind_c.c).**
+**Five new exact functions, 6,940 bytes. All are in the wind overlay and live in the new unit [wind_stage_events](../../../../src/n64/overlays/wind/wind_stage_events.c).**
 
 | Tree | Matching functions | Matching bytes | Share of 811,908 mapped CPU bytes |
 |---|---:|---:|---:|
@@ -61,5 +61,5 @@ All are verified by exact matches unless marked as inferred.
 
 ```sh
 make verify test ROM="$ROM"
-python3 tools/workbench.py check overlay_wind 802ECE30 802ED5E8 src/n64/overlays/wind/wind_c.c
+python3 tools/workbench.py check overlay_wind 802ECE30 802ED5E8 src/n64/overlays/wind/wind_stage_events.c
 ```

@@ -56,7 +56,8 @@ difficulty, or at the last Fortress retry point with less than 5,100 experience.
 
 `title_menu_run` and `title_menu_choose_start` are the save menu **between
 stages**, not the title menu. The migration rules allow one rename for each
-function, so the names stay and the records say what they are.
+function, so the names stay and the records say what they are. [Sigma VIII](sigma8.md)
+has since renamed them to `stage_save_menu_run` and `stage_save_menu_ask`.
 
 ### Save image
 

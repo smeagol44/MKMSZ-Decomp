@@ -1,6 +1,6 @@
 # Task 10 · Wind 802F2DA8
 
-The [Wind source](../../../src/n64/overlays/wind/wind_c.c) now matches 2,148 bytes at 802F2DA8–802F360C (exclusive end). The clean comparison on this branch adds one function to ba213c5, from 1,607 to 1,608 and from 332,832 to 334,980 of 811,908 mapped CPU bytes. The README splits out the 11 functions with explicit register bindings, including this one. The previous table undercounted such functions by 692 bytes.
+The [Wind source](../../../src/n64/overlays/wind/wind_stage_events.c) now matches 2,148 bytes at 802F2DA8–802F360C (exclusive end). The clean comparison on this branch adds one function to ba213c5, from 1,607 to 1,608 and from 332,832 to 334,980 of 811,908 mapped CPU bytes. The README splits out the 11 functions with explicit register bindings, including this one. The previous table undercounted such functions by 692 bytes.
 
 ## Independent extent
 
@@ -21,5 +21,5 @@ python3 tools/order_search.py overlay_wind 802F2DA8 802F360C \
     --ld experiments/task8b/overlay_wind_802F2DA8.ld \
     --first '    field_802F62B0.field44' --last '    controller_clone_alloc(0x103' \
     --join-prefix 3
-python3 tools/workbench.py check overlay_wind 802F2DA8 802F360C src/n64/overlays/wind/wind_c.c
+python3 tools/workbench.py check overlay_wind 802F2DA8 802F360C src/n64/overlays/wind/wind_stage_events.c
 ```

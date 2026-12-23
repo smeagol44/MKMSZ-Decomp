@@ -83,7 +83,7 @@ displacements found only four other memory references, all using
 three fields was identified. This is static evidence.
 
 ```sh
-python3 tools/trial.py "$ROM" audio_800871DC audio_80087380 audio_800874B8
+python3 tools/trial.py "$ROM" wess_change_pan wess_change_sustain wess_change_control_15
 PYTHONPATH=tools python3 -m unittest discover -s tests -p test_ido_bss.py
 ```
 

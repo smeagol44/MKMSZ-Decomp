@@ -17,15 +17,15 @@ All 1,011 digests from `main` are kept. No Task 8B range overlaps a matching ran
 |---|---|---:|---:|---|
 | [pad_menus](../../../../src/n64/resident/ui/pad_menus.c) | global | 14 | 15,876 | 80076088, 800766BC, 80076D74, 8007739C, 80077D48, 8007816C, 80078A18, 80078C40, 80079A00, 80079F3C, 8007AF38, 8007B410, 8007B690, 8007BC44 |
 | [scroll_panels](../../../../src/n64/resident/ui/scroll_panels.c) | global | 8 | 10,704 | 80020410, 80020A14, 80021014, 80021520, 800219A8, 80021EB4, 800223C0, 80022C58 |
-| [temple_b](../../../../src/n64/overlays/temple/temple_b.c) | temple | 2 | 6,068 | 802EFCC4, 802F0AD0 |
-| [wind_b](../../../../src/n64/overlays/wind/wind_b.c) | wind | 2 | 5,424 | 802F0E7C, 802F4578 |
-| [segment_8004_w3](../../../../src/n64/resident/combat/segment_8004_w3.c) | global | 3 | 4,804 | 800413DC, 80041E54, 8004AB84 |
-| [segment_8007_w4](../../../../src/n64/resident/mixed/segment_8007_w4.c) | global | 3 | 4,376 | 800728B0, 80073E74, 800750F0 |
-| [stage_start_w1](../../../../src/n64/resident/world/stage_start_w1.c) | global | 2 | 4,076 | 80011070, 80011780 |
-| [earth_b](../../../../src/n64/overlays/earth/earth_b.c) | earth | 1 | 3,932 | 802F2038 |
-| [segment_8005_w3](../../../../src/n64/resident/combat/segment_8005_w3.c) | global | 3 | 3,144 | 80054218, 8005601C, 80057478 |
+| [temple_crushing_column](../../../../src/n64/overlays/temple/temple_crushing_column.c) | temple | 2 | 6,068 | 802EFCC4, 802F0AD0 |
+| [wind_gusts](../../../../src/n64/overlays/wind/wind_gusts.c) | wind | 2 | 5,424 | 802F0E7C, 802F4578 |
+| segment_8004_w3, now in [ice_specials](../../../../src/n64/resident/combat/ice_specials.c) and [enemy_specials](../../../../src/n64/resident/combat/enemy_specials.c) | global | 3 | 4,804 | 800413DC, 80041E54, 8004AB84 |
+| segment_8007_w4, now in [inventory_display](../../../../src/n64/resident/ui/inventory_display.c) and [experience](../../../../src/n64/resident/inventory/experience.c) | global | 3 | 4,376 | 800728B0, 80073E74, 800750F0 |
+| [stage_start_boss_rooms](../../../../src/n64/resident/world/stage_start_boss_rooms.c) | global | 2 | 4,076 | 80011070, 80011780 |
+| [earth_pillar](../../../../src/n64/overlays/earth/earth_pillar.c) | earth | 1 | 3,932 | 802F2038 |
+| segment_8005_w3, now in [recovery](../../../../src/n64/resident/combat/recovery.c) and [slide_and_uppercut](../../../../src/n64/resident/combat/slide_and_uppercut.c) | global | 3 | 3,144 | 80054218, 8005601C, 80057478 |
 | [segment_8003_w2](../../../../src/n64/resident/combat/water_god.c) | global | 1 | 2,952 | 8003E5F8 |
-| [prison_b](../../../../src/n64/overlays/prison/prison_b.c) | prison | 1 | 2,580 | 802EEF04 |
+| [prison_crusher](../../../../src/n64/overlays/prison/prison_crusher.c) | prison | 1 | 2,580 | 802EEF04 |
 | [package_decoder](../../../../src/n64/resident/resources/package_decoder.c) | global | 1 | 672 | 8007C620 (Task 7 nonmatch) |
 | [audio_clock](../../../../src/n64/resident/audio/wess/wess_tick_service.c) | global | 1 | 132 | 80083D38 wess_tick_service (Task 7 nonmatch) |
 
@@ -45,7 +45,7 @@ The four explicit register bindings stay. No new evidence supported an alternati
 ## Shared changes
 
 * `src/n64/include/actors.h`: `Actor.pad104[4]` is split into `short field104` and `pad106[2]` (W3, 800413DC). Size asserts are unchanged.
-* `tools/coverage_map.py`: scroll_panels and pad_menus are mapped to `state_panels`, and stage_start_w1 to `actor_process`.
+* `tools/coverage_map.py`: scroll_panels and pad_menus are mapped to `state_panels`, and stage_start_boss_rooms to `actor_process`.
 * `tools/workbench.py` (new, diagnostic): `draft` writes an m2c draft with the project vocabulary, restart folding and known labels. `check` compiles one file, links it at the stock address and diffs it against the ROM without a manifest row.
 * New analysis labels are appended to `config/symbols.ld` and `config/overlay_*.ld` under `/* Task 8B Wn */` headers. They make no claim about original names.
 
@@ -69,7 +69,7 @@ The four explicit register bindings stay. No new evidence supported an alternati
 
 ## Single-worker rounds
 
-[Round 1](single-worker.md) (PR #33) added `tools/order_search.py` and no match. [Round 2](single-worker-round2.md) added five wind functions (6,940 bytes) in the unit [wind_c](../../../../src/n64/overlays/wind/wind_c.c): 802ECE30, 802EE4D4, 802F08EC, 802F24D0 and 802F4E2C.
+[Round 1](single-worker.md) (PR #33) added `tools/order_search.py` and no match. [Round 2](single-worker-round2.md) added five wind functions (6,940 bytes) in the unit [wind_stage_events](../../../../src/n64/overlays/wind/wind_stage_events.c): 802ECE30, 802EE4D4, 802F08EC, 802F24D0 and 802F4E2C.
 
 ## Unfinished work
 

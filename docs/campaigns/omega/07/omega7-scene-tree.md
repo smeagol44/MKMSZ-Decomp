@@ -14,7 +14,7 @@ describe the scene tree. The N64 code establishes the data flow.
   72-byte objects and paired arrays of vertex pointers and counts.
   The normal and two auxiliary actor paths use different pairs.
   The actor stores the object array at +0x7C and tree at +0x98. See
-  [Bridge](../../../../src/n64/resident/world/stage_start_w1.c) for all three paths.
+  [Bridge](../../../../src/n64/resident/world/stage_start_boss_rooms.c) for all three paths.
 * All 15 direct parser calls use constant file IDs, including alternative
   loads in [stage_start](../../../../src/n64/resident/world/stage_start.c),
   [fortress_start](../../../../src/n64/resident/world/stage_processes.c) and the extra scene in
