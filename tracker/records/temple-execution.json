@@ -1,24 +1,65 @@
 {
-  "revision": "a5e906ef039fb12fdbeb670155d284c7cdefb9a5",
+  "revision": "5650fdae586cda110a597bde64759fe51d6faedc",
   "steps": 4461,
   "bridge_calls": 279035,
   "bridge_functions": 22,
-  "interpreted_entries": 0,
-  "interpreted_functions": 0,
-  "mixed_functions": 0,
+  "interpreted_entries": 34184,
+  "interpreted_functions": 262,
+  "mixed_functions": 38,
   "method": "temple-v3",
-  "top": [],
+  "top": [
+    {
+      "scope": "global",
+      "start": "8005BFB0",
+      "name": "gameplay_hud",
+      "fetches": 6949820
+    },
+    {
+      "scope": "overlay_temple",
+      "start": "802EF084",
+      "name": "temple_scan_scene_triggers",
+      "fetches": 5353119
+    },
+    {
+      "scope": "overlay_temple",
+      "start": "802F0AD0",
+      "name": "temple_blend_trigger_action_vertices",
+      "fetches": 1923755
+    },
+    {
+      "scope": "global",
+      "start": "80071500",
+      "name": "enemy_command_interpret",
+      "fetches": 1789365
+    },
+    {
+      "scope": "global",
+      "start": "80038ACC",
+      "name": "pickup_manager",
+      "fetches": 1390376
+    }
+  ],
   "unrecovered": [],
   "assembly_functions": 2,
   "assembly_calls": 26510,
-  "lifted_switched": 80246,
-  "lifted_available": 2250,
-  "lifted_live": 2250,
-  "lifted_functions": 458,
-  "lifted_calls": 4292132,
-  "lifted_compared": 261259,
+  "lifted_switched": 77345,
+  "fast": {
+    "interpreted": 0,
+    "matched_fetches": 0,
+    "interpreted_functions": 0,
+    "lifted_functions": 458,
+    "lifted_calls": 4292132,
+    "lifted_compared": 261259,
+    "lifted_mismatches": 0,
+    "lifted_switched": 80246
+  },
+  "lifted_available": 2333,
+  "lifted_live": 2333,
+  "lifted_functions": 234,
+  "lifted_calls": 4257948,
+  "lifted_compared": 280128,
   "lifted_mismatches": 0,
-  "matched_fetches": 0,
-  "interpreted": 0,
+  "matched_fetches": 22797376,
+  "interpreted": 22797376,
   "baseline": 432305327
 }

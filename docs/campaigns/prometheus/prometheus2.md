@@ -1,12 +1,11 @@
 # Prometheus II — breaking free
 
 Aurora now runs the game's processes, its scheduler and nearly all of its
-recovered functions natively, and every difference that this could make to the
-game is checked. There are two modes.
+recovered functions natively. There are two modes.
 
-- **Default, faithful.** Every word that the original reads is the original's
-  word, on any route. The reference campaign interprets @F@ MIPS instructions,
-  @FP@ less than Aurora V.
+- **Default, faithful.** Words that one process leaves behind for the next stay
+  what the original leaves, so nothing depends on the route. The reference
+  campaign interprets 411,479,914 MIPS instructions, 70% less than Aurora V.
 - **`AURORA_LIFT=fast`, optional.** Nothing is interpreted: the campaign and
   the Temple route fetch 0 original instructions. In return, a few words that an
   unrelated earlier process left behind take values recorded on the reference
@@ -18,16 +17,17 @@ Both modes print Sigma VI's digest for the campaign from Temple to Prison.
 
 | Reference campaign, 37,376 steps | Interpreter only | Aurora V | Default | Fast |
 |---|---:|---:|---:|---:|
-| Instruction fetches | 19,315,551,878 | 1,352,392,405 | @F@ | 0 |
-| Matched functions with interpreted entries | | 521 | @FI@ | 0 |
-| Matched functions running as C | | 396 | @FN@ | @XN@ |
+| Instruction fetches | 19,315,551,878 | 1,352,392,405 | 411,479,914 | 0 |
+| Matched functions with interpreted entries | | 521 | 582 | 0 |
+| Calls of matched functions that enter the interpreter | | 1,597,684 of 93,299,462 | 306,114 of 93,299,475 | 0 |
+| Matched functions running as C | | 396 | 421 | 918 |
 | Lifted at build, of 2,374 | | 972 | 2,333 | 2,333 |
 
 | Temple route, 4,461 steps | Interpreter only | Aurora V | Default | Fast |
 |---|---:|---:|---:|---:|
-| Instruction fetches | @TB@ | 59,469,517 | @T@ | 0 |
+| Instruction fetches | 432,305,327 | 59,469,517 | 22,797,376 | 0 |
 
-Measured with `tools/temple_execution.py` at @REV@, with Omega XVII merged.
+Measured with `tools/temple_execution.py` at 5650fda, with Omega XVII merged.
 Both baselines are unchanged.
 
 What Aurora V still interpreted, by reason:
@@ -128,8 +128,8 @@ since the original's word is then unknown, and every comparison fails.
 
 | Kind | Reads in the campaign | Exact by default because |
 |---|---|---|
-| Ten recorded words, and 17 other registers in process bodies | all interpreted | their own code and what the previous process ran keep every saved register |
-| Rope scan, contact normal, scene leaf, layer sprites, image decoder | @PUB@, 0 differ | the function that owns the variable writes it there |
+| Ten recorded words, and 17 other registers in process bodies | all interpreted | the reader and every process body that changes a saved register run their original instructions |
+| Rope scan, contact normal, scene leaf, layer sprites, image decoder | 118,607, 10,102, 37,189, 10,946 and 27,418, 0 differ | the function that owns the variable writes it there |
 | Floor height in `actor_update_and_draw_list` | 37,376, some differ | its reader uses it only for a positive result, and `path_evaluate_motion` writes it for every positive result |
 | Two caller-saved registers | 7, some differ | used only for argument values that no call site passes |
 
@@ -169,16 +169,21 @@ partner in the other machine.
 |---|---|
 | `lockstep`, campaign, 37,376 steps | 0 differences, 2,416,502 thread switches, 2,114 restarts |
 | `lockstep --temple`, 4,461 steps | 0 differences |
-| `lockstep`, all 70 stage and checkpoint starts, 2,500 steps each | @ST@ |
-| `lockstep --seed`, generated play in all eight stages, 24 runs | @SD@ |
+| `lockstep`, all 70 stage and checkpoint starts, 2,500 steps each | 0 differences in 175,000 steps |
+| `lockstep --seed`, generated play in all eight stages, 24 runs | 0 differences in 96,000 steps, 9 runs to game over |
 | `lockstep --stage=5 --seed=71 --steps=2500`, the Fire route that fails in the fast mode | 0 differences |
-@LC@
+| Reads of unset words over these 97 runs | 0 without a partner, 0 without a rule, 0 wrong |
+| `lift_compare`, strict, campaign and Temple | 5,754,300 and 280,128 calls, 0 differences |
 
 ### Fast mode
 
 | Check | Result |
 |---|---|
-@FT@
+| `lockstep --fast`, campaign, own inputs | **Differs** at step 31,052, Fire's start, in 2 words. Every recorded sample still matches |
+| `lockstep --fast --temple`, own inputs | 0 differences |
+| `lockstep --fast --stage=5 --seed=71 --steps=2500`, own inputs | **Differs** at step 659: 3,044 words and the stage state. `fire_scan_player_jets.hits` is the one wrong read |
+| The same three with `--oracle` | 0 differences. This shows only that those words are the whole cause |
+| `lift_compare`, strict, campaign and Temple | 5,576,706 and 261,259 calls, 0 differences |
 
 An earlier version of this work passed the original's leftover words to the
 native machine by default and called the result a full match. That hid the
@@ -194,7 +199,12 @@ and only helps to find causes.
 
 | Check | Result |
 |---|---|
-@BT@
+| `lift_compare --assembly`, strict | 1,937,576 operand pairs, 0 differences |
+| `campaign_run.py`, both sound modes | Sigma VI digests |
+| `aurora --campaign`, `--temple`, `--solo`, `--duel` with `--verify` | `7dc16d36`, `b1087c80`, `f33831c0`, `6d82f43a` |
+| `temple_live` at four presentation rates | exit 4,381, `2c02fb00` |
+| `campaign_paths` (70 cases), both modes and interpreted | identical |
+| CTest, GCC and Clang Release, lifting required, no window | 16 of 16 on both |
 
 The media-free `lift_fixture` covers the new parts without a ROM: switching,
 restarting and reusing threads, a switch to itself, an interpreted partner, an
@@ -213,9 +223,9 @@ leftover words, wide division, evaluation order and label tables.
 
 ## What still needs the interpreter
 
-- **Process bodies, in the default mode.** @TOPN@ functions make up @TOPS@ of the
-  remaining fetches, most of them loops that scan triggers or particles once
-  per frame.
+- **Process bodies, in the default mode.** Twelve functions make up 79% of the
+  remaining fetches, nearly all of them loops that run once per frame, for
+  particles, the HUD, scene triggers and pickups.
 - **41 matched functions that are not lifted.** 30 belong to WESS and have
   static locals without known addresses. The others return structures, take
   variable arguments, probe a controller or are held. None ran in the campaign.
@@ -229,7 +239,7 @@ leftover words, wide division, evaluation order and label tables.
    register assignment. The matching compiler already decides which variable
    lives in `$s0`–`$s7` at each wait. With that map a native process body can
    write the same 12 words when it waits, and the default mode needs no
-   interpreter. The @TOPN@ bodies above are the place to start.
+   interpreter. The bodies above are the place to start.
 2. Keep `lockstep` with own inputs and `--seed` in every native campaign. It
    needs no tape and reaches game over, items and checkpoints that the
    reference route skips.

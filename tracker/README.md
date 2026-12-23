@@ -144,5 +144,9 @@ Its callees are still compared one by one, and `native/tests/lockstep.c`
 compares the whole memory of two machines. `assembly_functions` and
 `assembly_calls` stay out of the lifted counts. `unrecovered` ranks what is
 still interpreted outside matching C, as address ranges. Fetches are counted
-as before, so `baseline` and `interpreted` stay comparable. Both may now
-leave `matched_fetches` and `top` empty, and Temple reports zero fetches.
+as before, so `baseline` and `interpreted` stay comparable.
+
+The main fields describe the default mode. `fast` holds the same counts for
+`AURORA_LIFT=fast`, which takes [recorded values](../native/lift/README.md#the-fast-mode)
+that are not exact on every route. It may leave nothing interpreted. The panel
+shows it under its own heading and never in the headline figure.
