@@ -1,11 +1,13 @@
 """Functions that must stay on the interpreter although their C is exact. No media."""
 import csv
+import importlib.util
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "native/tests/lift_fixture"
@@ -45,6 +47,21 @@ class LiftHoldTests(unittest.TestCase):
         self.assertEqual(report(self.out), before | {"quotient": "held: open question"})
         self.assertFalse("quotient" in (self.out / "lifted.c").read_text(), "a held function was emitted")
 
+    def test_a_hold_does_not_hide_an_indirect_call(self):
+        """A caller of a held function that may switch stacks stays interpreted as well."""
+        with (self.root / "src/n64/resident/fixture.c").open("a", encoding="utf-8") as f:
+            f.write("\nint through(int (*f)(void)) { return f(); }\nint outer(void) { return through(0); }\n")
+        table = self.root / "config/functions.tsv"
+        lines = [self.row | dict(name=n, start=a, end=b) for n, a, b in
+                 (("through", "80000A00", "80000A20"), ("outer", "80000A20", "80000A40"))]
+        with table.open("a", encoding="utf-8") as f:
+            f.writelines("\t".join(r.values()) + "\n" for r in lines)
+        with (self.root / "config/symbols.ld").open("a", encoding="utf-8") as f:
+            f.write("through = 0x80000A00;\nouter = 0x80000A20;\n")
+        self.hold(name="through", start="80000A00")
+        self.assertEqual(lift(self.root, self.out).returncode, 0)
+        self.assertEqual(report(self.out)["outer"], "calls through, which may switch stacks")
+
     def test_a_stale_hold_stops_the_build(self):
         for change in (dict(name="renamed"), dict(start="80000000"), dict(reason="")):
             self.hold(**change)
@@ -59,10 +76,20 @@ class LiftHoldTests(unittest.TestCase):
             self.assertEqual(lift(self.root, self.out).returncode, 0)
             self.assertIn(result, report(self.out)["quotient"])
 
-    def test_the_two_unsettled_sound_routines_are_held(self):
-        with (ROOT / "config/lift_holds.tsv").open(encoding="utf-8") as f:
-            held = {(r["scope"], r["start"]) for r in csv.DictReader(f, delimiter="\t")}
-        self.assertLessEqual({("global", "80083694"), ("global", "80084C44")}, held)
+    def test_the_held_functions_are_never_bound(self):
+        """The list decides, before anything the lifter can or cannot parse."""
+        spec = importlib.util.spec_from_file_location("lift", ROOT / "native/lift/lift.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        program = module.Program(ROOT)
+        held = {("global", "80083694"), ("global", "80084C44"), ("global", "8008E880")}
+        program.rows = [r for r in program.rows if (r["scope"], r["start"]) in held]
+        self.assertEqual(len(program.rows), len(held))
+        with patch.object(module, "Lowerer", side_effect=AssertionError("a held function reached the lifter")):
+            program.lift_all()
+        self.assertEqual((program.lifted, program.order), ({}, []))
+        for r in program.rows:
+            self.assertTrue(program.rejected[r["scope"], r["name"]].startswith("held: "), r["name"])
 
 
 if __name__ == "__main__":

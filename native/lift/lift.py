@@ -1287,9 +1287,9 @@ class Program:
             name, scope, unit = r["name"], r["scope"], r["unit"]
             ident = (scope, name)
             try:
-                need(ident not in self.holds, self.holds.get(ident, ""))
                 need(unit in self.units, "missing unit")
-                env = self.env(unit, r["compiler"])
+                env = self.env(unit, r["compiler"])     # held ones too: their calls still taint callers
+                need(ident not in self.holds, self.holds.get(ident, ""))
                 defs = env.defs.get(name, [])
                 need(len(defs) == 1, "definition not unique" if defs else "no definition")
                 low = Lowerer(unit, env, self, name, defs[0], scope)

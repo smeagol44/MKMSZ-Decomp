@@ -1,3 +1,4 @@
 scope	start	name	reason
 global	80083694	wess_create_edit_sequence	slot search and index list have no bound, and no caller is known
 global	80084C44	wess_notify_marker	no stock code activates a record, and the callback in it is unknown
+global	8008E880	string_format	the argument cursor is the target layout, and its Clang form is for compile checks only

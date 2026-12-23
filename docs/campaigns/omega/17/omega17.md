@@ -82,7 +82,10 @@ the first version of this work bound `wess_create_edit_sequence` although its
 limits and caller are open. [lift_holds.tsv](../../../../config/lift_holds.tsv)
 now keeps it and `wess_notify_marker` on the interpreter, with the original
 instructions and memory layout. The marker routine was refused before only because
-of a static local, which was no lasting protection.
+of a static local, which was no lasting protection. `string_format` is on the list too,
+because the Clang form of its argument cursor exists only for compile checks. The
+list is applied before any limit of the lifter, and callers of a held function
+still count as able to switch stacks when it does.
 The review also led to a second case. Five of the
 [64-bit operators](omega17-library.md#behavior-worth-knowing) would have
 divided with the host's operator, which gives another result than stock for some
