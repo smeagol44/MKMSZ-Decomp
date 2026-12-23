@@ -79,6 +79,14 @@ def migrations(path=RENAMES):
     return result
 
 
+def corrected():
+    """Every descriptive name that a function had before its current one."""
+    result = {}
+    for r in read_table(CORRECTIONS, "scope start previous name evidence"):
+        result.setdefault(identity(r), set()).add(r["previous"])
+    return result
+
+
 def historical_digests():
     """Reconstruct the exact old spelling for frozen pre-IX prefix checks.
 
