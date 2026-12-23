@@ -199,7 +199,7 @@ Nine slots in one command stream, listed in the
 
 At zero health the staged defeat 80056A8C runs. Temple's part places wall
 block 5, 128 by 64 units, 58 units in front of him. It keeps the player at
-finishing distance. For 600 ticks (802C11B2 at 2) the player can perform the
+finishing distance. For 600 ticks (800C11B2 at 2) the player can perform the
 scripted uppercut: forward, down, forward, high punch, within 60 ticks and 141
 to 164 units away. The lab entered it by input alone, after setting the boss's health to zero.
 It ends the window early and the wall goes when he falls. Without it the
