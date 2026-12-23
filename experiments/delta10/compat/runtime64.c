@@ -2,7 +2,7 @@
  *
  * func_800980A0 (signed) and func_80098210 (unsigned) are runtime helpers of the
  * target build, identified by Delta IX. Recovered C calls them by these labels:
- * vector_root.c, io_8008B430.c and display_setup.c. They are not libgcc and not
+ * vector_root.c, osContInit.c and display_setup.c. They are not libgcc and not
  * exact division:
  *
  *   - a zero divisor executes break 7, the divide-by-zero trap;

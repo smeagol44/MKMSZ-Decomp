@@ -170,7 +170,17 @@ the new names. The lifter itself was not changed.
 * No emulator was run. These are readings of matching code and earlier lab
   results. They do not validate play.
 
-VERIFICATION
+## Verification
+
+* The assembly, mixed and external SDK images equal the original ROM. All 2,374
+  matches keep their digests against a report compiled before the campaign.
+  Only recorded renames, corrections and moves are accepted as differences.
+* The twenty-minute lab replay of Temple through Prison was repeated. Every
+  count in `campaign-functions.tsv` is the same. It gained three rows for
+  functions that matched after Sigma VI.
+* 611 repository tests, the native build and its 16 tests pass. The host
+  platform checks compile all 878 files for every 32-bit host.
+* The PS1 correspondence tables were rebuilt. Only the names changed.
 
 ## Next
 
