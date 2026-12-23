@@ -13,7 +13,7 @@ typedef struct {
 } Registers;
 struct Stage {
     Registers cpu;
-    uint8_t hooks[0x90000 / 4];
+    uint8_t hooks[0x300000 / 4];
     const uint8_t *rom;
     uint8_t *ram;
     StageState state;
@@ -23,13 +23,15 @@ struct Stage {
     void *context;
     bool in_sound;
     Word pad, budget, pc;
-    bool live, armed;
+    bool live, armed, temple_loaded;
     jmp_buf trap;
     char error[144];
 };
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
+void bind_projections(Stage *s);
+bool project_call(Stage *s, unsigned id);
 bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
 

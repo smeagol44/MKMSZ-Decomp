@@ -232,8 +232,9 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
     canvas.wash({0,0},{1280,720},0x0c090bff,0x342522ff);
     if (!v.scene) {
         label(640,288,24,amber,"ABSOLUTE ZERO   /   I");
-        label(640,332,48,white,s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
-        if (s.stage) label(640,417,20,ice,"WIND     /     END OF BUILD      -      R   RESTART");
+        label(640,332,48,white,s.stage<0 ? "GAME OVER" : s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
+        if (s.stage<0) label(640,417,20,ice,"R   RESTART     /     ESC   QUIT");
+        if (s.stage>0) label(640,417,20,ice,"WIND     /     END OF BUILD      -      R   RESTART");
         return;
     }
     const float unit = 3.0f;

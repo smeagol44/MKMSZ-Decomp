@@ -96,7 +96,25 @@ controller_dispatch controller_wait install_action fill_bytes_signed_count
 actor_alloc actor_list_insert actor_list_remove
 palette_cache_reset palette_upload palette_new palette_free palette_acquire palette_release
 """.split()
+# The live stage uses small typed views over guest storage. Keep Temple's
+# overlay identities separate from same-address functions in other stages.
+BRIDGE = """
+random_seed random_step random_word random_uniform random_spread
+actor_top_pixels actor_bottom_pixels actor_left_pixels actor_right_pixels
+actor_top_fixed actor_bottom_fixed actor_left_fixed actor_right_fixed
+player_set_horizontal_velocity actor_clear_motion animation_rate_init
+contact_inset_horizontal strike_test_action_block controller_apply_damage evaluate_power_tier
+temple_player_overlaps_trigger temple_player_overlaps_trigger_13 temple_end_boss_defeat
+""".split()
+with (ROOT / "config/functions.tsv").open(encoding="utf-8") as f:
+    temple_rows = {r["name"]: r for r in csv.DictReader(f, delimiter="\t")
+                   if r["scope"] == "overlay_temple" and r["status"] == "match"}
 paths = {n: files[ROWS[n]["unit"]] for n in NAMES + SCENE + POOL}
+for n in BRIDGE:
+    if n.startswith("temple_"):
+        paths[n] = SRC / "overlays/temple" / (temple_rows[n]["unit"] + ".c")
+    else:
+        paths[n] = files[ROWS[n]["unit"]]
 units = {p: p.read_text(encoding="utf-8") for p in set(paths.values())}
 
 
@@ -112,6 +130,20 @@ def definition(name):
     if '\n' in text[start.end():end]:
         end = text.index('\n}', start.end()) + 1
     return text[start.start():end + 1]
+
+
+# Generate both the function list and the address bindings from the ledger.
+def stage_body(name):
+    body = definition(name)
+    if name == "actor_clear_motion":
+        body = changed(body, "player_set_horizontal_velocity(a,", "player_set_horizontal_velocity((byte *)a,")
+    return "static " + body
+
+
+write("stage_bodies.inc", "\n\n".join(stage_body(n) for n in BRIDGE) + "\n")
+write("stage_ids.inc", "".join(
+    f'BIND({n}, 0x{(temple_rows if n.startswith("temple_") else ROWS)[n]["start"]}u)\n'
+    for n in BRIDGE))
 
 
 def project(name):

@@ -115,6 +115,7 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
     f->view.cut = f->stage->cut;
     f->temple = f->stage->scene;
     if (p->replay && target == TAPE_LENGTH) {
+        printf("C entries=%06x calls=%u\n", f->stage->state->entries, f->stage->state->projected);
         printf("temple ticks=%u exit=%u active=%u decoded=%u missed=%u digest=%08" PRIx32 "\n",
                f->stage->state->step, p->exit_step, p->active_steps, f->stage->decoded, f->stage->misses,
                clock->digest);

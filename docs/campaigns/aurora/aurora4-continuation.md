@@ -19,3 +19,7 @@ All five retry starts match the private reference for 420 additional steps each.
 ## Sound checkpoint
 
 Installed Linux window replays (offscreen Vulkan) submit 119.32 FPS at cap 120 through all 4,461 steps, solo and duel still match. WESS now consumes value snapshots of the game's sound messages. The offline run emitted four music starts, 446 effects and 1,517 tag updates, with nonzero PCM and the same stage digest. Next validate SDL output, broaden native C execution, cover death/retry and improve the background and UI. No hardware claims.
+
+## Native C checkpoint
+
+Twenty-three audited definitions include damage, bounds, animation, random, power tier and three Temple overlay functions. The sound-enabled route recorded 279,035 direct calls across 22 entries (random_step also called internally). The same scalar trace agrees both before and after substitution. ASan and UBSan passed the integrated route with leak detection off (ptrace limitation). A separate installed SDL dummy-audio + Vulkan window replay delivered all messages at cap 144. The credits/title path stays outside the build. A loss transitions to stage −1, distinct from Wind. Next finish the backdrop, owner controls and final verification, then deliver packages and tracker evidence.

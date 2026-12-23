@@ -24,6 +24,7 @@ static Word transfer(Stage *s, Word id, Word destination)
         if (destination) {
             uint8_t *target = span(s, destination, bytes);
             s->file_address[id] = destination;
+            if (destination == 0x802ece30u) s->temple_loaded = id == 0xa0;
             if (f->packed)
                 temple_unpack(s->rom, f->start, length, target);
             else
@@ -54,9 +55,10 @@ static void install(Stage *s)
 bool service(Stage *s, Word pc)
 {
     Word *r = s->cpu.r, value = 0;
-    if (pc >= 0x800649f8 && s->sink &&
-        (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
-        if (!sound_service(s,pc,&value)) return false;
+    unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
+    if (hook >= 2) return project_call(s, hook - 2);
+    if (pc >= 0x800649f8 && s->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
+        if (!sound_service(s, pc, &value)) return false;
         r[2] = value;
         return true;
     }
@@ -145,6 +147,7 @@ static void start(Stage *s, unsigned retry)
     memcpy(s->ram + 0x400, s->rom + 0x1000, 0xb4fc0 - 0x1000);
     transfer(s, 0xa0, 0x802ece30);
     install(s);
+    bind_projections(s);
     s->armed = true;
     s->cpu.r[29] = 0x807c0000;
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
