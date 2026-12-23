@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" role="img" aria-labelledby="title desc">
 <title id="title">Absolute Zero — function treemap</title>
-<desc id="desc">93.2539% matching C. 2,277 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
+<desc id="desc">94.2693% matching C. 2,284 matching functions. Every reviewed function is a byte-weighted tile; gaps are not function estimates. Open the SVG directly for tile details.</desc>
 <style>.tile{stroke:#101d2d;stroke-width:.35;stroke-opacity:.8}.tile:hover{stroke:#fff;stroke-width:2;stroke-opacity:1}.scope{fill:none;stroke:#b6c9dc;stroke-width:1.6;pointer-events:none}.scope-label{fill:#fff;font-size:18px;font-weight:700;paint-order:stroke;stroke:#101d2d;stroke-width:4;stroke-linejoin:round;pointer-events:none}</style>
 <rect x="1" y="1" width="1438" height="848" rx="15" fill="#0d1826" stroke="#34495e"/>
 <g font-family="system-ui,sans-serif" fill="#e6edf5">
 <text x="24" y="32" font-size="15" letter-spacing="2" fill="#9fb3c8">ABSOLUTE ZERO / FUNCTION TREEMAP</text>
-<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">93.25%</text>
-<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,277 matching functions</text>
-<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">757,136 / 811,908 mapped CPU bytes</text>
+<text x="24" y="75" font-size="35" font-weight="700" fill="#64d8ff">94.27%</text>
+<text x="1416" y="46" text-anchor="end" font-size="23" font-weight="600">2,284 matching functions</text>
+<text x="1416" y="76" text-anchor="end" font-size="17" fill="#9fb3c8">765,380 / 811,908 mapped CPU bytes</text>
 <g><title>Resident: 575,664 / 622,192 bytes (92.52%)</title>
 <rect class="tile" x="24.00000" y="100.00000" width="119.37699" height="84.76965" fill="#36b89a"><title>strike_test_volumes · global · 0x8002BADC–0x8002E00C · 9,520 bytes · Matching C · strike_volumes</title></rect>
 <rect class="tile" x="24.00000" y="184.76965" width="119.37699" height="75.50910" fill="#36b89a"><title>player_process · global · 0x80028F3C–0x8002B05C · 8,480 bytes · Matching C · player_dispatch</title></rect>
@@ -2276,7 +2276,7 @@
 <rect class="scope" x="24.00000" y="100.00000" width="1066.73572" height="620.00000"/>
 <text class="scope-label" x="29.00000" y="121.00000">Resident 93%</text>
 </g>
-<g><title>Wind: 34,892 / 36,352 bytes (95.98%)</title>
+<g><title>Wind: 36,352 / 36,352 bytes (100.00%)</title>
 <rect class="tile" x="1090.73572" y="100.00000" width="51.00327" height="79.78074" fill="#36b89a"><title>wind_run_gusts · overlay_wind · 0x802F0E7C–0x802F1D70 · 3,828 bytes · Matching C · wind_b</title></rect>
 <rect class="tile" x="1141.73899" y="100.00000" width="74.55963" height="49.15725" fill="#36b89a"><title>wind_dispatch_trigger_event · overlay_wind · 0x802EE9FC–0x802EF774 · 3,448 bytes · Matching C · wind_event</title></rect>
 <rect class="tile" x="1141.73899" y="149.15725" width="74.55963" height="30.62349" fill="#36b89a"><title>func_802F2DA8 · overlay_wind · 0x802F2DA8–0x802F360C · 2,148 bytes · Matching C · wind_c</title></rect>
@@ -2290,11 +2290,11 @@
 <rect class="tile" x="1090.73572" y="285.70008" width="24.24804" height="44.36373" fill="#36b89a"><title>wind_apply_window_trigger · overlay_wind · 0x802EF774–0x802EFB68 · 1,012 bytes · Matching C · wind_trigger</title></rect>
 <rect class="tile" x="1114.98376" y="285.70008" width="43.99150" height="23.19672" fill="#36b89a"><title>wind_run_plate_door · overlay_wind · 0x802EDF30–0x802EE2F0 · 960 bytes · Matching C · wind_region_step</title></rect>
 <rect class="tile" x="1114.98376" y="308.89680" width="43.99150" height="21.16701" fill="#36b89a"><title>wind_boss_decide · overlay_wind · 0x802F572C–0x802F5A98 · 876 bytes · Matching C · wind_selection</title></rect>
-<rect class="tile" x="1158.97526" y="250.99419" width="20.46586" height="44.87535" fill="#39495d"><title>Unresolved range · overlay_wind · 0x802EFB68–0x802EFEC8 · 864 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1158.97526" y="250.99419" width="20.46586" height="44.87535" fill="#36b89a"><title>wind_pull_and_tear_actors · overlay_wind · 0x802EFB68–0x802EFEC8 · 864 bytes · Matching C · wind_draft</title></rect>
 <rect class="tile" x="1179.44112" y="250.99419" width="36.85750" height="22.95680" fill="#36b89a"><title>wind_place_nearby_trigger_sources · overlay_wind · 0x802F1D70–0x802F208C · 796 bytes · Matching C · wind_sources</title></rect>
 <rect class="tile" x="1179.44112" y="273.95098" width="36.85750" height="21.91855" fill="#36b89a"><title>wind_start_boss_arena · overlay_wind · 0x802ED7A0–0x802EDA98 · 760 bytes · Matching C · wind_encounter</title></rect>
 <rect class="tile" x="1158.97526" y="295.86953" width="21.01442" height="34.19427" fill="#36b89a"><title>wind_boss_push_answer · overlay_wind · 0x802F5290–0x802F5534 · 676 bytes · Matching C · wind_attacks</title></rect>
-<rect class="tile" x="1179.98968" y="295.86953" width="18.27882" height="34.19427" fill="#39495d"><title>Unresolved range · overlay_wind · 0x802F208C–0x802F22D8 · 588 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1179.98968" y="295.86953" width="18.27882" height="34.19427" fill="#36b89a"><title>wind_launch_source_debris · overlay_wind · 0x802F208C–0x802F22D8 · 588 bytes · Matching C · wind_source_debris</title></rect>
 <rect class="tile" x="1198.26849" y="295.86953" width="18.03012" height="34.19427" fill="#36b89a"><title>wind_restore_selector_triggers · overlay_wind · 0x802F2A68–0x802F2CAC · 580 bytes · Matching C · wind_wp_802f2a68</title></rect>
 <rect class="tile" x="1090.73572" y="330.06381" width="32.47561" height="18.59153" fill="#36b89a"><title>wind_boss_dash · overlay_wind · 0x802F38E8–0x802F3B20 · 568 bytes · Matching C · wind_attacks</title></rect>
 <rect class="tile" x="1090.73572" y="348.65534" width="32.47561" height="18.46060" fill="#36b89a"><title>wind_boss_push_attack · overlay_wind · 0x802F4BF8–0x802F4E2C · 564 bytes · Matching C · wind_push</title></rect>
@@ -2327,9 +2327,9 @@
 <rect class="tile" x="1199.92332" y="399.95544" width="8.18765" height="7.78962" fill="#36b89a"><title>wind_type8_award · overlay_wind · 0x802F2D6C–0x802F2DA8 · 60 bytes · Matching C · awards</title></rect>
 <rect class="tile" x="1208.11097" y="399.95544" width="6.00428" height="7.78962" fill="#36b89a"><title>wind_reset_pickups · overlay_wind · 0x802F2A3C–0x802F2A68 · 44 bytes · Matching C · stage_reset</title></rect>
 <rect class="tile" x="1214.11524" y="399.95544" width="2.18337" height="3.89481" fill="#36b89a"><title>wind_trigger_stub · overlay_wind · 0x802EE9F4–0x802EE9FC · 8 bytes · Matching C · stubs</title></rect>
-<rect class="tile" x="1214.11524" y="403.85024" width="2.18337" height="3.89481" fill="#39495d"><title>Unresolved range · overlay_wind · 0x802F2CAC–0x802F2CB4 · 8 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1214.11524" y="403.85024" width="2.18337" height="3.89481" fill="#36b89a"><title>wind_802F2CAC · overlay_wind · 0x802F2CAC–0x802F2CB4 · 8 bytes · Matching C · stubs</title></rect>
 <rect class="scope" x="1090.73572" y="100.00000" width="125.56290" height="307.74505"/>
-<text class="scope-label" x="1095.73572" y="121.00000">Wind 96%</text>
+<text class="scope-label" x="1095.73572" y="121.00000">Wind 100%</text>
 </g>
 <g><title>Earth: 34,532 / 34,532 bytes (100.00%)</title>
 <rect class="tile" x="1216.29862" y="100.00000" width="99.42274" height="42.03895" fill="#36b89a"><title>earth_run_pillar · overlay_earth · 0x802F2038–0x802F2F94 · 3,932 bytes · Matching C · earth_b</title></rect>
@@ -2384,8 +2384,8 @@
 <rect class="scope" x="1216.29862" y="100.00000" width="199.70138" height="183.80815"/>
 <text class="scope-label" x="1221.29862" y="121.00000">Earth 100%</text>
 </g>
-<g><title>Water: 19,944 / 23,284 bytes (85.66%)</title>
-<rect class="tile" x="1216.29862" y="283.80815" width="48.59120" height="73.06560" fill="#39495d"><title>Unresolved range · overlay_water · 0x802EFD78–0x802F0A84 · 3,340 bytes · Unresolved / other mapped bytes</title></rect>
+<g><title>Water: 23,284 / 23,284 bytes (100.00%)</title>
+<rect class="tile" x="1216.29862" y="283.80815" width="48.59120" height="73.06560" fill="#36b89a"><title>water_run_flood · overlay_water · 0x802EFD78–0x802F0A84 · 3,340 bytes · Matching C · water_flood</title></rect>
 <rect class="tile" x="1264.88982" y="283.80815" width="45.85613" height="73.06560" fill="#36b89a"><title>water_update_level_and_platforms · overlay_water · 0x802EEB34–0x802EF784 · 3,152 bytes · Matching C · water_level</title></rect>
 <rect class="tile" x="1216.29862" y="356.87375" width="53.99378" height="50.87130" fill="#36b89a"><title>water_dispatch_trigger_event · overlay_water · 0x802EDC0C–0x802EE624 · 2,584 bytes · Matching C · water_event</title></rect>
 <rect class="tile" x="1270.29240" y="356.87375" width="40.45355" height="50.87130" fill="#36b89a"><title>water_run_door_groups · overlay_water · 0x802F0A84–0x802F1214 · 1,936 bytes · Matching C · water_motion</title></rect>
@@ -2410,14 +2410,14 @@
 <rect class="tile" x="1413.00578" y="402.06489" width="2.99422" height="2.84008" fill="#36b89a"><title>water_trigger_stub · overlay_water · 0x802EDC04–0x802EDC0C · 8 bytes · Matching C · stubs</title></rect>
 <rect class="tile" x="1413.00578" y="404.90497" width="2.99422" height="2.84008" fill="#36b89a"><title>water_802F2428 · overlay_water · 0x802F2428–0x802F2430 · 8 bytes · Matching C · stubs</title></rect>
 <rect class="scope" x="1216.29862" y="283.80815" width="199.70138" height="123.93690"/>
-<text class="scope-label" x="1221.29862" y="304.80815">Water 86%</text>
+<text class="scope-label" x="1221.29862" y="304.80815">Water 100%</text>
 </g>
-<g><title>Prison: 19,900 / 21,436 bytes (92.83%)</title>
+<g><title>Prison: 21,436 / 21,436 bytes (100.00%)</title>
 <rect class="tile" x="1090.73572" y="407.74505" width="68.82621" height="40.40248" fill="#36b89a"><title>prison_run_lift · overlay_prison · 0x802EE320–0x802EED58 · 2,616 bytes · Matching C · prison_lifts</title></rect>
 <rect class="tile" x="1090.73572" y="448.14753" width="68.82621" height="39.84648" fill="#36b89a"><title>prison_run_crusher · overlay_prison · 0x802EEF04–0x802EF918 · 2,580 bytes · Matching C · prison_b</title></rect>
 <rect class="tile" x="1159.56193" y="407.74505" width="73.70074" height="33.74956" fill="#36b89a"><title>prison_update_gate_panels · overlay_prison · 0x802F111C–0x802F1A40 · 2,340 bytes · Matching C · prison_gates</title></rect>
 <rect class="tile" x="1159.56193" y="441.49461" width="38.58773" height="46.49939" fill="#36b89a"><title>prison_run_passage_sequence · overlay_prison · 0x802ECE30–0x802ED4C8 · 1,688 bytes · Matching C · prison_passage</title></rect>
-<rect class="tile" x="1198.14966" y="441.49461" width="35.11301" height="46.49939" fill="#39495d"><title>Unresolved range · overlay_prison · 0x802F0754–0x802F0D54 · 1,536 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1198.14966" y="441.49461" width="35.11301" height="46.49939" fill="#36b89a"><title>prison_run_capture_attackers · overlay_prison · 0x802F0754–0x802F0D54 · 1,536 bytes · Matching C · prison_attackers</title></rect>
 <rect class="tile" x="1090.73572" y="487.99401" width="37.20453" height="39.65681" fill="#36b89a"><title>prison_run_urn_sequence · overlay_prison · 0x802EFD54–0x802F02C0 · 1,388 bytes · Matching C · prison_urn</title></rect>
 <rect class="tile" x="1127.94025" y="487.99401" width="31.62921" height="39.65681" fill="#36b89a"><title>prison_setup_stage_processes · overlay_prison · 0x802EDBAC–0x802EE048 · 1,180 bytes · Matching C · prison_setup</title></rect>
 <rect class="tile" x="1090.73572" y="527.65082" width="25.10782" height="39.96567" fill="#36b89a"><title>prison_flicker_panel · overlay_prison · 0x802F03A4–0x802F0754 · 944 bytes · Matching C · prison_position</title></rect>
@@ -2445,7 +2445,7 @@
 <rect class="tile" x="1224.03101" y="557.94432" width="9.23166" height="5.52695" fill="#36b89a"><title>prison_player_hold_capture · overlay_prison · 0x802F0D54–0x802F0D84 · 48 bytes · Matching C · prison_wp_802f0d54</title></rect>
 <rect class="tile" x="1224.03101" y="563.47127" width="9.23166" height="4.14521" fill="#36b89a"><title>prison_toggle_zoom_triggers · overlay_prison · 0x802F1D34–0x802F1D58 · 36 bytes · Matching C · prison_trigger_zoom</title></rect>
 <rect class="scope" x="1090.73572" y="407.74505" width="142.52695" height="159.87143"/>
-<text class="scope-label" x="1095.73572" y="428.74505">Prison 93%</text>
+<text class="scope-label" x="1095.73572" y="428.74505">Prison 100%</text>
 </g>
 <g><title>Bridge: 20,432 / 20,432 bytes (100.00%)</title>
 <rect class="tile" x="1090.73572" y="567.61648" width="70.70279" height="25.85926" fill="#36b89a"><title>bridge_setup_stage_processes · overlay_bridge · 0x802ECE78–0x802ED530 · 1,720 bytes · Matching C · bridge_setup</title></rect>
@@ -2518,14 +2518,14 @@
 <rect class="scope" x="1233.26267" y="407.74505" width="182.73733" height="110.38282"/>
 <text class="scope-label" x="1238.26267" y="428.74505">Temple 100%</text>
 </g>
-<g><title>Fortress: 15,748 / 17,656 bytes (89.19%)</title>
+<g><title>Fortress: 17,656 / 17,656 bytes (100.00%)</title>
 <rect class="tile" x="1233.26267" y="518.12787" width="100.72495" height="49.76922" fill="#36b89a"><title>fortress_run_amulet_boss · overlay_fortress · 0x802ED6FC–0x802EE968 · 4,716 bytes · Matching C · fortress_boss</title></rect>
 <rect class="tile" x="1233.26267" y="567.89709" width="60.72413" height="52.93520" fill="#36b89a"><title>fortress_run_three_encounters · overlay_fortress · 0x802EFDA8–0x802F0978 · 3,024 bytes · Matching C · fortress_encounters</title></rect>
 <rect class="tile" x="1293.98680" y="567.89709" width="40.00082" height="52.93520" fill="#36b89a"><title>fortress_update_lifts · overlay_fortress · 0x802EF564–0x802EFD2C · 1,992 bytes · Matching C · fortress_lifts</title></rect>
 <rect class="tile" x="1333.98762" y="518.12787" width="44.58280" height="25.94094" fill="#36b89a"><title>fortress_run_mirrored_effects · overlay_fortress · 0x802EE990–0x802EEDD0 · 1,088 bytes · Matching C · fortress_mirror</title></rect>
-<rect class="tile" x="1333.98762" y="544.06881" width="44.58280" height="25.17797" fill="#39495d"><title>Unresolved range · overlay_fortress · 0x802ECF7C–0x802ED39C · 1,056 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1333.98762" y="544.06881" width="44.58280" height="25.17797" fill="#36b89a"><title>fortress_run_exit_gate · overlay_fortress · 0x802ECF7C–0x802ED39C · 1,056 bytes · Matching C · fortress_exit_gate</title></rect>
 <rect class="tile" x="1378.57041" y="518.12787" width="37.42959" height="26.92263" fill="#36b89a"><title>fortress_setup_stage_processes · overlay_fortress · 0x802EEF50–0x802EF304 · 948 bytes · Matching C · fortress_init</title></rect>
-<rect class="tile" x="1378.57041" y="545.05050" width="37.42959" height="24.19628" fill="#39495d"><title>Unresolved range · overlay_fortress · 0x802F0DD8–0x802F112C · 852 bytes · Unresolved / other mapped bytes</title></rect>
+<rect class="tile" x="1378.57041" y="545.05050" width="37.42959" height="24.19628" fill="#36b89a"><title>fortress_run_mirror_attacker · overlay_fortress · 0x802F0DD8–0x802F112C · 852 bytes · Matching C · fortress_mirror_attacker</title></rect>
 <rect class="tile" x="1333.98762" y="569.24678" width="22.12371" height="32.86414" fill="#36b89a"><title>fortress_scan_scene_triggers · overlay_fortress · 0x802F0978–0x802F0C24 · 684 bytes · Matching C · stage_triggers</title></rect>
 <rect class="tile" x="1356.11132" y="569.24678" width="19.66552" height="32.86414" fill="#36b89a"><title>fortress_process_award_changes · overlay_fortress · 0x802EF304–0x802EF564 · 608 bytes · Matching C · fortress_awards</title></rect>
 <rect class="tile" x="1333.98762" y="602.11093" width="24.30134" height="18.72137" fill="#36b89a"><title>fortress_back_player_to_limit · overlay_fortress · 0x802ED550–0x802ED6FC · 428 bytes · Matching C · fortress_limit</title></rect>
@@ -2543,7 +2543,7 @@
 <rect class="tile" x="1411.39834" y="607.89637" width="4.60166" height="9.23995" fill="#36b89a"><title>fortress_player_hold · overlay_fortress · 0x802EE968–0x802EE990 · 40 bytes · Matching C · fortress_wp_802ee968</title></rect>
 <rect class="tile" x="1411.39834" y="617.13632" width="4.60166" height="3.69598" fill="#36b89a"><title>func_802EFD98 · overlay_fortress · 0x802EFD98–0x802EFDA8 · 16 bytes · Matching C · fortress_death_trigger</title></rect>
 <rect class="scope" x="1233.26267" y="518.12787" width="182.73733" height="102.70442"/>
-<text class="scope-label" x="1238.26267" y="539.12787">Fortress 89%</text>
+<text class="scope-label" x="1238.26267" y="539.12787">Fortress 100%</text>
 </g>
 <g><title>Fire: 17,048 / 17,048 bytes (100.00%)</title>
 <rect class="tile" x="1233.26267" y="620.83230" width="46.84596" height="42.11433" fill="#36b89a"><title>fire_scan_player_jets · overlay_fire · 0x802EFB68–0x802F02A8 · 1,856 bytes · Matching C · fire_contact</title></rect>
