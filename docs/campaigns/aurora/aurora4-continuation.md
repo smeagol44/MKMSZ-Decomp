@@ -18,3 +18,8 @@ Mark reviews independently. Leave the merge to the owner. Base `77c5c0a`.
 * Review the C bridge, interpreter, audio queue and service boundaries.
   Physical Windows, Linux and Deck controls, sound, visual fidelity and
   the D3D12 cause remain open. Check final CI and tracker on the PR.
+
+The new diagnostic showed the audio clock advancing during GPU startup.
+Anchor it at the first simulation step instead. The short comparison went
+from 56 late commands (worst 18 blocks) to three (one block). Confirm
+full replays on the refreshed artifacts before replacing package receipts.

@@ -24,7 +24,6 @@ static bool begin(Play *p)
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
-    if (!music_start(p->music, p->stage)) return false;
     return p->visual || SDL_SetError("Temple image preparation failed");
 }
 
@@ -48,12 +47,7 @@ Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsig
     p->replay = replay;
     if (!muted) {
         p->music = music_open(p->rom, false);
-        if (!p->music)
-            SDL_Log("Audio disabled: %s", SDL_GetError());
-        else if (!music_start(p->music, p->stage)) {
-            play_close(p);
-            return NULL;
-        }
+        if (!p->music) SDL_Log("Audio disabled: %s", SDL_GetError());
     }
     return p;
 }
@@ -110,6 +104,10 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
             clock->digest = 2166136261u;
         }
         if (p->exit_step && !p->replay) continue;
+        /* The audio device can already be pulling silence during window
+         * and pipeline creation. Anchor deadlines to the first simulation
+         * step, including the first step after an explicit restart. */
+        if (!stage_state(p->stage)->step && !music_start(p->music, p->stage)) return false;
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));
         const StageState *v = stage_state(p->stage);
@@ -192,7 +190,7 @@ bool play_verify(const char *path)
     Play *p = play_open(path, true, true, 0, 2);
     if (!p) return false;
     p->music = music_open(p->rom, true);
-    if (!p->music || !music_start(p->music, p->stage)) {
+    if (!p->music) {
         play_close(p);
         return false;
     }
