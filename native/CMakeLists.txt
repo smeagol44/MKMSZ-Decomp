@@ -104,7 +104,7 @@ if(BUILD_TESTING)
   set_tests_properties(encounter PROPERTIES TIMEOUT 15)
 endif()
 
-add_executable(aurora app/main.c app/play.c app/stacks.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
+add_executable(aurora app/main.c app/play.c app/music.c app/stacks.c app/training.c app/scene.cpp app/sdl_gpu.cpp)
 target_link_libraries(aurora PRIVATE platform developer_ui recovered stage)
 aurora_warnings(aurora)
 copy_sdl(aurora)

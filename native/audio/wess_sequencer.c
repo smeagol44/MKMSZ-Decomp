@@ -516,3 +516,42 @@ void wess_tick(WessSequencer *seq) /* wess_tick_service, 80083D38 */
 }
 
 int wess_busy(const WessSequencer *seq) { return seq->activeTracks || seq->activeVoices; }
+
+/* Temple uses both stop by event and stop by tag. The existing release
+ * path retains voices until the envelope finishes. */
+void wess_stop_selected(WessSequencer *seq, int id, int by_tag)
+{
+    for (int i = 0; i < WESS_TRACKS; i++) {
+        WessTrack *t = &seq->tracks[i];
+        if (!t->active || t->stopped) continue;
+        WessSlot *slot = &seq->slots[t->slot];
+        if ((by_tag ? slot->tag : slot->event) == id) stop_voiced_track(seq, t);
+    }
+}
+
+/* Only the level, pan and bend mask observed in Temple. As in the stock
+ * control handlers, do not advance the sequence stream for an update. */
+void wess_update_tag(WessSequencer *seq, int tag, const WessTrackParams *params)
+{
+    for (int i = 0; i < WESS_TRACKS; i++) {
+        WessTrack *t = &seq->tracks[i];
+        if (!t->active || t->stopped || seq->slots[t->slot].tag != tag) continue;
+        const uint8_t *saved = t->command;
+        uint8_t cmd[3] = {0};
+        t->command = cmd;
+        if (params->flags & WESS_PARAM_LEVEL) {
+            cmd[1] = params->level;
+            change_level(seq, t);
+        }
+        if (params->flags & WESS_PARAM_PAN) {
+            cmd[1] = params->pan;
+            change_pan(seq, t);
+        }
+        if (params->flags & WESS_PARAM_BEND) {
+            cmd[1] = (uint8_t)params->pitch_bend;
+            cmd[2] = (uint8_t)((uint16_t)params->pitch_bend >> 8);
+            change_pitch(seq, t);
+        }
+        t->command = saved;
+    }
+}

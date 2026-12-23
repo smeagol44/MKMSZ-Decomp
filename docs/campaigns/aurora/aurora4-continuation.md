@@ -15,3 +15,7 @@ Keep the clean USA Rev 0 ROM local. No game data or captures in Git, builds or C
 ## Window checkpoint
 
 All five retry starts match the private reference for 420 additional steps each. All three N64 comparisons, all 2,277 matches, the Sigma IV fight tables, 56 overlay scenarios and 12 CTests passed. The default interactive ROM launch and file drop now route to Temple. Explicit `--temple --verify` checks digest `b1087c80`, the step 4,381 transition and live geometry, with 4,054 sprite decodes and zero rejected frames on the tape. Sampled the window privately with SDL offscreen Vulkan. Windows prefers Vulkan with a D3D12 fallback. Owner hardware checks pending. Next connect the audio events, replace additional compatibility paths with checked C, test unscripted play and document remaining visual differences.
+
+## Sound checkpoint
+
+Installed Linux window replays (offscreen Vulkan) submit 119.32 FPS at cap 120 through all 4,461 steps, solo and duel still match. WESS now consumes value snapshots of the game's sound messages. The offline run emitted four music starts, 446 effects and 1,517 tag updates, with nonzero PCM and the same stage digest. Next validate SDL output, broaden native C execution, cover death/retry and improve the background and UI. No hardware claims.

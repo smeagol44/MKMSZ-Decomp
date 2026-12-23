@@ -54,6 +54,12 @@ static void install(Stage *s)
 bool service(Stage *s, Word pc)
 {
     Word *r = s->cpu.r, value = 0;
+    if (pc >= 0x800649f8 && s->sink &&
+        (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
+        if (!sound_service(s,pc,&value)) return false;
+        r[2] = value;
+        return true;
+    }
     switch (pc) {
     case 0x80012f70:
     case 0x800142cc:

@@ -4,9 +4,9 @@ set(tape "${root}/docs/campaigns/sigma/sigma5/temple-tape.tsv")
 add_custom_command(OUTPUT index.inc
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/index.py" "${root}"
   DEPENDS index.py "${root}/config/files.tsv" "${tape}" VERBATIM)
-add_library(stage STATIC stage.c machine.c visual.c index.inc)
+add_library(stage STATIC stage.c machine.c visual.c sound.c index.inc)
 target_include_directories(stage PUBLIC . PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(stage PUBLIC recovered)
+target_link_libraries(stage PUBLIC recovered wess_audio)
 if(NOT WIN32)
   target_link_libraries(stage PRIVATE m)
 endif()

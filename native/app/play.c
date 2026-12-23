@@ -1,4 +1,5 @@
 #include "play.h"
+#include "music.h"
 #include <SDL3/SDL.h>
 #include <inttypes.h>
 #include <stdio.h>
@@ -7,6 +8,7 @@ struct Play {
     uint8_t *rom;
     Stage *stage;
     Visual *visual;
+    Music *music;
     bool replay;
     unsigned exit_step, active_steps;
 };
@@ -20,12 +22,12 @@ static bool begin(Play *p)
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
+    if (p->music) music_start(p->music, p->stage);
     return p->visual || SDL_SetError("Temple image preparation failed");
 }
 
 Play *play_open(const char *path, bool replay, bool muted)
 {
-    (void)muted;
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
     if (!io) return NULL;
     Play *p = SDL_calloc(1, sizeof(*p));
@@ -38,12 +40,20 @@ Play *play_open(const char *path, bool replay, bool muted)
         return NULL;
     }
     p->replay = replay;
+    if (!muted) {
+        p->music = music_open(p->rom, false);
+        if (!p->music)
+            SDL_Log("Audio disabled: %s", SDL_GetError());
+        else
+            music_start(p->music, p->stage);
+    }
     return p;
 }
 
 void play_close(Play *p)
 {
     if (!p) return;
+    music_close(p->music);
     visual_close(p->visual);
     stage_close(p->stage);
     SDL_free(p->rom);
@@ -95,6 +105,7 @@ bool play_advance(Play *p, Simulation *clock, uint64_t now, bool blend, Frame *f
         if (!stage_step(p->stage, buttons) || !visual_sample(p->visual, p->stage))
             return SDL_SetError("%s", stage_error(p->stage));
         const StageState *v = stage_state(p->stage);
+        if (!music_check(p->music, v->step)) return false;
         if (v->stage && !p->exit_step) p->exit_step = v->step;
         if (v->player.action) ++p->active_steps;
         clock->digest = digest(clock->digest, v);
@@ -117,6 +128,12 @@ bool play_verify(const char *path)
 {
     Play *p = play_open(path, true, true);
     if (!p) return false;
+    p->music = music_open(p->rom, true);
+    if (!p->music) {
+        play_close(p);
+        return false;
+    }
+    music_start(p->music, p->stage);
     Simulation clock;
     sim_init(&clock);
     Frame frame = {0};

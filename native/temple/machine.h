@@ -1,6 +1,7 @@
 #ifndef AURORA_MACHINE_H
 #define AURORA_MACHINE_H
 #include "stage.h"
+#include "sound.h"
 #include <setjmp.h>
 #include <string.h>
 
@@ -17,6 +18,10 @@ struct Stage {
     uint8_t *ram;
     StageState state;
     Word file_address[256];
+    Word sound_seed[3];
+    SoundSink sink;
+    void *context;
+    bool in_sound;
     Word pad, budget, pc;
     bool live, armed;
     jmp_buf trap;
@@ -25,6 +30,7 @@ struct Stage {
 
 void fail(Stage *s, const char *reason, Word detail);
 Word execute(Stage *s, Word start);
+bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
 
 static inline uint8_t *span(Stage *s, Word a, Word n)
