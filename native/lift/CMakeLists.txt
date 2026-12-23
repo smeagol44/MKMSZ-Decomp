@@ -46,12 +46,13 @@ endif()
 
 if(lift_enabled)
   file(GLOB_RECURSE lift_inputs CONFIGURE_DEPENDS "${root}/src/n64/*.c" "${root}/src/n64/*.h")
+  file(GLOB lift_assembly CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assembly/*.c")
   file(GLOB overlay_symbols CONFIGURE_DEPENDS "${root}/config/overlay_*.ld")
   add_custom_command(OUTPUT "${lifted}" lift-report.tsv
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/lift.py" "${root}"
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
-            --cpp "${lift_cpp}"
-    DEPENDS lift.py ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
+            --cpp "${lift_cpp}" --cache "${CMAKE_CURRENT_BINARY_DIR}/parsed"
+    DEPENDS lift.py assembly.tsv leftovers.tsv pauses.tsv ${lift_assembly} ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
             ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
   # A custom command drives only targets in its own directory.
@@ -60,7 +61,8 @@ if(lift_enabled)
 elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
     "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n"
-    "const LiftLeftover lift_leftovers[] = {{0, 0, 0, 0, \"\"}};\nconst unsigned lift_leftover_total = 0u;\n")
+    "const LiftPause lift_pauses[] = {{0, 0}};\nconst unsigned lift_pause_total = 0u;\n"
+    "const LiftLeftover lift_leftovers[] = {{0, 0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_leftover_total = 0u;\n")
 endif()
 
 target_sources(stage PRIVATE "${temple}/lift.c" "${lifted}")
@@ -80,6 +82,10 @@ if(BUILD_TESTING)
   add_executable(lift_compare ../tests/lift_compare.c)
   target_link_libraries(lift_compare PRIVATE stage)
   aurora_warnings(lift_compare)
+  # Private paired machines over whole memory. Needs the owner's image.
+  add_executable(lockstep ../tests/lockstep.c)
+  target_link_libraries(lockstep PRIVATE stage)
+  aurora_warnings(lockstep)
   if(lift_enabled)
     set(fixture "${CMAKE_CURRENT_SOURCE_DIR}/../tests/lift_fixture")
     add_custom_command(OUTPUT fixture/lifted.c

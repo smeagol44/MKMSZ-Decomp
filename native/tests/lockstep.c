@@ -92,7 +92,8 @@ static struct {
     Read queue[READS];
     unsigned head, tail;
     unsigned long long reads[KINDS], differ[KINDS];
-    bool own;
+    bool list, own[KINDS];
+    unsigned step;
 } left;
 
 static void observe(void *context, Stage *s, Word pc)
@@ -125,8 +126,13 @@ static void incoming(void *context, unsigned k, Word *words, unsigned n)
     }
     Read *r = &left.queue[i % READS];
     if (memcmp(r->words, words, 4 * n)) {
-        ++left.differ[k];
-        if (!left.own) memcpy(words, r->words, 4 * n);
+        if (++left.differ[k] <= REPORT && left.list) {
+            printf("  step %u %s", left.step, lift_leftovers[k].name);
+            for (unsigned w = 0; w < n; w++)
+                printf(" %x/%x", r->words[w], words[w]);
+            puts("");
+        }
+        if (!left.own[k]) memcpy(words, r->words, 4 * n);
     }
     r->index = ~0u;
     while (left.head < left.tail && left.queue[left.head % READS].index == ~0u)
@@ -148,8 +154,11 @@ int main(int argc, char **argv)
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
         else if (!strcmp(argv[i], "--resync"))
             resync = true, limit = 40;
-        else if (!strcmp(argv[i], "--own-leftovers"))
-            left.own = true;
+        else if (!strncmp(argv[i], "--own-leftovers", 15)) /* all, or =part of a name */
+            for (unsigned k = 0; k < lift_leftover_total && k < KINDS; k++)
+                left.own[k] |= !argv[i][15] || strstr(lift_leftovers[k].name, argv[i] + 16) != NULL;
+        else if (!strcmp(argv[i], "--list-leftovers")) /* original/native */
+            left.list = true;
         else if (!strcmp(argv[i], "--shared"))
             mode = CAMPAIGN_LIVE, steps = 1300;
         else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
@@ -180,6 +189,7 @@ int main(int argc, char **argv)
     unsigned failures = 0, i = 0;
     for (; i < steps && failures < limit; i++) {
         uint16_t pad = campaign_pad(i);
+        left.step = i + 1;
         bool x = stage_step(a, pad), y = stage_step(b, pad);
         left.head = left.tail = 0;
         if (!x || !y) {

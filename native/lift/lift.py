@@ -1610,10 +1610,13 @@ class Program:
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
         self.units.update({f"assembly_{p.stem}": p for p in (root / "native/lift/assembly").glob("*.c")})
         self.leftovers = {}
-        self.notes = {}
+        self.notes, self.values = {}, {}
         table = root / "native/lift/leftovers.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
-            self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
+            if r["place"] != "asm":
+                self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
+            if r["value"]:
+                self.values[(r["scope"], r["function"], r["variable"])] = int(r["value"], 0)
         # Where a function hands the step back to the host.
         self.pauses = {}
         table = root / "native/lift/pauses.tsv"
@@ -1941,9 +1944,12 @@ class Program:
             r, low = self.lifted[ident]["row"], self.lifted[ident]["low"]
             for v, place, n in low.reads:
                 numbers[f"{ident[1]}.{v}"] = len(numbers)
-                lines.append(f"    {{0x{r['start']}u, {BANK[ident[0]]}, {place}, {n}, \"{ident[1]}.{v}\"}},")
+                value = self.values.pop((*ident, v), None)
+                lines.append(f"    {{0x{r['start']}u, {BANK[ident[0]]}, {place}, {n}, {int(value is not None)}, "
+                             f"{value or 0:#x}u, \"{ident[1]}.{v}\"}},")
+        need(not self.values, f"leftovers.tsv values without a read: {sorted(self.values)}")
         if not numbers:
-            lines.append("    {0, 0, 0, 0, \"\"},")
+            lines.append("    {0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
         lines.append(f"const unsigned lift_leftover_total = {len(numbers)}u;")
         text = re.sub(r"@@IN([\w.]+)@@", lambda m: f"{numbers[m.group(1)]}u", "\n".join(lines) + "\n")

@@ -22,12 +22,16 @@ typedef struct {
 } LiftEntry;
 
 /* A local that the original reads before writing: `place` is the register it
- * lives in, or minus its distance below the entry stack pointer. */
+ * lives in, or minus its distance below the entry stack pointer. Where an
+ * unrelated earlier thread left the word, native frames cannot reproduce it.
+ * Those entries are fixed to what the original held in the reference
+ * campaign. */
 typedef struct {
     Word start;
     unsigned overlay;
     int place;
-    unsigned size;
+    unsigned size, fixed;
+    Word value;
     const char *name;
 } LiftLeftover;
 extern const LiftLeftover lift_leftovers[];

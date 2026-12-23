@@ -157,23 +157,25 @@ Word lift_leftover(Stage *s, const char *what)
     return 0;
 }
 
-/* The registers and stack words themselves are still there. Only tests can
- * see the reads, and replace them with what the original machine held. */
+/* Otherwise the registers and stack words themselves are still there. Only
+ * tests can see the reads, and replace them with what the original machine held. */
 Word lift_incoming(Stage *s, unsigned k)
 {
-    Word v = s->cpu.r[lift_leftovers[k].place];
+    const LiftLeftover *e = &lift_leftovers[k];
+    Word v = e->fixed ? e->value : s->cpu.r[e->place];
     if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, &v, 1);
     return v;
 }
 
 void lift_incoming_slot(Stage *s, unsigned k, Word sp)
 {
-    if (!s->lift.incoming) return;
-    Word v[8], at = sp + (Word)lift_leftovers[k].place, n = lift_leftovers[k].size / 4;
+    const LiftLeftover *e = &lift_leftovers[k];
+    if (!s->lift.incoming && !e->fixed) return;
+    Word v[8], at = sp + (Word)e->place, n = e->size / 4;
     if (n > 8) fail(s, "leftover size", k);
     for (Word i = 0; i < n; i++)
-        v[i] = word_at(s, at + 4 * i);
-    s->lift.incoming(s->lift.incoming_context, k, v, n);
+        v[i] = e->fixed ? e->value : word_at(s, at + 4 * i);
+    if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, v, n);
     for (Word i = 0; i < n; i++)
         put32(s, at + 4 * i, v[i]);
 }
@@ -203,11 +205,6 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
         else
             put32(s, sp + 4 * i, slots[i]);
     }
-    /* actor_update_stage_contacts is the sole caller of the rope scan.
-     * 80024CA0 copies s0 (the rope index) to a2 before 80024CA8 calls it.
-     * A first-point hit consumes incoming s0 as the previous index. O32
-     * argument marshalling alone therefore gives Wind an invalid point. */
-    if (entry == 0x800258fcu && count == 4) s->cpu.r[16] = slots[2];
     if (fp.f12w == 4) s->cpu.f[12] = bits32((float)fp.f12);
     if (fp.f12w == 8) lift_set_fpair(s, 12, fp.f12);
     if (fp.f14w == 4) s->cpu.f[14] = bits32((float)fp.f14);
