@@ -38,25 +38,24 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
-### Sigma VI · the later stages
+### Aurora V · continuous campaign
 
-[Sigma VI](campaigns/sigma/sigma6.md) continues in the
-[stage lab](../tools/traces/stages/stage_lab.py). Read its
-[shared rules](campaigns/sigma/sigma6.md#what-aurora-v-needs-first) before
-adding a stage: 80002DA8 starts gameplay, sounds draw from the
-enemies' random state, every overlay loads at 802ECE30. Run
-`campaign_reference` first.
+[Build and play](../native/RUN.md) with a private USA Rev. 0 image.
+[Aurora V](campaigns/aurora/aurora5.md) clears five stages on the independent
+[Sigma VI](campaigns/sigma/sigma6.md) input route. Expect `7dc16d36` after
+37,376 steps at Prison. Keep live shared sound randomness separate from
+the isolated tape policy. Preserve gameplay jobs started by 80002DA8,
+slot lifetimes and the DMA owner of 802ECE30. The stock bucket order
+includes sprites, floors, panels and HUD. Resume uses the original save
+jobs and a local file. The 70 placed starts do not prove later clears.
 
-### Aurora IV · Temple
-
-[Play and verify](../native/RUN.md) with the clean local image. The
-[hybrid stage](campaigns/aurora/aurora4.md) runs from the entrance to the
-Wind transition. Use `--temple --verify` and `--temple --replay`. Expect
-`b1087c80`, exit 4,381. Keep [Sigma V](campaigns/sigma/sigma5.md)
-independent. Run [all step and retry comparisons](../native/README.md#temple-private-regression)
-before and after replacing a guest call. Check the bank and endianness,
-including half-word aliases. Search the native projection before renaming.
-Keep the loading panel's player pointer reset on retry.
+Run the [campaign checks](../native/README.md#campaign-private-regression)
+and [Temple retries](../native/README.md#temple-private-regression) when
+replacing calls. Use strict lift verification on both. Look for register
+inputs hidden from C such as Wind's rope index, check half-word aliases
+and search projections before renaming. Keep Temple exit 4,381 and
+`b1087c80`. Next record the shared-sound route, complete the last stages
+and use the campaign profile to prioritize scene and process work.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice

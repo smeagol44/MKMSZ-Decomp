@@ -72,7 +72,7 @@ In **Settings → Pages → Build and deployment**, select **GitHub Actions** as
 
 ## Temple execution
 
-The separate campaign panel uses `campaign-v1`. From a clean, committed
+Generator 1.8 adds the separate campaign panel using `campaign-v1`. From a clean, committed
 tree with the local image and lift dependencies, run
 
 ```sh
@@ -117,7 +117,7 @@ bridge dispatches and interpreter fetches at exact matched starts in the global
 and Temple banks. A loop can revisit a start. Internal C calls are invisible.
 Distinct functions count the union of these two sets. The ranked list sums all
 fetches inside matched half-open ranges and uses all hybrid fetches as denominator.
-Revisit bank attribution before extending this probe beyond the Temple tape.
+The campaign method above extends attribution to all banks.
 
 Generator 1.7 accepts method `temple-v2` (Prometheus I). The hybrid run binds
 the hand bridge and every [lifted recovered C](../native/lift/README.md)

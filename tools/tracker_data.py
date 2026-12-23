@@ -549,7 +549,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.7", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.8", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,

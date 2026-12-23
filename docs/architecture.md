@@ -81,15 +81,27 @@ adds a private-media player route. [Aurora III](campaigns/aurora/aurora3.md)
 retains that route and adds an encounter. Night Signal, solo and duel share
 the 30 Hz clock and input queue. Each session runs one simulation.
 
-[Aurora IV](campaigns/aurora/aurora4.md) adds the full Temple route.
-The stage owns one address space, the original scheduler and an explicit
+[Aurora V](campaigns/aurora/aurora5.md) extends the
+[Temple engine](campaigns/aurora/aurora4.md) across all eight stage banks.
+One session retains the address space across DMA and stage transitions.
+The loaded file owns overlay PCs. Dispatch, comparisons and profiling use
+that identity. The stage field can be transient during loading. Maintain
+the same rule for calls originating inside lifted C. Run the texture-group
+initializer because it also starts gameplay processes. Keep the save codec
+in the game and host file operations in the application.
+
+The stage owns the original scheduler and an explicit
 list of host services. Resolve guest addresses through bounded big-endian
 accessors. Give each projected function a typed adapter with explicit
 writeback. Check the active overlay before interpreting an address as
 stage-specific code. Any extension must preserve the independent reference
 trace and the same live input path. Keep recording and replay data out of
 live decisions. Start the audio timeline at the first simulation step. Native WESS receives copies of message fields, never guest
-pointers. The renderer interpolates snapshots without advancing a process.
+pointers. Sound constructors consume live random state even with no output.
+Only the fixed regression policy isolates sound randomness. Preserve the
+game's draw order down to nodes within a bucket. The renderer consumes a
+read-only view of the sampled quads and atlas, interpolating without
+advancing a process.
 The stock stage uses three wait ticks per step. Retain the one-tick
 practice sessions separately for regression.
 

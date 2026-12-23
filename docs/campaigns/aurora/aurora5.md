@@ -166,3 +166,92 @@ strict calls without a difference. Solo and duel verification, the
 comparisons and media-free component checks passed. Launch instructions,
 the legacy modes, high refresh tests and the owner device checklist
 are in [RUN.md](../../../native/RUN.md).
+
+### Package and device evidence
+
+The [package run](https://github.com/smeagol44/MKMSZ-Decomp/actions/runs/51301920141)
+targets `1254ddf`. The owner archives use Linux GCC, Windows clang-cl and
+the Steam Linux Runtime 3 SDK. Each contains the executable, the SDL
+library, instructions and two notices. No user image, save, extracted
+art, sound bank or original reference capture belongs in any archive.
+
+| Owner archive | SHA-256 |
+|---|---|
+| Linux x64 tar.gz | `79e50cd37aab90c659448d30e109aad4fc2cc89e23bb09f23b4f4537030dfb52` |
+| Windows x64 zip | `d34d23d5aba016cfd77d08d0daee4f83b6e5f94cb1d904a07e9278a3a2dae144` |
+| Steam Deck tar.gz | `bb6b5f7250208f99cf4bf270dbdcb554acdf638c2700b294c72e81dfa2078a4b` |
+
+* The Linux x64 and Steam Runtime binaries were exercised on x86-64
+  Linux with the SDL offscreen driver and Mesa llvmpipe Vulkan. Both
+  passed the full offline campaign and the original Temple check,
+  completed the 2,492-frame installed tour with the save unchanged
+  and resumed the Earth save in a live window. Both bundled libraries
+  expose PipeWire, PulseAudio and ALSA. The Steam
+  build also lists JACK. ALSA null-device runs exercised stream opening
+  and playback without physical speakers. That device consumes samples
+  without real-time pacing and logged late commands. Verify a normal
+  output device for timing, level, stereo and dropouts.
+* A real-time window run at `83501a1` with `--campaign --replay --compact
+  --fps 144` submitted 175,138 frames over 37,376 steps (140.58 per
+  second), zero late inputs and digest `7dc16d36`. This measures
+  submissions on software Vulkan. The dummy device reported zero dropped
+  or late commands but retimed 42,393 deadlines to its slower cursor.
+  The largest adjustment was 3,236 blocks and 13,538 starts were logged.
+  This differs from the offline mix. Verify real audio before drawing
+  conclusions about long-session drift. The accelerated muted tour
+  presents every fifteenth simulation step and the final sample.
+* Windows CI ran the media-free window on Microsoft Basic Render Driver
+  through D3D12 and passed 16 CTests including the SDL write test. The
+  local Wine server failed during initialization before launching the
+  game. There is no Windows campaign or hardware result. Vulkan remains
+  preferred. The reported D3D12 duel failure needs a separate device
+  reproduction. Steam Input, suspend, latency and physical display
+  testing on Deck are also open.
+* The [launch test](../../../native/tests/launch.py) checks a first save,
+  replacement and rejected write in a temporary folder with the actual
+  SDL file implementation, plus the installed reference tour's effect on
+  an existing file. Explicit `--temple` selects the older live mode with
+  its checkpoint and difficulty controls. Plain ROM launch and
+  `--stage temple` use the campaign. The selector test exercises both
+  orders of options and rejects mixed modes.
+* In a separate private integration check we connected the two placed
+  transitions in `campaign_paths` to `open_save_file`, reopened and checked
+  the persisted bytes at each boundary and started the installed Linux
+  program with `--continue` on the resulting Earth save. Strict checking
+  suppressed duplicate writes during shadow execution. This is additional
+  spot evidence. The checked-in guest test keeps its in-memory callback
+  so it also runs without SDL.
+
+### Historical target and test scope
+
+No target source, manifest, toolchain input or accepted match changed.
+`make n64-check` against the intake report passed. Assembly, mixed and
+external SDK each matched the 16 MiB image, SHA-256
+`9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6`.
+Mixed and external matching reports compared equal. The census, dashboard,
+label vectors and prior report check retained 2,277 exact functions,
+757,136 of 811,908 mapped CPU bytes (93.2539%) and zero maintained
+nonmatching C. No lift generates matching or unmodified-unit credit.
+
+The repository test run at `8f89266` covered 587 tests, with 580 passing
+and seven skips. The Delta XIV raster cases, WebAssembly and MinGW tests
+also passed in targeted local reruns with optional dependencies. The
+historical patch-application test targets a different native tree. The
+32-bit static frame harness remained unavailable. The tracker includes
+separate execution receipts with a validation test and browser checks.
+
+### Next comparisons
+
+1. Record a live-sound input route and extend the independent stage lab
+   through Prison, Bridge, Fortress and the end sequence. Compare deaths,
+   unusual inventories, a full save device and late-stage loads.
+2. Check the original display against the sampled draw queue at the feet,
+   layer boundaries and fast camera changes. In particular, a private
+   Fire frame at step 33,345 showed a wide black band between levels
+   during a rope climb. Determine whether the original shows the same gap.
+3. Profile real device audio clocks and compare a timed PCM capture to
+   the reference mixer. Exercise the Windows duel on the reported GPU.
+4. Start further lift work at `scene_draw_camera_leaf` and
+   `actor_update_and_draw_list`, which together still cost over 530 million
+   fetches here. Preserve the strict comparison and the independent
+   trace when changing saved-register and process boundaries.
