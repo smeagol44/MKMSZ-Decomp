@@ -25,8 +25,10 @@ priorities further down stay open and keep their rules.
    a trigger, extra powers and alternate boss outcomes. Keep the
    [Sigma V](campaigns/sigma/sigma5.md) trace and [Sigma IV](campaigns/sigma/sigma4.md)
    combat timings independent. Migrate more controller and environment
-   work to typed C one compared boundary at a time. Extend to Wind once
-   its loading, overlay identity and first checkpoint have a reference.
+   work to typed C one compared boundary at a time. Wind and the stages
+   after it have a reference in [Sigma VI](campaigns/sigma/sigma6.md). Make
+   its [shared changes](campaigns/sigma/sigma6.md#what-aurora-v-needs-first)
+   before loading a second overlay.
 3. Compare depth, clipping, lighting and effects against private reference
    frames. Follow [Delta XII](campaigns/delta/delta12.md) for a real-scene
    RT64 comparison. Measure device latency and compare PCM against
@@ -162,8 +164,10 @@ The goal is rounded to an instruction. It changes no review rule.
    on a refused special in a running game before relying on them.
 
 6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md) and
-   Temple is complete in [Sigma V](campaigns/sigma/sigma5.md). Take
-   Bridge next. Its text already matches, so the work is semantic. Then
+   Temple is complete in [Sigma V](campaigns/sigma/sigma5.md). After
+   [Sigma VI](campaigns/sigma/sigma6.md) no matched overlay function is
+   unclassified. Finish the partial ones by playing the stages it only
+   placed. Then
    review the four units that `tools/constraint_sweep.py` can free of every
    binding without touching a capture of incoming state.
 7. **Pointer representation.** Every Fire unit compiles for ILP32 and none

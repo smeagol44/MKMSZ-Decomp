@@ -38,6 +38,16 @@ awk -F '\t' '$7=="global" && $1=="8001A60C"' config/functions.tsv
 git log --oneline -S'8001A60C' -- config/functions.tsv
 ```
 
+### Sigma VI · the later stages
+
+[Sigma VI](campaigns/sigma/sigma6.md) runs the campaign beyond Temple in the
+[stage lab](../tools/traces/stages/stage_lab.py). Read its
+[shared rules](campaigns/sigma/sigma6.md#what-aurora-v-needs-first) before
+adding a stage. 80002DA8 starts gameplay processes, sound
+requests draw from the enemies' random state, and every overlay loads at
+802ECE30. Compare with `campaign_reference` (3 minutes)
+before `campaign_run` (30 s per 1,000 steps). Extend a tape from its end.
+
 ### Aurora IV · Temple
 
 [Play and verify](../native/RUN.md) with the clean local image. The
@@ -47,15 +57,14 @@ Wind transition. Use `--temple --verify` and `--temple --replay`. Expect
 independent. Run [all step and retry comparisons](../native/README.md#temple-private-regression)
 before and after replacing a guest call. Check the bank and endianness,
 including half-word aliases. Search the native projection before renaming.
-For a new stage adapt [the lab](../tools/traces/stages/temple_lab.py).
 Keep the loading panel's player pointer reset on retry.
 
 [Sigma IV](campaigns/sigma/sigma4.md) established three wait ticks per
 step. Temple runs the stock waits and reactions together. Practice
 still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
-Next check physical devices, alternative fights, scene depth and sound.
-Windows prefers Vulkan. The D3D12 failure remains open.
+Next check physical devices, alternative fights and sound.
+The D3D12 failure remains open.
 
 Exact C is now 2,277 functions and 757,136 of 811,908 bytes (93.25%), with
 the floor contact 80025ED4. Next largest gap: 8004BD28 (3,064 bytes).
