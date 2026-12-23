@@ -404,6 +404,33 @@ PLATFORM_COUNTS = ("units", "exact_functions", "abis", "abis_target_layout", "ab
                    "record_native_reads", "exec_configs", "exec_production_lines", "arith_inputs", "arith_inexact")
 
 
+def temple_execution():
+    """Historical, media-free result of tools/temple_execution.py."""
+    r = json.loads((SITE / "records/temple-execution.json").read_text())
+    fields = {"steps", "bridge_calls", "bridge_functions", "interpreted_entries",
+              "interpreted_functions", "mixed_functions", "matched_fetches", "interpreted", "baseline"}
+    require(set(r) == fields | {"method", "revision", "top"} and r["method"] == "temple-v1"
+            and re.fullmatch("[0-9a-f]{40}", r["revision"]), "Temple replay identity")
+    require(all(type(r[k]) is int and 0 <= r[k] < 2**53 for k in fields)
+            and r["steps"] == 4461 and r["baseline"] > 0 and r["interpreted"] > 0
+            and r["mixed_functions"] <= r["bridge_functions"] <= r["bridge_calls"]
+            and r["mixed_functions"] <= r["interpreted_functions"] <= r["interpreted_entries"]
+            <= r["matched_fetches"] <= r["interpreted"], "Temple replay counts")
+    seen = set()
+    previous = r["matched_fetches"]
+    require(isinstance(r["top"], list) and len(r["top"]) == 5, "Temple replay ranking")
+    for row in r["top"]:
+        identity = (row["scope"], row["start"])
+        require(set(row) == {"scope", "start", "name", "fetches"} and identity not in seen
+                and row["scope"] in ("global", "overlay_temple") and re.fullmatch("8[0-9A-F]{7}", row["start"])
+                and re.fullmatch(IDENT, row["name"]) and type(row["fetches"]) is int
+                and 0 < row["fetches"] <= previous, "Temple replay function")
+        seen.add(identity)
+        previous = row["fetches"]
+    require(sum(row["fetches"] for row in r["top"]) <= r["matched_fetches"], "Temple replay total")
+    return r
+
+
 def platform_foundations():
     """Host platform foundations from tools/platform_foundations.py --at, one merged tree and method per row."""
     result, seen = [], set()
@@ -506,7 +533,7 @@ def snapshot(published=False, enrich=False):
                 ("push", "workflow_dispatch") and not git("status", "--porcelain"), "require clean main build")
     index = {(s["id"], t["start"]): t for s in scopes for t in s["tiles"]}
     remaining = gaps(scopes)
-    return dict(schema_version=1, generator_version="1.5", repo=REPO, sha=sha,
+    return dict(schema_version=1, generator_version="1.6", repo=REPO, sha=sha,
                 committed=utc(seconds), generated=utc(os.getenv("SOURCE_DATE_EPOCH")), published=published,
                 semantics=semantics.attach(manifest, scopes),
                 map=MAP, scopes=scopes, composition=composition, storage=disk, census=census, checks=checks,
@@ -518,6 +545,7 @@ def snapshot(published=False, enrich=False):
                 receipts=optional("receipts", receipts), portability=optional("portability", portability),
                 native_readiness=optional("native readiness", native_readiness),
                 dependency_core=optional("dependency core", dependency_core),
+                temple_execution=optional("Temple execution", temple_execution),
                 platform_foundations=optional("platform foundations", platform_foundations),
                 activity=optional("GitHub", lambda: github(sha)) if enrich else None)
 
