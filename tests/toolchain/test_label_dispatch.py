@@ -119,7 +119,7 @@ class ContractCensusTest(unittest.TestCase):
         root = self.tree()
         (root / "src" / "a.c").write_text(
             "void g(Controller *c) { c->request = 0x16; c->request == 3;\n"
-            "    func_800155C0(11, h, 0, 1);\n"
+            "    input_handle_button_event(11, h, 0, 1);\n"
             "    actor_set_input_map(c->actor, (int)field_8009FA00); }\n")
         report = dispatch_contract.build(root=root, units=("overlay",))
         self.assertEqual([s["value"] for s in report["c_stores"]], [0x16])

@@ -24,7 +24,7 @@ extern short field_802C1A04;
 extern int field_802E6E44;
 extern int field_802E82AC;
 extern void load_image_package(byte *);
-extern void func_8000D080(void);
+extern void actor_reset_world_state(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
 extern void sfx_stop_all(void);
@@ -48,7 +48,7 @@ extern void presentation_setup(int x, int y, int arg);
 extern byte *field_8009AEC8[], *field_8009AF30, field_800AA158[];
 extern byte field_802E7DC9;
 
-void func_8000D468(void)
+void debug_select_character(void)
 {
     int selection, frame, i, x, y;
     u32 tick, changed;
@@ -108,7 +108,7 @@ void func_8000D468(void)
     }
 }
 
-void func_8000D6B0(void)
+void debug_start_character_menu(void)
 {
     byte unused[8], info[0x28];
     byte *table;
@@ -141,7 +141,7 @@ void func_8000D6B0(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_800EEB8C = field_80112014;
     func_800707EC(info);
     transform_set_translation(&view_matrix, field_8009A5F4);
@@ -153,7 +153,7 @@ void func_8000D6B0(void)
     field_802E82AC = 0;
     g_player_controller = 0;
     player_actor = 0;
-    controller_clone_alloc(0x15, func_8000D468);
+    controller_clone_alloc(0x15, debug_select_character);
     sfx_stop_all();
     field_8009A91C = 0;
     field_8009A9D0 = 1;

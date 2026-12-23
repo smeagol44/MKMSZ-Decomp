@@ -64,7 +64,7 @@ void earth_falling_fragment(void)
             controller_apply_damage(g_player_controller, &damage);
             if (g_player_controller->field6B2) {
                 player_actor->phase += 0x2D1EB;
-                sfx_play_panned(0x11, 0, func_80064FA4());
+                sfx_play_panned(0x11, 0, sfx_pan_from_view());
                 func_80057980();
             } else if ((short)damage == 4) {
                 g_player_controller->saved_entry = func_80053988;
@@ -82,7 +82,7 @@ void earth_falling_fragment(void)
     g_current_controller->actor->phase = 0;
     if (!hit) g_current_controller->actor->y = 0xF0000;
     sound = random_uniform(4) + 0xBB;
-    sfx_play_panned(sound, 0, func_80064FA4());
+    sfx_play_panned(sound, 0, sfx_pan_from_view());
     g_current_controller->stream = pickup_resources + ((u32 *)pickup_resources)[12];
     animation_play_phase(4);
     actor_list_remove(g_current_controller->actor, &active_actors);

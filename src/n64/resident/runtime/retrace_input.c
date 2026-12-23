@@ -12,7 +12,7 @@ extern int field_802909D8, field_802C0CE8;
 extern u16 field_802E823A, field_802ECE18;
 extern void pad_queue_button_edges(u32 mask, int base);
 extern u16 pad_remap_buttons(u16 mask, u16 *table);
-extern int func_800707B4(int);
+extern int pad_read_sample_word(int);
 extern unsigned int lives;
 extern short scheduler_mode;
 extern u32 field_8009AF90, field_8009AFF8, field_8009AFFC;
@@ -24,7 +24,7 @@ extern volatile u16 scheduler_extra;
 #define FIRST field_800BF2EE
 #define SECOND field_800BF2EC.pad[0]
 
-void func_80015950(void)
+void pad_sample_retrace(void)
 {
     register u32 previous __asm__("$9");
     u32 older, copy;
@@ -43,7 +43,7 @@ void func_80015950(void)
     /* Keep a0 live during the division. The callee ignores it. */
     arg = 1;
     __asm__("" : : "r"(arg));
-    *(volatile u32 *)&field_800BF2EC = func_800707B4(arg);
+    *(volatile u32 *)&field_800BF2EC = pad_read_sample_word(arg);
     if ((FIRST && field_8009AFF6 == 1) || (field_8009AFF6 == 1 && (int)field_8009AFF8 > 1020)) {
         lives = 0;
         field_801AE45C = 0;

@@ -1,6 +1,6 @@
 #include "action_calls.h"
-extern void func_80064B98(int, int, int, int, int);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void func_80053028(int, int, int, int);
 extern void func_800556A4(void);
 extern int controller_opponent_side(Controller *);
@@ -9,8 +9,8 @@ void func_80050DBC(void)
 {
     Actor *temp_v1;
 
-    func_80064D08(0xF4, 3, 0, func_80064FA4());
-    func_80064B98(0xD, 3, 0, (int) func_80064FA4(), (int) g_current_controller->field63C->field78);
+    sfx_play_random_sound(0xF4, 3, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(0xD, 3, 0, (int) sfx_pan_from_view(), (int) g_current_controller->field63C->field78);
     func_800556A4();
     func_80053028(0, 0, 4, 0);
     g_current_controller->stream = controller_opponent_side(g_current_controller);

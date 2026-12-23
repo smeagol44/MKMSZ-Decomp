@@ -43,7 +43,7 @@ void vector_normalize_q12_word(int *in, int *out)
     out[2] = result[2];
 }
 
-signed char func_80064FA4(void) { return (signed char)service(2, 0, 0, 0)[0]; }
+signed char sfx_pan_from_view(void) { return (signed char)service(2, 0, 0, 0)[0]; }
 void sfx_play_panned(int slot, int arg, int value) { service(3, slot, arg, value); }
 void install_action(void *controller, void (*entry)(void)) { service(4, (unsigned)controller, (unsigned)entry, 0); }
 

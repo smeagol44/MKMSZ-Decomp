@@ -4,7 +4,7 @@
  * Names are analysis labels; field views come from actors.h. */
 #include "action_calls.h"
 extern void actor_prioritize_current_draw(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void texture_release(int);
 extern int actor_left_view(Actor *, int);
 extern int strike_test_contact_by_index(Actor *, int);
@@ -52,7 +52,7 @@ extern void player_set_horizontal_velocity(byte *, int);
 
 #define TICK(test)                                                          \
     if (!(tick & 7))                                                        \
-        func_80064D08(0x182, 3, 0, func_80064FA4());                        \
+        sfx_play_random_sound(0x182, 3, 0, sfx_pan_from_view());                        \
     if (hit == 0x4000)                                                      \
         hit = strike_test_contact_by_index(g_current_controller->actor, test) & 0xFFFF;    \
     if (hit == 0x8000) {                                                    \
@@ -93,7 +93,7 @@ void enemy_spear_process(void)
     player_set_horizontal_velocity((byte *)mover, vel);
     g_current_controller->actor->x += off;
     g_current_controller->actor->y += 0x3000;
-    gameplay_sfx_wrapper(0x13E, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x13E, 0, sfx_pan_from_view());
     animation_select_stream(1, 3);
     animation_rate_init(3);
     do {
@@ -132,7 +132,7 @@ landed:
         g_current_controller->action = 0x11A;
         animation_select_second_phase(0x44);
         animation_advance((byte *)g_current_controller->actor);
-        func_80064D08(0x140, 2, 0, func_80064FA4());
+        sfx_play_random_sound(0x140, 2, 0, sfx_pan_from_view());
         func_80041328();
         g_current_controller->field680 = 2;
         do {
@@ -278,7 +278,7 @@ bounce:
     goto done;
 fall:
     i = 0;
-    func_80064D08(0x185, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     do {
         i++;
         animation_advance((byte *)g_current_controller->actor);
@@ -351,7 +351,7 @@ void func_8004AB84(void)
     }
     if (wess_tag_status(7) == 3)
         wess_stop_sequence(7);
-    sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
+    sfx_play_tagged(0, 7, sfx_pan_from_view(), field_802C1B88);
     saved_arg = g_current_controller->args[6];
     saved_stream = g_current_controller->stream;
     g_current_controller->stream = (byte *)0xF88;

@@ -6,7 +6,7 @@ extern void prison_bridge_boss_apply_damage(int amount);
 extern void prison_bridge_boss_heavy_hit(void);
 extern short field_800C11BE;
 
-void func_80064950(int arg0)
+void audio_play_event(int arg0)
 {
     wess_play_event(arg0);
 }

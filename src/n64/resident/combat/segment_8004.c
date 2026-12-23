@@ -21,8 +21,8 @@ extern int controller_test_back_input(Controller *);
 extern int controller_test_toward_input(Controller *);
 extern void animation_play_primary(u16 ticks, short index);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
-extern void func_80064B98(int, int, int, int, int);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern int fighter_is_low();
 extern void func_800572C4(Actor *);
 
@@ -31,7 +31,7 @@ void func_80040520(void)
     Actor *temp_s0;
 
     temp_s0 = g_current_controller->actor;
-    func_80064B00(0xC, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(0xC, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);
     g_current_controller->args[4] = 0;
     actor_run_airborne_motion(temp_s0, 0x56666, -0x3C28F, 0x7851, 0xFFF, -1);
@@ -171,8 +171,8 @@ void func_8004E290(void)
 
 void reaction_high_hit(void)
 {
-    func_80064D08(3, 2, 0, func_80064FA4());
-    func_80064B98(4, 2, 0, (int) func_80064FA4(), (int) g_current_controller->actor->field78);
+    sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(4, 2, 0, (int) sfx_pan_from_view(), (int) g_current_controller->actor->field78);
     func_800572C4(g_current_controller->actor);
     func_80053028(0, (int) reaction_airborne_knockdown, 1, 0);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);

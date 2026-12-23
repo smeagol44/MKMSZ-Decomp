@@ -9,8 +9,8 @@ global	80001F8C	pad_schedule_pulses	272	Controller input	unpaired	-	-	16	20	1
 global	8000339C	decode_image_type2	140	Embedded images	replaced	80021140	444	1	1	1
 global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212FC	636	1	1	1
 global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	1	1	0
-global	8000E000	func_8000E000	108	Stage setup	replaced	8002B4E8	172	9	11	10
-global	80017F68	func_80017F68	8	Resident loops	replaced	80021710	104	2	2	2
+global	8000E000	story_show_book_or_credits	108	Stage setup	replaced	8002B4E8	172	9	11	10
+global	80017F68	debug_discard_text	8	Resident loops	replaced	80021710	104	2	2	2
 global	80017F70	func_80017F70	8	Unclassified	unpaired	-	-	1	1	0
 global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	1	1	1
 global	80019228	scene_emit_model_quads	2556	Scene geometry	unpaired	-	-	1	1	0
@@ -97,11 +97,11 @@ global	80074800	draw_inventory_mana_bar	488	Inventory display	replaced	8004B548	
 global	800749E8	draw_inventory_health_bar	936	Inventory display	replaced	8004B74C	836	1	1	1
 global	800750F0	draw_power_strip	560	Experience	replaced	8004BDAC	448	1	1	1
 global	800762BC	func_800762BC	8	Unclassified	replaced	8004D1E4	108	2	2	1
-global	80077A28	func_80077A28	400	Unclassified	replaced	8004EB18	432	2	4	4
-global	80077BB8	func_80077BB8	400	Unclassified	replaced	8004ECC8	432	1	2	1
-global	8007816C	func_8007816C	1364	Unclassified	replaced	8004F278	1632	1	1	1
-global	8007AD84	func_8007AD84	148	Unclassified	replaced	80090BCC	272	2	2	1
-global	8007B690	func_8007B690	1144	Unclassified	replaced	80050E94	336	1	1	1
+global	80077A28	menu_draw_highlight	400	Unclassified	replaced	8004EB18	432	2	4	4
+global	80077BB8	menu_draw_level_bar	400	Unclassified	replaced	8004ECC8	432	1	2	1
+global	8007816C	save_load_menu	1364	Unclassified	replaced	8004F278	1632	1	1	1
+global	8007AD84	save_show_status	148	Unclassified	replaced	80090BCC	272	2	2	1
+global	8007B690	save_prompt_repair	1144	Unclassified	replaced	80050E94	336	1	1	1
 global	8007DD64	wess_system_ready	36	Audio	unpaired	-	-	1	1	0
 global	8007DDAC	wess_has_event	116	Audio	replaced	800AA7E4	112	3	3	2
 global	8007F5E4	wess_apply_global_stop	492	Audio	unpaired	-	-	1	1	0

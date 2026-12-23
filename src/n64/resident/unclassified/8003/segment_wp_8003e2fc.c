@@ -7,7 +7,7 @@ extern byte *animation_select_stream(u16 bank, short index);
 extern int animation_advance(byte *);
 extern void actor_face_opponent(Actor *actor);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 
 void enemy_reappear_near_player(void)
 {
@@ -24,7 +24,7 @@ void enemy_reappear_near_player(void)
     if (g_current_controller->actor->x > 0x333CB)
         g_current_controller->actor->x -= 0x32000;
     animation_select_stream(1, 13);
-    gameplay_sfx_wrapper(0xF7, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0xF7, 0, sfx_pan_from_view());
     for (i = 0; i < 16; i++) {
         animation_advance((byte *)g_current_controller->actor);
         controller_wait(1);

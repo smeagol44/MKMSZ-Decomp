@@ -10,7 +10,7 @@ extern int stage_id;
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 
-void func_8007AA44(Controller *self)
+void save_show_password(Controller *self)
 {
     int stage = stage_id;
     int previous = -1;

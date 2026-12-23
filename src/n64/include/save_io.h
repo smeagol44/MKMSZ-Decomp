@@ -7,8 +7,8 @@
 
 extern int D_800A0314;
 extern byte field_801AE688[], D_800A0300[], D_800A0310[];
-extern int func_80001890(void *, u16, u32, byte *, byte *, int *);
-extern int func_80001934(void *, u16, u32, byte *, byte *, int *);
+extern int pad_find_save_note(void *, u16, u32, byte *, byte *, int *);
+extern int pad_allocate_save_note(void *, u16, u32, byte *, byte *, int *);
 extern int pak_read_save_image(void *, int *, void *);
 extern int pak_write_save_image(void *, int *, void *);
 extern u32 save_checksum(u32 *);

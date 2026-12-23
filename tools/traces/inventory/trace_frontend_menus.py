@@ -189,6 +189,44 @@ def passwords(rom):
     print("  Passwords: eight stages, four of them refused below medium, and four other effects.")
 
 
+def continues(rom):
+    """Lives, continues and the two refusals at the end of a run. Fades are answered as finished."""
+    def lose(lives, count, tape=(), stage=3, selector=0, difficulty=2, experience=0):
+        front = lab(rom)
+        front.on(0x80028510, front.leave)                      # controller_find_masked
+        front.put(LIVES, lives)
+        front.put(CONTINUES, count, 2)
+        front.put(STAGE, stage)
+        front.put(0x802C18F8, selector, 2)
+        front.put(0x802E7DC8, difficulty, 2)
+        front.put(EXPERIENCE, experience)
+        front.put(START_LIVES, 3, 2)
+        reason = front.play(0x80035578, tape=tape, limit=2000)
+        return front, reason, [front.get(LIVES), front.get(CONTINUES, 2), front.clones[-1][1]]
+
+    front, reason, after = lose(2, 1)
+    require(after == [1, 1, STAGE_LOADER] and not any(front.texts(i) for i in range(2)), "a life is taken")
+    front, reason, after = lose(0, 2)
+    digits = [span[0][1] for span in spans(front) if len(span[0]) > 1]
+    require(digits == list("9876543210") and after == [2, 1, STAGE_LOADER], "the time limit keeps the marked YES")
+    front, reason, after = lose(0, 2, [0] * 5 + [DOWN] + [0] * 40 + [A])
+    require(after == [0, 2, 0x800144E8] and "GAME OVER" in spans(front)[-2][0], "NO ends the run")
+    for arguments, word in ((dict(stage=4, difficulty=1), "HARDER DIFFICULTY"),
+                            (dict(stage=9, selector=8, experience=5099), "OF EXPERIENCE")):
+        front, reason, after = lose(0, 0, **arguments)
+        require(word in spans(front)[0][0] and spans(front)[0][1] == 300 and after[2] == 0x800144E8, word)
+    for arguments in (dict(stage=4, difficulty=2), dict(stage=9, selector=8, experience=5100)):
+        require(spans(lose(0, 0, **arguments)[0])[0] == [["GAME OVER"], 150], "no refusal")
+    front = lab(rom)
+    shown = {}
+    for stage in (1, 2, 3, 4, 5, 8, 9):
+        front.put(STAGE, -stage & 0xFFFFFFFF)
+        front.play(0x8007AA44, front.menu, tape=press(A, lead=9), limit=50)
+        shown[front.texts(0)[1]] = stage
+    require(shown == {code: stage for code, (stage, _) in PASSWORDS.items() if code != "ZCHRRY"}, f"codes {shown}")
+    print("  Continues: a ten-count that defaults to YES, two refusal texts and the password of the next stage.")
+
+
 def saves(rom):
     front = lab(rom)
     front.put(STAGE, 3)
@@ -279,6 +317,7 @@ def verify(rom):
     title(lab(rom))
     options(lab(rom))
     passwords(rom)
+    continues(rom)
     saves(rom)
     statuses(rom)
     notes(rom)

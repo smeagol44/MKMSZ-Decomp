@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern int sqrt_unsigned_via_float(unsigned int);
 
-void func_80063A5C(Controller *controller)
+void actor_remove_when_far(Controller *controller)
 {
     Actor *actor = controller->actor;
     if (!actor->fieldDC && actor->field78 != 7) {

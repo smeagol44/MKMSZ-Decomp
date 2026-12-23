@@ -6,7 +6,7 @@ extern int stage_id, field_802E72C8, field_800C11E0;
 extern byte field_8009FBC8[];
 extern void dispatch_stage_loader(void);
 void pad_cancel_pulses(void);
-void func_8000D080(void);
+void actor_reset_world_state(void);
 void func_80064AC4(void);
 void func_80064AF4(void);
 void stock_inventory_sanitizer(void);
@@ -28,7 +28,7 @@ void transition_to_mapped_stage(void)
         while (controller_find_masked(0x101, 0xffff))
             controller_wait(2);
     }
-    func_8000D080();
+    actor_reset_world_state();
     controller_wait(4);
     stock_inventory_sanitizer();
     stage_id = -field_8009FBC8[stage_id];

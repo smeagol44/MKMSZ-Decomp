@@ -22,7 +22,7 @@ void enemy_rising_strike_process(void)
     spawn_effect_from_args(g_current_controller->actor->field78, 0xC, 0x6E, 0x5A, 0x7E, &texture, 0x35EC0);
     g_current_controller->actor->step = 0x7851;
     func_8003DE58();
-    sfx_play_panned(0xEF, 0, func_80064FA4());
+    sfx_play_panned(0xEF, 0, sfx_pan_from_view());
     animation_select_stream(1U, 0xC);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(4);

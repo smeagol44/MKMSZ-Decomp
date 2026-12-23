@@ -13,6 +13,6 @@ global	8004B71C	find_floor_by_span	s16:2 scaled:1 whole:6	s16:2 scaled:1 whole:6
 global	80052788	fighter_wall_behind	u16:2 whole:2	u16:2 whole:2	4	4
 global	80052810	fighter_wall_ahead	u16:1 whole:3	u16:1 whole:3	4	4
 global	80055FBC	controller_is_player	u16:7 whole:2	u16:7 whole:2	9	9
-global	80064FA4	func_80064FA4	s8:224 whole:3	u8:3 whole:3	6	3
+global	80064FA4	sfx_pan_from_view	s8:224 whole:3	u8:3 whole:3	6	3
 global	800650EC	sfx_pan_at_world_x	s8:54 whole:5	u8:5 whole:5	10	5
 global	80065200	sfx_pan_at_fixed_x	s8:73 whole:2	u8:7 whole:2	9	2

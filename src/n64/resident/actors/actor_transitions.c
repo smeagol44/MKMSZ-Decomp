@@ -61,8 +61,8 @@ void func_8002FC24(void)
 }
 void fighter_vertical_jump(u32 entry)
 {
-    gameplay_sfx_wrapper(0x13, 0, func_80064FA4());
-    func_80064B00(8, 0, func_80064FA4(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x13, 0, sfx_pan_from_view());
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     g_current_controller->action = 0x30a;
     animation_select_stream(0, 0x16);
     g_current_controller->stream += 4;
@@ -89,7 +89,7 @@ void func_8003BA64(void)
     int sound;
     g_current_controller->action = 0x304;
     sound = (-(random_permille(500) != 0x8000) & 0x37) | 0x36;
-    gameplay_sfx_wrapper(sound, 0, func_80064FA4());
+    gameplay_sfx_wrapper(sound, 0, sfx_pan_from_view());
     animation_select_stream(0, 0x1a);
     animation_advance((byte *)g_current_controller->actor);
     controller_wait(3);

@@ -126,13 +126,13 @@ void earth_run_flying_monk(void)
                         int slot;
                         signed char pan;
                         sound.trigger.flags = 0;
-                        pan = func_80064FA4();
+                        pan = sfx_pan_from_view();
                         slot = variant + 0xB4;
                         sfx_play_tagged(sounding + slot, variant + 3,
                                       pan, &sound.trigger);
                         sounding++;
                     } else {
-                        sound.trigger.pan = func_80064FA4();
+                        sound.trigger.pan = sfx_pan_from_view();
                         wess_queue_tag_update(variant + 3, &sound);
                     }
                 } else if (sounding) {
@@ -201,7 +201,7 @@ void earth_run_flying_monk(void)
         MONK->step = 0;
         wess_stop_tag(variant + 3);
         if (NEAR_PLAYER)
-            sfx_play_panned(0xB3, variant + 3, func_80064FA4());
+            sfx_play_panned(0xB3, variant + 3, sfx_pan_from_view());
         offset = table[2];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);
         for (i = 0; i < fade_frames * 2; i++) {
@@ -223,7 +223,7 @@ void earth_run_flying_monk(void)
         MONK->x = (u32)origin + random_spread(radius);
         MONK->y = g_current_controller->args[0] << 8;
         if (NEAR_PLAYER)
-            sfx_play_panned(0xB3, variant + 3, func_80064FA4());
+            sfx_play_panned(0xB3, variant + 3, sfx_pan_from_view());
 
         offset = table[3];
         g_current_controller->stream = (byte *)(field_802E72C4 + offset);

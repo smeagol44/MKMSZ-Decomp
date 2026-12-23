@@ -30,7 +30,7 @@ extern int field_8009A5A0, field_800BF304;
 extern float field_802C1A08;
 extern volatile int field_802C177C, field_802C1780, field_802C1784;
 
-int func_800707B4(int unused) { return field_8009A5A0; }
+int pad_read_sample_word(int unused) { return field_8009A5A0; }
 
 void view_set_focal_length(int focal_length)
 {

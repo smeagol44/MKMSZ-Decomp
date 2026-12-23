@@ -1,6 +1,6 @@
 #include "sprite.h"
 
-void func_80020384(int a0, int a1, short x, short y, u16 e, byte f, int g) {
+void story_draw_picture(int a0, int a1, short x, short y, u16 e, byte f, int g) {
     Sprite p;
     p.color[3][2] = 0xFF;
     p.color[2][2] = 0xFF;

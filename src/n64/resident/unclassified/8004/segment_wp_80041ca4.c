@@ -4,7 +4,7 @@ extern void texture_release(int);
 extern void actor_prioritize_current_draw(void);
 extern int strike_test_contact_by_index(Actor *, int);
 extern int actor_left_view(Actor *, int);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 
 void func_80041CA4(void)
 {
@@ -33,7 +33,7 @@ void func_80041CA4(void)
         controller_wait(1);
         g_current_controller->actor->field14 += dx;
         if (!(i & 7))
-            func_80064D08(0x182, 3, 0, func_80064FA4());
+            sfx_play_random_sound(0x182, 3, 0, sfx_pan_from_view());
     } while (!actor_left_view(g_current_controller->actor, 0x8C));
     texture_release(texture);
     actor_list_remove(g_current_controller->actor, &active_actors);

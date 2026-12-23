@@ -4,9 +4,9 @@ extern void controller_wait(int), animation_play_phase(u16);
 extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
 extern void animation_select_second_phase(int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern int strike_test_contact_by_index(Actor *, int);
 extern void actor_clear_motion(Actor *);
 extern void action_begin(Actor *);
@@ -18,7 +18,7 @@ void func_80043514(void)
     int pass, i, result = 0x4000;
     action_begin(actor);
     pass = 0;
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 0);
     actor->phase = 0xFFFA0000;
     actor->step = 0x6000;
@@ -30,7 +30,7 @@ void func_80043514(void)
         do {
             controller_wait(1);
             if (pass == 5 && result == 0x4000) {
-                gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x30, 0, sfx_pan_from_view());
                 result = strike_test_contact_by_index(g_current_controller->actor, 0xE) & 0xFFFF;
             }
             if (pass == 6 && result == 0x4000)

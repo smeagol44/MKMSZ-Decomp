@@ -1,4 +1,4 @@
-int func_8007C128(int start, int step, int *tbl)
+int note_step_selection(int start, int step, int *tbl)
 {
     int i;
     for (i = start + step; i >= 0 && i < 16; i += step)

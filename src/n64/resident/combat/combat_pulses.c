@@ -22,7 +22,7 @@ void enemy_pulse_attack(void)
     action_begin(actor);
     animation_select_stream(1, 8);
     animation_play_phase(4);
-    sfx_play_panned(0x1C9, 0, func_80064FA4());
+    sfx_play_panned(0x1C9, 0, sfx_pan_from_view());
     do {
         if (++pulse == 4) {
             controller_clone_alloc(0x800, func_8004621C);

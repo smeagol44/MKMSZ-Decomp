@@ -14,24 +14,24 @@ extern char field_800AECB4[], field_800AECBC[], field_800AECC4[], field_800AECCC
 extern char field_800AECD4[], field_800AECDC[], field_800AECE4[], field_800AECEC[];
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
-extern int func_80079F04(void), func_8007AD84(int, Controller *);
+extern int save_find_free_slot(void), save_show_status(int, Controller *);
 extern u32 save_checksum(u32 *);
 extern int func_8008E880(char *, char *, ...);
 
 #define SAVE field_800B9BE0.fields
 /* Seven counters occupy the 0x1C bytes from +0x3C through +0x57. */
-#define STAGE_COUNT(n) field_800B9BE0.words[15 + (n)]
+#define STAGE_COUNT(n) SAVE.stageSaves[n]
 #define RECORD SAVE.records[slot]
 #define PAD field_800BF2EE[0]
 
-int func_8007A430(Controller *menu)
+int save_write_slot(Controller *menu)
 {
     char label[16];
     int prev, remaining;
     int slot, stage, i, status;
     register char *name __asm__("$18");
 
-    slot = func_80079F04();
+    slot = save_find_free_slot();
     /* This leaf keeps the menu dispatcher's s2 intact. All seven normal
      * stage cases replace it. Preserve the other paths without a C read
      * of an uninitialized name or a fabricated fallback string. */
@@ -75,22 +75,22 @@ int func_8007A430(Controller *menu)
     }
     func_8008E880(label, field_800AECEC, name, RECORD.stageSequence % 100);
     RECORD.stage = stage;
-    RECORD.f8 = field_800A5FAA;
+    RECORD.startLives = field_800A5FAA;
     RECORD.lives = lives;
-    RECORD.fC = field_8011200C;
+    RECORD.experience = field_8011200C;
     for (i = 0; i < 10; i++)
         RECORD.inventory[i] = g_live_inventory[i];
     for (i = 0; i < 8; i++)
-        RECORD.f38[i] = (u16)field_801114C8[i];
-    RECORD.f58 = field_800A5FA8;
-    RECORD.f5C = field_800A5FA4;
-    RECORD.f60 = field_800A5FA6;
-    RECORD.f64 = field_800A5FAE;
-    RECORD.f68 = field_8009A8CC;
-    RECORD.f6C = field_800A5FAC;
-    RECORD.f78 = field_801AE45C;
+        RECORD.buttonMap[i] = (u16)field_801114C8[i];
+    RECORD.difficulty = field_800A5FA8;
+    RECORD.effectsVolume = field_800A5FA4;
+    RECORD.musicVolume = field_800A5FA6;
+    RECORD.stereo = field_800A5FAE;
+    RECORD.undeadScorpion = field_8009A8CC;
+    RECORD.startContinues = field_800A5FAC;
+    RECORD.continues = field_801AE45C;
     /* Stock repeats the +0x60 store here, before computing the checksum. */
-    RECORD.f60 = field_800A5FA6;
+    RECORD.musicVolume = field_800A5FA6;
     SAVE.checksum = save_checksum(field_800B9BE0.words);
     remaining = 2;
     do {
@@ -123,6 +123,6 @@ int func_8007A430(Controller *menu)
             controller_wait(1);
         }
     }
-    func_8007AD84(status, menu);
+    save_show_status(status, menu);
     return 3;
 }

@@ -32,11 +32,11 @@ void grunt_shot_process(void)
     int r, g, b, i;
 
     if (kind == 0x15)
-        sfx_play_panned(0x126, 0, func_80064FA4());
+        sfx_play_panned(0x126, 0, sfx_pan_from_view());
     if (kind == 0x17)
-        sfx_play_panned(0x22B, 0, func_80064FA4());
+        sfx_play_panned(0x22B, 0, sfx_pan_from_view());
     else
-        sfx_play_panned(0x22C, 0, func_80064FA4());
+        sfx_play_panned(0x22C, 0, sfx_pan_from_view());
 
     field_80111DB8 = g_current_controller->arg0;
     if (source->render & 0x10)
@@ -118,9 +118,9 @@ impact:
     if (kind == 0x16)
         sfx_stop_descriptor(0x127);
     if (kind == 0x18)
-        sfx_play_panned(1, 0, func_80064FA4());
+        sfx_play_panned(1, 0, sfx_pan_from_view());
     else
-        sfx_play_panned(0x128, 0, func_80064FA4());
+        sfx_play_panned(0x128, 0, sfx_pan_from_view());
     actor_clear_motion(ACTOR);
     animation_select_stream(1, 7);
     animation_play_phase(4);

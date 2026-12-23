@@ -1,7 +1,7 @@
 typedef unsigned char byte;
 typedef unsigned short u16;
 typedef unsigned int u32;
-extern int func_80001890(void *pfs, u16 company, u32 game, byte *name, byte *ext, int *file_no);
+extern int pad_find_save_note(void *pfs, u16 company, u32 game, byte *name, byte *ext, int *file_no);
 extern int func_8008C680(void *pfs, int file_no, void *state);
 extern int func_8008CA50(void *pfs, u32 *bytes);
 extern byte field_801AE688[];
@@ -14,7 +14,7 @@ int func_8003C1D0(void)
     int file_no;
     u32 bytes;
     if (D_800A0314 == 0) return 0;
-    if (func_80001890(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no) == 0) return 0;
+    if (pad_find_save_note(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no) == 0) return 0;
     if (func_8008CA50(field_801AE688, &bytes) != 0) return 0;
     if (bytes < 0x800) return 1;
     for (file_no = 0; file_no < 16; file_no++) {

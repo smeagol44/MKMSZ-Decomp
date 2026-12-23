@@ -20,9 +20,9 @@ void reaction_hazard_hit(void)
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
     if (stage_id != 3)
-        gameplay_sfx_wrapper(0x14, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0x14, 0, sfx_pan_from_view());
     else
-        gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0xA3, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         func_80057884();
     else
@@ -66,7 +66,7 @@ void func_8004EB70(void)
     g_current_controller->args[7] = actor->y;
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
-    gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0xA3, 0, sfx_pan_from_view());
     if (g_current_controller != g_player_controller)
         func_80057884();
     else
@@ -104,7 +104,7 @@ void func_8004F034(void)
     Actor *actor = g_current_controller->actor;
     int quarter;
     func_80053028(2, 0, 0, 0);
-    gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1E, 0, sfx_pan_from_view());
     func_800579D4();
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);

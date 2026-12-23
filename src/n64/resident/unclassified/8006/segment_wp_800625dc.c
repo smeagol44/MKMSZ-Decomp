@@ -6,7 +6,7 @@ extern void texture_release(int);
 extern byte *field_8010BCF0;
 extern void actor_advance_vertical_phase(void);
 
-void func_800625DC(void)
+void effect_drop_debris(void)
 {
     register u32 offset __asm__("$4") = 0x8738;
     int palette = palette_acquire(field_8010BCF0 + offset, 0x100, 0);

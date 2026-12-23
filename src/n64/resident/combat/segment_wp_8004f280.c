@@ -12,8 +12,8 @@ void func_8004F280(void)
     Actor *actor = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);
     if (stage_id != 8) {
-        gameplay_sfx_wrapper(0xB9, 0, func_80064FA4());
-        gameplay_sfx_wrapper(0xA8, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0xB9, 0, sfx_pan_from_view());
+        gameplay_sfx_wrapper(0xA8, 0, sfx_pan_from_view());
     }
     func_800579D4();
     if (actor->render & 0x10)

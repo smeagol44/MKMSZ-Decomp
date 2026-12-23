@@ -29,7 +29,7 @@ extern void controller_isolate(void), controller_rejoin(void);
     for (i = 0; i < sequence->pages[page].count; i++) \
         glyph_draw_aligned_text(LINE.text, LINE.x, LINE.y, 0, LINE.style, LINE.fieldC, LINE.field8)
 
-void func_80024234(void)
+void credits_run(void)
 {
     int saved = field_8009A9C8;
     int page, ticks, i;

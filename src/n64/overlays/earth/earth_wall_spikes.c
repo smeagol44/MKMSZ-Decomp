@@ -58,7 +58,7 @@ void earth_cycle_wall_spikes(void)
                          (REGION.x > X && (player_actor->render & 0x10)))) {
                         controller_apply_damage(g_player_controller, (u16 *)&damage);
                         damage = 0;
-                        gameplay_sfx_wrapper(0xA3, 0, func_80064FA4());
+                        gameplay_sfx_wrapper(0xA3, 0, sfx_pan_from_view());
                         SELF->stream = (byte *)((player_actor->render & 0x10) ? 0x4000 : 0x8000);
                         SELF->args[6] = player_actor->x;
                         SELF->args[7] = (u32)(y + 216) << 8;

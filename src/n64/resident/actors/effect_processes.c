@@ -28,7 +28,7 @@ void special_air_ice_shot(void)
     field_80111DB8 = 0x7000;
     field_802E7E08 = 0x55F0;
     if (wess_tag_status(7) == 3) wess_stop_sequence(7);
-    sfx_play_tagged(0, 7, func_80064FA4(), field_802C1B88);
+    sfx_play_tagged(0, 7, sfx_pan_from_view(), field_802C1B88);
     field_800A1604 = 0;
     mirror_frame_ticks = 2;
     controller_wait(2);

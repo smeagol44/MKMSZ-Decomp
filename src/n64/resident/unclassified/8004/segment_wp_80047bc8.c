@@ -6,7 +6,7 @@ extern void actor_clear_motion(Actor *);
 extern byte *animation_select_stream(u16, short);
 extern void animation_play_phase(u16);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void model_launch_purple_quads(void);
 extern u16 field_802ECD88;
 extern int field_80111DB8;
@@ -18,9 +18,9 @@ void func_80047BC8(void)
     Actor *a = g_current_controller->actor;
     Controller *c;
     if (field_802ECD88 == 1)
-        gameplay_sfx_wrapper(0x1ca, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0x1ca, 0, sfx_pan_from_view());
     else
-        gameplay_sfx_wrapper(0x1cb, 0, func_80064FA4());
+        gameplay_sfx_wrapper(0x1cb, 0, sfx_pan_from_view());
     actor_clear_motion(a);
     animation_select_stream(1, 6);
     if (a->render & 0x10)

@@ -17,7 +17,7 @@ void func_800451B0(void)
     Actor *actor = g_current_controller->actor;
     int hit;
 
-    sfx_play_panned(0x1CD, 0, func_80064FA4());
+    sfx_play_panned(0x1CD, 0, sfx_pan_from_view());
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x60000);
     else

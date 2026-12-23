@@ -42,7 +42,7 @@ extern void scene_play_frames_loop(void);
 extern void sfx_stop_all(void);
 extern void func_80064AA4(int, int);
 extern void func_80064AD4(int, u32);
-extern void func_80065C38(void);
+extern void test_arena_toggle_triggers(void);
 extern void func_80071B20(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void func_802EDCE0(void);
@@ -62,7 +62,7 @@ extern int field_800EEB74;
     one = 1; flags = field_801AE580; \
     for (i = 255; i >= 0; i--) flags[i] = one
 
-void func_80065668(void)
+void test_arena_create_opponent(void)
 {
     int i, j;
     byte *flags;
@@ -157,7 +157,7 @@ void func_80065668(void)
             controller_clone_alloc((u16)(i + 0x180), rope_run_motion);
         }
         controller_clone_alloc(0x15, func_802EE34C);
-        controller_clone_alloc(0x15, func_80065C38);
+        controller_clone_alloc(0x15, test_arena_toggle_triggers);
     }
     sfx_stop_all();
     *(int *)field_802C1870 = 0x100;

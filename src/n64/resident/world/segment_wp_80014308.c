@@ -7,7 +7,7 @@ extern void arena_hard_reset(void), arena_cursor_reset(void);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
 extern void load_image_package(byte *);
-extern void func_800707CC(int, int, int), func_8000D080(void), func_800707EC(void *);
+extern void func_800707CC(int, int, int), actor_reset_world_state(void), func_800707EC(void *);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern short g_stage_selector, field_802C1A04, field_802ECE18;
 extern int field_8009A91C, field_802E72C8, view_divisor, field_8009A90C, field_8009A9D0, field_8009A9C8;
@@ -62,7 +62,7 @@ void reset_frontend_state(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     D_800EEB8C = field_80112014;
     func_800707EC(info);
     transform_set_translation(&view_matrix, D_8009A5F4);

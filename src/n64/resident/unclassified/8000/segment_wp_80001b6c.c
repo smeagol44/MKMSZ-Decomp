@@ -8,7 +8,7 @@ typedef struct {
 } PfsState;
 extern int func_8008BDC0(void *pfs, u16 company_code, u32 game_code, char *game_name, char *ext_name);
 
-int func_80001B6C(void *pfs, PfsState *state)
+int pad_delete_note(void *pfs, PfsState *state)
 {
     return func_8008BDC0(pfs, state->company_code, state->game_code, state->game_name, state->ext_name);
 }

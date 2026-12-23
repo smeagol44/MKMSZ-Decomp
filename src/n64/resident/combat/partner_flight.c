@@ -2,7 +2,7 @@
 #include "restart.h"
 
 extern int random_uniform(u32), actor_left_view(Actor *, int);
-extern void func_80062448(void), func_800625DC(void), sfx_play_panned(int, int, int);
+extern void effect_play_at_copied_position(void), effect_drop_debris(void), sfx_play_panned(int, int, int);
 extern u16 strike_test_contact_by_index(Actor *, u16);
 extern int texture_acquire(short, short);
 extern void texture_release(int);
@@ -29,7 +29,7 @@ void enemy_staged_projectile_impact(void)
         ARG(2) = 5;
         ARG(3) = 1;
         ARG(4) = texture;
-        controller_clone_alloc(0x100, func_80062448);
+        controller_clone_alloc(0x100, effect_play_at_copied_position);
         ARG(4) = saved;
     }
     for (i = 0; i < 20; i++) {
@@ -41,9 +41,9 @@ void enemy_staged_projectile_impact(void)
         ARG(0) = ACTOR->z;
         ARG(1) = (random_uniform(0x2000) - 0x1000u) << 8;
         ARG(2) = (random_uniform(0x1000) - 0x800u) << 8;
-        controller_clone_alloc(0x100, func_800625DC);
+        controller_clone_alloc(0x100, effect_drop_debris);
     }
-    sfx_play_panned(0xFD, 0, func_80064FA4());
+    sfx_play_panned(0xFD, 0, sfx_pan_from_view());
     animation_select_second_phase(70);
     animation_play_phase(3);
     texture_release(ACTOR->texture102);
@@ -67,7 +67,7 @@ void enemy_staged_projectile_flight(void)
         phase = -0x60000;
         strike = 21;
     }
-    sfx_play_panned(0xF0, 0, func_80064FA4());
+    sfx_play_panned(0xF0, 0, sfx_pan_from_view());
     for (i = 0; i < 5; i++) {
         animation_advance((byte *)ACTOR);
         controller_wait(2);

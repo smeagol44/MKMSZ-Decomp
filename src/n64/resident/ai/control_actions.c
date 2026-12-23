@@ -75,7 +75,7 @@ void func_8000BBEC(void)
     g_current_controller->field6BC &= ~2;
 }
 
-void func_8000D080(void)
+void actor_reset_world_state(void)
 {
     func_8007077C(0);
     actor_pool_reset();

@@ -16,7 +16,7 @@ void display_start_sp_task(void *task)
     osSpTaskStartGo(task);
 }
 
-int func_80001CE8(void *arg) { return func_8008CD10(arg); }
+int pad_repair_id(void *arg) { return func_8008CD10(arg); }
 
 void draw_submit_display_list(void) { display_submit_list(); }
 void draw_initialize_display(void) { display_setup_tasks(); }

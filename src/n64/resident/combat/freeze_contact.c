@@ -21,7 +21,7 @@ void player_freeze_on_contact(void)
     g_current_controller->action = 30;
     action_begin(g_current_controller->actor);
     g_player_controller->field656 -= 0x80;
-    gameplay_sfx_wrapper(0x4C, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x4C, 0, sfx_pan_from_view());
     g_current_controller->arg0 = g_current_controller->actor->x;
     g_current_controller->records = (struct Pickup *)(g_current_controller->actor->y + 0x5000);
     g_current_controller->args[0] = g_current_controller->actor->z;

@@ -6,7 +6,7 @@ extern ShortRow8 field_800AEBEC;
 extern ShortRow8 field_800AEBFC;
 extern short field_801114C8[8];
 
-void func_80077850(short *out)
+void button_map_to_rows(short *out)
 {
     ShortRow8 a = field_800AEBEC;
     ShortRow8 b = field_800AEBFC;

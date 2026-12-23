@@ -20,7 +20,7 @@ extern unsigned char *field_80112014;
 extern Actor *field_802C0DA0;
 extern int field_802E6E44;
 extern int field_802E82AC;
-extern void func_8000D080(void);
+extern void actor_reset_world_state(void);
 extern void func_80017F78(int a, int b, int c);
 extern void draw_begin_frame(void);
 extern void sfx_stop_all(void);
@@ -61,7 +61,7 @@ extern int field_8009AF8C;
     presentation_setup((x), (y), 1); \
     glyph_draw_fixed_text((byte *)(word))
 
-void func_8000D940(void)
+void stage_loading_panel_process(void)
 {
     int unused[2]; /* Stack gap before the 0x28-byte view block. */
     byte info[0x28];
@@ -82,7 +82,7 @@ void func_8000D940(void)
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     field_800EEB8C = field_80112014;
     func_800707EC(info);
     transform_set_translation(&view_matrix, field_8009A5F4);

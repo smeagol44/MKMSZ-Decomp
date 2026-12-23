@@ -1,7 +1,7 @@
 #include "action_calls.h"
 extern void actor_wall_distances(Actor *a, int *left, int *right);
 extern int func_800400E4(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void func_8003FF70(void);
 void enemy_teleport_beside_player(void)
 {
@@ -14,9 +14,9 @@ void enemy_teleport_beside_player(void)
     g_current_controller->actor->phase = 0xFFF80000;
     g_current_controller->actor->step = 0xFFFF0000;
     g_current_controller->field694 = a->y;
-    gameplay_sfx_wrapper(0x152, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x152, 0, sfx_pan_from_view());
     if (!func_800400E4())
-        func_80064D08(0x164, 5, 0, func_80064FA4());
+        sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
     controller_clone_alloc(0x100, func_8003FF70);
     for (i = 0; i < 4; i++) {
         animation_select_stream(1, 11);

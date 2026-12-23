@@ -9,10 +9,10 @@ extern short field_802C100A;
 extern u16 field_801AF410;
 extern u16 *field_8009AF94[], *field_8009AF98[];
 extern u32 field_800A09C4[], field_800A0CC4[];
-extern void func_80015898(int, u32 *);
+extern void input_append_history(int, u32 *);
 extern void pickup_action(void);
 
-void func_800155C0(u16 id, void *history, u16 side, u16 mode)
+void input_handle_button_event(u16 id, void *history, u16 side, u16 mode)
 {
     byte unused[0x10];  /* Saved s0 is at sp + 0x20. */
     Controller *c;
@@ -26,11 +26,11 @@ void func_800155C0(u16 id, void *history, u16 side, u16 mode)
     Process handler;
 
     if (!side) {
-        func_800158DC((u16)field_802C100A, 0, mode, id);
+        input_require_active_side((u16)field_802C100A, 0, mode, id);
     } else {
-        func_800158DC(field_801AF410, 1, mode, id);
+        input_require_active_side(field_801AF410, 1, mode, id);
     }
-    func_80015898(id, history);
+    input_append_history(id, history);
 
     c = g_current_controller;
     c->arg0 = id;

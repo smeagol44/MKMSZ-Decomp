@@ -20,7 +20,7 @@ extern void queue_image_upload(int, byte *, int, int, int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 /* o32 argument words. 80020384 consumes the low halves of x, y, key
  * and the low byte of alpha. Stock passes -1 in the full alpha word. */
-extern void func_80020384(int, int, int, int, int, int, int);
+extern void story_draw_picture(int, int, int, int, int, int, int);
 
 #define PANEL_IMAGE(address) ((byte *)embedded_image_decode_dispatch((byte *)(address)))
 #define DRAW_LINES()                                                                          \
