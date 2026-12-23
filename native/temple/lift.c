@@ -613,6 +613,7 @@ static void compare(Stage *s, unsigned k, Word pc)
          * normal and sound stacks. */
         if ((a >= l->min_sp && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32) || in_saved(l, a))
             continue;
+        if (i < native_len && aside((Word)(p - s->ram))) continue; /* locals that the original keeps in registers */
         if (!different && value != *p) {
             mismatch(s, k, "byte", a, value, *p);
             different = true;

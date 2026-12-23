@@ -158,7 +158,13 @@ That is evidence and not a proof. Four things limit what can go wrong:
   inside a guest thread, the run prints the place and counts it, and strict
   comparison and `lockstep` fail.
 - `--check` compares every row on state from another seed, and `lockstep`
-  compares whole routes.
+  compares whole routes. A function that fails either goes into
+  [held.tsv](derive/held.tsv) with the reason. It gets no row and stays
+  interpreted until a change explains the difference.
+
+[paired.py](derive/paired.py) runs `lockstep` on 97 routes at once, or on more
+generated ones with `--seeds`. With `--culprits` it replays each difference and
+names the function that owns the word.
 
 ## Hand-written assembly
 
@@ -215,7 +221,8 @@ undone and the stage's own state is restored. Then the same call runs on the
 original instructions with all lifted code disabled, and that result is kept.
 The two runs must agree on:
 
-- every byte either run wrote, except the dead stack between the lowest
+- every byte either run wrote, except native locals [outside the frame](../temple/machine.h)
+  and the dead stack between the lowest
   stack pointer seen on the caller's stack and the entry stack pointer, and
   the part of the sound constructors' private stack that they used (tracked
   separately, so it never widens the first exclusion);
