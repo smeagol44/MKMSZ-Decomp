@@ -116,12 +116,15 @@ def check_profile_object(elf, debug, tables):
         allowed.update({".line", ".debug", ".debug_srcinfo", ".debug_sfnames",
                         ".debug_pubnames", ".debug_aranges"})
     loadable = {".text", ".reginfo"}
-    from gcc_data import is_label
+    from gcc_data import is_double, is_label
     if is_label(tables):
         allowed.add(".data")
         loadable.add(".data")
         from label_vectors import check_vector_object
         check_vector_object(elf, sum(t.count for t in tables))
+    elif is_double(tables):
+        # The pool is not allocated. gcc_data.verify checks its contents.
+        allowed.add(".rodata")
     elif tables:
         allowed.add(".rodata")
         loadable.add(".rodata")
@@ -164,11 +167,12 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
         unit_flags = UNIT_FLAGS.get(unit, ())
     options = [*flags, *unit_flags]
     swap = unit in SWAP_UNITS
-    from gcc_data import is_label
-    labels = is_label(tables)
+    from gcc_data import is_double, is_label
+    labels, doubles = is_label(tables), is_double(tables)
     if swap:
         from switch_data import Table
-        if "-g" in options or tables and not labels and (len(tables) != 1 or not isinstance(tables[0], Table)):
+        if "-g" in options or tables and not labels and not doubles and (
+                len(tables) != 1 or not isinstance(tables[0], Table)):
             raise ValueError(f"{unit}: swap profile requires non-debug text with at most one switch")
         for t in tables:
             t.location()
@@ -204,14 +208,19 @@ def compile_unit(unit, opt, src=None, flags=FLAGS, *, tables=(), unit_flags=None
             yield name, SwapAssembly(body, tuple(tables)) if swap else body
             return
         raise ValueError(f"{unit} requires a data placement rule")
-    if (swap and tables) or labels:
+    if (swap and tables and not doubles) or labels:
         raise ValueError(f"{unit}: missing {'label' if labels else 'switch'} vector")
+    # cc1 announces its arithmetic support routines with .globl as well. An
+    # undefined symbol is global without it, and it must not name a function.
+    defined = set(re.findall(r"^\s*\.ent\s+(\w+)", text, re.M))
+    text = re.sub(r"^[ \t]*\.globl[ \t]+(\w+)[ \t]*\n",
+                  lambda m: m[0] if m[1] in defined else "", text, flags=re.M)
     functions = re.findall(
             r"(^[ \t]*\.globl[ \t]+(\w+)\s*\n.*?^[ \t]*\.size[^\n]*\n)", text, re.M | re.S)
     if swap and (len(functions) != 1 or len(re.findall(r"^\s*\.ent\s+", text, re.M)) != 1):
         raise ValueError(f"{unit}: swap profile requires one GCC function")
     for body, name in functions:
-        yield name, SwapAssembly(body) if swap else body
+        yield name, SwapAssembly(body, tuple(tables)) if swap else body
 
 
 def link(name, body, addr, symbols, opt, group=None, *, tables=(), peer=None):

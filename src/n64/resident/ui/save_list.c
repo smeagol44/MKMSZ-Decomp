@@ -1,7 +1,7 @@
 #include "save_buffer.h"
 #include "actors.h"
+#include "text_format.h"
 
-extern int func_8008E880(char *, char *, ...);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800B2724[];
 extern char field_800AECB4[], field_800AECBC[], field_800AECC4[], field_800AECCC[];
@@ -47,7 +47,7 @@ int save_draw_list(short *width, short *x, short *y, short *ids)
         case 8: name = field_800AECDC; break;
         case 9: name = field_800AECE4; break;
         }
-        func_8008E880(label, field_800AECEC, name, RECORD.stageSequence % 100);
+        string_format(label, field_800AECEC, name, RECORD.stageSequence % 100);
         ids[count] = slot;
         if (count < 7) {
             x[count] = 32;
