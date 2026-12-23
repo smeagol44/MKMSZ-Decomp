@@ -1,65 +1,56 @@
 {
-  "revision": "5650fdae586cda110a597bde64759fe51d6faedc",
+  "revision": "f5ac6652978624f4cc885ee136215f88d455225a",
   "steps": 37376,
   "bridge_calls": 5677099,
   "bridge_functions": 22,
-  "interpreted_entries": 306114,
-  "interpreted_functions": 582,
-  "mixed_functions": 85,
-  "method": "campaign-v2",
+  "interpreted_entries": 16650,
+  "interpreted_functions": 61,
+  "mixed_functions": 5,
+  "method": "campaign-v3",
   "top": [
     {
       "scope": "global",
-      "start": "80039564",
-      "name": "run_particle_emitter",
-      "fetches": 71950976
+      "start": "80038ACC",
+      "name": "pickup_manager",
+      "fetches": 27438692
     },
     {
       "scope": "global",
-      "start": "8005BFB0",
-      "name": "gameplay_hud",
-      "fetches": 54004581
-    },
-    {
-      "scope": "overlay_water",
-      "start": "802EF784",
-      "name": "water_draw_spiral",
-      "fetches": 32343063
+      "start": "80071500",
+      "name": "enemy_command_interpret",
+      "fetches": 15131496
     },
     {
       "scope": "overlay_wind",
-      "start": "802EE4D4",
-      "name": "wind_scan_scene_triggers",
-      "fetches": 29896599
+      "start": "802F0E7C",
+      "name": "wind_run_gusts",
+      "fetches": 11935293
     },
     {
       "scope": "overlay_water",
-      "start": "802ED7A8",
-      "name": "water_scan_scene_triggers",
-      "fetches": 28199512
+      "start": "802F1314",
+      "name": "water_patrol_contact_hazard",
+      "fetches": 7428266
+    },
+    {
+      "scope": "overlay_temple",
+      "start": "802EF084",
+      "name": "temple_scan_scene_triggers",
+      "fetches": 5353119
     }
   ],
   "unrecovered": [],
-  "assembly_functions": 2,
-  "assembly_calls": 1833253,
-  "lifted_switched": 1129600,
-  "fast": {
-    "interpreted": 0,
-    "matched_fetches": 0,
-    "interpreted_functions": 0,
-    "lifted_functions": 896,
-    "lifted_calls": 87622376,
-    "lifted_compared": 5576706,
-    "lifted_mismatches": 0,
-    "lifted_switched": 1151902
-  },
-  "lifted_available": 2333,
-  "lifted_live": 2333,
-  "lifted_functions": 399,
-  "lifted_calls": 87316262,
-  "lifted_compared": 5754300,
+  "assembly_functions": 1,
+  "assembly_calls": 1515760,
+  "lifted_switched": 1150401,
+  "exact_functions": 666,
+  "lifted_available": 2360,
+  "lifted_live": 2360,
+  "lifted_functions": 840,
+  "lifted_calls": 87605726,
+  "lifted_compared": 5660384,
   "lifted_mismatches": 0,
-  "matched_fetches": 411479914,
-  "interpreted": 411479914,
+  "matched_fetches": 91545256,
+  "interpreted": 91545256,
   "baseline": 19315551878
 }

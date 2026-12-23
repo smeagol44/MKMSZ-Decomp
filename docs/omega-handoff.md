@@ -59,7 +59,7 @@ and search projections before renaming. Keep Temple exit 4,381 and
 ### Prometheus III · native execution
 
 [Prometheus III](campaigns/prometheus/prometheus3.md) left one mode, which is
-faithful. It interprets @CAMP@ instructions on the campaign. A function that can
+faithful. It interprets 91,545,256 instructions on the campaign. A function that can
 wait inside a process needs a row in [layouts.tsv](../native/lift/README.md#exact-layouts).
 **Renaming is safe.** A row depends on the function's address and on its lowered
 code without names. If a build says that a layout describes another version of
