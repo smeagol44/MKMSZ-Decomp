@@ -65,13 +65,13 @@ static const struct { unsigned action; SDL_Scancode key; SDL_GamepadButton pad; 
     { PULSE, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_SOUTH },
     { WARP, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_WEST },
     { INVENTORY_BUTTON, SDL_SCANCODE_I, SDL_GAMEPAD_BUTTON_BACK },
-    { USE_BUTTON, SDL_SCANCODE_D, SDL_GAMEPAD_BUTTON_LEFT_STICK },
+    { USE_BUTTON, SDL_SCANCODE_D, SDL_GAMEPAD_BUTTON_INVALID },
     { RESTART_BUTTON, SDL_SCANCODE_R, SDL_GAMEPAD_BUTTON_MISC1 },
     { HIGH_PUNCH, SDL_SCANCODE_A, SDL_GAMEPAD_BUTTON_WEST },
     { LOW_PUNCH, SDL_SCANCODE_Z, SDL_GAMEPAD_BUTTON_SOUTH },
     { HIGH_KICK, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH },
     { LOW_KICK, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST },
-    { TURN_BUTTON, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK },
+    { TURN_BUTTON, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_INVALID },
     { RUN_BUTTON, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER },
     { BLOCK_BUTTON, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER }
 };
@@ -90,11 +90,20 @@ void close_pad(Devices *d)
 {
     if (d->pad) SDL_CloseGamepad(d->pad);
     d->pad = NULL;
-    d->axes[0] = d->axes[1] = 0;
+    SDL_zero(d->axes);
 }
 
 static bool axis(Devices *d, Simulation *s, uint64_t ns, int i, int value)
 {
+    if (i == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || i == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
+        if (!d->player) return true;
+        /* Match the stick's hysteresis so small pressure changes don't retrigger. */
+        bool down = value > (d->axes[i] ? 10000 : 16000);
+        if (down == d->axes[i]) return true;
+        d->axes[i] = down;
+        unsigned action = i == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? TURN_BUTTON : USE_BUTTON;
+        return sim_input(s, (Input){ns, PAD, action, down});
+    }
     if (i != SDL_GAMEPAD_AXIS_LEFTX && i != SDL_GAMEPAD_AXIS_LEFTY) return true;
     int old = d->axes[i];
     int direction = value > 16000 ? 1 : value < -16000 ? -1 :
@@ -118,7 +127,7 @@ bool route_input(Devices *d, const SDL_Event *e, Simulation *s)
         open_pad(d);
         return sim_input(s, (Input){ns, PAD, 0, false}) && sim_input(s, (Input){ns, STICK, 0, false});
     } else if (e->type == SDL_EVENT_WINDOW_FOCUS_LOST) {
-        d->axes[0] = d->axes[1] = 0;
+        SDL_zero(d->axes);
         for (int i = 0; i < SOURCES; ++i)
             if (!sim_input(s, (Input){ns, (Source)i, 0, false})) return false;
     } else if (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && id == e->gaxis.which) {

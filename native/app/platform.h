@@ -10,7 +10,7 @@ typedef struct {
 
 typedef struct {
     SDL_Gamepad *pad;
-    int axes[2];
+    int axes[SDL_GAMEPAD_AXIS_COUNT];
     uint64_t origin;
     bool player;
 } Devices;

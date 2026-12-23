@@ -180,8 +180,8 @@ static bool check_bindings(bool controller, unsigned length)
                  {128, SDL_SCANCODE_Z, SDL_GAMEPAD_BUTTON_SOUTH},
                  {32, SDL_SCANCODE_S, SDL_GAMEPAD_BUTTON_NORTH},
                  {64, SDL_SCANCODE_X, SDL_GAMEPAD_BUTTON_EAST},
-                 {1, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_RIGHT_STICK},
-                 {2, SDL_SCANCODE_D, SDL_GAMEPAD_BUTTON_LEFT_STICK},
+                 {1, SDL_SCANCODE_C, SDL_GAMEPAD_BUTTON_INVALID},
+                 {2, SDL_SCANCODE_D, SDL_GAMEPAD_BUTTON_INVALID},
                  {4, SDL_SCANCODE_LSHIFT, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER},
                  {8, SDL_SCANCODE_SPACE, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER},
                  {256, SDL_SCANCODE_I, SDL_GAMEPAD_BUTTON_BACK}};
@@ -196,7 +196,11 @@ static bool check_bindings(bool controller, unsigned length)
             if (!((pad ^ previous) & pairs[j].mask)) continue;
             SDL_Event e = {0};
             bool down = (pad & pairs[j].mask) != 0;
-            if (controller) {
+            if (controller && pairs[j].button == SDL_GAMEPAD_BUTTON_INVALID) {
+                e.type = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+                e.gaxis.axis = pairs[j].mask == 1 ? SDL_GAMEPAD_AXIS_LEFT_TRIGGER : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+                e.gaxis.value = down ? SDL_JOYSTICK_AXIS_MAX : 0;
+            } else if (controller) {
                 e.type = down ? SDL_EVENT_GAMEPAD_BUTTON_DOWN : SDL_EVENT_GAMEPAD_BUTTON_UP;
                 e.gbutton.down = down;
                 e.gbutton.button = (uint8_t)pairs[j].button;
