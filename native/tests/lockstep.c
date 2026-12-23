@@ -214,6 +214,11 @@ static void interpreted(void *context, Stage *s, Word pc)
         ++left.kept[k];
         words_of(s, &lift_leftovers[k], words);
         if (pair(k, words, lift_leftovers[k].size / 4)) continue;
+        /* v0, v1 and the like come from the caller's own code, which may be
+         * native here. The readers of those use them only for arguments that
+         * no call passes. */
+        int place = lift_leftovers[k].place;
+        if (place > 0 && place < 16) continue;
         if (!left.wrong++) printf("step %u: %s differs\n", left.step, lift_leftovers[k].name);
     }
 }

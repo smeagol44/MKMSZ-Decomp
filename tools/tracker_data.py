@@ -419,16 +419,16 @@ def temple_execution(campaign=False):
     # temple-v2 adds the lifted recovered C and its comparison with the original instructions.
     lifted = {"lifted_available", "lifted_live", "lifted_functions", "lifted_calls", "lifted_compared",
               "lifted_mismatches"}
-    # The next methods add threads on host stacks, C for hand-written assembly
-    # and a ranking of original code that nobody has recovered. Matched code
-    # may no longer interpret at all.
+    # The next methods add threads on host stacks, C for hand-written assembly,
+    # a ranking of original code that nobody has recovered, and the fast mode.
+    # Matched code may no longer interpret at all.
     method = r.get("method")
     whole = method in ("temple-v3", "campaign-v2")
     if method != "temple-v1":
         fields |= lifted
     if whole:
         fields |= {"lifted_switched", "assembly_functions", "assembly_calls"}
-    require(method in methods and set(r) == fields | {"method", "revision", "top"} | ({"unrecovered"} if whole else set())
+    require(method in methods and set(r) == fields | {"method", "revision", "top"} | ({"unrecovered", "fast"} if whole else set())
             and re.fullmatch("[0-9a-f]{40}", r["revision"]), f"{route} replay identity")
     require(all(type(r[k]) is int and 0 <= r[k] < 2**53 for k in fields), f"{route} replay counts")
     native = r["bridge_functions"] + r.get("lifted_functions", 0)
@@ -461,6 +461,15 @@ def temple_execution(campaign=False):
                 and row["start"] < row["end"] and type(row["fetches"]) is int and 0 < row["fetches"] <= rest,
                 f"{route} unrecovered code")
         rest -= row["fetches"]
+    if whole:
+        fast = r["fast"]
+        require(set(fast) == {"interpreted", "matched_fetches", "interpreted_functions", "lifted_functions",
+                              "lifted_calls", "lifted_compared", "lifted_mismatches", "lifted_switched"}
+                and all(type(n) is int and 0 <= n < 2**53 for n in fast.values())
+                and fast["interpreted_functions"] <= fast["matched_fetches"] <= fast["interpreted"] <= r["interpreted"]
+                and r["lifted_functions"] <= fast["lifted_functions"] <= r["lifted_live"]
+                and 0 < fast["lifted_compared"] <= fast["lifted_calls"] and fast["lifted_mismatches"] == 0,
+                f"{route} fast mode counts")
     return r
 
 

@@ -21,10 +21,12 @@ class TrackerTests(unittest.TestCase):
     def test_temple_execution(self):
         r = self.data["temple_execution"]
         self.assertEqual(r["steps"], 4461)
-        self.assertEqual(r["interpreted"], 0)
+        self.assertEqual(r["fast"]["interpreted"], 0)
+        self.assertGreater(r["interpreted"], 0)
         row = dict(scope="global", start="80000400", name="none", fetches=1)
         for invalid in (dict(baseline=0), dict(matched_fetches=r["interpreted"]+1),
                         dict(steps=1), dict(revision="main"), dict(top=[row]*2),
+                        dict(fast=r["fast"] | dict(lifted_mismatches=1)), dict(fast=r["fast"] | dict(interpreted=r["interpreted"]+1)),
                         dict(lifted_mismatches=1), dict(lifted_compared=0), dict(method="temple-v1"),
                         dict(unrecovered=[row])):
             with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):

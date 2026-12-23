@@ -83,6 +83,8 @@ void lift_bind(Stage *s)
     l->strict = verify && !strcmp(verify, "strict");
     l->fast = mode && !strcmp(mode, "fast");
     if (mode && !strcmp(mode, "off")) return;
+    for (unsigned k = 0; k < lift_leftover_total; k++)
+        if (lift_leftovers[k].fixed && lift_leftovers[k].place + RESIDUE < 8) fail(s, "leftover depth", k);
     for (unsigned k = 0; k < lift_count_total; k++) {
         const LiftEntry *e = &lift_table[k];
         Word first = (e->start - 0x80000000u) / 4, last = (e->end - 0x80000000u) / 4;
@@ -374,7 +376,12 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
     if (fp.f14w == 8) lift_set_fpair(s, 14, fp.f14);
     s->cpu.r[31] = 0x80000000u + RETURN_PC;
     Word off = entry - 0x80000000u;
-    if (off >= sizeof(s->hooks) * 4 || !s->hooks[off / 4] || !service(s, entry)) {
+    bool served = false;
+    if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
+        s->lift.asked = true;
+        served = service(s, entry);
+    }
+    if (!served) {
         Word at = execute(s, entry);
         if (at == TITLE) context_leave(s, at);
         if (at != RETURN_PC) fail(s, "lifted call did not return", entry);
@@ -621,10 +628,7 @@ bool lift_service(Stage *s, Word pc)
 {
     LiftState *l = &s->lift;
     unsigned k = find(s, pc);
-    if (k == lift_count_total) {
-        if (l->observe && s->hooks[(pc - 0x80000000u) / 4] == LIFT_HOOK) l->observe(l->incoming_context, s, pc);
-        return false;
-    }
+    if (k == lift_count_total) return false;
     if (l->verify && !l->shadow) {
         compare(s, k, pc);
         return true;

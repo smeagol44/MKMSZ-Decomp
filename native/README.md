@@ -4,7 +4,8 @@
 image. Pass `--rom "/path/to/MKMSZ.z64"`, a positional path or drop the file
 into interactive Night Signal. Plain launches look for `MKMSZ.z64` next
 to the executable. The default runs [recovered C natively](lift/README.md) with
-a MIPS interpreter for code that has none, and integrates the stock scene and HUD
+a MIPS interpreter for code that has none and for process bodies whose leftover
+registers only it keeps exact, and integrates the stock scene and HUD
 draw queues, local saves and the WESS player. See the [technical report](../docs/campaigns/aurora/aurora5.md)
 for the five-stage reference run, live play and limitations.
 
@@ -134,8 +135,11 @@ The stage runs [lifted recovered C](lift/README.md) when the build found
 `pycparser` (`python3 -m pip install -r native/lift/requirements.txt`);
 `cmake -DAURORA_LIFT=ON` makes that a requirement. `lift_compare` reruns each
 lifted call on the original instructions and must report 0 mismatches.
-`lockstep` runs an original and a native machine side by side and compares
-all of memory after every step, including code that waits.
+`lockstep` runs an original and a native machine side by side, with nothing
+passed between them, and compares [memory outside stacks](lift/README.md#comparison-mode)
+after every step, including code that waits.
+`AURORA_LIFT=fast` runs process bodies natively too. It takes values recorded
+on the reference campaign, so [other routes can differ](lift/README.md#the-fast-mode).
 Repeat any of the commands above with `AURORA_LIFT=off` and
 `AURORA_THREADS=off` to see the interpreter alone; the outputs must be identical.
 

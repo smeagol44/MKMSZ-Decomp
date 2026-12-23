@@ -220,3 +220,35 @@ void stuck(void)
 {
     while (*(volatile int *)&named_global < 2) {}
 }
+
+/* The original's routine is one short for exact multiples of wide divisors. */
+int wide_quotient(long long a, long long b)
+{
+    return (int)(a / b);
+}
+
+/* Named in lift_holds.tsv: native code must not reach this body. */
+int held(void)
+{
+    return 5;
+}
+
+int asks_held(void)
+{
+    return held() + 1;
+}
+
+/* Reads what an earlier thread left in this word of its stack. */
+int old_word(int n)
+{
+    int phase;
+    if (n)
+        phase = n;
+    return phase + 5;
+}
+
+int self_switch(int kept)
+{
+    func_8007CAF8(driver_80001200, driver_80001200);
+    return kept + 1;
+}

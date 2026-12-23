@@ -2,4 +2,5 @@ scope	function	variable	place	value	why
 global	inherited	phase	$17		synthetic
 global	from_stack	phase	sp-24		synthetic
 global	recorded	phase	$17	40	synthetic
+global	old_word	phase	sp-32	9	synthetic
 global	publisher	i	>$16		synthetic

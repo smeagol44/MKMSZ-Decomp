@@ -1,30 +1,36 @@
 # Prometheus II — breaking free
 
-The reference campaign no longer needs the MIPS interpreter for any
-recovered function. Over its 37,376 steps from Temple to Prison the
-interpreter fetches 26,115 original instructions, down from 1,352,392,405
-after Aurora V. All of them are in one routine that has no recovered C yet,
-the inventory menu at 80073588. The Temple route fetches none.
+Aurora now runs the game's processes, its scheduler and nearly all of its
+recovered functions natively, and every difference that this could make to the
+game is checked. There are two modes.
 
-The campaign still prints Sigma VI's digest. Two machines, one original and
-one native, also agree on all 8 MB of RAM after every step.
+- **Default, faithful.** Every word that the original reads is the original's
+  word, on any route. The reference campaign interprets @F@ MIPS instructions,
+  @FP@ less than Aurora V.
+- **`AURORA_LIFT=fast`, optional.** Nothing is interpreted: the campaign and
+  the Temple route fetch 0 original instructions. In return, a few words that an
+  unrelated earlier process left behind take values recorded on the reference
+  campaign. A known Fire route differs because of one of them.
+
+Both modes print Sigma VI's digest for the campaign from Temple to Prison.
 
 ## Result
 
-| Reference campaign, 37,376 steps | Interpreter only | Aurora V | Now |
-|---|---:|---:|---:|
-| Instruction fetches | 19,315,551,878 | 1,352,392,405 | 26,115 |
-| Fetches inside matching C | | 1,194,468,718 | 0 |
-| Matched functions still interpreted | | 521 | 0 |
-| Matched functions running as C | | 396 | 917 |
-| Lifted at build, of 2,284 | | 972 | 2,250 |
+| Reference campaign, 37,376 steps | Interpreter only | Aurora V | Default | Fast |
+|---|---:|---:|---:|---:|
+| Instruction fetches | 19,315,551,878 | 1,352,392,405 | @F@ | 0 |
+| Matched functions with interpreted entries | | 521 | @FI@ | 0 |
+| Matched functions running as C | | 396 | @FN@ | @XN@ |
+| Lifted at build, of 2,374 | | 972 | 2,333 | 2,333 |
 
-Measured with `tools/temple_execution.py` at a5e906e. The [Temple
-receipt](../../../tracker/records/temple-execution.json) went from 59,469,517
-fetches to 0. Both baselines are unchanged.
+| Temple route, 4,461 steps | Interpreter only | Aurora V | Default | Fast |
+|---|---:|---:|---:|---:|
+| Instruction fetches | @TB@ | 59,469,517 | @T@ | 0 |
 
-The remaining work after Aurora V, by the reason it was interpreted, and
-what removed it:
+Measured with `tools/temple_execution.py` at @REV@, with Omega XVII merged.
+Both baselines are unchanged.
+
+What Aurora V still interpreted, by reason:
 
 | Reason | Functions | Fetches | Removed by |
 |---|---:|---:|---|
@@ -35,7 +41,10 @@ what removed it:
 | Evaluation order, computed `goto`, argument count | 15 | 4,968,184 | Lifter |
 | Context switch assembly | | 76,706,420 | Host stacks |
 | 64-bit division and `sqrtf` | | 81,191,152 | C equivalents |
-| Inventory menu, not recovered | | 26,115 | Still interpreted |
+| Inventory menu | | 26,115 | Recovered by Omega XVII |
+
+The default mode gives part of the first two rows back, for the reason
+[below](#words-that-nobody-set).
 
 ## Guest threads on host stacks
 
@@ -47,45 +56,76 @@ largest architectural limit.
 Each guest thread now owns a [host stack](../../../native/core/fiber.h):
 fibers on Windows, `ucontext` elsewhere. The [context
 module](../../../native/temple/context.c) replaces the four assembly
-routines. The guest's record remains the only authority on what runs next.
-A switch writes the same words as before and resumes a host stack only if
-the target record is exactly what that stack left there. If the game has
-rewritten it, for a new thread, a restart or a reused slot, a clean stack
-starts at the record's entry. The scheduler itself is unmodified recovered
-C.
-
-This holds for any mix of native and interpreted frames. It needs no list of
-processes and knows nothing about the game except the record's layout.
-Indirect calls became safe with it, because their target may now switch.
-Without host stacks, as in a browser build, these functions fall back to the
-interpreter as before.
+routines. This holds for any mix of native and interpreted frames. It needs
+no list of processes and knows nothing about the game except the record's
+layout. Indirect calls became safe with it, because their target may now
+switch. The scheduler itself is unmodified recovered C. Without host stacks,
+as in a browser build, these functions fall back to the interpreter.
 
 The frame loop never returns, so it also owns a stack and pauses at three
 [listed points](../../../native/lift/pauses.tsv) where the host presents a
 frame or delivers a retrace.
 
+### When a stack resumes
+
+The guest's record is the only authority on what runs next. A switch writes
+the same words as before and resumes a host stack only if the record still
+holds the 12 words that this stack saved there. Otherwise a clean stack
+starts at the record's entry. The question is whether equal words could ever
+belong to another thread. These are the original events that write a record:
+
+| Event | What it writes | Effect here |
+|---|---|---|
+| A new process (`controller_clone_alloc`, `actors.c`) | a function's entry as return address, a fresh stack pointer | Never equal: a suspended native stack saved a return address inside a wait, and interpreted code saved the address after its call. Starts anew |
+| Restart of a process from inside it | the same, then loads the record | The running stack drops its frames and starts at the entry |
+| Any save (`8007CA64`, `8007CAF8`) | the running thread's registers | An older stack that claims this record is dropped at that moment, so two never compete |
+| Removal of a process | nothing in the record, only the list | The stack stays until one of the events above. It resumes only if the game switches to that record again, as the original would |
+
+So the comparison is exact for the way this game manages records. It isn't a
+general proof for a program that copies a saved context somewhere and later
+puts the same words back. `lift_fixture` covers that case too: once another
+thread has saved in the record, restoring the old words stops with an error
+and does not revive the old stack.
+
+A restart loads no saved registers and leaves the record's address in `$s0`.
+An earlier version of this work missed that. The process that followed
+started with another `$s0`, which one later process read. The stricter
+comparison below found it.
+
 ## Words that nobody set
 
-The matching C of 26 active functions reads registers or stack slots before
+The matching C of some functions reads registers or stack slots before
 writing them. The value came from a compiler's register choice, a caller or
 an earlier thread. Aurora V left all of them interpreted.
 
 The lifter now finds such reads with a flow analysis and takes each rule from
 a [table](../../../native/lift/leftovers.tsv). Most inherit the real register
-or stack word. Three functions also publish a variable to the register where
-later code expects it. One example is the rope scan, which starts from the
-register that held the caller's loop index.
+or stack word. Some functions also publish a variable to the register or
+stack word where later code finds it. One example is the rope scan, which
+starts from the register that held the caller's loop index.
 
-Ten values are fixed. They depend on which unrelated thread last used the
-same record, so they are leftovers of code from the previous stage. Native
-frames cannot reproduce that. The table holds what the original machine had
-in the reference campaign. On other routes the original could have held
-something else. The effects are small: the phase of a hazard animation, of
-damage pulses and of level sounds, and whether an Earth pillar counts as
-already dropped before its first drop.
+Ten rows are different. A new process finds what the previous process in the
+same record left. The game never clears records, so those words belong to
+unrelated code, often from the stage before. They are the start of a hazard
+animation, of damage pulses, of a rising flood's palette and of level sounds,
+and whether an Earth pillar counts as dropped before its first drop.
 
-A read without a rule returns zero, is counted and stops strict comparison.
-None occurred.
+Native frames cannot reproduce them, because a C compiler of today keeps
+other values in other registers. The default mode therefore keeps the original
+instructions for process bodies that change a saved register, and for the
+few functions that would write one of those stack words. Whatever they call
+is native. That rule comes from the [original
+instructions](../../../native/lift/README.md#exact-by-default), not from a
+list of functions.
+
+### What each word can change
+
+| Kind | Reads in the campaign | Exact by default because |
+|---|---|---|
+| Ten recorded words, and 17 other registers in process bodies | all interpreted | their own code and what the previous process ran keep every saved register |
+| Rope scan, contact normal | 118,607 and 10,102 | published by the function that writes them |
+| Four registers and one stack word in drawing, loading and decoding | differ often | never used: the reads that count at the point of use are 0. The stack word is the floor height, which its reader ignores when the path helper leaves it |
+| Two caller-saved registers | 7 | used only for argument values that no call site passes |
 
 ## Smaller limits
 
@@ -96,38 +136,59 @@ None occurred.
 - [C equivalents](../../../native/lift/assembly.tsv) replace `sqrtf` and the
   four 64-bit division entries, which were hand-written assembly. The
   original division is short by one when a dividend is an exact power-of-two
-  multiple of a divisor above 2^32. The equivalent keeps that.
+  multiple of a divisor above 2^32. Every 64-bit division in recovered C now
+  repeats that, so the operators that Omega XVII had to refuse are lifted too.
 - The lifter handles label tables, up to 12 argument words and side effects
   in operands and arguments in GCC's order.
+- [lift_holds.tsv](../../../config/lift_holds.tsv) keeps `wess_create_edit_sequence`
+  (80083694), `wess_notify_marker` (80084C44) and `string_format` on the
+  interpreter. They get no native body at all, so a direct native call cannot
+  reach one. The fixture tests both ways in.
 
 ## Verification
 
+`lockstep` runs two complete machines. The first runs only original
+instructions. Nothing passes from it to the second. After each step it
+requires equal memory outside [these ranges](../../../native/lift/README.md#comparison-mode):
+the stacks of the frame loop and host calls, the scheduler's saved context
+and the saved context and stack of each thread. Two words may also differ if
+both point into the same thread's stack. Inside those ranges it still
+compares what a later process could read: nine saved registers and the listed
+stack words of all 65 records. It fails if a read of an unset word has no
+partner in the other machine.
+
+### Default mode, own inputs
+
 | Check | Result |
 |---|---|
-| `lockstep`, campaign, RAM after each of 37,376 steps | 0 differences, 2,416,502 thread switches |
-| `lockstep`, Temple | 0 differences in 4,461 steps |
-| `lockstep`, all 70 stage and checkpoint starts, 2,500 steps each | 0 differences in 175,000 steps |
-| `lockstep --seed`, generated play in all eight stages | 0 differences in 96,000 steps, 9 runs to game over |
-| `lift_compare --campaign`, strict | 5,576,706 calls, 0 differences |
-| `lift_compare`, Temple and selectors 1–5, strict | 372,448 calls, 0 differences |
-| `lift_compare --assembly`, strict | 1,937,576 operand pairs, 0 differences |
-| `campaign_run.py`, both sound modes | Sigma VI digests |
-| `aurora --campaign`, `--temple`, `--solo`, `--duel` with `--verify` | `7dc16d36`, `b1087c80`, `f33831c0`, `6d82f43a` |
-| `temple_live` at four presentation rates | exit 4,381, `2c02fb00` |
-| `campaign_paths` (70 cases), native and interpreted | identical |
-| CTest, GCC and Clang Release | 16 of 16 on both |
+| `lockstep`, campaign, 37,376 steps | 0 differences, 2,416,502 thread switches, 2,114 restarts |
+| `lockstep --temple`, 4,461 steps | 0 differences |
+| `lockstep`, all 70 stage and checkpoint starts, 2,500 steps each | @ST@ |
+| `lockstep --seed`, generated play in all eight stages, 24 runs | @SD@ |
+| `lockstep --stage=5 --seed=71 --steps=2500`, the Fire route that fails in the fast mode | 0 differences |
+@LC@
 
-`lockstep` is new. A compared call cannot cover code that waits, because two
-runs cannot share a thread switch. Two complete machines can. The first runs
-only original instructions, and after each step every word outside thread
-stacks and saved registers must match. It passes leftover words from the
-first machine to the second and counts them. With `--own-leftovers` the
-native machine keeps its own. The campaign then differs once, in three words
-at Fire's start, and still matches every recorded sample.
+### Fast mode
+
+| Check | Result |
+|---|---|
+@FT@
+
+An earlier version of this work passed the original's leftover words to the
+native machine by default and called the result a full match. That hid the
+Fire difference. Such runs now need `--oracle` and only help to find causes.
+
+### Both modes
+
+| Check | Result |
+|---|---|
+@BT@
 
 The media-free `lift_fixture` covers the new parts without a ROM: switching,
-restarting and reusing threads, an interpreted partner, an error below
-another stack, pauses, leftover words, evaluation order and label tables.
+restarting and reusing threads, a switch to itself, an interpreted partner, an
+error below another stack, the rules of the default mode against hand-written
+originals, a held function reached by dispatch and by a native call, pauses,
+leftover words, wide division, evaluation order and label tables.
 
 ### Not run here
 
@@ -140,25 +201,27 @@ another stack, pauses, leftover words, evaluation order and label tables.
 
 ## What still needs the interpreter
 
-- **Code without recovered C.** Only the inventory menu ran, in the campaign
-  and in 24 generated runs over all eight stages. Omega XVII recovers it in
-  PR #192. A trial merge of both branches lifted it with no change here. The
-  campaign then fetched 0 instructions, with the same digest and 0 memory
-  differences.
-- **34 matched functions that are not lifted.** 30 belong to WESS and have
-  static locals without known addresses. The others are a variadic call and
-  three controller probes. Host services replace all of them.
-- **Builds without host stacks or without `pycparser`.**
+- **Process bodies, in the default mode.** @TOPN@ functions make up @TOPS@ of the
+  remaining fetches, most of them loops that scan triggers or particles once
+  per frame.
+- **41 matched functions that are not lifted.** 30 belong to WESS and have
+  static locals without known addresses. The others return structures, take
+  variable arguments, probe a controller or are held. None ran in the campaign.
+- **Original code without recovered C, builds without host stacks or without
+  `pycparser`.**
 - **Verification.** The interpreter is the reference for every comparison.
 
 ## Recommendations
 
-1. Once this and Omega XVII are both on main, repeat both measurements and
-   update the receipts.
-2. If an Earth, Water or Fire hazard ever looks out of phase on a new route,
-   start with the ten fixed values.
-3. Keep `lockstep --seed` in every native campaign. It needs no tape and
-   reaches game over, items and checkpoints that the reference route skips.
+1. To finish the job without recorded values, give the lifter the original
+   register assignment. The matching compiler already decides which variable
+   lives in `$s0`–`$s7` at each wait. With that map a native process body can
+   write the same 12 words when it waits, and the default mode needs no
+   interpreter. The @TOPN@ bodies above are the place to start.
+2. Keep `lockstep` with own inputs and `--seed` in every native campaign. It
+   needs no tape and reaches game over, items and checkpoints that the
+   reference route skips.
+3. Keep the fast mode as the measure of what is left, not as a release option.
 4. The next limits are elsewhere: guest memory is still big-endian and
    checked on every access, and pointers are guest words. Moving structures
    to host layout can now proceed one subsystem at a time, with paired
@@ -167,6 +230,7 @@ another stack, pauses, leftover words, evaluation order and label tables.
 ## Files
 
 - [native/core/fiber.c](../../../native/core/fiber.c), [native/temple/context.c](../../../native/temple/context.c) — host stacks and guest threads
+- [native/temple/lift.c](../../../native/temple/lift.c) — dispatch, the default mode's rule and the comparison of single calls
 - [native/lift](../../../native/lift/README.md) — lifter, leftover, pause and assembly tables
 - [native/tests/lockstep.c](../../../native/tests/lockstep.c), [lift_compare.c](../../../native/tests/lift_compare.c) — private comparisons
 - [tools/temple_execution.py](../../../tools/temple_execution.py) — measurement, with [campaign](../../../tracker/records/campaign-execution.json) and [Temple](../../../tracker/records/temple-execution.json) receipts

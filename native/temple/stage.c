@@ -81,10 +81,7 @@ static bool host_service(Stage *s, Word pc)
 {
     Word *r = s->cpu.r, value = 0;
     unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
-    if (hook == OBSERVE_HOOK) {
-        s->lift.observe(s->lift.incoming_context, s, pc);
-        return false;
-    }
+    if (hook == OBSERVE_HOOK) return false;
     if (hook >= 2 && hook < BOUNDARY_HOOK) return project_call(s, hook - 2);
     if (pc >= 0x800649f8 && s->sink && (pc < 0x80065388 || (pc >= 0x8007dce0 && pc < 0x80088cb8))) {
         if (!sound_service(s, pc, &value)) return false;
@@ -187,8 +184,12 @@ static bool host_service(Stage *s, Word pc)
 /* A service that declines leaves the call to recovered C, if any is bound. */
 bool service(Stage *s, Word pc)
 {
-    if (s->hooks[(pc - 0x80000000u) / 4] != LIFT_HOOK && host_service(s, pc)) return true;
-    return lift_service(s, pc);
+    unsigned hook = s->hooks[(pc - 0x80000000u) / 4];
+    bool again = s->lift.asked;
+    s->lift.asked = false;
+    if ((hook != LIFT_HOOK && host_service(s, pc)) || lift_service(s, pc)) return true;
+    if (hook >= OBSERVE_HOOK && s->lift.observe && !again) s->lift.observe(s->lift.incoming_context, s, pc);
+    return false;
 }
 
 static Word call(Stage *s, Word entry, bool args, Word first, Word second)

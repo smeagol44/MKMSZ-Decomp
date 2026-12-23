@@ -46,6 +46,7 @@ typedef struct {
     void (*incoming)(void *context, unsigned index, Word *words, unsigned n);
     void (*observe)(void *context, Stage *s, Word pc);
     void *incoming_context;
+    bool asked; /* the next service request will be repeated if declined */
 } LiftState;
 /* A process record keeps its saved registers this far below its stack's end. */
 enum { PROCESS_STACK = 0x620 };

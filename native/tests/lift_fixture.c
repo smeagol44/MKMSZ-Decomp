@@ -4,7 +4,8 @@
  * overlay gating and the comparison mode, including negative controls
  * against hand-written original instructions run by the real interpreter.
  * Also threads on host stacks, calls that pause for the host, evaluation
- * order, jumps through label tables and reads of words nobody set. */
+ * order, jumps through label tables, reads of words nobody set, held
+ * functions and what the default mode leaves to the interpreter. */
 #include "lifted.c"
 #include "context.h"
 #include <stdio.h>
@@ -99,6 +100,14 @@ static Word call(Stage *s, Word pc)
     return lift_service(s, pc) ? s->cpu.r[2] : 0xbadu;
 }
 
+static unsigned long long used(const Stage *s, const char *name)
+{
+    unsigned k = 0;
+    while (strcmp(lift_leftovers[k].name, name))
+        ++k;
+    return s->lift.used[k];
+}
+
 /* The words that one compared machine would feed the other. */
 static unsigned reads;
 static void feed(void *context, unsigned k, Word *words, unsigned n)
@@ -117,6 +126,58 @@ static void worker(Stage *s, Word entry)
     put32(s, WORKER, entry);
     put32(s, WORKER + 4, 0x80110000u);
     put32(s, COUNTER, 0);
+}
+
+/* What may run natively in a guest thread. The words come from old_word's row:
+ * four bytes, 32 below the end of a thread's stack. */
+static int leftovers(Stage *s)
+{
+    const Word at = 0x80000340u, sp = 0x80100000u;
+    unsigned k = 0;
+    while (lift_table[k].start != at)
+        ++k;
+    CHECK(lift_live(s, k));
+    s->process = true;
+    s->process_end = sp;
+    struct {
+        Word code[5];
+        bool native;
+        const char *what;
+    } cases[] = {
+        {{0x27bdffe0u, 0xafa20000u, 0x03e00008u, 0x27bd0020u, 0}, false, "a store of v0 at that word"},
+        {{0x27bdffe0u, 0xafa20010u, 0x03e00008u, 0x27bd0020u, 0}, true, "a store of v0 above it"},
+        {{0x27bdffc0u, 0xafa20010u, 0x03e00008u, 0x27bd0040u, 0}, true, "a store of v0 below it"},
+        {{0x27bdffe0u, 0xafb00000u, 0x03e00008u, 0x27bd0020u, 0}, true, "saving s0 there"},
+        {{0x27bdffe0u, 0x02008021u, 0xafb00000u, 0x03e00008u, 0x27bd0020u}, false, "storing s0 after a change"},
+        {{0x27bdffe0u, 0x27a40000u, 0x03e00008u, 0x27bd0020u, 0}, false, "taking a local's address there"},
+        {{0x27bdfff0u, 0x0040f809u, 0, 0x03e00008u, 0x27bd0010u}, false, "a call through a register"},
+        {{0x27bdfff0u, 0x0c0002d0u, 0, 0x03e00008u, 0x27bd0010u}, true, "a call of self_switch"},
+        {{0x27bdfff0u, 0x0c000e00u, 0, 0x03e00008u, 0x27bd0010u}, false, "a call of unknown code"},
+    };
+    unsigned cache = lift_count_total * (176 / 8);
+    for (unsigned i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        code(s, at, cases[i].code, 5);
+        memset(s->lift.reach, 0, cache);
+        if (lift_live(s, k) != cases[i].native) {
+            fprintf(stderr, "%s\n", cases[i].what);
+            return 1;
+        }
+        s->lift.fast = true;
+        CHECK(lift_live(s, k));
+        s->lift.fast = false;
+    }
+    /* Native execution makes the same saves. */
+    code(s, at, cases[3].code, 5);
+    memset(s->lift.reach, 0, cache);
+    s->cpu.r[16] = 4711;
+    put32(s, sp - 32, 1);
+    put32(s, 0x80000e00u, 1234);
+    CHECK(call(s, at) == 1234 && word_at(s, sp - 32) == 4711 && s->cpu.r[16] == 4711);
+    s->process = false;
+    put32(s, sp - 32, 1);
+    CHECK(call(s, at) == 1234 && word_at(s, sp - 32) == 1);
+    s->cpu.r[16] = 70;
+    return 0;
 }
 
 static int threads(Stage *s)
@@ -140,6 +201,32 @@ static int threads(Stage *s)
     s->cpu.r[4] = 2;
     CHECK(call(s, 0x80000680u) == 4 && word_at(s, COUNTER) == 1000 + 5 + 6);
     CHECK(context_stats(s).restarted == 1 && s->cpu.r[29] == 0x80100000u);
+    /* It loads no saved registers and leaves the record's address in s0. */
+    CHECK(word_at(s, WORKER + 16) == WORKER);
+    /* A switch to itself saves, loads and returns. */
+    c = context_stats(s);
+    s->cpu.r[4] = 41;
+    CHECK(call(s, 0x80000b40u) == 42 && word_at(s, DRIVER + 4) < 0x80100000u);
+    CHECK(context_stats(s).stacks == c.stacks && context_stats(s).started == c.started);
+    /* A suspended stack ends when another thread saves in its record. Putting
+     * the old twelve words back does not revive it: they start a thread at
+     * the return address of a finished host call, which is an error. */
+    Word image[12];
+    worker(s, 0x800006c0u);
+    put32(s, WORKER + 20, 123); /* its s1 */
+    s->cpu.r[4] = 1;
+    CHECK(call(s, 0x80000680u) == 2);
+    for (unsigned i = 0; i < 12; i++)
+        image[i] = word_at(s, WORKER + 4 * i);
+    CHECK(image[0] == 0x80000000u + RETURN_PC); /* never a function's entry */
+    c = context_stats(s);
+    worker(s, 0x80000700u); /* another occupant */
+    put32(s, WORKER + 20, 456);
+    s->cpu.r[4] = 1;
+    CHECK(call(s, 0x80000680u) == 2 && context_stats(s).replaced == c.replaced + 1);
+    code(s, WORKER, image, 12);
+    s->cpu.r[4] = 1;
+    CHECK(call(s, 0x80000680u) == 0xdeadbeefu && strstr(s->error, "thread returned"));
     /* A thread can be interpreted: v0 = 7, count it, switch, repeat. */
     const Word code_worker[] = {0x3c108000u, 0x24110007u, 0xae110f00u, 0x26041200u, 0x0c01f2beu,
                                 0x26051300u, 0x1000fffbu, 0x26310001u};
@@ -147,6 +234,20 @@ static int threads(Stage *s)
     worker(s, 0x80002800u);
     s->cpu.r[4] = 3;
     CHECK(call(s, 0x80000680u) == 8 && word_at(s, COUNTER) == 9);
+    /* A thread's own functions stay on the original instructions if those use
+     * a saved register, except in the fast mode. The source adds 5, 6, 7. */
+    code(s, 0x800006c0u, code_worker, 8);
+    memset(s->lift.keeps, 0, lift_count_total);
+    worker(s, 0x800006c0u);
+    s->cpu.r[4] = 3;
+    CHECK(call(s, 0x80000680u) == 8 && word_at(s, COUNTER) == 9 && word_at(s, WORKER + 20) == 9);
+    s->lift.fast = true;
+    worker(s, 0x800006c0u);
+    s->cpu.r[4] = 3;
+    CHECK(call(s, 0x80000680u) == 8 && word_at(s, COUNTER) == 5 + 6 + 7);
+    s->lift.fast = false;
+    memset(s->ram + 0x6c0, 0, 64);
+    memset(s->lift.keeps, 0, lift_count_total);
     /* Compared calls that reach a switch are undone and run once, natively. */
     s->lift.verify = true;
     worker(s, 0x800006c0u);
@@ -181,7 +282,7 @@ int main(void)
     CHECK(s && (s->ram = calloc(1, RAM_SIZE)) != NULL);
     for (unsigned k = 1; k < lift_count_total; k++)
         CHECK(lift_table[k - 1].start <= lift_table[k].start);
-    CHECK(lift_count_total == 52);
+    CHECK(lift_count_total == 56);
     s->hooks[(PLAY - 0x80000000u) / 4] = 1;
     s->hooks[CONTEXT_SAVE / 4] = s->hooks[CONTEXT_SWITCH / 4] = s->hooks[CONTEXT_RESTART / 4] = 1;
     s->hooks[0x9c8 / 4] = s->hooks[0x9d0 / 4] = 1; /* pause points do not block a function */
@@ -194,8 +295,8 @@ int main(void)
     unsigned waiting = 0;
     for (unsigned k = 0; k < lift_count_total; k++)
         waiting += lift_table[k].waits;
-    CHECK(waiting == 4);
-    CHECK(summary.live == (s->threads ? 52 : 48) && s->hooks[0x100 / 4] == LIFT_HOOK);
+    CHECK(waiting == 5);
+    CHECK(summary.live == (s->threads ? 56 : 51) && s->hooks[0x100 / 4] == LIFT_HOOK);
     s->cpu.r[29] = 0x80100000u;
 
     /* Bit fields and a signed char in a big-endian record at 80003000. */
@@ -260,14 +361,14 @@ int main(void)
     StageLiftFunction fn;
     CHECK(stage_lift_function(s, 34, &fn) && fn.live && fn.start == 0x80000670u);
     CHECK(call(s, 0x80000670u) == 23);
-    CHECK(stage_lift_function(s, 50, &fn) && fn.live && fn.start == 0x802f0000u);
+    CHECK(stage_lift_function(s, 54, &fn) && fn.live && fn.start == 0x802f0000u);
     s->overlay = 0;
-    CHECK(!lift_live(s, 50) && call(s, 0x802f0000u) == 0xbadu);
+    CHECK(!lift_live(s, 54) && call(s, 0x802f0000u) == 0xbadu);
     s->overlay = 0xa0;
-    CHECK(lift_live(s, 50) && call(s, 0x802f0000u) == 77);
+    CHECK(lift_live(s, 54) && call(s, 0x802f0000u) == 77);
 
     s->overlay = 0xa2;
-    CHECK(!lift_live(s, 50) && lift_live(s, 51) && call(s, 0x802f0000u) == 88);
+    CHECK(!lift_live(s, 54) && lift_live(s, 55) && call(s, 0x802f0000u) == 88);
     s->overlay = 0x9c;
     CHECK(call(s, 0x802f0000u) == 0xbadu);
     s->overlay = 0xa0;
@@ -280,13 +381,17 @@ int main(void)
     s->cpu.r[4] = 0;
     put32(s, 0x80100000u - 24, 90);
     CHECK(call(s, 0x80000300u) == 70 && call(s, 0x80000780u) == 81);
-    CHECK(call(s, 0x800007c0u) == 92 && call(s, 0x80000800u) == 43);
+    CHECK(call(s, 0x800007c0u) == 92 && call(s, 0x80000800u) == 83);
+    s->lift.fast = true; /* only this mode takes recorded values */
+    CHECK(call(s, 0x80000800u) == 43 && call(s, 0x80000780u) == 81);
+    s->lift.fast = false;
+    CHECK(used(s, "inherited.phase") == 2 && used(s, "recorded.phase") == 2);
     CHECK(s->lift.leftovers == 0 && call(s, 0x80000840u) == 4 && s->lift.leftovers == 1);
     s->lift.strict = true;
     CHECK(call(s, 0x80000840u) == 0xdeadbeefu);
     s->lift.strict = false;
     s->lift.incoming = feed;
-    CHECK(call(s, 0x80000780u) == 1081 && call(s, 0x800007c0u) == 1092 && call(s, 0x80000800u) == 1043);
+    CHECK(call(s, 0x80000780u) == 1081 && call(s, 0x800007c0u) == 1092 && call(s, 0x80000800u) == 1083);
     CHECK(reads == 3);
     s->lift.incoming = NULL;
     s->cpu.r[4] = 5; /* an assigned local is not a leftover */
@@ -304,6 +409,23 @@ int main(void)
     CHECK(call(s, 0x80000980u) == 11);
     put32(s, 0x80000e00u, 0);
     CHECK(call(s, 0x80000a00u) == 0xdeadbeefu && strstr(s->error, "endless wait"));
+
+    /* 64-bit division repeats the original's routine: 2^40 / 2^38 is 3, and
+     * only divisors of 2^32 or more are special. Zero traps. */
+    s->cpu.r[4] = 0x100, s->cpu.r[5] = 0, s->cpu.r[6] = 0x40, s->cpu.r[7] = 0;
+    CHECK(call(s, 0x80000a40u) == 3);
+    s->cpu.r[4] = 0x100, s->cpu.r[5] = 0, s->cpu.r[6] = 0xffffffffu, s->cpu.r[7] = 0xc0000000u;
+    CHECK(call(s, 0x80000a40u) == (Word)-1024);
+    s->cpu.r[4] = 0x100, s->cpu.r[5] = 1, s->cpu.r[6] = 0, s->cpu.r[7] = 0;
+    CHECK(call(s, 0x80000a40u) == 0xdeadbeefu);
+
+    /* A held function runs its original instructions, however it is reached.
+     * They return 6 here and the source says 5. */
+    const Word original_held[] = {0x03e00008u, 0x24020006u};
+    code(s, 0x80000a80u, original_held, 2);
+    CHECK(call(s, 0x80000a80u) == 0xbadu && call(s, 0x80000ac0u) == 7);
+
+    if (leftovers(s)) return 1;
     if (s->threads && (threads(s) || paused(s))) return 1;
     put32(s, 0x80000e00u, 1234);
 
