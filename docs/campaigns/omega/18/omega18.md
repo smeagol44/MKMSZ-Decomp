@@ -159,7 +159,7 @@ gap audit, which was run again.
 | Library link | 0 differing words in 61,856 bytes of `.text`, 4,800 of `.data` and 1,616 of `.rodata` |
 | Edits removed one at a time | 35 of 35 are needed |
 | Object order | 141 of 141 from the archive search |
-| Unit tests, here | 605 run in two shards, 599 pass and 6 are skipped |
+| Unit tests | 605 run in two shards. Here 599 pass and 6 are skipped, on GitHub (ab3a552) 598 and 7 |
 | Mapped-byte audit | 0 candidates |
 | Older per-file SDK check | Same results as on main |
 | Trilogy comparison | Both shared differences found |
