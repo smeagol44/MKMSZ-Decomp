@@ -336,7 +336,7 @@ global	8000D0B8	func_8000D0B8	424	Unclassified	open	8002A688	376	order	0.73	unkn
 global	8000D260	func_8000D260	520	Unclassified	constants	8002A830	488	shape	0.92	numbers	numbers	0.00	0.00	yes	0	-
 global	8000D468	func_8000D468	584	Unclassified	open	8002AA18	552	call	0.79	unknown	numbers	0.00	0.00	no	0	-
 global	8000D6B0	func_8000D6B0	556	Unclassified	constants	8002AC74	512	shape	0.94	numbers	numbers	0.00	0.00	yes	0	-
-global	8000D8DC	func_8000D8DC	100	Unclassified	open	8002AE74	92	call	1.00	unknown	unknown	0.00	0.00	no	0	-
+global	8000D8DC	draw_load_wait_text	100	File packages	open	8002AE74	92	call	1.00	unknown	unknown	0.00	0.00	no	0	-
 global	8000D940	func_8000D940	1728	Stage setup	open	8002AED0	1560	shape	1.00	unknown	unknown	0.00	0.00	no	0	-
 global	8000E000	func_8000E000	108	Stage setup	replaced	8002B4E8	172	call	0.34	control	control	0.00	0.00	no	0	-
 global	8000E06C	func_8000E06C	116	Unclassified	replaced	8002B594	244	call	0.32	control	control	0.00	0.00	no	0	-
@@ -1406,8 +1406,8 @@ global	80064A18	func_80064A18	32	Unclassified	same	80083970	32	order	1.00	agree	
 global	80064A38	func_80064A38	32	Unclassified	same	80083990	32	order	1.00	agree	unknown	1.00	1.00	yes	6	-
 global	80064A58	func_80064A58	36	Unclassified	same	800839B0	36	order	1.00	agree	agree	1.00	1.00	yes	4	-
 global	80064A7C	func_80064A7C	32	Unclassified	same	800839D4	32	order	1.00	agree	agree	1.00	1.00	yes	4	-
-global	80064AA4	func_80064AA4	8	Unclassified	replaced	80083B8C	96	call	0.05	control	control	0.00	0.00	no	0	-
-global	80064ABC	func_80064ABC	8	Unclassified	same	80083CD0	212	call	0.02	agree	control	1.00	1.00	yes	0	-
+global	80064AA4	func_80064AA4	8	Resident loops	replaced	80083B8C	96	call	0.05	control	control	0.00	0.00	no	0	-
+global	80064ABC	func_80064ABC	8	Resident loops	same	80083CD0	212	call	0.02	agree	control	1.00	1.00	yes	0	-
 global	80064AC4	func_80064AC4	8	Resident loops	same	80083DA4	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
 global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	call	0.05	control	control	0.00	0.00	no	0	-
 global	80064AF4	func_80064AF4	8	Resident loops	same	80084180	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
@@ -1451,72 +1451,72 @@ global	80067754	encounter_pose_step_reverse	1184	Stage encounters	partial	800877
 global	80067BF4	func_80067BF4	64	Stage encounters	same	80087BD8	64	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80067C34	func_80067C34	156	Stage encounters	replaced	80087C18	96	call	0.58	control	control	0.00	0.00	no	0	little-endian data
 global	80067CD0	func_80067CD0	72	Stage encounters	replaced	80087C78	32	call	0.44	numbers	numbers	0.00	1.00	yes	0	little-endian data
-global	80067D18	func_80067D18	216	Unclassified	partial	80087C98	180	call	0.79	agree	agree	0.48	0.48	yes	0	little-endian data
-global	80067DF0	func_80067DF0	2604	Unclassified	partial	80087D4C	2104	call	0.67	agree	numbers	0.14	0.15	yes	0	little-endian data
-global	8006881C	func_8006881C	920	Unclassified	open	80088584	700	call	0.61	numbers	numbers	0.00	0.00	yes	0	little-endian data
-global	80068BB4	func_80068BB4	352	Unclassified	open	80088840	320	call	0.61	control	control	0.80	1.00	no	0	little-endian data
-global	80068D14	func_80068D14	176	Unclassified	same	80088980	180	shape	0.94	agree	agree	1.00	1.00	yes	0	-
+global	80067D18	earth_boss_stand	216	Stage encounters	partial	80087C98	180	call	0.79	agree	agree	0.48	0.48	yes	0	little-endian data
+global	80067DF0	earth_boss_approach	2604	Stage encounters	partial	80087D4C	2104	call	0.67	agree	numbers	0.14	0.15	yes	0	little-endian data
+global	8006881C	earth_boss_decide	920	Stage encounters	open	80088584	700	call	0.61	numbers	numbers	0.00	0.00	yes	0	little-endian data
+global	80068BB4	earth_boss_guard_above	352	Stage encounters	open	80088840	320	call	0.61	control	control	0.80	1.00	no	0	little-endian data
+global	80068D14	earth_player_fragment_reaction	176	Combat reactions	same	80088980	180	shape	0.94	agree	agree	1.00	1.00	yes	0	-
 global	80068DC4	earth_falling_fragment	928	Combat	same	80088A34	972	shape	0.87	agree	agree	0.91	0.93	yes	0	-
-global	80069164	func_80069164	676	Unclassified	open	80088E00	596	call	0.74	control	control	0.00	0.00	yes	0	little-endian data
-global	80069408	func_80069408	44	Unclassified	same	80089054	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80069434	func_80069434	376	Unclassified	same	80089080	380	call	0.77	agree	agree	1.00	1.00	yes	0	-
-global	800695AC	func_800695AC	388	Unclassified	same	800891FC	392	call	0.78	agree	agree	1.00	1.00	yes	0	-
+global	80069164	earth_boss_ground_slam	676	Stage encounters	open	80088E00	596	call	0.74	control	control	0.00	0.00	yes	0	little-endian data
+global	80069408	earth_boss_held_player_pose	44	Player moves	same	80089054	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80069434	spawn_throw_dust_wide	376	Combat effects	same	80089080	380	call	0.77	agree	agree	1.00	1.00	yes	0	-
+global	800695AC	spawn_knockdown_dust	388	Combat effects	same	800891FC	392	call	0.78	agree	agree	1.00	1.00	yes	0	-
 global	80069730	earth_player_throw_reaction	752	Hit reactions	same	80089384	784	shape	0.93	agree	agree	0.99	1.00	yes	0	-
-global	80069A20	func_80069A20	924	Unclassified	open	80089694	896	call	0.77	control	control	0.00	0.00	yes	0	little-endian data
-global	80069DBC	func_80069DBC	416	Unclassified	open	80089A14	344	call	0.64	control	control	0.00	0.00	no	0	little-endian data
-global	80069F5C	func_80069F5C	332	Unclassified	replaced	80089B6C	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
-global	8006A0A8	func_8006A0A8	332	Unclassified	replaced	80089C70	260	call	0.60	control	control	0.00	0.76	yes	0	little-endian data
-global	8006A1F4	func_8006A1F4	352	Unclassified	replaced	80089D74	276	call	0.57	control	control	0.72	0.72	yes	0	little-endian data
+global	80069A20	earth_boss_grab	924	Stage encounters	open	80089694	896	call	0.77	control	control	0.00	0.00	yes	0	little-endian data
+global	80069DBC	earth_boss_heavy_strike	416	Stage encounters	open	80089A14	344	call	0.64	control	control	0.00	0.00	no	0	little-endian data
+global	80069F5C	earth_boss_low_strike	332	Stage encounters	replaced	80089B6C	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
+global	8006A0A8	earth_boss_quick_strike	332	Stage encounters	replaced	80089C70	260	call	0.60	control	control	0.00	0.76	yes	0	little-endian data
+global	8006A1F4	earth_boss_long_strike	352	Stage encounters	replaced	80089D74	276	call	0.57	control	control	0.72	0.72	yes	0	little-endian data
 global	8006A354	encounter_play_turn	500	Stage encounters	open	80089E88	472	call	0.72	control	control	0.00	0.56	no	0	little-endian data
-global	8006A548	func_8006A548	76	Unclassified	same	8008A060	80	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8006A548	earth_boss_mirror	76	Stage encounters	same	8008A060	80	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8006A594	func_8006A594	516	Stage encounters	same	8008A0B0	528	shape	1.00	agree	agree	0.51	0.51	yes	0	-
-global	8006A798	func_8006A798	560	Unclassified	partial	8008A2C0	560	call	0.76	agree	agree	0.09	0.09	yes	0	-
-global	8006A9C8	func_8006A9C8	692	Unclassified	changed	8008A4F0	616	shape	0.81	control	control	0.00	0.00	no	0	-
+global	8006A798	earth_boss_push_player_out	560	Stage encounters	partial	8008A2C0	560	call	0.76	agree	agree	0.09	0.09	yes	0	-
+global	8006A9C8	earth_boss_start	692	Stage encounters	changed	8008A4F0	616	shape	0.81	control	control	0.00	0.00	no	0	-
 global	8006AC7C	earth_boss_apply_damage	464	Combat	same	8008A758	460	shape	0.98	agree	unknown	0.58	0.58	yes	0	-
-global	8006AE4C	func_8006AE4C	344	Unclassified	same	8008A924	348	shape	0.89	agree	agree	0.98	0.98	yes	0	-
+global	8006AE4C	earth_boss_light_hit	344	Stage encounters	same	8008A924	348	shape	0.89	agree	agree	0.98	0.98	yes	0	-
 global	8006AFA4	earth_boss_lift_reaction	372	Hit reactions	same	8008AA80	360	shape	0.94	agree	unknown	0.96	0.98	yes	0	-
-global	8006B118	func_8006B118	420	Unclassified	same	8008ABE8	408	shape	0.93	agree	unknown	0.56	0.97	yes	0	-
+global	8006B118	earth_boss_heavy_hit_still	420	Stage encounters	same	8008ABE8	408	shape	0.93	agree	unknown	0.56	0.97	yes	0	-
 global	8006B2BC	earth_check_throw_window	416	Combat	open	8008AD80	344	call	0.72	control	control	0.77	0.79	yes	0	little-endian data
-global	8006B45C	func_8006B45C	968	Unclassified	partial	8008AED8	876	call	0.79	agree	agree	0.27	0.27	yes	0	little-endian data
+global	8006B45C	earth_boss_heavy_hit	968	Stage encounters	partial	8008AED8	876	call	0.79	agree	agree	0.27	0.27	yes	0	little-endian data
 global	8006B824	finish_earth_encounter	1196	Stage encounters	open	8008B244	1156	shape	0.82	control	control	0.00	0.00	no	0	little-endian data
-global	8006BCD0	func_8006BCD0	364	Unclassified	partial	8008B6C8	392	shape	0.80	agree	agree	0.93	0.93	no	0	-
+global	8006BCD0	earth_boss_step_dust	364	Stage effects	partial	8008B6C8	392	shape	0.80	agree	agree	0.93	0.93	no	0	-
 global	8006BE3C	-	648	Unclassified	constants	8008B850	688	shape	0.98	numbers	numbers	0.00	0.00	no	0	-
-global	8006C0D0	func_8006C0D0	428	Unclassified	partial	8008C120	448	shape	0.98	agree	agree	0.18	0.18	no	0	-
-global	8006C27C	func_8006C27C	244	Unclassified	same	8008C2E0	248	shape	0.96	agree	agree	0.57	0.57	yes	0	-
+global	8006C0D0	prison_bridge_boss_animate_texture	428	Stage effects	partial	8008C120	448	shape	0.98	agree	agree	0.18	0.18	no	0	-
+global	8006C27C	prison_bridge_boss_apply_damage	244	Stage encounters	same	8008C2E0	248	shape	0.96	agree	agree	0.57	0.57	yes	0	-
 global	8006C370	encounter_process_pose_strike	1508	Stage encounters	open	8008C3D8	1480	shape	0.85	unknown	unknown	0.00	0.00	yes	0	-
 global	8006C954	encounter_test_pose_region	228	Stage encounters	same	8008C9A0	240	shape	0.88	agree	agree	0.89	0.89	yes	0	-
-global	8006CA38	func_8006CA38	372	Unclassified	same	8008CA90	380	shape	0.93	agree	agree	0.91	0.91	yes	0	-
-global	8006CBAC	func_8006CBAC	376	Unclassified	same	8008CC0C	388	call	0.76	agree	agree	0.97	0.97	yes	0	-
-global	8006CD24	func_8006CD24	52	Unclassified	same	8008CD90	48	call	1.00	agree	agree	1.00	1.00	yes	0	-
-global	8006CD58	func_8006CD58	684	Unclassified	same	8008CDC0	600	shape	0.84	agree	control	0.89	0.89	yes	0	little-endian data
+global	8006CA38	prison_bridge_boss_light_hit	372	Stage encounters	same	8008CA90	380	shape	0.93	agree	agree	0.91	0.91	yes	0	-
+global	8006CBAC	prison_bridge_boss_medium_hit	376	Stage encounters	same	8008CC0C	388	call	0.76	agree	agree	0.97	0.97	yes	0	-
+global	8006CD24	prison_bridge_boss_strong_hit	52	Stage encounters	same	8008CD90	48	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8006CD58	prison_bridge_boss_heavy_hit	684	Stage encounters	same	8008CDC0	600	shape	0.84	agree	control	0.89	0.89	yes	0	little-endian data
 global	8006D004	bridge_emit_attack_effects	512	Stage encounters	partial	8008D018	532	shape	0.90	agree	numbers	0.19	0.19	yes	0	-
-global	8006D204	func_8006D204	388	Unclassified	same	8008D22C	408	shape	0.92	agree	agree	1.00	1.00	yes	0	-
+global	8006D204	bridge_boss_place_emitter	388	Combat effects	same	8008D22C	408	shape	0.92	agree	agree	1.00	1.00	yes	0	-
 global	8006D388	run_encounter_effect_sequence	780	Stage encounters	changed	8008D3C4	708	call	0.76	control	control	0.00	0.00	no	0	-
-global	8006D694	func_8006D694	1412	Unclassified	partial	8008D688	1404	shape	0.92	agree	agree	0.18	0.18	no	0	-
-global	8006DC18	func_8006DC18	188	Unclassified	same	8008DC04	188	shape	1.00	agree	agree	0.60	0.60	yes	0	-
-global	8006DCD4	func_8006DCD4	1160	Unclassified	partial	8008DCC0	1168	call	0.77	agree	agree	0.23	0.37	yes	0	-
-global	8006E15C	func_8006E15C	388	Unclassified	replaced	8008E150	348	call	0.60	control	control	0.87	0.96	yes	0	little-endian data
-global	8006E2E0	func_8006E2E0	332	Unclassified	open	8008E2AC	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
-global	8006E42C	func_8006E42C	332	Unclassified	open	8008E3B0	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
-global	8006E578	func_8006E578	348	Unclassified	replaced	8008E4B4	268	call	0.57	control	control	0.74	0.74	yes	0	little-endian data
-global	8006E6D4	func_8006E6D4	344	Unclassified	replaced	8008E5C0	264	call	0.56	control	control	0.74	0.77	yes	0	little-endian data
-global	8006E82C	func_8006E82C	520	Unclassified	open	8008E6C8	448	call	0.62	control	control	0.56	0.56	yes	0	little-endian data
-global	8006EA34	func_8006EA34	344	Unclassified	open	8008E888	280	call	0.62	control	control	0.71	0.73	yes	0	little-endian data
-global	8006EB8C	func_8006EB8C	864	Unclassified	open	8008E9A0	856	shape	0.80	control	control	0.41	0.43	yes	0	little-endian data
-global	8006EEEC	func_8006EEEC	736	Unclassified	open	8008ECF8	716	call	0.77	control	control	0.42	0.42	yes	0	little-endian data
-global	8006F1CC	func_8006F1CC	860	Unclassified	partial	8008EFC4	856	shape	0.81	agree	agree	0.48	0.60	yes	0	-
-global	8006F528	func_8006F528	96	Unclassified	same	8008F31C	104	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8006D694	prison_bridge_boss_defeated	1412	Stage encounters	partial	8008D688	1404	shape	0.92	agree	agree	0.18	0.18	no	0	-
+global	8006DC18	prison_bridge_boss_stand	188	Stage encounters	same	8008DC04	188	shape	1.00	agree	agree	0.60	0.60	yes	0	-
+global	8006DCD4	prison_bridge_boss_approach	1160	Stage encounters	partial	8008DCC0	1168	call	0.77	agree	agree	0.23	0.37	yes	0	-
+global	8006E15C	prison_bridge_boss_guard_above	388	Stage encounters	replaced	8008E150	348	call	0.60	control	control	0.87	0.96	yes	0	little-endian data
+global	8006E2E0	prison_bridge_boss_low_strike	332	Stage encounters	open	8008E2AC	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
+global	8006E42C	prison_bridge_boss_quick_strike	332	Stage encounters	open	8008E3B0	260	call	0.60	control	control	0.83	0.83	yes	0	little-endian data
+global	8006E578	prison_bridge_boss_side_strike	348	Stage encounters	replaced	8008E4B4	268	call	0.57	control	control	0.74	0.74	yes	0	little-endian data
+global	8006E6D4	prison_bridge_boss_long_strike	344	Stage encounters	replaced	8008E5C0	264	call	0.56	control	control	0.74	0.77	yes	0	little-endian data
+global	8006E82C	prison_bridge_boss_grab	520	Stage encounters	open	8008E6C8	448	call	0.62	control	control	0.56	0.56	yes	0	little-endian data
+global	8006EA34	prison_bridge_boss_reach_strike	344	Stage encounters	open	8008E888	280	call	0.62	control	control	0.71	0.73	yes	0	little-endian data
+global	8006EB8C	bridge_boss_kind_20_ranged	864	Stage encounters	open	8008E9A0	856	shape	0.80	control	control	0.41	0.43	yes	0	little-endian data
+global	8006EEEC	bridge_boss_kind_21_ranged	736	Stage encounters	open	8008ECF8	716	call	0.77	control	control	0.42	0.42	yes	0	little-endian data
+global	8006F1CC	prison_bridge_boss_decide	860	Stage encounters	partial	8008EFC4	856	shape	0.81	agree	agree	0.48	0.60	yes	0	-
+global	8006F528	prison_bridge_boss_mirror	96	Stage encounters	same	8008F31C	104	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8006F588	func_8006F588	484	Stage encounters	same	8008F384	504	shape	0.98	agree	agree	0.55	0.55	yes	0	-
-global	8006F76C	func_8006F76C	260	Unclassified	partial	8008F57C	208	call	0.60	agree	agree	0.20	0.20	yes	0	-
+global	8006F76C	prison_bridge_boss_push_player_out	260	Stage encounters	partial	8008F57C	208	call	0.60	agree	agree	0.20	0.20	yes	0	-
 global	8006F870	scene_load_auxiliary_model	380	Scene geometry	changed	8008F64C	328	call	0.66	control	control	0.00	0.00	no	0	-
-global	8006F9EC	func_8006F9EC	1500	Unclassified	open	8008F794	1340	shape	0.83	control	control	0.00	0.00	no	0	little-endian data
+global	8006F9EC	prison_boss_start	1500	Stage encounters	open	8008F794	1340	shape	0.83	control	control	0.00	0.00	no	0	little-endian data
 global	8006FFC8	bridge_swap_encounter_parts	528	Stage encounters	open	8008FCD0	480	shape	0.85	stopped	stopped	0.00	0.00	no	0	-
-global	800701D8	func_800701D8	688	Unclassified	changed	8008FEB0	624	shape	0.83	control	control	0.00	0.00	no	0	-
-global	80070488	func_80070488	636	Unclassified	open	80090120	516	order	0.73	unknown	unknown	0.00	0.00	no	0	little-endian data
+global	800701D8	bridge_boss_start_of_kind	688	Stage encounters	changed	8008FEB0	624	shape	0.83	control	control	0.00	0.00	no	0	-
+global	80070488	prison_show_capturing_boss	636	Stage encounters	open	80090120	516	order	0.73	unknown	unknown	0.00	0.00	no	0	little-endian data
 global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	call	0.11	stopped	stopped	0.00	0.00	no	0	-
 global	8007077C	func_8007077C	8	Resident loops	replaced	800945E4	328	call	0.02	stopped	stopped	0.00	0.00	no	0	-
 global	80070784	func_80070784	8	Frame scheduling	same	8009B44C	792	call	0.01	agree	agree	1.00	1.00	yes	0	-
-global	8007078C	func_8007078C	24	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
+global	8007078C	func_8007078C	24	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707B4	func_800707B4	16	Transform math	same	80033E98	104	call	0.06	agree	agree	1.00	1.00	yes	0	-
 global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707CC	func_800707CC	8	Resident loops	same	800998C0	268	call	0.02	agree	control	1.00	1.00	yes	0	-
@@ -1622,7 +1622,7 @@ global	80079C88	func_80079C88	636	Unclassified	changed	80050990	616	shape	0.94	c
 global	80079F04	func_80079F04	56	Save menus	same	80050BF8	56	call	0.67	agree	agree	0.64	0.93	yes	0	-
 global	80079F3C	func_80079F3C	1268	Unclassified	partial	80050FE4	1260	shape	0.89	agree	agree	0.28	0.28	no	0	-
 global	8007A430	func_8007A430	1556	Unclassified	changed	800514D0	1748	call	0.67	control	numbers	0.63	0.63	no	0	-
-global	8007AA44	func_8007AA44	648	Unclassified	changed	80051BA4	488	call	0.72	control	control	0.00	0.00	no	0	-
+global	8007AA44	func_8007AA44	648	Save menus	changed	80051BA4	488	call	0.72	control	control	0.00	0.00	no	0	-
 global	8007ACCC	inventory_remove_all	52	Inventory	same	80051D8C	60	call	0.91	agree	agree	1.00	1.00	yes	0	-
 global	8007AD00	stock_inventory_sanitizer	76	Inventory	same	80051DC8	80	call	0.88	agree	agree	0.84	0.84	yes	0	-
 global	8007AD4C	stock_default_inventory_loader	56	Inventory	same	80051E18	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -2182,7 +2182,7 @@ global	80098230	-	64	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_bridge	802ECE30	bridge_start_delayed_track	72	Stage mechanisms	constants	80131078	72	call	0.94	numbers	numbers	0.00	0.00	yes	0	-
 overlay_bridge	802ECE78	bridge_setup_stage_processes	1720	Stage setup	changed	801310C0	1744	shape	0.88	control	control	0.00	0.00	no	0	-
 overlay_bridge	802ED530	bridge_reset_pickups	36	Stage pickups	unpaired	-	-	-	-	-	-	-	-	-	-	-
-overlay_bridge	802ED554	bridge_802ED554	152	Unclassified, stage overlay	constants	80131790	152	shape	0.88	numbers	numbers	0.00	0.00	yes	0	-
+overlay_bridge	802ED554	bridge_start_enemies	152	Stage setup	constants	80131790	152	shape	0.88	numbers	numbers	0.00	0.00	yes	0	-
 overlay_bridge	802ED5EC	bridge_scan_scene_triggers	660	Stage triggers	partial	80131828	644	shape	0.85	agree	agree	0.75	0.79	no	0	-
 overlay_bridge	802ED880	bridge_trigger_stub	8	Stage triggers	same	80131AD8	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_bridge	802ED888	bridge_dispatch_trigger_event	1348	Stage triggers	open	80131AE0	1180	call	0.74	unknown	unknown	0.00	0.04	yes	0	-
@@ -2192,43 +2192,43 @@ overlay_bridge	802EE638	bridge_scan_frame_hazards	1192	Stage triggers	partial	80
 overlay_bridge	802EEAE0	bridge_animate_region_groups	1688	Stage mechanisms	partial	80132D5C	1820	shape	0.94	agree	agree	0.92	0.97	no	0	-
 overlay_bridge	802EF178	bridge_icon_award	52	Stage pickups	same	801334AC	52	order	1.00	agree	agree	0.54	0.54	yes	0	-
 overlay_bridge	802EF1AC	func_802EF1AC	1636	Stage mechanisms	changed	801334E0	1640	shape	0.85	control	agree	0.51	0.74	no	0	-
-overlay_bridge	802EF810	func_802EF810	1212	Unclassified, stage overlay	same	80133B7C	1392	shape	1.00	agree	unknown	1.00	1.00	yes	0	-
+overlay_bridge	802EF810	bridge_flicker_objects	1212	Stage effects	same	80133B7C	1392	shape	1.00	agree	unknown	1.00	1.00	yes	0	-
 overlay_bridge	802EFCCC	bridge_run_lift_cycle	1020	Stage mechanisms	partial	801340EC	1032	shape	0.94	agree	agree	0.09	0.09	no	0	-
-overlay_bridge	802F00C8	func_802F00C8	172	Unclassified, stage overlay	changed	80134518	188	shape	0.97	control	control	0.58	0.58	yes	0	-
-overlay_bridge	802F0174	bridge_802F0174	200	Unclassified, stage overlay	partial	801345D4	212	shape	1.00	agree	agree	0.48	0.48	yes	0	-
-overlay_bridge	802F023C	func_802F023C	188	Unclassified, stage overlay	same	801346A8	196	shape	1.00	agree	agree	0.60	0.68	yes	0	-
-overlay_bridge	802F02F8	func_802F02F8	580	Unclassified, stage overlay	partial	8013476C	592	shape	0.81	agree	agree	0.50	0.59	yes	0	-
-overlay_bridge	802F053C	func_802F053C	96	Unclassified, stage overlay	same	801349BC	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_bridge	802F00C8	bridge_lower_floor_with_object	172	Stage mechanisms	changed	80134518	188	shape	0.97	control	control	0.58	0.58	yes	0	-
+overlay_bridge	802F0174	bridge_boss_apply_damage	200	Stage encounters	partial	801345D4	212	shape	1.00	agree	agree	0.48	0.48	yes	0	-
+overlay_bridge	802F023C	bridge_boss_stand	188	Stage encounters	same	801346A8	196	shape	1.00	agree	agree	0.60	0.68	yes	0	-
+overlay_bridge	802F02F8	bridge_boss_approach	580	Stage encounters	partial	8013476C	592	shape	0.81	agree	agree	0.50	0.59	yes	0	-
+overlay_bridge	802F053C	bridge_boss_mirror	96	Stage encounters	same	801349BC	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_bridge	802F059C	func_802F059C	512	Stage encounters	same	80134A28	808	call	0.62	agree	control	0.54	0.54	yes	1	-
-overlay_bridge	802F079C	func_802F079C	240	Unclassified, stage overlay	same	80134D50	200	call	0.66	agree	agree	0.87	1.00	yes	0	-
-overlay_bridge	802F088C	func_802F088C	576	Unclassified, stage overlay	constants	80134E18	600	shape	0.87	numbers	numbers	0.00	0.00	yes	0	-
-overlay_bridge	802F0ACC	bridge_802F0ACC	572	Unclassified, stage overlay	constants	80135070	580	shape	0.89	numbers	numbers	0.00	0.00	yes	0	-
-overlay_bridge	802F0D08	func_802F0D08	240	Unclassified, stage overlay	changed	801352B4	216	shape	0.87	control	control	0.00	0.00	no	0	-
-overlay_bridge	802F0DF8	func_802F0DF8	140	Unclassified, stage overlay	same	8013538C	152	order	0.96	agree	agree	1.00	1.00	yes	0	-
-overlay_bridge	802F0E84	func_802F0E84	1004	Unclassified, stage overlay	open	80135424	1000	shape	0.81	control	control	0.48	0.48	yes	0	little-endian data
-overlay_bridge	802F1270	func_802F1270	332	Unclassified, stage overlay	replaced	8013580C	248	gap	0.51	control	control	0.76	0.78	yes	0	little-endian data
-overlay_bridge	802F13BC	func_802F13BC	380	Unclassified, stage overlay	open	80135904	300	gap	0.61	control	control	0.00	0.79	no	0	little-endian data
-overlay_bridge	802F1538	func_802F1538	300	Unclassified, stage overlay	replaced	80135A30	764	call	0.38	control	control	0.00	0.00	no	0	-
+overlay_bridge	802F079C	bridge_boss_push_player_out	240	Stage encounters	same	80134D50	200	call	0.66	agree	agree	0.87	1.00	yes	0	-
+overlay_bridge	802F088C	bridge_boss_start	576	Stage encounters	constants	80134E18	600	shape	0.87	numbers	numbers	0.00	0.00	yes	0	-
+overlay_bridge	802F0ACC	bridge_boss_defeated	572	Stage encounters	constants	80135070	580	shape	0.89	numbers	numbers	0.00	0.00	yes	0	-
+overlay_bridge	802F0D08	bridge_spawn_hit_fragment	240	Combat effects	changed	801352B4	216	shape	0.87	control	control	0.00	0.00	no	0	-
+overlay_bridge	802F0DF8	bridge_start_front_effect	140	Combat effects	same	8013538C	152	order	0.96	agree	agree	1.00	1.00	yes	0	-
+overlay_bridge	802F0E84	bridge_boss_beam	1004	Stage encounters	open	80135424	1000	shape	0.81	control	control	0.48	0.48	yes	0	little-endian data
+overlay_bridge	802F1270	bridge_boss_uppercut	332	Stage encounters	replaced	8013580C	248	gap	0.51	control	control	0.76	0.78	yes	0	little-endian data
+overlay_bridge	802F13BC	bridge_boss_shove	380	Stage encounters	open	80135904	300	gap	0.61	control	control	0.00	0.79	no	0	little-endian data
+overlay_bridge	802F1538	bridge_boss_choose_attack	300	Stage encounters	replaced	80135A30	764	call	0.38	control	control	0.00	0.00	no	0	-
 overlay_bridge	802F1664	bridge_test_pose_region	260	Stage encounters	same	80135D2C	272	shape	0.93	agree	agree	0.88	0.88	yes	0	-
-overlay_bridge	802F1768	func_802F1768	376	Unclassified, stage overlay	same	80135E3C	664	call	0.56	agree	agree	0.96	0.96	yes	1	-
-overlay_bridge	802F18E0	func_802F18E0	544	Unclassified, stage overlay	replaced	801360D4	796	call	0.52	control	control	0.00	0.00	no	0	little-endian data
+overlay_bridge	802F1768	bridge_boss_light_hit	376	Stage encounters	same	80135E3C	664	call	0.56	agree	agree	0.96	0.96	yes	1	-
+overlay_bridge	802F18E0	bridge_boss_heavy_hit	544	Stage encounters	replaced	801360D4	796	call	0.52	control	control	0.00	0.00	no	0	little-endian data
 overlay_bridge	802F1B00	bridge_process_pose_strike	624	Stage encounters	open	801363F0	608	shape	0.92	unknown	unknown	0.00	0.00	yes	0	-
-overlay_bridge	802F1D70	func_802F1D70	144	Unclassified, stage overlay	open	80136650	136	call	0.89	unknown	unknown	0.00	0.00	yes	0	-
+overlay_bridge	802F1D70	bridge_place_lowered_floor	144	Stage mechanisms	open	80136650	136	call	0.89	unknown	unknown	0.00	0.00	yes	0	-
 overlay_earth	802ECE30	earth_init_particle_velocity	108	Particle effects	same	80130FF8	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802ECE9C	earth_init_directed_particle	200	Particle effects	same	80131064	220	shape	0.80	agree	agree	0.88	0.94	yes	0	-
 overlay_earth	802ECF64	earth_step_particle_bounce	128	Particle effects	same	80131140	136	shape	1.00	agree	agree	0.69	1.00	yes	0	-
-overlay_earth	802ECFE4	func_802ECFE4	120	Unclassified, stage overlay	same	801311C8	136	call	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_earth	802ECFE4	func_802ECFE4	120	Stage encounters	same	801311C8	136	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802ED05C	func_802ED05C	776	Stage effects	same	80131250	776	shape	0.82	agree	agree	0.96	1.00	yes	0	-
 overlay_earth	802ED364	func_802ED364	1088	Stage effects	same	80131558	1196	shape	0.96	agree	agree	0.62	0.63	yes	0	-
 overlay_earth	802ED7A4	earth_check_flying_monk_contact	880	Stage encounters	partial	80131A04	968	shape	0.91	agree	agree	0.41	0.43	yes	0	-
-overlay_earth	802EDB14	func_802EDB14	156	Unclassified, stage overlay	same	80131DCC	164	shape	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_earth	802EDBB0	func_802EDBB0	132	Unclassified, stage overlay	same	80131E70	128	call	0.93	agree	agree	0.70	1.00	yes	0	-
-overlay_earth	802EDC34	func_802EDC34	132	Unclassified, stage overlay	same	80131EF0	136	call	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_earth	802EDB14	earth_fade_actor_to_full	156	Actor rendering	same	80131DCC	164	shape	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_earth	802EDBB0	earth_track_monk_sound	132	Stage encounters	same	80131E70	128	call	0.93	agree	agree	0.70	1.00	yes	0	-
+overlay_earth	802EDC34	earth_draw_monk_effect	132	Stage effects	same	80131EF0	136	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802EDCB8	earth_finish_flying_monk	664	Stage mechanisms	same	80131F78	716	shape	0.95	agree	agree	0.92	0.92	yes	0	-
 overlay_earth	802EDF50	earth_run_flying_monk	3420	Stage encounters	partial	80132244	3264	call	0.76	agree	agree	0.73	0.79	no	0	-
-overlay_earth	802EECAC	func_802EECAC	76	Unclassified, stage overlay	partial	80132F38	60	call	0.77	agree	agree	0.79	0.79	no	0	-
+overlay_earth	802EECAC	earth_player_hold_idle	76	Player moves	partial	80132F38	60	call	0.77	agree	agree	0.79	0.79	no	0	-
 overlay_earth	802EECF8	earth_run_encounter_gate	948	Stage encounters	partial	80132F84	944	shape	0.88	agree	agree	0.18	0.18	no	0	-
-overlay_earth	802EF0AC	func_802EF0AC	476	Unclassified, stage overlay	partial	80133334	460	shape	0.82	agree	agree	0.34	0.34	no	0	-
+overlay_earth	802EF0AC	earth_reopen_boss_gate	476	Stage encounters	partial	80133334	460	shape	0.82	agree	agree	0.34	0.34	no	0	-
 overlay_earth	802EF288	earth_player_near_lift_y	60	Stage mechanisms	same	80133500	52	order	0.67	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802EF2C4	earth_wait_to_enable_trigger_9	128	Stage triggers	partial	80133534	136	call	1.00	agree	agree	0.59	0.59	no	0	-
 overlay_earth	802EF344	earth_oscillate_slot6_velocity	172	Stage mechanisms	partial	801335BC	156	call	0.74	agree	agree	0.88	0.88	no	0	-
@@ -2245,19 +2245,19 @@ overlay_earth	802F071C	earth_cycle_wall_spikes	1120	Stage mechanisms	constants	8
 overlay_earth	802F0B7C	earth_run_first_lift	2028	Stage mechanisms	partial	80134F2C	2168	shape	0.92	agree	agree	0.29	0.57	no	0	-
 overlay_earth	802F1368	earth_run_later_lift_sequence	2188	Stage mechanisms	partial	801357A4	2224	shape	0.91	agree	agree	0.65	0.84	no	0	-
 overlay_earth	802F1BF4	earth_player_crush_debris	740	Stage mechanisms	same	80136054	720	call	0.77	agree	agree	0.98	0.98	yes	1	-
-overlay_earth	802F1ED8	overlay_earth_func_802F1ED8	40	Unclassified, stage overlay	partial	80136324	24	call	0.62	agree	agree	0.60	0.60	no	0	-
-overlay_earth	802F1F00	func_802F1F00	220	Unclassified, stage overlay	partial	8013634C	224	shape	0.93	agree	agree	0.62	0.62	no	0	-
-overlay_earth	802F1FDC	func_802F1FDC	92	Unclassified, stage overlay	same	8013643C	92	call	1.00	agree	agree	0.83	0.83	yes	0	-
-overlay_earth	802F2038	func_802F2038	3932	Unclassified, stage overlay	partial	80136498	3848	call	0.79	agree	agree	0.27	0.28	no	0	-
+overlay_earth	802F1ED8	overlay_earth_func_802F1ED8	40	Player moves	partial	80136324	24	call	0.62	agree	agree	0.60	0.60	no	0	-
+overlay_earth	802F1F00	earth_player_pose_on_pillar	220	Player moves	partial	8013634C	224	shape	0.93	agree	agree	0.62	0.62	no	0	-
+overlay_earth	802F1FDC	earth_player_land_on_pillar	92	Player moves	same	8013643C	92	call	1.00	agree	agree	0.83	0.83	yes	0	-
+overlay_earth	802F2038	earth_run_pillar	3932	Stage mechanisms	partial	80136498	3848	call	0.79	agree	agree	0.27	0.28	no	0	-
 overlay_earth	802F2F94	earth_player_platform_launch	1836	Stage mechanisms	changed	801373D4	1824	shape	0.88	control	control	0.40	0.48	yes	0	-
 overlay_earth	802F36C0	earth_open_first_award_gate	1108	Stage mechanisms	same	80137AF4	1156	shape	0.96	agree	agree	0.56	0.73	yes	0	-
-overlay_earth	802F3B14	func_802F3B14	352	Unclassified, stage overlay	partial	80137F78	372	shape	0.89	agree	agree	0.48	0.50	yes	0	-
+overlay_earth	802F3B14	earth_player_guide_floor_51	352	Player moves	partial	80137F78	372	shape	0.89	agree	agree	0.48	0.50	yes	0	-
 overlay_earth	802F3C74	earth_reposition_from_floor_pair	760	Stage mechanisms	partial	801380EC	748	shape	0.89	agree	agree	0.26	0.26	no	0	-
 overlay_earth	802F3F6C	earth_try_first_free_controller_class	164	Stage encounters	same	801383D8	164	shape	0.97	agree	agree	1.00	1.00	yes	0	-
 overlay_earth	802F4010	earth_reposition_and_restart_platforms	656	Stage mechanisms	partial	8013847C	636	shape	0.88	agree	agree	0.30	0.30	no	0	-
-overlay_earth	802F42A0	func_802F42A0	472	Unclassified, stage overlay	partial	801386F8	448	shape	0.83	agree	agree	0.42	0.48	no	0	-
+overlay_earth	802F42A0	earth_reposition_from_floor_24	472	Stage falls	partial	801386F8	448	shape	0.83	agree	agree	0.42	0.48	no	0	-
 overlay_earth	802F4478	earth_player_floor_drop	1372	Stage mechanisms	partial	801388B8	1320	shape	0.80	agree	agree	0.19	0.21	no	0	-
-overlay_earth	802F49D4	func_802F49D4	208	Unclassified, stage overlay	same	80138DE0	212	call	0.79	agree	agree	0.94	1.00	yes	0	-
+overlay_earth	802F49D4	earth_find_near_collapsing_floor	208	Stage falls	same	80138DE0	212	call	0.79	agree	agree	0.94	1.00	yes	0	-
 overlay_earth	802F4AA4	earth_cycle_floor_transition_frames	1752	Stage mechanisms	partial	80138EB4	1732	shape	0.85	agree	agree	0.51	0.60	no	0	-
 overlay_earth	802F517C	earth_check_fall_trigger	308	Stage falls	partial	801395A8	336	shape	0.96	agree	agree	0.30	0.30	yes	0	-
 overlay_earth	802F52B0	earth_key_award	172	Stage pickups	partial	801396F8	176	shape	0.94	agree	agree	0.23	0.23	yes	0	-
@@ -2285,13 +2285,13 @@ overlay_fire	802F0EBC	fire_icon_award	120	Stage pickups	partial	80135730	124	ord
 overlay_fire	802F0F34	fire_reset_pickups	36	Stage pickups	open	801357AC	36	call	1.00	unknown	unknown	0.00	0.00	yes	0	-
 overlay_fire	802F0F58	fire_hold_camera_window	368	Stage camera	same	801357D0	384	shape	0.93	agree	agree	1.00	1.00	yes	0	-
 overlay_fortress	802ECE30	fortress_init_rising_particle	116	Particle effects	same	80130FF8	120	order	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_fortress	802ECEA4	func_802ECEA4	216	Unclassified, stage overlay	same	80131070	220	shape	1.00	agree	agree	0.93	0.93	yes	0	-
+overlay_fortress	802ECEA4	fortress_wait_for_guards	216	Stage encounters	same	80131070	220	shape	1.00	agree	agree	0.93	0.93	yes	0	-
 overlay_fortress	802ECF7C	-	1056	Unclassified, stage overlay	partial	8013114C	1132	shape	0.92	agree	agree	0.19	0.19	no	0	-
-overlay_fortress	802ED39C	func_802ED39C	220	Unclassified, stage overlay	partial	801315B8	232	shape	0.91	agree	agree	0.31	0.31	yes	0	-
+overlay_fortress	802ED39C	fortress_push_player_from_boss	220	Stage encounters	partial	801315B8	232	shape	0.91	agree	agree	0.31	0.31	yes	0	-
 overlay_fortress	802ED478	fortress_test_boss_hit	216	Stage encounters	same	801316A0	220	shape	0.87	agree	agree	0.98	0.98	yes	0	-
-overlay_fortress	802ED550	func_802ED550	428	Unclassified, stage overlay	partial	8013177C	448	shape	0.93	agree	agree	0.17	0.17	no	0	-
+overlay_fortress	802ED550	fortress_back_player_to_limit	428	Stage encounters	partial	8013177C	448	shape	0.93	agree	agree	0.17	0.17	no	0	-
 overlay_fortress	802ED6FC	fortress_run_amulet_boss	4716	Stage encounters	replaced	8013193C	5196	gap	0.59	numbers	numbers	0.00	0.00	no	0	little-endian data
-overlay_fortress	802EE968	func_802EE968	40	Unclassified, stage overlay	partial	80132DBC	24	call	0.62	agree	agree	0.60	0.60	no	0	-
+overlay_fortress	802EE968	fortress_player_hold	40	Player moves	partial	80132DBC	24	call	0.62	agree	agree	0.60	0.60	no	0	-
 overlay_fortress	802EE990	fortress_run_mirrored_effects	1088	Stage encounters	partial	80132DE4	1168	shape	0.91	agree	agree	0.51	0.51	no	0	-
 overlay_fortress	802EEDD0	fortress_setup_late_processes	260	Stage setup	changed	80133274	268	shape	1.00	control	control	0.00	0.00	yes	0	-
 overlay_fortress	802EEED4	fortress_reset_pickups	124	Stage pickups	open	80133380	124	order	1.00	unknown	unknown	0.00	0.00	yes	0	-
@@ -2303,32 +2303,32 @@ overlay_fortress	802EFD98	func_802EFD98	16	Stage encounters	unpaired	-	-	-	-	-	-
 overlay_fortress	802EFDA8	fortress_run_three_encounters	3024	Stage encounters	partial	801342FC	3096	shape	0.91	agree	agree	0.07	0.07	no	0	-
 overlay_fortress	802F0978	fortress_scan_scene_triggers	684	Stage triggers	partial	80134F14	672	shape	0.88	agree	agree	0.72	0.78	no	0	-
 overlay_fortress	802F0C24	fortress_check_fall_trigger	284	Stage falls	partial	801351D4	312	shape	0.96	agree	agree	0.32	0.32	yes	0	-
-overlay_fortress	802F0D40	func_802F0D40	152	Unclassified, stage overlay	same	8013530C	168	shape	0.94	agree	agree	1.00	1.00	yes	0	-
+overlay_fortress	802F0D40	fortress_stand_reaction	152	Combat reactions	same	8013530C	168	shape	0.94	agree	agree	1.00	1.00	yes	0	-
 overlay_fortress	802F0DD8	-	852	Unclassified, stage overlay	partial	801353B4	888	shape	0.92	agree	agree	0.65	0.69	no	0	-
-overlay_fortress	802F112C	fortress_802F112C	200	Unclassified, stage overlay	partial	8013572C	208	shape	1.00	agree	agree	0.40	0.40	no	0	-
-overlay_fortress	802F11F4	func_802F11F4	308	Unclassified, stage overlay	open	801357FC	296	call	0.69	unstable	unstable	0.00	0.00	no	0	-
+overlay_fortress	802F112C	fortress_lock_idle_player	200	Player moves	partial	8013572C	208	shape	1.00	agree	agree	0.40	0.40	no	0	-
+overlay_fortress	802F11F4	fortress_watch_kind_1b_health	308	Stage encounters	open	801357FC	296	call	0.69	unstable	unstable	0.00	0.00	no	0	-
 overlay_prison	802ECE30	prison_run_passage_sequence	1688	Stage mechanisms	partial	80130FF8	1708	shape	0.87	agree	agree	0.10	0.10	no	0	-
-overlay_prison	802ED4C8	func_802ED4C8	112	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_prison	802ED4C8	prison_track_player_position	112	Player moves	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_prison	802ED538	prison_reset_pickups	68	Stage pickups	open	801316A4	68	order	1.00	unknown	unknown	0.00	0.00	yes	0	-
 overlay_prison	802ED57C	prison_toggle_window_triggers	76	Stage camera	same	801316E8	76	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_prison	802ED5C8	prison_wait_for_late_scene	144	Stage camera	partial	80131734	216	call	0.65	agree	agree	0.56	0.67	no	0	-
-overlay_prison	802ED658	func_802ED658	352	Unclassified, stage overlay	same	8013180C	368	shape	0.94	agree	agree	0.89	0.89	yes	0	-
-overlay_prison	802ED7B8	func_802ED7B8	472	Unclassified, stage overlay	partial	8013197C	532	shape	0.98	agree	agree	0.23	0.23	no	0	-
+overlay_prison	802ED658	prison_player_jump_in	352	Player moves	same	8013180C	368	shape	0.94	agree	agree	0.89	0.89	yes	0	-
+overlay_prison	802ED7B8	prison_run_opening_effect	472	Stage effects	partial	8013197C	532	shape	0.98	agree	agree	0.23	0.23	no	0	-
 overlay_prison	802ED990	prison_play_intro	540	Stage mechanisms	same	80131B90	560	shape	0.98	agree	agree	1.00	1.00	yes	0	-
 overlay_prison	802EDBAC	prison_setup_stage_processes	1180	Stage setup	open	80131DC0	1212	shape	0.92	unknown	unknown	0.00	0.00	yes	0	-
-overlay_prison	802EE048	func_802EE048	532	Unclassified, stage overlay	partial	8013227C	492	shape	0.80	agree	agree	0.77	0.77	no	0	-
-overlay_prison	802EE25C	func_802EE25C	72	Unclassified, stage overlay	partial	8013248C	64	order	0.75	agree	agree	0.78	0.78	no	0	-
-overlay_prison	802EE2A4	func_802EE2A4	124	Unclassified, stage overlay	partial	801324DC	116	order	0.88	agree	agree	0.87	0.87	no	0	-
+overlay_prison	802EE048	prison_animate_following_objects	532	Stage mechanisms	partial	8013227C	492	shape	0.80	agree	agree	0.77	0.77	no	0	-
+overlay_prison	802EE25C	prison_loop_actor_animation	72	Animation	partial	8013248C	64	order	0.75	agree	agree	0.78	0.78	no	0	-
+overlay_prison	802EE2A4	prison_copy_actor_block	124	Animation	partial	801324DC	116	order	0.88	agree	agree	0.87	0.87	no	0	-
 overlay_prison	802EE320	prison_run_lift	2616	Stage mechanisms	constants	80132560	2684	shape	0.89	numbers	control	0.09	0.09	no	0	-
-overlay_prison	802EED58	func_802EED58	428	Unclassified, stage overlay	partial	80133010	412	call	0.78	agree	unknown	0.93	0.93	no	0	-
-overlay_prison	802EEF04	func_802EEF04	2580	Unclassified, stage overlay	changed	801331C4	2508	shape	0.83	control	control	0.10	0.31	no	0	-
-overlay_prison	802EF918	func_802EF918	360	Unclassified, stage overlay	partial	80133BC4	348	shape	0.85	agree	agree	0.79	0.79	no	0	-
+overlay_prison	802EED58	prison_schedule_crushers	428	Stage hazards	partial	80133010	412	call	0.78	agree	unknown	0.93	0.93	no	0	-
+overlay_prison	802EEF04	prison_run_crusher	2580	Stage hazards	changed	801331C4	2508	shape	0.83	control	control	0.10	0.31	no	0	-
+overlay_prison	802EF918	prison_player_leave_stage	360	Player moves	partial	80133BC4	348	shape	0.85	agree	agree	0.79	0.79	no	0	-
 overlay_prison	802EFA80	prison_urn_burst	724	Stage mechanisms	partial	80133D34	712	shape	0.87	agree	agree	0.25	0.25	no	0	-
 overlay_prison	802EFD54	prison_run_urn_sequence	1388	Stage mechanisms	partial	80133FFC	1372	shape	0.88	agree	agree	0.30	0.63	no	0	-
 overlay_prison	802F02C0	func_802F02C0	228	Stage camera	partial	80134558	236	shape	1.00	agree	agree	0.33	0.44	yes	0	-
-overlay_prison	802F03A4	func_802F03A4	944	Unclassified, stage overlay	open	80134644	1060	shape	1.00	unknown	unknown	0.97	0.97	no	0	-
+overlay_prison	802F03A4	prison_flicker_panel	944	Stage effects	open	80134644	1060	shape	1.00	unknown	unknown	0.97	0.97	no	0	-
 overlay_prison	802F0754	-	1484	Unclassified, stage overlay	partial	80134A68	1568	shape	0.90	agree	agree	0.49	0.49	no	0	-
-overlay_prison	802F0D54	func_802F0D54	48	Unclassified, stage overlay	partial	801350BC	32	order	0.67	agree	agree	0.67	0.67	no	0	-
+overlay_prison	802F0D54	prison_player_hold_capture	48	Player moves	partial	801350BC	32	order	0.67	agree	agree	0.67	0.67	no	0	-
 overlay_prison	802F0D84	prison_stage_capture	920	Stage mechanisms	partial	801350EC	904	order	0.79	agree	unknown	0.13	0.13	no	0	-
 overlay_prison	802F111C	prison_update_gate_panels	2340	Stage mechanisms	open	80135490	2284	order	0.79	unstable	agree	0.00	0.16	no	0	-
 overlay_prison	802F1A40	prison_player_in_trigger	144	Stage camera	same	80135DB0	152	shape	0.94	agree	agree	0.92	0.92	yes	0	-
@@ -2372,71 +2372,71 @@ overlay_water	802ED7A8	water_scan_scene_triggers	1116	Stage triggers	partial	801
 overlay_water	802EDC04	water_trigger_stub	8	Stage triggers	same	80131F7C	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_water	802EDC0C	water_dispatch_trigger_event	2584	Stage triggers	open	80131F84	2804	shape	0.98	unknown	agree	0.04	0.15	yes	0	-
 overlay_water	802EE624	water_apply_window_trigger	764	Stage triggers	partial	80132A78	780	shape	1.00	agree	agree	0.18	0.41	yes	0	-
-overlay_water	802EE920	func_802EE920	532	Unclassified, stage overlay	partial	80132D84	500	shape	0.90	agree	agree	0.90	0.90	no	0	-
+overlay_water	802EE920	water_run_floating_platform	532	Stage mechanisms	partial	80132D84	500	shape	0.90	agree	agree	0.90	0.90	no	0	-
 overlay_water	802EEB34	water_update_level_and_platforms	3152	Stage mechanisms	partial	80132FA4	3288	call	0.70	agree	agree	0.24	0.28	no	0	-
 overlay_water	802EF784	water_draw_spiral	1524	Stage mechanisms	partial	80133CB0	1580	shape	0.93	agree	agree	0.61	0.62	no	0	-
 overlay_water	802EFD78	-	3340	Unclassified, stage overlay	replaced	801342DC	3744	call	0.59	unknown	unknown	0.00	0.00	no	0	-
-overlay_water	802F0A84	func_802F0A84	1936	Unclassified, stage overlay	partial	8013517C	2088	shape	0.89	agree	agree	0.15	0.20	no	0	-
-overlay_water	802F1214	func_802F1214	256	Unclassified, stage overlay	partial	801359C8	244	shape	0.87	agree	agree	0.31	0.31	no	0	-
+overlay_water	802F0A84	water_run_door_groups	1936	Stage mechanisms	partial	8013517C	2088	shape	0.89	agree	agree	0.15	0.20	no	0	-
+overlay_water	802F1214	water_update_state_objects	256	Stage effects	partial	801359C8	244	shape	0.87	agree	agree	0.31	0.31	no	0	-
 overlay_water	802F1314	water_patrol_contact_hazard	1820	Stage mechanisms	partial	80135ADC	1916	shape	0.84	agree	agree	0.96	0.97	no	0	-
 overlay_water	802F1A30	water_watch_actor_splashes	1192	Stage mechanisms	partial	8013628C	1168	shape	0.84	agree	agree	0.12	0.61	no	0	-
 overlay_water	802F1ED8	water_cycle_actor_palettes	388	Stage mechanisms	changed	80136750	392	shape	0.90	control	control	0.00	0.00	no	0	-
 overlay_water	802F205C	water_run_player_orbit	748	Stage mechanisms	partial	801368D8	712	call	0.77	agree	agree	0.16	0.32	no	0	-
-overlay_water	802F2348	func_802F2348	188	Unclassified, stage overlay	partial	80136BC8	176	shape	0.92	agree	agree	0.85	0.91	no	0	-
+overlay_water	802F2348	water_player_drown	188	Player moves	partial	80136BC8	176	shape	0.92	agree	agree	0.85	0.91	no	0	-
 overlay_water	802F2404	water_reset_pickups	36	Stage pickups	same	80136C88	36	call	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_water	802F2428	water_802F2428	8	Unclassified, stage overlay	same	80136CAC	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_water	802F2430	func_802F2430	24	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_water	802F2428	water_802F2428	8	Stage setup	same	80136CAC	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_water	802F2430	water_store_awards	24	Stage triggers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_water	802F2448	water_icon_award	160	Stage pickups	partial	80136CCC	168	shape	0.94	agree	agree	0.25	0.25	yes	0	-
 overlay_water	802F24E8	water_alternate_music_tracks	516	Stage mechanisms	constants	80136D74	432	call	0.78	numbers	numbers	0.00	0.00	no	0	-
 overlay_water	802F26EC	water_update_type_two_contact	300	Stage triggers	partial	80136F44	272	call	0.78	agree	agree	0.53	0.85	no	0	-
-overlay_water	802F2818	func_802F2818	268	Unclassified, stage overlay	same	80137070	252	call	0.77	agree	agree	0.81	0.85	yes	0	-
+overlay_water	802F2818	water_distance_volume	268	Audio	same	80137070	252	call	0.77	agree	agree	0.81	0.85	yes	0	-
 overlay_wind	802ECE30	wind_setup_stage_processes	1976	Stage setup	constants	80131190	2056	shape	0.90	numbers	numbers	0.00	0.00	yes	0	-
-overlay_wind	802ED5E8	func_802ED5E8	440	Unclassified, stage overlay	same	80131998	448	shape	0.93	agree	agree	1.00	1.00	yes	0	-
-overlay_wind	802ED7A0	func_802ED7A0	760	Unclassified, stage overlay	constants	80131B58	760	shape	0.89	numbers	numbers	0.00	0.00	yes	0	-
-overlay_wind	802EDA98	func_802EDA98	472	Unclassified, stage overlay	same	80131E50	488	shape	0.99	agree	numbers	0.84	0.88	yes	0	-
-overlay_wind	802EDC70	func_802EDC70	124	Unclassified, stage overlay	partial	80132038	108	call	0.82	agree	agree	0.84	0.84	no	0	-
-overlay_wind	802EDCEC	func_802EDCEC	268	Unclassified, stage overlay	replaced	801320B8	248	call	0.58	agree	agree	0.81	0.82	no	0	-
+overlay_wind	802ED5E8	wind_hold_view_near_point	440	Stage camera	same	80131998	448	shape	0.93	agree	agree	1.00	1.00	yes	0	-
+overlay_wind	802ED7A0	wind_start_boss_arena	760	Stage encounters	constants	80131B58	760	shape	0.89	numbers	numbers	0.00	0.00	yes	0	-
+overlay_wind	802EDA98	wind_player_hold_pole	472	Player moves	same	80131E50	488	shape	0.99	agree	numbers	0.84	0.88	yes	0	-
+overlay_wind	802EDC70	wind_watch_pole_request	124	Stage triggers	partial	80132038	108	call	0.82	agree	agree	0.84	0.84	no	0	-
+overlay_wind	802EDCEC	wind_track_boss_view_scale	268	Stage camera	replaced	801320B8	248	call	0.58	agree	agree	0.81	0.82	no	0	-
 overlay_wind	802EDDF8	wind_check_trigger_27_contact	312	Stage triggers	partial	801321C8	292	call	0.75	agree	agree	0.74	0.82	no	0	-
-overlay_wind	802EDF30	func_802EDF30	960	Unclassified, stage overlay	partial	80132308	1012	shape	0.83	agree	agree	0.38	0.55	no	0	-
+overlay_wind	802EDF30	wind_run_plate_door	960	Stage mechanisms	partial	80132308	1012	shape	0.83	agree	agree	0.38	0.55	no	0	-
 overlay_wind	802EE2F0	wind_update_trigger_sound	484	Stage triggers	partial	80132720	424	call	0.72	agree	agree	0.22	0.22	no	0	-
 overlay_wind	802EE4D4	wind_scan_scene_triggers	1312	Stage triggers	partial	801328F8	1424	shape	0.91	agree	agree	0.84	0.91	no	0	-
 overlay_wind	802EE9F4	wind_trigger_stub	8	Stage triggers	same	80132EAC	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802EE9FC	wind_dispatch_trigger_event	3448	Stage triggers	partial	80132EB4	3644	shape	0.92	agree	agree	0.03	0.05	yes	0	-
 overlay_wind	802EF774	wind_apply_window_trigger	1012	Stage triggers	partial	80133CF0	1012	shape	0.97	agree	agree	0.14	0.20	yes	0	-
 overlay_wind	802EFB68	-	820	Unclassified, stage overlay	open	801340E4	844	shape	0.87	unstable	unstable	0.00	0.00	no	0	-
-overlay_wind	802EFEC8	func_802EFEC8	2104	Unclassified, stage overlay	partial	80134454	2176	shape	0.94	agree	agree	0.42	0.53	no	0	-
+overlay_wind	802EFEC8	wind_drop_platform	2104	Stage mechanisms	partial	80134454	2176	shape	0.94	agree	agree	0.42	0.53	no	0	-
 overlay_wind	802F0700	func_802F0700	492	Stage triggers	constants	80134CD4	500	shape	0.89	numbers	numbers	0.00	0.00	no	0	-
-overlay_wind	802F08EC	func_802F08EC	1424	Unclassified, stage overlay	partial	80134EC8	1440	shape	0.89	agree	agree	0.89	0.89	no	0	-
-overlay_wind	802F0E7C	func_802F0E7C	3828	Unclassified, stage overlay	open	8013549C	4080	shape	0.95	stopped	stopped	0.00	0.00	no	0	-
+overlay_wind	802F08EC	wind_run_avalanche	1424	Stage hazards	partial	80134EC8	1440	shape	0.89	agree	agree	0.89	0.89	no	0	-
+overlay_wind	802F0E7C	wind_run_gusts	3828	Stage mechanisms	open	8013549C	4080	shape	0.95	stopped	stopped	0.00	0.00	no	0	-
 overlay_wind	802F1D70	wind_place_nearby_trigger_sources	796	Stage triggers	partial	801364C0	796	shape	0.85	agree	agree	0.24	0.26	no	0	-
 overlay_wind	802F208C	-	588	Unclassified, stage overlay	constants	80136800	608	shape	0.93	numbers	numbers	0.00	0.00	no	0	-
-overlay_wind	802F22D8	func_802F22D8	504	Unclassified, stage overlay	same	80136A60	524	shape	0.87	agree	agree	1.00	1.00	yes	0	-
-overlay_wind	802F24D0	func_802F24D0	1104	Unclassified, stage overlay	partial	80136C6C	1160	shape	0.86	agree	agree	0.63	0.90	no	0	-
+overlay_wind	802F22D8	wind_player_torn_apart	504	Player moves	same	80136A60	524	shape	0.87	agree	agree	1.00	1.00	yes	0	-
+overlay_wind	802F24D0	wind_run_award_doors	1104	Stage mechanisms	partial	80136C6C	1160	shape	0.86	agree	agree	0.63	0.90	no	0	-
 overlay_wind	802F2920	wind_activate_trigger_37_with_sound	284	Stage triggers	partial	8013711C	244	call	0.80	agree	agree	0.90	0.90	no	0	-
 overlay_wind	802F2A3C	wind_reset_pickups	44	Stage pickups	same	8013722C	44	call	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802F2A68	wind_restore_selector_triggers	580	Stage triggers	same	80137258	648	shape	0.98	agree	agree	0.92	1.00	yes	0	-
 overlay_wind	802F2CB4	wind_mixed_icon_award	184	Stage pickups	same	801374E8	192	shape	0.95	agree	agree	0.93	0.93	yes	0	-
-overlay_wind	802F2D6C	wind_type8_award	60	Unclassified, stage overlay	same	801375A8	60	order	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_wind	802F2D6C	wind_type8_award	60	Stage pickups	same	801375A8	60	order	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_wind	802F2DA8	func_802F2DA8	2148	Stage pickups	partial	801375E4	2068	shape	0.84	agree	agree	0.16	0.16	no	0	-
-overlay_wind	802F360C	func_802F360C	140	Unclassified, stage overlay	same	80137E2C	140	shape	1.00	agree	agree	0.94	0.94	yes	0	-
-overlay_wind	802F3698	func_802F3698	284	Unclassified, stage overlay	same	80137EB8	292	shape	0.97	agree	agree	0.73	0.96	yes	0	-
-overlay_wind	802F37B4	func_802F37B4	164	Unclassified, stage overlay	same	80137FDC	168	shape	0.94	agree	agree	1.00	1.00	yes	0	-
-overlay_wind	802F3858	func_802F3858	144	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
-overlay_wind	802F38E8	func_802F38E8	568	Unclassified, stage overlay	replaced	80138250	1076	gap	0.53	control	control	0.00	0.00	no	0	-
-overlay_wind	802F3B20	func_802F3B20	116	Unclassified, stage overlay	same	80138684	116	order	0.72	agree	agree	0.72	0.72	yes	0	-
-overlay_wind	802F3B94	func_802F3B94	296	Unclassified, stage overlay	same	801386F8	572	gap	0.43	agree	control	0.91	0.91	yes	2	-
-overlay_wind	802F3CBC	func_802F3CBC	560	Unclassified, stage overlay	replaced	80138934	872	gap	0.50	control	control	0.00	0.00	no	0	-
-overlay_wind	802F3EEC	func_802F3EEC	456	Unclassified, stage overlay	same	80138C9C	692	gap	0.50	agree	agree	0.57	0.57	yes	3	-
-overlay_wind	802F40B4	func_802F40B4	116	Unclassified, stage overlay	same	80138F50	128	order	1.00	agree	agree	0.76	1.00	yes	0	-
-overlay_wind	802F4128	func_802F4128	108	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
-overlay_wind	802F4194	overlay_wind_func_802F4194	408	Unclassified, stage overlay	same	8013909C	336	order	0.69	agree	agree	0.90	0.90	yes	0	-
-overlay_wind	802F432C	overlay_wind_func_802F432C	352	Unclassified, stage overlay	same	801391EC	284	order	0.68	agree	agree	0.89	0.89	yes	0	-
-overlay_wind	802F448C	func_802F448C	236	Unclassified, stage overlay	partial	80139308	212	order	0.71	agree	agree	0.44	0.44	no	0	-
-overlay_wind	802F4578	func_802F4578	1596	Unclassified, stage overlay	replaced	801393F8	3092	gap	0.47	control	control	0.00	0.00	no	0	-
-overlay_wind	802F4BB4	func_802F4BB4	68	Unclassified, stage overlay	same	8013A00C	72	order	1.00	agree	agree	0.88	0.88	yes	0	-
-overlay_wind	802F4BF8	func_802F4BF8	564	Unclassified, stage overlay	same	8013A054	620	shape	0.82	agree	agree	1.00	1.00	yes	1	-
-overlay_wind	802F4E2C	func_802F4E2C	1124	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
-overlay_wind	802F5290	func_802F5290	676	Unclassified, stage overlay	replaced	8013AC98	1880	call	0.33	control	control	0.00	0.00	no	0	-
-overlay_wind	802F5534	func_802F5534	504	Unclassified, stage overlay	same	8013B3F0	532	shape	0.93	agree	agree	0.81	1.00	yes	0	-
-overlay_wind	802F572C	func_802F572C	876	Unclassified, stage overlay	replaced	8013B604	816	call	0.56	agree	agree	0.45	0.45	no	0	-
-overlay_wind	802F5A98	func_802F5A98	408	Unclassified, stage overlay	same	8013B934	420	shape	0.98	agree	agree	0.90	0.90	yes	0	-
+overlay_wind	802F360C	wind_boss_face_player	140	Stage encounters	same	80137E2C	140	shape	1.00	agree	agree	0.94	0.94	yes	0	-
+overlay_wind	802F3698	wind_boss_hover	284	Stage encounters	same	80137EB8	292	shape	0.97	agree	agree	0.73	0.96	yes	0	-
+overlay_wind	802F37B4	wind_boss_descend	164	Stage encounters	same	80137FDC	168	shape	0.94	agree	agree	1.00	1.00	yes	0	-
+overlay_wind	802F3858	wind_boss_idle_hover	144	Stage encounters	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_wind	802F38E8	wind_boss_dash	568	Stage encounters	replaced	80138250	1076	gap	0.53	control	control	0.00	0.00	no	0	-
+overlay_wind	802F3B20	wind_boss_answer_ice	116	Stage encounters	same	80138684	116	order	0.72	agree	agree	0.72	0.72	yes	0	-
+overlay_wind	802F3B94	wind_boss_approach	296	Stage encounters	same	801386F8	572	gap	0.43	agree	control	0.91	0.91	yes	2	-
+overlay_wind	802F3CBC	wind_boss_retreat	560	Stage encounters	replaced	80138934	872	gap	0.50	control	control	0.00	0.00	no	0	-
+overlay_wind	802F3EEC	wind_boss_choose_step	456	Stage encounters	same	80138C9C	692	gap	0.50	agree	agree	0.57	0.57	yes	3	-
+overlay_wind	802F40B4	wind_boss_place_held_player	116	Throws	same	80138F50	128	order	1.00	agree	agree	0.76	1.00	yes	0	-
+overlay_wind	802F4128	wind_boss_advance_held_player	108	Throws	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_wind	802F4194	overlay_wind_func_802F4194	408	Throws	same	8013909C	336	order	0.69	agree	agree	0.90	0.90	yes	0	-
+overlay_wind	802F432C	overlay_wind_func_802F432C	352	Throws	same	801391EC	284	order	0.68	agree	agree	0.89	0.89	yes	0	-
+overlay_wind	802F448C	wind_player_held_by_boss	236	Throws	partial	80139308	212	order	0.71	agree	agree	0.44	0.44	no	0	-
+overlay_wind	802F4578	wind_boss_grab_and_throw	1596	Throws	replaced	801393F8	3092	gap	0.47	control	control	0.00	0.00	no	0	-
+overlay_wind	802F4BB4	wind_decay_player_push	68	Actor motion	same	8013A00C	72	order	1.00	agree	agree	0.88	0.88	yes	0	-
+overlay_wind	802F4BF8	wind_boss_push_attack	564	Stage encounters	same	8013A054	620	shape	0.82	agree	agree	1.00	1.00	yes	1	-
+overlay_wind	802F4E2C	wind_boss_suction_attack	1124	Stage encounters	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_wind	802F5290	wind_boss_push_answer	676	Stage encounters	replaced	8013AC98	1880	call	0.33	control	control	0.00	0.00	no	0	-
+overlay_wind	802F5534	wind_boss_diving_kick	504	Stage encounters	same	8013B3F0	532	shape	0.93	agree	agree	0.81	1.00	yes	0	-
+overlay_wind	802F572C	wind_boss_decide	876	Stage encounters	replaced	8013B604	816	call	0.56	agree	agree	0.45	0.45	no	0	-
+overlay_wind	802F5A98	func_802F5A98	408	Stage encounters	same	8013B934	420	shape	0.98	agree	agree	0.90	0.90	yes	0	-

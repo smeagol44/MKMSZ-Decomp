@@ -55,18 +55,18 @@ global	8003C2E8	save_read_buffer	324	Save storage	replaced	80090690	504	1	1	1
 global	8003C42C	save_write_buffer	416	Save storage	replaced	80090888	624	1	1	1
 global	8003C5CC	pad_probe_accessory	268	Controller input	unpaired	-	-	6	8	0
 global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	11	14	13
-global	80064AA4	func_80064AA4	8	Unclassified	replaced	80083B8C	96	4	7	7
+global	80064AA4	func_80064AA4	8	Resident loops	replaced	80083B8C	96	4	7	7
 global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	1	3	3
 global	80065D64	raw_file_load	148	File packages	replaced	800861D4	336	33	188	145
 global	80066360	arena_cold_init	48	Arena	replaced	80026CF4	672	1	1	1
 global	80067C34	func_80067C34	156	Stage encounters	replaced	80087C18	96	10	11	11
 global	80067CD0	func_80067CD0	72	Stage encounters	replaced	80087C78	32	35	51	51
-global	80069F5C	func_80069F5C	332	Unclassified	replaced	80089B6C	260	1	2	2
-global	8006A0A8	func_8006A0A8	332	Unclassified	replaced	80089C70	260	1	1	1
-global	8006A1F4	func_8006A1F4	352	Unclassified	replaced	80089D74	276	1	1	1
-global	8006E15C	func_8006E15C	388	Unclassified	replaced	8008E150	348	2	2	2
-global	8006E578	func_8006E578	348	Unclassified	replaced	8008E4B4	268	1	1	1
-global	8006E6D4	func_8006E6D4	344	Unclassified	replaced	8008E5C0	264	1	1	1
+global	80069F5C	earth_boss_low_strike	332	Stage encounters	replaced	80089B6C	260	1	2	2
+global	8006A0A8	earth_boss_quick_strike	332	Stage encounters	replaced	80089C70	260	1	1	1
+global	8006A1F4	earth_boss_long_strike	352	Stage encounters	replaced	80089D74	276	1	1	1
+global	8006E15C	prison_bridge_boss_guard_above	388	Stage encounters	replaced	8008E150	348	2	2	2
+global	8006E578	prison_bridge_boss_side_strike	348	Stage encounters	replaced	8008E4B4	268	1	1	1
+global	8006E6D4	prison_bridge_boss_long_strike	344	Stage encounters	replaced	8008E5C0	264	1	1	1
 global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	20	20	12
 global	8007077C	func_8007077C	8	Resident loops	replaced	800945E4	328	2	2	2
 global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	1	1	0
@@ -150,5 +150,5 @@ global	8008EB50	-	160	Unclassified	unpaired	-	-	1	2	0
 global	8008F320	osSendMesg	304	Nintendo 64 SDK	unpaired	-	-	1	1	0
 global	800980A0	-	168	Unclassified	replaced	80093F3C	152	2	2	2
 overlay_bridge	802ED530	bridge_reset_pickups	36	Stage pickups	unpaired	-	-	1	1	0
-overlay_bridge	802F1538	func_802F1538	300	Unclassified, stage overlay	replaced	80135A30	764	1	2	2
-overlay_wind	802F5290	func_802F5290	676	Unclassified, stage overlay	replaced	8013AC98	1880	1	1	1
+overlay_bridge	802F1538	bridge_boss_choose_attack	300	Stage encounters	replaced	80135A30	764	1	2	2
+overlay_wind	802F5290	wind_boss_push_answer	676	Stage encounters	replaced	8013AC98	1880	1	1	1
