@@ -13,7 +13,7 @@ void player_crushed_action(void)
     g_current_controller->field69C = 0xDEADBEEF;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);
-    gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
     while (scene_objects[g_player_controller->args[7]].y != g_player_controller->args[6])
         controller_wait(1);
     pal = palette_acquire(D_800B16C0, 0x100, 0);

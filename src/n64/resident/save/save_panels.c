@@ -5,10 +5,10 @@ extern void draw_ui_texture(byte *, int, int, int, int);
 extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800B20B4[], field_800B15B0[], field_800AEF2C[], field_800AEF48[];
 extern byte field_800AEC94[], field_800AECA8[];
-extern int pad_check_card_flag_clear(void), func_80079F04(void);
-extern int func_8007AD84(int, Controller *);
+extern int pad_check_card_flag_clear(void), save_find_free_slot(void);
+extern int save_show_status(int, Controller *);
 
-int func_80079C88(Controller *c)
+int save_prepare_slot(Controller *c)
 {
     int status;
     int remaining;
@@ -42,9 +42,9 @@ int func_80079C88(Controller *c)
     } while (remaining != -1);
     status = save_read_buffer(&field_800B9BE0);
     if (!status) {
-        if (func_80079F04() >= 0) return 2;
+        if (save_find_free_slot() >= 0) return 2;
         return 1;
     }
-    func_8007AD84(status, c);
+    save_show_status(status, c);
     return 3;
 }

@@ -24,10 +24,10 @@ void func_8004F468(void)
 
     func_80053028(2, 0, 0, 0);
     if (mode == 1) {
-        sfx_play_panned(0x130, 0, func_80064FA4());
+        sfx_play_panned(0x130, 0, sfx_pan_from_view());
     } else {
-        sfx_play_panned(0xB9, 0, func_80064FA4());
-        sfx_play_panned(0xA8, 0, func_80064FA4());
+        sfx_play_panned(0xB9, 0, sfx_pan_from_view());
+        sfx_play_panned(0xA8, 0, sfx_pan_from_view());
     }
     func_800579D4();
     if (mode == 0)
@@ -74,7 +74,7 @@ void func_8004F7F8(void)
     Actor *actor = g_current_controller->actor;
 
     func_80053028(2, 0, 0, 0);
-    sfx_play_panned(0x131, 0, func_80064FA4());
+    sfx_play_panned(0x131, 0, sfx_pan_from_view());
     func_800579D4();
     if (frame < 13) {
         if (actor->render & 0x10)

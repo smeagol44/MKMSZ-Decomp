@@ -24,7 +24,7 @@ extern signed char sfx_pan_at_fixed_x(int);
 extern void transform_install_rotation(void *), transform_install_translation(void *);
 extern Transform view_matrix;
 extern void camera_shake_single_tick(void), func_8005FEBC(void), func_800513AC(void);
-extern void func_80035578(void), water_spawn_splash_burst(void), pickup_presentation_spawn(void);
+extern void continue_panel_run(void), water_spawn_splash_burst(void), pickup_presentation_spawn(void);
 extern int field_802F2E90; /* set when the second key is used */
 extern int field_802F2E74; /* 1 once the flood runs, 2 at the way out */
 extern int field_802F2E7C, field_802F2E98; /* door movements */
@@ -198,7 +198,7 @@ void water_run_flood(void)
             actor_set_input_map(g_player_controller->actor, (int)field_8009F988);
             frame = -5000;
             field_800BF308 = 1;
-            controller_clone_alloc(0x15, func_80035578);
+            controller_clone_alloc(0x15, continue_panel_run);
         }
         player_actor->render |= 0x800;
         depth = field_800BF304;

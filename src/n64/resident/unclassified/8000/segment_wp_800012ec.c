@@ -8,7 +8,7 @@ extern byte D_80112020[];
 extern byte D_00947C80[];
 extern byte D_00976D40[];
 extern byte D_009B0650[];
-extern void func_800012CC(byte *, int, int);
+extern void audio_diagnostic_callback(byte *, int, int);
 extern void audio_arena_init(void *arena, u32 address, u32 length);
 extern void audio_set_diagnostic(void (*callback)(byte *, int, int));
 extern void audio_read_settings(int *dest);
@@ -21,14 +21,14 @@ extern int wess_measure_event_table(void *, void *);
 extern int wess_load_event_table(void *, void *, int, int, int);
 extern void wess_stop_all(void);
 
-void func_800012EC(void)
+void audio_start_driver(void)
 {
     AudioConfig config;
     int synth[15];
     int size, count, table;
 
     audio_arena_init(field_802ECCB0, (u32)D_80112020, 0x9C400);
-    audio_set_diagnostic(func_800012CC);
+    audio_set_diagnostic(audio_diagnostic_callback);
     audio_read_settings(synth);
     synth[4] = 0x140;
     synth[0] = 0x16B;

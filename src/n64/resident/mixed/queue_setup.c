@@ -12,7 +12,7 @@ extern int wess_load_event_range(int, int, int);
 extern void arena_cold_init(void), draw_initialize_display(void),
     game_frame_loop(void);
 
-void func_800014B8(void)
+void audio_load_all_events(void)
 {
     int result = audio_arena_allocate(0, 0, field_802ECCB0, 1, wess_measure_event_range(0, wess_event_count()));
     wess_load_event_range(0, wess_event_count(), result);

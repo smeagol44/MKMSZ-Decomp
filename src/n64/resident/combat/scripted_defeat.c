@@ -55,9 +55,9 @@ void func_80056A8C(void)
         }
         controller_wait(0x12C);
         if (stage_id == 0)
-            sfx_play_panned(0x45, 3, func_80064FA4());
+            sfx_play_panned(0x45, 3, sfx_pan_from_view());
         else
-            sfx_play_panned(0x1AB, 3, func_80064FA4());
+            sfx_play_panned(0x1AB, 3, sfx_pan_from_view());
         controller_wait(0x12C);
         field_800C11B2 = 1;
         actor->layer = field_802C0FF0 - 1;
@@ -84,7 +84,7 @@ void func_80056A8C(void)
         animation_advance((byte *)actor);
         controller_wait(6);
         animation_advance((byte *)actor);
-        sfx_play_panned(0x10, 0, (int)func_80064FA4());
+        sfx_play_panned(0x10, 0, (int)sfx_pan_from_view());
         field_800C11B2 = 0;
         for (;;)
             controller_wait(0x2710);

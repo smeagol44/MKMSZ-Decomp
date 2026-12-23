@@ -9,7 +9,7 @@ extern byte field_800AF25C[];
 extern byte field_800AF274[];
 extern byte field_800AF28C[];
 
-void func_8007BB08(void)
+void frontend_show_no_controller(void)
 {
     if (pad_query_first_port_ok() == 0) {
         for (;;) {

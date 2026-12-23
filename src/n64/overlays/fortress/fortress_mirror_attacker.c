@@ -10,7 +10,7 @@ extern int find_floor_by_span(int, int, int);
 extern void actor_sample_floor_y(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern void player_set_horizontal_velocity(byte *, u32);
-extern void func_80064B98(int, int, int, int, int), sfx_play_panned(int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int), sfx_play_panned(int, int, int);
 extern void fortress_run_mirrored_effects(void), func_800443B0(void), func_800556A4(void);
 
 #define SELF g_current_controller
@@ -76,10 +76,10 @@ void fortress_run_mirror_attacker(void)
     actor_clear_motion(actor);
     animation_select_stream(0, 4);
     animation_play_phase(3);
-    func_80064B98(0, 2, 0, func_80064FA4(), TARGET_RECORD(Actor, SELF->actor)->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), TARGET_RECORD(Actor, SELF->actor)->field78);
     animation_select_stream(0, 11);
     animation_play_phase(4);
-    sfx_play_panned(0x185, 0, func_80064FA4());
+    sfx_play_panned(0x185, 0, sfx_pan_from_view());
     if (opponent->actor->x < OWN->x)
         opponent->actor->render &= ~0x10;
     else

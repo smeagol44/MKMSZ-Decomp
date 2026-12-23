@@ -11,7 +11,7 @@ extern void animation_start_primary(short index);
 extern void func_80032D28(void);
 extern void func_800334F4(void);
 extern void player_scripted_uppercut_effects(void);
-extern void func_80064B98(int base, unsigned int n, int b, int c, int d);
+extern void sfx_play_random_kind_sound(int base, unsigned int n, int b, int c, int d);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wess_stop_tag(int);
@@ -26,7 +26,7 @@ void player_uppercut(void)
 
     action_begin(actor);
     func_80028CBC();
-    func_80064B98(0, 2U, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2U, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_start_primary(0xB);
     controller_wait(1);
     animation_advance((byte *)actor);
@@ -53,7 +53,7 @@ void player_uppercut(void)
             field_802C18F4->x = player_actor->x + (player_actor->render & 0x10 ? -0x58F9u : 0x58F9u);
             field_802C18F4->y = player_actor->y + 0x1DBCu;
         }
-        sfx_play_panned(0x1A, 0, func_80064FA4());
+        sfx_play_panned(0x1A, 0, sfx_pan_from_view());
         controller_wait(2);
         controller_wait(0xB4);
         g_current_controller->stream += 8;

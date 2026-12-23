@@ -20,13 +20,13 @@ void func_80053E8C(void)
             wess_stop_tag(1);
             wess_play_tagged_event_with_params(0x235, 1, (int)field_802C1870);
         }
-        gameplay_sfx_wrapper(71, 0, func_80064FA4());
+        gameplay_sfx_wrapper(71, 0, sfx_pan_from_view());
         animation_play_phase(6);
         field_801AE724[a->fieldF8].count--;
         actor_list_remove(a, &active_actors);
         controller_exit_current();
     }
-    gameplay_sfx_wrapper(71, 0, func_80064FA4());
+    gameplay_sfx_wrapper(71, 0, sfx_pan_from_view());
     field_801AE724[a->fieldF8].count--;
     actor_list_remove(a, &active_actors);
     controller_exit_current();

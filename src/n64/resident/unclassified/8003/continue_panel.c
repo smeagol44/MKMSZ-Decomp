@@ -20,7 +20,7 @@ extern int field_8011200C, field_802E72C8, stage_id;
 extern u32 lives, stage_awards;
 extern byte field_800B26E8[];
 extern void controller_remove_masked(u16, u16);
-extern void pad_cancel_pulses(void), func_8000D080(void), return_to_title_menu(void), dispatch_stage_loader(void);
+extern void pad_cancel_pulses(void), actor_reset_world_state(void), return_to_title_menu(void), dispatch_stage_loader(void);
 extern void func_8001D3F0(int, int), glyph_draw_at_cursor(int, int);
 extern void wess_stop_all(void);
 extern int palette_acquire(byte *, short, short);
@@ -30,7 +30,7 @@ extern void presentation_setup(int, int, int);
     presentation_setup(x, y, 2); \
     glyph_draw_fixed_text(data)
 
-void func_80035578(void)
+void continue_panel_run(void)
 {
     int frames = 0;
     Offsets offsets = field_800AD490;
@@ -60,7 +60,7 @@ void func_80035578(void)
 
     if (!lives) {
         field_802ECE18 = 0x17;
-        func_8000D080();
+        actor_reset_world_state();
         stage_id = -1;
         draw_set_brightness(0x80);
         pad_800BF2EE = 0;

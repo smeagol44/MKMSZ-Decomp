@@ -114,7 +114,7 @@ void boss_scripted_uppercut_defeat(void)
     }
     actor->layer = field_802C0FF0 - 1;
     animation_play_phase(6);
-    sfx_play_panned(0x10, 0, func_80064FA4());
+    sfx_play_panned(0x10, 0, sfx_pan_from_view());
     if (stage_id == 0)
         field_800C11B2 = 0;
     g_current_controller->arg0 = actor->x + (actor->render & 0x10 ? -0xD6C0u : 0xD6C0u);

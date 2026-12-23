@@ -20,7 +20,7 @@ void func_80042C78(void)
     c->arg0 = field_80111DB8;
     c->records = (struct Pickup *)field_802E7E08;
     c->args[0] = D_802C0FA4;
-    gameplay_sfx_wrapper(0x1AF, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1AF, 0, sfx_pan_from_view());
     animation_select_second_phase(0x42);
     animation_play_phase(2);
     texture_release(g_current_controller->actor->texture102);

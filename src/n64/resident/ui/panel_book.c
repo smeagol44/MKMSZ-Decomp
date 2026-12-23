@@ -11,28 +11,28 @@ extern int field_8009F6C0;
 extern byte *field_80291C10;
 extern byte field_802C1870[];
 extern void load_image_package(byte *);
-extern void func_8000D080(void);
+extern void actor_reset_world_state(void);
 extern void draw_begin_frame(void);
 extern void reset_image_slots(void);
 extern int file_unpacked_size(int i);
 extern void wess_stop_all(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern int raw_file_load(int id, void *dst);
-extern void func_80020410(Book *, Entry *, int);
-extern void func_80020A14(Book *, Entry *, int);
-extern void func_80021014(Book *, Entry *, int);
-extern void func_80021520(Book *, Entry *, int);
-extern void func_800219A8(Book *, Entry *, int);
-extern void func_80021EB4(Book *, Entry *, int);
-extern void func_800223C0(Book *, Entry *, int);
-extern void func_800228B8(Book *, Entry *, int);
-extern void func_80022C58(Book *, Entry *, int);
+extern void story_panel_pan_up_three(Book *, Entry *, int);
+extern void story_panel_pan_with_flyer(Book *, Entry *, int);
+extern void story_panel_pan_left_a(Book *, Entry *, int);
+extern void story_panel_pan_down_two(Book *, Entry *, int);
+extern void story_panel_pan_left_b(Book *, Entry *, int);
+extern void story_panel_pan_left_c(Book *, Entry *, int);
+extern void story_panel_pan_right(Book *, Entry *, int);
+extern void story_panel_pan_right_single(Book *, Entry *, int);
+extern void story_panel_pan_left_three(Book *, Entry *, int);
 extern void panel_scroll_bidirectional(Book *, Entry *, int);
 extern void panel_scroll_forward(Book *, Entry *, int);
 
 extern Book *field_8009E94C[];
 
-void func_80023A98(short id)
+void story_play_book(short id)
 {
     int i, j, index, prev, tex, time, saved;
     short found;
@@ -49,7 +49,7 @@ void func_80023A98(short id)
         arena_cursor_reset();
         reset_image_slots();
         controller_remove_masked(0, 0);
-        func_8000D080();
+        actor_reset_world_state();
         field_8009A9D0 = 1;
         data = arena_bump_alloc(file_unpacked_size(0x5E));
         raw_file_load(0x5E, (void *)data);
@@ -83,24 +83,24 @@ void func_80023A98(short id)
             entries[index].palette = palette_acquire(
                 (byte *)(entries[index].base + book->pages[index].palette + 4), 0x100, 0);
 
-        wess_play_tagged_event_with_params(book->field0, 1, (int)field_802C1870);
+        wess_play_tagged_event_with_params(book->music, 1, (int)field_802C1870);
         for (index = 0; index < book->count; index++) {
             time = book->pages[index].time;
             /* Negative durations select panel routines. Normal pages
              * advance on timeout or a new press and can also go back. */
             if (time < 0) {
                 switch (time) {
-                case -1: func_80020410(book, entries, index); break;
-                case -2: func_80020A14(book, entries, index); break;
-                case -3: func_80021014(book, entries, index); break;
-                case -7: func_80021520(book, entries, index); break;
-                case -8: func_800219A8(book, entries, index); break;
-                case -9: func_80021EB4(book, entries, index); break;
-                case -4: func_80022C58(book, entries, index); break;
+                case -1: story_panel_pan_up_three(book, entries, index); break;
+                case -2: story_panel_pan_with_flyer(book, entries, index); break;
+                case -3: story_panel_pan_left_a(book, entries, index); break;
+                case -7: story_panel_pan_down_two(book, entries, index); break;
+                case -8: story_panel_pan_left_b(book, entries, index); break;
+                case -9: story_panel_pan_left_c(book, entries, index); break;
+                case -4: story_panel_pan_left_three(book, entries, index); break;
                 case -5: panel_scroll_bidirectional(book, entries, index); break;
                 case -6: panel_scroll_forward(book, entries, index); break;
-                case -10: func_800223C0(book, entries, index); break;
-                case -11: func_800228B8(book, entries, index); break;
+                case -10: story_panel_pan_right(book, entries, index); break;
+                case -11: story_panel_pan_right_single(book, entries, index); break;
                 }
                 prev |= 2;
             } else {
@@ -121,7 +121,7 @@ void func_80023A98(short id)
                     }
                     prev = field_800BF2EE;
                     DRAW_LINES();
-                    func_80020384(tex, entries[index].palette - 0x80, book->pages[index].x,
+                    story_draw_picture(tex, entries[index].palette - 0x80, book->pages[index].x,
                                   book->pages[index].y, 2, -1, 0x0C084000);
                     controller_wait(2);
                 }

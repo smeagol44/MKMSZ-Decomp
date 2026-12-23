@@ -65,7 +65,7 @@ void fortress_run_exit_gate(void)
             else
                 sound.params.field4 = (trigger_window.x - 250000) / 1969 + 127;
         }
-        sound.params.field5 = func_80064FA4();
+        sound.params.field5 = sfx_pan_from_view();
         wess_queue_tag_update(18, &sound);
         if ((x < 0 && player_actor->x < x) || (x > 0 && player_actor->x > x)) {
             if (g_player_controller->field654)
@@ -85,7 +85,7 @@ void fortress_run_exit_gate(void)
     field_800EEC1C = 1;
     player_actor->flags |= 0x20;
     wess_stop_tag(18);
-    sfx_play_panned(559, 0, func_80064FA4());
+    sfx_play_panned(559, 0, sfx_pan_from_view());
     /* Play the stream backwards to its start. */
     SELF->stream -= 8;
     while ((int)SELF->stream > start) {

@@ -43,7 +43,7 @@ write("decoder.inc", decoder)
 # Each name must resolve to one matching global definition. Pull complete
 # bodies, never prototypes or unrelated functions from a grouped unit.
 NAMES = """
-func_800158DC func_80015898 func_800155C0
+input_require_active_side input_append_history input_handle_button_event
 input_history_step_back input_history_press_ring func_8002B9D4 func_8002B948 func_8002B0F8
 random_seed random_step random_word random_permille func_80028C68 func_80028CBC
 controller_find_masked player_find_nearest_opponent controller_opponent_side
@@ -244,7 +244,7 @@ def project(name):
         body = changed(body, '(Process)g_current_controller->field680', 'NULL')
     if name == 'actor_run_airborne_motion':
         body = changed(body, '(Process)g_current_controller->field68C', 'g_current_controller->on_tick')
-    if name == 'func_800155C0':
+    if name == 'input_handle_button_event':
         body = changed(body, 'c->field68C = source;', 'c->input_source = source;')
         body = changed(body, 'u32 handlers;', 'Process *handlers;')
         body = changed(body, '*(Process *)(handlers + g_current_controller->actor->field78 * 4)',

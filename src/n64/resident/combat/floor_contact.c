@@ -271,7 +271,7 @@ search:
             a->fieldB0 = 0;
             a->fieldAE = 0;
             a->fieldE8 = ~index;
-            sfx_play_panned(0x13, 0, func_80064FA4());
+            sfx_play_panned(0x13, 0, sfx_pan_from_view());
             g_current_controller = saved;
             install_action(c, func_80025E48);
             return 1;

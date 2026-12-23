@@ -27,8 +27,8 @@ n64	name	overlay	target	target_name	candidates
 80056D50	func_80056D50	overlay_wind	802F2DA8	func_802F2DA8	1
 80065428	fire_boss_setup	overlay_fire	802EDCE0	fire_run_switch_platforms	1
 80065428	fire_boss_setup	overlay_fire	802EE34C	fire_scan_scene_triggers	1
-80065668	func_80065668	overlay_fire	802EDCE0	fire_run_switch_platforms	1
-80065668	func_80065668	overlay_fire	802EE34C	fire_scan_scene_triggers	1
+80065668	test_arena_create_opponent	overlay_fire	802EDCE0	fire_run_switch_platforms	1
+80065668	test_arena_create_opponent	overlay_fire	802EE34C	fire_scan_scene_triggers	1
 80067DF0	earth_boss_approach	overlay_earth	802EF288	earth_player_near_lift_y	1
 8006881C	earth_boss_decide	overlay_earth	802EF288	earth_player_near_lift_y	1
 80069164	earth_boss_ground_slam	overlay_earth	802EF288	earth_player_near_lift_y	1

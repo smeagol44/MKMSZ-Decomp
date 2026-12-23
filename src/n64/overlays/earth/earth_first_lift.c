@@ -8,7 +8,7 @@ extern int actor_top_fixed(Actor *);
 extern void controller_remove_masked(u16, u16);
 extern byte field_8009F988[], field_800C2458[];
 extern short field_802F5C2C[], field_802F5C58[];
-extern void func_80035578(void), rope_run_motion(void), camera_shake_single_tick(void);
+extern void continue_panel_run(void), rope_run_motion(void), camera_shake_single_tick(void);
 extern int scene_advance_frame(int);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_world_x(int);
@@ -154,6 +154,6 @@ void earth_run_first_lift(void)
     scene_objects[0xBC].y = 0x73;
     scene_objects[0xDB].y = 0x73;
     if (g_player_controller->action == 0x502)
-        func_80035578();
+        continue_panel_run();
     NEXT_PHASE();
 }

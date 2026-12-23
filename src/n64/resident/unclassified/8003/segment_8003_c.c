@@ -14,7 +14,7 @@ void func_8003D908(void)
 
     g_current_controller->actor->x = g_player_controller->actor->x;
     func_8003DE58();
-    gameplay_sfx_wrapper(0xF7, 0, (int) func_80064FA4());
+    gameplay_sfx_wrapper(0xF7, 0, (int) sfx_pan_from_view());
     animation_select_stream(1U, 1);
     animation_play_phase(2U);
     func_8002BA04(field_800AF340[g_current_controller->actor->field78]->field4C, 0);

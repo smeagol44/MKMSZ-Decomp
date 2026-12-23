@@ -5,9 +5,9 @@ extern void controller_wait(int), animation_play_phase(u16);
 extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
 extern void animation_select_second_phase(int), animation_skip_phase(void);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern int strike_test_contact_by_index(Actor *, int);
 extern void actor_clear_motion(Actor *), fighter_show_in_front(void);
 extern void actor_set_input_map(Actor *, int);
@@ -32,7 +32,7 @@ void action_begin(Actor *actor)
 
 static __inline__ void start_sound(void)
 {
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
 }
 
 static __inline__ void start_child(int index, int argument)
@@ -59,7 +59,7 @@ static __inline__ void sample_action(int sound, int index, int test, int delay)
     action_begin(g_current_controller->actor);
     i = 0;
     start_sound();
-    gameplay_sfx_wrapper(sound, 0, func_80064FA4());
+    gameplay_sfx_wrapper(sound, 0, sfx_pan_from_view());
     animation_select_stream(0, index);
     animation_play_phase(3);
     do {
@@ -88,10 +88,10 @@ void enemy_ground_pound(void)
     animation_play_phase(8);
     controller_wait(20);
     animation_play_phase(5);
-    gameplay_sfx_wrapper(0x128, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x128, 0, sfx_pan_from_view());
     func_800556A4();
     if (player_floor_test() == 0x4000) {
-        func_80064B98(6, 2, 0, func_80064FA4(), g_player_controller->actor->field78);
+        sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->field78);
         controller_apply_damage(g_player_controller, &damage);
         actor_install_reaction((int)func_80058884, g_player_controller);
     }

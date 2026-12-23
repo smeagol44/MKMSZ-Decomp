@@ -3,7 +3,7 @@
 
 #include "actors.h"
 
-extern void func_800155C0(u16 id, void *history, u16 side, u16 mode);
-extern void func_800158DC(int value, int side, int mode, int id);
+extern void input_handle_button_event(u16 id, void *history, u16 side, u16 mode);
+extern void input_require_active_side(int value, int side, int mode, int id);
 
 #endif

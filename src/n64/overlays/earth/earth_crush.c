@@ -7,7 +7,7 @@ extern byte field_8009F988[];
 extern int actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern void func_8005DF48(void), func_8005E7F4(void), func_8005E530(void);
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 
 #define SELF g_current_controller
 
@@ -35,7 +35,7 @@ void earth_player_crush_debris(void)
     self->field69C = 0xDEADBEEF;
     actor_set_input_map(self->actor, (int)field_8009F988);
     actor_clear_motion(SELF->actor);
-    gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
     player_actor->flags &= ~0x10;
     player_actor->flags |= 0x20;
     /* Keep the temporary floor index, then publish the debris height. */
@@ -57,5 +57,5 @@ void earth_player_crush_debris(void)
     SELF->args[6] = player_actor->x;
     controller_clone_alloc(0x15, func_8005E530);
     controller_wait(60);
-    func_80035578();
+    continue_panel_run();
 }

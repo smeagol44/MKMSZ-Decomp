@@ -50,10 +50,10 @@ void temple_play_intro(void)
         if (i == 30) {
             switch (temple_intro_line) {
             case 0:
-                gameplay_sfx_wrapper(0x41, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x41, 0, sfx_pan_from_view());
                 break;
             case 1:
-                gameplay_sfx_wrapper(0x42, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x42, 0, sfx_pan_from_view());
                 break;
             }
             if (++temple_intro_line >= 2)
@@ -62,7 +62,7 @@ void temple_play_intro(void)
         animation_rate_advance();
         controller_wait(2);
     }
-    sfx_play_tagged(0x43, 3, func_80064FA4(), &temple_intro_sound.trigger);
+    sfx_play_tagged(0x43, 3, sfx_pan_from_view(), &temple_intro_sound.trigger);
     offset = *(u32 *)(field_80291C10 + 0xC);
     g_current_controller->stream = field_80291C10 + offset;
     animation_play_phase(2);
@@ -76,7 +76,7 @@ void temple_play_intro(void)
     player_set_horizontal_velocity((byte *)g_current_controller->actor, 0x90000);
     for (i = 0; i < 30; i++) {
         volume[0] -= 3;
-        volume[1] = func_80064FA4();
+        volume[1] = sfx_pan_from_view();
         wess_queue_tag_update(3, volume - 4);
         animation_rate_advance();
         controller_wait(2);

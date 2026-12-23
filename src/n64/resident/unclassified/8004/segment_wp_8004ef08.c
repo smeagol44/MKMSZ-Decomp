@@ -9,7 +9,7 @@ void func_8004EF08(void)
 {
     Actor *actor = g_current_controller->actor;
     func_80053028(2, 0, 0, 0);
-    gameplay_sfx_wrapper(0x1E, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1E, 0, sfx_pan_from_view());
     func_800579D4();
     if (actor->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, 0x39999);

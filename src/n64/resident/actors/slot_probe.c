@@ -1,6 +1,6 @@
 #include "action_calls.h"
 extern void func_8002F264(void);
-extern int func_80063DC0(int x, int y);
+extern int trigger_point_is_free(int x, int y);
 extern int D_801AE450, D_802ECD7C;
 
 void func_80063388(void)
@@ -24,12 +24,12 @@ void func_80063388(void)
                 g_current_controller->args[6] = g_player_controller->actor->x + 0x30000u;
             g_current_controller->args[7] = D_802ECD7C;
 
-            if (!func_80063DC0(g_current_controller->args[6], g_current_controller->args[7])) {
+            if (!trigger_point_is_free(g_current_controller->args[6], g_current_controller->args[7])) {
                 if (left)
                     g_current_controller->args[6] = g_player_controller->actor->x + 0x30000u;
                 else
                     g_current_controller->args[6] = g_player_controller->actor->x - 0x30000u;
-                if (!func_80063DC0(g_current_controller->args[6], g_current_controller->args[7]))
+                if (!trigger_point_is_free(g_current_controller->args[6], g_current_controller->args[7]))
                     goto pause;
             }
             /* The actor slot holds a numeric clone argument at this point. */

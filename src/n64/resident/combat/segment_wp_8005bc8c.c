@@ -12,7 +12,7 @@ void throw_prepare_ground_pair(Actor *a)
     action_begin(a);
     field_802ECCC8 = 0;
     field_800C11B4 = 0;
-    func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(11, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     field_802E83E0 = 0x300;
     if (field_802C194C != g_player_controller)
         g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, 0x26);

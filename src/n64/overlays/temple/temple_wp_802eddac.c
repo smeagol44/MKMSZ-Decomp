@@ -17,7 +17,7 @@ void temple_run_opening_leap(void)
     D_802F19DC[12] = 0x20;
     g_current_controller->arg0 = (u32)D_802F19DC;
     controller_clone_alloc(0x15, run_particle_emitter);
-    gameplay_sfx_wrapper(0x34, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x34, 0, sfx_pan_from_view());
     actor_run_airborne_motion(player_actor, 0xD28F5, -0xB47AE, 0x7851, 2, 0x1A);
     func_8003BA64();
     player_actor->flags &= 0xFFFF7FFF;

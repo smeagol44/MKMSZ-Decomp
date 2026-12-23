@@ -5,7 +5,7 @@ extern int *field_800AF340[];
 extern void func_80028C68(void);
 extern u16 func_8002BA04(int a, u16 b);
 extern void animation_skip_phase(void);
-extern void func_80064D08(int base, unsigned int n, int arg, int value);
+extern void sfx_play_random_sound(int base, unsigned int n, int arg, int value);
 extern void wind_boss_hover(int *vel, int target, int count);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 
@@ -16,7 +16,7 @@ void wind_boss_dash(int *velocity, int target)
     int result;
 
     func_80028C68();
-    func_80064D08(0x9C, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x9C, 3, 0, sfx_pan_from_view());
     animation_select_stream(1, 0xE);
     if (actor->x < g_player_controller->actor->x) {
         player_set_horizontal_velocity((byte *)actor, 0x120000);

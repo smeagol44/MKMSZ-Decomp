@@ -5,7 +5,7 @@ extern short field_800A2E9C[];
 extern short field_800A2E70[];
 extern short field_800A2E18[];
 extern int D_8009A910;
-void func_80064B00(int idx, int b, int c, int kind)
+void sfx_play_kind_sound(int idx, int b, int c, int kind)
 {
     short *tbl = field_800A3054[kind];
     if (tbl == 0) return;

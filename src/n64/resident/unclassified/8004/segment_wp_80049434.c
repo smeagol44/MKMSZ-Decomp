@@ -3,8 +3,8 @@ extern void controller_wait(int), animation_play_phase(u16);
 extern byte *animation_select_stream(u16, short);
 extern int animation_advance(byte *);
 extern void animation_select_second_phase(int);
-extern signed char func_80064FA4(void);
-extern void func_80064B98(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern int strike_test_contact_by_index(Actor *, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
 
@@ -12,7 +12,7 @@ void func_80049434(void)
 {
     int i, result = 0x4000;
     Actor *actor = g_current_controller->actor;
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 1);
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x10000);
     i = 0;

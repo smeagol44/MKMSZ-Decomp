@@ -4,9 +4,9 @@
 #include "action_calls.h"
 #include "actor_slots.h"
 
-extern int func_800707B4(int), display_wait_for_swap_idle(int);
+extern int pad_read_sample_word(int), display_wait_for_swap_idle(int);
 extern void stage_state_init(void), title_menu_run(void), wess_stop_all(void);
-extern void func_8000E000(short), func_8000D940(void);
+extern void story_show_book_or_credits(short), stage_loading_panel_process(void);
 extern void draw_begin_frame(void), release_transient_image_slots(void), reset_image_slots(void), func_80064930(void);
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
@@ -15,7 +15,7 @@ extern void func_8008EA30(void *, int), func_8008E980(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(int *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
-extern void func_800707CC(int, int, int), func_8000D080(void), stage_create_player(void);
+extern void func_800707CC(int, int, int), actor_reset_world_state(void), stage_create_player(void);
 extern Actor *actor_alloc(void);
 extern void scene_publish_layer_offsets(int), scene_animate_layer_actor(void), scene_update_layer_origins(void);
 extern void enemy_command_interpret(void), mark_nearest_enemy_by_x(void), cull_offscreen_enemies(void), gameplay_hud(void);
@@ -65,10 +65,10 @@ void stage_start_fortress(void)
     if (!g_stage_selector && !field_80291C0C)
         title_menu_run();
     field_80291C0C = 0;
-    if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (func_800707B4(1) & 4)) {
+    if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 4)) {
         field_802E72C8 = 0;
         g_stage_selector = 8;
-    } else if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (func_800707B4(1) & 1)) {
+    } else if (field_8011200C == 0x4E20 && g_stage_selector == 1 && (pad_read_sample_word(1) & 1)) {
         field_802E72C8 = 0;
         g_stage_selector = 9;
     }
@@ -79,9 +79,9 @@ void stage_start_fortress(void)
         g_stage_selector = 1;
     }
     if (!field_802E72C8 && g_stage_selector == 8)
-        func_8000E000(0xB);
+        story_show_book_or_credits(0xB);
     if (!field_802E72C8 && g_stage_selector == 9)
-        func_8000E000(field_8009A8A0 ? 0xC : 0x15);
+        story_show_book_or_credits(field_8009A8A0 ? 0xC : 0x15);
     if (!field_802E72C8) {
         g_current_controller->arg0 = 9;
         if (g_stage_selector >= 8)
@@ -89,7 +89,7 @@ void stage_start_fortress(void)
     } else {
         g_current_controller->arg0 = -1;
     }
-    controller_clone_alloc(0x15, func_8000D940);
+    controller_clone_alloc(0x15, stage_loading_panel_process);
     controller_wait(0x40);
     stage_id = 9;
     field_8009A9C8 = 3;
@@ -184,7 +184,7 @@ common:
     draw_begin_frame();
     draw_begin_frame();
     func_800707CC(field_8009A618, field_8009A61C, 0x40);
-    func_8000D080();
+    actor_reset_world_state();
     list = &active_actors;
     *list = field_802C0DA0 = actor_alloc();
     field_802C0DA0 = actor_alloc();

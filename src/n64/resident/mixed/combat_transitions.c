@@ -106,7 +106,7 @@ void func_80053DA8(void)
     a->palette = palette - 128;
     a->base = pickup_resources;
     g_current_controller->stream = pickup_resources + *(int *)(pickup_resources + 40);
-    gameplay_sfx_wrapper(71, 0, func_80064FA4());
+    gameplay_sfx_wrapper(71, 0, sfx_pan_from_view());
     animation_play_phase(6);
     field_801AE724[a->fieldF8].count--;
     palette_release(palette);
@@ -186,15 +186,15 @@ void func_8005B000(void)
     controller_wait(8);
     actor_prioritize_current_draw();
     animation_play_paired_phase(5);
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     damage = 15;
     controller_apply_damage(g_player_controller, &damage);
     func_800556A4();
     animation_play_paired_phase(5);
-    gameplay_sfx_wrapper(16, 0, func_80064FA4());
-    gameplay_sfx_wrapper(35, 0, func_80064FA4());
+    gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+    gameplay_sfx_wrapper(35, 0, sfx_pan_from_view());
     if (g_current_controller == g_player_controller) pad_schedule_pulses(25, 30, 15, 3, 0, 6, 5, 6);
     damage = 15;
     controller_apply_damage(g_player_controller, &damage);
@@ -245,15 +245,15 @@ void func_800405CC(void)
     throw_prepare_ground_pair(g_current_controller->actor);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(1, 10);
     controller_apply_damage(g_player_controller, &damage);
-    func_80064B00(11, 0, func_80064FA4(), g_current_controller->actor->field78);
-    gameplay_sfx_wrapper(0x144, 0, func_80064FA4());
+    sfx_play_kind_sound(11, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x144, 0, sfx_pan_from_view());
     animation_select_stream(1, 0);
     animation_play_phase(3);
     controller_wait(3);
     fighter_show_in_front();
     animation_play_paired_phase(7);
     g_current_controller->args[7] = (u32)throw_resolve_target_stream(0, 32) + 28;
-    gameplay_sfx_wrapper(0x15E, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x15E, 0, sfx_pan_from_view());
     child = controller_clone_alloc(0x100, emit_particles_at_owner);
     child->field680 = 20;
     child->field684 = g_player_controller;
@@ -294,10 +294,10 @@ void func_80057D64(void)
 
 #include "restart.h"
 extern void reaction_knockdown_back(void), reaction_knockdown_off_ledge(void), reaction_sweep_fall(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern int texture_acquire(short, short);
 extern void enemy_poll_reactions(void);
-extern void func_80062448(void);
+extern void effect_play_at_copied_position(void);
 
 void reaction_sweep(void)
 {
@@ -309,10 +309,10 @@ void reaction_sweep(void)
         RESUME_WITH_TARGET(reaction_knockdown_off_ledge);
     }
     if (g_current_controller->field63C->field78 == 15)
-        func_80064D08(0x185, 3, 0, func_80064FA4());
+        sfx_play_random_sound(0x185, 3, 0, sfx_pan_from_view());
     else
-        func_80064D08(3, 2, 0, func_80064FA4());
-    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+        sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_800572C4(g_current_controller->actor);
     func_80057478(g_current_controller->actor);
     func_80053028(0, (int)reaction_airborne_knockdown, 2, 0);
@@ -331,9 +331,9 @@ void reaction_sweep_fall(void)
             g_current_controller->args[2] = 3;
             g_current_controller->args[3] = 1;
             g_current_controller->args[4] = texture;
-            controller_clone_alloc(0x100, func_80062448);
+            controller_clone_alloc(0x100, effect_play_at_copied_position);
             g_current_controller->args[1] = 0;
-            controller_clone_alloc(0x100, func_80062448);
+            controller_clone_alloc(0x100, effect_play_at_copied_position);
         }
     }
     animation_play_primary(5, 31);
@@ -357,15 +357,15 @@ void reaction_sweep_fall(void)
     fighter_get_up(34);
 }
 
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 
 void reaction_knockdown_back(void)
 {
     Actor *actor = g_current_controller->actor;
     func_800572C4(actor);
     func_80057478(g_current_controller->actor);
-    func_80064B98(19, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, 0, 2, 0);
     g_current_controller->action = 0x50B;
     actor_set_velocity_from_opponent(g_current_controller, actor, 0x39999);
@@ -383,8 +383,8 @@ void reaction_knockdown_off_ledge(void)
         c->actor->y += 0x800;
         c->actor->field3C += 0x800;
     }
-    func_80064B98(19, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(19, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     {
         Controller *current = g_current_controller;
         int x = actor->x;
@@ -401,7 +401,7 @@ extern byte *field_8010BCF0;
 
 /* The clone copies x, y and z through slots +6F4, +6F8 and +6FC.
  * The middle word carries a pickup pointer in other processes. */
-void func_80062448(void)
+void effect_play_at_copied_position(void)
 {
     /* Materialize the offset before the base load, as required by this schedule. */
     register u32 offset __asm__("$4") = 0x8738;

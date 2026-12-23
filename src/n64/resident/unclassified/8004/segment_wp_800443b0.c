@@ -7,7 +7,7 @@ extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 void func_800443B0(void)
 {
     int i, flag;
-    func_80064B00(12, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(12, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     flag = 0;
     g_current_controller->stream = (byte *)controller_opponent_side(g_current_controller);
     g_current_controller->args[6] = g_current_controller->actor->x;

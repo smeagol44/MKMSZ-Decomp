@@ -5,7 +5,7 @@ typedef struct {
 } ActionView38;
 extern ActionView38 *field_800AF340[];
 extern int func_8002BA04(int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *actor, u32 velocity);
 extern u16 field_802ECD88;
 
@@ -15,7 +15,7 @@ void wind_boss_diving_kick(int *unused_velocity, int unused_target)
     Actor *a = g_current_controller->actor;
     int i;
     u16 r;
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 13);
     animation_advance((byte *)a);
     if (a->x < g_player_controller->actor->x)

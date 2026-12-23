@@ -1,12 +1,12 @@
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void player_set_horizontal_velocity(byte *, u32);
 extern void animation_play_primary(u16, short);
 void func_8005854C(void)
 {
     Actor *actor = g_current_controller->actor;
-    func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, (int)reaction_airborne_knockdown, 1, 0);
     if (g_current_controller->field63C->render & 0x10)
         player_set_horizontal_velocity((byte *)actor, -0x2B333);

@@ -124,7 +124,7 @@ extern byte field_800C2458[];
 extern int field_800C11A0;
 extern int actor_top_fixed(Actor *), actor_bottom_fixed(Actor *);
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
-extern void func_80035578(void), player_crushed_action(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
+extern void continue_panel_run(void), player_crushed_action(void), camera_shake_unit_amplitude(void), reaction_hazard_hit(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern signed char sfx_pan_at_fixed_x(int), sfx_pan_at_world_x(int);
 extern void temple_launch_five_effects(int);
@@ -294,7 +294,7 @@ void temple_run_crushing_column(void)
         TRIG.y = ty;
         if (hits) {
             controller_wait(0xD2);
-            func_80035578();
+            continue_panel_run();
             controller_wait(2);
         }
         controller_wait((u16)delay);

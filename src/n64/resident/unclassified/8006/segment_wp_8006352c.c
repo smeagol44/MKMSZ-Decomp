@@ -8,7 +8,7 @@ extern int D_800A1684;
 extern int D_800A1680;
 extern int *D_800BF378;
 
-void func_8006352C(void)
+void auxiliary_spawn_process(void)
 {
     Controller *c;
     int *p;

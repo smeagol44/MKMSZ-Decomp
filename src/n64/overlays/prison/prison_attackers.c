@@ -7,7 +7,7 @@ extern short field_801AE4C0;
 extern short field_800C11F8, g_stage_selector;
 extern int palette_acquire(byte *, short, short), random_uniform(int);
 extern void actor_sample_floor_y(Actor *), stage_reload_with_fade(void);
-extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, signed char), sfx_play_random_kind_sound(int, int, int, int, int);
 extern void hit_blood_start(void);
 
 #define SELF g_current_controller
@@ -108,8 +108,8 @@ void prison_run_capture_attackers(void)
                     SELF->arg0 = player_actor->z;
                     TARGET_AT(Controller *, controller_clone_alloc(0x15, hit_blood_start), 0x6E0) = g_player_controller;
                     SELF->stream = pair.stream[i];
-                    func_80064D08(3, 2, 0, func_80064FA4());
-                    func_80064B98(6, 2, 0, func_80064FA4(), g_player_controller->actor->field78);
+                    sfx_play_random_sound(3, 2, 0, sfx_pan_from_view());
+                    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_player_controller->actor->field78);
                 }
             } else {
                 animation_advance((byte *)pair.actor[i]);

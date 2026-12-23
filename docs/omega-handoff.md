@@ -76,10 +76,18 @@ on Water 802EEB34. If `frame_gap` can go without moving a byte, the same
 form may explain other frames that look eight bytes too large. Two Wind
 entries, 802F208C and 802F2CAC, are partial because nothing refers to them.
 
+### Sigma VII · full review coverage
+
+[Sigma VII](campaigns/sigma/sigma7.md) left no matching function
+unclassified. **Give every new match a ledger row in the same PR.** Use the
+[front-end lab](../tools/traces/inventory/frontend_lab.py) for menus, saves
+and passwords. `title_menu_run` is the save menu between stages. The save
+word `undeadScorpion` carries the Temple boss finish into Prison.
+
 ### Omega XV · the seven core blockers
 
 [Omega XV](campaigns/omega/15/omega15.md) matched all seven game functions
-that held the dependency core, with fourteen more. No core blocker is left in assembly.
+that held the dependency core.
 
 **First check.** Run `make target-access ROM="$ROM" PS1="$PS1_ZIP"`, then read
 the [record rule](campaigns/omega/15/omega15.md#the-record-rule).
@@ -104,20 +112,16 @@ must still agree. Floors flagged 0x77 pass a step at +B4 to the
 
 ### Omega XIV · strike contact
 
-[Omega XIV](campaigns/omega/14/omega14.md) added the 644-byte
-[Ice Clone contact](campaigns/omega/14/ice.md) match in
-[#164](https://github.com/smeagol44/MKMSZ-Decomp/pull/164).
-[Sigma](campaigns/sigma/sigma.md)
-classified the resident enemy decisions and shared random generator.
-[Sigma II](campaigns/sigma/sigma2.md) classified the character systems in
-8002B000–80061000 and lists the [stock character tables](campaigns/sigma/sigma2-catalog.md).
+[Omega XIV](campaigns/omega/14/omega14.md) added the
+[Ice Clone contact](campaigns/omega/14/ice.md). [Sigma](campaigns/sigma/sigma.md)
+covers the enemy decisions, [Sigma II](campaigns/sigma/sigma2.md) the characters
+and their [stock tables](campaigns/sigma/sigma2-catalog.md).
 Look up old `func_` labels by address.
 
 Start at [source ownership](architecture.md). Resolve scope and start in
 the manifest, then the unique unit stem under `src/n64`. Use
-`source_tree.source`, including for older roots. The 78 regrouped rows
-have [one-way migrations](../config/unit-migrations.tsv). Keep a fresh
-post-merge baseline for future additions. Use [the probe catalog](../tools/traces/README.md)
+`source_tree.source`, including for older roots. Regrouped rows
+have [one-way migrations](../config/unit-migrations.tsv). Use [the probe catalog](../tools/traces/README.md)
 and [report index](README.md) to translate old commands. Review #155
 accepted XII's access sites individually. Continue reviewing every new site.
 
@@ -132,7 +136,7 @@ exercise the real wrapper and core. A kind-12 branch can emit and
 request sound even on a 4000 result. For every change rerun
 `contact_bounds`, `strike_queries` and `fire_freeze` with `--compare`.
 Hold placement and facing independently. The position snapshot
-can belong to the opponent while facing keeps following the hero.
+can belong to the opponent while facing follows the hero.
 
 **Choose independent controls.** For an interrupted effect log the saved
 controller generation, current actor slot, active/free membership, texture
@@ -175,8 +179,7 @@ vector and compare normalized and raw edits. The GNU label projection
 in the source audit is for parsing only. Check [pending requests](campaigns/omega/12/omega12-selector.md)
 through release, pop and installation. Replacing an entry can leave
 the halfword intact. A gated pass preserves it. A later indexed entry can consume it. The live
-trace is particularly useful for checking aliases and DMA destinations.
-Its eight boots do not cover every writer. A nonzero inherited request
+trace does not cover every writer. A nonzero inherited request
 or a side-1 read before assignment would be a useful new observation.
 
 The [BizHawk control](campaigns/omega/11/omega11-bizhawk.md) still needs a real input
@@ -184,8 +187,7 @@ callback between `80013198` and `80014FE8`. Record the interrupted PC,
 SI publication, queue cursor and scheduler on a replayable movie.
 End-of-frame samples cannot establish that ordering. Follow a loss
 through the next stage before another inventory can overwrite the roots.
-Sixty-four initializer links produce 65 records. In isolation saved
-roots can overlap the live list. Treat saved_next as historical after saved_head
+Treat saved_next as historical after saved_head
 clears. See [XI's rosters](campaigns/omega/11/omega11-lifetime.md) for sleeper attribution.
 
 ## Choose a tractable batch
@@ -304,12 +306,10 @@ for any authorized full-system observations.
   (`make behavior PS1="$PS1_ZIP" ROM="$ROM"`). A noninteractive child
   shell can clear its special `PS1` variable.
 * Run `make quality AUDIT_BASE=...` against intake before freezing a
-  large batch. In X the exact frame loop disagreed with eight storage
-  declarations. In XIII a scalar/array disagreement for 800A4C80 led to
+  large batch. In XIII a scalar/array disagreement for 800A4C80 led to
   [a six-word region](campaigns/omega/13/omega13-collision.md#one-region-four-projection-paths).
   Inspect all aliases by numeric address before changing a declaration.
   Register new units in [the subsystem map](../tools/coverage_map.py).
-  A green treemap alone can still leave an unassigned group.
 * For a large rename, compile body edits under the old names first.
   [Unit trials](engineering/unit-trials.md) compare complete rows literally with
   `--against`. A spelling change alone fails that comparison. Use

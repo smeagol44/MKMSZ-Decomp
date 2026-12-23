@@ -5,9 +5,9 @@ extern void actor_set_input_map(Actor *a, int value);
 extern void actor_clear_motion(Actor *a);
 extern int actor_top_fixed(Actor *a);
 extern int actor_bottom_fixed(Actor *a);
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern void func_8005DF48(void), func_8005E530(void), func_8005E7F4(void);
 extern byte field_8009F988[];
 extern int field_800C11A0;
@@ -20,7 +20,7 @@ void func_8003B150(void)
     g_current_controller->field69C = 0xDEADBEEF;
     actor_set_input_map(g_current_controller->actor, (int)field_8009F988);
     actor_clear_motion(g_current_controller->actor);
-    gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
     controller_wait(12);
     player_actor->flags = (player_actor->flags & ~0x10) | 0x20;
     sum = actor_top_fixed(player_actor) + actor_bottom_fixed(player_actor);
@@ -41,5 +41,5 @@ void func_8003B150(void)
     g_current_controller->args[7] = actor_top_fixed(player_actor);
     controller_clone_alloc(0x15, func_8005E530);
     controller_wait(60);
-    func_80035578();
+    continue_panel_run();
 }

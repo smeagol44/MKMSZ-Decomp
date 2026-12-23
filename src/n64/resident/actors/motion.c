@@ -3,8 +3,8 @@
 extern int field_802E7DFC, field_80291C08;
 extern void player_set_horizontal_velocity(Actor *, u32);
 extern void animation_select_second_phase(int), animation_play_phase(u16);
-extern signed char func_80064FA4(void);
-extern void func_80064B00(int, int, signed char, u16);
+extern signed char sfx_pan_from_view(void);
+extern void sfx_play_kind_sound(int, int, signed char, u16);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern void actor_render_descriptor_bind(Actor *, u32 *);
 extern void controller_wait(int);
@@ -42,8 +42,8 @@ void fighter_play_landing_sound(void)
 {
     u16 id = g_current_controller->actor->field78;
     if ((id != 11) & (id != 29)) {
-        gameplay_sfx_wrapper(16, 0, func_80064FA4());
-        func_80064B00(10, 0, func_80064FA4(), g_current_controller->actor->field78);
+        gameplay_sfx_wrapper(16, 0, sfx_pan_from_view());
+        sfx_play_kind_sound(10, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     }
 }
 

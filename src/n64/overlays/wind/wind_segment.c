@@ -5,7 +5,7 @@
 extern byte field_8009F988[];
 extern void fighter_show_in_front(void);
 extern void func_80034658(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void func_8007CB84(Process *, ...);
 extern u32 saved_entry_count;
 extern void wind_boss_decide();
@@ -25,7 +25,7 @@ void func_802F5A98(void)
     g_current_controller->action = 0x117;
     field_802F60AC = 1;
     g_current_controller->floor_y = temp_s0->y;
-    func_80064D08(0x95, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x95, 3, 0, sfx_pan_from_view());
     animation_select_stream(1U, 3);
     animation_play_phase(3U);
     temp_s0->step = 0x6000;

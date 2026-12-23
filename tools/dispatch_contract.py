@@ -39,7 +39,7 @@ MAPS = (0x8009F988, 0x8009F9A0, 0x8009F9B8, 0x8009F9D0, 0x8009F9E8, 0x8009FA00)
 MAP_LEN = 12                # halfwords; ids index map[id]
 SET_MAP = 0x8002B05C        # actor_set_input_map(actor, map)
 INSTALL = 0x80032CD4        # install_action(controller, entry)
-HISTORY = "func_800155C0"
+HISTORY = "input_handle_button_event"
 ENTRY, END = 0x80028F3C, 0x8002B05C
 WINDOW = 100              # listing lines searched back for an immediate
 

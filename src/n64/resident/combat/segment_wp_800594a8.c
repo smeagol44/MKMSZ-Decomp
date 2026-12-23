@@ -2,7 +2,7 @@
 #include "floor_search.h"
 #include "action_calls.h"
 extern void func_80053028(int, int, int, int);
-extern void func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
 extern void func_800556A4(void), animation_seek_before_terminator(void), hit_blood_start(void);
 extern int controller_opponent_side(Controller *);
 extern FloorSearchRow *scene_floors;
@@ -18,8 +18,8 @@ void func_800594A8(void)
     g_current_controller->arg0 = g_current_controller->actor->z;
     controller_clone_alloc(0x15, hit_blood_start);
     func_800556A4();
-    func_80064B98(13, 3, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(6, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(13, 3, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(6, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, 0, 0, 0);
     actor->y = y;
     animation_select_stream(0, 0x20);

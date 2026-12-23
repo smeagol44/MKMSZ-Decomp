@@ -25,7 +25,7 @@ void special_super_slide(void)
     i = 0;
     animation_select_stream(1, 2);
     animation_rate_init(2);
-    gameplay_sfx_wrapper(0x4E, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x4E, 0, sfx_pan_from_view());
     field_802E83E0 = 0x28;
     g_current_controller->args[6] = 0x22;
     do {

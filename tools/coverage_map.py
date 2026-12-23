@@ -24,7 +24,7 @@ SEGMENT_GROUP = "unclassified_segments"
 
 
 # Preserve the Task 6 cohort for historical reproduction.
-CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "func_80062448"}
+CONSTRAINED = {"controller_clone_alloc", "shinnok_amulet", "text_width", "effect_play_at_copied_position"}
 
 
 FIXED_REGISTERS = CONSTRAINED | {
@@ -47,13 +47,13 @@ FIXED_REGISTERS = CONSTRAINED | {
     "game_frame_loop",
     "contact_hull_contains_xy",
     "actor_list_insert",
-    "func_800155C0",
+    "input_handle_button_event",
     "enemy_floor_ahead",
     "water_run_door_groups",
     "load_image_package", "embedded_image_decode_dispatch",
     "display_submit_list",
     "embedded_image_type4_decode",
-    "func_800228B8",
+    "story_panel_pan_right_single",
     "scene_draw_camera_leaf", "scene_project_vertices", "scene_draw_layer_sprites", "scene_emit_clipped_faces", "scene_emit_model_quads",
     "display_swap_framebuffer",
     "fortress_process_award_changes", "fortress_place_trigger_23",
@@ -64,9 +64,9 @@ FIXED_REGISTERS = CONSTRAINED | {
     "synth_pull_delay", "synth_set_delay_parameter",
     "sine_f32", "cosine_f32", "si_acquire_access",
     "decode_fighter_image_blocks",
-    "save_draw_list", "actor_set_stride", "func_8007A430", "func_80015950",
-    "func_8000D468", "func_8000D6B0", "bridge_boss_beam",
-    "func_80065668",
+    "save_draw_list", "actor_set_stride", "save_write_slot", "pad_sample_retrace",
+    "debug_select_character", "debug_start_character_menu", "bridge_boss_beam",
+    "test_arena_create_opponent",
     "gameplay_hud",
     "func_8005499C", "func_80054A08",
     "bridge_swap_encounter_parts", "earth_run_encounter_gate",
@@ -75,15 +75,15 @@ FIXED_REGISTERS = CONSTRAINED | {
     "camera_track_opponent",
     "glyph_draw_fixed_text",
     "actor_apply_local_displacement", "bridge_boss_kind_20_ranged", "bridge_emit_attack_effects",
-    "func_8007AD84", "func_80035578",
+    "save_show_status", "continue_panel_run",
     "player_process", "throw_find_target", "player_vertical_jump_attack", "geometry_group_follow_offset", "trigger_lock_window_to_floor",
     "prison_boss_start",
     "draw_brighten_quad_rgb", "earth_boss_approach",
     "actor_run_airborne_motion", "actor_run_timed_motion", "wind_place_nearby_trigger_sources",
     "temple_play_intro",
     "prison_bridge_boss_approach", "func_8004F468", "fire_scan_player_jets", "fire_scan_opponent_jets",
-    "func_8000D260", "earth_boss_grab", "func_8006A594",
-    "animation_run_variant_effect", "launch_staged_projectile", "func_80062294", "func_800625DC",
+    "new_run_process", "earth_boss_grab", "func_8006A594",
+    "animation_run_variant_effect", "launch_staged_projectile", "effect_play_over_player", "effect_drop_debris",
     "launch_texture_groups", "scene_publish_layer_offsets", "temple_begin_boss_defeat", "func_802F2DA8",
     "prison_play_intro", "prison_run_lift",
     "pad_probe_accessory", "run_particle_emitter",

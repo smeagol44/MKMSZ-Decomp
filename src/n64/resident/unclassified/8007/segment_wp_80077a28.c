@@ -22,7 +22,7 @@ extern int field_800BF304;
     p->v[n].b = color[n][2];       \
     p->v[n].a = 0x60
 
-void func_80077A28(int x, int y, int w, int h)
+void menu_draw_highlight(int x, int y, int w, int h)
 {
     byte color[4][4];
     Prim *p;

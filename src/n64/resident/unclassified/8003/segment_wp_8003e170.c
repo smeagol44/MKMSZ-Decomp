@@ -8,7 +8,7 @@ void animation_play_phase(u16 ticks);
 extern int func_8002BA04(int, int);
 extern int animation_advance(byte *);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 extern byte *field_800AF340[];
 
 void enemy_ground_strike_process(void)
@@ -18,7 +18,7 @@ void enemy_ground_strike_process(void)
 
     spawn_effect_from_actor(g_current_controller->actor->field78, 0, 0x8C, 0, 0, &texture, 0x35E44);
     g_current_controller->actor->step = 0x7851;
-    gameplay_sfx_wrapper(0xF1, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0xF1, 0, sfx_pan_from_view());
     animation_select_stream(1, 3);
     animation_play_phase(3);
     for (i = 0; i < 3; i++) {

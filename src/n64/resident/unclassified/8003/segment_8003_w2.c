@@ -6,14 +6,14 @@ extern byte field_802C1870[];
 extern signed char field_802C187B;
 extern int random_uniform(int);
 extern void wait_for_pickup_handoff(void), track_actor_x_window(void), func_8003E448(void);
-extern void func_80062448(void), func_800625DC(void);
-extern void func_80064D08(int, int, int, signed char);
+extern void effect_play_at_copied_position(void), effect_drop_debris(void);
+extern void sfx_play_random_sound(int, int, int, signed char);
 extern void wess_play_tagged_event_with_params(int, int, int), wess_stop_tag(int);
 extern int texture_acquire(short, short);
 
-#define SFX(id) gameplay_sfx_wrapper(id, 0, func_80064FA4())
+#define SFX(id) gameplay_sfx_wrapper(id, 0, sfx_pan_from_view())
 
-/* Spawns a func_80062448 child at the actor offset (dx, dy) with a w x h
+/* Spawns a effect_play_at_copied_position child at the actor offset (dx, dy) with a w x h
  * texture; args[4] is saved around the spawn. */
 #define SPAWN_TEXTURED(w, h, dx, dy)                                                        \
     tex = texture_acquire(w, h);                                                            \
@@ -26,9 +26,9 @@ extern int texture_acquire(short, short);
         g_current_controller->args[2] = 5;                                                  \
         g_current_controller->args[3] = 1;                                                  \
         g_current_controller->args[4] = tex;                                                \
-        controller_clone_alloc(0x100, func_80062448);                                       \
+        controller_clone_alloc(0x100, effect_play_at_copied_position);                                       \
         g_current_controller->args[4] = saved;                                              \
-        func_80064D08(0xF8, 2, 0, func_80064FA4());                                         \
+        sfx_play_random_sound(0xF8, 2, 0, sfx_pan_from_view());                                         \
     }
 
 /* Animation frames played forward, calling func_8003E448 every other frame. */
@@ -70,7 +70,7 @@ extern int texture_acquire(short, short);
         g_current_controller->args[0] = g_current_controller->actor->z;                     \
         g_current_controller->args[1] = (random_uniform(0x2000) - 0x1000) << 8;              \
         g_current_controller->args[2] = (random_uniform(0x1000) - 0x800) << 8;               \
-        controller_clone_alloc(0x100, func_800625DC);                                       \
+        controller_clone_alloc(0x100, effect_drop_debris);                                       \
     }
 
 void func_8003E5F8(void)

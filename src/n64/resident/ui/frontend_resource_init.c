@@ -48,7 +48,7 @@ extern signed char field_8009A8E0;
 extern int field_8009FC54;
 extern signed char field_80111C6C;
 
-void func_80016B10(void)
+void new_run_reset_state(void)
 {
     g_stage_selector = 0;
     field_8009A90C = 1;

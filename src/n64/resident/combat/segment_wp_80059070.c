@@ -11,7 +11,7 @@ void func_80059070(void)
     int n, i, v;
     y = TARGET_AT(u32, scene_floors, (u32)y * sizeof(FloorSearchRow) + 4) << 8;
     n = 0;
-    func_80064B00(9, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_kind_sound(9, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_80053028(0, 0, 1, 0);
     g_current_controller->action = 0x61E;
     animation_select_stream(0, 0x31);

@@ -2,7 +2,7 @@
 
 extern void controller_exit_current(void);
 
-void func_80015504(void)
+void input_release_button_10(void)
 {
     volatile int count;
     count += 1;

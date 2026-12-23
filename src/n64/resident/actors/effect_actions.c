@@ -2,7 +2,7 @@
 #include "effect_spawn.h"
 #include "action_view.h"
 extern byte field_8009F988[];
-extern void func_80064D08(int, int, int, signed char), func_80064B98(int, int, int, int, int);
+extern void sfx_play_random_sound(int, int, int, signed char), sfx_play_random_kind_sound(int, int, int, int, int);
 extern int func_800400E4(void), func_8002BA04(int, int);
 extern void func_80040224(void), func_80041B70(void), func_800412A0(void), func_80041E54(void),
     run_player_alignment_strike(void);
@@ -19,8 +19,8 @@ void func_80040164(void)
 {
     int i;
     action_begin(g_current_controller->actor);
-    gameplay_sfx_wrapper(0x151, 0, func_80064FA4());
-    if (!func_800400E4()) func_80064D08(0x164, 5, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x151, 0, sfx_pan_from_view());
+    if (!func_800400E4()) sfx_play_random_sound(0x164, 5, 0, sfx_pan_from_view());
     controller_clone_alloc(0x800, func_80040224);
     for (i = 0; i < 3; i++) {
         animation_select_stream(1, 12);
@@ -53,7 +53,7 @@ void enemy_teleport_dive(void)
     action_begin_special(a);
     actor_face_opponent(a);
     actor_flip_facing((byte *)a);
-    gameplay_sfx_wrapper(0x13f, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x13f, 0, sfx_pan_from_view());
     controller_clone_alloc(0x800, func_80041B70);
     g_current_controller->args[4] = (u32)func_800412A0;
     actor_run_airborne_motion(a, 0x90000, -0x4b333, 0x4b33, 3, 0x41);
@@ -62,10 +62,10 @@ void enemy_teleport_dive(void)
 void enemy_throw_looping_projectile(void)
 {
     action_begin(g_current_controller->actor);
-    func_80064D08(0x190, 2, 0, func_80064FA4());
+    sfx_play_random_sound(0x190, 2, 0, sfx_pan_from_view());
     animation_select_stream(1, 0);
     animation_play_phase(5);
-    func_80064D08(0x182, 3, 0, func_80064FA4());
+    sfx_play_random_sound(0x182, 3, 0, sfx_pan_from_view());
     controller_clone_alloc(0x800, func_80041E54);
     animation_play_phase(5);
     controller_wait(60);
@@ -74,8 +74,8 @@ void func_80042690(void)
 {
     int state = 0x4000, i = 0;
     action_begin(g_current_controller->actor);
-    func_80064D08(0x17f, 3, 0, func_80064FA4());
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_sound(0x17f, 3, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_select_stream(1, 5);
     animation_play_phase(3);
     do {
@@ -131,7 +131,7 @@ void func_8004796C(void)
     animation_select_stream(1, 1);
     animation_advance((byte *)a);
     i = 0;
-    gameplay_sfx_wrapper(0x1e4, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1e4, 0, sfx_pan_from_view());
     controller_clone_alloc(0x800, func_800475D4)->field680 = (u32)g_current_controller;
     controller_wait(2);
     saved = g_current_controller;
@@ -165,7 +165,7 @@ void func_8004851C(void)
         controller_wait(3);
     } while (++i < 4);
     animation_advance((byte *)a);
-    gameplay_sfx_wrapper(0x1e3, 0, func_80064FA4());
+    gameplay_sfx_wrapper(0x1e3, 0, sfx_pan_from_view());
     controller_clone_alloc(0x800, run_trailing_projectile);
     controller_wait(40);
     g_current_controller->action = 0;

@@ -76,10 +76,10 @@ global	80060E68	model_run_xz_quads	+70F	+70C	1	load	2
 global	80061220	model_run_xy_quads	+707	+704	1	load	2
 global	80061220	model_run_xy_quads	+70B	+708	1	load	2
 global	80061220	model_run_xy_quads	+70F	+70C	1	load	2
-global	80062294	func_80062294	+706	+704	2	load	1
-global	80062294	func_80062294	+70A	+708	2	load	1
-global	80062448	func_80062448	+706	+704	2	load	1
-global	80062448	func_80062448	+70A	+708	2	load	1
+global	80062294	effect_play_over_player	+706	+704	2	load	1
+global	80062294	effect_play_over_player	+70A	+708	2	load	1
+global	80062448	effect_play_at_copied_position	+706	+704	2	load	1
+global	80062448	effect_play_at_copied_position	+70A	+708	2	load	1
 global	80068DC4	earth_falling_fragment	+4C	+4E	2	store	1
 global	80069730	earth_player_throw_reaction	+4C	+4E	2	store	1
 global	80069A20	earth_boss_grab	+4C	+4E	2	load	2

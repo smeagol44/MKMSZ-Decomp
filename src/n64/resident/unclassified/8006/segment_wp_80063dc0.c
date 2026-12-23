@@ -6,7 +6,7 @@ typedef struct {
 extern Trigger *scene_trigger;
 extern int scene_trigger_count;
 
-int func_80063DC0(int x, int y)
+int trigger_point_is_free(int x, int y)
 {
     int i;
     x >>= 8;

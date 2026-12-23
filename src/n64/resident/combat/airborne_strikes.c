@@ -7,7 +7,7 @@ extern u16 func_8002BA04(int, u16);
 extern void animation_seek_before_terminator(void), fighter_land_and_exit(void);
 extern int strike_target_is_airborne(void), actor_left_view(Actor *, int);
 extern void actor_set_velocity_toward_opponent(Controller *, byte *, int);
-extern void func_80064D08(int, u32, int, int), sfx_play_panned(int, int, int);
+extern void sfx_play_random_sound(int, u32, int, int), sfx_play_panned(int, int, int);
 extern void texture_release(int), func_80042C78(void);
 
 #define ACTOR (g_current_controller->actor)
@@ -54,7 +54,7 @@ void func_800427A8(void)
     int i;
 
     action_begin(actor);
-    func_80064B00(8, 0, func_80064FA4(), ACTOR->field78);
+    sfx_play_kind_sound(8, 0, sfx_pan_from_view(), ACTOR->field78);
     animation_select_stream(1, 4);
     actor->phase = -0x78000;
     actor->step = 0x6000;
@@ -66,7 +66,7 @@ void func_800427A8(void)
         for (i = 0; i < 2; i++) {
             controller_wait(1);
             if (frame == 7)
-                func_80064D08(0x17F, 3, 0, func_80064FA4());
+                sfx_play_random_sound(0x17F, 3, 0, sfx_pan_from_view());
             if ((frame == 8) & (result == 0x4000))
                 result = func_8002BA04(field_800AF340[ACTOR->field78][0x12], 0);
             if ((frame == 9) & (result == 0x4000))
@@ -103,7 +103,7 @@ void func_80042DB8(void)
     } while (result != 0x8000 && !actor_left_view(ACTOR, 160));
     actor_clear_motion(ACTOR);
     if (result == 0x8000) {
-        sfx_play_panned(0x1AF, 0, func_80064FA4());
+        sfx_play_panned(0x1AF, 0, sfx_pan_from_view());
         RESUME_WITH_TARGET(func_80042C78);
     }
     texture_release(ACTOR->texture102);

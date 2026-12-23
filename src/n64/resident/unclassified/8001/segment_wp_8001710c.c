@@ -7,7 +7,7 @@ extern int field_8009A9C8;
 extern int field_800EEC1C;
 extern short field_802C1A04;
 
-void func_8001710C(void) {
+void demo_enable_gameplay(void) {
     controller_wait(8);
     while (controller_find_masked(0x101, 0xFFFF))
         controller_wait(2);

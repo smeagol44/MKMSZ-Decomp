@@ -15,8 +15,8 @@ extern byte field_802C1870[];
 extern Actor *field_802C1900;
 extern void pad_schedule_pulses(short, short, short, short, u16, u16, u16, u16);
 extern int func_800343E8(void);
-extern void func_80035578(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
-extern void func_8004F034(void), func_80062E08(void);
+extern void continue_panel_run(void), transition_to_mapped_stage(void), camera_shake_unit_amplitude(void);
+extern void func_8004F034(void), screen_flash_process(void);
 extern void sfx_play_panned(int, int, int);
 extern signed char sfx_pan_at_fixed_x(int);
 extern void func_80067BF4(void), func_80067C34(void), func_80067CD0(byte *, int);
@@ -113,7 +113,7 @@ void fortress_run_amulet_boss(void)
     /* Transfer control from the original actor to the second form. */
     BOSS->x = SELF->actor->x + 0x18B9;
     BOSS->y = SELF->actor->y - 0x730;
-    controller_clone_alloc(0x100, func_80062E08);
+    controller_clone_alloc(0x100, screen_flash_process);
     actor_list_remove(SELF->actor, &active_actors);
     texture_release((short)SELF->actor->texture_copy);
     palette_release(SELF->actor->palette + 0x80);
@@ -326,7 +326,7 @@ void fortress_run_amulet_boss(void)
     func_80067C34();
     SELF->arg0 = 1;
     if (!PLAYER->field654)
-        controller_clone_alloc(0x15, func_80035578);
+        controller_clone_alloc(0x15, continue_panel_run);
     else
         controller_clone_alloc(0x15, transition_to_mapped_stage);
     for (;;)

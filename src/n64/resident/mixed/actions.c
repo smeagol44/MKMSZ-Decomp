@@ -14,7 +14,7 @@ extern int action_run_strike_window(int, int, int, int, int, int);
 extern void controller_remove_with_actor(Controller *);
 extern void reaction_block_standard(int);
 extern void gameplay_sfx_wrapper(int, int, int);
-extern signed char func_80064FA4(void);
+extern signed char sfx_pan_from_view(void);
 
 void func_80005740(void);
 void enemy_end_action(void);
@@ -116,7 +116,7 @@ void func_8000C628(void)
     enemy_end_action();
 }
 
-void func_80014840(int index, void *base) { controller_exit_current(); }
+void input_drop_press(int index, void *base) { controller_exit_current(); }
 
 int player_read_jump_direction(void)
 {
@@ -136,7 +136,7 @@ void func_8002B640(void)
     Controller *c = g_current_controller;
     if (!--c->args[7]) {
         c->args[7] = 8;
-        gameplay_sfx_wrapper(19, 0, func_80064FA4());
+        gameplay_sfx_wrapper(19, 0, sfx_pan_from_view());
     }
 }
 

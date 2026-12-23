@@ -6,8 +6,8 @@ extern void animation_start_primary(short index);
 extern void animation_play_phase(u16 ticks);
 extern void action_begin(Actor *actor);
 extern int animation_advance(byte *);
-extern void func_80064B98(int, int, int, int, int);
-extern signed char func_80064FA4(void);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
 extern void gameplay_sfx_wrapper(int, int, int);
 extern int func_8002BA04(int, int);
 extern void enemy_idle_for(int);
@@ -17,8 +17,8 @@ void func_80006BA4(void)
     int done = 0;
 
     action_begin(a);
-    gameplay_sfx_wrapper(0x30, 0, func_80064FA4());
-    func_80064B98(0, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    gameplay_sfx_wrapper(0x30, 0, sfx_pan_from_view());
+    sfx_play_random_kind_sound(0, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     animation_start_primary(0xE);
     controller_wait(4);
     animation_advance((byte *)g_current_controller->actor);

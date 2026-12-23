@@ -1,6 +1,6 @@
 #include "actors.h"
-extern void func_80064B98(int, int, int, int, int);
-extern signed char func_80064FA4(void);
+extern void sfx_play_random_kind_sound(int, int, int, int, int);
+extern signed char sfx_pan_from_view(void);
 extern void func_800572C4(Actor *);
 extern void func_80053028(int, int, int, int);
 extern void actor_set_velocity_from_opponent(Controller *, Actor *, int);
@@ -13,8 +13,8 @@ extern void func_80050198(void);
 extern void func_80052E88(void);
 void func_80050050(void)
 {
-    func_80064B98(0x13, 2, 0, func_80064FA4(), g_current_controller->field63C->field78);
-    func_80064B98(4, 2, 0, func_80064FA4(), g_current_controller->actor->field78);
+    sfx_play_random_kind_sound(0x13, 2, 0, sfx_pan_from_view(), g_current_controller->field63C->field78);
+    sfx_play_random_kind_sound(4, 2, 0, sfx_pan_from_view(), g_current_controller->actor->field78);
     func_800572C4(g_current_controller->actor);
     func_80053028(0, (int)func_80050198, 1, (int)func_80052E88);
     actor_set_velocity_from_opponent(g_current_controller, g_current_controller->actor, 0x48000);

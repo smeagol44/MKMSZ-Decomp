@@ -2,15 +2,15 @@
 #include "action_calls.h"
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern byte field_800B2BD4[], field_800B29D0[];
-extern void func_8007C44C(void), func_8007C50C(void);
+extern void frontend_show_first_logo(void), frontend_show_second_logo(void);
 #include "restart.h"
 extern short field_800A5FA4, field_800A5FA6, field_800BF2EE;
 extern signed char field_800A5FAF;
 extern int field_8009A9D0;
 extern void reset_frontend_state(void), wess_queue_music_level(signed char), wess_queue_sfx_level(signed char),
     wess_set_pan_mode(signed char);
-extern void func_8007BB08(void), wess_stop_all(void), func_800014B8(void), func_8007BC44(void),
-    func_80078C40(void);
+extern void frontend_show_no_controller(void), wess_stop_all(void), audio_load_all_events(void), note_manager_run(void),
+    title_menu_process(void);
 extern void glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern byte field_800AED98[], field_800AEDB4[], field_800AEDC0[], field_800AEDD8[],
     field_800AEDF0[];
@@ -19,7 +19,7 @@ extern byte field_800AEE08[], field_800AEE24[], field_800AEE3C[], field_800AEE54
 extern byte field_800AEE80[], field_800AEE98[], field_800AEEA8[], field_800B2724[];
 /* Repeated calls retain the per-line addresses and individual Y positions. */
 #define LINE(text, y) glyph_draw_aligned_text(text, 160, y, 1, field_800B2724, 10, 1)
-void func_80079510(void)
+void frontend_run_boot_screens(void)
 {
     int frame;
     reset_frontend_state();
@@ -28,7 +28,7 @@ void func_80079510(void)
     wess_queue_sfx_level(field_800A5FA4 * 127 / 100);
     wess_set_pan_mode(field_800A5FAF);
     field_8009A9D0 = 1;
-    func_8007BB08();
+    frontend_show_no_controller();
     wess_stop_all();
     do {
         LINE(field_800AED98, 40);
@@ -46,18 +46,18 @@ void func_80079510(void)
         LINE(field_800AEEA8, 208);
         controller_wait(1);
     } while (++frame < 120);
-    func_800014B8();
+    audio_load_all_events();
     /* Reproduce the address materialization on this load. This does not
      * establish volatility for other accesses to the same halfword. */
-    if (*(volatile u16 *)&field_800BF2EE & 0x800) func_8007BC44();
-    func_8007C44C();
-    func_8007C50C();
+    if (*(volatile u16 *)&field_800BF2EE & 0x800) note_manager_run();
+    frontend_show_first_logo();
+    frontend_show_second_logo();
     draw_set_brightness(128);
     field_8009A9D0 = 1;
-    RESUME_WITH_TARGET(func_80078C40);
+    RESUME_WITH_TARGET(title_menu_process);
 }
 
-void func_8007C44C(void)
+void frontend_show_first_logo(void)
 {
     int i;
     draw_set_brightness(0);
@@ -69,7 +69,7 @@ void func_8007C44C(void)
         controller_wait(2);
     }
 }
-void func_8007C50C(void)
+void frontend_show_second_logo(void)
 {
     int i;
     draw_set_brightness(0);

@@ -33,7 +33,7 @@ void earth_finish_flying_monk(u32 *table, int fading, int palette_id, int fade_p
         animation_play_phase(rate);
         if (rate == 1) {
             wess_stop_tag(0x21);
-            gameplay_sfx_wrapper(0xCC, 0, func_80064FA4());
+            gameplay_sfx_wrapper(0xCC, 0, sfx_pan_from_view());
             controller_clone_alloc(0x15, earth_draw_monk_effect);
             field_802F5D18.bounce_y = SELF->args[0];
             field_802F5D18.x = SELF->actor->x >> 8;

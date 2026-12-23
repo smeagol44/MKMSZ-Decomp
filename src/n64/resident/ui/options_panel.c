@@ -18,21 +18,21 @@ extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
 extern void func_800762BC(void);
-extern void func_800766BC(Controller *self);
-extern void func_80076D74(Controller *self);
-extern void func_8007739C(Controller *self);
-extern void func_8007816C(Controller *self);
+extern void options_game_page(Controller *self);
+extern void options_sound_page(Controller *self);
+extern void options_controller_page(Controller *self);
+extern void save_load_menu(Controller *self);
 extern void wess_stop_all(void);
 extern void wess_queue_sfx_level(signed char value);
 extern void wess_queue_music_level(signed char value);
 extern void wess_set_pan_mode(signed char value);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern void wess_stop_tag(int);
-extern void func_8007550C(Controller *);
+extern void password_menu_run(Controller *);
 extern byte field_800AEA68[];
 extern byte field_800AEA98[];
 
-void func_800762C4(Controller *self)
+void options_menu_run(Controller *self)
 {
     int prev;
     int choice;
@@ -64,23 +64,23 @@ void func_800762C4(Controller *self)
             sfx_play_panned(0x1FD, 0, 0x3F);
             switch (choice) {
             case 0:
-                func_8007739C(self);
+                options_controller_page(self);
                 prev = -1;
                 break;
             case 1:
-                func_80076D74(self);
+                options_sound_page(self);
                 prev = -1;
                 break;
             case 2:
-                func_8007816C(self);
+                save_load_menu(self);
                 prev = -1;
                 break;
             case 3:
-                func_8007550C(self);
+                password_menu_run(self);
                 prev = -1;
                 break;
             case 4:
-                func_800766BC(self);
+                options_game_page(self);
                 difficulty = field_800A5FA8;
                 prev = -1;
                 break;

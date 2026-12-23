@@ -10,7 +10,7 @@ extern void *field_80111EB0;
 extern Thread field_802C0DA8;
 extern Queue field_802C1B68;
 extern void pi_completion_thread(void *);
-extern int func_80017F68(unsigned char *);
+extern int debug_discard_text(unsigned char *);
 extern void func_80004DF4(void);
 extern int func_80008740(void);
 extern void enemy_poll_until_no(int, int (*)());
@@ -52,10 +52,10 @@ extern void arena_hard_reset(void);
 extern int field_8009A9D0;
 extern short field_800C11F8;
 extern void reset_frontend_state(void);
-extern void func_80035578(void);
+extern void continue_panel_run(void);
 extern void wess_stop_all(void);
 extern unsigned int lives;
-extern void func_8000E000(int);
+extern void story_show_book_or_credits(int);
 extern short field_801AE45C;
 
 void start_pi_worker_and_init(void *unused)
@@ -66,9 +66,9 @@ void start_pi_worker_and_init(void *unused)
     func_80002540();
 }
 
-void func_800012CC(byte *arg0, int arg1, int arg2)
+void audio_diagnostic_callback(byte *arg0, int arg1, int arg2)
 {
-    func_80017F68(arg0);
+    debug_discard_text(arg0);
 }
 
 void func_80004D44(void)
@@ -390,17 +390,17 @@ void func_8000CD90(void)
     enemy_end_action();
 }
 
-void func_8000E06C(void)
+void stage_start_ending(void)
 {
     field_800C11F8 = 0;
     wess_stop_all();
     arena_hard_reset();
     reset_frontend_state();
-    func_8000E000(0xD);
+    story_show_book_or_credits(0xD);
     reset_frontend_state();
     field_8009A9D0 = 1;
-    func_8000E000(2);
+    story_show_book_or_credits(2);
     field_801AE45C = 0;
     lives = 0;
-    func_80035578();
+    continue_panel_run();
 }

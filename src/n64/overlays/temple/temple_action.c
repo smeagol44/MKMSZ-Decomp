@@ -31,7 +31,7 @@ void temple_run_trigger_13_action(void)
     field_801AE581 = 1;
     g_current_controller->action = 0x304;
     sound = random_permille(500) != 0x8000 ? 0x37 : 0x36;
-    gameplay_sfx_wrapper(sound, 0, func_80064FA4());
+    gameplay_sfx_wrapper(sound, 0, sfx_pan_from_view());
     g_current_controller->action = 0x30D;
     g_player_controller->field6B2 = 0;
     player_actor->y = (u32)scene_trigger[13].y << 8;
@@ -60,7 +60,7 @@ void temple_run_trigger_13_action(void)
                 g_current_controller->action = 0x303;
                 controller_clone_alloc(0x15, temple_rearm_trigger_13);
                 controller_clone_alloc(0x15, temple_802EDFBC);
-                gameplay_sfx_wrapper(0x2C, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x2C, 0, sfx_pan_from_view());
                 func_8002B08C();
                 player_directional_jump(0x1A, 0x1B, 0xFFFC6667, 0xFFF9B334);
             }
@@ -70,7 +70,7 @@ void temple_run_trigger_13_action(void)
                 *(int *)((byte *)scene_trigger + TRIGGER_ACTIVE_OFFSET(27)) = 0;
                 field_801AE589 = 1;
                 *(int *)(floor_table + 0x67C) += 0x37;
-                gameplay_sfx_wrapper(0x2C, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x2C, 0, sfx_pan_from_view());
                 player = player_actor;
                 side = (player->render & 0x10) ? 27 : 26;
                 g_player_controller->action = 0x308;
@@ -80,12 +80,12 @@ void temple_run_trigger_13_action(void)
                 g_player_controller->args[7] = 5;
                 player_set_horizontal_velocity((byte *) player_actor, 0x19333U);
                 actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, side);
-                gameplay_sfx_wrapper(0x233, 0, func_80064FA4());
-                gameplay_sfx_wrapper(0x2C, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x233, 0, sfx_pan_from_view());
+                gameplay_sfx_wrapper(0x2C, 0, sfx_pan_from_view());
                 player_set_horizontal_velocity((byte *) player_actor, 0x39999U);
                 actor_run_airborne_motion(player_actor, 0xD, 0xFFF4B852, 0x7851, 2, -1);
                 player_actor->flags |= 0x10;
-                gameplay_sfx_wrapper(0x35, 0, func_80064FA4());
+                gameplay_sfx_wrapper(0x35, 0, sfx_pan_from_view());
                 func_8003BA64();
                 g_current_controller->actor = 0;
                 func_8005EF5C(5, field_800B1318, player_actor->x - 0x1E00, player_actor->y, 0, 0x10);

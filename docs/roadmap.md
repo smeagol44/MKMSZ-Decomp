@@ -160,14 +160,18 @@ The goal is rounded to an instruction. It changes no review rule.
    Confirm the read-only claims about interrupted projectiles and mana spent
    on a refused special in a running game before relying on them.
 
-6. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md) and
+6. **Semantic review.** Since [Sigma VII](campaigns/sigma/sigma7.md) every
+   matching function has a record. A new match needs one in the same PR. Of the
+   partial rows, take those with a live caller and play the stage that calls
+   them. Rows without a known caller stay partial.
+7. **Stage overlays.** Fire is the [reference](campaigns/sigma/sigma3.md) and
    Temple is complete in [Sigma V](campaigns/sigma/sigma5.md). After
    [Sigma VI](campaigns/sigma/sigma6.md) no matched overlay function is
    unclassified. Finish the partial ones by playing the stages it only
    placed. Then
    review the four units that `tools/constraint_sweep.py` can free of every
    binding without touching a capture of incoming state.
-7. **Pointer representation.** Every Fire unit compiles for ILP32 and none
+8. **Pointer representation.** Every Fire unit compiles for ILP32 and none
    for LP64, because of the `Controller` and `Actor` layouts. Decide between
    handles and 32-bit guest addresses before porting any stage. Use the
    [Fire host comparison](campaigns/sigma/sigma3.md#running-fires-c-on-a-host)

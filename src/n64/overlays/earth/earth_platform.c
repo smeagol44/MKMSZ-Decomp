@@ -124,7 +124,7 @@ void earth_player_platform_launch(void)
             SELF->action = 0x502;
             SELF->field654 = 0;
             player_actor->y = -40000;
-            gameplay_sfx_wrapper(0x1A, 0, func_80064FA4());
+            gameplay_sfx_wrapper(0x1A, 0, sfx_pan_from_view());
             player_actor->layer = field_802C0FF0 + 1;
             SELF->args[3] = 18;
             SELF->args[2] = player_actor->z;

@@ -13,7 +13,7 @@ int save_write_buffer(SaveBuffer *data)
     for (;;) {
         switch (step) {
         case 0:
-            status = func_80001890(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
+            status = pad_find_save_note(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
             switch (status) {
             case 0: step = 2; break;
             case 2: return 5;
@@ -24,7 +24,7 @@ int save_write_buffer(SaveBuffer *data)
             }
             break;
         case 1:
-            status = func_80001934(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
+            status = pad_allocate_save_note(field_801AE688, 0x3544, 0x4E4D5945, D_800A0300, D_800A0310, &file_no);
             switch (status) {
             case 0: step = 2; break;
             case 2: return 5;

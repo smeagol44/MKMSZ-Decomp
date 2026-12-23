@@ -1,7 +1,7 @@
 #include "pad_accessory.h"
 #include "action_calls.h"
 
-/* Option 3 in func_800762C4. The six displayed characters are edited in place
+/* Option 3 in options_menu_run. The six displayed characters are edited in place
  * and compared one byte at a time. Slot 6 is the confirmation cursor. */
 extern int D_8009F740;
 extern int field_800A0318;
@@ -21,14 +21,14 @@ extern volatile u16 field_800BF2EE[];
 extern int field_8011200C;
 extern byte field_802C1870[];
 extern int field_802E72C8;
-extern void func_8000D260(void);
-extern void func_8000E000(short mode);
+extern void new_run_process(void);
+extern void story_show_book_or_credits(short mode);
 extern void func_80017F70(int);
 extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void sfx_play_panned(int slot, int arg, int value);
 extern void draw_ui_texture(byte *a0, int a1, int x, int y, int flags);
-extern int func_80075488(char *s, int i, int d);
-extern void func_80076088(void);
+extern int password_step_letter(char *s, int i, int d);
+extern void password_show_denied(void);
 extern void wess_stop_all(void);
 extern void wess_play_tagged_event_with_params(int id, int arg, int extra);
 extern u16 g_stage_selector;
@@ -48,7 +48,7 @@ extern byte field_800AE954[], field_800AE970[], field_800AE988[], field_800AE9A0
 #define CODE(a, b, c, d, e, f) \
     (code[0] == a && code[1] == b && code[2] == c && code[3] == d && code[4] == e && code[5] == f)
 
-void func_8007550C(Controller *self)
+void password_menu_run(Controller *self)
 {
     int prev, i, x;
     char *p;
@@ -92,10 +92,10 @@ void func_8007550C(Controller *self)
                 }
             } else if (PRESSED(0x10)) {
                 sfx_play_panned(0x1FC, 0, 0x3F);
-                code[cursor] = func_80075488(code, cursor, -1);
+                code[cursor] = password_step_letter(code, cursor, -1);
             } else if (PRESSED(0x40)) {
                 sfx_play_panned(0x1FC, 0, 0x3F);
-                code[cursor] = func_80075488(code, cursor, 1);
+                code[cursor] = password_step_letter(code, cursor, 1);
             }
         } else {
             if (PRESSED(1)) {
@@ -151,7 +151,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('R', 'G', 'T', 'K', 'C', 'S')) {
         if (difficulty < 2) {
-            func_80076088();
+            password_show_denied();
             return;
         }
         stage_id = 4;
@@ -163,7 +163,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('Q', 'F', 'T', 'L', 'W', 'N')) {
         if (difficulty < 2) {
-            func_80076088();
+            password_show_denied();
             return;
         }
         stage_id = 8;
@@ -171,7 +171,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('X', 'J', 'K', 'N', 'Z', 'T')) {
         if (difficulty < 2) {
-            func_80076088();
+            password_show_denied();
             return;
         }
         stage_id = 9;
@@ -183,7 +183,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('C', 'R', 'V', 'D', 'T', 'S')) {
         wess_stop_all();
-        func_8000E000(2);
+        story_show_book_or_credits(2);
         func_80017F70(320);
         wess_play_tagged_event_with_params(0x22D, 1, (int)field_802C1870);
     }
@@ -201,7 +201,7 @@ void func_8007550C(Controller *self)
     }
     if (CODE('Z', 'C', 'H', 'R', 'R', 'Y')) {
         if (difficulty < 2) {
-            func_80076088();
+            password_show_denied();
             return;
         }
         stage_id = 9;
@@ -228,7 +228,7 @@ void func_8007550C(Controller *self)
         stock_default_inventory_loader();
         field_802E72C8 = 0;
         g_stage_selector = 0;
-        controller_clone_alloc(0x15, func_8000D260);
+        controller_clone_alloc(0x15, new_run_process);
         controller_exit_current();
     }
 }
