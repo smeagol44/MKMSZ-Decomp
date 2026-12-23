@@ -79,7 +79,11 @@ The review also led to a second case. Five of the
 divided with the host's operator, which gives another result than stock for some
 divisors above 32 bits. The lifter now refuses a 64-bit divisor.
 `wess_notify_marker` was refused already. The lift binds 1,035 functions and
-interprets 1,339. Nothing that main lifted is lost.
+interprets 1,339, against 972 and 1,312 on main. No binding from main was held, but
+eight small callers went back to the interpreter: note_draw_list and seven sound
+entry points around 80080D8C and 80081A60. Their callees are C now, so the
+lifter sees an indirect call in them and applies its own rule that such a call
+may switch stacks. On main it could not look inside the assembly.
 
 ## New tools
 
