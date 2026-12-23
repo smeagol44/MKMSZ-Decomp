@@ -12,7 +12,7 @@ typedef struct {
     Settings prefs;
     unsigned checkpoint, difficulty, stage;
     const char *log, *capture, *rom, *gpu;
-    bool replay, compact, verify, duel, solo, temple, muted, campaign, tour;
+    bool replay, compact, verify, duel, solo, temple, muted, campaign, tour, resume;
 } Options;
 
 static bool options(int argc, char **argv, Options *o)
@@ -22,6 +22,7 @@ static bool options(int argc, char **argv, Options *o)
         if (!strcmp(arg, "--replay")) o->replay = true;
         else if (!strcmp(arg, "--temple")) o->temple = true;
         else if (!strcmp(arg, "--campaign")) o->campaign = true;
+        else if (!strcmp(arg, "--continue")) o->resume = o->campaign = true;
         else if (!strcmp(arg, "--tour")) o->tour = o->replay = o->muted = o->campaign = true;
         else if (!strcmp(arg, "--stage") && i+1 < argc) {
             static const char *names[] = {"temple", "wind", "water", "earth", "prison", "fire",
@@ -64,6 +65,7 @@ static bool options(int argc, char **argv, Options *o)
         else return false;
     }
     if (o->rom && !o->solo && !o->duel && !o->verify && !o->replay) o->campaign = true;
+    if (o->resume && (o->replay || o->verify || o->stage || o->checkpoint || o->difficulty != 2)) return false;
     if (o->campaign) o->temple = true;
     if ((o->verify || o->solo || o->duel || o->temple) && !o->rom) return false;
     if ((o->verify || o->replay) && (o->stage || o->checkpoint || o->difficulty!=2)) return false;
@@ -142,7 +144,7 @@ static bool session(SDL_Window *window, Renderer *renderer, Options *o, FILE *lo
         while (SDL_PollEvent(&e)) {
             gpu_event(&e);
             if (f.can_drop && e.type == SDL_EVENT_DROP_FILE && e.drop.data) {
-                Play *next = campaign_open(e.drop.data, false, o->muted, 0, 0, 2);
+                Play *next = campaign_open(e.drop.data, false, o->muted, 0, 0, 2, false);
                 if (!next) {
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Aurora", SDL_GetError(), window);
                     continue;
@@ -261,7 +263,8 @@ int main(int argc, char **argv)
     if (argc == 1 && base && (size_t)SDL_snprintf(local, sizeof local, "%sMKMSZ.z64", base) < sizeof local &&
         SDL_GetPathInfo(local, NULL)) o.rom = local;
     if (!options(argc, argv, &o)) {
-        puts("aurora --rom MKMSZ.z64 [--campaign | --temple | --solo | --duel] [--stage NAME] [--difficulty 0-4] [--checkpoint N] [--tour] [--mute] [--gpu vulkan|d3d12|auto] [--replay | --verify] [--fps N] [--no-overlay]");
+        puts("aurora --rom MKMSZ.z64 [--campaign | --temple | --solo | --duel] [--stage NAME | --continue] [--difficulty 0-4] [--checkpoint N] [--tour] [--mute] [--gpu vulkan|d3d12|auto] [--replay | --verify] [--fps N] [--no-overlay]");
+        puts("aurora --check-audio");
         puts("aurora [--replay] [--fps 0|30|60|90|120|144|165|240|360] "
              "[--compact] [--no-overlay] [--latest] [--log FILE.csv] [--capture FILE.png]");
         SDL_free(path);
@@ -279,7 +282,7 @@ int main(int argc, char **argv)
     bool ok = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD);
     Play *level = NULL;
     if (ok && o.temple)
-        level = o.campaign ? campaign_open(o.rom, o.replay, o.muted, o.stage, o.checkpoint, o.difficulty)
+        level = o.campaign ? campaign_open(o.rom, o.replay, o.muted, o.stage, o.checkpoint, o.difficulty, o.resume)
                            : play_open(o.rom, o.replay, o.muted, o.checkpoint, o.difficulty);
     Training *game = ok && o.rom && !o.temple ? training_open(o.rom, o.replay, false, o.duel) : NULL;
     if (o.rom && !game && !level) {

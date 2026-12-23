@@ -10,10 +10,52 @@ struct Play {
     Stage *stage;
     Visual *visual;
     Music *music;
-    bool replay, campaign;
+    CampaignSave save;
+    char *save_path;
+    bool replay, campaign, resume;
     unsigned number, retry, difficulty, length;
     unsigned exit_step, active_steps;
 };
+
+/* Only the game's confirmed write command can replace this file. Failed
+ * writes leave the prior buffer and file intact. */
+static bool commit_save(void *context, const uint8_t *bytes)
+{
+    const char *path = context;
+    char *pending;
+    if (!path || SDL_asprintf(&pending, "%s.tmp", path) < 0) return false;
+    bool ok = SDL_SaveFile(pending, bytes, SAVE_SIZE) && SDL_RenamePath(pending, path);
+    if (!ok) {
+        SDL_Log("Campaign save failed: %s", SDL_GetError());
+        SDL_RemovePath(pending);
+    }
+    SDL_free(pending);
+    return ok;
+}
+
+static void open_save(Play *p)
+{
+    CampaignSave *save = &p->save;
+    save->blocked = true;
+    char *dir = SDL_GetPrefPath("AbsoluteZero", "Aurora");
+    if (!dir) return;
+    int n = SDL_asprintf(&p->save_path, "%scampaign.sav", dir);
+    SDL_free(dir);
+    if (n < 0) return;
+    save->context = p->save_path;
+    save->commit = commit_save;
+    SDL_PathInfo info;
+    if (!SDL_GetPathInfo(p->save_path, &info)) {
+        save->blocked = false;
+        return;
+    }
+    if (info.type != SDL_PATHTYPE_FILE || info.size != SAVE_SIZE) return;
+    SDL_IOStream *io = SDL_IOFromFile(p->save_path, "rb");
+    if (!io) return;
+    bool ok = SDL_ReadIO(io, save->bytes, SAVE_SIZE) == SAVE_SIZE;
+    save->present = SDL_CloseIO(io) && ok;
+    save->blocked = !save->present;
+}
 
 static bool begin(Play *p)
 {
@@ -21,7 +63,9 @@ static bool begin(Play *p)
     p->visual = NULL;
     stage_close(p->stage);
     StageMode mode = !p->campaign ? TEMPLE_REGRESSION : p->replay ? CAMPAIGN_REFERENCE : CAMPAIGN_LIVE;
-    p->stage = campaign_start(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, mode);
+    p->stage = mode == CAMPAIGN_LIVE
+                   ? campaign_play(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, &p->save, p->resume)
+                   : campaign_start(p->rom, ROM_SIZE, p->number, p->retry, p->difficulty, mode);
     if (*stage_error(p->stage)) return SDL_SetError("%s", stage_error(p->stage));
     p->exit_step = 0;
     p->visual = visual_open(p->stage);
@@ -30,11 +74,11 @@ static bool begin(Play *p)
 
 Play *play_open(const char *path, bool replay, bool muted, unsigned retry, unsigned difficulty)
 {
-    return campaign_open(path, replay, muted, UINT32_MAX, retry, difficulty);
+    return campaign_open(path, replay, muted, UINT32_MAX, retry, difficulty, false);
 }
 
 Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, unsigned retry,
-                    unsigned difficulty)
+                    unsigned difficulty, bool resume)
 {
     SDL_IOStream *io = SDL_IOFromFile(path, "rb");
     if (!io) return NULL;
@@ -47,6 +91,8 @@ Play *campaign_open(const char *path, bool replay, bool muted, unsigned number, 
         p->replay = replay;
         p->campaign = number != UINT32_MAX;
         p->number = p->campaign ? number : 0;
+        p->resume = resume;
+        if (p->campaign && !replay && ok) open_save(p);
         p->length = p->campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
         p->retry = retry;
         p->difficulty = difficulty;
@@ -68,6 +114,7 @@ void play_close(Play *p)
     music_close(p->music);
     visual_close(p->visual);
     stage_close(p->stage);
+    SDL_free(p->save_path);
     SDL_free(p->rom);
     SDL_free(p);
 }
@@ -210,7 +257,7 @@ static bool verify(const char *path, bool campaign)
     unsigned length = campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     if (!check_bindings(false, length) || !check_bindings(true, length))
         return SDL_SetError("Input mapping mismatch");
-    Play *p = campaign_open(path, true, true, campaign ? 0 : UINT32_MAX, 0, 2);
+    Play *p = campaign_open(path, true, true, campaign ? 0 : UINT32_MAX, 0, 2, false);
     if (!p) return false;
     p->music = music_open(p->rom, true);
     if (!p->music) {

@@ -20,9 +20,11 @@ traces, extracted art, audio and builds outside Git.
 - Direct starts use the dispatcher then a stock reload for checkpoints,
   including boss scenes. Water 4 waits for movement on a rope. All 70
   placements passed with live sound RNG, plus placed losses and exits.
-  Campaign and Temple verification stay separate. Next run
-  `tools/temple_execution.py "$ROM" --campaign`, test the SDK builds and
-  update docs/tracker with results. No claim of a live-input clear.
+  Campaign and Temple verification stay separate. No live-input clear claimed.
+- Save and resume use the original save panel and record codec. Two
+  fresh-machine round trips and a damaged-save rejection passed. Strict
+  profile at 83501a1 compared 24,119,628 calls without a mismatch. Next
+  publish the receipt, verify packages and finish the report.
 - Track visual, sound and input results separately from simulation. Exercise
   the packaged binaries and record outstanding hardware checks before review.
 - Reference points are Sigma VI's campaign tables, Delta XIV's depth tests

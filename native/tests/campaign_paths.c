@@ -108,6 +108,59 @@ static bool play(Stage *s, Queue *q, const Route *r, unsigned retry)
            v->slots[0] == 4 && v->slots[1] == 1 && v->slots[2] == -1;
 }
 
+static bool store(void *context, const uint8_t *bytes)
+{
+    (void)bytes;
+    ++*(unsigned *)context;
+    return true;
+}
+
+/* Drive Yes through the original inter-stage save panel, then cold-load
+ * the resulting record through a new machine. Exercise a second record
+ * so that a hard-coded restore of slot zero cannot pass. */
+static bool saves(const uint8_t *rom, Queue *q)
+{
+    unsigned writes = 0;
+    CampaignSave save = {0};
+    save.commit = store;
+    save.context = &writes;
+    bool ok = true;
+    for (unsigned i = 0; i < 2 && ok; ++i) {
+        Stage *s = campaign_play(rom, ROM_SIZE, route[i].number, 0, 3, &save, false);
+        if (!s) return false;
+        const StageState *v = stage_state(s);
+        for (int j = 0; j < 400 && !ready(v); ++j)
+            if (!advance(s, q, 0)) break;
+        if (!ready(v)) {
+            stage_close(s);
+            return false;
+        }
+        put8(s, 0x80291c0c, 0);
+        put32(s, 0x8011200c, 177 + i);
+        put32(s, 0x8010bcfc, 3);
+        put32(s, 0x800a600c, 1);
+        ok = launch(s, 0x80035fc0, 0x15);
+        for (int j = 0; j < 800 && ok && writes == i; ++j)
+            ok = advance(s, q, j % 27 < 2 ? 2 : 0);
+        ok = ok && writes == i + 1 && save.present;
+        stage_close(s);
+        if (!ok) break;
+        s = campaign_play(rom, ROM_SIZE, 0, 0, 2, &save, true);
+        if (!s) return false;
+        v = stage_state(s);
+        for (int j = 0; j < 400 && !ready(v); ++j)
+            if (!advance(s, q, 0)) break;
+        ok = ready(v) && v->stage == (int)route[i].next && v->xp == 177 + (int)i && v->lives == 3 &&
+             v->slots[0] == 1 && half_at(s, 0x802e7dc8) == 3;
+        stage_close(s);
+    }
+    save.bytes[0x70] ^= 1;
+    Stage *bad = campaign_play(rom, ROM_SIZE, 0, 0, 2, &save, true);
+    ok = ok && bad && *stage_error(bad) && writes == 2;
+    stage_close(bad);
+    return ok;
+}
+
 int main(int argc, char **argv)
 {
     FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
@@ -133,6 +186,11 @@ int main(int argc, char **argv)
             fflush(stdout);
         }
     }
+    if (!saves(rom, q)) {
+        fprintf(stderr, "Save round trip failed\\n");
+        ++failures;
+    } else
+        puts("Two campaign saves restored, corrupt record rejected");
     queue_close(q);
     free(rom);
     printf("%u cases, %u failures\n", tested, failures);

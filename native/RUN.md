@@ -1,6 +1,6 @@
-# Absolute Zero · Aurora IV
+# Absolute Zero · Aurora V
 
-## Play Temple
+## Play the campaign
 
 Extract the whole archive into a writable, executable folder. Leave the
 SDL library next to the program. Use a Vulkan driver on Linux or Windows. Windows also needs the x64 Visual C++ runtime.
@@ -28,7 +28,7 @@ If necessary launch with `--gpu vulkan` to prevent Direct3D 12 fallback.
 The reported Windows duel crash on D3D12 is still under investigation.
 `--gpu d3d12` is for deliberate comparison on Windows.
 
-| Temple action | Keyboard | Gamepad (Xbox labels) |
+| Campaign action | Keyboard | Gamepad (Xbox labels) |
 |---|---|---|
 | Walk, crouch, jump | Arrows | Left stick or D-pad |
 | Directional jump | Up and a direction | Diagonal up |
@@ -60,15 +60,37 @@ The reported Windows duel crash on D3D12 is still under investigation.
    finish window, go to the far left, face left and use Interact at the
    map. Watch the shaft open.
 4. Return right to the rope (near X −3456). Climb up for about 23 seconds
-   and jump right at the top. The game stops at the change to Wind.
-   Death uses the current retry point. Low punch restarts after game over
-   or stage completion. There is no save, continue menu or next stage.
+   and jump right at the top. Use D or click the left stick to confirm
+   each prompt. Continue through Wind, Earth, Water and Fire. Play stays
+   live beyond Fire. Prison, Bridge and Fortress have much less testing.
+   Death uses the current retry point. Returning to the title ends this
+   session. Restart with R or low punch.
+
+### Save and continue
+
+When asked to save, confirm Yes with D or click the left stick. To skip,
+press Down then confirm. Confirm the following panel too. Relaunch with
+`--rom "/path/to/MKMSZ.z64" --continue` to load the latest stage save.
+R restarts at the launch point, including a new read in continue mode.
+Retry points within a level last only for the session.
+
+Keep a backup of `campaign.sav` before experimenting. Practice starts
+share this file if you choose Yes. It is in the SDL preferences directory,
+usually `~/.local/share/AbsoluteZero/Aurora/` on Linux and Deck or
+`%APPDATA%\AbsoluteZero\Aurora\` on Windows. The game stores up to 14
+records in one file. There is no title menu or slot picker. If continue
+fails, keep a copy of the file and start fresh without that option.
+
+### Jump to a stage
 
 For a shorter session add `--checkpoint N`. Use 0 for the opening, 1 for
 the upper level, 2 for the lower level, 3 for Scorpion, 4 after the fight
-or 5 for the shaft. Direct starts use fresh stats and inventory. Use
-`--difficulty N` (0 through 4, default 2) in live Temple. Try 0 if you
-want easier fights. The fixed input replay uses the original starting state.
+or 5 for the shaft. Use e.g. `--stage wind --checkpoint 2` to begin
+elsewhere. Maximum checkpoint numbers are temple 5, wind 9, earth 8,
+water 6, fire 5, prison 10, bridge 10 and fortress 9. On Water 4 move
+left to get going. Direct starts give fresh inventory and preset XP.
+For fresh play choose `--difficulty N` (0 through 4, default 2).
+Try 0 for easier fights.
 
 ### Earlier practice modes
 
@@ -93,7 +115,20 @@ On Deck check both modes, scaling, suspend and resume.
 
 Use your own path and substitute `.\aurora.exe` in PowerShell.
 
+For a quick visual pass use the accelerated, silent tour. The full
+campaign replay lasts about 21 minutes and closes at Prison entry.
+It uses the reference recording's sound randomness policy. In live play
+audio shares the original random stream, so enemy decisions will vary.
+Reference runs never read or change your campaign save. The separate
+Temple regression stops at Wind. On Linux or Deck check that the audio
+driver list includes ALSA, PulseAudio or PipeWire. Test actual sound
+during play as well.
+
 ```sh
+./aurora --check-audio
+./aurora --rom "/path/to/MKMSZ.z64" --tour --fps 0
+./aurora --rom "/path/to/MKMSZ.z64" --campaign --verify
+./aurora --rom "/path/to/MKMSZ.z64" --campaign --replay --fps 144
 ./aurora --rom "/path/to/MKMSZ.z64" --temple --verify
 ./aurora --rom "/path/to/MKMSZ.z64" --temple --replay --fps 120
 ./aurora --rom "/path/to/MKMSZ.z64" --duel --verify
@@ -103,7 +138,7 @@ Use your own path and substitute `.\aurora.exe` in PowerShell.
 ```
 
 Verification runs headless. The Temple check also exercises keyboard
-and pad mappings and renders audio offline. The window replay feeds the
+and pad mappings and renders audio offline. The Temple window replay feeds the
 reference inputs to the engine for about 149 seconds. Practice replays
 last 31 seconds. Let them close on their own. For
 backwards compatibility `--verify` and `--replay` without a mode select
@@ -112,6 +147,7 @@ different presentation rates. GPU output and scene call counts can vary.
 
 | Mode | Ticks | Digest | Expected outcome |
 |---|---:|---|---|
+| Campaign | 37,376 | `7dc16d36` | Prison entry, 1,589 XP, zero missing texture bindings |
 | Temple | 4,461 | `b1087c80` | Exit at step 4,381, zero sprite decode misses |
 | Duel | 930 | `6d82f43a` | Round 3, score 1–1, hits 5/12, guards 1/1, 446 decodes, 1,200 handoffs |
 | Solo | 930 | `f33831c0` | 72 strike checks, 10 wall contacts, 289 decodes |

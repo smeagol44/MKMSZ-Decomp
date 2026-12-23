@@ -28,8 +28,19 @@ Stage *stage_start(const uint8_t *rom, size_t size, unsigned retry, unsigned dif
 /* Live campaigns run stock sound requests even without an audio device.
  * Reference mode preserves the random sequence used to record Sigma VI. */
 typedef enum { TEMPLE_REGRESSION, CAMPAIGN_LIVE, CAMPAIGN_REFERENCE } StageMode;
-Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry,
-                      unsigned difficulty, StageMode mode);
+Stage *campaign_start(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
+                      StageMode mode);
+/* Local 0x800-byte game save, not a whole Controller Pak. The caller
+ * owns this storage until the campaign is closed. Only live play writes. */
+enum { SAVE_SIZE = 0x800 };
+typedef struct {
+    uint8_t bytes[SAVE_SIZE];
+    bool present, blocked;
+    void *context;
+    bool (*commit)(void *context, const uint8_t *data);
+} CampaignSave;
+Stage *campaign_play(const uint8_t *rom, size_t size, unsigned number, unsigned retry, unsigned difficulty,
+                     CampaignSave *save, bool resume);
 uint16_t campaign_pad(unsigned step);
 void stage_close(Stage *s);
 const char *stage_error(const Stage *s);

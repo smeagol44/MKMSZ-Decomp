@@ -1,14 +1,14 @@
-# Aurora IV · Temple
+# Aurora V · Beyond Temple
 
-[Play Temple](RUN.md) with your own clean USA Rev. 0 big-endian cartridge
+[Play the campaign](RUN.md) with your own clean USA Rev. 0 big-endian cartridge
 image. Pass `--rom "/path/to/MKMSZ.z64"`, a positional path or drop the file
 into interactive Night Signal. Plain launches look for `MKMSZ.z64` next
 to the executable. The new default integrates the recovered C projections,
-a bounded interpreter for the remaining stage code, a native scene renderer
-and the WESS player. See the [technical report](../docs/campaigns/aurora/aurora4.md)
-for attribution, physical device checks and the Wind boundary.
+a MIPS interpreter for the remaining stage code, the stock scene and HUD
+draw queues, local saves and the WESS player. See the [technical report](../docs/campaigns/aurora/aurora5.md)
+for the five-stage reference run, live play and limitations.
 
-Use `--temple` explicitly with `--verify` or `--replay`. A scripted ROM run
+Use `--campaign` for the full recording or `--temple` for the old regression with `--verify` or `--replay`. A scripted ROM run
 without a mode retains Aurora II solo behavior. `--duel` runs Aurora III.
 
 Night Signal remains the media-free timing demo. No cartridge data or
@@ -43,7 +43,8 @@ sudo apt-get install build-essential cmake ninja-build python3 libx11-dev libxex
   libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev libudev-dev \
   libegl-dev libgl-dev libvulkan1 libasound2-dev libpulse-dev libpipewire-0.3-dev
 cd native
-cmake --preset linux-gcc
+python3 -m pip install -r lift/requirements.txt  # in a virtual environment
+cmake --preset linux-gcc -DAURORA_LIFT=ON
 cmake --build ../build/aurora-linux-gcc --parallel 4
 ctest --test-dir ../build/aurora-linux-gcc --output-on-failure
 cmake --install ../build/aurora-linux-gcc --prefix ../build/aurora-installed
@@ -87,11 +88,27 @@ Leave Proton disabled for this test.
 
 ## Verify
 
+### Campaign private regression
+
+From the repository root, after building with the lift enabled, use a
+clean USA Rev. 0 image. The quick trace check uses pinned digests. Append
+`--oracle` to regenerate the independent Sigma VI trace with its Python
+dependencies. The profile command expects a committed native tree.
+
+```sh
+build/aurora-installed/aurora --campaign --rom "$ROM" --verify
+build/aurora-installed/aurora --tour --rom "$ROM" --fps 0
+build/aurora-linux-gcc/temple/campaign_paths "$ROM"
+python3 native/tests/campaign_run.py build/aurora-linux-gcc/temple/campaign_trace "$ROM"
+AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/lift/lift_compare "$ROM" --campaign
+python3 tools/temple_execution.py "$ROM" --campaign
+```
+
 ### Temple private regression
 
 From the repository root with the Linux build above and the local ROM.
 The independent trace comparison uses the Sigma V lab's Python dependencies.
-The other four commands need no Python at run time.
+The compiled executables need no Python at run time.
 
 ```sh
 build/aurora-installed/aurora --temple --rom "$ROM" --verify
@@ -99,7 +116,7 @@ build/aurora-installed/aurora --temple --rom "$ROM" --replay --fps 144
 build/aurora-linux-gcc/temple/stage_paths "$ROM"
 build/aurora-linux-gcc/temple_live "$ROM"
 python3 native/tests/temple_run.py build/aurora-linux-gcc/temple/stage_trace "$ROM" --retries
-AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/temple/lift_compare "$ROM"
+AURORA_LIFT_VERIFY=strict build/aurora-linux-gcc/lift/lift_compare "$ROM"
 python3 tools/temple_execution.py "$ROM"
 ```
 

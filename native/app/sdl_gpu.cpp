@@ -276,7 +276,7 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
         label(640,288,24,amber,"ABSOLUTE ZERO   /   I");
         label(640,332,48,white,s.stage<0 ? "GAME OVER" : s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
         if (s.stage<0) label(640,417,20,ice,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
-        if (s.stage>0) label(640,417,20,ice,"WIND     /     END OF BUILD     -     R OR LOW PUNCH   RESTART");
+        if (s.stage>0) label(640,417,20,ice,"TEMPLE REFERENCE COMPLETE     -     R OR LOW PUNCH   RESTART");
         return;
     }
     const float unit = 3.0f;

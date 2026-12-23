@@ -45,6 +45,8 @@ struct Stage {
     Word pad, budget, pc;
     bool live, armed;
     StageMode mode;
+    CampaignSave *save;
+    Word restore_slot;
     Word overlay;
     jmp_buf trap;
     char error[144];
