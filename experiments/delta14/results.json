@@ -1,0 +1,409 @@
+{
+ "base": {
+  "main": "5d3e198b69687e497e0fd516bb6f1f479196ce7a",
+  "rom_sha256": "9c18254abf6722b95aa782fcd310bd95f6bcf147da66beb77ce32ca90673ffc6",
+  "route": "Sigma V Temple tape, 4,461 steps, plus 420 steps at each of retry points 1-5",
+  "units": "4:3 screen units, origin at the centre, 320x240 view; coverage counts pixels of each sprite's rectangle"
+ },
+ "original_pipeline": {
+  "view_matrix_rotation": "identity on every sampled step",
+  "focal": 256,
+  "near": 256,
+  "sprite_shift_8009F714": 4,
+  "scene_shift_8009F718": 4,
+  "bucket_mask": 1023,
+  "submit_limit": 999,
+  "blend_modes_8009F6F4": [
+   "0x00404240",
+   "0x00404240",
+   "0x00404240",
+   "0x00404240"
+  ],
+  "blend_alpha_8009F704": [
+   128,
+   192,
+   64,
+   32
+  ],
+  "scene_face_modes_seen": {
+   "0xc084000 alpha 255": 1219973
+  },
+  "scrolling_layers_drawn_frames": 398,
+  "layers_disabled_frames_8009FBF0": 3958,
+  "frames_with_silhouette_shadows": 3621,
+  "scene_layers_by_face_count": {
+   "0": 10041,
+   "1": 36937,
+   "2": 2243,
+   "3": 33010,
+   "4": 38456,
+   "5": 9807,
+   "6": 9319,
+   "7": 58631,
+   "8": 115770,
+   "9": 15173,
+   "10": 11289,
+   "11": 72112,
+   "12": 64125,
+   "13": 91741,
+   "14": 113761,
+   "15": 346833,
+   "16": 186366,
+   "17": 608,
+   "20": 3751
+  },
+  "sprite_buckets_by_count": {
+   "8": 2353,
+   "33": 836,
+   "34": 956,
+   "40": 650,
+   "41": 938,
+   "72": 36573,
+   "73": 6020,
+   "104": 1892,
+   "264": 1278
+  },
+  "screen_shake_steps": 96,
+  "stage_lighting_channels": {
+   "actor_steps": 27140,
+   "range": [
+    23,
+    142
+   ],
+   "mean_rgb": [
+    69.0,
+    68.0,
+    70.3
+   ],
+   "neutral": 128
+  },
+  "screen_shake_episodes": 6,
+  "screen_shake_max_units": 9
+ },
+ "sprite_pixels_owned_by_scene_geometry": {
+  "route_aurora_iv": {
+   "fighter": {
+    "aurora": {
+     "pixels": 28109591,
+     "geometry": 2249475,
+     "share": 0.08,
+     "sprites_over_2pct": 4135
+    },
+    "original": {
+     "pixels": 28263420,
+     "geometry": 584025,
+     "share": 0.0207,
+     "sprites_over_2pct": 291
+    }
+   },
+   "lying": {
+    "aurora": {
+     "pixels": 2152098,
+     "geometry": 569898,
+     "share": 0.2648,
+     "sprites_over_2pct": 475
+    },
+    "original": {
+     "pixels": 2179316,
+     "geometry": 22825,
+     "share": 0.0105,
+     "sprites_over_2pct": 63
+    }
+   },
+   "small": {
+    "aurora": {
+     "pixels": 1490791,
+     "geometry": 53131,
+     "share": 0.0356,
+     "sprites_over_2pct": 111
+    },
+    "original": {
+     "pixels": 1534631,
+     "geometry": 34059,
+     "share": 0.0222,
+     "sprites_over_2pct": 70
+    }
+   }
+  },
+  "route_aurora_v_patch_4x3": {
+   "fighter": {
+    "aurora": {
+     "pixels": 28138739,
+     "geometry": 583358,
+     "share": 0.0207,
+     "sprites_over_2pct": 291
+    },
+    "original": {
+     "pixels": 28268292,
+     "geometry": 584025,
+     "share": 0.0207,
+     "sprites_over_2pct": 291
+    }
+   },
+   "lying": {
+    "aurora": {
+     "pixels": 2165464,
+     "geometry": 23026,
+     "share": 0.0106,
+     "sprites_over_2pct": 63
+    },
+    "original": {
+     "pixels": 2180276,
+     "geometry": 22825,
+     "share": 0.0105,
+     "sprites_over_2pct": 63
+    }
+   },
+   "small": {
+    "aurora": {
+     "pixels": 1508075,
+     "geometry": 32608,
+     "share": 0.0216,
+     "sprites_over_2pct": 70
+    },
+    "original": {
+     "pixels": 1535549,
+     "geometry": 34059,
+     "share": 0.0222,
+     "sprites_over_2pct": 70
+    }
+   }
+  },
+  "route_aurora_v_patch_widescreen": {
+   "fighter": {
+    "aurora": {
+     "pixels": 28138739,
+     "geometry": 583358,
+     "share": 0.0207,
+     "sprites_over_2pct": 291
+    },
+    "original": {
+     "pixels": 28268292,
+     "geometry": 584025,
+     "share": 0.0207,
+     "sprites_over_2pct": 291
+    }
+   },
+   "lying": {
+    "aurora": {
+     "pixels": 2165464,
+     "geometry": 23026,
+     "share": 0.0106,
+     "sprites_over_2pct": 63
+    },
+    "original": {
+     "pixels": 2180276,
+     "geometry": 22825,
+     "share": 0.0105,
+     "sprites_over_2pct": 63
+    }
+   },
+   "small": {
+    "aurora": {
+     "pixels": 1508075,
+     "geometry": 32608,
+     "share": 0.0216,
+     "sprites_over_2pct": 70
+    },
+    "original": {
+     "pixels": 1535549,
+     "geometry": 34059,
+     "share": 0.0222,
+     "sprites_over_2pct": 70
+    }
+   }
+  },
+  "retries_aurora_iv": {
+   "fighter": {
+    "aurora": {
+     "pixels": 13433322,
+     "geometry": 1165753,
+     "share": 0.0868,
+     "sprites_over_2pct": 2271
+    },
+    "original": {
+     "pixels": 13491961,
+     "geometry": 69985,
+     "share": 0.0052,
+     "sprites_over_2pct": 29
+    }
+   },
+   "lying": {
+    "aurora": {
+     "pixels": 149794,
+     "geometry": 27604,
+     "share": 0.1843,
+     "sprites_over_2pct": 31
+    },
+    "original": {
+     "pixels": 150792,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    }
+   },
+   "small": {
+    "aurora": {
+     "pixels": 47115,
+     "geometry": 2904,
+     "share": 0.0616,
+     "sprites_over_2pct": 6
+    },
+    "original": {
+     "pixels": 47820,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    }
+   }
+  },
+  "retries_aurora_v_patch_4x3": {
+   "fighter": {
+    "aurora": {
+     "pixels": 13435233,
+     "geometry": 68873,
+     "share": 0.0051,
+     "sprites_over_2pct": 29
+    },
+    "original": {
+     "pixels": 13491961,
+     "geometry": 69985,
+     "share": 0.0052,
+     "sprites_over_2pct": 29
+    }
+   },
+   "lying": {
+    "aurora": {
+     "pixels": 149794,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    },
+    "original": {
+     "pixels": 150792,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    }
+   },
+   "small": {
+    "aurora": {
+     "pixels": 47483,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    },
+    "original": {
+     "pixels": 47820,
+     "geometry": 0,
+     "share": 0.0,
+     "sprites_over_2pct": 0
+    }
+   }
+  }
+ },
+ "placement_against_original": {
+  "aurora_iv": {
+   "dx": {
+    "median": 0.03300000000000125,
+    "mean": 0.384,
+    "max_abs": 20.219,
+    "n": 8105
+   },
+   "dy_top": {
+    "median": 0.0,
+    "mean": 0.325,
+    "max_abs": 44.135,
+    "n": 8105
+   },
+   "dy_bottom": {
+    "median": 0.0,
+    "mean": 0.325,
+    "max_abs": 44.135,
+    "n": 8105
+   }
+  },
+  "aurora_v_patch": {
+   "dx": {
+    "median": 0.12299999999999756,
+    "mean": 0.162,
+    "max_abs": 0.498,
+    "n": 8131
+   },
+   "dy_top": {
+    "median": 0.0,
+    "mean": 0.069,
+    "max_abs": 0.498,
+    "n": 8131
+   },
+   "dy_bottom": {
+    "median": 0.0,
+    "mean": 0.069,
+    "max_abs": 0.498,
+    "n": 8131
+   }
+  },
+  "aurora_v_patch_sprites_and_silhouettes": {
+   "sprite": {
+    "n": 8859,
+    "within_half_pixel": 8853,
+    "within_one_pixel": 8853,
+    "max": 39.928
+   },
+   "silhouette": {
+    "n": 5520,
+    "within_half_pixel": 5520,
+    "within_one_pixel": 5520,
+    "max": 0.498
+   }
+  }
+ },
+ "presentation_order_aurora_v_patch": {
+  "route": {
+   "frames": 4461,
+   "identical_order": 4382,
+   "original_tokens": {
+    "layers": 398,
+    "face": 892651,
+    "silhouette": 5520,
+    "sprite": 8356,
+    "rope": 909
+   },
+   "differences": {
+    "delete original face": 83,
+    "delete original sprite": 79,
+    "insert aurora face": 109,
+    "replace aurora face": 29,
+    "replace original face": 38
+   }
+  },
+  "retries": {
+   "frames": 2100,
+   "identical_order": 2097,
+   "original_tokens": {
+    "layers": 202,
+    "face": 432397,
+    "silhouette": 2546,
+    "sprite": 2607
+   },
+   "differences": {
+    "delete original face": 2,
+    "insert aurora face": 1
+   }
+  }
+ },
+ "cost_ms": {
+  "host": "4-core Xeon 2.3 GHz container, GCC Release",
+  "stage_step_production_hooks": 0.4,
+  "stage_step_with_draw_producers": 1.41,
+  "visual_present_aurora_iv": 0.025,
+  "visual_present_aurora_v_patch": 0.044
+ },
+ "gameplay": {
+  "state_divergence_with_draw_producers": 0,
+  "state_divergence_with_text_and_lighting_producers": 0,
+  "stage_trace_md5_merged_and_patched": "3eff9ade8c460bf414e1fdacca36d0c2",
+  "patched_ctest": "11 of 11",
+  "stage_paths": "identical output"
+ }
+}
