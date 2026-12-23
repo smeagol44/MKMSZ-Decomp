@@ -8,7 +8,7 @@ priorities further down stay open and keep their rules.
 
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
-| 1 | **N64 research and presentation reference** | No function is left to match since [Omega XVII](campaigns/omega/17/omega17.md). Improve what the [handoff](omega-handoff.md) lists: register constraints, inferred forms and partial records. Keep all three builds identical. | [Omega XVII](campaigns/omega/17/omega17.md), Sigma, Sigma II and III, Prism II |
+| 1 | **N64 research and presentation reference** | The mapped-byte audit lists no candidate since [Omega XVII](campaigns/omega/17/omega17.md). Improve what the [handoff](omega-handoff.md) lists: register constraints, inferred forms and partial records. Keep all three builds identical. | [Omega XVII](campaigns/omega/17/omega17.md), Sigma, Sigma II and III, Prism II |
 | 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes and keep reducing interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |

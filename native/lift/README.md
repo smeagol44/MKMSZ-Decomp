@@ -63,7 +63,12 @@ result. A function is not lifted when:
 - it uses a construct outside the supported subset: string literals, static
   locals, aggregate arguments or returns, variadic arguments other than
   32-bit integers and pointers, data without a known address, or computed
-  `goto`.
+  `goto`;
+- it divides by a 64-bit integer. The original calls a hand-written routine whose
+  results differ from the host's for some divisors above 32 bits;
+- [lift_holds.tsv](../../config/lift_holds.tsv) names it. Exact bytes do not
+  settle an open runtime question, so such a function keeps running on the
+  original instructions and their memory layout.
 
 At run time the stage binds a lifted function only if no other hook (a
 service, the hand bridge in `bridge.c`, the sound boundary) lies inside its

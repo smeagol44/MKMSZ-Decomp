@@ -1,8 +1,12 @@
 # Omega XVII · Endgame
 
-**Every function of the original game is now exact C.** The audit lists no
-candidate any more. What is not C is Nintendo's library, a few routines that
-were written in assembly, and zeros.
+**The current mapped-byte audit lists zero candidates.** What is not matching C is
+24,272 bytes of identified external SDK code, 1,448 of maintained assembly and
+1,216 of zeros, 112 of them unexplained.
+
+That describes bytes. It does not establish how every original function is used
+or whether it is reached: 317 reviews are partial, and the open limits
+and stock quirks below remain open.
 
 [Audio](omega17-audio.md) · [Game functions](omega17-game.md) ·
 [Library](omega17-library.md) · [Empty entries and zeros](omega17-entries.md) ·
@@ -61,7 +65,21 @@ denominator is unchanged.
 3. **Inferred forms.** The test of the second item ID in the
    [inventory menu](omega17-game.md#inventory-menu), the signed divisor type of
    `s64_remainder`, and the shape of the inline queue setup.
-4. **Empty returns.** 16 of the 52 have only their N64 boundaries as evidence.
+4. **Empty returns.** 16 of the 52 have only
+   [their N64 boundaries](omega17-entries.md#boundaries-without-the-new-rows) as evidence.
+
+## What stays out of the native lift
+
+An exact match makes a function eligible for the native lifter by default, so
+the first version of this work bound `wess_create_edit_sequence` although its
+limits and caller are open. [lift_holds.tsv](../../../../config/lift_holds.tsv)
+now keeps it on the interpreter, with the original instructions and memory layout.
+The review also led to a second case. Five of the
+[64-bit operators](omega17-library.md#behavior-worth-knowing) would have
+divided with the host's operator, which gives another result than stock for some
+divisors above 32 bits. The lifter now refuses a 64-bit divisor.
+`wess_notify_marker` was refused already. The lift binds 1,035 functions and
+interprets 1,339. Nothing that main lifted is lost.
 
 ## New tools
 
@@ -89,18 +107,20 @@ denominator is unchanged.
 
 ## Verification
 
-Run on 3835105 unless a row says otherwise. Later commits change only records and this report.
+The ROM check and the quality counts ran on 3835105, whose N64 source and build
+inputs are unchanged since. The native rows, the empty returns and the unit
+tests ran again after Mark's first review.
 
 | Check | Result |
 | --- | --- |
 | `make n64-check` against the 2da8c95 report | Assembly, mixed and external SDK ROMs all have SHA-256 `9c18254a…ffc6`, the original. 2,374 of 2,374 match and all 2,284 earlier rows are kept |
-| Remaining-code audit | 0 candidates. SDK, maintained assembly and zeros account for all 26,936 bytes that are not C |
-| Uncalled returns | 52 entries, 0 references in the image. 26 have PS1 returns, 10 a PS1 place, 16 only N64 neighbours |
+| Mapped-byte audit | 0 candidates. SDK, maintained assembly and zeros account for all 26,936 bytes that are not C |
+| Uncalled returns | 52 entries, all free in the manifest at 2da8c95. No branch, jump or address in the image leads into them. 26 have PS1 returns, 10 a PS1 place, 16 only N64 neighbours |
 | `make target-access` | Passes with the PS1 archive on c73846c: 61 exact units, 30 site probes |
 | New probes on stock code | 38 record cases, 5,120 shift pairs, 508 text, 1,670 integer and 18 scale cases pass. The three library quirks are the stock results |
 | `make quality` parts | 1,296 units. 96 signature groups (99 before), 59 object groups, none new. 124 functions and 142,240 bytes use fixed registers |
 | Host compile | 17 of 1,296 units rejected at 32 bits, 965 at 64 bits. Main had 17 and 962 of 1,258 |
-| Native build with lifting required, no window | 12 of 12 CTests |
+| Native build with lifting required, no window | 12 of 12 CTests, with the two holds above |
 | Native runs | The five-stage route and Temple with retries match their pinned traces. 17 stage paths finish |
 | Strict lift comparison | Temple 814,720 and campaign 24,119,628 compared calls, 0 mismatches |
 | Unit tests, both CI shards run here | 587 run, 581 pass, 6 skipped |

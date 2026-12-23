@@ -62,7 +62,7 @@ function explorer() {
       return;
     }
     const info = b.unit ? `${file(b)} · ${esc(b.compiler.toUpperCase())}` :
-      b.status === "gap" ? "Boundaries inside this range are unknown" : source(b.status === "sdk" ? "tools/progress_treemap.py" : "config/context.tsv", "Catalogue");
+      b.status === "gap" ? "Boundaries inside this range are unknown" : source(b.status === "sdk" ? "tools/progress_treemap.py" : b.name === "startup" ? "asm/startup.s" : "config/context.tsv", "Catalogue");
     $("detail").innerHTML = `<div class="row"><b>${esc(b.name)}</b>${key(colors[b.status], labels[b.status])}</div>
       <small>${esc(b.area)} · ${interval(b)} · ${fmt(b.size)} B · ${info}</small>${semanticDetail(b.semantic)}`;
   }

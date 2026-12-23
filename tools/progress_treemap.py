@@ -17,7 +17,7 @@ COLORS = {
 LABELS = {
     "match": "Matching C",
     "nonmatch": "Maintained C fallback",
-    "context": "Reviewed context assembly",
+    "context": "Maintained assembly",
     "sdk": "Catalogued SDK (not matching C credit)",
     "gap": "Unresolved / other mapped bytes",
 }
@@ -98,7 +98,10 @@ def collect():
         for r in rows(path):
             a = int(r["start"], 16)
             entries.append(Block("global", a, a + int(r["size"]), r["name"], status))
-    return partition_blocks(layout()[0], entries)
+    regions = layout()[0]
+    # Startup is maintained assembly with its own section, so no catalogue lists it.
+    entries += [Block("global", r.vma, r.vma + r.end - r.start, r.name, "context") for r in regions if r.role == "asm"]
+    return partition_blocks(regions, entries)
 
 
 def tiles(items, rect, weight):
@@ -173,7 +176,7 @@ def render(groups, snapshot):
         out.append(f'<text class="scope-label" x="{x+5:.5f}" y="{y+21:.5f}">{escape(label(scope))} {done/size:.0%}</text>')
         out.append('</g>')
     legend = [("match", "Matching C"), ("nonmatch", "C fallback"),
-              ("sdk", "Catalogued SDK / context"), ("gap", "Unresolved / other bytes")]
+              ("sdk", "Catalogued SDK / maintained assembly"), ("gap", "Unresolved / other bytes")]
     for x, (key, name) in zip((24, 292, 530, 920), legend):
         out += [f'<rect x="{x}" y="744" width="18" height="18" rx="3" fill="{COLORS[key]}"/>',
                 f'<text x="{x+26}" y="759" font-size="16">{name}</text>']

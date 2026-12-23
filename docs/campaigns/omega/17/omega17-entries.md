@@ -33,6 +33,30 @@ and no name from PS1 was carried over.
 python3 tools/empty_entries.py "$ROM" --ps1 "$PS1_ZIP"
 ```
 
+### Boundaries without the new rows
+
+The rows this campaign added cannot prove their own extents, so the tool reads the
+manifest of 2da8c95, before the promotion. All 52 extents were free there, between
+functions that already matched. For the 16 with N64 evidence only:
+
+| Run | Uncalled | Matching function before, and its end | Matching function after |
+| --- | ---: | --- | --- |
+| 8003C1C0–8003C1D0 | 2 of 2 | 8003C070, 8003C1BC and one zero word of alignment | 8003C1D0 |
+| 80070734–8007078C | 9 of 11 | 80070710, 80070734 | 8007078C |
+| 800707A4–800707B4 | 2 of 2 | 8007078C, 800707A4 | 800707B4 |
+| 800707C4–80070804 | 3 of 8 | 800707B4, 800707C4 | 80070804 |
+
+The C of each function before a run compiled to exactly that end, final return
+included, without the extra return. The called entries inside the runs
+were already separate functions of eight bytes at 2da8c95.
+
+**No way in.** The tool decodes every branch in the resident code, whichever function
+holds it, and every jump, stored word and nearby address pair in the image. None
+leads to an uncalled entry or to its delay slot. An address computed in
+another way would not be seen.
+
+This settles the extent, not the purpose. The 16 rows stay partial.
+
 ## A double helper
 
 [synth_scale_by_power](../../../../src/n64/resident/audio/80091/audio_800919D0.c)

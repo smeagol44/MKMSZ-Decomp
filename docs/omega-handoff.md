@@ -63,12 +63,13 @@ still charges one. Keep solo `f33831c0`, duel `6d82f43a`, Night Signal
 `a7755c63` and the [separate comparisons](../native/README.md#optional-comparison-with-the-original-instructions).
 The D3D12 failure remains open.
 
-### Omega XVII · nothing left to match
+### Omega XVII · zero candidates in the mapped-byte audit
 
 [Omega XVII](campaigns/omega/17/omega17.md) matched the last game and audio
 functions and settled the library area. Exact C is 2,374 functions and 784,972
 of 811,908 bytes (96.68%). The rest is not waiting for C: 24,272 bytes of
-identified SDK code, 1,448 of maintained assembly and 1,216 of zeros.
+identified SDK code, 1,448 of maintained assembly and 1,216 of zeros, 112 of them unexplained.
+Use and reachability are separate questions, and 317 reviews are partial.
 [Omega XVI](campaigns/omega/16/omega16.md) had finished the overlays.
 
 **First check.** Run `python3 tools/gap_audit.py "$ROM"`. It must list no
@@ -77,6 +78,10 @@ Start with the forms its report lists as inferred, then the 124 functions in the
 [register inventory](register-constraints.md). Try the
 [short-variable form](campaigns/omega/16/omega16.md#source-forms-that-settled-them)
 on Water 802EEB34, whose `frame_gap` may be unnecessary.
+
+**A match is lifted by default.** When exact C has an open runtime
+question, add it to [lift_holds.tsv](../config/lift_holds.tsv). The native build
+then keeps the original instructions. 80083694 is held there.
 
 **Library units** need the swap profile, one function per unit
 (`config/gcc_swap_units.tsv`). An address loaded again before each call in a
