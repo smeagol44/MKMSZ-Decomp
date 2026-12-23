@@ -2287,3 +2287,5 @@ start	end	unit	name	status	compiler	scope
 80082B7C	80082DE8	audio_80082B7C	wess_write_track_params	match	ido	global
 80083694	80083B6C	audio_80083694	wess_create_edit_sequence	match	ido	global
 80084C44	80084D68	audio_80084C44	wess_notify_marker	match	ido	global
+80073588	80073CEC	inventory_menu	inventory_menu_process	match	gcc	global
+8006BE3C	8006C0C4	boss_dust_line	boss_spawn_dust_line	match	gcc	global
