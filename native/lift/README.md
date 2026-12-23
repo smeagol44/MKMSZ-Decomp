@@ -1,12 +1,13 @@
 # Lifted recovered C
 
 `lift.py` turns the matching N64 C under `src/n64` into host C that runs
-inside the Temple stage machine (`native/temple`) in place of the
+inside the campaign stage machine (`native/temple`) in place of the
 interpreter. It reads the sources and never edits them. The output,
 `lifted.c`, exists only in the build tree.
 
-[Prometheus I](../../docs/campaigns/prometheus/prometheus1.md) introduced it
-and measured the result.
+[Prometheus I](../../docs/campaigns/prometheus/prometheus1.md) introduced it.
+[Aurora V](../../docs/campaigns/aurora/aurora5.md) extends it across the
+campaign and measures an independent workload.
 
 ## How lifted code behaves
 
@@ -66,9 +67,10 @@ result. A function is not lifted when:
 
 At run time the stage binds a lifted function only if no other hook (a
 service, the hand bridge in `bridge.c`, the sound boundary) lies inside its
-range. Overlay functions run natively only while the Temple overlay is
-loaded. Calls from other lifted code check the same state and fall back to
-the interpreter.
+range. An immutable table contains all eight overlays. A PC hook requests
+a lookup. The loaded file ID selects the entry on every dispatch, including
+when two overlays have functions at precisely the same address. Calls
+from other lifted code check the same state and fall back to the interpreter.
 
 ## Controls
 
@@ -106,7 +108,8 @@ The two runs must agree on:
 
 Native callees inside a compared call are covered by the same comparison.
 `native/tests/lift_compare.c` runs the Temple tape this way and prints the
-counts per function. It needs the owner's image and prints no game data.
+counts per function. Append `--campaign` for the 37,376-step reference
+route. It needs the owner's image and prints no game data.
 
 ## Tests
 
@@ -120,11 +123,12 @@ counts per function. It needs the owner's image and prints no game data.
 - `machine` (CTest, no media) checks the real table: every Temple-overlay
   entry declines while the overlay is unloaded and a resident binding beyond
   index 32 runs on synthetic memory.
-- The private Temple checks in [native/README.md](../README.md#temple-private-regression).
+- The private [campaign](../README.md#campaign-private-regression) and
+  [Temple](../README.md#temple-private-regression) checks.
 
 ## Extending
 
 Prefer changes to the lifter over hand-written bridges. When a function is
 rejected, its report line names the construct. Add support only with a
-fixture case and a clean comparison run on the Temple tape. Never edit the
+fixture case and clean comparison runs on both tapes. Never edit the
 matching C to make it liftable.

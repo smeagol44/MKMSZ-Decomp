@@ -240,12 +240,13 @@ function baseline() {
 function templeExecution(r) {
   if (!r) return unknown;
   const saved = r.baseline - r.interpreted;
-  const lifted = r.method === "temple-v2";
+  const campaign = r.method === "campaign-v1";
+  const lifted = campaign || r.method === "temple-v2";
   const native = r.bridge_functions + (lifted ? r.lifted_functions : 0);
   const unique = native + r.interpreted_functions - r.mixed_functions;
   const calls = r.bridge_calls + (lifted ? r.lifted_calls : 0);
   const entries = calls + r.interpreted_entries;
-  return `<p>${lifted ? "Prometheus I" : "Aurora IV"} · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
+  return `<p>${campaign ? "Aurora V" : lifted ? "Prometheus I" : "Aurora IV"} · ${fmt(r.steps)} input steps · measured at ${commit(r.revision)}</p>` +
     `<div class="stat">${percent(saved,r.baseline)} <small>fewer MIPS instructions interpreted</small></div>` +
     `<p>All runs produced identical sampled stage and fighter traces. Only native execution of recovered C changed.</p>` +
     (lifted ? `<p>${fmt(r.lifted_compared)} lifted calls were rerun on the original instructions and compared: ${fmt(r.lifted_mismatches)} differences.</p>` : "") +
@@ -257,12 +258,12 @@ function templeExecution(r) {
       [key("#8499ca","Interpreted entries"),fmt(r.interpreted_entries)+" · "+percent(r.interpreted_entries,entries)],
       ["Distinct functions using C",fmt(native)+" / "+fmt(unique)],
       ["Seen on both paths",fmt(r.mixed_functions)]]) +
-    (lifted ? metrics([["Lifted at build",fmt(r.lifted_available)],["Bound in Temple",fmt(r.lifted_live)],
+    (lifted ? metrics([["Lifted at build",fmt(r.lifted_available)],[campaign ? "Bound across banks" : "Bound in Temple",fmt(r.lifted_live)],
       ["Executed natively",fmt(r.lifted_functions)],["Hand bridge",fmt(r.bridge_functions)]]) : "") +
-    `<p>Counts cover the Temple simulation. ${lifted ? "Recovered C calls include calls made from other native C. " : ""}Neither metric measures CPU time or whole-game completion.</p>` +
+    `<p>Counts cover ${campaign ? "the reference simulation through Prison entry with isolated sound randomness" : "the Temple simulation"}. ${lifted ? "Recovered C calls include calls made from other native C. " : ""}Neither metric measures CPU time or whole-game completion.</p>` +
     fold("Top five interpreted functions", tableOf(["Function","Address","Fetches","Share"],
       r.top.map(t=>[esc(t.name),esc(t.scope)+" "+esc(t.start),fmt(t.fetches),percent(t.fetches,r.interpreted)]))) +
-    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source("tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}${lifted ? " · " + source("native/lift/README.md","Lifter") : ""}</p>`;
+    `<p>${source("tools/temple_execution.py","Replay tool")} · ${source(campaign ? "tracker/records/campaign-execution.json" : "tracker/records/temple-execution.json","Measurement")} · ${source("tracker/README.md#temple-execution","Method")}${lifted ? " · " + source("native/lift/README.md","Lifter") : ""}</p>`;
 }
 
 const pc = `<p class="warn">Aurora IV · Temple</p>
@@ -283,6 +284,7 @@ $("platforms").innerHTML =
   panel("Behavioral evidence",behavior,"six") +
   panel("ABI and host portability",auditPanel(),"six") +
   panel("Host portability diagnostics",portabilityPanel(),"six") +
+  panel("Campaign execution",templeExecution(data.campaign_execution),"twelve","campaign-execution") +
   panel("Temple execution",templeExecution(data.temple_execution),"twelve","temple-execution") +
   panel("Native readiness",nativePanel(),"twelve") +
   panel("Native dependency core",dependencyPanel(),"twelve") +
@@ -315,7 +317,7 @@ function activity() {
 }
 $("work").innerHTML = panel("Campaign comparison",campaigns(),"six") + panel("Recent milestones",activity(),"six");
 
-const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","temple_execution","activity"].filter(k=>data[k]===null);
+const missing = ["constraints","switches","pickup","holds","pairs","receipts","portability","native_readiness","dependency_core","platform_foundations","campaign_execution","temple_execution","activity"].filter(k=>data[k]===null);
 $("sources").innerHTML = `<div class="row"><h3>Evidence and freshness</h3>
   <small>Schema ${data.schema_version} · Generator ${esc(data.generator_version)}</small></div>
   <p>${data.published ? "Merged main" : "Proposed snapshot based on"} ${commit(data.sha)} · Commit ${date(data.committed)} · Generated ${date(data.generated)}.

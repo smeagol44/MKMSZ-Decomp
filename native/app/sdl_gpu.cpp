@@ -19,7 +19,9 @@ struct Renderer {
     SDL_GPUTextureFormat format;
     bool claimed, platform, backend;
     const char *mode;
-    SDL_GPUTexture *actor, *scenery;
+    SDL_GPUTexture *actor, *scenery, *atlas;
+    SDL_GPUTransferBuffer *atlas_upload;
+    unsigned atlas_step;
     SDL_GPUTransferBuffer *upload;
     SDL_GPUTexture *foe;
     SDL_GPUTransferBuffer *foe_upload;
@@ -34,6 +36,8 @@ void gpu_close(Renderer *r)
         if (slot.texture) SDL_ReleaseGPUTexture(r->device, slot.texture);
         if (slot.upload) SDL_ReleaseGPUTransferBuffer(r->device, slot.upload);
     }
+    if (r->atlas) SDL_ReleaseGPUTexture(r->device, r->atlas);
+    if (r->atlas_upload) SDL_ReleaseGPUTransferBuffer(r->device, r->atlas_upload);
     if (r->scenery) SDL_ReleaseGPUTexture(r->device, r->scenery);
     if (r->foe) SDL_ReleaseGPUTexture(r->device, r->foe);
     if (r->foe_upload) SDL_ReleaseGPUTransferBuffer(r->device, r->foe_upload);
@@ -193,6 +197,13 @@ static bool upload_player(Renderer &r, SDL_GPUCommandBuffer *cmd, const Frame &f
 
 static bool upload_stage(Renderer &r, SDL_GPUCommandBuffer *cmd, const StageView &view)
 {
+    if (view.queue) {
+        if (!view.count || (r.atlas && r.atlas_step == view.state->step)) return true;
+        if (!upload_texture(r, cmd, r.atlas, r.atlas_upload, view.queue->pixels,
+                            QUEUE_SIDE, QUEUE_SIDE, static_cast<int>(view.queue->rows))) return false;
+        r.atlas_step = view.state->step;
+        return true;
+    }
     if (!view.scene) return true;
     if (!r.scenery) {
         SDL_GPUTransferBuffer *buffer = nullptr;
@@ -215,6 +226,28 @@ static bool upload_stage(Renderer &r, SDL_GPUCommandBuffer *cmd, const StageView
     return true;
 }
 
+// The simulation already chose the order, including any foreground walls.
+// Keep screen panels and culled world geometry in the same 320x240 aperture.
+static void campaign_frame(Painter &canvas, const Renderer &r, const QueueView &queue)
+{
+    if (!queue.count) return;
+    auto list = canvas.list;
+    auto &io = ImGui::GetPlatformIO();
+    list->PushClipRect(canvas.xy({160,0}),canvas.xy({1120,720}),true);
+    list->AddCallback(io.DrawCallback_SetSamplerNearest,nullptr);
+    list->PushTexture((ImTextureID)(intptr_t)r.atlas);
+    list->PrimReserve(6*queue.count,4*queue.count);
+    for (unsigned i=0; i<queue.count; ++i) {
+        auto base=list->_VtxCurrentIdx;
+        for (int j : {1,0,3,1,3,2}) list->PrimWriteIdx(ImDrawIdx(base+j));
+        for (auto &p : queue.quads[i].vertex)
+            list->PrimWriteVtx(canvas.xy({640+3*p.x,360+3*p.y}),{p.u,p.v},p.tint);
+    }
+    list->PopTexture();
+    list->AddCallback(io.DrawCallback_SetSamplerLinear,nullptr);
+    list->PopClipRect();
+}
+
 static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
 {
     const auto &s = *v.state;
@@ -230,11 +263,20 @@ static void temple_stage(Painter &canvas, const Renderer &r, const StageView &v)
     constexpr ImU32 white = IM_COL32(241,243,237,255), ice = IM_COL32(126,222,247,255);
     constexpr ImU32 amber = IM_COL32(255,188,86,255), panel = IM_COL32(8,10,14,218);
     canvas.wash({0,0},{1280,720},0x000000ff,0x000000ff);
+    if (s.ended) {
+        label(640,315,36,white,"GAME OVER");
+        label(640,394,20,ice,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
+        return;
+    }
+    if (v.queue) {
+        campaign_frame(canvas,r,*v.queue);
+        return;
+    }
     if (!v.scene) {
         label(640,288,24,amber,"ABSOLUTE ZERO   /   I");
         label(640,332,48,white,s.stage<0 ? "GAME OVER" : s.stage ? "TEMPLE COMPLETE" : "TEMPLE");
         if (s.stage<0) label(640,417,20,ice,"R OR LOW PUNCH   RESTART     /     ESC   QUIT");
-        if (s.stage>0) label(640,417,20,ice,"WIND     /     END OF BUILD     -     R OR LOW PUNCH   RESTART");
+        if (s.stage>0) label(640,417,20,ice,"TEMPLE REFERENCE COMPLETE     -     R OR LOW PUNCH   RESTART");
         return;
     }
     const float unit = 3.0f;
@@ -425,7 +467,7 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     float top = f.stage ? 82 : small ? 8 + size.y/7 : 16;
     ImGui::SetNextWindowPos({16,top});
     ImGui::Begin("Timing", nullptr, flags);
-    ImGui::TextColored(mint,"%s", f.stage ? "AURORA IV  /  TEMPLE" : duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
+    ImGui::TextColored(mint,"%s", f.stage ? "ABSOLUTE ZERO  /  AURORA V" : duel ? "ABSOLUTE ZERO   /   III" : f.player ? "ABSOLUTE ZERO   /   II" : "AURORA  /  NIGHT SIGNAL");
     ImGui::Spacing();
     ImGui::Text("%5.1f FPS   %5.2f ms mean", f.fps, f.mean_ms);
     if (!small) ImGui::PlotLines("##ms", f.intervals, int(f.samples), f.samples == 120 ? int(f.cursor) : 0,
@@ -440,9 +482,12 @@ void telemetry(const Frame &f, const Renderer &r, ImVec2 size)
     if (!small) ImGui::Text("Late %llu   %s", (unsigned long long)f.late, f.pad ? "Pad + keys" : "Keyboard");
     if (f.stage && !small) {
         const auto &s=*f.stage->state;
-        ImGui::Text("Action %03X   Gates %X",s.player.action,s.gates);
+        ImGui::Text("Bank %02X   Retry %d   XP %d",s.overlay,s.selector,s.xp);
         ImGui::Text("X %d   Y %d",s.player.x,s.player.y);
-        ImGui::Text("%u sprites  %u quads",f.stage->count,f.temple ? f.temple->count : 0);
+        if (auto queue=f.stage->queue) {
+            ImGui::Text("%u quads  %u textures",queue->count,queue->textures);
+            ImGui::Text("%u blended  %u missing",queue->interpolated,queue->missing);
+        } else ImGui::Text("%u sprites  %u quads",f.stage->count,f.temple ? f.temple->count : 0);
     }
     if (f.player && !small) {
         const auto &p = *f.player;

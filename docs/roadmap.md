@@ -9,26 +9,24 @@ priorities further down stay open and keep their rules.
 | Order | Workstream | Next step | Evidence it builds on |
 |---|---|---|---|
 | 1 | **N64 research and presentation reference** | Follow the [handoff](omega-handoff.md) on the remaining unchecked allocations. Recover the next stage overlay with the [Fire procedure](campaigns/sigma/sigma3.md#applying-this-to-the-other-overlays). Keep all three builds identical. | [Omega XV](campaigns/omega/15/omega15.md), Sigma, Sigma II and III, Prism II |
-| 2 | **Aurora: native engineering** | [Temple](campaigns/aurora/aurora4.md) reaches Wind in live engine code. Compare on devices, extend coverage off the reference route and replace interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
+| 2 | **Aurora: native engineering** | [Beyond Temple](campaigns/aurora/aurora5.md) reaches Prison on the five-stage tape. Extend live coverage, finish the last three routes and keep reducing interpreted calls with verified C. | Aurora I, [Delta VIII](campaigns/delta/delta8.md), [Delta IX](campaigns/delta/delta9.md), [Delta X](campaigns/delta/delta10.md), Sigma III |
 | 3 | **High-framerate rendering** | Measure physical response and frame pacing on Linux, Windows and Deck | Prism II §5, Delta VII §1.5 |
 | 4 | **Portable Randomizer and characters** | Review [AZP1](../native/rules/README.md) bindings, run persistence and [fighter/1](../native/characters/README.md) cancellation | Delta VI §5, Delta VII §3, [Sigma II interfaces](campaigns/sigma/sigma2.md#recommended-character-framework-interfaces) |
 | 5 | **PS1, selective** | Use the [candidate platform seams](campaigns/prism/prism3.md#5-help-for-native-work) and PS1 bodies when they answer an N64, native or Randomizer question | Prism I, II, III |
 
-### After the first encounter
+### After the five-stage reference clear
 
-1. Run the [device checklist](../native/RUN.md) for Temple. Prioritize
-   camera cuts, the bar, moving columns, inventory, Scorpion, the rope
-   and stereo balance. Check the Windows Vulkan default and investigate
-   the reported D3D12 duel failure separately. Keep the owner-tested solo
-   regression, duel comparisons and Night Signal.
-2. Add original input traces for other difficulty settings, death during
-   a trigger, extra powers and alternate boss outcomes. Keep the
-   [Sigma V](campaigns/sigma/sigma5.md) trace and [Sigma IV](campaigns/sigma/sigma4.md)
-   combat timings independent. Migrate more controller and environment
-   work to typed C one compared boundary at a time. Wind and the stages
-   after it have a reference in [Sigma VI](campaigns/sigma/sigma6.md). Make
-   its [shared changes](campaigns/sigma/sigma6.md#what-aurora-v-needs-first)
-   before loading a second overlay.
+1. Run the [device checklist](../native/RUN.md) on Linux, Windows and Deck.
+   Check real sound, floor overlap, inventory, checkpoint loads, save and
+   resume and camera cuts at high refresh. Exercise Windows Vulkan and the
+   open D3D12 duel case separately. Keep the owner-tested solo regression.
+2. Record a complete route with original shared sound randomness. Extend
+   [Sigma VI](campaigns/sigma/sigma6.md) through Prison, Bridge, Fortress
+   and the ending. Compare deaths, powers, difficulties, alternate bosses,
+   full saves and restores. Keep [Sigma V](campaigns/sigma/sigma5.md) and
+   the independent combat checks. Use the [paired profile](../tracker/README.md#temple-execution)
+   to prioritize scene traversal, actor list updates and controller
+   dispatch. Prove saved-register inputs before moving more calls to C.
 3. Compare depth, clipping, lighting and effects against private reference
    frames. Follow [Delta XII](campaigns/delta/delta12.md) for a real-scene
    RT64 comparison. Measure device latency and compare PCM against

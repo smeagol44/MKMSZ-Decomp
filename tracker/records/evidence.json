@@ -1,20 +1,20 @@
 {
   "build": {
-    "revision": "44966f9fb33d9d768642f307e040c4450e5a9294",
-    "pr": 186,
-    "observed": "2026-12-23T07:33:00Z",
-    "method": "Sigma VI · USA Rev. 0 · make n64-check on the campaign tree with 131 renamed functions · N64 inputs unchanged since",
+    "revision": "1254ddf90085396c1491ee25d194227d0f92bf37",
+    "pr": 188,
+    "observed": "2026-12-23T09:51:11Z",
+    "method": "Aurora V · USA Rev. 0 · make n64-check with prior main report · identical N64 inputs throughout the run ending at",
     "results": {"Assembly": "identical", "Mixed": "identical", "External SDK": "identical"},
     "checks": ["All three ROMs identical", "Mixed and external reports byte-identical", "2,277 matches and 757,136 bytes", "Census, dashboard and label vector passed"]
   },
   "suite": {
-    "revision": "43a2f509a8851eec4d9e96b416c052c94220040d",
-    "observed": "2026-12-23T00:15:28Z",
-    "run": 51207263863,
-    "method": "One process per test file, test_ci_tests by discovery · local x64 GCC and Clang, no MinGW · separate media-free CI passed at 8f353f6",
-    "passed": 573,
+    "revision": "8f89266baa2d658c7c814aa1f8c5d29678df0ba4",
+    "observed": "2026-12-23T09:43:14Z",
+    "run": 51300435697,
+    "method": "Aurora V · GitHub Actions media-free tests in two disjoint shards · 502 other (7 skipped) and 85 toolchain",
+    "passed": 580,
     "failed": 0,
-    "skipped": 1,
+    "skipped": 7,
     "errors": 0
   },
   "regression": {
@@ -79,6 +79,8 @@
     ["Unchecked records", "N64", "138 cases on stock code in filled, writable and protected pools. Every low byte read or written is a field named in C. Forced shortage, not reachability.", "Synthetic pressure · Omega XV", "docs/campaigns/omega/15/omega15.md"],
     ["Fight timing", "N64", "645 of 673 attacks, reactions and guards in eight emulator fights followed bounded stock runs step by step. Two enemy kinds, one stage. Drawing cost not modeled. No console.", "Emulator and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
     ["Floor contact", "Host C (32-bit) ↔ N64", "4,131 synthetic cases on seven stock floors and four marked copies agreed with stock MIPS on the result, calls and records. Array bounds and stale stack words were varied. Which cases occur in play is not shown.", "Matching C and bounded MIPS · Sigma IV", "docs/campaigns/sigma/sigma4.md"],
+    ["Campaign execution", "Native x64 ↔ N64 lab", "All 37,376 reference samples agreed from Temple to Prison entry with isolated sound randomness. Shared sound randomness was compared separately for the first 1,300 steps. The full reference run does not certify live play.", "Sigma VI · Aurora V", "docs/campaigns/aurora/aurora5.md"],
+    ["Stage starts and persistence", "Native x64", "All eight entrances and 62 checkpoint selectors ran with live sound randomness. Placed exits carried XP and items. Two saves reloaded in fresh machines and a damaged record was rejected. Later stages still need full routes.", "Local image · Aurora V", "docs/campaigns/aurora/aurora5.md"],
     ["Temple native run", "Native x64 ↔ N64 lab", "The input tape reached Wind at step 4,381. All 4,461 scalar snapshots and 420 more from each of five retry points agreed with the Sigma V lab. The hybrid engine uses recovered C and local guest instructions. Audio, graphics and device behavior need separate comparisons.", "Stage comparison · Aurora IV", "docs/campaigns/aurora/aurora4.md"],
     ["Temple input branches", "Native x64", "From the same XP 110 state, separate inputs triggered Ice Blast, opened the power panel and consumed herbs. A fresh Scorpion start lost two lives, retried twice and reached game over. These are native checks without an independent console comparison.", "Local image · Aurora IV", "docs/campaigns/aurora/aurora4.md"],
     ["Temple audio timing", "SDL3 · synthetic", "Uneven stream reads preserved 1,104 stereo frames. Zero-byte requests left the clock unchanged. A late post counted two blocks. Slow output kept two commands in order within the four-block lead. Restart cleared PCM, commands and voices. Physical playback is unverified.", "Synthetic stream · Aurora IV", "docs/campaigns/aurora/aurora4.md"],

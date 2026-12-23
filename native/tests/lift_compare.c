@@ -18,15 +18,17 @@ int main(int argc, char **argv)
     if (!f || !rom || fread(rom, 1, ROM_SIZE + 1, f) != ROM_SIZE) return 2;
     fclose(f);
     unsigned retry = argc > 2 ? (unsigned)atoi(argv[2]) : 0;
-    Stage *s = stage_open(rom, ROM_SIZE, retry);
+    bool campaign = argc > 2 && !strcmp(argv[2], "--campaign");
+    Stage *s = campaign ? campaign_start(rom, ROM_SIZE, 0, 0, 2, CAMPAIGN_REFERENCE)
+                        : stage_open(rom, ROM_SIZE, retry);
     if (*stage_error(s)) return 1;
     /* Sound runs the original constructors; their effects are compared too. */
     stage_listen(s, discard, NULL);
-    unsigned steps = retry ? 420 : TAPE_LENGTH;
+    unsigned steps = retry ? 420 : campaign ? CAMPAIGN_LENGTH : TAPE_LENGTH;
     for (unsigned i = 0; i < steps; i++) {
-        uint16_t pad = retry ? (i < 180 || i >= 360 ? 0 : i < 300 ? 0x8004 : 0x1010) : stage_pad(i);
+        uint16_t pad = retry ? (i < 180 || i >= 360 ? 0 : i < 300 ? 0x8004 : 0x1010) : campaign_pad(i);
         if (!stage_step(s, pad)) {
-            fprintf(stderr, "%s\n", stage_error(s));
+            fprintf(stderr, "step %u %s %s\n", i + 1, stage_error(s), stage_lift(s).first_mismatch);
             return 1;
         }
     }

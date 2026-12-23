@@ -8,8 +8,16 @@ set(lifted "${CMAKE_CURRENT_BINARY_DIR}/lifted.c")
 # otherwise builds an empty table, leaving every function to the interpreter.
 set(AURORA_LIFT AUTO CACHE STRING "Run lifted recovered C natively in Temple: AUTO, ON or OFF")
 set_property(CACHE AURORA_LIFT PROPERTY STRINGS AUTO ON OFF)
+# Steam Runtime 3 uses Python 3.9. Generate with the build host's Python
+# from the same checkout, then compile that source inside the pinned SDK.
+set(AURORA_LIFT_SOURCE "" CACHE FILEPATH "Fresh lift.py output for an older SDK")
 set(lift_enabled OFF)
-if(NOT AURORA_LIFT STREQUAL "OFF")
+if(AURORA_LIFT_SOURCE AND NOT AURORA_LIFT STREQUAL "OFF")
+  if(NOT EXISTS "${AURORA_LIFT_SOURCE}")
+    message(FATAL_ERROR "Missing lifted source for SDK build")
+  endif()
+  set(lifted "${AURORA_LIFT_SOURCE}")
+elseif(NOT AURORA_LIFT STREQUAL "OFF")
   # The lifter preprocesses with the C compiler itself, or the clang next to clang-cl.
   set(lift_cpp "")
   if(NOT MSVC AND CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -38,17 +46,18 @@ endif()
 
 if(lift_enabled)
   file(GLOB_RECURSE lift_inputs CONFIGURE_DEPENDS "${root}/src/n64/*.c" "${root}/src/n64/*.h")
+  file(GLOB overlay_symbols CONFIGURE_DEPENDS "${root}/config/overlay_*.ld")
   add_custom_command(OUTPUT "${lifted}" lift-report.tsv
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/lift.py" "${root}"
             "${CMAKE_CURRENT_BINARY_DIR}" --report "${CMAKE_CURRENT_BINARY_DIR}/lift-report.tsv"
             --cpp "${lift_cpp}"
     DEPENDS lift.py ${lift_inputs} "${root}/config/functions.tsv" "${root}/config/symbols.ld"
-            "${root}/config/overlay_temple.ld"
+            ${overlay_symbols}
     COMMENT "Lifting matching N64 C for native execution" VERBATIM)
   # A custom command drives only targets in its own directory.
   add_custom_target(lift_source DEPENDS "${lifted}")
   add_dependencies(stage lift_source)
-else()
+elseif(NOT AURORA_LIFT_SOURCE OR AURORA_LIFT STREQUAL "OFF")
   file(WRITE "${lifted}" "#include \"lift_runtime.h\"\n"
     "const LiftEntry lift_table[] = {{0, 0, 0, 0, 0, \"\"}};\nconst unsigned lift_count_total = 0u;\n")
 endif()
@@ -77,7 +86,8 @@ if(BUILD_TESTING)
               "${CMAKE_CURRENT_BINARY_DIR}/fixture" --cpp "${lift_cpp}"
       DEPENDS lift.py "${fixture}/config/functions.tsv" "${fixture}/config/symbols.ld"
               "${fixture}/src/n64/include/fixture.h" "${fixture}/src/n64/resident/fixture.c"
-              "${fixture}/src/n64/overlays/temple/fixture_temple.c" VERBATIM)
+              "${fixture}/src/n64/overlays/temple/fixture_temple.c"
+              "${fixture}/src/n64/overlays/wind/fixture_wind.c" VERBATIM)
     add_executable(lift_fixture ../tests/lift_fixture.c "${temple}/lift.c" "${temple}/machine.c" fixture/lifted.c)
     set_source_files_properties(fixture/lifted.c PROPERTIES HEADER_FILE_ONLY ON)
     target_include_directories(lift_fixture PRIVATE "${temple}" ../player ../audio "${CMAKE_CURRENT_BINARY_DIR}/fixture")

@@ -7,7 +7,7 @@
 
 typedef uint32_t Word;
 typedef int32_t Signed;
-enum { RAM_SIZE = 8 << 20, RETURN_PC = 0x7ff000, FRAME = 0x12f70, SPIN = 0x14280 };
+enum { RAM_SIZE = 8 << 20, RETURN_PC = 0x7ff000, FRAME = 0x12f70, SPIN = 0x14280, TITLE = 0x144e8 };
 /* Private stack for the original sound constructors (sound.c). */
 #define SOUND_STACK 0x807b0000u
 typedef struct {
@@ -23,6 +23,7 @@ typedef struct {
     uint8_t *live;
     unsigned long long *calls, *verified;
     LiftWrite *journal;
+    uint16_t *expected;
     size_t journal_len, journal_cap;
     bool journal_on, verify, strict, shadow, mute, interpret;
     Word min_sp, sound_sp;
@@ -42,7 +43,11 @@ struct Stage {
     void *context;
     bool in_sound;
     Word pad, budget, pc;
-    bool live, armed, temple_loaded;
+    bool live, armed;
+    StageMode mode;
+    CampaignSave *save;
+    Word restore_slot;
+    Word overlay;
     jmp_buf trap;
     char error[144];
     LiftState lift;

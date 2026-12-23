@@ -29,22 +29,27 @@ a submission log. Include no game assets in packages or CI. Keep dependency
 pins and notices with the native build. Owner approval is required before
 introducing a project license or GPL dependency.
 
-For [Temple](docs/campaigns/aurora/aurora4.md), select matching resident
-and overlay definitions with `native/player/project.py`. Keep generated
-includes in the build tree. Gate overlay calls by loaded bank. Preserve
-guest widths and byte order at the bridge. Keep the independent Sigma V
-reference separate from the runtime. With the owner's image read-only,
-run `--rom "$ROM"` with each of `--temple`, `--solo` and `--duel` in headless
+For [campaign work](docs/campaigns/aurora/aurora5.md) follow the
+[private tests](native/README.md#campaign-private-regression). Gate all
+overlay calls and measurements on the loaded bank and PC. Keep the stock
+texture group jobs. Live sound requests share gameplay randomness even
+when muted. Keep the Sigma VI recording on its reference policy and
+preserve the separate shared-randomness comparison. Use temporary storage
+for save tests. Run the installed Linux and Steam builds with `--check-audio`.
+Keep the Sigma V regression and typed projections in `native/player/project.py`.
+Preserve guest widths and byte order. With the owner's image read-only,
+run `--rom "$ROM"` with `--campaign`, `--temple`, `--solo` and `--duel` in headless
 `--verify` and windowed `--replay`. For Temple changes run the [full trace,
 five retry comparisons and alternate inputs](native/README.md#temple-private-regression).
 For actor, wait, contact or resource changes run the [private comparisons
 and stress tests](native/README.md#optional-comparison-with-the-original-instructions).
 Explain the first divergence before changing expectations.
 [Lifted recovered C](native/lift/README.md) is generated in the build tree
-from the matching sources; extend the lifter rather than adding hand bridges,
-and run `lift_compare` with `AURORA_LIFT_VERIFY=strict` for stage, runtime or
-lifter changes. Keep the
-media-free CTests and Night Signal window run in CI. Keep images, game
+from the matching sources. Prefer extending the lifter to hand bridges.
+For stage, runtime or lifter changes run `lift_compare` with
+`AURORA_LIFT_VERIFY=strict` for both tapes. Refresh the [campaign
+measurement](tracker/README.md#temple-execution) when its inputs change.
+Keep the media-free CTests and Night Signal window run in CI. Keep images, game
 captures and private runs local. Distinguish projected function entries
 from independent readiness, matching and physical device checks.
 

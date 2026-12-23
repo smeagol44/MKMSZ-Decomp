@@ -31,18 +31,24 @@ All 25 pickup entries match. All maintained C functions match. The full ROM and 
 ## Native application
 
 [Build Absolute Zero](native/README.md) for Linux, Windows or Steam Deck.
-[Aurora IV](docs/campaigns/aurora/aurora4.md) plays Temple from the
-entrance through Scorpion and the ascent to Wind. Supply your own clean
+[Aurora V](docs/campaigns/aurora/aurora5.md) runs continuous play with local
+saves. The verified input route clears Temple, Wind, Earth, Water and Fire
+and reaches Prison. Supply your own clean
 USA Rev. 0 image. No game media is included.
 
 ```sh
 ./aurora --rom "/path/to/MKMSZ.z64"
-./aurora --rom "/path/to/MKMSZ.z64" --temple --verify
+./aurora --rom "/path/to/MKMSZ.z64" --continue
+./aurora --rom "/path/to/MKMSZ.z64" --campaign --verify
+./aurora --rom "/path/to/MKMSZ.z64" --tour --fps 0
 ```
 
 The native application combines recovered C and an interpreter for the
 remaining game code. It renders the scene and plays WESS audio locally.
-Wind itself, saves and original pixel and audio fidelity remain open.
+Use `--continue` after saving at a stage transition. Live sound shares
+gameplay randomness, so the recorded route can diverge under live rules.
+Prison through Fortress have entry checks. Full late-stage clears, hardware
+tests and pixel and audio comparisons remain open.
 See [controls and verification](native/RUN.md). Use `--duel` for
 [Aurora III](docs/campaigns/aurora/aurora3.md) or `--solo` for
 [Aurora II](docs/campaigns/aurora/aurora2.md).

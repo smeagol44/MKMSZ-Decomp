@@ -153,9 +153,12 @@ if __name__ == "__main__":
         page = browser.new_page()
         page.goto((SITE/"index.html").as_uri())
         assert page.locator("#sources a").count() > 0
-        panel = page.locator("#temple-execution")
-        assert "MIPS instructions" in panel.inner_text()
-        panel.locator("summary").click()
-        assert panel.locator("tbody tr").count() == 5
+        for route in ("campaign", "temple"):
+            panel = page.locator(f"#{route}-execution")
+            assert "MIPS instructions" in panel.inner_text()
+            if route == "campaign":
+                assert "Prison entry" in panel.inner_text()
+            panel.locator("summary").click()
+            assert panel.locator("tbody tr").count() == 5
         assert page.locator("#understanding tbody tr").count() == 3
         browser.close()

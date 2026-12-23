@@ -11,7 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static unsigned find(Word pc)
+static unsigned find(const Stage *s, Word pc)
 {
     unsigned lo = 0, hi = lift_count_total;
     while (lo < hi) {
@@ -21,7 +21,9 @@ static unsigned find(Word pc)
         else
             hi = mid;
     }
-    return lo < lift_count_total && lift_table[lo].start == pc ? lo : lift_count_total;
+    for (; lo < lift_count_total && lift_table[lo].start == pc; ++lo)
+        if (lift_live(s, lo)) return lo;
+    return lift_count_total;
 }
 
 static bool excluded(const char *list, const char *name)
@@ -56,7 +58,9 @@ void lift_bind(Stage *s)
         Word first = (e->start - 0x80000000u) / 4, last = (e->end - 0x80000000u) / 4;
         bool clear = e->start >= 0x80000000u && e->end > e->start && last <= sizeof(s->hooks);
         for (Word i = first; clear && i < last; i++)
-            clear = !s->hooks[i];
+            /* Different banks can overlap at any instruction. A hook is
+             * only a hint to look up (loaded bank, PC), never a cached call. */
+            clear = !s->hooks[i] || (e->overlay && s->hooks[i] == LIFT_HOOK);
         if (!clear || excluded(skip, e->name)) continue;
         l->live[k] = 1;
         s->hooks[first] = LIFT_HOOK;
@@ -68,13 +72,14 @@ void lift_release(Stage *s)
     free(s->lift.live);
     free(s->lift.calls);
     free(s->lift.verified);
+    free(s->lift.expected);
     free(s->lift.journal);
     memset(&s->lift, 0, sizeof(s->lift));
 }
 
 bool lift_live(const Stage *s, unsigned k)
 {
-    return s->lift.live[k] && !s->lift.interpret && (!lift_table[k].overlay || s->temple_loaded);
+    return s->lift.live[k] && !s->lift.interpret && (!lift_table[k].overlay || s->overlay == lift_table[k].overlay);
 }
 
 Word lift_arg(Stage *s, unsigned slot)
@@ -125,6 +130,11 @@ LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, Li
         else
             put32(s, sp + 4 * i, slots[i]);
     }
+    /* actor_update_stage_contacts is the sole caller of the rope scan.
+     * 80024CA0 copies s0 (the rope index) to a2 before 80024CA8 calls it.
+     * A first-point hit consumes incoming s0 as the previous index. O32
+     * argument marshalling alone therefore gives Wind an invalid point. */
+    if (entry == 0x800258fcu && count == 4) s->cpu.r[16] = slots[2];
     if (fp.f12w == 4) s->cpu.f[12] = bits32((float)fp.f12);
     if (fp.f12w == 8) lift_set_fpair(s, 12, fp.f12);
     if (fp.f14w == 4) s->cpu.f[14] = bits32((float)fp.f14);
@@ -182,7 +192,8 @@ typedef struct {
     Registers cpu;
     StageState state;
     Word file_address[256], sound_seed[3], pad;
-    bool live, armed, temple_loaded, in_sound;
+    bool live, armed, in_sound;
+    Word overlay;
 } Scalars;
 
 static Scalars scalars(const Stage *s)
@@ -196,7 +207,7 @@ static Scalars scalars(const Stage *s)
     v.pad = s->pad;
     v.live = s->live;
     v.armed = s->armed;
-    v.temple_loaded = s->temple_loaded;
+    v.overlay = s->overlay;
     v.in_sound = s->in_sound;
     return v;
 }
@@ -210,21 +221,8 @@ static void restore(Stage *s, const Scalars *v)
     s->pad = v->pad;
     s->live = v->live;
     s->armed = v->armed;
-    s->temple_loaded = v->temple_loaded;
+    s->overlay = v->overlay;
     s->in_sound = v->in_sound;
-}
-
-typedef struct {
-    Word addr;
-    uint32_t seq;
-    uint8_t old, final;
-} Touched;
-
-static int by_address(const void *a, const void *b)
-{
-    const Touched *x = a, *y = b;
-    if (x->addr != y->addr) return x->addr < y->addr ? -1 : 1;
-    return x->seq < y->seq ? -1 : x->seq > y->seq;
 }
 
 static void mismatch(Stage *s, unsigned k, const char *what, Word where, Word native, Word original)
@@ -253,16 +251,25 @@ static void compare(Stage *s, unsigned k, Word pc)
     Scalars native = scalars(s);
     uint32_t native_sound = l->sound_hash, native_events = l->sound_events;
     size_t native_len = l->journal_len;
-    Touched *native_writes = malloc((native_len ? native_len : 1) * sizeof(*native_writes));
-    if (!native_writes) fail(s, "lift compare", pc);
-    for (size_t i = 0; i < native_len; i++) {
-        Word a = l->journal[i].addr;
-        native_writes[i] = (Touched){a, (uint32_t)i, l->journal[i].old, *span(s, a, 1)};
+    /* A transfer can touch hundreds of thousands of bytes. Use one
+     * sparse reset over RAM instead of sorting two byte logs per call.
+     * Zero means unseen, otherwise the entry holds the final byte + 1.
+     * Walk backwards to undo the native run. The first value observed
+     * for each physical address is its last write, including aliases. */
+    if (!l->expected) {
+        l->expected = calloc(RAM_SIZE, sizeof(*l->expected));
+        if (!l->expected) fail(s, "lift compare", pc);
     }
-    for (size_t i = native_len; i-- > 0;)
-        *span(s, l->journal[i].addr, 1) = l->journal[i].old;
+    for (size_t i = native_len; i-- > 0;) {
+        LiftWrite w = l->journal[i];
+        uint8_t *p = span(s, w.addr, 1);
+        uint16_t *expected = &l->expected[p - s->ram];
+        if (!*expected) *expected = (uint16_t)(*p + 1);
+        *p = w.old;
+    }
     restore(s, &before);
-    l->journal_len = 0;
+    /* Append the original run to the journal. Keep both halves until
+     * the comparison, including writes present on only one side. */
     l->sound_hash = 2166136261u;
     l->sound_events = 0;
     l->interpret = true;
@@ -274,36 +281,29 @@ static void compare(Stage *s, unsigned k, Word pc)
     ++l->compared;
     ++l->verified[k];
 
-    size_t total = native_len + l->journal_len;
-    Touched *all = malloc((total ? total : 1) * sizeof(*all));
-    if (!all) fail(s, "lift compare", pc);
-    memcpy(all, native_writes, native_len * sizeof(*all));
-    for (size_t i = 0; i < l->journal_len; i++)
-        all[native_len + i] = (Touched){l->journal[i].addr, (uint32_t)(native_len + i), l->journal[i].old, 0};
-    qsort(all, total, sizeof(*all), by_address);
-    qsort(native_writes, native_len, sizeof(*native_writes), by_address);
-    Word low = l->min_sp;
-    for (size_t i = 0, n = 0; i < total; i++) {
-        Word a = all[i].addr;
-        if (i && all[i - 1].addr == a) continue;
-        /* Below the entry SP everything is dead after the return, and so is
-         * the part of the sound constructors' private stack they used,
-         * with its copied arguments. */
-        if ((a >= low && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32)) continue;
-        while (n < native_len && native_writes[n].addr < a)
-            n++;
-        Word native_value = all[i].old;
-        size_t last = n;
-        while (last < native_len && native_writes[last].addr == a)
-            native_value = native_writes[last++].final;
-        Word original = *span(s, a, 1);
-        if (native_value != original) {
-            mismatch(s, k, "byte", a, native_value, original);
-            break;
+    /* For bytes touched only by the original, the expected value
+     * is the byte before its first store. */
+    for (size_t i = native_len; i < l->journal_len; ++i) {
+        LiftWrite w = l->journal[i];
+        uint16_t *expected = &l->expected[span(s, w.addr, 1) - s->ram];
+        if (!*expected) *expected = (uint16_t)(w.old + 1);
+    }
+    bool different = false;
+    for (size_t i = 0; i < l->journal_len; ++i) {
+        Word a = l->journal[i].addr;
+        uint8_t *p = span(s, a, 1);
+        uint16_t *expected = &l->expected[p - s->ram];
+        if (!*expected) continue;
+        Word value = *expected - 1u;
+        *expected = 0;
+        /* Ignore only dead stack bytes, not the gap between the
+         * normal and sound stacks. */
+        if ((a >= l->min_sp && a < entry_sp) || (a >= l->sound_sp && a < SOUND_STACK + 32)) continue;
+        if (!different && value != *p) {
+            mismatch(s, k, "byte", a, value, *p);
+            different = true;
         }
     }
-    free(all);
-    free(native_writes);
     switch (lift_table[k].ret) {
     case 2:
         if (native.cpu.r[3] != result.r[3]) mismatch(s, k, "v1", 3, native.cpu.r[3], result.r[3]);
@@ -328,7 +328,7 @@ static void compare(Stage *s, unsigned k, Word pc)
     if (memcmp(&native.state, &now.state, sizeof(now.state)) ||
         memcmp(native.file_address, now.file_address, sizeof(now.file_address)) ||
         memcmp(native.sound_seed, now.sound_seed, sizeof(now.sound_seed)) ||
-        native.temple_loaded != now.temple_loaded || native.live != now.live || native.armed != now.armed ||
+        native.overlay != now.overlay || native.live != now.live || native.armed != now.armed ||
         native.pad != now.pad || native.in_sound != now.in_sound)
         mismatch(s, k, "stage state", 0, 0, 0);
     if (native_events != l->sound_events || native_sound != l->sound_hash)
@@ -338,8 +338,8 @@ static void compare(Stage *s, unsigned k, Word pc)
 bool lift_service(Stage *s, Word pc)
 {
     LiftState *l = &s->lift;
-    unsigned k = find(pc);
-    if (k == lift_count_total || !lift_live(s, k)) return false;
+    unsigned k = find(s, pc);
+    if (k == lift_count_total) return false;
     if (l->verify && !l->shadow) {
         compare(s, k, pc);
         return true;

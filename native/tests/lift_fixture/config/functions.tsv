@@ -35,3 +35,4 @@ start	end	unit	name	status	compiler	scope
 80000660	80000670	fixture	constant_22	match	gcc	global
 80000670	80000680	fixture	constant_23	match	gcc	global
 802F0000	802F0010	fixture_temple	temple_probe	match	gcc	overlay_temple
+802F0000	802F0010	fixture_wind	wind_probe	match	gcc	overlay_wind

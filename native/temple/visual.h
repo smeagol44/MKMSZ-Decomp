@@ -1,6 +1,7 @@
 #ifndef AURORA_VISUAL_H
 #define AURORA_VISUAL_H
 #include "stage.h"
+#include "queue.h"
 #include "temple.h"
 
 enum { SPRITE_LIMIT = 32 };
@@ -13,6 +14,7 @@ typedef struct {
 } SpriteView;
 typedef struct {
     const TempleView *scene;
+    const QueueView *queue;
     const StageState *state;
     Backdrop layers[LAYER_PIECES];
     SpriteView actors[SPRITE_LIMIT];

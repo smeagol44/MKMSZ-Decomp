@@ -28,6 +28,17 @@ class TrackerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     tracker.temple_execution()
 
+    def test_campaign_execution(self):
+        r = self.data["campaign_execution"]
+        self.assertEqual(r["steps"], 37376)
+        self.assertEqual(r["method"], "campaign-v1")
+        for invalid in (dict(method="temple-v2"), dict(steps=37090), dict(lifted_mismatches=1),
+                        dict(interpreted=0), dict(lifted_live=r["lifted_available"]+1),
+                        dict(top=[r["top"][0] | {"scope": "overlay_missing"}] + r["top"][1:])):
+            with patch.object(Path, "read_text", return_value=json.dumps(r | invalid)):
+                with self.assertRaises(ValueError):
+                    tracker.temple_execution(True)
+
     def test_snapshot(self):
         s = self.data
         self.assertEqual(s["coverage"]["size"], s["composition"]["match"])

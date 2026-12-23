@@ -53,7 +53,7 @@ jobs:
           CXX: ${{ matrix.cc == 'gcc' && 'g++' || 'clang++' }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
+          sudo apt-get install -y ninja-build libasound2-dev libpulse-dev libpipewire-0.3-dev libx11-dev libxext-dev libxrandr-dev libxi-dev libxcursor-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev libdecor-0-dev libudev-dev libegl-dev libgl-dev xvfb xauth mesa-vulkan-drivers
           cmake -S native -B out -G Ninja -DCMAKE_BUILD_TYPE=Release -DAURORA_LIFT=ON
       - name: Configure Windows
         if: runner.os == 'Windows'
@@ -63,7 +63,9 @@ jobs:
       - run: cmake --install out --config Release --prefix package
       - name: Preserve execute permission
         if: runner.os == 'Linux'
-        run: tar -C package -czf aurora-linux-x64.tar.gz .
+        run: |
+          package/aurora --check-audio
+          tar -C package -czf aurora-linux-x64.tar.gz .
       - uses: actions/upload-artifact@v4
         with:
           name: aurora-${{ runner.os }}-x64-${{ matrix.cc }}
@@ -95,16 +97,21 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Build and execute inside Steam Linux Runtime 3 SDK
         run: |
-          python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6
+          python3 -m pip install --target "$PWD/sdk-tools" cmake==3.31.6 -r native/lift/requirements.txt
+          PYTHONPATH="$PWD/sdk-tools" python3 native/lift/lift.py "$PWD" "$PWD/sdk-tools"
           docker run --rm --init --shm-size=256m -v "$PWD:/work" -w /work \
             registry.gitlab.steamos.cloud/steamrt/sniper/sdk@sha256:ee829e4437aa6470b1c094ce52b99f4723ac4b32ccd0c8e13e8750a9949d728c bash -ec '
             export PATH=/work/sdk-tools/cmake/data/bin:$PATH
-            cmake -S native -B out -DCMAKE_BUILD_TYPE=Release
+            cmake -S native -B out -DCMAKE_BUILD_TYPE=Release -DAURORA_LIFT_SOURCE=/work/sdk-tools/lifted.c
             cmake --build out --parallel 4
             ctest --test-dir out -V
             cmake --install out --prefix package
+            package/aurora --check-audio
             tar -C package -czf aurora-steamrt3-x64.tar.gz .'
       - name: Run the packaged SDK 3 binary with a modern Vulkan provider inside Steam Runtime 4
         run: |

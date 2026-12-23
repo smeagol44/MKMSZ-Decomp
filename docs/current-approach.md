@@ -138,5 +138,15 @@ groups with projected C only as independent instruction comparisons support
 them. Keep live input, a stable 30 Hz simulation and the presentation and
 sound clocks separate. Preserve [the local tests](../native/README.md#temple-private-regression)
 and extend them to new routes before expanding the stage boundary.
-The original
-N64 build and native readiness work retain separate acceptance tests.
+The original N64 build and native readiness work retain separate acceptance tests.
+
+### Aurora V · campaign execution
+
+[Continuous play](campaigns/aurora/aurora5.md) shares the scheduler and
+address space across stages. Keep the [Sigma VI](campaigns/sigma/sigma6.md)
+input comparison separate from play with shared sound randomness. Use
+the original draw queues and save routines, substituting services only
+at the host boundary. Prioritize a live-policy route, the last three
+stages and the most frequently interpreted scene and process calls.
+Repeat the [paired measurement](../tracker/README.md#temple-execution)
+when changing those boundaries.

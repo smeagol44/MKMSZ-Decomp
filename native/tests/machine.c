@@ -84,7 +84,7 @@ int main(void)
     put16(s, c + 0x6bc, 0);
     put16(s, entry, 74);
     CHECK(execute(s, 0x8002e1fc) == RETURN_PC && half_at(s, c + 0x654) == 0 && s->cpu.r[2] == 0x8000);
-    s->temple_loaded = true;
+    s->overlay = 0xa0;
     put32(s, a + 0x7c, a + 0x108);
     put16(s, a + 0x10e, 108);
     put32(s, 0x801114f4, trigger);

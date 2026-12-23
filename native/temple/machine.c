@@ -156,6 +156,7 @@ Word execute(Stage *s, Word start)
         if ((off & 3) || off >= RAM_SIZE) fail(s, "instruction address", pc);
         if (off < sizeof(s->hooks) * 4 && s->hooks[off / 4]) {
             if ((off == FRAME || off == 0x142cc) && s->armed) return off;
+            if (off == TITLE) return off;
             if (off == SPIN && half_at(s, 0x802ecd44) < 2) return off;
             if (service(s, pc)) {
                 pc = r[31];

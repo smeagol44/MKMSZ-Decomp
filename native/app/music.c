@@ -163,14 +163,19 @@ bool music_start(Music *m, Stage *stage)
     return true;
 }
 
-bool music_check(Music *m, unsigned step)
+bool music_check(Music *m, unsigned step, unsigned length)
 {
     if (!m || !m->offline) return true;
     int16_t samples[BLOCK * 2];
-    unsigned end = audio_tick(step) + (step == TAPE_LENGTH ? LEAD + 1 : 0);
+    unsigned end = audio_tick(step) + (step == length ? LEAD + 1 : 0);
     while ((unsigned)SDL_GetAtomicInt(&m->cursor) < end)
         render_block(m, samples);
-    if (step != TAPE_LENGTH) return true;
+    if (step != length) return true;
+    if (length == CAMPAIGN_LENGTH) {
+        if (!m->starts || !m->peak || m->music != 20 || m->effects != 12456 || m->controls != 27413 || m->dropped || m->delayed)
+            return SDL_SetError("WESS campaign trace mismatch");
+        return true;
+    }
     if (m->music != 4 || m->effects != 446 || m->controls != 1517 || !m->starts || !m->peak || m->dropped ||
         m->delayed)
         return SDL_SetError("WESS trace mismatch");

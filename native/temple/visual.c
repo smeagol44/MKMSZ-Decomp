@@ -26,6 +26,7 @@ typedef struct {
     uint32_t pixels[MAX_SIDE * MAX_SIDE];
 } Slot;
 struct Visual {
+    Queue *queue;
     FighterMedia media[3];
     Sample previous, current;
     StageView out;
@@ -36,6 +37,7 @@ struct Visual {
 void visual_close(Visual *v)
 {
     if (v) {
+        queue_close(v->queue);
         for (int i = 0; i < 3; i++)
             media_close(&v->media[i]);
         free(v);
@@ -46,6 +48,14 @@ Visual *visual_open(Stage *s)
     Visual *v = calloc(1, sizeof(*v));
     if (!v) return NULL;
     v->out.state = stage_state(s);
+    if (s->mode != TEMPLE_REGRESSION) {
+        v->queue = queue_open();
+        if (!v->queue) {
+            visual_close(v);
+            return NULL;
+        }
+        return v;
+    }
     if (!temple_load(&v->media[0], s->rom) ||
         !media_images(&v->media[0], s->rom + 0x748920, 0x459e0, 0x14ac) ||
         !media_images(&v->media[1], s->rom + 0x6dd470, 0x22bf0, 0x608) ||
@@ -223,6 +233,13 @@ static void capture_actor(Stage *s, Visual *v, Word a)
 bool visual_sample(Visual *v, Stage *s)
 {
     if (setjmp(s->trap)) return false;
+    if (v->queue) {
+        queue_sample(v->queue, s);
+        const QueueView *sample = queue_present(v->queue, 1);
+        v->out.decoded += sample->textures;
+        v->out.misses += sample->missing;
+        return true;
+    }
     v->previous = v->current;
     Sample *b = &v->current;
     b->count = 0;
@@ -266,6 +283,12 @@ const StageView *visual_present(Visual *v, double alpha)
 {
     Sample *a = &v->previous, *b = &v->current;
     StageView *out = &v->out;
+    if (v->queue) {
+        out->queue = queue_present(v->queue, alpha);
+        out->cut = out->queue->cut;
+        out->count = out->queue->count;
+        return out;
+    }
     out->count = 0;
     out->scene = NULL;
     out->cut = !b->visible || !a->visible || abs(b->x - a->x) > 256 || abs(b->y - a->y) > 256;
