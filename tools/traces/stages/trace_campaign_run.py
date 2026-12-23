@@ -11,7 +11,7 @@ one route each and not how a person plays.
 
 Writes one event table per stage, the files each stage loads, and the matched
 functions that the translated-block probe sees per stage. A translated block
-is not proof that each instruction in it ran. About 20 s per 1,000 steps.
+is not proof that each instruction in it ran. About 40 s per 1,000 steps.
 """
 import argparse
 from pathlib import Path

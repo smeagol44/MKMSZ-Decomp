@@ -275,7 +275,7 @@ or a splash. A host build should pick zero and say so.
 
 | Step on the tape | What happens |
 |---:|---|
-| 30,939 | Water hands over. Control at 31,154, retry point 1 |
+| 30,939 | Water hands over. Control at 31,082, retry point 1 |
 | 31,680 | Lever 0. Its platform goes down and up again in 256 steps, enough to ride it |
 | 31,944 | First icon (item 23) on that platform. Retry point 2 |
 | 33,216 | Second icon (item 24), two ropes below the main path. Retry point 3 |
@@ -383,7 +383,7 @@ Compare each step with the event tables before looking at the picture. The
 ## Reproduce
 
 ```sh
-python3 tools/run_trace.py campaign_run "$ROM" --check        # @@TIME@@
+python3 tools/run_trace.py campaign_run "$ROM" --check        # about 25 minutes
 python3 tools/run_trace.py campaign_reference "$ROM" --check  # about 3 minutes
 python3 tools/run_trace.py campaign_services "$ROM" --check   # about 3 minutes
 python3 tools/semantics.py

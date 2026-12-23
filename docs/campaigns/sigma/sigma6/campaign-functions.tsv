@@ -1,776 +1,920 @@
-scope	start	name	bytes	temple	wind	earth	water	lab
-global	800008D4	func_800008D4	8	0	8	8	8	replaced
-global	800008DC	func_800008DC	8	0	8	8	8	replaced
-global	80000A48	display_wait_for_swap_idle	40	16	16	16	16	replaced
-global	800019C8	pad_request_sample	40	24	24	24	24	replaced
-global	800019F0	pad_read_mapped_buttons	380	32	32	32	32	replaced
-global	80001F0C	pad_cancel_pulses	128	24	24	24	0	replaced
-global	80001F8C	pad_schedule_pulses	272	132	132	132	0	stock
-global	80002588	scene_link_tables	2080	1840	1880	1880	0	stock
-global	80002DA8	func_80002DA8	32	32	32	32	0	replaced
-global	80002DC8	load_image_package	880	56	56	56	56	replaced
-global	80003158	angle_from_inverted_y	212	92	180	92	0	stock
-global	8000322C	embedded_image_decode_dispatch	368	36	36	36	0	replaced
-global	8000353C	scene_index_face_vertices	440	440	440	440	0	stock
-global	800039AC	func_800039AC	144	128	128	128	0	stock
-global	80003A3C	func_80003A3C	144	128	128	128	0	stock
-global	80003ACC	func_80003ACC	136	120	120	120	0	stock
-global	80003B54	enemy_decide	788	364	364	476	0	stock
-global	80003E68	enemy_select_band	808	720	768	736	0	stock
-global	80004190	enemy_band_far	248	100	100	100	0	stock
-global	80004288	enemy_band_mid	264	100	100	100	0	stock
-global	80004390	enemy_band_near	536	292	128	128	0	stock
-global	800045A8	enemy_band_close	412	256	152	128	0	stock
-global	80004744	enemy_engage_chance	64	64	64	64	0	stock
-global	80004800	enemy_advance_until_near	476	360	360	316	0	stock
-global	800049DC	enemy_run_until_near	452	336	0	336	0	stock
-global	80004BA0	enemy_retreat_until_far	376	0	0	268	0	stock
-global	80004D18	enemy_stop_motion	44	44	44	44	0	stock
-global	80004D44	func_80004D44	176	0	0	136	0	stock
-global	80004DF4	func_80004DF4	44	0	0	28	0	stock
-global	80004E4C	enemy_approach	80	48	48	40	0	stock
-global	80004E9C	func_80004E9C	220	188	156	0	0	stock
-global	80004FE0	enemy_pursue	292	260	180	176	0	stock
-global	80005104	enemy_pursue_and_choose	584	240	0	344	0	stock
-global	80005524	func_80005524	168	0	40	0	0	stock
-global	800055CC	func_800055CC	40	0	24	0	0	stock
-global	80005718	func_80005718	40	0	16	0	0	stock
-global	80005740	func_80005740	40	0	24	0	0	stock
-global	80005768	func_80005768	88	0	68	0	0	stock
-global	800057C0	func_800057C0	40	0	24	0	0	stock
-global	800057E8	func_800057E8	84	64	64	0	0	stock
-global	8000583C	func_8000583C	148	0	100	0	0	stock
-global	800058D0	func_800058D0	100	0	60	0	0	stock
-global	80005ABC	func_80005ABC	148	104	96	0	0	stock
-global	80005B50	func_80005B50	148	0	104	0	0	stock
-global	80005D74	enemy_idle_random	128	104	112	112	0	stock
-global	80005DF4	enemy_idle_for	296	264	296	296	0	stock
-global	80005FB8	enemy_poll_until_no	148	0	0	148	0	stock
-global	80006178	func_80006178	104	104	0	0	0	stock
-global	800061E0	enemy_roll_idle	224	184	176	152	0	stock
-global	8000667C	func_8000667C	72	28	48	0	0	stock
-global	800066C4	func_800066C4	272	0	152	0	0	stock
-global	800067D4	func_800067D4	128	0	100	0	0	stock
-global	800069B0	func_800069B0	116	76	76	0	0	stock
-global	80006A24	func_80006A24	96	80	80	0	0	stock
-global	80006A84	func_80006A84	120	52	60	60	0	stock
-global	80006B54	func_80006B54	40	0	24	0	0	stock
-global	80006B7C	func_80006B7C	40	0	24	24	0	stock
-global	80006DC4	func_80006DC4	48	32	0	0	0	stock
-global	80006E88	func_80006E88	52	28	0	36	0	stock
-global	80006EF0	func_80006EF0	52	28	0	0	0	stock
-global	80006F8C	func_80006F8C	40	16	0	0	0	stock
-global	80007140	func_80007140	396	348	0	396	0	stock
-global	80007484	func_80007484	396	388	0	0	0	stock
-global	8000789C	enemy_level_chance	120	108	104	104	0	stock
-global	80007914	enemy_run_random_action	92	52	52	52	0	stock
-global	80007970	enemy_restart_on_chance	172	172	172	172	0	stock
-global	80007A4C	func_80007A4C	96	0	96	0	0	stock
-global	80007AAC	func_80007AAC	96	0	0	96	0	stock
-global	80007B0C	func_80007B0C	316	0	0	184	0	stock
-global	80007C48	enemy_turn_then_end	40	24	24	24	0	stock
-global	80007C70	enemy_turn_to_player	152	152	152	152	0	stock
-global	80007F0C	func_80007F0C	232	0	88	0	0	stock
-global	80007FF4	func_80007FF4	136	0	136	0	0	stock
-global	8000814C	func_8000814C	40	0	24	0	0	stock
-global	80008174	enemy_restart_if_strike_connects	212	0	192	0	0	stock
-global	800082B4	func_800082B4	108	0	0	76	0	stock
-global	80008408	func_80008408	40	40	40	40	0	stock
-global	80008430	func_80008430	256	228	228	228	0	stock
-global	80008530	func_80008530	96	0	0	96	0	stock
-global	80008590	func_80008590	96	96	96	96	0	stock
-global	80008650	func_80008650	24	24	24	24	0	stock
-global	80008740	func_80008740	60	60	60	60	0	stock
-global	800087A4	func_800087A4	76	0	76	0	0	stock
-global	80008818	decision_test_player_approaching	132	120	132	96	0	stock
-global	8000889C	decision_query_player_strike	132	132	132	132	0	stock
-global	80008B00	enemy_apply_kind_traits	72	72	72	72	0	stock
-global	80008B48	enemy_poll_reactions	360	336	360	336	0	stock
-global	80008CB0	func_80008CB0	452	148	240	320	0	stock
-global	80008EC4	func_80008EC4	1372	296	564	812	0	stock
-global	80009644	func_80009644	316	0	84	0	0	stock
-global	8000A520	func_8000A520	56	56	56	56	0	stock
-global	8000A558	func_8000A558	868	0	248	0	0	stock
-global	8000AA54	func_8000AA54	160	0	104	0	0	stock
-global	8000AC44	func_8000AC44	64	64	64	64	0	stock
-global	8000AE4C	func_8000AE4C	172	72	72	72	0	stock
-global	8000AEF8	func_8000AEF8	176	136	0	0	0	stock
-global	8000B0C4	func_8000B0C4	32	32	0	0	0	stock
-global	8000B0E4	func_8000B0E4	196	76	0	0	0	stock
-global	8000B1A8	func_8000B1A8	32	32	32	32	0	stock
-global	8000B1C8	func_8000B1C8	32	16	0	16	0	stock
-global	8000B1E8	func_8000B1E8	32	32	32	0	0	stock
-global	8000B208	func_8000B208	324	212	140	212	0	stock
-global	8000B34C	func_8000B34C	544	0	0	228	0	stock
-global	8000B630	enemy_react_by_repetition	236	192	232	232	0	stock
-global	8000B71C	enemy_count_repeated_action	140	140	140	140	0	stock
-global	8000B7A8	enemy_count_history_match	64	64	64	64	0	stock
-global	8000B830	enemy_end_action	44	28	28	28	0	stock
-global	8000B85C	func_8000B85C	8	8	8	8	0	stock
-global	8000B864	player_floor_test	52	52	52	52	0	stock
-global	8000B898	func_8000B898	8	8	8	8	0	stock
-global	8000B8A0	enemy_start_kind_cameras	448	208	208	208	0	stock
-global	8000BA60	enemy_floor_ahead	160	160	160	160	0	stock
-global	8000BB00	func_8000BB00	236	60	60	60	0	stock
-global	8000C408	func_8000C408	72	0	48	0	0	stock
-global	8000C450	func_8000C450	40	0	16	0	0	stock
-global	8000D080	func_8000D080	56	56	56	56	56	stock
-global	8000D8DC	func_8000D8DC	100	0	0	84	0	stock
-global	8000D940	func_8000D940	1728	596	636	628	0	stock
-global	8000E000	func_8000E000	108	20	20	20	0	replaced
-global	8000E0E0	stage_start_temple	1824	1772	0	0	0	stock
-global	8000E800	stage_start_earth	2052	0	96	1820	0	stock
-global	8000F004	stage_start_wind	1996	100	1852	0	0	stock
-global	8000F7D0	stage_start_water	1880	0	0	68	0	stock
-global	80012E04	game_frame_loop	5380	2004	2932	2032	456	stock
-global	80014308	reset_frontend_state	480	0	480	480	480	stock
-global	80014840	func_80014840	32	0	16	16	0	stock
-global	80014860	input_release_button_0	56	32	32	32	0	stock
-global	80014898	input_release_button_1	56	32	32	32	0	stock
-global	800148D0	input_release_button_2	56	32	0	32	0	stock
-global	80014908	input_release_button_3	56	32	32	32	0	stock
-global	80014940	input_release_button_4	56	32	32	32	0	stock
-global	80014978	input_release_button_5	56	32	32	32	0	stock
-global	80014B00	input_press_button_0	88	48	48	48	0	stock
-global	80014B58	input_press_button_1	88	48	48	48	0	stock
-global	80014BB0	input_press_button_2	88	48	0	48	0	stock
-global	80014C08	input_press_button_3	88	48	48	48	0	stock
-global	80014C60	input_press_button_4	88	48	48	48	0	stock
-global	80014CB8	input_press_button_5	88	48	48	48	0	stock
-global	80014FC0	inventory_press_handler	200	0	152	152	0	stock
-global	80015114	input_press_button_6	80	48	48	48	0	stock
-global	80015164	input_press_button_9	80	48	48	48	0	stock
-global	800151B4	input_press_button_7	80	0	64	64	0	stock
-global	80015204	input_press_button_8	80	48	48	48	0	stock
-global	80015408	func_80015408	32	0	16	16	0	stock
-global	800154B4	input_press_button_10	80	48	64	64	0	stock
-global	80015504	func_80015504	44	28	28	28	0	stock
-global	80015530	input_press_button_11	100	68	68	68	0	stock
-global	80015594	func_80015594	44	28	28	28	0	stock
-global	800155C0	func_800155C0	728	564	564	564	0	stock
-global	80015898	func_80015898	60	60	60	60	0	stock
-global	800158DC	func_800158DC	116	100	100	100	0	stock
-global	80015950	func_80015950	1088	744	744	744	572	stock
-global	80015D90	pad_queue_button_edges	100	100	100	100	0	stock
-global	80015DF4	pad_remap_buttons	80	80	80	80	64	stock
-global	80015EA4	random_step	132	132	132	132	0	stock
-global	80015F28	random_word	88	88	88	88	0	stock
-global	80015F80	random_uniform	88	80	84	84	0	stock
-global	80015FD8	random_spread	48	48	48	48	0	stock
-global	80016008	random_permille	120	120	120	120	0	stock
-global	80016080	dispatch_stage_loader	640	432	448	432	0	stock
-global	80016D1C	stage_state_init	776	776	776	776	0	stock
-global	80017024	stage_enable_gameplay	232	168	156	156	0	stock
-global	80017F78	func_80017F78	8	8	8	8	0	stock
-global	80017F80	actor_update_and_draw_list	3388	2192	2556	2160	212	stock
-global	80018CBC	actor_draw_vertical_strip	1112	1104	1112	1104	0	stock
-global	80019114	scene_draw_model_in_range	276	40	40	40	0	replaced
-global	80019C24	scene_draw_camera_leaf	1932	148	148	148	0	replaced
-global	8001A60C	scene_draw_layer_sprites	724	100	100	0	0	replaced
-global	8001A8E0	actor_draw_flat_black_quad	520	36	36	36	0	replaced
-global	8001B53C	draw_submit_display_list	32	16	16	16	16	replaced
-global	8001B57C	draw_stage_gradient	940	44	44	44	44	replaced
-global	8001B928	draw_begin_frame	752	20	20	20	20	replaced
-global	8001BC18	set_actor_channels	52	0	52	52	0	stock
-global	8001BC4C	queue_texture_frame	76	0	0	76	0	stock
-global	8001BC98	cycle_texture_frames	264	220	220	224	0	stock
-global	8001BDA0	actor_render_descriptor_bind	464	436	424	448	0	stock
-global	8001BF70	init_texture_8bpp	232	224	224	224	0	stock
-global	8001C2B4	texture_acquire	368	308	308	308	0	stock
-global	8001C424	texture_release	196	196	196	196	0	stock
-global	8001C4E8	palette_cache_reset	64	0	64	64	0	stock
-global	8001C528	palette_acquire	292	288	288	288	288	stock
-global	8001C64C	palette_release	132	132	132	132	0	stock
-global	8001C6D0	palette_upload	332	24	308	308	308	stock
-global	8001C81C	palette_new	124	108	108	108	108	stock
-global	8001C898	palette_free	56	56	56	56	0	stock
-global	8001C8D0	release_transient_image_slots	188	188	188	188	0	stock
-global	8001C98C	reset_image_slots	172	156	172	172	172	stock
-global	8001CA38	reset_image_arena	40	40	40	40	40	stock
-global	8001CA60	func_8001CA60	8	8	8	8	0	stock
-global	8001CA68	presentation_setup	32	32	32	32	32	replaced
-global	8001CA88	glyph_draw_aligned_text	1844	0	116	116	116	replaced
-global	8001D1BC	glyph_draw_fixed_text	564	72	72	72	0	replaced
-global	8001D474	func_8001D474	172	16	16	16	0	replaced
-global	8001D520	glyph_draw_at_cursor	460	72	72	72	72	replaced
-global	8001D6EC	queue_image_upload	104	0	104	104	104	replaced
-global	8001D7F0	drain_image_uploads	680	0	32	32	32	replaced
-global	8001DC00	draw_project_sprite_bands	2424	56	56	56	0	replaced
-global	8001E578	draw_sprite_rect_bands	1388	812	812	812	812	stock
-global	8001EAE4	draw_submit_by_texture	212	20	20	20	0	replaced
-global	8001EBB8	draw_prepend_node	104	20	20	20	20	replaced
-global	8001EC20	draw_emit_buckets	224	40	40	40	40	replaced
-global	8002018C	draw_peek_node	16	16	16	16	16	stock
-global	8002019C	draw_brighten_quad_rgb	304	288	288	276	228	stock
-global	800240F0	draw_clear_palette_first_color	24	0	24	24	0	stock
-global	80024520	actor_pool_reset	132	0	132	132	132	stock
-global	800245A4	actor_alloc	96	96	96	96	0	stock
-global	80024650	actor_list_insert	132	132	132	132	0	stock
-global	800246D4	func_800246D4	48	0	48	48	48	stock
-global	80024704	func_80024704	80	0	80	80	80	stock
-global	80024754	transform_rotate_words	292	292	292	292	0	stock
-global	80024B00	actor_list_remove	76	76	76	76	0	stock
-global	80024BA8	actor_update_stage_contacts	972	808	908	820	0	stock
-global	80024F74	actor_apply_stage_lighting	700	40	40	40	0	replaced
-global	80025230	func_80025230	320	268	268	268	0	stock
-global	80025370	actor_pair_spans_block	296	260	260	260	0	stock
-global	80025498	actor_resolve_block_contact	1124	936	764	764	0	stock
-global	800258FC	actor_check_rope_contact	1356	1224	1268	1324	0	stock
-global	80025E48	func_80025E48	140	84	84	84	0	stock
-global	80025ED4	actor_resolve_floor_contact	3228	1440	3096	2232	0	stock
-global	80026C28	path_load_catmull_rom_numerator_q13	100	0	100	0	0	stock
-global	80026C90	path_weight_columns_q13	104	0	104	0	0	stock
-global	80026CFC	path_dot_q13	68	0	68	0	0	stock
-global	80026D40	path_try_attach_actor	1516	0	1496	0	0	stock
-global	8002732C	path_refine_actor_parameter	1356	0	1356	0	0	stock
-global	80027878	path_evaluate_motion	1240	0	1140	0	0	stock
-global	80027D50	actor_sample_floor_y	272	272	272	272	0	stock
-global	80027E90	project_x_from_y	48	48	48	48	0	stock
-global	80028128	actor_prepare	120	112	112	112	0	stock
-global	800281A0	actor_from_selector	224	160	160	160	0	stock
-global	8002830C	controller_clone_alloc	252	0	244	244	244	stock
-global	80028408	controller_remove	128	128	128	128	0	stock
-global	80028488	controller_remove_masked	136	136	136	136	0	stock
-global	80028510	controller_find_masked	84	84	84	84	76	stock
-global	80028564	controller_exit_current	172	140	140	140	140	stock
-global	80028610	controller_dispatch	388	240	276	276	276	stock
-global	80028794	controller_wait	52	52	52	52	52	stock
-global	800287C8	controller_swap	108	108	0	0	0	stock
-global	80028834	func_80028834	60	60	60	60	60	stock
-global	80028870	controller_isolate	56	0	56	56	0	stock
-global	800288A8	controller_rejoin	48	0	48	48	0	stock
-global	80028BF4	animation_load_period	36	36	0	0	0	stock
-global	80028C68	func_80028C68	84	84	84	84	0	stock
-global	80028CBC	func_80028CBC	84	84	84	84	0	stock
-global	80028DEC	func_80028DEC	192	192	192	192	0	stock
-global	80028EAC	fighter_start_dispatch	144	88	88	88	0	stock
-global	80028F3C	player_process	8480	4000	4464	5652	0	stock
-global	8002B05C	actor_set_input_map	48	48	48	48	0	stock
-global	8002B08C	func_8002B08C	72	72	72	72	0	stock
-global	8002B0F8	func_8002B0F8	116	116	108	108	0	stock
-global	8002B16C	player_test_block_input	40	40	40	40	0	stock
-global	8002B194	linked_block_input_test	44	44	0	44	0	stock
-global	8002B1C0	actor_clear_motion	44	44	44	44	0	stock
-global	8002B1EC	player_set_horizontal_velocity	12	12	12	12	0	stock
-global	8002B1F8	player_read_jump_direction	60	60	60	60	0	stock
-global	8002B2B0	player_rise_from_crouch	52	0	52	52	0	stock
-global	8002B2E4	player_enter_crouch	96	0	96	96	0	stock
-global	8002B394	player_directional_jump	480	444	444	444	0	stock
-global	8002B574	player_directional_jump_tick	204	140	156	104	0	stock
-global	8002B640	func_8002B640	80	80	80	80	0	stock
-global	8002B690	controller_motion_status	32	32	32	32	0	stock
-global	8002B6F4	controller_test_back_input	56	56	56	56	0	stock
-global	8002B72C	controller_test_input	32	32	32	32	0	stock
-global	8002B74C	fighter_show_in_front	296	296	296	296	0	stock
-global	8002B874	actor_prioritize_current_draw	212	212	136	188	0	stock
-global	8002B948	func_8002B948	140	136	96	132	0	stock
-global	8002B9D4	func_8002B9D4	48	48	48	48	0	stock
-global	8002BA04	func_8002BA04	216	180	180	208	0	stock
-global	8002BADC	strike_test_volumes	9520	8188	8348	8924	0	stock
-global	8002E078	actor_install_reaction	132	100	132	100	0	stock
-global	8002E104	award_scaled_experience	248	244	248	224	0	stock
-global	8002E1FC	controller_apply_damage	188	160	148	160	0	stock
-global	8002E2C0	contact_inset_horizontal	64	64	64	64	0	stock
-global	8002E300	player_opponent_in_close_range	284	280	284	284	0	stock
-global	8002E41C	func_8002E41C	284	284	284	276	0	stock
-global	8002E538	throw_find_target	844	612	0	124	0	stock
-global	8002E884	enemy_try_throw_counter	192	96	0	0	0	stock
-global	8002E944	throw_action_process	52	16	0	0	0	stock
-global	8002E978	action_run_strike_window	388	312	332	312	0	stock
-global	8002EAFC	func_8002EAFC	60	60	60	60	0	stock
-global	8002EB38	actor_start_run	168	136	136	136	0	stock
-global	8002EC78	stage_create_player	72	72	72	72	0	stock
-global	8002ECF4	player_create_controller	364	320	360	320	0	stock
-global	8002EF3C	player_create_actor	208	160	160	160	0	stock
-global	8002FCDC	fighter_create_from_selector	324	276	276	276	0	stock
-global	8002FE20	fighter_set_start_x	44	44	44	44	0	stock
-global	8002FE54	animation_select_stream	60	60	60	60	0	stock
-global	8002FE90	animation_find_cursor_word	136	128	128	136	0	stock
-global	8002FF18	fighter_place_on_floor	56	56	56	56	0	stock
-global	8002FF50	fighter_loop_idle	276	232	232	232	0	stock
-global	80030178	actor_prepare_forward_step	144	144	144	144	0	stock
-global	80030208	actor_prepare_backward_step	144	144	144	144	0	stock
-global	80030378	animation_select_second_phase	96	96	96	96	0	stock
-global	800303D8	animation_skip_phase	40	40	40	40	0	stock
-global	80030400	animation_skip_phases	76	76	76	76	0	stock
-global	8003044C	animation_seek_before_terminator	56	56	56	56	0	stock
-global	80030484	animation_start_primary	60	60	60	60	0	stock
-global	800304C0	animation_advance	2520	1448	1340	1372	0	stock
-global	80030E98	animation_play_primary	60	60	60	60	0	stock
-global	80031070	animation_play_phase	152	152	152	152	0	stock
-global	80031208	actor_apply_local_displacement	396	0	296	292	0	stock
-global	80031394	actor_align_animation_helper	232	76	76	92	0	stock
-global	8003147C	actor_top_pixels	24	24	24	24	0	stock
-global	80031494	actor_top_fixed	24	24	24	24	0	stock
-global	800314AC	actor_bottom_pixels	32	32	32	32	0	stock
-global	800314CC	actor_bottom_fixed	36	36	36	36	0	stock
-global	800314F0	actor_left_pixels	24	24	24	24	0	stock
-global	80031508	actor_left_fixed	24	24	24	24	0	stock
-global	80031520	actor_right_pixels	32	32	32	32	0	stock
-global	80031540	actor_right_fixed	36	36	36	36	0	stock
-global	80031564	actor_setup_0	76	0	76	76	0	stock
-global	800315FC	animation_play_phase_reverse	176	0	176	176	0	stock
-global	80031724	animation_rate_init	40	40	36	36	0	stock
-global	8003174C	animation_rate_advance	124	116	116	116	0	stock
-global	8003188C	actor_flip_facing	44	44	44	44	0	stock
-global	800318E4	animation_step_pair	136	136	0	0	0	stock
-global	80031C10	func_80031C10	108	108	0	108	0	stock
-global	80031D00	player_find_nearest_opponent	220	220	220	220	0	stock
-global	80031DDC	controller_opponent_side	224	168	168	168	0	stock
-global	80031EF0	actor_face_opponent	128	128	128	128	0	stock
-global	80031F70	actor_face_x	68	68	0	60	0	stock
-global	80031FB4	fighter_vertical_jump	240	192	220	220	0	stock
-global	800320A4	fighter_land_vertical_jump	300	284	264	248	0	stock
-global	800321D0	actor_run_airborne_motion	944	804	824	820	0	stock
-global	80032734	actor_set_velocity_from_opponent	88	88	88	88	0	stock
-global	8003278C	player_leave_block	132	132	0	132	0	stock
-global	80032810	fighter_enter_block	112	112	0	112	0	stock
-global	80032880	action_begin	124	124	120	124	0	stock
-global	800328FC	action_exit	508	392	328	392	0	stock
-global	80032AF8	func_80032AF8	80	80	80	80	0	stock
-global	80032B48	fighter_land_directional_jump	228	212	228	192	0	stock
-global	80032C2C	input_history_step_back	48	40	48	48	0	stock
-global	80032C5C	input_history_press_ring	60	60	60	60	0	stock
-global	80032C98	input_history_release_ring	60	60	60	60	0	stock
-global	80032CD4	install_action	32	32	32	32	0	stock
-global	80032CF4	actor_restore_normal_input	52	52	52	52	0	stock
-global	80032D28	func_80032D28	372	372	372	372	0	stock
-global	80032EBC	player_move_high_kick	32	32	32	32	0	stock
-global	80032EDC	player_move_sweep	32	32	32	32	0	stock
-global	80032EFC	player_move_uppercut	32	0	32	0	0	stock
-global	80032F7C	player_move_roundhouse	32	32	32	32	0	stock
-global	80032F9C	player_move_low_kick	32	32	32	32	0	stock
-global	80032FBC	player_run_move	84	76	76	76	0	stock
-global	80033218	player_roundhouse	224	220	204	224	0	stock
-global	800332F8	player_low_kick	140	140	140	140	0	stock
-global	80033384	player_high_kick	132	132	132	132	0	stock
-global	80033408	player_sweep	236	236	236	236	0	stock
-global	800334F4	func_800334F4	88	72	0	0	0	stock
-global	8003354C	player_uppercut	820	0	300	0	0	stock
-global	80033880	player_run_standing_kick	104	104	104	104	0	stock
-global	800338E8	action_run_recovery	44	44	44	44	0	stock
-global	80033914	player_vertical_jump_attack	672	184	292	220	0	stock
-global	80033BB4	fighter_hang_or_land	276	168	168	224	0	stock
-global	80033CC8	player_somersault_kick	384	368	372	356	0	stock
-global	80033E48	player_somersault_punch	384	0	336	332	0	stock
-global	80033FC8	player_poll_air_strike	436	380	432	436	0	stock
-global	800341AC	fighter_fall_to_floor	400	236	244	236	0	stock
-global	800343E8	func_800343E8	112	84	84	84	0	stock
-global	80034458	player_faces_current	64	60	0	0	0	stock
-global	80034498	actor_faces_actor	92	56	56	56	0	stock
-global	800344F4	actor_history_side	28	28	28	28	0	stock
-global	80034510	func_80034510	60	0	60	60	0	stock
-global	80034578	actor_remove_attachments	224	72	72	124	0	stock
-global	80034658	func_80034658	188	188	188	188	0	stock
-global	80034740	func_80034740	328	0	328	0	0	stock
-global	80034888	strike_test_input_block	220	160	0	160	0	stock
-global	80034964	strike_test_action_block	92	64	64	72	0	stock
-global	800349C0	func_800349C0	96	96	0	96	0	stock
-global	80034A20	fighter_is_low	200	156	156	156	0	stock
-global	80034B14	controller_other_player_action	36	36	36	36	0	stock
-global	80034B38	actor_reduce_block_push	52	52	52	52	0	stock
-global	80034B6C	trigger_contains_actor	100	0	100	0	0	stock
-global	80034C8C	actor_wall_distances	244	236	72	244	0	stock
-global	80034E70	normal_from_three_points	272	272	272	272	0	stock
-global	80034F80	contact_hull_contains_xy	208	208	208	208	0	stock
-global	80035260	actor_outside_padded_view	368	336	336	336	0	stock
-global	80035528	func_80035528	80	0	0	80	0	stock
-global	80035F38	stage_reload_with_fade	136	0	120	0	0	stock
-global	80035FC0	transition_to_mapped_stage	292	216	276	276	0	stock
-global	800366B4	rope_start_all	368	356	0	368	0	stock
-global	80036964	rope_run_motion	3812	2044	2028	2032	0	stock
-global	80037848	vector_normalize_xy	252	220	220	220	0	stock
-global	80037944	vector_length_estimate	224	224	224	224	0	stock
-global	80037A24	camera_shake_process	604	456	456	544	0	stock
-global	80037C80	camera_shake_unit_amplitude	32	16	16	16	0	stock
-global	80037CA0	camera_shake_single_tick	48	32	32	32	0	stock
-global	80037CD0	launch_texture_groups	888	484	432	508	0	stock
-global	80038048	index_texture_frames	164	0	0	160	0	stock
-global	8003823C	scene_advance_frame	160	0	160	160	0	stock
-global	800382DC	scene_advance_from_source	268	268	268	268	0	stock
-global	800383E8	scene_reverse_frame	160	0	0	152	0	stock
-global	80038488	scene_reverse_from_source	280	232	256	232	0	stock
-global	800385A0	watch_player_fall	236	0	100	0	0	stock
-global	80038770	stage_key_crystal_award	396	0	208	0	0	stock
-global	80038ACC	pickup_manager	2712	1272	2328	2344	0	stock
-global	80039564	run_particle_emitter	3456	2856	2904	3360	0	stock
-global	8003A2F0	particle_lifetime_expired	16	16	16	16	0	stock
-global	8003A300	motion_step_three_components	112	0	0	112	0	stock
-global	8003A370	particle_step_orbit	328	0	312	0	0	stock
-global	8003A4B8	particle_step_half_rate_frame	136	136	136	0	0	stock
-global	8003A5F0	particle_set_acceleration	164	0	156	116	0	stock
-global	8003AE20	trigger_lock_window_x	80	80	0	80	0	stock
-global	8003AE70	trigger_set_window_min_x	60	60	0	60	0	stock
-global	8003AEAC	trigger_set_window_max_x	60	60	0	60	0	stock
-global	8003AEE8	trigger_lock_window_to_floor	284	0	0	284	0	stock
-global	8003B004	trigger_dispatch_stage_progress	112	0	0	84	0	stock
-global	8003B340	run_model_contact_hazards	1828	0	0	1432	0	stock
-global	8003BA64	func_8003BA64	140	140	0	0	0	stock
-global	8003BAF0	view_blend_process	932	0	516	0	0	stock
-global	8003BF4C	fighter_set_checkpoint_position	292	136	292	136	0	stock
-global	8003C5CC	pad_probe_accessory	268	0	16	16	0	replaced
-global	8003C7E0	func_8003C7E0	8	8	8	8	0	stock
-global	8003C7E8	func_8003C7E8	8	8	8	8	0	stock
-global	8003C7F0	func_8003C7F0	8	8	8	8	0	stock
-global	8003C848	input_high_kick_press	40	24	24	24	0	stock
-global	8003C870	input_high_punch_press	60	44	44	44	0	stock
-global	8003C94C	input_low_kick_press	56	32	32	32	0	stock
-global	8003C984	input_block_press	48	32	0	32	0	stock
-global	8003C9B4	func_8003C9B4	68	52	52	52	0	stock
-global	8003C9F8	special_try_slide	252	84	84	116	0	stock
-global	8003CAF4	special_try_super_slide	256	56	56	56	0	stock
-global	8003CCA8	input_buttons_equal	80	0	0	76	0	stock
-global	8003CCF8	input_test_extra_buttons	88	84	84	84	0	stock
-global	8003CD50	input_action_buttons	52	36	36	36	0	stock
-global	80044964	model_request_floor_and_xy_quads	404	0	404	404	0	stock
-global	80049C34	func_80049C34	80	0	56	56	0	stock
-global	80049D14	func_80049D14	252	0	96	96	0	stock
-global	80049E60	func_80049E60	304	256	284	284	0	stock
-global	8004A0E0	func_8004A0E0	252	112	200	200	0	stock
-global	8004A22C	func_8004A22C	216	0	80	152	0	stock
-global	8004A304	can_launch_ice_blast	304	0	208	292	0	stock
-global	8004AA4C	special_transfer	192	0	108	108	0	stock
-global	8004AB0C	model_launch_short_ice_quads	60	0	44	44	0	stock
-global	8004AB48	model_launch_long_ice_quads	60	0	44	44	0	stock
-global	8004AB84	func_8004AB84	1612	0	1028	1004	0	stock
-global	8004B524	special_ice_finish	52	0	36	36	0	stock
-global	8004B584	special_ice_point_blank	408	0	408	160	0	stock
-global	8004B71C	find_floor_by_span	272	0	272	272	0	stock
-global	8004B82C	func_8004B82C	544	0	176	176	0	stock
-global	8004BB64	special_ice_impact_process	452	0	408	396	0	stock
-global	8004CBC4	launch_staged_projectile	80	0	80	80	0	stock
-global	8004CC14	projectile_velocity_rate_setup	60	0	60	52	0	stock
-global	8004CC50	projectile_run_flight	300	0	280	280	0	stock
-global	8004CDF8	projectile_remove_actor_and_exit	72	0	52	52	0	stock
-global	8004CE6C	func_8004CE6C	56	0	56	56	0	stock
-global	8004CF3C	strike_test_contact_by_index	68	0	68	68	0	stock
-global	8004D1BC	action_begin_by_mode	188	0	112	112	0	stock
-global	8004D280	player_kick_combo	240	160	160	0	0	stock
-global	8004D3A8	player_punch_combo	280	208	208	208	0	stock
-global	8004D4C0	combo_run	676	584	500	296	0	stock
-global	8004D764	combo_match_input	580	408	420	160	0	stock
-global	8004D9A8	combo_select_animation	84	72	72	72	0	stock
-global	8004D9FC	combo_clear_presses	136	136	136	136	0	stock
-global	8004DB90	strike_target_is_airborne	48	48	48	0	0	stock
-global	8004DBC0	actor_apply_pair_velocity	28	28	28	28	0	stock
-global	8004DBDC	actor_apply_second_velocity	20	20	20	20	0	stock
-global	8004DBF0	actor_separation_process	1024	948	860	808	0	stock
-global	8004DFF0	actor_store_vertical_extents	104	104	104	104	0	stock
-global	8004E058	actor_store_pixel_gaps	100	100	100	100	0	stock
-global	8004E2D4	reaction_knockdown_back	284	264	0	0	0	stock
-global	8004E530	reaction_light_stagger	376	356	352	356	0	stock
-global	8004E904	reaction_hazard_hit	620	456	0	0	0	stock
-global	8004EB70	func_8004EB70	584	0	0	340	0	stock
-global	8004EDB8	func_8004EDB8	336	0	0	220	0	stock
-global	8004FF60	reaction_high_hit	240	224	212	0	0	stock
-global	800504C4	hit_spawn_blood	204	132	132	0	0	stock
-global	800515BC	func_800515BC	128	112	112	112	0	stock
-global	8005163C	reaction_run_light_stagger	120	104	104	104	0	stock
-global	800516B4	func_800516B4	216	0	200	200	0	stock
-global	800518AC	reaction_sweep	612	472	0	316	0	stock
-global	80051B10	reaction_sweep_fall	384	120	0	104	0	stock
-global	80051C90	func_80051C90	272	256	256	256	0	stock
-global	80051EB0	reaction_run_launch	172	140	140	64	0	stock
-global	80051F5C	func_80051F5C	264	0	232	232	0	stock
-global	8005248C	func_8005248C	344	0	0	220	0	stock
-global	800525E4	reaction_light_hit_airborne	284	0	0	208	0	stock
-global	80052700	reaction_push_attacker_from_corner	136	88	88	88	0	stock
-global	80052788	fighter_wall_behind	136	136	136	136	0	stock
-global	80052810	fighter_wall_ahead	136	136	136	136	0	stock
-global	80052898	reaction_grid_launch	988	324	324	324	0	stock
-global	80052D30	func_80052D30	36	0	36	36	0	stock
-global	80052D54	func_80052D54	36	0	0	36	0	stock
-global	80052D78	reaction_limit_hit_streak	200	0	96	168	0	stock
-global	80052E88	func_80052E88	32	32	32	32	0	stock
-global	80052EA8	action_pushback_process	304	212	0	0	0	stock
-global	80052FD8	func_80052FD8	80	44	0	0	0	stock
-global	80053028	reaction_preamble	652	428	452	492	0	stock
-global	800533C8	reaction_airborne_knockdown	72	56	0	0	0	stock
-global	80053410	reaction_knockdown	172	112	0	0	0	stock
-global	800534BC	reaction_stumble	100	0	0	64	0	stock
-global	80053520	func_80053520	340	244	228	244	0	stock
-global	80053674	func_80053674	60	60	60	60	0	stock
-global	800536B0	func_800536B0	72	72	0	72	0	stock
-global	800536F8	history_push_attack	96	96	88	96	0	stock
-global	80053858	func_80053858	40	0	0	24	0	stock
-global	80053880	func_80053880	32	0	0	16	0	stock
-global	800538A0	reaction_block_standard	80	0	0	64	0	stock
-global	80053A4C	reaction_block_stun	76	0	0	52	0	stock
-global	80053A98	reaction_block_return	320	0	0	172	0	stock
-global	80053BD8	func_80053BD8	52	0	0	48	0	stock
-global	80053C0C	reaction_block_shake	192	0	0	184	0	stock
-global	80053CCC	func_80053CCC	92	0	0	92	0	stock
-global	80053DA8	func_80053DA8	228	204	0	36	0	stock
-global	80054038	func_80054038	288	280	56	280	0	stock
-global	80054158	fighter_land_hard	124	92	0	0	0	stock
-global	800541D4	fighter_land_knockdown	68	52	52	52	0	stock
-global	80054218	fighter_get_up	1080	612	408	540	0	stock
-global	800546E8	fighter_play_landing_sound	140	140	140	140	0	stock
-global	8005480C	func_8005480C	116	116	116	116	0	stock
-global	80054B20	func_80054B20	292	276	0	0	0	stock
-global	80054E94	func_80054E94	340	0	284	0	0	stock
-global	80054FE8	reaction_held_stagger	148	0	132	0	0	stock
-global	800556A4	func_800556A4	140	140	140	0	0	stock
-global	80055800	reaction_freeze	792	0	728	0	0	stock
-global	80055B18	reaction_thaw	192	0	92	0	0	stock
-global	80055F7C	func_80055F7C	64	48	48	48	0	stock
-global	80055FBC	controller_is_player	36	36	36	36	0	stock
-global	80056A8C	func_80056A8C	708	632	76	76	0	stock
-global	80056D50	func_80056D50	840	336	200	336	0	stock
-global	80057098	fighter_defeat_process	556	332	340	332	0	stock
-global	800572C4	func_800572C4	436	284	60	60	0	stock
-global	80057478	func_80057478	1036	92	92	92	0	stock
-global	80057884	func_80057884	84	0	0	84	0	stock
-global	800579D4	func_800579D4	84	84	0	84	0	stock
-global	80057A7C	func_80057A7C	84	0	84	84	0	stock
-global	80057AD0	func_80057AD0	52	0	0	52	0	stock
-global	8005AA28	throw_run_by_kind	188	132	0	0	0	stock
-global	8005AE80	throw_player	384	356	0	0	0	stock
-global	8005B6BC	throw_victim_slide_out	152	132	0	0	0	stock
-global	8005BB30	throw_release_partner	84	84	0	0	0	stock
-global	8005BB84	throw_hold_partner	84	84	0	0	0	stock
-global	8005BBD8	throw_wait_for_action_change	124	60	0	0	0	stock
-global	8005BC54	animation_play_throw_start	56	56	0	0	0	stock
-global	8005BC8C	throw_prepare_ground_pair	392	368	0	0	0	stock
-global	8005BEA0	actor_restart_linked_action	164	164	0	0	0	stock
-global	8005BF44	throw_resolve_target_stream	108	108	0	0	0	stock
-global	8005BFB0	gameplay_hud	6716	6492	6516	6524	0	stock
-global	8005DEF4	func_8005DEF4	84	76	84	0	0	stock
-global	8005DF48	func_8005DF48	692	0	600	0	0	stock
-global	8005E1FC	func_8005E1FC	820	656	0	0	0	stock
-global	8005E530	func_8005E530	708	0	480	0	0	stock
-global	8005E7F4	func_8005E7F4	736	0	652	0	0	stock
-global	8005EAD4	hit_blood_process	692	588	580	616	0	stock
-global	8005ED88	hit_blood_start	76	52	52	52	0	stock
-global	8005EDF4	effect_run_owner	160	144	0	144	0	stock
-global	8005EE94	effect_follow_owner	200	180	0	0	0	stock
-global	8005EF5C	effect_create_actor	1036	784	0	648	0	stock
-global	800604CC	spawn_contact_burst	912	728	728	0	0	stock
-global	8006085C	burst_particle	480	416	416	0	0	stock
-global	80060A3C	func_80060A3C	728	0	628	628	0	stock
-global	80060D14	animate_mirrored_companion	340	0	312	312	0	stock
-global	80060E68	model_run_xz_quads	952	0	888	888	0	stock
-global	80061220	model_run_xy_quads	952	0	888	888	0	stock
-global	800615D8	draw_set_brightness	36	28	28	28	28	replaced
-global	800615FC	stage_fade_out	124	0	96	96	0	stock
-global	80061678	stage_fade_in	136	108	108	108	108	stock
-global	80061FB0	func_80061FB0	96	76	76	76	0	stock
-global	80062908	func_80062908	628	576	576	576	0	stock
-global	80062D60	pickup_presentation_spawn	168	136	136	136	0	stock
-global	80062FF0	show_new_power	132	108	108	0	0	stock
-global	8006363C	mark_nearest_enemy_by_x	268	232	232	232	0	stock
-global	80063748	actor_cull_outside_view	788	516	584	640	0	stock
-global	80063BB4	remove_active_opponents	136	92	92	0	0	stock
-global	80063C3C	cull_offscreen_enemies	136	104	104	104	0	stock
-global	80063E70	scene_publish_layer_offsets	32	32	32	0	0	stock
-global	80063E90	scene_animate_layer_actor	308	204	0	0	0	stock
-global	80064010	wind_flash_layer_pieces	1912	0	1860	0	0	stock
-global	80064788	scene_update_layer_origins	420	0	284	0	0	stock
-global	80064930	func_80064930	8	0	8	8	8	replaced
-global	800649F8	sfx_stop_all	32	16	16	16	0	replaced
-global	80064AA4	func_80064AA4	8	0	0	8	0	replaced
-global	80064ABC	func_80064ABC	8	0	0	8	0	replaced
-global	80064AC4	func_80064AC4	8	8	8	8	0	replaced
-global	80064AF4	func_80064AF4	8	8	8	8	0	replaced
-global	80064B00	func_80064B00	152	32	32	32	0	replaced
-global	80064B98	func_80064B98	128	56	56	56	0	replaced
-global	80064C18	sfx_play_panned	240	76	76	76	0	replaced
-global	80064D08	func_80064D08	112	48	48	48	0	replaced
-global	80064D78	sfx_stop_descriptor	88	24	24	24	0	replaced
-global	80064DD0	sfx_play_at_level	192	0	0	84	0	replaced
-global	80064EC8	sfx_play_tagged	220	72	72	72	0	replaced
-global	80064FA4	func_80064FA4	328	92	92	92	0	replaced
-global	800650EC	sfx_pan_at_world_x	276	80	80	80	0	replaced
-global	80065200	sfx_pan_at_fixed_x	280	84	0	84	0	replaced
-global	80065388	sfx_descriptor_level	32	0	0	32	0	stock
-global	80065CE0	file_unpacked_size	132	44	44	44	44	replaced
-global	80065D64	raw_file_load	148	48	48	48	48	replaced
-global	80066390	arena_cursor_reset	24	0	24	24	24	stock
-global	800663E0	arena_hard_reset	48	48	48	48	48	stock
-global	80066410	arena_next_payload_peek	16	0	16	16	16	stock
-global	8006643C	arena_bump_alloc	60	60	60	60	60	stock
-global	80066478	arena_rewind	20	20	20	20	0	stock
-global	8006648C	arena_top_reallocate	48	48	48	48	0	stock
-global	800664C0	earth_check_boss_lift_contact	272	0	0	40	0	stock
-global	800665D0	strike_overlaps_encounter_region	1204	0	0	1196	0	stock
-global	80066A84	earth_process_pose_strike	1068	0	0	632	0	stock
-global	80066EB0	earth_test_pose_region	228	0	0	224	0	stock
-global	80066F94	player_overlaps_encounter_region	796	0	0	796	0	stock
-global	800672B0	encounter_pose_step_forward	1188	0	0	1188	0	stock
-global	80067754	encounter_pose_step_reverse	1184	0	0	1180	0	stock
-global	80067C34	func_80067C34	156	0	0	156	0	stock
-global	80067CD0	func_80067CD0	72	0	0	72	0	stock
-global	80067D18	func_80067D18	216	0	0	104	0	stock
-global	80067DF0	func_80067DF0	2604	0	0	1980	0	stock
-global	8006881C	func_8006881C	920	0	0	696	0	stock
-global	80069A20	func_80069A20	924	0	0	324	0	stock
-global	80069DBC	func_80069DBC	416	0	0	304	0	stock
-global	8006A0A8	func_8006A0A8	332	0	0	332	0	stock
-global	8006A1F4	func_8006A1F4	352	0	0	240	0	stock
-global	8006A548	func_8006A548	76	0	0	76	0	stock
-global	8006A594	func_8006A594	516	0	0	172	0	stock
-global	8006A798	func_8006A798	560	0	0	344	0	stock
-global	8006A9C8	func_8006A9C8	692	0	0	636	0	stock
-global	8006AC7C	earth_boss_apply_damage	464	0	0	348	0	stock
-global	8006AE4C	func_8006AE4C	344	0	0	276	0	stock
-global	8006B45C	func_8006B45C	968	0	0	816	0	stock
-global	8006B824	finish_earth_encounter	1196	0	0	1060	0	stock
-global	8006BCD0	func_8006BCD0	364	0	0	340	0	stock
-global	8006D388	run_encounter_effect_sequence	780	0	0	528	0	stock
-global	80070710	fill_bytes_signed_count	36	36	36	36	0	stock
-global	8007077C	func_8007077C	8	8	8	8	8	replaced
-global	800707B4	func_800707B4	16	16	16	16	16	replaced
-global	800707CC	func_800707CC	8	8	8	8	8	stock
-global	800707EC	func_800707EC	8	8	8	8	8	stock
-global	800707FC	func_800707FC	8	8	8	8	0	stock
-global	80070804	view_set_focal_length	36	36	36	36	36	stock
-global	80070828	vector_normalize_q12_short	268	256	256	256	0	stock
-global	80070934	vector_normalize_q12_word	244	232	232	232	0	stock
-global	80070A28	transform_multiply_rotation	264	264	264	264	264	stock
-global	80070B30	transform_premultiply_rotation	120	0	120	0	0	stock
-global	80070BA8	transform_set_translation	32	32	32	32	32	stock
-global	80070BC8	transform_premultiply_z	124	0	124	0	0	stock
-global	80070C44	transform_rotation_xyz	324	324	324	324	0	stock
-global	80070D88	transform_rotation_yxz	324	324	324	324	324	stock
-global	80070ECC	transform_current_point	260	260	260	260	0	stock
-global	80070FD0	view_project_packed_point	184	176	184	176	0	stock
-global	80071088	transform_install_translation	104	104	104	104	104	stock
-global	800710F0	transform_install_rotation	256	256	256	256	256	stock
-global	800711F0	transform_copy_current	116	116	116	116	116	stock
-global	800712E4	angle_sine_q12	88	0	88	0	0	stock
-global	8007133C	angle_sine_q12_alt	88	88	88	88	88	stock
-global	80071394	angle_from_q12_slope	84	56	80	56	0	stock
-global	800713E8	angle_cosine_q12	88	88	88	88	88	stock
-global	80071440	angle_cosine_q12_alt	88	0	88	0	0	stock
-global	80071498	sqrt_unsigned_via_float	100	76	88	76	0	stock
-global	80071500	enemy_command_interpret	1216	1056	1064	948	0	stock
-global	800719C0	enemy_state_reset	48	48	48	48	0	stock
-global	800719F0	enemy_spawn_in_free_slot	304	300	304	304	0	stock
-global	80071B20	func_80071B20	1068	780	772	764	0	stock
-global	800720F0	use_earth_key_mask_1	76	0	0	76	0	stock
-global	8007213C	use_earth_key_mask_2	76	0	0	76	0	stock
-global	80072188	use_earth_key_mask_4	76	0	0	76	0	stock
-global	800721D4	use_wind_key_mask_1	76	0	76	0	0	stock
-global	80072220	use_wind_key_mask_2	76	0	76	0	0	stock
-global	8007226C	use_wind_key_mask_4	76	0	76	0	0	stock
-global	80072800	draw_item_status_loop	176	104	104	104	0	stock
-global	800728B0	draw_inventory_panel	3288	0	52	52	0	replaced
-global	80073CEC	draw_ui_texture	244	220	220	220	220	stock
-global	80073E74	draw_ui_text	528	276	276	276	0	stock
-global	800741B4	inventory_item_count	56	0	56	56	0	stock
-global	800743A8	draw_inventory_row_blue	376	0	32	32	0	replaced
-global	80074FBC	evaluate_power_tier	308	212	260	260	0	stock
-global	80075320	inventory_find_first	80	0	36	36	0	stock
-global	80075370	inventory_select_next	112	0	100	100	0	stock
-global	80075448	inventory_insert	64	64	64	64	0	stock
-global	80077D48	menu_cursor_process	1060	0	964	964	964	stock
-global	800798A8	title_menu_run	344	64	296	296	116	stock
-global	80079A00	title_menu_choose_start	648	0	624	624	520	stock
-global	8007AA44	func_8007AA44	648	0	556	556	0	stock
-global	8007AD00	stock_inventory_sanitizer	76	72	72	72	0	stock
-global	8007EF30	wess_play_event	32	0	16	16	0	replaced
-global	8007EFA0	wess_event_status	236	0	0	20	0	replaced
-global	8007F548	wess_stop_all	36	20	20	20	20	replaced
-global	8007FA70	wess_queue_sfx_level	60	16	16	16	0	replaced
-global	8007FCBC	wess_queue_music_level	60	16	16	16	0	replaced
-global	80080A88	wess_play_tagged_event_with_params	84	68	68	68	0	replaced
-global	80080D40	wess_queue_tag_update	76	20	20	20	0	replaced
-global	80080F4C	wess_tag_status	236	0	20	20	0	replaced
-global	80081148	wess_stop_tag	36	20	20	20	0	replaced
-global	80089BD0	cosine_f32	336	292	300	292	292	stock
-global	8008A220	sine_f32	416	52	380	268	52	stock
-overlay_earth	802ECE30	earth_init_particle_velocity	108	0	0	108	0	stock
-overlay_earth	802ECE9C	earth_init_directed_particle	200	0	0	176	0	stock
-overlay_earth	802ECF64	earth_step_particle_bounce	128	0	0	128	0	stock
-overlay_earth	802ECFE4	func_802ECFE4	120	0	0	104	0	stock
-overlay_earth	802ED364	func_802ED364	1088	0	0	916	0	stock
-overlay_earth	802ED7A4	earth_check_flying_monk_contact	880	0	0	584	0	stock
-overlay_earth	802EDB14	func_802EDB14	156	0	0	132	0	stock
-overlay_earth	802EDBB0	func_802EDBB0	132	0	0	72	0	stock
-overlay_earth	802EDC34	func_802EDC34	132	0	0	116	0	stock
-overlay_earth	802EDCB8	earth_finish_flying_monk	664	0	0	616	0	stock
-overlay_earth	802EDF50	earth_run_flying_monk	3420	0	0	2732	0	stock
-overlay_earth	802EECAC	func_802EECAC	76	0	0	60	0	stock
-overlay_earth	802EECF8	earth_run_encounter_gate	948	0	0	812	0	stock
-overlay_earth	802EF0AC	func_802EF0AC	476	0	0	476	0	stock
-overlay_earth	802EF288	earth_player_near_lift_y	60	0	0	60	0	stock
-overlay_earth	802EF2C4	earth_wait_to_enable_trigger_9	128	0	0	108	0	stock
-overlay_earth	802EF344	earth_oscillate_slot6_velocity	172	0	0	152	0	stock
-overlay_earth	802EF3F0	func_802EF3F0	2036	0	0	1892	0	stock
-overlay_earth	802EFBE4	earth_setup_stage_processes	964	0	0	916	0	stock
-overlay_earth	802EFFA8	earth_reset_pickups	52	0	0	52	0	stock
-overlay_earth	802EFFDC	earth_allow_square_use	20	0	0	20	0	stock
-overlay_earth	802EFFF0	earth_allow_four_squares_use	20	0	0	20	0	stock
-overlay_earth	802F0004	earth_allow_triangle_use	20	0	0	20	0	stock
-overlay_earth	802F0018	earth_scan_scene_triggers	644	0	0	564	0	stock
-overlay_earth	802F029C	earth_start_flying_monk_encounter	856	0	0	804	0	stock
-overlay_earth	802F071C	earth_cycle_wall_spikes	1120	0	0	172	0	stock
-overlay_earth	802F0B7C	earth_run_first_lift	2028	0	0	1140	0	stock
-overlay_earth	802F1368	earth_run_later_lift_sequence	2188	0	0	1640	0	stock
-overlay_earth	802F1FDC	func_802F1FDC	92	0	0	76	0	stock
-overlay_earth	802F2038	func_802F2038	3932	0	0	3496	0	stock
-overlay_earth	802F2F94	earth_player_platform_launch	1836	0	0	1184	0	stock
-overlay_earth	802F36C0	earth_open_first_award_gate	1108	0	0	992	0	stock
-overlay_earth	802F4010	earth_reposition_and_restart_platforms	656	0	0	584	0	stock
-overlay_earth	802F42A0	func_802F42A0	472	0	0	372	0	stock
-overlay_earth	802F49D4	func_802F49D4	208	0	0	208	0	stock
-overlay_earth	802F4AA4	earth_cycle_floor_transition_frames	1752	0	0	1432	0	stock
-overlay_earth	802F517C	earth_check_fall_trigger	308	0	0	224	0	stock
-overlay_earth	802F52B0	earth_key_award	172	0	0	172	0	stock
-overlay_temple	802ECE30	temple_reset_pickups	44	44	0	0	0	stock
-overlay_temple	802ECE5C	temple_begin_boss_defeat	144	136	0	0	0	stock
-overlay_temple	802ECEEC	temple_end_boss_defeat	16	16	0	0	0	stock
-overlay_temple	802ECEFC	temple_run_final_gate	1632	1524	0	0	0	stock
-overlay_temple	802ED55C	temple_monitor_gates	1248	1068	0	0	0	stock
-overlay_temple	802EDA3C	temple_play_intro	880	816	0	0	0	stock
-overlay_temple	802EDDAC	temple_run_opening_leap	384	328	0	0	0	stock
-overlay_temple	802EDF2C	temple_place_opening_player	144	128	0	0	0	stock
-overlay_temple	802EDFBC	temple_wait_for_trigger_13_action	228	196	0	0	0	stock
-overlay_temple	802EE0A0	temple_player_overlaps_trigger_13	216	216	0	0	0	stock
-overlay_temple	802EE1BC	temple_run_trigger_13_action	1172	1024	0	0	0	stock
-overlay_temple	802EE650	temple_setup_stage_processes	872	708	0	0	0	stock
-overlay_temple	802EE9B8	temple_update_map_area_audio	668	668	0	0	0	stock
-overlay_temple	802EEC54	temple_map	636	600	0	0	0	stock
-overlay_temple	802EEF28	temple_open_shaft	348	304	0	0	0	stock
-overlay_temple	802EF084	temple_scan_scene_triggers	1376	1148	0	0	0	stock
-overlay_temple	802EF5E4	temple_player_overlaps_trigger	248	248	0	0	0	stock
-overlay_temple	802EF6DC	temple_create_exit_actor	436	420	0	0	0	stock
-overlay_temple	802EF890	temple_watch_exit_triggers	300	192	0	0	0	stock
-overlay_temple	802EF9BC	temple_move_map_trigger_regions	776	716	0	0	0	stock
-overlay_temple	802EFCC4	temple_run_crushing_column	3156	2336	0	0	0	stock
-overlay_temple	802F0918	temple_launch_five_effects	440	440	0	0	0	stock
-overlay_temple	802F0AD0	temple_blend_trigger_action_vertices	2912	2852	0	0	0	stock
-overlay_temple	802F1630	temple_check_fall_trigger	284	80	0	0	0	stock
-overlay_temple	802F174C	temple_init_directed_particle	200	168	0	0	0	stock
-overlay_wind	802ECE30	wind_setup_stage_processes	1976	0	1660	0	0	stock
-overlay_wind	802ED5E8	func_802ED5E8	440	0	336	0	0	stock
-overlay_wind	802ED7A0	func_802ED7A0	760	0	716	0	0	stock
-overlay_wind	802EDA98	func_802EDA98	472	0	372	0	0	stock
-overlay_wind	802EDC70	func_802EDC70	124	0	104	0	0	stock
-overlay_wind	802EDCEC	func_802EDCEC	268	0	224	0	0	stock
-overlay_wind	802EDDF8	wind_check_trigger_27_contact	312	0	236	0	0	stock
-overlay_wind	802EDF30	func_802EDF30	960	0	652	0	0	stock
-overlay_wind	802EE2F0	wind_update_trigger_sound	484	0	412	0	0	stock
-overlay_wind	802EE4D4	wind_scan_scene_triggers	1312	0	1208	0	0	stock
-overlay_wind	802EE9FC	wind_dispatch_trigger_event	3448	0	2088	0	0	stock
-overlay_wind	802EF774	wind_apply_window_trigger	1012	0	596	0	0	stock
-overlay_wind	802EFEC8	func_802EFEC8	2104	0	2036	0	0	stock
-overlay_wind	802F0700	func_802F0700	492	0	452	0	0	stock
-overlay_wind	802F08EC	func_802F08EC	1424	0	1284	0	0	stock
-overlay_wind	802F0E7C	func_802F0E7C	3828	0	3768	0	0	stock
-overlay_wind	802F1D70	wind_place_nearby_trigger_sources	796	0	732	0	0	stock
-overlay_wind	802F24D0	func_802F24D0	1104	0	1056	0	0	stock
-overlay_wind	802F2920	wind_activate_trigger_37_with_sound	284	0	240	0	0	stock
-overlay_wind	802F2A3C	wind_reset_pickups	44	0	44	0	0	stock
-overlay_wind	802F2A68	wind_restore_selector_triggers	580	0	464	0	0	stock
-overlay_wind	802F2CB4	wind_mixed_icon_award	184	0	168	0	0	stock
-overlay_wind	802F2DA8	func_802F2DA8	2148	0	1988	0	0	stock
-overlay_wind	802F360C	func_802F360C	140	0	104	0	0	stock
-overlay_wind	802F3698	func_802F3698	284	0	228	0	0	stock
-overlay_wind	802F37B4	func_802F37B4	164	0	164	0	0	stock
-overlay_wind	802F3B20	func_802F3B20	116	0	84	0	0	stock
-overlay_wind	802F3B94	func_802F3B94	296	0	276	0	0	stock
-overlay_wind	802F3EEC	func_802F3EEC	456	0	368	0	0	stock
-overlay_wind	802F4BF8	func_802F4BF8	564	0	144	0	0	stock
-overlay_wind	802F572C	func_802F572C	876	0	492	0	0	stock
-overlay_wind	802F5A98	func_802F5A98	408	0	384	0	0	stock
+scope	start	name	bytes	temple	wind	earth	water	fire	prison	lab
+global	800008D4	func_800008D4	8	0	8	8	8	8	8	replaced
+global	800008DC	func_800008DC	8	0	8	8	8	8	8	replaced
+global	80000A48	display_wait_for_swap_idle	40	16	16	16	16	16	16	replaced
+global	800019C8	pad_request_sample	40	24	24	24	24	24	24	replaced
+global	800019F0	pad_read_mapped_buttons	380	32	32	32	32	32	32	replaced
+global	80001F0C	pad_cancel_pulses	128	24	24	24	24	24	0	replaced
+global	80001F8C	pad_schedule_pulses	272	132	132	132	132	132	0	stock
+global	80002588	scene_link_tables	2080	1840	1880	1880	1880	1880	1880	stock
+global	80002DA8	func_80002DA8	32	32	32	32	32	32	32	stock
+global	80002DC8	load_image_package	880	56	56	56	56	56	56	replaced
+global	80003158	angle_from_inverted_y	212	92	180	92	180	92	92	stock
+global	8000322C	embedded_image_decode_dispatch	368	36	36	36	36	36	36	replaced
+global	8000353C	scene_index_face_vertices	440	440	440	440	440	440	440	stock
+global	800039AC	func_800039AC	144	128	128	128	128	128	0	stock
+global	80003A3C	func_80003A3C	144	128	128	128	128	128	0	stock
+global	80003ACC	func_80003ACC	136	120	120	120	120	120	0	stock
+global	80003B54	enemy_decide	788	364	364	476	372	364	0	stock
+global	80003E68	enemy_select_band	808	720	768	736	632	632	0	stock
+global	80004190	enemy_band_far	248	100	100	100	212	212	0	stock
+global	80004288	enemy_band_mid	264	100	100	100	100	100	0	stock
+global	80004390	enemy_band_near	536	292	128	128	128	128	0	stock
+global	800045A8	enemy_band_close	412	256	152	128	128	128	0	stock
+global	80004744	enemy_engage_chance	64	64	64	64	64	64	0	stock
+global	80004800	enemy_advance_until_near	476	360	360	316	360	460	0	stock
+global	800049DC	enemy_run_until_near	452	336	0	336	336	336	0	stock
+global	80004BA0	enemy_retreat_until_far	376	0	0	268	0	0	0	stock
+global	80004D18	enemy_stop_motion	44	44	44	44	44	44	0	stock
+global	80004D44	func_80004D44	176	0	0	136	0	0	0	stock
+global	80004DF4	func_80004DF4	44	0	0	28	0	0	0	stock
+global	80004E4C	enemy_approach	80	48	48	40	48	48	0	stock
+global	80004E9C	func_80004E9C	220	188	156	0	148	0	0	stock
+global	80004FE0	enemy_pursue	292	260	180	176	260	176	0	stock
+global	80005104	enemy_pursue_and_choose	584	240	0	344	240	448	0	stock
+global	80005430	func_80005430	108	0	0	0	52	68	0	stock
+global	8000549C	func_8000549C	88	0	0	0	0	56	0	stock
+global	800054F4	enemy_level_at_least_two	48	0	0	0	0	48	0	stock
+global	80005524	func_80005524	168	0	40	0	0	0	0	stock
+global	800055CC	func_800055CC	40	0	24	0	0	0	0	stock
+global	80005718	func_80005718	40	0	16	0	0	0	0	stock
+global	80005740	func_80005740	40	0	24	0	0	0	0	stock
+global	80005768	func_80005768	88	0	68	0	0	0	0	stock
+global	800057C0	func_800057C0	40	0	24	0	24	0	0	stock
+global	800057E8	func_800057E8	84	64	64	0	64	0	0	stock
+global	8000583C	func_8000583C	148	0	100	0	108	0	0	stock
+global	800058D0	func_800058D0	100	0	60	0	60	0	0	stock
+global	80005ABC	func_80005ABC	148	104	96	0	148	0	0	stock
+global	80005B50	func_80005B50	148	0	104	0	0	0	0	stock
+global	80005D74	enemy_idle_random	128	104	112	112	112	112	0	stock
+global	80005DF4	enemy_idle_for	296	264	296	296	296	296	0	stock
+global	80005FB8	enemy_poll_until_no	148	0	0	148	0	0	0	stock
+global	80006178	func_80006178	104	104	0	0	0	0	0	stock
+global	800061E0	enemy_roll_idle	224	184	176	152	176	152	0	stock
+global	800062E8	func_800062E8	192	0	0	0	192	0	0	stock
+global	800063A8	func_800063A8	188	0	0	0	56	0	0	stock
+global	800065A8	func_800065A8	172	0	0	0	0	140	0	stock
+global	8000667C	func_8000667C	72	28	48	0	0	0	0	stock
+global	800066C4	func_800066C4	272	0	152	0	0	0	0	stock
+global	800067D4	func_800067D4	128	0	100	0	0	0	0	stock
+global	800069B0	func_800069B0	116	76	76	0	0	0	0	stock
+global	80006A24	func_80006A24	96	80	80	0	0	0	0	stock
+global	80006A84	func_80006A84	120	52	60	60	0	60	0	stock
+global	80006B54	func_80006B54	40	0	24	0	0	16	0	stock
+global	80006B7C	func_80006B7C	40	0	24	24	24	24	0	stock
+global	80006BA4	func_80006BA4	504	0	0	0	448	0	0	stock
+global	80006D9C	func_80006D9C	40	0	0	0	0	24	0	stock
+global	80006DC4	func_80006DC4	48	32	0	0	0	0	0	stock
+global	80006E28	func_80006E28	48	0	0	0	0	32	0	stock
+global	80006E88	func_80006E88	52	28	0	36	36	0	0	stock
+global	80006EF0	func_80006EF0	52	28	0	0	0	0	0	stock
+global	80006F58	func_80006F58	52	0	0	0	0	36	0	stock
+global	80006F8C	func_80006F8C	40	16	0	0	0	0	0	stock
+global	80006FB4	func_80006FB4	396	0	0	0	0	252	0	stock
+global	80007140	func_80007140	396	348	0	396	388	0	0	stock
+global	80007484	func_80007484	396	388	0	0	0	0	0	stock
+global	800077A0	func_800077A0	252	0	0	0	0	248	0	stock
+global	8000789C	enemy_level_chance	120	108	104	104	104	104	0	stock
+global	80007914	enemy_run_random_action	92	52	52	52	52	52	0	stock
+global	80007970	enemy_restart_on_chance	172	172	172	172	172	172	0	stock
+global	80007A4C	func_80007A4C	96	0	96	0	96	96	0	stock
+global	80007AAC	func_80007AAC	96	0	0	96	0	96	0	stock
+global	80007B0C	func_80007B0C	316	0	0	184	184	184	0	stock
+global	80007C48	enemy_turn_then_end	40	24	24	24	24	24	0	stock
+global	80007C70	enemy_turn_to_player	152	152	152	152	152	152	0	stock
+global	80007F0C	func_80007F0C	232	0	88	0	96	96	0	stock
+global	80007FF4	func_80007FF4	136	0	136	0	136	136	0	stock
+global	8000814C	func_8000814C	40	0	24	0	40	40	0	stock
+global	80008174	enemy_restart_if_strike_connects	212	0	192	0	108	108	0	stock
+global	80008248	enemy_block	108	0	0	0	68	68	0	stock
+global	800082B4	func_800082B4	108	0	0	76	0	76	0	stock
+global	80008408	func_80008408	40	40	40	40	40	40	0	stock
+global	80008430	func_80008430	256	228	228	228	228	228	0	stock
+global	80008530	func_80008530	96	0	0	96	0	0	0	stock
+global	80008590	func_80008590	96	96	96	96	96	96	0	stock
+global	80008650	func_80008650	24	24	24	24	24	24	0	stock
+global	800086B4	func_800086B4	8	0	0	0	8	0	0	stock
+global	80008740	func_80008740	60	60	60	60	60	60	0	stock
+global	800087A4	func_800087A4	76	0	76	0	76	76	0	stock
+global	80008818	decision_test_player_approaching	132	120	132	96	132	132	0	stock
+global	8000889C	decision_query_player_strike	132	132	132	132	132	132	0	stock
+global	80008B00	enemy_apply_kind_traits	72	72	72	72	72	72	0	stock
+global	80008B48	enemy_poll_reactions	360	336	360	336	336	336	0	stock
+global	80008CB0	func_80008CB0	452	148	240	320	208	328	0	stock
+global	80008EC4	func_80008EC4	1372	296	564	812	636	740	0	stock
+global	80009644	func_80009644	316	0	84	0	0	0	0	stock
+global	8000A520	func_8000A520	56	56	56	56	0	56	0	stock
+global	8000A558	func_8000A558	868	0	248	0	0	192	0	stock
+global	8000AA54	func_8000AA54	160	0	104	0	0	104	0	stock
+global	8000AC44	func_8000AC44	64	64	64	64	64	64	0	stock
+global	8000AC84	func_8000AC84	456	0	0	0	336	0	0	stock
+global	8000AE4C	func_8000AE4C	172	72	72	72	72	72	0	stock
+global	8000AEF8	func_8000AEF8	176	136	0	0	0	0	0	stock
+global	8000B0C4	func_8000B0C4	32	32	0	0	16	0	0	stock
+global	8000B0E4	func_8000B0E4	196	76	0	0	112	0	0	stock
+global	8000B1A8	func_8000B1A8	32	32	32	32	32	32	0	stock
+global	8000B1C8	func_8000B1C8	32	16	0	16	16	32	0	stock
+global	8000B1E8	func_8000B1E8	32	32	32	0	32	32	0	stock
+global	8000B208	func_8000B208	324	212	140	212	300	316	0	stock
+global	8000B34C	func_8000B34C	544	0	0	228	224	0	0	stock
+global	8000B630	enemy_react_by_repetition	236	192	232	232	232	232	0	stock
+global	8000B71C	enemy_count_repeated_action	140	140	140	140	136	140	0	stock
+global	8000B7A8	enemy_count_history_match	64	64	64	64	44	64	0	stock
+global	8000B830	enemy_end_action	44	28	28	28	28	28	0	stock
+global	8000B85C	func_8000B85C	8	8	8	8	8	8	0	stock
+global	8000B864	player_floor_test	52	52	52	52	52	52	0	stock
+global	8000B898	func_8000B898	8	8	8	8	8	8	0	stock
+global	8000B8A0	enemy_start_kind_cameras	448	208	208	208	244	280	208	stock
+global	8000BA60	enemy_floor_ahead	160	160	160	160	160	160	0	stock
+global	8000BB00	func_8000BB00	236	60	60	60	76	76	0	stock
+global	8000BBEC	func_8000BBEC	104	0	0	0	0	68	0	stock
+global	8000BE30	func_8000BE30	76	0	0	0	36	0	0	stock
+global	8000BF10	func_8000BF10	40	0	0	0	16	0	0	stock
+global	8000BF38	func_8000BF38	64	0	0	0	40	0	0	stock
+global	8000BF78	func_8000BF78	144	0	0	0	0	76	0	stock
+global	8000C408	func_8000C408	72	0	48	0	0	0	0	stock
+global	8000C450	func_8000C450	40	0	16	0	0	0	0	stock
+global	8000D080	func_8000D080	56	56	56	56	56	56	56	stock
+global	8000D8DC	draw_load_wait_text	100	0	0	84	0	0	0	stock
+global	8000D940	func_8000D940	1728	596	636	628	636	636	596	stock
+global	8000E000	func_8000E000	108	20	20	20	20	20	0	replaced
+global	8000E0E0	stage_start_temple	1824	1772	0	0	0	0	0	stock
+global	8000E800	stage_start_earth	2052	0	96	1820	0	0	0	stock
+global	8000F004	stage_start_wind	1996	100	1852	0	0	0	0	stock
+global	8000F7D0	stage_start_water	1880	0	0	68	1824	0	0	stock
+global	8000FF28	stage_start_prison	2516	0	0	0	0	108	1928	stock
+global	800108FC	stage_start_fire	1908	0	0	0	76	1844	0	stock
+global	80012E04	game_frame_loop	5380	2004	2932	2032	2032	2020	1704	stock
+global	80014308	reset_frontend_state	480	0	480	480	480	480	480	stock
+global	80014840	func_80014840	32	0	16	16	16	16	16	stock
+global	80014860	input_release_button_0	56	32	32	32	32	32	0	stock
+global	80014898	input_release_button_1	56	32	32	32	32	32	0	stock
+global	800148D0	input_release_button_2	56	32	0	32	0	0	0	stock
+global	80014908	input_release_button_3	56	32	32	32	32	32	0	stock
+global	80014940	input_release_button_4	56	32	32	32	32	32	0	stock
+global	80014978	input_release_button_5	56	32	32	32	32	32	0	stock
+global	80014B00	input_press_button_0	88	48	48	48	48	48	0	stock
+global	80014B58	input_press_button_1	88	48	48	48	48	48	0	stock
+global	80014BB0	input_press_button_2	88	48	0	48	0	0	0	stock
+global	80014C08	input_press_button_3	88	48	48	48	48	48	0	stock
+global	80014C60	input_press_button_4	88	48	48	48	48	48	0	stock
+global	80014CB8	input_press_button_5	88	48	48	48	48	48	0	stock
+global	80014FC0	inventory_press_handler	200	0	152	152	152	152	0	stock
+global	80015114	input_press_button_6	80	48	48	48	48	48	0	stock
+global	80015164	input_press_button_9	80	48	48	48	48	48	0	stock
+global	800151B4	input_press_button_7	80	0	64	64	64	64	40	stock
+global	80015204	input_press_button_8	80	48	48	48	48	48	0	stock
+global	80015408	func_80015408	32	0	16	16	16	16	0	stock
+global	800154B4	input_press_button_10	80	48	64	64	64	64	40	stock
+global	80015504	func_80015504	44	28	28	28	28	28	28	stock
+global	80015530	input_press_button_11	100	68	68	68	68	0	0	stock
+global	80015594	func_80015594	44	28	28	28	28	0	0	stock
+global	800155C0	func_800155C0	728	564	564	564	564	564	0	stock
+global	80015898	func_80015898	60	60	60	60	60	60	0	stock
+global	800158DC	func_800158DC	116	100	100	100	100	100	0	stock
+global	80015950	func_80015950	1088	744	744	744	744	744	744	stock
+global	80015D90	pad_queue_button_edges	100	100	100	100	100	100	100	stock
+global	80015DF4	pad_remap_buttons	80	80	80	80	80	80	80	stock
+global	80015EA4	random_step	132	132	132	132	132	132	132	stock
+global	80015F28	random_word	88	88	88	88	88	88	88	stock
+global	80015F80	random_uniform	88	80	84	84	80	84	80	stock
+global	80015FD8	random_spread	48	48	48	48	48	48	0	stock
+global	80016008	random_permille	120	120	120	120	120	120	120	stock
+global	80016080	dispatch_stage_loader	640	432	448	432	448	448	0	stock
+global	800167D8	camera_track_opponent	824	0	0	0	684	664	0	stock
+global	80016D1C	stage_state_init	776	776	776	776	776	776	0	stock
+global	80017024	stage_enable_gameplay	232	168	156	156	156	156	168	stock
+global	80017F78	func_80017F78	8	8	8	8	8	8	8	stock
+global	80017F80	actor_update_and_draw_list	3388	2192	2556	2160	2244	2192	2280	stock
+global	80018CBC	actor_draw_vertical_strip	1112	1104	1112	1104	1104	1104	0	stock
+global	80019114	scene_draw_model_in_range	276	40	40	40	40	40	0	replaced
+global	80019C24	scene_draw_camera_leaf	1932	148	148	148	148	148	148	replaced
+global	8001A60C	scene_draw_layer_sprites	724	100	100	0	0	100	100	replaced
+global	8001A8E0	actor_draw_flat_black_quad	520	36	36	36	36	36	36	replaced
+global	8001B53C	draw_submit_display_list	32	16	16	16	16	16	16	replaced
+global	8001B57C	draw_stage_gradient	940	44	44	44	44	44	44	replaced
+global	8001B928	draw_begin_frame	752	20	20	20	20	20	20	replaced
+global	8001BC18	set_actor_channels	52	0	52	52	0	0	0	stock
+global	8001BC4C	queue_texture_frame	76	0	0	76	0	0	0	stock
+global	8001BC98	cycle_texture_frames	264	220	220	224	224	224	0	stock
+global	8001BDA0	actor_render_descriptor_bind	464	436	424	448	388	448	388	stock
+global	8001BF70	init_texture_8bpp	232	224	224	224	224	224	224	stock
+global	8001C2B4	texture_acquire	368	308	308	308	308	308	308	stock
+global	8001C424	texture_release	196	196	196	196	196	196	196	stock
+global	8001C4E8	palette_cache_reset	64	0	64	64	64	64	64	stock
+global	8001C528	palette_acquire	292	288	288	288	288	288	288	stock
+global	8001C64C	palette_release	132	132	132	132	132	132	132	stock
+global	8001C6D0	palette_upload	332	24	308	308	308	308	308	stock
+global	8001C81C	palette_new	124	108	108	108	108	108	108	stock
+global	8001C898	palette_free	56	56	56	56	56	56	56	stock
+global	8001C8D0	release_transient_image_slots	188	188	188	188	188	188	188	stock
+global	8001C98C	reset_image_slots	172	156	172	172	172	172	172	stock
+global	8001CA38	reset_image_arena	40	40	40	40	40	40	40	stock
+global	8001CA60	func_8001CA60	8	8	8	8	8	8	8	stock
+global	8001CA68	presentation_setup	32	32	32	32	32	32	32	replaced
+global	8001CA88	glyph_draw_aligned_text	1844	0	116	116	116	116	116	replaced
+global	8001D1BC	glyph_draw_fixed_text	564	72	72	72	72	72	72	replaced
+global	8001D474	func_8001D474	172	16	16	16	16	16	16	replaced
+global	8001D520	glyph_draw_at_cursor	460	72	72	72	72	72	72	replaced
+global	8001D6EC	queue_image_upload	104	0	104	104	104	104	104	replaced
+global	8001D7F0	drain_image_uploads	680	0	32	32	32	32	32	replaced
+global	8001DC00	draw_project_sprite_bands	2424	56	56	56	56	56	56	replaced
+global	8001E578	draw_sprite_rect_bands	1388	812	812	812	812	812	812	stock
+global	8001EAE4	draw_submit_by_texture	212	20	20	20	20	20	20	replaced
+global	8001EBB8	draw_prepend_node	104	20	20	20	20	20	20	replaced
+global	8001EC20	draw_emit_buckets	224	40	40	40	40	40	40	replaced
+global	8002018C	draw_peek_node	16	16	16	16	16	16	16	stock
+global	8002019C	draw_brighten_quad_rgb	304	288	288	276	288	288	276	stock
+global	800240F0	draw_clear_palette_first_color	24	0	24	24	24	24	24	stock
+global	80024108	set_texture_render_mode	48	0	0	0	48	0	0	stock
+global	80024508	func_80024508	20	0	0	0	20	0	0	stock
+global	80024520	actor_pool_reset	132	0	132	132	132	132	132	stock
+global	800245A4	actor_alloc	96	96	96	96	96	96	96	stock
+global	80024650	actor_list_insert	132	132	132	132	132	132	132	stock
+global	800246D4	func_800246D4	48	0	48	48	48	48	48	stock
+global	80024704	func_80024704	80	0	80	80	80	80	80	stock
+global	80024754	transform_rotate_words	292	292	292	292	292	292	292	stock
+global	80024B00	actor_list_remove	76	76	76	76	76	76	76	stock
+global	80024BA8	actor_update_stage_contacts	972	808	908	820	840	804	608	stock
+global	80024F74	actor_apply_stage_lighting	700	40	40	40	40	40	40	replaced
+global	80025230	func_80025230	320	268	268	268	268	304	0	stock
+global	80025370	actor_pair_spans_block	296	260	260	260	260	260	0	stock
+global	80025498	actor_resolve_block_contact	1124	936	764	764	764	964	212	stock
+global	800258FC	actor_check_rope_contact	1356	1224	1268	1324	1312	1324	0	stock
+global	80025E48	func_80025E48	140	84	84	84	84	84	0	stock
+global	80025ED4	actor_resolve_floor_contact	3228	1440	3096	2232	1692	2240	1484	stock
+global	80026C28	path_load_catmull_rom_numerator_q13	100	0	100	0	0	0	0	stock
+global	80026C90	path_weight_columns_q13	104	0	104	0	0	0	0	stock
+global	80026CFC	path_dot_q13	68	0	68	0	0	0	0	stock
+global	80026D40	path_try_attach_actor	1516	0	1496	0	0	0	0	stock
+global	8002732C	path_refine_actor_parameter	1356	0	1356	0	0	0	0	stock
+global	80027878	path_evaluate_motion	1240	0	1140	0	0	0	0	stock
+global	80027D50	actor_sample_floor_y	272	272	272	272	272	272	268	stock
+global	80027E90	project_x_from_y	48	48	48	48	48	48	0	stock
+global	80028128	actor_prepare	120	112	112	112	112	112	112	stock
+global	800281A0	actor_from_selector	224	160	160	160	160	160	160	stock
+global	8002830C	controller_clone_alloc	252	0	244	244	252	244	244	stock
+global	80028408	controller_remove	128	128	128	128	128	128	128	stock
+global	80028488	controller_remove_masked	136	136	136	136	136	136	84	stock
+global	80028510	controller_find_masked	84	84	84	84	84	84	76	stock
+global	80028564	controller_exit_current	172	140	140	140	140	140	140	stock
+global	80028610	controller_dispatch	388	240	276	276	276	276	276	stock
+global	80028794	controller_wait	52	52	52	52	52	52	52	stock
+global	800287C8	controller_swap	108	108	0	0	0	0	0	stock
+global	80028834	func_80028834	60	60	60	60	60	60	60	stock
+global	80028870	controller_isolate	56	0	56	56	56	56	0	stock
+global	800288A8	controller_rejoin	48	0	48	48	48	48	0	stock
+global	800288E0	actor_set_2000	28	0	0	0	0	28	0	stock
+global	800288FC	actor_clear_2000	32	0	0	0	0	32	0	stock
+global	8002891C	actor_set_20	28	0	0	0	0	28	0	stock
+global	80028938	actor_clear_20	32	0	0	0	0	32	0	stock
+global	800289E0	func_800289E0	28	0	0	0	28	0	0	stock
+global	800289FC	animation_spawn_variant_effect	40	0	0	0	0	40	0	stock
+global	80028A24	animation_run_variant_effect	464	0	0	0	0	428	0	stock
+global	80028BF4	animation_load_period	36	36	0	0	0	36	0	stock
+global	80028C68	func_80028C68	84	84	84	84	84	84	0	stock
+global	80028CBC	func_80028CBC	84	84	84	84	84	84	0	stock
+global	80028DEC	func_80028DEC	192	192	192	192	192	192	192	stock
+global	80028EAC	fighter_start_dispatch	144	88	88	88	88	88	88	stock
+global	80028F3C	player_process	8480	4000	4464	5652	4528	4188	376	stock
+global	8002B05C	actor_set_input_map	48	48	48	48	48	48	48	stock
+global	8002B08C	func_8002B08C	72	72	72	72	72	72	0	stock
+global	8002B0F8	func_8002B0F8	116	116	108	108	0	0	0	stock
+global	8002B16C	player_test_block_input	40	40	40	40	40	40	40	stock
+global	8002B194	linked_block_input_test	44	44	0	44	44	44	0	stock
+global	8002B1C0	actor_clear_motion	44	44	44	44	44	44	44	stock
+global	8002B1EC	player_set_horizontal_velocity	12	12	12	12	12	12	12	stock
+global	8002B1F8	player_read_jump_direction	60	60	60	60	60	60	0	stock
+global	8002B2B0	player_rise_from_crouch	52	0	52	52	0	52	0	stock
+global	8002B2E4	player_enter_crouch	96	0	96	96	80	96	0	stock
+global	8002B394	player_directional_jump	480	444	444	444	444	444	0	stock
+global	8002B574	player_directional_jump_tick	204	140	156	104	124	104	104	stock
+global	8002B640	func_8002B640	80	80	80	80	80	80	80	stock
+global	8002B690	controller_motion_status	32	32	32	32	32	32	0	stock
+global	8002B6F4	controller_test_back_input	56	56	56	56	56	56	0	stock
+global	8002B72C	controller_test_input	32	32	32	32	32	32	0	stock
+global	8002B74C	fighter_show_in_front	296	296	296	296	296	296	164	stock
+global	8002B874	actor_prioritize_current_draw	212	212	136	188	0	136	0	stock
+global	8002B948	func_8002B948	140	136	96	132	124	0	0	stock
+global	8002B9D4	func_8002B9D4	48	48	48	48	48	0	0	stock
+global	8002BA04	func_8002BA04	216	180	180	208	180	180	0	stock
+global	8002BADC	strike_test_volumes	9520	8188	8348	8924	8688	8388	0	stock
+global	8002E078	actor_install_reaction	132	100	132	100	100	100	0	stock
+global	8002E104	award_scaled_experience	248	244	248	224	244	244	0	stock
+global	8002E1FC	controller_apply_damage	188	160	148	160	148	148	0	stock
+global	8002E2C0	contact_inset_horizontal	64	64	64	64	64	64	0	stock
+global	8002E300	player_opponent_in_close_range	284	280	284	284	268	0	0	stock
+global	8002E41C	func_8002E41C	284	284	284	276	284	284	0	stock
+global	8002E538	throw_find_target	844	612	0	124	244	164	0	stock
+global	8002E884	enemy_try_throw_counter	192	96	0	0	0	0	0	stock
+global	8002E944	throw_action_process	52	16	0	0	0	0	0	stock
+global	8002E978	action_run_strike_window	388	312	332	312	292	332	0	stock
+global	8002EAFC	func_8002EAFC	60	60	60	60	60	60	0	stock
+global	8002EB38	actor_start_run	168	136	136	136	136	168	0	stock
+global	8002EC78	stage_create_player	72	72	72	72	72	72	72	stock
+global	8002ECF4	player_create_controller	364	320	360	320	360	360	320	stock
+global	8002EF3C	player_create_actor	208	160	160	160	160	160	160	stock
+global	8002FCDC	fighter_create_from_selector	324	276	276	276	288	288	276	stock
+global	8002FE20	fighter_set_start_x	44	44	44	44	44	44	36	stock
+global	8002FE54	animation_select_stream	60	60	60	60	60	60	60	stock
+global	8002FE90	animation_find_cursor_word	136	128	128	136	128	128	0	stock
+global	8002FF18	fighter_place_on_floor	56	56	56	56	56	56	56	stock
+global	8002FF50	fighter_loop_idle	276	232	232	232	232	232	232	stock
+global	80030178	actor_prepare_forward_step	144	144	144	144	144	144	0	stock
+global	80030208	actor_prepare_backward_step	144	144	144	144	144	144	0	stock
+global	80030378	animation_select_second_phase	96	96	96	96	96	96	0	stock
+global	800303D8	animation_skip_phase	40	40	40	40	40	40	0	stock
+global	80030400	animation_skip_phases	76	76	76	76	76	76	0	stock
+global	8003044C	animation_seek_before_terminator	56	56	56	56	56	56	0	stock
+global	80030484	animation_start_primary	60	60	60	60	60	60	60	stock
+global	800304C0	animation_advance	2520	1448	1340	1372	1052	1056	308	stock
+global	80030E98	animation_play_primary	60	60	60	60	60	60	0	stock
+global	80031070	animation_play_phase	152	152	152	152	152	152	136	stock
+global	80031208	actor_apply_local_displacement	396	0	296	292	0	0	0	stock
+global	80031394	actor_align_animation_helper	232	76	76	92	76	92	0	stock
+global	8003147C	actor_top_pixels	24	24	24	24	24	24	24	stock
+global	80031494	actor_top_fixed	24	24	24	24	24	24	24	stock
+global	800314AC	actor_bottom_pixels	32	32	32	32	32	32	32	stock
+global	800314CC	actor_bottom_fixed	36	36	36	36	36	36	0	stock
+global	800314F0	actor_left_pixels	24	24	24	24	24	24	0	stock
+global	80031508	actor_left_fixed	24	24	24	24	0	0	0	stock
+global	80031520	actor_right_pixels	32	32	32	32	32	32	0	stock
+global	80031540	actor_right_fixed	36	36	36	36	36	36	0	stock
+global	80031564	actor_setup_0	76	0	76	76	0	76	0	stock
+global	800315FC	animation_play_phase_reverse	176	0	176	176	0	176	0	stock
+global	80031724	animation_rate_init	40	40	36	36	36	36	36	stock
+global	8003174C	animation_rate_advance	124	116	116	116	116	116	116	stock
+global	8003188C	actor_flip_facing	44	44	44	44	44	44	0	stock
+global	800318E4	animation_step_pair	136	136	0	0	0	0	0	stock
+global	80031C10	func_80031C10	108	108	0	108	108	0	0	stock
+global	80031D00	player_find_nearest_opponent	220	220	220	220	212	212	108	stock
+global	80031DDC	controller_opponent_side	224	168	168	168	168	168	96	stock
+global	80031EF0	actor_face_opponent	128	128	128	128	128	128	0	stock
+global	80031F70	actor_face_x	68	68	0	60	0	0	0	stock
+global	80031FB4	fighter_vertical_jump	240	192	220	220	220	220	0	stock
+global	800320A4	fighter_land_vertical_jump	300	284	264	248	264	264	0	stock
+global	800321D0	actor_run_airborne_motion	944	804	824	820	820	804	636	stock
+global	80032734	actor_set_velocity_from_opponent	88	88	88	88	88	88	80	stock
+global	8003278C	player_leave_block	132	132	0	132	0	0	0	stock
+global	80032810	fighter_enter_block	112	112	0	112	112	112	0	stock
+global	80032880	action_begin	124	124	120	124	124	124	124	stock
+global	800328FC	action_exit	508	392	328	392	392	384	0	stock
+global	80032AF8	func_80032AF8	80	80	80	80	80	80	0	stock
+global	80032B48	fighter_land_directional_jump	228	212	228	192	228	212	0	stock
+global	80032C2C	input_history_step_back	48	40	48	48	48	48	0	stock
+global	80032C5C	input_history_press_ring	60	60	60	60	60	0	0	stock
+global	80032C98	input_history_release_ring	60	60	60	60	60	60	0	stock
+global	80032CD4	install_action	32	32	32	32	32	32	32	stock
+global	80032CF4	actor_restore_normal_input	52	52	52	52	52	52	0	stock
+global	80032D28	func_80032D28	372	372	372	372	248	248	0	stock
+global	80032EBC	player_move_high_kick	32	32	32	32	32	32	0	stock
+global	80032EDC	player_move_sweep	32	32	32	32	32	32	0	stock
+global	80032EFC	player_move_uppercut	32	0	32	0	0	16	0	stock
+global	80032F7C	player_move_roundhouse	32	32	32	32	0	32	0	stock
+global	80032F9C	player_move_low_kick	32	32	32	32	32	32	0	stock
+global	80032FBC	player_run_move	84	76	76	76	76	76	0	stock
+global	80033218	player_roundhouse	224	220	204	224	0	204	0	stock
+global	800332F8	player_low_kick	140	140	140	140	140	140	0	stock
+global	80033384	player_high_kick	132	132	132	132	132	132	0	stock
+global	80033408	player_sweep	236	236	236	236	236	236	0	stock
+global	800334F4	func_800334F4	88	72	0	0	0	0	0	stock
+global	8003354C	player_uppercut	820	0	300	0	0	196	0	stock
+global	80033880	player_run_standing_kick	104	104	104	104	104	104	0	stock
+global	800338E8	action_run_recovery	44	44	44	44	44	44	0	stock
+global	80033914	player_vertical_jump_attack	672	184	292	220	0	292	0	stock
+global	80033BB4	fighter_hang_or_land	276	168	168	224	168	168	0	stock
+global	80033CC8	player_somersault_kick	384	368	372	356	368	384	0	stock
+global	80033E48	player_somersault_punch	384	0	336	332	0	0	0	stock
+global	80033FC8	player_poll_air_strike	436	380	432	436	344	432	0	stock
+global	800341AC	fighter_fall_to_floor	400	236	244	236	236	236	0	stock
+global	800343E8	func_800343E8	112	84	84	84	84	84	0	stock
+global	80034458	player_faces_current	64	60	0	0	64	0	0	stock
+global	80034498	actor_faces_actor	92	56	56	56	56	56	0	stock
+global	800344F4	actor_history_side	28	28	28	28	28	28	0	stock
+global	80034510	func_80034510	60	0	60	60	0	0	0	stock
+global	80034578	actor_remove_attachments	224	72	72	124	140	72	140	stock
+global	80034658	func_80034658	188	188	188	188	188	188	188	stock
+global	80034740	func_80034740	328	0	328	0	0	0	0	stock
+global	80034888	strike_test_input_block	220	160	0	160	160	160	0	stock
+global	80034964	strike_test_action_block	92	64	64	72	72	72	0	stock
+global	800349C0	func_800349C0	96	96	0	96	96	96	0	stock
+global	80034A20	fighter_is_low	200	156	156	156	156	156	0	stock
+global	80034B14	controller_other_player_action	36	36	36	36	36	36	0	stock
+global	80034B38	actor_reduce_block_push	52	52	52	52	52	52	0	stock
+global	80034B6C	trigger_contains_actor	100	0	100	0	100	0	0	stock
+global	80034C00	trigger_contains_y	44	0	0	0	44	0	0	stock
+global	80034C8C	actor_wall_distances	244	236	72	244	236	244	0	stock
+global	80034E70	normal_from_three_points	272	272	272	272	272	272	0	stock
+global	80034F80	contact_hull_contains_xy	208	208	208	208	208	208	0	stock
+global	80035088	actor_left_view	472	0	0	0	404	0	0	stock
+global	80035260	actor_outside_padded_view	368	336	336	336	332	336	284	stock
+global	800353D0	point_outside_view	344	0	0	0	308	0	0	stock
+global	80035528	func_80035528	80	0	0	80	80	80	0	stock
+global	80035F38	stage_reload_with_fade	136	0	120	0	120	68	0	stock
+global	80035FC0	transition_to_mapped_stage	292	216	276	276	276	276	0	stock
+global	800366B4	rope_start_all	368	356	0	368	0	0	0	stock
+global	80036964	rope_run_motion	3812	2044	2028	2032	2056	2136	0	stock
+global	80037848	vector_normalize_xy	252	220	220	220	220	220	0	stock
+global	80037944	vector_length_estimate	224	224	224	224	224	224	0	stock
+global	80037A24	camera_shake_process	604	456	456	544	456	456	0	stock
+global	80037C80	camera_shake_unit_amplitude	32	16	16	16	0	0	0	stock
+global	80037CA0	camera_shake_single_tick	48	32	32	32	32	32	0	stock
+global	80037CD0	launch_texture_groups	888	484	432	508	540	432	516	stock
+global	80038048	index_texture_frames	164	0	0	160	0	0	160	stock
+global	800380EC	scene_play_frames_loop	336	0	0	0	308	308	0	stock
+global	8003823C	scene_advance_frame	160	0	160	160	0	160	0	stock
+global	800382DC	scene_advance_from_source	268	268	268	268	0	244	268	stock
+global	800383E8	scene_reverse_frame	160	0	0	152	0	0	0	stock
+global	80038488	scene_reverse_from_source	280	232	256	232	0	0	0	stock
+global	800385A0	watch_player_fall	236	0	100	0	100	0	0	stock
+global	800386C4	fire_script_dispatch	172	0	0	0	0	148	0	stock
+global	80038770	stage_key_crystal_award	396	0	208	0	0	0	0	stock
+global	80038ACC	pickup_manager	2712	1272	2328	2344	2280	2400	1088	stock
+global	80039564	run_particle_emitter	3456	2856	2904	3360	2404	2896	0	stock
+global	8003A2F0	particle_lifetime_expired	16	16	16	16	16	16	0	stock
+global	8003A300	motion_step_three_components	112	0	0	112	112	112	0	stock
+global	8003A370	particle_step_orbit	328	0	312	0	0	0	0	stock
+global	8003A4B8	particle_step_half_rate_frame	136	136	136	0	0	0	0	stock
+global	8003A5F0	particle_set_acceleration	164	0	156	116	104	128	0	stock
+global	8003A694	geometry_group_follow_offset	764	0	0	0	520	716	0	stock
+global	8003A990	geometry_offset_increase_decrease	616	0	0	0	224	564	0	stock
+global	8003ABF8	geometry_offset_decrease_increase	184	0	0	0	148	140	0	stock
+global	8003AE20	trigger_lock_window_x	80	80	0	80	0	0	0	stock
+global	8003AE70	trigger_set_window_min_x	60	60	0	60	0	0	0	stock
+global	8003AEAC	trigger_set_window_max_x	60	60	0	60	0	0	0	stock
+global	8003AEE8	trigger_lock_window_to_floor	284	0	0	284	0	0	0	stock
+global	8003B004	trigger_dispatch_stage_progress	112	0	0	84	0	0	0	stock
+global	8003B340	run_model_contact_hazards	1828	0	0	1432	0	0	0	stock
+global	8003BA64	func_8003BA64	140	140	0	0	0	0	140	stock
+global	8003BAF0	view_blend_process	932	0	516	0	0	516	0	stock
+global	8003BE94	boss_wait_for_defeat	184	0	0	0	152	152	0	stock
+global	8003BF4C	fighter_set_checkpoint_position	292	136	292	136	292	292	136	stock
+global	8003C070	track_actor_x_window	332	0	0	0	224	224	0	stock
+global	8003C5CC	pad_probe_accessory	268	0	16	16	16	16	16	replaced
+global	8003C7E0	func_8003C7E0	8	8	8	8	8	8	0	stock
+global	8003C7E8	func_8003C7E8	8	8	8	8	8	8	0	stock
+global	8003C7F0	func_8003C7F0	8	8	8	8	8	8	0	stock
+global	8003C848	input_high_kick_press	40	24	24	24	24	24	0	stock
+global	8003C870	input_high_punch_press	60	44	44	44	44	0	0	stock
+global	8003C94C	input_low_kick_press	56	32	32	32	32	32	0	stock
+global	8003C984	input_block_press	48	32	0	32	0	0	0	stock
+global	8003C9B4	func_8003C9B4	68	52	52	52	52	0	0	stock
+global	8003C9F8	special_try_slide	252	84	84	116	116	116	0	stock
+global	8003CAF4	special_try_super_slide	256	56	56	56	56	0	0	stock
+global	8003CCA8	input_buttons_equal	80	0	0	76	76	76	0	stock
+global	8003CCF8	input_test_extra_buttons	88	84	84	84	84	84	0	stock
+global	8003CD50	input_action_buttons	52	36	36	36	36	36	0	stock
+global	8003DA84	enemy_launch_rising_strikes	240	0	0	0	100	0	0	stock
+global	8003DB74	enemy_rising_strike_process	740	0	0	0	424	0	0	stock
+global	8003DE58	func_8003DE58	156	0	0	0	156	0	0	stock
+global	8003DEF4	func_8003DEF4	480	0	0	0	480	0	0	stock
+global	8003E448	func_8003E448	432	0	0	0	432	0	0	stock
+global	8003E5F8	func_8003E5F8	2952	0	0	0	2432	0	0	stock
+global	8003F228	func_8003F228	380	0	0	0	360	0	0	stock
+global	8003F5FC	enemy_staged_projectile_flight	548	0	0	0	356	0	0	stock
+global	8003F820	enemy_launch_ground_projectile	488	0	0	0	240	0	0	stock
+global	8003FA08	enemy_launch_raised_projectile	508	0	0	0	424	0	0	stock
+global	8003FC04	run_scattered_particle	300	0	0	0	0	284	0	stock
+global	8003FDD0	emit_particles_at_snapshot	184	0	0	0	0	152	0	stock
+global	80040A4C	run_kind12_fragment	380	0	0	0	0	356	0	stock
+global	80040BC8	emit_kind12_fragments	188	0	0	0	0	156	0	stock
+global	80040C84	wait_for_pickup_handoff	132	0	0	0	112	112	0	stock
+global	80040D08	run_kind12_defeat	740	0	0	0	0	716	0	stock
+global	80040FEC	run_kind12_offset_effect	168	0	0	0	0	152	0	stock
+global	80044964	model_request_floor_and_xy_quads	404	0	404	404	0	0	0	stock
+global	80044B34	actor_step_with_partner	184	0	0	0	184	0	172	stock
+global	80044BEC	func_80044BEC	200	0	0	0	0	0	172	stock
+global	80044CB4	func_80044CB4	728	0	0	0	0	0	308	stock
+global	80046F74	spawn_effect_from_args	492	0	0	0	456	456	456	stock
+global	80047160	spawn_effect_from_actor	96	0	0	0	96	96	96	stock
+global	80049C34	func_80049C34	80	0	56	56	0	0	0	stock
+global	80049D14	func_80049D14	252	0	96	96	0	0	0	stock
+global	80049E60	func_80049E60	304	256	284	284	276	256	0	stock
+global	8004A0E0	func_8004A0E0	252	112	200	200	152	112	0	stock
+global	8004A22C	func_8004A22C	216	0	80	152	152	0	0	stock
+global	8004A304	can_launch_ice_blast	304	0	208	292	0	0	0	stock
+global	8004AA4C	special_transfer	192	0	108	108	0	0	0	stock
+global	8004AB0C	model_launch_short_ice_quads	60	0	44	44	0	0	0	stock
+global	8004AB48	model_launch_long_ice_quads	60	0	44	44	0	0	0	stock
+global	8004AB84	func_8004AB84	1612	0	1028	1004	0	0	0	stock
+global	8004B524	special_ice_finish	52	0	36	36	0	0	0	stock
+global	8004B584	special_ice_point_blank	408	0	408	160	0	0	0	stock
+global	8004B71C	find_floor_by_span	272	0	272	272	0	0	0	stock
+global	8004B82C	func_8004B82C	544	0	176	176	0	0	0	stock
+global	8004BB64	special_ice_impact_process	452	0	408	396	0	0	0	stock
+global	8004CBC4	launch_staged_projectile	80	0	80	80	0	0	0	stock
+global	8004CC14	projectile_velocity_rate_setup	60	0	60	52	0	0	0	stock
+global	8004CC50	projectile_run_flight	300	0	280	280	0	0	0	stock
+global	8004CDF8	projectile_remove_actor_and_exit	72	0	52	52	0	0	0	stock
+global	8004CE6C	func_8004CE6C	56	0	56	56	0	0	0	stock
+global	8004CF3C	strike_test_contact_by_index	68	0	68	68	68	0	0	stock
+global	8004D1BC	action_begin_by_mode	188	0	112	112	0	0	0	stock
+global	8004D280	player_kick_combo	240	160	160	0	160	160	0	stock
+global	8004D3A8	player_punch_combo	280	208	208	208	208	0	0	stock
+global	8004D4C0	combo_run	676	584	500	296	296	296	0	stock
+global	8004D764	combo_match_input	580	408	420	160	160	160	0	stock
+global	8004D9A8	combo_select_animation	84	72	72	72	72	72	0	stock
+global	8004D9FC	combo_clear_presses	136	136	136	136	136	136	0	stock
+global	8004DB90	strike_target_is_airborne	48	48	48	0	0	0	0	stock
+global	8004DBC0	actor_apply_pair_velocity	28	28	28	28	28	28	0	stock
+global	8004DBDC	actor_apply_second_velocity	20	20	20	20	20	20	0	stock
+global	8004DBF0	actor_separation_process	1024	948	860	808	824	808	220	stock
+global	8004DFF0	actor_store_vertical_extents	104	104	104	104	104	104	104	stock
+global	8004E058	actor_store_pixel_gaps	100	100	100	100	100	100	0	stock
+global	8004E2D4	reaction_knockdown_back	284	264	0	0	0	0	0	stock
+global	8004E530	reaction_light_stagger	376	356	352	356	0	352	0	stock
+global	8004E904	reaction_hazard_hit	620	456	0	0	0	0	0	stock
+global	8004EB70	func_8004EB70	584	0	0	340	0	0	0	stock
+global	8004EDB8	func_8004EDB8	336	0	0	220	0	0	0	stock
+global	8004FF60	reaction_high_hit	240	224	212	0	212	212	0	stock
+global	800504C4	hit_spawn_blood	204	132	132	0	0	0	0	stock
+global	80050ECC	func_80050ECC	348	0	0	0	332	0	0	stock
+global	80051280	reaction_delayed_stumble	300	0	0	0	0	100	0	stock
+global	800515BC	func_800515BC	128	112	112	112	112	112	0	stock
+global	8005163C	reaction_run_light_stagger	120	104	104	104	104	104	0	stock
+global	800516B4	func_800516B4	216	0	200	200	0	0	0	stock
+global	800518AC	reaction_sweep	612	472	0	316	0	0	0	stock
+global	80051B10	reaction_sweep_fall	384	120	0	104	0	0	0	stock
+global	80051C90	func_80051C90	272	256	256	256	256	256	0	stock
+global	80051EB0	reaction_run_launch	172	140	140	64	140	140	0	stock
+global	80051F5C	func_80051F5C	264	0	232	232	232	0	0	stock
+global	8005248C	func_8005248C	344	0	0	220	316	0	0	stock
+global	800525E4	reaction_light_hit_airborne	284	0	0	208	0	0	0	stock
+global	80052700	reaction_push_attacker_from_corner	136	88	88	88	136	88	0	stock
+global	80052788	fighter_wall_behind	136	136	136	136	136	136	0	stock
+global	80052810	fighter_wall_ahead	136	136	136	136	136	136	0	stock
+global	80052898	reaction_grid_launch	988	324	324	324	324	324	0	stock
+global	80052D30	func_80052D30	36	0	36	36	36	0	0	stock
+global	80052D54	func_80052D54	36	0	0	36	36	0	0	stock
+global	80052D78	reaction_limit_hit_streak	200	0	96	168	124	0	0	stock
+global	80052E68	func_80052E68	32	0	0	0	32	0	0	stock
+global	80052E88	func_80052E88	32	32	32	32	32	32	0	stock
+global	80052EA8	action_pushback_process	304	212	0	0	212	0	0	stock
+global	80052FD8	func_80052FD8	80	44	0	0	44	0	0	stock
+global	80053028	reaction_preamble	652	428	452	492	460	468	0	stock
+global	800533C8	reaction_airborne_knockdown	72	56	0	0	0	56	0	stock
+global	80053410	reaction_knockdown	172	112	0	0	0	96	0	stock
+global	800534BC	reaction_stumble	100	0	0	64	0	0	0	stock
+global	80053520	func_80053520	340	244	228	244	244	244	0	stock
+global	80053674	func_80053674	60	60	60	60	60	60	0	stock
+global	800536B0	func_800536B0	72	72	0	72	0	0	0	stock
+global	800536F8	history_push_attack	96	96	88	96	96	96	0	stock
+global	80053828	func_80053828	48	0	0	0	32	0	0	stock
+global	80053858	func_80053858	40	0	0	24	24	24	0	stock
+global	80053880	func_80053880	32	0	0	16	16	16	0	stock
+global	800538A0	reaction_block_standard	80	0	0	64	64	64	0	stock
+global	80053A4C	reaction_block_stun	76	0	0	52	52	52	0	stock
+global	80053A98	reaction_block_return	320	0	0	172	172	172	0	stock
+global	80053BD8	func_80053BD8	52	0	0	48	48	48	0	stock
+global	80053C0C	reaction_block_shake	192	0	0	184	184	184	0	stock
+global	80053CCC	func_80053CCC	92	0	0	92	92	92	0	stock
+global	80053DA8	func_80053DA8	228	204	0	36	0	0	0	stock
+global	80053E8C	func_80053E8C	428	0	0	0	0	228	0	stock
+global	80054038	func_80054038	288	280	56	280	56	280	0	stock
+global	80054158	fighter_land_hard	124	92	0	0	92	0	0	stock
+global	800541D4	fighter_land_knockdown	68	52	52	52	52	52	0	stock
+global	80054218	fighter_get_up	1080	612	408	540	500	728	0	stock
+global	800546E8	fighter_play_landing_sound	140	140	140	140	140	140	0	stock
+global	8005480C	func_8005480C	116	116	116	116	116	116	0	stock
+global	80054B20	func_80054B20	292	276	0	0	0	0	0	stock
+global	80054E94	func_80054E94	340	0	284	0	0	0	0	stock
+global	80054FE8	reaction_held_stagger	148	0	132	0	0	0	0	stock
+global	800556A4	func_800556A4	140	140	140	0	140	140	0	stock
+global	80055800	reaction_freeze	792	0	728	0	0	0	0	stock
+global	80055B18	reaction_thaw	192	0	92	0	0	0	0	stock
+global	80055BD8	func_80055BD8	136	0	0	0	120	0	0	stock
+global	80055C60	func_80055C60	92	0	0	0	76	0	0	stock
+global	80055DD8	func_80055DD8	92	0	0	0	76	0	0	stock
+global	80055E34	func_80055E34	32	0	0	0	32	0	0	stock
+global	80055E54	func_80055E54	72	0	0	0	72	0	0	stock
+global	80055F7C	func_80055F7C	64	48	48	48	48	48	0	stock
+global	80055FBC	controller_is_player	36	36	36	36	36	36	32	stock
+global	80056A8C	func_80056A8C	708	632	76	76	76	76	0	stock
+global	80056D50	func_80056D50	840	336	200	336	180	340	0	stock
+global	80057098	fighter_defeat_process	556	332	340	332	296	0	0	stock
+global	800572C4	func_800572C4	436	284	60	60	60	60	0	stock
+global	80057478	func_80057478	1036	92	92	92	92	92	0	stock
+global	80057884	func_80057884	84	0	0	84	0	0	0	stock
+global	800579D4	func_800579D4	84	84	0	84	0	0	0	stock
+global	80057A7C	func_80057A7C	84	0	84	84	80	0	0	stock
+global	80057AD0	func_80057AD0	52	0	0	52	52	52	0	stock
+global	8005AA28	throw_run_by_kind	188	132	0	0	0	0	0	stock
+global	8005AE80	throw_player	384	356	0	0	0	0	0	stock
+global	8005B6BC	throw_victim_slide_out	152	132	0	0	0	0	0	stock
+global	8005BB30	throw_release_partner	84	84	0	0	0	0	0	stock
+global	8005BB84	throw_hold_partner	84	84	0	0	0	0	0	stock
+global	8005BBD8	throw_wait_for_action_change	124	60	0	0	0	0	0	stock
+global	8005BC54	animation_play_throw_start	56	56	0	0	0	0	0	stock
+global	8005BC8C	throw_prepare_ground_pair	392	368	0	0	0	0	0	stock
+global	8005BEA0	actor_restart_linked_action	164	164	0	0	0	0	0	stock
+global	8005BF44	throw_resolve_target_stream	108	108	0	0	0	0	0	stock
+global	8005BFB0	gameplay_hud	6716	6492	6516	6524	6524	6524	4264	stock
+global	8005DEF4	func_8005DEF4	84	76	84	0	0	0	0	stock
+global	8005DF48	func_8005DF48	692	0	600	0	0	0	0	stock
+global	8005E1FC	func_8005E1FC	820	656	0	0	0	0	0	stock
+global	8005E530	func_8005E530	708	0	480	0	0	0	0	stock
+global	8005E7F4	func_8005E7F4	736	0	652	0	0	0	0	stock
+global	8005EAD4	hit_blood_process	692	588	580	616	556	588	0	stock
+global	8005ED88	hit_blood_start	76	52	52	52	52	52	0	stock
+global	8005EDF4	effect_run_owner	160	144	0	144	0	144	0	stock
+global	8005EE94	effect_follow_owner	200	180	0	0	0	0	0	stock
+global	8005EF5C	effect_create_actor	1036	784	0	648	0	636	540	stock
+global	8005FEBC	func_8005FEBC	580	0	0	0	508	0	0	stock
+global	80060100	water_spawn_splash_burst	972	0	0	0	708	0	0	stock
+global	800604CC	spawn_contact_burst	912	728	728	0	0	732	0	stock
+global	8006085C	burst_particle	480	416	416	0	416	416	0	stock
+global	80060A3C	func_80060A3C	728	0	628	628	0	0	0	stock
+global	80060D14	animate_mirrored_companion	340	0	312	312	0	0	0	stock
+global	80060E68	model_run_xz_quads	952	0	888	888	0	0	0	stock
+global	80061220	model_run_xy_quads	952	0	888	888	0	0	0	stock
+global	800615D8	draw_set_brightness	36	28	28	28	28	28	28	replaced
+global	800615FC	stage_fade_out	124	0	96	96	96	96	0	stock
+global	80061678	stage_fade_in	136	108	108	108	108	108	108	stock
+global	80061FB0	func_80061FB0	96	76	76	76	96	76	0	stock
+global	80062010	func_80062010	644	0	0	0	548	0	0	stock
+global	80062294	func_80062294	436	0	0	0	416	0	0	stock
+global	80062448	func_80062448	372	0	0	0	352	0	0	stock
+global	800625BC	actor_advance_vertical_phase	32	0	0	0	32	0	0	stock
+global	800625DC	func_800625DC	468	0	0	0	432	0	0	stock
+global	800627B0	effect_burst_pair_in_box	344	0	0	0	0	344	0	stock
+global	80062908	func_80062908	628	576	576	576	0	0	0	stock
+global	80062D60	pickup_presentation_spawn	168	136	136	136	136	136	0	stock
+global	80062FF0	show_new_power	132	108	108	0	108	108	0	stock
+global	8006363C	mark_nearest_enemy_by_x	268	232	232	232	0	0	128	stock
+global	80063748	actor_cull_outside_view	788	516	584	640	528	512	0	stock
+global	80063BB4	remove_active_opponents	136	92	92	0	0	0	0	stock
+global	80063C3C	cull_offscreen_enemies	136	104	104	104	92	92	80	stock
+global	80063E70	scene_publish_layer_offsets	32	32	32	0	0	32	32	stock
+global	80063E90	scene_animate_layer_actor	308	204	0	0	0	208	0	stock
+global	80063FC4	func_80063FC4	76	0	0	0	0	0	60	stock
+global	80064010	wind_flash_layer_pieces	1912	0	1860	0	0	0	0	stock
+global	80064788	scene_update_layer_origins	420	0	284	0	0	168	168	stock
+global	80064930	func_80064930	8	0	8	8	8	8	8	replaced
+global	800649F8	sfx_stop_all	32	16	16	16	16	16	16	replaced
+global	80064AA4	func_80064AA4	8	0	0	8	0	0	0	replaced
+global	80064ABC	func_80064ABC	8	0	0	8	0	0	0	replaced
+global	80064AC4	func_80064AC4	8	8	8	8	8	8	8	replaced
+global	80064AF4	func_80064AF4	8	8	8	8	8	8	8	replaced
+global	80064B00	func_80064B00	152	32	32	32	32	32	0	replaced
+global	80064B98	func_80064B98	128	56	56	56	56	56	0	replaced
+global	80064C18	sfx_play_panned	240	76	76	76	76	76	76	replaced
+global	80064D08	func_80064D08	112	48	48	48	48	48	0	replaced
+global	80064D78	sfx_stop_descriptor	88	24	24	24	24	24	0	replaced
+global	80064DD0	sfx_play_at_level	192	0	0	84	0	0	0	replaced
+global	80064E90	sfx_descriptor_status	56	0	0	0	40	40	0	replaced
+global	80064EC8	sfx_play_tagged	220	72	72	72	72	72	72	replaced
+global	80064FA4	func_80064FA4	328	92	92	92	92	92	92	replaced
+global	800650EC	sfx_pan_at_world_x	276	80	80	80	0	80	0	replaced
+global	80065200	sfx_pan_at_fixed_x	280	84	0	84	84	84	84	replaced
+global	80065388	sfx_descriptor_level	32	0	0	32	0	0	0	stock
+global	800653B0	fire_boss_clamp_player	120	0	0	0	0	96	0	stock
+global	80065428	fire_boss_setup	452	0	0	0	0	452	0	stock
+global	800655EC	fire_boss_music_and_target	124	0	0	0	0	108	0	stock
+global	80065CE0	file_unpacked_size	132	44	44	44	44	44	44	replaced
+global	80065D64	raw_file_load	148	48	48	48	48	48	48	replaced
+global	80066390	arena_cursor_reset	24	0	24	24	24	24	24	stock
+global	800663E0	arena_hard_reset	48	48	48	48	48	48	48	stock
+global	80066410	arena_next_payload_peek	16	0	16	16	16	16	16	stock
+global	8006643C	arena_bump_alloc	60	60	60	60	60	60	60	stock
+global	80066478	arena_rewind	20	20	20	20	20	20	20	stock
+global	8006648C	arena_top_reallocate	48	48	48	48	48	48	48	stock
+global	800664C0	earth_check_boss_lift_contact	272	0	0	40	0	0	0	stock
+global	800665D0	strike_overlaps_encounter_region	1204	0	0	1196	0	0	0	stock
+global	80066A84	earth_process_pose_strike	1068	0	0	632	0	0	0	stock
+global	80066EB0	earth_test_pose_region	228	0	0	224	0	0	0	stock
+global	80066F94	player_overlaps_encounter_region	796	0	0	796	0	0	0	stock
+global	800672B0	encounter_pose_step_forward	1188	0	0	1188	0	0	0	stock
+global	80067754	encounter_pose_step_reverse	1184	0	0	1180	0	0	0	stock
+global	80067C34	func_80067C34	156	0	0	156	0	0	0	stock
+global	80067CD0	func_80067CD0	72	0	0	72	0	0	0	stock
+global	80067D18	earth_boss_stand	216	0	0	104	0	0	0	stock
+global	80067DF0	earth_boss_approach	2604	0	0	1980	0	0	0	stock
+global	8006881C	earth_boss_decide	920	0	0	696	0	0	0	stock
+global	80069A20	earth_boss_grab	924	0	0	324	0	0	0	stock
+global	80069DBC	earth_boss_heavy_strike	416	0	0	304	0	0	0	stock
+global	8006A0A8	earth_boss_quick_strike	332	0	0	332	0	0	0	stock
+global	8006A1F4	earth_boss_long_strike	352	0	0	240	0	0	0	stock
+global	8006A548	earth_boss_mirror	76	0	0	76	0	0	0	stock
+global	8006A594	func_8006A594	516	0	0	172	0	0	0	stock
+global	8006A798	earth_boss_push_player_out	560	0	0	344	0	0	0	stock
+global	8006A9C8	earth_boss_start	692	0	0	636	0	0	0	stock
+global	8006AC7C	earth_boss_apply_damage	464	0	0	348	0	0	0	stock
+global	8006AE4C	earth_boss_light_hit	344	0	0	276	0	0	0	stock
+global	8006B45C	earth_boss_heavy_hit	968	0	0	816	0	0	0	stock
+global	8006B824	finish_earth_encounter	1196	0	0	1060	0	0	0	stock
+global	8006BCD0	earth_boss_step_dust	364	0	0	340	0	0	0	stock
+global	8006D388	run_encounter_effect_sequence	780	0	0	528	0	0	0	stock
+global	8006F870	scene_load_auxiliary_model	380	0	0	0	0	0	372	stock
+global	80070710	fill_bytes_signed_count	36	36	36	36	36	36	36	stock
+global	8007077C	func_8007077C	8	8	8	8	8	8	8	replaced
+global	800707B4	func_800707B4	16	16	16	16	16	16	16	replaced
+global	800707CC	func_800707CC	8	8	8	8	8	8	8	stock
+global	800707EC	func_800707EC	8	8	8	8	8	8	8	stock
+global	800707FC	func_800707FC	8	8	8	8	8	8	0	stock
+global	80070804	view_set_focal_length	36	36	36	36	36	36	36	stock
+global	80070828	vector_normalize_q12_short	268	256	256	256	256	256	0	stock
+global	80070934	vector_normalize_q12_word	244	232	232	232	232	232	0	stock
+global	80070A28	transform_multiply_rotation	264	264	264	264	264	264	264	stock
+global	80070B30	transform_premultiply_rotation	120	0	120	0	120	0	0	stock
+global	80070BA8	transform_set_translation	32	32	32	32	32	32	32	stock
+global	80070BC8	transform_premultiply_z	124	0	124	0	124	0	0	stock
+global	80070C44	transform_rotation_xyz	324	324	324	324	324	324	324	stock
+global	80070D88	transform_rotation_yxz	324	324	324	324	324	324	324	stock
+global	80070ECC	transform_current_point	260	260	260	260	260	260	260	stock
+global	80070FD0	view_project_packed_point	184	176	184	176	176	176	176	stock
+global	80071088	transform_install_translation	104	104	104	104	104	104	104	stock
+global	800710F0	transform_install_rotation	256	256	256	256	256	256	256	stock
+global	800711F0	transform_copy_current	116	116	116	116	116	116	116	stock
+global	800712E4	angle_sine_q12	88	0	88	0	88	0	0	stock
+global	8007133C	angle_sine_q12_alt	88	88	88	88	88	88	88	stock
+global	80071394	angle_from_q12_slope	84	56	80	56	80	56	56	stock
+global	800713E8	angle_cosine_q12	88	88	88	88	88	88	88	stock
+global	80071440	angle_cosine_q12_alt	88	0	88	0	88	0	0	stock
+global	80071498	sqrt_unsigned_via_float	100	76	88	76	76	76	0	stock
+global	80071500	enemy_command_interpret	1216	1056	1064	948	964	988	608	stock
+global	800719C0	enemy_state_reset	48	48	48	48	48	48	48	stock
+global	800719F0	enemy_spawn_in_free_slot	304	300	304	304	304	304	0	stock
+global	80071B20	func_80071B20	1068	780	772	764	776	764	0	stock
+global	80071F58	inventory_consume_item	8	0	0	0	0	8	0	stock
+global	80071F60	use_herbs	52	0	0	0	0	44	0	stock
+global	8007206C	use_fire_keys	132	0	0	0	0	132	0	stock
+global	800720F0	use_earth_key_mask_1	76	0	0	76	0	0	0	stock
+global	8007213C	use_earth_key_mask_2	76	0	0	76	0	0	0	stock
+global	80072188	use_earth_key_mask_4	76	0	0	76	0	0	0	stock
+global	800721D4	use_wind_key_mask_1	76	0	76	0	0	0	0	stock
+global	80072220	use_wind_key_mask_2	76	0	76	0	0	0	0	stock
+global	8007226C	use_wind_key_mask_4	76	0	76	0	0	0	0	stock
+global	800722B8	use_water_key_mask_1	76	0	0	0	76	0	0	stock
+global	80072304	use_water_key_mask_2	76	0	0	0	76	0	0	stock
+global	80072350	use_water_key_mask_4	76	0	0	0	76	0	0	stock
+global	80072800	draw_item_status_loop	176	104	104	104	104	104	104	stock
+global	800728B0	draw_inventory_panel	3288	0	52	52	52	52	0	replaced
+global	80073CEC	draw_ui_texture	244	220	220	220	220	220	220	stock
+global	80073E74	draw_ui_text	528	276	276	276	0	0	0	stock
+global	800741B4	inventory_item_count	56	0	56	56	56	56	0	stock
+global	800743A8	draw_inventory_row_blue	376	0	32	32	32	32	0	replaced
+global	80074FBC	evaluate_power_tier	308	212	260	260	260	260	0	stock
+global	80075320	inventory_find_first	80	0	36	36	36	80	0	stock
+global	80075370	inventory_select_next	112	0	100	100	100	100	0	stock
+global	800753E0	inventory_select_previous	104	0	0	0	0	96	0	stock
+global	80075448	inventory_insert	64	64	64	64	64	64	0	stock
+global	80077D48	menu_cursor_process	1060	0	964	964	964	964	964	stock
+global	800798A8	title_menu_run	344	64	296	296	296	296	232	stock
+global	80079A00	title_menu_choose_start	648	0	624	624	624	624	624	stock
+global	8007AA44	func_8007AA44	648	0	556	556	556	556	556	stock
+global	8007AD00	stock_inventory_sanitizer	76	72	72	72	72	72	0	stock
+global	8007EF30	wess_play_event	32	0	16	16	16	16	0	replaced
+global	8007EFA0	wess_event_status	236	0	0	20	20	0	0	replaced
+global	8007F548	wess_stop_all	36	20	20	20	20	20	20	replaced
+global	8007FA70	wess_queue_sfx_level	60	16	16	16	16	16	16	replaced
+global	8007FCBC	wess_queue_music_level	60	16	16	16	16	16	16	replaced
+global	80080A88	wess_play_tagged_event_with_params	84	68	68	68	68	68	68	replaced
+global	80080D40	wess_queue_tag_update	76	20	20	20	20	20	20	replaced
+global	80080F4C	wess_tag_status	236	0	20	20	0	0	0	replaced
+global	80081148	wess_stop_tag	36	20	20	20	20	20	20	replaced
+global	80089BD0	cosine_f32	336	292	300	292	300	292	292	stock
+global	8008A220	sine_f32	416	52	380	268	380	356	264	stock
+overlay_earth	802ECE30	earth_init_particle_velocity	108	0	0	108	0	0	0	stock
+overlay_earth	802ECE9C	earth_init_directed_particle	200	0	0	176	0	0	0	stock
+overlay_earth	802ECF64	earth_step_particle_bounce	128	0	0	128	0	0	0	stock
+overlay_earth	802ECFE4	func_802ECFE4	120	0	0	104	0	0	0	stock
+overlay_earth	802ED364	func_802ED364	1088	0	0	916	0	0	0	stock
+overlay_earth	802ED7A4	earth_check_flying_monk_contact	880	0	0	584	0	0	0	stock
+overlay_earth	802EDB14	earth_fade_actor_to_full	156	0	0	132	0	0	0	stock
+overlay_earth	802EDBB0	earth_track_monk_sound	132	0	0	72	0	0	0	stock
+overlay_earth	802EDC34	earth_draw_monk_effect	132	0	0	116	0	0	0	stock
+overlay_earth	802EDCB8	earth_finish_flying_monk	664	0	0	616	0	0	0	stock
+overlay_earth	802EDF50	earth_run_flying_monk	3420	0	0	2732	0	0	0	stock
+overlay_earth	802EECAC	earth_player_hold_idle	76	0	0	60	0	0	0	stock
+overlay_earth	802EECF8	earth_run_encounter_gate	948	0	0	812	0	0	0	stock
+overlay_earth	802EF0AC	earth_reopen_boss_gate	476	0	0	476	0	0	0	stock
+overlay_earth	802EF288	earth_player_near_lift_y	60	0	0	60	0	0	0	stock
+overlay_earth	802EF2C4	earth_wait_to_enable_trigger_9	128	0	0	108	0	0	0	stock
+overlay_earth	802EF344	earth_oscillate_slot6_velocity	172	0	0	152	0	0	0	stock
+overlay_earth	802EF3F0	func_802EF3F0	2036	0	0	1892	0	0	0	stock
+overlay_earth	802EFBE4	earth_setup_stage_processes	964	0	0	916	0	0	0	stock
+overlay_earth	802EFFA8	earth_reset_pickups	52	0	0	52	0	0	0	stock
+overlay_earth	802EFFDC	earth_allow_square_use	20	0	0	20	0	0	0	stock
+overlay_earth	802EFFF0	earth_allow_four_squares_use	20	0	0	20	0	0	0	stock
+overlay_earth	802F0004	earth_allow_triangle_use	20	0	0	20	0	0	0	stock
+overlay_earth	802F0018	earth_scan_scene_triggers	644	0	0	564	0	0	0	stock
+overlay_earth	802F029C	earth_start_flying_monk_encounter	856	0	0	804	0	0	0	stock
+overlay_earth	802F071C	earth_cycle_wall_spikes	1120	0	0	172	0	0	0	stock
+overlay_earth	802F0B7C	earth_run_first_lift	2028	0	0	1140	0	0	0	stock
+overlay_earth	802F1368	earth_run_later_lift_sequence	2188	0	0	1640	0	0	0	stock
+overlay_earth	802F1FDC	earth_player_land_on_pillar	92	0	0	76	0	0	0	stock
+overlay_earth	802F2038	earth_run_pillar	3932	0	0	3496	0	0	0	stock
+overlay_earth	802F2F94	earth_player_platform_launch	1836	0	0	1184	0	0	0	stock
+overlay_earth	802F36C0	earth_open_first_award_gate	1108	0	0	992	0	0	0	stock
+overlay_earth	802F4010	earth_reposition_and_restart_platforms	656	0	0	584	0	0	0	stock
+overlay_earth	802F42A0	earth_reposition_from_floor_24	472	0	0	372	0	0	0	stock
+overlay_earth	802F49D4	earth_find_near_collapsing_floor	208	0	0	208	0	0	0	stock
+overlay_earth	802F4AA4	earth_cycle_floor_transition_frames	1752	0	0	1432	0	0	0	stock
+overlay_earth	802F517C	earth_check_fall_trigger	308	0	0	224	0	0	0	stock
+overlay_earth	802F52B0	earth_key_award	172	0	0	172	0	0	0	stock
+overlay_fire	802ECE30	fire_setup_stage_processes	1560	0	0	0	0	1560	0	stock
+overlay_fire	802ED448	fire_run_paired_effect_sequence	1564	0	0	0	0	1420	0	stock
+overlay_fire	802EDA64	fire_run_bobbing_platform	636	0	0	0	0	584	0	stock
+overlay_fire	802EDCE0	fire_run_switch_platforms	1328	0	0	0	0	1284	0	stock
+overlay_fire	802EE210	fire_launch_award_motion	316	0	0	0	0	280	0	stock
+overlay_fire	802EE34C	fire_scan_scene_triggers	888	0	0	0	0	776	0	stock
+overlay_fire	802EE6CC	fire_dispatch_trigger_event	676	0	0	0	0	604	0	stock
+overlay_fire	802EE970	fire_apply_window_trigger	948	0	0	0	0	644	0	stock
+overlay_fire	802EED24	fire_script_0	180	0	0	0	0	164	0	stock
+overlay_fire	802EEDD8	fire_script_1	224	0	0	0	0	200	0	stock
+overlay_fire	802EEEB8	fire_script_2	224	0	0	0	0	124	0	stock
+overlay_fire	802EEF98	fire_scan_player_walls	1440	0	0	0	0	1136	0	stock
+overlay_fire	802EF538	fire_scan_opponent_walls	1016	0	0	0	0	488	0	stock
+overlay_fire	802EF930	fire_animate_jets_and_rods	568	0	0	0	0	528	0	stock
+overlay_fire	802EFB68	fire_scan_player_jets	1856	0	0	0	0	1448	0	stock
+overlay_fire	802F02A8	fire_scan_opponent_jets	1572	0	0	0	0	1012	0	stock
+overlay_fire	802F08CC	fire_cycle_trigger_effects	1520	0	0	0	0	1464	0	stock
+overlay_fire	802F0EBC	fire_icon_award	120	0	0	0	0	120	0	stock
+overlay_fire	802F0F34	fire_reset_pickups	36	0	0	0	0	36	0	stock
+overlay_fire	802F0F58	fire_hold_camera_window	368	0	0	0	0	316	0	stock
+overlay_prison	802ECE30	prison_run_passage_sequence	1688	0	0	0	0	0	144	stock
+overlay_prison	802ED538	prison_reset_pickups	68	0	0	0	0	0	68	stock
+overlay_prison	802ED658	prison_player_jump_in	352	0	0	0	0	0	296	stock
+overlay_prison	802ED7B8	prison_run_opening_effect	472	0	0	0	0	0	448	stock
+overlay_prison	802ED990	prison_play_intro	540	0	0	0	0	0	516	stock
+overlay_prison	802EDBAC	prison_setup_stage_processes	1180	0	0	0	0	0	772	stock
+overlay_prison	802EE048	prison_animate_following_objects	532	0	0	0	0	0	412	stock
+overlay_prison	802EE320	prison_run_lift	2616	0	0	0	0	0	920	stock
+overlay_prison	802EED58	prison_schedule_crushers	428	0	0	0	0	0	324	stock
+overlay_prison	802F111C	prison_update_gate_panels	2340	0	0	0	0	0	372	stock
+overlay_prison	802F1E44	prison_scan_scene_triggers	652	0	0	0	0	0	456	stock
+overlay_temple	802ECE30	temple_reset_pickups	44	44	0	0	0	0	0	stock
+overlay_temple	802ECE5C	temple_begin_boss_defeat	144	136	0	0	0	0	0	stock
+overlay_temple	802ECEEC	temple_end_boss_defeat	16	16	0	0	0	0	0	stock
+overlay_temple	802ECEFC	temple_run_final_gate	1632	1524	0	0	0	0	0	stock
+overlay_temple	802ED55C	temple_monitor_gates	1248	1068	0	0	0	0	0	stock
+overlay_temple	802EDA3C	temple_play_intro	880	816	0	0	0	0	0	stock
+overlay_temple	802EDDAC	temple_run_opening_leap	384	328	0	0	0	0	0	stock
+overlay_temple	802EDF2C	temple_place_opening_player	144	128	0	0	0	0	0	stock
+overlay_temple	802EDFBC	temple_wait_for_trigger_13_action	228	196	0	0	0	0	0	stock
+overlay_temple	802EE0A0	temple_player_overlaps_trigger_13	216	216	0	0	0	0	0	stock
+overlay_temple	802EE1BC	temple_run_trigger_13_action	1172	1024	0	0	0	0	0	stock
+overlay_temple	802EE650	temple_setup_stage_processes	872	708	0	0	0	0	0	stock
+overlay_temple	802EE9B8	temple_update_map_area_audio	668	668	0	0	0	0	0	stock
+overlay_temple	802EEC54	temple_map	636	600	0	0	0	0	0	stock
+overlay_temple	802EEF28	temple_open_shaft	348	304	0	0	0	0	0	stock
+overlay_temple	802EF084	temple_scan_scene_triggers	1376	1148	0	0	0	0	0	stock
+overlay_temple	802EF5E4	temple_player_overlaps_trigger	248	248	0	0	0	0	0	stock
+overlay_temple	802EF6DC	temple_create_exit_actor	436	420	0	0	0	0	0	stock
+overlay_temple	802EF890	temple_watch_exit_triggers	300	192	0	0	0	0	0	stock
+overlay_temple	802EF9BC	temple_move_map_trigger_regions	776	716	0	0	0	0	0	stock
+overlay_temple	802EFCC4	temple_run_crushing_column	3156	2336	0	0	0	0	0	stock
+overlay_temple	802F0918	temple_launch_five_effects	440	440	0	0	0	0	0	stock
+overlay_temple	802F0AD0	temple_blend_trigger_action_vertices	2912	2852	0	0	0	0	0	stock
+overlay_temple	802F1630	temple_check_fall_trigger	284	80	0	0	0	0	0	stock
+overlay_temple	802F174C	temple_init_directed_particle	200	168	0	0	0	0	0	stock
+overlay_water	802ECE30	water_setup_selector_six	712	0	0	0	712	0	0	stock
+overlay_water	802ED0F8	water_setup_stage_processes	1712	0	0	0	1688	0	0	stock
+overlay_water	802ED7A8	water_scan_scene_triggers	1116	0	0	0	1012	0	0	stock
+overlay_water	802EDC0C	water_dispatch_trigger_event	2584	0	0	0	2008	0	0	stock
+overlay_water	802EE624	water_apply_window_trigger	764	0	0	0	436	0	0	stock
+overlay_water	802EE920	water_run_floating_platform	532	0	0	0	488	0	0	stock
+overlay_water	802EEB34	water_update_level_and_platforms	3152	0	0	0	2868	0	0	stock
+overlay_water	802EF784	water_draw_spiral	1524	0	0	0	1404	0	0	stock
+overlay_water	802F0A84	water_run_door_groups	1936	0	0	0	1416	0	0	stock
+overlay_water	802F1214	water_update_state_objects	256	0	0	0	224	0	0	stock
+overlay_water	802F1314	water_patrol_contact_hazard	1820	0	0	0	1188	0	0	stock
+overlay_water	802F1A30	water_watch_actor_splashes	1192	0	0	0	1020	0	0	stock
+overlay_water	802F205C	water_run_player_orbit	748	0	0	0	120	0	0	stock
+overlay_water	802F2404	water_reset_pickups	36	0	0	0	36	0	0	stock
+overlay_water	802F2448	water_icon_award	160	0	0	0	160	0	0	stock
+overlay_water	802F24E8	water_alternate_music_tracks	516	0	0	0	480	0	0	stock
+overlay_water	802F26EC	water_update_type_two_contact	300	0	0	0	184	0	0	stock
+overlay_water	802F2818	water_distance_volume	268	0	0	0	260	0	0	stock
+overlay_wind	802ECE30	wind_setup_stage_processes	1976	0	1660	0	0	0	0	stock
+overlay_wind	802ED5E8	wind_hold_view_near_point	440	0	336	0	0	0	0	stock
+overlay_wind	802ED7A0	wind_start_boss_arena	760	0	716	0	0	0	0	stock
+overlay_wind	802EDA98	wind_player_hold_pole	472	0	372	0	0	0	0	stock
+overlay_wind	802EDC70	wind_watch_pole_request	124	0	104	0	0	0	0	stock
+overlay_wind	802EDCEC	wind_track_boss_view_scale	268	0	224	0	0	0	0	stock
+overlay_wind	802EDDF8	wind_check_trigger_27_contact	312	0	236	0	0	0	0	stock
+overlay_wind	802EDF30	wind_run_plate_door	960	0	652	0	0	0	0	stock
+overlay_wind	802EE2F0	wind_update_trigger_sound	484	0	412	0	0	0	0	stock
+overlay_wind	802EE4D4	wind_scan_scene_triggers	1312	0	1208	0	0	0	0	stock
+overlay_wind	802EE9FC	wind_dispatch_trigger_event	3448	0	2088	0	0	0	0	stock
+overlay_wind	802EF774	wind_apply_window_trigger	1012	0	596	0	0	0	0	stock
+overlay_wind	802EFEC8	wind_drop_platform	2104	0	2036	0	0	0	0	stock
+overlay_wind	802F0700	func_802F0700	492	0	452	0	0	0	0	stock
+overlay_wind	802F08EC	wind_run_avalanche	1424	0	1284	0	0	0	0	stock
+overlay_wind	802F0E7C	wind_run_gusts	3828	0	3768	0	0	0	0	stock
+overlay_wind	802F1D70	wind_place_nearby_trigger_sources	796	0	732	0	0	0	0	stock
+overlay_wind	802F24D0	wind_run_award_doors	1104	0	1056	0	0	0	0	stock
+overlay_wind	802F2920	wind_activate_trigger_37_with_sound	284	0	240	0	0	0	0	stock
+overlay_wind	802F2A3C	wind_reset_pickups	44	0	44	0	0	0	0	stock
+overlay_wind	802F2A68	wind_restore_selector_triggers	580	0	464	0	0	0	0	stock
+overlay_wind	802F2CB4	wind_mixed_icon_award	184	0	168	0	0	0	0	stock
+overlay_wind	802F2DA8	func_802F2DA8	2148	0	1988	0	0	0	0	stock
+overlay_wind	802F360C	wind_boss_face_player	140	0	104	0	0	0	0	stock
+overlay_wind	802F3698	wind_boss_hover	284	0	228	0	0	0	0	stock
+overlay_wind	802F37B4	wind_boss_descend	164	0	164	0	0	0	0	stock
+overlay_wind	802F3B20	wind_boss_answer_ice	116	0	84	0	0	0	0	stock
+overlay_wind	802F3B94	wind_boss_approach	296	0	276	0	0	0	0	stock
+overlay_wind	802F3EEC	wind_boss_choose_step	456	0	368	0	0	0	0	stock
+overlay_wind	802F4BF8	wind_boss_push_attack	564	0	144	0	0	0	0	stock
+overlay_wind	802F572C	wind_boss_decide	876	0	492	0	0	0	0	stock
+overlay_wind	802F5A98	func_802F5A98	408	0	384	0	0	0	0	stock
