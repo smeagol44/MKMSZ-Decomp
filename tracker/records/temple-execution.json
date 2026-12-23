@@ -1,0 +1,45 @@
+{
+  "revision": "438c5f8b59c521b6e7788a1905e6cf0680ff679c",
+  "steps": 4461,
+  "bridge_calls": 279035,
+  "bridge_functions": 22,
+  "interpreted_entries": 4292132,
+  "interpreted_functions": 458,
+  "mixed_functions": 0,
+  "method": "temple-v1",
+  "top": [
+    {
+      "scope": "global",
+      "start": "80070A28",
+      "name": "transform_multiply_rotation",
+      "fetches": 87135602
+    },
+    {
+      "scope": "global",
+      "start": "80070ECC",
+      "name": "transform_current_point",
+      "fetches": 59628595
+    },
+    {
+      "scope": "global",
+      "start": "800710F0",
+      "name": "transform_install_rotation",
+      "fetches": 48398564
+    },
+    {
+      "scope": "global",
+      "start": "80070FD0",
+      "name": "view_project_packed_point",
+      "fetches": 36825052
+    },
+    {
+      "scope": "global",
+      "start": "80018CBC",
+      "name": "actor_draw_vertical_strip",
+      "fetches": 23105130
+    }
+  ],
+  "matched_fetches": 424548183,
+  "interpreted": 430406557,
+  "baseline": 432305327
+}
