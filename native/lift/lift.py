@@ -513,8 +513,9 @@ class Lowerer:
         self.bound = set()   # locals that start with a leftover register
         notes = program.notes.get((scope, name), {})
         self.mirrored = {}   # host variable -> register other code reads
-        self.uncertain, self.known, self.flags = [], {}, []
-        self.places = {v: place for v, place in notes.items() if not place.startswith(("$", ">"))}
+        self.uncertain, self.watched, self.known, self.flags = [], [], {}, []
+        self.copies = {}     # local -> the leftover register it starts as a copy of
+        self.places = {v: place for v, place in notes.items() if not place.startswith(("$", ">$"))}
         self.inherit = {v: int(place[1:]) for v, place in notes.items() if place.startswith("$")}
         self.publish = {v: int(place[2:]) for v, place in notes.items() if place.startswith(">$")}
         self.kept = {e for v in marker_indices(node.body) for e in program.leftovers[unit][v]}
@@ -571,16 +572,19 @@ class Lowerer:
             if place == "dead":
                 entry = ("mem", f"(fp + {self.slot(t)}u)", t)
             else:
-                below = int(place.removeprefix("sp-"))
-                need(below >= size(t) and below % align(t) == 0, f"place of {name}")
+                m = re.fullmatch(r"(>?)sp-(\d+)(?::(\d+))?", place)
+                need(m, f"place of {name}")
+                below, known = int(m[2]), int(m[3] or size(t))
+                need(below >= size(t) >= known and below % align(t) == 0, f"place of {name}")
                 self.extent = max(self.extent, below)
-                self.reads.append((name, -below, size(t)))
+                if not m[1]:
+                    self.reads.append((name, -below, known))
                 entry = ("mem", f"(ep - {below}u)", t)
         else:
             need(scalar(t), f"local {name}")
             entry = ("var", f"v_{name}_{len(self.temps)}", t)
             self.temps.append((entry[1], t))
-            if name in self.uncertain:
+            if name in self.uncertain or name in self.watched or name in self.copies:
                 self.known[entry[1]] = f"k_{name}_{len(self.temps)}"
                 self.flags.append(self.known[entry[1]])
             if name in self.publish:
@@ -870,17 +874,21 @@ class Lowerer:
         undefined host value."""
         if ref not in self.known:
             return ref
+        name = ref[2:].rpartition("_")[0]
+        name = self.copies.get(name, name)
+        if name in self.watched:
+            return f"({self.known[ref]} ? {ref} : ({ctype(t)})lift_used(s, @@IN{self.name}.{name}@@, (Word){ref}))"
         text = f'"{self.name}.{ref[2:].rpartition("_")[0]}"'
         return f"({self.known[ref]} ? {ref} : ({ctype(t)})lift_leftover(s, {text}))"
 
     def store(self, lv, t, value):
         """Return code that stores an already converted value and yields it."""
-        if lv[0] == "var" and lv[1] in self.known:
-            return f"({self.known[lv[1]]} = 1, {lv[1]} = {value})"
         if lv[0] == "var":
+            # The value may itself read the variable, so the flag comes after.
+            known = f"{self.known[lv[1]]} = 1, " if lv[1] in self.known else ""
             if lv[1] in self.mirrored:
-                return f"(s->cpu.r[{self.mirrored[lv[1]]}] = (Word)({lv[1]} = {value}), {lv[1]})"
-            return f"({lv[1]} = {value})"
+                return f"(s->cpu.r[{self.mirrored[lv[1]]}] = (Word)({lv[1]} = {value}), {known}{lv[1]})"
+            return f"({lv[1]} = {value}, {known}{lv[1]})" if known else f"({lv[1]} = {value})"
         if lv[0] == "mem":
             self.stores = True
             return f"{STORE[key(t)]}(s, {lv[1]}, {value})"
@@ -936,6 +944,12 @@ class Lowerer:
             self.stores = True
             return V(f"lift_copy(s, {lhs_t.lv[1]}, {rhs.lv[1]}, {size(lhs_t.t)}u)", VOID, None, pre, calls,
                      True, True)
+        if n.op == "=" and isinstance(n.lvalue, c_ast.ID) and isinstance(n.rvalue, c_ast.ID) and \
+                self.copies.get(n.lvalue.name) == n.rvalue.name:
+            # Copying a leftover is not a use yet. The copy stays marked.
+            to, of = self.find(n.lvalue.name), self.find(n.rvalue.name)
+            need(ctype(to[2]) == ctype(of[2]), "copy of a leftover")
+            return V(f"({self.known[to[1]]} = {self.known[of[1]]}, {to[1]} = {of[1]})", to[2], None, [], 0, True, True, True)
         rhs = self.rv(self.ex(n.rvalue))
         lhs = self.ex(n.lvalue)
         need(lhs.lv and lhs.lv[0] in ("var", "mem", "bit"), "assignment target")
@@ -1292,7 +1306,11 @@ class Lowerer:
                     self.mirrored[pname] = self.publish[p.name]
                     prologue.append(f"    s->cpu.r[{self.publish[p.name]}] = (Word){pname};")
         noted = set(self.places) | set(self.inherit) | self.registers(self.node.body)
-        self.uncertain = [v for v in Flow(self.node, self.taken).reads if v not in noted]
+        reads = Flow(self.node, self.taken).reads
+        self.uncertain = [v for v in reads if v not in noted]
+        # Leftover registers that some path really uses get a counter there.
+        self.watched = [v for v in reads if v in self.inherit or v in self.registers(self.node.body)]
+        self.copies = Copies(self.node.body, self.watched, self.taken).found
         body = []
         self.stmt(self.node.body, body, 1)
         self.params = params
@@ -1300,6 +1318,25 @@ class Lowerer:
 
 
 # ---------------------------------------------------------------- leftover reads
+
+class Copies(c_ast.NodeVisitor):
+    """Locals that some statement sets to nothing but a leftover register."""
+
+    def __init__(self, node, watched, taken):
+        self.watched, self.taken, self.found, self.locals = watched, taken, {}, []
+        self.visit(node)
+        self.found = {k: v for k, v in self.found.items() if self.locals.count(k) == 1}
+
+    def visit_Decl(self, n):
+        self.locals.append(n.name)
+        self.generic_visit(n)
+
+    def visit_Assignment(self, n):
+        if n.op == "=" and isinstance(n.lvalue, c_ast.ID) and isinstance(n.rvalue, c_ast.ID) and \
+                n.rvalue.name in self.watched and n.lvalue.name not in (*self.taken, *self.watched):
+            self.found[n.lvalue.name] = n.rvalue.name
+        self.generic_visit(n)
+
 
 class Flow(c_ast.NodeVisitor):
     """Scalar locals that some path reads before assigning. The original then
@@ -1930,10 +1967,10 @@ class Program:
             ret = self.lifted[ident]["low"].ft.ret
             kind = 0 if isinstance(ret, Void) else 3 if isinstance(ret, Flt) and ret.size == 4 \
                 else 4 if isinstance(ret, Flt) else 2 if size(ret) == 8 else 1
-            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, {int(self.lifted[ident].get('waits', False))}, "
+            lines.append(f"    {{0x{r['start']}u, 0x{r['end']}u, {BANK[ident[0]]}, {kind}, {int(self.lifted[ident].get('waits', False))}, {int(r['unit'].startswith('assembly_'))}, "
                          f"e_{ident[0]}_{ident[1]}, \"{ident[1]}\"}},")
         if not idents:
-            lines.append("    {0, 0, 0, 0, 0, 0, \"\"},")
+            lines.append("    {0, 0, 0, 0, 0, 0, 0, \"\"},")
         lines.append("};")
         lines.append(f"const unsigned lift_count_total = {len(idents)}u;")
         pauses = [f"    {{0x{self.lifted[i]['row']['start']}u, {a}u}}," for i in idents for _, a in self.pauses.get(i, ())]

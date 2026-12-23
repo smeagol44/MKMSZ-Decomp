@@ -20,7 +20,8 @@ typedef struct {
     Stage *stage;
     Fiber *fiber;
     Word record, image[RECORD_WORDS]; /* where and what it saved, or record 0 */
-    Word start;
+    Word start, end;
+    bool process; /* started from a guest record, not by the host */
     bool fresh; /* reused: drop the frames of its last run */
     jmp_buf base;
 } Thread;
@@ -82,6 +83,8 @@ static void enter(Stage *s, Contexts *c, Thread *to)
 {
     Thread *from = c->current;
     c->current = to;
+    s->process = to->process;
+    s->process_end = to->end;
     ++c->stats.switches;
     fiber_switch(from->fiber, to->fiber);
     if (from->fresh) {
@@ -147,7 +150,9 @@ Word context_run(Stage *s, Word entry)
 {
     Contexts *c = contexts(s);
     if (c->current != &c->host || c->main) fail(s, "nested main thread", entry);
-    enter(s, c, begin(s, c, entry));
+    Thread *t = begin(s, c, entry);
+    t->process = false;
+    enter(s, c, t);
     return c->paused;
 }
 
@@ -191,7 +196,10 @@ static Thread *target(Stage *s, Contexts *c, Word record)
         discard(c, t);
         ++c->stats.replaced;
     }
-    return begin(s, c, word_at(s, record));
+    t = begin(s, c, word_at(s, record));
+    t->process = true;
+    t->end = record + PROCESS_STACK;
+    return t;
 }
 
 void context_save(Stage *s, Word record)
@@ -213,7 +221,7 @@ void context_switch(Stage *s, Word to, Word from)
         self->image[i] = s->cpu.r[saved_register[i]];
     Thread *next = target(s, c, to);
     load(s, to);
-    enter(s, c, next);
+    if (next != self) enter(s, c, next); /* a switch to itself just returns */
 }
 
 void context_resume(Stage *s, Word record)
@@ -237,6 +245,9 @@ void context_restart(Stage *s, Word record)
     r[28] = word_at(s, record + 12);
     r[30] = r[29] = word_at(s, record + 4);
     r[31] = word_at(s, record);
+    /* Unlike the other loads, this one takes no saved registers from the
+     * record, and the original leaves its address in s0. */
+    r[16] = record;
     r[2] = 0;
     r[4] = record;
     c->current->start = r[31];

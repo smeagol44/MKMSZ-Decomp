@@ -17,15 +17,15 @@ typedef struct {
     Word start, end;
     unsigned overlay, ret; /* ret: 0 none, 1 word, 2 two words, 3 float, 4 double */
     unsigned waits;        /* may switch threads, so it needs host stacks */
+    unsigned assembly;     /* hand-written in the original, without a stack frame */
     void (*entry)(Stage *s);
     const char *name;
 } LiftEntry;
 
 /* A local that the original reads before writing: `place` is the register it
- * lives in, or minus its distance below the entry stack pointer. Where an
- * unrelated earlier thread left the word, native frames cannot reproduce it.
- * Those entries are fixed to what the original held in the reference
- * campaign. */
+ * lives in, or minus its distance below the entry stack pointer. Fixed entries
+ * hold what the original had in the reference campaign. Only the fast mode
+ * uses them. */
 typedef struct {
     Word start;
     unsigned overlay;
@@ -49,8 +49,8 @@ extern const LiftEntry lift_table[];
 extern const unsigned lift_count_total;
 
 LiftResult lift_call(Stage *s, Word entry, const Word *slots, unsigned count, LiftFloat fp);
-bool lift_live(const Stage *s, unsigned k);
-bool lift_direct(const Stage *s, unsigned k);
+bool lift_live(Stage *s, unsigned k);
+bool lift_direct(Stage *s, unsigned k);
 Word lift_arg(Stage *s, unsigned slot);
 int32_t lift_f2i(Stage *s, double x);
 uint32_t lift_f2u(Stage *s, double x);
@@ -61,6 +61,7 @@ void lift_wild_jump(Stage *s);
 void lift_pause(Stage *s, Word at);
 Word lift_leftover(Stage *s, const char *what);
 Word lift_incoming(Stage *s, unsigned k);
+Word lift_used(Stage *s, unsigned k, Word value);
 void lift_incoming_slot(Stage *s, unsigned k, Word sp);
 
 static inline void lift_count(Stage *s, unsigned k)

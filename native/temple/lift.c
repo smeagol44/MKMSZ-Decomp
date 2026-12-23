@@ -1,6 +1,7 @@
 /* Binding, interpreter calls and the comparison mode for lifted recovered C.
  *
  * AURORA_LIFT=off keeps every lifted function on the interpreter.
+ * AURORA_LIFT=fast also lifts what runs inside guest threads (see allowed).
  * AURORA_LIFT_EXCLUDE=name,name keeps the named functions interpreted.
  * AURORA_LIFT_VERIFY=1 runs each outermost lifted call twice: natively, then
  * (after undoing every write) with all lifted code disabled. A call that
@@ -13,10 +14,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static unsigned find(const Stage *s, Word pc)
+enum { RESIDUE = 176 }; /* deeper bytes are never read before they are set */
+
+static unsigned first(Word pc)
 {
     unsigned lo = 0, hi = lift_count_total;
-    if (!s->lift.live) return lift_count_total;
     while (lo < hi) {
         unsigned mid = (lo + hi) / 2;
         if (lift_table[mid].start < pc)
@@ -24,8 +26,22 @@ static unsigned find(const Stage *s, Word pc)
         else
             hi = mid;
     }
-    for (; lo < lift_count_total && lift_table[lo].start == pc; ++lo)
-        if (lift_live(s, lo)) return lo;
+    return lo;
+}
+
+/* The function at pc in the loaded banks, whether or not it may run now. */
+static unsigned find_entry(const Stage *s, Word pc)
+{
+    for (unsigned k = first(pc); k < lift_count_total && lift_table[k].start == pc; ++k)
+        if (!lift_table[k].overlay || lift_table[k].overlay == s->overlay) return k;
+    return lift_count_total;
+}
+
+static unsigned find(Stage *s, Word pc)
+{
+    if (!s->lift.live) return lift_count_total;
+    for (unsigned k = first(pc); k < lift_count_total && lift_table[k].start == pc; ++k)
+        if (lift_live(s, k)) return k;
     return lift_count_total;
 }
 
@@ -58,10 +74,14 @@ void lift_bind(Stage *s)
         l->live = calloc(n, 1);
         l->calls = calloc(n, sizeof(*l->calls));
         l->verified = calloc(n, sizeof(*l->verified));
-        if (!l->live || !l->calls || !l->verified) fail(s, "lift allocation", 0);
+        l->reach = calloc(n, RESIDUE / 8);
+        l->keeps = calloc(n, 1);
+        l->used = calloc(lift_leftover_total + 1, sizeof(*l->used));
+        if (!l->live || !l->calls || !l->verified || !l->reach || !l->keeps || !l->used) fail(s, "lift allocation", 0);
     }
     l->verify = verify && *verify && strcmp(verify, "0");
     l->strict = verify && !strcmp(verify, "strict");
+    l->fast = mode && !strcmp(mode, "fast");
     if (mode && !strcmp(mode, "off")) return;
     for (unsigned k = 0; k < lift_count_total; k++) {
         const LiftEntry *e = &lift_table[k];
@@ -86,6 +106,9 @@ void lift_bind(Stage *s)
 void lift_release(Stage *s)
 {
     free(s->lift.live);
+    free(s->lift.reach);
+    free(s->lift.keeps);
+    free(s->lift.used);
     free(s->lift.calls);
     free(s->lift.verified);
     free(s->lift.expected);
@@ -93,17 +116,147 @@ void lift_release(Stage *s)
     memset(&s->lift, 0, sizeof(s->lift));
 }
 
-bool lift_live(const Stage *s, unsigned k)
+/* Some process bodies read a register or stack word that nothing in them has
+ * set. The game reuses thread records without clearing them, so the word is
+ * what the previous thread in the record left. To keep those words exact,
+ * a function stays on the original instructions inside guest threads if
+ *   - it can be on the thread's stack while the thread waits, and it uses a
+ *     saved register, or
+ *   - it can write one of the stack words, which lie just below the end of
+ *     the thread's stack, other than by saving registers at its start. Its
+ *     caller then runs on the original instructions too, so those registers
+ *     are exact and native execution makes the same saves (save_registers).
+ * The original instructions themselves tell which ones do. */
+
+/* Bytes below the end of a thread's stack that such a body reads. */
+static bool residue(Word deep, Word shallow)
 {
-    return s->lift.live[k] && !s->lift.interpret && (!lift_table[k].overlay || s->overlay == lift_table[k].overlay);
+    for (unsigned k = 0; k < lift_leftover_total; k++) {
+        const LiftLeftover *e = &lift_leftovers[k];
+        if (!e->fixed || e->place > 0) continue;
+        /* Some threads start eight bytes further down. */
+        Word from = (Word)-e->place + 8, to = (Word)-e->place - e->size;
+        if (deep > to && shallow < from) return true;
+    }
+    return false;
+}
+
+/* Whether the instruction at `at` saves $s0-$s7, $fp or $ra in the frame, before
+ * the first branch of the function that starts at `start`. */
+static bool save(const Stage *s, Word start, Word at)
+{
+    Word op = big32(s->ram + (at - 0x80000000u)), what = op >> 16 & 31;
+    if (op >> 26 != 43 || (op >> 21 & 31) != 29 || !((what >= 16 && what < 24) || what >= 30)) return false;
+    for (Word a = start; a < at; a += 4) {
+        Word o = big32(s->ram + (a - 0x80000000u)), kind = o >> 26, to = kind ? o >> 16 & 31 : o >> 11 & 31;
+        if ((kind && kind < 8) || (kind >= 20 && kind < 24) || (kind == 17 && (o >> 21 & 31) == 8) ||
+            (!kind && ((o & 63) == 8 || (o & 63) == 9)))
+            return a + 4 == at && kind < 20; /* the delay slot still belongs to it */
+        if (to == what && kind < 40) return false; /* it no longer holds the caller's value */
+    }
+    return true;
+}
+
+/* Whether the original function at pc, entered `depth` bytes below the end of
+ * a thread's stack, can write one of them. Answers yes when unsure. With
+ * `saving`, saves at its start only set the flag. */
+static bool reaches(Stage *s, Word pc, Word depth, unsigned nested, bool *saving)
+{
+    if (depth >= RESIDUE) return false;
+    unsigned k = find_entry(s, pc);
+    Word where = pc - 0x80000000u;
+    if (where == CONTEXT_SAVE || where == CONTEXT_RESUME || where == CONTEXT_SWITCH || where == CONTEXT_RESTART)
+        return false; /* they write the thread's record, not its stack */
+    if (k == lift_count_total || nested > 8) return true;
+    if (lift_table[k].assembly) return false;
+    Word frame = 0;
+    for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
+        Word op = big32(s->ram + (at - 0x80000000u)), kind = op >> 26, base = op >> 21 & 31, to = op >> 16 & 31;
+        Word offset = (Word)(int16_t)op;
+        if (kind == 9 && base == 29 && to == 29) {
+            if ((int16_t)op < 0) {
+                if (frame) return true;
+                frame = 0u - offset;
+            }
+        } else if (kind == 9 && base == 29) {
+            /* The address of a local. Anything above it may be written. */
+            if (residue(depth + frame - offset, depth)) return true;
+        } else if (kind >= 40 && kind != 49 && kind != 53 && base == 29) {
+            Word deep = depth + frame - offset, size = kind == 40 ? 1 : kind == 41 ? 2 : kind == 61 ? 8 : 4;
+            if (!residue(deep, deep - size)) continue;
+            if (!saving || !frame || !save(s, lift_table[k].start, at)) return true;
+            *saving = true;
+        } else if (kind == 3) {
+            if (reaches(s, (at & 0xf0000000u) | (op & 0x3ffffff) << 2, depth + frame, nested + 1, NULL)) return true;
+        } else if (kind == 2) {
+            Word to_pc = (at & 0xf0000000u) | (op & 0x3ffffff) << 2;
+            if (to_pc < lift_table[k].start || to_pc >= lift_table[k].end) return true;
+        } else if (!kind && ((op & 63) == 9 || (op >> 11 & 31) == 29 ||
+                             ((op & 63) != 8 && (base == 29 || to == 29) && (op & 63) != 24)))
+            return true; /* a call through a pointer, or arithmetic with the stack pointer */
+    }
+    return false;
+}
+
+/* Whether the original changes $s0-$s7 or $fp, also if it restores them. */
+static bool saves(const Stage *s, unsigned k)
+{
+    for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
+        Word op = big32(s->ram + (at - 0x80000000u)), kind = op >> 26, to = kind ? op >> 16 & 31 : op >> 11 & 31;
+        bool writes = !kind || (kind >= 8 && kind < 16) || (kind >= 32 && kind < 40) ||
+                      (kind == 17 && !(op >> 21 & 31));
+        if (writes && ((to >= 16 && to < 24) || to == 30)) return true;
+    }
+    return false;
+}
+
+/* What the original does with registers at the start of k, for the words above. */
+static void save_registers(Stage *s, unsigned k)
+{
+    Word sp = s->cpu.r[29], depth = s->process_end - sp, frame = 0;
+    if (!s->process || s->lift.fast || depth >= RESIDUE || s->lift.reach[k * (RESIDUE / 8) + depth / 8] != 3) return;
+    for (Word at = lift_table[k].start; at < lift_table[k].end; at += 4) {
+        Word op = big32(s->ram + (at - 0x80000000u));
+        if (op >> 16 == 0x27bd) {
+            if (frame) break;
+            frame = 0u - (Word)(int16_t)op;
+        } else if (save(s, lift_table[k].start, at))
+            lift_u32(s, sp - frame + (Word)(int16_t)op, s->cpu.r[op >> 16 & 31]);
+    }
+}
+
+/* Whether k may run natively now. */
+static bool allowed(Stage *s, unsigned k)
+{
+    if (!s->process || s->lift.fast) return true;
+    if (lift_table[k].waits) {
+        uint8_t *known = &s->lift.keeps[k];
+        if (!*known) *known = saves(s, k) ? 2 : 1;
+        if (*known == 2) return false;
+    }
+    Word depth = s->process_end - s->cpu.r[29];
+    if (depth >= RESIDUE) return true;
+    /* Depths are multiples of eight. Remember each answer. */
+    uint8_t *known = &s->lift.reach[k * (RESIDUE / 8) + depth / 8];
+    if (depth & 7) return false;
+    if (!*known) {
+        bool saving = false;
+        *known = reaches(s, lift_table[k].start, depth, 0, &saving) ? 2 : saving ? 3 : 1;
+    }
+    return *known != 2;
+}
+
+bool lift_live(Stage *s, unsigned k)
+{
+    return s->lift.live[k] && !s->lift.interpret &&
+           (!lift_table[k].overlay || s->overlay == lift_table[k].overlay) && allowed(s, k);
 }
 
 /* Whether recovered C may call k without going through its PC: no service
  * wants to see the call and no comparison should start there. */
-bool lift_direct(const Stage *s, unsigned k)
+bool lift_direct(Stage *s, unsigned k)
 {
-    return s->lift.live[k] == 1 && !s->lift.interpret && (!s->lift.verify || s->lift.shadow) &&
-           (!lift_table[k].overlay || s->overlay == lift_table[k].overlay);
+    return s->lift.live[k] == 1 && (!s->lift.verify || s->lift.shadow) && lift_live(s, k);
 }
 
 Word lift_arg(Stage *s, unsigned slot)
@@ -164,7 +317,7 @@ Word lift_leftover(Stage *s, const char *what)
 Word lift_incoming(Stage *s, unsigned k)
 {
     const LiftLeftover *e = &lift_leftovers[k];
-    Word v = e->fixed ? e->value : s->cpu.r[e->place];
+    Word v = e->fixed && s->lift.fast ? e->value : s->cpu.r[e->place];
     if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, &v, 1);
     return v;
 }
@@ -172,14 +325,22 @@ Word lift_incoming(Stage *s, unsigned k)
 void lift_incoming_slot(Stage *s, unsigned k, Word sp)
 {
     const LiftLeftover *e = &lift_leftovers[k];
-    if (!s->lift.incoming && !e->fixed) return;
+    bool fixed = e->fixed && s->lift.fast;
+    if (!s->lift.incoming && !fixed) return;
     Word v[8], at = sp + (Word)e->place, n = e->size / 4;
     if (n > 8) fail(s, "leftover size", k);
     for (Word i = 0; i < n; i++)
-        v[i] = e->fixed ? e->value : word_at(s, at + 4 * i);
+        v[i] = fixed ? e->value : word_at(s, at + 4 * i);
     if (s->lift.incoming) s->lift.incoming(s->lift.incoming_context, k, v, n);
     for (Word i = 0; i < n; i++)
         put32(s, at + 4 * i, v[i]);
+}
+
+/* A path reached that uses the word although nothing has assigned it. */
+Word lift_used(Stage *s, unsigned k, Word value)
+{
+    ++s->lift.used[k];
+    return value;
 }
 
 /* An index past a label table jumps to whatever follows it. */
@@ -335,6 +496,7 @@ static void compare(Stage *s, unsigned k, Word pc)
         restore(s, &before);
         l->shadow = l->journal_on = l->mute = false;
         ++l->switched;
+        save_registers(s, k);
         lift_table[k].entry(s);
         return;
     }
@@ -345,6 +507,7 @@ static void compare(Stage *s, unsigned k, Word pc)
     l->journal_on = l->shadow = l->mute = true;
     l->sound_hash = 2166136261u;
     l->sound_events = 0;
+    save_registers(s, k);
     lift_table[k].entry(s);
     l->mute = false;
     Scalars native = scalars(s);
@@ -449,7 +612,7 @@ void lift_abandon(Stage *s)
     longjmp(s->lift.retreat, 1);
 }
 
-bool lift_bound(const Stage *s, Word pc)
+bool lift_bound(Stage *s, Word pc)
 {
     return find(s, pc) != lift_count_total;
 }
@@ -458,11 +621,15 @@ bool lift_service(Stage *s, Word pc)
 {
     LiftState *l = &s->lift;
     unsigned k = find(s, pc);
-    if (k == lift_count_total) return false;
+    if (k == lift_count_total) {
+        if (l->observe && s->hooks[(pc - 0x80000000u) / 4] == LIFT_HOOK) l->observe(l->incoming_context, s, pc);
+        return false;
+    }
     if (l->verify && !l->shadow) {
         compare(s, k, pc);
         return true;
     }
+    save_registers(s, k);
     lift_table[k].entry(s);
     return true;
 }

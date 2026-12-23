@@ -26,6 +26,14 @@ typedef struct {
     uint16_t *expected;
     size_t journal_len, journal_cap;
     bool journal_on, verify, strict, shadow, mute, interpret, original;
+    /* Opt-in: recovered C also inside guest threads, with recorded values
+     * where the originals read what an unrelated thread left behind. */
+    bool fast;
+    /* What the original instructions do, found on first use (1 no, 2 yes):
+     * per function and depth, write a leftover word of the thread (3: only by
+     * saving registers); per function, change a saved register. */
+    uint8_t *reach, *keeps;
+    unsigned long long *used; /* per leftover: reads that nothing had assigned */
     jmp_buf retreat;
     Word min_sp, sound_sp;
     Word saved[4]; /* thread records that the compared call saved */
@@ -39,6 +47,8 @@ typedef struct {
     void (*observe)(void *context, Stage *s, Word pc);
     void *incoming_context;
 } LiftState;
+/* A process record keeps its saved registers this far below its stack's end. */
+enum { PROCESS_STACK = 0x620 };
 typedef struct Contexts Contexts;
 struct Stage {
     Registers cpu;
@@ -61,6 +71,9 @@ struct Stage {
     /* Set before a jump to trap that ends the step without an error. */
     Word leave;
     Contexts *contexts;
+    /* A guest thread runs, and its stack ends here. */
+    bool process;
+    Word process_end;
     bool threads, loop; /* loop: the recovered frame loop owns a host stack */
     char error[144];
     LiftState lift;
@@ -80,7 +93,7 @@ bool sound_service(Stage *s, Word pc, Word *value);
 bool service(Stage *s, Word pc);
 void lift_bind(Stage *s);
 bool lift_service(Stage *s, Word pc);
-bool lift_bound(const Stage *s, Word pc);
+bool lift_bound(Stage *s, Word pc);
 void lift_abandon(Stage *s);
 void lift_saved(Stage *s, Word record);
 void lift_release(Stage *s);

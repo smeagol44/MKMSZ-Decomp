@@ -1,9 +1,23 @@
 /* Private paired machines. The first runs the original instructions only, the
- * second everything recovered C and host stacks can take. After every step
- * their whole memory must agree, except stacks and saved thread contexts,
- * whose contents belong to a compiler and not to the game. Unlike a compared
- * call this covers code that waits, creates or ends threads. Requires the
- * owner's image; prints addresses and counts. */
+ * second recovered C on host stacks. Each keeps its own state: nothing passes
+ * from the first to the second. After every step they must agree on
+ *   - all of memory outside the stacks (see stack()), except for a pair of
+ *     words that both point into the same thread's stack (see same_stack()),
+ *   - the stage's own state,
+ *   - in the faithful mode, what a reused thread can find: the callee-saved
+ *     registers in every thread's record and the stack words of
+ *     leftovers.tsv in every thread's stack.
+ * Every read of a register or stack word that nobody set is observed in both
+ * machines and paired. One that has no partner fails, and so does one whose
+ * value differs and is used.
+ *
+ *   --fast      let the second machine use the values recorded in
+ *               leftovers.tsv (AURORA_LIFT=fast)
+ *   --oracle    pass the first machine's words to such reads instead. This
+ *               finds causes and proves nothing about play. =TEXT limits it.
+ *
+ * Unlike a compared call this covers code that waits, creates or ends
+ * threads. Requires the owner's image; prints addresses and counts. */
 #ifndef _WIN32
 #define _XOPEN_SOURCE 700
 #endif
@@ -42,6 +56,8 @@ static void set(const char *text)
 #endif
 }
 
+/* Not compared: the host's stacks from 7a0000, the scheduler's saved context,
+ * and in each of the 65 thread records the saved context and stack. */
 static bool stack(unsigned at)
 {
     if (at >= HOST_STACKS || at - SCHEDULER_CONTEXT < 48) return true;
@@ -82,10 +98,35 @@ static unsigned compare(const Stage *a, Stage *b, bool print, bool copy)
     return count;
 }
 
-/* Some originals read registers or stack words that nothing had set for them.
- * Those words are inputs, like the contents of uninitialized memory. This
- * passes the first machine's words to the second and counts where the second
- * would have used others. With --own-leftovers it keeps its own. */
+/* What a thread leaves in its record for the next one there. */
+static unsigned remains(Stage *a, Stage *b, bool print)
+{
+    unsigned count = 0;
+    for (unsigned n = 0; n < THREAD_COUNT; n++) {
+        Word record = 0x80000000u + THREAD_RECORDS + n * THREAD_SIZE + THREAD_STACK, end = record + PROCESS_STACK;
+        /* ra, sp, fp, gp, s0-s7. The first two tell where a thread waits. */
+        for (unsigned at = 8; at < 48; at += 4) {
+            Word x = word_at(a, record + at), y = word_at(b, record + at);
+            if (at == 12 || x == y) continue;
+            if (print && count < REPORT) printf("  thread %u saved word %u original %08x native %08x\n", n, at / 4, x, y);
+            ++count;
+        }
+        for (unsigned k = 0; k < lift_leftover_total; k++) {
+            const LiftLeftover *e = &lift_leftovers[k];
+            if (!e->fixed || e->place > 0) continue;
+            for (unsigned i = 0; i < e->size; i += 4) {
+                Word at = end + (Word)e->place + i, x = word_at(a, at), y = word_at(b, at);
+                if (x == y) continue;
+                if (print && count < REPORT) printf("  thread %u %s original %08x native %08x\n", n, e->name, x, y);
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+/* Reads of registers or stack words that nothing had set. Those words are
+ * inputs, like the contents of uninitialized memory. */
 enum { READS = 4096, KINDS = 64 };
 typedef struct {
     unsigned index;
@@ -94,52 +135,87 @@ typedef struct {
 static struct {
     Read queue[READS];
     unsigned head, tail;
-    unsigned long long reads[KINDS], differ[KINDS];
-    bool list, own[KINDS];
+    unsigned long long reads[KINDS], differ[KINDS], kept[KINDS], unpaired, wrong;
+    bool list, oracle[KINDS];
     unsigned step;
 } left;
+
+static void words_of(Stage *s, const LiftLeftover *e, Word *words)
+{
+    if (e->place > 0)
+        words[0] = s->cpu.r[e->place];
+    else
+        for (unsigned i = 0; i < e->size / 4; i++)
+            words[i] = word_at(s, s->cpu.r[29] + (Word)e->place + 4 * i);
+}
+
+static bool starts(const LiftLeftover *e, const Stage *s, Word pc)
+{
+    return e->start == pc && (!e->overlay || e->overlay == s->overlay);
+}
 
 static void observe(void *context, Stage *s, Word pc)
 {
     (void)context;
     for (unsigned k = 0; k < lift_leftover_total; k++) {
-        const LiftLeftover *e = &lift_leftovers[k];
-        if (e->start != pc || (e->overlay && e->overlay != s->overlay)) continue;
+        if (!starts(&lift_leftovers[k], s, pc)) continue;
+        if (left.tail - left.head == READS) {
+            ++left.unpaired;
+            return;
+        }
         Read *r = &left.queue[left.tail++ % READS];
         r->index = k;
-        if (e->place > 0)
-            r->words[0] = s->cpu.r[e->place];
-        else
-            for (unsigned i = 0; i < e->size / 4; i++)
-                r->words[i] = word_at(s, s->cpu.r[29] + (Word)e->place + 4 * i);
+        words_of(s, &lift_leftovers[k], r->words);
     }
 }
 
-static void incoming(void *context, unsigned k, Word *words, unsigned n)
+/* Pairs a read of the second machine. True if the words are the same. */
+static bool pair(unsigned k, Word *words, unsigned n)
 {
-    (void)context;
     ++left.reads[k];
     /* Within one function the order can differ. Take the first of its kind. */
     unsigned i = left.head;
     while (i < left.tail && left.queue[i % READS].index != k)
         ++i;
     if (i == left.tail) {
-        printf("  %s has no original read\n", lift_leftovers[k].name);
-        return;
+        if (!left.unpaired++) printf("step %u: %s has no original read\n", left.step, lift_leftovers[k].name);
+        return false;
     }
     Read *r = &left.queue[i % READS];
-    if (memcmp(r->words, words, 4 * n)) {
+    bool same = !memcmp(r->words, words, 4 * n);
+    if (!same) {
         if (++left.differ[k] <= REPORT && left.list) {
             printf("  step %u %s", left.step, lift_leftovers[k].name);
             for (unsigned w = 0; w < n; w++)
                 printf(" %x/%x", r->words[w], words[w]);
             puts("");
         }
-        if (!left.own[k]) memcpy(words, r->words, 4 * n);
+        if (left.oracle[k]) memcpy(words, r->words, 4 * n);
     }
     r->index = ~0u;
     while (left.head < left.tail && left.queue[left.head % READS].index == ~0u)
         ++left.head;
+    return same;
+}
+
+static void incoming(void *context, unsigned k, Word *words, unsigned n)
+{
+    (void)context;
+    pair(k, words, n);
+}
+
+/* The second machine runs the original instructions of a reader. */
+static void interpreted(void *context, Stage *s, Word pc)
+{
+    (void)context;
+    for (unsigned k = 0; k < lift_leftover_total; k++) {
+        Word words[8];
+        if (!starts(&lift_leftovers[k], s, pc)) continue;
+        ++left.kept[k];
+        words_of(s, &lift_leftovers[k], words);
+        if (pair(k, words, lift_leftovers[k].size / 4)) continue;
+        if (!left.wrong++) printf("step %u: %s differs\n", left.step, lift_leftovers[k].name);
+    }
 }
 
 /* Generated play for stages and situations outside the tape: mostly moving
@@ -168,15 +244,17 @@ int main(int argc, char **argv)
     unsigned seed = 0, held = 0, steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
     StageMode mode = CAMPAIGN_REFERENCE;
     /* Copy the original's words after each report to find later causes. */
-    bool resync = false;
+    bool resync = false, fast = false;
     for (int i = 2; i < argc; i++) {
         if (!strcmp(argv[i], "--temple"))
             mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
         else if (!strcmp(argv[i], "--resync"))
             resync = true, limit = 40;
-        else if (!strncmp(argv[i], "--own-leftovers", 15)) /* all, or =part of a name */
+        else if (!strcmp(argv[i], "--fast"))
+            fast = true;
+        else if (!strncmp(argv[i], "--oracle", 8)) /* all, or =part of a name */
             for (unsigned k = 0; k < lift_leftover_total && k < KINDS; k++)
-                left.own[k] |= !argv[i][15] || strstr(lift_leftovers[k].name, argv[i] + 16) != NULL;
+                left.oracle[k] |= !argv[i][8] || strstr(lift_leftovers[k].name, argv[i] + 9) != NULL;
         else if (!strcmp(argv[i], "--list-leftovers")) /* original/native */
             left.list = true;
         else if (!strcmp(argv[i], "--shared"))
@@ -190,7 +268,7 @@ int main(int argc, char **argv)
     set("AURORA_LIFT=off");
     set("AURORA_THREADS=off");
     Stage *a = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
-    set("AURORA_LIFT=on");
+    set(fast ? "AURORA_LIFT=fast" : "AURORA_LIFT=on");
     set("AURORA_THREADS=on");
     Stage *b = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
     if (!a || !b || *stage_error(a) || *stage_error(b)) {
@@ -200,10 +278,12 @@ int main(int argc, char **argv)
     if (lift_leftover_total > KINDS) return 2;
     a->lift.observe = observe;
     b->lift.incoming = incoming;
+    b->lift.observe = interpreted;
     /* A host service at the entry replaces the call and its reads. */
     for (unsigned k = 0; k < lift_leftover_total; k++) {
-        uint8_t *hook = &a->hooks[(lift_leftovers[k].start - 0x80000000u) / 4];
-        if (!*hook) *hook = OBSERVE_HOOK;
+        unsigned at = (lift_leftovers[k].start - 0x80000000u) / 4;
+        if (!a->hooks[at]) a->hooks[at] = OBSERVE_HOOK;
+        if (!b->hooks[at]) b->hooks[at] = OBSERVE_HOOK;
     }
     stage_listen(a, discard, NULL);
     stage_listen(b, discard, NULL);
@@ -214,7 +294,10 @@ int main(int argc, char **argv)
         uint16_t pad = drawn ? generated(&seed, &held, &play) : campaign_pad(i);
         left.step = i + 1;
         bool x = stage_step(a, pad), y = stage_step(b, pad);
-        left.head = left.tail = 0;
+        for (; left.head < left.tail; left.head++) {
+            unsigned k = left.queue[left.head % READS].index;
+            if (k != ~0u && !left.unpaired++) printf("step %u: %s has no second read\n", i + 1, lift_leftovers[k].name);
+        }
         if (!x || !y) {
             printf("step %u: %s | %s\n", i + 1, stage_error(a), stage_error(b));
             return 1;
@@ -225,9 +308,11 @@ int main(int argc, char **argv)
                      memcmp(a->file_address, b->file_address, sizeof(a->file_address)) ||
                      memcmp(a->sound_seed, b->sound_seed, sizeof(a->sound_seed));
         unsigned words = compare(a, b, false, false);
-        if (state || words) {
-            printf("step %u: %u words%s\n", i + 1, words, state ? ", stage state" : "");
+        unsigned found = fast ? 0 : remains(a, b, false);
+        if (state || words || found) {
+            printf("step %u: %u words, %u of a thread's remains%s\n", i + 1, words, found, state ? ", stage state" : "");
             compare(a, b, true, resync);
+            if (found) remains(a, b, true);
             ++failures;
         }
     }
@@ -236,14 +321,22 @@ int main(int argc, char **argv)
     printf("steps %u differing %u native calls %llu, %u stacks, %llu switches, %llu starts, %llu restarts\n", i,
            failures, stage_lift(b).calls, c.stacks, c.switches, c.started, c.restarted);
     StageLift lifted = stage_lift(b);
-    if (lifted.leftovers) printf("%llu unassigned reads\n", lifted.leftovers);
-    for (unsigned k = 0; lifted.leftovers && k < 8 && *lifted.leftover[k]; k++)
-        printf("  %s\n", lifted.leftover[k]);
-    for (unsigned k = 0; k < lift_leftover_total; k++)
-        if (left.reads[k])
-            printf("  leftover %s: %llu reads, %llu differ\n", lift_leftovers[k].name, left.reads[k], left.differ[k]);
+    unsigned long long unassigned = lifted.leftovers;
+    for (unsigned k = 0; unassigned && k < 8 && *lifted.leftover[k]; k++)
+        printf("  unassigned %s\n", lifted.leftover[k]);
+    for (unsigned k = 0; k < lift_leftover_total; k++) {
+        unsigned long long used = b->lift.used[k];
+        if (!left.reads[k]) continue;
+        bool wrong = left.differ[k] && used && !left.oracle[k];
+        left.wrong += wrong;
+        printf("  %s: %llu reads, %llu in the interpreter, %llu differ", lift_leftovers[k].name, left.reads[k],
+               left.kept[k], left.differ[k]);
+        if (lift_leftovers[k].place > 0) printf(", %llu used", used);
+        puts(wrong ? ", WRONG" : "");
+    }
+    printf("unpaired reads %llu, unassigned reads %llu, wrong reads %llu\n", left.unpaired, unassigned, left.wrong);
     stage_close(a);
     stage_close(b);
     free(rom);
-    return failures != 0;
+    return failures || left.unpaired || unassigned || left.wrong;
 }
