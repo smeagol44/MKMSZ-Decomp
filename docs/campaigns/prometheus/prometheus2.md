@@ -100,9 +100,10 @@ an earlier thread. Aurora V left all of them interpreted.
 
 The lifter now finds such reads with a flow analysis and takes each rule from
 a [table](../../../native/lift/leftovers.tsv). Most inherit the real register
-or stack word. Some functions also publish a variable to the register or
-stack word where later code finds it. One example is the rope scan, which
-starts from the register that held the caller's loop index.
+or stack word. Where that word is a variable of the caller or of an earlier
+call, the function that owns the variable also writes it to the original's
+register or stack word. The rope scan, for example, starts from the register
+that held its caller's loop index.
 
 Ten rows are different. A new process finds what the previous process in the
 same record left. The game never clears records, so those words belong to
@@ -123,9 +124,9 @@ list of functions.
 | Kind | Reads in the campaign | Exact by default because |
 |---|---|---|
 | Ten recorded words, and 17 other registers in process bodies | all interpreted | their own code and what the previous process ran keep every saved register |
-| Rope scan, contact normal | 118,607 and 10,102 | published by the function that writes them |
-| Four registers and one stack word in drawing, loading and decoding | differ often | never used: the reads that count at the point of use are 0. The stack word is the floor height, which its reader ignores when the path helper leaves it |
-| Two caller-saved registers | 7 | used only for argument values that no call site passes |
+| Rope scan, contact normal, scene leaf, layer sprites, image decoder | @PUB@, 0 differ | the function that owns the variable writes it there |
+| Floor height in `actor_update_and_draw_list` | 37,376, some differ | its reader uses it only for a positive result, and `path_evaluate_motion` writes it for every positive result |
+| Two caller-saved registers | 7, some differ | used only for argument values that no call site passes |
 
 ## Smaller limits
 
@@ -176,7 +177,12 @@ partner in the other machine.
 
 An earlier version of this work passed the original's leftover words to the
 native machine by default and called the result a full match. That hid the
-Fire difference. Such runs now need `--oracle` and only help to find causes.
+Fire difference. It also hid one in the default mode. At a Wind checkpoint
+the camera is over a part of the scene without a mesh, and
+`scene_draw_camera_leaf` then uses whatever `$s2` holds. Earlier notes on this
+branch had called that value unused. The original has the last
+sprite's offset there, or an address that the frame loop keeps. Both are
+written now. Such runs need `--oracle` and only help to find causes.
 
 ### Both modes
 

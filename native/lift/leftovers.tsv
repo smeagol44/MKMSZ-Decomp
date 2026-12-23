@@ -7,6 +7,11 @@ overlay_water	water_update_level_and_platforms	frame_gap	dead		reserves a slot, 
 overlay_fire	fire_scan_player_walls	sound	sp-48	0	message fields that the constructor leaves
 global	actor_update_and_draw_list	floor	sp-56		path helper can leave it unchanged
 global	game_frame_loop	path_y	sp-100		path helper can leave it unchanged
+global	game_frame_loop	-	>$18	0x80111E68	the camera address it keeps there; the scene leaf finds it before the first sprite
+global	game_frame_loop	-	>$19	0x80111E48	the same for the layer sprites
+global	actor_update_and_draw_list	a	>$17		the image decoder finds the current actor there
+global	actor_update_and_draw_list	dx	>$18		the scene leaf finds the last sprite's offset there
+global	actor_update_and_draw_list	dy	>$19		the same for the layer sprites
 global	normal_from_three_points	u	>sp-40		contact_hull_contains_xy finds its first direction here
 global	contact_hull_contains_xy	direction	sp-32:4		a zero edge keeps the previous direction
 global	actor_check_rope_contact	unit	dead		the result is discarded

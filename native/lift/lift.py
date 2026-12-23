@@ -518,6 +518,7 @@ class Lowerer:
         self.places = {v: place for v, place in notes.items() if not place.startswith(("$", ">$"))}
         self.inherit = {v: int(place[1:]) for v, place in notes.items() if place.startswith("$")}
         self.publish = {v: int(place[2:]) for v, place in notes.items() if place.startswith(">$")}
+        self.constants = program.constants.get((scope, name), {}) # register -> what the original keeps there
         self.kept = {e for v in marker_indices(node.body) for e in program.leftovers[unit][v]}
         self.arrays = False
         self.pauses = dict(reversed(program.pauses.get((scope, name), [])))
@@ -1307,6 +1308,7 @@ class Lowerer:
                 if p.name in self.publish:
                     self.mirrored[pname] = self.publish[p.name]
                     prologue.append(f"    s->cpu.r[{self.publish[p.name]}] = (Word){pname};")
+        prologue += [f"    s->cpu.r[{r}] = {v:#x}u;" for r, v in self.constants.items()]
         noted = set(self.places) | set(self.inherit) | self.registers(self.node.body)
         reads = Flow(self.node, self.taken).reads
         self.uncertain = [v for v in reads if v not in noted]
@@ -1652,9 +1654,12 @@ class Program:
         self.units = {p.stem: p for p in (root / "src").rglob("*.c")}
         self.units.update({f"assembly_{p.stem}": p for p in (root / "native/lift/assembly").glob("*.c")})
         self.leftovers = {}
-        self.notes, self.values = {}, {}
+        self.notes, self.values, self.constants = {}, {}, {}
         table = root / "native/lift/leftovers.tsv"
         for r in csv.DictReader(table.open(encoding="utf-8"), delimiter="\t") if table.exists() else ():
+            if r["variable"] == "-":
+                self.constants.setdefault((r["scope"], r["function"]), {})[int(r["place"][2:])] = int(r["value"], 0)
+                continue
             if r["place"] != "asm":
                 self.notes.setdefault((r["scope"], r["function"]), {})[r["variable"]] = r["place"]
             if r["value"]:
@@ -1920,7 +1925,7 @@ class Program:
         text.append(f"static {ret} {tag}(Stage *s{params})\n{{")
         if count is not None:
             text.append(f"    lift_count(s, {count});")
-        kept = sorted(set(low.mirrored.values()))
+        kept = sorted({*low.mirrored.values(), *low.constants})
         text += [f"    const Word kept_{r} = s->cpu.r[{r}];" for r in kept]
         back = "".join(f"\n    s->cpu.r[{r}] = kept_{r};" for r in kept)
         need(not kept or frame, "register mirror without a frame")
