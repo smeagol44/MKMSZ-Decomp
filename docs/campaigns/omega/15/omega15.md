@@ -116,7 +116,7 @@ any more. The gaps with the most value:
 | 8004BD28, full-mana special | 3,064 | No draft |
 | 80073588 | 1,892 | A shift by a value that can exceed the word |
 | Prison 802F0754 | 1,484 | Unchecked actor. The record rule should apply |
-| 8006BE3C | 648 | [Near miss](../../../../experiments/omega15/global_8006BE3C.c), four bytes long. Needs captures of s1, s4 and s6 |
+| 8006BE3C | 648 | Four bytes long. Needs captures of s1, s4 and s6. Exact since [Omega XVII](../17/omega17-game.md) |
 | 80080ADC, 80082B7C, 80083694, 80084C44 | 2,764 | Audio parameters, see the [handoff](../../../omega-handoff.md) |
 | Water 802EFD78, Wind 802EFB68 | 3,340 and 820 | Clone and division reviews |
 

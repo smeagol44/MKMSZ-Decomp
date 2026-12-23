@@ -48,7 +48,11 @@ def for_row(row):
     start, end = int(row["start"], 16), int(row["end"], 16)
     literals = tuple(d for d in doubles() if d.scope == row["scope"] and start <= d.site < end)
     labels = label_vectors.for_row(row)
-    require(not literals or len(literals) == 1 and not tables, "expected one isolated double")
+    literals = tuple(sorted(literals, key=lambda d: d.site))
+    require(not literals or not tables, "doubles cannot share a unit with switch vectors")
+    # gas appends one pool entry per li.d, in instruction order.
+    require(all(a.base + a.size == b.base for a, b in zip(literals, literals[1:])),
+            "discontiguous doubles")
     # A function with a .data label vector may not also need .rodata. One
     # data section per isolated unit keeps the placement checks exact.
     label_vectors.check(not labels or not tables and not literals,
@@ -60,6 +64,10 @@ def is_label(specs):
     return bool(specs) and all(isinstance(s, label_vectors.LabelVector) for s in specs)
 
 
+def is_double(specs):
+    return bool(specs) and all(isinstance(s, Double) for s in specs)
+
+
 def section(specs):
     if is_label(specs):
         return label_vectors.section(specs)
@@ -69,36 +77,41 @@ def section(specs):
 def verify(stem, addr, code, specs):
     if is_label(specs):
         return label_vectors.verify(stem, addr, code, specs)
-    if not isinstance(specs[0], Double):
+    if not is_double(specs):
         return switch_data.verify(stem, addr, code, specs)
-    d, = specs
-    d.location()
+    size = sum(d.size for d in specs)
     obj = ELFFile(BytesIO(stem.with_suffix(".o").read_bytes()))
     image = ELFFile(BytesIO(stem.with_suffix(".elf").read_bytes()))
     for elf in (obj, image):
         # gas 2.6 expands li.d into a non-allocated SHF_WRITE section with
-        # 16-byte alignment. Only the referenced eight bytes enter the ROM.
+        # 16-byte alignment. Only the referenced bytes enter the ROM.
         ro = elf.get_section_by_name(".rodata")
         require(ro is not None and ro["sh_type"] == "SHT_PROGBITS"
-                and ro["sh_flags"] == SH_FLAGS.SHF_WRITE and ro.data_size == 16
-                and not any(ro.data()[8:]), "unexpected double section or padding")
-        require(digest(ro.data()[:8]) == d.sha256, "wrong double literal")
-    require(ro["sh_addr"] == d.base, "misplaced double")
+                and ro["sh_flags"] == SH_FLAGS.SHF_WRITE and ro.data_size == (size + 15 & -16)
+                and not any(ro.data()[size:]), "unexpected double section or padding")
+    require(ro["sh_addr"] == specs[0].base, "misplaced double")
     require(all(s.name in (".text", ".reginfo") or not s.data_size
                 or not s["sh_flags"] & SH_FLAGS.SHF_ALLOC for s in obj.iter_sections())
             and not any(s["sh_type"] in ("SHT_REL", "SHT_RELA")
                         and s["sh_info"] == obj.get_section_index(".rodata") for s in obj.iter_sections())
             and not any(s["st_shndx"] == "SHN_COMMON" for s in obj.get_section_by_name(".symtab").iter_symbols()),
             "unexpected data in double unit")
-    offset = d.site - addr
-    require(4 <= offset <= len(code) - 4, "double reference outside function")
     refs = [(off, kind, sym["st_value"]) for off, kind, sym in _relocations(obj, ".text")
             if sym["st_shndx"] == obj.get_section_index(".rodata")]
-    require(refs == [(offset - 4, MIPS["R_MIPS_HI16"], 0), (offset, MIPS["R_MIPS_LO16"], 0)],
-            "expected one double relocation pair")
+    require(refs == [ref for d in specs for ref in
+                     ((d.site - addr - 4, MIPS["R_MIPS_HI16"], 0), (d.site - addr, MIPS["R_MIPS_LO16"], 0))],
+            "expected one double relocation pair" + (" per literal" if len(specs) > 1 else ""))
     raw = obj.get_section_by_name(".text").data()
-    require(pair(*unpack_from(">II", raw, offset - 4)) == 0, "unexpected double addend")
-    hi, lo = unpack_from(">II", code, offset - 4)
-    require(hi >> 21 == 15 << 5 and lo >> 26 == 0x35 and (hi >> 16 & 31) == (lo >> 21 & 31)
-            and pair(hi, lo) == d.base, "invalid lui/ldc1 reference")
-    return [(d, ro.data()[:8])]
+    values = []
+    for d in specs:
+        d.location()
+        offset, slot = d.site - addr, d.base - specs[0].base
+        value = ro.data()[slot:slot + d.size]
+        require(digest(value) == d.sha256, "wrong double literal")
+        require(4 <= offset <= len(code) - 4, "double reference outside function")
+        require(pair(*unpack_from(">II", raw, offset - 4)) == slot, "unexpected double addend")
+        hi, lo = unpack_from(">II", code, offset - 4)
+        require(hi >> 21 == 15 << 5 and lo >> 26 == 0x35 and (hi >> 16 & 31) == (lo >> 21 & 31)
+                and pair(hi, lo) == d.base, "invalid lui/ldc1 reference")
+        values.append((d, value))
+    return values

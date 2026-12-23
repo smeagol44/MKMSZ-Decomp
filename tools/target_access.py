@@ -10,8 +10,8 @@ from layout import read_rom, require, rows
 from traces import catalog as trace_catalog
 
 CATALOG = Path("config/target_access.tsv")
-ACCESS = re.compile(r"\bTARGET_(AT|DELAY_SLOT_AT|RECORD)\s*\(")
-FORMS = {"AT": "volatile", "DELAY_SLOT_AT": "delay", "RECORD": "record"}
+ACCESS = re.compile(r"\bTARGET_(AT|DELAY_SLOT_AT|RECORD|SHIFT_COUNT)\s*\(")
+FORMS = {"AT": "volatile", "DELAY_SLOT_AT": "delay", "RECORD": "record", "SHIFT_COUNT": "shift"}
 
 
 def inventory(manifest, catalog, source=Path("src")):
@@ -30,9 +30,11 @@ def inventory(manifest, catalog, source=Path("src")):
     for r in catalog:
         unit = r["unit"]
         require(unit in by_unit and unit not in expected, ("unknown or duplicate unit", unit))
-        require(all(x["scope"] == r["scope"] and x["status"] == "match" and
-                    x["compiler"] == "gcc" for x in by_unit[unit]), ("scope or profile", unit))
         expected[unit] = tuple(int(r[column]) for column in FORMS.values())
+        # Only the shift count is reviewed for both compilers.
+        compilers = ("gcc",) if any(expected[unit][:3]) else ("gcc", "ido")
+        require(all(x["scope"] == r["scope"] and x["status"] == "match" and
+                    x["compiler"] in compilers for x in by_unit[unit]), ("scope or profile", unit))
         probe = r["probe"]
         require(re.fullmatch(r"\w+", probe) and
                 (probe[6:] in traces if probe.startswith("trace_") else

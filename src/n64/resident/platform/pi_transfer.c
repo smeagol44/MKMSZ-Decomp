@@ -8,18 +8,18 @@ typedef struct {
 } PiRequest;
 extern PiRequest D_800B7548;
 extern PiTransfer D_802E6E60[];
-extern int func_8008E920(void);
-extern int func_8008EB50(int);
+extern int osGetIntMask(void);
+extern int osSetIntMask(int);
 extern Queue field_802C1B68;
 extern void *D_802909C4;
 extern int func_8008F1A0(Queue *, void *, int);
 typedef struct IoMesg IoMesg;
 extern IoMesg D_802C1930;
 extern int D_802E7D98;
-extern void func_8008EBF0(void *, unsigned int);
-extern void func_8008EC70(void);
-extern void func_8008E980(void *, unsigned int);
-extern void func_8008EA30(void *, unsigned int);
+extern void osWritebackDCache(void *, unsigned int);
+extern void osWritebackDCacheAll(void);
+extern void osInvalDCache(void *, int);
+extern void osInvalICache(void *, int);
 extern int func_8008E0E0(IoMesg *, int, int, unsigned int, void *, unsigned int, Queue *);
 
 /* Shared scratch. Even a zero length submits one transfer. Only the last
@@ -62,8 +62,8 @@ PiTransfer *pi_submit_transfer(PiTransfer *transfer)
         list = &D_800B7564;
     }
     transfer->flags &= ~PI_COMPLETE;
-    mask = func_8008E920();
-    func_8008EB50(1);
+    mask = osGetIntMask();
+    osSetIntMask(1);
     /* Idle requests bypass both queues. */
     if (D_8009A590) {
         if (transfer->flags & PI_QUEUE_FRONT) {
@@ -71,10 +71,10 @@ PiTransfer *pi_submit_transfer(PiTransfer *transfer)
         } else {
             deque_push_back(list, (Link *)transfer);
         }
-        func_8008EB50(mask);
+        osSetIntMask(mask);
         return transfer;
     }
-    func_8008EB50(mask);
+    osSetIntMask(mask);
     pi_start_transfer(transfer);
     return transfer;
 }
@@ -99,13 +99,13 @@ void pi_start_transfer(PiTransfer *transfer)
     D_8009A590 = transfer;
     if (transfer) {
         if (transfer->flags & PI_TO_DEVICE) {
-            if (transfer->flags & PI_CACHE_OP) func_8008EBF0(transfer->dram, transfer->bytes);
+            if (transfer->flags & PI_CACHE_OP) osWritebackDCache(transfer->dram, transfer->bytes);
         } else {
             if (transfer->flags & PI_CACHE_OP) {
-                func_8008EC70();
-                func_8008E980(transfer->dram, transfer->bytes);
+                osWritebackDCacheAll();
+                osInvalDCache(transfer->dram, transfer->bytes);
             }
-            if (transfer->flags & PI_EXTRA_READ_OP) func_8008EA30(transfer->dram, transfer->bytes);
+            if (transfer->flags & PI_EXTRA_READ_OP) osInvalICache(transfer->dram, transfer->bytes);
         }
         /* The inhibit word gates submission only, after cache operations. */
         if (!D_802E7D98)

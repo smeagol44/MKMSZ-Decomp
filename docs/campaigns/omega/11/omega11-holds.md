@@ -1,5 +1,8 @@
 # Omega XI · Wind and resident holds
 
+> Status: Wind 802EFB68 is exact C since [Omega XVI](../16/omega16.md) and global 8006BE3C since
+> [Omega XVII](../17/omega17-game.md#boss-dust-line).
+
 Run `python3 tools/run_trace.py late_allocation_holds "$ROM"` with the research
 dependencies. This [stock probe](../../../../tools/traces/actors/trace_late_allocation_holds.py)
 uses synthetic actors, links, arguments and memory. Neither test establishes

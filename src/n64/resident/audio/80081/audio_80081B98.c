@@ -12,7 +12,7 @@ void wess_play_handle_track_with_params(int handle, int index, TrackParams *para
             track = wess_find_reserved_track(handle, index);
             if (track) {
                 wess_resume_track(track, slot);
-                func_80082B7C(track, params);
+                wess_write_track_params(track, params);
             }
         }
         wess_leave_critical();

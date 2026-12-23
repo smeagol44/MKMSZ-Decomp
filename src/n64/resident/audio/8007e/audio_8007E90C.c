@@ -1,3 +1,4 @@
+#include "target_access.h"
 #include "audio_track_setup.h"
 
 void wess_initialize_track(SequenceTrack *track, TrackEntry *entry, TrackParams *params)
@@ -31,9 +32,8 @@ void wess_initialize_track(SequenceTrack *track, TrackEntry *entry, TrackParams 
     else track->patch = entry->header->patch;
     if (flags & TRACK_PARAM_BEND) track->pitchBend = params->pitchBend;
     else track->pitchBend = entry->header->pitchBend;
-    /* Setup requires a valid shift count when this flag is supplied. */
     if (flags & TRACK_PARAM_SELECTOR) {
-        if (track->mask & (1U << params->selector)) track->deferCleanup = 1;
+        if (track->mask & (1U << TARGET_SHIFT_COUNT(params->selector))) track->deferCleanup = 1;
         else track->deferCleanup = 0;
     } else {
         track->deferCleanup = 0;

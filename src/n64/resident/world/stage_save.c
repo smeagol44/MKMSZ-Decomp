@@ -1,6 +1,7 @@
 #include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
+#include "text_format.h"
 
 extern int stage_id, g_live_inventory[10], field_8011200C;
 extern unsigned int lives;
@@ -16,7 +17,6 @@ extern int glyph_draw_aligned_text(byte *, int, int, int, byte *, int, int);
 extern void draw_ui_texture(byte *, int, int, int, int);
 extern int save_find_free_slot(void), save_show_status(int, Controller *);
 extern u32 save_checksum(u32 *);
-extern int func_8008E880(char *, char *, ...);
 
 #define SAVE field_800B9BE0.fields
 /* Seven counters occupy the 0x1C bytes from +0x3C through +0x57. */
@@ -73,7 +73,7 @@ int save_write_slot(Controller *menu)
         RECORD.stageSequence = STAGE_COUNT(6)++;
         break;
     }
-    func_8008E880(label, field_800AECEC, name, RECORD.stageSequence % 100);
+    string_format(label, field_800AECEC, name, RECORD.stageSequence % 100);
     RECORD.stage = stage;
     RECORD.startLives = field_800A5FAA;
     RECORD.lives = lives;

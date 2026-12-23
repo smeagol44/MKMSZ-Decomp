@@ -68,7 +68,7 @@ def main():
                       + symbols_for(row, rows).replace("INCLUDE config/", f"INCLUDE {repo}/config/")
                       + f"SECTIONS {{ .text 0x{start:X} : SUBALIGN(4) {{ *(.text) }} }}\n")
     (out / "wrap.py").write_text(WRAP)
-    from native import UNIT_FLAGS
+    from native import BARE_SHIFTS, UNIT_FLAGS
     tool = repo / ".toolchain"
     (out / "compile.sh").write_text(COMPILE.format(
         repo=shlex.quote(str(repo)), python=sys.executable, cc1=tool / "cc1", gas=tool / "as",
@@ -76,7 +76,7 @@ def main():
         size=end - start, unit_flags=" ".join(UNIT_FLAGS.get(row["unit"], ()))))
     os.chmod(out / "compile.sh", 0o755)
     src = Path(a.src) if a.src else unit_source(row["unit"])
-    base = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", "-Isrc/n64/include", "-Isrc", str(src)],
+    base = subprocess.run(["cpp", "-P", "-undef", "-nostdinc", BARE_SHIFTS, "-Isrc/n64/include", "-Isrc", str(src)],
                           check=True, capture_output=True, text=True).stdout
     (out / "base.c").write_text(base)
     (out / "settings.toml").write_text(f'func_name = "{a.name}"\ncompiler_type = "gcc"\n')

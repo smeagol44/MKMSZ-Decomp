@@ -2,6 +2,7 @@
 #include "pad_accessory.h"
 #include "save_buffer.h"
 #include "action_calls.h"
+#include "text_format.h"
 
 /* Task 8B W4: pad-driven menu screens in the resident segment around
    80075000-80077400. Each screen loops on controller_wait, reads the pad word
@@ -29,7 +30,6 @@ extern void draw_ui_texture(byte *, int, int, int, int);
 extern void func_800762BC(void);
 extern void wess_queue_sfx_level(signed char), wess_queue_music_level(signed char), wess_set_pan_mode(signed char);
 extern void menu_draw_level_bar(int, int, int, int);
-extern void func_8008E880(char *, char *, int);
 extern void button_map_to_rows(short *);
 extern void button_map_store_row(short *, int);
 extern void menu_draw_highlight(int, int, int, int);
@@ -152,7 +152,7 @@ void password_show_denied(void)
    down to 1), on 0x2000/0x8000 edges. Each frame copies field_800A5FAA - 1
    to lives and field_800A5FAC to field_801AE45C. Entry 0 is drawn from a
    local copy of the five-pointer table field_800AEAFC, the others through
-   func_8008E880(buf, field_800AEB30, value) (a formatting call, by its use). */
+   string_format with the format at field_800AEB30. */
 void options_game_page(Controller *self)
 {
     char buf[8];
@@ -270,9 +270,9 @@ void options_game_page(Controller *self)
         glyph_draw_aligned_text(field_800AE9B8, 160, 210, 1, field_800B15B0, 0x3DF, 1);
         name = names.e[field_800A5FA8];
         glyph_draw_aligned_text(name, 160, 85, 1, field_800B2724, 10, 1);
-        func_8008E880(buf, field_800AEB30, field_800A5FAA);
+        string_format(buf, field_800AEB30, field_800A5FAA);
         glyph_draw_aligned_text((byte *)buf, 160, 125, 1, field_800B2724, 10, 1);
-        func_8008E880(buf, field_800AEB30, field_800A5FAC);
+        string_format(buf, field_800AEB30, field_800A5FAC);
         glyph_draw_aligned_text((byte *)buf, 160, 165, 1, field_800B2724, 10, 1);
         self->arg0 = sel;
         self->records = (struct Pickup *)2;

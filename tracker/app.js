@@ -24,7 +24,7 @@ const meter = (n, max, color = "var(--ice)") =>
 const bar = (name, value, max, color) => `<div class="bar"><div class="row"><span>${name}</span>
   <b>${fmt(value)}</b></div>${meter(value, max, color)}</div>`;
 const colors = {match:"#32c599", nonmatch:"#f4b85b", sdk:"#81a2cf", context:"#b7cbea", gap:"#465972"};
-const labels = {match:"Matching C", nonmatch:"C fallback", sdk:"Catalogued SDK", context:"Context ASM", gap:"Unresolved / other"};
+const labels = {match:"Matching C", nonmatch:"C fallback", sdk:"Catalogued SDK", context:"Maintained assembly", gap:"Unresolved / other"};
 const scopes = data.scopes;
 const title = id => scopes.find(s => s.id === id).title;
 const coverage = data.coverage;

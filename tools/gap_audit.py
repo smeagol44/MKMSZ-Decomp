@@ -15,13 +15,14 @@ from native import records
 from restarts import report as restart_report
 
 # Review annotations, never promotion rules. Scope is part of every key.
-NOTES = {
-    ("global", "80073588"): "shift:omega10-resident",
-    ("global", "80080ADC"): "shift:omega2-parameters",
-    ("global", "80082B7C"): "shift:omega2-parameters",
-    ("global", "80083694"): "capacity:omega8-edit-space",
-    ("global", "80084C44"): "callback:omega8-api",
-    ("global", "8006BE3C"): "allocation:omega11-holds",
+# Omega XVII resolved the last six. New entries need a reason and a report.
+NOTES = {}
+# Zero words that the 16-byte alignment of object files does not explain.
+LONE_ZEROS = {
+    ("global", "80026CF8"): 4,      # after a finished return, before a function
+    ("global", "80031204"): 4,      # the same
+    ("global", "8007CA60"): 4,      # the same, before the context switch assembly
+    ("global", "8008EAEC"): 100,    # between two of the library's interrupt routines
 }
 CONTRACTS = {"8002830C": "clone", "800245A4": "actor", "800281A0": "selector",
              "80080D40": "sound"}
@@ -98,6 +99,26 @@ def partition(regions, ownership, manifest, sdk, context):
     return fixed, remaining
 
 
+def idle(ownership):
+    """Unowned zero words by cause. None of them is a function or coverage.
+
+    Object files start at 16-byte boundaries, so up to three zero words can
+    follow the last function of one. Anything else has to be listed.
+    """
+    causes, lone = Counter(), {}
+    for r in ownership:
+        if r["owners"] or r["class"] != "zero_candidate":
+            continue
+        start, end = int(r["start"], 16), int(r["end"], 16)
+        if end % 16 == 0 and end - start < 16:
+            causes["alignment"] += end - start
+        else:
+            lone[r["scope"], r["start"]] = end - start
+            causes["lone"] += end - start
+    require(lone == LONE_ZEROS, f"unexplained zero words {sorted(lone.items() ^ LONE_ZEROS.items())}")
+    return causes
+
+
 def evidence(flow, processes, restarts):
     """Index static references by destination and enclosing caller, retaining banks."""
     registrations = {(r["scope"], r["site"]): (r["owner"], r["entry"]) for r in processes}
@@ -156,7 +177,8 @@ def audit(rom, goal=80):
     require(snapshot == json.loads(Path("config/census.json").read_text()), "census drift")
     manifest = records()
     entries = index(rows(OUT / "entries.tsv"))
-    fixed, remaining = partition(layout()[0], rows(OUT / "ownership.tsv"), manifest,
+    ownership = rows(OUT / "ownership.tsv")
+    fixed, remaining = partition(layout()[0], ownership, manifest,
                                  catalog(), rows("config/context.tsv"))
     exact = {(r["scope"], r["start"]) for r in manifest if r["status"] == "match"}
     restart_report(rom)
@@ -217,6 +239,7 @@ def audit(rom, goal=80):
                                   for r in manifest if r["status"] == "match"), "manifest drift")
     target, delta = target_gap(total, fixed["exact"], goal)
     print("Disjoint mapped bytes", dict(sorted(fixed.items())))
+    print("Zero words without an owner", dict(sorted(idle(ownership).items())))
     print(f"Manifest {fixed['exact']}/{total}, {goal}% threshold {target}, gap {delta}")
     first = fixed["anchored"] + fixed["contract-review"]
     print("First two review groups", first, "conditional step", fixed["conditional"],

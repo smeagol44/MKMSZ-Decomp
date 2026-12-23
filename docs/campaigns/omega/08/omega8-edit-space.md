@@ -1,5 +1,7 @@
 # Edit settings and allocation limits
 
+> Status: 80083694 is exact C since [Omega XVII](../17/omega17-audio.md#the-edit-space). Both limits below are kept.
+
 Three resident IDO functions add 68 matching bytes. The larger setup
 at 80083694 remains in assembly. No production call site was found
 for these entries.

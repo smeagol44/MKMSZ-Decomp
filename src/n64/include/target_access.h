@@ -26,4 +26,18 @@
  * See docs/campaigns/omega/15/omega15.md. */
 #define TARGET_RECORD(type, base) ((type *)(unsigned)(base))
 
+/* The count of a variable shift whose operand is not proven below 32.
+ * The R4300 shift instructions use the low five bits of the register.
+ * Both pinned compilers issue the bare instruction for a bare shift and
+ * add an ANDI for a masked count, so the matching build passes the count
+ * through and relies on the instruction, which the linked words show.
+ * Every other compiler gets the same result from defined C. Only the
+ * pinned toolchain commands in tools/native.py define the switch.
+ * See docs/campaigns/omega/17/omega17-audio.md. */
+#ifdef TARGET_BARE_SHIFTS
+#define TARGET_SHIFT_COUNT(count) (count)
+#else
+#define TARGET_SHIFT_COUNT(count) ((count) & 31)
+#endif
+
 #endif

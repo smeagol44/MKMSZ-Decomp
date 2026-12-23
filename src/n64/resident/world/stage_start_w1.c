@@ -60,7 +60,7 @@ typedef struct {
 } ControllerTail;
 extern void stage_state_init(void), story_show_book_or_credits(int), title_menu_run(void), stage_loading_panel_process(void);
 extern void release_transient_image_slots(void), sfx_stop_all(void), func_80017F78(int, int, int);
-extern void func_8008EA30(void *, int), func_8008E980(void *, int);
+extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern u32 arena_next_payload_peek(void);
 extern void stage_enable_gameplay(void), demo_enable_gameplay(void), overlay_target_802ECE78(void);
@@ -254,8 +254,8 @@ void stage_start_bridge(void)
         bridge_802F2224 = 0;
         raw_file_load(0x9B, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F2230 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F2230 - field_802F2200;
         fill_bytes_signed_count(field_802F2200, 0, size);
         arena_cursor_reset();

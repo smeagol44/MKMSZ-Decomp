@@ -11,7 +11,7 @@ extern void draw_begin_frame(void), release_transient_image_slots(void), reset_i
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
-extern void func_8008EA30(void *, int), func_8008E980(void *, int);
+extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(int *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
@@ -102,8 +102,8 @@ void stage_start_fortress(void)
             arena_cursor_reset();
             raw_file_load(0x9E, (byte *)overlay_target_802ECE30);
             size = (u32)fortress_end_802F1780 - (u32)overlay_target_802ECE30;
-            func_8008EA30((byte *)overlay_target_802ECE30, size);
-            func_8008E980((byte *)overlay_target_802ECE30, size);
+            osInvalICache((byte *)overlay_target_802ECE30, size);
+            osInvalDCache((byte *)overlay_target_802ECE30, size);
             size = (u32)fortress_bss_end_802F1780 - (u32)fortress_bss_802F1770;
             fill_bytes_signed_count(fortress_bss_802F1770, 0, size);
             arena_cursor_reset();

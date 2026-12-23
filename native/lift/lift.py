@@ -683,6 +683,9 @@ class Lowerer:
         t = common(ta, tb)
         if op in ("/", "%"):
             if isinstance(t, Int):
+                # The target calls its own 64-bit routine. Its results differ from the
+                # host's for some divisors above 32 bits (Omega XVII).
+                need(tb.size < 8, "64-bit divisor, the original routine rounds differently")
                 m = re.fullmatch(r"\(\(u?int\d+_t\)(\d+)u?(?:LL)?\)", b.code)
                 if not (m and int(m.group(1)) not in (0,)):
                     helper = f"lift_{'s' if t.signed else 'u'}{'div' if op == '/' else 'mod'}{t.size * 8}"
@@ -1131,6 +1134,7 @@ class Program:
     def __init__(self, root, cpp=("gcc",)):
         self.root, self.cpp = root, list(cpp)
         self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
+        self.holds = self.read_holds(root / "config/lift_holds.tsv")
         self.symbols = {}
         for ld in [root / "config/symbols.ld", *sorted((root / "config").glob("overlay_*.ld"))]:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
@@ -1264,6 +1268,19 @@ class Program:
             return f"({ctype(ret)})lift_wide({call})"
         return f"({ctype(ret)}){call}.v0"
 
+    def read_holds(self, path):
+        """Exact functions that stay on the interpreter until a runtime question is
+        settled. A row must name its function, so a rename cannot drop a hold."""
+        if not path.exists():
+            return {}
+        known = {(r["scope"], r["start"]): r["name"] for r in self.rows}
+        held = {}
+        for r in csv.DictReader(path.open(encoding="utf-8"), delimiter="\t"):
+            if known.get((r["scope"], r["start"])) != r["name"] or not r["reason"]:
+                raise SystemExit(f"{path.name}: {r['start']} does not name a listed function")
+            held[r["scope"], r["name"]] = f"held: {r['reason']}"
+        return held
+
     def lift_all(self):
         candidates = [r for r in self.rows if r["scope"] in BANK and r["status"] == "match"]
         for r in candidates:
@@ -1271,7 +1288,8 @@ class Program:
             ident = (scope, name)
             try:
                 need(unit in self.units, "missing unit")
-                env = self.env(unit, r["compiler"])
+                env = self.env(unit, r["compiler"])     # held ones too: their calls still taint callers
+                need(ident not in self.holds, self.holds.get(ident, ""))
                 defs = env.defs.get(name, [])
                 need(len(defs) == 1, "definition not unique" if defs else "no definition")
                 low = Lowerer(unit, env, self, name, defs[0], scope)

@@ -18,7 +18,7 @@ extern void draw_begin_frame(void), release_transient_image_slots(void), reset_i
 extern void arena_hard_reset(void), arena_cursor_reset(void), arena_rewind(u32);
 extern u32 arena_bump_alloc(u32), arena_next_payload_peek(void);
 extern int raw_file_load(int, void *);
-extern void func_8008EA30(void *, int), func_8008E980(void *, int);
+extern void osInvalICache(void *, int), osInvalDCache(void *, int);
 extern void *fill_bytes_signed_count(void *, int, int);
 extern void load_image_package(byte *), func_80002DA8(byte *);
 extern void scene_link_tables(byte *, byte *, Bounds **, void *, void *);
@@ -85,8 +85,8 @@ void stage_start_temple(void)
         arena_cursor_reset();
         raw_file_load(0xA0, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F1AE0 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F1AE0 - field_802F1A80;
         fill_bytes_signed_count(field_802F1A80, 0, size);
         arena_cursor_reset();
@@ -229,8 +229,8 @@ void stage_start_earth(void)
         arena_cursor_reset();
         raw_file_load(0x9C, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F5E50 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F5E50 - field_802F5E20;
         fill_bytes_signed_count(field_802F5E20, 0, size);
         arena_cursor_reset();
@@ -393,8 +393,8 @@ void stage_start_wind(void)
         arena_cursor_reset();
         raw_file_load(0xA2, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F6A20 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F6A20 - field_802F6860;
         fill_bytes_signed_count(field_802F6860, 0, size);
         arena_cursor_reset();
@@ -537,8 +537,8 @@ void stage_start_water(void)
         arena_cursor_reset();
         raw_file_load(0xA1, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F2EB0 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F2EB0 - field_802F2DD0;
         fill_bytes_signed_count(field_802F2DD0, 0, size);
         arena_cursor_reset();
@@ -702,8 +702,8 @@ void stage_start_prison(void)
         arena_cursor_reset();
         raw_file_load(0x9F, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F2720 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F2720 - field_802F26D0;
         fill_bytes_signed_count(field_802F26D0, 0, size);
         arena_cursor_reset();
@@ -869,8 +869,8 @@ void stage_start_fire(void)
         arena_cursor_reset();
         raw_file_load(0x9D, (byte *)overlay_target_802ECE30);
         size = overlay_end_802F1930 - (byte *)overlay_target_802ECE30;
-        func_8008EA30((byte *)overlay_target_802ECE30, size);
-        func_8008E980((byte *)overlay_target_802ECE30, size);
+        osInvalICache((byte *)overlay_target_802ECE30, size);
+        osInvalDCache((byte *)overlay_target_802ECE30, size);
         size = field_802F1930 - field_802F18C0;
         fill_bytes_signed_count(field_802F18C0, 0, size);
         arena_cursor_reset();
