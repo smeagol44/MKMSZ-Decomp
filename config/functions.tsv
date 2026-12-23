@@ -2276,3 +2276,10 @@ start	end	unit	name	status	compiler	scope
 80060A3C	80060D14	segment_wp_80060d14	func_80060A3C	match	gcc	global
 80062010	80062294	segment_wp_80061fb0	func_80062010	match	gcc	global
 80025ED4	80026B70	floor_contact	actor_resolve_floor_contact	match	gcc	global
+802EFB68	802EFEC8	wind_draft	wind_pull_and_tear_actors	match	gcc	overlay_wind
+802F208C	802F22D8	wind_source_debris	wind_launch_source_debris	match	gcc	overlay_wind
+802F2CAC	802F2CB4	stubs	wind_802F2CAC	match	gcc	overlay_wind
+802EFD78	802F0A84	water_flood	water_run_flood	match	gcc	overlay_water
+802F0754	802F0D54	prison_attackers	prison_run_capture_attackers	match	gcc	overlay_prison
+802ECF7C	802ED39C	fortress_exit_gate	fortress_run_exit_gate	match	gcc	overlay_fortress
+802F0DD8	802F112C	fortress_mirror_attacker	fortress_run_mirror_attacker	match	gcc	overlay_fortress
