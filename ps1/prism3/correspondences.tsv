@@ -4,8 +4,8 @@ global	80000450	start_bootstrap_thread	92	Boot and PI transfers	unpaired	-	-	-	-
 global	800004AC	bootstrap_video_and_pi	228	Boot and PI transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80000590	start_pi_worker_and_init	124	Boot and PI transfers	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	8000060C	display_setup_tasks	712	Display scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	800008D4	func_800008D4	8	Unclassified	replaced	8009FD34	16	call	0.33	stopped	stopped	0.00	0.00	no	0	-
-global	800008DC	func_800008DC	8	Unclassified	replaced	8009FD44	16	call	0.33	stopped	stopped	0.00	0.00	no	0	-
+global	800008D4	func_800008D4	8	Resident loops	replaced	8009FD34	16	call	0.33	stopped	stopped	0.00	0.00	no	0	-
+global	800008DC	func_800008DC	8	Resident loops	replaced	8009FD44	16	call	0.33	stopped	stopped	0.00	0.00	no	0	-
 global	800008E4	display_acquire_list	200	Display scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800009AC	display_submit_list	156	Display scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80000A48	display_wait_for_swap_idle	40	Display scheduling	replaced	8009C6F8	108	call	0.16	stopped	stopped	0.00	0.00	no	0	-
@@ -53,18 +53,18 @@ global	80002430	deque_pop_back	88	Intrusive lists	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80002488	deque_init	172	Intrusive lists	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80002540	func_80002540	72	Frame scheduling	same	80020474	76	order	0.79	agree	agree	1.00	1.00	yes	1	-
 global	80002588	scene_link_tables	2080	Scene geometry	open	800204C0	1644	order	0.69	unknown	unknown	0.00	0.00	yes	0	-
-global	80002DA8	func_80002DA8	32	Unclassified	same	80020B2C	24	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80002DA8	func_80002DA8	32	File packages	same	80020B2C	24	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80002DC8	load_image_package	880	Texture and palette	changed	80020B44	772	call	0.78	control	unknown	0.00	0.00	yes	0	-
-global	80003138	func_80003138	32	Unclassified	same	80020E48	32	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80003138	func_80003138	32	Byte operations	same	80020E48	32	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80003158	angle_from_inverted_y	212	Transform math	partial	80020E68	196	shape	0.90	agree	agree	0.45	0.74	yes	0	-
 global	8000322C	embedded_image_decode_dispatch	368	Embedded images	changed	80020F2C	396	call	0.65	control	control	0.33	0.33	yes	0	-
 global	8000339C	decode_image_type2	140	Embedded images	replaced	80021140	444	call	0.16	stopped	stopped	0.00	0.00	no	0	-
 global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212FC	636	call	0.21	stopped	stopped	0.00	0.00	no	0	-
 global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80003700	fighter_wait_by_rope	684	Motion and combat	same	80015EC0	708	shape	0.99	agree	agree	0.76	0.76	yes	0	-
-global	800039AC	func_800039AC	144	Unclassified	same	80016184	296	call	0.50	agree	agree	0.72	0.72	yes	0	-
-global	80003A3C	func_80003A3C	144	Unclassified	same	800162AC	152	order	1.00	agree	agree	0.72	0.72	yes	0	-
-global	80003ACC	func_80003ACC	136	Unclassified	same	80016344	140	order	1.00	agree	agree	0.71	0.71	yes	0	-
+global	800039AC	func_800039AC	144	Enemy decisions	same	80016184	296	call	0.50	agree	agree	0.72	0.72	yes	0	-
+global	80003A3C	func_80003A3C	144	Enemy decisions	same	800162AC	152	order	1.00	agree	agree	0.72	0.72	yes	0	-
+global	80003ACC	func_80003ACC	136	Enemy decisions	same	80016344	140	order	1.00	agree	agree	0.71	0.71	yes	0	-
 global	80003B54	enemy_decide	788	Enemy decisions	partial	800163D0	836	shape	1.00	agree	agree	0.42	0.53	yes	0	-
 global	80003E68	enemy_select_band	808	Enemy decisions	same	80016714	860	shape	0.97	agree	agree	0.74	0.80	yes	0	-
 global	80004190	enemy_band_far	248	Enemy decisions	same	80016A70	272	shape	1.00	agree	unknown	0.74	0.94	yes	0	-
@@ -331,49 +331,49 @@ global	8000CF6C	func_8000CF6C	40	Enemy decisions	same	80020368	40	order	1.00	agr
 global	8000CF94	func_8000CF94	84	Enemy decisions	same	80020390	84	order	1.00	agree	agree	0.71	0.71	yes	0	-
 global	8000CFE8	func_8000CFE8	60	Enemy decisions	same	800203E4	60	order	1.00	agree	agree	0.87	0.87	yes	0	-
 global	8000D024	func_8000D024	84	Enemy decisions	same	80020420	84	order	1.00	agree	agree	0.71	0.71	yes	0	-
-global	8000D080	func_8000D080	56	Unclassified	same	8002A650	56	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	8000D080	func_8000D080	56	Stage setup	same	8002A650	56	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8000D0B8	func_8000D0B8	424	Unclassified	open	8002A688	376	order	0.73	unknown	unknown	0.00	0.00	no	0	-
 global	8000D260	func_8000D260	520	Unclassified	constants	8002A830	488	shape	0.92	numbers	numbers	0.00	0.00	yes	0	-
 global	8000D468	func_8000D468	584	Unclassified	open	8002AA18	552	call	0.79	unknown	numbers	0.00	0.00	no	0	-
 global	8000D6B0	func_8000D6B0	556	Unclassified	constants	8002AC74	512	shape	0.94	numbers	numbers	0.00	0.00	yes	0	-
 global	8000D8DC	func_8000D8DC	100	Unclassified	open	8002AE74	92	call	1.00	unknown	unknown	0.00	0.00	no	0	-
-global	8000D940	func_8000D940	1728	Unclassified	open	8002AED0	1560	shape	1.00	unknown	unknown	0.00	0.00	no	0	-
-global	8000E000	func_8000E000	108	Unclassified	replaced	8002B4E8	172	call	0.34	control	control	0.00	0.00	no	0	-
+global	8000D940	func_8000D940	1728	Stage setup	open	8002AED0	1560	shape	1.00	unknown	unknown	0.00	0.00	no	0	-
+global	8000E000	func_8000E000	108	Stage setup	replaced	8002B4E8	172	call	0.34	control	control	0.00	0.00	no	0	-
 global	8000E06C	func_8000E06C	116	Unclassified	replaced	8002B594	244	call	0.32	control	control	0.00	0.00	no	0	-
-global	8000E0E0	stage_start_temple	1824	Unclassified	changed	8002B688	1672	shape	0.84	control	control	0.00	0.00	no	0	-
-global	8000E800	stage_start_earth	2052	Unclassified	changed	8002BD10	1808	call	0.79	control	control	0.00	0.00	no	0	-
-global	8000F004	stage_start_wind	1996	Unclassified	changed	8002C420	1812	call	0.78	control	control	0.00	0.00	no	0	-
-global	8000F7D0	stage_start_water	1880	Unclassified	changed	8002CB34	1636	call	0.77	control	control	0.00	0.00	no	0	-
-global	8000FF28	stage_start_prison	2516	Unclassified	changed	8002D198	2300	shape	0.82	control	control	0.00	0.00	no	0	-
+global	8000E0E0	stage_start_temple	1824	Stage setup	changed	8002B688	1672	shape	0.84	control	control	0.00	0.00	no	0	-
+global	8000E800	stage_start_earth	2052	Stage setup	changed	8002BD10	1808	call	0.79	control	control	0.00	0.00	no	0	-
+global	8000F004	stage_start_wind	1996	Stage setup	changed	8002C420	1812	call	0.78	control	control	0.00	0.00	no	0	-
+global	8000F7D0	stage_start_water	1880	Stage setup	changed	8002CB34	1636	call	0.77	control	control	0.00	0.00	no	0	-
+global	8000FF28	stage_start_prison	2516	Stage setup	changed	8002D198	2300	shape	0.82	control	control	0.00	0.00	no	0	-
 global	800108FC	stage_start_fire	1908	Stage setup	changed	8002DA94	1692	call	0.79	control	control	0.00	0.00	no	0	-
 global	80011070	func_80011070	1808	Unclassified	changed	8002E130	1728	shape	0.84	control	control	0.00	0.00	no	0	-
-global	80011780	stage_start_bridge	2268	Unclassified	changed	8002E7F0	1996	call	0.79	control	control	0.00	0.00	no	0	-
-global	8001205C	stage_start_fortress	3496	Unclassified	changed	8002EFBC	3272	call	0.78	control	control	0.00	0.00	no	0	-
+global	80011780	stage_start_bridge	2268	Stage setup	changed	8002E7F0	1996	call	0.79	control	control	0.00	0.00	no	0	-
+global	8001205C	stage_start_fortress	3496	Stage setup	changed	8002EFBC	3272	call	0.78	control	control	0.00	0.00	no	0	-
 global	80012E04	game_frame_loop	5380	Frame scheduling	changed	8002FC84	5264	order	0.78	control	control	0.00	0.00	no	0	-
 global	80014308	reset_frontend_state	480	Stage setup	constants	80031148	424	shape	0.97	numbers	numbers	0.00	0.00	yes	0	-
 global	800144E8	return_to_title_menu	180	Stage setup	open	800312F0	164	shape	1.00	unknown	unknown	0.00	0.00	yes	0	-
 global	8001459C	func_8001459C	60	Unclassified	same	80031394	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	800145D8	input_setup_buttons	580	Unclassified	changed	800313CC	624	shape	0.92	control	control	0.00	0.00	no	0	-
+global	800145D8	input_setup_buttons	580	Controller input	changed	800313CC	624	shape	0.92	control	control	0.00	0.00	no	0	-
 global	8001481C	controller_remove_low_types	36	Process scheduling	same	8003163C	36	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014840	func_80014840	32	Unclassified	same	80031660	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014860	input_release_button_0	56	Unclassified	same	80031680	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014898	input_release_button_1	56	Unclassified	same	800316B8	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	800148D0	input_release_button_2	56	Unclassified	same	800316F0	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014908	input_release_button_3	56	Unclassified	same	80031728	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014940	input_release_button_4	56	Unclassified	same	80031760	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014978	input_release_button_5	56	Unclassified	same	80031798	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014860	input_release_button_0	56	Controller input	same	80031680	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014898	input_release_button_1	56	Controller input	same	800316B8	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800148D0	input_release_button_2	56	Controller input	same	800316F0	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014908	input_release_button_3	56	Controller input	same	80031728	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014940	input_release_button_4	56	Controller input	same	80031760	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014978	input_release_button_5	56	Controller input	same	80031798	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800149B0	func_800149B0	56	Unclassified	same	800317D0	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800149E8	func_800149E8	56	Unclassified	same	80031808	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014A20	func_80014A20	56	Unclassified	same	80031840	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014A58	func_80014A58	56	Unclassified	same	80031878	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014A90	func_80014A90	56	Unclassified	same	800318B0	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014AC8	func_80014AC8	56	Unclassified	same	800318E8	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014B00	input_press_button_0	88	Unclassified	same	80031920	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014B58	input_press_button_1	88	Unclassified	same	80031978	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014BB0	input_press_button_2	88	Unclassified	same	800319D0	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014C08	input_press_button_3	88	Unclassified	same	80031A28	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014C60	input_press_button_4	88	Unclassified	same	80031A80	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80014CB8	input_press_button_5	88	Unclassified	same	80031AD8	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014B00	input_press_button_0	88	Controller input	same	80031920	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014B58	input_press_button_1	88	Controller input	same	80031978	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014BB0	input_press_button_2	88	Controller input	same	800319D0	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014C08	input_press_button_3	88	Controller input	same	80031A28	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014C60	input_press_button_4	88	Controller input	same	80031A80	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80014CB8	input_press_button_5	88	Controller input	same	80031AD8	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014D10	func_80014D10	32	Process scheduling	same	80031B30	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014D30	func_80014D30	32	Process scheduling	same	80031B50	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014D50	func_80014D50	88	Unclassified	same	80031B70	88	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -384,10 +384,10 @@ global	80014EE0	func_80014EE0	112	Unclassified	same	80031CF8	104	order	0.82	agre
 global	80014F50	func_80014F50	112	Unclassified	same	80031D60	112	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80014FC0	inventory_press_handler	200	Process scheduling	open	80031DD0	200	shape	0.91	unknown	agree	0.70	1.00	yes	2	-
 global	80015088	pause_stage_event_dispatch	140	Process scheduling	same	80031E98	136	order	0.92	agree	agree	0.57	0.57	yes	0	-
-global	80015114	input_press_button_6	80	Unclassified	same	80031F20	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80015164	input_press_button_9	80	Unclassified	same	80031F70	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	800151B4	input_press_button_7	80	Unclassified	same	80031FC0	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80015204	input_press_button_8	80	Unclassified	same	80032010	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015114	input_press_button_6	80	Controller input	same	80031F20	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015164	input_press_button_9	80	Controller input	same	80031F70	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800151B4	input_press_button_7	80	Controller input	same	80031FC0	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015204	input_press_button_8	80	Controller input	same	80032010	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80015254	func_80015254	32	Process scheduling	same	80032060	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80015274	func_80015274	120	Unclassified	same	80032080	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800152EC	func_800152EC	80	Unclassified	same	800320EC	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -396,16 +396,16 @@ global	800153B8	func_800153B8	80	Unclassified	same	800321AC	80	order	1.00	agree	
 global	80015408	func_80015408	32	Process scheduling	same	800321FC	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80015428	pause_start_release	84	Process scheduling	same	8003221C	80	order	1.00	agree	agree	0.57	0.57	yes	0	-
 global	8001547C	func_8001547C	56	Unclassified	same	8003226C	56	order	1.00	agree	agree	0.86	0.86	yes	0	-
-global	800154B4	input_press_button_10	80	Unclassified	same	800322A4	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80015504	func_80015504	44	Unclassified	same	800322F4	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80015530	input_press_button_11	100	Unclassified	same	80032320	92	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80015594	func_80015594	44	Unclassified	same	8003237C	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	800155C0	func_800155C0	728	Unclassified	partial	800323A8	776	shape	0.99	agree	agree	0.49	0.49	yes	0	-
-global	80015898	func_80015898	60	Unclassified	same	800326B0	60	call	1.00	agree	agree	0.93	1.00	yes	0	-
-global	800158DC	func_800158DC	116	Unclassified	same	800326F4	108	call	0.77	agree	agree	1.00	1.00	yes	0	-
+global	800154B4	input_press_button_10	80	Controller input	same	800322A4	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015504	func_80015504	44	Controller input	same	800322F4	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015530	input_press_button_11	100	Controller input	same	80032320	92	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80015594	func_80015594	44	Controller input	same	8003237C	44	order	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800155C0	func_800155C0	728	Controller input	partial	800323A8	776	shape	0.99	agree	agree	0.49	0.49	yes	0	-
+global	80015898	func_80015898	60	Controller input	same	800326B0	60	call	1.00	agree	agree	0.93	1.00	yes	0	-
+global	800158DC	func_800158DC	116	Controller input	same	800326F4	108	call	0.77	agree	agree	1.00	1.00	yes	0	-
 global	80015950	func_80015950	1088	Frame scheduling	partial	80032760	856	call	0.80	agree	agree	0.62	0.62	no	0	-
-global	80015D90	pad_queue_button_edges	100	Unclassified	same	80032AB8	108	call	1.00	agree	agree	0.60	0.72	yes	0	-
-global	80015DF4	pad_remap_buttons	80	Unclassified	same	80032B24	84	call	0.95	agree	agree	1.00	1.00	yes	0	-
+global	80015D90	pad_queue_button_edges	100	Controller input	same	80032AB8	108	call	1.00	agree	agree	0.60	0.72	yes	0	-
+global	80015DF4	pad_remap_buttons	80	Controller input	same	80032B24	84	call	0.95	agree	agree	1.00	1.00	yes	0	-
 global	80015E44	random_seed	96	Engine math	same	80032B78	68	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80015EA4	random_step	132	Engine math	same	80032BBC	104	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80015F28	random_word	88	Engine math	same	80032C24	80	call	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -414,10 +414,10 @@ global	80015FD8	random_spread	48	Engine math	same	80032CC4	48	call	1.00	agree	ag
 global	80016008	random_permille	120	Engine math	same	80032CF4	108	call	1.00	agree	agree	0.97	1.00	yes	0	-
 global	80016080	dispatch_stage_loader	640	Stage loading	open	80032D60	628	shape	0.98	unknown	unknown	0.00	0.00	yes	0	-
 global	80016300	pause_menu_process	1128	Process scheduling	replaced	80032FD4	1340	call	0.60	control	control	0.00	0.00	no	0	-
-global	80016768	func_80016768	112	Unclassified	same	80033544	108	call	1.00	agree	agree	0.71	0.71	yes	0	-
+global	80016768	func_80016768	112	Stage setup	same	80033544	108	call	1.00	agree	agree	0.71	0.71	yes	0	-
 global	800167D8	camera_track_opponent	824	Camera	partial	800335B0	816	shape	0.91	agree	agree	0.72	0.90	no	0	-
 global	80016B10	func_80016B10	524	Unclassified	constants	800338E0	436	shape	0.96	numbers	numbers	0.00	0.00	yes	0	-
-global	80016D1C	stage_state_init	776	Unclassified	constants	80033A94	708	shape	0.93	numbers	numbers	0.00	0.00	yes	0	-
+global	80016D1C	stage_state_init	776	Stage setup	constants	80033A94	708	shape	0.93	numbers	numbers	0.00	0.00	yes	0	-
 global	80017024	stage_enable_gameplay	232	Stage setup	constants	80033D58	208	shape	0.90	numbers	numbers	0.00	0.00	yes	0	-
 global	8001710C	func_8001710C	112	Unclassified	same	80033E28	112	call	1.00	agree	agree	0.93	0.93	yes	0	-
 global	80017180	bind_texture	1104	Draw queue	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -428,9 +428,9 @@ global	80017DBC	view_winding_test	180	Scene geometry	unpaired	-	-	-	-	-	-	-	-	-	
 global	80017E70	draw_current_node	16	Draw queue	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80017E80	draw_insert_by_texture	212	Draw queue	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80017F54	draw_tile_address	20	Draw queue	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80017F68	func_80017F68	8	Unclassified	replaced	80021710	104	call	0.00	control	control	0.00	0.00	no	0	-
+global	80017F68	func_80017F68	8	Resident loops	replaced	80021710	104	call	0.00	control	control	0.00	0.00	no	0	-
 global	80017F70	func_80017F70	8	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80017F78	func_80017F78	8	Unclassified	same	80021708	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80017F78	func_80017F78	8	Resident loops	same	80021708	8	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	call	0.43	control	control	0.00	0.00	no	0	-
 global	80018CBC	actor_draw_vertical_strip	1112	Actor rendering	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80019114	scene_draw_model_in_range	276	Scene geometry	open	800239FC	392	order	0.62	unknown	unknown	0.00	0.43	no	0	-
@@ -467,7 +467,7 @@ global	8001C898	palette_free	56	Texture and palette	replaced	80029318	84	call	0.
 global	8001C8D0	release_transient_image_slots	188	Texture and palette	replaced	8002936C	356	call	0.30	stopped	stopped	0.00	0.00	no	0	-
 global	8001C98C	reset_image_slots	172	Texture and palette	partial	800294D0	196	call	0.64	agree	agree	0.44	0.44	no	0	-
 global	8001CA38	reset_image_arena	40	Texture and palette	replaced	80029594	460	call	0.03	stopped	stopped	0.00	0.00	no	0	-
-global	8001CA60	func_8001CA60	8	Unclassified	replaced	80029760	108	call	0.08	stopped	stopped	0.00	0.00	no	0	-
+global	8001CA60	func_8001CA60	8	Glyph rendering	replaced	80029760	108	call	0.08	stopped	stopped	0.00	0.00	no	0	-
 global	8001CA68	presentation_setup	32	Pickups	same	800297CC	20	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	8001CA88	glyph_draw_aligned_text	1844	Glyph rendering	replaced	800297E0	1252	call	0.39	agree	agree	0.47	0.76	yes	0	-
 global	8001D1BC	glyph_draw_fixed_text	564	Glyph rendering	replaced	80029CC4	660	call	0.30	unknown	numbers	0.00	0.00	yes	0	-
@@ -512,14 +512,14 @@ global	80024520	actor_pool_reset	132	Actor lifecycle	open	80033F00	132	call	0.95
 global	800245A4	actor_alloc	96	Actor lifecycle	same	80033F84	100	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80024604	actor_copy	76	Actor lifecycle	same	80033FE8	76	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80024650	actor_list_insert	132	Actor lifecycle	same	80034034	152	call	0.83	agree	agree	0.91	0.97	yes	0	-
-global	800246D4	func_800246D4	48	Unclassified	same	800340CC	48	call	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80024704	func_80024704	80	Unclassified	same	800340FC	80	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800246D4	func_800246D4	48	Actor lifecycle	same	800340CC	48	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80024704	func_80024704	80	Actor lifecycle	same	800340FC	80	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80024754	transform_rotate_words	292	Transform math	replaced	8003414C	992	call	0.00	stopped	stopped	0.00	0.00	no	0	-
 global	80024878	transform_split_words	648	Transform math	same	8003452C	608	order	0.73	agree	agree	0.99	0.99	yes	0	-
 global	80024B00	actor_list_remove	76	Actor lifecycle	same	8003478C	88	call	0.86	agree	agree	0.58	0.58	yes	0	-
 global	80024B4C	actor_remove_tagged	92	Actor lifecycle	same	800347E4	108	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80024BA8	actor_update_stage_contacts	972	Collision	same	80034850	1044	shape	0.93	agree	agree	0.64	0.70	yes	0	-
-global	80024F74	actor_apply_stage_lighting	700	Unclassified	same	80034C64	692	order	0.76	agree	agree	0.90	0.98	yes	0	-
+global	80024F74	actor_apply_stage_lighting	700	Actor rendering	same	80034C64	692	order	0.76	agree	agree	0.90	0.98	yes	0	-
 global	80025230	func_80025230	320	Player state	same	80034F18	348	shape	0.97	agree	agree	0.89	0.89	yes	0	-
 global	80025370	actor_pair_spans_block	296	Collision	partial	80035074	320	call	0.78	agree	agree	0.27	0.85	yes	0	-
 global	80025498	actor_resolve_block_contact	1124	Collision	changed	800351B4	1152	shape	0.84	control	control	0.00	0.00	no	0	-
@@ -566,8 +566,8 @@ global	800289FC	animation_spawn_variant_effect	40	Animation	same	8003A0FC	40	ord
 global	80028A24	animation_run_variant_effect	464	Animation	constants	8003A124	504	shape	0.90	numbers	numbers	0.00	0.00	yes	0	-
 global	80028BF4	animation_load_period	36	Animation	same	8003A31C	48	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80028C18	animation_play_sound_word	80	Animation	same	8003A34C	80	order	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80028C68	func_80028C68	84	Unclassified	same	8003A39C	80	call	0.89	agree	agree	0.95	0.95	yes	0	-
-global	80028CBC	func_80028CBC	84	Unclassified	same	8003A3EC	80	call	0.89	agree	agree	0.95	0.95	yes	0	-
+global	80028C68	func_80028C68	84	Audio	same	8003A39C	80	call	0.89	agree	agree	0.95	0.95	yes	0	-
+global	80028CBC	func_80028CBC	84	Audio	same	8003A3EC	80	call	0.89	agree	agree	0.95	0.95	yes	0	-
 global	80028D10	func_80028D10	68	Unclassified	same	8003A43C	64	order	0.88	agree	agree	1.00	1.00	yes	0	-
 global	80028D54	func_80028D54	84	Unclassified	same	8003A47C	80	order	0.65	agree	agree	1.00	1.00	yes	0	-
 global	80028DA8	func_80028DA8	68	Unclassified	same	8003A4CC	68	order	1.00	agree	agree	0.88	0.88	yes	0	-
@@ -1368,7 +1368,7 @@ global	80061700	model_run_fragment_grid	2116	Scene geometry	partial	8007F168	222
 global	80061F44	func_80061F44	40	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80061F6C	func_80061F6C	60	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80061FA8	func_80061FA8	8	Resident loops	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	80061FB0	func_80061FB0	96	Unclassified	same	80080310	100	call	1.00	agree	agree	0.79	0.79	yes	0	-
+global	80061FB0	func_80061FB0	96	Particle effects	same	80080310	100	call	1.00	agree	agree	0.79	0.79	yes	0	-
 global	80062010	func_80062010	644	Actor effects	same	80080374	676	shape	0.95	agree	agree	0.88	0.93	yes	0	-
 global	80062294	func_80062294	436	Unclassified	same	80080618	488	shape	0.96	agree	agree	1.00	1.00	yes	0	-
 global	80062448	func_80062448	372	Unclassified	same	80080800	428	shape	0.95	agree	agree	1.00	1.00	yes	0	-
@@ -1386,8 +1386,8 @@ global	8006352C	func_8006352C	272	Unclassified	partial	800819A8	260	shape	0.82	a
 global	8006363C	mark_nearest_enemy_by_x	268	Actor lifecycle	open	80081AAC	248	call	0.66	unstable	unstable	0.00	0.00	no	0	-
 global	80063748	actor_cull_outside_view	788	Actor lifecycle	same	80081BC0	760	call	0.68	agree	agree	0.51	0.51	yes	0	-
 global	80063A5C	func_80063A5C	280	Unclassified	partial	80081EB8	264	order	0.72	agree	agree	0.19	0.19	yes	0	-
-global	80063B74	controller_remove_with_actor	64	Unclassified	same	80081FC0	64	call	1.00	agree	agree	1.00	1.00	yes	0	-
-global	80063BB4	remove_active_opponents	136	Unclassified	changed	80082000	108	call	0.78	control	control	0.00	0.00	no	0	-
+global	80063B74	controller_remove_with_actor	64	Stage encounters	same	80081FC0	64	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	80063BB4	remove_active_opponents	136	Stage encounters	changed	80082000	108	call	0.78	control	control	0.00	0.00	no	0	-
 global	80063C3C	cull_offscreen_enemies	136	Actor lifecycle	partial	8008206C	124	call	0.90	agree	agree	0.88	0.88	no	0	-
 global	80063CC4	func_80063CC4	252	Unclassified	open	800820F8	204	order	0.72	unstable	unstable	0.00	0.00	no	0	-
 global	80063DC0	func_80063DC0	172	Unclassified	partial	800821DC	188	shape	0.82	agree	agree	0.49	1.00	yes	0	-
@@ -1396,7 +1396,7 @@ global	80063E90	scene_animate_layer_actor	308	Scene geometry	partial	800822C0	26
 global	80063FC4	func_80063FC4	76	Process scheduling	same	800823E8	72	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80064010	wind_flash_layer_pieces	1912	Scene geometry	changed	80082430	1688	call	0.72	control	control	0.00	0.00	no	0	-
 global	80064788	scene_update_layer_origins	420	Scene geometry	open	80082AFC	364	shape	0.80	stopped	stopped	0.00	0.00	no	0	-
-global	80064930	func_80064930	8	Unclassified	replaced	80082D78	2728	call	0.00	control	control	0.00	0.00	no	0	-
+global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	call	0.00	control	control	0.00	0.00	no	0	-
 global	80064950	func_80064950	32	Unclassified	same	800838A8	32	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80064970	audio_play_with_pan	48	Audio	same	800838C8	48	order	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800649A0	audio_play_with_pan_control	56	Audio	same	800838F8	56	order	1.00	agree	agree	1.00	1.00	yes	0	-
@@ -1408,18 +1408,18 @@ global	80064A58	func_80064A58	36	Unclassified	same	800839B0	36	order	1.00	agree	
 global	80064A7C	func_80064A7C	32	Unclassified	same	800839D4	32	order	1.00	agree	agree	1.00	1.00	yes	4	-
 global	80064AA4	func_80064AA4	8	Unclassified	replaced	80083B8C	96	call	0.05	control	control	0.00	0.00	no	0	-
 global	80064ABC	func_80064ABC	8	Unclassified	same	80083CD0	212	call	0.02	agree	control	1.00	1.00	yes	0	-
-global	80064AC4	func_80064AC4	8	Unclassified	same	80083DA4	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
+global	80064AC4	func_80064AC4	8	Resident loops	same	80083DA4	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
 global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	call	0.05	control	control	0.00	0.00	no	0	-
-global	80064AF4	func_80064AF4	8	Unclassified	same	80084180	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
-global	80064B00	func_80064B00	152	Unclassified	same	800845D4	160	order	1.00	agree	numbers	0.53	0.53	yes	0	-
-global	80064B98	func_80064B98	128	Unclassified	same	80084674	112	call	0.74	agree	agree	1.00	1.00	yes	0	-
+global	80064AF4	func_80064AF4	8	Resident loops	same	80084180	60	call	0.08	agree	agree	1.00	1.00	yes	1	-
+global	80064B00	func_80064B00	152	Audio	same	800845D4	160	order	1.00	agree	numbers	0.53	0.53	yes	0	-
+global	80064B98	func_80064B98	128	Audio	same	80084674	112	call	0.74	agree	agree	1.00	1.00	yes	0	-
 global	80064C18	sfx_play_panned	240	Audio	partial	800846E4	276	call	0.85	agree	numbers	1.00	1.00	no	0	-
-global	80064D08	func_80064D08	112	Unclassified	same	800847F8	108	order	0.85	agree	agree	1.00	1.00	yes	0	-
+global	80064D08	func_80064D08	112	Audio	same	800847F8	108	order	0.85	agree	agree	1.00	1.00	yes	0	-
 global	80064D78	sfx_stop_descriptor	88	Audio	partial	80084864	120	call	0.71	agree	agree	1.00	1.00	no	0	-
 global	80064DD0	sfx_play_at_level	192	Audio	partial	800848DC	236	call	0.78	agree	numbers	1.00	1.00	no	0	-
 global	80064E90	sfx_descriptor_status	56	Audio	same	800849C8	56	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	80064EC8	sfx_play_tagged	220	Audio	partial	80084A00	256	call	0.85	agree	numbers	1.00	1.00	no	0	-
-global	80064FA4	func_80064FA4	328	Unclassified	same	80084B00	336	shape	0.86	agree	agree	0.89	0.91	yes	0	-
+global	80064FA4	func_80064FA4	328	Audio	same	80084B00	336	shape	0.86	agree	agree	0.89	0.91	yes	0	-
 global	800650EC	sfx_pan_at_world_x	276	Audio	same	80084C50	272	call	0.91	agree	agree	0.87	0.90	yes	0	-
 global	80065200	sfx_pan_at_fixed_x	280	Audio	same	80084D60	276	call	0.91	agree	agree	0.87	0.90	yes	0	-
 global	80065318	sfx_attenuate_level	112	Audio	same	80084E74	112	order	0.73	agree	agree	0.61	0.79	yes	0	-
@@ -1514,15 +1514,15 @@ global	8006FFC8	bridge_swap_encounter_parts	528	Stage encounters	open	8008FCD0	4
 global	800701D8	func_800701D8	688	Unclassified	changed	8008FEB0	624	shape	0.83	control	control	0.00	0.00	no	0	-
 global	80070488	func_80070488	636	Unclassified	open	80090120	516	order	0.73	unknown	unknown	0.00	0.00	no	0	little-endian data
 global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	call	0.11	stopped	stopped	0.00	0.00	no	0	-
-global	8007077C	func_8007077C	8	Unclassified	replaced	800945E4	328	call	0.02	stopped	stopped	0.00	0.00	no	0	-
+global	8007077C	func_8007077C	8	Resident loops	replaced	800945E4	328	call	0.02	stopped	stopped	0.00	0.00	no	0	-
 global	80070784	func_80070784	8	Frame scheduling	same	8009B44C	792	call	0.01	agree	agree	1.00	1.00	yes	0	-
 global	8007078C	func_8007078C	24	Unclassified	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	800707B4	func_800707B4	16	Transform math	same	80033E98	104	call	0.06	agree	agree	1.00	1.00	yes	0	-
 global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	-	-	-	-	-	-	-	-	-
-global	800707CC	func_800707CC	8	Unclassified	same	800998C0	268	call	0.02	agree	control	1.00	1.00	yes	0	-
+global	800707CC	func_800707CC	8	Resident loops	same	800998C0	268	call	0.02	agree	control	1.00	1.00	yes	0	-
 global	800707DC	func_800707DC	8	Frame scheduling	replaced	8009BDEC	20	call	0.20	unknown	unknown	0.00	0.00	yes	0	-
-global	800707EC	func_800707EC	8	Unclassified	replaced	8009BDD8	20	call	0.20	unknown	unknown	0.00	0.00	yes	0	-
-global	800707FC	func_800707FC	8	Unclassified	replaced	8009BD24	40	call	0.12	unknown	unknown	0.00	0.00	yes	0	-
+global	800707EC	func_800707EC	8	Resident loops	replaced	8009BDD8	20	call	0.20	unknown	unknown	0.00	0.00	yes	0	-
+global	800707FC	func_800707FC	8	Resident loops	replaced	8009BD24	40	call	0.12	unknown	unknown	0.00	0.00	yes	0	-
 global	80070804	view_set_focal_length	36	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	-
 global	80070828	vector_normalize_q12_short	268	Transform math	replaced	80099F44	20	call	0.04	stopped	stopped	0.00	0.00	no	0	-
 global	80070934	vector_normalize_q12_word	244	Transform math	replaced	80099F58	44	call	0.07	stopped	stopped	0.00	0.00	no	0	-
@@ -1545,7 +1545,7 @@ global	800713E8	angle_cosine_q12	88	Transform math	unpaired	-	-	-	-	-	-	-	-	-	-	
 global	80071440	angle_cosine_q12_alt	88	Transform math	replaced	80099820	160	call	0.03	stopped	stopped	0.00	0.00	no	0	-
 global	80071498	sqrt_unsigned_via_float	100	Transform math	replaced	80099E28	132	call	0.04	stopped	stopped	0.00	0.00	no	0	-
 global	80071500	enemy_command_interpret	1216	Actor lifecycle	changed	8003955C	1216	shape	0.97	control	agree	0.36	0.38	yes	0	-
-global	800719C0	enemy_state_reset	48	Unclassified	same	80039A1C	32	call	1.00	agree	agree	1.00	1.00	yes	0	-
+global	800719C0	enemy_state_reset	48	Stage encounters	same	80039A1C	32	call	1.00	agree	agree	1.00	1.00	yes	0	-
 global	800719F0	enemy_spawn_in_free_slot	304	Stage encounters	same	80039A3C	276	shape	0.92	agree	agree	0.54	0.54	yes	0	-
 global	80071B20	func_80071B20	1068	Stage encounters	open	80039B50	1092	shape	0.93	unknown	numbers	0.00	0.18	yes	0	-
 global	80071F50	inventory_keep_item	8	Inventory	unpaired	-	-	-	-	-	-	-	-	-	-	-
@@ -1610,14 +1610,14 @@ global	80077850	func_80077850	264	Unclassified	constants	8004E928	280	shape	0.97
 global	80077958	func_80077958	208	Unclassified	open	8004EA40	216	shape	1.00	unknown	numbers	0.00	0.00	yes	0	-
 global	80077A28	func_80077A28	400	Unclassified	replaced	8004EB18	432	call	0.30	stopped	stopped	0.00	0.00	no	0	-
 global	80077BB8	func_80077BB8	400	Unclassified	replaced	8004ECC8	432	call	0.34	stopped	stopped	0.00	0.00	no	0	-
-global	80077D48	menu_cursor_process	1060	Unclassified	constants	8004EE78	984	shape	0.88	numbers	numbers	0.00	0.82	no	0	-
+global	80077D48	menu_cursor_process	1060	Glyph rendering	constants	8004EE78	984	shape	0.88	numbers	numbers	0.00	0.82	no	0	-
 global	8007816C	func_8007816C	1364	Unclassified	replaced	8004F278	1632	call	0.50	control	control	0.00	0.00	no	0	-
 global	800786C0	save_draw_list	856	Save menus	same	8004F8D8	852	shape	0.96	agree	control	0.72	0.72	yes	0	-
 global	80078A18	func_80078A18	552	Save menus	constants	8004FC2C	488	shape	0.82	numbers	numbers	0.00	0.00	yes	1	-
 global	80078C40	func_80078C40	2256	Unclassified	replaced	8004FE14	524	call	0.19	control	control	0.00	0.00	no	0	-
 global	80079510	func_80079510	920	Unclassified	replaced	800503D0	376	call	0.27	control	control	0.00	0.00	no	0	-
-global	800798A8	title_menu_run	344	Unclassified	changed	80050548	436	call	0.77	control	control	0.00	0.00	no	0	-
-global	80079A00	title_menu_choose_start	648	Unclassified	open	800506FC	660	shape	0.98	unknown	unknown	0.00	0.00	no	0	-
+global	800798A8	title_menu_run	344	Glyph rendering	changed	80050548	436	call	0.77	control	control	0.00	0.00	no	0	-
+global	80079A00	title_menu_choose_start	648	Glyph rendering	open	800506FC	660	shape	0.98	unknown	unknown	0.00	0.00	no	0	-
 global	80079C88	func_80079C88	636	Unclassified	changed	80050990	616	shape	0.94	control	control	0.00	0.00	yes	0	-
 global	80079F04	func_80079F04	56	Save menus	same	80050BF8	56	call	0.67	agree	agree	0.64	0.93	yes	0	-
 global	80079F3C	func_80079F3C	1268	Unclassified	partial	80050FE4	1260	shape	0.89	agree	agree	0.28	0.28	no	0	-
@@ -2339,8 +2339,8 @@ overlay_prison	802F1D58	prison_start_trigger_zoom	236	Stage camera	partial	80136
 overlay_prison	802F1E44	prison_scan_scene_triggers	652	Stage triggers	partial	801361CC	644	shape	0.90	agree	control	0.73	0.73	no	0	-
 overlay_prison	802F20D0	prison_check_fall_trigger	284	Stage falls	partial	80136474	312	shape	0.96	agree	agree	0.32	0.32	yes	0	-
 overlay_temple	802ECE30	temple_reset_pickups	44	Stage pickups	open	80130FF8	44	order	1.00	unknown	unknown	0.00	0.00	yes	0	-
-overlay_temple	802ECE5C	temple_begin_boss_defeat	144	Unclassified, stage overlay	same	80131024	156	shape	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_temple	802ECEEC	temple_end_boss_defeat	16	Unclassified, stage overlay	unpaired	-	-	-	-	-	-	-	-	-	-	-
+overlay_temple	802ECE5C	temple_begin_boss_defeat	144	Stage encounters	same	80131024	156	shape	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_temple	802ECEEC	temple_end_boss_defeat	16	Stage encounters	unpaired	-	-	-	-	-	-	-	-	-	-	-
 overlay_temple	802ECEFC	temple_run_final_gate	1632	Stage mechanisms	partial	801310D0	1660	shape	0.86	agree	agree	0.09	0.09	no	0	-
 overlay_temple	802ED55C	temple_monitor_gates	1248	Stage mechanisms	constants	8013174C	1116	call	0.78	numbers	numbers	0.00	0.00	no	0	-
 overlay_temple	802EDA3C	temple_play_intro	880	Stage mechanisms	constants	80131BC8	916	shape	0.91	numbers	numbers	0.00	0.00	no	0	-
@@ -2353,14 +2353,14 @@ overlay_temple	802EE1BC	temple_run_trigger_13_action	1172	Stage triggers	partial
 overlay_temple	802EE650	temple_setup_stage_processes	872	Stage setup	same	80132854	896	shape	0.95	agree	agree	0.86	0.97	yes	0	-
 overlay_temple	802EE9B8	temple_update_map_area_audio	668	Stage pickups	partial	80132BD4	720	shape	0.98	agree	agree	0.32	0.39	yes	0	-
 overlay_temple	802EEC54	temple_map	636	Stage pickups	partial	80132EA4	668	shape	0.93	agree	agree	0.12	0.98	no	0	-
-overlay_temple	802EEED0	func_802EEED0	88	Unclassified, stage overlay	same	80133140	92	order	1.00	agree	agree	1.00	1.00	yes	0	-
-overlay_temple	802EEF28	temple_open_shaft	348	Unclassified, stage overlay	partial	8013319C	324	shape	0.85	agree	agree	0.90	0.90	no	0	-
+overlay_temple	802EEED0	func_802EEED0	88	Stage mechanisms	same	80133140	92	order	1.00	agree	agree	1.00	1.00	yes	0	-
+overlay_temple	802EEF28	temple_open_shaft	348	Stage mechanisms	partial	8013319C	324	shape	0.85	agree	agree	0.90	0.90	no	0	-
 overlay_temple	802EF084	temple_scan_scene_triggers	1376	Stage triggers	partial	80133300	1388	shape	0.90	agree	control	0.40	0.40	no	0	-
 overlay_temple	802EF5E4	temple_player_overlaps_trigger	248	Stage triggers	same	801338A0	260	shape	0.96	agree	agree	0.77	1.00	yes	0	-
 overlay_temple	802EF6DC	temple_create_exit_actor	436	Stage effects	same	801339A4	476	shape	0.98	agree	agree	0.96	0.96	yes	0	-
 overlay_temple	802EF890	temple_watch_exit_triggers	300	Stage triggers	same	80133B80	316	shape	1.00	agree	agree	1.00	1.00	yes	0	-
 overlay_temple	802EF9BC	temple_move_map_trigger_regions	776	Stage triggers	partial	80133CBC	764	shape	0.83	agree	agree	0.14	0.24	no	0	-
-overlay_temple	802EFCC4	temple_run_crushing_column	3156	Unclassified, stage overlay	open	80133FE8	3100	shape	0.81	stopped	stopped	0.00	0.00	no	0	-
+overlay_temple	802EFCC4	temple_run_crushing_column	3156	Stage hazards	open	80133FE8	3100	shape	0.81	stopped	stopped	0.00	0.00	no	0	-
 overlay_temple	802F0918	temple_launch_five_effects	440	Stage encounters	same	80134C38	444	shape	0.88	agree	agree	1.00	1.00	yes	0	-
 overlay_temple	802F0AD0	temple_blend_trigger_action_vertices	2912	Stage triggers	replaced	80134DF4	2000	gap	0.53	agree	agree	0.05	0.05	no	0	-
 overlay_temple	802F1630	temple_check_fall_trigger	284	Stage falls	partial	801355C4	312	shape	0.96	agree	agree	0.32	0.32	yes	0	-

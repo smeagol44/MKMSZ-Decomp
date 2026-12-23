@@ -1,6 +1,6 @@
 scope	n64	name	bytes	subsystem	kind	ps1	ps1_bytes	callers	sites	aligned
-global	800008D4	func_800008D4	8	Unclassified	replaced	8009FD34	16	9	14	14
-global	800008DC	func_800008DC	8	Unclassified	replaced	8009FD44	16	9	14	13
+global	800008D4	func_800008D4	8	Resident loops	replaced	8009FD34	16	9	14	14
+global	800008DC	func_800008DC	8	Resident loops	replaced	8009FD44	16	9	14	13
 global	80000A48	display_wait_for_swap_idle	40	Display scheduling	replaced	8009C6F8	108	10	10	10
 global	80000F3C	display_set_frame_callback	16	Display scheduling	replaced	80094858	52	1	1	1
 global	800019F0	pad_read_mapped_buttons	380	Controller input	unpaired	-	-	1	1	0
@@ -9,8 +9,8 @@ global	80001F8C	pad_schedule_pulses	272	Controller input	unpaired	-	-	16	20	1
 global	8000339C	decode_image_type2	140	Embedded images	replaced	80021140	444	1	1	1
 global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212FC	636	1	1	1
 global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	1	1	0
-global	8000E000	func_8000E000	108	Unclassified	replaced	8002B4E8	172	9	11	10
-global	80017F68	func_80017F68	8	Unclassified	replaced	80021710	104	2	2	2
+global	8000E000	func_8000E000	108	Stage setup	replaced	8002B4E8	172	9	11	10
+global	80017F68	func_80017F68	8	Resident loops	replaced	80021710	104	2	2	2
 global	80017F70	func_80017F70	8	Unclassified	unpaired	-	-	1	1	0
 global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	1	1	1
 global	80019228	scene_emit_model_quads	2556	Scene geometry	unpaired	-	-	1	1	0
@@ -32,7 +32,7 @@ global	8001C81C	palette_new	124	Texture and palette	replaced	80029168	432	5	5	5
 global	8001C898	palette_free	56	Texture and palette	replaced	80029318	84	5	6	6
 global	8001C8D0	release_transient_image_slots	188	Texture and palette	replaced	8002936C	356	8	8	8
 global	8001CA38	reset_image_arena	40	Texture and palette	replaced	80029594	460	1	1	1
-global	8001CA60	func_8001CA60	8	Unclassified	replaced	80029760	108	2	2	2
+global	8001CA60	func_8001CA60	8	Glyph rendering	replaced	80029760	108	2	2	2
 global	8001CA88	glyph_draw_aligned_text	1844	Glyph rendering	replaced	800297E0	1252	13	83	73
 global	8001D1BC	glyph_draw_fixed_text	564	Glyph rendering	replaced	80029CC4	660	7	60	60
 global	8001D3F0	func_8001D3F0	132	Glyph rendering	replaced	80029F58	604	1	2	2
@@ -54,7 +54,7 @@ global	8003C2A0	pad_check_card_flag_clear	72	Controller input	replaced	8009057C	
 global	8003C2E8	save_read_buffer	324	Save storage	replaced	80090690	504	1	1	1
 global	8003C42C	save_write_buffer	416	Save storage	replaced	80090888	624	1	1	1
 global	8003C5CC	pad_probe_accessory	268	Controller input	unpaired	-	-	6	8	0
-global	80064930	func_80064930	8	Unclassified	replaced	80082D78	2728	11	14	13
+global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	11	14	13
 global	80064AA4	func_80064AA4	8	Unclassified	replaced	80083B8C	96	4	7	7
 global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	1	3	3
 global	80065D64	raw_file_load	148	File packages	replaced	800861D4	336	33	188	145
@@ -68,11 +68,11 @@ global	8006E15C	func_8006E15C	388	Unclassified	replaced	8008E150	348	2	2	2
 global	8006E578	func_8006E578	348	Unclassified	replaced	8008E4B4	268	1	1	1
 global	8006E6D4	func_8006E6D4	344	Unclassified	replaced	8008E5C0	264	1	1	1
 global	80070710	fill_bytes_signed_count	36	Actor lifecycle	replaced	8009F32C	12	20	20	12
-global	8007077C	func_8007077C	8	Unclassified	replaced	800945E4	328	2	2	2
+global	8007077C	func_8007077C	8	Resident loops	replaced	800945E4	328	2	2	2
 global	800707C4	func_800707C4	8	Frame scheduling	unpaired	-	-	1	1	0
 global	800707DC	func_800707DC	8	Frame scheduling	replaced	8009BDEC	20	1	2	2
-global	800707EC	func_800707EC	8	Unclassified	replaced	8009BDD8	20	7	12	12
-global	800707FC	func_800707FC	8	Unclassified	replaced	8009BD24	40	2	6	6
+global	800707EC	func_800707EC	8	Resident loops	replaced	8009BDD8	20	7	12	12
+global	800707FC	func_800707FC	8	Resident loops	replaced	8009BD24	40	2	6	6
 global	80070804	view_set_focal_length	36	Transform math	unpaired	-	-	1	1	0
 global	80070828	vector_normalize_q12_short	268	Transform math	replaced	80099F44	20	2	2	2
 global	80070934	vector_normalize_q12_word	244	Transform math	replaced	80099F58	44	3	9	8
