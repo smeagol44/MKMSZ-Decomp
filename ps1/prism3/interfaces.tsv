@@ -11,7 +11,7 @@ global	80003428	embedded_image_type4_decode	276	Embedded images	replaced	800212F
 global	8000353C	scene_index_face_vertices	440	Scene geometry	unpaired	-	-	1	1	0
 global	8000E000	story_show_book_or_credits	108	Stage setup	replaced	8002B4E8	172	9	11	10
 global	80017F68	debug_discard_text	8	Resident loops	replaced	80021710	104	2	2	2
-global	80017F70	func_80017F70	8	Unclassified	unpaired	-	-	1	1	0
+global	80017F70	func_80017F70	8	Book panels	unpaired	-	-	1	1	0
 global	80017F80	actor_update_and_draw_list	3388	Actor rendering	replaced	8002178C	6624	1	1	1
 global	80019228	scene_emit_model_quads	2556	Scene geometry	unpaired	-	-	1	1	0
 global	8001B53C	draw_submit_display_list	32	Display scheduling	replaced	80026CB8	60	1	1	1
@@ -56,7 +56,7 @@ global	8003C42C	save_write_buffer	416	Save storage	replaced	80090888	624	1	1	1
 global	8003C5CC	pad_probe_accessory	268	Controller input	unpaired	-	-	6	8	0
 global	80064930	func_80064930	8	Resident loops	replaced	80082D78	2728	11	14	13
 global	80064AA4	func_80064AA4	8	Resident loops	replaced	80083B8C	96	4	7	7
-global	80064AD4	func_80064AD4	8	Unclassified	replaced	80083F60	96	1	3	3
+global	80064AD4	func_80064AD4	8	Audio	replaced	80083F60	96	1	3	3
 global	80065D64	raw_file_load	148	File packages	replaced	800861D4	336	33	188	145
 global	80066360	arena_cold_init	48	Arena	replaced	80026CF4	672	1	1	1
 global	80067C34	func_80067C34	156	Stage encounters	replaced	80087C18	96	10	11	11
@@ -96,12 +96,12 @@ global	80074698	draw_power_selection	360	Inventory display	replaced	8004B434	276
 global	80074800	draw_inventory_mana_bar	488	Inventory display	replaced	8004B548	516	1	1	1
 global	800749E8	draw_inventory_health_bar	936	Inventory display	replaced	8004B74C	836	1	1	1
 global	800750F0	draw_power_strip	560	Experience	replaced	8004BDAC	448	1	1	1
-global	800762BC	func_800762BC	8	Unclassified	replaced	8004D1E4	108	2	2	1
-global	80077A28	menu_draw_highlight	400	Unclassified	replaced	8004EB18	432	2	4	4
-global	80077BB8	menu_draw_level_bar	400	Unclassified	replaced	8004ECC8	432	1	2	1
-global	8007816C	save_load_menu	1364	Unclassified	replaced	8004F278	1632	1	1	1
-global	8007AD84	save_show_status	148	Unclassified	replaced	80090BCC	272	2	2	1
-global	8007B690	save_prompt_repair	1144	Unclassified	replaced	80050E94	336	1	1	1
+global	800762BC	func_800762BC	8	Front end	replaced	8004D1E4	108	2	2	1
+global	80077A28	menu_draw_highlight	400	Front end	replaced	8004EB18	432	2	4	4
+global	80077BB8	menu_draw_level_bar	400	Front end	replaced	8004ECC8	432	1	2	1
+global	8007816C	save_load_menu	1364	Save menus	replaced	8004F278	1632	1	1	1
+global	8007AD84	save_show_status	148	Save menus	replaced	80090BCC	272	2	2	1
+global	8007B690	save_prompt_repair	1144	Save menus	replaced	80050E94	336	1	1	1
 global	8007DD64	wess_system_ready	36	Audio	unpaired	-	-	1	1	0
 global	8007DDAC	wess_has_event	116	Audio	replaced	800AA7E4	112	3	3	2
 global	8007F5E4	wess_apply_global_stop	492	Audio	unpaired	-	-	1	1	0
