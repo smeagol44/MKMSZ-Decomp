@@ -1,0 +1,138 @@
+/* Private paired machines. The first runs the original instructions only, the
+ * second everything recovered C and host stacks can take. After every step
+ * their whole memory must agree, except stacks and saved thread contexts,
+ * whose contents belong to a compiler and not to the game. Unlike a compared
+ * call this covers code that waits, creates or ends threads. Requires the
+ * owner's image; prints addresses and counts. */
+#include "context.h"
+#include "lift_runtime.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+enum {
+    THREAD_RECORDS = 0xeed80,
+    THREAD_COUNT = 65,
+    THREAD_SIZE = 0x720,
+    THREAD_STACK = 8, /* saved context, then the stack that grows down to it */
+    THREAD_STACK_END = 0x628,
+    SCHEDULER_CONTEXT = 0x2e71f8,
+    HOST_STACKS = 0x7a0000, /* the frame loop, host calls and sound constructors */
+    REPORT = 24
+};
+
+static void discard(void *context, const Sound *event)
+{
+    (void)context;
+    (void)event;
+}
+
+static void set(const char *text)
+{
+    static char pair[4][64];
+    static unsigned used;
+    char *p = pair[used++ % 4];
+    snprintf(p, sizeof(pair[0]), "%s", text);
+#ifdef _WIN32
+    _putenv(p);
+#else
+    putenv(p);
+#endif
+}
+
+static bool stack(unsigned at)
+{
+    if (at >= HOST_STACKS || at - SCHEDULER_CONTEXT < 48) return true;
+    unsigned in = at - THREAD_RECORDS;
+    return at >= THREAD_RECORDS && in < THREAD_COUNT * THREAD_SIZE && in % THREAD_SIZE >= THREAD_STACK &&
+           in % THREAD_SIZE < THREAD_STACK_END;
+}
+
+/* A record can point at a local of a suspended thread. The two compilers
+ * place that local differently in the same thread's stack. */
+static bool same_stack(Word x, Word y)
+{
+    if (x < 0x80000000u || y < 0x80000000u || !stack(x - 0x80000000u) || !stack(y - 0x80000000u)) return false;
+    unsigned i = x - 0x80000000u - THREAD_RECORDS, j = y - 0x80000000u - THREAD_RECORDS;
+    return i / THREAD_SIZE == j / THREAD_SIZE || (x >= 0x80000000u + HOST_STACKS && y >= 0x80000000u + HOST_STACKS);
+}
+
+/* Differing words outside stacks. */
+static unsigned compare(const Stage *a, const Stage *b, bool print)
+{
+    unsigned count = 0;
+    for (unsigned page = 0; page < RAM_SIZE; page += 4096) {
+        if (!memcmp(a->ram + page, b->ram + page, 4096)) continue;
+        for (unsigned at = page; at < page + 4096; at += 4) {
+            Word x = big32(a->ram + at), y = big32(b->ram + at);
+            if (x == y || stack(at) || same_stack(x, y)) continue;
+            if (print && count < REPORT) {
+                printf("  %08x original %08x native %08x", 0x80000000u + at, x, y);
+                unsigned in = at - THREAD_RECORDS;
+                if (at >= THREAD_RECORDS && in < THREAD_COUNT * THREAD_SIZE)
+                    printf(" thread %u +%x", in / THREAD_SIZE, in % THREAD_SIZE);
+                puts("");
+            }
+            ++count;
+        }
+    }
+    return count;
+}
+
+int main(int argc, char **argv)
+{
+    FILE *f = argc > 1 ? fopen(argv[1], "rb") : NULL;
+    uint8_t *rom = malloc(ROM_SIZE + 1);
+    if (!f || !rom || fread(rom, 1, ROM_SIZE + 1, f) != ROM_SIZE) return 2;
+    fclose(f);
+    unsigned steps = CAMPAIGN_LENGTH, number = 0, retry = 0, limit = 1;
+    StageMode mode = CAMPAIGN_REFERENCE;
+    for (int i = 2; i < argc; i++) {
+        if (!strcmp(argv[i], "--temple"))
+            mode = TEMPLE_REGRESSION, steps = TAPE_LENGTH;
+        else if (!strcmp(argv[i], "--shared"))
+            mode = CAMPAIGN_LIVE, steps = 1300;
+        else if (sscanf(argv[i], "--steps=%u", &steps) + sscanf(argv[i], "--stage=%u", &number) +
+                     sscanf(argv[i], "--retry=%u", &retry) + sscanf(argv[i], "--limit=%u", &limit) <
+                 1)
+            return 2;
+    }
+    set("AURORA_LIFT=off");
+    set("AURORA_THREADS=off");
+    Stage *a = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
+    set("AURORA_LIFT=on");
+    set("AURORA_THREADS=on");
+    Stage *b = campaign_start(rom, ROM_SIZE, number, retry, 2, mode);
+    if (!a || !b || *stage_error(a) || *stage_error(b)) {
+        fprintf(stderr, "%s %s\n", stage_error(a), stage_error(b));
+        return 1;
+    }
+    stage_listen(a, discard, NULL);
+    stage_listen(b, discard, NULL);
+    unsigned failures = 0, i = 0;
+    for (; i < steps && failures < limit; i++) {
+        uint16_t pad = campaign_pad(i);
+        bool x = stage_step(a, pad), y = stage_step(b, pad);
+        if (!x || !y) {
+            printf("step %u: %s | %s\n", i + 1, stage_error(a), stage_error(b));
+            return 1;
+        }
+        StageState p = *stage_state(a), q = *stage_state(b);
+        p.projected = q.projected = p.entries = q.entries = 0;
+        bool state = memcmp(&p, &q, sizeof(p)) || a->overlay != b->overlay ||
+                     memcmp(a->file_address, b->file_address, sizeof(a->file_address)) ||
+                     memcmp(a->sound_seed, b->sound_seed, sizeof(a->sound_seed));
+        unsigned words = compare(a, b, false);
+        if (state || words) {
+            printf("step %u: %u words%s\n", i + 1, words, state ? ", stage state" : "");
+            compare(a, b, true);
+            ++failures;
+        }
+    }
+    ContextStats c = context_stats(b);
+    printf("steps %u differing %u native calls %llu, %u stacks, %llu switches, %llu starts, %llu restarts\n", i,
+           failures, stage_lift(b).calls, c.stacks, c.switches, c.started, c.restarted);
+    stage_close(a);
+    stage_close(b);
+    free(rom);
+    return failures != 0;
+}

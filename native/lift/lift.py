@@ -12,12 +12,15 @@ Usage: lift.py ROOT OUTDIR [--report FILE]
 """
 import argparse
 import csv
+import hashlib
 import os
+import pickle
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+import pycparser
 from pycparser import c_ast, c_parser
 
 VERSION = 1
@@ -1128,9 +1131,12 @@ BANK = {"global": 0, **{f"overlay_{name}": 0x9B + i for i, name in enumerate(
 
 
 class Program:
-    def __init__(self, root, cpp=("gcc",)):
-        self.root, self.cpp = root, list(cpp)
+    def __init__(self, root, cpp=("gcc",), cache=None):
+        self.root, self.cpp, self.cache = root, list(cpp), cache
         self.rows = list(csv.DictReader((root / "config/functions.tsv").open(encoding="utf-8"), delimiter="\t"))
+        self.by_name = {}
+        for r in self.rows:
+            self.by_name.setdefault((r["scope"], r["name"]), r)
         self.symbols = {}
         for ld in [root / "config/symbols.ld", *sorted((root / "config").glob("overlay_*.ld"))]:
             for name, value in re.findall(r"^\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", ld.read_text(), re.M):
@@ -1157,17 +1163,26 @@ class Program:
                             input=text, capture_output=True, text=True)
         if pp.returncode:
             raise Unsupported("preprocessor: " + pp.stderr.strip().splitlines()[0])
-        ast = c_parser.CParser().parse(pp.stdout, unit)
+        ast = self.parse(pp.stdout, unit)
         env = Env(ast, compiler)
         self.envs[unit] = env
         return env
 
+    def parse(self, text, unit):
+        """Parsing dominates a run. A rebuild after a lifter change can reuse
+        the trees of unchanged units from the private build directory."""
+        if not self.cache:
+            return c_parser.CParser().parse(text, unit)
+        path = self.cache / (hashlib.sha256((pycparser.__version__ + unit + text).encode()).hexdigest() + ".ast")
+        if path.exists():
+            return pickle.loads(path.read_bytes())
+        ast = c_parser.CParser().parse(text, unit)
+        self.cache.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(pickle.dumps(ast))
+        return ast
+
     def function_row(self, name, scope):
-        for want in ([scope, "global"] if scope != "global" else ["global"]):
-            for r in self.rows:
-                if r["name"] == name and r["scope"] == want:
-                    return r
-        return None
+        return self.by_name.get((scope, name)) or self.by_name.get(("global", name))
 
     def address(self, name, scope):
         r = self.function_row(name, scope)
@@ -1525,9 +1540,10 @@ def main():
     parser.add_argument("--report", type=Path)
     parser.add_argument("--cpp", default=os.environ.get("LIFT_CPP", "gcc"),
                         help="GNU-style C driver used only to preprocess (gcc or clang)")
+    parser.add_argument("--cache", type=Path, help="keep parsed units here for later runs")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
-    p = Program(args.root.resolve(), [args.cpp])
+    p = Program(args.root.resolve(), [args.cpp], args.cache)
     p.lift_all()
     p.emit(args.out)
     if args.report:
